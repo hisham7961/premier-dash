@@ -275,7 +275,7 @@ async function submitTwoFactor() {
 .login__link {
     border: 0;
     background: transparent;
-    color: var(--brand-600);
+    color: var(--brand-ink);
     font: inherit;
     font-size: 13.5px;
     font-weight: 600;
@@ -313,7 +313,7 @@ async function submitTwoFactor() {
     border-radius: var(--radius-sm);
 }
 .login__locale--active {
-    color: var(--brand-600);
+    color: var(--brand-ink);
     background: var(--brand-50);
 }
 </style>

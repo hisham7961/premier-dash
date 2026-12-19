@@ -636,7 +636,7 @@ function internal(href) {
 }
 
 .turn__speak--on {
-    color: var(--brand-600);
+    color: var(--brand-ink);
     background: var(--brand-50);
 }
 </style>

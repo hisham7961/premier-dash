@@ -83,16 +83,40 @@ function bilingual(block) {
 /*
  * The closing balance per bucket, as a line.
  *
- * `shortfalls` holds only the buckets that close below the floor, which is the list a reader
- * acts on; the chart needs every bucket, and the engine publishes the series the shortfall rows
- * were taken from. Where it does not, the shortfall rows alone are plotted and the chart says
- * so rather than drawing a line through gaps it invented.
+ * Only the buckets the balance chain could value are plotted: `BalanceChain` stops at the
+ * first flow it cannot value and every closing after it is unavailable, so a line through
+ * them would be drawing figures nobody computed.
+ *
+ * What the comment here used to claim — "the chart says so rather than drawing a line through
+ * gaps it invented" — was not true of the code below it. There was no note, and the whole
+ * card was behind `v-if="series.length"`: a reader holding part of the finance permissions,
+ * which is the case the per-component withholding exists for, got no bucket table at all and
+ * so could not see which flow was withheld or in which bucket; and a reader whose chain broke
+ * mid-horizon got a chart over the first eleven of thirty buckets under a subtitle naming
+ * day thirty. `dropped` is how many the chart leaves out, and `firstUnavailable` is the
+ * bucket it stops at and why — both already in the payload, neither previously shown.
  */
+const buckets = computed(() => plan.value?.buckets ?? []);
+
 const series = computed(() =>
-    (plan.value?.buckets ?? [])
+    buckets.value
         .filter((row) => row.closing?.state === 'ok')
         .map((row) => ({ bucket: row.bucket, value: row.closing.value })),
 );
+
+/** How many buckets have no closing balance, and so are not on the line. */
+const dropped = computed(() => buckets.value.length - series.value.length);
+
+/** The first bucket the chain could not close, with the engine's own reason for it. */
+const firstUnavailable = computed(() => {
+    const row = buckets.value.find((bucket) => bucket.closing?.state !== 'ok');
+    if (!row) return null;
+
+    return {
+        bucket: row.bucket,
+        reason: row.closing?.reason ?? null,
+    };
+});
 
 const bucketColumns = computed(() => [
     { key: 'bucket', label: t('cashFlow.column.on') },
@@ -203,8 +227,15 @@ watch(() => filters.currency, reload);
                 </dl>
             </UiCard>
 
+            <!--
+                The chart and the per-bucket table are two things, and only the chart depends
+                on there being a closing balance to plot. One `v-if` over both used to take
+                the table away with the line, which is backwards: the table is where the
+                engine's refusals are, so the less the chart can draw the more the table is
+                worth reading.
+            -->
             <UiCard
-                v-if="series.length"
+                v-if="buckets.length"
                 :title="t('cashFlow.shortfallChartTitle')"
                 :subtitle="t('cashFlow.chartPeriod', {
                     from: formatDate(plan.horizon?.as_of, locale),
@@ -213,13 +244,28 @@ watch(() => filters.currency, reload);
                 padded
             >
                 <TrendChart
+                    v-if="series.length"
                     :points="series"
                     :currency="meta?.currency"
                     :decimals="plan.minimum_cash?.decimals ?? 3"
                     :grain="plan.horizon?.grain"
                     :label="t('cashFlow.closing')"
                 />
-                <DataTable :columns="bucketColumns" :rows="plan.buckets" row-key="bucket">
+
+                <!--
+                    The subtitle above names the whole horizon. Where the line stops short of
+                    it, the reader is told where and why, rather than being shown a complete-
+                    looking shorter chart.
+                -->
+                <p v-if="dropped > 0" class="t-body-sm cash__truncated">
+                    {{ tn('cashFlow.bucketsWithoutClosing', dropped, {
+                        n: dropped,
+                        bucket: formatDate(firstUnavailable?.bucket, locale),
+                        reason: t(`metric.reason.${firstUnavailable?.reason}`, {}, t('metric.unavailable')),
+                    }) }}
+                </p>
+
+                <DataTable :columns="bucketColumns" :rows="buckets" row-key="bucket">
                     <template #cell-bucket="{ row }">
                         <bdi>{{ formatDate(row.bucket, locale) }}</bdi>
                     </template>
@@ -271,6 +317,11 @@ watch(() => filters.currency, reload);
 </template>
 
 <style scoped>
+.cash__truncated {
+    margin: 10px 0 0;
+    color: var(--text-muted);
+}
+
 .controls {
     margin-block-end: 1rem;
 }

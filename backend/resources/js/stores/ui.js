@@ -46,8 +46,13 @@ export const useUiStore = defineStore('ui', {
             this.applyTheme();
         },
 
+        /*
+         * The language switch in the app bar. `chosen` is what tells `setLocale` this is a
+         * person's decision rather than the server restating a stored preference, so it is
+         * written to this device and the next boot does not undo it.
+         */
         setLocale(next) {
-            applyLocale(next);
+            applyLocale(next, true);
         },
 
         toggleNav(open = null) {

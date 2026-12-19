@@ -404,6 +404,15 @@ for (const [name, path, opts = {}] of targets) {
         ? answer
         : [200, answer];
 
+      /*
+       * Status 0 is not a status: it is the request never arriving. `useResource` tells a
+       * dropped connection from a server error by exactly that — `ApiError.status === 0` —
+       * and renders "you appear to be offline" rather than "something went wrong", so the
+       * harness needs a way to produce it. `[0, null]` aborts the request the way a lost
+       * network does.
+       */
+      if (status === 0) return route.abort('failed');
+
       return route.fulfill({
         status,
         contentType: 'application/json',
@@ -429,8 +438,19 @@ for (const [name, path, opts = {}] of targets) {
   // The theme is set before the app boots, because switching it afterwards would photograph
   // the transition rather than the screen.
   const theme = opts.theme ?? 'light';
-  await page.addInitScript(({ chosen, signedOut, endsInMinutes }) => {
+  await page.addInitScript(({ chosen, signedOut, endsInMinutes, language }) => {
     if (!signedOut) sessionStorage.setItem('premier.token', 'fixture-token');
+    /*
+     * The language, before the first paint.
+     *
+     * The app reads it from the signed-in user's preferences, so `meAs()` above is enough for
+     * every screen behind the sign-in — and no use at all for the two in front of it, where
+     * /auth/me answers 401 and there is no user to read. Those two came out in Arabic
+     * whichever language was asked for. `premier.locale` is where the language switch writes
+     * a reader's own choice, and it is read before the server's preference, so setting it
+     * here photographs the screen in the language requested.
+     */
+    localStorage.setItem('premier.locale', language);
     // `session` photographs the end-of-session warning, which exists only when the token's
     // own expiry is close: minutes from now, the way the sign-in response writes it.
     if (endsInMinutes !== undefined) {
@@ -440,7 +460,7 @@ for (const [name, path, opts = {}] of targets) {
       );
     }
     localStorage.setItem('premier.theme', chosen);
-  }, { chosen: theme, signedOut: Boolean(opts.signedOut), endsInMinutes: opts.session });
+  }, { chosen: theme, signedOut: Boolean(opts.signedOut), endsInMinutes: opts.session, language: lang });
 
   await page.goto(BASE + path, { waitUntil: 'networkidle' });
   // Charts animate in. Without this the picture catches them halfway.

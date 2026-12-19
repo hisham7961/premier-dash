@@ -75,8 +75,53 @@
     --text: #111827;
     /* A half-step darker than slate-500, which measured 4.34:1 on the sunken surface. */
     --text-muted: #5c6a7e;
-    --text-subtle: #94a3b8;
+    /*
+     * The third rung of the ink ladder, and it was slate-400 — 2.56:1 on the card, 2.45:1 on
+     * the page, 2.34:1 on the sunken surface, against the 4.5:1 this repository states for
+     * body text. It carries explanatory text everywhere and, worse, `MetricTile`'s
+     * `.tile__unavailable`: the one line that stops an unavailable figure being read as a
+     * zero was among the least legible text on the card. #647084 measures 5.01 / 4.79 / 4.57
+     * on the three and is still a step lighter than `--text-muted`, so the ladder keeps its
+     * rungs. (Slate-500 #64748b is 4.34:1 on the sunken surface and does not clear the bar.)
+     */
+    --text-subtle: #647084;
     --text-on-brand: #ffffff;
+    /*
+     * The boundary of a control the reader may type in or open, as distinct from a line that
+     * divides content. `--border-strong` does both jobs and is the weaker one: at 1.48:1 on
+     * the card there is nothing on /login or in any filter bar that tells an infrequent
+     * reader where a field is. WCAG 2.2 wants 3:1 for the boundary of a user interface
+     * component; #7d8ca0 measures 3.43 / 3.27 / 3.13 on card, page and sunken surface.
+     */
+    --border-control: #7d8ca0;
+    /*
+     * Brand ink, as against brand fill. `--brand-600` is both in the light theme and the ramp
+     * inverts in the dark one, where #6366f1 measures 3.88:1 on the card and 3.58:1 on the
+     * `--brand-50` the active nav item and the brand chip are printed on. Every `color:` use
+     * of the brand reads this; every `background:` use keeps `--brand-600`.
+     */
+    --brand-ink: #4f46e5;
+    /*
+     * Ink on a saturated fill: the badge in a banner, drawn on `--info`, `--positive`,
+     * `--warning` or `--danger`. White on those four measures 2.77, 2.54, 2.15 and 3.76 —
+     * the marker that says "these numbers are demonstration data" was the hardest thing on
+     * the banner to see. The fills do not flip with the theme, so neither does this, and it
+     * is declared once beside `--text-on-brand` for the same reason.
+     */
+    --ink-on-fill: #111827;
+    /*
+     * The two solid button fills that carry a white label, with their hover steps. They are
+     * declared once rather than per theme because `--text-on-brand` is white in both, so a
+     * fill bright enough to flip would have to be measured against white twice.
+     * `--danger` (#ef4444) under white is 3.76:1 — the least readable label in the product,
+     * on the actions that cannot be undone — and `--brand-600` is 6.29:1 in the light theme
+     * but only 4.47:1 in the dark one, where the ramp brightens. #c62222 is 5.75:1 and
+     * #4f46e5 is 6.29:1 in both.
+     */
+    --brand-fill: #4f46e5;
+    --brand-fill-hover: #4338ca;
+    --danger-fill: #c62222;
+    --danger-fill-hover: #a81b1b;
     /*
      * Everything else that sits on the hero. `--hero` is a dark indigo gradient in both
      * themes, so these do not flip with the theme and are declared once: a `--text` here
@@ -120,7 +165,15 @@
     --info: #0ea5e9;
     --info-text: #0369a1;
     --info-tint: #f0f9ff;
+    /*
+     * `--neutral` is a fill — a dot, a bar, a chart series. `--neutral-text` is the glyph, and
+     * it was missing: the neutral chip printed `--neutral` as its ink and measured 4.34:1 on
+     * its own tint here and 3.01:1 in the dark theme, where `--neutral` was never redefined
+     * at all. It is the chip an owner scans for exceptions — "Not checked yet", "Class C",
+     * the currency tag — and it was the least legible of the five.
+     */
     --neutral: #64748b;
+    --neutral-text: #5c6a7e;
     --neutral-tint: #f1f5f9;
 
     --hero: linear-gradient(135deg, #111827 0%, #1e1b4b 45%, #312e81 100%);
@@ -187,7 +240,17 @@
     --border-strong: #334155;
     --text: #f1f5f9;
     --text-muted: #94a3b8;
-    --text-subtle: #64748b;
+    /* Was slate-500: 3.64 / 3.96 / 3.80 on card, page and sunken surface. Slate-400 is
+       6.76 / 7.34 / 7.04. */
+    --text-subtle: #94a3b8;
+    /* 3.97 / 3.70 on card and raised card, where `--border-strong` measured 1.67 / 1.56. */
+    --border-control: #6b7a90;
+    /* The lighter step the inverted ramp needs as ink: 5.81:1 on the card, 6.31:1 on the
+       page, 5.36:1 on `--brand-50`. `--brand-600` stays the fill. */
+    --brand-ink: #818cf8;
+    /* The neutral chip's tint is a wash here, so the ink is measured on the composite: this
+       is 5.59:1 over the card against `--neutral`'s 3.01:1. */
+    --neutral-text: #94a3b8;
 
     /* The same pairing the other way up: a dark panel needs the lighter glyph. */
     --positive-text: #34d399;
@@ -276,6 +339,26 @@ html[lang^='ar'] body {
     font-variant-numeric: tabular-nums;
     font-feature-settings: 'tnum' 1;
     unicode-bidi: isolate;
+}
+
+/*
+ * A sentence that happens to contain a figure.
+ *
+ * `.num` carries two jobs — lining digits, and forcing the run left to right — and a caller
+ * who wanted the first silently took the second. "صفحة 2 من 7" laid out left to right reads
+ * "7 من 2 صفحة": the words in the wrong order and the figures at the wrong end. It was on
+ * the pager of five of the most-used tables, on the dashboard's "previous" line, on the
+ * target period line, on the Odoo key's expiry and on the session list.
+ *
+ * This class is the first job only. The figures inside the sentence are isolated one by one
+ * — `lib/figureText.js`, the same `isolateFigures()` the assistant's prose goes through —
+ * so a minus sign or a per-cent sign still lands on the right side of its own digits while
+ * the sentence runs the way its own language reads. A number embedded in a sentence is the
+ * hardest bidi error for a reader to self-correct, which is why the two are separated.
+ */
+.figures {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: 'tnum' 1;
 }
 
 .mono {

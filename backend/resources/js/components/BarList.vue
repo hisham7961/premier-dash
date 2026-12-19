@@ -92,6 +92,10 @@ function count(row) {
     overflow: hidden;
     min-height: 40px;
 }
+/*
+ * Mirrors in Arabic, like `RankingPanel`'s and unlike `ProgressBar`'s — see the note there.
+ * This is an inline bar behind a row of text, not a gauge: it begins where its row begins.
+ */
 .bars__fill {
     position: absolute;
     inset-block: 0;

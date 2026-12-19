@@ -62,7 +62,7 @@ Core surfaces:
 | `--border-strong` | `#CBD5E1` | `#334155` |
 | `--text` | `#111827` | `#F1F5F9` |
 | `--text-muted` | `#5C6A7E` | `#94A3B8` |
-| `--text-subtle` | `#94A3B8` | `#64748B` |
+| `--text-subtle` | `#647084` | `#94A3B8` |
 | `--text-on-brand` | `#FFFFFF` | `#FFFFFF` |
 
 Hero gradient (the dark panel): `linear-gradient(135deg, #111827 0%, #1E1B4B 45%, #312E81 100%)`.

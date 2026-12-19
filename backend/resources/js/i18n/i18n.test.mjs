@@ -176,3 +176,86 @@ test('a withheld conversation title has its own words, not "Untitled"', () => {
         assert.notEqual(withheld, untitled);
     }
 });
+
+/*
+ * ── The switch sticks ─────────────────────────────────────────────────────────────────────
+ *
+ * `setLocale()` changed the language and wrote nowhere, while `auth.refresh()` and
+ * `auth.acceptToken()` re-applied `user.preferences.locale` on every boot and no route lets
+ * a reader write that preference. An Arabic-preferring owner whose stored preference says
+ * English switched language on every page load and had no way to make it stick.
+ *
+ * These load the module afresh for each case, because the chosen locale is read once when
+ * the module is evaluated — which is exactly the moment under test.
+ */
+function tab(stored, serverLocale) {
+    globalThis.localStorage = {
+        _v: stored === null ? {} : { 'premier.locale': stored },
+        getItem(key) { return this._v[key] ?? null; },
+        setItem(key, value) { this._v[key] = value; },
+        removeItem(key) { delete this._v[key]; },
+    };
+    globalThis.window = { __PREMIER__: { locale: serverLocale } };
+    // Enough of a document for `@vue/runtime-dom`, which `vue` pulls in, plus the two
+    // attributes `applyDocumentLocale()` writes.
+    globalThis.document = {
+        documentElement: {},
+        createElement: () => ({ innerHTML: '', content: { firstChild: null } }),
+        querySelector: () => null,
+        getElementById: () => null,
+    };
+
+    // A fresh module instance per case: `state.locale` is initialised at evaluation.
+    return import(`./index.js?case=${Math.random()}`);
+}
+
+test('a language the reader chose is the language the next load opens in', async () => {
+    const i18n = await tab(null, 'en');
+    assert.equal(i18n.locale.value, 'en');
+
+    i18n.useI18n().setLocale('ar');
+    assert.equal(i18n.locale.value, 'ar');
+    assert.equal(globalThis.localStorage.getItem('premier.locale'), 'ar');
+
+    // The reload: the server still says English, and the choice still wins.
+    const reloaded = await tab('ar', 'en');
+    assert.equal(reloaded.locale.value, 'ar');
+});
+
+test("a stored preference cannot undo a choice made on this device", async () => {
+    /*
+     * The actual regression. `auth.refresh()` calls the module's `setLocale` with
+     * `user.preferences.locale` on every boot, one request after the first paint — so
+     * without this guard the language visibly flipped back a moment after the reader
+     * changed it.
+     */
+    const i18n = await tab('ar', 'ar');
+    i18n.useI18n().setLocale('en');
+    assert.equal(i18n.locale.value, 'en');
+
+    i18n.setLocale('ar'); // what the auth store does with the server's preference
+    assert.equal(i18n.locale.value, 'en', "the server's preference overwrote the reader's choice");
+});
+
+test('with no choice made, the stored preference still governs', async () => {
+    // The switch is new; the preference is not. A reader who has never touched the switch
+    // must still be served the language their account says.
+    const i18n = await tab(null, 'ar');
+    assert.equal(i18n.locale.value, 'ar');
+
+    i18n.setLocale('en');
+    assert.equal(i18n.locale.value, 'en');
+    assert.equal(globalThis.localStorage.getItem('premier.locale'), null, 'a preference was remembered as a choice');
+});
+
+test('a language the application does not have is not applied', async () => {
+    const i18n = await tab(null, 'ar');
+    i18n.useI18n().setLocale('fr');
+    assert.equal(i18n.locale.value, 'ar');
+    assert.equal(globalThis.localStorage.getItem('premier.locale'), null);
+});
+
+test('a stored value that is not a language is ignored', async () => {
+    const i18n = await tab('klingon', 'en');
+    assert.equal(i18n.locale.value, 'en');
+});

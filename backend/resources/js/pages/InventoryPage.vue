@@ -103,10 +103,10 @@ watch(() => filters.query, () => load(), { deep: true });
             <FreshnessBanners :freshness="meta?.freshness" :demo-mode="auth.demoMode" />
 
             <MetricGrid :columns="4">
-                <MetricTile :label="t('inventory.quantity_on_hand')" :metric="payload?.position?.quantity_on_hand" kind="quantity" icon="▣" accent="brand" />
-                <MetricTile :label="t('inventory.stock_value')" :metric="payload?.position?.stock_value" icon="■" accent="positive" compact />
-                <MetricTile :label="t('inventory.estimated_stock_value')" :metric="payload?.position?.estimated_stock_value" icon="□" accent="info" compact :note="withoutCostNote" />
-                <MetricTile :label="t('inventory.products_in_stock')" :metric="payload?.position?.products_in_stock" kind="count" icon="❖" accent="brand" />
+                <MetricTile :label="t('inventory.quantity_on_hand')" :metric="payload?.position?.quantity_on_hand" kind="quantity" icon="stock" accent="brand" />
+                <MetricTile :label="t('inventory.stock_value')" :metric="payload?.position?.stock_value" icon="inventory" accent="positive" compact />
+                <MetricTile :label="t('inventory.estimated_stock_value')" :metric="payload?.position?.estimated_stock_value" icon="estimate" accent="info" compact :note="withoutCostNote" />
+                <MetricTile :label="t('inventory.products_in_stock')" :metric="payload?.position?.products_in_stock" kind="count" icon="products" accent="brand" />
             </MetricGrid>
 
             <MetricNotes source="kpis" :metrics="['stock_value', 'estimated_stock_value', 'stock_quantity', 'product_count']" />

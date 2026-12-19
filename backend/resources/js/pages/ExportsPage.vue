@@ -182,7 +182,7 @@ onMounted(async () => {
                 :columns="columns"
                 :rows="recent"
                 :loading="state === 'loading' && !recent.length"
-                :error="blocked"
+                :state="state"
                 :empty-text="t('exports.empty')"
                 @retry="load"
             >

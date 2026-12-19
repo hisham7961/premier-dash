@@ -128,7 +128,7 @@ onMounted(load);
                 :sort="meta?.sort"
                 :direction="meta?.direction"
                 :loading="state === 'loading' && !rows.length"
-                :error="blocked"
+                :state="state"
                 :empty-text="t('invoices.empty')"
                 :row-to="(row) => `/invoices/${row.id}`"
                 @sort="setSort"

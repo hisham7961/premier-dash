@@ -33,7 +33,8 @@ defineEmits(['update:modelValue']);
     min-height: 38px;
     padding: 0 12px;
     border-radius: var(--radius-md);
-    border: 1px solid var(--border-strong);
+    /* The same boundary token as UiInput and SearchBox, so the three controls agree. */
+    border: 1px solid var(--border-control);
     background: var(--surface);
     color: var(--text);
     font: inherit;

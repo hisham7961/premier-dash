@@ -622,5 +622,5 @@ watch(() => route.params.id, () => load());
 .stock__muted { color: var(--text-muted); font-weight: 500; }
 
 .note { margin: 0; font-size: 12px; color: var(--text-muted); }
-.note__link { color: var(--brand-600); font-weight: 600; text-decoration: none; margin-inline-start: 6px; }
+.note__link { color: var(--brand-ink); font-weight: 600; text-decoration: none; margin-inline-start: 6px; }
 </style>

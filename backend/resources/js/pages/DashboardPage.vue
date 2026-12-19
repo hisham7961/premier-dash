@@ -27,6 +27,7 @@ import StateBlock from '../components/StateBlock.vue';
 import StatusChip from '../components/StatusChip.vue';
 import { analytics } from '../api/endpoints.js';
 import { useResource } from '../composables/useResource.js';
+import { scopeNaming } from '../lib/scope.js';
 import { useFilterStore } from '../stores/filters.js';
 import { useAuthStore } from '../stores/auth.js';
 import { useI18n } from '../i18n/index.js';
@@ -51,13 +52,28 @@ const meta = computed(() => payload.value?.meta ?? null);
 const freshness = computed(() => meta.value?.freshness ?? null);
 const hero = computed(() => headline.value.confirmed_orders ?? null);
 
+/*
+ * The scope of the answer, named.
+ *
+ * `!scope.length || scope.length === auth.companies.length` was one condition for two cases
+ * and it is true when both sides are empty, so "no company is selected" was labelled "All
+ * companies" — on the landing page, in the largest words on it, with "—" and "Nothing here
+ * yet" underneath. `lib/scope.js` keeps them apart and is tested on its own.
+ */
+const naming = computed(() => scopeNaming(meta.value?.companies, auth.companies));
+
+/** True where the scope is empty, which is a question nobody asked rather than an answer. */
+const noCompanySelected = computed(() => naming.value.kind === 'none');
+
 const companyLabel = computed(() => {
-    const scope = meta.value?.companies ?? [];
-    if (!scope.length || scope.length === auth.companies.length) return t('filters.allCompanies');
-    if (scope.length === 1) {
-        return auth.companies.find((company) => company.id === scope[0])?.name ?? tn('filters.nCompanies', 1);
+    const { kind, count, id } = naming.value;
+    if (kind === 'none') return t('filters.noCompanySelected');
+    if (kind === 'all') return t('filters.allCompanies');
+    if (kind === 'one') {
+        return auth.companies.find((company) => company.id === id)?.name ?? tn('filters.nCompanies', 1);
     }
-    return tn('filters.nCompanies', scope.length);
+
+    return tn('filters.nCompanies', count);
 });
 
 const headlineTiles = computed(() => [
@@ -117,6 +133,16 @@ watch(() => filters.query, () => load(), { deep: true });
                 <div class="skeleton" style="height: 16px; width: 32%; margin-top: 10px" />
             </div>
 
+            <!--
+                Nothing is selected, so nothing was asked. The server says as much — every
+                figure in the payload carries `no_company_in_scope` — and the hero says it
+                in words instead of drawing the em dash of an unavailable figure under a
+                heading claiming every company.
+            -->
+            <p v-else-if="noCompanySelected" class="t-body hero__unasked">
+                {{ t('dashboard.noCompanySelectedBody') }}
+            </p>
+
             <template v-else-if="hero">
                 <p class="t-display hero__value">
                     <MoneyText :metric="hero.current" />
@@ -130,7 +156,9 @@ watch(() => filters.query, () => load(), { deep: true });
                         on-dark
                         show-label
                     />
-                    <span class="hero__previous num">
+                    <!-- A label and a figure, so the run reads as the label's language does.
+                         `MoneyText` isolates the amount itself. -->
+                    <span class="hero__previous figures">
                         {{ t('metric.previous') }}:
                         <MoneyText :metric="hero.previous" :show-currency="false" />
                     </span>
@@ -141,6 +169,20 @@ watch(() => filters.query, () => load(), { deep: true });
 
         <SheetSurface>
             <StateBlock v-if="blocked" :state="state" @retry="load" />
+
+            <!--
+                An empty scope is not an empty result. Every metric in this payload is
+                unavailable for the reason `no_company_in_scope`, and the generic empty state
+                said "No results" about a question that was never put — which reads as a
+                measured nought across every company.
+            -->
+            <StateBlock
+                v-else-if="noCompanySelected"
+                state="empty"
+                :title="t('filters.noCompanySelected')"
+                :body="t('dashboard.noCompanySelectedBody')"
+                :retryable="false"
+            />
 
             <template v-else>
                 <FreshnessBanners :freshness="freshness" :demo-mode="auth.demoMode" />
@@ -187,7 +229,16 @@ watch(() => filters.query, () => load(), { deep: true });
                         />
                         <StateBlock v-else state="empty" :retryable="false" :body="t('table.noResults')" />
 
-                        <MetricNotes source="kpis" :metrics="['net_invoiced_sales']" />
+                        <!--
+                            `confirmed_orders`, not `net_invoiced_sales`. This series is
+                            `SalesMetrics::trend()` — the untaxed total of sale orders, bucketed
+                            by `date_order` — and the card used to publish the invoiced-revenue
+                            derivation beneath it, which is the one conflation the dictionary's
+                            own `confirmed_orders` caution warns against: "an order and the
+                            invoice raised against it are the same money at two different
+                            stages". The numbers were right; the sentence under them was not.
+                        -->
+                        <MetricNotes source="kpis" :metrics="['confirmed_orders']" />
                     </UiCard>
 
                     <TargetCard
@@ -245,6 +296,12 @@ watch(() => filters.query, () => load(), { deep: true });
 </template>
 
 <style scoped>
+.hero__unasked {
+    margin: 12px 0 0;
+    color: var(--text-on-brand-muted);
+    max-width: 52ch;
+}
+
 .page {
     display: flex;
     flex-direction: column;
@@ -344,7 +401,7 @@ watch(() => filters.query, () => load(), { deep: true });
     color: var(--text-muted);
 }
 .page__link {
-    color: var(--brand-600);
+    color: var(--brand-ink);
     font-weight: 600;
     text-decoration: none;
 }

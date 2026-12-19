@@ -144,7 +144,7 @@ onMounted(load);
                 :sort="meta?.sort"
                 :direction="meta?.direction"
                 :loading="state === 'loading' && !rows.length"
-                :error="blocked"
+                :state="state"
                 :empty-text="t('payments.empty')"
                 :row-to="(row) => `/payments/${row.id}`"
                 @sort="setSort"

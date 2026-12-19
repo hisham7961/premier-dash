@@ -105,6 +105,43 @@ final class KpiDefinitions
                 'caution_ar' => 'الإيصالات (out_receipt) مستثناة، لأن اعتبارها إيراداً يتوقف على طريقة إعداد كل شركة لها.',
             ],
 
+            'credit_notes' => [
+                'name' => 'Credit notes issued',
+                'name_ar' => 'إشعارات الدائن الصادرة',
+                'source' => 'Posted customer credit notes (account.move, out_refund).',
+                'source_ar' => 'إشعارات الدائن المرحَّلة للعملاء (account.move، out_refund).',
+                'formula' => 'The untaxed value of credit notes raised in the period, stated as a positive figure.',
+                'formula_ar' => 'القيمة غير الخاضعة للضريبة لإشعارات الدائن الصادرة في الفترة، معروضة كرقم موجب.',
+                'date_basis' => 'Invoice date (the document date), not the accounting date.',
+                'date_basis_ar' => 'تاريخ الفاتورة (تاريخ المستند)، لا التاريخ المحاسبي.',
+                'currency' => 'Company-currency amounts converted at the rate for the invoice date.',
+                'currency_ar' => 'مبالغ بعملة الشركة محوَّلة بسعر الصرف في تاريخ الفاتورة.',
+                'unavailable_when' => 'No exchange rate is recorded for part of the period.',
+                'unavailable_when_ar' => 'لا يوجد سعر صرف مسجَّل لجزء من الفترة.',
+                'permission' => Permissions::FINANCE_VIEW,
+                // The one thing a reader must not do with this figure, said where they read it.
+                'caution' => 'Already subtracted inside net invoiced sales: credit notes carry a negative sign in Odoo and that figure is a plain sum over invoices and credit notes together. This tile shows them on their own so the size of the returns is visible — subtracting it from net invoiced sales would count them twice.',
+                'caution_ar' => 'مطروحة أصلاً داخل صافي المبيعات المفوترة: إشعارات الدائن تحمل إشارة سالبة في أودو، وذلك الرقم مجموع بسيط للفواتير والإشعارات معاً. وتعرضها هذه البطاقة وحدها ليظهر حجم المرتجعات — وطرحها من صافي المبيعات المفوترة يحتسبها مرتين.',
+            ],
+
+            'active_customers' => [
+                'name' => 'Customers who bought',
+                'name_ar' => 'العملاء الذين اشتروا',
+                'source' => 'Confirmed sales orders (sale.order).',
+                'source_ar' => 'طلبات البيع المؤكَّدة (sale.order).',
+                'formula' => 'How many distinct counterparties placed a confirmed order in the period. A counterparty is the commercial parent within one Odoo account, so a hospital\'s four delivery addresses count once and two Odoo accounts sharing a partner id count twice.',
+                'formula_ar' => 'عدد الأطراف المختلفة التي قدَّمت طلباً مؤكَّداً في الفترة. والطرف هو الأصل التجاري داخل حساب أودو الواحد، فتُحتسب عناوين التسليم الأربعة لمستشفى واحد مرة واحدة، ويُحتسب حسابا أودو اللذان يتشاركان معرّف شريك مرتين.',
+                'date_basis' => 'Order date.',
+                'date_basis_ar' => 'تاريخ الطلب.',
+                'currency' => 'Not a money figure.',
+                'currency_ar' => 'ليس رقماً مالياً.',
+                'unavailable_when' => 'The reader may not see customers.',
+                'unavailable_when_ar' => 'لا يملك القارئ صلاحية عرض العملاء.',
+                'permission' => Permissions::SALES_VIEW_CUSTOMERS,
+                'caution' => 'A count of counterparties, not of contacts: one business that orders through three of its branches is one customer here.',
+                'caution_ar' => 'عدّ للأطراف لا لجهات الاتصال: فالمنشأة الواحدة التي تطلب عبر ثلاثة فروع عميل واحد هنا.',
+            ],
+
             'ledger_revenue' => [
                 'name' => 'Revenue in the ledger',
                 'name_ar' => 'الإيراد في دفتر الأستاذ',

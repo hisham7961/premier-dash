@@ -43,7 +43,7 @@ const props = defineProps({
     partialFrom: { type: Number, default: null },
 });
 
-const { locale } = useI18n();
+const { t, locale } = useI18n();
 const ui = useUiStore();
 
 /*
@@ -212,23 +212,59 @@ onBeforeUnmount(() => {
 });
 
 watch(() => [props.points, props.partialFrom, locale.value, ui.resolvedTheme], render, { deep: true });
+
+/**
+ * One cell of the table beneath the chart.
+ *
+ * The same `formatDecimal` the tooltip and the axis use, so the accessible rendering reads
+ * the same figures as the canvas: grouped, to the series' own decimals, with the currency
+ * code inside the same isolate as the amount.
+ *
+ * A point with no measurement is not nought and is not "null": it is read out as the words
+ * the rest of the product uses for an unavailable figure, so a gap cannot be mistaken for a
+ * zero by the one reader who cannot see the gap in the line.
+ */
+function cell(value) {
+    if (value === null || value === undefined || value === '' || !Number.isFinite(Number(value))) {
+        return t('metric.unavailable');
+    }
+
+    return figure(
+        formatDecimal(value, { decimals: props.decimals, locale: locale.value }),
+        props.currency,
+    );
+}
 </script>
 
 <template>
     <div class="trend">
         <div ref="host" class="trend__canvas" :style="{ height: `${height}px` }" role="img" :aria-label="label" />
 
-        <!-- Every chart carries its own data as a table, so the figures are reachable
-             without reading pixels. -->
+        <!--
+            Every chart carries its own data as a table, so the figures are reachable without
+            reading pixels — and the table has to agree with the canvas it mirrors.
+
+            Two things it did not. The two column headings were English literals in a
+            component whose caption and row headings are translated, so a screen-reader user
+            on the Arabic build heard "Date" and "Value" in the middle of an Arabic chart
+            description, on all five screens that draw this chart. And the cell printed the
+            raw payload value through the isolation helper rather than through the formatter
+            the tooltip and the axis both use: an unmeasured point read "null KWD" — a gap
+            indistinguishable from a genuine nought, which is this platform's cardinal rule
+            inverted on the one rendering that exists so a non-visual reader gets the figures.
+        -->
         <table class="sr-only">
             <caption>{{ label }}</caption>
             <thead>
-                <tr><th scope="col">Date</th><th scope="col">Value</th></tr>
+                <tr>
+                    <th scope="col">{{ t('chart.table.period') }}</th>
+                    <th scope="col">{{ t('chart.table.value') }}</th>
+                </tr>
             </thead>
             <tbody>
                 <tr v-for="(point, index) in points" :key="point.bucket">
                     <th scope="row">{{ labels[index] }}</th>
-                    <td>{{ figure(point.value, currency) }}</td>
+                    <td>{{ cell(point.value) }}</td>
                 </tr>
             </tbody>
         </table>

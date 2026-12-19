@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
+use App\Domain\Analytics\KpiDefinitions;
 use App\Domain\Intelligence\MetricRegistry;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
@@ -53,5 +54,38 @@ final class ScreenFixtureDriftTest extends TestCase
         self::assertSame($live, $fixture['data']);
 
         self::assertSame(count($liveIds), $fixture['meta']['total'] ?? null);
+    }
+
+    /**
+     * The captured KPI dictionary is the dictionary the service publishes.
+     *
+     * The same guarantee for the other captured catalogue, and it was missing. `definitions.json`
+     * is the recorded response of `/kpis/definitions`, and nothing kept it in step with
+     * `KpiDefinitions`: four entries had been renamed in the source — `Cost of sales` to `Cost of
+     * sales (books)` and three like it — and the fixture still carried the old names, so every
+     * photographed card showed a title the application had stopped using. The web suite reads this
+     * file to check that every key a card asks about resolves to a published derivation, so a
+     * fixture that lags the dictionary also answers that question wrongly in both directions.
+     */
+    #[Test]
+    public function the_captured_kpi_dictionary_is_the_dictionary_the_service_publishes(): void
+    {
+        $path = __DIR__.'/../../../tools/screens/fixtures/definitions.json';
+
+        self::assertFileExists($path);
+
+        /** @var array{data: array<string, array<string, mixed>>, meta: array<string, mixed>} $fixture */
+        $fixture = json_decode((string) file_get_contents($path), true, 512, JSON_THROW_ON_ERROR);
+
+        $live = KpiDefinitions::all();
+
+        self::assertSame(
+            array_keys($live),
+            array_keys($fixture['data']),
+            'The captured dictionary holds different figures, in a different order, from KpiDefinitions.',
+        );
+
+        self::assertSame($live, $fixture['data']);
+        self::assertSame(count($live), $fixture['meta']['count'] ?? null);
     }
 }

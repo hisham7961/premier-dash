@@ -475,8 +475,8 @@ onMounted(() => {
     cursor: pointer;
 }
 .toggle--on {
-    border-color: var(--brand-600);
-    color: var(--brand-600);
+    border-color: var(--brand-ink);
+    color: var(--brand-ink);
     background: var(--brand-50);
 }
 .muted { color: var(--text-subtle); }
@@ -484,7 +484,7 @@ onMounted(() => {
 .link {
     border: 0;
     background: transparent;
-    color: var(--brand-600);
+    color: var(--brand-ink);
     font: inherit;
     font-size: 13.5px;
     font-weight: 600;

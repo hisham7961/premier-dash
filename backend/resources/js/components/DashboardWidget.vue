@@ -281,7 +281,7 @@ html[dir='rtl'] .widget__tool--next .icon { transform: rotate(180deg); }
 .widget__go {
     font-size: 12.5px;
     font-weight: 600;
-    color: var(--brand-600);
+    color: var(--brand-ink);
     text-decoration: underline;
     text-underline-offset: 3px;
 }

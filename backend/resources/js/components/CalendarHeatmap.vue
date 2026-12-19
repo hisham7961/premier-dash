@@ -342,7 +342,18 @@ onMounted(run);
                 -->
                 <ol class="heat__profile" dir="ltr">
                     <li v-for="day in weekdayProfile" :key="`p-${day.index}`" class="heat__profile-day">
-                        <span class="heat__profile-bar" :style="{ height: `${Math.round(day.height * 100)}%` }" />
+                        <!--
+                            The bar gets a track of its own. Its height is a percentage, and a
+                            percentage resolves against the parent: with the bar as a direct
+                            sibling of the two labels inside the fixed-height column, 100% asked
+                            for the whole 132px and flex-shrink cut it down to the 82px the labels
+                            left over — so every share above 62% drew the same length. The track
+                            owns exactly the space the bar may use, so the percentage means what
+                            it says.
+                        -->
+                        <span class="heat__profile-track">
+                            <span class="heat__profile-bar" :style="{ height: `${Math.round(day.height * 100)}%` }" />
+                        </span>
                         <span class="heat__profile-share num">{{ sharePercent(day.share) }}</span>
                         <span class="t-body-sm heat__profile-label">{{ day.label }}</span>
                     </li>
@@ -530,13 +541,24 @@ onMounted(run);
     height: 100%;
     flex: 1;
 }
+.heat__profile-track {
+    order: 1;
+    /* The only child of the column that may take the leftover space, so the bar's percentage
+       height is measured against the room the bar actually has. `min-height: 0` is required:
+       without it the track cannot shrink below its content and the clamp comes straight back. */
+    flex: 1 1 auto;
+    min-height: 0;
+    width: 100%;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+}
 .heat__profile-bar {
     width: 100%;
     max-width: 22px;
     min-height: 2px;
     background: var(--heat-3);
     border-radius: 3px 3px 0 0;
-    order: 1;
 }
 .heat__profile-share {
     order: 0;

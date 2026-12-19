@@ -137,7 +137,7 @@ const plainValue = computed(() => {
     place-items: center;
     font-size: 15px;
 }
-.tile__icon--brand { background: var(--brand-50); color: var(--brand-600); }
+.tile__icon--brand { background: var(--brand-50); color: var(--brand-ink); }
 .tile__icon--positive { background: var(--positive-tint); color: var(--positive-text); }
 .tile__icon--warning { background: var(--warning-tint); color: var(--warning-text); }
 .tile__icon--danger { background: var(--danger-tint); color: var(--danger-text); }

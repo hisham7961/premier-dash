@@ -192,7 +192,7 @@ async function signOut() {
     min-height: 32px;
 }
 .top__locale--active {
-    color: var(--brand-600);
+    color: var(--brand-ink);
     background: var(--brand-50);
 }
 .top__user { position: relative; }
@@ -202,7 +202,7 @@ async function signOut() {
     border-radius: 999px;
     border: 1px solid var(--border-strong);
     background: var(--brand-50);
-    color: var(--brand-600);
+    color: var(--brand-ink);
     font-weight: 700;
     font-size: 12.5px;
     cursor: pointer;

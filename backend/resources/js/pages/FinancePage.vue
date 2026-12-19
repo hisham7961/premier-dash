@@ -22,12 +22,14 @@ import ProgressBar from '../components/ProgressBar.vue';
 import StateBlock from '../components/StateBlock.vue';
 import DataTable from '../components/DataTable.vue';
 import { analytics, records } from '../api/endpoints.js';
+import StatusChip from '../components/StatusChip.vue';
 import { useResource } from '../composables/useResource.js';
 import { useFilterStore } from '../stores/filters.js';
 import { useAuthStore } from '../stores/auth.js';
 import { useTerminologyStore } from '../stores/terminology.js';
 import { useI18n } from '../i18n/index.js';
 import { formatNumber } from '../lib/format.js';
+import { ageingRow } from '../lib/ageing.js';
 
 const filters = useFilterStore();
 const auth = useAuthStore();
@@ -61,8 +63,11 @@ const slowestMeta = computed(() => slowest.data.value?.data ?? null);
 const slowestColumns = computed(() => [
     { key: 'name', label: terminology.term('customer', t('customers.name')) },
     { key: 'invoices', label: t('finance.invoices'), align: 'end', numeric: true },
-    { key: 'average_days', label: t('payment.averageDays'), align: 'end', numeric: true },
-    { key: 'worst_days', label: t('payment.worstDays'), align: 'end', numeric: true },
+    // `sentence`, because `delayText()` renders "3 days late" rather than a bare figure:
+    // lining digits and the right edge, without the left-to-right override that reorders
+    // the Arabic words around the number.
+    { key: 'average_days', label: t('payment.averageDays'), align: 'end', numeric: true, sentence: true },
+    { key: 'worst_days', label: t('payment.worstDays'), align: 'end', numeric: true, sentence: true },
     { key: 'on_time', label: t('payment.onTime'), align: 'end', numeric: true },
 ]);
 
@@ -91,11 +96,16 @@ const AGEING_ROWS = [
 ];
 
 /* Share of the total, for the bar only. The figure beside it is always the server's. */
-function share(key) {
-    const total = Number(ageing.value?.total?.value ?? 0);
-    const value = Number(ageing.value?.[key]?.value ?? 0);
-    if (!Number.isFinite(total) || total <= 0) return 0;
-    return (value / total) * 100;
+/*
+ * How one ageing band is drawn — see `lib/ageing.js`.
+ *
+ * This used to be a bare percentage, and `ProgressBar` clamps a negative one to zero: a band
+ * in credit (an unapplied credit note, an unmatched receipt) drew an empty track beside a
+ * figure like "-190.000", which reads as a broken screen rather than as money owed back to
+ * a customer.
+ */
+function bar(key) {
+    return ageingRow(ageing.value?.[key], ageing.value?.total);
 }
 
 onMounted(() => {
@@ -132,31 +142,37 @@ watch(() => filters.query, () => load(), { deep: true });
                         :percent="payload?.comparison?.net_invoiced_sales?.percent"
                         :direction="payload?.comparison?.net_invoiced_sales?.direction"
                         :favourable="payload?.comparison?.net_invoiced_sales?.favourable"
-                        icon="▤"
+                        icon="invoices"
                         accent="brand"
                         compact
                     />
-                    <MetricTile :label="t('finance.credit_notes')" :metric="payload?.revenue?.credit_notes" icon="↩" accent="warning" compact />
-                    <MetricTile :label="t('finance.ledger_revenue')" :metric="payload?.revenue?.ledger_revenue" icon="☷" accent="info" compact />
+                    <MetricTile :label="t('finance.credit_notes')" :metric="payload?.revenue?.credit_notes" icon="refund" accent="warning" compact />
+                    <MetricTile :label="t('finance.ledger_revenue')" :metric="payload?.revenue?.ledger_revenue" icon="ledger" accent="info" compact />
                 </MetricGrid>
 
-                <MetricNotes source="kpis" :metrics="['net_invoiced_sales', 'ledger_revenue']" />
+                <!-- All three tiles in the grid above, `credit_notes` included. It was the one
+                     figure on this card with nothing to say whether it is already netted out of
+                     net invoiced sales — it is, so subtracting one tile from the other
+                     double-counts the credits. `MetricNotes` drops a key the server does not
+                     describe, so this line is only half of it: see the handoff for
+                     `KpiDefinitions::credit_notes`. -->
+                <MetricNotes source="kpis" :metrics="['net_invoiced_sales', 'credit_notes', 'ledger_revenue']" />
             </section>
 
             <section>
                 <h2 class="t-h3 heading">{{ t('finance.profitability') }}</h2>
                 <MetricGrid :columns="5">
-                    <MetricTile :label="t('finance.cost_of_sales')" :metric="payload?.profitability?.cost_of_sales" icon="▽" accent="warning" inverted compact />
-                    <MetricTile :label="t('finance.gross_profit')" :metric="payload?.profitability?.gross_profit" icon="◑" accent="positive" compact />
-                    <MetricTile :label="t('finance.gross_margin_percent')" :metric="payload?.profitability?.gross_margin_percent" kind="percent" icon="%" accent="positive" />
-                    <MetricTile :label="t('finance.operating_expenses')" :metric="payload?.profitability?.operating_expenses" icon="▼" accent="danger" inverted compact />
+                    <MetricTile :label="t('finance.cost_of_sales')" :metric="payload?.profitability?.cost_of_sales" icon="purchases" accent="warning" inverted compact />
+                    <MetricTile :label="t('finance.gross_profit')" :metric="payload?.profitability?.gross_profit" icon="profit" accent="positive" compact />
+                    <MetricTile :label="t('finance.gross_margin_percent')" :metric="payload?.profitability?.gross_margin_percent" kind="percent" icon="percent" accent="positive" />
+                    <MetricTile :label="t('finance.operating_expenses')" :metric="payload?.profitability?.operating_expenses" icon="expenses" accent="danger" inverted compact />
                     <MetricTile
                         :label="t('finance.net_profit')"
                         :metric="payload?.profitability?.net_profit"
                         :percent="payload?.comparison?.net_profit?.percent"
                         :direction="payload?.comparison?.net_profit?.direction"
                         :favourable="payload?.comparison?.net_profit?.favourable"
-                        icon="◉"
+                        icon="targets"
                         accent="positive"
                         compact
                     />
@@ -168,10 +184,10 @@ watch(() => filters.query, () => load(), { deep: true });
             <section>
                 <h2 class="t-h3 heading">{{ t('finance.workingCapital') }}</h2>
                 <MetricGrid :columns="4">
-                    <MetricTile :label="t('finance.receivables')" :metric="payload?.working_capital?.receivables" icon="↗" accent="warning" compact />
-                    <MetricTile :label="t('finance.payables')" :metric="payload?.working_capital?.payables" icon="↘" accent="danger" compact />
-                    <MetricTile :label="t('finance.collections')" :metric="payload?.cash?.collections" icon="⤓" accent="info" compact />
-                    <MetricTile :label="t('finance.cash_position')" :metric="payload?.cash?.cash_position" icon="■" accent="positive" compact />
+                    <MetricTile :label="t('finance.receivables')" :metric="payload?.working_capital?.receivables" icon="receivables" accent="warning" compact />
+                    <MetricTile :label="t('finance.payables')" :metric="payload?.working_capital?.payables" icon="payables" accent="danger" compact />
+                    <MetricTile :label="t('finance.collections')" :metric="payload?.cash?.collections" icon="collections" accent="info" compact />
+                    <MetricTile :label="t('finance.cash_position')" :metric="payload?.cash?.cash_position" icon="cash" accent="positive" compact />
                 </MetricGrid>
 
                 <MetricNotes source="kpis" :metrics="['receivables', 'payables', 'collections', 'cash_position']" />
@@ -183,7 +199,24 @@ watch(() => filters.query, () => load(), { deep: true });
                         <tr v-for="row in AGEING_ROWS" :key="row.key">
                             <th scope="row" class="ageing__label">{{ t(`finance.${row.label}`) }}</th>
                             <td class="ageing__bar">
-                                <ProgressBar :percent="share(row.key)" :tone="row.tone" :height="8" :label="t(`finance.${row.label}`)" />
+                                <!--
+                                    A band in credit is marked rather than drawn: a bar has no
+                                    negative length, and an empty track beside a negative
+                                    figure reads as a fault. The marker is in the row, so it
+                                    is in the accessible name of the row too.
+                                -->
+                                <StatusChip
+                                    v-if="bar(row.key).credit"
+                                    tone="info"
+                                    :label="t('finance.ageingCredit')"
+                                />
+                                <ProgressBar
+                                    v-else-if="bar(row.key).measured"
+                                    :percent="bar(row.key).share"
+                                    :tone="row.tone"
+                                    :height="8"
+                                    :label="t(`finance.${row.label}`)"
+                                />
                             </td>
                             <td class="ageing__value num"><MoneyText :metric="ageing[row.key]" /></td>
                         </tr>
@@ -206,7 +239,7 @@ watch(() => filters.query, () => load(), { deep: true });
                     :rows="slowestRows"
                     row-key="id"
                     :loading="slowest.isLoading.value && !slowestRows.length"
-                    :error="slowest.blocked.value"
+                    :state="slowest.state.value"
                     :empty-text="t('payment.rankEmpty')"
                     :row-to="(row) => `/customers/${row.id}`"
                     @retry="slowest.load()"
@@ -234,11 +267,38 @@ watch(() => filters.query, () => load(), { deep: true });
             </UiCard>
         </template>
 
+        <!--
+            The reporting currency and the tax basis in force, as the dashboard already shows
+            them. /finance was the one page with no basis chip, and it is the page the switch
+            moves most: `FinanceMetrics::netInvoicedSales()` reads `amount_total` or
+            `amount_untaxed` from `$context->includeTax` at runtime, so an owner who set the
+            filter to "Including tax" read 1,050.000 as net invoiced sales with nothing on the
+            screen saying which basis that figure was on. (The ⓘ beneath the card still states
+            a single, basis-blind formula from `KpiDefinitions`; that is a server-side fix and
+            is in the handoff. This chip is the part the client can state truthfully.)
+        -->
+        <p v-if="meta" class="t-body-sm page__footnote">
+            <StatusChip tone="neutral" :label="meta.reporting_currency" />
+            <StatusChip
+                tone="neutral"
+                :label="meta.tax_basis === 'including_tax' ? t('filters.includingTax') : t('filters.excludingTax')"
+            />
+        </p>
+
         <DateFilterSheet :open="filterOpen" @close="filterOpen = false" />
     </PageBody>
 </template>
 
 <style scoped>
+.page__footnote {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin: 0;
+    color: var(--text-muted);
+}
+
 .heading { margin: 0 0 10px; }
 .slowest__name { font-weight: 600; }
 .slowest__late {

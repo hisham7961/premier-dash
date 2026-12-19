@@ -26,13 +26,15 @@ globalThis.document = {
     createElement: () => ({ innerHTML: '', content: { firstChild: null } }),
 };
 
-const { computed } = await import('vue');
+const { computed, createApp } = await import('vue');
 const { createPinia, setActivePinia } = await import('pinia');
 const { resolveTerm, useTerminologyStore, TERM_KEYS } = await import('./terminology.js');
 const { useFilterStore } = await import('./filters.js');
 const { useAuthStore } = await import('./auth.js');
 const { intelligence } = await import('../api/endpoints.js');
 const { setLocale } = await import('../i18n/index.js');
+const { readerScopedPlugin, forgetReaderScopedStores } = await import('./readerScoped.js');
+const { forgetMetricCatalogue } = await import('../api/metricsCatalogue.js');
 
 /**
  * A fresh Pinia, and a tab that remembers no selection.
@@ -43,7 +45,35 @@ const { setLocale } = await import('../i18n/index.js');
  */
 function freshPinia() {
     globalThis.sessionStorage.removeItem('premier.filters');
-    setActivePinia(createPinia());
+
+    /*
+     * Two module-level caches outlive a Pinia as well, and both have to go with it or a test
+     * is reading the one before it:
+     *
+     *  - `api/metricsCatalogue.js` holds one promise per company scope, shared between this
+     *    store and `useMetricDictionary` so that a cold page load asks `/analytics/metrics`
+     *    once rather than twice. Across tests that sharing is a stale answer.
+     *  - `stores/readerScoped.js` holds every store Pinia has made, so that sign-out can
+     *    clear them all without anyone having to remember a new one. Stores belonging to a
+     *    discarded Pinia must not stay in that set.
+     *
+     * And the plugin is installed here for the same reason `app.js` installs it: without it
+     * `forceSignOut()` has no stores to reset, so the sign-out assertions below would be
+     * passing against a mechanism that is not running.
+     */
+    forgetMetricCatalogue();
+    forgetReaderScopedStores();
+
+    const pinia = createPinia();
+    pinia.use(readerScopedPlugin);
+    /*
+     * A Pinia plugin does not run until the Pinia is installed into an app — `pinia.use()`
+     * queues it on `toBeInstalled` and `install()` is what moves it across. So the harness
+     * installs one, with no component in it: without this the sign-out assertions below
+     * would pass against a reset that never ran.
+     */
+    createApp({}).use(pinia);
+    setActivePinia(pinia);
 }
 
 /**
@@ -201,7 +231,7 @@ test('no input makes the resolver return an empty label', () => {
 });
 
 test('the store resolves against the locale the reader is on', () => {
-    setActivePinia(createPinia());
+    freshPinia();
     const store = useTerminologyStore();
 
     // Nothing loaded: every label is its default.
@@ -223,7 +253,7 @@ test('the store resolves against the locale the reader is on', () => {
 });
 
 test('a refused or failed catalogue leaves every default in place', async () => {
-    setActivePinia(createPinia());
+    freshPinia();
     const store = useTerminologyStore();
 
     const real = intelligence.metrics;
@@ -241,7 +271,7 @@ test('a refused or failed catalogue leaves every default in place', async () => 
 });
 
 test('the store reads the profile off the metrics response', async () => {
-    setActivePinia(createPinia());
+    freshPinia();
     const store = useTerminologyStore();
 
     const real = intelligence.metrics;
@@ -272,7 +302,7 @@ test('a label computed from the store follows the profile when it lands', async 
      * register as a dependency, a reader who opened the app would keep the default label until
      * something else happened to re-render the sidebar.
      */
-    setActivePinia(createPinia());
+    freshPinia();
     const store = useTerminologyStore();
 
     const label = computed(() => store.term('orders', 'الطلبات'));
@@ -291,7 +321,7 @@ test('a label computed from the store follows the profile when it lands', async 
 });
 
 test('a response with no profile is not a profile', async () => {
-    setActivePinia(createPinia());
+    freshPinia();
     const store = useTerminologyStore();
 
     const real = intelligence.metrics;

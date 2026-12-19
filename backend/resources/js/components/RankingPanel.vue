@@ -564,7 +564,7 @@ onMounted(() => {
     border-radius: var(--radius-sm);
     font: inherit;
     font-size: 13px;
-    color: var(--brand-600);
+    color: var(--brand-ink);
     cursor: pointer;
 }
 .trail__step:disabled {
@@ -600,6 +600,22 @@ onMounted(() => {
 .rank__row > * {
     grid-row: 1;
 }
+/*
+ * The fill grows from the reader's start, so it mirrors in Arabic — and that is a decision,
+ * not an oversight.
+ *
+ * `DESIGN_SYSTEM.md` §6 says "progress direction does not mirror", and `ProgressBar` holds
+ * to it with `direction: ltr`: a meter is a gauge, read the same way in both languages. A
+ * ranking row is not a meter. It is a row of text — rank, name, figure — and the tint behind
+ * it is the row's own length, so it begins where the row begins. Growing it from the
+ * physical left in an Arabic layout would put the block at the far end of the row from the
+ * label it belongs to.
+ *
+ * `BarList` does the same. The three were inconsistent because the rule was stated for one
+ * of the two shapes and applied to both; the document is being corrected to distinguish an
+ * inline bar-in-a-row from a progress meter rather than the code being changed to match a
+ * rule that was written about something else.
+ */
 .rank__fill {
     grid-column: 1 / 3;
     align-self: stretch;
@@ -741,7 +757,7 @@ onMounted(() => {
 
 .rank__format:hover:not(:disabled) {
     border-color: var(--brand-500);
-    color: var(--brand-600);
+    color: var(--brand-ink);
 }
 
 .rank__format:disabled {

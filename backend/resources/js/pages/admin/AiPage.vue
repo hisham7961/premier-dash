@@ -496,7 +496,8 @@ onMounted(async () => {
                 </template>
 
                 <StateBlock v-if="!providers.length" state="empty" :body="t('ai.providers.empty')" :retryable="false" />
-                <table v-else class="ai-table">
+                <div v-else class="ai-table__scroll">
+                    <table class="ai-table">
                     <thead>
                         <tr>
                             <th scope="col">{{ t('ai.providers.name') }}</th>
@@ -534,7 +535,8 @@ onMounted(async () => {
                             <td><UiButton size="sm" @click="editProvider(provider)">{{ t('app.edit') }}</UiButton></td>
                         </tr>
                     </tbody>
-                </table>
+                    </table>
+                </div>
             </UiCard>
 
             <!-- ── Models ────────────────────────────────────────────────────────────── -->
@@ -554,7 +556,8 @@ onMounted(async () => {
                 <p class="t-body-sm ai-muted">{{ t('ai.models.discoverNote') }}</p>
 
                 <StateBlock v-if="!models.length" state="empty" :body="t('ai.models.empty')" :retryable="false" />
-                <table v-else class="ai-table">
+                <div v-else class="ai-table__scroll">
+                    <table class="ai-table">
                     <thead>
                         <tr>
                             <th scope="col">{{ t('ai.models.gatewayName') }}</th>
@@ -618,7 +621,8 @@ onMounted(async () => {
                             </td>
                         </tr>
                     </tbody>
-                </table>
+                    </table>
+                </div>
             </UiCard>
 
             <!-- ── Routing ───────────────────────────────────────────────────────────── -->
@@ -630,7 +634,8 @@ onMounted(async () => {
                 <p class="t-body-sm ai-muted">{{ t('ai.profiles.orderHint') }}</p>
 
                 <StateBlock v-if="!profiles.length" state="empty" :body="t('ai.profiles.empty')" :retryable="false" />
-                <table v-else class="ai-table">
+                <div v-else class="ai-table__scroll">
+                    <table class="ai-table">
                     <thead>
                         <tr>
                             <th scope="col">{{ t('ai.providers.name') }}</th>
@@ -656,7 +661,8 @@ onMounted(async () => {
                             <td><UiButton size="sm" @click="editProfile(profile)">{{ t('app.edit') }}</UiButton></td>
                         </tr>
                     </tbody>
-                </table>
+                    </table>
+                </div>
             </UiCard>
 
             <!-- ── Spending ──────────────────────────────────────────────────────────── -->
@@ -1005,13 +1011,39 @@ onMounted(async () => {
     margin: 0;
 }
 
+.ai-table__scroll {
+    /* A grid or flex item will not go below its content's min-content width without this,
+       and the content here is a table that is wider than a phone. */
+    min-width: 0;
+    max-width: 100%;
+    /*
+     * And `position: relative`, which is not decoration. An absolutely positioned descendant
+     * is clipped by a scroll container only when that container is its containing block, and
+     * these tables carry `.sr-only` labels, which are `position: absolute`. Without this they
+     * sat at their static position inside the scrolled table, escaped the scroller, and
+     * stretched `documentElement.scrollWidth` to 908 px on a 390 px phone — the whole page
+     * sliding sideways because of three one-pixel spans nobody can see.
+     */
+    position: relative;
+}
+
 @media (max-width: 640px) {
     .ai-form__pair {
         grid-template-columns: 1fr;
     }
 
-    .ai-table {
-        display: block;
+    /*
+     * The scroll belongs to a wrapper, not to the table.
+     *
+     * `display: block; overflow-x: auto` on the `<table>` itself does not contain it: a block
+     * box with `overflow: auto` still takes its min-content width from its contents, and a
+     * table's min-content width is the sum of its columns' minimums. So each of these three
+     * tables sized the document and /admin/ai scrolled sideways as a whole page at 375 px and
+     * 390 px, against the repository's own rule that no page does between 375 and 1280. It
+     * also cost the table its semantics: `display: block` on a `<table>` drops the table role
+     * in several screen readers, so the three admin tables stopped being tables.
+     */
+    .ai-table__scroll {
         overflow-x: auto;
     }
 }

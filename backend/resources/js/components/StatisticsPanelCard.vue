@@ -13,6 +13,7 @@ import { intelligence } from '../api/endpoints.js';
 import { useResource } from '../composables/useResource.js';
 import { useFilterStore } from '../stores/filters.js';
 import { useI18n } from '../i18n/index.js';
+import { isAdditive } from '../lib/series.js';
 
 const props = defineProps({
     panel: { type: Object, required: true },
@@ -59,9 +60,24 @@ const views = computed(() => {
         options.push({ value: 'bar', label: t('explorer.view.bar') });
     } else if (rows > 1) {
         options.push({ value: 'bar', label: t('explorer.view.bar') });
-        if (rows <= 3) options.push({ value: 'donut', label: t('explorer.view.donut') });
+        /*
+         * A ring, only where the figure adds up. The row count was the whole test before:
+         * three margin percentages were offered as a donut and drawn as three parts of a
+         * circle, asserting shares of a total that does not exist. `isAdditive()` reads the
+         * registry's `totals_by_sum`, which is what decides this everywhere else.
+         */
+        if (rows <= 3 && donutIsHonest.value) {
+            options.push({ value: 'donut', label: t('explorer.view.donut') });
+        }
     }
     return options;
+});
+
+/** Whether this panel's single measure is one a ring may divide. */
+const donutIsHonest = computed(() => {
+    const definitions = meta.value?.definitions ?? [];
+
+    return definitions.length === 1 && isAdditive(definitions[0]);
 });
 
 function onSort(event) {
@@ -109,7 +125,7 @@ watch(views, (options) => {
             :sort="sort"
             :direction="direction"
             :loading="state === 'loading'"
-            :error="blocked"
+            :state="state"
             @sort="onSort"
             @retry="load"
         />
@@ -153,7 +169,7 @@ watch(views, (options) => {
     font: inherit;
     font-size: 12.5px;
     font-weight: 600;
-    color: var(--brand-600);
+    color: var(--brand-ink);
     cursor: pointer;
 }
 </style>

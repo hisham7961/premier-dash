@@ -11,6 +11,7 @@ import StatusChip from './StatusChip.vue';
 import { formatPercent, decimalSign } from '../lib/money.js';
 import { isAvailable, unavailableText } from '../lib/metric.js';
 import { useI18n } from '../i18n/index.js';
+import { isolateFigures } from './figureText.js';
 
 const props = defineProps({
     target: { type: Object, default: null },
@@ -83,7 +84,7 @@ const periodLabel = computed(() => {
                 <StatusChip v-if="hasProgress" :tone="tone" :label="formatPercent(percent, { locale })" />
                 <span v-else class="t-body-sm target__unmeasured">{{ whyNoProgress }}</span>
                 <span v-if="paceText" class="t-body-sm target__pace">{{ paceText }}</span>
-                <span v-if="periodLabel" class="t-body-sm target__period num">{{ periodLabel }}</span>
+                <span v-if="periodLabel" class="t-body-sm target__period figures">{{ isolateFigures(periodLabel) }}</span>
             </div>
         </div>
 
@@ -139,7 +140,7 @@ const periodLabel = computed(() => {
 .link {
     border: 0;
     background: transparent;
-    color: var(--brand-600);
+    color: var(--brand-ink);
     font: inherit;
     font-size: 13.5px;
     font-weight: 600;

@@ -7,6 +7,7 @@ import UiButton from './UiButton.vue';
 import UiSelect from './UiSelect.vue';
 import { formatNumber } from '../lib/format.js';
 import { useI18n } from '../i18n/index.js';
+import { isolateFigures } from './figureText.js';
 
 const props = defineProps({
     meta: { type: Object, default: null },
@@ -34,8 +35,11 @@ const options = computed(() => {
 
 <template>
     <div v-if="meta" class="pager">
-        <p class="t-body-sm pager__count num">
-            {{ t('table.total', { n: formatNumber(total, { locale }) }) }}
+        <!-- `.figures`, not `.num`: this is a sentence. `.num` forces the run left to
+             right, which turned "1,179 في المجموع" into "المجموع في 1,179". The figure
+             inside it is isolated on its own. -->
+        <p class="t-body-sm pager__count figures">
+            {{ isolateFigures(t('table.total', { n: formatNumber(total, { locale }) })) }}
         </p>
 
         <div class="pager__controls">
@@ -51,7 +55,7 @@ const options = computed(() => {
             <UiButton size="sm" variant="secondary" :disabled="page <= 1" @click="$emit('page', page - 1)">
                 {{ t('table.previous') }}
             </UiButton>
-            <span class="t-body-sm pager__page num">{{ t('table.page', { page, pages: lastPage }) }}</span>
+            <span class="t-body-sm pager__page figures">{{ isolateFigures(t('table.page', { page, pages: lastPage })) }}</span>
             <UiButton size="sm" variant="secondary" :disabled="page >= lastPage" @click="$emit('page', page + 1)">
                 {{ t('table.next') }}
             </UiButton>

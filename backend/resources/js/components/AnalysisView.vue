@@ -42,7 +42,20 @@ const props = defineProps({
     chartHeight: { type: Number, default: 260 },
 });
 
-const emit = defineEmits(['sort', 'retry', 'drill']);
+/*
+ * `drill` is gone, and it is worth saying why rather than leaving a gap.
+ *
+ * It was declared, emitted from a button rendered on every grouped row label, and bound
+ * by none of the four screens that mount this component — the Explorer, the Statistics
+ * Centre, the Reports Centre and a dashboard widget. So every one of those rows drew a
+ * dash-underlined label with a hover colour, and clicking it did nothing at all: an
+ * affordance the reader is offered and the product does not honour, which is worse than
+ * the invisible kind of dead event. `RankingPanel` has a drilldown that works and is
+ * where that behaviour lives today.
+ *
+ * Reinstating one here means adding the handler and the affordance in the same change.
+ */
+const emit = defineEmits(['sort', 'retry']);
 
 const { t, locale } = useI18n();
 
@@ -238,15 +251,7 @@ function onSort(event) {
                 @sort="onSort"
             >
                 <template #cell-__label="{ row }">
-                    <button
-                        v-if="row.__keys && row.id !== '__totals'"
-                        type="button"
-                        class="drill"
-                        @click="emit('drill', { keys: row.__keys, label: row.__label })"
-                    >
-                        <bdi>{{ row.__label }}</bdi>
-                    </button>
-                    <bdi v-else>{{ row.__label }}</bdi>
+                    <bdi>{{ row.__label }}</bdi>
                 </template>
 
                 <template v-for="column in columns.slice(1)" #[`cell-${column.key}`]="{ row }" :key="column.key">
@@ -320,19 +325,6 @@ function onSort(event) {
     font-size: 12.5px;
     font-variant-numeric: normal;
     direction: inherit;
-}
-.drill {
-    border: 0;
-    background: transparent;
-    padding: 0;
-    font: inherit;
-    color: var(--text);
-    cursor: pointer;
-    text-align: start;
-    border-bottom: 1px dashed var(--border-strong, var(--border));
-}
-.drill:hover {
-    color: var(--brand-600);
 }
 .analysis__note {
     margin: 0;

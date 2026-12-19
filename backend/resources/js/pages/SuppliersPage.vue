@@ -104,7 +104,7 @@ watch(() => filters.query, () => load(), { deep: true });
                 :sort="meta?.sort"
                 :direction="meta?.direction"
                 :loading="state === 'loading' && !rows.length"
-                :error="blocked"
+                :state="state"
                 :empty-text="t('suppliers.empty')"
                 :row-to="(row) => `/suppliers/${row.id}`"
                 @sort="onSort"

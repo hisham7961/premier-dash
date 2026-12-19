@@ -53,12 +53,16 @@ defineProps({
     opacity: 0.55;
     cursor: not-allowed;
 }
+/* The solid variants read the fill tokens, which are measured against the white label in
+   `contrast.test.mjs`. `--brand-600` is 6.29:1 under white in the light theme and 4.47:1 in
+   the dark one, where the ramp brightens, and `--brand-500` as the hover step is 4.47:1 light
+   and 2.6:1 dark — a hover state is read, so it is measured. These two do not flip. */
 .btn--primary {
-    background: var(--brand-600);
+    background: var(--brand-fill);
     color: var(--text-on-brand);
 }
 .btn--primary:hover:not(:disabled) {
-    background: var(--brand-500);
+    background: var(--brand-fill-hover);
 }
 .btn--secondary {
     background: var(--surface);
@@ -76,12 +80,17 @@ defineProps({
     background: var(--surface-sunken);
     color: var(--text);
 }
+/* `--danger` under white is 3.76:1 — the least readable label in the product, on 'Stop' and
+   'Sign out of every device', the two actions that cannot be undone. `--danger-fill` is
+   5.75:1. The hover step is a named darker fill rather than `brightness(1.08)`, which
+   lightened the fill and so lowered the contrast under the label the moment it was hovered —
+   and which no guard can measure. */
 .btn--danger {
-    background: var(--danger);
+    background: var(--danger-fill);
     color: var(--text-on-brand);
 }
 .btn--danger:hover:not(:disabled) {
-    filter: brightness(1.08);
+    background: var(--danger-fill-hover);
 }
 .btn__spinner {
     width: 14px;

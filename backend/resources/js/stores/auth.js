@@ -11,9 +11,18 @@ import { auth as authApi } from '../api/endpoints.js';
 import { setToken, getToken, setUnauthenticatedHandler, tokenExpiresAt } from '../api/client.js';
 import { setLocale } from '../i18n/index.js';
 import { remainingMs } from '../lib/session.js';
-import { useTerminologyStore } from './terminology.js';
+import { resetReaderScopedStores } from './readerScoped.js';
+import { useFilterStore } from './filters.js';
 
 export const useAuthStore = defineStore('auth', {
+    /*
+     * The one store sign-out must not reset generically: `forceSignOut()` has just written
+     * `status`, `endedReason` and `endsAt` deliberately, and `$reset()` would wipe the reason
+     * the login screen is about to show. It manages its own lifecycle; everything else is
+     * cleared for it by `resetReaderScopedStores()`.
+     */
+    readerScoped: false,
+
     state: () => ({
         user: null,
         demoMode: Boolean(window.__PREMIER__?.demoMode),
@@ -83,6 +92,7 @@ export const useAuthStore = defineStore('auth', {
             this.serverTime = payload.server_time;
             this.status = 'authenticated';
             if (this.user?.preferences?.locale) setLocale(this.user.preferences.locale);
+            this.confineSelection();
             return this.user;
         },
 
@@ -121,6 +131,22 @@ export const useAuthStore = defineStore('auth', {
             this.endedReason = null;
             this.now = Date.now();
             if (this.user?.preferences?.locale) setLocale(this.user.preferences.locale);
+            this.confineSelection();
+        },
+
+        /*
+         * The grant has just arrived; narrow the saved selection to it.
+         *
+         * `filters.restore()` reads the company selection out of `sessionStorage` before any
+         * of this, and validated only the two fields that would make a request fail. A
+         * company id is the field that carries authority: the server refuses a scope outside
+         * the grant rather than serving it, so nothing leaks — but the hero named a company
+         * this reader was never granted, and the only control that could clear it writes it
+         * back. `CompanyContext` already defines the intersection on the server; this is the
+         * same rule, applied the moment the client learns what the grant is.
+         */
+        confineSelection() {
+            useFilterStore().confineToGranted(this.companies);
         },
 
         /**
@@ -160,12 +186,14 @@ export const useAuthStore = defineStore('auth', {
              *
              * `TopBar` signs out with `router.push('/login')` — SPA navigation, no page
              * reload — so nothing else in this tab resets Pinia between one reader and the
-             * next. The terminology store holds what kind of business the last reader's
-             * company is, and its `load()` short-circuits while it reads `ready`, so without
-             * this the next person signing in on the same tab would be shown the previous
-             * one's business words and would never re-fetch their own.
+             * next. This line used to name one store by hand, `useTerminologyStore().reset()`,
+             * which meant a store written afterwards opted out of the promise above by
+             * existing: `ui.askSubject` kept the last reader's invoice number and customer
+             * name as the assistant panel's heading, and `filters` kept their period, currency
+             * and company selection for the next reader's first screens. `readerScoped.js`
+             * resets every store Pinia has made, plus the caches that are not in Pinia at all.
              */
-            useTerminologyStore().reset();
+            resetReaderScopedStores();
         },
     },
 });

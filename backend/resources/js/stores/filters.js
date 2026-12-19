@@ -280,6 +280,41 @@ export const useFilterStore = defineStore('filters', {
             this.persist();
         },
 
+        /*
+         * Drop a company id the reader may not see.
+         *
+         * `restore()` validated the two fields that would make a request fail — the range and
+         * the tax presentation — and not the one that carries authority. A selection saved by
+         * the previous reader on this tab therefore came back for the next one, who could not
+         * clear it through the interface because the only control writes it back; and the hero
+         * named a company they had never been granted. The server refuses the scope rather
+         * than serving it, so this is a wrong question rather than a wrong answer — but
+         * `CompanyContext` already defines the intersection, and this mirrors it.
+         *
+         * An empty result is an empty selection, which means "every company I may see" here,
+         * exactly as it does on the server.
+         */
+        confineToGranted(companies) {
+            const granted = (companies ?? []).map((company) => company.id);
+            if (granted.length === 0) return;
+
+            const kept = this.companies.filter((id) => granted.includes(id));
+            if (kept.length === this.companies.length) return;
+
+            this.companies = kept;
+            this.persist();
+        },
+
+        /*
+         * Back to the state a reader who has never signed in would see. `$reset()` alone is
+         * not enough: this store's `state()` reads `sessionStorage`, so Pinia's own reset
+         * would hand the next reader the previous one's selection straight back.
+         */
+        reset() {
+            sessionStorage.removeItem(STORAGE_KEY);
+            this.$reset();
+        },
+
         persist() {
             sessionStorage.setItem(
                 STORAGE_KEY,

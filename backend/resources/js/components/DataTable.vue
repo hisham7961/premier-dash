@@ -7,7 +7,15 @@
  * emits the field and lets the page re-query.
  *
  * Columns are declared by the page as
- *   { key, label, sortable, align, width, mono, numeric, prose }
+ *   { key, label, sortable, align, width, mono, numeric, sentence, prose }
+ *
+ * `numeric` says a column holds figures: it right-aligns, stops the cell wrapping, and
+ * gives it lining digits through `.num`. `.num` also forces the run left to right, which is
+ * right for a bare figure and wrong for a sentence with one in it — /finance's "average days
+ * late" column renders "3 days late" through `delayText()`, and under `.num` an Arabic
+ * reader got the words in the wrong order with the figure at the wrong end. A numeric column
+ * whose cells are sentences declares `sentence: true` and takes the digits without the
+ * direction.
  * and the row cell is rendered by a named slot `cell-<key>` when the page needs more than
  * plain text.
  */
@@ -22,6 +30,23 @@ const props = defineProps({
     sort: { type: String, default: null },
     direction: { type: String, default: 'desc' },
     loading: { type: Boolean, default: false },
+    /*
+     * Which refusal, not whether there was one.
+     *
+     * `useResource` already tells three states apart — `forbidden` for a 403, `offline` for a
+     * request that never reached the server, `error` for everything else — and this component
+     * funnelled all three through `error: Boolean` and rendered the most generic of them. A
+     * reader whose connection dropped on a list screen was told the system had gone wrong and
+     * offered a Try again that could not work; a reader arriving at a screen their role does
+     * not cover was told to report a bug rather than to ask for a permission. /finance,
+     * /sales and /admin/thresholds already passed the state through to `StateBlock` on their
+     * own panels, so the right behaviour was visible one component away the whole time.
+     */
+    state: { type: String, default: null }, // ready | loading | empty | error | forbidden | offline
+    /**
+     * @deprecated Pass `state`. Kept for one release so a caller outside this repository does
+     *   not break; it renders the generic error, which is what it always did.
+     */
     error: { type: Boolean, default: false },
     emptyText: { type: String, default: null },
     rowTo: { type: Function, default: null },
@@ -56,6 +81,17 @@ function onSort(column) {
     emit('sort', { sort: column.key, direction: props.sort === column.key ? nextDirection : column.defaultDirection ?? 'desc' });
 }
 
+/**
+ * The refusal to render, or null when there is nothing to refuse.
+ *
+ * `state` wins where a page passes it; `error` is the old boolean and means the generic one.
+ */
+const refusal = computed(() => {
+    if (['forbidden', 'offline', 'error'].includes(props.state)) return props.state;
+
+    return props.error ? 'error' : null;
+});
+
 function ariaSort(column) {
     if (!column.sortable) return undefined;
     if (props.sort !== column.key) return 'none';
@@ -66,7 +102,10 @@ function ariaSort(column) {
 <template>
     <div class="table-wrap">
         <StateBlock v-if="loading" state="loading" :rows="6" />
-        <StateBlock v-else-if="error" state="error" @retry="$emit('retry')" />
+        <!-- `:retryable` follows the state: there is nothing to try again for a permission
+             the reader has not been granted, and offering it is how a refusal reads as a
+             fault. `StateBlock` already withholds the button for `forbidden`; this says so. -->
+        <StateBlock v-else-if="refusal" :state="refusal" @retry="$emit('retry')" />
         <StateBlock v-else-if="!rows.length" state="empty" :body="emptyText ?? t('table.noResults')" :retryable="false" />
 
         <table v-else class="table">
@@ -112,7 +151,8 @@ function ariaSort(column) {
                             `align-${column.align ?? 'start'}`,
                             {
                                 mono: column.mono,
-                                num: column.numeric,
+                                num: column.numeric && !column.sentence,
+                                figures: column.numeric && column.sentence,
                                 'td--nowrap': column.nowrap || column.numeric,
                                 'td--prose': column.prose,
                                 'td--primary': column.key === primaryKey,
@@ -136,7 +176,8 @@ function ariaSort(column) {
                             `align-${column.align ?? 'start'}`,
                             {
                                 mono: column.mono,
-                                num: column.numeric,
+                                num: column.numeric && !column.sentence,
+                                figures: column.numeric && column.sentence,
                                 'td--nowrap': column.nowrap || column.numeric,
                                 'td--primary': index === 0 && totalsLabel,
                             },
@@ -269,7 +310,7 @@ html[dir='rtl'] .table td.num { text-align: left; }
 }
 .th__arrow {
     font-size: 11px;
-    color: var(--brand-600);
+    color: var(--brand-ink);
 }
 
 /*

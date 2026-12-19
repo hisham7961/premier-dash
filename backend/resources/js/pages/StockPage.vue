@@ -197,7 +197,7 @@ onMounted(() => {
                 :sort="meta?.sort"
                 :direction="meta?.direction"
                 :loading="state === 'loading' && !rows.length"
-                :error="blocked"
+                :state="state"
                 :empty-text="t('stock.empty')"
                 @sort="setSort"
                 @retry="load"

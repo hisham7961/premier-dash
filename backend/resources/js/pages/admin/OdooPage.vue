@@ -31,6 +31,7 @@ import { useUiStore } from '../../stores/ui.js';
 import { useI18n } from '../../i18n/index.js';
 import { formatDate } from '../../lib/format.js';
 import { ApiError } from '../../api/client.js';
+import { isolateFigures } from '../../components/figureText.js';
 
 const ui = useUiStore();
 const { t, tn, locale } = useI18n();
@@ -241,8 +242,8 @@ onMounted(async () => {
                             :label="t('admin.odoo.keyInstalled', { last4: key.last_four })"
                         />
                         <StatusChip v-else tone="warning" :label="t('admin.odoo.keyMissing')" />
-                        <p v-if="key?.installed && key.expires_at" class="t-body-sm muted num">
-                            {{ tn('admin.odoo.keyExpires', key.days_remaining, { date: formatDate(key.expires_at, locale), days: key.days_remaining }) }}
+                        <p v-if="key?.installed && key.expires_at" class="t-body-sm muted figures">
+                            {{ isolateFigures(tn('admin.odoo.keyExpires', key.days_remaining, { date: formatDate(key.expires_at, locale), days: key.days_remaining })) }}
                         </p>
                     </div>
 

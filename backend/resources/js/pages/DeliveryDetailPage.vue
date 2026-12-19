@@ -195,7 +195,7 @@ onMounted(load);
     margin-bottom: 3px;
 }
 .facts dd { margin: 0; font-size: 15px; }
-.facts__link { color: var(--brand-600); font-weight: 600; text-decoration: none; }
+.facts__link { color: var(--brand-ink); font-weight: 600; text-decoration: none; }
 .sku {
     display: block;
     color: var(--text-muted);

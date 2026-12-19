@@ -31,6 +31,12 @@ const width = computed(() => progressWidth(props.percent));
 </template>
 
 <style scoped>
+/*
+ * `direction: ltr` on purpose: a meter does not mirror. `DESIGN_SYSTEM.md` §6 puts progress
+ * direction with the logos, the charts and the numerals, and this is the component the
+ * sentence is about. The inline bars behind a ranking row — `RankingPanel`, `BarList` — are
+ * a different shape and do mirror; the note in `RankingPanel` says why.
+ */
 .bar {
     width: 100%;
     background: var(--surface-sunken);

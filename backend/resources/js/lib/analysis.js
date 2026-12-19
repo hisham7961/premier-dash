@@ -151,13 +151,47 @@ export function totalIsASum(definition) {
  * @returns {string[]} the labels of the figures that stay net
  */
 export function figuresThatStayNet(chosen, tax, locale) {
-    if (tax === 'excluding' || !Array.isArray(chosen)) {
-        return [];
-    }
+    return figuresOnAnotherBasis(chosen, tax, locale).staysNet;
+}
 
-    return chosen
-        .filter((metric) => metric && metric.responds_to_tax_switch !== true && metric.tax_basis === 'net')
-        .map((metric) => metricLabel(metric, locale));
+/**
+ * The figures in an answer whose tax basis is not the one the answer is presented on.
+ *
+ * The three disclosures in this product all tested for ONE VALUE of the presentation — "if
+ * the reader asked for gross, name the figures that stayed net" — and returned nothing on
+ * the net reading. Disagreement is symmetrical, and the net reading is the default: a figure
+ * recorded only gross, such as the invoiced total a collected share is measured against,
+ * sits beside net ones on the default reading and was never disclosed in any presentation.
+ * An owner reading `invoiced_over_time` divides the settled amount by the invoiced total
+ * printed next to it, gets a percentage that does not match the collected-share column, and
+ * nothing on the screen says the denominator was tax-inclusive.
+ *
+ * So the question is not "did the reader ask for gross" but "do these figures share a basis".
+ *
+ * A figure that responds to the switch is never named: it is on whichever basis was asked
+ * for, by construction. A figure tax never enters — stock at cost, a count — is never named
+ * either: naming it would imply it has a reading it does not have.
+ *
+ * @param {Array} chosen metric definitions, as the catalogue returns them
+ * @param {string} tax the presentation in force: excluding, including, tax_only or breakdown
+ * @param {string} locale
+ * @returns {{staysNet: string[], staysGross: string[]}} labels, by the side they are on
+ */
+export function figuresOnAnotherBasis(chosen, tax, locale) {
+    if (!Array.isArray(chosen)) return { staysNet: [], staysGross: [] };
+
+    // Only `excluding` presents the net figure; the other three all move revenue off it.
+    const presentedNet = tax === 'excluding';
+
+    const fixed = chosen.filter((metric) => metric && metric.responds_to_tax_switch !== true);
+    const label = (metric) => metricLabel(metric, locale);
+
+    return {
+        // Named only where the answer is presented gross: on the net reading they agree.
+        staysNet: presentedNet ? [] : fixed.filter((m) => m.tax_basis === 'net').map(label),
+        // And the mirror, which nothing used to say: named only on the net reading.
+        staysGross: presentedNet ? fixed.filter((m) => m.tax_basis === 'gross').map(label) : [],
+    };
 }
 
 /**

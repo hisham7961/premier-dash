@@ -161,7 +161,7 @@ onMounted(load);
                 :columns="columns"
                 :rows="rows"
                 :loading="state === 'loading' && !rows.length"
-                :error="blocked"
+                :state="state"
                 :empty-text="t('targets.empty')"
                 @retry="load"
             >
@@ -244,7 +244,7 @@ onMounted(load);
 .link {
     border: 0;
     background: transparent;
-    color: var(--brand-600);
+    color: var(--brand-ink);
     font: inherit;
     font-size: 13.5px;
     font-weight: 600;

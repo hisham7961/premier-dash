@@ -1,11 +1,19 @@
 [
   [
     "login",
-    "/login"
+    "/login",
+    {
+      "signedOut": true
+    }
   ],
   [
     "password",
-    "/password"
+    "/password",
+    {
+      "fixtures": {
+        "**/api/v1/auth/me": "me-must-change-password.json"
+      }
+    }
   ],
   [
     "dashboard",

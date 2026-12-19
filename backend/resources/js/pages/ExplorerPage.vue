@@ -27,7 +27,8 @@ import UiModal from '../components/UiModal.vue';
 import { intelligence, savedAnalyses } from '../api/endpoints.js';
 import { useResource } from '../composables/useResource.js';
 import { useFilterStore, TAX_PRESENTATIONS } from '../stores/filters.js';
-import { figuresThatStayNet, metricLabel } from '../lib/analysis.js';
+import { figuresOnAnotherBasis, metricLabel } from '../lib/analysis.js';
+import { isAdditive } from '../lib/series.js';
 import { useUiStore } from '../stores/ui.js';
 import { useI18n } from '../i18n/index.js';
 
@@ -112,14 +113,30 @@ const grainBlocked = computed(() =>
  * switch says, so a table can hold a gross revenue beside a net average and look consistent.
  * The switch's own field is where a reader is thinking about tax, so it is where this belongs.
  */
-const netDespiteSwitch = computed(() => {
-    const stayed = figuresThatStayNet(
+const mixedBasis = computed(() =>
+    figuresOnAnotherBasis(
         question.metrics.map((id) => metrics.value.find((m) => m.id === id)),
         filters.tax,
         locale.value,
-    );
+    ));
 
-    return stayed.length ? stayed.join(locale.value === 'ar' ? '، ' : ', ') : '';
+const join = (labels) => labels.join(locale.value === 'ar' ? '، ' : ', ');
+
+/*
+ * The sentence under the tax switch, from whichever side disagrees.
+ *
+ * It used to be one-directional: it named the figures that stayed net under a gross reading
+ * and said nothing at all on the net reading, which is the default. A figure recorded only
+ * gross — the tax-inclusive invoiced total a collected share is measured against — therefore
+ * sat beside net ones with no disclosure in any presentation.
+ */
+const basisNote = computed(() => {
+    const { staysNet, staysGross } = mixedBasis.value;
+
+    if (staysNet.length) return t('explorer.staysNet', { metrics: join(staysNet) });
+    if (staysGross.length) return t('explorer.staysGross', { metrics: join(staysGross) });
+
+    return null;
 });
 
 const sortOptions = computed(() => [
@@ -146,6 +163,27 @@ const taxOptions = computed(() =>
     TAX_PRESENTATIONS.map((id) => ({ value: id, label: t(`taxPresentation.${id}`) })),
 );
 
+/*
+ * Whether a ring can divide this answer.
+ *
+ * A donut asserts that each slice is a share of one whole, and that only means something
+ * where the figure adds up. The picker offered it for any figure with a dimension and no
+ * grain, so an owner could draw four margin percentages as quarters of a circle, or customer
+ * counts whose slices double-count anyone who bought from two salespeople. `isAdditive()`
+ * reads the registry's own `totals_by_sum`, which is the predicate that already decides this
+ * everywhere else — the same flag `totalIsASum()` uses to decide whether a column may carry
+ * a total at all.
+ *
+ * One metric, too: a ring of two measures is two wholes.
+ */
+const donutIsHonest = computed(() => {
+    if (question.metrics.length !== 1) return false;
+
+    const only = metrics.value.find((metric) => metric.id === question.metrics[0]);
+
+    return isAdditive(only);
+});
+
 const viewOptions = computed(() => {
     const options = [{ value: 'table', label: t('explorer.view.table') }];
     if (question.grain) {
@@ -156,7 +194,8 @@ const viewOptions = computed(() => {
         options.push({ value: 'bar', label: t('explorer.view.bar') });
     } else if (question.dimensions.length) {
         options.push({ value: 'bar', label: t('explorer.view.bar') });
-        options.push({ value: 'donut', label: t('explorer.view.donut') });
+        // The bar is offered in its place for a figure that does not add up.
+        if (donutIsHonest.value) options.push({ value: 'donut', label: t('explorer.view.donut') });
     }
     return options;
 });
@@ -390,7 +429,7 @@ watch(viewOptions, (options) => {
 
                         <UiField
                             :label="t('explorer.tax')"
-                            :hint="netDespiteSwitch ? t('explorer.staysNet', { metrics: netDespiteSwitch }) : null"
+                            :hint="basisNote"
                         >
                             <UiSelect :model-value="filters.tax" :options="taxOptions" @update:model-value="filters.setTax($event)" />
                         </UiField>
@@ -559,11 +598,11 @@ watch(viewOptions, (options) => {
     cursor: pointer;
 }
 .chip:hover:not(:disabled) {
-    border-color: var(--brand-600);
+    border-color: var(--brand-ink);
 }
 .chip--on {
     background: var(--brand-600);
-    border-color: var(--brand-600);
+    border-color: var(--brand-ink);
     color: var(--text-on-brand);
 }
 .chip--off,

@@ -233,7 +233,10 @@ onMounted(sessions.load);
                             <bdi>{{ session.name }}</bdi>
                             <StatusChip v-if="session.current" tone="brand" :label="t('settings.current')" />
                         </p>
-                        <p class="t-body-sm sessions__meta num">
+                        <!-- `.datetime`, not `.num`: a formatted date is not a figure, and
+                             forcing it left to right throws the Arabic month name and the
+                             comma to the wrong ends. -->
+                        <p class="t-body-sm sessions__meta datetime">
                             {{ t('settings.created') }}: {{ formatDateTime(session.created_at, locale) }}
                             <template v-if="session.last_used_at">
                                 &middot; {{ t('settings.lastUsed') }}: {{ formatDateTime(session.last_used_at, locale) }}
@@ -272,7 +275,7 @@ onMounted(sessions.load);
     margin: 0 0 10px;
 }
 .about__link {
-    color: var(--brand-600);
+    color: var(--brand-ink);
     text-underline-offset: 3px;
 }
 .facts {

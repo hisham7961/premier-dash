@@ -36,7 +36,7 @@
 
 import { defineStore } from 'pinia';
 import { watch } from 'vue';
-import { intelligence } from '../api/endpoints.js';
+import { metricCatalogue } from '../api/metricsCatalogue.js';
 import { useFilterStore } from './filters.js';
 import { locale } from '../i18n/index.js';
 
@@ -232,8 +232,12 @@ export const useTerminologyStore = defineStore('terminology', {
             pendingScope = key;
             this.status = 'loading';
 
-            inFlight = intelligence
-                .metrics(selected.length > 0 ? { companies: selected } : undefined)
+            /*
+             * Through the shared catalogue, not straight at the endpoint. `useMetricDictionary`
+             * asks the same endpoint for a different field of the same response, and with both
+             * holding their own cache a cold page load made the request twice.
+             */
+            inFlight = metricCatalogue(selected)
                 .then((response) => {
                     if (generation !== epoch) return;
                     const described = response?.meta?.profile ?? null;

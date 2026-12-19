@@ -29,6 +29,7 @@ import DataTable from '../components/DataTable.vue';
 import UiCard from '../components/UiCard.vue';
 import { subscriptions as api } from '../api/endpoints.js';
 import { useResource } from '../composables/useResource.js';
+import { billingPeriodRow, coverageRow } from '../lib/subscriptionCoverage.js';
 
 const WaterfallChart = defineAsyncComponent(() => import('../components/WaterfallChart.vue'));
 const TrendChart = defineAsyncComponent(() => import('../components/TrendChart.vue'));
@@ -90,6 +91,19 @@ const cover = computed(() => coverage.data.value?.data ?? null);
 const forRange = computed(() => cover.value?.for_range ?? null);
 
 /** Each coverage state gets a word and a tone, never a colour alone. */
+/*
+ * The two Coverage-tab cards read the payload through `lib/subscriptionCoverage.js` rather
+ * than off the objects directly. The card used to read `connection_name`, `observed_from`,
+ * `days_observed` and `gap_days`, none of which this endpoint sends: an untitled card
+ * reporting zero days observed and zero days missing over a record holding two and eight.
+ * An undefined property is silent in a template, so the mapping is a function now, and
+ * `pages/subscriptionCoverageRows.test.mjs` runs it against the captured response.
+ */
+const coverageRows = computed(() => (cover.value?.connections ?? []).map(coverageRow));
+const billingPeriods = computed(() =>
+    (coverage.data.value?.meta?.periods ?? []).map((period) => billingPeriodRow(period, locale.value)),
+);
+
 const COVER_TONE = {
     covered: 'positive',
     partial: 'warning',
@@ -533,9 +547,9 @@ watch(() => filters.analyticsQuery, reload, { deep: true });
             <StateBlock v-if="coverage.state.value !== 'ready'" :state="coverage.state.value" :rows="3" @retry="coverage.load()" />
             <template v-else>
                 <UiCard
-                    v-for="connection in cover?.connections ?? []"
-                    :key="connection.connection_id"
-                    :title="connection.connection_name"
+                    v-for="connection in coverageRows"
+                    :key="connection.id"
+                    :title="connection.name ?? t('subscriptions.unnamedConnection')"
                     padded
                 >
                     <div class="cover__head">
@@ -545,29 +559,43 @@ watch(() => filters.analyticsQuery, reload, { deep: true });
                         />
                         <span v-if="connection.shape" class="muted" dir="ltr">{{ connection.shape }}</span>
                     </div>
+                    <!-- An unmeasured count prints the em dash, never a nought: a connection with
+                         no observation record has not observed nothing, it has observed nowhere. -->
                     <dl class="rates">
                         <div class="rates__pair">
                             <dt>{{ t('subscriptions.observedFrom') }}</dt>
-                            <dd dir="ltr">{{ connection.observed_from ?? '—' }}</dd>
+                            <dd dir="ltr">{{ connection.observedFrom ?? '—' }}</dd>
                         </div>
                         <div class="rates__pair">
                             <dt>{{ t('subscriptions.daysObservedLabel') }}</dt>
-                            <dd dir="ltr">{{ connection.days_observed ?? 0 }}</dd>
+                            <dd dir="ltr">{{ connection.daysObserved ?? '—' }}</dd>
                         </div>
                         <div class="rates__pair">
                             <dt>{{ t('subscriptions.gapLabel') }}</dt>
-                            <dd dir="ltr">{{ connection.gap_days ?? 0 }}</dd>
+                            <dd dir="ltr">{{ connection.gapDays ?? '—' }}</dd>
                         </div>
                     </dl>
                 </UiCard>
 
+                <!--
+                    The billing periods a contract can recur on, which is what `meta.periods`
+                    holds: `BillingPeriod::toArray()`, with each cycle's month-equivalent and
+                    whether that equivalence is exact. This card used to read `period.range` and
+                    `period.state` — neither of which is sent — and drew four rows reading
+                    `subscriptions.coverage.undefined`, with an undefined `:key` behind them.
+                    It now says what the payload says, and the per-range coverage state the old
+                    heading reached for is the card at the top of the page, on every tab.
+                -->
                 <UiCard :title="t('subscriptions.periodsTitle')" padded>
                     <ul class="plain">
-                        <li v-for="period in coverage.data.value?.meta?.periods ?? []" :key="period.range">
-                            <strong dir="ltr">{{ period.range }}</strong>
+                        <li v-for="period in billingPeriods" :key="period.key">
+                            <strong>{{ period.label }}</strong>
+                            <span class="muted" dir="ltr">
+                                {{ t('subscriptions.monthsPerCycle', { n: period.monthsPerCycle }) }}
+                            </span>
                             <StatusChip
-                                :tone="COVER_TONE[period.state] ?? 'neutral'"
-                                :label="t(`subscriptions.coverage.${period.state}`, {}, period.state)"
+                                :tone="period.exact ? 'positive' : 'neutral'"
+                                :label="period.exact ? t('subscriptions.cycleExact') : t('subscriptions.cycleApproximate')"
                             />
                         </li>
                     </ul>

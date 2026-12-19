@@ -191,3 +191,190 @@ test('the tax settings screen is reachable: a route, a nav entry, and a label in
         assert.ok(page.includes(call), `TaxPage.vue does not call ${call}`);
     }
 });
+
+test('a weekday bar is sized against its own track, not against its labels', () => {
+    /*
+     * The seven weekday bars on /sales are drawn `height: N%`, and a percentage height
+     * resolves against the parent. The bar used to be a direct child of the fixed-height
+     * `.heat__profile-day` column, sharing it with the share label and the weekday label, so
+     * `height: 100%` asked for the whole 132px and flex-shrink cut it back to the 82px the two
+     * labels left over. Everything above 82/132 — 62.1% — therefore drew at exactly 82px:
+     * measured on /sales, shares of 23%, 17%, 16% and 15% all rendered the same length, which
+     * is the one thing this panel exists to show.
+     *
+     * The rule is structural, so it is read structurally: the bar lives inside a track that
+     * owns the leftover space, and nothing else in the column may take that space.
+     */
+    const heatmap = readFileSync(
+        new URL('../components/CalendarHeatmap.vue', import.meta.url),
+        'utf8',
+    );
+
+    const column = heatmap.slice(
+        heatmap.indexOf('class="heat__profile-day"'),
+        heatmap.indexOf('</li>', heatmap.indexOf('class="heat__profile-day"')),
+    );
+    assert.notEqual(column.length, 0, 'CalendarHeatmap.vue has no weekday column');
+    assert.match(column, /heat__profile-bar/, 'the weekday column draws no bar');
+
+    // The element that encloses the bar, reading backwards from it, must be the track.
+    const beforeBar = column.slice(0, column.indexOf('heat__profile-bar'));
+    const enclosing = [...beforeBar.matchAll(/<span class="([^"]*)"/g)].at(-1)?.[1] ?? '';
+    assert.match(
+        enclosing,
+        /heat__profile-track/,
+        'the bar is a percentage-height sibling of the two labels inside the fixed-height column',
+    );
+
+    // And the track has to be able to shrink, or the clamp comes straight back: a flex item
+    // will not go below its content's size without `min-height: 0`.
+    const scoped = heatmap.slice(heatmap.indexOf('<style scoped>'));
+    const track = scoped.slice(
+        scoped.indexOf('.heat__profile-track {'),
+        scoped.indexOf('}', scoped.indexOf('.heat__profile-track {')),
+    );
+    assert.notEqual(track.length, 0, 'there is no .heat__profile-track rule');
+    assert.match(track, /flex:\s*1 1 auto/);
+    assert.match(track, /min-height:\s*0/);
+
+    // The two labels must not grow into the space the track is measured against.
+    for (const selector of ['.heat__profile-share', '.heat__profile-label']) {
+        const declarations = scoped.slice(
+            scoped.indexOf(`${selector} {`),
+            scoped.indexOf('}', scoped.indexOf(`${selector} {`)),
+        );
+        assert.ok(
+            !/flex(-grow)?:\s*[1-9]/.test(declarations),
+            `${selector} grows, so the bar's track is not the only flexible child`,
+        );
+    }
+});
+
+test('a sentence with a figure in it is not forced left to right', () => {
+    /*
+     * `.num` carries two jobs: lining digits, and `direction: ltr; unicode-bidi: isolate`.
+     * The second is right for a bare figure — it keeps a minus sign and a per-cent sign on
+     * the correct side of their own digits — and wrong for a sentence. Applied to a
+     * translated string it laid the whole sentence out left to right: "صفحة 2 من 7" read
+     * "7 من 2 صفحة", with the words reversed and the figures at the wrong end.
+     *
+     * It was on the pager of five of the most-used tables (deliveries, invoices, orders,
+     * payments, stock), on the dashboard's "previous" line, on the target period line, on
+     * the Odoo key's expiry and on the session list — Arabic screens only, on the default
+     * path, and the hardest bidi error there is for a reader to correct for themselves.
+     *
+     * `.figures` is the first job alone. This is the scan that would have caught it: a `num`
+     * class on an element whose own content is a translated string.
+     */
+    const offenders = [];
+
+    const walk = (dir) => {
+        for (const entry of readdirSync(dir, { withFileTypes: true })) {
+            const at = new URL(`${entry.name}${entry.isDirectory() ? '/' : ''}`, dir);
+            if (entry.isDirectory()) { walk(at); continue; }
+            if (!entry.name.endsWith('.vue')) continue;
+
+            const lines = readFileSync(at, 'utf8').split('\n');
+            lines.forEach((line, index) => {
+                const classes = /class="([^"]*)"/.exec(line);
+                if (!classes || !classes[1].split(/\s+/).includes('num')) return;
+
+                /*
+                 * The element's own content, which in this codebase is on the same line or
+                 * the two beneath it. A `.num` wrapping a `<MoneyText>` or a sibling `<span
+                 * class="num">` holding the figure alone is correct and must not be flagged,
+                 * so only an interpolation that calls the translator counts.
+                 */
+                const body = lines.slice(index, index + 3).join('\n');
+                const own = body.slice(classes.index);
+                const nested = own.indexOf('<span');
+                const mine = nested === -1 ? own : own.slice(0, own.indexOf('<span', own.indexOf('>')));
+
+                for (const [, expression] of mine.matchAll(/\{\{(.*?)\}\}/gs)) {
+                    if (!/\bt\(|\btn\(/.test(expression)) continue;
+                    if (/isolateFigures\(/.test(expression)) continue;
+                    offenders.push(`${entry.name}:${index + 1} ${expression.trim().slice(0, 70)}`);
+                }
+            });
+        }
+    };
+
+    walk(new URL('../', import.meta.url));
+
+    assert.deepEqual(
+        offenders,
+        [],
+        'use .figures for a sentence and .num for a bare figure; isolate the figure inside it',
+    );
+});
+
+test('the two roles are two classes, and the sentence one does not set a direction', () => {
+    assert.match(rule('.num'), /direction:\s*ltr/);
+    assert.match(rule('.num'), /unicode-bidi:\s*isolate/);
+
+    const figures = rule('.figures');
+    assert.match(figures, /font-variant-numeric:\s*tabular-nums/);
+    assert.ok(!/direction:/.test(figures), '.figures forces a direction, which is .num\'s job');
+    assert.ok(!/unicode-bidi:/.test(figures), '.figures isolates the whole run, not the figure');
+});
+
+test('a numeric column of sentences keeps its digits and loses the override', () => {
+    // `DataTable` coupled `numeric` to `.num` unconditionally, so /finance's "average days
+    // late" column — which renders "3 days late" — was laid out left to right in Arabic.
+    const table = readFileSync(new URL('../components/DataTable.vue', import.meta.url), 'utf8');
+    assert.match(table, /num: column\.numeric && !column\.sentence/);
+    assert.match(table, /figures: column\.numeric && column\.sentence/);
+
+    const finance = readFileSync(new URL('../pages/FinancePage.vue', import.meta.url), 'utf8');
+    for (const key of ['average_days', 'worst_days']) {
+        const column = new RegExp(`key: '${key}'[^}]*sentence: true`);
+        assert.match(finance, column, `${key} renders a sentence and is not marked as one`);
+    }
+});
+
+test('no component declares an event nothing binds to', () => {
+    /*
+     * `DateFilterSheet` declared `applied` and emitted it, and no page bound a handler: the
+     * store watchers do the work. Nothing at runtime was affected, and that is the point —
+     * the cost is to the next person to read the component, who may reasonably treat the
+     * declared event as the contract and wire correct work to a handler never called. This
+     * repository has been bitten by the inverse, which is why the rule is worth a guard.
+     *
+     * Limited to the components in this tree binding to each other: an event declared for a
+     * caller outside it would be a false positive, and there are none.
+     */
+    const declared = new Map();
+    const bound = new Set();
+
+    const walk = (dir) => {
+        for (const entry of readdirSync(dir, { withFileTypes: true })) {
+            const at = new URL(`${entry.name}${entry.isDirectory() ? '/' : ''}`, dir);
+            if (entry.isDirectory()) { walk(at); continue; }
+            if (!entry.name.endsWith('.vue')) continue;
+
+            const source = readFileSync(at, 'utf8');
+
+            const emits = /defineEmits\(\[([^\]]*)\]\)/.exec(source);
+            if (emits) {
+                for (const [, name] of emits[1].matchAll(/'([a-z][a-zA-Z-]*)'/g)) {
+                    declared.set(`${entry.name}:${name}`, name);
+                }
+            }
+
+            // `@thing="..."` and its `v-on:` spelling, anywhere in any template.
+            for (const [, name] of source.matchAll(/(?:@|v-on:)([a-z][a-zA-Z-]*)\s*=/g)) bound.add(name);
+        }
+    };
+
+    walk(new URL('../', import.meta.url));
+
+    // `update:modelValue` and the native events a component re-emits are bound by `v-model`
+    // and by the DOM, not by a `@` in this tree.
+    const NATIVE = new Set(['click', 'input', 'change', 'submit', 'focus', 'blur', 'keydown', 'close']);
+
+    const orphans = [...declared]
+        .filter(([, name]) => !bound.has(name) && !NATIVE.has(name) && !name.startsWith('update:'))
+        .map(([where]) => where);
+
+    assert.deepEqual(orphans, [], 'these events are declared and emitted with no consumer');
+});

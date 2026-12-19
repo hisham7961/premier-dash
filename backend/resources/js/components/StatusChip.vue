@@ -39,6 +39,9 @@ defineProps({
 .chip--warning { background: var(--warning-tint); color: var(--warning-text); }
 .chip--danger { background: var(--danger-tint); color: var(--danger-text); }
 .chip--info { background: var(--info-tint); color: var(--info-text); }
-.chip--neutral { background: var(--neutral-tint); color: var(--neutral); }
-.chip--brand { background: var(--brand-50); color: var(--brand-600); }
+/* `--neutral-text`, not `--neutral`: the latter is the fill value, and printed as ink it
+   measured 4.34:1 on its own tint in the light theme and 3.01:1 in the dark one, where it
+   was never redefined. All five chip states now follow the one rule. */
+.chip--neutral { background: var(--neutral-tint); color: var(--neutral-text); }
+.chip--brand { background: var(--brand-50); color: var(--brand-ink); }
 </style>

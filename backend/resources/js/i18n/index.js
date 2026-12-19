@@ -26,8 +26,33 @@ export const LOCALES = [
     { key: 'en', label: 'English', dir: 'ltr' },
 ];
 
+/*
+ * The reader's own choice of language, remembered on this device.
+ *
+ * `setLocale()` used to change the language and write nowhere, while `auth.refresh()` and
+ * `auth.acceptToken()` re-applied `user.preferences.locale` on every boot — and no route
+ * lets a reader write that preference. An Arabic-preferring owner whose stored preference
+ * says English therefore switched language on every single page load and had no way to make
+ * it stick: a visible control that does not do what it says.
+ *
+ * `localStorage`, the way the theme is remembered, and for the same reason: it is a choice
+ * about this browser, it must survive a reload, and it must not be a request.
+ */
+const LOCALE_KEY = 'premier.locale';
+
+function chosenLocale() {
+    try {
+        const kept = localStorage.getItem(LOCALE_KEY);
+        if (kept === 'ar' || kept === 'en') return kept;
+    } catch {
+        // No storage — a private window with it disabled. The server's locale stands.
+    }
+
+    return null;
+}
+
 const state = reactive({
-    locale: window.__PREMIER__?.locale === 'en' ? 'en' : 'ar',
+    locale: chosenLocale() ?? (window.__PREMIER__?.locale === 'en' ? 'en' : 'ar'),
 });
 
 function lookup(dict, path) {
@@ -71,10 +96,41 @@ export function tn(key, count, values = {}) {
     return interpolate(form, { n: number, ...values });
 }
 
-export function setLocale(locale) {
+/**
+ * Switch language.
+ *
+ * @param {string} locale
+ * @param {boolean} chosen whether a person chose it, as against the server stating a stored
+ *   preference. A choice is remembered and wins over the preference on the next load; the
+ *   preference is applied and not written down, so it cannot overwrite a choice.
+ */
+export function setLocale(locale, chosen = false) {
     if (!dictionaries[locale]) return;
+
+    // A stored preference must not undo a choice made on this device. `auth.refresh()` and
+    // `auth.acceptToken()` both call this on every boot, which is what used to flip the
+    // language back one request after the reader had changed it.
+    if (!chosen && chosenLocale() !== null) return;
+
+    if (chosen) {
+        try {
+            localStorage.setItem(LOCALE_KEY, locale);
+        } catch {
+            // Nothing to remember it with; the switch still works for this page.
+        }
+    }
+
     state.locale = locale;
     applyDocumentLocale();
+}
+
+/** Forget the choice, so the reader's stored preference governs again. */
+export function forgetChosenLocale() {
+    try {
+        localStorage.removeItem(LOCALE_KEY);
+    } catch {
+        // Nothing stored, nothing to forget.
+    }
 }
 
 export function applyDocumentLocale() {
@@ -97,7 +153,14 @@ export const i18nPlugin = {
     },
 };
 
-/** Composition-API access. */
+/**
+ * Composition-API access.
+ *
+ * The `setLocale` handed to a component is the choosing one: the only callers in a template
+ * are the two language switches, in the app bar and on the sign-in screen, and both are a
+ * person deciding. The module's own `setLocale` — the one `stores/auth.js` calls with a
+ * stored preference — leaves the choice alone by default.
+ */
 export function useI18n() {
-    return { t, tn, locale, direction, setLocale };
+    return { t, tn, locale, direction, setLocale: (next) => setLocale(next, true) };
 }

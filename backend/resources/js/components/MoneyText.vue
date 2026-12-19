@@ -90,6 +90,16 @@ const basis = computed(() => {
     unicode-bidi: isolate;
     align-items: baseline;
     gap: 5px;
+    /*
+     * The numeral and its currency code stay together — breaking "1,234.567" from "KWD" is
+     * how a figure becomes two — but the estimate badge is prose and may wrap.
+     *
+     * Bound into the same nowrap run it was, so the badge's width counted towards the
+     * element's min-content width and no ancestor could shrink the track. /dashboards slid
+     * 54 px sideways in English and 5 px in Arabic on a 390 px phone, and the page-level
+     * scroll was the whole document, not the card.
+     */
+    flex-wrap: wrap;
     white-space: nowrap;
 }
 .money--negative {

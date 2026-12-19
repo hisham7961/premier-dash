@@ -13,8 +13,10 @@ import assert from 'node:assert/strict';
 
 globalThis.window = {};
 
-const { metricColumns, metricKind, decimalsFor, totalIsASum, rowLabel, figuresThatStayNet } =
-    await import('./analysis.js');
+const {
+    metricColumns, metricKind, decimalsFor, totalIsASum, rowLabel,
+    figuresThatStayNet, figuresOnAnotherBasis,
+} = await import('./analysis.js');
 
 const meta = {
     currency: 'KWD',
@@ -169,8 +171,63 @@ const grossRevenue = {
     responds_to_tax_switch: false,
 };
 
-test('on the net reading nothing is named, because nothing disagrees', () => {
+test('on the net reading nothing is named where every figure IS net', () => {
+    /*
+     * The title of this case used to be "nothing is named, because nothing disagrees", and
+     * the function it guarded returned an empty list on the net reading whatever it was
+     * given — the early return was `if (tax === 'excluding') return []`. The assertion
+     * passed for the right reason here, because all three of these figures are net, and so
+     * it read as a statement about the net reading rather than about agreement. It was the
+     * only thing standing over a disclosure that fired in one direction only, and the case
+     * below is the one it never covered.
+     *
+     * Narrowed to what it actually proves, and joined by its mirror.
+     */
     assert.deepEqual(figuresThatStayNet([netRevenue, aov, marginPct], 'excluding', 'en'), []);
+    assert.deepEqual(figuresOnAnotherBasis([netRevenue, aov, marginPct], 'excluding', 'en'), {
+        staysNet: [],
+        staysGross: [],
+    });
+});
+
+test('a gross figure beside net ones is named on the net reading', () => {
+    /*
+     * The case that was never disclosed in any presentation. `invoiced_over_time` prints a
+     * collected share measured against the tax-inclusive invoiced total beside net figures,
+     * on the default `excluding` reading: divide one by the other and the answer does not
+     * match the column, and nothing said why.
+     */
+    assert.deepEqual(figuresOnAnotherBasis([netRevenue, grossRevenue, aov], 'excluding', 'en'), {
+        staysNet: [],
+        staysGross: ['Revenue including tax'],
+    });
+
+    // And in Arabic, which is this product's default language.
+    assert.deepEqual(
+        figuresOnAnotherBasis([netRevenue, grossRevenue], 'excluding', 'ar').staysGross,
+        ['الإيراد شاملاً الضريبة'],
+    );
+});
+
+test('disagreement is named from whichever side the answer is presented on', () => {
+    // Gross reading: the net figures are the odd ones out. Net reading: the gross one is.
+    const mixed = [netRevenue, grossRevenue, aov, marginPct];
+
+    const onGross = figuresOnAnotherBasis(mixed, 'including', 'en');
+    assert.deepEqual(onGross.staysNet, ['Average order value', 'Gross margin (orders)']);
+    assert.deepEqual(onGross.staysGross, [], 'a gross figure is not odd under a gross reading');
+
+    const onNet = figuresOnAnotherBasis(mixed, 'excluding', 'en');
+    assert.deepEqual(onNet.staysGross, ['Revenue including tax']);
+    assert.deepEqual(onNet.staysNet, [], 'a net figure is not odd under a net reading');
+});
+
+test('a figure tax never enters is named on neither side', () => {
+    // Stock valued at cost has no reading to be missing, in either direction.
+    for (const presentation of ['excluding', 'including', 'tax_only', 'breakdown']) {
+        const named = figuresOnAnotherBasis([stockValue], presentation, 'en');
+        assert.deepEqual(named, { staysNet: [], staysGross: [] }, presentation);
+    }
 });
 
 test('under a gross reading the figures that stayed net are named', () => {

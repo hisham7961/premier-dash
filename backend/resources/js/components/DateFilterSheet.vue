@@ -16,7 +16,13 @@ import { useAuthStore } from '../stores/auth.js';
 import { useI18n } from '../i18n/index.js';
 
 const props = defineProps({ open: { type: Boolean, default: false } });
-const emit = defineEmits(['close', 'applied']);
+/*
+ * `close` only. `applied` was declared and emitted and nothing anywhere bound to it: the
+ * pages watch the filter store instead, which is what actually makes the figures move.
+ * A declared event with no consumer reads as the component's contract, so the next person
+ * to need a hook here would wire correct work to a handler that is never called.
+ */
+const emit = defineEmits(['close']);
 
 const filters = useFilterStore();
 const auth = useAuthStore();
@@ -131,7 +137,6 @@ function apply() {
     filters.setCurrency(currency.value);
     filters.setTaxBasis(taxBasis.value);
 
-    emit('applied');
     emit('close');
 }
 </script>
@@ -320,13 +325,11 @@ function apply() {
 .group__all {
     border: 0;
     background: transparent;
-    /* The house ink for brand tints, and the only brand value that clears 4.5:1 on a dark
-       screen: `--brand-600` measures 3.88:1 on the dark `--surface` this sheet is drawn on
-       and 3.58:1 on the `--brand-50` behind it on hover, both under the bar `contrast.test.mjs`
-       sets for 12.5px/600 text. `--brand-800` is 11.62:1 and 10.72:1 there, and 11.42:1 and
-       10.22:1 in the light theme. `scopeSwitcher.test.mjs` measures this control's own pair.
-       The chips below still read `--brand-600`: that is the pattern ~20 components share and
-       changing it is a piece of work of its own, not a line in this one. */
+    /* The house ink for brand tints. `scopeSwitcher.test.mjs` measures this control's own
+       pair: `--brand-800` is 11.62:1 and 10.72:1 on the dark `--surface` and `--brand-50`,
+       and 11.42:1 and 10.22:1 in the light theme. The chips below read `--brand-ink`, which
+       is the piece of work this comment used to defer: `--brand-600` was ink and fill both,
+       and as ink it measured 3.88:1 on the dark card and 3.58:1 on `--brand-50`. */
     color: var(--brand-800);
     font: inherit;
     font-size: 12.5px;
@@ -360,7 +363,7 @@ function apply() {
 .preset--active {
     background: var(--brand-50);
     border-color: var(--brand-500);
-    color: var(--brand-600);
+    color: var(--brand-ink);
 }
 .sheet__error {
     margin: 0;

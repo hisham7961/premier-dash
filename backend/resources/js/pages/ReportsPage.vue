@@ -530,11 +530,26 @@ async function removeSchedule(row) {
     }
 }
 
+/*
+ * The options the file is built from are the options on the screen.
+ *
+ * This used to send the range and the currency and nothing else, so an owner who set the tax
+ * switch to including tax and grouped by salesperson exported a file of net revenue grouped
+ * by customer — the report's own defaults — with nothing on the file marking the
+ * substitution. `options()` is the same object `run()` sends, minus the pagination: a file
+ * covers the whole answer, not the page of it that happens to be on screen.
+ */
+function exportOptions() {
+    const { page: _page, per_page: _perPage, ...rest } = options();
+    return rest;
+}
+
 async function exportAs(format) {
     exporting.value = format;
 
     try {
         await exportsApi.create({
+            ...exportOptions(),
             report: chosen.value,
             format,
             range: filters.range,
@@ -761,7 +776,7 @@ watch(() => filters.analyticsQuery, () => {
                             :sort="meta?.sort"
                             :direction="meta?.direction"
                             :loading="answer.isLoading.value"
-                            :error="answer.blocked.value"
+                            :state="answer.state.value"
                             :empty-text="meta?.available === false ? unavailableReason : t('reports.noRows')"
                             @sort="onSort"
                             @retry="run"
@@ -799,7 +814,7 @@ watch(() => filters.analyticsQuery, () => {
                             :sort="meta?.sort"
                             :direction="meta?.direction"
                             :loading="answer.isLoading.value"
-                            :error="answer.blocked.value"
+                            :state="answer.state.value"
                             :conditions="false"
                             @sort="onSort"
                             @retry="run"

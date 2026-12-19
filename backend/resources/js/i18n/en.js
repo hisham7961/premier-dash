@@ -176,6 +176,7 @@ export default {
         start: 'From',
         end: 'To',
         allCompanies: 'All companies',
+        noCompanySelected: 'No company selected',
         nCompanies: { one: '{n} company', other: '{n} companies' },
         // The heading over one connected Odoo account's companies, and the control that takes
         // all of them. Both appear only where the reader holds companies in more than one
@@ -492,6 +493,11 @@ export default {
         pagedGroups: 'One page of the groups, drawn side by side rather than stacked: a stack here would show a period total this page cannot produce.',
         partialBucket: 'The faded column covers only part of its period, because the dates you asked for end inside it. It is not comparable with the whole periods beside it.',
         omittedSeries: '{n} smaller groups are left out of the chart: this figure cannot be added up, so they could not be combined into one. The table has all of them.',
+        donutUnmeasured: '{n} of the groups have no figure for this measure, so they are not drawn as slices. A ring shows shares of a whole, and an unmeasured group is not a share of nought. The table names them.',
+        table: {
+            period: 'Period',
+            value: 'Value',
+        },
     },
     explorer: {
         title: 'Data Explorer',
@@ -504,6 +510,7 @@ export default {
         noBucket: 'No time buckets',
         balanceNoBucket: 'A balance cannot be bucketed over time — it would count the same stock once a day.',
         staysNet: 'Stays net of tax, having no gross basis: {metrics}.',
+        staysGross: 'Measured on the tax-inclusive amount, having no net basis: {metrics}. A share worked out against it is a share of the gross total.',
         sortBy: 'Sort by',
         sortByLabel: 'Name',
         sortByTime: 'Period',
@@ -744,7 +751,8 @@ export default {
         headline: 'Headline figures',
         position: 'Financial position',
         customers: 'Customers',
-        trend: 'Sales trend',
+        trend: 'Order value over time',
+        noCompanySelectedBody: 'No company is selected, so no figures were asked for. Choose at least one company in the filter to see this period.',
         attention: 'Needs attention',
         confirmed_orders: 'Confirmed orders',
         order_count: 'Orders',
@@ -845,6 +853,7 @@ export default {
         overdue_31_60: '31–60 days',
         overdue_61_90: '61–90 days',
         overdue_90_plus: 'Over 90 days',
+        ageingCredit: 'In credit',
         ageingTotal: 'Total',
         // The count of settled invoices behind a customer's payment habit, in the slowest
         // payers table. Written as "finance.invoices" on the page and missing from both
@@ -1579,7 +1588,11 @@ export default {
         observedFrom: 'Observing since',
         observing: 'Observing',
         notObserving: 'Not observing',
-        periodsTitle: 'What each period can answer',
+        periodsTitle: 'How a contract can recur',
+        monthsPerCycle: '{n} months per cycle',
+        cycleExact: 'Exact in months',
+        cycleApproximate: 'Approximate in months',
+        unnamedConnection: 'Unnamed connection',
         growthTitle: 'What the book has been worth',
         growthSubtitle: 'One point for each date this platform looked. Odoo keeps no history of a subscription\u2019s worth, so the space between two observations holds no measurement and is left empty.',
         growthUnconvertible: '{n} in {currency} could not be converted on one of these dates, so that point reports no figure.',
@@ -1681,6 +1694,10 @@ export default {
         closing: 'Closing balance',
         closingWithAssumptions: 'Closing with assumptions',
         minimumWithAssumptions: 'Lowest with assumptions',
+        bucketsWithoutClosing: {
+            one: 'One period has no closing balance and is not on the line: {bucket}. {reason}. The table below carries every period and its reason.',
+            other: '{n} periods have no closing balance and are not on the line, from {bucket} onwards. {reason}. The table below carries every period and its reason.',
+        },
         shortfallChartTitle: 'Closing balance by bucket',
         chartPeriod: '{from} to {to}',
         assumptionsTitle: 'Your assumptions',

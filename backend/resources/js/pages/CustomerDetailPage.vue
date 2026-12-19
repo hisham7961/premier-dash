@@ -171,12 +171,12 @@ watch(() => route.params.id, () => load());
             </UiCard>
 
             <MetricGrid :columns="3">
-                <MetricTile :label="t('customers.lifetimeRevenue')" :metric="lifetime.revenue" icon="∑" accent="brand" compact />
-                <MetricTile :label="t('customers.periodRevenue')" :metric="window.revenue" icon="↗" accent="info" compact />
-                <MetricTile :label="t('customers.periodInvoiced')" :metric="window.invoiced" icon="▤" accent="neutral" compact />
-                <MetricTile :label="t('customers.periodCollected')" :metric="window.collected" icon="◑" accent="positive" compact />
-                <MetricTile :label="t('customers.openBalance')" :metric="customer.open_balance" icon="●" accent="warning" inverted compact />
-                <MetricTile :label="t('customers.lifetimeOrders')" :metric="{ state: 'ok', value: String(lifetime.orders ?? 0) }" kind="count" icon="≡" accent="brand" compact />
+                <MetricTile :label="t('customers.lifetimeRevenue')" :metric="lifetime.revenue" icon="total" accent="brand" compact />
+                <MetricTile :label="t('customers.periodRevenue')" :metric="window.revenue" icon="sales" accent="info" compact />
+                <MetricTile :label="t('customers.periodInvoiced')" :metric="window.invoiced" icon="invoices" accent="neutral" compact />
+                <MetricTile :label="t('customers.periodCollected')" :metric="window.collected" icon="collections" accent="positive" compact />
+                <MetricTile :label="t('customers.openBalance')" :metric="customer.open_balance" icon="pending" accent="warning" inverted compact />
+                <MetricTile :label="t('customers.lifetimeOrders')" :metric="{ state: 'ok', value: String(lifetime.orders ?? 0) }" kind="count" icon="orders" accent="brand" compact />
             </MetricGrid>
 
             <CustomerStanding :segment="customer.segment" :behaviour="customer.payment_behaviour" />

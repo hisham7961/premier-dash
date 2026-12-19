@@ -43,10 +43,14 @@ defineProps({
     font-weight: 700;
     font-size: 14px;
 }
-.banner--info .banner__badge { background: var(--info); color: #fff; }
-.banner--success .banner__badge { background: var(--positive); color: #fff; }
-.banner--warning .banner__badge { background: var(--warning); color: #fff; }
-.banner--danger .banner__badge { background: var(--danger); color: #fff; }
+/* Dark ink on the fill, not white. White measured 2.77, 2.54, 2.15 and 3.76 on these four,
+   so the marker that says "these numbers are demonstration data" or "this data is stale" was
+   the hardest thing to see on a banner whose whole job is to be noticed. `--ink-on-fill` is
+   4.71:1 on the weakest of the four and 8.26:1 on the warning fill. */
+.banner--info .banner__badge { background: var(--info); color: var(--ink-on-fill); }
+.banner--success .banner__badge { background: var(--positive); color: var(--ink-on-fill); }
+.banner--warning .banner__badge { background: var(--warning); color: var(--ink-on-fill); }
+.banner--danger .banner__badge { background: var(--danger); color: var(--ink-on-fill); }
 .banner__text {
     flex: 1;
     min-width: 0;

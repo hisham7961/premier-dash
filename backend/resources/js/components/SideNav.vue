@@ -212,7 +212,7 @@ const visibleGroups = computed(() =>
 }
 .nav__item--active {
     background: var(--brand-50);
-    color: var(--brand-600);
+    color: var(--brand-ink);
     font-weight: 600;
 }
 .nav__icon {

@@ -21,7 +21,7 @@ const { t } = useI18n();
     gap: 8px;
 }
 .nf__link {
-    color: var(--brand-600);
+    color: var(--brand-ink);
     font-weight: 600;
     font-size: 14px;
 }

@@ -491,7 +491,7 @@ onBeforeUnmount(() => {
     border: 0;
     padding: 0;
     font: inherit;
-    color: var(--brand-600);
+    color: var(--brand-ink);
     cursor: pointer;
     text-align: start;
 }

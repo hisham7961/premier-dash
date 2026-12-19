@@ -1,6 +1,7 @@
 import { strict as assert } from 'node:assert';
 import test from 'node:test';
 import { MAX_SERIES, OTHER, isAdditive, shapeSeries } from './series.js';
+import { readFileSync } from 'node:fs';
 
 const ok = (value) => ({ state: 'ok', value: String(value), currency: 'KWD', decimals: 3 });
 const gone = (reason = 'not_recorded') => ({ state: 'unavailable', reason });
@@ -191,4 +192,72 @@ test('a flat run of points carries its own bucket key, or null where there is no
         options(),
     );
     assert.equal(ranked.categories[0].key_raw, null, 'a ranking has no bucket to name');
+});
+
+/*
+ * ── A ring only divides a figure that adds up ─────────────────────────────────────────────
+ *
+ * The donut's rule is stated in prose on `WidgetKind` and was checked nowhere. Both pickers
+ * offered it on row count alone — the Explorer for any figure with a dimension and no grain,
+ * the Statistics Centre for any answer of three rows or fewer — so an owner could pick
+ * "Margin %" or "Distinct customers" by salesperson and get four percentages drawn as
+ * quarters of a circle, or customer counts whose slices double-count anyone who bought from
+ * two salespeople. A ring asserts shares of a whole; a non-additive figure has no whole.
+ */
+test('the predicate the pickers read is the registry\'s own', () => {
+    assert.equal(isAdditive({ id: 'revenue', totals_by_sum: true }), true);
+    assert.equal(isAdditive({ id: 'margin_percent', totals_by_sum: false }), false);
+    assert.equal(isAdditive({ id: 'customer_count', totals_by_sum: false }), false);
+    assert.equal(isAdditive(null), false);
+    assert.equal(isAdditive(undefined), false);
+});
+
+test('neither picker offers a ring for a figure that does not add up', () => {
+    const explorer = readFileSync(new URL('../pages/ExplorerPage.vue', import.meta.url), 'utf8');
+    const panel = readFileSync(new URL('../components/StatisticsPanelCard.vue', import.meta.url), 'utf8');
+
+    for (const [name, source] of [['ExplorerPage', explorer], ['StatisticsPanelCard', panel]]) {
+        assert.match(source, /isAdditive/, `${name} does not consult the aggregation`);
+        assert.match(
+            source,
+            /donutIsHonest/,
+            `${name} decides the donut on something other than whether the figure adds up`,
+        );
+
+        // The offer has to be behind the predicate, not merely near it.
+        const offer = /if \(([^)]*)\)[^\n]*view\.donut/.exec(source)
+            ?? /donutIsHonest\.value\) \{\s*\n[^\n]*view\.donut/.exec(source);
+        assert.ok(offer, `${name} offers the donut unconditionally`);
+        assert.match(String(offer[0]), /donutIsHonest/);
+    }
+});
+
+test('a ring of two measures is two wholes, so it is not offered', () => {
+    // Lifted from the Explorer, because "one metric" is half the rule and the easier half
+    // to lose: a donut over two measures has no single total to be a share of.
+    const explorer = readFileSync(new URL('../pages/ExplorerPage.vue', import.meta.url), 'utf8');
+    const at = explorer.indexOf('const donutIsHonest = computed(');
+    assert.notEqual(at, -1);
+    const body = explorer.slice(at, explorer.indexOf('\n});', at) + '\n});'.length);
+
+    const decide = (question, catalogue) => new Function(
+        'computed', 'question', 'metrics', 'isAdditive',
+        `${body}\nreturn donutIsHonest.value;`,
+    )(
+        (f) => ({ get value() { return f(); } }),
+        question,
+        { value: catalogue },
+        isAdditive,
+    );
+
+    const CATALOGUE = [
+        { id: 'revenue', totals_by_sum: true },
+        { id: 'margin_percent', totals_by_sum: false },
+    ];
+
+    assert.equal(decide({ metrics: ['revenue'] }, CATALOGUE), true);
+    assert.equal(decide({ metrics: ['margin_percent'] }, CATALOGUE), false);
+    assert.equal(decide({ metrics: ['revenue', 'margin_percent'] }, CATALOGUE), false);
+    assert.equal(decide({ metrics: [] }, CATALOGUE), false);
+    assert.equal(decide({ metrics: ['not_in_the_catalogue'] }, CATALOGUE), false);
 });

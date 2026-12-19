@@ -19,6 +19,18 @@
   "note": "Sync cluster. See `evidence/reports/sync-done.json` for the per-finding file and test.",
   "state": "fixed"
  },
+ "a-gross-figure-beside-a-net-one-is-never-disclosed-on-the-net-reading": {
+  "note": "Client half done; the named server or documentation half is outstanding. See `evidence/reports/web-done.json`.",
+  "state": "fixed-partial"
+ },
+ "a-negative-ageing-bucket-renders-as-an-empty-bar-beside-a-negative-figure": {
+  "note": "Web cluster. See `evidence/reports/web-done.json` for the per-finding file and test.",
+  "state": "fixed"
+ },
+ "admin-ai-page-scrolls-sideways-at-phone-width": {
+  "note": "Web cluster. See `evidence/reports/web-done.json` for the per-finding file and test.",
+  "state": "fixed"
+ },
  "agent-budget-kind-is-declared-and-never-read": {
   "note": "AI cluster. See `evidence/reports/ai-done.json` for the per-finding file and test.",
   "state": "fixed"
@@ -31,6 +43,10 @@
   "note": "Sync cluster. See `evidence/reports/sync-done.json` for the per-finding file and test.",
   "state": "fixed"
  },
+ "analytics-metrics-fetched-twice-per-page-load": {
+  "note": "Web cluster. See `evidence/reports/web-done.json` for the per-finding file and test.",
+  "state": "fixed"
+ },
  "any-404-is-reported-as-model-not-installed-and-the-cycle-still-succeeds": {
   "note": "Sync cluster. See `evidence/reports/sync-done.json` for the per-finding file and test.",
   "state": "fixed"
@@ -38,6 +54,14 @@
  "api-error-shape-is-not-single": {
   "note": "One of six controllers corrected. The other five and the architecture test are outstanding.",
   "state": "fixed-partial"
+ },
+ "ask-panel-subject-leaks-across-sign-out": {
+  "note": "Web cluster. See `evidence/reports/web-done.json` for the per-finding file and test.",
+  "state": "fixed"
+ },
+ "banner-badge-2-15-to-1": {
+  "note": "Web cluster. See `evidence/reports/web-done.json` for the per-finding file and test.",
+  "state": "fixed"
  },
  "benchmark-budget-never-accrues-unreported-cost": {
   "note": "AI cluster. See `evidence/reports/ai-done.json` for the per-finding file and test.",
@@ -51,6 +75,10 @@
   "note": "Category dimension joins and keys corrected; `ProductCategory` gains `ConnectionScope`; `CrossConnectionGroupIdentityTest`, `CategoryCatalogueIsolationTest`, `BudgetProgressTest`",
   "state": "fixed"
  },
+ "cash-flow-chart-and-bucket-table-vanish-together-when-the-chain-breaks": {
+  "note": "Web cluster. See `evidence/reports/web-done.json` for the per-finding file and test.",
+  "state": "fixed"
+ },
  "cash-position-converts-a-balance-movement-by-movement": {
   "note": "`cashPosition()` converts once at the as-of rate and the KPI dictionary now matches the specification; `BalanceTranslationBasisTest`",
   "state": "fixed"
@@ -59,8 +87,32 @@
   "note": "Category dimension joins and keys corrected; `ProductCategory` gains `ConnectionScope`; `CrossConnectionGroupIdentityTest`, `CategoryCatalogueIsolationTest`, `BudgetProgressTest`",
   "state": "fixed"
  },
+ "cfo-credit-notes-has-no-published-methodology": {
+  "note": "Chair applied the web cluster handoff: `credit_notes` and `active_customers` added to `KpiDefinitions`, the captured dictionary regenerated, and `ScreenFixtureDriftTest` gains a guard so it cannot drift again",
+  "state": "fixed"
+ },
+ "cfo-dashboard-trend-chart-carries-the-wrong-method-sentence": {
+  "note": "Web cluster. See `evidence/reports/web-done.json` for the per-finding file and test.",
+  "state": "fixed"
+ },
+ "cfo-net-invoiced-sales-turns-tax-inclusive-under-a-formula-that-says-excluding-tax": {
+  "note": "Client half done; the named server or documentation half is outstanding. See `evidence/reports/web-done.json`.",
+  "state": "fixed-partial"
+ },
+ "cfo-no-test-binds-a-card-to-its-method-sentence": {
+  "note": "Client half done; the named server or documentation half is outstanding. See `evidence/reports/web-done.json`.",
+  "state": "fixed-partial"
+ },
  "cfo-receivables-payables-ageing-formulas-describe-the-rejected-implementation": {
   "note": "The three working-capital `formula` strings now name the residual in both languages; `KpiDefinitionTest` gains a wording test and a dictionary-against-specification drift guard",
+  "state": "fixed"
+ },
+ "chart-accessible-table-headers-untranslated": {
+  "note": "Web cluster. See `evidence/reports/web-done.json` for the per-finding file and test.",
+  "state": "fixed"
+ },
+ "chart-accessible-table-prints-null-kwd": {
+  "note": "Web cluster. See `evidence/reports/web-done.json` for the per-finding file and test.",
   "state": "fixed"
  },
  "check-access-fallback-rung-cannot-answer-on-odoo-18-or-19-and-returns-a-definitive-no": {
@@ -83,12 +135,52 @@
   "note": "AI cluster. See `evidence/reports/ai-done.json` for the per-finding file and test.",
   "state": "fixed"
  },
+ "danger-button-label-3-76-to-1": {
+  "note": "Web cluster. See `evidence/reports/web-done.json` for the per-finding file and test.",
+  "state": "fixed"
+ },
+ "dark-active-nav-and-brand-chip-3-58-to-1": {
+  "note": "Web cluster. See `evidence/reports/web-done.json` for the per-finding file and test.",
+  "state": "fixed"
+ },
+ "dark-theme-links-below-4-5-to-1": {
+  "note": "Web cluster. See `evidence/reports/web-done.json` for the per-finding file and test.",
+  "state": "fixed"
+ },
  "dashboard-freshness-always-reports-never-synced-because-the-container-injects-an-unsaved-connection": {
   "note": "Chair applied the sync cluster handoff: `KpiService` now receives the ambient connection by contextual binding, so freshness no longer filters on a null connection id; `DashboardFreshnessTest`",
   "state": "fixed"
  },
+ "dashboard-presents-empty-scope-as-all-companies": {
+  "note": "Web cluster. See `evidence/reports/web-done.json` for the per-finding file and test.",
+  "state": "fixed"
+ },
+ "dashboards-page-overflows-from-the-estimate-badge": {
+  "note": "Web cluster. See `evidence/reports/web-done.json` for the per-finding file and test.",
+  "state": "fixed"
+ },
+ "datatable-renders-forbidden-and-offline-as-generic-error": {
+  "note": "Web cluster. See `evidence/reports/web-done.json` for the per-finding file and test.",
+  "state": "fixed"
+ },
+ "donut-widget-accepts-non-additive-metrics": {
+  "note": "Client half done; the named server or documentation half is outstanding. See `evidence/reports/web-done.json`.",
+  "state": "fixed-partial"
+ },
+ "export-and-scheduled-delivery-drop-every-run-option": {
+  "note": "Client half done; the named server or documentation half is outstanding. See `evidence/reports/web-done.json`.",
+  "state": "fixed-partial"
+ },
  "figures-stated-and-figures-grounded-use-different-counters": {
   "note": "AI cluster. See `evidence/reports/ai-done.json` for the per-finding file and test.",
+  "state": "fixed"
+ },
+ "filter-sheet-emits-an-applied-event-nothing-binds": {
+  "note": "Web cluster. See `evidence/reports/web-done.json` for the per-finding file and test.",
+  "state": "fixed"
+ },
+ "filter-store-survives-sign-out-and-is-never-validated": {
+  "note": "Web cluster. See `evidence/reports/web-done.json` for the per-finding file and test.",
   "state": "fixed"
  },
  "financial-reasoning-measure-measures-nothing-of-its-own": {
@@ -99,9 +191,17 @@
   "note": "AI cluster. See `evidence/reports/ai-done.json` for the per-finding file and test.",
   "state": "fixed"
  },
+ "form-control-boundaries-below-3-to-1": {
+  "note": "Web cluster. See `evidence/reports/web-done.json` for the per-finding file and test.",
+  "state": "fixed"
+ },
  "fourth-read-only-layer-is-a-diagnostic-not-an-enforcement-layer-and-is-untested": {
   "note": "Sync cluster. See `evidence/reports/sync-done.json` for the per-finding file and test.",
   "state": "fixed"
+ },
+ "frontend-ci-job-is-named-for-the-dashboard-and-renders-no-component": {
+  "note": "Client half done; the named server or documentation half is outstanding. See `evidence/reports/web-done.json`.",
+  "state": "fixed-partial"
  },
  "gross-margin-reads-positive-on-a-loss-making-period": {
   "note": "Negative money denominators withheld in `FinanceMetrics::grossMarginPercent()` and `QueryEngine::ratio()`; `FinancialAccuracyTest`, `NegativeRatioDenominatorTest`",
@@ -117,6 +217,10 @@
  },
  "keyset-resume-cursor-truncated-to-the-second-loses-records-permanently": {
   "note": "Sync cluster. See `evidence/reports/sync-done.json` for the per-finding file and test.",
+  "state": "fixed"
+ },
+ "language-switch-does-not-persist": {
+  "note": "Web cluster. See `evidence/reports/web-done.json` for the per-finding file and test.",
   "state": "fixed"
  },
  "lar-sync-chain-truncates-silently-when-a-step-lock-is-held": {
@@ -139,6 +243,10 @@
   "note": "Sync cluster. See `evidence/reports/sync-done.json` for the per-finding file and test.",
   "state": "fixed"
  },
+ "metric-tile-icons-render-empty-svg": {
+  "note": "Web cluster. See `evidence/reports/web-done.json` for the per-finding file and test.",
+  "state": "fixed"
+ },
  "mock-benchmark-run-is-presented-as-a-models-performance": {
   "note": "AI cluster. See `evidence/reports/ai-done.json` for the per-finding file and test.",
   "state": "fixed"
@@ -153,6 +261,14 @@
  },
  "negative-projection-becomes-a-negative-demand-rate": {
   "note": "Projections for a quantity floored at nought and the crossing bucket reported; `isQuiet()` now means a measured nought and a negative rate is refused by name; `ReorderCalculatorTest`",
+  "state": "fixed"
+ },
+ "neutral-chip-uses-fill-token-as-ink": {
+  "note": "Web cluster. See `evidence/reports/web-done.json` for the per-finding file and test.",
+  "state": "fixed"
+ },
+ "num-class-reverses-arabic-sentences": {
+  "note": "Web cluster. See `evidence/reports/web-done.json` for the per-finding file and test.",
   "state": "fixed"
  },
  "only-the-first-identifying-dimension-is-tokenised": {
@@ -183,6 +299,10 @@
   "note": "Sync cluster. See `evidence/reports/sync-done.json` for the per-finding file and test.",
   "state": "fixed"
  },
+ "ranking-bars-mirror-while-progress-bars-do-not": {
+  "note": "Client half done; the named server or documentation half is outstanding. See `evidence/reports/web-done.json`.",
+  "state": "fixed-partial"
+ },
  "records-skipped-conflates-a-deliberate-filter-with-a-mapping-failure": {
   "note": "The lost signal is restored: a mapper failure reaches `sync_errors`, makes the step partial and holds the checkpoint. Splitting the two public counters needs a migration and is outstanding.",
   "state": "fixed-partial"
@@ -195,9 +315,21 @@
   "note": "AI cluster. See `evidence/reports/ai-done.json` for the per-finding file and test.",
   "state": "fixed"
  },
+ "screens-json-photographs-login-as-dashboard": {
+  "note": "Web cluster. See `evidence/reports/web-done.json` for the per-finding file and test.",
+  "state": "fixed"
+ },
  "seasonal-offsets-read-within-cycle-trend-as-season": {
   "note": "Seasonal offsets measured against a centred moving average rather than the raw mean; `ForecastEngineTest` gains a no-season and a real-season case",
   "state": "fixed"
+ },
+ "sec-security-md-claims-no-v-html-but-one-exists": {
+  "note": "Client half done; the named server or documentation half is outstanding. See `evidence/reports/web-done.json`.",
+  "state": "fixed-partial"
+ },
+ "six-company-tax-settings-are-write-only": {
+  "note": "Every part is outside the Vue client and which tax fields survive to V4 is the owner decision; the form was deliberately not stripped while the server still accepts the fields.",
+  "state": "blocked"
  },
  "specialist-ceiling-is-not-enforced-over-the-tools-it-keeps": {
   "note": "AI cluster. See `evidence/reports/ai-done.json` for the per-finding file and test.",
@@ -211,12 +343,28 @@
   "note": "AI cluster. See `evidence/reports/ai-done.json` for the per-finding file and test.",
   "state": "fixed"
  },
+ "text-subtle-fails-4-5-to-1-in-both-themes": {
+  "note": "Web cluster. See `evidence/reports/web-done.json` for the per-finding file and test.",
+  "state": "fixed"
+ },
+ "uiicon-reports-declared-twice": {
+  "note": "Web cluster. See `evidence/reports/web-done.json` for the per-finding file and test.",
+  "state": "fixed"
+ },
  "unknown-tool-calls-escape-the-per-answer-call-ceiling": {
   "note": "AI cluster. See `evidence/reports/ai-done.json` for the per-finding file and test.",
   "state": "fixed"
  },
  "voice-duration-bound-depends-on-the-client-volunteering-it": {
   "note": "AI cluster. See `evidence/reports/ai-done.json` for the per-finding file and test.",
+  "state": "fixed"
+ },
+ "web-coverage-tab-reads-keys-the-api-does-not-send": {
+  "note": "Web cluster. See `evidence/reports/web-done.json` for the per-finding file and test.",
+  "state": "fixed"
+ },
+ "weekday-share-bars-clamp-above-62-percent": {
+  "note": "Web cluster. See `evidence/reports/web-done.json` for the per-finding file and test.",
   "state": "fixed"
  },
  "withheld-attachment-still-names-the-customer-it-belonged-to": {

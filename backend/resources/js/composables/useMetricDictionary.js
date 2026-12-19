@@ -30,7 +30,9 @@
  * components mounting together make one call each and all wait on them.
  */
 import { computed, ref } from 'vue';
-import { analytics, intelligence } from '../api/endpoints.js';
+import { analytics } from '../api/endpoints.js';
+import { forgetMetricCatalogue, metricCatalogue } from '../api/metricsCatalogue.js';
+import { registerReaderScopedReset } from '../stores/readerScoped.js';
 
 /**
  * A dashboard definition in the registry's shape.
@@ -70,6 +72,24 @@ const groups = ref({});
 const state = ref('idle'); // idle | loading | ready | error
 let inFlight = null;
 
+/*
+ * This cache is a module global, not a Pinia store, so the sign-out reset that walks the
+ * stores would never reach it — and what it holds is permission-filtered: a definition
+ * naming the records behind a metric is a disclosure, and the next reader on this tab is not
+ * this one. Registered here, at the module, so a page that imports the composable cannot
+ * forget to.
+ */
+export function resetMetricDictionary() {
+    entries.value = new Map();
+    kpis.value = new Map();
+    groups.value = {};
+    state.value = 'idle';
+    inFlight = null;
+    forgetMetricCatalogue();
+}
+
+registerReaderScopedReset(resetMetricDictionary);
+
 export function loadMetricDictionary() {
     if (state.value === 'ready') return Promise.resolve();
     if (inFlight) return inFlight;
@@ -79,7 +99,9 @@ export function loadMetricDictionary() {
     // explanation of it either — which is the right failure: §27 counts an explanation as a
     // disclosure, and a definition naming the records behind a metric is one.
     inFlight = Promise.all([
-        intelligence.metrics().catch(() => null),
+        // Through the shared catalogue: `stores/terminology` reads `meta.profile` off the
+        // same response, and two caches meant two requests on every cold page load.
+        metricCatalogue().catch(() => null),
         analytics.definitions().catch(() => null),
     ])
         .then(([registry, definitions]) => {

@@ -248,7 +248,8 @@ defineExpose({ focusField });
     width: 100%;
     min-height: 34px;
     padding: 6px 12px;
-    border: 1px solid var(--border-strong);
+    /* The same boundary token as UiInput and UiSelect, so the three controls agree. */
+    border: 1px solid var(--border-control);
     border-radius: 999px;
     background: var(--surface-sunken);
     color: var(--text);

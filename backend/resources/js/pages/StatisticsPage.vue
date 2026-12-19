@@ -205,7 +205,7 @@ watch(() => filters.analyticsQuery, () => load(), { deep: true });
 .bar__all--on {
     background: var(--surface-sunken);
     color: var(--text);
-    border-color: var(--brand-600);
+    border-color: var(--brand-ink);
 }
 .bar__tax {
     display: inline-flex;

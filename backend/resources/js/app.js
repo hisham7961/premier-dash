@@ -16,9 +16,13 @@ import { router } from './router.js';
 import { i18nPlugin, applyDocumentLocale } from './i18n/index.js';
 import { useAuthStore } from './stores/auth.js';
 import { useUiStore } from './stores/ui.js';
+import { readerScopedPlugin } from './stores/readerScoped.js';
 
 const app = createApp(App);
 const pinia = createPinia();
+// Before any store is used: the plugin only sees a store created after it is installed, and
+// a store it never saw is a store sign-out would never clear.
+pinia.use(readerScopedPlugin);
 
 app.use(pinia);
 app.use(i18nPlugin);

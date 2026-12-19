@@ -367,7 +367,7 @@ watch(includeDismissed, load);
     background: none;
     border: 0;
     padding: 0;
-    color: var(--brand-600);
+    color: var(--brand-ink);
     font: inherit;
     cursor: pointer;
     text-decoration: underline;

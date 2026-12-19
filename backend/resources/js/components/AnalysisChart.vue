@@ -149,6 +149,22 @@ const hasAnyValue = computed(() =>
     shaped.value.series.some((series) => series.data.some((value) => value !== null)),
 );
 
+/*
+ * The slices a donut has no figure for.
+ *
+ * A ring asserts that each slice is a share of one whole, so a category this engine could not
+ * value has no slice to draw: it is not nought of the total. The donut used to coerce an
+ * unavailable figure with `?? 0` — alone among the branches here, every one of which passes
+ * `null` through for ECharts to leave as a gap — and painted a named, zero-length segment
+ * labelled "0" for a figure nobody measured. The segments are dropped instead and counted
+ * here, so the note under the chart says how many categories the ring leaves out.
+ */
+const donutUnmeasured = computed(() => {
+    if (props.kind !== 'donut' || multi.value) return 0;
+
+    return (shaped.value.series[0]?.data ?? []).filter((value) => value === null).length;
+});
+
 const kindOfMetric = computed(() => metricKind(props.definition));
 const decimals = computed(() =>
     decimalsFor(shaped.value.series[0]?.raw?.[0] ?? null, props.definition, props.currencyDecimals),
@@ -246,8 +262,9 @@ function buildOption() {
             tooltip: {
                 ...tooltip,
                 trigger: 'item',
-                formatter: (params) =>
-                    `<strong>${params.name}</strong><br>${printed(only.data[params.dataIndex])}`,
+                // The slice's own value, not `only.data[dataIndex]`: the ring's data is
+                // the measured subset, so the two indices no longer line up.
+                formatter: (params) => `<strong>${params.name}</strong><br>${printed(params.value)}`,
             },
             series: [
                 {
@@ -255,10 +272,14 @@ function buildOption() {
                     radius: ['58%', '82%'],
                     itemStyle: { borderColor: markerRing, borderWidth: 2 },
                     label: { color: text, fontSize: 12 },
-                    data: categories.map((category, index) => ({
-                        name: category.label,
-                        value: only.data[index] ?? 0,
-                    })),
+                    // Only the categories with a figure. A missing one is not a slice of
+                    // nought, so it is left off the ring and counted in the note below it.
+                    data: categories
+                        .map((category, index) => ({
+                            name: category.label,
+                            value: only.data[index],
+                        }))
+                        .filter((slice) => slice.value !== null && slice.value !== undefined),
                 },
             ],
         };
@@ -466,6 +487,13 @@ watch(
         <!-- A bucket the period only partly covers is not comparable with the whole ones
              beside it, and a reader must be told so in words rather than by a shade. -->
         <p v-if="hasPartial && hasAnyValue" class="chart__note">{{ t('chart.partialBucket') }}</p>
+
+        <!-- A ring divides one whole. A category with no figure is not a share of it, so it is
+             not drawn — and the reader is told how many, rather than left to read a circle
+             that is missing parts it does not mention. -->
+        <p v-if="donutUnmeasured" class="chart__note">
+            {{ t('chart.donutUnmeasured', { n: donutUnmeasured }) }}
+        </p>
 
         <!-- One line each, from the same rows: a stack shows the mix, these show the paths. -->
         <ul v-if="multiples.length" class="multiples" :aria-label="t('chart.eachSeries', { bucket: latestBucket })">

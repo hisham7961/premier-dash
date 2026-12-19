@@ -54,8 +54,6 @@ const PATHS = {
     explorer: ['M4 4v16h16', 'M8 15.5h.01', 'M12.5 11h.01', 'M17 13.5h.01', 'M8 15.5L12.5 11l4.5 2.5L21 7'],
     // Outlook: a measured line that carries on as a dotted one past the present.
     outlook: ['M4 4v16h16', 'M7 15l3.5-4 3 2L17 8', 'M18 7.5h.01', 'M20.5 10.5h.01', 'M21 14h.01'],
-    // Reports: a sheet with a small chart on it.
-    reports: ['M7 3h7l5 5v13H7z', 'M14 3v5h5', 'M10 17.5V14', 'M13 17.5v-6', 'M16 17.5V15.5'],
     thresholds: ['M4 18.2a8 8 0 1 1 16 0', 'M12 14.2l3.6-3.8', 'M4 18.2h3', 'M17 18.2h3'],
     ai: ['M4 12h3', 'M17 12h3', 'M8.5 7.5h7v9h-7z', 'M12 4v3.5', 'M12 16.5V20'],
     insights: ['M6 21V3.5', 'M6 4.6h11.4l-2.2 3.9 2.2 3.9H6'],
@@ -84,6 +82,23 @@ const PATHS = {
     cash: ['M2.5 6.8h19v10.4h-19z', 'M12 14.4a2.4 2.4 0 1 0 0-4.8 2.4 2.4 0 0 0 0 4.8z', 'M6 9.8h.01', 'M18 14.2h.01'],
     pending: ['M7 3.5h10', 'M7 20.5h10', 'M7.8 3.5c0 4 4.2 5 4.2 8.5s-4.2 4.5-4.2 8.5', 'M16.2 3.5c0 4-4.2 5-4.2 8.5s4.2 4.5 4.2 8.5'],
     average: ['M6.5 3h11v18l-2.2-1.6L13 21l-2.2-1.6L8.6 21 6.5 19.4z', 'M9.5 8.5h5', 'M9.5 12.5h5'],
+    /*
+     * The marks the finance, inventory and 360° tiles needed and the registry had not got.
+     * Those four screens carried two dozen character literals — '∑', '↩', '☷', '❖' — passed
+     * to a registry that has no such keys, so the badge looked up nothing and drew an empty
+     * circle. A literal is not a name: every mark a template asks for is declared here.
+     */
+    // A sigma: a figure summed over the whole life of a record, not over the period.
+    total: ['M16.5 4.5H7l5.4 7.5L7 19.5h9.5'],
+    // A document with the arrow coming back: a credit note is an invoice in reverse.
+    refund: ['M7 3h7l5 5v13H7z', 'M14 3v5h5', 'M14.5 15.5h-4.6', 'M12 13l-2.4 2.5L12 18'],
+    // An open book: what the ledger says, as against what the invoices say.
+    ledger: ['M3.5 5.2h7A2 2 0 0 1 12 7v12a2 2 0 0 0-1.5-1H3.5z', 'M20.5 5.2h-7A2 2 0 0 0 12 7v12a2 2 0 0 1 1.5-1h7z'],
+    // A receipt with its total struck through at the foot: what the running costs.
+    expenses: ['M6 3.2h12v17.6l-2-1.4-2 1.4-2-1.4-2 1.4-2-1.4-2 1.4z', 'M9 8h6', 'M9 11.5h6', 'M9 15h3.5'],
+    // The outline of the cube that marks stock, dashed open at one corner: a value that was
+    // estimated because the cost was not recorded, as against one that was measured.
+    estimate: ['M12 3l8.5 4.2v9.6L12 21l-8.5-4.2V7.2z', 'M3.5 7.2L12 11.4l8.5-4.2', 'M12 11.4v3.2', 'M12 17.8V21'],
 
     // V3's surfaces. Each one depicts the thing itself rather than a generic glyph: a cycle
     // for a subscription that renews, ranked bars with a cumulative line for an ABC curve, a
@@ -112,11 +127,28 @@ const PATHS = {
     chevron: ['M9.6 5.2 16.4 12l-6.8 6.8'],
 };
 
+/*
+ * An undeclared name used to resolve to an empty array, so the component rendered an
+ * `<svg>` with nothing in it: in a `MetricTile` that is a tinted circle with a hole in the
+ * middle, which looks like a deliberate decoration rather than a mistake. Twenty-eight of
+ * them shipped that way across /finance, /inventory and the customer and supplier records.
+ *
+ * Now a miss is noisy in development and absent in production — `declared` is false, the
+ * caller draws nothing at all, and the badge goes with it. Absence is a defect anyone can
+ * see; a blank badge is one nobody did.
+ */
+const declared = Object.hasOwn(PATHS, props.name);
+if (!declared && import.meta.env?.DEV) {
+    // eslint-disable-next-line no-console
+    console.error(`UiIcon: no mark is declared for "${props.name}"`);
+}
+
 const paths = PATHS[props.name] ?? [];
 </script>
 
 <template>
     <svg
+        v-if="declared"
         class="icon"
         :width="size"
         :height="size"

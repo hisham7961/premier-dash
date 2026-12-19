@@ -35,7 +35,11 @@ defineEmits(['update:modelValue']);
     min-height: 38px;
     padding: 0 12px;
     border-radius: var(--radius-md);
-    border: 1px solid var(--border-strong);
+    /* `--border-control`, not `--border-strong`: a field's boundary is the affordance that
+       says where it is, and `--border-strong` measured 1.48:1 on the card and 1.67:1 in the
+       dark theme — below the 3:1 a user interface component's boundary needs, worst on
+       /login where an infrequent reader has no memory of the layout to fall back on. */
+    border: 1px solid var(--border-control);
     background: var(--surface);
     color: var(--text);
     font: inherit;
