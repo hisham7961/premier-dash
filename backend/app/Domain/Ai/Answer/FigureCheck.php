@@ -76,6 +76,43 @@ final class FigureCheck
     /** What may sit between a figure and its unit: a space, an nbsp, a bidi isolate. */
     private const GAP = '[ \x{00A0}\x{202F}\x{2066}-\x{2069}]{0,2}';
 
+    /**
+     * The words that multiply a figure, and by how much.
+     *
+     * *"Revenue last month was 12 million KWD."* The currency was two characters past the
+     * digits and `carriesUnit()` looks at most two characters past them, so the unit was
+     * invisible, `12` fell through to the small-whole-number exemption, and the single most
+     * consequential sentence a model can write — an executive figure in round millions —
+     * reached the owner with no unverified-figures note beside it. The same sentence with the
+     * currency written first, or with no currency at all, was exempt for the same reason.
+     *
+     * So a scale word does two things here. It is allowed to stand between a figure and its
+     * unit, and on its own it marks a bare number as a claim about a magnitude rather than a
+     * count — "cash on hand is 450 thousand" is not a list position.
+     *
+     * And it is applied: `12 million` is checked against twelve million, so measuring that
+     * figure matches the sentence. Without the multiplication the fix would turn every
+     * correctly reported round figure into an unverified one, which is noise rather than doubt.
+     */
+    private const SCALES = [
+        'thousand' => 1000, 'thousands' => 1000, 'k' => 1000,
+        'million' => 1000000, 'millions' => 1000000, 'm' => 1000000, 'mn' => 1000000,
+        'billion' => 1000000000, 'billions' => 1000000000, 'bn' => 1000000000,
+        'trillion' => 1000000000000, 'trillions' => 1000000000000,
+        // ألف, الف, آلاف — a thousand and its plural, with and without the hamza.
+        "\u{0623}\u{0644}\u{0641}" => 1000,
+        "\u{0627}\u{0644}\u{0641}" => 1000,
+        "\u{0622}\u{0644}\u{0627}\u{0641}" => 1000,
+        // مليون, ملايين
+        "\u{0645}\u{0644}\u{064A}\u{0648}\u{0646}" => 1000000,
+        "\u{0645}\u{0644}\u{0627}\u{064A}\u{064A}\u{0646}" => 1000000,
+        // مليار, مليارات
+        "\u{0645}\u{0644}\u{064A}\u{0627}\u{0631}" => 1000000000,
+        "\u{0645}\u{0644}\u{064A}\u{0627}\u{0631}\u{0627}\u{062A}" => 1000000000,
+        // تريليون
+        "\u{062A}\u{0631}\u{064A}\u{0644}\u{064A}\u{0648}\u{0646}" => 1000000000000,
+    ];
+
     /** @var array<string, true> normalised measurements */
     private array $measured = [];
 
@@ -138,11 +175,28 @@ final class FigureCheck
                 continue;
             }
 
+            // "12 million" is a claim about twelve million, so that is what it is checked
+            // against. A figure the application really did measure is matched whichever way
+            // the model chose to write its magnitude.
+            $scale = self::scaleAfter($text, $end);
+
+            if ($scale !== null) {
+                $scaled = self::normalise(number_format((float) $key * $scale, 6, '.', ''));
+
+                if ($scaled !== null && isset($this->measured[$scaled])) {
+                    continue;
+                }
+            }
+
             // A number written beside a currency or a percent sign is a claim about the
             // business, whatever its size. "950 KWD", "0.000 KWD" and a margin of "42%" are
             // figures, and a figure nothing measured is the thing this class exists to name;
             // the exemptions below are for numbers that carry no unit at all.
-            if (! self::carriesUnit($text, $start, $end)) {
+            //
+            // A scale word counts for the same reason even with no currency behind it: a
+            // magnitude is not a count, a quarter or a list position, so "450 thousand" does
+            // not take the small-whole-number exemption that bare `450` does.
+            if (! self::carriesUnit($text, $start, $end) && $scale === null) {
                 // Small whole numbers are counts, quarters, list positions and the "top 5" in
                 // "the top 5 customers". Naming those as suspicious would bury the real cases.
                 if (abs((float) $key) < self::SMALL && (float) $key === floor((float) $key)) {
@@ -177,8 +231,40 @@ final class FigureCheck
         $after = substr($text, $end);
         $before = substr($text, 0, $start);
 
-        return preg_match('/^'.self::GAP.'(?:'.self::PERCENT.'|'.self::CODES.'\\b|'.self::MONEY.')/u', $after) === 1
-            || preg_match('/(?:'.self::CODES.'|'.self::MONEY.')'.self::GAP.'$/u', $before) === 1;
+        // An optional scale word may stand between the figure and its unit: in "12 million
+        // KWD" the currency is nine characters past the digits, and this used to look two.
+        $scale = '(?:'.self::scalePattern().'\\b'.self::GAP.')?';
+
+        return preg_match('/^'.self::GAP.$scale.'(?:'.self::PERCENT.'|'.self::CODES.'\\b|'.self::MONEY.')/u', $after) === 1
+            || preg_match('/(?:'.self::CODES.'|'.self::MONEY.')'.self::GAP.$scale.'$/u', $before) === 1;
+    }
+
+    /**
+     * The multiplier a scale word immediately after this figure names, or null for none.
+     *
+     * Longest first, so "millions" is not read as "m" with a stray "illions" behind it.
+     */
+    private static function scaleAfter(string $text, int $end): ?int
+    {
+        if (preg_match('/^'.self::GAP.'('.self::scalePattern().')\\b/ui', substr($text, $end), $found) !== 1) {
+            return null;
+        }
+
+        return self::SCALES[mb_strtolower($found[1])] ?? null;
+    }
+
+    /** The scale words as one alternation, longest first. */
+    private static function scalePattern(): string
+    {
+        static $pattern = null;
+
+        if ($pattern === null) {
+            $words = array_keys(self::SCALES);
+            usort($words, static fn (string $a, string $b): int => mb_strlen($b) <=> mb_strlen($a));
+            $pattern = implode('|', array_map(static fn (string $word): string => preg_quote($word, '/'), $words));
+        }
+
+        return $pattern;
     }
 
     /**

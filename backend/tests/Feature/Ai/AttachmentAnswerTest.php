@@ -29,6 +29,7 @@ use App\Models\Company;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Factory;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
@@ -477,6 +478,127 @@ final class AttachmentAnswerTest extends TestCase
 
         $this->assertSame(AiFailure::NO_APPROVED_MODEL, $answer->failure);
         $this->assertCount(0, $this->http->recorded(), 'nothing should have left');
+    }
+
+    /**
+     * One wording per specialist, and the same bank statement behind every one of them.
+     *
+     * The refusal above was reached by the *generalist*, because "Read the statement" is how
+     * `TaskClassifier` hears a plain request to read a file. Seven other wordings reach a
+     * specialist that declares an `internal` ceiling, and `AgentProfile::ceilingWith()` pulled
+     * the whole request down to it — fourteen lines after `$readerCeiling` had been forced to
+     * CONFIDENTIAL *because* a file was attached, and while `read_attachment` was being bolted
+     * onto that same specialist's tool list regardless. All seven sent the document: the
+     * customer's name, their phone number and their IBAN, to a hosted provider, with the turn
+     * stored as `internal` and `minimised: true`. The reader's only mistake was typing
+     * "Verify this statement" rather than "Read this statement".
+     *
+     * @return array<string, array{0: string}>
+     */
+    public static function wordings(): array
+    {
+        return [
+            'generalist (read)' => ['Read the statement.'],
+            'audit (verify)' => ['Verify this statement against the books.'],
+            'data quality (missing)' => ['Is anything missing from this data?'],
+            'statistics (distribution)' => ['What is the distribution in this file?'],
+            'forecasting (trend)' => ['What trend does this file show?'],
+            'scenario (what if)' => ['What if the figures in this file held?'],
+            'product (which products)' => ['Which products are in this file?'],
+            'inventory (stock)' => ['Check the stock in this file.'],
+        ];
+    }
+
+    #[Test]
+    #[DataProvider('wordings')]
+    public function a_question_with_a_file_is_refused_whichever_specialist_answers_it(string $question): void
+    {
+        $this->profile($this->model(Classification::INTERNAL, local: false));
+        $user = $this->reader([
+            Permissions::AI_USE,
+            Permissions::DASHBOARD_VIEW,
+            Permissions::SALES_VIEW,
+            Permissions::SALES_VIEW_CUSTOMERS,
+            Permissions::INVENTORY_VIEW,
+        ]);
+        $file = $this->attachment($user, [
+            'columns' => 5,
+            'text' => "Customer | Invoice | Amount | Phone | IBAN\n"
+                .'Gulf Trading Co. | INV-1001 | 1250.500 | 965 2222 3333 | KW81CBKU0000000000001234560101',
+        ]);
+
+        $answer = $this->answerer([
+            $this->calls('read_attachment', ['attachment_id' => $file->id]),
+            $this->says('should never be reached'),
+        ])->answer($user, $this->scope($user), $question, attachments: [$file]);
+
+        $this->assertSame(AiFailure::NO_APPROVED_MODEL, $answer->failure);
+        $this->assertCount(0, $this->http->recorded(), 'a confidential file reached a provider approved for less');
+    }
+
+    /**
+     * And the same, on a provider the owner approved for confidential data.
+     *
+     * The reachability is wider than the internal-only provider the finding named. Under
+     * protected mode — the default — `OutboundPolicy::ceiling()` caps *any* hosted provider at
+     * `internal` whatever it is approved for, so this is the ordinary configuration: protected
+     * mode on and one hosted provider approved for customer detail.
+     */
+    #[Test]
+    #[DataProvider('wordings')]
+    public function a_file_does_not_reach_a_hosted_provider_under_protected_mode(string $question): void
+    {
+        $this->profile($this->model(Classification::CONFIDENTIAL, local: false));
+        $user = $this->reader([
+            Permissions::AI_USE,
+            Permissions::DASHBOARD_VIEW,
+            Permissions::SALES_VIEW,
+            Permissions::SALES_VIEW_CUSTOMERS,
+            Permissions::INVENTORY_VIEW,
+        ]);
+        $file = $this->attachment($user, [
+            'columns' => 5,
+            'text' => "Customer | Invoice | Amount | Phone | IBAN\n"
+                .'Gulf Trading Co. | INV-1001 | 1250.500 | 965 2222 3333 | KW81CBKU0000000000001234560101',
+        ]);
+
+        $answer = $this->answerer([
+            $this->calls('read_attachment', ['attachment_id' => $file->id]),
+            $this->says('should never be reached'),
+        ])->answer($user, $this->scope($user), $question, attachments: [$file]);
+
+        $this->assertSame(AiFailure::NO_APPROVED_MODEL, $answer->failure);
+        $this->assertCount(0, $this->http->recorded(), 'protected mode let a file reach a hosted provider');
+    }
+
+    /**
+     * A local model still reads it, whichever specialist is asked.
+     *
+     * The other side of the fix: nothing leaves the building for a provider on the owner's own
+     * hardware, so the file is read and the specialist answers. Without this arm the fix above
+     * could be "refuse every attachment" and still pass.
+     */
+    #[Test]
+    #[DataProvider('wordings')]
+    public function a_local_model_reads_the_file_whichever_specialist_answers_it(string $question): void
+    {
+        $this->profile($this->model(Classification::CONFIDENTIAL, local: true));
+        $user = $this->reader([
+            Permissions::AI_USE,
+            Permissions::DASHBOARD_VIEW,
+            Permissions::SALES_VIEW,
+            Permissions::SALES_VIEW_CUSTOMERS,
+            Permissions::INVENTORY_VIEW,
+        ]);
+        $file = $this->attachment($user);
+
+        $answer = $this->answerer([
+            $this->calls('read_attachment', ['attachment_id' => $file->id]),
+            $this->says('The statement lists one invoice.'),
+        ])->answer($user, $this->scope($user), $question, attachments: [$file]);
+
+        $this->assertNull($answer->failure);
+        $this->assertSame(Classification::CONFIDENTIAL, $answer->classification);
     }
 
     #[Test]

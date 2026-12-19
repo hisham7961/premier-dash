@@ -249,15 +249,66 @@ final class Attachments
                     return $attachment;
                 }
 
-                // Same shape as a withheld message: the row stays correct, this copy carries
-                // nothing of its contents.
-                $attachment->state = AiAttachment::WITHHELD;
-                $attachment->text = null;
-                $attachment->summary = null;
-                $attachment->flags = null;
-                $attachment->syncOriginal();
+                /*
+                 * Same shape as a withheld message, built the way `Conversations::withhold()`
+                 * says it should be: from what is safe to keep rather than by crossing out
+                 * what is not.
+                 *
+                 * Nulling named fields leaked the field nobody thought to name.
+                 * `original_name` was not on the list and `AttachmentView::present()` returns
+                 * it verbatim, so a file uploaded under a company the reader has since lost
+                 * came back as `Al-Noor Medical Group statement.pdf` — the customer named in
+                 * the one response that exists to say the reader may not see this. A field
+                 * added later would have leaked the same way, which is why this is now an
+                 * allowlist: the shape survives and the content does not.
+                 *
+                 * The extension and the byte count stay. A shape is not a name, and a reader
+                 * who can see that something was withheld is better served by knowing it was a
+                 * 2 MB PDF than by being shown nothing at all.
+                 */
+                $withheld = $attachment->newInstance([], true);
 
-                return $attachment;
+                $withheld->forceFill([
+                    // Kept: the shape of the thing, and nothing it said.
+                    'id' => $attachment->id,
+                    'ai_conversation_id' => $attachment->ai_conversation_id,
+                    'extension' => $attachment->extension,
+                    'mime' => $attachment->mime,
+                    'bytes' => $attachment->bytes,
+                    'kind' => $attachment->kind,
+                    'created_at' => $attachment->created_at,
+                    'state' => AiAttachment::WITHHELD,
+
+                    // Named for what it is, not for what it was called. The flag is what the
+                    // screen reads to say "the name is withheld" rather than "there is no
+                    // name", mirroring the title / title_withheld pair a withheld conversation
+                    // already carries.
+                    'original_name' => null,
+                    'name_withheld' => true,
+
+                    // Everything else, absent by name. Written out rather than left off,
+                    // because strict attribute access turns a field this copy does not carry
+                    // into a 500 on the one response that was meant to withhold something —
+                    // and because a reader of this method should be able to see that the list
+                    // is complete.
+                    'user_id' => null,
+                    'company_ids' => [],
+                    'sha256' => null,
+                    'path' => null,
+                    'text' => null,
+                    'summary' => null,
+                    'flags' => null,
+                    'failure' => null,
+                    'pages' => null,
+                    'rows' => null,
+                    'columns' => null,
+                    'sheets' => null,
+                    'truncated' => false,
+                ]);
+
+                $withheld->syncOriginal();
+
+                return $withheld;
             })
             ->all();
     }

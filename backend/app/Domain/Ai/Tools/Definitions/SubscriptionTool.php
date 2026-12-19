@@ -260,10 +260,19 @@ final class SubscriptionTool implements AiTool
                 'lifetime' => EngineReading::plain(SubscriptionCohorts::lifetime($companies)),
             ],
             classification: Classification::INTERNAL,
-            direction: 'A cohort is counted from the month this platform first observed the '
-                .'contract, not from the month the customer signed, so an early cohort begins at '
-                .'the start of observation and is not a complete arrival month. Say that before '
-                .'describing a retention curve, and do not read a short cohort as a trend.',
+            // The two halves, said as they actually are. This used to tell the model that a
+            // cohort was counted "from the month this platform first observed the contract,
+            // not from the month the customer signed" — which was the observation half of the
+            // answer and is not how membership works: `SubscriptionCohorts` cuts cohorts on
+            // Odoo's own `first_contract_date`, the day the customer signed, and needs no
+            // observation to do it. The direction and the figures beside it contradicted each
+            // other in the same payload, and the one the model reads is the direction.
+            direction: 'A cohort is cut on the month the customer first signed, from Odoo\'s own '
+                .'first-contract date, so membership is complete however long this platform has '
+                .'been watching. What happened to a cohort since is this platform\'s own '
+                .'observation, so a month end before observation began is reported as unobserved '
+                .'— say unobserved rather than nought retention, and do not read a short cohort '
+                .'as a trend.',
         );
     }
 

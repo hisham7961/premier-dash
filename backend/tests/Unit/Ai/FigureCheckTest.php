@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit\Ai;
 
 use App\Domain\Ai\Answer\FigureCheck;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -213,5 +214,72 @@ final class FigureCheckTest extends TestCase
 
         $this->assertSame([], $check->unmatched('Revenue is read per period.'));
         $this->assertSame([], FigureCheck::numbersIn('Revenue is read per period.'));
+    }
+    // ─── Magnitudes written in words ──────────────────────────────────────────────────────
+
+    /**
+     * A scale word between a figure and its currency used to hide the currency.
+     *
+     * `carriesUnit()` looks at most two characters past the digits, so in "12 million KWD" the
+     * code was nine characters away and invisible, `12` fell through to the small-whole-number
+     * exemption, and the sentence reached the owner with no unverified-figures note beside it.
+     * That is the one sentence shape where the note matters most: an executive figure in round
+     * millions, written by a model that may have called no tool at all.
+     *
+     * @return array<string, array{0: string, 1: string}>
+     */
+    public static function magnitudes(): array
+    {
+        return [
+            'millions with a currency' => ['Revenue last month was 12 million KWD.', '12'],
+            'thousands with a currency' => ['They owe 950 thousand KWD.', '950'],
+            'billions with a currency' => ['Group turnover reached 3 billion KWD.', '3'],
+            'thousands with no currency' => ['Cash on hand is 450 thousand.', '450'],
+            'arabic millions' => ["\u{0628}\u{0644}\u{063A}\u{062A} \u{0627}\u{0644}\u{0625}\u{064A}\u{0631}\u{0627}\u{062F}\u{0627}\u{062A} \u{0661}\u{0662} \u{0645}\u{0644}\u{064A}\u{0648}\u{0646} \u{062F}.\u{0643}.", "\u{0661}\u{0662}"],
+        ];
+    }
+
+    #[Test]
+    #[DataProvider('magnitudes')]
+    public function a_scaled_money_figure_is_named_whatever_its_digits(string $sentence, string $figure): void
+    {
+        $check = new FigureCheck;
+
+        $this->assertSame([$figure], $check->unmatched($sentence));
+    }
+
+    /**
+     * And the other edge: a magnitude the application really did measure is not named.
+     *
+     * Without this the fix above would be "report every round figure", which is noise rather
+     * than doubt — and noise in this note is how the note stops being read. The scale word is
+     * applied to the figure, so twelve million measured matches "12 million".
+     */
+    #[Test]
+    public function a_measured_scaled_figure_is_matched(): void
+    {
+        $check = new FigureCheck;
+        $check->measured('12000000');
+
+        $this->assertSame([], $check->unmatched('Revenue last month was 12 million KWD.'));
+        $this->assertSame([], $check->unmatched('Revenue last month was 12,000,000.000 KWD.'));
+
+        $arabic = new FigureCheck;
+        $arabic->measured('12000000');
+
+        $this->assertSame([], $arabic->unmatched(
+            "\u{0628}\u{0644}\u{063A}\u{062A} \u{0627}\u{0644}\u{0625}\u{064A}\u{0631}\u{0627}\u{062F}\u{0627}\u{062A} \u{0661}\u{0662} \u{0645}\u{0644}\u{064A}\u{0648}\u{0646} \u{062F}.\u{0643}.",
+        ));
+    }
+
+    /** A count is still a count: the scale rule must not swallow the exemptions. */
+    #[Test]
+    public function a_scale_word_does_not_make_every_small_number_a_figure(): void
+    {
+        $check = new FigureCheck;
+
+        $this->assertSame([], $check->unmatched('The top 5 customers bought most of it.'));
+        $this->assertSame([], $check->unmatched('Revenue in quarter 3, 2025 was flat.'));
+        $this->assertSame([], $check->unmatched('There are 7 companies in scope.'));
     }
 }

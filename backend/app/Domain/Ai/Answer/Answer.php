@@ -64,6 +64,19 @@ final class Answer
          * ask of it: why did the Tax specialist take a question about stock.
          */
         public readonly ?TaskClass $task = null,
+        /**
+         * Which way each compared figure actually moved, as the comparison engine measured it.
+         *
+         * Carried so that something can check the prose against it. Every figure in an answer
+         * can be right and the sentence around them can still say the business grew in a period
+         * the engine measured a fall in, and no other signal on this object catches that:
+         * `unverifiedFigures` is about the digits and `inventedReferences` is about the names.
+         * `BenchmarkScorer` scores FINANCIAL_REASONING from this, which is how that measure
+         * came to measure something of its own rather than being NUMERICAL_ACCURACY restated.
+         *
+         * @var list<array{metric: string, direction: string}> `up`, `down`, `flat` or `unknown`.
+         */
+        public readonly array $movements = [],
     ) {}
 
     /**
@@ -131,9 +144,22 @@ final class Answer
         }
 
         if ($this->inventedReferences !== []) {
+            /*
+             * Named, and not described as deleted.
+             *
+             * This said the references "were dropped" while nothing anywhere removes them:
+             * `Minimiser::restore()` iterates the tokens it issued and deliberately leaves an
+             * unissued one in place — *"the owner reading a stray `[[C9]]` has been told
+             * something true"* — and `Prose::flatten()` has no rule for `[[...]]` either. So
+             * the token is still in the text above this note, and the note told the reader it
+             * was gone. Corrected by saying what is actually true and naming them, which is
+             * what the unverified-figures note three lines up already does with its figures.
+             */
             $blocks[] = Block::note($arabic
-                ? 'أشار الجواب إلى مراجع غير صادرة عن النظام، وقد حُذفت.'
-                : 'The answer referred to records the system did not provide. Those references were dropped.',
+                ? 'أشار الجواب إلى سجلات لم يقدّمها النظام. وتظهر هذه المراجع دون حلّها: '
+                    .implode('، ', $this->inventedReferences).'.'
+                : 'The answer referred to records the system did not provide. Those references are '
+                    .'shown unresolved: '.implode(', ', $this->inventedReferences).'.',
                 'warning');
         }
 

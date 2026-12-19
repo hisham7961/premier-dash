@@ -27,7 +27,15 @@ final class AttachmentView
     {
         return [
             'id' => $attachment->id,
+            // Null, with the flag beside it, when the reader may no longer see this file. A
+            // file's name is written by whoever uploaded it and routinely carries a customer's:
+            // "Al-Noor Medical Group statement.pdf" names the customer as surely as its
+            // contents would, and returning it in the one response that exists to say the
+            // reader may not see the file announced exactly what was being withheld. The flag
+            // mirrors the `title` / `title_withheld` pair a withheld conversation carries, so a
+            // client can say the name is withheld rather than render a blank.
             'name' => $attachment->original_name,
+            'name_withheld' => (bool) ($attachment->name_withheld ?? false),
             'extension' => $attachment->extension,
             'kind' => $attachment->kind,
             'bytes' => (int) $attachment->bytes,

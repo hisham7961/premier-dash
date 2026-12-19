@@ -6,11 +6,13 @@ namespace App\Domain\Ai\Benchmark;
 
 use App\Domain\Access\CompanyContext;
 use App\Domain\Ai\Answer\Answerer;
+use App\Domain\Ai\Budget\BudgetKeeper;
 use App\Domain\Intelligence\MetricRegistry;
 use App\Domain\Support\Redactor;
 use App\Models\AiBenchmarkCase;
 use App\Models\AiBenchmarkRun;
 use App\Models\AiModel;
+use App\Models\AiProvider;
 use App\Models\User;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
@@ -59,6 +61,9 @@ final class BenchmarkRunner
         private readonly Answerer $answerer,
         private readonly BenchmarkScorer $scorer,
         private readonly CompanyContext $companies,
+        // For pricing a turn the gateway did not price: the same arithmetic the chat budget
+        // uses, so a benchmark's figures and the ledger's cannot disagree about a rate.
+        private readonly BudgetKeeper $budgets,
     ) {}
 
     /**
@@ -241,6 +246,54 @@ final class BenchmarkRunner
             $verdict = $this->scorer->score($case, $answer, $latency, $permitted);
             $cost = $this->costMicros($answer->cost);
 
+            /*
+             * What the case cost the owner, as opposed to what the gateway said it cost.
+             *
+             * `costMicros(null)` is nought, so a paid answer the gateway did not price
+             * incremented `spent_micros` by nothing and `budgetSpent()` could never become
+             * true. The owner's authorised ceiling was the only ceiling on a hosted run and it
+             * did not bind: an older LiteLLM, a model missing from its price map, or a proxy
+             * that strips `x-litellm-response-cost` are all enough, and that is the shipped
+             * state. So where the gateway reported no cost, the tokens it *did* report are
+             * priced from the model's own rates and the run is charged for that.
+             *
+             * Two figures, deliberately: `cost_micros` on the case stays what was *measured*,
+             * so `BenchmarkTally` can still tell an absent measurement from a measured nought
+             * and report the total as unknown rather than as free. `spent_micros` on the run
+             * is what the owner is held to, which has to include what was only estimated.
+             */
+            $charged = $cost;
+
+            if ($cost === 0 && ! $this->freeToRun($run)) {
+                $charged = $this->costMicros($this->budgets->estimate(
+                    $model,
+                    $answer->promptTokens ?? 0,
+                    $answer->completionTokens ?? 0,
+                    budgeted: false,
+                ));
+
+                if ($charged === 0 && (($answer->promptTokens ?? 0) + ($answer->completionTokens ?? 0)) > 0) {
+                    /*
+                     * Tokens were really used and nothing can say what they cost.
+                     *
+                     * Not `! $model->costKnown()`, which is true of a model whose rates are
+                     * recorded as nought — and nought is what the price columns default to, so
+                     * "nobody filled this in" and "this really is free" are the same row. The
+                     * test that distinguishes them is the one that matters here: usage was
+                     * reported, and pricing it produced nothing. Stopping is the only honest
+                     * answer, because the alternative is running the rest of a paid comparison
+                     * against a budget that cannot be decremented.
+                     */
+                    return $this->settle(
+                        $run,
+                        AiBenchmarkRun::FAILED,
+                        'no_price',
+                        'The gateway reported no cost for '.$model->name.' and no price is recorded for it, '
+                        .'so this run cannot be held to its budget.',
+                    );
+                }
+            }
+
             $row->forceFill([
                 'state' => $verdict['state'],
                 'chosen_tool' => $verdict['chosen_tool'],
@@ -261,7 +314,7 @@ final class BenchmarkRunner
                 'ran_at' => now(),
             ])->save();
 
-            $run->increment('spent_micros', $cost);
+            $run->increment('spent_micros', $charged);
             $ran++;
 
             if ($run->fresh()?->budgetSpent() === true) {
@@ -331,9 +384,24 @@ final class BenchmarkRunner
                 ->where('ai_benchmark_run_id', $run->id)
                 ->where('state', AiBenchmarkCase::SKIPPED)
                 ->count(),
-            'measures' => BenchmarkTally::measures($rows),
+            // The provider's locality decides whether a nought is a fact or an absence.
+            'measures' => BenchmarkTally::measures($rows, $this->freeToRun($run)),
             'by_category' => BenchmarkTally::byCategory($rows),
         ])->save();
+    }
+
+    /**
+     * Does this run cost real money?
+     *
+     * A provider on the owner's own hardware does not, and neither does the mock, whose
+     * answers come out of `MockChat` without a request leaving. For either, a cost of nought
+     * is a fact rather than an absent measurement — which is the distinction
+     * `BenchmarkTally::cost()` folded away and reported as `known`.
+     */
+    private function freeToRun(AiBenchmarkRun $run): bool
+    {
+        return (bool) $run->provider_is_local
+            || (string) ($run->provider_settings['kind'] ?? '') === AiProvider::KIND_MOCK;
     }
 
     /** The cost of one answer in micros of the account currency, or nought when it is unknown. */

@@ -15,6 +15,7 @@ use App\Jobs\RunAiBenchmark;
 use App\Models\AiBenchmarkCase;
 use App\Models\AiBenchmarkRun;
 use App\Models\AiModel;
+use App\Models\AiProvider;
 use App\Models\AiRoutingProfile;
 use App\Models\AiRoutingStep;
 use App\Models\Currency;
@@ -22,6 +23,7 @@ use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 /**
@@ -94,6 +96,11 @@ final class AiBenchmarkController extends Controller
                 'gateway_name' => $model->gateway_name,
                 'provider' => $model->provider?->name,
                 'provider_is_local' => (bool) $model->provider?->is_local,
+                // A run against the mock provider measures `MockChat`'s fixtures, not a model.
+                // The flag existed on the provider and on the run's `provider_settings` and
+                // reached neither payload, so the page — which reads only the payload — showed
+                // a mock comparison as a model's performance, scores, latency and all.
+                'mock' => (bool) $model->provider?->isMock(),
                 'generation_verified' => $model->generationVerified(),
                 'supports_tools' => $model->supports_tools,
                 'needs_authorisation' => ! (bool) $model->provider?->is_local,
@@ -216,6 +223,13 @@ final class AiBenchmarkController extends Controller
     /** The runs of one batch, side by side. */
     public function compare(string $batch): JsonResponse
     {
+        // `batch_key` is a uuid column, and Postgres rejects anything else outright: a request
+        // for `/compare/nonsense` reached the database and came back a 500 with a driver
+        // message behind it. A key that cannot name a batch names no batch.
+        if (! Str::isUuid($batch)) {
+            abort(404);
+        }
+
         $runs = AiBenchmarkRun::query()
             ->with('model.provider')
             ->where('batch_key', $batch)
@@ -223,7 +237,11 @@ final class AiBenchmarkController extends Controller
             ->get();
 
         if ($runs->isEmpty()) {
-            return response()->json(['message' => 'No benchmark batch with that key.'], 404);
+            // Through the global renderer at `bootstrap/app.php`, which is the one error shape
+            // the API has. A hand-written `{message: …}` here carried no `error` key, and both
+            // clients read `error` to decide what to do — so a 404 from this endpoint fell
+            // through whatever default each of them has for a body it cannot read.
+            abort(404);
         }
 
         $versions = $runs->pluck('corpus_version')->unique()->values();
@@ -347,6 +365,10 @@ final class AiBenchmarkController extends Controller
                 'identifier' => $run->model_identifier,
                 'provider' => $run->provider_key,
                 'provider_is_local' => (bool) $run->provider_is_local,
+                // Read from what the run recorded at planning time rather than from the
+                // provider now: a provider's kind can be changed afterwards, and what this
+                // comparison was measured against does not change with it.
+                'mock' => (string) (($run->provider_settings['kind'] ?? '')) === AiProvider::KIND_MOCK,
             ],
             'corpus_version' => $run->corpus_version,
             'metric_registry_version' => $run->metric_registry_version,

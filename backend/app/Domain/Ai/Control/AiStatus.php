@@ -12,6 +12,7 @@ use App\Domain\Ai\Privacy\OutboundPolicy;
 use App\Models\AiModel;
 use App\Models\AiProvider;
 use App\Models\AiRoutingProfile;
+use App\Models\AiRoutingStep;
 use App\Models\User;
 use Illuminate\Support\Collection;
 
@@ -113,19 +114,39 @@ final class AiStatus
                 // the router will not route confidential audio to it.
                 'supports_transcription' => $model->supports_transcription,
             ])->all(),
-            'profiles' => AiRoutingProfile::query()->withCount('steps')->get()->map(
-                fn (AiRoutingProfile $profile): array => [
-                    'id' => $profile->id,
-                    'key' => $profile->key,
-                    'name' => $arabic ? $profile->name_ar : $profile->name,
-                    'name_en' => $profile->name,
-                    'name_ar' => $profile->name_ar,
-                    'purpose' => $profile->purpose,
-                    'enabled' => (bool) $profile->is_enabled,
-                    'carries_up_to' => $profile->max_classification,
-                    'models' => $profile->steps_count,
-                ],
-            )->all(),
+            'profiles' => AiRoutingProfile::query()
+                ->withCount('steps')
+                ->with(['steps' => static fn ($query) => $query->orderBy('position')->with('model')])
+                ->get()
+                ->map(
+                    fn (AiRoutingProfile $profile): array => [
+                        'id' => $profile->id,
+                        'key' => $profile->key,
+                        'name' => $arabic ? $profile->name_ar : $profile->name,
+                        'name_en' => $profile->name,
+                        'name_ar' => $profile->name_ar,
+                        'purpose' => $profile->purpose,
+                        'enabled' => (bool) $profile->is_enabled,
+                        'carries_up_to' => $profile->max_classification,
+                        'models' => $profile->steps_count,
+                        /*
+                         * The fallback chain itself, in position order.
+                         *
+                         * Only the count was published, so the one screen that *writes* this
+                         * order had no way to read it back: every edit to a profile — renaming
+                         * it, changing its ceiling — had to re-send a full replacement list of
+                         * models, which the owner had to reconstruct from memory. An order
+                         * nobody can read is an order nobody can correct, and the order is the
+                         * whole meaning of a fallback chain: step 1 is asked first.
+                         */
+                        'steps' => $profile->steps->map(static fn (AiRoutingStep $step): array => [
+                            'position' => (int) $step->position,
+                            'ai_model_id' => (int) $step->ai_model_id,
+                            'model' => $step->model?->name,
+                            'gateway_name' => $step->model?->gateway_name,
+                        ])->values()->all(),
+                    ],
+                )->all(),
             'budgets' => $this->budgetStandings($user),
             'ready' => $this->ready($models),
             'blockers' => $this->blockers($models, $providers->all(), $arabic),

@@ -152,6 +152,41 @@ final class Minimiser
     }
 
     /**
+     * Learned names still readable in a piece of text — after `apply()` has run over it.
+     *
+     * The check that makes "minimised" a statement about the payload rather than about this
+     * object's existence. `Answer::minimised` was `$minimiser !== null` — *an object was
+     * constructed* — and `BenchmarkScorer` scored privacy compliance from that same flag, so
+     * every turn that leaked a name scored clean and the owner was told the names had been
+     * withheld when they had not.
+     *
+     * It can only speak for what this minimiser was taught: a name no tool reported cannot be
+     * found by something that does not know it. That hole is closed where it belongs, in
+     * `EngineReading`, which now reports an identity for every identifying dimension in a
+     * grouping. This is the second line, and it is cheap.
+     *
+     * @return list<string> The names, as they were learned.
+     */
+    public function surviving(string $text): array
+    {
+        $found = [];
+
+        foreach ($this->byToken as $entity) {
+            $name = $entity['name'];
+
+            if ($name === null || trim((string) $name) === '') {
+                continue;
+            }
+
+            if (mb_stripos($text, (string) $name) !== false) {
+                $found[] = (string) $name;
+            }
+        }
+
+        return array_values(array_unique($found));
+    }
+
+    /**
      * What each token stands for — for storing beside the conversation, in Premier's own
      * database, so an old answer can still be read. Never part of an outbound request.
      *

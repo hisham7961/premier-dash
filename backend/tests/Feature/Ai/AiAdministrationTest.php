@@ -511,6 +511,49 @@ final class AiAdministrationTest extends TestCase
         $this->assertSame([1, 2], $steps->pluck('position')->all());
     }
 
+    /**
+     * Renaming a profile does not require re-sending its fallback chain.
+     *
+     * `models` was unconditionally required, and the chain was published only as a count — so
+     * the one screen that writes the order could not read it, and every edit to a profile,
+     * however small, had to send a replacement list reconstructed from memory. Getting it wrong
+     * silently reordered which model is asked first.
+     */
+    #[Test]
+    public function a_profile_can_be_renamed_without_re_sending_its_models(): void
+    {
+        $admin = $this->admin();
+        $provider = $this->provider();
+        $fast = $this->model($provider);
+        $deep = $this->model($provider, ['gateway_name' => 'premier-deep', 'name' => 'Deep', 'name_ar' => 'عميق']);
+
+        $this->actingAs($admin)->postJson('/api/v1/ai/profiles', [
+            'key' => 'chat',
+            'name' => 'Chat',
+            'name_ar' => 'محادثة',
+            'purpose' => 'chat',
+            'max_classification' => Classification::INTERNAL,
+            'is_enabled' => true,
+            'models' => [$deep->id, $fast->id],
+        ])->assertOk();
+
+        $profile = AiRoutingProfile::query()->where('key', 'chat')->firstOrFail();
+
+        $this->actingAs($admin)->putJson('/api/v1/ai/profiles/'.$profile->id, [
+            'name' => 'Conversation',
+            'name_ar' => 'حوار',
+            'purpose' => 'chat',
+            'max_classification' => Classification::INTERNAL,
+            'is_enabled' => true,
+        ])->assertOk();
+
+        $profile->refresh();
+
+        $this->assertSame('Conversation', (string) $profile->name);
+        // And the chain is exactly as it was, in the order it was written in.
+        $this->assertSame([$deep->id, $fast->id], $profile->steps()->orderBy('position')->pluck('ai_model_id')->all());
+    }
+
     #[Test]
     public function a_profile_must_name_at_least_one_model(): void
     {

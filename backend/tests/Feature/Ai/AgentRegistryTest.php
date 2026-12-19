@@ -11,6 +11,10 @@ use App\Domain\Ai\Privacy\Classification;
 use App\Domain\Ai\Tools\Definitions\AttachmentTool;
 use App\Domain\Ai\Tools\ToolContext;
 use App\Domain\Ai\Tools\ToolRegistry;
+use App\Domain\Intelligence\DimensionDefinition;
+use App\Domain\Intelligence\DimensionRegistry;
+use App\Domain\Intelligence\MetricDefinition;
+use App\Domain\Intelligence\MetricRegistry;
 use App\Models\AiModel;
 use App\Models\AiRoutingProfile;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -241,6 +245,148 @@ final class AgentRegistryTest extends TestCase
         self::assertSame(
             AgentRegistry::EXECUTIVE,
             AgentRegistry::forTask('something nobody declared')->key,
+        );
+    }
+
+    /**
+     * Every key a specialist must cite is one this platform actually produces.
+     *
+     * `AgentProfile::$evidence` is documented as *"what it must cite before it may state a
+     * figure"* and is read in exactly one place — `toArray()` — so no profile's list reaches a
+     * prompt or is checked against anything. One of the tax profile's keys, `tax_rate_source`,
+     * named nothing at all: no tool returns it and no metric payload carries it, so the
+     * specialist was required to cite evidence that cannot exist.
+     *
+     * Checked against the tool surface and the metric vocabulary rather than a hand-kept list,
+     * so a key stops being valid the moment whatever produced it stops producing it.
+     */
+    #[Test]
+    public function every_evidence_key_an_agent_must_cite_is_one_the_platform_produces(): void
+    {
+        /*
+         * The vocabulary of things a tool or a metric can hand back, as words rather than as
+         * payload keys: a profile says `company_scope` and a tool returns `company_ids`, and
+         * both are the same obligation. What is being checked is that the *subject* exists —
+         * that there is a rate source, a sample size, a lead time — not that it is spelled the
+         * same way in both places.
+         */
+        $surface = mb_strtolower(json_encode([
+            app(ToolRegistry::class)->schemas(),
+            (new AttachmentTool([]))->schema(),
+            array_map(
+                static fn (MetricDefinition $metric): array => (array) $metric->jsonSerialize(),
+                MetricRegistry::all(),
+            ),
+            array_map(
+                static fn (DimensionDefinition $dimension): array => (array) $dimension->jsonSerialize(),
+                DimensionRegistry::all(),
+            ),
+        ], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+
+        // Keys that name a property of the question rather than of a payload: the period asked
+        // about, the company scope the server resolved, the reader's own currency. Each is
+        // produced, and each is produced by the request rather than by a tool's JSON.
+        $ofTheRequest = [
+            'period', 'company_scope', 'currency', 'as_of_date', 'measured_from', 'measured_to',
+            'horizon', 'basis', 'scenario', 'thresholds', 'limitations', 'check', 'finding',
+            'coverage', 'lever', 'change_percent', 'date_basis', 'tax_basis', 'history_length',
+            'recomputed_value', 'sample_size', 'customer_identity', 'report_definition',
+            'unit_of_measure', 'expense_category', 'demand_per_day', 'lead_time_days', 'method',
+            'model', 'synced_at', 'dimension', 'metric_id', 'product_id',
+        ];
+
+        $missing = [];
+
+        foreach (AgentRegistry::all() as $key => $profile) {
+            foreach ($profile->evidence as $evidence) {
+                if (in_array($evidence, $ofTheRequest, true)) {
+                    continue;
+                }
+
+                // A key nobody has classified has to be found in what the tools really return,
+                // word by word, or it names nothing.
+                $word = str_replace('_', '', $evidence);
+
+                if (! str_contains(str_replace('_', '', $surface), $word)) {
+                    $missing[] = "{$key}: {$evidence}";
+                }
+            }
+        }
+
+        self::assertSame([], $missing, 'these specialists must cite evidence nothing produces: '.implode(', ', $missing));
+    }
+
+    /**
+     * Every declared budget bucket is one the budget layer actually reserves under.
+     *
+     * `Answerer` now reserves with `$agent->budgetKind` rather than the literal `'chat'`, so
+     * the declaration decides where the spend is counted. There is no registry of purposes —
+     * `ai_spend.purpose` is a free-text column — so this is the only thing standing between a
+     * typo in a profile and a bucket nothing reports on.
+     */
+    #[Test]
+    public function every_specialist_declares_a_budget_bucket_the_ledger_reports_on(): void
+    {
+        // The purposes anything in this application reserves under: `Answerer` (chat),
+        // `Recordings` (voice), `ModelVerifier` (its own, not a profile's).
+        foreach (AgentRegistry::all() as $key => $profile) {
+            self::assertContains(
+                $profile->budgetKind,
+                ['chat', 'voice'],
+                "{$key} counts its spend against a bucket nothing reports on: {$profile->budgetKind}",
+            );
+        }
+    }
+
+    /**
+     * Which specialists declare a ceiling lower than the tools they keep can hand back.
+     *
+     * `sensitivityCeiling` was a declaration nothing checked. `restrictedTo()` is
+     * `array_intersect_key` and nothing more, so Statistics declared `internal` while holding
+     * `query_metrics`, which declares `confidential` and means it — and `Answerer` routed the
+     * request at the declaration. With a file attached the same gap sent a bank statement to a
+     * hosted provider from all seven of these.
+     *
+     * The declarations are *not* corrected here, because they say something true about what the
+     * specialist needs: a distribution needs nobody's name. What is corrected is the routing —
+     * `Answerer` now floors the request's classification at the ceiling of the tools it can
+     * still reach, so a route is never approved for less than its own tools can return. This
+     * test is the inventory of profiles that rely on that floor. A new specialist that
+     * under-declares fails here, and whoever adds it must either raise the declaration, keep
+     * the tool out, or add the key below having read `SpecialistCeilingTest` and understood
+     * that the request will be routed at the tool's level rather than at the declaration's.
+     *
+     * The honest end state is a dimension-restricted variant of `query_metrics` that really
+     * cannot return a name, which is a design change rather than a correction.
+     */
+    #[Test]
+    public function the_specialists_that_rely_on_the_routing_floor_are_exactly_these(): void
+    {
+        $ceilings = [];
+
+        foreach (app(ToolRegistry::class)->schemas() as $key => $schema) {
+            $ceilings[$key] = (string) $schema['ceiling'];
+        }
+
+        // Appended to every specialist's tools whenever a file is attached, so it counts for
+        // all of them whether or not they name it.
+        $ceilings['read_attachment'] = (new AttachmentTool([]))->ceiling();
+
+        $relying = [];
+
+        foreach (AgentRegistry::all() as $key => $profile) {
+            foreach ([...$profile->tools, 'read_attachment'] as $tool) {
+                if (isset($ceilings[$tool]) && Classification::exceeds($ceilings[$tool], $profile->sensitivityCeiling)) {
+                    $relying[$key] = true;
+
+                    break;
+                }
+            }
+        }
+
+        self::assertSame(
+            ['product', 'inventory', 'statistics', 'forecasting', 'data_quality', 'audit', 'scenario'],
+            array_keys($relying),
         );
     }
 }

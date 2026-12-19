@@ -220,17 +220,26 @@ final class ToolRegistry
      */
     public function invoke(string $name, array $arguments, ToolContext $context, ?Minimiser $minimiser = null): ToolResult
     {
-        $tool = $this->tools[$name] ?? null;
-
-        if ($tool === null) {
-            throw ToolRefused::unknownTool($name);
-        }
-
+        /*
+         * The allowance first, and the increment with it — before the tool is even looked up.
+         *
+         * The unknown-tool refusal used to be thrown above this, so a call that named nothing
+         * cost nothing: a model asking for `run_sql` thirty-six times made thirty-six requests
+         * through the gateway and still had its whole twelve lookups in hand. The ceiling
+         * exists because *"an agent that can call tools without limit is an agent that can
+         * loop"*, and a loop made of names that do not exist is a loop.
+         */
         if ($this->allowanceLeft() === 0) {
             throw ToolRefused::budgetSpent();
         }
 
         $this->calls++;
+
+        $tool = $this->tools[$name] ?? null;
+
+        if ($tool === null) {
+            throw ToolRefused::unknownTool($name);
+        }
 
         $permission = $tool->permission();
 

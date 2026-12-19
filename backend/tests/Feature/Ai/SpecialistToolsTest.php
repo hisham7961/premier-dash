@@ -188,6 +188,36 @@ final class SpecialistToolsTest extends TestCase
         }
     }
 
+    /**
+     * The direction and the figures in the same payload have to agree about the basis.
+     *
+     * The cohort answer is two questions wearing one name and this platform answers them from
+     * two different places: *who is in a cohort* comes from Odoo's own `first_contract_date` —
+     * the day the customer signed, needing no observation — and *what happened to a cohort
+     * since* comes from this platform's observations. The direction was written from the
+     * observation half and told the model the opposite of what the engine does: that a cohort
+     * is "counted from the month this platform first observed the contract, not from the month
+     * the customer signed". The model reads the direction, so what the model was told about
+     * these figures contradicted the figures.
+     */
+    #[Test]
+    public function the_cohort_direction_matches_the_basis_it_ships_with(): void
+    {
+        $result = $this->invoke('subscription_intelligence', ['view' => 'cohorts']);
+        $direction = (string) $result->direction;
+
+        self::assertNotSame('', $direction);
+
+        // Membership: Odoo's first-contract date, which is when the customer signed.
+        self::assertStringContainsString('first signed', $direction);
+        self::assertStringContainsString('first-contract date', $direction);
+        self::assertStringNotContainsString('not from the month the customer signed', $direction);
+
+        // Retention: this platform's own observations, and an unobserved month end said as
+        // unobserved rather than as nought.
+        self::assertStringContainsString('unobserved', $direction);
+    }
+
     #[Test]
     public function an_unknown_subscription_view_is_refused_with_the_four_that_exist(): void
     {

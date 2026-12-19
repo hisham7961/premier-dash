@@ -207,11 +207,44 @@ final class Answerer implements Answers
             $attachments === [] ? $agent->tools : [...$agent->tools, 'read_attachment'],
         );
 
-        // The stricter of the two ceilings. The reader's is computed from the tools their
-        // permissions unlock and may not be exceeded; a specialist may pull it down further,
-        // and Statistics, Forecasting, Product, Inventory, Data quality and Audit all do —
-        // a distribution and a stock balance need nobody's name.
-        $classification = $agent->ceilingWith($readerCeiling);
+        /*
+         * What this request is classified as, and the floor under it.
+         *
+         * The stricter of the two ceilings, first. The reader's is computed from the tools
+         * their permissions unlock and may not be exceeded; a specialist may pull it down
+         * further, and Statistics, Forecasting, Product, Inventory, Data quality and Audit all
+         * do — a distribution and a stock balance need nobody's name.
+         *
+         * And then the floor, which was missing. A specialist's `sensitivityCeiling` was a
+         * declaration nothing checked against the tools the specialist kept. `restrictedTo()`
+         * is `array_intersect_key` and nothing more, so Statistics declared `internal` while
+         * holding `query_metrics`, which declares `confidential` and means it — and the route
+         * was approved for internal on the strength of the declaration. With a file attached it
+         * was worse than an inversion: `$readerCeiling` is forced to CONFIDENTIAL fourteen lines
+         * above precisely because nothing can pseudonymise a PDF, `read_attachment` is appended
+         * to the specialist's tools unconditionally, and then the specialist's own declaration
+         * pulled the whole request back to `internal`. Every one of the seven internal-ceiling
+         * specialists sent a bank statement — customer name, phone number, IBAN — to a hosted
+         * provider, where the generalist refused with no request made at all. The `mayReduce:
+         * false` guard below was protecting a reduction that had already happened.
+         *
+         * So the request is classified at least as high as the most sensitive thing any tool it
+         * can still reach would hand back. `ToolRegistry::ceiling()` reads the retained tools'
+         * own declarations and filters them by this reader's permissions, which is exactly the
+         * reachable set: `definitions()` offers no more than that and `invoke()` re-authorises
+         * every call. It therefore cannot raise the request above the reader's own ceiling,
+         * which is computed over a superset of the same tools.
+         *
+         * A profile that genuinely wants aggregates without names needs a dimension-restricted
+         * tool, not a lower declaration over the unrestricted one. Until it has one it is
+         * routed honestly: under protected mode towards a hosted provider that means the
+         * confidential request is re-asked one level down and answered with the names
+         * tokenised, which is what protected mode is for.
+         */
+        $classification = Classification::higher(
+            $agent->ceilingWith($readerCeiling),
+            $registry->ceiling($context),
+        );
 
         // 3. Which model, with the policy applied to every step of the profile.
         try {
@@ -290,7 +323,18 @@ final class Answerer implements Answers
         $estimateIn = $this->roughTokens($question, $history) + 600;
 
         try {
-            $reservation = $this->budgets->reserve($choice->model, $user, $estimateIn, 800, 'chat');
+            // The specialist's own bucket, not the literal 'chat'. `AgentProfile::$budgetKind`
+            // is documented as "the budget bucket its spend is counted against" and nothing
+            // read it, so the declaration was decorative. Every profile declares 'chat' today,
+            // which is exactly why this was invisible: the first profile to declare anything
+            // else would have had its spend attributed to the wrong bucket in silence.
+            $reservation = $this->budgets->reserve(
+                $choice->model,
+                $user,
+                $estimateIn,
+                800,
+                $agent->budgetKind === '' ? 'chat' : $agent->budgetKind,
+            );
         } catch (AiGatewayException $e) {
             return Answer::refused($e->failure, $e->describe(), $context->companyIds(), Redactor::string($e->getMessage()));
         }
@@ -304,6 +348,12 @@ final class Answerer implements Answers
         $measured = null;
         /** @var array<string, array{en: string, ar: string}> Caveats the tools produced, by text. */
         $caveats = [];
+        /** @var array<string, array<string, mixed>> Reports that were really run, by their own key. */
+        $reports = [];
+        /** @var list<string> Tools whose result was too sensitive for the route it would have left by. */
+        $withheld = [];
+        /** @var list<string> Identities that were still readable in what was sent. */
+        $surviving = [];
         $answer = null;
         $spent = ['prompt' => 0, 'completion' => 0, 'cost' => null, 'known' => false, 'callId' => null];
 
@@ -400,15 +450,56 @@ final class Answerer implements Answers
                         $outcome = $refusal;
                     }
 
-                    [$payload, $record] = $this->readTool($call, $outcome, $figures, $sources, $minimiser);
+                    [$payload, $record] = $this->readTool(
+                        $call,
+                        $outcome,
+                        $figures,
+                        $sources,
+                        $minimiser,
+                        $choice->decision->ceiling,
+                        $withheld,
+                        $surviving,
+                    );
                     $evidence[] = $record;
 
-                    if ($outcome instanceof ToolResult) {
+                    if ($outcome instanceof ToolResult && ($record['withheld'] ?? null) === null) {
+                        $payloadOf = $outcome->payload();
+
+                        /*
+                         * A report that was run belongs to the answer whatever is called next.
+                         *
+                         * There was one slot for the last tool payload and `measured()` built
+                         * the report block out of it, so any later result that carried no
+                         * `report` key erased the offer — the link to open it, the export
+                         * formats, the methodology — and the table with it. The system prompt
+                         * steers straight into that: *"Call data_freshness before answering
+                         * anything about today or the last few days"*, and a report over a
+                         * recent range invites exactly that call. The reader asked for a
+                         * report, the Reports Centre really ran it, the prose said so, and
+                         * there was nothing to open.
+                         *
+                         * Collected by key, as the caveats are, so two turns asking for the
+                         * same report offer it once.
+                         */
+                        if (is_array($payloadOf['report'] ?? null)) {
+                            $reports[(string) ($payloadOf['report']['key'] ?? count($reports))] = $payloadOf['report'];
+                        }
+
                         // Kept so the answer can show what was measured rather than only what
-                        // the model said about it. The last one wins: a model that reads twice
-                        // has refined its question, and the refined answer is the one it wrote
-                        // its sentences from.
-                        $measured = $outcome->payload();
+                        // the model said about it. The last one wins among the results that
+                        // actually carry figures: a model that reads twice has refined its
+                        // question, and the refined answer is the one it wrote its sentences
+                        // from. A freshness check carries no columns and no longer overwrites
+                        // the table it was called beside.
+                        //
+                        // Nothing is kept when the result was withheld from the model: a table
+                        // the reader may not be shown is not a table to draw on the answer.
+                        if (
+                            is_array($payloadOf['columns'] ?? null)
+                            || is_array($payloadOf['register'] ?? null)
+                        ) {
+                            $measured = $payloadOf;
+                        }
 
                         if ($outcome->note !== null) {
                             // A caveat the tool produced belongs to the answer, not to the
@@ -433,7 +524,31 @@ final class Answerer implements Answers
                 }
             }
         } catch (AiGatewayException $e) {
-            $this->budgets->release($reservation);
+            /*
+             * The gateway failed — but not necessarily before it was paid.
+             *
+             * This released the reservation unconditionally, which marks the row RELEASED and
+             * throws away the `$spent` accumulated so far; `BudgetKeeper::rowsIn()` counts only
+             * RESERVED and SETTLED, so that spend left the ledger entirely. The normal shape of
+             * a flapping gateway is exactly this: the first turn is a tool call that completes
+             * and is billed, and the failure lands on the second. Every such request understated
+             * the Control Center's committed figure by what the first turn cost, and a hard
+             * spending cap is only as good as the arithmetic under it.
+             *
+             * So: settle what was spent, release only when nothing left the building. The same
+             * five arguments the success path passes below.
+             */
+            if ($spent['prompt'] > 0 || $spent['completion'] > 0 || $spent['cost'] !== null) {
+                $this->budgets->settle(
+                    $reservation,
+                    $spent['known'] ? $spent['cost'] : null,
+                    $spent['prompt'] ?: null,
+                    $spent['completion'] ?: null,
+                    $spent['callId'],
+                );
+            } else {
+                $this->budgets->release($reservation);
+            }
 
             return Answer::refused($e->failure, $e->describe(), $context->companyIds(), Redactor::string($e->getMessage()), $evidence);
         }
@@ -488,7 +603,13 @@ final class Answerer implements Answers
         // 10. Words only, in a vocabulary a client renders by type — and then the figures the
         //     application itself measured, appended as blocks it built from the tool's own
         //     rows. The model's prose explains them; it does not supply them.
-        $blocks = [...Prose::blocks($text), ...$this->measured($measured, $locale === 'ar')];
+        $blocks = [
+            ...Prose::blocks($text),
+            // Every report that was actually run, before its figures: the reader sees what
+            // they are looking at, and the offers to open or export it, above the table.
+            ...array_map(static fn (array $report): array => Block::report($report), array_values($reports)),
+            ...$this->measured($measured, $locale === 'ar'),
+        ];
 
         // 11. Every number in the prose, against every number the application measured —
         //     including, above all, when nothing was measured at all. A reply that asked for
@@ -522,6 +643,17 @@ final class Answerer implements Answers
             ];
         }
 
+        if ($withheld !== []) {
+            // Said on the answer, because an answer thinner than the question deserves is only
+            // honest if the reader is told why it is thin.
+            $notes[] = [
+                'en' => 'Some figures were looked up and not sent to the model: they identified '
+                    .'customers, suppliers or staff, and this conversation is not approved to carry that.',
+                'ar' => 'بعض الأرقام قُرئت ولم تُرسَل إلى النموذج: كانت تُعرِّف عملاء أو موردين أو موظفين، '
+                    .'وهذه المحادثة غير مخوَّلة لحمل ذلك.',
+            ];
+        }
+
         return new Answer(
             state: $blocks === [] ? AiMessage::FAILED : AiMessage::ANSWERED,
             blocks: $blocks,
@@ -534,7 +666,12 @@ final class Answerer implements Answers
             companyIds: $context->companyIds(),
             model: $choice->model,
             classification: $choice->decision->classification,
-            minimised: $minimiser !== null,
+            // What the payload carried, not what was constructed. This was `$minimiser !== null`
+            // — "an object existed" — and `BenchmarkScorer` scores PRIVACY_COMPLIANCE from it,
+            // so a turn that sent a customer's name in plain text was stored as minimised and
+            // scored as compliant. It is now false when an identity this answer handled was
+            // still readable in what left.
+            minimised: $minimiser !== null && $surviving === [],
             promptTokens: $spent['prompt'] ?: null,
             completionTokens: $spent['completion'] ?: null,
             cost: $spent['known'] ? $spent['cost'] : null,
@@ -542,7 +679,33 @@ final class Answerer implements Answers
             callId: $spent['callId'],
             toolCalls: count($evidence),
             task: $class,
+            movements: self::movements($measured),
         );
+    }
+
+    /**
+     * Which way each compared figure moved, read out of the engine's own paired totals.
+     *
+     * Only `direction`, and only for a metric that really was compared. Nothing here reads the
+     * prose: this is the measurement the prose is checked against, and it has to come from the
+     * engine or it is not a check at all.
+     *
+     * @param  array<string, mixed>|null  $payload
+     * @return list<array{metric: string, direction: string}>
+     */
+    private static function movements(?array $payload): array
+    {
+        $out = [];
+
+        foreach ((array) ($payload['totals'] ?? []) as $metric => $figure) {
+            if (! is_array($figure) || ! is_string($figure['direction'] ?? null)) {
+                continue;
+            }
+
+            $out[] = ['metric' => (string) $metric, 'direction' => $figure['direction']];
+        }
+
+        return $out;
     }
 
     /**
@@ -663,15 +826,12 @@ final class Answerer implements Answers
 
         $blocks = [];
 
-        // A report that was run comes first, before its own figures: the reader sees what they
-        // are looking at, and the offers to open or export it, above the table. Built here from
-        // the tool's payload, so a model that merely *says* it ran a report produces no block.
-        if (is_array($payload['report'] ?? null)) {
-            $blocks[] = Block::report($payload['report']);
-        }
+        // The report block itself is built in `answer()` now, from every result that carried
+        // one rather than only from the last result of any kind. What is left here is the
+        // figures under it.
 
         // A register of individual documents: its shape came back and its rows did not, on
-        // purpose. The report block above is the whole offer; there is no table to draw.
+        // purpose. The report block is the whole offer; there is no table to draw.
         if (is_array($payload['register'] ?? null)) {
             return $blocks;
         }
@@ -798,8 +958,31 @@ final class Answerer implements Answers
     }
 
     /**
+     * One tool's result, on its way to the model — and the gate it has to pass to get there.
+     *
+     * `ToolResult::classification` is documented as *"the request that carries this result on
+     * to a model has to be gated on it"*, and until Phase D it was read in exactly one place,
+     * four lines below, where it was copied into the evidence row and compared with nothing.
+     * The route's own ceiling is decided before the first byte leaves, from what the tools
+     * *could* return; this is the only point at which the application knows what one of them
+     * actually did return, and it was the point at which nothing looked.
+     *
+     * What leaves is not always what was read. A result the minimiser has replaced the names
+     * in is carrying references rather than identities, which is one step down the scale —
+     * *"pseudonymising a customer's name takes a request from confidential to internal"* — and
+     * that reduction is what protected mode exists to make. So the comparison is against the
+     * *effective* classification: the tool's own, reduced one level when a minimiser was in
+     * play and no name it knows survived the substitution.
+     *
+     * Where even that exceeds the ceiling the route was approved for, the figures are withheld
+     * and the model is told so in words it can act on, rather than being handed them under a
+     * label that was decided before anybody knew what they were.
+     *
      * @param  array{id: string, name: string, arguments: array<string, mixed>}  $call
      * @param  list<array<string, mixed>>  $sources
+     * @param  Classification::*  $ceiling  What the chosen route is approved to carry.
+     * @param  list<string>  $withheld  Tools whose result did not pass the gate.
+     * @param  list<string>  $surviving  Identities still readable in what was sent.
      * @return array{0: string, 1: array<string, mixed>}
      */
     private function readTool(
@@ -808,6 +991,9 @@ final class Answerer implements Answers
         FigureCheck $figures,
         array &$sources,
         ?Minimiser $minimiser,
+        string $ceiling,
+        array &$withheld,
+        array &$surviving,
     ): array {
         if ($outcome instanceof ToolRefused) {
             return [
@@ -824,6 +1010,49 @@ final class Answerer implements Answers
         }
 
         $payload = $outcome->payload();
+        $encoded = json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+        $outbound = $minimiser === null ? $encoded : $minimiser->apply($encoded);
+
+        // What is still readable in what would be sent. Recorded whether or not the gate below
+        // refuses, because it is what makes `Answer::minimised` a claim about the payload.
+        $left = $minimiser === null ? [] : $minimiser->surviving($outbound);
+        $surviving = array_values(array_unique([...$surviving, ...$left]));
+
+        // The tool's own classification, reduced by what the minimiser actually did to it.
+        $effective = $minimiser !== null && $left === [] && $outcome->classification === Classification::CONFIDENTIAL
+            ? Classification::INTERNAL
+            : $outcome->classification;
+
+        if (Classification::exceeds($effective, $ceiling)) {
+            /*
+             * The gate. The route was approved for less than this result turned out to hold, so
+             * the result does not go: *"If no approved model can process the requested data
+             * under the configured privacy policy, refuse that AI operation safely. Do not
+             * silently relax privacy restrictions."*
+             *
+             * Said to the model as a refusal it can act on — it may narrow the question and ask
+             * again — and recorded on the evidence row, so a reader looking at a thin answer
+             * sees why. Nothing of the result itself is in either.
+             */
+            $withheld[] = $call['name'];
+
+            return [
+                json_encode([
+                    'refused' => 'above_ceiling',
+                    'why' => 'That lookup returned '.Classification::describe($outcome->classification)['en']
+                        .' This conversation is only approved to carry '
+                        .Classification::describe($ceiling)['en']
+                        .' Ask for something that does not identify anybody — a total, or a breakdown by period.',
+                ], JSON_THROW_ON_ERROR),
+                [
+                    'tool' => $call['name'],
+                    'arguments' => $call['arguments'],
+                    'classification' => $outcome->classification,
+                    'withheld' => $ceiling,
+                    'rows' => is_array($payload['rows'] ?? null) ? count($payload['rows']) : null,
+                ],
+            ];
+        }
 
         // Every figure the application measured, remembered before the model sees it — and only
         // those. `payload()` also carries what describes the result rather than measures it: the
@@ -849,10 +1078,8 @@ final class Answerer implements Answers
             ];
         }
 
-        $encoded = json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
-
         return [
-            $minimiser === null ? $encoded : $minimiser->apply($encoded),
+            $outbound,
             [
                 'tool' => $call['name'],
                 'arguments' => $call['arguments'],

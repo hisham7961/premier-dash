@@ -96,7 +96,7 @@ final class ReportAnswerTest extends TestCase
     #[Test]
     public function the_catalogue_lists_only_the_reports_this_reader_can_run(): void
     {
-        $sales = $this->reader([Permissions::REPORTS_VIEW, Permissions::SALES_VIEW]);
+        $sales = $this->reader([Permissions::REPORTS_VIEW, Permissions::SALES_VIEW, Permissions::SALES_VIEW_CUSTOMERS]);
         $listed = $this->list($sales);
 
         self::assertContains('sales_by_customer', $listed);
@@ -148,7 +148,7 @@ final class ReportAnswerTest extends TestCase
     #[Test]
     public function a_report_this_reader_may_not_run_is_refused_as_though_it_did_not_exist(): void
     {
-        $user = $this->reader([Permissions::REPORTS_VIEW, Permissions::SALES_VIEW]);
+        $user = $this->reader([Permissions::REPORTS_VIEW, Permissions::SALES_VIEW, Permissions::SALES_VIEW_CUSTOMERS]);
 
         try {
             (new ReportTool)->run(['report' => 'receivables_ageing'], $this->context($user));
@@ -218,7 +218,7 @@ final class ReportAnswerTest extends TestCase
     {
         $this->someSales($this->alpha, '1200.000');
 
-        $viewer = $this->reader([Permissions::REPORTS_VIEW, Permissions::SALES_VIEW]);
+        $viewer = $this->reader([Permissions::REPORTS_VIEW, Permissions::SALES_VIEW, Permissions::SALES_VIEW_CUSTOMERS]);
         $offer = (new ReportTool)->run(['report' => 'sales_by_customer'], $this->context($viewer))->data['report'];
 
         // A button that answers 403 is worse than no button.
@@ -227,7 +227,7 @@ final class ReportAnswerTest extends TestCase
         // Saving the question is not exporting the answer, and sits under reports.view itself.
         self::assertTrue($offer['can_save']);
 
-        $exporter = $this->reader([Permissions::REPORTS_VIEW, Permissions::REPORTS_EXPORT, Permissions::SALES_VIEW]);
+        $exporter = $this->reader([Permissions::REPORTS_VIEW, Permissions::REPORTS_EXPORT, Permissions::SALES_VIEW, Permissions::SALES_VIEW_CUSTOMERS]);
         $offered = (new ReportTool)->run(['report' => 'sales_by_customer'], $this->context($exporter))->data['report'];
 
         self::assertTrue($offered['can_export']);
@@ -244,7 +244,7 @@ final class ReportAnswerTest extends TestCase
         $this->profile($this->model());
         $user = $this->reader([
             Permissions::AI_USE, Permissions::DASHBOARD_VIEW, Permissions::SALES_VIEW,
-            Permissions::REPORTS_VIEW, Permissions::REPORTS_EXPORT,
+            Permissions::SALES_VIEW_CUSTOMERS, Permissions::REPORTS_VIEW, Permissions::REPORTS_EXPORT,
         ]);
 
         $answer = $this->answerer([
@@ -268,6 +268,100 @@ final class ReportAnswerTest extends TestCase
 
         // And the figures below it are the engine's, not the model's sentences about them.
         self::assertNotNull($this->blockOfType($answer, Block::TABLE) ?? $this->blockOfType($answer, Block::FIGURES));
+    }
+
+    /**
+     * A report survives whatever the model calls next.
+     *
+     * `Answerer` kept one slot for the last tool payload and built the report block out of it,
+     * so a later result carrying no `report` key erased the offer — the link to open it, the
+     * export buttons, the methodology — and the measured table with it. The system prompt
+     * steers straight into that: *"Call data_freshness before answering anything about today or
+     * the last few days"*, and a report over a recent range invites exactly that call. The
+     * owner asked for a report, the Reports Centre really ran it, the prose said so, and there
+     * was nothing to open.
+     */
+    #[Test]
+    public function a_report_survives_a_later_tool_call_in_the_same_answer(): void
+    {
+        $this->someSales($this->alpha, '1200.000', 'Gulf Trading Co');
+        $this->profile($this->model());
+        $user = $this->reader([
+            Permissions::AI_USE, Permissions::DASHBOARD_VIEW, Permissions::SALES_VIEW,
+            Permissions::SALES_VIEW_CUSTOMERS, Permissions::REPORTS_VIEW, Permissions::REPORTS_EXPORT,
+            Permissions::ADMIN_VIEW_SYNC_HEALTH,
+        ]);
+
+        $answer = $this->answerer([
+            $this->calls('run_report', ['report' => 'sales_by_customer', 'range' => 'last_30_days']),
+            $this->calls('data_freshness', []),
+            $this->says('Sales by customer for the last 30 days are below, and the figures are current.'),
+        ])->answer($user, $this->scope($user), 'Give me the sales by customer report');
+
+        self::assertTrue($answer->wasAnswered());
+        self::assertSame(2, $answer->toolCalls, 'both lookups should have been made');
+
+        $report = $this->blockOfType($answer, Block::REPORT);
+
+        self::assertNotNull($report, 'the freshness check erased the report that was really run');
+        self::assertSame('sales_by_customer', $report['key']);
+        self::assertSame('/reports?report=sales_by_customer', $report['href']);
+        self::assertSame(['csv', 'xlsx', 'pdf'], $report['formats']);
+
+        // And the figures under it, which the same slot used to hold and lose.
+        self::assertNotNull(
+            $this->blockOfType($answer, Block::TABLE) ?? $this->blockOfType($answer, Block::FIGURES),
+            'the measured rows went with it',
+        );
+    }
+
+    /** And in the other order, which is a model that checks freshness first. */
+    #[Test]
+    public function a_report_asked_for_after_a_freshness_check_is_still_offered(): void
+    {
+        $this->someSales($this->alpha, '1200.000', 'Gulf Trading Co');
+        $this->profile($this->model());
+        $user = $this->reader([
+            Permissions::AI_USE, Permissions::DASHBOARD_VIEW, Permissions::SALES_VIEW,
+            Permissions::SALES_VIEW_CUSTOMERS, Permissions::REPORTS_VIEW, Permissions::REPORTS_EXPORT,
+            Permissions::ADMIN_VIEW_SYNC_HEALTH,
+        ]);
+
+        $answer = $this->answerer([
+            $this->calls('data_freshness', []),
+            $this->calls('run_report', ['report' => 'sales_by_customer', 'range' => 'last_30_days']),
+            $this->says('The figures are current. Sales by customer are below.'),
+        ])->answer($user, $this->scope($user), 'Give me the sales by customer report');
+
+        self::assertNotNull($this->blockOfType($answer, Block::REPORT));
+    }
+
+    /** Two reports in one answer are offered once each, not twice and not once. */
+    #[Test]
+    public function two_reports_in_one_answer_are_both_offered(): void
+    {
+        $this->someSales($this->alpha, '1200.000', 'Gulf Trading Co');
+        $this->profile($this->model());
+        $user = $this->reader([
+            Permissions::AI_USE, Permissions::DASHBOARD_VIEW, Permissions::SALES_VIEW,
+            Permissions::SALES_VIEW_CUSTOMERS, Permissions::REPORTS_VIEW, Permissions::REPORTS_EXPORT,
+        ]);
+
+        $answer = $this->answerer([
+            $this->calls('run_report', ['report' => 'sales_by_customer', 'range' => 'last_30_days']),
+            $this->calls('run_report', ['report' => 'sales_by_product', 'range' => 'last_30_days']),
+            $this->says('Both breakdowns are below.'),
+        ])->answer($user, $this->scope($user), 'Run the sales by customer report and the sales by product report');
+
+        $offered = [];
+
+        foreach ($answer->rendered() as $block) {
+            if (($block['type'] ?? null) === Block::REPORT) {
+                $offered[] = $block['key'];
+            }
+        }
+
+        self::assertSame(['sales_by_customer', 'sales_by_product'], $offered);
     }
 
     #[Test]
@@ -322,6 +416,9 @@ final class ReportAnswerTest extends TestCase
         Permissions::AI_USE,
         Permissions::DASHBOARD_VIEW,
         Permissions::SALES_VIEW,
+        // `sales_by_customer` groups by customer, which `DimensionPermissions` gates on the
+        // customer book itself.
+        Permissions::SALES_VIEW_CUSTOMERS,
         Permissions::REPORTS_VIEW,
     ]): User
     {

@@ -310,8 +310,10 @@ final class AttachmentApiTest extends TestCase
             Permissions::REPORTS_VIEW_COMBINED,
         ], [$this->alpha->id, $this->beta->id]);
 
+        // Named after the customer, which is how people name files. The name is as much of
+        // the customer as the contents are.
         $created = $this->actingAs($user)->post('/api/v1/ai/conversations/attachments', [
-            'file' => $this->csv(),
+            'file' => $this->csv('Al-Noor Medical Group statement.csv'),
             'companies' => [$this->alpha->id, $this->beta->id],
         ]);
         $conversationId = (int) $created->json('data.conversation.id');
@@ -326,13 +328,24 @@ final class AttachmentApiTest extends TestCase
             ->getJson('/api/v1/ai/conversations/attachments/'.$attachment->id.'/download')
             ->assertForbidden();
 
-        // The conversation still lists it, with nothing of its contents on it.
-        $this->actingAs($user)
+        // The conversation still lists it, with nothing of its contents on it — and nothing
+        // of its name either. The withheld copy was built by nulling named fields and
+        // `original_name` was not one of them, so the one response that exists to say the
+        // reader may not see this file returned "Al-Noor Medical Group statement.csv" on it.
+        $response = $this->actingAs($user)
             ->getJson('/api/v1/ai/conversations/'.$conversationId)
             ->assertOk()
             ->assertJsonPath('data.attachments.0.state', AiAttachment::WITHHELD)
             ->assertJsonPath('data.attachments.0.readable', false)
-            ->assertJsonPath('data.attachments.0.summary', null);
+            ->assertJsonPath('data.attachments.0.summary', null)
+            ->assertJsonPath('data.attachments.0.name', null)
+            ->assertJsonPath('data.attachments.0.name_withheld', true)
+            // The shape survives: a reader told a file was withheld is better served knowing
+            // it was a csv of that size than being shown nothing at all.
+            ->assertJsonPath('data.attachments.0.extension', 'csv');
+
+        // The assertion that would have caught it: nothing of the customer, anywhere in the body.
+        $this->assertStringNotContainsString('Al-Noor Medical Group', $response->getContent());
 
         // And a question may not carry it.
         $this->recordingAnswerer(new \stdClass);

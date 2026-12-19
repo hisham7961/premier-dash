@@ -363,6 +363,20 @@ final class AiControlStatusTest extends TestCase
         $this->assertTrue($body['data']['models'][0]['price_known']);
         $this->assertSame('chat', $body['data']['profiles'][0]['key']);
         $this->assertSame(1, $body['data']['profiles'][0]['models']);
+
+        /*
+         * And the chain itself, in position order.
+         *
+         * Only the count was published, so the one screen that *writes* the fallback order had
+         * no way to read it back: an edit that changed only a profile's name still had to send
+         * a full replacement list of models, reconstructed from memory. An order nobody can
+         * read is an order nobody can correct, and the order is the whole meaning of a chain —
+         * step 1 is asked first and the rest are what happens when it is refused.
+         */
+        $this->assertSame(
+            [['position' => 1, 'ai_model_id' => $model->id, 'model' => $model->name, 'gateway_name' => 'premier-fast']],
+            $body['data']['profiles'][0]['steps'],
+        );
         $this->assertSame('50.000000', $body['data']['budgets'][0]['limit']);
         $this->assertSame('12.000000', $body['data']['budgets'][0]['committed']);
         $this->assertSame('38.000000', $body['data']['budgets'][0]['remaining']);

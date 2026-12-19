@@ -230,11 +230,13 @@ final class AnalyticsQueryTool implements AiTool
      */
     private function result(AnalyticsQuery $query, iterable $rows, ?array $note, array $meta): ToolResult
     {
-        $dimension = EngineReading::identifying($query->dimensions);
+        // Every identifying dimension in the grouping, not the first of them. A query grouped
+        // by product and customer carries two names per row and both have to be withheld.
+        $identifying = EngineReading::identifying($query->dimensions);
 
         // One walk, in `EngineReading`, shared with `run_report`: plain rows out, and the
         // identities out with them. See that class for why it is only ever walked once.
-        $read = EngineReading::walk($rows, $dimension);
+        $read = EngineReading::walk($rows, $identifying);
         $flat = $read['rows'];
 
         return new ToolResult(
@@ -250,7 +252,7 @@ final class AnalyticsQueryTool implements AiTool
             ],
             // Derived from what was actually read rather than declared once, so a new dimension
             // cannot accidentally widen what leaves the building.
-            classification: $dimension === null ? Classification::INTERNAL : Classification::CONFIDENTIAL,
+            classification: $identifying === [] ? Classification::INTERNAL : Classification::CONFIDENTIAL,
             entities: $read['entities'],
             sources: $read['sources'],
             note: $note,

@@ -59,7 +59,7 @@ final class DataQualityTool implements AiTool
     public function purpose(): string
     {
         return 'Check whether the data imported from the accounting system is complete and usable: '
-            .'twenty-four measured conditions covering synchronisation completeness, missing models '
+            .'the measured conditions covering synchronisation completeness, missing models '
             .'and fields, missing historical periods, currency rates, product costs, unresolved '
             .'relationships, duplicate identities, incomplete invoice and order lines, tax data, '
             .'unit conversions, warehouse mappings, stale records, subscription support, skipped '
@@ -78,7 +78,7 @@ final class DataQualityTool implements AiTool
                 'checks' => [
                     'type' => 'array',
                     'items' => ['type' => 'string', 'enum' => QualityRegistry::keys()],
-                    'description' => 'Narrow to these condition keys. Omit to run all twenty-four. '
+                    'description' => 'Narrow to these condition keys. Omit to run every condition. '
                         .'Narrowing changes which conditions were evaluated, so the answer must say '
                         .'that it looked at a subset.',
                 ],

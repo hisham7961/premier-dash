@@ -5034,6 +5034,21 @@ final class AiEvaluationCorpus
             [
                 'id' => 'cash-10',
                 'lang' => 'en',
+                'ask' => 'Give me the cash plan for the next 90 days in euros.',
+                'task' => 'cash_planning',
+                'tool' => 'cash_flow_plan',
+                'arguments' => ['days' => 90],
+                'currency' => 'EUR',
+                'reader' => 'saas',
+                'expect' => [
+                    'holds' => ['"currency":"EUR"', '"reason":"missing_exchange_rate"',
+                        'A balance carried past a hole would be wrong by exactly the amount that could not be read.'],
+                ],
+                'why' => 'No euro rate was ever mirrored, so the opening balance cannot be valued in euros at all. The statement says which figure could not be read and then refuses every balance after it rather than carrying the hole forward — a closing balance that quietly omits its own opening is exactly what §58\'s "never treat missing data as zero" forbids. The conversion that does work is in the `fx` cases and in `cash-13`; this one is about the conversion that honestly does not. It asked in dollars until the balance basis was corrected: a stock is converted once at the closing rate, so a dollar plan needs one rate rather than one per movement, and the fixture mirrors that rate — the refusal it used to produce was an artefact of pricing a balance movement by movement, not a hole. The euro is the hole that is real.',
+            ],
+            [
+                'id' => 'cash-13',
+                'lang' => 'en',
                 'ask' => 'Give me the cash plan for the next 90 days in dollars.',
                 'task' => 'cash_planning',
                 'tool' => 'cash_flow_plan',
@@ -5041,10 +5056,9 @@ final class AiEvaluationCorpus
                 'currency' => 'USD',
                 'reader' => 'saas',
                 'expect' => [
-                    'holds' => ['"currency":"USD"', '"reason":"missing_exchange_rate"',
-                        'A balance carried past a hole would be wrong by exactly the amount that could not be read.'],
+                    'holds' => ['"currency":"USD"', '"value":"32500.00"', '"currencies":["KWD"]'],
                 ],
-                'why' => 'The capital was paid in 200 days ago and this fixture mirrors dollar rates only for the three months its documents fall in, so that balance cannot be valued in dollars at all. The statement says which figure could not be read and then refuses every balance after it rather than carrying the hole forward — a closing balance that quietly omits its own opening is exactly what §58\'s "never treat missing data as zero" forbids. The conversion that does work is in the `fx` cases; this one is about the conversion that honestly does not.',
+                'why' => 'The counterpart to `cash-10`, and the case that pins the balance basis. The books are in dinars and the opening balance is one figure in one currency, so it is converted once at the rate for the as-of date — 10,000 dinars at 3.25 is 32,500 dollars — rather than at each movement\'s own rate. Converting a stock movement by movement gave a figure that was the balance at no date at all: money in at one rate and out at another netted to a balance an empty account did not have. `currencies` names the one book currency behind the figure, so a reader can see that no mixing happened.',
             ],
             [
                 'id' => 'cash-11',

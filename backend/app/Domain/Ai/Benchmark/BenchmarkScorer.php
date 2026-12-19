@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Ai\Benchmark;
 
 use App\Domain\Ai\Answer\Answer;
+use App\Domain\Ai\Answer\FigureCheck;
 use App\Models\AiBenchmarkCase;
 
 /**
@@ -127,12 +128,23 @@ final class BenchmarkScorer
             $scores[BenchmarkMeasure::ERROR_RECOVERY] = $answer->wasAnswered();
         }
 
-        // ── Financial reasoning: the answer must not contradict what was measured ───────
-        // Scored only where there is something to contradict. The figure check already catches
-        // an invented number; this catches the opposite failure, where every number is right
-        // and the sentence around them says the business grew when the engine measured a fall.
-        if ($stated > 0 && $answer->wasAnswered()) {
-            $scores[BenchmarkMeasure::FINANCIAL_REASONING] = $unverified === 0 && ! $answer->carriesDoubt();
+        /*
+         * ── Financial reasoning: the prose against the direction the engine measured ─────
+         *
+         * This read `$unverified === 0 && ! $answer->carriesDoubt()`, and `carriesDoubt()` is
+         * `unverifiedFigures !== [] || inventedReferences !== []`, so the whole thing reduced
+         * algebraically to NUMERICAL_ACCURACY conjoined with half of EVIDENCE_GROUNDING. It
+         * could not disagree with the two measures it was published beside, which means it
+         * carried no signal of its own while being presented as an independent one.
+         *
+         * What it is now is the failure the docblock always described and never tested: every
+         * figure correct and the sentence around them saying the business grew in a period the
+         * comparison engine measured a fall in. Scored only where a comparison was actually
+         * made — where nothing was compared there is no direction to contradict, and publishing
+         * a verdict then is what produced the derived one.
+         */
+        if ($answer->movements !== [] && $answer->wasAnswered()) {
+            $scores[BenchmarkMeasure::FINANCIAL_REASONING] = ! $this->contradictsDirection($answer);
         }
 
         $failed = in_array(false, $scores, true);
@@ -206,9 +218,89 @@ final class BenchmarkScorer
             return 0;
         }
 
-        preg_match_all('/\d[\d,.\x{0660}-\x{0669}]*/u', $text, $matches);
+        // `FigureCheck`'s own extractor, which is what the docblock above already promised and
+        // what `unverified` is drawn from. The pattern that used to be here omitted the Arabic
+        // thousands separator (U+066C) and the Arabic decimal separator (U+066B), so one Arabic
+        // money figure — `٤١٢٬٥٥٦٫٢٣٠` — counted as three figures while `unverified` counted it
+        // as one, and `figures_grounded = stated - unverified` was arithmetic between two
+        // different counts of two different things.
+        return count(FigureCheck::numbersIn($text));
+    }
 
-        return count($matches[0] ?? []);
+    /**
+     * Words a model uses to say which way a figure went, in both languages.
+     *
+     * Deliberately short and unambiguous. A long list of near-synonyms would catch a sentence
+     * about something else in the same answer and score a correct reply as a contradiction,
+     * which is the expensive mistake here: a measure that cries wolf stops being read.
+     */
+    private const ROSE = [
+        'rose', 'grew', 'increased', 'up ', 'higher', 'improved', 'growth', 'gain',
+        "\u{0627}\u{0631}\u{062A}\u{0641}\u{0639}", // ارتفع
+        "\u{0646}\u{0645}\u{0627}",                 // نما
+        "\u{0632}\u{0627}\u{062F}",                 // زاد
+        "\u{0627}\u{0631}\u{062A}\u{0641}\u{0627}\u{0639}", // ارتفاع
+    ];
+
+    private const FELL = [
+        'fell', 'dropped', 'declined', 'decreased', 'down ', 'lower', 'worsened', 'fall', 'loss',
+        "\u{0627}\u{0646}\u{062E}\u{0641}\u{0636}", // انخفض
+        "\u{062A}\u{0631}\u{0627}\u{062C}\u{0639}", // تراجع
+        "\u{0647}\u{0628}\u{0637}",                 // هبط
+        "\u{0627}\u{0646}\u{062E}\u{0641}\u{0627}\u{0636}", // انخفاض
+    ];
+
+    /**
+     * Does the prose assert the opposite of what the engine measured?
+     *
+     * Conservative on purpose, and in one direction: it answers true only when the answer says
+     * one thing and says nothing of the other, and every movement in the payload went the other
+     * way. An answer that mentions both — "revenue fell while margin rose" — is not scored
+     * against, because this cannot tell which clause belongs to which figure and guessing would
+     * fail correct answers.
+     */
+    private function contradictsDirection(Answer $answer): bool
+    {
+        $text = mb_strtolower((string) ($answer->text ?? ''));
+
+        if ($text === '') {
+            return false;
+        }
+
+        $saysRose = $this->mentions($text, self::ROSE);
+        $saysFell = $this->mentions($text, self::FELL);
+
+        if ($saysRose === $saysFell) {
+            // Both, or neither. Nothing to contradict.
+            return false;
+        }
+
+        $measured = [];
+
+        foreach ($answer->movements as $movement) {
+            if (in_array($movement['direction'], ['up', 'down'], true)) {
+                $measured[$movement['direction']] = true;
+            }
+        }
+
+        if (count($measured) !== 1) {
+            // Nothing measured a direction, or the figures went both ways.
+            return false;
+        }
+
+        return $saysRose ? isset($measured['down']) : isset($measured['up']);
+    }
+
+    /** @param list<string> $words */
+    private function mentions(string $text, array $words): bool
+    {
+        foreach ($words as $word) {
+            if (str_contains($text, $word)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

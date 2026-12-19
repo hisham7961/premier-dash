@@ -257,6 +257,10 @@ final class AnswererTest extends TestCase
         Permissions::AI_USE,
         Permissions::DASHBOARD_VIEW,
         Permissions::SALES_VIEW,
+        // And the customer book, because grouping by customer is gated on it in its own right
+        // (`DimensionPermissions`). A fixture without it measures that gate rather than the
+        // orchestration these tests are about.
+        Permissions::SALES_VIEW_CUSTOMERS,
     ]): User
     {
         return $this->userWith($permissions, [$this->alpha->id]);
@@ -1257,6 +1261,31 @@ final class AnswererTest extends TestCase
             $this->text($answer),
             'an invented reference was not disclosed',
         );
+
+        /*
+         * And the note says what is actually true of it.
+         *
+         * It read "Those references were dropped" while nothing drops them:
+         * `Minimiser::restore()` iterates the tokens it issued and deliberately leaves an
+         * unissued one in place — the owner reading a stray `[[C7]]` has been told something
+         * true — and `Prose::flatten()` has no rule for `[[...]]` either. So the token is still
+         * in the answer the reader is looking at, under a note telling them it had been
+         * removed. The token is named now, as the unverified-figures note names its figures.
+         */
+        $rendered = $this->text($answer);
+
+        $this->assertStringContainsString('[[C7]]', $rendered, 'the reference really is still shown');
+        $this->assertStringContainsString('shown unresolved: [[C7]]', $rendered);
+        $this->assertStringNotContainsString('dropped', $rendered);
+
+        // The same in Arabic, where the claim was 'حُذفت' — deleted.
+        $arabic = implode(' ', array_map(
+            static fn (array $block): string => (string) ($block['text'] ?? ''),
+            $answer->rendered(true),
+        ));
+
+        $this->assertStringContainsString('[[C7]]', $arabic);
+        $this->assertStringNotContainsString('حُذفت', $arabic);
     }
 
     #[Test]
@@ -1400,5 +1429,103 @@ final class AnswererTest extends TestCase
 
         $this->assertTrue($answer->wasAnswered());
         $this->assertSame(0, $answer->toolCalls);
+    }
+    // ─── Money that was spent stays on the ledger ──────────────────────────────────────────
+
+    /**
+     * A turn that cost money before the gateway failed is settled, not released.
+     *
+     * The `catch (AiGatewayException)` released the reservation unconditionally, which marks
+     * the row RELEASED and throws away everything `$spent` had accumulated — and
+     * `BudgetKeeper::rowsIn()` counts only RESERVED and SETTLED, so that spend left the ledger
+     * altogether. This is the normal shape of a flapping gateway rather than a contrived one:
+     * the first turn is a tool call, it completes, the provider bills for it, and the failure
+     * lands on the second.
+     */
+    #[Test]
+    public function a_turn_that_cost_money_before_the_gateway_failed_is_settled_not_released(): void
+    {
+        $this->profile($this->model());
+        $user = $this->reader();
+
+        $http = new Factory;
+        $paid = $http->response(
+            $this->calls('query_metrics', ['metrics' => ['revenue'], 'range' => 'last_30_days'])
+                + ['usage' => ['prompt_tokens' => 4000, 'completion_tokens' => 120, 'total_tokens' => 4120]],
+            200,
+            ['x-litellm-response-cost' => '0.123456', 'x-litellm-call-id' => 'call-aaa'],
+        );
+        $broken = $http->response(['error' => ['message' => 'upstream exploded']], 500);
+        $http->fake(['127.0.0.1:4000/*' => $http->sequence([$paid, $broken])->whenEmpty($broken)]);
+        $this->http = $http;
+
+        $answer = (new Answerer(
+            new Router,
+            app(BudgetKeeper::class),
+            new AiChat($http),
+            $this->registry(),
+            new TaskClassifier,
+        ))->answer($user, $this->scope($user), 'What was revenue?');
+
+        $this->assertFalse($answer->wasAnswered(), 'the gateway failure should still refuse the answer');
+
+        $row = AiSpend::query()->sole();
+
+        $this->assertSame(AiSpend::SETTLED, (string) $row->state, 'paid turns were dropped from the ledger');
+        $this->assertSame('0.123456', (string) $row->actual_cost);
+        $this->assertTrue((bool) $row->cost_known);
+        $this->assertSame(4000, (int) $row->prompt_tokens);
+        $this->assertSame(120, (int) $row->completion_tokens);
+        $this->assertSame('call-aaa', (string) $row->call_id);
+    }
+
+    /** And the companion: a failure before anything was billed still releases the hold. */
+    #[Test]
+    public function a_failure_on_the_very_first_turn_releases_the_hold(): void
+    {
+        $this->profile($this->model());
+        $user = $this->reader();
+
+        $http = new Factory;
+        $broken = $http->response(['error' => ['message' => 'upstream exploded']], 500);
+        $http->fake(['127.0.0.1:4000/*' => $http->sequence([$broken])->whenEmpty($broken)]);
+        $this->http = $http;
+
+        (new Answerer(
+            new Router,
+            app(BudgetKeeper::class),
+            new AiChat($http),
+            $this->registry(),
+            new TaskClassifier,
+        ))->answer($user, $this->scope($user), 'What was revenue?');
+
+        $row = AiSpend::query()->sole();
+
+        $this->assertSame(AiSpend::RELEASED, (string) $row->state, 'nothing was spent, so nothing is owed');
+        $this->assertNull($row->actual_cost);
+    }
+
+    /**
+     * The specialist's declared budget bucket is the bucket its spend lands in.
+     *
+     * `AgentProfile::$budgetKind` is documented as *"the budget bucket its spend is counted
+     * against"* and the reservation was taken with the literal `'chat'`, so the declaration was
+     * never read. Every profile declares `chat` today, which is why nothing was visibly wrong —
+     * and why a profile declaring anything else would have been silently mis-attributed.
+     */
+    #[Test]
+    public function the_spend_row_records_the_specialists_budget_bucket(): void
+    {
+        $this->profile($this->model());
+        $user = $this->reader();
+
+        $answer = $this->answerer([$this->says('Revenue held steady.')])
+            ->answer($user, $this->scope($user), 'What was revenue?');
+
+        $this->assertNotNull($answer->task);
+        $this->assertSame(
+            $answer->task->agent->budgetKind,
+            (string) AiSpend::query()->sole()->purpose,
+        );
     }
 }

@@ -1,5 +1,5 @@
 {
-    "version": "8dd019d11b647d48",
+    "version": "427babef7d698111",
     "generated_from": "Tests\\Support\\AiEvaluationCorpus",
     "categories": [
         "sales",
@@ -16,7 +16,7 @@
         "reporting",
         "data_quality"
     ],
-    "count": 302,
+    "count": 303,
     "cases": [
         {
             "id": "metric-01",
@@ -4157,6 +4157,17 @@
         },
         {
             "id": "cash-10",
+            "category": "cash_flow",
+            "lang": "en",
+            "ask": "Give me the cash plan for the next 90 days in euros.",
+            "task": "cash_planning",
+            "tool": "cash_flow_plan",
+            "arguments": {
+                "days": 90
+            }
+        },
+        {
+            "id": "cash-13",
             "category": "cash_flow",
             "lang": "en",
             "ask": "Give me the cash plan for the next 90 days in dollars.",

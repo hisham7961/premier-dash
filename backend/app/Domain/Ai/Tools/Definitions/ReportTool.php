@@ -229,8 +229,11 @@ final class ReportTool implements AiTool
             static fn (mixed $value): bool => is_string($value),
         ));
 
-        $dimension = EngineReading::identifying($dimensions);
-        $read = EngineReading::walk($data['rows'] ?? [], $dimension);
+        // Every identifying dimension the report grouped by. `tax_by_customer` and
+        // `tax_by_supplier` both declare `counterparty`, which needs no model co-operation at
+        // all to reach this line.
+        $identifying = EngineReading::identifying($dimensions);
+        $read = EngineReading::walk($data['rows'] ?? [], $identifying);
 
         return new ToolResult(
             data: [
@@ -246,7 +249,7 @@ final class ReportTool implements AiTool
                 'period' => EngineReading::plain($meta['range'] ?? null),
                 'currency' => $meta['currency'] ?? null,
             ],
-            classification: $dimension === null ? Classification::INTERNAL : Classification::CONFIDENTIAL,
+            classification: $identifying === [] ? Classification::INTERNAL : Classification::CONFIDENTIAL,
             entities: $read['entities'],
             sources: $read['sources'],
             note: $this->unavailable($meta),

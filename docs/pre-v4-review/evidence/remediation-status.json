@@ -11,8 +11,20 @@
   "note": "Sync cluster. See `evidence/reports/sync-done.json` for the per-finding file and test.",
   "state": "fixed"
  },
+ "QA-runaibenchmark-has-no-failed-handler-and-no-test": {
+  "note": "AI cluster. See `evidence/reports/ai-done.json` for the per-finding file and test.",
+  "state": "fixed"
+ },
  "a-cycle-in-which-no-step-ran-reports-succeeded": {
   "note": "Sync cluster. See `evidence/reports/sync-done.json` for the per-finding file and test.",
+  "state": "fixed"
+ },
+ "agent-budget-kind-is-declared-and-never-read": {
+  "note": "AI cluster. See `evidence/reports/ai-done.json` for the per-finding file and test.",
+  "state": "fixed"
+ },
+ "ai-tool-directs-the-model-to-misdescribe-cohort-membership": {
+  "note": "AI cluster. See `evidence/reports/ai-done.json` for the per-finding file and test.",
   "state": "fixed"
  },
  "an-unreadable-settlement-date-is-silently-dated-today": {
@@ -21,6 +33,18 @@
  },
  "any-404-is-reported-as-model-not-installed-and-the-cycle-still-succeeds": {
   "note": "Sync cluster. See `evidence/reports/sync-done.json` for the per-finding file and test.",
+  "state": "fixed"
+ },
+ "api-error-shape-is-not-single": {
+  "note": "One of six controllers corrected. The other five and the architecture test are outstanding.",
+  "state": "fixed-partial"
+ },
+ "benchmark-budget-never-accrues-unreported-cost": {
+  "note": "AI cluster. See `evidence/reports/ai-done.json` for the per-finding file and test.",
+  "state": "fixed"
+ },
+ "benchmark-publishes-cost-known-as-nought-for-a-paid-run": {
+  "note": "AI cluster. See `evidence/reports/ai-done.json` for the per-finding file and test.",
   "state": "fixed"
  },
  "budget-subject-picker-names-and-stores-another-accounts-categories": {
@@ -51,8 +75,28 @@
   "note": "Sync cluster. See `evidence/reports/sync-done.json` for the per-finding file and test.",
   "state": "fixed"
  },
+ "control-centre-cannot-read-or-order-the-fallback-chain": {
+  "note": "Server half done: `AiStatus` publishes the chain in position order and a profile can be renamed without re-sending its models. The Vue list is outstanding.",
+  "state": "fixed-partial"
+ },
+ "counterparty-dimension-is-not-an-identity-so-partner-names-leave-unmasked": {
+  "note": "AI cluster. See `evidence/reports/ai-done.json` for the per-finding file and test.",
+  "state": "fixed"
+ },
  "dashboard-freshness-always-reports-never-synced-because-the-container-injects-an-unsaved-connection": {
   "note": "Chair applied the sync cluster handoff: `KpiService` now receives the ambient connection by contextual binding, so freshness no longer filters on a null connection id; `DashboardFreshnessTest`",
+  "state": "fixed"
+ },
+ "figures-stated-and-figures-grounded-use-different-counters": {
+  "note": "AI cluster. See `evidence/reports/ai-done.json` for the per-finding file and test.",
+  "state": "fixed"
+ },
+ "financial-reasoning-measure-measures-nothing-of-its-own": {
+  "note": "AI cluster. See `evidence/reports/ai-done.json` for the per-finding file and test.",
+  "state": "fixed"
+ },
+ "forecast-tool-tells-the-model-five-methods-when-there-are-eight": {
+  "note": "AI cluster. See `evidence/reports/ai-done.json` for the per-finding file and test.",
   "state": "fixed"
  },
  "fourth-read-only-layer-is-a-diagnostic-not-an-enforcement-layer-and-is-untested": {
@@ -65,6 +109,10 @@
  },
  "horizon-snapshot-unscheduled-and-failed-jobs-read-by-nobody": {
   "note": "Chair applied the sync cluster handoff: `horizon:snapshot` scheduled every five minutes; `QueueNameTest::the_horizon_snapshot_is_scheduled`",
+  "state": "fixed"
+ },
+ "invented-reference-note-says-it-was-dropped-when-it-was-not": {
+  "note": "AI cluster. See `evidence/reports/ai-done.json` for the per-finding file and test.",
   "state": "fixed"
  },
  "keyset-resume-cursor-truncated-to-the-second-loses-records-permanently": {
@@ -91,6 +139,10 @@
   "note": "Sync cluster. See `evidence/reports/sync-done.json` for the per-finding file and test.",
   "state": "fixed"
  },
+ "mock-benchmark-run-is-presented-as-a-models-performance": {
+  "note": "AI cluster. See `evidence/reports/ai-done.json` for the per-finding file and test.",
+  "state": "fixed"
+ },
  "monetary-balances-translated-at-each-entrys-own-rate-not-the-as-of-rate": {
   "note": "Cash position corrected under its sibling. Receivables, payables and ageing deliberately left on the per-entry rate: that is the basis their own published formula states, and changing it is the owner s decision, not a defect fix. `BalanceTranslationBasisTest` pins the flow figures as unchanged.",
   "state": "fixed-partial"
@@ -101,6 +153,14 @@
  },
  "negative-projection-becomes-a-negative-demand-rate": {
   "note": "Projections for a quantity floored at nought and the crossing bucket reported; `isQuiet()` now means a measured nought and a negative rate is refused by name; `ReorderCalculatorTest`",
+  "state": "fixed"
+ },
+ "only-the-first-identifying-dimension-is-tokenised": {
+  "note": "AI cluster. See `evidence/reports/ai-done.json` for the per-finding file and test.",
+  "state": "fixed"
+ },
+ "paid-turns-discarded-when-a-later-turn-fails": {
+  "note": "AI cluster. See `evidence/reports/ai-done.json` for the per-finding file and test.",
   "state": "fixed"
  },
  "per-record-mapper-failure-is-never-written-to-sync-errors": {
@@ -127,8 +187,40 @@
   "note": "The lost signal is restored: a mapper failure reaches `sync_errors`, makes the step partial and holds the checkpoint. Splitting the two public counters needs a migration and is outstanding.",
   "state": "fixed-partial"
  },
+ "report-artefact-dropped-when-a-second-tool-is-called": {
+  "note": "AI cluster. See `evidence/reports/ai-done.json` for the per-finding file and test.",
+  "state": "fixed"
+ },
+ "scale-words-defeat-the-grounding-check": {
+  "note": "AI cluster. See `evidence/reports/ai-done.json` for the per-finding file and test.",
+  "state": "fixed"
+ },
  "seasonal-offsets-read-within-cycle-trend-as-season": {
   "note": "Seasonal offsets measured against a centred moving average rather than the raw mean; `ForecastEngineTest` gains a no-season and a real-season case",
+  "state": "fixed"
+ },
+ "specialist-ceiling-is-not-enforced-over-the-tools-it-keeps": {
+  "note": "AI cluster. See `evidence/reports/ai-done.json` for the per-finding file and test.",
+  "state": "fixed"
+ },
+ "specialist-ceiling-lets-a-confidential-attachment-reach-an-internal-only-provider": {
+  "note": "AI cluster. See `evidence/reports/ai-done.json` for the per-finding file and test.",
+  "state": "fixed"
+ },
+ "tax-agent-must-cite-evidence-that-nothing-produces": {
+  "note": "AI cluster. See `evidence/reports/ai-done.json` for the per-finding file and test.",
+  "state": "fixed"
+ },
+ "unknown-tool-calls-escape-the-per-answer-call-ceiling": {
+  "note": "AI cluster. See `evidence/reports/ai-done.json` for the per-finding file and test.",
+  "state": "fixed"
+ },
+ "voice-duration-bound-depends-on-the-client-volunteering-it": {
+  "note": "AI cluster. See `evidence/reports/ai-done.json` for the per-finding file and test.",
+  "state": "fixed"
+ },
+ "withheld-attachment-still-names-the-customer-it-belonged-to": {
+  "note": "AI cluster. See `evidence/reports/ai-done.json` for the per-finding file and test.",
   "state": "fixed"
  }
 }

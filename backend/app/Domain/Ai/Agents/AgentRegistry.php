@@ -357,7 +357,12 @@ final class AgentRegistry
                 deadlineSeconds: 90,
                 budgetKind: 'chat',
                 outputSchema: 'table',
-                evidence: ['metric_id', 'period', 'company_scope', 'tax_basis', 'tax_rate_source'],
+                // `tax_rate_source` was here and names nothing this platform produces: no tool
+                // returns it and no metric payload carries it, so a specialist was required to
+                // cite evidence that cannot exist. Dropped rather than faked. Making it real
+                // means surfacing `TaxRate::label()`'s answer beside each rate in a tax tool's
+                // output, which is a change to what the tools return and not to this list.
+                evidence: ['metric_id', 'period', 'company_scope', 'tax_basis'],
                 routingPurpose: 'chat',
                 instructions: <<<'TEXT'
                     Report the tax the documents actually record. Never apply a rate yourself and

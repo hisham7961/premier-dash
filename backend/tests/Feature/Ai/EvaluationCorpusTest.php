@@ -644,16 +644,21 @@ final class EvaluationCorpusTest extends TestCase
                 [Permissions::AI_USE, Permissions::DASHBOARD_VIEW, Permissions::DASHBOARD_VIEW_FORECASTS],
                 [$this->alpha->id],
             ),
+            // `sales.view_customers` because the report cases run `sales_by_customer`, and
+            // grouping by customer is now gated on the customer book itself
+            // (`DimensionPermissions`). Without it these cases measure that gate instead of
+            // the report generation and export they are written to measure.
             'reports' => $this->userWith(
                 [Permissions::AI_USE, Permissions::DASHBOARD_VIEW, Permissions::SALES_VIEW,
-                    Permissions::REPORTS_VIEW, Permissions::REPORTS_EXPORT],
+                    Permissions::SALES_VIEW_CUSTOMERS, Permissions::REPORTS_VIEW,
+                    Permissions::REPORTS_EXPORT],
                 [$this->alpha->id],
             ),
             // Reading a report and exporting one are different permissions, and the export
             // cases need a reader who holds the first and not the second.
             'reports_no_export' => $this->userWith(
                 [Permissions::AI_USE, Permissions::DASHBOARD_VIEW, Permissions::SALES_VIEW,
-                    Permissions::REPORTS_VIEW],
+                    Permissions::SALES_VIEW_CUSTOMERS, Permissions::REPORTS_VIEW],
                 [$this->alpha->id],
             ),
             'nowhere' => $this->userWith([Permissions::AI_USE, Permissions::DASHBOARD_VIEW], []),

@@ -15,6 +15,7 @@ use App\Domain\Ai\Routing\Router;
 use App\Domain\Support\Redactor;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Log;
 use Throwable;
 
 /**
@@ -71,6 +72,23 @@ final class Recordings
     public static function maxSeconds(): int
     {
         return (int) config('premier.ai.voice.max_seconds', 120);
+    }
+
+    /**
+     * The most bytes a recording of the permitted length could plausibly be.
+     *
+     * 320 kbit/s — 40 kilobytes a second — which is several times what any browser records
+     * speech at: Opus in WebM runs at 24–48 kbit/s and a phone's AAC at 64–128. The margin is
+     * the point. This is not a duration measurement and does not pretend to be one; it is the
+     * bound that holds when the client volunteers no duration at all, and it has to refuse the
+     * twenty-minute recording without ever refusing a two-minute one.
+     *
+     * Never above `maxBytes()`, so the two ceilings cannot contradict each other and the
+     * refusal the reader is given is the one that really applied.
+     */
+    public static function durationCeilingBytes(): int
+    {
+        return min(self::maxBytes(), self::maxSeconds() * 40 * 1024);
     }
 
     /** Whether a model the owner approved could hear a recording at all. */
@@ -141,6 +159,21 @@ final class Recordings
             throw RecordingRefused::silent();
         }
 
+        if ($transcript->seconds !== null && $transcript->seconds > self::maxSeconds()) {
+            /*
+             * The byte ceiling above let something through that was longer than the limit after
+             * all — a very efficiently encoded recording, say. The money is already spent, so
+             * refusing now would cost the reader their question as well as the owner the call;
+             * what is owed instead is a record that the bound did not hold, so the ceiling can
+             * be tightened against real recordings rather than against a guess.
+             */
+            Log::warning('A recording ran past the spoken-question limit.', [
+                'seconds' => $transcript->seconds,
+                'limit' => self::maxSeconds(),
+                'bytes' => $file->getSize(),
+            ]);
+        }
+
         return $transcript;
     }
 
@@ -157,6 +190,26 @@ final class Recordings
 
         if ($file->getSize() > self::maxBytes()) {
             throw RecordingRefused::tooLarge();
+        }
+
+        /*
+         * The duration bound, enforced on the server rather than volunteered by the client.
+         *
+         * The two-minute limit lived in one place — `AiChatController`, behind
+         * `$request->filled('seconds')` — so a client that simply omitted an optional field
+         * removed it. Nothing here validated a duration at all: the upload, the byte ceiling,
+         * a 256-byte floor, the extension and the container magic, and never how long the
+         * recording runs. A twenty-minute recording inside the 25 MB ceiling was sent, paid
+         * for and transcribed.
+         *
+         * Bounded by bytes, because learning the real duration means decoding the audio and
+         * this check exists to be free. The rate is deliberately generous — far above any
+         * speech codec a browser records with — so it refuses the pathological case and never
+         * a real spoken question. The controller's `seconds` check stays as a cheap pre-check
+         * that refuses before the body is even read.
+         */
+        if ($file->getSize() > self::durationCeilingBytes()) {
+            throw RecordingRefused::tooLong();
         }
 
         // An empty recording is a microphone that was never permitted, or a tap that caught

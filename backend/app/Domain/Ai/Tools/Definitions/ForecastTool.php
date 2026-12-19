@@ -27,8 +27,8 @@ use App\Domain\Support\Redactor;
  *
  * §15's rule is the whole design: *"Do not delegate mathematical forecasting entirely to an
  * LLM."* So the model chooses nothing about the maths. It names a metric and a horizon; the
- * engine reads the history through `QueryEngine`, backtests five methods, picks the one with
- * the smallest measured error, and returns the projection with that error attached. There is no
+ * engine reads the history through `QueryEngine`, backtests the candidate methods its history
+ * supports, picks the one with the smallest measured error, and returns the projection with that error attached. There is no
  * `method` argument, on purpose: a model allowed to force a method could pick the one whose
  * line it preferred, and the point of backtesting is that the choice is not a preference.
  *
@@ -55,7 +55,8 @@ final class ForecastTool implements AiTool
     public function purpose(): string
     {
         return 'Project one metric forward from its own measured history. The application reads the '
-            .'history, backtests five methods and returns the one with the smallest measured error, '
+            .'history, backtests the candidate methods its history supports and returns the one with the '
+            .'smallest measured error, '
             .'with that error and the band attached — do not choose a method, do not extend the '
             .'numbers yourself and do not present a projection as a commitment. It also returns what '
             .'the fit could not see: buckets that were never measured, buckets that have not finished, '

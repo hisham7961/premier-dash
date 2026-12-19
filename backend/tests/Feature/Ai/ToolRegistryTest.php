@@ -82,7 +82,13 @@ final class ToolRegistryTest extends TestCase
 
     private function context(?User $user = null, ?array $companies = null): ToolContext
     {
-        $user ??= $this->userWith([Permissions::DASHBOARD_VIEW, Permissions::SALES_VIEW], [$this->companyId]);
+        // `sales.view_customers` too: grouping by customer is gated on the customer book in
+        // its own right (`DimensionPermissions`), and several of these cases group by customer
+        // to show what the registry does with an identity rather than what the gate does.
+        $user ??= $this->userWith(
+            [Permissions::DASHBOARD_VIEW, Permissions::SALES_VIEW, Permissions::SALES_VIEW_CUSTOMERS],
+            [$this->companyId],
+        );
         $scope = app(CompanyContext::class)->resolve($user, $companies);
 
         return new ToolContext($user, $scope, 'en');
@@ -332,6 +338,41 @@ final class ToolRegistryTest extends TestCase
         try {
             $registry->invoke('list_metrics', [], $context);
             $this->fail('An agent that can call tools without limit can loop.');
+        } catch (ToolRefused $e) {
+            $this->assertSame('tool_budget_spent', $e->reason);
+        }
+    }
+
+    /**
+     * A call that names nothing still costs the allowance it used.
+     *
+     * The unknown-tool refusal was thrown *before* the allowance check and before the
+     * increment, so a model asking for `run_sql` thirty-six times made thirty-six gateway
+     * requests and still had its whole twelve lookups in hand. The ceiling exists because *"an
+     * agent that can call tools without limit is an agent that can loop"*, and a loop made of
+     * names that do not exist is a loop.
+     */
+    #[Test]
+    public function a_call_naming_no_real_tool_still_spends_the_allowance(): void
+    {
+        $registry = $this->registry();
+        $context = $this->context();
+
+        for ($i = 0; $i < ToolRegistry::CALL_CEILING; $i++) {
+            try {
+                $registry->invoke('run_sql', [], $context);
+                $this->fail('There is no such tool, and it was not refused.');
+            } catch (ToolRefused $e) {
+                $this->assertSame('unknown_tool', $e->reason);
+            }
+        }
+
+        $this->assertSame(0, $registry->allowanceLeft());
+
+        // And the next call for a tool that does exist is refused on the allowance, not run.
+        try {
+            $registry->invoke('list_metrics', [], $context);
+            $this->fail('The allowance was spent and a real lookup was made anyway.');
         } catch (ToolRefused $e) {
             $this->assertSame('tool_budget_spent', $e->reason);
         }

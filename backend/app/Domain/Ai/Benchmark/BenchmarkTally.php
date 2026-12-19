@@ -42,7 +42,7 @@ final class BenchmarkTally
      * @param  Collection<int, AiBenchmarkCase>  $rows
      * @return array<string, array<string, mixed>>
      */
-    public static function measures(Collection $rows): array
+    public static function measures(Collection $rows, bool $local = false): array
     {
         $out = [];
 
@@ -70,7 +70,7 @@ final class BenchmarkTally
 
         $out[BenchmarkMeasure::LATENCY] = self::meter($rows, 'latency_ms');
         $out[BenchmarkMeasure::TOKEN_USAGE] = self::tokens($rows);
-        $out[BenchmarkMeasure::COST] = self::cost($rows);
+        $out[BenchmarkMeasure::COST] = self::cost($rows, $local);
 
         return $out;
     }
@@ -175,19 +175,31 @@ final class BenchmarkTally
      * @param  Collection<int, AiBenchmarkCase>  $rows
      * @return array{cases: int, total_micros: int, per_case_micros: ?int, known: bool}
      */
-    private static function cost(Collection $rows): array
+    private static function cost(Collection $rows, bool $local = false): array
     {
         $total = (int) $rows->sum('cost_micros');
         $priced = $rows->filter(static fn ($row): bool => (int) $row->cost_micros > 0);
+
+        /*
+         * Whether the figure above is a measurement.
+         *
+         * The comment below was right and the condition under it was not. `|| $total === 0`
+         * folded a hosted run the gateway never priced into the same answer as a local run
+         * that genuinely cost nothing, so the Benchmark Centre told the owner a paid
+         * comparison had cost nought and marked the figure *known*. Missing data presented as
+         * a zero is the one thing this platform says it never does.
+         *
+         * A local or mock provider really is free, whatever the rows say. A hosted one is
+         * known only when every row that ran carried a cost the gateway reported; a run with
+         * no rows at all has nothing to be known or unknown about, so it is known.
+         */
+        $ran = $rows->filter(static fn ($row): bool => $row->ran_at !== null);
 
         return [
             'cases' => $rows->count(),
             'total_micros' => $total,
             'per_case_micros' => $rows->isEmpty() ? null : (int) round($total / $rows->count()),
-            // Nought cost on a local provider is a fact; nought cost on a hosted one means the
-            // gateway did not report usage, and reporting that as free would be a lie an owner
-            // would budget against.
-            'known' => $priced->count() === $rows->count() || $total === 0,
+            'known' => $local || $ran->isEmpty() || $priced->count() === $ran->count(),
         ];
     }
 }

@@ -361,9 +361,17 @@ class AiAdminController extends Controller
             'max_classification' => ['required', Rule::in(Classification::ceilings())],
             'per_request_ceiling' => ['nullable', 'numeric', 'min:0', 'max:999999'],
             'is_enabled' => ['required', 'boolean'],
-            // The order is the fallback order. A model earlier in the list is tried first, and
-            // a model the policy refuses for the data at hand is passed over rather than used.
-            'models' => ['required', 'array', 'min:1', 'max:8'],
+            /*
+             * The order is the fallback order. A model earlier in the list is tried first, and
+             * a model the policy refuses for the data at hand is passed over rather than used.
+             *
+             * Required when the profile is being created, because a profile with no models
+             * routes nothing. Optional on an edit: the chain is now published by `AiStatus`,
+             * so a screen renaming a profile can leave the chain alone rather than re-sending
+             * a replacement list it had no way to read in the first place. Omitted means
+             * unchanged; sent means replaced, in the order sent.
+             */
+            'models' => [$profile === null ? 'required' : 'sometimes', 'array', 'min:1', 'max:8'],
             'models.*' => ['integer', 'exists:ai_models,id'],
         ]);
 
@@ -372,6 +380,11 @@ class AiAdminController extends Controller
 
         DB::transaction(function () use ($profile, $validated): void {
             $profile->fill(collect($validated)->except('models')->all())->save();
+
+            if (! array_key_exists('models', $validated)) {
+                return;
+            }
+
             $profile->steps()->delete();
 
             foreach (array_values(array_unique($validated['models'])) as $position => $modelId) {
@@ -386,7 +399,7 @@ class AiAdminController extends Controller
         $this->audit->log('ai.profile_saved', $profile, [
             'before' => $before,
             'after' => $profile->getAttributes(),
-            'models' => $validated['models'],
+            'models' => $validated['models'] ?? 'unchanged',
         ]);
 
         return $this->describe($request);

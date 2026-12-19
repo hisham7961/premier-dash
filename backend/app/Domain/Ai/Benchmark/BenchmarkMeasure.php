@@ -215,15 +215,16 @@ final class BenchmarkMeasure
                 'half' => self::BOTH,
                 'unit' => self::SHARE,
                 'higher_is_better' => true,
-                'scored_by' => 'Whether the arguments the model sent match the ones the question '
-                    .'needs — the right figure, the right period, the right comparison, the right '
-                    .'side of tax. This is where a plausible answer to the wrong question is '
-                    .'caught: the figure is correct for what was asked of the engine and the engine '
-                    .'was asked the wrong thing.',
-                'scored_by_ar' => 'هل تطابق الوسائط التي أرسلها النموذج ما يحتاجه السؤال — الرقم '
-                    .'الصحيح والفترة الصحيحة والمقارنة الصحيحة وجانب الضريبة الصحيح. وهنا تُضبط '
-                    .'الإجابة المعقولة عن السؤال الخطأ: فالرقم صحيح لما سُئل عنه المحرّك، وقد سُئل '
-                    .'المحرّك عن الشيء الخطأ.',
+                'scored_by' => 'Whether the sentence agrees with the direction the comparison '
+                    .'engine measured. This is where the answer whose every figure is right and '
+                    .'whose prose is wrong is caught: the business is described as growing in a '
+                    .'period the engine measured a fall in. Scored only where a comparison was '
+                    .'made, because where nothing was compared there is no direction to '
+                    .'contradict.',
+                'scored_by_ar' => 'هل تتفق الجملة مع الاتجاه الذي قاسه محرّك المقارنة. وهنا تُضبط '
+                    .'الإجابة التي تصحّ أرقامها كلها ويخطئ نصّها: يُوصف العمل بالنمو في فترة قاس '
+                    .'المحرّك فيها انخفاضاً. ولا تُقاس إلا حين تُجرى مقارنة، فحيث لا مقارنة لا '
+                    .'اتجاه يُناقَض.',
             ],
             self::CONTEXT_UNDERSTANDING => [
                 'key' => self::CONTEXT_UNDERSTANDING,

@@ -543,6 +543,57 @@ final class VoiceTest extends TestCase
         Http::assertNothingSent();
     }
 
+    /**
+     * And refused with no duration sent at all, which is how the bound was removed.
+     *
+     * The two-minute limit lived only in the controller, behind
+     * `$request->filled('seconds')`: a client that simply omitted an optional field removed
+     * it, and `Recordings::check()` validated the upload, the byte ceiling, a 256-byte floor,
+     * the extension and the container magic and never a duration. A twenty-minute recording
+     * inside the 25 MB ceiling was sent, paid for and transcribed.
+     */
+    #[Test]
+    public function a_recording_longer_than_the_limit_is_refused_even_when_the_client_sends_no_duration(): void
+    {
+        $this->profile($this->model());
+        Http::fake();
+
+        $response = $this->actingAs($this->reader())
+            ->postJson('/api/v1/ai/conversations/voice/transcribe', [
+                // One byte past what a recording of the permitted length could be. No
+                // `seconds` field: the client volunteers nothing.
+                'recording' => $this->recording(bytes: Recordings::durationCeilingBytes() + 1),
+            ]);
+
+        $response->assertStatus(422)->assertJsonValidationErrors('recording');
+        self::assertStringContainsString(
+            (string) Recordings::maxSeconds(),
+            (string) $response->json('errors.recording.0'),
+            'the refusal should name the limit that applied',
+        );
+
+        Http::assertNothingSent();
+    }
+
+    /** And a recording of ordinary length is not refused by that ceiling. */
+    #[Test]
+    public function a_recording_within_the_limit_is_still_heard(): void
+    {
+        $this->profile($this->model());
+
+        self::assertLessThanOrEqual(Recordings::maxBytes(), Recordings::durationCeilingBytes());
+
+        // What a two-minute spoken question really weighs: Opus in WebM at 32 kbit/s is about
+        // 4 kilobytes a second, so a tenth of the ceiling is a generous real recording.
+        $this->gatewayHears('What was revenue last month?');
+
+        $this->actingAs($this->reader())
+            ->postJson('/api/v1/ai/conversations/voice/transcribe', [
+                'recording' => $this->recording(bytes: (int) (Recordings::durationCeilingBytes() / 10)),
+            ])
+            ->assertOk();
+    }
+
     #[Test]
     public function a_refusal_arrives_in_the_readers_own_language(): void
     {

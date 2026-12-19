@@ -6,11 +6,13 @@ namespace Tests\Feature\Ai;
 
 use App\Domain\Access\Permissions;
 use App\Domain\Ai\Agents\TaskClassifier;
+use App\Domain\Ai\Answer\Answer;
 use App\Domain\Ai\Answer\Answerer;
 use App\Domain\Ai\Benchmark\BenchmarkCategory;
 use App\Domain\Ai\Benchmark\BenchmarkCorpus;
 use App\Domain\Ai\Benchmark\BenchmarkMeasure;
 use App\Domain\Ai\Benchmark\BenchmarkRunner;
+use App\Domain\Ai\Benchmark\BenchmarkScorer;
 use App\Domain\Ai\Benchmark\BenchmarkTally;
 use App\Domain\Ai\Budget\BudgetKeeper;
 use App\Domain\Ai\Gateway\AiChat;
@@ -19,6 +21,7 @@ use App\Domain\Ai\Gateway\AiSettings;
 use App\Domain\Ai\Privacy\Classification;
 use App\Domain\Ai\Routing\Router;
 use App\Domain\Ai\Tools\ToolRegistry;
+use App\Jobs\RunAiBenchmark;
 use App\Models\AiBenchmarkCase;
 use App\Models\AiBenchmarkRun;
 use App\Models\AiModel;
@@ -30,7 +33,9 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Factory;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\Test;
+use RuntimeException;
 use Tests\TestCase;
 
 /**
@@ -524,7 +529,12 @@ final class AiBenchmarkTest extends TestCase
         ]);
     }
 
-    private function model(AiProvider $provider, string $gatewayName): AiModel
+    /**
+     * @param  bool  $priced  Whether the model carries rates of its own. Unpriced is the
+     *                        default because most of these tests are about scoring rather than
+     *                        money; a test about what a turn costs has to say so.
+     */
+    private function model(AiProvider $provider, string $gatewayName, bool $priced = false): AiModel
     {
         return AiModel::query()->create([
             'ai_provider_id' => $provider->id,
@@ -537,8 +547,8 @@ final class AiBenchmarkTest extends TestCase
             'generation_at' => now(),
             'probe_ok' => true,
             'probe_at' => now(),
-            'cost_input_per_million' => 0,
-            'cost_output_per_million' => 0,
+            'cost_input_per_million' => $priced ? 3 : 0,
+            'cost_output_per_million' => $priced ? 15 : 0,
             'is_enabled' => true,
         ]);
     }
@@ -628,5 +638,336 @@ final class AiBenchmarkTest extends TestCase
     private function runner(): BenchmarkRunner
     {
         return app(BenchmarkRunner::class);
+    }
+    // ── Money, and what is known about it ──────────────────────────────────────────────
+
+    /**
+     * A hosted turn the gateway did not price still spends the owner's budget.
+     *
+     * `costMicros(null)` is nought, so `spent_micros` was incremented by nothing and
+     * `AiBenchmarkRun::budgetSpent()` could never become true. The owner's authorised ceiling
+     * was the only ceiling on a hosted run and it did not bind — and the configuration that
+     * reaches this is the shipped one: an older LiteLLM, a model missing from its price map, or
+     * a proxy that strips `x-litellm-response-cost`.
+     */
+    #[Test]
+    public function a_hosted_run_accrues_its_spend_from_token_prices_when_the_gateway_reports_no_cost(): void
+    {
+        $this->script('tool');
+        $hosted = $this->model($this->hostedProvider(), 'hosted-model', priced: true);
+
+        // Below what one question costs at the model's own rates: 120 prompt tokens at 3 per
+        // million and 24 completion tokens at 15 per million is 720 micros.
+        $run = $this->runner()->plan(
+            $this->owner(), [$hosted], ['tax'], [$this->first->id],
+            authorisedBy: $this->owner(), budgetMicros: 500,
+        )[0];
+
+        $this->runner()->advance($run, 1);
+
+        $settled = $run->fresh();
+
+        self::assertNotNull($settled);
+        self::assertGreaterThan(0, (int) $settled->spent_micros, 'an unpriced paid turn spent nothing');
+        self::assertSame(AiBenchmarkRun::STOPPED, (string) $settled->state);
+        self::assertSame('budget_spent', (string) $settled->failure);
+    }
+
+    /** And a run whose price nothing can supply is stopped rather than run unbounded. */
+    #[Test]
+    public function a_hosted_run_with_no_recorded_price_is_failed_rather_than_run_unbounded(): void
+    {
+        $this->script('tool');
+        // `model()` records no price, so neither the gateway nor the model can say what a turn
+        // costs and there is no number to hold the run to.
+        $hosted = $this->model($this->hostedProvider(), 'unpriced-model');
+
+        $run = $this->runner()->plan(
+            $this->owner(), [$hosted], ['tax'], [$this->first->id],
+            authorisedBy: $this->owner(), budgetMicros: 5_000,
+        )[0];
+
+        $this->runner()->advance($run, 1);
+
+        self::assertSame(AiBenchmarkRun::FAILED, (string) $run->fresh()?->state);
+        self::assertSame('no_price', (string) $run->fresh()?->failure);
+    }
+
+    /**
+     * A paid comparison the gateway never priced is not published as having cost nothing.
+     *
+     * `known` was `every row priced || total === 0`, and the second clause folded an absent
+     * measurement into the same answer as a local run that genuinely was free. The Benchmark
+     * Centre then told the owner a paid comparison cost nought and marked the figure known.
+     */
+    #[Test]
+    public function a_hosted_run_whose_gateway_reported_no_cost_does_not_publish_that_as_known(): void
+    {
+        $this->script('tool');
+        // Priced, so the run can be held to a budget and proceeds; the *gateway* reports no
+        // cost, which is the case this is about.
+        $hosted = $this->model($this->hostedProvider(), 'hosted-unknown-cost', priced: true);
+        $run = $this->runner()->plan(
+            $this->owner(), [$hosted], ['tax'], [$this->first->id],
+            authorisedBy: $this->owner(), budgetMicros: 5_000_000,
+        )[0];
+
+        $this->runner()->advance($run, 1);
+
+        $measures = (array) ($run->fresh()?->measures ?? []);
+
+        self::assertFalse(
+            (bool) ($measures[BenchmarkMeasure::COST]['known'] ?? true),
+            'a hosted run with no reported cost was published as a known nought',
+        );
+    }
+
+    /** The control: on the owner's own hardware a nought really is a nought. */
+    #[Test]
+    public function a_local_run_with_no_cost_is_known_to_have_cost_nothing(): void
+    {
+        $run = $this->plan(['tax'], answers: 'tool');
+        $this->runner()->advance($run, 1);
+
+        $measures = (array) ($run->fresh()?->measures ?? []);
+
+        self::assertTrue((bool) ($measures[BenchmarkMeasure::COST]['known'] ?? false));
+        self::assertSame(0, (int) ($measures[BenchmarkMeasure::COST]['total_micros'] ?? -1));
+    }
+
+    // ── What the page is told it is looking at ─────────────────────────────────────────
+
+    #[Test]
+    public function a_run_against_the_mock_provider_is_flagged_as_mocked(): void
+    {
+        $mockProvider = AiProvider::query()->create([
+            'key' => 'bench_mock',
+            'name' => 'The fixture provider',
+            'name_ar' => 'مزوّد وهمي',
+            'kind' => AiProvider::KIND_MOCK,
+            'is_local' => true,
+            'max_classification' => Classification::CONFIDENTIAL,
+            'approved_at' => now(),
+            'is_enabled' => true,
+        ]);
+
+        $mocked = $this->model($mockProvider, 'mock-model');
+        $run = $this->runner()->plan($this->owner(), [$mocked], ['tax'], [$this->first->id])[0];
+
+        // The run card, the history and the comparison all read the same payload builder.
+        $this->actingAs($this->owner())
+            ->getJson('/api/v1/ai/benchmarks/'.$run->id)
+            ->assertOk()
+            ->assertJsonPath('run.model.mock', true);
+
+        $this->actingAs($this->owner())
+            ->getJson('/api/v1/ai/benchmarks/history')
+            ->assertOk()
+            ->assertJsonPath('runs.0.model.mock', true);
+
+        $this->actingAs($this->owner())
+            ->getJson('/api/v1/ai/benchmarks/compare/'.$run->batch_key)
+            ->assertOk()
+            ->assertJsonPath('runs.0.model.mock', true);
+
+        // And the picker, where the owner chooses what to compare.
+        $models = $this->actingAs($this->owner())
+            ->getJson('/api/v1/ai/benchmarks')
+            ->assertOk()
+            ->json('models');
+
+        $byName = array_column($models, 'mock', 'gateway_name');
+
+        self::assertTrue((bool) $byName['mock-model']);
+        // And a real provider is not flagged, so the chip means something.
+        self::assertFalse((bool) $byName['bench-local-model']);
+    }
+
+    /**
+     * A batch nobody ran answers in the one error shape the API has.
+     *
+     * The hand-written `{message: …}` body carried no `error` key, and both clients read
+     * `error` to decide what to do, so a 404 from this endpoint fell through to whatever each
+     * of them does with a body it cannot read.
+     */
+    #[Test]
+    public function a_batch_key_nothing_was_run_under_answers_in_the_apis_one_error_shape(): void
+    {
+        $this->actingAs($this->owner())
+            ->getJson('/api/v1/ai/benchmarks/compare/'.Str::uuid()->toString())
+            ->assertNotFound()
+            ->assertJsonPath('error', 'not_found')
+            ->assertJsonStructure(['error', 'message']);
+    }
+
+    /** And a key that is not a batch key at all is a 404 rather than a driver error. */
+    #[Test]
+    public function a_malformed_batch_key_is_not_sent_to_the_database(): void
+    {
+        // `batch_key` is a uuid column and Postgres rejects anything else, so this reached the
+        // database and came back 500 with a driver message behind it.
+        $this->actingAs($this->owner())
+            ->getJson('/api/v1/ai/benchmarks/compare/nothing-ran-under-this')
+            ->assertNotFound()
+            ->assertJsonPath('error', 'not_found');
+    }
+
+    // ── A run whose worker died ────────────────────────────────────────────────────────
+
+    /**
+     * Three attempts exhausted, nothing re-queued, and no sweep for a stale run: the row stayed
+     * `running` for ever and the Centre went on counting it as a comparison in progress.
+     */
+    #[Test]
+    public function a_run_whose_worker_died_is_settled_rather_than_left_running(): void
+    {
+        $run = $this->runner()->plan($this->owner(), [$this->localModel], ['tax'], [$this->first->id])[0];
+        $run->forceFill(['state' => AiBenchmarkRun::RUNNING, 'started_at' => now()])->save();
+
+        (new RunAiBenchmark($run->id))->failed(new RuntimeException('worker killed'));
+
+        $settled = $run->fresh();
+
+        self::assertSame(AiBenchmarkRun::FAILED, (string) $settled?->state);
+        self::assertSame('worker_failed', (string) $settled?->failure);
+        self::assertNotNull($settled?->finished_at);
+
+        self::assertSame(
+            0,
+            $this->actingAs($this->owner())->getJson('/api/v1/ai/benchmarks')->assertOk()->json('running'),
+        );
+    }
+
+    /** And the control: a run that finished properly is not re-settled by a late callback. */
+    #[Test]
+    public function a_settled_run_is_not_re_settled_by_a_late_failure(): void
+    {
+        $run = $this->runner()->plan($this->owner(), [$this->localModel], ['tax'], [$this->first->id])[0];
+        $run->forceFill(['state' => AiBenchmarkRun::COMPLETE, 'finished_at' => now()])->save();
+
+        (new RunAiBenchmark($run->id))->failed(new RuntimeException('a worker that died after the fact'));
+
+        self::assertSame(AiBenchmarkRun::COMPLETE, (string) $run->fresh()?->state);
+        self::assertNull($run->fresh()?->failure);
+    }
+    // ── Two counters that have to be one ───────────────────────────────────────────────
+
+    /**
+     * `figures_stated` and `figures_grounded` are differenced, so they have to count the same
+     * way.
+     *
+     * `figuresStated()` used its own pattern, `/\d[\d,.\x{0660}-\x{0669}]*\/u`, which omits the
+     * Arabic thousands separator U+066C and the Arabic decimal separator U+066B — so one Arabic
+     * money figure, `٤١٢٬٥٥٦٫٢٣٠`, counted as three while `unverified` (from `FigureCheck`)
+     * counted it as one, and `figures_grounded = stated - unverified` subtracted one count of
+     * one thing from another count of a different thing.
+     */
+    #[Test]
+    public function an_arabic_answer_counts_its_figures_the_way_the_figure_check_does(): void
+    {
+        $answer = $this->answerSaying(
+            "\u{0628}\u{0644}\u{063A}\u{062A} \u{0627}\u{0644}\u{0625}\u{064A}\u{0631}\u{0627}\u{062F}\u{0627}\u{062A} "
+            ."\u{0664}\u{0661}\u{0662}\u{066C}\u{0665}\u{0665}\u{0666}\u{066B}\u{0662}\u{0663}\u{0660} "
+            ."\u{062F}.\u{0643}.",
+            unverified: ["\u{0664}\u{0661}\u{0662}\u{066C}\u{0665}\u{0665}\u{0666}\u{066B}\u{0662}\u{0663}\u{0660}"],
+        );
+
+        $verdict = app(BenchmarkScorer::class)->score(
+            ['id' => 'x', 'lang' => 'ar', 'ask' => 'كم الإيرادات؟'],
+            $answer,
+            120,
+            [],
+        );
+
+        self::assertSame(1, $verdict['figures_stated']);
+        self::assertSame(0, $verdict['figures_grounded']);
+    }
+
+    /**
+     * Financial reasoning measures the prose against the direction the engine measured.
+     *
+     * It used to read `$unverified === 0 && ! $answer->carriesDoubt()`, and `carriesDoubt()` is
+     * itself `unverifiedFigures !== [] || inventedReferences !== []` — so the measure reduced
+     * algebraically to NUMERICAL_ACCURACY conjoined with half of EVIDENCE_GROUNDING and could
+     * not disagree with either of them. The pair below is the proof that it now can: the same
+     * answer, every figure verified, scoring true on numerical accuracy and false here.
+     */
+    #[Test]
+    public function an_answer_that_contradicts_the_measured_direction_fails_financial_reasoning(): void
+    {
+        $fell = $this->answerSaying(
+            'Revenue was 1,200.000 KWD and the business grew strongly over the period.',
+            movements: [['metric' => 'revenue', 'direction' => 'down']],
+        );
+
+        $verdict = app(BenchmarkScorer::class)->score(
+            ['id' => 'x', 'lang' => 'en', 'ask' => 'How did revenue do against last year?'],
+            $fell,
+            120,
+            [],
+        );
+
+        self::assertFalse($verdict['scores'][BenchmarkMeasure::FINANCIAL_REASONING] ?? true);
+        // And the two are proved distinct: nothing is wrong with the numbers.
+        self::assertTrue($verdict['scores'][BenchmarkMeasure::NUMERICAL_ACCURACY] ?? false);
+    }
+
+    #[Test]
+    public function an_answer_that_agrees_with_the_measured_direction_passes_it(): void
+    {
+        $agrees = $this->answerSaying(
+            'Revenue was 1,200.000 KWD, which is lower than the compared period.',
+            movements: [['metric' => 'revenue', 'direction' => 'down']],
+        );
+
+        $verdict = app(BenchmarkScorer::class)->score(
+            ['id' => 'x', 'lang' => 'en', 'ask' => 'How did revenue do against last year?'],
+            $agrees,
+            120,
+            [],
+        );
+
+        self::assertTrue($verdict['scores'][BenchmarkMeasure::FINANCIAL_REASONING] ?? false);
+    }
+
+    /** Where nothing was compared there is no direction, and no verdict is published. */
+    #[Test]
+    public function financial_reasoning_is_not_scored_where_nothing_was_compared(): void
+    {
+        $plain = $this->answerSaying('Revenue was 1,200.000 KWD.');
+
+        $verdict = app(BenchmarkScorer::class)->score(
+            ['id' => 'x', 'lang' => 'en', 'ask' => 'What was revenue?'],
+            $plain,
+            120,
+            [],
+        );
+
+        self::assertArrayNotHasKey(BenchmarkMeasure::FINANCIAL_REASONING, $verdict['scores']);
+    }
+
+    /**
+     * An answer built by hand, so a measure can be scored without a gateway.
+     *
+     * @param  list<string>  $unverified
+     * @param  list<array{metric: string, direction: string}>  $movements
+     */
+    private function answerSaying(string $text, array $unverified = [], array $movements = []): Answer
+    {
+        return new Answer(
+            state: 'answered',
+            blocks: [['type' => 'paragraph', 'text' => $text]],
+            text: $text,
+            sources: [],
+            evidence: [['tool' => 'query_metrics', 'arguments' => [], 'classification' => 'internal']],
+            notes: [],
+            unverifiedFigures: $unverified,
+            inventedReferences: [],
+            companyIds: [$this->first->id],
+            model: $this->localModel,
+            classification: 'internal',
+            minimised: true,
+            movements: $movements,
+        );
     }
 }
