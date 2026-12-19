@@ -24,6 +24,9 @@ use App\Domain\Reporting\Definition\StatusLabels;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Generator;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+use Throwable;
 
 /**
  * A report as a file: the same report, the same columns, the same figures as the screen.
@@ -37,12 +40,19 @@ use Generator;
  * Rows are yielded rather than collected: a hundred thousand stock lines must not be
  * assembled in memory before a byte is written.
  *
+ * And they are yielded from *one* reading of the ledger. See `walk()`: a file written over
+ * several statements is a file written against several different databases, because a sync is
+ * writing to the same tables on another worker pool the whole time.
+ *
  * Columns are decided once, from the reader's permissions, before any row is produced. A
  * column the reader may not see is absent from the header as well as the data — present and
  * blank, it would still disclose that the figure exists.
  */
 final class ReportFile
 {
+    /** Rows per round trip. Matches `BoundedRows::CHUNK`, so one page is one progress step. */
+    private const PAGE = 500;
+
     public function __construct(
         private readonly CompanyContext $companies,
         private readonly RecordSource $records,
@@ -122,7 +132,7 @@ final class ReportFile
 
             $map = $shape['map'];
 
-            foreach ($query->lazy(500) as $model) {
+            foreach (self::walk($query, self::PAGE) as $model) {
                 yield self::line($executor->cells($map($model), $columns, $currency), $columns, $arabic);
             }
         })();
@@ -143,6 +153,117 @@ final class ReportFile
                 ))),
             ],
         ];
+    }
+
+    /**
+     * Every row the query matched, read once, in pages, from a single snapshot.
+     *
+     * `lazy()` was the defect. It pages by offset — `offset($n)->limit($size)->get()` per
+     * page, each its own statement — and under READ COMMITTED each of those statements sees
+     * the database as it is at the moment it runs. Exports run on the `reports` queue while
+     * syncs run on the `sync*` lanes, `account.move` is read every 180 seconds, and the
+     * nightly reconcile marks `removed_at` on everything Odoo no longer holds, which
+     * `PresentInOdooScope` then filters. So a document arriving or leaving between two pages
+     * shifted every offset behind it: measured on four invoices with a page of two, an insert
+     * that sorted first emitted INV-20 twice, and a removal dropped INV-30 with nothing in
+     * the file saying so.
+     *
+     * A held cursor is the fix. Postgres fixes a cursor's snapshot when the cursor is opened
+     * and keeps it for the cursor's life, so every `FETCH` reads the ledger as it stood when
+     * the walk began — whatever is written afterwards, by this session or any other. The
+     * query goes in whole, `ORDER BY` and all, so the report's own `default_sort` decides the
+     * order exactly as it does on the screen; `lazyById()` would have replaced it with the key
+     * column and silently re-ordered every export.
+     *
+     * Three things were measured rather than assumed, and each of them rules out the obvious
+     * alternative:
+     *
+     *   - A `REPEATABLE READ` transaction around the walk does not fix this. Postgres refuses
+     *     `SET TRANSACTION ISOLATION LEVEL` once any statement has run in the transaction, and
+     *     a transaction's own writes are visible to its later statements, so with the writer on
+     *     this connection the repeat survives the snapshot.
+     *   - Worse, holding any transaction open across the walk breaks what `BoundedRows` does
+     *     between rows: its progress `UPDATE` would not be visible to the reader watching the
+     *     export until the file was finished, and under `REPEATABLE READ` its cancellation
+     *     `SELECT` would read a snapshot from before the cancellation and never see it. `WITH
+     *     HOLD` is what avoids that — the transaction that declares the cursor is committed
+     *     immediately, and the walk itself runs outside any transaction.
+     *   - A cursor needs a transaction to be declared in, and keeps working when declared
+     *     inside one that is already open, which is every test under `RefreshDatabase`.
+     *
+     * @param  Builder<covariant Model>  $query
+     * @return Generator<int, Model>
+     */
+    private static function walk(Builder $query, int $size): Generator
+    {
+        $connection = $query->getConnection();
+
+        if ($connection->getDriverName() !== 'pgsql') {
+            // One statement is one snapshot on any engine; the driver buffers it instead.
+            // Postgres is this platform's database, and it gets the cursor below.
+            yield from $query->cursor();
+
+            return;
+        }
+
+        // `toBase()` and not `getQuery()`: the cursor is declared for the query the model
+        // permits, global scopes and all. `PresentInOdooScope` is one of them, and a walk that
+        // dropped it would put every document Odoo no longer holds back into the file.
+        $base = $query->toBase();
+        $cursor = '"premier_export_'.bin2hex(random_bytes(8)).'"';
+        $opened = false;
+
+        try {
+            if ($connection->transactionLevel() === 0) {
+                $connection->beginTransaction();
+                $opened = true;
+            }
+
+            $connection->statement(
+                'DECLARE '.$cursor.' NO SCROLL CURSOR WITH HOLD FOR '.$base->toSql(),
+                $base->getBindings(),
+            );
+
+            if ($opened) {
+                // The snapshot is the cursor's now, not the transaction's. Committing here is
+                // what lets the progress and cancellation writes around this walk behave.
+                $connection->commit();
+                $opened = false;
+            }
+
+            while (true) {
+                $page = $connection->select('FETCH FORWARD '.$size.' FROM '.$cursor, [], false);
+
+                if ($page === []) {
+                    return;
+                }
+
+                // Hydrated the way `get()` hydrates, eager loads included: a map that reads a
+                // relation — `ai_benchmark` reads `$case->run` — would otherwise lazy-load per
+                // row, which this application forbids outside production.
+                foreach ($query->eagerLoadRelations($query->hydrate($page)->all()) as $model) {
+                    yield $model;
+                }
+
+                if (count($page) < $size) {
+                    return;
+                }
+            }
+        } finally {
+            // A held cursor outlives its transaction, so it has to be closed on every exit —
+            // including the ones the writer causes: a cancelled export, a row ceiling, a
+            // budget that ran out. The connection is pooled and the next job would inherit it.
+            if ($opened) {
+                $connection->rollBack();
+            } else {
+                try {
+                    $connection->statement('CLOSE '.$cursor);
+                } catch (Throwable) {
+                    // Already gone: the DECLARE failed, or the transaction it was declared in
+                    // has since ended. Nothing to release and nothing to report from here.
+                }
+            }
+        }
     }
 
     /**

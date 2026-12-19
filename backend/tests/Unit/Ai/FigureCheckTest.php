@@ -97,6 +97,88 @@ final class FigureCheckTest extends TestCase
         $this->assertSame([], $measured->unmatched('Revenue for the period is 0.000 KWD.'));
     }
 
+    // ─── What the rounding ladder may and may not vouch for ───────────────────────────────
+
+    /**
+     * One sub-half measurement used to verify every zero in the answer.
+     *
+     * `measured()` records a figure and then the same figure quoted to fewer decimals, so a
+     * model that writes 412,556 for a measured 412,556.230 is not reported. The ladder did
+     * that without asking whether the rounded form was still the same figure: a growth
+     * percentage of 0.400 — a value in [0, 0.5) anywhere inside a tool's rows, totals,
+     * comparison or findings, which a ratio or a part-unit quantity routinely is — registered
+     * the literal key `0`, and from then on "Revenue for the period is 0.000 KWD" carried no
+     * doubt note. A zero is the figure this product reserves for a measured zero rather than
+     * an unsynchronised period, so that is the one it could least afford to vouch for.
+     */
+    #[Test]
+    public function a_sub_half_measurement_does_not_verify_a_zero(): void
+    {
+        $check = new FigureCheck;
+        $check->measured('0.4');
+
+        $this->assertSame(
+            ['0.000'],
+            $check->unmatched('Revenue for the period is 0.000 KWD.'),
+            'A measurement of 0.4 is not a measurement of zero.',
+        );
+
+        // The same thing through the door it actually arrives by: a tool payload.
+        $payload = new FigureCheck;
+        $payload->measuredMany(['rows' => [['metrics' => ['growth_pct' => '0.400']]]]);
+
+        $this->assertSame(['0.000'], $payload->unmatched('Revenue for the period is 0.000 KWD.'));
+        $this->assertSame(['0'], $payload->unmatched('Revenue is 0 KWD.'));
+    }
+
+    /**
+     * And the loss of magnitude was never only about zeros.
+     *
+     * `measured('1.4')` registered `1`, so a fee of "1 KWD" read as measured when what was
+     * measured was 1.400 — a figure 40% larger. Rounding to no decimals is a faithful way to
+     * quote 412,556.230; it is not a faithful way to quote 1.400, and the difference is
+     * whether the quoted form still carries the figure's significant digits.
+     */
+    #[Test]
+    public function a_rounding_that_loses_the_figures_magnitude_vouches_for_nothing(): void
+    {
+        $check = new FigureCheck;
+        $check->measured('1.4');
+
+        $this->assertSame(['1'], $check->unmatched('The fee was 1 KWD.'));
+        $this->assertSame([], $check->unmatched('The fee was 1.4 KWD.'));
+
+        $fraction = new FigureCheck;
+        $fraction->measured('0.049');
+
+        $this->assertSame(['0.05'], $fraction->unmatched('The share is 0.05%.'));
+        $this->assertSame([], $fraction->unmatched('The share is 0.049%.'));
+    }
+
+    /**
+     * The other edge, and the reason the ladder exists at all.
+     *
+     * A figure quoted to fewer decimals than it was measured to is the same figure whenever
+     * the rounding is cosmetic, and naming those would be noise — which is how this note stops
+     * being read.
+     */
+    #[Test]
+    public function a_rounding_that_keeps_the_figure_is_still_matched(): void
+    {
+        $check = new FigureCheck;
+        $check->measured('412556.23');
+
+        $this->assertSame([], $check->unmatched('Revenue was 412,556 KWD.'));
+        $this->assertSame([], $check->unmatched('Revenue was 412,556.2 KWD.'));
+
+        $small = new FigureCheck;
+        $small->measured('1900.456');
+
+        $this->assertSame([], $small->unmatched('The balance is 1,900 KWD.'));
+        $this->assertSame([], $small->unmatched('The balance is 1,900.5 KWD.'));
+        $this->assertSame([], $small->unmatched('The balance is 1,900.46 KWD.'));
+    }
+
     /** A measured small figure is matched; the unit only decides whether it is checked. */
     #[Test]
     public function a_measured_small_number_with_a_unit_is_matched(): void

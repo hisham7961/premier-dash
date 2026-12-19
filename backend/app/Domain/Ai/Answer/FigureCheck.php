@@ -134,12 +134,46 @@ final class FigureCheck
         // A figure quoted to fewer decimals is the same figure. Recorded up front so the
         // check does not have to guess at read time how a model chose to round.
         foreach ([0, 1, 2, 3] as $places) {
+            if (! self::keepsItsMagnitude((float) $key, $places)) {
+                continue;
+            }
+
             $rounded = self::normalise(number_format((float) $key, $places, '.', ''));
 
             if ($rounded !== null) {
                 $this->measured[$rounded] = true;
             }
         }
+    }
+
+    /**
+     * Is a figure quoted to this many decimals still *this* figure?
+     *
+     * The ladder above exists for 412,556.230 written as 412,556, where the rounding throws
+     * away digits nobody was reading. It was applied to every measurement without that
+     * question being asked, and the arithmetic does not survive small numbers: `0.4` rounded
+     * to no decimals is `0`, so one growth percentage of 0.400 in a tool payload registered a
+     * measured zero and every zero in that answer — "Revenue for the period is 0.000 KWD",
+     * the one figure this product reserves for a measured zero rather than an unsynchronised
+     * period — was waved through with no doubt note. And not only zeros: `1.4` registered `1`,
+     * vouching for a fee 40% smaller than the one that was measured.
+     *
+     * So the quoted form has to keep the figure's significant digits. Half a unit in the last
+     * place it shows is the most it can be wrong by, and that has to be worth no more than a
+     * tenth of the figure — two significant digits surviving, which is what makes a rounding
+     * cosmetic rather than a different number. 412,556.230 to no decimals is accurate to a
+     * part in 800,000 and passes; 1.400 to no decimals is accurate to a part in three and does
+     * not. A measured zero is unaffected: it registers `0` from `normalise()` directly, not
+     * from this ladder. And no non-zero measurement can register a rounded `0` any more —
+     * rounding to zero needs the figure under half a unit, which is below this floor.
+     */
+    private static function keepsItsMagnitude(float $value, int $places): bool
+    {
+        if ($value === 0.0) {
+            return true;
+        }
+
+        return abs($value) * 10 ** $places >= 10 - 1e-9;
     }
 
     /** @param iterable<mixed> $values */
