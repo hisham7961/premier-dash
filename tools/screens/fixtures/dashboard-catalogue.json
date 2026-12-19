@@ -1,0 +1,751 @@
+{
+    "data": {
+        "widgets": [
+            {
+                "key": "kpi",
+                "shape": "query",
+                "label": "Figure",
+                "label_ar": "رقم",
+                "description": "One figure for the period, with its movement against a comparison period.",
+                "description_ar": "رقم واحد عن الفترة، مع حركته مقابل فترة للمقارنة.",
+                "metrics": [
+                    1,
+                    1
+                ],
+                "dimensions": [
+                    0,
+                    0
+                ],
+                "grain": false,
+                "size": {
+                    "w": 1,
+                    "h": 1
+                },
+                "permitted": true,
+                "permission": "dashboard.view"
+            },
+            {
+                "key": "scorecard",
+                "shape": "query",
+                "label": "Scorecard",
+                "label_ar": "بطاقة أرقام",
+                "description": "Several figures side by side for the same period.",
+                "description_ar": "عدة أرقام جنباً إلى جنب عن الفترة نفسها.",
+                "metrics": [
+                    2,
+                    6
+                ],
+                "dimensions": [
+                    0,
+                    0
+                ],
+                "grain": false,
+                "size": {
+                    "w": 2,
+                    "h": 1
+                },
+                "permitted": true,
+                "permission": "dashboard.view"
+            },
+            {
+                "key": "line_chart",
+                "shape": "query",
+                "label": "Line chart",
+                "label_ar": "رسم خطي",
+                "description": "How a figure moved over the period.",
+                "description_ar": "كيف تحرّك الرقم خلال الفترة.",
+                "metrics": [
+                    1,
+                    3
+                ],
+                "dimensions": [
+                    0,
+                    0
+                ],
+                "grain": true,
+                "size": {
+                    "w": 2,
+                    "h": 2
+                },
+                "permitted": true,
+                "permission": "dashboard.view"
+            },
+            {
+                "key": "area_chart",
+                "shape": "query",
+                "label": "Area chart",
+                "label_ar": "رسم مساحي",
+                "description": "One figure over time, filled to the baseline.",
+                "description_ar": "رقم واحد عبر الزمن، مملوء حتى خط الأساس.",
+                "metrics": [
+                    1,
+                    1
+                ],
+                "dimensions": [
+                    0,
+                    0
+                ],
+                "grain": true,
+                "size": {
+                    "w": 2,
+                    "h": 2
+                },
+                "permitted": true,
+                "permission": "dashboard.view"
+            },
+            {
+                "key": "bar_chart",
+                "shape": "query",
+                "label": "Bar chart",
+                "label_ar": "أعمدة",
+                "description": "A figure compared across a grouping.",
+                "description_ar": "رقم مقارَناً عبر تصنيف.",
+                "metrics": [
+                    1,
+                    1
+                ],
+                "dimensions": [
+                    1,
+                    1
+                ],
+                "grain": false,
+                "size": {
+                    "w": 2,
+                    "h": 2
+                },
+                "permitted": true,
+                "permission": "dashboard.view"
+            },
+            {
+                "key": "donut_chart",
+                "shape": "query",
+                "label": "Donut",
+                "label_ar": "قطاعات",
+                "description": "How a total divides between a few parts. Use it only where the parts genuinely sum.",
+                "description_ar": "كيف ينقسم الإجمالي بين أجزاء قليلة. استخدمه فقط حين تُجمع الأجزاء فعلاً.",
+                "metrics": [
+                    1,
+                    1
+                ],
+                "dimensions": [
+                    1,
+                    1
+                ],
+                "grain": false,
+                "size": {
+                    "w": 1,
+                    "h": 2
+                },
+                "permitted": true,
+                "permission": "dashboard.view"
+            },
+            {
+                "key": "ranking",
+                "shape": "query",
+                "label": "Ranking",
+                "label_ar": "ترتيب",
+                "description": "The largest few of a grouping, in order, with their figures.",
+                "description_ar": "الأكبر ضمن تصنيف، مرتّبين، مع أرقامهم.",
+                "metrics": [
+                    1,
+                    2
+                ],
+                "dimensions": [
+                    1,
+                    1
+                ],
+                "grain": false,
+                "size": {
+                    "w": 2,
+                    "h": 2
+                },
+                "permitted": true,
+                "permission": "dashboard.view"
+            },
+            {
+                "key": "data_table",
+                "shape": "query",
+                "label": "Table",
+                "label_ar": "جدول",
+                "description": "Rows and figures, grouped as you choose.",
+                "description_ar": "صفوف وأرقام، مجمّعة كما تختار.",
+                "metrics": [
+                    1,
+                    4
+                ],
+                "dimensions": [
+                    1,
+                    3
+                ],
+                "grain": false,
+                "size": {
+                    "w": 3,
+                    "h": 2
+                },
+                "permitted": true,
+                "permission": "dashboard.view"
+            },
+            {
+                "key": "financial_summary",
+                "shape": "panel",
+                "label": "Financial summary",
+                "label_ar": "الملخّص المالي",
+                "description": "Revenue, profitability and working capital for the period.",
+                "description_ar": "الإيراد والربحية ورأس المال العامل عن الفترة.",
+                "metrics": [
+                    0,
+                    0
+                ],
+                "dimensions": [
+                    0,
+                    0
+                ],
+                "grain": false,
+                "size": {
+                    "w": 2,
+                    "h": 1
+                },
+                "permitted": true,
+                "permission": "finance.view"
+            },
+            {
+                "key": "subscription_metrics",
+                "shape": "panel",
+                "label": "Subscriptions",
+                "label_ar": "الاشتراكات",
+                "description": "Recurring revenue, what moved it, and what is renewing.",
+                "description_ar": "الإيراد المتكرر، وما حرّكه، وما يُجدَّد قريباً.",
+                "metrics": [
+                    0,
+                    0
+                ],
+                "dimensions": [
+                    0,
+                    0
+                ],
+                "grain": false,
+                "size": {
+                    "w": 2,
+                    "h": 1
+                },
+                "permitted": true,
+                "permission": "sales.view"
+            },
+            {
+                "key": "forecast",
+                "shape": "panel",
+                "label": "Forecast",
+                "label_ar": "التوقّع",
+                "description": "Where a figure is heading, with the interval the method actually supports.",
+                "description_ar": "إلى أين يتجه الرقم، مع المجال الذي تدعمه الطريقة فعلاً.",
+                "metrics": [
+                    0,
+                    0
+                ],
+                "dimensions": [
+                    0,
+                    0
+                ],
+                "grain": false,
+                "size": {
+                    "w": 2,
+                    "h": 1
+                },
+                "permitted": true,
+                "permission": "dashboard.view"
+            },
+            {
+                "key": "cash_flow_forecast",
+                "shape": "panel",
+                "label": "Cash flow",
+                "label_ar": "التدفق النقدي",
+                "description": "Expected receipts and payments, and the balance they leave.",
+                "description_ar": "المقبوضات والمدفوعات المتوقعة، والرصيد الذي تتركه.",
+                "metrics": [
+                    0,
+                    0
+                ],
+                "dimensions": [
+                    0,
+                    0
+                ],
+                "grain": false,
+                "size": {
+                    "w": 3,
+                    "h": 1
+                },
+                "permitted": true,
+                "permission": "finance.view"
+            },
+            {
+                "key": "abc_analysis",
+                "shape": "panel",
+                "label": "ABC analysis",
+                "label_ar": "تحليل ABC",
+                "description": "Which few account for most of it.",
+                "description_ar": "أيّ القلّة تمثّل معظمه.",
+                "metrics": [
+                    0,
+                    0
+                ],
+                "dimensions": [
+                    0,
+                    0
+                ],
+                "grain": false,
+                "size": {
+                    "w": 2,
+                    "h": 1
+                },
+                "permitted": true,
+                "permission": "dashboard.view"
+            },
+            {
+                "key": "smart_reorder",
+                "shape": "panel",
+                "label": "Reorder",
+                "label_ar": "إعادة الطلب",
+                "description": "What is running out, and what the policy suggests ordering.",
+                "description_ar": "ما يقترب من النفاد، وما تقترح السياسة طلبه.",
+                "metrics": [
+                    0,
+                    0
+                ],
+                "dimensions": [
+                    0,
+                    0
+                ],
+                "grain": false,
+                "size": {
+                    "w": 3,
+                    "h": 1
+                },
+                "permitted": true,
+                "permission": "inventory.view"
+            },
+            {
+                "key": "data_quality",
+                "shape": "panel",
+                "label": "Data quality",
+                "label_ar": "جودة البيانات",
+                "description": "What in the mirror would make a figure wrong, and which figures.",
+                "description_ar": "ما في المرآة قد يجعل رقماً خاطئاً، وأيّ الأرقام.",
+                "metrics": [
+                    0,
+                    0
+                ],
+                "dimensions": [
+                    0,
+                    0
+                ],
+                "grain": false,
+                "size": {
+                    "w": 2,
+                    "h": 1
+                },
+                "permitted": true,
+                "permission": "admin.view_sync_health"
+            },
+            {
+                "key": "insights",
+                "shape": "panel",
+                "label": "What needs you",
+                "label_ar": "ما يستحق الانتباه",
+                "description": "Findings worth a look, newest first.",
+                "description_ar": "ملاحظات تستحق النظر، الأحدث أولاً.",
+                "metrics": [
+                    0,
+                    0
+                ],
+                "dimensions": [
+                    0,
+                    0
+                ],
+                "grain": false,
+                "size": {
+                    "w": 2,
+                    "h": 1
+                },
+                "permitted": true,
+                "permission": "dashboard.view"
+            },
+            {
+                "key": "expense_analysis",
+                "shape": "panel",
+                "label": "Expenses",
+                "label_ar": "المصروفات",
+                "description": "Operating expenses by the category each account was classified into.",
+                "description_ar": "المصروفات التشغيلية حسب التصنيف الذي أُعطي لكل حساب.",
+                "metrics": [
+                    0,
+                    0
+                ],
+                "dimensions": [
+                    0,
+                    0
+                ],
+                "grain": false,
+                "size": {
+                    "w": 2,
+                    "h": 1
+                },
+                "permitted": true,
+                "permission": "finance.view_expenses"
+            },
+            {
+                "key": "target_achievement",
+                "shape": "panel",
+                "label": "Targets",
+                "label_ar": "الأهداف",
+                "description": "Progress against the targets set for the period.",
+                "description_ar": "التقدّم مقابل أهداف الفترة.",
+                "metrics": [
+                    0,
+                    0
+                ],
+                "dimensions": [
+                    0,
+                    0
+                ],
+                "grain": false,
+                "size": {
+                    "w": 2,
+                    "h": 1
+                },
+                "permitted": true,
+                "permission": "targets.view"
+            }
+        ],
+        "templates": [
+            {
+                "key": "executive",
+                "label": "The whole business",
+                "label_ar": "العمل كلّه",
+                "description": "Revenue, profit and cash, the findings that need you, and where it came from.",
+                "description_ar": "الإيراد والربح والنقد، والملاحظات التي تستحق انتباهك، ومن أين جاء.",
+                "activities": [],
+                "widget_count": 7
+            },
+            {
+                "key": "sales",
+                "label": "Sales",
+                "label_ar": "المبيعات",
+                "description": "What sold, to whom, and how the period compares.",
+                "description_ar": "ما بيع، ولمن، وكيف تقارن الفترة.",
+                "activities": [],
+                "widget_count": 6
+            },
+            {
+                "key": "finance",
+                "label": "Finance",
+                "label_ar": "المالية",
+                "description": "Invoiced sales, what is owed in each direction, and the cash it leaves.",
+                "description_ar": "المبيعات المفوترة، وما هو مستحق في الاتجاهين، والنقد المتبقي.",
+                "activities": [],
+                "widget_count": 5
+            },
+            {
+                "key": "inventory",
+                "label": "Inventory",
+                "label_ar": "المخزون",
+                "description": "What is on hand, what is running out, and what is sitting still.",
+                "description_ar": "ما هو متوفر، وما يقترب من النفاد، وما هو راكد.",
+                "activities": [
+                    "trading",
+                    "retail",
+                    "wholesale",
+                    "ecommerce"
+                ],
+                "widget_count": 5
+            },
+            {
+                "key": "subscriptions",
+                "label": "Subscriptions",
+                "label_ar": "الاشتراكات",
+                "description": "Recurring revenue, what moved it, and what renews next.",
+                "description_ar": "الإيراد المتكرر، وما حرّكه، وما يُجدَّد تالياً.",
+                "activities": [
+                    "saas"
+                ],
+                "widget_count": 5
+            },
+            {
+                "key": "blank",
+                "label": "Empty",
+                "label_ar": "فارغة",
+                "description": "Start with nothing and add what you want.",
+                "description_ar": "ابدأ من لا شيء وأضف ما تريد.",
+                "activities": [],
+                "widget_count": 0
+            }
+        ],
+        "dimensions": [
+            {
+                "id": "company",
+                "label": "Company",
+                "label_ar": "الشركة"
+            },
+            {
+                "id": "product",
+                "label": "Product",
+                "label_ar": "المنتج"
+            },
+            {
+                "id": "brand",
+                "label": "Brand",
+                "label_ar": "العلامة التجارية"
+            },
+            {
+                "id": "category",
+                "label": "Product category",
+                "label_ar": "فئة المنتج"
+            },
+            {
+                "id": "product_type",
+                "label": "Kind of product",
+                "label_ar": "نوع الصنف"
+            },
+            {
+                "id": "customer",
+                "label": "Customer",
+                "label_ar": "العميل"
+            },
+            {
+                "id": "salesperson",
+                "label": "Salesperson",
+                "label_ar": "مندوب المبيعات"
+            },
+            {
+                "id": "sales_team",
+                "label": "Sales team",
+                "label_ar": "فريق المبيعات"
+            },
+            {
+                "id": "country",
+                "label": "Customer country",
+                "label_ar": "دولة العميل"
+            },
+            {
+                "id": "city",
+                "label": "Customer city",
+                "label_ar": "مدينة العميل"
+            },
+            {
+                "id": "currency",
+                "label": "Transaction currency",
+                "label_ar": "عملة المعاملة"
+            },
+            {
+                "id": "expense_category",
+                "label": "Expense category",
+                "label_ar": "تصنيف المصروف"
+            },
+            {
+                "id": "revenue_category",
+                "label": "Revenue category",
+                "label_ar": "تصنيف الإيراد"
+            },
+            {
+                "id": "invoice_status",
+                "label": "Invoicing status",
+                "label_ar": "حالة الفوترة"
+            },
+            {
+                "id": "delivery_status",
+                "label": "Delivery status",
+                "label_ar": "حالة التسليم"
+            },
+            {
+                "id": "order_status",
+                "label": "Order status",
+                "label_ar": "حالة الطلب"
+            },
+            {
+                "id": "transfer_status",
+                "label": "Transfer status",
+                "label_ar": "حالة التحويل"
+            },
+            {
+                "id": "subscription_plan",
+                "label": "Subscription plan",
+                "label_ar": "خطة الاشتراك"
+            },
+            {
+                "id": "billing_cycle",
+                "label": "Billing cycle",
+                "label_ar": "دورة الفوترة"
+            },
+            {
+                "id": "subscription_state",
+                "label": "Subscription stage",
+                "label_ar": "مرحلة الاشتراك"
+            },
+            {
+                "id": "payment_status",
+                "label": "Payment status",
+                "label_ar": "حالة السداد"
+            },
+            {
+                "id": "document_type",
+                "label": "Document type",
+                "label_ar": "نوع المستند"
+            },
+            {
+                "id": "warehouse",
+                "label": "Warehouse",
+                "label_ar": "المستودع"
+            },
+            {
+                "id": "stock_location",
+                "label": "Stock location",
+                "label_ar": "موقع التخزين"
+            },
+            {
+                "id": "expiry_window",
+                "label": "Time to expiry",
+                "label_ar": "المدة حتى انتهاء الصلاحية"
+            },
+            {
+                "id": "tax",
+                "label": "Tax",
+                "label_ar": "الضريبة"
+            },
+            {
+                "id": "tax_group",
+                "label": "Tax group",
+                "label_ar": "مجموعة الضريبة"
+            },
+            {
+                "id": "tax_category",
+                "label": "Reporting category",
+                "label_ar": "الفئة التقريرية"
+            },
+            {
+                "id": "tax_classification",
+                "label": "What Odoo recorded",
+                "label_ar": "ما سجَّله أودو"
+            },
+            {
+                "id": "tax_direction",
+                "label": "Collected or paid",
+                "label_ar": "محصَّلة أم مدفوعة"
+            },
+            {
+                "id": "counterparty",
+                "label": "Customer or supplier",
+                "label_ar": "العميل أو المورّد"
+            },
+            {
+                "id": "supplier",
+                "label": "Supplier",
+                "label_ar": "المورّد"
+            },
+            {
+                "id": "payment_journal",
+                "label": "Received through",
+                "label_ar": "وردت عبر"
+            },
+            {
+                "id": "account",
+                "label": "Account",
+                "label_ar": "الحساب"
+            },
+            {
+                "id": "fiscal_position",
+                "label": "Fiscal position",
+                "label_ar": "الوضع الضريبي"
+            },
+            {
+                "id": "sales_channel",
+                "label": "Sales channel",
+                "label_ar": "قناة البيع"
+            }
+        ],
+        "grains": [
+            {
+                "id": "hour",
+                "en": "Hourly",
+                "ar": "كل ساعة"
+            },
+            {
+                "id": "day",
+                "en": "Daily",
+                "ar": "يومي"
+            },
+            {
+                "id": "week",
+                "en": "Weekly",
+                "ar": "أسبوعي"
+            },
+            {
+                "id": "month",
+                "en": "Monthly",
+                "ar": "شهري"
+            },
+            {
+                "id": "quarter",
+                "en": "Quarterly",
+                "ar": "ربع سنوي"
+            },
+            {
+                "id": "year",
+                "en": "Yearly",
+                "ar": "سنوي"
+            }
+        ],
+        "comparisons": [
+            {
+                "id": "none",
+                "en": "No comparison",
+                "ar": "بدون مقارنة"
+            },
+            {
+                "id": "previous_period",
+                "en": "Previous period",
+                "ar": "الفترة السابقة"
+            },
+            {
+                "id": "same_period_last_year",
+                "en": "Same period last year",
+                "ar": "الفترة نفسها من العام الماضي"
+            },
+            {
+                "id": "month_over_month",
+                "en": "Month over month",
+                "ar": "مقارنة شهرية"
+            },
+            {
+                "id": "quarter_over_quarter",
+                "en": "Quarter over quarter",
+                "ar": "مقارنة ربع سنوية"
+            }
+        ],
+        "presets": [
+            "today",
+            "yesterday",
+            "last_7_days",
+            "last_14_days",
+            "last_30_days",
+            "last_60_days",
+            "last_90_days",
+            "last_180_days",
+            "last_365_days",
+            "this_week",
+            "last_week",
+            "this_month",
+            "last_month",
+            "this_quarter",
+            "last_quarter",
+            "month_to_date",
+            "this_year",
+            "year_to_date",
+            "last_year"
+        ]
+    },
+    "meta": {
+        "max_widgets": 24,
+        "max_width": 4,
+        "max_height": 3,
+        "layout_version": 1
+    }
+}

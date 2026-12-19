@@ -1,0 +1,211 @@
+{
+    "data": [
+        {
+            "company_id": 1,
+            "company": "First Company",
+            "currency": "KWD",
+            "country": "KW",
+            "settings": {
+                "registration_state": "registered",
+                "registered_from": "2024-01-01",
+                "registered_until": null,
+                "registration_number": "300123456789003",
+                "presentation": "excluding",
+                "prices_include_tax": null,
+                "show_tax_columns": true,
+                "reporting_currency": null,
+                "enabled_categories": [
+                    "standard",
+                    "reduced",
+                    "zero_rated",
+                    "exempt",
+                    "out_of_scope",
+                    "no_tax",
+                    "recoverable",
+                    "non_recoverable",
+                    "reverse_charge",
+                    "withholding",
+                    "unknown"
+                ],
+                "reports_visible": true,
+                "note": "Registered from the start of 2024. Figures are presented net of tax.",
+                "configured": true
+            },
+            "taxes": [
+                {
+                    "id": 1,
+                    "name": "VAT 5%",
+                    "invoice_label": "VAT 5%",
+                    "type_tax_use": "sale",
+                    "amount_type": "percent",
+                    "rate": "5.0000",
+                    "active": true,
+                    "country": null,
+                    "classification": "rated",
+                    "classification_label": "Rated",
+                    "classification_label_ar": "خاضع لنسبة",
+                    "category": "standard",
+                    "category_candidates": [
+                        "standard",
+                        "reduced",
+                        "recoverable",
+                        "non_recoverable",
+                        "reverse_charge",
+                        "withholding",
+                        "unknown"
+                    ]
+                },
+                {
+                    "id": 2,
+                    "name": "VAT 0% (Export)",
+                    "invoice_label": "VAT 0% (Export)",
+                    "type_tax_use": "sale",
+                    "amount_type": "percent",
+                    "rate": "0.0000",
+                    "active": true,
+                    "country": null,
+                    "classification": "zero_or_exempt",
+                    "classification_label": "Zero-rated or exempt",
+                    "classification_label_ar": "صفري أو معفى",
+                    "category": null,
+                    "category_candidates": [
+                        "zero_rated",
+                        "exempt",
+                        "out_of_scope",
+                        "reverse_charge",
+                        "unknown"
+                    ]
+                }
+            ]
+        },
+        {
+            "company_id": 2,
+            "company": "Second Company",
+            "currency": "AED",
+            "country": "AE",
+            "settings": {
+                "registration_state": "not_registered",
+                "registered_from": null,
+                "registered_until": null,
+                "registration_number": null,
+                "presentation": "excluding",
+                "prices_include_tax": null,
+                "show_tax_columns": false,
+                "reporting_currency": null,
+                "enabled_categories": [
+                    "standard",
+                    "reduced",
+                    "zero_rated",
+                    "exempt",
+                    "out_of_scope",
+                    "no_tax",
+                    "recoverable",
+                    "non_recoverable",
+                    "reverse_charge",
+                    "withholding",
+                    "unknown"
+                ],
+                "reports_visible": true,
+                "note": null,
+                "configured": true
+            },
+            "taxes": [
+                {
+                    "id": 3,
+                    "name": "VAT 5%",
+                    "invoice_label": "VAT 5%",
+                    "type_tax_use": "sale",
+                    "amount_type": "percent",
+                    "rate": "5.0000",
+                    "active": true,
+                    "country": null,
+                    "classification": "rated",
+                    "classification_label": "Rated",
+                    "classification_label_ar": "خاضع لنسبة",
+                    "category": null,
+                    "category_candidates": [
+                        "standard",
+                        "reduced",
+                        "recoverable",
+                        "non_recoverable",
+                        "reverse_charge",
+                        "withholding",
+                        "unknown"
+                    ]
+                }
+            ]
+        }
+    ],
+    "meta": {
+        "states": [
+            "registered",
+            "not_registered",
+            "unknown"
+        ],
+        "presentations": [
+            "excluding",
+            "including",
+            "tax_only",
+            "breakdown"
+        ],
+        "categories": [
+            {
+                "id": "standard",
+                "label": "Standard rate",
+                "label_ar": "النسبة الأساسية"
+            },
+            {
+                "id": "reduced",
+                "label": "Reduced rate",
+                "label_ar": "نسبة مخفّضة"
+            },
+            {
+                "id": "zero_rated",
+                "label": "Zero-rated",
+                "label_ar": "خاضع بنسبة صفر"
+            },
+            {
+                "id": "exempt",
+                "label": "Exempt",
+                "label_ar": "معفى"
+            },
+            {
+                "id": "out_of_scope",
+                "label": "Out of scope",
+                "label_ar": "خارج النطاق"
+            },
+            {
+                "id": "no_tax",
+                "label": "No tax",
+                "label_ar": "بلا ضريبة"
+            },
+            {
+                "id": "recoverable",
+                "label": "Recoverable input tax",
+                "label_ar": "ضريبة مدخلات قابلة للاسترداد"
+            },
+            {
+                "id": "non_recoverable",
+                "label": "Non-recoverable input tax",
+                "label_ar": "ضريبة مدخلات غير قابلة للاسترداد"
+            },
+            {
+                "id": "reverse_charge",
+                "label": "Reverse charge",
+                "label_ar": "التكليف العكسي"
+            },
+            {
+                "id": "withholding",
+                "label": "Withholding",
+                "label_ar": "استقطاع"
+            },
+            {
+                "id": "unknown",
+                "label": "Not categorised",
+                "label_ar": "غير مصنّف"
+            }
+        ],
+        "note": "These settings decide presentation and grouping. They never change a recorded amount: where a setting and Odoo disagree, both are kept and the disagreement is reported.",
+        "note_ar": "تحدِّد هذه الإعدادات طريقة العرض والتجميع، ولا تغيّر أي مبلغ مسجَّل. وعند اختلاف الإعداد عمّا في أودو، يُحتفظ بالاثنين ويُبلَّغ عن الاختلاف."
+    }
+}

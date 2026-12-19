@@ -1,0 +1,26 @@
+{
+    "data": [
+        {
+            "id": 3,
+            "scope": "company",
+            "company_id": 1,
+            "company": "Premier Care Medical Supplies",
+            "product_id": null,
+            "product": null,
+            "product_brand_id": null,
+            "low_stock_qty": "600.000000",
+            "expiry_warning_days": 120,
+            "priority": 70,
+            "is_active": true
+        }
+    ],
+    "meta": {
+        "levels": [
+            "product",
+            "brand",
+            "company"
+        ],
+        "precedence": "The most specific active rule wins: product, then brand, then company. A product with no rule above it is not reported as low.",
+        "precedence_ar": "تُطبَّق القاعدة الأكثر تحديداً: المنتج، ثم العلامة التجارية، ثم الشركة. المنتج الذي لا توجد له قاعدة لا يُدرج ضمن المخزون المنخفض."
+    }
+}

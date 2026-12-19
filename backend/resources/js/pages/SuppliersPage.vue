@@ -1,0 +1,172 @@
+<script setup>
+/*
+ * Suppliers.
+ *
+ * One row is a commercial partner, so a distributor with three warehouses appears once,
+ * named after the distributor. "Committed" is the value of confirmed purchase orders, not
+ * money spent — said under the heading, because an owner who reads it as spend concludes the
+ * month cost roughly twice what it did, and nothing else on the screen would correct them.
+ *
+ * Committed and open payable are metrics rather than plain numbers: a supplier billing in two
+ * currencies on a day with no rate on file has no honest total, and the cell says so instead
+ * of showing a figure that is not true.
+ */
+import { computed, onMounted, ref, watch } from 'vue';
+import PageBody from '../components/PageBody.vue';
+import PageHeader from '../components/PageHeader.vue';
+import DateFilterSheet from '../components/DateFilterSheet.vue';
+import UiCard from '../components/UiCard.vue';
+import UiInput from '../components/UiInput.vue';
+import DataTable from '../components/DataTable.vue';
+import TablePager from '../components/TablePager.vue';
+import MoneyText from '../components/MoneyText.vue';
+import { records } from '../api/endpoints.js';
+import { useResource } from '../composables/useResource.js';
+import { useListQuery } from '../composables/useListQuery.js';
+import { useFilterStore } from '../stores/filters.js';
+import { useAuthStore } from '../stores/auth.js';
+import { useI18n } from '../i18n/index.js';
+import { formatDate, formatNumber } from '../lib/format.js';
+import { isAvailable, unavailableText } from '../lib/metric.js';
+
+const filters = useFilterStore();
+const auth = useAuthStore();
+const { t, locale } = useI18n();
+
+const filterOpen = ref(false);
+
+const { query, params, setPage, setPerPage, setSort, setFilter } = useListQuery({
+    defaults: { sort: 'committed', direction: 'desc' },
+    onChange: () => load(),
+});
+
+const { data, state, load, blocked } = useResource((signal) =>
+    records.suppliers({ ...filters.query, ...params() }, signal),
+);
+
+const rows = computed(() => data.value?.data ?? []);
+const meta = computed(() => data.value?.meta ?? null);
+
+/*
+ * Every figure in these columns is converted to one reporting currency, so the currency is
+ * named once in the heading rather than repeated on each row — without it the column is a
+ * number with no unit, which is the one thing a finance screen may never be.
+ */
+const inCurrency = (label) => (meta.value?.currency
+    ? t('app.inCurrency', { label, currency: meta.value.currency })
+    : label);
+
+const columns = computed(() => {
+    const list = [
+        { key: 'name', label: t('suppliers.name'), sortable: true },
+        { key: 'city', label: t('suppliers.city') },
+        { key: 'orders', label: t('suppliers.orders'), sortable: true, align: 'end', numeric: true },
+        { key: 'committed', label: inCurrency(t('suppliers.committed')), sortable: true, align: 'end', numeric: true },
+    ];
+
+    // Absent rather than empty without the permission: a column of dashes invites the owner
+    // to ask why it is broken.
+    if (auth.can('finance.view_payables')) {
+        list.push({ key: 'payable', label: inCurrency(t('suppliers.openPayable')), sortable: true, align: 'end', numeric: true });
+    }
+
+    list.push({ key: 'last_order', label: t('suppliers.lastOrder'), sortable: true, nowrap: true });
+
+    return list;
+});
+
+function onSort({ sort, direction }) {
+    setSort({ sort, direction });
+}
+
+onMounted(load);
+watch(() => filters.query, () => load(), { deep: true });
+</script>
+
+<template>
+    <PageBody>
+        <PageHeader :title="t('suppliers.title')" show-range @open-filters="filterOpen = true" />
+
+        <UiCard padded>
+            <UiInput
+                :model-value="query.search ?? ''"
+                :placeholder="t('suppliers.searchPlaceholder')"
+                @update:model-value="setFilter('search', $event)"
+            />
+            <p class="note">{{ t('suppliers.scopeNote') }}</p>
+            <p class="note note--basis">{{ t('suppliers.committedNote') }}</p>
+        </UiCard>
+
+        <UiCard padded="false">
+            <DataTable
+                :columns="columns"
+                :rows="rows"
+                :sort="meta?.sort"
+                :direction="meta?.direction"
+                :loading="state === 'loading' && !rows.length"
+                :state="state"
+                :empty-text="t('suppliers.empty')"
+                :row-to="(row) => `/suppliers/${row.id}`"
+                @sort="onSort"
+                @retry="load"
+            >
+                <template #cell-name="{ row }">
+                    <!-- dir="auto" because a Latin company name in an Arabic table otherwise
+                         has its trailing punctuation moved to the other end. -->
+                    <span class="name" dir="auto">{{ row.name }}</span>
+                    <span v-if="!row.is_company" class="name__kind">{{ t('suppliers.individual') }}</span>
+                </template>
+                <template #cell-city="{ row }">{{ row.city ?? row.country ?? '—' }}</template>
+                <template #cell-orders="{ row }">{{ formatNumber(row.orders, { locale, decimals: 0 }) }}</template>
+                <template #cell-committed="{ row }">
+                    <MoneyText
+                        v-if="isAvailable(row.committed)"
+                        :value="row.committed.value"
+                        :currency="row.committed.currency"
+                        :decimals="row.committed.decimals ?? 3"
+                        :show-currency="false"
+                    />
+                    <span v-else class="unavailable" :title="unavailableText(row.committed, t, locale)">—</span>
+                </template>
+                <template #cell-payable="{ row }">
+                    <MoneyText
+                        v-if="isAvailable(row.open_payable)"
+                        :value="row.open_payable.value"
+                        :currency="row.open_payable.currency"
+                        :decimals="row.open_payable.decimals ?? 3"
+                        :show-currency="false"
+                    />
+                    <span v-else class="unavailable" :title="unavailableText(row.open_payable, t, locale)">—</span>
+                </template>
+                <template #cell-last_order="{ row }">{{ formatDate(row.last_order_at, locale) }}</template>
+            </DataTable>
+
+            <template #footer>
+                <TablePager :meta="meta" @page="setPage" @per-page="setPerPage" />
+            </template>
+        </UiCard>
+
+        <DateFilterSheet :open="filterOpen" @close="filterOpen = false" />
+    </PageBody>
+</template>
+
+<style scoped>
+.note {
+    margin: 10px 0 0;
+    font-size: 12.5px;
+    color: var(--text-muted);
+}
+.note--basis {
+    margin-top: 4px;
+}
+.name { font-weight: 600; }
+.name__kind {
+    margin-inline-start: 8px;
+    font-size: 11.5px;
+    color: var(--text-muted);
+}
+.unavailable {
+    color: var(--text-muted);
+    cursor: help;
+}
+</style>

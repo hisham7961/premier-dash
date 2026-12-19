@@ -1,0 +1,264 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Architecture;
+
+use PHPUnit\Framework\Attributes\Test;
+use Tests\TestCase;
+
+/**
+ * Where the HTTP layer steps outside the company scope, and what it does instead.
+ *
+ * `app/Models/Concerns/CompanyScoped.php` says the scope is dropped by "the sync engine" and that
+ * "the HTTP layer never does (enforced by an architecture test)". Both halves were untrue when
+ * this file was written: six controllers drop it, and the architecture test did not exist. The
+ * six were safe, but each for a reason that lived only in that method — nothing anywhere held the
+ * set, so a seventh site could appear with no re-check and nothing would notice.
+ *
+ * A seventh then did appear, from this review: `TaxController::assignCategory()` had to stop
+ * binding its `Tax` through the scope, because the scope is the current *selection* while the
+ * screen that offers the control and the guard on the next line both read the *grant*. That made
+ * writing this test the condition of making that change.
+ *
+ * ## Two kinds of opt-out, and they are held to different things
+ *
+ * **`rechecks`** — a record is reached by id outside the scope, and the method then asks
+ * `isGranted()` about the company it belongs to. The grant check *is* the boundary here, so it
+ * has to be in the same method, and this test asserts it is.
+ *
+ * **`narrowed`** — the query is already bounded by something other than the global scope: the
+ * resolved company context, or a connection that an administrative route has already authorised.
+ * There is no record to re-check. These carry their reason in the allowlist instead, because the
+ * only thing a mechanical test can do for them is insist that the list is complete.
+ *
+ * Adding a site means adding a line here, with its kind and its reason, which is the point.
+ */
+final class HttpCompanyScopeTest extends TestCase
+{
+    /**
+     * Every place under `app/Http` that drops the company scope.
+     *
+     * Keyed by `relative/path.php:method`. `kind` is `rechecks` or `narrowed`; `why` is read by
+     * whoever adds the next one.
+     *
+     * @var array<string, array{kind: string, why: string}>
+     */
+    private const ALLOWED = [
+        'Controllers/Api/V1/TaxController.php::assignCategory' => [
+            'kind' => 'rechecks',
+            'why' => 'A configuration control offered for every granted company. Binding through '
+                .'the scope would resolve it through the current selection instead, so the '
+                .'control 404s for every granted company but the selected one.',
+        ],
+        'Controllers/Api/V1/Admin/RevenueCategoryController.php::update' => [
+            'kind' => 'rechecks',
+            'why' => 'Same shape: an account is classified for a company the administrator holds, '
+                .'not necessarily the one they are looking at.',
+        ],
+        'Controllers/Api/V1/Admin/ExpenseCategoryController.php::update' => [
+            'kind' => 'rechecks',
+            'why' => 'Same shape as the revenue categories.',
+        ],
+        'Controllers/Api/V1/TaxController.php::settings' => [
+            'kind' => 'narrowed',
+            'why' => 'The loop runs over `grantedCompanies()` and filters each company\'s taxes '
+                .'by that id explicitly, so the boundary is still the grant — applied by hand '
+                .'rather than by the global scope, which would narrow it to the selection.',
+        ],
+        'Controllers/Api/V1/AnalyticsController.php::subscriptionSource' => [
+            'kind' => 'narrowed',
+            'why' => 'The query is bounded by `app(CompanyContext::class)->ids()` on the next '
+                .'line, which is the resolved scope read explicitly rather than through the '
+                .'global one. Nothing outside the caller\'s companies can come back.',
+        ],
+        'Controllers/Api/V1/Admin/OdooConnectionController.php::index' => [
+            'kind' => 'narrowed',
+            'why' => 'The Integration Center lists the companies of each connected Odoo account, '
+                .'which is what the screen is for: a connection is an installation-wide object '
+                .'and an administrator adding one needs to see what it brought in. Bounded by '
+                .'`odoo_connection_id` and gated by the administrative permission on the route, '
+                .'not by the company grant.',
+        ],
+        'Controllers/Api/V1/ProductController.php::costsFor' => [
+            'kind' => 'narrowed',
+            'why' => 'Resolves each product\'s per-company cost. Bounded twice over: the company '
+                .'read is `$this->companies->ids()`, the resolved scope read explicitly, and the '
+                .'products are the ids the caller has already been served. It drops the scope '
+                .'because a shared product carries a null company and the costs it is joining are '
+                .'per-company rows, which the global scope would narrow to the selection rather '
+                .'than the grant.',
+        ],
+        'Controllers/Api/V1/Admin/SyncController.php::completeness' => [
+            'kind' => 'narrowed',
+            'why' => 'Resolves names for company ids that came out of a query already bounded by '
+                .'the connection the route authorised. It reads no row the caller has not '
+                .'already been served the id of.',
+        ],
+    ];
+
+    /** Call sites of either escape hatch, as `relative/path.php::method`. */
+    #[Test]
+    public function every_place_the_http_layer_drops_the_company_scope_is_named_here(): void
+    {
+        $found = $this->optOutSites();
+
+        $undeclared = array_values(array_diff(array_keys($found), array_keys(self::ALLOWED)));
+        $stale = array_values(array_diff(array_keys(self::ALLOWED), array_keys($found)));
+
+        $this->assertSame(
+            [],
+            $undeclared,
+            "A controller drops the company scope and is not named in this test's allowlist.\n"
+            ."Add it with its kind and the reason it is safe, or stop dropping the scope:\n"
+            .implode("\n", $undeclared),
+        );
+
+        // Both directions. A stale entry is how an allowlist stops describing the tree and
+        // starts excusing it.
+        $this->assertSame(
+            [],
+            $stale,
+            "This test's allowlist names a site that no longer drops the scope. Remove it:\n"
+            .implode("\n", $stale),
+        );
+    }
+
+    #[Test]
+    public function a_site_that_reaches_a_record_by_id_re_checks_the_grant_in_the_same_method(): void
+    {
+        $found = $this->optOutSites();
+        $missing = [];
+
+        foreach (self::ALLOWED as $site => $entry) {
+            $this->assertContains(
+                $entry['kind'],
+                ['rechecks', 'narrowed'],
+                $site.' declares an unknown kind: '.$entry['kind'],
+            );
+
+            $this->assertNotSame('', trim($entry['why']), $site.' declares no reason');
+
+            if ($entry['kind'] !== 'rechecks' || ! isset($found[$site])) {
+                continue;
+            }
+
+            if (! str_contains($found[$site], 'isGranted(')
+                && ! str_contains($found[$site], 'grantedCompanies(')) {
+                $missing[] = $site;
+            }
+        }
+
+        $this->assertSame(
+            [],
+            $missing,
+            "A method reaches a record outside the company scope and never asks whether the\n"
+            ."caller was granted its company. That check is the boundary once the scope is gone:\n"
+            .implode("\n", $missing),
+        );
+    }
+
+    /**
+     * The declaration in `CompanyScoped` must not contradict what this test finds.
+     *
+     * The docblock said the HTTP layer never drops the scope. It does, in six places, and saying
+     * otherwise is the kind of claim a reader acts on — it is the sentence that would stop someone
+     * looking for the grant check when they read one of those six methods.
+     */
+    #[Test]
+    public function the_traits_docblock_does_not_claim_the_http_layer_never_opts_out(): void
+    {
+        $docblock = (string) file_get_contents(app_path('Models/Concerns/CompanyScoped.php'));
+
+        $this->assertStringNotContainsString(
+            'the HTTP layer never does',
+            $docblock,
+            'app/Models/Concerns/CompanyScoped.php claims the HTTP layer never drops the company '
+            .'scope. It drops it in '.count(self::ALLOWED).' places, each listed in this test. '
+            .'Say that instead, and point at this test for the set.',
+        );
+    }
+
+    /**
+     * Every opt-out site under `app/Http`, as `relative/path::method` => the method's source.
+     *
+     * @return array<string, string>
+     */
+    private function optOutSites(): array
+    {
+        $sites = [];
+
+        /** @var iterable<\SplFileInfo> $files */
+        $files = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(app_path('Http')));
+
+        foreach ($files as $file) {
+            if (! $file->isFile() || $file->getExtension() !== 'php') {
+                continue;
+            }
+
+            $source = (string) file_get_contents($file->getPathname());
+
+            if (! str_contains($source, 'withoutCompanyScope') && ! str_contains($source, 'withoutGlobalScopes')) {
+                continue;
+            }
+
+            $relative = str_replace(app_path('Http').'/', '', $file->getPathname());
+
+            foreach ($this->methods($source) as $method => $body) {
+                if (str_contains($body, 'withoutCompanyScope') || str_contains($body, 'withoutGlobalScopes')) {
+                    $sites[$relative.'::'.$method] = $body;
+                }
+            }
+        }
+
+        $this->assertNotEmpty($sites, 'no opt-out site was found at all — this guard is vacuous');
+
+        return $sites;
+    }
+
+    /**
+     * Each method of a class, by brace balance.
+     *
+     * Crude on purpose and good enough for the question: the alternative is a PHP parser as a
+     * dependency, and the only thing needed here is "which lines belong to which method".
+     *
+     * @return array<string, string>
+     */
+    private function methods(string $source): array
+    {
+        $lines = explode("\n", $source);
+        $methods = [];
+        $current = null;
+        $depth = 0;
+        $body = '';
+
+        foreach ($lines as $line) {
+            if ($current === null) {
+                if (preg_match('/function\s+(\w+)\s*\(/', $line, $match) === 1) {
+                    $current = $match[1];
+                    $body = $line."\n";
+                    $depth = substr_count($line, '{') - substr_count($line, '}');
+
+                    // A one-line method, or a signature whose brace is on the next line.
+                    if ($depth <= 0 && str_contains($line, '{')) {
+                        $methods[$current] = $body;
+                        $current = null;
+                    }
+                }
+
+                continue;
+            }
+
+            $body .= $line."\n";
+            $depth += substr_count($line, '{') - substr_count($line, '}');
+
+            if ($depth <= 0 && str_contains($body, '{')) {
+                $methods[$current] = $body;
+                $current = null;
+                $body = '';
+            }
+        }
+
+        return $methods;
+    }
+}

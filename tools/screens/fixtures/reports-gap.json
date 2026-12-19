@@ -1,0 +1,2269 @@
+{
+    "data": [
+        {
+            "id": "sales",
+            "label": "Sales",
+            "label_ar": "المبيعات",
+            "reports": [
+                {
+                    "id": "sales_over_time",
+                    "category": "sales",
+                    "label": "Sales over time",
+                    "label_ar": "المبيعات عبر الزمن",
+                    "description": "Revenue, order count and average order value, bucketed by period.",
+                    "description_ar": "الإيرادات وعدد الطلبات ومتوسط قيمة الطلب، موزّعة على فترات.",
+                    "kind": "analysis",
+                    "source": "sales_lines",
+                    "source_description": {
+                        "en": "Lines of confirmed sales orders (state Sale or Done), excluding section and note rows, measured on the order date.",
+                        "ar": "بنود طلبات البيع المؤكدة (حالة «مؤكد» أو «منتهٍ»)، باستثناء صفوف الأقسام والملاحظات، ومقاسة على تاريخ الطلب."
+                    },
+                    "date_basis": "order_date",
+                    "metrics": [
+                        "revenue",
+                        "order_count",
+                        "average_order_value",
+                        "customer_count"
+                    ],
+                    "dimensions": [],
+                    "optional_dimensions": [],
+                    "grain": "auto",
+                    "auto_grain": true,
+                    "filters": [
+                        "period",
+                        "companies",
+                        "currency",
+                        "tax",
+                        "grain"
+                    ],
+                    "columns": [],
+                    "permission": "sales.view",
+                    "sensitive_permission": null,
+                    "sort": null,
+                    "direction": "asc",
+                    "visualisation": "line",
+                    "formats": [
+                        "csv",
+                        "xlsx",
+                        "pdf"
+                    ],
+                    "responds_to_tax": true,
+                    "responds_to_currency": true,
+                    "methodology": "Lines of confirmed sales orders, measured on the order date. The bucket size follows the period unless you choose one.",
+                    "methodology_ar": "بنود طلبات البيع المؤكدة، مقاسة على تاريخ الطلب. حجم الفترة يتبع المدة المختارة ما لم تحدده بنفسك.",
+                    "drilldown": null,
+                    "requires": [
+                        "orders"
+                    ],
+                    "available": true,
+                    "missing": [],
+                    "reason": null,
+                    "reason_ar": null
+                },
+                {
+                    "id": "sales_by_customer",
+                    "category": "sales",
+                    "label": "Sales by customer",
+                    "label_ar": "المبيعات حسب العميل",
+                    "description": "What each customer bought, ranked, with profit where cost is recorded.",
+                    "description_ar": "ما اشتراه كل عميل، مرتّباً، مع الربح حيث تكون التكلفة مسجّلة.",
+                    "kind": "analysis",
+                    "source": "sales_lines",
+                    "source_description": {
+                        "en": "Lines of confirmed sales orders (state Sale or Done), excluding section and note rows, measured on the order date.",
+                        "ar": "بنود طلبات البيع المؤكدة (حالة «مؤكد» أو «منتهٍ»)، باستثناء صفوف الأقسام والملاحظات، ومقاسة على تاريخ الطلب."
+                    },
+                    "date_basis": "order_date",
+                    "metrics": [
+                        "revenue",
+                        "order_count",
+                        "average_order_value",
+                        "gross_profit",
+                        "margin_percent"
+                    ],
+                    "dimensions": [
+                        "customer"
+                    ],
+                    "optional_dimensions": [
+                        "country",
+                        "city",
+                        "salesperson",
+                        "currency"
+                    ],
+                    "grain": null,
+                    "auto_grain": false,
+                    "filters": [
+                        "period",
+                        "companies",
+                        "currency",
+                        "tax",
+                        "sort",
+                        "limit"
+                    ],
+                    "columns": [],
+                    "permission": "sales.view",
+                    "sensitive_permission": null,
+                    "sort": "revenue",
+                    "direction": "desc",
+                    "visualisation": "bar",
+                    "formats": [
+                        "csv",
+                        "xlsx",
+                        "pdf"
+                    ],
+                    "responds_to_tax": true,
+                    "responds_to_currency": true,
+                    "methodology": "Grouped by the commercial partner, so a branch counts towards the company it belongs to rather than as a customer of its own.",
+                    "methodology_ar": "مُجمّعة حسب الشريك التجاري، فيُحتسب الفرع ضمن الشركة التابع لها لا كعميل مستقل.",
+                    "drilldown": "customer",
+                    "requires": [
+                        "orders"
+                    ],
+                    "available": true,
+                    "missing": [],
+                    "reason": null,
+                    "reason_ar": null
+                },
+                {
+                    "id": "sales_by_product",
+                    "category": "sales",
+                    "label": "Sales by product",
+                    "label_ar": "المبيعات حسب المنتج",
+                    "description": "Revenue, units and margin per product.",
+                    "description_ar": "الإيرادات والكميات وهامش الربح لكل منتج.",
+                    "kind": "analysis",
+                    "source": "sales_lines",
+                    "source_description": {
+                        "en": "Lines of confirmed sales orders (state Sale or Done), excluding section and note rows, measured on the order date.",
+                        "ar": "بنود طلبات البيع المؤكدة (حالة «مؤكد» أو «منتهٍ»)، باستثناء صفوف الأقسام والملاحظات، ومقاسة على تاريخ الطلب."
+                    },
+                    "date_basis": "order_date",
+                    "metrics": [
+                        "revenue",
+                        "qty_ordered",
+                        "order_count",
+                        "gross_profit",
+                        "margin_percent",
+                        "average_selling_price"
+                    ],
+                    "dimensions": [
+                        "product"
+                    ],
+                    "optional_dimensions": [
+                        "brand",
+                        "category",
+                        "customer"
+                    ],
+                    "grain": null,
+                    "auto_grain": false,
+                    "filters": [
+                        "period",
+                        "companies",
+                        "currency",
+                        "tax",
+                        "sort",
+                        "limit"
+                    ],
+                    "columns": [],
+                    "permission": "sales.view",
+                    "sensitive_permission": null,
+                    "sort": "revenue",
+                    "direction": "desc",
+                    "visualisation": "bar",
+                    "formats": [
+                        "csv",
+                        "xlsx",
+                        "pdf"
+                    ],
+                    "responds_to_tax": true,
+                    "responds_to_currency": true,
+                    "methodology": "Quantities are only added across products that share a unit of measure; where they do not, the figure says so instead of presenting a combined piece count.",
+                    "methodology_ar": "تُجمع الكميات فقط بين المنتجات التي تشترك في وحدة القياس؛ وحين تختلف الوحدات يُصرَّح بذلك بدل عرض عدد قطع مُجمَّع بلا معنى.",
+                    "drilldown": "product",
+                    "requires": [
+                        "orders"
+                    ],
+                    "available": true,
+                    "missing": [],
+                    "reason": null,
+                    "reason_ar": null
+                },
+                {
+                    "id": "sales_by_brand",
+                    "category": "sales",
+                    "label": "Sales by brand",
+                    "label_ar": "المبيعات حسب العلامة التجارية",
+                    "description": "Revenue and margin by brand, for the brands assigned under Products.",
+                    "description_ar": "الإيرادات وهامش الربح حسب العلامة التجارية، للعلامات المرتبطة من شاشة المنتجات.",
+                    "kind": "analysis",
+                    "source": "sales_lines",
+                    "source_description": {
+                        "en": "Lines of confirmed sales orders (state Sale or Done), excluding section and note rows, measured on the order date.",
+                        "ar": "بنود طلبات البيع المؤكدة (حالة «مؤكد» أو «منتهٍ»)، باستثناء صفوف الأقسام والملاحظات، ومقاسة على تاريخ الطلب."
+                    },
+                    "date_basis": "order_date",
+                    "metrics": [
+                        "revenue",
+                        "qty_ordered",
+                        "order_count",
+                        "gross_profit",
+                        "margin_percent"
+                    ],
+                    "dimensions": [
+                        "brand"
+                    ],
+                    "optional_dimensions": [
+                        "category",
+                        "customer"
+                    ],
+                    "grain": null,
+                    "auto_grain": false,
+                    "filters": [
+                        "period",
+                        "companies",
+                        "currency",
+                        "tax",
+                        "sort",
+                        "limit"
+                    ],
+                    "columns": [],
+                    "permission": "sales.view",
+                    "sensitive_permission": null,
+                    "sort": "revenue",
+                    "direction": "desc",
+                    "visualisation": "bar",
+                    "formats": [
+                        "csv",
+                        "xlsx",
+                        "pdf"
+                    ],
+                    "responds_to_tax": true,
+                    "responds_to_currency": true,
+                    "methodology": "Brand is assigned in this application, not read from Odoo. A product with no brand is grouped as unassigned rather than dropped.",
+                    "methodology_ar": "العلامة التجارية تُحدَّد داخل هذا التطبيق لا من أودو. والمنتج بلا علامة يُجمَّع ضمن «غير محدد» بدل استبعاده.",
+                    "drilldown": null,
+                    "requires": [
+                        "orders",
+                        "brands"
+                    ],
+                    "available": true,
+                    "missing": [],
+                    "reason": null,
+                    "reason_ar": null
+                },
+                {
+                    "id": "sales_by_category",
+                    "category": "sales",
+                    "label": "Sales by category",
+                    "label_ar": "المبيعات حسب التصنيف",
+                    "description": "Revenue and margin by Odoo's own product category.",
+                    "description_ar": "الإيرادات وهامش الربح حسب تصنيف المنتج في أودو.",
+                    "kind": "analysis",
+                    "source": "sales_lines",
+                    "source_description": {
+                        "en": "Lines of confirmed sales orders (state Sale or Done), excluding section and note rows, measured on the order date.",
+                        "ar": "بنود طلبات البيع المؤكدة (حالة «مؤكد» أو «منتهٍ»)، باستثناء صفوف الأقسام والملاحظات، ومقاسة على تاريخ الطلب."
+                    },
+                    "date_basis": "order_date",
+                    "metrics": [
+                        "revenue",
+                        "qty_ordered",
+                        "order_count",
+                        "gross_profit",
+                        "margin_percent"
+                    ],
+                    "dimensions": [
+                        "category"
+                    ],
+                    "optional_dimensions": [
+                        "brand",
+                        "product"
+                    ],
+                    "grain": null,
+                    "auto_grain": false,
+                    "filters": [
+                        "period",
+                        "companies",
+                        "currency",
+                        "tax",
+                        "sort",
+                        "limit"
+                    ],
+                    "columns": [],
+                    "permission": "sales.view",
+                    "sensitive_permission": null,
+                    "sort": "revenue",
+                    "direction": "desc",
+                    "visualisation": "bar",
+                    "formats": [
+                        "csv",
+                        "xlsx",
+                        "pdf"
+                    ],
+                    "responds_to_tax": true,
+                    "responds_to_currency": true,
+                    "methodology": "",
+                    "methodology_ar": "",
+                    "drilldown": null,
+                    "requires": [
+                        "orders",
+                        "categories"
+                    ],
+                    "available": true,
+                    "missing": [],
+                    "reason": null,
+                    "reason_ar": null
+                },
+                {
+                    "id": "sales_by_salesperson",
+                    "category": "sales",
+                    "label": "Sales by salesperson",
+                    "label_ar": "المبيعات حسب المندوب",
+                    "description": "Revenue, orders and average order value per salesperson.",
+                    "description_ar": "الإيرادات والطلبات ومتوسط قيمة الطلب لكل مندوب.",
+                    "kind": "analysis",
+                    "source": "sales_lines",
+                    "source_description": {
+                        "en": "Lines of confirmed sales orders (state Sale or Done), excluding section and note rows, measured on the order date.",
+                        "ar": "بنود طلبات البيع المؤكدة (حالة «مؤكد» أو «منتهٍ»)، باستثناء صفوف الأقسام والملاحظات، ومقاسة على تاريخ الطلب."
+                    },
+                    "date_basis": "order_date",
+                    "metrics": [
+                        "revenue",
+                        "order_count",
+                        "average_order_value",
+                        "customer_count"
+                    ],
+                    "dimensions": [
+                        "salesperson"
+                    ],
+                    "optional_dimensions": [
+                        "sales_team",
+                        "customer"
+                    ],
+                    "grain": null,
+                    "auto_grain": false,
+                    "filters": [
+                        "period",
+                        "companies",
+                        "currency",
+                        "tax",
+                        "sort",
+                        "limit"
+                    ],
+                    "columns": [],
+                    "permission": "sales.view",
+                    "sensitive_permission": null,
+                    "sort": "revenue",
+                    "direction": "desc",
+                    "visualisation": "bar",
+                    "formats": [
+                        "csv",
+                        "xlsx",
+                        "pdf"
+                    ],
+                    "responds_to_tax": true,
+                    "responds_to_currency": true,
+                    "methodology": "Orders without a recorded salesperson are grouped as unassigned, so the column still adds up to total revenue.",
+                    "methodology_ar": "الطلبات التي لا تسجّل مندوباً تُجمَّع ضمن «غير محدد»، فيظل مجموع العمود مساوياً لإجمالي الإيرادات.",
+                    "drilldown": null,
+                    "requires": [
+                        "orders",
+                        "salespeople"
+                    ],
+                    "available": true,
+                    "missing": [],
+                    "reason": null,
+                    "reason_ar": null
+                },
+                {
+                    "id": "sales_orders",
+                    "category": "sales",
+                    "label": "Sales order register",
+                    "label_ar": "سجل طلبات البيع",
+                    "description": "Every confirmed order in the period, with its customer, state and amounts.",
+                    "description_ar": "كل طلب مؤكد في الفترة، مع العميل والحالة والمبالغ.",
+                    "kind": "records",
+                    "source": "sales_orders",
+                    "source_description": null,
+                    "date_basis": null,
+                    "metrics": [],
+                    "dimensions": [],
+                    "optional_dimensions": [],
+                    "grain": null,
+                    "auto_grain": false,
+                    "filters": [
+                        "period",
+                        "companies"
+                    ],
+                    "columns": [
+                        {
+                            "id": "number",
+                            "label": "Order",
+                            "label_ar": "الطلب",
+                            "type": "text",
+                            "currency_from": null,
+                            "unit": null,
+                            "sortable": true,
+                            "sort": "number",
+                            "note": null,
+                            "note_ar": null,
+                            "status_set": null
+                        },
+                        {
+                            "id": "date",
+                            "label": "Date",
+                            "label_ar": "التاريخ",
+                            "type": "date",
+                            "currency_from": null,
+                            "unit": null,
+                            "sortable": true,
+                            "sort": "date",
+                            "note": null,
+                            "note_ar": null,
+                            "status_set": null
+                        },
+                        {
+                            "id": "customer",
+                            "label": "Customer",
+                            "label_ar": "العميل",
+                            "type": "text",
+                            "currency_from": null,
+                            "unit": null,
+                            "sortable": true,
+                            "sort": "customer",
+                            "note": null,
+                            "note_ar": null,
+                            "status_set": null
+                        },
+                        {
+                            "id": "state",
+                            "label": "State",
+                            "label_ar": "الحالة",
+                            "type": "status",
+                            "currency_from": null,
+                            "unit": null,
+                            "sortable": false,
+                            "sort": null,
+                            "note": null,
+                            "note_ar": null,
+                            "status_set": "order_state"
+                        },
+                        {
+                            "id": "invoice_status",
+                            "label": "Invoicing",
+                            "label_ar": "الفوترة",
+                            "type": "status",
+                            "currency_from": null,
+                            "unit": null,
+                            "sortable": false,
+                            "sort": null,
+                            "note": null,
+                            "note_ar": null,
+                            "status_set": "invoice_status"
+                        },
+                        {
+                            "id": "currency",
+                            "label": "Currency",
+                            "label_ar": "العملة",
+                            "type": "text",
+                            "currency_from": null,
+                            "unit": null,
+                            "sortable": false,
+                            "sort": null,
+                            "note": null,
+                            "note_ar": null,
+                            "status_set": null
+                        },
+                        {
+                            "id": "untaxed",
+                            "label": "Untaxed",
+                            "label_ar": "قبل الضريبة",
+                            "type": "money",
+                            "currency_from": "currency",
+                            "unit": null,
+                            "sortable": false,
+                            "sort": null,
+                            "note": null,
+                            "note_ar": null,
+                            "status_set": null
+                        },
+                        {
+                            "id": "tax",
+                            "label": "Tax",
+                            "label_ar": "الضريبة",
+                            "type": "money",
+                            "currency_from": "currency",
+                            "unit": null,
+                            "sortable": false,
+                            "sort": null,
+                            "note": null,
+                            "note_ar": null,
+                            "status_set": null
+                        },
+                        {
+                            "id": "total",
+                            "label": "Total",
+                            "label_ar": "الإجمالي",
+                            "type": "money",
+                            "currency_from": "currency",
+                            "unit": null,
+                            "sortable": true,
+                            "sort": "total",
+                            "note": null,
+                            "note_ar": null,
+                            "status_set": null
+                        },
+                        {
+                            "id": "salesperson",
+                            "label": "Salesperson",
+                            "label_ar": "المندوب",
+                            "type": "text",
+                            "currency_from": null,
+                            "unit": null,
+                            "sortable": false,
+                            "sort": null,
+                            "note": null,
+                            "note_ar": null,
+                            "status_set": null
+                        }
+                    ],
+                    "permission": "sales.view",
+                    "sensitive_permission": null,
+                    "sort": "date",
+                    "direction": "desc",
+                    "visualisation": "table",
+                    "formats": [
+                        "csv",
+                        "xlsx",
+                        "pdf"
+                    ],
+                    "responds_to_tax": false,
+                    "responds_to_currency": false,
+                    "methodology": "Each order is in the currency it was taken in, so the amount columns cannot be added across rows of different currencies. Measured on the order date.",
+                    "methodology_ar": "كل طلب بعملته التي حُرِّر بها، فلا يصح جمع أعمدة المبالغ بين صفوف مختلفة العملات. مقاسة على تاريخ الطلب.",
+                    "drilldown": "order",
+                    "requires": [
+                        "orders"
+                    ],
+                    "available": true,
+                    "missing": [],
+                    "reason": null,
+                    "reason_ar": null
+                }
+            ]
+        },
+        {
+            "id": "finance",
+            "label": "Finance",
+            "label_ar": "المالية",
+            "reports": [
+                {
+                    "id": "invoiced_over_time",
+                    "category": "finance",
+                    "label": "Invoicing over time",
+                    "label_ar": "الفوترة عبر الزمن",
+                    "description": "Invoiced totals, counts and what is still outstanding, by period.",
+                    "description_ar": "إجماليات الفوترة وعددها وما زال مستحقاً، حسب الفترة.",
+                    "kind": "analysis",
+                    "source": "invoices",
+                    "source_description": {
+                        "en": "Posted customer invoices and credit notes, measured on the invoice date.",
+                        "ar": "فواتير العملاء وإشعارات الدائن المرحَّلة، مقاسة على تاريخ الفاتورة."
+                    },
+                    "date_basis": "invoice_date",
+                    "metrics": [
+                        "invoiced_total",
+                        "invoice_count",
+                        "outstanding_balance",
+                        "collection_rate"
+                    ],
+                    "dimensions": [],
+                    "optional_dimensions": [],
+                    "grain": "auto",
+                    "auto_grain": true,
+                    "filters": [
+                        "period",
+                        "companies",
+                        "currency",
+                        "tax",
+                        "grain"
+                    ],
+                    "columns": [],
+                    "permission": "finance.view",
+                    "sensitive_permission": null,
+                    "sort": null,
+                    "direction": "asc",
+                    "visualisation": "line",
+                    "formats": [
+                        "csv",
+                        "xlsx",
+                        "pdf"
+                    ],
+                    "responds_to_tax": true,
+                    "responds_to_currency": true,
+                    "methodology": "Posted customer invoices and credit notes, measured on the invoice date. Outstanding is a balance, so it is not added across periods.",
+                    "methodology_ar": "فواتير العملاء وإشعارات الدائن المرحَّلة، مقاسة على تاريخ الفاتورة. والمستحق رصيد، فلا يُجمع عبر الفترات.",
+                    "drilldown": null,
+                    "requires": [
+                        "invoices"
+                    ],
+                    "available": true,
+                    "missing": [],
+                    "reason": null,
+                    "reason_ar": null
+                },
+                {
+                    "id": "invoices",
+                    "category": "finance",
+                    "label": "Invoice register",
+                    "label_ar": "سجل الفواتير",
+                    "description": "Posted invoices and credit notes with what remains outstanding on each.",
+                    "description_ar": "الفواتير وإشعارات الدائن المرحَّلة مع المتبقي على كل منها.",
+                    "kind": "records",
+                    "source": "invoices",
+                    "source_description": null,
+                    "date_basis": null,
+                    "metrics": [],
+                    "dimensions": [],
+                    "optional_dimensions": [],
+                    "grain": null,
+                    "auto_grain": false,
+                    "filters": [
+                        "period",
+                        "companies"
+                    ],
+                    "columns": [
+                        {
+                            "id": "number",
+                            "label": "Invoice",
+                            "label_ar": "الفاتورة",
+                            "type": "text",
+                            "currency_from": null,
+                            "unit": null,
+                            "sortable": true,
+                            "sort": "number",
+                            "note": null,
+                            "note_ar": null,
+                            "status_set": null
+                        },
+                        {
+                            "id": "date",
+                            "label": "Date",
+                            "label_ar": "التاريخ",
+                            "type": "date",
+                            "currency_from": null,
+                            "unit": null,
+                            "sortable": true,
+                            "sort": "date",
+                            "note": null,
+                            "note_ar": null,
+                            "status_set": null
+                        },
+                        {
+                            "id": "due_date",
+                            "label": "Due",
+                            "label_ar": "الاستحقاق",
+                            "type": "date",
+                            "currency_from": null,
+                            "unit": null,
+                            "sortable": true,
+                            "sort": "due_date",
+                            "note": null,
+                            "note_ar": null,
+                            "status_set": null
+                        },
+                        {
+                            "id": "customer",
+                            "label": "Customer",
+                            "label_ar": "العميل",
+                            "type": "text",
+                            "currency_from": null,
+                            "unit": null,
+                            "sortable": true,
+                            "sort": "customer",
+                            "note": null,
+                            "note_ar": null,
+                            "status_set": null
+                        },
+                        {
+                            "id": "type",
+                            "label": "Type",
+                            "label_ar": "النوع",
+                            "type": "status",
+                            "currency_from": null,
+                            "unit": null,
+                            "sortable": false,
+                            "sort": null,
+                            "note": null,
+                            "note_ar": null,
+                            "status_set": "document_type"
+                        },
+                        {
+                            "id": "payment_state",
+                            "label": "Payment",
+                            "label_ar": "حالة السداد",
+                            "type": "status",
+                            "currency_from": null,
+                            "unit": null,
+                            "sortable": false,
+                            "sort": null,
+                            "note": null,
+                            "note_ar": null,
+                            "status_set": "payment_state"
+                        },
+                        {
+                            "id": "currency",
+                            "label": "Document currency",
+                            "label_ar": "عملة المستند",
+                            "type": "text",
+                            "currency_from": null,
+                            "unit": null,
+                            "sortable": false,
+                            "sort": null,
+                            "note": null,
+                            "note_ar": null,
+                            "status_set": null
+                        },
+                        {
+                            "id": "total",
+                            "label": "Total (document)",
+                            "label_ar": "الإجمالي (بعملة المستند)",
+                            "type": "money",
+                            "currency_from": "currency",
+                            "unit": null,
+                            "sortable": true,
+                            "sort": "total",
+                            "note": null,
+                            "note_ar": null,
+                            "status_set": null
+                        },
+                        {
+                            "id": "outstanding",
+                            "label": "Outstanding (document)",
+                            "label_ar": "المستحق (بعملة المستند)",
+                            "type": "money",
+                            "currency_from": "currency",
+                            "unit": null,
+                            "sortable": true,
+                            "sort": "outstanding",
+                            "note": null,
+                            "note_ar": null,
+                            "status_set": null
+                        },
+                        {
+                            "id": "company_currency",
+                            "label": "Company currency",
+                            "label_ar": "عملة الشركة",
+                            "type": "text",
+                            "currency_from": null,
+                            "unit": null,
+                            "sortable": false,
+                            "sort": null,
+                            "note": null,
+                            "note_ar": null,
+                            "status_set": null
+                        },
+                        {
+                            "id": "signed_total_company",
+                            "label": "Signed total (company)",
+                            "label_ar": "الإجمالي الموقَّع (بعملة الشركة)",
+                            "type": "money",
+                            "currency_from": "company_currency",
+                            "unit": null,
+                            "sortable": false,
+                            "sort": null,
+                            "note": null,
+                            "note_ar": null,
+                            "status_set": null
+                        }
+                    ],
+                    "permission": "finance.view",
+                    "sensitive_permission": null,
+                    "sort": "date",
+                    "direction": "desc",
+                    "visualisation": "table",
+                    "formats": [
+                        "csv",
+                        "xlsx",
+                        "pdf"
+                    ],
+                    "responds_to_tax": false,
+                    "responds_to_currency": false,
+                    "methodology": "The signed company-currency total is the figure that adds up correctly: a credit note is negative. The document total is in the invoice's own currency and must not be summed across currencies.",
+                    "methodology_ar": "الإجمالي الموقَّع بعملة الشركة هو الرقم الذي يُجمع جمعاً صحيحاً: فإشعار الدائن سالب. أما إجمالي المستند فبعملته هو ولا يصح جمعه بين عملات مختلفة.",
+                    "drilldown": "invoice",
+                    "requires": [
+                        "invoices"
+                    ],
+                    "available": true,
+                    "missing": [],
+                    "reason": null,
+                    "reason_ar": null
+                },
+                {
+                    "id": "receivables_ageing",
+                    "category": "finance",
+                    "label": "Receivables ageing",
+                    "label_ar": "أعمار الذمم المدينة",
+                    "description": "Every open receivable line as at the end of the period, with how overdue it was then.",
+                    "description_ar": "كل بند ذمة مدينة مفتوح حتى نهاية الفترة، مع مدة تأخره عند ذلك التاريخ.",
+                    "kind": "records",
+                    "source": "accounting_entry_lines",
+                    "source_description": null,
+                    "date_basis": null,
+                    "metrics": [],
+                    "dimensions": [],
+                    "optional_dimensions": [],
+                    "grain": null,
+                    "auto_grain": false,
+                    "filters": [
+                        "period",
+                        "companies"
+                    ],
+                    "columns": [
+                        {
+                            "id": "document",
+                            "label": "Document",
+                            "label_ar": "المستند",
+                            "type": "text",
+                            "currency_from": null,
+                            "unit": null,
+                            "sortable": false,
+                            "sort": null,
+                            "note": null,
+                            "note_ar": null,
+                            "status_set": null
+                        },
+                        {
+                            "id": "customer",
+                            "label": "Customer",
+                            "label_ar": "العميل",
+                            "type": "text",
+                            "currency_from": null,
+                            "unit": null,
+                            "sortable": true,
+                            "sort": "customer",
+                            "note": null,
+                            "note_ar": null,
+                            "status_set": null
+                        },
+                        {
+                            "id": "date",
+                            "label": "Date",
+                            "label_ar": "التاريخ",
+                            "type": "date",
+                            "currency_from": null,
+                            "unit": null,
+                            "sortable": true,
+                            "sort": "date",
+                            "note": null,
+                            "note_ar": null,
+                            "status_set": null
+                        },
+                        {
+                            "id": "due_date",
+                            "label": "Due",
+                            "label_ar": "الاستحقاق",
+                            "type": "date",
+                            "currency_from": null,
+                            "unit": null,
+                            "sortable": true,
+                            "sort": "due_date",
+                            "note": null,
+                            "note_ar": null,
+                            "status_set": null
+                        },
+                        {
+                            "id": "days_overdue",
+                            "label": "Days overdue",
+                            "label_ar": "أيام التأخر",
+                            "type": "count",
+                            "currency_from": null,
+                            "unit": null,
+                            "sortable": false,
+                            "sort": null,
+                            "note": null,
+                            "note_ar": null,
+                            "status_set": null
+                        },
+                        {
+                            "id": "currency",
+                            "label": "Currency",
+                            "label_ar": "العملة",
+                            "type": "text",
+                            "currency_from": null,
+                            "unit": null,
+                            "sortable": false,
+                            "sort": null,
+                            "note": null,
+                            "note_ar": null,
+                            "status_set": null
+                        },
+                        {
+                            "id": "balance",
+                            "label": "Balance",
+                            "label_ar": "الرصيد",
+                            "type": "money",
+                            "currency_from": "currency",
+                            "unit": null,
+                            "sortable": true,
+                            "sort": "balance",
+                            "note": null,
+                            "note_ar": null,
+                            "status_set": null
+                        }
+                    ],
+                    "permission": "finance.view_receivables",
+                    "sensitive_permission": null,
+                    "sort": "due_date",
+                    "direction": "asc",
+                    "visualisation": "table",
+                    "formats": [
+                        "csv",
+                        "xlsx",
+                        "pdf"
+                    ],
+                    "responds_to_tax": false,
+                    "responds_to_currency": false,
+                    "methodology": "The balance is each line's residual as at the end of the period, and days overdue are counted from that date — not from today. A report about March describes March.",
+                    "methodology_ar": "الرصيد هو المتبقي على كل بند حتى نهاية الفترة، وأيام التأخر تُحسب من ذلك التاريخ لا من اليوم. فتقرير مارس يصف مارس.",
+                    "drilldown": null,
+                    "requires": [
+                        "receivables"
+                    ],
+                    "available": true,
+                    "missing": [],
+                    "reason": null,
+                    "reason_ar": null
+                },
+                {
+                    "id": "collections_over_time",
+                    "category": "finance",
+                    "label": "Collections over time",
+                    "label_ar": "التحصيلات عبر الزمن",
+                    "description": "Money actually received, by period, excluding transfers between your own accounts.",
+                    "description_ar": "المبالغ المقبوضة فعلاً حسب الفترة، باستثناء التحويلات بين حسابات المنشأة.",
+                    "kind": "analysis",
+                    "source": "payments",
+                    "source_description": {
+                        "en": "Settled inbound customer payments, excluding internal transfers, measured on the payment date.",
+                        "ar": "مدفوعات العملاء الواردة المسوّاة، باستثناء التحويلات الداخلية، مقاسة على تاريخ الدفع."
+                    },
+                    "date_basis": "payment_date",
+                    "metrics": [
+                        "collections",
+                        "payment_count",
+                        "average_payment"
+                    ],
+                    "dimensions": [],
+                    "optional_dimensions": [
+                        "customer",
+                        "currency"
+                    ],
+                    "grain": "auto",
+                    "auto_grain": true,
+                    "filters": [
+                        "period",
+                        "companies",
+                        "currency",
+                        "grain"
+                    ],
+                    "columns": [],
+                    "permission": "finance.view_receivables",
+                    "sensitive_permission": null,
+                    "sort": null,
+                    "direction": "asc",
+                    "visualisation": "line",
+                    "formats": [
+                        "csv",
+                        "xlsx",
+                        "pdf"
+                    ],
+                    "responds_to_tax": false,
+                    "responds_to_currency": true,
+                    "methodology": "Settled inbound customer payments on the payment date. Internal transfers are excluded: moving money between your own accounts is not a receipt from anyone.",
+                    "methodology_ar": "مدفوعات العملاء الواردة المسوّاة على تاريخ الدفع. والتحويلات الداخلية مستبعدة: فنقل المال بين حسابات المنشأة ليس قبضاً من أحد.",
+                    "drilldown": null,
+                    "requires": [
+                        "payments"
+                    ],
+                    "available": true,
+                    "missing": [],
+                    "reason": null,
+                    "reason_ar": null
+                },
+                {
+                    "id": "payments",
+                    "category": "finance",
+                    "label": "Payment register",
+                    "label_ar": "سجل الدفعات",
+                    "description": "Settled payments received and paid out, each in the currency it was paid in.",
+                    "description_ar": "الدفعات المسوّاة المقبوضة والمدفوعة، كل منها بالعملة التي دُفعت بها.",
+                    "kind": "records",
+                    "source": "payments",
+                    "source_description": null,
+                    "date_basis": null,
+                    "metrics": [],
+                    "dimensions": [],
+                    "optional_dimensions": [],
+                    "grain": null,
+                    "auto_grain": false,
+                    "filters": [
+                        "period",
+                        "companies"
+                    ],
+                    "columns": [
+                        {
+                            "id": "number",
+                            "label": "Payment",
+                            "label_ar": "الدفعة",
+                            "type": "text",
+                            "currency_from": null,
+                            "unit": null,
+                            "sortable": true,
+                            "sort": "number",
+                            "note": null,
+                            "note_ar": null,
+                            "status_set": null
+                        },
+                        {
+                            "id": "date",
+                            "label": "Date",
+                            "label_ar": "التاريخ",
+                            "type": "date",
+                            "currency_from": null,
+                            "unit": null,
+                            "sortable": true,
+                            "sort": "date",
+                            "note": null,
+                            "note_ar": null,
+                            "status_set": null
+                        },
+                        {
+                            "id": "partner",
+                            "label": "Paid by / paid to",
+                            "label_ar": "المدفوع منه / إليه",
+                            "type": "text",
+                            "currency_from": null,
+                            "unit": null,
+                            "sortable": true,
+                            "sort": "partner",
+                            "note": null,
+                            "note_ar": null,
+                            "status_set": null
+                        },
+                        {
+                            "id": "direction",
+                            "label": "Direction",
+                            "label_ar": "الاتجاه",
+                            "type": "text",
+                            "currency_from": null,
+                            "unit": null,
+                            "sortable": false,
+                            "sort": null,
+                            "note": null,
+                            "note_ar": null,
+                            "status_set": null
+                        },
+                        {
+                            "id": "state",
+                            "label": "State",
+                            "label_ar": "الحالة",
+                            "type": "status",
+                            "currency_from": null,
+                            "unit": null,
+                            "sortable": false,
+                            "sort": null,
+                            "note": null,
+                            "note_ar": null,
+                            "status_set": "payment_status"
+                        },
+                        {
+                            "id": "journal",
+                            "label": "Journal",
+                            "label_ar": "اليومية",
+                            "type": "text",
+                            "currency_from": null,
+                            "unit": null,
+                            "sortable": false,
+                            "sort": null,
+                            "note": null,
+                            "note_ar": null,
+                            "status_set": null
+                        },
+                        {
+                            "id": "currency",
+                            "label": "Currency",
+                            "label_ar": "العملة",
+                            "type": "text",
+                            "currency_from": null,
+                            "unit": null,
+                            "sortable": false,
+                            "sort": null,
+                            "note": null,
+                            "note_ar": null,
+                            "status_set": null
+                        },
+                        {
+                            "id": "amount",
+                            "label": "Amount",
+                            "label_ar": "المبلغ",
+                            "type": "money",
+                            "currency_from": "currency",
+                            "unit": null,
+                            "sortable": true,
+                            "sort": "amount",
+                            "note": null,
+                            "note_ar": null,
+                            "status_set": null
+                        },
+                        {
+                            "id": "reconciled",
+                            "label": "Matched in Odoo",
+                            "label_ar": "مطابَقة في أودو",
+                            "type": "text",
+                            "currency_from": null,
+                            "unit": null,
+                            "sortable": false,
+                            "sort": null,
+                            "note": null,
+                            "note_ar": null,
+                            "status_set": null
+                        }
+                    ],
+                    "permission": "finance.view",
+                    "sensitive_permission": null,
+                    "sort": "date",
+                    "direction": "desc",
+                    "visualisation": "table",
+                    "formats": [
+                        "csv",
+                        "xlsx",
+                        "pdf"
+                    ],
+                    "responds_to_tax": false,
+                    "responds_to_currency": false,
+                    "methodology": "Transfers between the business's own accounts are excluded. Each amount is in the currency it was paid in, so amounts here cannot be added together; the converted collections total is in \"Collections over time\".",
+                    "methodology_ar": "التحويلات بين حسابات المنشأة نفسها مستبعدة. وكل مبلغ بالعملة التي دُفع بها، فلا تُجمع المبالغ هنا؛ أما الإجمالي المحوَّل فهو في «التحصيلات عبر الزمن».",
+                    "drilldown": "payment",
+                    "requires": [
+                        "payments"
+                    ],
+                    "available": true,
+                    "missing": [],
+                    "reason": null,
+                    "reason_ar": null
+                },
+                {
+                    "id": "returns_and_credits",
+                    "category": "finance",
+                    "label": "Returns and credit notes",
+                    "label_ar": "المرتجعات وإشعارات الدائن",
+                    "description": "What was credited back, against what was invoiced, by product.",
+                    "description_ar": "ما تم رده دائناً مقابل ما تمت فوترته، حسب المنتج.",
+                    "kind": "analysis",
+                    "source": "invoice_lines",
+                    "source_description": {
+                        "en": "Lines of posted customer invoices and credit notes, measured on the invoice date.",
+                        "ar": "بنود فواتير العملاء وإشعارات الدائن المرحَّلة، مقاسة على تاريخ الفاتورة."
+                    },
+                    "date_basis": "invoice_date",
+                    "metrics": [
+                        "returned_value",
+                        "returned_qty",
+                        "invoiced_revenue_gross_of_returns",
+                        "return_rate"
+                    ],
+                    "dimensions": [
+                        "product"
+                    ],
+                    "optional_dimensions": [
+                        "brand",
+                        "customer"
+                    ],
+                    "grain": null,
+                    "auto_grain": false,
+                    "filters": [
+                        "period",
+                        "companies",
+                        "currency",
+                        "sort",
+                        "limit"
+                    ],
+                    "columns": [],
+                    "permission": "finance.view",
+                    "sensitive_permission": null,
+                    "sort": "returned_value",
+                    "direction": "desc",
+                    "visualisation": "bar",
+                    "formats": [
+                        "csv",
+                        "xlsx",
+                        "pdf"
+                    ],
+                    "responds_to_tax": false,
+                    "responds_to_currency": true,
+                    "methodology": "The return rate is recomputed from the two totals, never averaged across rows. It is credited value over invoiced value gross of credits, on the invoice date.",
+                    "methodology_ar": "نسبة الإرجاع يُعاد حسابها من الإجماليَين ولا تُحسب كمتوسط للصفوف. وهي قيمة الإشعارات الدائنة إلى قيمة الفوترة قبل خصمها، على تاريخ الفاتورة.",
+                    "drilldown": null,
+                    "requires": [
+                        "invoices"
+                    ],
+                    "available": true,
+                    "missing": [],
+                    "reason": null,
+                    "reason_ar": null
+                },
+                {
+                    "id": "financial_summary",
+                    "category": "finance",
+                    "label": "Financial summary",
+                    "label_ar": "الملخص المالي",
+                    "description": "The dashboard's finance figures for a period, including the ones that are unavailable and the reason each is.",
+                    "description_ar": "أرقام المالية في اللوحة لفترة محددة، بما فيها الأرقام غير المتاحة وسبب عدم توفر كل منها.",
+                    "kind": "records",
+                    "source": "kpi",
+                    "source_description": null,
+                    "date_basis": null,
+                    "metrics": [],
+                    "dimensions": [],
+                    "optional_dimensions": [],
+                    "grain": null,
+                    "auto_grain": false,
+                    "filters": [
+                        "period",
+                        "companies",
+                        "currency"
+                    ],
+                    "columns": [
+                        {
+                            "id": "figure",
+                            "label": "Figure",
+                            "label_ar": "الرقم",
+                            "type": "text",
+                            "currency_from": null,
+                            "unit": null,
+                            "sortable": false,
+                            "sort": null,
+                            "note": null,
+                            "note_ar": null,
+                            "status_set": null
+                        },
+                        {
+                            "id": "state",
+                            "label": "State",
+                            "label_ar": "الحالة",
+                            "type": "text",
+                            "currency_from": null,
+                            "unit": null,
+                            "sortable": false,
+                            "sort": null,
+                            "note": null,
+                            "note_ar": null,
+                            "status_set": null
+                        },
+                        {
+                            "id": "value",
+                            "label": "Value",
+                            "label_ar": "القيمة",
+                            "type": "money",
+                            "currency_from": "currency",
+                            "unit": null,
+                            "sortable": false,
+                            "sort": null,
+                            "note": null,
+                            "note_ar": null,
+                            "status_set": null
+                        },
+                        {
+                            "id": "currency",
+                            "label": "Currency",
+                            "label_ar": "العملة",
+                            "type": "text",
+                            "currency_from": null,
+                            "unit": null,
+                            "sortable": false,
+                            "sort": null,
+                            "note": null,
+                            "note_ar": null,
+                            "status_set": null
+                        },
+                        {
+                            "id": "reason",
+                            "label": "If unavailable, why",
+                            "label_ar": "سبب عدم التوفر",
+                            "type": "text",
+                            "currency_from": null,
+                            "unit": null,
+                            "sortable": false,
+                            "sort": null,
+                            "note": null,
+                            "note_ar": null,
+                            "status_set": null
+                        }
+                    ],
+                    "permission": "finance.view",
+                    "sensitive_permission": "finance.view_profit",
+                    "sort": null,
+                    "direction": "desc",
+                    "visualisation": "table",
+                    "formats": [
+                        "csv",
+                        "xlsx",
+                        "pdf"
+                    ],
+                    "responds_to_tax": false,
+                    "responds_to_currency": true,
+                    "methodology": "Every figure the finance screen computes, including the unavailable ones. A figure that could not be computed is listed with its reason rather than omitted, because an export that drops them reads as a complete picture.",
+                    "methodology_ar": "كل رقم تحسبه شاشة المالية، بما فيها غير المتاح. والرقم الذي تعذّر حسابه يُدرج مع سببه بدل حذفه، لأن تقريراً يحذفها يبدو صورة كاملة وليس كذلك.",
+                    "drilldown": null,
+                    "requires": [],
+                    "available": true,
+                    "missing": [],
+                    "reason": null,
+                    "reason_ar": null
+                }
+            ]
+        },
+        {
+            "id": "inventory",
+            "label": "Inventory",
+            "label_ar": "المخزون",
+            "reports": [
+                {
+                    "id": "inventory_balances",
+                    "category": "inventory",
+                    "label": "Stock on hand",
+                    "label_ar": "المخزون المتوفر",
+                    "description": "Quantities by product, warehouse and batch, as the last synchronisation recorded them.",
+                    "description_ar": "الكميات حسب المنتج والمستودع والدفعة، كما سجّلتها آخر مزامنة.",
+                    "kind": "records",
+                    "source": "inventory_balances",
+                    "source_description": null,
+                    "date_basis": null,
+                    "metrics": [],
+                    "dimensions": [],
+                    "optional_dimensions": [],
+                    "grain": null,
+                    "auto_grain": false,
+                    "filters": [
+                        "companies",
+                        "warehouse"
+                    ],
+                    "columns": [
+                        {
+                            "id": "sku",
+                            "label": "SKU",
+                            "label_ar": "رمز المنتج",
+                            "type": "text",
+                            "currency_from": null,
+                            "unit": null,
+                            "sortable": true,
+                            "sort": "sku",
+                            "note": null,
+                            "note_ar": null,
+                            "status_set": null
+                        },
+                        {
+                            "id": "product",
+                            "label": "Product",
+                            "label_ar": "المنتج",
+                            "type": "text",
+                            "currency_from": null,
+                            "unit": null,
+                            "sortable": true,
+                            "sort": "product",
+                            "note": null,
+                            "note_ar": null,
+                            "status_set": null
+                        },
+                        {
+                            "id": "warehouse",
+                            "label": "Warehouse",
+                            "label_ar": "المستودع",
+                            "type": "text",
+                            "currency_from": null,
+                            "unit": null,
+                            "sortable": false,
+                            "sort": null,
+                            "note": null,
+                            "note_ar": null,
+                            "status_set": null
+                        },
+                        {
+                            "id": "lot",
+                            "label": "Batch",
+                            "label_ar": "الدفعة",
+                            "type": "text",
+                            "currency_from": null,
+                            "unit": null,
+                            "sortable": false,
+                            "sort": null,
+                            "note": null,
+                            "note_ar": null,
+                            "status_set": null
+                        },
+                        {
+                            "id": "expiry",
+                            "label": "Expiry",
+                            "label_ar": "انتهاء الصلاحية",
+                            "type": "date",
+                            "currency_from": null,
+                            "unit": null,
+                            "sortable": false,
+                            "sort": null,
+                            "note": null,
+                            "note_ar": null,
+                            "status_set": null
+                        },
+                        {
+                            "id": "quantity",
+                            "label": "Quantity",
+                            "label_ar": "الكمية",
+                            "type": "quantity",
+                            "currency_from": null,
+                            "unit": null,
+                            "sortable": true,
+                            "sort": "quantity",
+                            "note": null,
+                            "note_ar": null,
+                            "status_set": null
+                        },
+                        {
+                            "id": "reserved",
+                            "label": "Reserved",
+                            "label_ar": "المحجوز",
+                            "type": "quantity",
+                            "currency_from": null,
+                            "unit": null,
+                            "sortable": false,
+                            "sort": null,
+                            "note": null,
+                            "note_ar": null,
+                            "status_set": null
+                        },
+                        {
+                            "id": "available",
+                            "label": "Available",
+                            "label_ar": "المتاح",
+                            "type": "quantity",
+                            "currency_from": null,
+                            "unit": null,
+                            "sortable": false,
+                            "sort": null,
+                            "note": null,
+                            "note_ar": null,
+                            "status_set": null
+                        },
+                        {
+                            "id": "value",
+                            "label": "Value",
+                            "label_ar": "القيمة",
+                            "type": "money",
+                            "currency_from": "value_currency",
+                            "unit": null,
+                            "sortable": true,
+                            "sort": "value",
+                            "note": null,
+                            "note_ar": null,
+                            "status_set": null
+                        },
+                        {
+                            "id": "value_currency",
+                            "label": "Value currency",
+                            "label_ar": "عملة القيمة",
+                            "type": "text",
+                            "currency_from": null,
+                            "unit": null,
+                            "sortable": false,
+                            "sort": null,
+                            "note": null,
+                            "note_ar": null,
+                            "status_set": null
+                        }
+                    ],
+                    "permission": "inventory.view",
+                    "sensitive_permission": "inventory.view_valuation",
+                    "sort": "quantity",
+                    "direction": "desc",
+                    "visualisation": "table",
+                    "formats": [
+                        "csv",
+                        "xlsx",
+                        "pdf"
+                    ],
+                    "responds_to_tax": false,
+                    "responds_to_currency": false,
+                    "methodology": "A balance has no period, so the reporting dates do not apply to it. Internal storage locations only: stock sitting in a customer or supplier location has already moved.",
+                    "methodology_ar": "الرصيد لا فترة له، فلا تنطبق عليه تواريخ التقرير. ومواقع التخزين الداخلية فقط: فالمخزون في مواقع العملاء أو الموردين قد خرج فعلاً.",
+                    "drilldown": null,
+                    "requires": [
+                        "inventory"
+                    ],
+                    "available": true,
+                    "missing": [],
+                    "reason": null,
+                    "reason_ar": null
+                },
+                {
+                    "id": "stock_by_warehouse",
+                    "category": "inventory",
+                    "label": "Stock by warehouse",
+                    "label_ar": "المخزون حسب المستودع",
+                    "description": "Quantity, what is reserved and what it is worth, totalled per warehouse.",
+                    "description_ar": "الكمية والمحجوز والقيمة، مجمّعة لكل مستودع.",
+                    "kind": "analysis",
+                    "source": "inventory",
+                    "source_description": {
+                        "en": "Stock held in internal locations, as the last synchronisation recorded it. Not filtered by the reporting period, because a balance has no period.",
+                        "ar": "المخزون الموجود في المواقع الداخلية كما سجَّلته آخر مزامنة. لا يُرشَّح بفترة التقرير، لأن الرصيد لا فترة له."
+                    },
+                    "date_basis": "as_of_last_sync",
+                    "metrics": [
+                        "stock_quantity",
+                        "available_quantity",
+                        "reserved_quantity",
+                        "inventory_value"
+                    ],
+                    "dimensions": [
+                        "warehouse"
+                    ],
+                    "optional_dimensions": [
+                        "product",
+                        "brand",
+                        "category",
+                        "stock_location"
+                    ],
+                    "grain": null,
+                    "auto_grain": false,
+                    "filters": [
+                        "companies",
+                        "currency",
+                        "sort",
+                        "limit"
+                    ],
+                    "columns": [],
+                    "permission": "inventory.view",
+                    "sensitive_permission": "inventory.view_valuation",
+                    "sort": "inventory_value",
+                    "direction": "desc",
+                    "visualisation": "bar",
+                    "formats": [
+                        "csv",
+                        "xlsx",
+                        "pdf"
+                    ],
+                    "responds_to_tax": false,
+                    "responds_to_currency": true,
+                    "methodology": "Stock is a snapshot, not a flow: it may be added across warehouses but never across dates, and the reporting period does not filter it.",
+                    "methodology_ar": "المخزون لقطة لا تدفّق: يصح جمعه بين المستودعات لا عبر التواريخ، ولا تُرشِّحه فترة التقرير.",
+                    "drilldown": null,
+                    "requires": [
+                        "inventory"
+                    ],
+                    "available": true,
+                    "missing": [],
+                    "reason": null,
+                    "reason_ar": null
+                },
+                {
+                    "id": "expiring_lots",
+                    "category": "inventory",
+                    "label": "Batches by expiry",
+                    "label_ar": "الدفعات حسب الصلاحية",
+                    "description": "Batches that still hold stock, soonest expiry first.",
+                    "description_ar": "الدفعات التي ما زالت تحمل رصيداً، الأقرب انتهاءً أولاً.",
+                    "kind": "records",
+                    "source": "inventory_lots",
+                    "source_description": null,
+                    "date_basis": null,
+                    "metrics": [],
+                    "dimensions": [],
+                    "optional_dimensions": [],
+                    "grain": null,
+                    "auto_grain": false,
+                    "filters": [
+                        "companies",
+                        "before"
+                    ],
+                    "columns": [
+                        {
+                            "id": "lot",
+                            "label": "Batch",
+                            "label_ar": "الدفعة",
+                            "type": "text",
+                            "currency_from": null,
+                            "unit": null,
+                            "sortable": false,
+                            "sort": null,
+                            "note": null,
+                            "note_ar": null,
+                            "status_set": null
+                        },
+                        {
+                            "id": "sku",
+                            "label": "SKU",
+                            "label_ar": "رمز المنتج",
+                            "type": "text",
+                            "currency_from": null,
+                            "unit": null,
+                            "sortable": true,
+                            "sort": "sku",
+                            "note": null,
+                            "note_ar": null,
+                            "status_set": null
+                        },
+                        {
+                            "id": "product",
+                            "label": "Product",
+                            "label_ar": "المنتج",
+                            "type": "text",
+                            "currency_from": null,
+                            "unit": null,
+                            "sortable": true,
+                            "sort": "product",
+                            "note": null,
+                            "note_ar": null,
+                            "status_set": null
+                        },
+                        {
+                            "id": "quantity",
+                            "label": "Quantity",
+                            "label_ar": "الكمية",
+                            "type": "quantity",
+                            "currency_from": null,
+                            "unit": null,
+                            "sortable": true,
+                            "sort": "quantity",
+                            "note": null,
+                            "note_ar": null,
+                            "status_set": null
+                        },
+                        {
+                            "id": "expiry",
+                            "label": "Expiry",
+                            "label_ar": "انتهاء الصلاحية",
+                            "type": "date",
+                            "currency_from": null,
+                            "unit": null,
+                            "sortable": true,
+                            "sort": "expiry",
+                            "note": null,
+                            "note_ar": null,
+                            "status_set": null
+                        },
+                        {
+                            "id": "days_remaining",
+                            "label": "Days remaining",
+                            "label_ar": "الأيام المتبقية",
+                            "type": "count",
+                            "currency_from": null,
+                            "unit": null,
+                            "sortable": false,
+                            "sort": null,
+                            "note": null,
+                            "note_ar": null,
+                            "status_set": null
+                        }
+                    ],
+                    "permission": "inventory.view",
+                    "sensitive_permission": null,
+                    "sort": "expiry",
+                    "direction": "asc",
+                    "visualisation": "table",
+                    "formats": [
+                        "csv",
+                        "xlsx",
+                        "pdf"
+                    ],
+                    "responds_to_tax": false,
+                    "responds_to_currency": false,
+                    "methodology": "Only batches that still hold stock. Days remaining go negative for a batch already past its date, because that is the case this report exists for.",
+                    "methodology_ar": "الدفعات التي ما زالت تحمل رصيداً فقط. والأيام المتبقية تصبح سالبة للدفعة التي تجاوزت تاريخها، فهذه هي الحالة التي وُجد التقرير من أجلها.",
+                    "drilldown": null,
+                    "requires": [
+                        "lot_expiry"
+                    ],
+                    "available": true,
+                    "missing": [],
+                    "reason": null,
+                    "reason_ar": null
+                },
+                {
+                    "id": "deliveries",
+                    "category": "inventory",
+                    "label": "Delivery performance",
+                    "label_ar": "أداء التسليم",
+                    "description": "Deliveries, receipts and internal transfers against the date each was scheduled for.",
+                    "description_ar": "التسليمات والاستلامات والتحويلات الداخلية مقابل التاريخ المجدول لكل منها.",
+                    "kind": "records",
+                    "source": "shipments",
+                    "source_description": null,
+                    "date_basis": null,
+                    "metrics": [],
+                    "dimensions": [],
+                    "optional_dimensions": [],
+                    "grain": null,
+                    "auto_grain": false,
+                    "filters": [
+                        "period",
+                        "companies",
+                        "kind"
+                    ],
+                    "columns": [
+                        {
+                            "id": "number",
+                            "label": "Reference",
+                            "label_ar": "المرجع",
+                            "type": "text",
+                            "currency_from": null,
+                            "unit": null,
+                            "sortable": true,
+                            "sort": "number",
+                            "note": null,
+                            "note_ar": null,
+                            "status_set": null
+                        },
+                        {
+                            "id": "kind",
+                            "label": "Kind",
+                            "label_ar": "النوع",
+                            "type": "status",
+                            "currency_from": null,
+                            "unit": null,
+                            "sortable": false,
+                            "sort": null,
+                            "note": null,
+                            "note_ar": null,
+                            "status_set": "shipment_kind"
+                        },
+                        {
+                            "id": "partner",
+                            "label": "Customer / supplier",
+                            "label_ar": "العميل / المورّد",
+                            "type": "text",
+                            "currency_from": null,
+                            "unit": null,
+                            "sortable": true,
+                            "sort": "partner",
+                            "note": null,
+                            "note_ar": null,
+                            "status_set": null
+                        },
+                        {
+                            "id": "state",
+                            "label": "State",
+                            "label_ar": "الحالة",
+                            "type": "status",
+                            "currency_from": null,
+                            "unit": null,
+                            "sortable": false,
+                            "sort": null,
+                            "note": null,
+                            "note_ar": null,
+                            "status_set": "shipment_state"
+                        },
+                        {
+                            "id": "scheduled",
+                            "label": "Scheduled",
+                            "label_ar": "المجدول",
+                            "type": "date",
+                            "currency_from": null,
+                            "unit": null,
+                            "sortable": true,
+                            "sort": "scheduled",
+                            "note": null,
+                            "note_ar": null,
+                            "status_set": null
+                        },
+                        {
+                            "id": "completed",
+                            "label": "Completed",
+                            "label_ar": "المنفَّذ",
+                            "type": "date",
+                            "currency_from": null,
+                            "unit": null,
+                            "sortable": true,
+                            "sort": "completed",
+                            "note": null,
+                            "note_ar": null,
+                            "status_set": null
+                        },
+                        {
+                            "id": "days_late",
+                            "label": "Days late",
+                            "label_ar": "أيام التأخر",
+                            "type": "count",
+                            "currency_from": null,
+                            "unit": null,
+                            "sortable": false,
+                            "sort": null,
+                            "note": null,
+                            "note_ar": null,
+                            "status_set": null
+                        },
+                        {
+                            "id": "source_document",
+                            "label": "Source document",
+                            "label_ar": "المستند المصدر",
+                            "type": "text",
+                            "currency_from": null,
+                            "unit": null,
+                            "sortable": false,
+                            "sort": null,
+                            "note": null,
+                            "note_ar": null,
+                            "status_set": null
+                        }
+                    ],
+                    "permission": "inventory.view",
+                    "sensitive_permission": null,
+                    "sort": "scheduled",
+                    "direction": "desc",
+                    "visualisation": "table",
+                    "formats": [
+                        "csv",
+                        "xlsx",
+                        "pdf"
+                    ],
+                    "responds_to_tax": false,
+                    "responds_to_currency": false,
+                    "methodology": "Filtered and sorted by the date the movement was scheduled for, which is the only date a pending movement has. A finished or cancelled movement is never late.",
+                    "methodology_ar": "التصفية والترتيب بالتاريخ المجدول للحركة، وهو التاريخ الوحيد المتاح لحركة لم تُنفَّذ بعد. والحركة المنفَّذة أو الملغاة لا تُعد متأخرة.",
+                    "drilldown": "delivery",
+                    "requires": [
+                        "shipments"
+                    ],
+                    "available": false,
+                    "missing": [
+                        "shipments"
+                    ],
+                    "reason": "No deliveries or receipts have been synchronised yet.",
+                    "reason_ar": "لم تتم مزامنة أي تسليمات أو استلامات بعد."
+                }
+            ]
+        },
+        {
+            "id": "catalogue",
+            "label": "Products and purchasing",
+            "label_ar": "المنتجات والمشتريات",
+            "reports": [
+                {
+                    "id": "products",
+                    "category": "catalogue",
+                    "label": "Product catalogue",
+                    "label_ar": "قائمة المنتجات",
+                    "description": "Active products with their price, and their cost where you may see it.",
+                    "description_ar": "المنتجات الفعّالة مع أسعارها، وتكلفتها لمن له صلاحية رؤيتها.",
+                    "kind": "records",
+                    "source": "products",
+                    "source_description": null,
+                    "date_basis": null,
+                    "metrics": [],
+                    "dimensions": [],
+                    "optional_dimensions": [],
+                    "grain": null,
+                    "auto_grain": false,
+                    "filters": [
+                        "companies"
+                    ],
+                    "columns": [
+                        {
+                            "id": "sku",
+                            "label": "SKU",
+                            "label_ar": "رمز المنتج",
+                            "type": "text",
+                            "currency_from": null,
+                            "unit": null,
+                            "sortable": true,
+                            "sort": "sku",
+                            "note": null,
+                            "note_ar": null,
+                            "status_set": null
+                        },
+                        {
+                            "id": "name",
+                            "label": "Product",
+                            "label_ar": "المنتج",
+                            "type": "text",
+                            "currency_from": null,
+                            "unit": null,
+                            "sortable": true,
+                            "sort": "name",
+                            "note": null,
+                            "note_ar": null,
+                            "status_set": null
+                        },
+                        {
+                            "id": "brand",
+                            "label": "Brand",
+                            "label_ar": "العلامة التجارية",
+                            "type": "text",
+                            "currency_from": null,
+                            "unit": null,
+                            "sortable": false,
+                            "sort": null,
+                            "note": null,
+                            "note_ar": null,
+                            "status_set": null
+                        },
+                        {
+                            "id": "type",
+                            "label": "Type",
+                            "label_ar": "النوع",
+                            "type": "status",
+                            "currency_from": null,
+                            "unit": null,
+                            "sortable": false,
+                            "sort": null,
+                            "note": null,
+                            "note_ar": null,
+                            "status_set": "product_type"
+                        },
+                        {
+                            "id": "unit",
+                            "label": "Unit",
+                            "label_ar": "الوحدة",
+                            "type": "text",
+                            "currency_from": null,
+                            "unit": null,
+                            "sortable": false,
+                            "sort": null,
+                            "note": null,
+                            "note_ar": null,
+                            "status_set": null
+                        },
+                        {
+                            "id": "list_price",
+                            "label": "Price",
+                            "label_ar": "السعر",
+                            "type": "money",
+                            "currency_from": "currency",
+                            "unit": null,
+                            "sortable": true,
+                            "sort": "list_price",
+                            "note": null,
+                            "note_ar": null,
+                            "status_set": null
+                        },
+                        {
+                            "id": "currency",
+                            "label": "Currency",
+                            "label_ar": "العملة",
+                            "type": "text",
+                            "currency_from": null,
+                            "unit": null,
+                            "sortable": false,
+                            "sort": null,
+                            "note": null,
+                            "note_ar": null,
+                            "status_set": null
+                        },
+                        {
+                            "id": "cost",
+                            "label": "Cost",
+                            "label_ar": "التكلفة",
+                            "type": "money",
+                            "currency_from": "currency",
+                            "unit": null,
+                            "sortable": false,
+                            "sort": null,
+                            "note": "Cost is the product's current standard price, not the cost of any past sale. It must not be read as a historical cost.",
+                            "note_ar": "التكلفة هي السعر المعياري الحالي للمنتج، لا تكلفة أي بيع سابق. ولا يصح قراءتها كتكلفة تاريخية.",
+                            "status_set": null
+                        }
+                    ],
+                    "permission": "products.view",
+                    "sensitive_permission": "products.view_cost",
+                    "sort": "name",
+                    "direction": "asc",
+                    "visualisation": "table",
+                    "formats": [
+                        "csv",
+                        "xlsx",
+                        "pdf"
+                    ],
+                    "responds_to_tax": false,
+                    "responds_to_currency": false,
+                    "methodology": "Prices are the list prices recorded against each product, in the currency that product is priced in.",
+                    "methodology_ar": "الأسعار هي أسعار القائمة المسجّلة لكل منتج، بعملة تسعير ذلك المنتج.",
+                    "drilldown": "product",
+                    "requires": [],
+                    "available": true,
+                    "missing": [],
+                    "reason": null,
+                    "reason_ar": null
+                },
+                {
+                    "id": "purchase_orders",
+                    "category": "catalogue",
+                    "label": "Purchase order register",
+                    "label_ar": "سجل طلبات الشراء",
+                    "description": "Confirmed purchase orders with their supplier, receipt and invoicing state.",
+                    "description_ar": "طلبات الشراء المؤكدة مع المورّد وحالة الاستلام والفوترة.",
+                    "kind": "records",
+                    "source": "purchase_orders",
+                    "source_description": null,
+                    "date_basis": null,
+                    "metrics": [],
+                    "dimensions": [],
+                    "optional_dimensions": [],
+                    "grain": null,
+                    "auto_grain": false,
+                    "filters": [
+                        "period",
+                        "companies"
+                    ],
+                    "columns": [
+                        {
+                            "id": "number",
+                            "label": "Order",
+                            "label_ar": "الطلب",
+                            "type": "text",
+                            "currency_from": null,
+                            "unit": null,
+                            "sortable": true,
+                            "sort": "number",
+                            "note": null,
+                            "note_ar": null,
+                            "status_set": null
+                        },
+                        {
+                            "id": "date",
+                            "label": "Date",
+                            "label_ar": "التاريخ",
+                            "type": "date",
+                            "currency_from": null,
+                            "unit": null,
+                            "sortable": true,
+                            "sort": "date",
+                            "note": null,
+                            "note_ar": null,
+                            "status_set": null
+                        },
+                        {
+                            "id": "supplier",
+                            "label": "Supplier",
+                            "label_ar": "المورّد",
+                            "type": "text",
+                            "currency_from": null,
+                            "unit": null,
+                            "sortable": true,
+                            "sort": "supplier",
+                            "note": null,
+                            "note_ar": null,
+                            "status_set": null
+                        },
+                        {
+                            "id": "state",
+                            "label": "State",
+                            "label_ar": "الحالة",
+                            "type": "status",
+                            "currency_from": null,
+                            "unit": null,
+                            "sortable": false,
+                            "sort": null,
+                            "note": null,
+                            "note_ar": null,
+                            "status_set": "purchase_state"
+                        },
+                        {
+                            "id": "receipt_status",
+                            "label": "Receipts",
+                            "label_ar": "الاستلام",
+                            "type": "status",
+                            "currency_from": null,
+                            "unit": null,
+                            "sortable": false,
+                            "sort": null,
+                            "note": null,
+                            "note_ar": null,
+                            "status_set": "receipt_status"
+                        },
+                        {
+                            "id": "invoice_status",
+                            "label": "Invoicing",
+                            "label_ar": "الفوترة",
+                            "type": "status",
+                            "currency_from": null,
+                            "unit": null,
+                            "sortable": false,
+                            "sort": null,
+                            "note": null,
+                            "note_ar": null,
+                            "status_set": "invoice_status"
+                        },
+                        {
+                            "id": "currency",
+                            "label": "Currency",
+                            "label_ar": "العملة",
+                            "type": "text",
+                            "currency_from": null,
+                            "unit": null,
+                            "sortable": false,
+                            "sort": null,
+                            "note": null,
+                            "note_ar": null,
+                            "status_set": null
+                        },
+                        {
+                            "id": "untaxed",
+                            "label": "Untaxed",
+                            "label_ar": "قبل الضريبة",
+                            "type": "money",
+                            "currency_from": "currency",
+                            "unit": null,
+                            "sortable": false,
+                            "sort": null,
+                            "note": null,
+                            "note_ar": null,
+                            "status_set": null
+                        },
+                        {
+                            "id": "tax",
+                            "label": "Tax",
+                            "label_ar": "الضريبة",
+                            "type": "money",
+                            "currency_from": "currency",
+                            "unit": null,
+                            "sortable": false,
+                            "sort": null,
+                            "note": null,
+                            "note_ar": null,
+                            "status_set": null
+                        },
+                        {
+                            "id": "total",
+                            "label": "Total",
+                            "label_ar": "الإجمالي",
+                            "type": "money",
+                            "currency_from": "currency",
+                            "unit": null,
+                            "sortable": true,
+                            "sort": "total",
+                            "note": null,
+                            "note_ar": null,
+                            "status_set": null
+                        }
+                    ],
+                    "permission": "purchases.view",
+                    "sensitive_permission": null,
+                    "sort": "date",
+                    "direction": "desc",
+                    "visualisation": "table",
+                    "formats": [
+                        "csv",
+                        "xlsx",
+                        "pdf"
+                    ],
+                    "responds_to_tax": false,
+                    "responds_to_currency": false,
+                    "methodology": "Each order is in the currency it was placed in. Measured on the order date.",
+                    "methodology_ar": "كل طلب بالعملة التي حُرِّر بها. مقاسة على تاريخ الطلب.",
+                    "drilldown": "purchase_order",
+                    "requires": [
+                        "purchases"
+                    ],
+                    "available": true,
+                    "missing": [],
+                    "reason": null,
+                    "reason_ar": null
+                }
+            ]
+        }
+    ],
+    "meta": {
+        "total_reports": 20,
+        "of": 20,
+        "ranges": [
+            "today",
+            "yesterday",
+            "last_7_days",
+            "last_14_days",
+            "last_30_days",
+            "last_60_days",
+            "last_90_days",
+            "last_180_days",
+            "last_365_days",
+            "this_week",
+            "last_week",
+            "this_month",
+            "last_month",
+            "this_quarter",
+            "last_quarter",
+            "month_to_date",
+            "this_year",
+            "year_to_date",
+            "last_year"
+        ],
+        "grains": [
+            {
+                "id": "hour",
+                "en": "Hourly",
+                "ar": "كل ساعة"
+            },
+            {
+                "id": "day",
+                "en": "Daily",
+                "ar": "يومي"
+            },
+            {
+                "id": "week",
+                "en": "Weekly",
+                "ar": "أسبوعي"
+            },
+            {
+                "id": "month",
+                "en": "Monthly",
+                "ar": "شهري"
+            },
+            {
+                "id": "quarter",
+                "en": "Quarterly",
+                "ar": "ربع سنوي"
+            },
+            {
+                "id": "year",
+                "en": "Yearly",
+                "ar": "سنوي"
+            }
+        ],
+        "tax_presentations": [
+            {
+                "id": "excluding",
+                "en": "Excluding tax",
+                "ar": "بدون الضريبة"
+            },
+            {
+                "id": "including",
+                "en": "Including tax",
+                "ar": "شاملاً الضريبة"
+            },
+            {
+                "id": "tax_only",
+                "en": "Tax only",
+                "ar": "الضريبة فقط"
+            },
+            {
+                "id": "breakdown",
+                "en": "Full breakdown",
+                "ar": "تفصيل كامل"
+            }
+        ],
+        "formats": [
+            "csv",
+            "xlsx",
+            "pdf"
+        ],
+        "visualisations": [
+            "table",
+            "bar",
+            "line",
+            "area",
+            "donut"
+        ],
+        "per_page": 25,
+        "max_per_page": 200
+    }
+}

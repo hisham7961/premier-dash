@@ -1,0 +1,953 @@
+# Continuous integration.
+#
+# Seven jobs, run in parallel. None of them publishes anything: there is no server to deploy
+# to and no store account to upload to, so a build artefact here would be a file nobody
+# collects. When there is somewhere to send a release, that belongs in its own workflow with
+# its own approval.
+#
+# Three of the jobs cover a surface — backend, dashboard, mobile. Four cover the things that
+# only fail once, on the day they matter: a secret in the history, an advisory published after
+# the last commit, an Android release build, and the production image and compose file. Every
+# one of those four was missing when the deployment audit looked, which is why a key in three
+# web-facing containers and a front end frozen at release 1 both survived to be found by
+# reading rather than by a red build.
+
+name: CI
+
+on:
+  # Pushes to a branch with an open pull request are already covered by `pull_request`, so
+  # listing every branch here would run each job twice for the same commit.
+  push:
+    branches: [main]
+  pull_request:
+  # An advisory published tomorrow is not caught by a scan run today, and nothing else here
+  # will notice. 04:12 rather than the hour, because the hour is when everyone else's cron
+  # fires. `dependencies` is the only job that runs on this schedule; the rest answer a
+  # question about a commit, and the commit has not changed.
+  schedule:
+    - cron: '12 4 * * 1'
+  workflow_dispatch:
+
+concurrency:
+  # A second push to the same branch makes the first run's answer irrelevant.
+  group: ci-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: Backend — PHP 8.3
+    runs-on: ubuntu-latest
+    if: github.event_name != 'schedule'
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: premier_dashboard_test
+          POSTGRES_USER: premier
+          POSTGRES_PASSWORD: premier
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U premier"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+      redis:
+        image: redis:7-alpine
+        ports: ['6379:6379']
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    defaults:
+      run:
+        working-directory: backend
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          # bcmath is required: composer.json declares ext-bcmath because
+          # app/Domain/Quality/Checks/OdooReconciliationDiscrepancies.php calls bccomp, bcmul
+          # and bcdiv directly. brick/math would fall back to pure PHP without it; that check
+          # would fatal. It is also the faster path that the runtime image builds.
+          extensions: pdo_pgsql, mbstring, intl, zip, redis, bcmath, pcntl
+          coverage: none
+
+      - name: Cache Composer packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.composer/cache
+          key: composer-${{ hashFiles('backend/composer.lock') }}
+          restore-keys: composer-
+
+      - run: composer install --prefer-dist --no-interaction --no-progress
+
+      - name: Prepare the environment
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+
+      # Section 22 asks for a verified Arabic PDF, and the only thing that verifies one is an
+      # assertion that reads the rendered file back: the minus sign before the digits, the
+      # Latin name the right way round, the page numbers in the reader's language. Reading it
+      # back needs poppler's `pdftotext`, which this runner image does not carry. The tests
+      # fail rather than skip when `CI` is set, deliberately — a skipped PDF assertion reports
+      # as a pass in the same green summary as one that ran — so the tool has to be here.
+      # Rendering needs a headless browser, which the image does have; `ReportWriter::browser()`
+      # finds it and asks it for its version before trusting it.
+      - name: Install the PDF toolchain the report assertions read with
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends poppler-utils
+          pdftotext -v
+
+      - name: Check formatting
+        run: vendor/bin/pint --test
+
+      - name: Run the test suite
+        env:
+          DB_HOST: 127.0.0.1
+          DB_PORT: 5432
+          DB_DATABASE: premier_dashboard_test
+          DB_USERNAME: premier
+          DB_PASSWORD: premier
+          REDIS_HOST: 127.0.0.1
+        run: php artisan test
+
+      - name: The committed OpenAPI document must match the routes
+        env:
+          DB_HOST: 127.0.0.1
+          DB_DATABASE: premier_dashboard_test
+          DB_USERNAME: premier
+          DB_PASSWORD: premier
+        # --check regenerates and compares without writing. The test suite asserts the same
+        # thing; this catches it with a clearer message and without a database fixture.
+        run: php artisan premier:openapi --check
+
+      - name: The committed metric reference must match the registry
+        env:
+          DB_HOST: 127.0.0.1
+          DB_DATABASE: premier_dashboard_test
+          DB_USERNAME: premier
+          DB_PASSWORD: premier
+        # docs/v2/METRIC_REGISTRY.md is generated from MetricRegistry and DimensionRegistry.
+        # Editing the prose instead of the code would make the reference lie; this fails first.
+        run: php artisan premier:metrics-doc --check
+
+      - name: The committed AI evaluation corpus must match its source
+        env:
+          DB_HOST: 127.0.0.1
+          DB_DATABASE: premier_dashboard_test
+          DB_USERNAME: premier
+          DB_PASSWORD: premier
+        # backend/resources/ai/evaluation-corpus.json is generated from
+        # Tests\Support\AiEvaluationCorpus and is what the benchmark runs against. It drifted
+        # once already — four cases had their task classification corrected in the source and the
+        # exported file kept the old one for several commits — so the same guard the other two
+        # generated artefacts have belongs here.
+        run: php artisan premier:ai-corpus --check
+
+  frontend:
+    name: Dashboard — Vue 3
+    runs-on: ubuntu-latest
+    if: github.event_name != 'schedule'
+    defaults:
+      run:
+        working-directory: backend
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      - run: npm ci
+
+      - name: Check the figures the dashboard computes itself
+        # Node's own test runner — no framework, no extra dependency to install.
+        run: npm test
+
+      - name: Build the dashboard
+        run: npm run build
+
+  mobile:
+    name: Mobile — Flutter
+    runs-on: ubuntu-latest
+    if: github.event_name != 'schedule'
+    defaults:
+      run:
+        working-directory: mobile
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.3'
+          channel: stable
+          cache: true
+
+      - run: flutter pub get
+
+      - name: Check formatting
+        run: dart format --output=none --set-exit-if-changed .
+
+      # Every platform resource and manifest must at least be well-formed XML. This takes a
+      # second and the Android job takes ten minutes to reach the same answer: a malformed
+      # drawable fails at `:app:parseReleaseLocalResources`, a long way into the build and a
+      # long way from the file. It is here rather than there because an iOS plist is checked
+      # by the same line and no runner here builds for iOS at all.
+      #
+      # Written after ic_launcher_background.xml turned out to be unparseable. Its comment
+      # named a CSS custom property, `--hero`, and XML forbids a double hyphen inside a
+      # comment — so the app's launcher icon had never been buildable, and nothing said so
+      # because no job had ever parsed it.
+      - name: Platform resources and manifests are well-formed XML
+        shell: bash
+        run: |
+          set -eo pipefail
+          mapfile -t files < <(find android ios \( -name '*.xml' -o -name '*.plist' \) \
+            -not -path '*/build/*' | sort)
+          # A list that matched nothing would otherwise walk the loop zero times and pass.
+          test "${#files[@]}" -gt 0
+          for f in "${files[@]}"; do
+            if ! python3 -c 'import sys,xml.etree.ElementTree as ET; ET.parse(sys.argv[1])' "$f"; then
+              echo "::error file=mobile/$f::not well-formed XML"
+              exit 1
+            fi
+            echo "    ok: $f"
+          done
+          echo "${#files[@]} files parsed"
+
+      - run: flutter analyze
+
+      # compile_test.dart imports the widget tree, so this compiles every screen rather than
+      # only the libraries the unit tests happen to touch.
+      - run: flutter test
+
+  # ─── Android release build ──────────────────────────────────────────────────────────────
+  #
+  # `flutter analyze` and `flutter test` never invoke Gradle, so until this job existed no
+  # change to android/app/build.gradle.kts was compiled anywhere: the signing configuration
+  # was rewritten in this cycle and CI could not have caught a mistake in it.
+  #
+  # The bundle this produces is deliberately **unsigned**. `key.properties` is git-ignored and
+  # the keystore stays with the owner, so the release variant has no signing config here —
+  # which is the behaviour the job asserts, because the alternative Gradle used to have was
+  # signing a release with the debug key, producing an artefact that installs, runs, and can
+  # never be updated under the app's identity. Nothing is uploaded; the bundle is discarded
+  # with the runner.
+  android:
+    name: Mobile — Android release bundle
+    runs-on: ubuntu-latest
+    if: github.event_name != 'schedule'
+    defaults:
+      run:
+        working-directory: mobile
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.3'
+          channel: stable
+          cache: true
+
+      # Without this every run fetches the Kotlin and Android Gradle plugins from Maven
+      # Central afresh. A shared runner there is rate limited, and a build that resolves its
+      # whole classpath over the network fails on an HTTP 429 that has nothing to do with the
+      # code — which is what happened at a58273e, where no Gradle or Android file had changed.
+      - name: Cache the Gradle dependency cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ hashFiles('mobile/android/**/*.gradle*', 'mobile/android/gradle/wrapper/gradle-wrapper.properties', 'mobile/pubspec.lock') }}
+          restore-keys: gradle-
+
+      - run: flutter pub get
+
+      - name: Build the release bundle
+        shell: bash
+        run: |
+          set -eo pipefail
+          test ! -f android/key.properties  # the keystore must never reach a runner
+
+          # Two attempts, and the job still fails if both do. A dependency registry answering
+          # 429 is a transient condition a second attempt clears; a build that is actually
+          # broken is broken twice. Both attempts are in the log, so nothing is hidden by the
+          # retry — the point is to stop a rate limit reading as a red release bundle, because
+          # a red that means nothing is how people learn to ignore CI.
+          for attempt in 1 2; do
+            echo "::group::Build attempt ${attempt}"
+            if flutter build appbundle --release 2>&1 | tee -a ../gradle.log; then
+              echo "::endgroup::"
+              exit 0
+            fi
+            echo "::endgroup::"
+            echo "Attempt ${attempt} failed."
+
+            if [ "$attempt" = 1 ]; then
+              sleep 30
+            fi
+          done
+
+          echo "Both attempts failed." >&2
+          exit 1
+
+      - name: The bundle exists, and it is unsigned on purpose
+        shell: bash
+        run: |
+          set -eo pipefail
+          aab=build/app/outputs/bundle/release/app-release.aab
+          test -f "$aab"
+          ls -l "$aab"
+
+          # build.gradle.kts warns when key.properties is absent. If that warning stops
+          # appearing, either the file is being read from somewhere it should not be or the
+          # release variant has quietly gone back to being signed with the debug key.
+          grep -q 'left UNSIGNED' ../gradle.log
+
+          # And the artefact itself: an app bundle signed by jarsigner carries a signature
+          # block under META-INF. There must not be one.
+          if unzip -l "$aab" | grep -Eq 'META-INF/.*\.(RSA|DSA|EC)$'; then
+            echo "::error::app-release.aab is signed — this runner has no key that should sign it"
+            exit 1
+          fi
+          echo "app-release.aab built, unsigned, not uploaded."
+
+  # ─── Secret scanning ────────────────────────────────────────────────────────────────────
+  #
+  # `.gitleaks.toml` has been committed since the security audit and was run by hand exactly
+  # once. A scan that depends on somebody remembering to run it is a scan that reports the
+  # state of the repository on the day they last remembered.
+  secrets:
+    name: Secrets — gitleaks
+    runs-on: ubuntu-latest
+    if: github.event_name != 'schedule'
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # `gitleaks git` walks the history; the default shallow clone would hide every
+          # commit but the last, which is where a leaked credential is most likely to be.
+          fetch-depth: 0
+
+      - name: Scan the history and the working tree
+        # Pinned by tag rather than installed from a release archive so the version is
+        # readable here. Two modes, because they answer different questions: `git` reads the
+        # commits, `dir` reads the files as they stand — including files that are ignored and
+        # so never appear in a commit at all.
+        run: |
+          set -e
+          gitleaks() {
+            docker run --rm -v "$PWD:/repo" -w /repo ghcr.io/gitleaks/gitleaks:v8.30.0 "$@"
+          }
+          gitleaks git --redact -v --config .gitleaks.toml .
+          gitleaks dir --redact -v --config .gitleaks.toml .
+
+      - name: No live environment file is tracked
+        shell: bash
+        # `.gitleaks.toml` exempts `.env` and `.env.prod` from the Laravel app key rule, because
+        # those files are supposed to hold a real key and `gitleaks dir` reads ignored files.
+        # That exemption is by path, so it would also hide one of them if it were ever committed.
+        # This is the other half: the two `*.example` templates are the only environment files
+        # that may be tracked at all, which is a stronger statement than any entropy rule.
+        run: |
+          set -eo pipefail
+          tracked=$(git ls-files | grep -E '(^|/)\.env' | grep -vE '\.env(\.prod)?\.example$' || true)
+          if [ -n "$tracked" ]; then
+            echo "::error::a live environment file is tracked: $tracked"
+            exit 1
+          fi
+          # Not vacuous: the templates themselves must be there, so a `grep` that matched
+          # nothing because the pattern broke is a failure rather than a pass.
+          test "$(git ls-files | grep -cE '\.env(\.prod)?\.example$')" -eq 2
+          echo '    only backend/.env.example and infrastructure/.env.prod.example are tracked'
+
+      - name: The scanner can see a real application key
+        shell: bash
+        # Added because it could not. `APP_KEY=base64:<44 chars>` is the key that protects the
+        # Odoo API key, the session cookie and every encrypted column, and no rule in force
+        # matched it: gitleaks' own `generic-api-key` and this repository's narrowed copy both
+        # capture `[\w.=-]{10,150}`, and base64 of 32 bytes almost always holds a `+` or a `/`.
+        # A real generated key was written into the working tree during the review and
+        # `gitleaks dir` reported "no leaks found".
+        #
+        # So the rule now exists, and this proves it fires rather than merely being present.
+        run: |
+          set -eo pipefail
+          gitleaks() {
+            docker run --rm -v "$PWD:/repo" -w /repo ghcr.io/gitleaks/gitleaks:v8.30.0 "$@"
+          }
+
+          # Inside the working tree, because that is where `gitleaks dir` looks. Never committed.
+          canary="ci-secret-scanner-canary.txt"
+          trap 'rm -f "$canary"' EXIT
+          python3 -c "
+          import base64, os
+          print('APP_KEY=base64:' + base64.b64encode(os.urandom(32)).decode())
+          print('AGE-SECRET-KEY-1' + os.urandom(25).hex().upper())
+          " > "$canary"
+
+          if gitleaks dir --redact -v --config .gitleaks.toml . ; then
+            echo "::error::gitleaks did not report a generated APP_KEY and age identity in the working tree"
+            exit 1
+          fi
+          echo '    the scanner reports a real application key and a backup identity'
+
+  # ─── Published advisories ───────────────────────────────────────────────────────────────
+  #
+  # The only job that also runs on a schedule. A dependency that was clean when it was
+  # committed is not clean forever, and nothing about the commit changes when an advisory is
+  # published against it.
+  dependencies:
+    name: Dependencies — published advisories
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, intl
+          coverage: none
+
+      - name: Audit the PHP lock file
+        shell: bash
+        working-directory: backend
+        # `--locked` is load-bearing. Without it `composer audit` audits the *installed*
+        # packages, and with no vendor/ on a fresh runner that is none of them: it prints
+        # "No packages - skipping audit" and exits 0. A check that passes by examining
+        # nothing is worse than no check, so the skip is treated as a failure.
+        run: |
+          set -eo pipefail
+          composer audit --locked --no-interaction 2>&1 | tee audit.log
+          if grep -q 'skipping audit' audit.log; then
+            echo "::error::composer audited no packages — the result is meaningless"
+            exit 1
+          fi
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Audit the npm lock file
+        working-directory: backend
+        # No `npm ci` first: `npm audit` reads package-lock.json and asks the registry.
+        # `high` and above fails the job; `moderate` and below is reported and read.
+        run: |
+          npm audit --audit-level=high
+          npm audit || true
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.3'
+          channel: stable
+          cache: true
+
+      - name: Audit the Dart lock file
+        shell: bash
+        working-directory: mobile
+        # The third manifest. This platform has three — composer.lock, package-lock.json and
+        # pubspec.lock — and until this step it audited two of them, with nothing anywhere
+        # recording the gap. The handset app is the one a reviewer installs on a real device.
+        #
+        # `dart pub outdated --json` carries pub.dev's own advisory data per package:
+        # `isCurrentAffectedByAdvisory` for a published security advisory against the pinned
+        # version, `isCurrentRetracted` for a version withdrawn by its author, `isDiscontinued`
+        # for a package nobody will fix. The first two fail the job; the third is reported,
+        # because an unmaintained package is a decision to take rather than a build to stop.
+        run: |
+          set -eo pipefail
+          dart pub get
+          dart pub outdated --json > "$RUNNER_TEMP/pub-outdated.json"
+
+          python3 - "$RUNNER_TEMP/pub-outdated.json" <<'PY'
+          import json, sys
+
+          packages = json.load(open(sys.argv[1]))['packages']
+
+          # The same trap `--locked` guards for composer: a report over nothing passes anything.
+          if not packages:
+              print('::error::dart pub outdated listed no packages — the result is meaningless')
+              raise SystemExit(1)
+
+          print(f'    {len(packages)} packages examined')
+
+          fail = False
+          for flag, why, fatal in (
+              ('isCurrentAffectedByAdvisory', 'a published security advisory', True),
+              ('isCurrentRetracted', 'retracted by its author', True),
+              ('isDiscontinued', 'discontinued upstream', False),
+          ):
+              for package in packages:
+                  if not package.get(flag):
+                      continue
+                  current = (package.get('current') or {}).get('version', 'unresolved')
+                  resolvable = (package.get('resolvable') or {}).get('version', 'none')
+                  line = f"{package['package']} {current} — {why}; resolvable: {resolvable}"
+                  if fatal:
+                      print(f'::error::{line}')
+                      fail = True
+                  else:
+                      print(f'::warning::{line}')
+
+          raise SystemExit(1 if fail else 0)
+          PY
+
+          # Prove the parser can fail, so a step that stopped reading the file does not pass as
+          # a clean audit. The same guard the nginx and shellcheck steps carry.
+          echo '{"packages": []}' > "$RUNNER_TEMP/pub-empty.json"
+          if python3 -c "
+          import json,sys
+          raise SystemExit(0 if json.load(open(sys.argv[1]))['packages'] else 1)
+          " "$RUNNER_TEMP/pub-empty.json"; then
+            echo "::error::the vacuity guard did not fire on an empty package list"
+            exit 1
+          fi
+          echo '    an empty report is treated as a failure, not as a pass'
+
+  # ─── The deployment itself ──────────────────────────────────────────────────────────────
+  #
+  # The production image and compose file were never built or started anywhere before a
+  # deployment, so every defect in them was a defect discovered on deployment day. Two of the
+  # findings this job exists to prevent were exactly that: the model gateway's master key in
+  # the environment of php, worker and scheduler, and the compiled dashboard parked in a named
+  # volume that Docker fills only while it is empty — which froze the front end at the first
+  # release deployed.
+  #
+  # This job renders the compose file, asserts what each container receives, builds both
+  # images and looks inside them. It does not start the stack: that needs a host, TLS material
+  # and an Odoo connection, none of which belong in CI.
+  deployment:
+    name: Deployment — image and compose
+    runs-on: ubuntu-latest
+    if: github.event_name != 'schedule'
+
+    # Compose interpolates this into both images' `GIT_SHA` build arg, and the label step
+    # below asserts the image came back carrying it. In production the operator exports it
+    # from `git rev-parse HEAD` — `docs/RUNBOOK.md` §1.
+    env:
+      GIT_SHA: ${{ github.sha }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Render the compose file and check what each container is given
+        shell: bash
+        run: |
+          set -eo pipefail
+
+          # Every variable the example declares, with a placeholder value. The gateway's three
+          # get a distinctive one so the check below catches the key arriving under another
+          # name as well as under its own. Written to the runner's temp directory, which is
+          # outside the build context.
+          envfile="$RUNNER_TEMP/.env.prod"
+          sed -E -e 's/^(LITELLM_[A-Z_]*)=$/\1=ci-gateway-secret/' \
+                 -e 's/^([A-Z][A-Z0-9_]*)=$/\1=ci-placeholder/' \
+                 infrastructure/.env.prod.example > "$envfile"
+          echo "ENVFILE=$envfile" >> "$GITHUB_ENV"
+
+          render="$RUNNER_TEMP/rendered.json"
+          docker compose -f infrastructure/docker-compose.prod.yml --env-file "$envfile" \
+            --profile ai config --format json > "$render"
+
+          fail=0
+
+          echo '1. the gateway credentials reach the gateway and nothing else'
+          # The complement of the two services that are allowed to hold them, not a list of
+          # the ones that exist today. The list form was correct the day it was written and
+          # stopped guarding the moment a service was added: `migrate` was added during this
+          # review and was exempt by default, and so would be any exporter, any sidecar, any
+          # second worker. The invariant this enforces is written as a universal at
+          # infrastructure/docker-compose.prod.yml:195 — "these two services are the only ones
+          # in the file that name LITELLM_MASTER_KEY, LITELLM_SALT_KEY or LITELLM_DB_PASSWORD,
+          # and they must stay the only ones" — so the check has to be a universal too.
+          #
+          # Check 3 below already iterates `.services | to_entries[]`, so this needs no new
+          # idea, only the same one applied to the service it was omitted from.
+          gateway='litellm litellm-db'
+          for allowed in $gateway; do
+            if ! jq -e --arg s "$allowed" '.services | has($s)' "$render" >/dev/null; then
+              echo "::error::$allowed is not in the rendered file; the gateway allowlist cannot be emptied by renaming it"
+              fail=1
+            fi
+          done
+
+          for s in $(jq -r '.services | keys[]' "$render" | grep -vxE 'litellm|litellm-db'); do
+            leaked=$(jq -r --arg s "$s" '.services[$s].environment // {} | to_entries[]
+              | select((.key | startswith("LITELLM")) or ((.value // "") | tostring | contains("ci-gateway-secret")))
+              | .key' "$render" | sort -u | tr '\n' ' ')
+            if [ -n "${leaked// }" ]; then
+              echo "::error::service $s receives gateway credentials: $leaked"
+              fail=1
+            fi
+            # The second way in. `environment` is the only key the check used to read, and a
+            # blanket `env_file: [../.env.prod]` on the anchor is how all three application
+            # services came to hold the master key in the first place. Compose resolves an
+            # env_file into `environment` when it renders, so this is belt and braces — but
+            # the belt is one key name away from being the whole guard again.
+            if jq -e --arg s "$s" '.services[$s] | has("env_file")' "$render" >/dev/null; then
+              echo "::error::service $s declares env_file; it must name the variables it needs"
+              fail=1
+            fi
+          done
+          # A complement that matched nothing would walk the loop zero times and pass.
+          checked=$(jq -r '.services | keys[]' "$render" | grep -cvxE 'litellm|litellm-db')
+          if [ "$checked" -lt 5 ]; then
+            echo "::error::only $checked non-gateway services were examined; the filter is wrong"
+            fail=1
+          fi
+          echo "   $checked non-gateway services examined"
+
+          echo '2. every variable the example declares is handed to the application'
+          for v in $(grep -oE '^[A-Z][A-Z0-9_]*=' infrastructure/.env.prod.example | sed 's/=$//'); do
+            case "$v" in LITELLM_*) continue ;; esac
+            for s in php worker scheduler; do
+              if ! jq -e --arg s "$s" --arg v "$v" '.services[$s].environment | has($v)' "$render" >/dev/null; then
+                echo "::error::$v is in infrastructure/.env.prod.example but $s does not receive it"
+                fail=1
+              fi
+            done
+          done
+
+          echo '3. no release parks its assets in a named volume'
+          mounted=$(jq -r '.services | to_entries[] | select(.value.volumes != null) | . as $e
+            | .value.volumes[] | select(.target == "/var/www/html/public") | $e.key' "$render" | tr '\n' ' ')
+          if [ -n "${mounted// }" ]; then
+            echo "::error::$mounted mount a volume over public/; Docker fills a named volume from the image only while it is empty, so later releases would serve the first release's front end"
+            fail=1
+          fi
+
+          echo '4. the image tag names this release, not one that overwrites the last'
+          for s in php nginx; do
+            tag=$(jq -r --arg s "$s" '.services[$s].image' "$render")
+            case "$tag" in
+              *:latest|*:) echo "::error::$s is tagged '$tag'; an overwritten tag is one you cannot roll back to"; fail=1 ;;
+              *) echo "   $s -> $tag" ;;
+            esac
+          done
+
+          echo '5. nothing that reads the schema starts before the migration has finished'
+          # All three roles used to inherit one `depends_on` naming Postgres and Redis only, with
+          # the migration inside the php container's entrypoint — which `worker` and `scheduler`
+          # had no way to wait for. Horizon takes a job within a second of starting, so a release
+          # that added a column had two containers reading the old schema.
+          migration=$(jq -r '.services | to_entries[]
+            | select((.value.command // [] | join(" ")) | test("artisan migrate"))
+            | .key' "$render" | sort -u | tr '\n' ' ')
+          if [ -z "${migration// }" ]; then
+            echo "::error::no service runs the migration; it cannot be depended on"
+            fail=1
+          else
+            echo "   migration service: $migration"
+            for s in php worker scheduler; do
+              got=$(jq -r --arg s "$s" --arg m "${migration// }" \
+                '.services[$s].depends_on[$m].condition // "none"' "$render")
+              if [ "$got" != "service_completed_successfully" ]; then
+                echo "::error::$s does not wait for $migration to finish (condition: $got)"
+                fail=1
+              else
+                echo "   $s waits for $migration"
+              fi
+            done
+            # And the job has to be allowed to exit, or the condition is never satisfied.
+            policy=$(jq -r --arg m "${migration// }" '.services[$m].restart // "unset"' "$render")
+            if [ "$policy" != "no" ]; then
+              echo "::error::$migration has restart policy '$policy'; a one-shot job must be 'no' or it restarts forever and never completes"
+              fail=1
+            fi
+          fi
+
+          echo '6. no container can fill the disk with its own log'
+          # Docker's json-file default is unbounded. Two services were capped and six were
+          # not — and the two capped ones sit behind `profiles: [ai]`, so an ordinary `up -d`
+          # started none of them. The reachable path is a boot loop writing a trace at full
+          # rate into a file nothing truncates, on the single-disk VPS §1 specifies.
+          uncapped=$(jq -r '.services | to_entries[]
+            | select((.value.logging.options["max-size"] // "") == "")
+            | .key' "$render" | sort | tr '\n' ' ')
+          if [ -n "${uncapped// }" ]; then
+            echo "::error::these services have no logging.options.max-size: $uncapped"
+            fail=1
+          else
+            echo "   every service caps its own log"
+          fi
+
+          echo '7. every long-running container reports on itself'
+          # php, worker and scheduler declared no healthcheck at all, so the two containers
+          # doing the work said nothing about themselves and `restart: unless-stopped` — which
+          # acts on exit, not on unhealthy — was the whole of the supervision.
+          #
+          # `migrate` is exempt and must be: it is a one-shot job that is meant to exit, and
+          # what depends on it is `service_completed_successfully`, which check 5 above holds.
+          unwatched=$(jq -r '.services | to_entries[]
+            | select(.key != "migrate")
+            | select((.value.healthcheck // {}) | has("test") | not)
+            | .key' "$render" | sort | tr '\n' ' ')
+          if [ -n "${unwatched// }" ]; then
+            echo "::error::these long-running services declare no healthcheck: $unwatched"
+            fail=1
+          else
+            echo "   every long-running service declares a healthcheck"
+          fi
+
+          exit "$fail"
+
+      - name: Every variable the production template declares is one something reads
+        shell: bash
+        # The other direction from `ConfigKeyExistsTest`, which checks that every key the code
+        # READS is defined. A variable that is DEFINED and never read is invisible to it, and one
+        # of them mattered: `infrastructure/.env.prod.example` declared `PREMIER_BUSINESS_TIMEZONE`
+        # and this compose file passed it into the application container, while `config/premier.php`
+        # reads `env('APP_BUSINESS_TIMEZONE')`. The variable arrived and nothing read it, so every
+        # production deployment ran on the default and an owner who set it watched it be ignored.
+        #
+        # A name counts as read when the application calls `env('NAME')` for it, when `config/`
+        # mentions it, or when the compose file wires it somewhere other than the application
+        # container — `POSTGRES_*` and the gateway's own variables are read by those images.
+        run: |
+          set -eo pipefail
+          missing=()
+
+          for v in $(grep -oE '^[A-Z][A-Z0-9_]*=' infrastructure/.env.prod.example | sed 's/=$//'); do
+            if grep -rqE "env\(['\"]${v}['\"]" backend/config backend/app backend/routes; then
+              continue
+            fi
+            # Read by one of the service images rather than by the application.
+            case "$v" in
+              POSTGRES_*|REDIS_PASSWORD|LITELLM_*|APP_VERSION|COMPOSE_*) continue ;;
+            esac
+            if grep -qE "^\s+${v}:" infrastructure/docker-compose.prod.yml \
+               && ! grep -qE "^\s+${v}: \\$\{${v}" infrastructure/docker-compose.prod.yml; then
+              continue
+            fi
+            missing+=("$v")
+          done
+
+          # Not vacuous: the template must declare variables at all.
+          test "$(grep -cE '^[A-Z][A-Z0-9_]*=' infrastructure/.env.prod.example)" -gt 10
+
+          if [ "${#missing[@]}" -gt 0 ]; then
+            printf '::error::%s is declared in infrastructure/.env.prod.example and read by nothing\n' "${missing[@]}"
+            exit 1
+          fi
+          echo '    every declared variable is read by the application or by a service image'
+
+      - name: The nginx configuration parses
+        shell: bash
+        run: |
+          set -eo pipefail
+          # Never built into an image and so never parsed by anything until now: a typo here
+          # takes the whole site down at `docker compose up`, after the migration has run. The
+          # certificate is generated here for the same name the configuration expects to find a
+          # file at, because nginx reads it at parse time.
+          tls="$RUNNER_TEMP/tls"
+          mkdir -p "$tls"
+          openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj '/CN=ci.invalid' \
+            -keyout "$tls/privkey.pem" -out "$tls/fullchain.pem" 2>/dev/null
+          test -s "$tls/fullchain.pem"
+
+          # `fastcgi_pass php:9000` is resolved at parse time, and in a bare container there is
+          # no `php` host — nginx fails with "host not found in upstream" before it has said
+          # anything about the configuration. Pointing the name at loopback lets the resolution
+          # succeed so the rest of the file is actually parsed; nothing is connected to, because
+          # `nginx -t` tests and exits.
+          docker run --rm --add-host php:127.0.0.1 \
+            -v "$PWD/infrastructure/nginx/premier.conf:/etc/nginx/conf.d/default.conf:ro" \
+            -v "$tls:/etc/nginx/tls:ro" \
+            nginx:1.27-alpine nginx -t
+
+          # And prove the check can fail, so a step that silently stopped parsing anything does
+          # not pass as a clean configuration.
+          cp infrastructure/nginx/premier.conf "$RUNNER_TEMP/broken.conf"
+          printf '\nthis_is_not_a_directive;\n' >> "$RUNNER_TEMP/broken.conf"
+          if docker run --rm --add-host php:127.0.0.1 \
+               -v "$RUNNER_TEMP/broken.conf:/etc/nginx/conf.d/default.conf:ro" \
+               -v "$tls:/etc/nginx/tls:ro" \
+               nginx:1.27-alpine nginx -t 2>/dev/null; then
+            echo "::error::nginx -t accepted a configuration with a bogus directive; this step proves nothing"
+            exit 1
+          fi
+          echo '    nginx -t rejects a broken configuration, so it is checking something'
+
+      - name: The shell scripts pass shellcheck
+        shell: bash
+        run: |
+          set -eo pipefail
+          sudo apt-get update -qq && sudo apt-get install -y -qq shellcheck
+          mapfile -t scripts < <(find scripts infrastructure -name '*.sh' -type f | sort)
+          # A list that matched nothing would walk the loop zero times and pass.
+          test "${#scripts[@]}" -gt 0
+          printf '    %s\n' "${scripts[@]}"
+          # LC_ALL: two of these scripts print non-ASCII characters, and shellcheck aborts with
+          # `commitBuffer: invalid argument` on a C locale rather than reporting anything.
+          # --source-path=SCRIPTDIR: backup.sh and restore.sh source `_db.sh` through a computed
+          # path, so shellcheck cannot find it without being told where to look, and every
+          # variable the library defines reads as unassigned.
+          # SC1091: the sourced file is followed, not skipped, so "not specified as input" is noise.
+          LC_ALL=C.UTF-8 shellcheck --source-path=SCRIPTDIR --external-sources \
+            --exclude=SC1091 "${scripts[@]}"
+
+          # Prove it can fail, the way the nginx step above does.
+          printf '#!/usr/bin/env bash\nrm -rf $1/\n' > "$RUNNER_TEMP/bad.sh"
+          if LC_ALL=C.UTF-8 shellcheck "$RUNNER_TEMP/bad.sh" >/dev/null 2>&1; then
+            echo "::error::shellcheck accepted an unquoted rm -rf; this step proves nothing"
+            exit 1
+          fi
+          echo '    shellcheck rejects an unquoted expansion, so it is checking something'
+
+      - name: Build the production images
+        run: |
+          docker compose -f infrastructure/docker-compose.prod.yml --env-file "$ENVFILE" \
+            build php nginx
+
+      - name: What the image carries, and what it must not
+        shell: bash
+        run: |
+          set -eo pipefail
+          v=$(grep '^APP_VERSION=' "$ENVFILE" | cut -d= -f2-)
+          app="premier-dashboard:$v"
+          web="premier-dashboard-web:$v"
+
+          in_app() { docker run --rm --entrypoint sh "$app" -c "$1"; }
+
+          # Before looking inside an image, establish that there is one to look inside. Every
+          # check below reads the exit status of a `docker run`, and a `docker run` that never
+          # started — no such image, daemon gone — is indistinguishable to an `if` from one
+          # that ran and found the file absent. Without this the step reports "absent:" five
+          # times over an image that was never built and passes having examined nothing. That
+          # is the same trap the `dependencies` job spends its `--locked` flag on, and this
+          # step walked into it: the failure was found by running the step against a build
+          # that had failed, and watching it congratulate itself.
+          for i in "$app" "$web"; do
+            if ! docker image inspect "$i" >/dev/null 2>&1; then
+              echo "::error::$i does not exist — the build step did not produce it"
+              exit 1
+            fi
+          done
+
+          echo '--- what must not be there ---'
+          # /.dockerignore is the only thing keeping these out, and it is one line away from
+          # not doing so. The development .env is the sharp one: it carries an APP_KEY, a
+          # database password and the Odoo settings of whichever machine built the image.
+          for p in .env .env.example node_modules tests phpunit.xml; do
+            # Three outcomes, not two. `test -e` answers 0 present and 1 absent; `docker run`
+            # answers 125/126/127 when the container could not be started or the shell could
+            # not exec. Only 1 is a pass.
+            in_app "test -e /var/www/html/$p" && rc=0 || rc=$?
+            case "$rc" in
+              0) echo "::error::the image contains $p"; exit 1 ;;
+              1) echo "    absent: $p" ;;
+              *) echo "::error::could not inspect the image for $p (docker exited $rc)"; exit 1 ;;
+            esac
+          done
+          if in_app 'env | grep -qi litellm'; then
+            echo "::error::a gateway variable is baked into the image"; exit 1
+          fi
+          echo '    absent: any LITELLM_* variable'
+
+          echo '--- what must be there ---'
+          for p in public/index.php public/build/manifest.json vendor/autoload.php \
+                   storage/framework/views bootstrap/cache; do
+            in_app "test -e /var/www/html/$p"
+            echo "    present: $p"
+          done
+          # LegalController reads the privacy policy from base_path('../docs/legal'), which is
+          # /var/www/docs/legal in the image. The route is unauthenticated and the app stores'
+          # reviewers open it, and no test in the repository notices its absence because the
+          # directory is simply there when the suite runs.
+          in_app 'test -f /var/www/docs/legal/privacy.ar.md'
+          in_app 'test -f /var/www/docs/legal/privacy.en.md'
+          echo '    present: docs/legal/privacy.{ar,en}.md'
+
+          echo '--- the PDF export has a browser to render with ---'
+          # No documented deployment installed one, and no deployment document said which
+          # package to add, so `ReportWriter::findBrowser()` returned null on every
+          # by-the-book install and all five export surfaces answered 503 `pdf_unavailable`
+          # for the life of it. The runtime stage installs `chromium` now; this is what stops
+          # that line being dropped for image size in six months without anyone noticing that
+          # PDF export went with it.
+          #
+          # /usr/bin/chromium is the first path findBrowser() tries. Asserted by path and not
+          # only by `command -v`, because the resolution order is what the application uses.
+          in_app 'test -x /usr/bin/chromium'
+          echo '    present: /usr/bin/chromium'
+
+          # And it has to start, not merely exist. `runnable()` probes exactly this before it
+          # trusts a candidate: a path that is there and cannot exec — a dangling symlink into
+          # a browser bundle — is how the export once answered 500 instead of 503.
+          in_app 'chromium --version'
+
+          # One real render, because --version proves the binary and not the libraries a page
+          # needs. --no-sandbox here only: the runner's kernel forbids unprivileged user
+          # namespaces, which is the condition ReportWriter's own fallback exists for.
+          # HOME and --user-data-dir are both named on purpose: the image runs as www-data, and
+          # a Chromium that cannot write a profile exits before it has drawn anything. This is
+          # the same directory `ReportWriter::render()` passes, for the same reason.
+          in_app 'HOME=/tmp chromium --headless --no-sandbox --disable-gpu --disable-dev-shm-usage \
+                    --user-data-dir=/tmp/premier-chromium --dump-dom about:blank > /dev/null'
+          echo '    chromium renders a page'
+
+          # Arabic is half the product. Chromium draws with the machine's fontconfig fonts and
+          # php:8.3-fpm-alpine ships none, so without these an Arabic report renders as a page
+          # of empty boxes — which is worse than no PDF, because it looks like a file.
+          in_app 'fc-list | grep -qi arabic'
+          echo '    present: an Arabic-capable font'
+
+          echo '--- both images name the commit they were built from ---'
+          # The rollback procedure addresses a release by APP_VERSION and its fallback says to
+          # rebuild it "from the tag it was built from". Before this there was no mapping from
+          # either to a commit anywhere in the tree, the images or the compose file.
+          for i in "$app" "$web"; do
+            rev=$(docker image inspect -f '{{ index .Config.Labels "org.opencontainers.image.revision" }}' "$i")
+            ver=$(docker image inspect -f '{{ index .Config.Labels "org.opencontainers.image.version" }}' "$i")
+            if [ -z "$rev" ]; then
+              echo "::error::$i carries no org.opencontainers.image.revision; an image that cannot name its commit cannot be rebuilt from one"
+              exit 1
+            fi
+            if [ "$rev" != "$GIT_SHA" ]; then
+              echo "::error::$i says revision $rev; this build is $GIT_SHA"
+              exit 1
+            fi
+            if [ -z "$ver" ]; then
+              echo "::error::$i carries no org.opencontainers.image.version"
+              exit 1
+            fi
+            echo "    $i -> $ver @ $rev"
+          done
+
+          echo '--- nginx serves this build, not an older one ---'
+          # The two images are built from the same commit in the same `docker compose build`,
+          # so the asset manifest nginx serves has to be byte-identical to the one the
+          # application generated its URLs from. If it is not, a deployment has shipped a
+          # front end and an API that disagree.
+          a=$(in_app 'sha256sum /var/www/html/public/build/manifest.json' | cut -d' ' -f1)
+          b=$(docker run --rm --entrypoint sh "$web" -c 'sha256sum /var/www/html/public/build/manifest.json' | cut -d' ' -f1)
+          echo "    application: $a"
+          echo "    nginx:       $b"
+          test "$a" = "$b"

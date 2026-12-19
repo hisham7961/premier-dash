@@ -1,0 +1,494 @@
+<script setup>
+/*
+ * What-if Analysis — V3 §36.
+ *
+ * Every figure on this screen is an estimate and every figure says so. The engine returns each
+ * simulated amount with `state: 'estimated'` and a `basis` sentence naming what was supposed, and
+ * this page prints that sentence rather than summarising it — the whole value of a simulator is
+ * that the reader can see which part was measured and which part was assumed.
+ *
+ * Two of the engine's refusals are deliberately visible rather than hidden:
+ *
+ *   - A **price change needs a volume assumption beside it.** The module will not suppose that
+ *     customers buy the same amount at a different price. The form therefore adds a 0% volume
+ *     row by itself when a price lever is chosen, and says that it did.
+ *   - A **lever that is declared but not modelled** is listed with the reason it cannot be
+ *     simulated. Leaving it out of the list would read as "there is no such lever"; greying it
+ *     out without the reason reads as a broken setting.
+ */
+import { computed, onMounted, ref, watch } from 'vue';
+import PageBody from '../components/PageBody.vue';
+import PageHeader from '../components/PageHeader.vue';
+import MoneyText from '../components/MoneyText.vue';
+import StateBlock from '../components/StateBlock.vue';
+import StatusChip from '../components/StatusChip.vue';
+import DateFilterSheet from '../components/DateFilterSheet.vue';
+import UiButton from '../components/UiButton.vue';
+import UiCard from '../components/UiCard.vue';
+import { whatIf as api } from '../api/endpoints.js';
+import { useResource } from '../composables/useResource.js';
+import { useFilterStore } from '../stores/filters.js';
+import { useI18n } from '../i18n/index.js';
+
+const { t, locale } = useI18n();
+const filters = useFilterStore();
+
+const filterOpen = ref(false);
+const chosen = ref([]);
+const running = ref(false);
+const result = ref(null);
+const refusal = ref(null);
+
+const levers = useResource((signal) => api.levers(signal));
+
+const all = computed(() => levers.data.value?.data ?? []);
+const modelled = computed(() => all.value.filter((lever) => lever.modelled));
+const notModelled = computed(() => all.value.filter((lever) => !lever.modelled));
+const limit = computed(() => levers.data.value?.meta?.limit_percent ?? 500);
+const needsVolume = computed(() => levers.data.value?.meta?.requires_volume ?? []);
+
+function name(lever) {
+    return locale.value === 'ar' ? (lever.ar ?? lever.en) : lever.en;
+}
+
+function why(lever) {
+    return locale.value === 'ar' ? (lever.reason_ar ?? lever.reason) : lever.reason;
+}
+
+/** The sentence the engine attached to a simulated figure, in the reader's language. */
+/*
+ * What a figure says when it refuses.
+ *
+ * A present figure carries a `basis` — the same sentence on every simulated line, printed once
+ * below the table. A refused one carries `detail`, which is particular to that line and is the
+ * only thing standing where its number would have been, so it is printed beside the line it
+ * belongs to.
+ */
+function said(figure) {
+    if (!figure || figure.state !== 'unavailable') return null;
+    return locale.value === 'ar' ? (figure.detail_ar ?? figure.detail) : figure.detail;
+}
+
+const VOLUME = 'sales_volume';
+
+/*
+ * Adding a price lever adds a volume row at zero, because the engine refuses the pair otherwise
+ * and a refusal the reader did not cause is worse than a default they can see and change.
+ */
+function add(key) {
+    if (chosen.value.some((row) => row.lever === key)) return;
+
+    chosen.value.push({ lever: key, change_percent: 0 });
+
+    if (needsVolume.value.includes(key) && !chosen.value.some((row) => row.lever === VOLUME)) {
+        chosen.value.push({ lever: VOLUME, change_percent: 0, added: true });
+    }
+}
+
+function drop(index) {
+    chosen.value.splice(index, 1);
+}
+
+const LINES = ['revenue', 'cost_of_sales', 'gross_profit', 'gross_margin_percent', 'operating_expenses', 'net_profit'];
+
+async function run() {
+    if (!chosen.value.length) return;
+
+    running.value = true;
+    refusal.value = null;
+
+    try {
+        const payload = await api.run({
+            assumptions: chosen.value.map((row) => ({ lever: row.lever, change_percent: Number(row.change_percent) })),
+            ...filters.query,
+            currency: filters.currency ?? undefined,
+        });
+        result.value = payload;
+    } catch (cause) {
+        result.value = null;
+        refusal.value = cause?.body?.message ?? cause?.message ?? t('whatIf.failed');
+    } finally {
+        running.value = false;
+    }
+}
+
+const simulated = computed(() => result.value?.data ?? null);
+
+const rows = computed(() => {
+    const data = simulated.value;
+    if (!data) return [];
+
+    return LINES.map((key) => ({
+        key,
+        label: t(`whatIf.line.${key}`),
+        baseline: data.baseline?.[key] ?? null,
+        scenario: data.scenario?.[key] ?? null,
+        impact: data.impact?.[key] ?? null,
+        percent: key === 'gross_margin_percent',
+    })).filter((row) => row.baseline || row.scenario);
+});
+
+/** The change as a plain number, or null where the engine would not state one. */
+function changeOf(row) {
+    const metric = row.impact?.change;
+    return metric && metric.state !== 'unavailable' ? metric.value : null;
+}
+
+function percentOf(row) {
+    const metric = row.impact?.change_percent;
+    return metric && metric.state !== 'unavailable' ? metric.value : null;
+}
+
+function direction(row) {
+    const value = changeOf(row);
+    return value === null ? 0 : Math.sign(Number(value));
+}
+
+/** The one sentence every simulated figure carries, taken from the first that carries it. */
+const simulationBasis = computed(() => {
+    for (const row of rows.value) {
+        const sentence = locale.value === 'ar'
+            ? (row.scenario?.basis_ar ?? row.scenario?.basis)
+            : row.scenario?.basis;
+        if (sentence) return sentence;
+    }
+    return null;
+});
+
+/** The lines the engine would not simulate, each with its own reason. */
+const refused = computed(() => rows.value.filter((row) => said(row.scenario)));
+
+onMounted(() => levers.load());
+watch(() => filters.analyticsQuery, () => simulated.value && run(), { deep: true });
+</script>
+
+<template>
+    <PageBody>
+        <PageHeader
+            :title="t('whatIf.title')"
+            :subtitle="t('whatIf.subtitle')"
+            show-range
+            @open-filters="filterOpen = true"
+        />
+
+        <StateBlock v-if="levers.state.value !== 'ready'" :state="levers.state.value" :rows="3" @retry="levers.load()" />
+
+        <template v-else>
+            <UiCard :title="t('whatIf.leversTitle')" :subtitle="t('whatIf.leversSubtitle', { limit })" padded>
+                <div class="levers">
+                    <UiButton
+                        v-for="lever in modelled"
+                        :key="lever.lever"
+                        variant="ghost"
+                        size="sm"
+                        :disabled="chosen.some((row) => row.lever === lever.lever)"
+                        @click="add(lever.lever)"
+                    >
+                        {{ name(lever) }}
+                    </UiButton>
+                </div>
+
+                <ul v-if="chosen.length" class="chosen">
+                    <li v-for="(row, index) in chosen" :key="row.lever" class="chosen__row">
+                        <span class="chosen__name">
+                            {{ name(all.find((lever) => lever.lever === row.lever) ?? { en: row.lever, ar: row.lever }) }}
+                            <StatusChip v-if="row.added" tone="info" :label="t('whatIf.addedForYou')" />
+                        </span>
+                        <span class="chosen__input">
+                            <input
+                                v-model.number="row.change_percent"
+                                type="number"
+                                :min="-100"
+                                :max="limit"
+                                step="0.5"
+                                class="chosen__field"
+                                :aria-label="t('whatIf.changePercent')"
+                            >
+                            <span aria-hidden="true">%</span>
+                        </span>
+                        <UiButton variant="ghost" size="sm" @click="drop(index)">{{ t('whatIf.remove') }}</UiButton>
+                    </li>
+                </ul>
+
+                <p v-if="needsVolume.length" class="definition">
+                    {{ locale === 'ar'
+                        ? levers.data.value?.meta?.requires_volume_because_ar
+                        : levers.data.value?.meta?.requires_volume_because }}
+                </p>
+
+                <div class="actions">
+                    <UiButton :disabled="!chosen.length || running" @click="run">
+                        {{ running ? t('whatIf.running') : t('whatIf.run') }}
+                    </UiButton>
+                </div>
+            </UiCard>
+
+            <!-- Levers the brief names and this installation cannot simulate, each with its
+                 reason. Omitting them would read as "there is no such lever". -->
+            <UiCard v-if="notModelled.length" :title="t('whatIf.notModelledTitle')" padded>
+                <ul class="plain">
+                    <li v-for="lever in notModelled" :key="lever.lever">
+                        <strong>{{ name(lever) }}</strong>
+                        <span class="definition">{{ why(lever) ?? t('whatIf.notModelledUnknown') }}</span>
+                    </li>
+                </ul>
+            </UiCard>
+
+            <UiCard v-if="refusal" padded>
+                <p class="refusal">{{ refusal }}</p>
+            </UiCard>
+
+            <template v-if="simulated">
+                <UiCard :title="t('whatIf.resultTitle')" padded>
+                    <StatusChip tone="warning" :label="t('whatIf.estimated')" />
+
+                    <table class="result">
+                        <thead>
+                            <tr>
+                                <th scope="col">{{ t('whatIf.column.line') }}</th>
+                                <th scope="col">{{ t('whatIf.column.baseline') }}</th>
+                                <th scope="col">{{ t('whatIf.column.scenario') }}</th>
+                                <th scope="col">{{ t('whatIf.column.change') }}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr v-for="row in rows" :key="row.key">
+                                <th scope="row">{{ row.label }}</th>
+                                <td>
+                                    <span v-if="row.percent" dir="ltr">{{ row.baseline?.value ?? '—' }}%</span>
+                                    <MoneyText v-else :metric="row.baseline" />
+                                </td>
+                                <td>
+                                    <span v-if="row.percent" dir="ltr">{{ row.scenario?.value ?? '—' }}%</span>
+                                    <MoneyText v-else :metric="row.scenario" />
+                                </td>
+                                <!-- `change` and `change_percent` are metric envelopes, not
+                                     numbers: a figure the engine refused carries a reason in
+                                     place of a value, and reading `.value` off them is what
+                                     keeps a refusal from being printed as an object. -->
+                                <td dir="ltr" :class="{ up: direction(row) > 0, down: direction(row) < 0 }">
+                                    <template v-if="changeOf(row) !== null">
+                                        <span aria-hidden="true">{{ direction(row) > 0 ? '▲' : direction(row) < 0 ? '▼' : '•' }}</span>
+                                        <MoneyText v-if="!row.percent" :metric="row.impact.change" signed />
+                                        <!-- A margin moves in percentage points, not per cent:
+                                             a bare 0.33 under a column of money reads as money,
+                                             and "0.33%" would be a different claim again. -->
+                                        <span v-else>{{ t('whatIf.points', { n: changeOf(row) }) }}</span>
+                                        <span v-if="percentOf(row) !== null" class="change__percent">
+                                            {{ percentOf(row) }}%
+                                        </span>
+                                    </template>
+                                    <span v-else>—</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <!-- Every simulated line carries the same sentence, so it is printed once
+                         rather than six times under one table. -->
+                    <p v-if="simulationBasis" class="definition">{{ simulationBasis }}</p>
+                    <p v-for="row in refused" :key="`said-${row.key}`" class="definition">
+                        {{ row.label }} — {{ said(row.scenario) }}
+                    </p>
+                </UiCard>
+
+                <UiCard v-if="simulated.cash_flow_impact" :title="t('whatIf.cashTitle')" padded>
+                    <p class="opening"><MoneyText :metric="simulated.cash_flow_impact.eventual_cash_change" signed /></p>
+                    <StatusChip
+                        :tone="simulated.cash_flow_impact.is_dated ? 'info' : 'warning'"
+                        :label="simulated.cash_flow_impact.is_dated ? t('whatIf.dated') : t('whatIf.undated')"
+                    />
+                    <p class="definition">
+                        {{ locale === 'ar' ? simulated.cash_flow_impact.why_ar : simulated.cash_flow_impact.why }}
+                    </p>
+                </UiCard>
+
+                <UiCard v-if="simulated.break_even" :title="t('whatIf.breakEvenTitle')" padded>
+                    <dl class="pairs">
+                        <div class="pairs__pair">
+                            <dt>{{ t('whatIf.breakEvenRevenue') }}</dt>
+                            <dd><MoneyText :metric="simulated.break_even.revenue" /></dd>
+                        </div>
+                        <div class="pairs__pair">
+                            <dt>{{ t('whatIf.breakEvenDistance') }}</dt>
+                            <dd><MoneyText :metric="simulated.break_even.distance" signed /></dd>
+                        </div>
+                    </dl>
+                    <p class="definition">
+                        {{ locale === 'ar' ? simulated.break_even.assumes_ar : simulated.break_even.assumes }}
+                    </p>
+                </UiCard>
+            </template>
+        </template>
+
+        <DateFilterSheet :open="filterOpen" @close="filterOpen = false" />
+    </PageBody>
+</template>
+
+<style scoped>
+/* A lever is pressable, so it looks pressable: a ghost button in a row of ghost buttons reads
+   as a line of prose until someone hovers it. */
+.change__percent {
+    color: var(--text-muted);
+    font-size: 0.8125rem;
+    margin-inline-start: 0.25rem;
+}
+
+.levers > :deep(button) {
+    border: 1px solid var(--border);
+    border-radius: 999px;
+}
+
+.levers > :deep(button:disabled) {
+    background: var(--brand-100);
+    border-color: transparent;
+    color: var(--brand-800);
+}
+
+.levers {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+}
+
+.chosen {
+    list-style: none;
+    margin: 1rem 0 0;
+    padding: 0;
+    display: grid;
+    gap: 0.5rem;
+}
+
+.chosen__row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    padding-block: 0.375rem;
+    border-block-start: 1px solid var(--border);
+}
+
+.chosen__name {
+    flex: 1 1 10rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 500;
+}
+
+.chosen__input {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    color: var(--text-muted);
+}
+
+.chosen__field {
+    inline-size: 5.5rem;
+    padding: 0.25rem 0.5rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+}
+
+.actions {
+    margin-block-start: 1rem;
+}
+
+.definition {
+    margin: 0.5rem 0 0;
+    font-size: 0.8125rem;
+    line-height: 1.7;
+    color: var(--text-muted);
+}
+
+.definition:empty {
+    display: none;
+}
+
+.refusal {
+    margin: 0;
+    font-size: 0.875rem;
+    line-height: 1.7;
+    color: var(--danger-text);
+}
+
+/* A lever's name and its reason are two things. The separator is CSS, not markup, so a screen
+   reader does not read an em dash as part of the lever's name. */
+.plain li strong::after {
+    content: ' — ';
+    font-weight: 400;
+    color: var(--text-subtle);
+}
+
+.plain {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.625rem;
+}
+
+.result {
+    width: 100%;
+    border-collapse: collapse;
+    margin-block-start: 0.75rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.result th,
+.result td {
+    padding: 0.5rem 0;
+    text-align: end;
+}
+
+.result thead th {
+    border-block-end: 1px solid var(--border);
+    color: var(--text-muted);
+    font-weight: 500;
+    font-size: 0.8125rem;
+}
+
+.result tbody th {
+    text-align: start;
+    font-weight: 500;
+    color: var(--text-muted);
+}
+
+.up {
+    color: var(--positive-text);
+}
+
+.down {
+    color: var(--danger-text);
+}
+
+.opening {
+    margin: 0 0 0.5rem;
+    font-size: 1.5rem;
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+}
+
+.pairs {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+    gap: 0.75rem 1.5rem;
+    margin: 0;
+}
+
+.pairs__pair dt {
+    font-size: 0.8125rem;
+    color: var(--text-muted);
+}
+
+.pairs__pair dd {
+    margin: 0.125rem 0 0;
+    font-size: 1.125rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+</style>

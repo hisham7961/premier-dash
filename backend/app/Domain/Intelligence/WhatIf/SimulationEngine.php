@@ -1,0 +1,588 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Intelligence\WhatIf;
+
+use App\Domain\Analytics\Kpi\FinanceMetrics;
+use App\Domain\Analytics\Kpi\MetricContext;
+use App\Domain\Analytics\Support\Metric;
+use App\Domain\Analytics\Support\Unavailable;
+use Brick\Math\BigDecimal;
+use Brick\Math\RoundingMode;
+
+/**
+ * V3 §36: what the period would have looked like under different suppositions.
+ *
+ * ## The baseline is not a second opinion
+ *
+ * Every simulation starts from {@see FinanceMetrics} — the same six figures the finance screen
+ * shows, read through the same permission guards against the same ledger. Nothing here recomputes
+ * revenue its own way. An owner who opens the simulator and sees a baseline that disagrees with the
+ * dashboard has learnt only that one of the two is wrong, and will not trust either again.
+ *
+ * It follows that every hole propagates. A reader without `finance.view_profit` gets a baseline
+ * whose profit is withheld, and so the simulated profit is withheld too, with the same reason.
+ * Where no cost of sales is posted, cost is `no_cost_basis` in both columns. The simulator cannot
+ * see further than the dashboard can, and stands in no zeros to fill the gap.
+ *
+ * ## The arithmetic
+ *
+ *   revenue′ = revenue × price × discount × volume
+ *   cost′    = cost    × volume × purchase_cost
+ *   gross′   = revenue′ − cost′
+ *   margin′  = gross′ ÷ revenue′ × 100
+ *   opex′    = opex × operating_expenses
+ *   net′     = gross′ − opex′
+ *
+ * Volume multiplies both sides because selling a tenth more means buying a tenth more; a price
+ * change multiplies revenue alone. That is the whole model, and it is deliberately the whole model:
+ * §36 asks for *deterministic calculation services*, and every step above is exact decimal
+ * arithmetic that two readers asking the same question will always be answered identically.
+ *
+ * What the model therefore does not know: that a tenth more volume may need a bigger warehouse,
+ * that a price rise may cost customers, that some of what sits in operating expenses is rent and
+ * some is commission that moves with sales. §36's answer to the second of those is the rule in
+ * {@see SimulationEngine::REQUIRES_VOLUME} — a price assumption must say what it supposes about
+ * volume. The first and third are stated in the warnings, because a limit an owner can read is
+ * worth more than a sophistication they cannot check.
+ */
+final class SimulationEngine
+{
+    /** Every simulated figure carries this, and the clients badge an estimated metric. */
+    public const BASIS = 'Simulated: this period\'s measured figures with the stated assumptions applied. Not an accounting figure, and not a forecast of a future period.';
+
+    public const BASIS_AR = 'محاكاة: أرقام هذه المدة المقاسة بعد تطبيق الافتراضات المذكورة. ليست رقماً محاسبياً ولا توقّعاً لمدة قادمة.';
+
+    /**
+     * Levers that may not be supposed without supposing something about volume.
+     *
+     * §36: *"Do not assume sales volume remains unchanged unless explicitly selected."* A price rise
+     * and a deeper discount are both changes to what a customer is asked to pay, and the one thing
+     * everybody knows about that is that it moves how much they buy. So the server refuses a price
+     * or discount assumption that arrives on its own, and the refusal says what to send instead:
+     * `sales_volume` at nought is a perfectly good answer, and it is now a stated one.
+     *
+     * A purchase cost or expense assumption is not on this list. What the business pays its
+     * suppliers is not visible to its customers, so holding volume there supposes nothing.
+     */
+    public const REQUIRES_VOLUME = [Lever::SELLING_PRICE, Lever::DISCOUNT];
+
+    public function __construct(private readonly FinanceMetrics $finance) {}
+
+    /**
+     * @param  array<int, Assumption>  $assumptions
+     * @return array<string, mixed>
+     */
+    public function run(MetricContext $context, array $assumptions): array
+    {
+        $assumptions = array_values($assumptions);
+
+        $baseline = $this->baseline($context);
+        $scenario = $this->scenario($baseline, $assumptions);
+        $impact = $this->impact($baseline, $scenario);
+
+        return [
+            'baseline' => $baseline,
+            'scenario' => $scenario,
+            'impact' => $impact,
+            'cash_flow_impact' => $this->cash($impact['net_profit']['change']),
+            'break_even' => $this->breakEven($scenario),
+            'sensitivity' => $this->sensitivity($baseline, $assumptions),
+            'assumptions' => array_values($assumptions),
+            'warnings' => $this->warnings($baseline, $assumptions),
+        ];
+    }
+
+    /**
+     * The six measured figures, exactly as the finance screen reads them.
+     *
+     * @return array<string, Metric>
+     */
+    public function baseline(MetricContext $context): array
+    {
+        return [
+            'revenue' => $this->finance->ledgerRevenue($context),
+            'cost_of_sales' => $this->finance->costOfSales($context),
+            'gross_profit' => $this->finance->grossProfit($context),
+            'gross_margin_percent' => $this->finance->grossMarginPercent($context),
+            'operating_expenses' => $this->finance->operatingExpenses($context),
+            'net_profit' => $this->finance->netProfit($context),
+        ];
+    }
+
+    /**
+     * @param  array<string, Metric>  $baseline
+     * @param  array<int, Assumption>  $assumptions
+     * @return array<string, Metric>
+     */
+    private function scenario(array $baseline, array $assumptions): array
+    {
+        $factors = $this->factors($assumptions);
+
+        $revenueFactor = $factors[Lever::SELLING_PRICE]
+            ->multipliedBy($factors[Lever::DISCOUNT])
+            ->multipliedBy($factors[Lever::SALES_VOLUME]);
+
+        $costFactor = $factors[Lever::SALES_VOLUME]->multipliedBy($factors[Lever::PURCHASE_COST]);
+
+        $revenue = $this->apply($baseline['revenue'], $revenueFactor);
+        $cost = $this->apply($baseline['cost_of_sales'], $costFactor);
+        $expenses = $this->apply($baseline['operating_expenses'], $factors[Lever::OPERATING_EXPENSES]);
+
+        // The guards are the baseline's, not re-derived: a withheld baseline profit withholds the
+        // simulated one even when revenue and cost are both in hand.
+        $gross = $baseline['gross_profit']->isAvailable()
+            ? $this->difference($revenue, $cost)
+            : $this->withhold($baseline['gross_profit']);
+
+        $margin = $baseline['gross_margin_percent']->isAvailable() || $baseline['gross_profit']->isAvailable()
+            ? $this->margin($gross, $revenue)
+            : $this->withhold($baseline['gross_margin_percent']);
+
+        $net = $baseline['net_profit']->isAvailable()
+            ? $this->difference($gross, $expenses)
+            : $this->withhold($baseline['net_profit']);
+
+        return [
+            'revenue' => $revenue,
+            'cost_of_sales' => $cost,
+            'gross_profit' => $gross,
+            'gross_margin_percent' => $margin,
+            'operating_expenses' => $expenses,
+            'net_profit' => $net,
+        ];
+    }
+
+    /**
+     * Every modelled lever's factor, defaulting to one where nothing was supposed.
+     *
+     * @param  array<int, Assumption>  $assumptions
+     * @return array<string, BigDecimal>
+     */
+    private function factors(array $assumptions): array
+    {
+        $factors = array_fill_keys(Lever::MODELLED, BigDecimal::one());
+
+        foreach ($assumptions as $assumption) {
+            if (array_key_exists($assumption->lever, $factors)) {
+                $factors[$assumption->lever] = $assumption->factor();
+            }
+        }
+
+        return $factors;
+    }
+
+    /** One measured figure under one factor. */
+    private function apply(Metric $base, BigDecimal $factor): Metric
+    {
+        $money = $base->money();
+
+        if (! $base->isAvailable() || $money === null) {
+            return $this->withhold($base);
+        }
+
+        return Metric::estimated(
+            $money->multipliedBy($factor),
+            self::BASIS,
+            ['factor' => (string) $factor, 'measured' => $money->toResponseString()],
+            self::BASIS_AR,
+        );
+    }
+
+    /** Left minus right, withheld the moment either side is. */
+    private function difference(Metric $left, Metric $right): Metric
+    {
+        $a = $left->money();
+        $b = $right->money();
+
+        if (! $left->isAvailable() || $a === null) {
+            return $this->withhold($left);
+        }
+
+        if (! $right->isAvailable() || $b === null) {
+            return $this->withhold($right);
+        }
+
+        return Metric::estimated($a->minus($b), self::BASIS, [
+            'minuend' => $a->toResponseString(),
+            'subtrahend' => $b->toResponseString(),
+        ], self::BASIS_AR);
+    }
+
+    /**
+     * Gross margin under the scenario, by the same formula the measured one uses.
+     *
+     * With no simulated revenue there is no margin to express, exactly as there is none when a
+     * period sold nothing: a margin of 0% would read as selling at cost.
+     */
+    private function margin(Metric $gross, Metric $revenue): Metric
+    {
+        $grossMoney = $gross->money();
+        $revenueMoney = $revenue->money();
+
+        if (! $gross->isAvailable() || $grossMoney === null) {
+            return $this->withhold($gross);
+        }
+
+        if (! $revenue->isAvailable() || $revenueMoney === null) {
+            return $this->withhold($revenue);
+        }
+
+        if ($revenueMoney->isZero()) {
+            return Metric::unavailable(Unavailable::NO_ACTIVITY, 'No revenue under this scenario.');
+        }
+
+        $percent = $grossMoney->amount
+            ->dividedBy($revenueMoney->amount, 6, RoundingMode::HalfUp)
+            ->multipliedBy(100)
+            ->toScale(2, RoundingMode::HalfUp);
+
+        return Metric::estimated($percent, self::BASIS, ['unit' => 'percent'], self::BASIS_AR);
+    }
+
+    /**
+     * What each figure moved by, and by what share of itself.
+     *
+     * @param  array<string, Metric>  $baseline
+     * @param  array<string, Metric>  $scenario
+     * @return array<string, array<string, Metric>>
+     */
+    private function impact(array $baseline, array $scenario): array
+    {
+        $impact = [];
+
+        foreach ($baseline as $key => $measured) {
+            $simulated = $scenario[$key];
+
+            if (! $measured->isAvailable()) {
+                $impact[$key] = ['change' => $this->withhold($measured), 'change_percent' => $this->withhold($measured)];
+
+                continue;
+            }
+
+            if (! $simulated->isAvailable()) {
+                $impact[$key] = ['change' => $this->withhold($simulated), 'change_percent' => $this->withhold($simulated)];
+
+                continue;
+            }
+
+            $impact[$key] = $key === 'gross_margin_percent'
+                ? $this->percentagePointImpact($measured, $simulated)
+                : $this->moneyImpact($measured, $simulated);
+        }
+
+        return $impact;
+    }
+
+    /** @return array<string, Metric> */
+    private function moneyImpact(Metric $measured, Metric $simulated): array
+    {
+        $from = $measured->money();
+        $to = $simulated->money();
+
+        if ($from === null || $to === null) {
+            return [
+                'change' => Metric::unavailable(Unavailable::DATA_NOT_AVAILABLE),
+                'change_percent' => Metric::unavailable(Unavailable::DATA_NOT_AVAILABLE),
+            ];
+        }
+
+        $change = $to->minus($from);
+
+        return [
+            'change' => Metric::estimated($change, self::BASIS, [
+                'from' => $from->toResponseString(),
+                'to' => $to->toResponseString(),
+            ], self::BASIS_AR),
+            'change_percent' => $from->isZero()
+                // Nought to something is not a percentage rise; it is a start. The money says it.
+                ? Metric::unavailable(Unavailable::NO_ACTIVITY, 'The measured figure is zero, so a percentage change says nothing.')
+                : Metric::estimated(
+                    $change->amount
+                        ->dividedBy($from->amount->abs(), 6, RoundingMode::HalfUp)
+                        ->multipliedBy(100)
+                        ->toScale(2, RoundingMode::HalfUp),
+                    self::BASIS,
+                    ['unit' => 'percent'],
+                    self::BASIS_AR,
+                ),
+        ];
+    }
+
+    /**
+     * A margin that goes from 20% to 22% has moved two percentage points, not two per cent.
+     *
+     * @return array<string, Metric>
+     */
+    private function percentagePointImpact(Metric $measured, Metric $simulated): array
+    {
+        $from = $measured->value;
+        $to = $simulated->value;
+
+        if (! $from instanceof BigDecimal || ! $to instanceof BigDecimal) {
+            return [
+                'change' => Metric::unavailable(Unavailable::DATA_NOT_AVAILABLE),
+                'change_percent' => Metric::unavailable(Unavailable::DATA_NOT_AVAILABLE),
+            ];
+        }
+
+        return [
+            'change' => Metric::estimated(
+                $to->minus($from)->toScale(2, RoundingMode::HalfUp),
+                self::BASIS,
+                ['unit' => 'percentage_points', 'from' => (string) $from, 'to' => (string) $to],
+                self::BASIS_AR,
+            ),
+            'change_percent' => Metric::unavailable(
+                Unavailable::DATA_NOT_AVAILABLE,
+                'A margin moves in percentage points; a percentage change of a percentage reads as neither.',
+            ),
+        ];
+    }
+
+    /**
+     * §36 asks for cash flow impact, and the honest answer has no date in it.
+     *
+     * A supposed sale writes no invoice, so there is no due date to put it on and nothing for the
+     * cash flow forecast to schedule. What can be said is the size of the eventual effect: once
+     * every supposed sale is collected and every supposed cost is paid, the cash the period
+     * produces moves by the change in net profit. That is a magnitude, not a schedule, and it is
+     * labelled as one.
+     *
+     * The two assumptions that genuinely move cash — when customers pay and when suppliers are
+     * paid — change the dates and not the amounts, which is why they are §35's work and not this
+     * module's. {@see Lever::CUSTOMER_PAYMENT_DELAY}
+     *
+     * @return array<string, mixed>
+     */
+    private function cash(Metric $change): array
+    {
+        return [
+            'eventual_cash_change' => $change->isAvailable()
+                ? $this->withBasis(
+                    $change,
+                    'Undated: the cash this period would eventually produce, once every simulated sale is collected and every simulated cost is paid. It is the change in net profit, not a dated forecast.',
+                    'بلا تاريخ: النقد الذي ستنتجه هذه المدة في النهاية، متى حُصّل كل بيع محاكى وسُدّدت كل تكلفة محاكاة. وهو تغيّر صافي الربح لا توقّع مؤرَّخ.',
+                )
+                : $this->withhold($change),
+            'is_dated' => false,
+            'why' => 'A simulated sale produces no invoice, so there is no due date to schedule it on. For dated cash, use the cash flow forecast: its expected basis and its optimistic and conservative scenarios are measured from this company\'s own settled invoices.',
+            'why_ar' => 'البيع المحاكى لا ينتج فاتورة، فلا تاريخ استحقاق يُجدول عليه. وللنقد المؤرَّخ استخدم توقّع التدفق النقدي: فأساسه المتوقَّع وسيناريوهاه المتفائل والمتحفّظ مقاسة من فواتير الشركة المسدَّدة.',
+        ];
+    }
+
+    /**
+     * The revenue at which this scenario covers its costs.
+     *
+     * Break-even divides fixed costs by the contribution margin, and this chain has only one
+     * sensible reading of each: operating expenses are the fixed costs and cost of sales is wholly
+     * variable with revenue. Both halves of that are approximations — rent and commission sit in
+     * the same operating expenses, and some cost of sales is a fixed purchase — so the figure is
+     * published with the assumption written beside it rather than on its own.
+     *
+     * Where the simulated margin is nought or negative there is no break-even revenue at all: every
+     * further sale widens the loss. That is said, not withheld silently.
+     *
+     * @param  array<string, Metric>  $scenario
+     * @return array<string, mixed>
+     */
+    private function breakEven(array $scenario): array
+    {
+        $margin = $scenario['gross_margin_percent'];
+        $expenses = $scenario['operating_expenses'];
+        $revenue = $scenario['revenue'];
+
+        $assumes = 'Assumes cost of sales moves with revenue and operating expenses do not.';
+        $assumesAr = 'يفترض أن تكلفة المبيعات تتحرّك مع الإيراد وأن المصروفات التشغيلية لا تتحرّك.';
+
+        foreach ([$margin, $expenses, $revenue] as $needed) {
+            if (! $needed->isAvailable()) {
+                return [
+                    'revenue' => $this->withhold($needed),
+                    'distance' => $this->withhold($needed),
+                    'assumes' => $assumes,
+                    'assumes_ar' => $assumesAr,
+                ];
+            }
+        }
+
+        $marginValue = $margin->value;
+        $expenseMoney = $expenses->money();
+        $revenueMoney = $revenue->money();
+
+        if (! $marginValue instanceof BigDecimal || $expenseMoney === null || $revenueMoney === null) {
+            return [
+                'revenue' => Metric::unavailable(Unavailable::DATA_NOT_AVAILABLE),
+                'distance' => Metric::unavailable(Unavailable::DATA_NOT_AVAILABLE),
+                'assumes' => $assumes,
+                'assumes_ar' => $assumesAr,
+            ];
+        }
+
+        if ($marginValue->isNegativeOrZero()) {
+            $none = Metric::unavailable(
+                Unavailable::DATA_NOT_AVAILABLE,
+                'At this margin no amount of revenue covers the operating expenses: every further sale adds to the loss.',
+            );
+
+            return ['revenue' => $none, 'distance' => $none, 'assumes' => $assumes, 'assumes_ar' => $assumesAr];
+        }
+
+        $needed = $expenseMoney->dividedBy($marginValue->dividedBy(100, 8, RoundingMode::HalfUp));
+
+        return [
+            'revenue' => Metric::estimated($needed, self::BASIS.' '.$assumes, [
+                'operating_expenses' => $expenseMoney->toResponseString(),
+                'margin_percent' => (string) $marginValue,
+            ], self::BASIS_AR.' '.$assumesAr),
+            'distance' => Metric::estimated($revenueMoney->minus($needed), self::BASIS, [
+                'simulated_revenue' => $revenueMoney->toResponseString(),
+                'break_even_revenue' => $needed->toResponseString(),
+                'reading' => 'Positive is revenue above break-even; negative is the shortfall.',
+            ], self::BASIS_AR),
+            'assumes' => $assumes,
+            'assumes_ar' => $assumesAr,
+        ];
+    }
+
+    /**
+     * How much the answer depends on each assumption.
+     *
+     * §36 asks for sensitivity ranges. For each assumption supplied, this moves that one lever to
+     * either side of what was asked — holding every other lever where the owner put it — and
+     * reports the net profit and revenue each time. An assumption whose row barely moves is one
+     * the answer does not rest on; one whose row swings is where the owner should spend their
+     * doubt.
+     *
+     * The step is half the requested change, or five percentage points, whichever is wider. Half of
+     * nothing is nothing, and a lever explicitly held at nought is exactly the one worth testing.
+     *
+     * @param  array<string, Metric>  $baseline
+     * @param  array<int, Assumption>  $assumptions
+     * @return array<int, array<string, mixed>>
+     */
+    private function sensitivity(array $baseline, array $assumptions): array
+    {
+        $rows = [];
+
+        foreach ($assumptions as $index => $assumption) {
+            if (! Lever::modelled($assumption->lever)) {
+                continue;
+            }
+
+            $asked = BigDecimal::of($assumption->changePercent);
+            $step = $asked->abs()->dividedBy(2, 2, RoundingMode::HalfUp);
+            $step = $step->isLessThan(5) ? BigDecimal::of('5.00') : $step;
+
+            $points = [];
+
+            foreach ([$asked->minus($step), $asked, $asked->plus($step)] as $value) {
+                if ($value->abs()->isGreaterThan(Lever::LIMIT)) {
+                    continue;
+                }
+
+                $swapped = $assumptions;
+                $swapped[$index] = $assumption->at($value);
+                $scenario = $this->scenario($baseline, $swapped);
+
+                $points[] = [
+                    'change_percent' => (string) $value,
+                    'is_the_assumption' => $value->isEqualTo($asked),
+                    'revenue' => $scenario['revenue'],
+                    'net_profit' => $scenario['net_profit'],
+                ];
+            }
+
+            $rows[] = [
+                'lever' => $assumption->lever,
+                'label' => Lever::catalogue()[$assumption->lever]['en'],
+                'label_ar' => Lever::catalogue()[$assumption->lever]['ar'],
+                'step_percentage_points' => (string) $step,
+                'points' => $points,
+            ];
+        }
+
+        return $rows;
+    }
+
+    /**
+     * What this simulation cannot see, said every time rather than once in a manual.
+     *
+     * @param  array<string, Metric>  $baseline
+     * @param  array<int, Assumption>  $assumptions
+     * @return array<int, array<string, mixed>>
+     */
+    private function warnings(array $baseline, array $assumptions): array
+    {
+        $warnings = [[
+            'code' => 'these_figures_are_simulated',
+            'severity' => 'info',
+            'message' => 'Every figure in the scenario column is supposed, not recorded. Nothing here is an accounting figure, nothing here is written to Odoo, and no historical record has changed.',
+            'message_ar' => 'كل رقم في عمود السيناريو مفترَض لا مسجَّل. لا شيء هنا رقم محاسبي، ولا يُكتب شيء منه إلى أودو، ولم يتغيّر أي سجل تاريخي.',
+        ]];
+
+        $levers = array_map(static fn (Assumption $a): string => $a->lever, $assumptions);
+
+        if (in_array(Lever::OPERATING_EXPENSES, $levers, true) || in_array(Lever::SALES_VOLUME, $levers, true)) {
+            $warnings[] = [
+                'code' => 'operating_expenses_are_moved_as_one_block',
+                'severity' => 'warning',
+                'message' => 'Operating expenses are moved as a single block. Rent does not rise with sales and commission does, and this chain cannot tell them apart, so a volume assumption leaves every expense where it was and an expense assumption moves them all together.',
+                'message_ar' => 'تُحرَّك المصروفات التشغيلية ككتلة واحدة. فالإيجار لا يرتفع مع المبيعات والعمولة ترتفع، وهذه السلسلة لا تفرّق بينهما: لذا يترك افتراض الحجم كل مصروف مكانه، ويحرّك افتراض المصروفات جميعها معاً.',
+            ];
+        }
+
+        if (in_array(Lever::SALES_VOLUME, $levers, true)) {
+            $warnings[] = [
+                'code' => 'volume_assumes_the_same_mix',
+                'severity' => 'warning',
+                'message' => 'A volume assumption scales the period\'s revenue and cost of sales by the same share, which supposes the mix of what sells does not change. Selling a tenth more of the cheapest line is not the same money as a tenth more of everything.',
+                'message_ar' => 'افتراض الحجم يضرب إيراد المدة وتكلفة مبيعاتها بالنسبة نفسها، وهذا يفترض أن مزيج ما يُباع لا يتغيّر. وبيع عُشر إضافي من أرخص صنف ليس مال عُشر إضافي من كل شيء.',
+            ];
+        }
+
+        foreach (['revenue', 'cost_of_sales', 'gross_profit', 'operating_expenses', 'net_profit'] as $key) {
+            if (! $baseline[$key]->isAvailable()) {
+                $warnings[] = [
+                    'code' => 'a_measured_figure_is_missing_so_its_scenario_is_too',
+                    'severity' => 'warning',
+                    'figure' => $key,
+                    'reason' => $baseline[$key]->reason,
+                    'message' => 'The measured '.str_replace('_', ' ', $key).' is not available, so nothing is simulated from it. A simulation cannot see further than the figures it starts from.',
+                    'message_ar' => 'الرقم المقاس غير متاح، فلا يُحاكى منه شيء. والمحاكاة لا ترى أبعد من الأرقام التي تنطلق منها.',
+                ];
+            }
+        }
+
+        return $warnings;
+    }
+
+    /**
+     * Re-state a simulated figure under a different basis sentence, in both languages.
+     *
+     * Both, because Arabic is this product's default language and not a translation layer: a figure
+     * whose English basis says one thing and whose Arabic basis says another is worse than one with
+     * no basis at all, since only half the readers can see the discrepancy.
+     */
+    private function withBasis(Metric $metric, string $basis, string $basisAr): Metric
+    {
+        $value = $metric->value;
+
+        if ($value === null) {
+            return Metric::unavailable(Unavailable::DATA_NOT_AVAILABLE);
+        }
+
+        return Metric::estimated($value, $basis, $metric->meta, $basisAr);
+    }
+
+    /** Carry a withheld figure's own reason forward, so the hole keeps its name. */
+    private function withhold(Metric $metric): Metric
+    {
+        return Metric::unavailable(
+            $metric->reason ?? Unavailable::DATA_NOT_AVAILABLE,
+            $metric->detail,
+            $metric->meta,
+        );
+    }
+}

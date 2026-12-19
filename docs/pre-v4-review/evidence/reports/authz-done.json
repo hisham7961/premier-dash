@@ -1,0 +1,146 @@
+{
+  "fixed": [
+    "lar-dashboard-company-eager-load-names-a-missing-column",
+    "lar-shared-dashboard-record-routes-name-another-odoo-account",
+    "sec-bi-dimension-parameter-bypasses-sales-view-customers",
+    "sec-owner-sign-in-identity-mutable-by-non-owner-admin",
+    "sec-user-restore-has-no-escalation-check-or-credential-reset",
+    "queued-report-exports-are-dispatched-to-a-queue-no-worker-reads",
+    "sec-combined-export-download-reports-false-revocation",
+    "QA-ad-hoc-exports-are-refused-to-the-reader-who-made-them",
+    "lar-saved-analysis-routes-do-not-check-the-row-kind",
+    "effective-permission-matrix-reports-a-grant-the-application-refuses",
+    "QA-scheduled-report-company-scope-is-enforced-but-untested",
+    "sensitive-permission-declared-but-never-gates-anything",
+    "lar-push-notification-skips-the-company-re-authorisation",
+    "notification-detectors-combine-companies-without-the-permission"
+  ],
+  "partial": [
+    "a-read-request-rewrites-the-readers-default-company-scope"
+  ],
+  "blocked": [
+    {
+      "id": "metric-dictionary-cache-outlives-reader-and-company-scope",
+      "reason": "Entirely in resources/js (useMetricDictionary composable + forceSignOut), which my brief explicitly excludes. Another agent has already added backend/resources/js/stores/readerScoped.js and readerScoped.test.mjs, which looks like the central reset the verdict asks for."
+    },
+    {
+      "id": "router-meta-permission-is-read-by-nothing",
+      "reason": "Entirely in resources/js (the router guard and the route table), which my brief explicitly excludes."
+    },
+    {
+      "id": "a-read-request-rewrites-the-readers-default-company-scope",
+      "reason": "The policy half needs the owner's authorization - the refutation log marks it 'Needs the owner's authorization before it can be settled here', and the behaviour is deliberate (the middleware comment says so). Whether a company choice should follow a reader across surfaces is a product decision. The cost half of the verdict was re-measured and found wrong (no upsert happens), so no change was made there; the behaviour is now pinned by ScopeStickinessTest."
+    },
+    {
+      "id": "INV-expiring-lot-quantity-doubled-by-another-companys-rule",
+      "reason": "In authz.json but out of my cluster: app/Domain/Analytics/Kpi/InventoryMetrics.php, which my brief forbids."
+    },
+    {
+      "id": "churn-rising-compares-a-truncated-earlier-window-and-names-the-wrong-one",
+      "reason": "In authz.json but out of my cluster (subscriptions)."
+    },
+    {
+      "id": "snapshot-ratio-over-time-reports-zero-days-of-cover",
+      "reason": "In authz.json but out of my cluster (forecasting)."
+    },
+    {
+      "id": "lar-sync-trigger-reports-queued-while-the-dispatch-is-dropped",
+      "reason": "In authz.json but out of my cluster (sync-runner); another agent is in those files."
+    },
+    {
+      "id": "no-log-rotation-on-the-six-application-containers",
+      "reason": "In authz.json but out of my cluster (infrastructure/docs)."
+    },
+    {
+      "id": "openapi-misstates-success-status-and-body-for-every-operation",
+      "reason": "In authz.json but out of my cluster (money-agg / openapi generator)."
+    },
+    {
+      "id": "pdf-export-ships-permanently-unavailable-because-nothing-installs-chromium",
+      "reason": "In authz.json but out of my cluster (docs-accuracy / infrastructure)."
+    },
+    {
+      "id": "rollback-names-a-git-tag-the-release-process-never-creates",
+      "reason": "In authz.json but out of my cluster (docs-accuracy)."
+    },
+    {
+      "id": "ageing-export-sorts-on-a-different-date-from-the-one-it-displays",
+      "reason": "In authz.json but out of my cluster (accounting)."
+    },
+    {
+      "id": "brand-mapping-first-or-create-has-no-unique-index-behind-it",
+      "reason": "In authz.json but out of my cluster (money-agg / sync mappers)."
+    },
+    {
+      "id": "catalogue-names-columns-the-run-endpoint-withholds",
+      "reason": "In authz.json but out of my cluster (docs-accuracy)."
+    },
+    {
+      "id": "ci-credential-check-iterates-a-hardcoded-list-of-six-services",
+      "reason": "In authz.json but out of my cluster (CI scripts)."
+    },
+    {
+      "id": "four-image-columns-added-in-the-first-batch-and-never-written",
+      "reason": "In authz.json but out of my cluster (ident / migrations)."
+    },
+    {
+      "id": "ledger-drilldown-cannot-reconcile-to-the-figures-it-backs",
+      "reason": "In authz.json but out of my cluster (accounting)."
+    },
+    {
+      "id": "subscription-intelligence-doc-permission-column-is-stale",
+      "reason": "In authz.json but out of my cluster (docs-accuracy / subscriptions)."
+    },
+    {
+      "id": "tax-consistency-reports-the-example-list-length-as-the-count",
+      "reason": "In authz.json but out of my cluster (tax-reports)."
+    },
+    {
+      "id": "lar-sync-errors-negative-per-page-lifts-the-row-limit",
+      "reason": "In authz.json but out of my cluster (sync-runner)."
+    }
+  ],
+  "handoffs": [
+    {
+      "file": "backend/tests/Feature/Dashboards/DashboardBuilderTest.php",
+      "change": "REQUIRED - this is the one test my fix breaks. The case `a_dashboard_about_a_company_the_reader_does_not_hold_shows_them_nothing` (~line 196) shares a dashboard pinned to `$this->second` and asserts 200 + `no_company_in_scope` from /render for a reader holding only `$this->first`. Under the row-level predicate the record routes now apply - the same two predicates index() applies - that row 404s, exactly as index() already hides it. The case was reachable only because the record routes asked less than the list did. Replace the fixture so the dashboard is the READER'S OWN (which is how a withdrawn grant leaves one behind) rather than shared by somebody else, keeping the name and the intent:\n\n        $reader = $this->userWith([Permissions::DASHBOARD_VIEW, Permissions::SALES_VIEW], [$this->first]);\n\n        $dashboard = $this->dashboardFor($reader->id, [\n            ['id' => 'w1', 'kind' => WidgetKind::KPI, 'metrics' => ['revenue']],\n        ], ['company_id' => $this->second]);\n\n        $widgets = $this->actingAs($reader)\n            ->getJson('/api/v1/dashboards/'.$dashboard->id.'/render')\n            ->assertOk()\n            ->json('data.widgets');\n\n        self::assertSame(DashboardRenderer::NO_COMPANY, $widgets[0]['state']);\n        self::assertArrayNotHasKey('rows', $widgets[0]);\n\n(the `$author` line goes away). The same corrected case already exists, verified green, as `tests/Feature/Access/DashboardRecordScopeTest::a_dashboard_about_a_company_the_reader_does_not_hold_shows_them_nothing`, so the rule is covered either way - but DashboardBuilderTest stays red until this is applied."
+    },
+    {
+      "file": "backend/app/Domain/Ai/Tools/Definitions/AbcTool.php",
+      "change": "Lines 120-121 assert that 'the metric's and the dimension's own permissions are checked inside AnalyticsQuery::fromArray, against this reader, as they are on every other path'. That was false of the dimension half and is now true, so the comment needs no correction of fact - but it should name where the dimension half lives, since it is not on DimensionDefinition: change 'the dimension's own permissions' to 'the dimension's own permission (App\\Domain\\Access\\DimensionPermissions)'. Cosmetic; the sentence is no longer wrong."
+    },
+    {
+      "file": "backend/app/Http/Controllers/Api/V1/AnalyticsController.php",
+      "change": "`dimensions()` (line ~185) returns `array_values(DimensionRegistry::all())` unfiltered, so a reader lacking `sales.view_customers` is still OFFERED the customer grouping and then gets 403 from the engine - the same shape as the report catalogue problem I fixed in ReportDefinition::permits(). Not a disclosure (the engine refuses), a consistency fix, and the metric catalogue beside it already filters. One line:\n\n    'data' => array_values(array_filter(\n        DimensionRegistry::all(),\n        static fn (DimensionDefinition $d): bool => DimensionPermissions::permitted($d->id, $request->user()),\n    )),\n\nwith `use App\\Domain\\Access\\DimensionPermissions;` and `use App\\Domain\\Intelligence\\DimensionDefinition;`. `meta.by_source` should be filtered the same way. NOTE: `tools/screens/fixtures/analytics-dimensions.json` is captured against this endpoint and `ScreenFixtureDriftTest` checks it; the fixture is captured as an owner, who holds everything, so it should not move - please confirm."
+    },
+    {
+      "file": "backend/app/Domain/Intelligence/DimensionDefinition.php and DimensionRegistry.php",
+      "change": "OPTIONAL, and a deliberate deviation from the adjudicated minimal_fix - read the report. The permission table lives in the NEW file backend/app/Domain/Access/DimensionPermissions.php rather than on DimensionDefinition, because DimensionRegistry.php is yours and splitting the fix would have left the P0 unfixed in the tree until somebody applied two files. If you still want it folded onto the definition once the identity cluster's rewrite of the registry keys has landed: add `public readonly ?string $permission = null` to DimensionDefinition's constructor (after $valueLabels, so no call site moves), set `permission: Permissions::SALES_VIEW_CUSTOMERS` on the `customer` entry in DimensionRegistry::build(), add `public static function permitted(string $id, User $user): bool` to DimensionRegistry, and then change DimensionPermissions::for() to read `DimensionRegistry::get($dimension)->permission`. Keep DimensionPermissions as the place the OPEN dimensions are classified - `DimensionPermissionTest::every_dimension_in_the_registry_is_classified_as_gated_or_open` is what stops a dimension being born ungated, and a nullable property alone cannot do that."
+    },
+    {
+      "file": "backend/tests/Feature/Ai/EvaluationCorpusTest.php",
+      "change": "Likely already done - the Ai cluster has been editing this file and the other three Ai failures my dimension gate caused are already fixed in the tree. If `the_application_measures_what_the_corpus_says_it_should` is still red on report-01/02/11/12 and export-01/02/03/05 with \"Your role does not open the grouping 'customer'\": add `Permissions::SALES_VIEW_CUSTOMERS` to the `'reports'` and `'reports_no_export'` readers in reader() (~line 647). Those eight cases run `sales_by_customer`, and a grouping by customer is now authorised as the figure beside it always was."
+    },
+    {
+      "file": "backend/app/Http/Controllers/Api/V1/{WhatIfController,BudgetController,ReorderController}.php",
+      "change": "LOW PRIORITY, and no longer load-bearing. Each builds its create response's `download_url` from `$export->status === 'completed'` alone (WhatIf :295, Budget :387, Reorder :349) rather than from the revoked check `ExportController::present()` applies. With `stillReadsItsOwnView()` in place the link they hand back is now valid, so this is consistency rather than a defect. If you want it: each could call through a shared presenter, or at minimum stop offering a link when the row is not completed."
+    },
+    {
+      "file": "backend/app/Domain/Reporting/Definition/ReportDefinition.php + tools/screens/fixtures/reports.json",
+      "change": "LOW PRIORITY. The PHP property is renamed `$sensitivePermission` -> `$sensitiveHint`, but the PUBLISHED JSON key in jsonSerialize() is deliberately still `sensitive_permission`, because tools/screens/fixtures/reports.json was captured against it and ScreenFixtureDriftTest checks that capture. If you want the API to stop naming an enforcement it does not perform: change the key to `'sensitive_hint'` and run `sed -i 's/\"sensitive_permission\"/\"sensitive_hint\"/g' tools/screens/fixtures/reports.json` (the value is null in every captured row, so nothing else moves). Nothing else in the repository reads the key - mobile and the web read the derived boolean `includes_sensitive_columns` from /exports, which is unchanged."
+    },
+    {
+      "file": "docs/v2/REPORTS.md:25",
+      "change": "Says 'Who may see it | `permission`, `sensitivePermission`'. The second property is now `$sensitiveHint` and never gated anything; the row should read '`permission`, `alsoRequires`' with `sensitiveHint` moved to whatever row describes what the screen warns about."
+    },
+    {
+      "file": "backend/app/Domain/Notifications/Detectors/*.php",
+      "change": "NO ACTION NEEDED - recorded so the chair knows it is closed. All four detectors already carry the two-step `resolve($user, ScopeSelection::resolve($user, null))` in the working tree (somebody else applied it while I was working), and tests/Feature/Notifications/DetectorCompanyScopeTest.php covers them. They could optionally be simplified to the single named call `app(CompanyContext::class)->resolveDefaultFor($user)` that I added for exactly this; purely cosmetic, and I left their files alone."
+    },
+    {
+      "file": "backend/app/Domain/Reporting/ReportWriter.php",
+      "change": "NOT NAMED BY ANY FINDING, and NOT FIXED - an observation with evidence. `render()` intermittently leaves chromium exiting 0 having written no PDF, and the throw at :202 ('Chromium reported success but wrote no PDF') surfaces as a 500 from POST /api/v1/exports. Seen on sales_over_time.pdf, tax_by_category.pdf and tax_by_supplier.pdf on different runs of ExportTest::every_report_can_be_produced_in_every_format; it passes run alone and fails in a longer run, and it reproduces at the COMMITTED ReportWriter (three runs of tests/Feature/Reporting at HEAD: green, green-with-the-message-logged, green; earlier runs under heavier load: four failures in six). It is not the sandbox fallback - /opt/pw-browsers/chromium exits 1 under root and the fallback fires correctly. What it looks like: no --user-data-dir is passed, so every render shares chromium's default profile, and chromium's singleton lock makes a second instance forward its command line to the first and exit 0 without printing. In production the two instances that collide are two export workers on one host, which is the ordinary state of the `exports` supervisor. I TRIED the obvious fix - a throwaway --user-data-dir per render, cleaned up afterwards - and it did NOT reliably clear the flake while making each render markedly slower (the PDF loop went from ~1s to ~17s), so I reverted it and the file is back at HEAD, byte for byte. Suggested instead, inside the attempt loop that already exists: treat 'the process succeeded but $pdfPath is not a file' as a FAILED attempt rather than as a final error, so the second attempt covers it, and only throw once every attempt has produced no file. That is a retry rather than a diagnosis, which is the right shape for something this environment-dependent. Left for the docs-accuracy cluster, whose own chromium finding is in this area."
+    }
+  ],
+  "tests": "DB_DATABASE=premier_v10 php artisan test, from backend/. Final combined run of everything I touched - tests/Feature/Access + tests/Feature/Admin + tests/Feature/Reporting + tests/Feature/Dashboards + tests/Feature/Notifications + tests/Architecture: 771 passed, 3 failed (9477 assertions). The three failures are: DashboardBuilderTest::a_dashboard_about_a_company_the_reader_does_not_hold_shows_them_nothing, which is the handoff above (a file I do not own, and the corrected case is green in DashboardRecordScopeTest); and InsightVocabularyCoverageTest x2, which fails on `customers_lost` / ChurnRising.php in mobile/lib strings - the subscriptions cluster's, nothing to do with this cluster. Also run green: tests/Feature/Intelligence (980 passed before my change, 10/10 on the new DimensionPermissionTest after), tests/Feature/Ai (627 passed, EvaluationCorpusTest being fixed by the Ai cluster), tests/Feature/Analytics, tests/Feature/Budgeting. Every new test was also run against a reverted fix and watched to fail for the stated reason - counts per finding are in the report. vendor/bin/pint: passed. premier:openapi --check and premier:ai-corpus --check: up to date. premier:metrics-doc: regenerated (the drift was other clusters' metric descriptions, not mine)."
+}

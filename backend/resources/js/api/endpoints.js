@@ -1,0 +1,447 @@
+/*
+ * Every API path the dashboard uses, in one list.
+ *
+ * Keeping them here rather than inline means a route rename is one edit, and it is possible
+ * to see at a glance exactly which surface of the API the browser touches.
+ */
+
+import { api } from './client.js';
+
+export const auth = {
+    login: (payload) => api.post('/auth/login', payload),
+    twoFactor: (payload) => api.post('/auth/login/two-factor', payload),
+    me: () => api.get('/auth/me'),
+    logout: () => api.post('/auth/logout'),
+    logoutAll: () => api.post('/auth/logout-all'),
+    sessions: () => api.get('/auth/sessions'),
+    revokeSession: (id) => api.delete(`/auth/sessions/${id}`),
+    changePassword: (payload) => api.put('/auth/password', payload),
+    reauthenticate: (payload) => api.post('/auth/reauthenticate', payload),
+    twoFactorBegin: (payload) => api.post('/auth/two-factor/begin', payload),
+    twoFactorConfirm: (payload) => api.post('/auth/two-factor/confirm', payload),
+    twoFactorDisable: (payload) => api.delete('/auth/two-factor', { body: payload }),
+    recoveryCodes: (payload) => api.post('/auth/two-factor/recovery-codes', payload),
+    devices: () => api.get('/auth/devices'),
+    registerDevice: (payload) => api.post('/auth/devices', payload),
+    removeDevice: (id) => api.delete(`/auth/devices/${id}`),
+};
+
+export const analytics = {
+    companies: () => api.get('/companies'),
+    dashboard: (params, signal) => api.get('/dashboard', { params, signal }),
+    sales: (params, signal) => api.get('/sales', { params, signal }),
+    finance: (params, signal) => api.get('/finance', { params, signal }),
+    inventory: (params, signal) => api.get('/inventory', { params, signal }),
+    definitions: () => api.get('/kpis/definitions'),
+};
+
+/*
+ * The Business Intelligence engine. One question goes in, one answer comes back, and the
+ * same code answers it wherever it is asked — the Statistics Centre, the Data Explorer and
+ * a saved analysis are three ways of composing the same request.
+ */
+export const intelligence = {
+    /*
+     * The metric catalogue, and with it the business profile `BusinessProfile::describe()`
+     * publishes in `meta`. `params` carries the scope — `{ companies: [...] }` — because the
+     * profile is computed from the companies in scope and a request that names none is
+     * answered for whichever single company `ScopeSelection` fell back to. A caller that only
+     * wants the catalogue passes nothing and the query string stays empty, as it always was.
+     */
+    metrics: (params) => api.get('/analytics/metrics', { params }),
+    dimensions: () => api.get('/analytics/dimensions'),
+    coverage: (params, signal) => api.get('/analytics/coverage', { params, signal }),
+    query: (payload, signal) => api.post('/analytics/query', payload, { signal }),
+    /*
+     * The same question as a file. The body is the query body plus a format and a scope, so
+     * the file cannot be a different question from the one on the screen; the answer is an
+     * export record and the bytes come from /exports/download/{token}.
+     */
+    exportQuery: (payload) => api.post('/analytics/query/export', payload),
+    forecast: (payload, signal) => api.post('/analytics/forecast', payload, { signal }),
+
+    statistics: (params, signal) => api.get('/statistics', { params, signal }),
+    panel: (id, params, signal) => api.get(`/statistics/panels/${id}`, { params, signal }),
+    explore: (payload, signal) => api.post('/statistics/explore', payload, { signal }),
+};
+
+/*
+ * The Reports Centre. The catalogue says which reports this reader may run and which of them
+ * the imported data can actually answer; running one returns either the engine's own answer
+ * envelope (an analytical report) or declared columns and rows (a record report).
+ */
+/*
+ * What stands out this period. Computed server-side by detectors, so the list is the same for
+ * the same data and every item arrives with the figures it was built from. The three parts of
+ * the reply matter equally: findings, what could not be checked, and what this reader may not
+ * see — a screen that renders only the first cannot tell the owner which of those it is.
+ */
+export const insights = {
+    list: (params, signal) => api.get('/insights', { params, signal }),
+};
+
+export const reports = {
+    catalogue: (params, signal) => api.get('/reports', { params, signal }),
+    run: (id, params, signal) => api.get(`/reports/${id}`, { params, signal }),
+};
+
+/*
+ * A report kept the way somebody set it up. What travels is the setup, never the answer, so
+ * a setup shared with a colleague is answered against that colleague's own companies and
+ * permissions — see the saved-report controller, which resolves both again on every run.
+ */
+export const savedReports = {
+    list: (params, signal) => api.get('/reports/saved', { params, signal }),
+    show: (id) => api.get(`/reports/saved/${id}`),
+    create: (payload) => api.post('/reports/saved', payload),
+    update: (id, payload) => api.put(`/reports/saved/${id}`, payload),
+    remove: (id) => api.delete(`/reports/saved/${id}`),
+    run: (id, params, signal) => api.get(`/reports/saved/${id}/run`, { params, signal }),
+};
+
+/* A report produced without anybody asking on the day. Personal: never shared, never listed
+ * to anyone else, and revalidated against its owner's access at each delivery. */
+export const reportSchedules = {
+    list: (params, signal) => api.get('/reports/schedules', { params, signal }),
+    create: (payload) => api.post('/reports/schedules', payload),
+    update: (id, payload) => api.put(`/reports/schedules/${id}`, payload),
+    remove: (id) => api.delete(`/reports/schedules/${id}`),
+};
+
+export const savedAnalyses = {
+    list: (params, signal) => api.get('/saved-analyses', { params, signal }),
+    show: (id) => api.get(`/saved-analyses/${id}`),
+    create: (payload) => api.post('/saved-analyses', payload),
+    update: (id, payload) => api.put(`/saved-analyses/${id}`, payload),
+    remove: (id) => api.delete(`/saved-analyses/${id}`),
+    run: (id, params, signal) => api.get(`/saved-analyses/${id}/run`, { params, signal }),
+};
+
+export const records = {
+    orders: (params, signal) => api.get('/orders', { params, signal }),
+    order: (id) => api.get(`/orders/${id}`),
+    // Customers are keyed by the Odoo commercial partner id, and both calls take the
+    // analytics range: the figures against a customer are period figures, not totals.
+    customers: (params, signal) => api.get('/customers', { params, signal }),
+    customer: (id, params, signal) => api.get(`/customers/${id}`, { params, signal }),
+    customerSegments: (params, signal) => api.get('/customers/segments', { params, signal }),
+    paymentBehaviour: (params, signal) => api.get('/customers/payment-behaviour', { params, signal }),
+    // Purchase orders carry no analytics range: a list is for recognising a document, and
+    // each amount is the order's own currency as Odoo recorded it.
+    purchaseOrders: (params, signal) => api.get('/purchase-orders', { params, signal }),
+    purchaseOrder: (id) => api.get(`/purchase-orders/${id}`),
+    // Suppliers are keyed by the Odoo commercial partner id, and both calls take the
+    // analytics range: the figures against a supplier are period figures, not totals.
+    suppliers: (params, signal) => api.get('/suppliers', { params, signal }),
+    supplier: (id, params, signal) => api.get(`/suppliers/${id}`, { params, signal }),
+    invoices: (params, signal) => api.get('/invoices', { params, signal }),
+    invoice: (id) => api.get(`/invoices/${id}`),
+    // Payments are the money that actually moved. The list leaves out transfers between the
+    // business's own accounts by default and says so in `meta`; the detail adds what the
+    // payment settled, walked out of Odoo's own reconciliation records.
+    payments: (params, signal) => api.get('/payments', { params, signal }),
+    payment: (id) => api.get(`/payments/${id}`),
+    // Deliveries, receipts and internal transfers. `date_basis` decides which of a picking's
+    // two dates a range filters against, and the server names the choice it made in `meta`.
+    deliveries: (params, signal) => api.get('/deliveries', { params, signal }),
+    delivery: (id) => api.get(`/deliveries/${id}`),
+    products: (params, signal) => api.get('/products', { params, signal }),
+    product: (id, params, signal) => api.get(`/products/${id}`, { params, signal }),
+    balances: (params, signal) => api.get('/inventory/balances', { params, signal }),
+    // Only warehouses that actually hold a stock position, so the picker cannot offer a
+    // filter that is guaranteed to return nothing.
+    warehouses: (params, signal) => api.get('/inventory/warehouses', { params, signal }),
+    lots: (params, signal) => api.get('/inventory/lots', { params, signal }),
+};
+
+export const search = {
+    // A group the reader has no permission for is not searched at all, and meta.skipped names
+    // it — so the dropdown can say "you cannot search customers" rather than leave a gap that
+    // reads as "there are none".
+    all: (params, signal) => api.get('/search', { params, signal }),
+};
+
+export const exportsApi = {
+    index: (params) => api.get('/exports', { params }),
+    create: (payload) => api.post('/exports', payload),
+    show: (id) => api.get(`/exports/${id}`),
+    cancel: (id) => api.post(`/exports/${id}/cancel`),
+    downloadUrl: (token) => `${window.__PREMIER__?.apiBase ?? '/api/v1'}/exports/download/${token}`,
+    download: (token) => api.raw(`/exports/download/${token}`),
+};
+
+export const notifications = {
+    index: (params) => api.get('/notifications', { params }),
+    markRead: (payload) => api.post('/notifications/read', payload),
+    remove: (id) => api.delete(`/notifications/${id}`),
+    rules: () => api.get('/notifications/rules'),
+    upsertRule: (payload) => api.put('/notifications/rules', payload),
+    removeRule: (id) => api.delete(`/notifications/rules/${id}`),
+};
+
+export const targets = {
+    index: (params) => api.get('/targets', { params }),
+    create: (payload) => api.post('/targets', payload),
+    update: (id, payload) => api.patch(`/targets/${id}`, payload),
+    remove: (id) => api.delete(`/targets/${id}`),
+};
+
+/*
+ * The AI Core.
+ *
+ * `status` and `capabilities` are readable by anyone who may use the assistant; everything
+ * else needs `ai.manage` and exists only here, on the web. A gateway key is an administrative
+ * secret and the mobile app never sees one.
+ */
+export const conversations = {
+    list: (params, signal) => api.get('/ai/conversations', { params, signal }),
+    show: (id, signal) => api.get(`/ai/conversations/${id}`, { signal }),
+    ask: (body, signal) => api.post('/ai/conversations/ask', body, { signal }),
+    update: (id, body) => api.put(`/ai/conversations/${id}`, body),
+    remove: (id) => api.delete(`/ai/conversations/${id}`),
+
+    /*
+     * Files attached to a conversation.
+     *
+     * The upload is multipart and the file is the browser's own `File`, streamed by fetch
+     * rather than read into a string first. What comes back is the server's account of what
+     * it managed to read — which may be "nothing, this is a scan".
+     */
+    attach: (file, conversationId, signal) => {
+        const form = new FormData();
+        form.append('file', file);
+        if (conversationId) form.append('conversation_id', String(conversationId));
+
+        return api.post('/ai/conversations/attachments', form, { signal });
+    },
+    detach: (id) => api.delete(`/ai/conversations/attachments/${id}`),
+
+    /*
+     * A spoken question, turned into words.
+     *
+     * Sent to Premier's own gateway rather than to the browser's `SpeechRecognition`, which
+     * in Chrome ships the audio to Google — past the outbound data policy, with a customer's
+     * name in it. What comes back is text for the composer; nothing here asks the question.
+     */
+    transcribe: (blob, filename, { language, seconds, signal } = {}) => {
+        const form = new FormData();
+        form.append('recording', blob, filename);
+        if (language) form.append('language', language);
+        if (seconds) form.append('seconds', String(Math.round(seconds)));
+
+        return api.post('/ai/conversations/voice/transcribe', form, { signal });
+    },
+    // Through the API client, so the bearer token travels with it: an uploaded file sits on
+    // a private disk and there is no URL that reaches it without one.
+    file: (id) => api.raw(`/ai/conversations/attachments/${id}/download`),
+};
+
+export const ai = {
+    status: () => api.get('/ai/status'),
+    capabilities: () => api.get('/ai/capabilities'),
+
+    saveGateway: (payload) => api.put('/ai/gateway', payload),
+    probeGateway: () => api.post('/ai/gateway/probe'),
+    discoverModels: (payload) => api.post('/ai/gateway/discover', payload),
+    savePrivacy: (payload) => api.put('/ai/privacy', payload),
+    createProvider: (payload) => api.post('/ai/providers', payload),
+    updateProvider: (id, payload) => api.put(`/ai/providers/${id}`, payload),
+    updateModel: (id, payload) => api.put(`/ai/models/${id}`, payload),
+    verifyModel: (id, payload) => api.post(`/ai/models/${id}/verify`, payload),
+    createProfile: (payload) => api.post('/ai/profiles', payload),
+    updateProfile: (id, payload) => api.put(`/ai/profiles/${id}`, payload),
+    saveBudget: (payload) => api.put('/ai/budgets', payload),
+};
+
+/*
+ * V3 §38's Dashboard Builder. What is stored and fetched here is a LAYOUT — widget kinds and
+ * registry identifiers — and the only call that returns figures is `render`, which authorises
+ * every widget again against whoever asked.
+ */
+export const dashboards = {
+    list: (signal) => api.get('/dashboards', { signal }),
+    catalogue: (signal) => api.get('/dashboards/catalogue', { signal }),
+    create: (payload) => api.post('/dashboards', payload),
+    show: (id, signal) => api.get(`/dashboards/${id}`, { signal }),
+    update: (id, payload) => api.patch(`/dashboards/${id}`, payload),
+    remove: (id) => api.delete(`/dashboards/${id}`),
+    duplicate: (id) => api.post(`/dashboards/${id}/duplicate`, {}),
+    reset: (id) => api.post(`/dashboards/${id}/reset`, {}),
+    makeDefault: (id) => api.post(`/dashboards/${id}/default`, {}),
+    render: (id, params, signal) => api.get(`/dashboards/${id}/render`, { params, signal }),
+};
+
+export const admin = {
+    users: (params) => api.get('/admin/users', { params }),
+    createUser: (payload) => api.post('/admin/users', payload),
+    updateUser: (id, payload) => api.patch(`/admin/users/${id}`, payload),
+    removeUser: (id) => api.delete(`/admin/users/${id}`),
+    restoreUser: (id) => api.post(`/admin/users/${id}/restore`),
+    // §28's effective-permission preview: what the application will actually answer for this
+    // person, key by key, with where each answer comes from. Read-only, and outside `reauth`.
+    userPermissions: (id, signal) => api.get(`/admin/users/${id}/permissions`, { signal }),
+
+    roles: () => api.get('/admin/roles'),
+    createRole: (payload) => api.post('/admin/roles', payload),
+    updateRole: (id, payload) => api.patch(`/admin/roles/${id}`, payload),
+    removeRole: (id) => api.delete(`/admin/roles/${id}`),
+
+    companies: () => api.get('/admin/companies'),
+    updateCompany: (id, payload) => api.patch(`/admin/companies/${id}`, payload),
+
+    odoo: (id) => api.get(`/admin/odoo/${id}`),
+    updateOdoo: (id, payload) => api.patch(`/admin/odoo/${id}`, payload),
+    installKey: (id, payload) => api.put(`/admin/odoo/${id}/key`, payload),
+    clearKey: (id, payload) => api.delete(`/admin/odoo/${id}/key`, { body: payload ?? {} }),
+    switchProvider: (id, payload) => api.post(`/admin/odoo/${id}/provider`, payload),
+    // The server refuses a live test without an explicit `confirm: true`; the page asks first.
+    testOdoo: (id) => api.post(`/admin/odoo/${id}/test`, { confirm: true }),
+    capabilities: (id) => api.get(`/admin/odoo/${id}/capabilities`),
+
+    syncStatus: () => api.get('/admin/sync/status'),
+    syncErrors: (params) => api.get('/admin/sync/errors', { params }),
+    resolveSyncErrors: (payload) => api.post('/admin/sync/errors/resolve', payload),
+    runSync: (payload) => api.post('/admin/sync/run', payload),
+    // Re-read every model's field map from Odoo. Read-only.
+    refreshDiscovery: () => api.post('/admin/sync/discover', {}),
+    // Read-only comparison of Odoo with the mirror; heavy, so confirmed explicitly.
+    verifySync: (payload = {}) => api.post('/admin/sync/verify', { ...payload, confirm: true }),
+    syncCompleteness: () => api.get('/admin/sync/completeness'),
+
+    brands: () => api.get('/admin/brands'),
+    createBrand: (payload) => api.post('/admin/brands', payload),
+    updateBrand: (id, payload) => api.patch(`/admin/brands/${id}`, payload),
+    removeBrand: (id) => api.delete(`/admin/brands/${id}`),
+    addMapping: (id, payload) => api.post(`/admin/brands/${id}/mappings`, payload),
+    removeMapping: (brandId, id) => api.delete(`/admin/brands/${brandId}/mappings/${id}`),
+
+    thresholds: (params) => api.get('/admin/thresholds', { params }),
+    createThreshold: (payload) => api.post('/admin/thresholds', payload),
+    updateThreshold: (id, payload) => api.patch(`/admin/thresholds/${id}`, payload),
+    removeThreshold: (id) => api.delete(`/admin/thresholds/${id}`),
+
+    auditLog: (params) => api.get('/admin/audit-log', { params }),
+};
+
+/*
+ * What the owner has said about tax, and where that disagrees with Odoo.
+ *
+ * Reading is a finance matter and changing is an administrative one, which is why these sit
+ * apart from `admin` even though the screen that uses them lives in the administration
+ * section. Both writers answer with the whole settings payload, so the page re-renders from
+ * the server's own view of what it just saved rather than from an optimistic guess.
+ */
+export const tax = {
+    settings: () => api.get('/tax/settings'),
+    consistency: (params) => api.get('/tax/consistency', { params }),
+    updateSettings: (company, payload) => api.put(`/tax/settings/${company}`, payload),
+    assignCategory: (taxId, payload) => api.put(`/tax/taxes/${taxId}/category`, payload),
+};
+
+/*
+ * V3's predictive and decision surfaces, and the two centres that watch the mirror itself.
+ *
+ * Grouped by the question each answers rather than by the controller behind it, because that is
+ * how the navigation is grouped and how a reader thinks about them. Every one of these is a
+ * read of figures the server computed under the request's own company scope — none of them
+ * accepts a figure from the browser, and none of them is a place where a client could widen
+ * what it is allowed to see.
+ */
+export const subscriptions = {
+    movement: (params, signal) => api.get('/analytics/subscriptions/movement', { params, signal }),
+    series: (params, signal) => api.get('/analytics/subscriptions/series', { params, signal }),
+    renewals: (params, signal) => api.get('/analytics/subscriptions/renewals', { params, signal }),
+    cohorts: (params, signal) => api.get('/analytics/subscriptions/cohorts', { params, signal }),
+    coverage: (params, signal) => api.get('/analytics/subscriptions/coverage', { params, signal }),
+};
+
+export const abc = {
+    options: (signal) => api.get('/analytics/abc/options', { signal }),
+    run: (params, signal) => api.get('/analytics/abc', { params, signal }),
+};
+
+export const cashFlow = {
+    statement: (params, signal) => api.get('/analytics/cash-flow', { params, signal }),
+    assumptions: (params, signal) => api.get('/analytics/cash-flow/assumptions', { params, signal }),
+    createAssumption: (payload) => api.post('/analytics/cash-flow/assumptions', payload),
+    updateAssumption: (id, payload) => api.patch(`/analytics/cash-flow/assumptions/${id}`, payload),
+    removeAssumption: (id) => api.delete(`/analytics/cash-flow/assumptions/${id}`),
+};
+
+export const reorder = {
+    list: (params, signal) => api.get('/analytics/reorder', { params, signal }),
+    decisions: (params, signal) => api.get('/analytics/reorder/decisions', { params, signal }),
+    history: (params, signal) => api.get('/analytics/reorder/decisions/history', { params, signal }),
+    decide: (payload) => api.post('/analytics/reorder/decisions', payload),
+    exportCsv: (payload) => api.post('/analytics/reorder/export', payload),
+};
+
+export const whatIf = {
+    levers: (signal) => api.get('/analytics/what-if/levers', { signal }),
+    run: (payload) => api.post('/analytics/what-if', payload),
+    scenarios: (params, signal) => api.get('/analytics/what-if/scenarios', { params, signal }),
+    saveScenario: (payload) => api.post('/analytics/what-if/scenarios', payload),
+    updateScenario: (id, payload) => api.patch(`/analytics/what-if/scenarios/${id}`, payload),
+    removeScenario: (id) => api.delete(`/analytics/what-if/scenarios/${id}`),
+    runScenario: (id, payload) => api.post(`/analytics/what-if/scenarios/${id}/run`, payload),
+    compare: (payload) => api.post('/analytics/what-if/scenarios/compare', payload),
+    exportScenario: (payload) => api.post('/analytics/what-if/scenarios/export', payload),
+};
+
+export const budgets = {
+    list: (params, signal) => api.get('/budgets', { params, signal }),
+    measures: (signal) => api.get('/budgets/measures', { signal }),
+    create: (payload) => api.post('/budgets', payload),
+    update: (id, payload) => api.patch(`/budgets/${id}`, payload),
+    remove: (id) => api.delete(`/budgets/${id}`),
+    plans: (signal) => api.get('/budgets/plans', { signal }),
+    createPlan: (payload) => api.post('/budgets/plans', payload),
+    updatePlan: (id, payload) => api.patch(`/budgets/plans/${id}`, payload),
+    removePlan: (id) => api.delete(`/budgets/plans/${id}`),
+    exportCsv: (payload) => api.post('/budgets/export', payload),
+};
+
+export const decisions = {
+    list: (params, signal) => api.get('/insights/decisions', { params, signal }),
+    record: (payload) => api.post('/insights/decisions', payload),
+    undo: (id) => api.delete(`/insights/decisions/${id}`),
+};
+
+/*
+ * The two centres that look at the mirror rather than through it.
+ *
+ * `dataQuality` contacts nothing: every check reads rows already here, which is why the page
+ * costs nothing to open and can be refreshed whenever a figure looks wrong. `reconciliation`
+ * does contact Odoo, read-only, which is why running one is a POST with an explicit
+ * confirmation rather than something a page load does on its own.
+ */
+export const quality = {
+    report: (params, signal) => api.get('/admin/data-quality', { params, signal }),
+};
+
+export const reconciliation = {
+    latest: (params, signal) => api.get('/admin/reconciliation', { params, signal }),
+    run: (payload) => api.post('/admin/reconciliation/run', { ...payload, confirm: true }),
+    exportCsv: (params) => api.raw('/admin/reconciliation/export', { params }),
+};
+
+/* What the owner has said about which account is which kind of expense or revenue. */
+export const classification = {
+    expenses: (params, signal) => api.get('/admin/expense-categories', { params, signal }),
+    classifyExpense: (accountId, payload) => api.patch(`/admin/expense-categories/${accountId}`, payload),
+    discoverExpenses: (payload) => api.post('/admin/expense-categories/discover', payload),
+    revenues: (params, signal) => api.get('/admin/revenue-categories', { params, signal }),
+    classifyRevenue: (accountId, payload) => api.patch(`/admin/revenue-categories/${accountId}`, payload),
+    discoverRevenues: (payload) => api.post('/admin/revenue-categories/discover', payload),
+};
+
+/* §40's benchmark centre. Planning a run is the only call here that can cost money. */
+export const benchmarks = {
+    overview: (signal) => api.get('/ai/benchmarks', { signal }),
+    history: (params, signal) => api.get('/ai/benchmarks/history', { params, signal }),
+    show: (id, signal) => api.get(`/ai/benchmarks/${id}`, { signal }),
+    compare: (batch, signal) => api.get(`/ai/benchmarks/compare/${batch}`, { signal }),
+    plan: (payload) => api.post('/ai/benchmarks', payload),
+    stop: (id) => api.post(`/ai/benchmarks/${id}/stop`, {}),
+    promote: (id, payload) => api.post(`/ai/benchmarks/${id}/promote`, payload),
+};

@@ -1,0 +1,110 @@
+{
+ "fixed": [
+  "weekday-share-bars-clamp-above-62-percent",
+  "web-coverage-tab-reads-keys-the-api-does-not-send",
+  "ask-panel-subject-leaks-across-sign-out",
+  "cash-flow-chart-and-bucket-table-vanish-together-when-the-chain-breaks",
+  "cfo-dashboard-trend-chart-carries-the-wrong-method-sentence",
+  "dark-active-nav-and-brand-chip-3-58-to-1",
+  "dashboard-presents-empty-scope-as-all-companies",
+  "datatable-renders-forbidden-and-offline-as-generic-error",
+  "filter-store-survives-sign-out-and-is-never-validated",
+  "form-control-boundaries-below-3-to-1",
+  "metric-tile-icons-render-empty-svg",
+  "neutral-chip-uses-fill-token-as-ink",
+  "num-class-reverses-arabic-sentences",
+  "screens-json-photographs-login-as-dashboard",
+  "text-subtle-fails-4-5-to-1-in-both-themes",
+  "a-negative-ageing-bucket-renders-as-an-empty-bar-beside-a-negative-figure",
+  "admin-ai-page-scrolls-sideways-at-phone-width",
+  "analytics-metrics-fetched-twice-per-page-load",
+  "banner-badge-2-15-to-1",
+  "chart-accessible-table-headers-untranslated",
+  "chart-accessible-table-prints-null-kwd",
+  "danger-button-label-3-76-to-1",
+  "dark-theme-links-below-4-5-to-1",
+  "dashboards-page-overflows-from-the-estimate-badge",
+  "filter-sheet-emits-an-applied-event-nothing-binds",
+  "language-switch-does-not-persist",
+  "uiicon-reports-declared-twice"
+ ],
+ "partial": [
+  "a-gross-figure-beside-a-net-one-is-never-disclosed-on-the-net-reading",
+  "cfo-credit-notes-has-no-published-methodology",
+  "cfo-net-invoiced-sales-turns-tax-inclusive-under-a-formula-that-says-excluding-tax",
+  "cfo-no-test-binds-a-card-to-its-method-sentence",
+  "donut-widget-accepts-non-additive-metrics",
+  "export-and-scheduled-delivery-drop-every-run-option",
+  "frontend-ci-job-is-named-for-the-dashboard-and-renders-no-component",
+  "ranking-bars-mirror-while-progress-bars-do-not",
+  "sec-security-md-claims-no-v-html-but-one-exists"
+ ],
+ "blocked": [
+  {
+   "id": "six-company-tax-settings-are-write-only",
+   "reason": "Entirely server-side and partly an owner's decision. Every one of the six fields needs either a consumer in app/Domain or removal from the model, the validator and docs/v2/TAX.md; the client control cannot honestly be removed until the owner has decided which fields survive to V4. Handed off in full."
+  }
+ ],
+ "handoffs": [
+  {
+   "file": "docs/DESIGN_SYSTEM.md:65",
+   "change": "REQUIRED to make `npm test` green. Replace the row\n  | `--text-subtle` | `#94A3B8` | `#64748B` |\nwith\n  | `--text-subtle` | `#647084` | `#94A3B8` |\n`resources/js/lib/designSystemDoc.test.mjs` compares the document against app.css and is the one existing test my change turned red. The old light value measured 2.56 / 2.45 / 2.34 on card, page and sunken surface against the 4.5:1 this repository states; the old dark value 3.64 / 3.96 / 3.80."
+  },
+  {
+   "file": "backend/app/Domain/Analytics/KpiDefinitions.php",
+   "change": "REQUIRED to make `npm test` green. Add a `credit_notes` entry in both languages beside `net_invoiced_sales`, stating: source — out_refund invoice lines mirrored from Odoo; sign — the signed column, so credits are already negative; date basis — the invoice date, as net_invoiced_sales uses; and the caution that credit notes are ALREADY deducted inside net_invoiced_sales (FinanceMetrics.php:64 sums the signed column over out_invoice and out_refund together), so subtracting the credit-notes tile from the net tile double-counts the credits. Add `active_customers` in the same pass: KpiService::dashboard() publishes it as a headline tile and nothing explains it. FinancePage.vue:143 already requests `credit_notes`; resources/js/pages/metricNotesBinding.test.mjs goes green the moment the entry exists."
+  },
+  {
+   "file": ".github/workflows/ci.yml:161",
+   "change": "Rename `name: Dashboard — Vue 3` to `name: Dashboard — helpers and bundle`, which is what its three steps prove, and add a job that renders the screens:\n\n  screens:\n    name: Dashboard — rendered screens\n    runs-on: ubuntu-latest\n    if: github.event_name != 'schedule'\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-node@v4\n        with: { node-version: '22', cache: npm, cache-dependency-path: backend/package-lock.json }\n      - run: npm ci && npm run build\n        working-directory: backend\n      - run: npx --yes playwright install --with-deps chromium\n      - run: php artisan serve --port=8099 &\n        working-directory: backend\n      - run: SHOT_BASE=http://127.0.0.1:8099 SHOT_DIR=\"$RUNNER_TEMP/shots\" node tools/screens/check.mjs\n\n`tools/screens/check.mjs` is new and committed: it drives the same harness as shoot.mjs and asserts, exiting non-zero on a failure. It runs 57 route checks, 228 phone-overflow checks, 39 refusal-state checks and 104 weekday-bar geometry checks. The whole run takes about 12 minutes on this machine, so it may be worth `--group=` per job or a nightly schedule."
+  },
+  {
+   "file": "SECURITY.md:135",
+   "change": "Replace\n  - Output is escaped by Vue and by Blade; there is no `v-html` in the dashboard.\nwith\n  - Output is escaped by Vue and by Blade. There is exactly one `v-html` in the\n    dashboard — the two-factor enrolment QR on `SettingsPage.vue`, an SVG\n    `TwoFactorSetupController::qrSvg()` composes itself from a server-generated\n    URI, with no reader- or Odoo-supplied text in it. `resources/js/lib/rawMarkup.test.mjs`\n    holds that list and fails on any addition to it.\nThe guard is committed; this sentence is the half I do not own."
+  },
+  {
+   "file": "docs/DESIGN_SYSTEM.md:242-243",
+   "change": "Amend the bullet so the rule distinguishes the two shapes, which is what the code does and what the comments in ProgressBar.vue, RankingPanel.vue and BarList.vue now record. Replace\n  - Directional glyphs (chevrons, trend arrows, back arrows) mirror; **logos, charts,\n    numerals, currency codes and progress direction do not mirror**.\nwith\n  - Directional glyphs (chevrons, trend arrows, back arrows) mirror; **logos, charts,\n    numerals, currency codes and the direction of a progress meter do not mirror**.\n  - A meter is a gauge and reads the same way in both languages (`ProgressBar`,\n    `direction: ltr`). An inline bar drawn behind a row of text — a ranking row, a\n    bar list — is the row's own length and begins where the row begins, so it mirrors\n    (`RankingPanel`, `BarList`). The two are different shapes, not an inconsistency."
+  },
+  {
+   "file": "backend/app/Http/Controllers/Api/V1/ExportController.php:92-128, backend/app/Console/Commands/DeliverScheduledReports.php:194-198, backend/app/Domain/Reporting/ReportFile.php:153-181",
+   "change": "The server half of `export-and-scheduled-delivery-drop-every-run-option`, exactly as the refuter specified. (1) ExportController::store() validates five keys; reuse ReportRunRequest::rules() so the two endpoints cannot drift, and record tax, dimensions, grain, sort, direction, warehouse_id and kind in $filters. (2) DeliverScheduledReports merges $definition->options into $filters before calling the runner. (3) ReportFile applies dimensions, grain, sort and direction through the same ->with([...]) path ReportExecutor::runAnalysis() uses — without this the controller fix carries only the tax basis. The client already sends all of them."
+  },
+  {
+   "file": "backend/app/Domain/Analytics/KpiDefinitions.php + backend/app/Http/Controllers/Api/V1/KpiDefinitionController.php",
+   "change": "The server half of `cfo-net-invoiced-sales-turns-tax-inclusive...`. `net_invoiced_sales` is the only entry that moves: FinanceMetrics::netInvoicedSales() picks its column from $context->includeTax at runtime while the dictionary states one static formula. Give it a basis-conditional formula and resolve it where the dictionary is served — KpiDefinitionController taking AnalyticsRequest, or at minimum reading tax_basis — and carry the resolved sentence in the analytics payloads. The chips I added to /finance state the basis on the page, but the ⓘ beneath the card still says 'excluding tax' over an inclusive figure."
+  },
+  {
+   "file": "backend/app/Domain/Dashboards/DashboardLayout.php (one())",
+   "change": "The server half of `donut-widget-accepts-non-additive-metrics`: refuse a donut_chart whose single metric has Aggregation::totalsBySum($definition->aggregation) === false, with a bilingual message naming the metric. Both web pickers now gate on the same predicate, so this closes the saved-layout path and the API path. Regression test as the refuter wrote it: tests/Feature/Dashboards/DonutRequiresAdditiveMetricTest.php over margin_percent, customer_count, inventory_value and average_order_value, accepting revenue."
+  },
+  {
+   "file": "backend/app/Domain/Reporting/Definition/ReportCatalogue.php:323-324 and backend/app/Domain/Reporting/ReportFile.php (notes())",
+   "change": "The server half of `a-gross-figure-beside-a-net-one...`. The client now reads the basis rather than one value of it; the server's three disclosures still test for `including`. Narrow fix: add a clause to invoiced_over_time's `methodology` and `methodologyAr` naming the gross denominator. General fix: make staysNetUnderGross and ReportFile::notes() name the odd figures out on either side, in every presentation including `excluding`. lib/analysis.js::figuresOnAnotherBasis() is the shape to mirror."
+  },
+  {
+   "file": "backend/app/Domain/Reporting/Definition/ReportCatalogue.php:516",
+   "change": "Decided: the server is the wrong side. `value` is money gated behind Permissions::INVENTORY_VIEW_VALUATION with `currencyFrom: 'value_currency'`, and `value_currency` beside it is a plain text column with no permission — so a reader without the valuation grant gets the figure withheld and a 'Value currency' column left standing beside the hole. The client cannot fix this: it renders the columns it is sent and inventing a rule about which ones are sidecars would be the client second-guessing the catalogue. Give `value_currency` the same `permission: Permissions::INVENTORY_VIEW_VALUATION`, or drop it from `columns` entirely and let `currencyFrom` read it off the row without publishing it."
+  },
+  {
+   "file": "backend/app/Domain/Business/Subscriptions (and SubscriptionIntelligenceController::coverage)",
+   "change": "OPTIONAL, and only if the owner wants the original heading back. The coverage tab's second card was headed 'What each period can answer' and read `period.range` / `period.state` off `meta.periods`, which is BillingPeriod::toArray() — recurrence units, not coverage states. I took the refuter's second option and render what the endpoint sends (the billing periods with their month-equivalent and whether it is exact), retitled to 'How a contract can recur'. If per-period coverage states are wanted instead, the controller would have to emit them under meta.periods and the client would follow."
+  },
+  {
+   "file": "backend/app/Domain/Tax/CompanyTaxSetting.php, TaxController, docs/v2/TAX.md:96-100",
+   "change": "`six-company-tax-settings-are-write-only` in full — not started, because every part of it is outside the Vue client. presentation, prices_include_tax, show_tax_columns, enabled_categories, reports_visible and reporting_currency each have a cast, an echo and a validation rule and no reader anywhere in app/. The two with a clear reading are reports_visible (gate the tax category in the Reports Centre catalogue, and only where every company in scope has it false, or scope selection becomes a way to hide figures) and enabled_categories (narrow TaxCategory::candidatesFor() and settings()'s meta). For any field that will not be implemented before V4, tell me and I will remove the control from TaxPage.vue in the same pass as the validator and the docs are corrected — removing it on my own would leave the server accepting a field with no way to set it. CompanyTaxSetting.php:15's docblock ('It decides presentation and which reports are offered') is false today and should go either way."
+  }
+ ],
+ "tests": "npm test (node --test, from backend/): 429 tests, 427 pass, 2 fail — baseline was 330/330. Both failures are named handoffs and nothing else is red: 'every value the document publishes is the value the stylesheet ships' (designSystemDoc.test.mjs, closed by the DESIGN_SYSTEM.md:65 row) and 'every key a card asks about resolves to a published derivation' (metricNotesBinding.test.mjs, closed by KpiDefinitions::credit_notes). npm run build: green. DB_DATABASE=premier_v14 php artisan test tests/Architecture/ScreenFixtureDriftTest.php: 1 passed. tools/screens/check.mjs (new, committed): routes 57/57, states 39/39, heatmap 104/104, overflow 228/228 — all against a real browser on a real server.",
+ "partial_detail": {
+  "export-and-scheduled-delivery-drop-every-run-option": "Client half done: ReportsPage.vue exportAs() now sends the screen's run options (tax, dimensions, grain, sort, direction) minus pagination, covered by resources/js/pages/exportOptions.test.mjs. The three server files are handoffs; until they land the controller validates the extra keys away and the file is unchanged.",
+  "cfo-no-test-binds-a-card-to-its-method-sentence": "The scanning test exists (resources/js/pages/metricNotesBinding.test.mjs) and four of its five assertions pass. The fifth is RED by design and names credit_notes: it closes when KpiDefinitions gains that entry (handoff).",
+  "cfo-net-invoiced-sales-turns-tax-inclusive-under-a-formula-that-says-excluding-tax": "The refuter's 'cheaper half-fix' is done: /finance now carries the reporting-currency and tax-basis chips the dashboard already had, so the page states the basis the figure is on. The dictionary's own formula is still basis-blind; that is KpiDefinitions + KpiDefinitionController and is a handoff.",
+  "donut-widget-accepts-non-additive-metrics": "Both pickers now gate the donut on isAdditive() and offer the bar in its place (ExplorerPage.vue, StatisticsPanelCard.vue), covered by resources/js/lib/series.test.mjs. DashboardLayout::validate() still accepts a saved layout built another way — handoff.",
+  "frontend-ci-job-is-named-for-the-dashboard-and-renders-no-component": "Both halves of the fix that are mine are done: tools/screens/check.mjs is a committed, runnable assertion harness over the real renders (routes, phone overflow, refusal states, weekday-bar geometry), and resources/js/pages/pagesLoad.test.mjs is the cheap near-zero-cost half in the existing node run. Renaming the job and adding the screen job needs .github/workflows/ci.yml — handoff.",
+  "cfo-credit-notes-has-no-published-methodology": "Client half done: FinancePage.vue's revenue card now asks about all three of its tiles, credit_notes included. The refuter's claim that sales_tax, stock_quantity and product_count are also dropped is WRONG — all three resolve through the registry fallback and render today, measured in a browser. Only credit_notes (and active_customers, which no card asks for) has no entry anywhere; that is KpiDefinitions and is a handoff.",
+  "a-gross-figure-beside-a-net-one-is-never-disclosed-on-the-net-reading": "The general client fix is done: lib/analysis.js now reads the basis rather than one value of it (figuresOnAnotherBasis) and the Explorer prints the gross-side sentence on the net reading. The server-side disclosures — ReportCatalogue's invoiced_over_time methodology and ReportFile::notes() — are handoffs.",
+  "ranking-bars-mirror-while-progress-bars-do-not": "The decision is taken and written into all three components: a progress meter does not mirror (ProgressBar), an inline bar behind a row of text does (RankingPanel, BarList). That is the reading the refuter called defensible, and it leaves the code consistent. DESIGN_SYSTEM.md §6 states the rule the other way and is a handoff.",
+  "sec-security-md-claims-no-v-html-but-one-exists": "The guard is committed: resources/js/lib/rawMarkup.test.mjs turns the claim into something enforced — an allow-list holding exactly the QR occurrence with the reason it is safe, failing on any new one. SECURITY.md:135 is a handoff."
+ }
+}

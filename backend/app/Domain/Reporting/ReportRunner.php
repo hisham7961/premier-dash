@@ -1,0 +1,234 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Reporting;
+
+use App\Domain\Access\AuditLogger;
+use App\Domain\Reporting\Definition\ReportCatalogue;
+use App\Domain\Support\Redactor;
+use App\Jobs\RunReportExport;
+use App\Models\ReportExport;
+use App\Models\User;
+use Carbon\CarbonImmutable;
+use Closure;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Throwable;
+
+/**
+ * Produces a report file and records it.
+ *
+ * Every export is written to the audit trail before anyone can download it, and the row survives
+ * the file: when the file is pruned the record stays, marked expired. The question "who took a
+ * copy of the receivables, and when" has to be answerable after the copy is gone.
+ *
+ * Files are never served from a guessable path. A download goes through a token, which is also
+ * what makes a file expire on its own rather than sitting in storage indefinitely.
+ */
+final class ReportRunner
+{
+    public function __construct(
+        private readonly ReportFile $data,
+        private readonly ReportWriter $writer,
+        private readonly AuditLogger $audit,
+    ) {}
+
+    /** What an export of a view somebody built on screen is filed under. */
+    public const AD_HOC = 'analytics.view';
+
+    /**
+     * A declared report from the catalogue.
+     *
+     * @param  array<string, mixed>  $filters
+     */
+    public function run(User $user, string $key, string $format, array $filters, array $meta = [], ?ReportExport $export = null): ReportExport
+    {
+        return $this->record(
+            $user,
+            $key,
+            $format,
+            $filters,
+            $meta,
+            fn (string $locale): array => $this->data->build(
+                ReportCatalogue::get($key),
+                $filters,
+                $user,
+                $locale,
+            ),
+            $export,
+        );
+    }
+
+    /**
+     * Hand a declared report to a worker instead of building it inside the request.
+     *
+     * The row exists immediately, in `queued`, so the client has something to poll and
+     * something to cancel before any work has started. Everything the worker needs is on the
+     * row — report, format, filters, owner — which is why only declared reports can be
+     * queued: a view the reader assembled on screen is a closure, and a closure is not a row.
+     * Those stay inline, where `AnalyticsQuery::MAX_LIMIT` already bounds them.
+     *
+     * @param  array<string, mixed>  $filters
+     */
+    public function queue(User $user, string $key, string $format, array $filters): ReportExport
+    {
+        $export = ReportExport::query()->create([
+            'user_id' => $user->id,
+            'report_key' => $key,
+            'format' => $format,
+            'filters' => $filters,
+            'status' => ReportExport::QUEUED,
+            'download_token' => Str::random(64),
+            'queued_at' => CarbonImmutable::now(),
+        ]);
+
+        RunReportExport::dispatch($export->id);
+
+        return $export;
+    }
+
+    /**
+     * A view the reader assembled themselves — a ranking, a breakdown, an exploration.
+     *
+     * Same row, same token, same audit entry, same expiry as a declared report. The only
+     * difference is where the columns came from, and an export that skipped the audit trail
+     * because nobody had named its shape in advance would be the one worth having.
+     *
+     * @param  array<string, mixed>  $filters
+     * @param  Closure(string): array{title: string, columns: list<string>, types: list<string>, headers: list<string>, rows: \Generator, notes: list<string>}  $build
+     */
+    public function runView(User $user, string $format, array $filters, array $meta, Closure $build): ReportExport
+    {
+        return $this->record($user, self::AD_HOC, $format, $filters, $meta, $build);
+    }
+
+    /**
+     * @param  array<string, mixed>  $filters
+     * @param  Closure(string): array{title: string, columns: list<string>, types: list<string>, headers: list<string>, rows: \Generator, notes: list<string>}  $build
+     */
+    private function record(User $user, string $key, string $format, array $filters, array $meta, Closure $build, ?ReportExport $export = null): ReportExport
+    {
+        // A queued export already has its row, and the client may already be watching it.
+        $export = $export === null
+            ? ReportExport::query()->create([
+                'user_id' => $user->id,
+                'report_key' => $key,
+                'format' => $format,
+                'filters' => $filters,
+                'status' => ReportExport::RUNNING,
+                'download_token' => Str::random(64),
+                'started_at' => CarbonImmutable::now(),
+            ])
+            : tap($export, static function (ReportExport $row): void {
+                $row->forceFill([
+                    'status' => ReportExport::RUNNING,
+                    'started_at' => CarbonImmutable::now(),
+                    'progress_rows' => 0,
+                    'error' => null,
+                    'attempts' => $row->attempts + 1,
+                ])->save();
+            });
+
+        $maxRows = (int) config('premier.exports.max_rows', 100000);
+        $relative = null;
+        $disk = Storage::disk((string) config('premier.exports.disk', 'local'));
+
+        try {
+            $built = $build((string) ($meta['locale'] ?? 'en'));
+
+            // The sentences the report declares about itself travel with the file, so a
+            // spreadsheet opened months later still says what it measured and on what basis.
+            $meta['notes'] = $built['notes'];
+
+            // So the writer can align figures to the column's edge and keep a date on one
+            // line, without guessing from the text in the cell.
+            $meta['column_types'] = $built['types'];
+
+            $relative = 'exports/'.$export->id.'-'.Str::random(12).'.'.$format;
+
+            // The writers need a real filesystem path: Chromium writes the PDF itself, and the
+            // spreadsheet writer streams rather than returning a string to put somewhere.
+            $disk->makeDirectory('exports');
+            $absolute = $disk->path($relative);
+
+            $result = $this->writer->write(
+                $format,
+                $absolute,
+                $built['title'],
+                $built['headers'],
+                // Progress, cancellation and the time budget all live between two rows.
+                BoundedRows::wrap(
+                    $built['rows'],
+                    $export,
+                    $maxRows,
+                    (int) config('premier.exports.budget_seconds', 600),
+                ),
+                $meta,
+            );
+
+            $export->forceFill([
+                'status' => ReportExport::COMPLETED,
+                'file_path' => $relative,
+                'progress_rows' => $result['rows'],
+                'file_size' => $result['bytes'],
+                'row_count' => $result['rows'],
+                'expires_at' => CarbonImmutable::now()->addHours((int) config('premier.exports.retention_hours', 48)),
+                'completed_at' => CarbonImmutable::now(),
+            ])->save();
+
+            $this->audit->log('export.created', $export, context: [
+                'report' => $key,
+                'format' => $format,
+                'rows' => $result['rows'],
+                'filters' => $filters,
+            ]);
+
+            return $export->fresh();
+        } catch (ReportCancelled $e) {
+            // Asked to stop, and it stopped. Not a failure: the partial file goes, the row
+            // says cancelled, and the audit trail records that a copy was started and never
+            // handed over.
+            if ($relative !== null) {
+                $disk->delete($relative);
+            }
+
+            $export->forceFill([
+                'status' => ReportExport::CANCELLED,
+                'error' => mb_substr(Redactor::string($e->getMessage()), 0, 1000),
+                'completed_at' => CarbonImmutable::now(),
+            ])->save();
+
+            $this->audit->log('export.cancelled', $export, context: [
+                'report' => $key,
+                'format' => $format,
+                'rows' => $export->progress_rows,
+            ]);
+
+            return $export->fresh();
+        } catch (Throwable $e) {
+            // A half-written file is not a report and must not sit in storage waiting for
+            // the pruner to notice it.
+            if ($relative !== null && $disk->exists($relative)) {
+                $disk->delete($relative);
+            }
+
+            $export->forceFill([
+                'status' => ReportExport::FAILED,
+                // Through the redactor: a database or transport error can carry a DSN
+                // or a URL with a token in it, and this string is shown in the export
+                // history (SEC-07).
+                'error' => mb_substr(Redactor::string($e->getMessage()), 0, 1000),
+                'completed_at' => CarbonImmutable::now(),
+            ])->save();
+
+            $this->audit->log('export.failed', $export, context: [
+                'report' => $key,
+                'format' => $format,
+                'error_class' => $e::class,
+            ]);
+
+            throw $e;
+        }
+    }
+}

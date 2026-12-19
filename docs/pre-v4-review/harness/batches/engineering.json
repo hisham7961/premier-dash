@@ -1,0 +1,263 @@
+[
+ {
+  "id": "saved-filters-table-and-model-are-entirely-dead",
+  "severity": "P3",
+  "subsystem": "Models / schema \u2014 dead code",
+  "title": "`saved_filters` and `App\\Models\\SavedFilter` are referenced nowhere outside their own two files, and the model's docblock describes a capability \u2014 recalling a named filter set from the web tables \u2014 that the product does not have.",
+  "files": [
+   "/home/user/premier-dash/backend/app/Models/SavedFilter.php:13",
+   "/home/user/premier-dash/backend/database/migrations/2026_01_01_000900_create_ops_tables.php:208"
+  ],
+  "reproduction": "Scripted every class under app/Domain, app/Jobs and app/Models and counted references to its short name across app/, routes/, config/, tests/ and database/ excluding its own file; `SavedFilter` and `FiscalPosition` came back with zero. Then grepped `SavedFilter|saved_filter` across app/, routes/, config/, tests/, database/, resources/js and mobile/lib.",
+  "expected": "A model and its table are reachable from something \u2014 a controller, a job, a test, or a client.",
+  "observed": "`SavedFilter` appears only in its own class declaration and `$table` property; `saved_filters` appears only in the migration that creates and drops it. No controller, route, job, test, factory, seeder, Vue page or Flutter screen touches either. The capability it names was superseded by `SavedAnalysis` (`saved_analyses`, served by `SavedAnalysisController` and `SavedReportController`), which is live. `App\\Models\\FiscalPosition` is dead in the same way, though its table is not: `fiscal_positions` is written by `FiscalPositionMapper` and read by `Domain/Tax/TaxConsistency.php:125` through `DB::table()`, so the model is an unused wrapper over a live table.",
+  "evidence": "```\nUNREFERENCED: app/Models/FiscalPosition.php\nUNREFERENCED: app/Models/SavedFilter.php\n```\nEvery occurrence of the name in the repository:\n```\napp/Models/SavedFilter.php:14:class SavedFilter extends Model\napp/Models/SavedFilter.php:18:    protected $table = 'saved_filters';\ndatabase/migrations/2026_01_01_000900_create_ops_tables.php:208:  Schema::create('saved_filters', \u2026\ndatabase/migrations/2026_01_01_000900_create_ops_tables.php:222:  Schema::dropIfExists('saved_filters');\n```\nThe claim it makes, app/Models/SavedFilter.php:11-13:\n```php\n/**\n * A named filter set the user can recall from the web tables.\n */\n```\nNo document claims the feature \u2014 `grep -rn -i 'saved filter' docs/` returns nothing \u2014 so this is dead code rather than an unmet requirement.",
+  "impact": "A V4 engineer reading the schema finds a saved-views table with a docblock promising a feature, and either builds on an abandoned shape or spends the afternoon working out that `saved_analyses` is the live one.",
+  "proposed_correction": "Delete `app/Models/SavedFilter.php` and add a migration dropping `saved_filters`. Delete `app/Models/FiscalPosition.php` as well, or \u2014 better, since `fiscal_positions` is a live mirrored table \u2014 use it at `Domain/Tax/TaxConsistency.php:125` in place of the raw `DB::table()` read, which also brings that table inside the Eloquent scoping mechanism \u00a75 describes.",
+  "regression_test": "Extend the dead-class scan into `tests/Architecture/` as `no_model_is_unreferenced`: every class under `app/Models` must be named by at least one file outside itself, with an explicit allow-list for anything deliberately reserved. It must fail on both models today. Pair it with a migration test asserting `saved_filters` is absent from a freshly migrated schema.",
+  "needs_owner_authorization": false,
+  "reviewer": "Chief Software Architect",
+  "run": "wf_cfd7f2ee-389"
+ },
+ {
+  "id": "dead-config-and-an-env-var-the-production-template-advertises-that-nothing-reads",
+  "severity": "P3",
+  "subsystem": "Configuration drift",
+  "title": "Two `premier.dashboard.*` keys are read nowhere and name a widget vocabulary that no longer exists, and `infrastructure/.env.prod.example` advertises `PREMIER_BUSINESS_TIMEZONE` while the code reads `APP_BUSINESS_TIMEZONE` \u2014 the exact failure mode `ConfigKeyExistsTest` was written to describe, one level up from where it looks.",
+  "files": [
+   "/home/user/premier-dash/backend/config/premier.php:303",
+   "/home/user/premier-dash/backend/config/premier.php:15",
+   "/home/user/premier-dash/infrastructure/.env.prod.example:31",
+   "/home/user/premier-dash/backend/.env.example:10",
+   "/home/user/premier-dash/backend/.env.example:76",
+   "/home/user/premier-dash/backend/.env.example:119",
+   "/home/user/premier-dash/backend/tests/Architecture/ConfigKeyExistsTest.php:11"
+  ],
+  "reproduction": "Booted the application, flattened all 70 `premier.*` keys with `config('premier')`, and matched each key path \u2014 and each of its parent paths, to catch an array read followed by an index \u2014 against every `config('premier.\u2026')` reference in app/, routes/, resources/views/, database/, tests/ and bootstrap/. Separately diffed the env-var names in `backend/.env.example` and `infrastructure/.env.prod.example` against every `env('\u2026')` read in app/, config/, bootstrap/, routes/ and database/.",
+  "expected": "A setting the owner can change is a setting the code reads. `ConfigKeyExistsTest`'s docblock states the failure precisely: \"The defect only appears the day the owner sets the environment variable and watches three screens ignore it.\"",
+  "observed": "Two of the 70 keys are read nowhere: `premier.dashboard.default_range` and `premier.dashboard.default_widgets`. The second lists nine widget names \u2014 `kpi_grid`, `main_chart`, `sales_by_company`, `latest_orders`, `top_products`, `top_customers`, `target_progress`, `outstanding_invoices`, `low_stock` \u2014 none of which is a `WidgetKind` (the real vocabulary is `kpi`, `line_chart`, `bar_chart`, `donut_chart`, `ranking`, \u2026 `target_achievement`), so the key is both unread and stale. On the env side, five names are advertised and read by nothing; the one that matters is `PREMIER_BUSINESS_TIMEZONE` at infrastructure/.env.prod.example:31, because `config/premier.php:15` reads `APP_BUSINESS_TIMEZONE`. The default on both sides is `Asia/Kuwait`, which is why nothing has ever disagreed \u2014 an owner who sets the production template's variable to anything else gets Kuwait days silently. `ConfigKeyExistsTest` checks that every key *read* is *defined*; it cannot see a key that is defined and never read, nor an env name that no `env()` call mentions.",
+  "evidence": "Dead config keys:\n```\nTOTAL premier keys: 70\nNEVER READ BY PATH (2):\n  dashboard.default_range\n  dashboard.default_widgets\n```\nAnd they are dead across the whole repository, not just the backend \u2014 `grep -rn 'default_range|default_widgets|DASHBOARD_DEFAULT'` over /home/user/premier-dash excluding node_modules, vendor and .git returns only config/premier.php:304-305.\nEnv names advertised and never read:\n```\n=== IN .env.example BUT NO env() READ ===\nAPP_TIMEZONE BROADCAST_CONNECTION SYNC_INTERVAL_ANALYTICS VITE_APP_NAME\n=== IN .env.prod.example BUT NO env() READ ===\nAPP_VERSION LITELLM_DB_PASSWORD LITELLM_MASTER_KEY LITELLM_SALT_KEY PREMIER_BUSINESS_TIMEZONE\n```\nOf those, `APP_VERSION` and the three `LITELLM_*` are read by infrastructure/docker-compose.prod.yml and are correct. The rest are not:\n```\nbackend/.env.example:11        APP_BUSINESS_TIMEZONE=Asia/Kuwait\ninfrastructure/.env.prod.example:31  PREMIER_BUSINESS_TIMEZONE=Asia/Kuwait   \u2190 read by nothing\nbackend/config/premier.php:15  'business_timezone' => env('APP_BUSINESS_TIMEZONE', 'Asia/Kuwait'),\n\nbackend/.env.example:76        SYNC_INTERVAL_ANALYTICS=900              \u2190 config/odoo.php reads SALES, SALES_LINES,\n                                                                        ACCOUNTING, INVENTORY, MASTER only\nbackend/.env.example:10        APP_TIMEZONE=UTC                         \u2190 config/app.php:68 hardcodes 'UTC'\nbackend/.env.example:119       VITE_APP_NAME=\"${APP_NAME}\"              \u2190 no import.meta.env anywhere in resources/js\n```",
+  "impact": "The production environment template offers the owner a business-timezone setting that does nothing, so a change of business day would be accepted and silently ignored on every date-boundary figure; the other four are smaller versions of the same lie.",
+  "proposed_correction": "Rename the variable in infrastructure/.env.prod.example:31 to `APP_BUSINESS_TIMEZONE`, or read both names at config/premier.php:15 \u2014 the first is cleaner since `.env.example` already uses the real name. Delete `premier.dashboard.default_range` and `default_widgets`, which name a vocabulary two versions old. Delete `SYNC_INTERVAL_ANALYTICS`, `APP_TIMEZONE` and `VITE_APP_NAME` from `.env.example`, or make them read.",
+  "regression_test": "Add the reverse direction to `ConfigKeyExistsTest`: `every_premier_setting_the_configuration_defines_is_one_the_application_reads`, failing on an unread key with an explicit allow-list for anything deliberately reserved. Add a second test over the two env templates asserting every name they declare is matched by an `env()` call in the application or by a `${NAME}` reference in infrastructure/docker-compose.prod.yml. Both must fail today.",
+  "needs_owner_authorization": false,
+  "reviewer": "Chief Software Architect",
+  "run": "wf_cfd7f2ee-389"
+ },
+ {
+  "id": "lar-dashboard-company-eager-load-names-a-missing-column",
+  "severity": "P1",
+  "subsystem": "Dashboards (HTTP layer)",
+  "title": "The dashboards list and detail routes eager-load `companies.display_name`, a column that does not exist, so both answer HTTP 500 for any dashboard scoped to a company the reader holds.",
+  "files": [
+   "backend/app/Http/Controllers/Api/V1/DashboardBuilderController.php:79",
+   "backend/app/Http/Controllers/Api/V1/DashboardBuilderController.php:181"
+  ],
+  "reproduction": "Wrote /tmp/claude-0/s/419397467104/scratchpad/review/laravel-engineer/DashboardCompanyColumnTest.php \u2014 three independent test methods (one per route, so a PostgreSQL aborted-transaction cascade cannot mask the second and third), each creating one dashboard with a non-null `company_id` on a company the reader holds. Ran: cd /home/user/premier-dash/backend && DB_DATABASE=premier_v2 php artisan test /tmp/claude-0/s/419397467104/scratchpad/review/laravel-engineer/DashboardCompanyColumnTest.php",
+  "expected": "HTTP 200 from `GET /api/v1/dashboards` and `GET /api/v1/dashboards/{id}`, with `data.company.name` carrying the company's display name \u2014 which is what `docs/v3/DASHBOARD_BUILDER.md:173` documents the list route as doing.",
+  "observed": "HTTP 500 from both, wrapping `SQLSTATE[42703]: Undefined column: 7 ERROR: column \"display_name\" does not exist`. `GET /api/v1/dashboards/{id}/render` returns 200 because it carries no column list. `POST /api/v1/dashboards` with a `company_id` returns 201 because it uses `fresh(['user','company','connection'])` with no column list \u2014 so the owner can successfully create the row that then breaks their own list.",
+  "evidence": "Probe output, this session:\n  [GET /dashboards] 500 {\"error\":\"server_error\",\"message\":\"Something went wrong on our side.\",\"debug\":{\"exception\":\"Illuminate\\\\Database\\\\QueryException\",\"message\":\"SQLSTATE[42703]: Undefined column: 7 ERROR:  column \\\"display_name\\\" does not exist\\nLINE 1: select \\\"id\\\", \\\"name\\\", \\\n  [GET /dashboards/{id}] 500 ... same SQLSTATE[42703] ...\n  [GET /dashboards/{id}/render] 200 {\"data\":{\"id\":3,\"name\":\"Company board\",...,\"company\":{\"id\":5,\"name\":\"First Company\"},...\n  FAILED ... the list route alone \u2014 Failed asserting that 500 is identical to 200.\n  FAILED ... the detail route alone \u2014 Failed asserting that 500 is identical to 200.\n  PASS ... the render route alone\n\nThe code at both cited lines is identical:\n  ->with(['user:id,name', 'company:id,name,display_name', 'connection:id,name'])\n  $dashboard->loadMissing(['user:id,name', 'company:id,name,display_name', 'connection:id,name']);\n\nThe real column is `display_name_override`, confirmed by `Schema::getColumnListing('companies')` and by every other call site in the codebase: Admin/TargetController.php:44, Admin/UserAdminController.php:38, Admin/ThresholdController.php:56, BudgetController.php:413, Domain/Notifications/Detectors/BudgetDetector.php:101, Http/Resources/CompanySummaryResource.php:24. `Company::displayName()` returns `$this->display_name_override ?: $this->name`.",
+  "impact": "Two of the ten documented dashboard routes are dead for any dashboard that names a company, which is the normal case for a multi-company owner \u2014 the owner loses their entire dashboard list, not one tile, and the only recovery is to delete the offending row through an endpoint they can no longer enumerate.",
+  "proposed_correction": "Change both column lists to `'company:id,name,display_name_override'`. Then add an architecture test that asserts every column named in a `with()`/`loadMissing()` string across `app/Http/` exists in that model's table, so the class of defect cannot return \u2014 I verified by script that this is the only such mismatch today (I checked product_brands, products, partners, users, roles, companies, odoo_connections, permissions and dashboards), so the test would start green.",
+  "regression_test": "`tests/Feature/Dashboards/DashboardBuilderTest` gains a test that creates a dashboard whose `company_id` is a company the *reader holds* and asserts 200 from `GET /api/v1/dashboards` and from `GET /api/v1/dashboards/{id}`, and that `data.company.name` equals `Company::displayName()`. The existing suite misses this because its only non-null `company_id` cases (lines 206 and 225) use a company the reader cannot see, so the eager load has no parent keys to resolve and never issues the broken SELECT.",
+  "needs_owner_authorization": false,
+  "reviewer": "Senior Laravel and Backend Engineer (LAR)",
+  "run": "wf_cfd7f2ee-389"
+ },
+ {
+  "id": "lar-shared-dashboard-record-routes-name-another-odoo-account",
+  "severity": "P1",
+  "subsystem": "Dashboards (HTTP layer) / cross-connection disclosure",
+  "title": "The dashboards list filters a shared dashboard by the Odoo accounts the reader holds, but the record, render and duplicate routes do not \u2014 and `duplicate()` stores the foreign `odoo_connection_id` raw, bypassing the guard whose own docblock describes this leak.",
+  "files": [
+   "backend/app/Models/Dashboard.php:50",
+   "backend/app/Http/Controllers/Api/V1/DashboardBuilderController.php:77",
+   "backend/app/Http/Controllers/Api/V1/DashboardBuilderController.php:179",
+   "backend/app/Http/Controllers/Api/V1/DashboardBuilderController.php:312",
+   "backend/app/Http/Controllers/Api/V1/DashboardBuilderController.php:321",
+   "backend/app/Http/Controllers/Api/V1/DashboardBuilderController.php:383",
+   "backend/app/Http/Controllers/Api/V1/DashboardBuilderController.php:438",
+   "backend/app/Http/Controllers/Api/V1/DashboardBuilderController.php:514"
+  ],
+  "reproduction": "Wrote /tmp/claude-0/s/419397467104/scratchpad/review/laravel-engineer/SharedDashboardProbeTest.php \u2014 three tests using `seedTwoConnections()`: an author on Odoo account B shares a dashboard carrying `odoo_connection_id = B` and `company_id = null` (null so the connection field alone is in play, and so the separate `display_name` defect above cannot mask the result); a reader holding only a company on account A then calls each route. Ran: cd /home/user/premier-dash/backend && DB_DATABASE=premier_v2 php artisan test /tmp/claude-0/s/419397467104/scratchpad/review/laravel-engineer/SharedDashboardProbeTest.php",
+  "expected": "If `GET /api/v1/dashboards` is right to hide the row \u2014 and its own comment at lines 60-68 argues at length that it is, because a company name and an Odoo account name are business information in their own right \u2014 then `GET /api/v1/dashboards/{id}`, `/render` and `/duplicate` must hide it too. A reader who holds nothing in an Odoo account should never be told that account's owner-given name.",
+  "observed": "The list returns 0 rows. The record route returns 200 and names the other account. Duplicating it returns 201, names the account again, and writes a new dashboard row owned by the copier carrying the foreign `odoo_connection_id`, so the disclosure is now persisted under the copier's own id.",
+  "evidence": "Probe output, this session:\n  [GET /dashboards] rows=0\n  [GET /dashboards/{id}] status=200 connection={\"id\":4,\"name\":\"Falcon Odoo (private account)\"}\n  [POST duplicate] status=201 connection={\"id\":6,\"name\":\"Falcon Odoo (private account)\"}\n  [POST duplicate] stored row odoo_connection_id=6 owner=6\n  PASS (3 tests, 12 assertions)\n\nThe guard exists and is used on two of three write paths \u2014 `grep -n \"this->connection(\" DashboardBuilderController.php` gives exactly:\n  227:            'odoo_connection_id' => $this->connection($data['odoo_connection_id'] ?? null),    <- store()\n  288:            $dashboard->odoo_connection_id = $this->connection($data['odoo_connection_id']);    <- update()\n  321:            'odoo_connection_id' => $dashboard->odoo_connection_id,                             <- duplicate(), RAW\nand at line 320, immediately above the raw copy, the company field IS guarded: `'company_id' => $this->company($dashboard->company_id),`.\n\nThe guard's own docblock at lines 428-437 states the defect verbatim: \"The same rule as `company()` above, and it was missing on the field next to it. A connection id arrived validated as an integer and was stored verbatim, then echoed back with `connection.name` \u2014 the owner-given name of an Odoo account the reader has nothing in.\" That fix was applied to `store()` and `update()` and not to `duplicate()`.\n\nThe whole read check is `Dashboard.php:50`: `return $this->user_id === $user->id || $this->shared;` \u2014 `show()` (179), `duplicate()` (312) and `render()` (383) call nothing else. `summary()` emits the name at line 514. Dashboard ids are small sequential integers.\n\nAlso relevant: `class Company extends Model { use HasFactory; }` carries no global scope, so once the `display_name` defect above is fixed the company's `displayName()` will begin flowing through the same unguarded `show()` route as well \u2014 the two findings interact and must be fixed together.",
+  "impact": "A reader granted one Odoo account learns the owner-given name of another account they hold nothing in, and can persist that reference into a row of their own \u2014 the precise disclosure the list route was written to prevent, reachable by changing one integer in a URL.",
+  "proposed_correction": "Replace `isVisibleTo(User $user)` with a method that takes the reader's granted company ids and granted connection ids and applies the same two predicates as `index()` lines 77-78, then call it from `show()`, `render()` and `duplicate()`. In `duplicate()`, change line 321 to `'odoo_connection_id' => $this->connection($dashboard->odoo_connection_id),` so the copy cannot carry an account the copier holds nothing in. Keep the 404 (not 403) so the route does not confirm the row exists.",
+  "regression_test": "A cross-connection test, alongside the existing isolation matrix, that seeds two Odoo accounts, shares a dashboard on account B, and asserts 404 from `GET /dashboards/{id}`, `GET /dashboards/{id}/render` and `POST /dashboards/{id}/duplicate` for a reader holding only account A \u2014 and separately asserts that duplicating a dashboard whose connection the copier does *not* hold stores `odoo_connection_id = null` rather than the author's value.",
+  "needs_owner_authorization": false,
+  "reviewer": "Senior Laravel and Backend Engineer (LAR)",
+  "run": "wf_cfd7f2ee-389"
+ },
+ {
+  "id": "lar-push-notification-skips-the-company-re-authorisation",
+  "severity": "P3",
+  "subsystem": "Jobs / notifications",
+  "title": "`SendPushNotification` loads the notification by id and sends it without the company re-authorisation that `Notification::scopeVisibleTo()` applies on every in-app read path, so a grant withdrawn between creation and delivery is not honoured on the phone.",
+  "files": [
+   "backend/app/Jobs/SendPushNotification.php:44",
+   "backend/app/Jobs/SendPushNotification.php:60",
+   "backend/app/Models/Notification.php:63",
+   "backend/app/Domain/Notifications/NotificationDispatcher.php:245"
+  ],
+  "reproduction": "Not reproduced end to end \u2014 read from the code only. The asymmetry is plain on the face of the two methods and I did not build a fixture that revokes a grant mid-flight; I am reporting it as a read finding rather than claiming a test result.",
+  "expected": "The push path applies the same check as the read path. `scopeVisibleTo()`'s own docblock makes the case: \"The dispatcher checks `canAccessCompany()` once, when it decides who to deliver to ... every read path asked only whose row it was \u2014 so a company grant withdrawn afterwards left the feed paying out indefinitely. \u00a731 is explicit that revoked access must not be recoverable.\"",
+  "observed": "`handle()` does `Notification::find($this->notificationId)` and then sends to every non-revoked `DeviceToken` for `user_id`, with no `visibleTo` and no re-read of the reader's current companies. The notification body carries the amount and the counterparty name.",
+  "evidence": "The read path, `app/Models/Notification.php:63`:\n    public function scopeVisibleTo(Builder $query, User $user, array $allowed): Builder\n    {\n        return $query->where('user_id', $user->id)\n            ->where(static fn (Builder $scoped): Builder => $scoped\n                ->whereNull('company_id')->orWhereIn('company_id', $allowed));\n    }\nand `NotificationController.php:42-47` calls it with `grantedIds()`.\n\nThe push path, `app/Jobs/SendPushNotification.php:44` and `:60`:\n    $notification = Notification::find($this->notificationId);\n    $devices = DeviceToken::query()->where('user_id', $notification->user_id)->whereNull('revoked_at')->get();\n\nI checked the exposure window honestly before rating this: `grep -rn SendPushNotification app/` shows exactly one dispatch site, `NotificationDispatcher.php:245`, immediately after `firstOrCreate` (and outside any transaction \u2014 I scanned all ten `DB::transaction` sites in `app/` and none contains a dispatch, HTTP call or cache write). So the window is queue latency plus, on a retryable transport failure, up to the `backoff = [30, 300]` schedule \u2014 seconds to a few minutes, not indefinite. That is why this is P3 and not higher.",
+  "impact": "A notification naming a company's figures can reach a phone in the minutes after that company's grant is withdrawn, which \u00a731 forbids \u2014 small in duration, but it is the one notification path that does not re-check.",
+  "proposed_correction": "In `handle()`, after loading the notification, resolve the recipient's current companies and apply the same predicate before sending \u2014 e.g. load through `Notification::query()->visibleTo($user, $companyIds)->find($this->notificationId)` and record `push_result = 'no_longer_permitted'` when it comes back null, so the outcome is stated rather than silent. While in the file, add a `failed(?Throwable $e)` that records `push_result` \u2014 `RunReportExport.php:160` is the only job in `app/Jobs/` that has one, and without it a push job that exhausts its three tries leaves `push_result` null forever.",
+  "regression_test": "A test that creates a notification with `company_id` set, revokes the recipient's access to that company, runs the job against a recording `PushTransport` fake, and asserts nothing was sent and `push_result` says why. `PushTransport` is already an interface with `Null`, `Log` and `Fcm` implementations, so no network is involved.",
+  "needs_owner_authorization": false,
+  "reviewer": "Senior Laravel and Backend Engineer (LAR)",
+  "run": "wf_cfd7f2ee-389"
+ },
+ {
+  "id": "lar-saved-analysis-routes-do-not-check-the-row-kind",
+  "severity": "P3",
+  "subsystem": "Saved analyses and saved reports / authorization",
+  "title": "`SavedAnalysisController` never checks the row's `kind`, so a shared saved *report* is readable through `GET /saved-analyses/{id}` by someone holding `dashboard.view` who is refused 403 on the report's own route.",
+  "files": [
+   "backend/app/Http/Controllers/Api/V1/SavedAnalysisController.php:83",
+   "backend/app/Http/Controllers/Api/V1/SavedAnalysisController.php:85",
+   "backend/app/Http/Controllers/Api/V1/SavedReportController.php:198",
+   "backend/routes/api.php:639",
+   "backend/routes/api.php:804"
+  ],
+  "reproduction": "Wrote /tmp/claude-0/s/419397467104/scratchpad/review/laravel-engineer/KindConfusionProbeTest.php \u2014 picks the first catalogued report whose `permission` property is not `dashboard.view` (`sales_over_time`, needing `sales.view`), has an author who holds it create a shared `kind=report` row, then has a reader holding only `dashboard.view` call both routes. Ran: cd /home/user/premier-dash/backend && DB_DATABASE=premier_v2 php artisan test /tmp/claude-0/s/419397467104/scratchpad/review/laravel-engineer/KindConfusionProbeTest.php",
+  "expected": "404 from the analysis routes for a row that is not an analysis \u2014 which is exactly what the mirror-image controller does: `SavedReportController::assertVisible()` opens with `abort_unless($row->kind === SavedAnalysis::KIND_REPORT, 404);`, so an analysis row cannot be addressed through the report routes.",
+  "observed": "`/reports/saved/{id}/run` correctly 403s. `/saved-analyses/{id}/run` refuses with 422 and leaks no figures. But `/saved-analyses/{id}` returns 200 with the row's name, description, author name, `kind`, and the full stored definition naming the report the reader may not open.",
+  "evidence": "Probe output, this session:\n  chosen report=sales_over_time needs=sales.view\n  [GET /reports/saved/{id}/run as reader] status=403 {\"error\":\"http_error\",\"message\":\"You do not have permission to view this.\"}\n  [GET /saved-analyses/{id}/run as reader] status=422 {\"error\":\"invalid_query\",\"message\":\"Name at least one metric.\",\"errors\":{\"metrics\":[\"Name at least one metric.\"]}}\n  [GET /saved-analyses/{id} as reader] status=200 {\"data\":{\"id\":1,\"name\":\"A report saved as a row\",\"description\":null,\"kind\":\"report\",\"definition\":{\"report\":\"sales_over_time\",\"per_page\":25,\"dimensions\":[]},\"definition_version\":1,\"shared\":true,\"mine\":false,\"author\":\"Test...\n  PASS\n\nBoth controllers operate on the same `saved_analyses` table and the same `SavedAnalysis` model, reached through two route groups behind different permissions: `routes/api.php:639` gates `saved-analyses` on `dashboard.view`, and the `reports/saved` group at line 804 sits inside the reports prefix behind `reports.view`. `SavedAnalysisController::show()` at 83-85 checks only `isVisibleTo()`. I verified the write paths are not affected: `update()` (line 92) and `destroy()` (line 111) both add `isOwnedBy()`, so no cross-author edit or delete is possible, and `run()` is refused by the analysis definition itself.",
+  "impact": "A reader who may not open a report family can still read the title, description and author of a shared saved report in it \u2014 author-written text that can carry business content \u2014 by changing one small sequential integer in a URL.",
+  "proposed_correction": "Give `SavedAnalysisController` the mirror of `SavedReportController::assertVisible()`: a private guard that begins `abort_unless($row->kind === SavedAnalysis::KIND_ANALYSIS, 404);` and then checks `isVisibleTo()`, called from `show()`, `update()`, `destroy()` and `run()`. `index()` already filters on `kind`, so this only brings the record routes into line with the list.",
+  "regression_test": "A paired test asserting 404 in both directions: an `analysis` row addressed through every `/reports/saved/{id}` route (which passes today), and a `report` row addressed through every `/saved-analyses/{id}` route (which fails today on `show`). Asserting both keeps the symmetry from drifting again.",
+  "needs_owner_authorization": false,
+  "reviewer": "Senior Laravel and Backend Engineer (LAR)",
+  "run": "wf_cfd7f2ee-389"
+ },
+ {
+  "id": "the-published-queries-column-is-the-warm-count-presented-beside-the-cold-timings",
+  "severity": "P3",
+  "subsystem": "docs/v3/PERFORMANCE_RESULTS.md \u00a76",
+  "title": "\u00a76's single `queries` column holds the warm pass's count while sitting beside the cold timings it appears to explain, understating the cold query cost by up to 23x and contradicting the same document's \u00a74.2 and \u00a74.4.",
+  "files": [
+   "docs/v3/PERFORMANCE_RESULTS.md",
+   "tools/bench/api.php:637"
+  ],
+  "reproduction": "Ran the cold pass on the same fixture: cd /home/user/premier-dash && REDIS_CACHE_DB=9 php tools/bench/api.php --database=premier_bench --runs=3 --cold --filter='insights,data quality,sales (year),report: financial summary,dashboard (all),finance (year),scope: every company'. Output at /tmp/claude-0/s/419397467104/scratchpad/review/performance/cold-rerun.txt.",
+  "expected": "A queries figure printed next to a cold timing describes the cold request, or says which pass it describes.",
+  "observed": "Cold query counts (mine) against the published column: dashboard (all) 41 vs 6; sales (year) 24 vs 6; finance (year) 33 vs 6; report: financial summary 33 vs 6; insights 205 vs 9; data quality 104 vs 8; scope: every company 39 vs 4. The two uncached cases match exactly \u2014 scope: every company (query) 8 vs 8 and (ledger) 8 vs 8 \u2014 which confirms the mechanism rather than leaving it a guess: for a cached endpoint the published count is the cache read plus the meta queries.",
+  "evidence": "api.php:637 computes 'queries' as the mean over the measured runs, so a warm invocation yields the warm count; \u00a79's recipe runs the script twice, warm and --cold, and \u00a76 merges the two into one table whose time columns are explicitly labelled warm p50 / warm worst / cold p50 / cold worst while `queries` carries no label. The document's own prose carries the honest figures and disagrees with its table: \u00a74.2 \"The whole data-quality report fell from 384 queries to 97\" and \u00a74.4 \"Seventeen detectors over a business's whole history cost about sixteen seconds and 170 queries; twenty-four mirror checks cost about four seconds and 97\" \u2014 against table rows of 8 and 9. My cold measurement of 104 for data quality is close to the documented 97, the residual being the scope drift described above. The column IS honest for the uncached endpoints the commentary leans on \u2014 cash flow 24 and dashboard builder 37 both reproduce \u2014 so \u00a77.2's \"the 24 queries are already the minimum the statement needs\" stands.",
+  "impact": "Small, but real and in the one artifact that exists to be trusted. \u00a76 introduces the cold column saying that cost \"is worth knowing \u2026 an architecture where that is true needs saying out loud rather than hiding behind an average\" \u2014 and then prints a query count beside it that is not the cold one. An engineer sizing a statement timeout, a connection pool or a read replica from this table under-provisions by an order of magnitude on exactly the endpoints the document flags as expensive. Graded P3 because it is developer-facing documentation, the honest numbers appear elsewhere in the same file, and no figure an owner sees is wrong.",
+  "proposed_correction": "Split the column into `warm queries` and `cold queries` \u2014 api.php already produces both, one per pass, and the JSON output carries them. If one column must do, label it `warm queries` and add a sentence under the table saying the cold counts are in \u00a74.2 and \u00a74.4. While editing: \u00a78 says the Insight and Quality build lock means \"after eight seconds it runs the work itself\", but KpiService waits 5 seconds (premier.kpi_build_wait_seconds), so the sentence is right for two of the three caches and wrong for the one it reads as describing.",
+  "regression_test": "Not a code defect, so not a unit test: make tools/bench/api.php emit the pass name in both the table header and the JSON ('cache' => 'warm'|'cold' is already there; carry it into the per-case rows), and have the \u00a79 recipe write both passes into one JSON so the merged table in \u00a76 is generated from labelled data rather than transcribed by hand. The check that keeps it honest is that the published table should be regenerable from the two JSON files with no manual column selection.",
+  "needs_owner_authorization": false,
+  "reviewer": "Performance and Scalability Engineer",
+  "run": "wf_cfd7f2ee-389"
+ },
+ {
+  "id": "money-through-a-float-in-the-http-layer-outside-the-architecture-guard",
+  "severity": "P3",
+  "subsystem": "HTTP invoice register / architecture tests",
+  "title": "`InvoiceController` casts a money column to a PHP float, and the architecture rule that forbids it scans only the engine directories although its docblock promises the whole way out.",
+  "files": [
+   "/home/user/premier-dash/backend/app/Http/Controllers/Api/V1/InvoiceController.php:217",
+   "/home/user/premier-dash/backend/tests/Architecture/FinancialEngineTest.php"
+  ],
+  "reproduction": "Not reproduced as a wrong figure \u2014 read from the code. `grep -rn '(float)' /home/user/premier-dash/backend/app/ | grep -i 'amount\\|residual\\|price\\|total'` returns this one money cast plus three documented non-money exceptions.",
+  "expected": "No money value passes through a float anywhere between the database and the screen \u2014 which is what `FinancialEngineTest`'s class docblock states as the rule it enforces.",
+  "observed": "`InvoiceController.php:217` is `$outstanding = (float) $invoice->amount_residual;`, and `FinancialEngineTest`'s Rule 2 scans only the ENGINE directories (`Domain/Money`, `Analytics`, `Intelligence`, `Reporting`, `Tax`, `Budgeting`, `Quality`, `Reconciliation`). `app/Http` is covered by Rule 1 (no money aggregates outside the engine) but not by Rule 2.",
+  "evidence": "The float is used only in two comparisons \u2014 `$outstanding > 0` in the `days_overdue` ternary at `:234` \u2014 so no figure printed today is wrong by it: the response's own amounts are emitted as `(string)` casts. It is a latent breach rather than a live one, and it is on the same line as ACC-03's sign bug, which is the real reason to touch it. The point of the finding is the gap in the guard: a reviewer reading `FinancialEngineTest`'s docblock would reasonably believe `app/Http` is covered, and it is not, so the next `(float)` on a presenter will not be caught either.",
+  "impact": "A money column in the HTTP layer can be routed through binary floating point without any test objecting, in the one layer where a wrong value reaches the owner directly.",
+  "proposed_correction": "Replace the cast with a string comparison \u2014 `$outstanding = (string) $invoice->amount_residual;` and test with `bccomp($outstanding, '0', 6) > 0`, or better, fold it into ACC-03's fix and compare the signed residual. Then extend `FinancialEngineTest`'s Rule 2 scan list to include `app/Http`, with an explicit allow-list for any genuine non-money float, so the docblock and the rule say the same thing.",
+  "regression_test": "Widen `tests/Architecture/FinancialEngineTest` Rule 2 to `app/Http` and assert it fails on a fixture file containing `(float) $invoice->amount_residual`. The existing Rule 2 assertions must keep passing unchanged.",
+  "needs_owner_authorization": false,
+  "reviewer": "Senior Financial Accountant \u2014 journal-level semantics (Money, Reconciliation, Analytics finance KPIs, Odoo accounting mappers)",
+  "run": "wf_204013cf-200"
+ },
+ {
+  "id": "voice-duration-bound-depends-on-the-client-volunteering-it",
+  "severity": "P2",
+  "subsystem": "AI voice workflow (V3 \u00a733)",
+  "title": "The two-minute recording limit is enforced only when the client chooses to send a seconds field, so a request that omits it may be as long as 25 MB of audio allows.",
+  "files": [
+   "backend/app/Http/Controllers/Api/V1/AiChatController.php:366",
+   "backend/app/Http/Controllers/Api/V1/AiChatController.php:369",
+   "backend/app/Domain/Ai/Voice/Recordings.php:71",
+   "backend/app/Domain/Ai/Voice/Recordings.php:152",
+   "backend/app/Domain/Ai/Voice/Recordings.php:114"
+  ],
+  "reproduction": "Not reproduced against the gateway (no paid call). Read from the code: the validation rule is 'seconds' => ['sometimes', 'nullable', 'numeric', 'min:0'] and the cap is guarded by $request->filled('seconds'); Recordings::check() (Recordings.php:152-195) checks validity, byte size, a 256-byte floor, the extension and the container magic, and never a duration.",
+  "expected": "The review rule the repository itself applies \u2014 a boundary enforced on the screen and not in the job is not enforced. Recordings::maxSeconds() exists and both clients honour it (resources/js/lib/voice.js:144, mobile/lib/ui/screens/assistant_screen.dart:318), so the server should hold the same bound rather than trusting the number the client volunteers.",
+  "observed": "The only server-side bound is 25 MB (Recordings::maxBytes()). A 25 MB Opus/WebM recording at a typical 32 kbit/s is on the order of an hour and a half of audio. The budget reservation for a transcription is reserve($model, $user, 0, 2000, 'voice') (Recordings.php:114) \u2014 2,000 nominal completion tokens, which bears no relation to minutes of audio \u2014 and the real cost is only learned at settle() afterwards, so the per-request hold does not bound it either.",
+  "evidence": "AiChatController.php:364-371:\n            // What the client measured while recording. Checked here because a browser knows\n            // the duration and the server would otherwise have to decode audio to learn it.\n            'seconds' => ['sometimes', 'nullable', 'numeric', 'min:0'],\n        ]);\n\n        if ($request->filled('seconds') && (float) $request->input('seconds') > Recordings::maxSeconds()) {\n            throw RecordingRefused::tooLong()->asValidation($locale);\n        }\n\nRecordings.php:66-74 declares maxBytes (25 MB) and maxSeconds (120); grep shows maxSeconds reached only from RecordingRefused's message, AiController's limits payload and the controller check above \u2014 never from check().",
+  "impact": "One voice request can cost many multiples of the intended two-minute ceiling at a per-minute-priced transcription model, against a reservation that never covered it, so a configured budget can be passed by a single request. The practical exposure is limited \u2014 this is one owner's platform and the owner controls the client \u2014 but a client build that stops sending `seconds` removes the limit silently, with no server-side trace.",
+  "proposed_correction": "Derive the duration server-side in Recordings::check() rather than trusting the client: a byte-size ceiling computed from maxSeconds() and a conservative maximum bitrate is enough to refuse the pathological case without decoding audio, and the container header gives the duration for WebM/Ogg/WAV cheaply. Keep the client's `seconds` as a fast pre-check, and make the reservation proportional to the bound actually enforced.",
+  "regression_test": "tests/Feature/Ai/VoiceTest.php::a_recording_longer_than_the_limit_is_refused_even_when_the_client_sends_no_duration \u2014 post a recording whose byte size exceeds the ceiling implied by maxSeconds(), with the seconds field absent, and assert a 422 carrying RecordingRefused::tooLong and that no gateway request was made.",
+  "needs_owner_authorization": false,
+  "reviewer": "AI Architecture and Agent Orchestration Expert (AIA)",
+  "run": "wf_2e35dc6a-17b"
+ },
+ {
+  "id": "fourth-read-only-layer-is-a-diagnostic-not-an-enforcement-layer-and-is-untested",
+  "severity": "P2",
+  "subsystem": "Odoo / the four read-only layers",
+  "title": "The 'fourth and last layer' of the read-only guarantee \u2014 the Odoo-side access check \u2014 is not in the request path at all: it is only called by an operator command, and no test in `ReadOnlyGuaranteeTest` exercises it, although that file's docblock says each of the four is tested there.",
+  "files": [
+   "/home/user/premier-dash/backend/app/Domain/Odoo/Providers/Json2OdooProvider.php:224-287",
+   "/home/user/premier-dash/backend/app/Console/Commands/OdooVerifyReadonly.php:70-110",
+   "/home/user/premier-dash/backend/tests/Feature/Odoo/ReadOnlyGuaranteeTest.php:24-32",
+   "/home/user/premier-dash/backend/app/Domain/Odoo/OdooClient.php:68-76"
+  ],
+  "reproduction": "REPRODUCED by inspection and grep, not by a failing assertion. `grep -rn \"checkAccessRights\" app/ tests/` returns the interface, the two providers, four call sites inside `OdooVerifyReadonly`, and five test-double implementations \u2014 and nothing else. No test in `tests/Feature/Odoo/ReadOnlyGuaranteeTest.php` calls it: the file's 19 `#[Test]` methods cover the method allowlist, the model registry, the body scan, the host guard, the provider contract and the redactor.",
+  "expected": "Either the fourth layer is in the request path and is tested like the other three, or the documentation does not call it a layer.",
+  "observed": "It is a report. `OdooClient::call()` at :68-76 invokes exactly three guards \u2014 `MethodAllowlist::assertAllowed`, `ModelRegistry::assertRegistered`, `MethodAllowlist::assertBodyIsClean` \u2014 then the breaker, the host guard and the host approval. No access check. Nothing blocks on `checkAccessRights`; nothing fails a sync if it comes back `true` for `write`.",
+  "evidence": "    // tests/Feature/Odoo/ReadOnlyGuaranteeTest.php:28-32\n     * from inside this platform: ... So it is guarded in four independent places,\n     * and each is tested separately here \u2014 the point of four layers is that no single mistake can\n     * reach Odoo, which only holds if each layer works on its own.\n\n    // Json2OdooProvider.php:224-227\n     * This is the fourth and last layer of the read-only guarantee, and the only one Odoo\n     * enforces rather than this application\n\nThe claim is reasonable about intent and wrong about mechanism: Odoo enforces nothing here unless someone runs `php artisan odoo:verify-readonly` and reads the table. I attacked the three real layers hard and could not get through any of them (see the clean list), so the guarantee itself holds \u2014 this is a documentation-versus-reality defect and a coverage gap, not an open door. `docs/ODOO_INTEGRATION.md:304-307` and `docs/v3/ODOO_COMPATIBILITY_MATRIX.md:110` carry the same framing.",
+  "impact": "A reviewer or a future engineer reading either docblock believes Odoo itself refuses a write from this platform; it does not, and the only thing that would catch a write-capable API key is a command nobody is obliged to run.",
+  "proposed_correction": "Either (a) make it a real layer \u2014 cache a per-connection, per-model access verdict from `has_access` and refuse to open a connection whose key reports `write`, `create` or `unlink` on any registered model, or (b) reword both docblocks and both documents to say three enforced layers plus one operator verification, and say plainly that the verification is advisory. Whichever is chosen, add tests: for (a) a case asserting a write-capable key is refused; for (b) a case asserting `odoo:verify-readonly` exits non-zero when Odoo reports `write`.",
+  "regression_test": "`tests/Feature/Odoo/ReadOnlyGuaranteeTest.php::the_odoo_side_access_check_refuses_a_write_capable_key` \u2014 stub a provider whose `checkAccessRights` returns `true` for `write` on one model and assert the connection is refused (option a) or that `odoo:verify-readonly` returns `Command::FAILURE` and names the model (option b). Plus a meta-assertion that the four layers named in the docblock each have at least one test in the file.",
+  "needs_owner_authorization": false,
+  "reviewer": "Odoo Integration and ERP Expert (ODO-)",
+  "run": "wf_2e35dc6a-17b"
+ },
+ {
+  "id": "language-switch-does-not-persist",
+  "severity": "P3",
+  "subsystem": "i18n",
+  "title": "The TopBar language switch changes the locale only in module memory, and there is no endpoint for a reader to save their own locale, so the choice reverts on the next load.",
+  "files": [
+   "/home/user/premier-dash/backend/resources/js/i18n/index.js:74",
+   "/home/user/premier-dash/backend/resources/js/stores/auth.js:63"
+  ],
+  "reproduction": "cd /home/user/premier-dash/backend && php artisan route:list --json | grep -i locale   (returns nothing), alongside reading setLocale.",
+  "expected": "Switching language in the interface keeps the reader in that language.",
+  "observed": "`setLocale` mutates module state and the document attributes and stops there; it writes to no store, no localStorage and no endpoint. On the next load `auth.refresh()` / `acceptToken()` re-apply `user.preferences.locale`, so the reader is returned to the server-held language. No route in the 258 the application exposes lets a reader update their own locale.",
+  "evidence": "```js\nexport function setLocale(locale) {       // :74\n    if (!dictionaries[locale]) return;\n    state.locale = locale;\n    applyDocumentLocale();\n}\n```\nNo persistence of any kind, and `php artisan route:list --json` contains no self-service preferences route.",
+  "impact": "An Arabic-preferring reader whose stored preference is English must switch language on every page load, and has no way to make it stick. Small, but it is a visible control that does not do what a reader would expect a language switch to do, on a product shipped for a bilingual audience.",
+  "proposed_correction": "Either persist the choice client-side (localStorage, re-applied in `bootstrap` ahead of the server preference) or add a self-service `PATCH /auth/preferences` that writes `user.preferences.locale`. The second matches the product's existing model, in which preferences are server-held; the first is the smaller change and is enough to stop the revert.",
+  "regression_test": "A `node --test` test asserting `setLocale` persists through whatever mechanism is chosen, and that `bootstrap`/`acceptToken` do not overwrite a locally-chosen locale with the server's \u2014 the overwrite is the actual regression.",
+  "needs_owner_authorization": false,
+  "reviewer": "Vue Frontend Engineer \u2014 `backend/resources/js/` (58 pages, router, Pinia stores, components, 31 web tests, the built bundle)",
+  "run": "wf_bef4e5fe-3d5"
+ },
+ {
+  "id": "analytics-metrics-fetched-twice-per-page-load",
+  "severity": "P3",
+  "subsystem": "composables / stores",
+  "title": "Every page load issues two identical `GET /analytics/metrics` requests, one from the terminology store and one from the metric dictionary.",
+  "files": [
+   "/home/user/premier-dash/backend/resources/js/composables/useMetricDictionary.js:82",
+   "/home/user/premier-dash/backend/resources/js/stores/terminology.js"
+  ],
+  "reproduction": "node /tmp/claude-0/s/419397467104/scratchpad/review/vue-frontend/t2-dictionary-scope.mjs \u2014 the request log shows the duplicate.",
+  "expected": "One fetch per payload per load.",
+  "observed": "Two requests to `/analytics/metrics` with identical parameters on the initial load of every page, from two independent consumers of the same endpoint.",
+  "evidence": "The captured request log in the t2 run lists `/analytics/metrics` twice before any interaction. The two callers are `intelligence.metrics()` at useMetricDictionary.js:82 and the terminology store's own load.",
+  "impact": "A duplicated round trip on every cold load, against an endpoint that AnalyticsController::metrics() builds from the full metric registry per company context \u2014 so it is not a trivial response. No wrong behaviour, but it doubles the cost of the most-loaded auxiliary request in the product.",
+  "proposed_correction": "Have the terminology store read from the dictionary composable (or both read from one shared, properly-keyed cache). Fixing `metric-dictionary-cache-outlives-reader-and-company-scope` is the natural moment: a correctly-keyed cache that both consumers share removes the duplicate as a side effect.",
+  "regression_test": "A `node --test` test with a counting fetch stub asserting a single `/analytics/metrics` request across one bootstrap of both consumers.",
+  "needs_owner_authorization": false,
+  "reviewer": "Vue Frontend Engineer \u2014 `backend/resources/js/` (58 pages, router, Pinia stores, components, 31 web tests, the built bundle)",
+  "run": "wf_bef4e5fe-3d5"
+ }
+]

@@ -1,0 +1,591 @@
+/*
+ * Premier Dashboard — tokens and base.
+ *
+ * Every value here comes from docs/DESIGN_SYSTEM.md. Components must use the tokens,
+ * never literals: changing a colour should mean editing this file and nothing else.
+ *
+ * Layout uses logical properties throughout (inline-start/end, not left/right), because
+ * Arabic is the default locale and the whole shell mirrors.
+ */
+
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../js';
+
+@theme {
+    --font-sans: 'Inter', 'IBM Plex Sans Arabic', ui-sans-serif, system-ui, sans-serif;
+    --font-arabic: 'IBM Plex Sans Arabic', 'Noto Sans Arabic', 'Inter', ui-sans-serif, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --radius-xl: 20px;
+    --radius-2xl: 28px;
+}
+
+:root {
+    color-scheme: light;
+
+    --brand-50: #eef2ff;
+    --brand-100: #e0e7ff;
+    --brand-300: #a5b4fc;
+    --brand-500: #6366f1;
+    --brand-600: #4f46e5;
+    --brand-800: #312e81;
+    --brand-900: #1e1b4b;
+
+    /*
+     * The calendar heatmap's four steps, ascending. They are stated per theme rather than
+     * taken off the brand ramp because the ramp is not monotonic in lightness in the dark
+     * theme — 500 is brighter there than 600 — and a scale whose top step is dimmer than
+     * the one below it reads the busiest day as a quiet one.
+     */
+    --heat-1: #e0e7ff;
+    --heat-2: #a5b4fc;
+    --heat-3: #6366f1;
+    --heat-4: #4338ca;
+
+    /*
+     * Chart chrome: the axis, the labels, the tooltip, the ring round a marker, and the pair
+     * a waterfall reads gain and loss with. A canvas cannot read a custom property, so these
+     * are also written in `resources/js/lib/chartPalette.js`; `chartPalette.test.mjs` fails if
+     * the two copies drift. Gain and loss are `--positive-text` and `--danger-text` on purpose:
+     * one green means "up" everywhere in the product or none does.
+     */
+    --chart-axis: #e2e8f0;
+    --chart-label: #64748b;
+    --chart-tooltip-bg: #ffffff;
+    --chart-tooltip-text: #111827;
+    --chart-marker-ring: #ffffff;
+    --chart-gain: #047857;
+    --chart-loss: #b91c1c;
+    --chart-ahead: #818cf8;
+    --chart-marker: #b45309;
+    --chart-marker-text: #92400e;
+
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --surface-raised: #ffffff;
+    --surface-sunken: #f1f5f9;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --text: #111827;
+    /* A half-step darker than slate-500, which measured 4.34:1 on the sunken surface. */
+    --text-muted: #5c6a7e;
+    /*
+     * The third rung of the ink ladder, and it was slate-400 — 2.56:1 on the card, 2.45:1 on
+     * the page, 2.34:1 on the sunken surface, against the 4.5:1 this repository states for
+     * body text. It carries explanatory text everywhere and, worse, `MetricTile`'s
+     * `.tile__unavailable`: the one line that stops an unavailable figure being read as a
+     * zero was among the least legible text on the card. #647084 measures 5.01 / 4.79 / 4.57
+     * on the three and is still a step lighter than `--text-muted`, so the ladder keeps its
+     * rungs. (Slate-500 #64748b is 4.34:1 on the sunken surface and does not clear the bar.)
+     */
+    --text-subtle: #647084;
+    --text-on-brand: #ffffff;
+    /*
+     * The boundary of a control the reader may type in or open, as distinct from a line that
+     * divides content. `--border-strong` does both jobs and is the weaker one: at 1.48:1 on
+     * the card there is nothing on /login or in any filter bar that tells an infrequent
+     * reader where a field is. WCAG 2.2 wants 3:1 for the boundary of a user interface
+     * component; #7d8ca0 measures 3.43 / 3.27 / 3.13 on card, page and sunken surface.
+     */
+    --border-control: #7d8ca0;
+    /*
+     * Brand ink, as against brand fill. `--brand-600` is both in the light theme and the ramp
+     * inverts in the dark one, where #6366f1 measures 3.88:1 on the card and 3.58:1 on the
+     * `--brand-50` the active nav item and the brand chip are printed on. Every `color:` use
+     * of the brand reads this; every `background:` use keeps `--brand-600`.
+     */
+    --brand-ink: #4f46e5;
+    /*
+     * Ink on a saturated fill: the badge in a banner, drawn on `--info`, `--positive`,
+     * `--warning` or `--danger`. White on those four measures 2.77, 2.54, 2.15 and 3.76 —
+     * the marker that says "these numbers are demonstration data" was the hardest thing on
+     * the banner to see. The fills do not flip with the theme, so neither does this, and it
+     * is declared once beside `--text-on-brand` for the same reason.
+     */
+    --ink-on-fill: #111827;
+    /*
+     * The two solid button fills that carry a white label, with their hover steps. They are
+     * declared once rather than per theme because `--text-on-brand` is white in both, so a
+     * fill bright enough to flip would have to be measured against white twice.
+     * `--danger` (#ef4444) under white is 3.76:1 — the least readable label in the product,
+     * on the actions that cannot be undone — and `--brand-600` is 6.29:1 in the light theme
+     * but only 4.47:1 in the dark one, where the ramp brightens. #c62222 is 5.75:1 and
+     * #4f46e5 is 6.29:1 in both.
+     */
+    --brand-fill: #4f46e5;
+    --brand-fill-hover: #4338ca;
+    --danger-fill: #c62222;
+    --danger-fill-hover: #a81b1b;
+    /*
+     * Everything else that sits on the hero. `--hero` is a dark indigo gradient in both
+     * themes, so these do not flip with the theme and are declared once: a `--text` here
+     * would turn white-on-indigo into near-black-on-indigo the moment the reader picked the
+     * light theme. `--positive-text` and `--danger-text` are also wrong on it — #b91c1c on
+     * indigo measures 2.2:1 — so the pair below is the lightened one that clears 4.5:1.
+     */
+    --text-on-brand-muted: rgba(255, 255, 255, 0.7);
+    --text-on-brand-subtle: rgba(255, 255, 255, 0.55);
+    --surface-on-brand: rgba(255, 255, 255, 0.12);
+    --surface-on-brand-hover: rgba(255, 255, 255, 0.18);
+    --border-on-brand: rgba(255, 255, 255, 0.25);
+    --border-on-brand-hover: rgba(255, 255, 255, 0.45);
+    --positive-on-brand: #34d399;
+    /*
+     * A control that sits on the hero and has to read as lifted off it — the selected pill of
+     * a segmented control. It is the page's light surface whichever theme is on, for the same
+     * reason as the rest of this block: the hero behind it does not flip, so neither may this.
+     */
+    --surface-on-brand-active: #ffffff;
+    --text-on-brand-active: #111827;
+    --danger-on-brand: #fca5a5;
+
+    /*
+     * Each state has two values: the hue, for a fill, a dot, a bar or a chart series, and
+     * a text value dark enough to read.
+     *
+     * They are not interchangeable. #ef4444 on white measures 3.8:1 — below the 4.5:1 that
+     * body text needs — so for a while every "−19.07%" on a light screen was a figure the
+     * reader had to work at. Use `--x` for a shape and `--x-text` for a glyph.
+     */
+    --positive: #10b981;
+    --positive-text: #047857;
+    --positive-tint: #ecfdf5;
+    --warning: #f59e0b;
+    --warning-text: #b45309;
+    --warning-tint: #fffbeb;
+    --danger: #ef4444;
+    --danger-text: #b91c1c;
+    --danger-tint: #fef2f2;
+    --info: #0ea5e9;
+    --info-text: #0369a1;
+    --info-tint: #f0f9ff;
+    /*
+     * `--neutral` is a fill — a dot, a bar, a chart series. `--neutral-text` is the glyph, and
+     * it was missing: the neutral chip printed `--neutral` as its ink and measured 4.34:1 on
+     * its own tint here and 3.01:1 in the dark theme, where `--neutral` was never redefined
+     * at all. It is the chip an owner scans for exceptions — "Not checked yet", "Class C",
+     * the currency tag — and it was the least legible of the five.
+     */
+    --neutral: #64748b;
+    --neutral-text: #5c6a7e;
+    --neutral-tint: #f1f5f9;
+
+    --hero: linear-gradient(135deg, #111827 0%, #1e1b4b 45%, #312e81 100%);
+
+    --e1: 0 1px 2px rgba(16, 24, 40, 0.04), 0 1px 3px rgba(16, 24, 40, 0.06);
+    --e2: 0 4px 8px -2px rgba(16, 24, 40, 0.06), 0 2px 4px -2px rgba(16, 24, 40, 0.04);
+    --e3: 0 12px 24px -6px rgba(16, 24, 40, 0.1), 0 4px 8px -4px rgba(16, 24, 40, 0.06);
+    /* The shade at the clipped edge of a table that scrolls sideways. */
+    --edge-shade: rgba(16, 24, 40, 0.16);
+
+    /*
+     * The wash behind a sheet, a modal or an open drawer. `--scrim` is for a dialog that takes
+     * the whole screen's attention; `--scrim-soft` for a drawer the page is still visible
+     * beside. Both are darker in the dark theme: a half-opaque slate over #f8fafc separates a
+     * sheet from the page, and the same wash over #0b1120 is very nearly invisible.
+     */
+    --scrim: rgba(15, 23, 42, 0.5);
+    --scrim-soft: rgba(15, 23, 42, 0.4);
+    --panel-shade: rgba(15, 23, 42, 0.5);
+
+    --enter: cubic-bezier(0.2, 0, 0, 1);
+    --exit: cubic-bezier(0.4, 0, 1, 1);
+}
+
+:root[data-theme='dark'] {
+    color-scheme: dark;
+
+    --brand-50: #1e1b4b;
+    --brand-100: #272360;
+    --brand-300: #4f46e5;
+    --brand-500: #818cf8;
+    --brand-600: #6366f1;
+    /*
+     * Text on a brand-tinted surface, so it inverts with the rest of this ramp. Left at the
+     * light theme's #312e81 it was indigo ink on indigo tint — 1.23:1, which is to say the
+     * selected report in the Reports Centre rail could not be read at all.
+     */
+    --brand-800: #c7d2fe;
+    --brand-900: #17153b;
+
+    /* Ascending in this theme's own terms: darkest indigo to the brightest. */
+    --heat-1: #312e81;
+    --heat-2: #4f46e5;
+    --heat-3: #6366f1;
+    --heat-4: #a5b4fc;
+
+    /* The same chart chrome, read against #0B1120. */
+    --chart-axis: #334155;
+    --chart-label: #94a3b8;
+    --chart-tooltip-bg: #16203a;
+    --chart-tooltip-text: #f1f5f9;
+    --chart-marker-ring: #0b1120;
+    --chart-gain: #34d399;
+    --chart-loss: #f87171;
+    --chart-ahead: #a5b4fc;
+    --chart-marker: #f59e0b;
+    --chart-marker-text: #fbbf24;
+
+    --bg: #0b1120;
+    --surface: #111a2e;
+    --surface-raised: #16203a;
+    --surface-sunken: #0e1627;
+    --border: #1e293b;
+    --border-strong: #334155;
+    --text: #f1f5f9;
+    --text-muted: #94a3b8;
+    /* Was slate-500: 3.64 / 3.96 / 3.80 on card, page and sunken surface. Slate-400 is
+       6.76 / 7.34 / 7.04. */
+    --text-subtle: #94a3b8;
+    /* 3.97 / 3.70 on card and raised card, where `--border-strong` measured 1.67 / 1.56. */
+    --border-control: #6b7a90;
+    /* The lighter step the inverted ramp needs as ink: 5.81:1 on the card, 6.31:1 on the
+       page, 5.36:1 on `--brand-50`. `--brand-600` stays the fill. */
+    --brand-ink: #818cf8;
+    /* The neutral chip's tint is a wash here, so the ink is measured on the composite: this
+       is 5.59:1 over the card against `--neutral`'s 3.01:1. */
+    --neutral-text: #94a3b8;
+
+    /* The same pairing the other way up: a dark panel needs the lighter glyph. */
+    --positive-text: #34d399;
+    --warning-text: #fbbf24;
+    --danger-text: #f87171;
+    --info-text: #38bdf8;
+
+    --positive-tint: rgba(16, 185, 129, 0.14);
+    --warning-tint: rgba(245, 158, 11, 0.14);
+    --danger-tint: rgba(239, 68, 68, 0.14);
+    --info-tint: rgba(14, 165, 233, 0.14);
+    --neutral-tint: rgba(100, 116, 139, 0.18);
+
+    --e1: 0 1px 2px rgba(0, 0, 0, 0.4);
+    --e2: 0 4px 10px -2px rgba(0, 0, 0, 0.5);
+    --e3: 0 12px 28px -6px rgba(0, 0, 0, 0.6);
+    /* Light, not dark: a black shadow is invisible against a dark card. */
+    --edge-shade: rgba(148, 163, 184, 0.3);
+
+    --scrim: rgba(2, 6, 23, 0.66);
+    --scrim-soft: rgba(2, 6, 23, 0.56);
+    --panel-shade: rgba(0, 0, 0, 0.66);
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 22px;
+    font-weight: 450;
+    font-feature-settings: 'ss01' 1, 'cv05' 1;
+    -webkit-font-smoothing: antialiased;
+}
+
+html[lang^='ar'] body {
+    font-family: var(--font-arabic);
+}
+
+:focus-visible {
+    outline: 2px solid var(--brand-500);
+    outline-offset: 2px;
+    border-radius: 4px;
+}
+
+::selection {
+    background: var(--brand-100);
+    color: var(--text);
+}
+
+/*
+ * Every figure is tabular so digits do not jitter between refreshes, and every figure is
+ * isolated as left-to-right. Without the isolation an Arabic page reorders a leading sign
+ * to the far end of the run: "+10.11%" is laid out as "10.11%+", and "−4.55%" reads as a
+ * positive number followed by a dash. The digits themselves are already LTR; what the
+ * isolate fixes is where the sign and the percent land relative to them.
+ */
+.num {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: 'tnum' 1;
+    direction: ltr;
+    unicode-bidi: isolate;
+}
+
+/*
+ * A formatted date or time, which is not a number.
+ *
+ * `.num` forces left-to-right, which is right for a figure and wrong for "13 ديسمبر 2026،
+ * 20:34": the month name is Arabic, and forcing the run left-to-right throws the day to one
+ * end and the comma to the wrong side of the year. This keeps the lining figures and the
+ * isolation, and lets the text run the way its own words read.
+ */
+.datetime {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: 'tnum' 1;
+    unicode-bidi: isolate;
+}
+
+/*
+ * A sentence that happens to contain a figure.
+ *
+ * `.num` carries two jobs — lining digits, and forcing the run left to right — and a caller
+ * who wanted the first silently took the second. "صفحة 2 من 7" laid out left to right reads
+ * "7 من 2 صفحة": the words in the wrong order and the figures at the wrong end. It was on
+ * the pager of five of the most-used tables, on the dashboard's "previous" line, on the
+ * target period line, on the Odoo key's expiry and on the session list.
+ *
+ * This class is the first job only. The figures inside the sentence are isolated one by one
+ * — `lib/figureText.js`, the same `isolateFigures()` the assistant's prose goes through —
+ * so a minus sign or a per-cent sign still lands on the right side of its own digits while
+ * the sentence runs the way its own language reads. A number embedded in a sentence is the
+ * hardest bidi error for a reader to self-correct, which is why the two are separated.
+ */
+.figures {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: 'tnum' 1;
+}
+
+.mono {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    line-height: 20px;
+    font-weight: 500;
+}
+
+/* Type roles from the design system, used as classes so sizes stay in one place. */
+/*
+ * The one figure a screen is about. Fluid, because it is the only type on the page whose
+ * content has no upper bound: a group's receivables in a three-decimal currency is
+ * "10,010,032,693.980 KWD", which at a fixed 40px is 443 pixels on a 390-pixel phone and
+ * pushed the whole dashboard sideways. It is not abbreviated — an owner reads this one out
+ * loud — so the type gives way instead, down to a floor that is still the largest thing
+ * on the screen.
+ */
+.t-display {
+    font-size: clamp(26px, 7vw, 40px);
+    line-height: 1.12;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+.t-h1 { font-size: 28px; line-height: 34px; font-weight: 700; letter-spacing: -0.015em; }
+.t-h2 { font-size: 22px; line-height: 28px; font-weight: 650; letter-spacing: -0.01em; }
+.t-h3 { font-size: 18px; line-height: 24px; font-weight: 600; letter-spacing: -0.01em; }
+.t-body { font-size: 15px; line-height: 22px; font-weight: 450; }
+.t-body-sm { font-size: 13.5px; line-height: 20px; font-weight: 450; }
+.t-label { font-size: 12.5px; line-height: 16px; font-weight: 600; letter-spacing: 0.02em; }
+.t-metric { font-size: 26px; line-height: 30px; font-weight: 700; letter-spacing: -0.015em; font-variant-numeric: tabular-nums; }
+
+.t-overline {
+    font-size: 11px;
+    line-height: 14px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+/* Arabic is never uppercased and never letter-spaced. */
+html[lang^='ar'] .t-overline {
+    text-transform: none;
+    letter-spacing: 0;
+    font-size: 12.5px;
+    line-height: 16px;
+}
+
+/* Directional glyphs mirror; logos, charts and numerals never do. */
+html[dir='rtl'] .mirror {
+    transform: scaleX(-1);
+}
+
+/*
+ * Motion tokens — the durations and easings of docs/DESIGN_SYSTEM.md §5, which are also the
+ * numbers `resources/js/lib/motion.js` hands to ECharts (a canvas no custom property reaches).
+ * They sit in their own block because motion does not change between themes.
+ */
+:root {
+    --motion-quick: 120ms;
+    --motion-base: 180ms;
+    --motion-settle: 240ms;
+    --motion-reveal: 320ms;
+}
+
+/*
+ * A panel arriving. Once, on mount — a refresh of the same panel does not replay it, because
+ * a screen that re-animates every time a filter moves teaches the reader to wait instead of
+ * to read. `.reveal--n` staggers a row of panels; past the sixth the delay stops growing, so
+ * a long list cannot push its tail a second behind the rest.
+ */
+.reveal {
+    animation: reveal-in var(--motion-reveal) var(--enter) both;
+}
+.reveal--1 { animation-delay: 40ms; }
+.reveal--2 { animation-delay: 80ms; }
+.reveal--3 { animation-delay: 120ms; }
+.reveal--4 { animation-delay: 160ms; }
+.reveal--5 { animation-delay: 200ms; }
+
+@keyframes reveal-in {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: none; }
+}
+
+/*
+ * A figure that changed: the new value fades in over the old one's place.
+ *
+ * Never a count-up. A number mid-count is a different number — legible, wrong, and
+ * indistinguishable from a settled one to anyone reading it aloud.
+ */
+.figure-swap {
+    animation: figure-in var(--motion-base) var(--enter) both;
+}
+
+@keyframes figure-in {
+    from { opacity: 0.15; }
+    to { opacity: 1; }
+}
+
+/* A page replacing another, and a panel replacing itself: `<Transition name="fade">`. */
+.fade-enter-active {
+    transition:
+        opacity var(--motion-base) var(--enter),
+        transform var(--motion-base) var(--enter);
+}
+.fade-leave-active {
+    transition: opacity var(--motion-quick) var(--exit);
+}
+.fade-enter-from {
+    opacity: 0;
+    transform: translateY(4px);
+}
+.fade-leave-to {
+    opacity: 0;
+}
+
+/*
+ * A grid whose cells the reader adds, removes and reorders — the dashboard builder.
+ * `.cells-move` is what makes a widget TRAVEL to its new place instead of jumping there, which
+ * is the one case in this product where the movement itself is the information: it is how the
+ * reader sees that the thing they just moved is the thing that moved.
+ */
+.cells-enter-active,
+.cells-leave-active {
+    transition:
+        opacity var(--motion-base) var(--enter),
+        transform var(--motion-base) var(--enter);
+}
+.cells-enter-from,
+.cells-leave-to {
+    opacity: 0;
+    transform: scale(0.98);
+}
+.cells-move {
+    transition: transform var(--motion-settle) var(--enter);
+}
+
+/*
+ * Work in progress with no known end — the assistant composing an answer, an export being
+ * built. An indeterminate sweep rather than a percentage: a bar claiming 40% of an answer is
+ * a figure nobody measured, and this product does not draw those. Under reduced motion the
+ * sweep stops and the banner's own words carry the state instead.
+ */
+.busy-bar {
+    block-size: 3px;
+    border-radius: 999px;
+    background: var(--surface-sunken);
+    overflow: hidden;
+    direction: ltr;
+}
+.busy-bar::after {
+    content: '';
+    display: block;
+    block-size: 100%;
+    inline-size: 38%;
+    border-radius: 999px;
+    background: var(--brand-600);
+    animation: busy-sweep 1.1s var(--enter) infinite;
+}
+
+@keyframes busy-sweep {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(360%); }
+}
+
+/* A panel that is refetching while its previous figures are still on screen. */
+[aria-busy='true'] {
+    transition: opacity var(--motion-base) var(--exit);
+    opacity: 0.62;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+/* Screen-reader-only: used for the accessible data table every chart carries. */
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    /*
+     * A table treats `width` as a minimum and grows to fit its content regardless, so every
+     * chart's hidden text equivalent was 356px wide and pushed the document two pixels past
+     * the viewport on a phone — a horizontal scrollbar on a page with nothing to scroll to.
+     * `max-width` does bind a table, and `clip-path` is what replaced the deprecated `clip`.
+     */
+    max-width: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+}
+
+/*
+ * A table takes its width from its content whatever `width` says, so the chart's hidden text
+ * equivalent stayed 223px wide and pushed the page two pixels past a phone's viewport — a
+ * horizontal scrollbar with nothing to scroll to. Fixed layout is what makes a table obey.
+ */
+table.sr-only {
+    table-layout: fixed;
+}
+
+.skeleton {
+    background: linear-gradient(90deg, var(--surface-sunken) 25%, var(--border) 50%, var(--surface-sunken) 75%);
+    background-size: 200% 100%;
+    animation: skeleton 1.4s ease-in-out infinite;
+    border-radius: var(--radius-sm);
+}
+
+@keyframes skeleton {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+}
+
+/* Scrollbars that do not fight the dark theme. */
+* {
+    scrollbar-color: var(--border-strong) transparent;
+    scrollbar-width: thin;
+}

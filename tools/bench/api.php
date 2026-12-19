@@ -1,0 +1,851 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+/**
+ * Measure the API against the targets in §50 of the V2 brief.
+ *
+ * HOW IT MEASURES
+ * ---------------
+ * Each case is a real request through `Illuminate\Contracts\Http\Kernel`, in this process, with a
+ * Sanctum bearer token — so route resolution, authentication, the permission middleware, the
+ * form request, the query, the serialisation and the JSON encoding are all inside the figure.
+ * Calling a controller method directly would leave most of that out.
+ *
+ * Between runs the scoped container bindings are forgotten and the auth guards are reset, which
+ * is what a worker does between requests. Without it the second request would reuse the first
+ * one's resolved company context and read faster than it ever would in production.
+ *
+ * Rate limiters are replaced with unlimited ones **inside this script only**. The limiters have
+ * their own tests; a benchmark that sent 25 analytics requests in four seconds would otherwise be
+ * measuring 429s.
+ *
+ * WHY EVERY CASE ASSERTS SOMETHING
+ * --------------------------------
+ * A metric whose data is missing answers in about a millisecond, and so does a list with no rows.
+ * Both are honest answers from the product and both are worthless as a performance figure. Every
+ * case therefore declares what a real answer looks like — a count of figures that must come back
+ * in state `ok`, or a number of rows — and a case whose answer does not clear that bar is
+ * reported as EMPTY rather than as a time. A fast number against an empty table is the easiest
+ * performance score in the world to fabricate by accident.
+ *
+ * USAGE
+ * -----
+ *   php tools/bench/api.php --database=premier_bench
+ *   php tools/bench/api.php --database=premier_bench --cold
+ *   php tools/bench/api.php --database=premier_bench --runs=50 --filter=report
+ *   php tools/bench/api.php --database=premier_bench --filter='cash flow,report: sales by product'
+ *   php tools/bench/api.php --database=premier_bench --json=/tmp/warm.json
+ *
+ * `--cold` flushes the whole cache before every single run, so each cold figure is a complete
+ * rebuild rather than a first request that happened to find a partly warm cache.
+ *
+ * `--filter` takes a comma-separated list of substrings; a case matching any of them is kept.
+ * `--reverse` runs the kept cases back to front.
+ *
+ * EVERY CASE STATES ITS SCOPE
+ * ---------------------------
+ * `ResolveCompanyContext` treats a read that names companies as a choice and stores it, so until
+ * this was fixed the harness measured its own residue: the four `scope:` cases below each
+ * rewrote `user_preferences` mid-run, and the silent cases that followed were answered for
+ * whatever the last of them had left behind — a different scope depending on the order the cases
+ * ran in, and a different one again on the next pass. The published table was headed as four
+ * companies over two connections while most of its rows were measured at something narrower.
+ * A benchmark that depends on ambient state is not a measurement.
+ *
+ * So every case that does not name a scope of its own is given `companies=all`, which is the
+ * scope the table is published at and which `remember()` deliberately never stores — `all` is a
+ * report shape rather than a place to be. The four cases that do name a narrower scope keep it,
+ * and the stored selection is cleared before the run and again after each of them, so no case
+ * can be answered for the one before it. Every row then carries the scope it was measured at,
+ * asked and resolved, into the results JSON: a published figure that does not say what it was
+ * measured over cannot be compared with the next pass.
+ *
+ * A NOTE ON `p95`
+ * --------------
+ * The column headed p95 is the nearest-rank 95th percentile, which for any `--runs` below 20 is
+ * the slowest run observed. Read it as the worst case seen, not as a tail estimate: at 15 runs it
+ * is one sample, and a run that collides with other work on the machine lands in it. p50 is the
+ * figure to compare between two passes; p95 is the figure to compare against a target, because a
+ * target the slowest run clears is a target the endpoint clears.
+ */
+
+$backend = dirname(__DIR__, 2).'/backend';
+
+require $backend.'/vendor/autoload.php';
+
+$app = require $backend.'/bootstrap/app.php';
+$app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+
+use App\Models\User;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Contracts\Http\Kernel as HttpKernel;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\RateLimiter;
+
+// ── Options ──────────────────────────────────────────────────────────────────────────────────
+
+$options = [
+    'database' => 'premier_bench',
+    'runs' => 25,
+    'user' => 1,
+    'filter' => '',
+    'json' => '',
+    'cold' => false,
+    'queries' => false,
+    /*
+     * Run the case list back to front. For `tools/bench/scope-selfcheck.sh`, which measures the
+     * same cases in both orders and compares the scope each was answered at: `--filter` keeps the
+     * declared order whatever order its own list is written in, so without this there is no way
+     * to ask the harness the question the self-check exists to ask.
+     */
+    'reverse' => false,
+];
+
+foreach (array_slice($argv, 1) as $argument) {
+    if (! preg_match('/^--([a-z]+)(?:=(.*))?$/', $argument, $matches)) {
+        fwrite(STDERR, "Unrecognised argument: {$argument}\n");
+        exit(1);
+    }
+
+    $name = $matches[1];
+    $value = $matches[2] ?? null;
+
+    if (! array_key_exists($name, $options)) {
+        fwrite(STDERR, "Unknown option: --{$name}\n");
+        exit(1);
+    }
+
+    if (is_bool($options[$name])) {
+        $options[$name] = true;
+
+        continue;
+    }
+
+    if ($value === null || $value === '') {
+        fwrite(STDERR, "--{$name} needs a value.\n");
+        exit(1);
+    }
+
+    $options[$name] = is_int($options[$name]) ? (int) $value : $value;
+}
+
+config(['database.connections.pgsql.database' => $options['database']]);
+DB::purge('pgsql');
+
+// Every limiter this script's cases pass through, made unlimited. Named explicitly rather than
+// reached for by reflection, so adding a limiter to a route shows up here as a 429 and not as a
+// silently relaxed limit.
+foreach (['api', 'analytics', 'search', 'exports', 'ai', 'sync'] as $limiter) {
+    RateLimiter::for($limiter, static fn (): Limit => Limit::none());
+}
+
+$user = User::query()->findOrFail((int) $options['user']);
+$token = $user->createToken('benchmark-'.bin2hex(random_bytes(4)))->plainTextToken;
+$kernel = $app->make(HttpKernel::class);
+
+// ── The period under test ────────────────────────────────────────────────────────────────────
+//
+// Read from the data rather than assumed. A benchmark whose range falls outside the dataset
+// measures how fast the product says "nothing happened", which it does very quickly.
+
+$span = DB::selectOne('select min(invoice_date) as first, max(invoice_date) as last from invoices');
+
+if ($span === null || $span->last === null) {
+    fwrite(STDERR, "No invoices in {$options['database']}. Load it with tools/bench/dataset.php first.\n");
+    exit(1);
+}
+
+$last = new DateTimeImmutable((string) $span->last);
+$first = new DateTimeImmutable((string) $span->first);
+
+// `AnalyticsRequest` refuses a range longer than five years, so "all" is the whole dataset or
+// five years of it, whichever is shorter. Clamping here rather than widening the product's limit:
+// the limit is deliberate, and a benchmark that needed it raised would be measuring a case no
+// client can ask for.
+$earliest = $last->modify('-5 years')->modify('+1 day');
+$opening = $first < $earliest ? $earliest : $first;
+
+$period = [
+    'month' => [$last->modify('first day of this month')->format('Y-m-d'), $last->format('Y-m-d')],
+    'quarter' => [$last->modify('-2 months')->modify('first day of this month')->format('Y-m-d'), $last->format('Y-m-d')],
+    'year' => [$last->modify('-1 year')->modify('+1 day')->format('Y-m-d'), $last->format('Y-m-d')],
+    'all' => [$opening->format('Y-m-d'), $last->format('Y-m-d')],
+];
+
+$range = static fn (string $key): string => 'range=custom&start='.$period[$key][0].'&end='.$period[$key][1];
+
+// ── The records under test ───────────────────────────────────────────────────────────────────
+//
+// A drilldown case needs a record to drill into, and hard-coding `1` measures whichever row the
+// generator happened to write first — usually the cheapest one, with no items and no payments.
+// These pick a record with work behind it: a customer with many invoices, an invoice with many
+// lines, a product with many movements.
+//
+// `companies` is the §4 scope parameter: `?companies=1,3` names companies, `?companies=all`
+// asks for every authorised one. The ids differ between a fresh dataset and a copied second
+// connection, so they are read too — a benchmark that hard-codes company 3 silently stops
+// measuring the cross-connection case the day the offset changes.
+
+/** The id of the row with the most of something, or null when the table is empty. */
+$busiest = static function (string $sql): ?int {
+    $row = DB::selectOne($sql);
+
+    return $row === null ? null : (int) ((array) $row)['id'];
+};
+
+/**
+ * The counterparty identity with the most of something, as the record route spells it.
+ *
+ * A customer or supplier is not addressed by a row id and never was: the surface folds a
+ * business's branches into one counterparty, so the route takes the identity. Since the
+ * cross-connection fix that identity is the pair `(odoo_connection_id, commercial partner)`,
+ * rendered `"<connectionId>:<odooId>"` — two Odoo accounts both number their partners from 1,
+ * so the bare number does not say which business it means and the route refuses it.
+ *
+ * This harness used to pass `invoices.partner_id`, a local primary key, which the route could
+ * never have resolved. It reported the two profile cases as EMPTY rather than as a failure,
+ * which is why nobody noticed: a benchmark that measures a 404 is measuring nothing.
+ */
+$busiestIdentity = static function (string $table): ?string {
+    // Resolved through the partner mirror rather than off the document, because
+    // `purchase.order` carries no commercial-partner column of its own — which is the whole
+    // reason `PartnerIdentity::contacts()` exists. Joining the mirror on the pair gets the
+    // commercial parent for either table, and joining on the pair rather than on `odoo_id`
+    // alone is the same correctness this benchmark now exists to measure.
+    $row = DB::selectOne(<<<SQL
+        select d.odoo_connection_id,
+               coalesce(p.commercial_partner_odoo_id, p.odoo_id) as identity
+        from {$table} d
+        join partners p
+          on p.odoo_connection_id = d.odoo_connection_id
+         and p.odoo_id = d.partner_odoo_id
+        where d.partner_odoo_id is not null
+          and d.removed_at is null
+        group by d.odoo_connection_id, coalesce(p.commercial_partner_odoo_id, p.odoo_id)
+        order by count(*) desc, d.odoo_connection_id, identity
+        limit 1
+        SQL);
+
+    if ($row === null) {
+        return null;
+    }
+
+    $row = (array) $row;
+
+    return $row['odoo_connection_id'].':'.$row['identity'];
+};
+
+$customerId = $busiestIdentity('invoices');
+
+$invoiceId = $busiest(<<<'SQL'
+    select i.invoice_id as id
+    from invoice_items i
+    group by i.invoice_id
+    order by count(*) desc, i.invoice_id
+    limit 1
+    SQL);
+
+$orderId = $busiest(<<<'SQL'
+    select sales_order_id as id
+    from sales_order_items
+    group by sales_order_id
+    order by count(*) desc, sales_order_id
+    limit 1
+    SQL);
+
+$productId = $busiest(<<<'SQL'
+    select product_id as id
+    from invoice_items
+    where product_id is not null
+    group by product_id
+    order by count(*) desc, product_id
+    limit 1
+    SQL);
+
+$supplierId = $busiestIdentity('purchase_orders');
+
+$purchaseId = $busiest(<<<'SQL'
+    select purchase_order_id as id
+    from purchase_order_items
+    group by purchase_order_id
+    order by count(*) desc, purchase_order_id
+    limit 1
+    SQL);
+
+$dashboardId = $busiest('select id from dashboards order by id limit 1');
+
+/** @var list<int> $companyIds  Every company in the database, in id order. */
+$companyIds = array_map(
+    static fn (object $row): int => (int) $row->id,
+    DB::select('select id from companies where is_active order by id'),
+);
+
+/** @var list<int> $connectionIds */
+$connectionIds = array_map(
+    static fn (object $row): int => (int) $row->id,
+    DB::select('select id from odoo_connections order by id'),
+);
+
+// The first company of the first connection, and the first of the second. §48's cross-connection
+// cases ask for both at once, which is the combined scope V3 §7 requires to be explicit.
+$firstCompany = $companyIds[0] ?? 1;
+$otherConnection = null;
+
+foreach (DB::select('select id, odoo_connection_id from companies where is_active order by id') as $row) {
+    if ((int) $row->odoo_connection_id !== $connectionIds[0]) {
+        $otherConnection = (int) $row->id;
+        break;
+    }
+}
+
+// ── The cases ────────────────────────────────────────────────────────────────────────────────
+//
+// `target` is the §50 ceiling for the p95, in milliseconds. `ok` is how many figures must come
+// back available; `rows` how many rows must come back. A case declares whichever of the two its
+// payload has.
+
+$cases = [
+    // §50: "Cached dashboard load: p95 under 500 ms."
+    'dashboard (month)' => ['GET', '/api/v1/dashboard?'.$range('month'), 500, ['ok' => 6]],
+    'dashboard (year)' => ['GET', '/api/v1/dashboard?'.$range('year'), 500, ['ok' => 6]],
+    'dashboard (all)' => ['GET', '/api/v1/dashboard?'.$range('all'), 500, ['ok' => 6]],
+    'sales (year)' => ['GET', '/api/v1/sales?'.$range('year'), 500, ['ok' => 6]],
+    'finance (year)' => ['GET', '/api/v1/finance?'.$range('year'), 500, ['ok' => 6]],
+    'inventory' => ['GET', '/api/v1/inventory?'.$range('month'), 500, ['ok' => 3]],
+
+    // §50: "Common analytical query: p95 under 1 second."
+    'query: revenue by month' => ['GET', '/api/v1/analytics/query?'.$range('year').'&metrics[]=revenue&metrics[]=order_count&grain=month&totals=1', 1000, ['rows' => 12]],
+    'query: revenue by customer' => ['GET', '/api/v1/analytics/query?'.$range('year').'&metrics[]=revenue&metrics[]=order_count&dimensions[]=customer&sort=revenue&direction=desc&limit=50&totals=1', 1000, ['rows' => 50]],
+    'query: revenue by product' => ['GET', '/api/v1/analytics/query?'.$range('year').'&metrics[]=revenue&metrics[]=qty_invoiced&dimensions[]=product&sort=revenue&direction=desc&limit=50&totals=1', 1000, ['rows' => 50]],
+    'query: margin by brand' => ['GET', '/api/v1/analytics/query?'.$range('year').'&metrics[]=revenue&metrics[]=gross_profit&metrics[]=margin_percent&dimensions[]=brand&sort=revenue&direction=desc&limit=40', 1000, ['rows' => 20]],
+    'query: product × month' => ['GET', '/api/v1/analytics/query?'.$range('quarter').'&metrics[]=revenue&dimensions[]=product&grain=month&sort=revenue&direction=desc&limit=100', 1000, ['rows' => 100]],
+    'query: YoY by month' => ['GET', '/api/v1/analytics/query?'.$range('year').'&metrics[]=revenue&grain=month&compare=same_period_last_year', 1000, ['rows' => 12]],
+    'query: all history by month' => ['GET', '/api/v1/analytics/query?'.$range('all').'&metrics[]=revenue&metrics[]=order_count&grain=month&limit=100&totals=1', 1000, ['rows' => 50]],
+
+    // §50: "Paginated report requests: p95 under 1.5 seconds."
+    'report: sales over time' => ['GET', '/api/v1/reports/sales_over_time?'.$range('year').'&grain=month', 1500, ['rows' => 12]],
+    'report: sales by customer' => ['GET', '/api/v1/reports/sales_by_customer?'.$range('year').'&per_page=50', 1500, ['rows' => 50]],
+    'report: sales by customer p20' => ['GET', '/api/v1/reports/sales_by_customer?'.$range('year').'&per_page=50&page=20', 1500, ['rows' => 50]],
+    'report: sales by product' => ['GET', '/api/v1/reports/sales_by_product?'.$range('year').'&per_page=50', 1500, ['rows' => 50]],
+    'report: invoices' => ['GET', '/api/v1/reports/invoices?'.$range('year').'&per_page=50', 1500, ['rows' => 50]],
+    'report: receivables ageing' => ['GET', '/api/v1/reports/receivables_ageing?'.$range('year').'&per_page=50', 1500, ['rows' => 5]],
+    'report: financial summary' => ['GET', '/api/v1/reports/financial_summary?'.$range('year'), 1500, ['rows' => 1]],
+    'report: tax summary' => ['GET', '/api/v1/reports/tax_summary?'.$range('year').'&per_page=50', 1500, ['rows' => 1]],
+    'report: tax by rate' => ['GET', '/api/v1/reports/tax_by_rate?'.$range('year').'&per_page=50', 1500, ['rows' => 1]],
+    'report: inventory balances' => ['GET', '/api/v1/reports/inventory_balances?'.$range('month').'&per_page=50', 1500, ['rows' => 50]],
+
+    // §50: "Customer search: p95 under 500 ms."
+    'customers (page 1)' => ['GET', '/api/v1/customers?'.$range('year').'&per_page=25', 500, ['rows' => 25]],
+    'customers (page 40)' => ['GET', '/api/v1/customers?'.$range('year').'&per_page=25&page=40', 500, ['rows' => 25]],
+    'customers (by balance)' => ['GET', '/api/v1/customers?'.$range('year').'&per_page=25&sort=balance', 500, ['rows' => 25]],
+    'customer search: "marina"' => ['GET', '/api/v1/customers?'.$range('year').'&per_page=25&search=marina', 500, ['rows' => 25]],
+    'customer search: "crescent hosp"' => ['GET', '/api/v1/customers?'.$range('year').'&per_page=25&search=crescent+hosp', 500, ['rows' => 1]],
+    'customer search: no match' => ['GET', '/api/v1/customers?'.$range('year').'&per_page=25&search=zzqqxx', 500, ['rows' => 0]],
+    'global search: "marina"' => ['GET', '/api/v1/search?q=marina', 500, ['rows' => 1]],
+    'global search: "SKU-000"' => ['GET', '/api/v1/search?q=SKU-000', 500, ['rows' => 1]],
+
+    // The record lists. §50 does not name them; the previous cycle's audit measured them at
+    // 700 ms and they are the screens an operator spends the day in, so they are held to that.
+    'orders' => ['GET', '/api/v1/orders?per_page=25', 700, ['rows' => 25]],
+    'orders (page 100)' => ['GET', '/api/v1/orders?per_page=25&page=100', 700, ['rows' => 25]],
+    'invoices' => ['GET', '/api/v1/invoices?per_page=25', 700, ['rows' => 25]],
+    'invoices (overdue)' => ['GET', '/api/v1/invoices?per_page=25&overdue=1', 700, ['rows' => 25]],
+    'payments' => ['GET', '/api/v1/payments?per_page=25', 700, ['rows' => 25]],
+    'products' => ['GET', '/api/v1/products?per_page=25', 700, ['rows' => 25]],
+    'stock balances' => ['GET', '/api/v1/inventory/balances?per_page=25', 700, ['rows' => 25]],
+
+    // The analytical workspaces.
+    'statistics (catalogue)' => ['GET', '/api/v1/statistics?'.$range('year'), 1000, ['rows' => 3]],
+    'panel: revenue over time' => ['GET', '/api/v1/statistics/panels/company_trend?'.$range('year'), 1000, ['rows' => 12]],
+    'panel: customer ranking' => ['GET', '/api/v1/statistics/panels/customer_ranking?'.$range('year'), 1000, ['rows' => 10]],
+    'panel: product ranking' => ['GET', '/api/v1/statistics/panels/product_ranking?'.$range('year'), 1000, ['rows' => 10]],
+    'panel: outstanding position' => ['GET', '/api/v1/statistics/panels/outstanding_position?'.$range('year'), 1000, ['rows' => 1]],
+    'panel: collection trend' => ['GET', '/api/v1/statistics/panels/collection_trend?'.$range('year'), 1000, ['rows' => 12]],
+    'insights' => ['GET', '/api/v1/insights?'.$range('year'), 1000, ['rows' => 0]],
+    'forecast (revenue)' => ['GET', '/api/v1/analytics/forecast?'.$range('all').'&metric=revenue&horizon=3', 1000, ['rows' => 3]],
+
+    /*
+     * ── V3 §48 ──────────────────────────────────────────────────────────────────────────────
+     *
+     * Everything above measures surfaces that existed in V2. §48 names thirteen more, and these
+     * are the twelve of them that a development container can reach:
+     *
+     *   company switching                    scope: … cases below
+     *   concurrent connection synchronisation  NOT MEASURABLE — needs two live Odoo accounts,
+     *                                          and §53 forbids connecting to the owner's from
+     *                                          here. `docs/v3/PERFORMANCE_RESULTS.md` says so.
+     *   large historical queries              query: all history by month (above)
+     *   customer profiles                     customer profile
+     *   invoice drilldowns                    invoice drilldown
+     *   product analytics                     product profile, abc: …
+     *   expense analytics                     ledger: entry lines
+     *   subscription analytics                subscriptions: …
+     *   forecasting                           forecast (revenue) (above), stockout scan
+     *   Smart Reorder                         reorder …
+     *   cash flow forecasting                 cash flow …
+     *   Dashboard Builder                     dashboard builder (render)
+     *   AI tool queries                       ai: … — the GROUNDING path only. A real model call
+     *                                          costs money, and V2.1 §29 forbids paid AI calls
+     *                                          without authorisation, so what is measured is the
+     *                                          work the tools do before a provider is reached.
+     */
+
+    // §29's ABC classification. The limit is deliberately high: classifying is a cumulative pass
+    // over the whole ranking, so a limit of 20 would measure the page and not the classification.
+    'abc: revenue by product' => ['GET', '/api/v1/analytics/abc?'.$range('year').'&metric=revenue&dimension=product&limit=500', 1000, ['rows' => 3]],
+    'abc: revenue by customer' => ['GET', '/api/v1/analytics/abc?'.$range('year').'&metric=revenue&dimension=customer&limit=500', 1000, ['rows' => 3]],
+    'abc: margin by product' => ['GET', '/api/v1/analytics/abc?'.$range('year').'&metric=gross_profit&dimension=product&limit=500', 1000, ['rows' => 3]],
+
+    // §33's Smart Reorder. Three shapes, because they read different amounts: the ungrouped list
+    // is one pass, the supplier grouping folds lead times in, and `actionable_only` filters after
+    // the whole calculation rather than before it.
+    'reorder' => ['GET', '/api/v1/analytics/reorder', 1500, ['rows' => 1]],
+    'reorder (by supplier)' => ['GET', '/api/v1/analytics/reorder?group_by=supplier', 1500, ['rows' => 1]],
+    'reorder (actionable only)' => ['GET', '/api/v1/analytics/reorder?actionable_only=1', 1500, ['rows' => 0]],
+    'reorder decisions' => ['GET', '/api/v1/analytics/reorder/decisions?per_page=25', 700, ['rows' => 0]],
+
+    // §35's cash flow. Each horizon is a separate case because the grain changes with it, and the
+    // 180-day statement buckets by week where the 30-day one buckets by day.
+    'cash flow (30 days)' => ['GET', '/api/v1/analytics/cash-flow?horizon=30', 1500, ['rows' => 1]],
+    'cash flow (90 days)' => ['GET', '/api/v1/analytics/cash-flow?horizon=90', 1500, ['rows' => 1]],
+    'cash flow (180 days)' => ['GET', '/api/v1/analytics/cash-flow?horizon=180', 1500, ['rows' => 1]],
+    'cash flow assumptions' => ['GET', '/api/v1/analytics/cash-flow/assumptions', 700, ['rows' => 0]],
+
+    // §36's what-if. One lever and three, because the engine re-derives the whole chain per lever.
+    // §36 refuses a price change with no volume assumption beside it, rather than supposing that
+    // customers buy the same amount at a different price. The pairing is the product's rule, so
+    // the case follows it: one lever here means one lever that moves.
+    'what-if (one lever)' => ['GET', '/api/v1/analytics/what-if?'.$range('year')
+        .'&assumptions[0][lever]=selling_price&assumptions[0][change_percent]=5'
+        .'&assumptions[1][lever]=sales_volume&assumptions[1][change_percent]=0', 1500, ['rows' => 1]],
+    'what-if (three levers)' => ['GET', '/api/v1/analytics/what-if?'.$range('year')
+        .'&assumptions[0][lever]=selling_price&assumptions[0][change_percent]=5'
+        .'&assumptions[1][lever]=purchase_cost&assumptions[1][change_percent]=-3'
+        .'&assumptions[2][lever]=sales_volume&assumptions[2][change_percent]=10', 1500, ['rows' => 1]],
+    'what-if levers' => ['GET', '/api/v1/analytics/what-if/levers', 500, ['rows' => 1]],
+
+    // §17's subscription intelligence, over the observation history the generator writes.
+    'subscriptions: movement' => ['GET', '/api/v1/analytics/subscriptions/movement?months=12', 1500, ['rows' => 1]],
+    'subscriptions: series' => ['GET', '/api/v1/analytics/subscriptions/series?grain=month&months=24', 1500, ['rows' => 1]],
+    'subscriptions: cohorts' => ['GET', '/api/v1/analytics/subscriptions/cohorts?months=12', 1500, ['rows' => 1]],
+    'subscriptions: renewals' => ['GET', '/api/v1/analytics/subscriptions/renewals?days=90', 1000, ['rows' => 1]],
+    'subscriptions: coverage' => ['GET', '/api/v1/analytics/subscriptions/coverage', 500, ['rows' => 1]],
+
+    // §21's expense side. The ledger is the widest table in the database and the only screen that
+    // pages through it row by row.
+    'ledger: entry lines' => ['GET', '/api/v1/ledger/entry-lines?'.$range('year').'&per_page=50', 1500, ['rows' => 50]],
+    'ledger: entry lines p40' => ['GET', '/api/v1/ledger/entry-lines?'.$range('year').'&per_page=50&page=40', 1500, ['rows' => 50]],
+
+    // §30's Data Quality Centre, which sweeps every mirror table for incomplete records.
+    'data quality' => ['GET', '/api/v1/admin/data-quality', 2000, ['rows' => 1]],
+
+    // §38's Dashboard Builder. The render is the case that matters: one request fans out into
+    // every widget's own query, which is exactly the shape that goes wrong at volume.
+    'dashboard builder (catalogue)' => ['GET', '/api/v1/dashboards/catalogue', 500, ['rows' => 1]],
+    'dashboard builder (list)' => ['GET', '/api/v1/dashboards', 500, ['rows' => 1]],
+
+    // §41's AI, up to but not including a provider call. `capabilities` is what the client asks
+    // before offering the Ask panel at all, and `status` is polled while a run is in flight.
+    'ai: capabilities' => ['GET', '/api/v1/ai/capabilities', 500, ['rows' => 1]],
+    'ai: status' => ['GET', '/api/v1/ai/status', 500, ['rows' => 1]],
+
+    // §20 and §51's drilldowns, and the purchase side that V2 never measured.
+    'purchase orders' => ['GET', '/api/v1/purchase-orders?per_page=25', 700, ['rows' => 25]],
+    'purchase orders (p40)' => ['GET', '/api/v1/purchase-orders?per_page=25&page=40', 700, ['rows' => 25]],
+    'suppliers' => ['GET', '/api/v1/suppliers?'.$range('year').'&per_page=25', 700, ['rows' => 25]],
+    'customer segments' => ['GET', '/api/v1/customers/segments?'.$range('year'), 1000, ['rows' => 1]],
+    'customer payment behaviour' => ['GET', '/api/v1/customers/payment-behaviour?'.$range('year').'&per_page=25', 1000, ['rows' => 20]],
+];
+
+// The drilldowns and the scope cases, added only when there is something to drill into. A case
+// against a missing record would report a 404 in 4 ms as a pass.
+
+if ($customerId !== null) {
+    $cases['customer profile'] = ['GET', '/api/v1/customers/'.$customerId.'?'.$range('year'), 1000, ['ok' => 1]];
+}
+
+if ($invoiceId !== null) {
+    $cases['invoice drilldown'] = ['GET', '/api/v1/invoices/'.$invoiceId, 700, ['rows' => 1]];
+}
+
+if ($orderId !== null) {
+    $cases['order drilldown'] = ['GET', '/api/v1/orders/'.$orderId, 700, ['rows' => 1]];
+}
+
+if ($productId !== null) {
+    $cases['product profile'] = ['GET', '/api/v1/products/'.$productId.'?'.$range('year'), 1000, ['ok' => 1]];
+}
+
+if ($supplierId !== null) {
+    $cases['supplier profile'] = ['GET', '/api/v1/suppliers/'.$supplierId.'?'.$range('year'), 1000, ['ok' => 1]];
+}
+
+if ($purchaseId !== null) {
+    $cases['purchase order drilldown'] = ['GET', '/api/v1/purchase-orders/'.$purchaseId, 700, ['rows' => 1]];
+}
+
+if ($dashboardId !== null) {
+    $cases['dashboard builder (render)'] = ['GET', '/api/v1/dashboards/'.$dashboardId.'/render?'.$range('year'), 1500, ['rows' => 1]];
+}
+
+/*
+ * §48: "Benchmark V3 with multiple Odoo connections and companies."
+ *
+ * Four cases, in widening scope: one company, every company of the first connection, one company
+ * of the SECOND connection — whose Odoo ids are the first's, so a predicate that keys on
+ * `odoo_id` without its connection returns the wrong rows here and nowhere else — and all four at
+ * once, which is the combined scope §7 requires a caller to ask for explicitly.
+ *
+ * The isolation itself is asserted by `tests/Feature/Access`, not here. What this measures is
+ * what the isolation COSTS: the difference between these four is the price of carrying
+ * `odoo_connection_id` and `company_id` through every join.
+ */
+$cases['scope: one company'] = ['GET', '/api/v1/dashboard?'.$range('year').'&companies='.$firstCompany, 500, ['ok' => 6]];
+
+if ($otherConnection !== null) {
+    $cases['scope: other connection'] = ['GET', '/api/v1/dashboard?'.$range('year').'&companies='.$otherConnection, 500, ['ok' => 6]];
+    $cases['scope: both connections'] = ['GET', '/api/v1/dashboard?'.$range('year').'&companies='.$firstCompany.','.$otherConnection, 500, ['ok' => 6]];
+}
+
+$cases['scope: every company'] = ['GET', '/api/v1/dashboard?'.$range('year').'&companies=all', 500, ['ok' => 6]];
+$cases['scope: every company (query)'] = ['GET', '/api/v1/analytics/query?'.$range('year').'&companies=all&metrics[]=revenue&dimensions[]=customer&sort=revenue&direction=desc&limit=50&totals=1', 1000, ['rows' => 50]];
+$cases['scope: every company (ledger)'] = ['GET', '/api/v1/ledger/entry-lines?'.$range('year').'&companies=all&per_page=50', 1500, ['rows' => 50]];
+
+/*
+ * Every case states its scope.
+ *
+ * A case that names no `companies` is answered for the reader's *stored* selection, which the
+ * `scope:` cases above rewrite as they run — so the silent cases measured whatever the previous
+ * case, or the previous pass, happened to leave in `user_preferences`. `companies=all` is the
+ * scope this table is published at, and it is the one scope `ScopeSelection::remember()` never
+ * stores, so a case asking for it neither inherits a selection nor leaves one.
+ *
+ * The four cases that deliberately measure a narrower scope say so in their own URL and are left
+ * exactly as they are; `$scopeAsked` records what each case asked for so the results JSON can
+ * carry it.
+ *
+ * @var array<string, string> $scopeAsked  case label → the scope it asked for
+ */
+$scopeAsked = [];
+
+foreach ($cases as $label => $case) {
+    $url = $case[1];
+
+    if (preg_match('/[?&]companies=([^&]*)/', $url, $named) === 1) {
+        $scopeAsked[$label] = urldecode($named[1]);
+
+        continue;
+    }
+
+    $cases[$label][1] = $url.(str_contains($url, '?') ? '&' : '?').'companies=all';
+    $scopeAsked[$label] = 'all';
+}
+
+if ($options['filter'] !== '') {
+    // Comma-separated, so one pass can measure a named handful of cases rather than a prefix.
+    $wanted = array_filter(array_map('trim', explode(',', (string) $options['filter'])), 'strlen');
+
+    $cases = array_filter(
+        $cases,
+        static function (string $label) use ($wanted): bool {
+            foreach ($wanted as $needle) {
+                if (stripos($label, $needle) !== false) {
+                    return true;
+                }
+            }
+
+            return false;
+        },
+        ARRAY_FILTER_USE_KEY,
+    );
+
+    if ($cases === []) {
+        fwrite(STDERR, "No case matches --filter={$options['filter']}.\n");
+        exit(1);
+    }
+}
+
+if ($options['reverse']) {
+    $cases = array_reverse($cases, preserve_keys: true);
+}
+
+// ── Running ──────────────────────────────────────────────────────────────────────────────────
+
+/** Count the figures in a payload that came back available, at any depth. */
+$availableFigures = static function (mixed $node) use (&$availableFigures): int {
+    if (! is_array($node)) {
+        return 0;
+    }
+
+    if (array_key_exists('state', $node) && is_string($node['state'])) {
+        return $node['state'] === 'ok' ? 1 : 0;
+    }
+
+    $found = 0;
+
+    foreach ($node as $child) {
+        $found += $availableFigures($child);
+    }
+
+    return $found;
+};
+
+/** How many rows a payload carries, whatever shape it arrived in. */
+$rowCount = static function (array $payload): int {
+    foreach ([['data', 'rows'], ['data'], ['rows'], ['results']] as $path) {
+        $node = $payload;
+
+        foreach ($path as $key) {
+            if (! is_array($node) || ! array_key_exists($key, $node)) {
+                continue 2;
+            }
+
+            $node = $node[$key];
+        }
+
+        if (is_array($node)) {
+            return array_is_list($node) ? count($node) : count(array_filter($node, 'is_array'));
+        }
+    }
+
+    return 0;
+};
+
+/**
+ * Forget whatever company selection the benchmark user has stored.
+ *
+ * `ResolveCompanyContext` stores a selection whenever a request names companies, so the `scope:`
+ * cases leave one behind. Clearing it between cases is what makes the order of the case list
+ * irrelevant, which is the difference between a measurement and a reading of the last pass.
+ */
+$forgetStoredScope = static function () use ($options): void {
+    DB::table('user_preferences')
+        ->where('user_id', (int) $options['user'])
+        ->where('key', App\Domain\Access\ScopeSelection::PREFERENCE_KEY)
+        ->delete();
+};
+
+/** The scope the server says it answered at, when the payload says — `meta.company_scope`. */
+$resolvedScope = static function (array $payload): ?array {
+    $scope = $payload['meta']['company_scope'] ?? null;
+
+    if (! is_array($scope)) {
+        return null;
+    }
+
+    $ids = array_values(array_map(intval(...), array_filter($scope, 'is_numeric')));
+    sort($ids);
+
+    return $ids;
+};
+
+$send = static function (string $method, string $url) use ($app, $kernel, $token): array {
+    // What a worker does between requests. Without it the next request inherits this one's
+    // resolved company context and reads faster than it ever would behind a web server.
+    $app->forgetScopedInstances();
+    Auth::forgetGuards();
+
+    $request = Request::create($url, $method, server: [
+        'HTTP_ACCEPT' => 'application/json',
+        'HTTP_AUTHORIZATION' => 'Bearer '.$token,
+    ]);
+
+    $started = hrtime(true);
+    $response = $kernel->handle($request);
+    $elapsed = (hrtime(true) - $started) / 1e6;
+
+    return [
+        'ms' => $elapsed,
+        'status' => $response->getStatusCode(),
+        'body' => (string) $response->getContent(),
+    ];
+};
+
+$runs = max(3, (int) $options['runs']);
+$cold = (bool) $options['cold'];
+
+printf(
+    "%s · %s · %d runs · %s cache\n",
+    $options['database'],
+    'PHP '.PHP_VERSION.(extension_loaded('bcmath') ? ' +bcmath' : ' no bcmath').(extension_loaded('Zend OPcache') ? ' +opcache' : ' no opcache'),
+    $runs,
+    $cold ? 'cold (flushed before every run)' : 'warm',
+);
+printf("period: %s … %s\n\n", $period['all'][0], $period['all'][1]);
+printf("%-30s %8s %8s %8s %8s %7s %6s  %s\n", 'case', 'p50', 'p95', 'max', 'target', 'queries', 'rows', '');
+echo str_repeat('─', 100), "\n";
+
+$results = [];
+$over = [];
+$empty = [];
+$failed = [];
+
+// Nothing from a previous pass. Without this the first silent case of this run is answered at
+// whichever scope the last case of the last run stored, and the first figure in the table is
+// measured over a scope nobody chose.
+$forgetStoredScope();
+
+foreach ($cases as $label => [$method, $url, $target, $expect]) {
+    if ($cold) {
+        Cache::flush();
+    }
+
+    // Each case begins from no stored selection, so a case that names a narrow scope cannot
+    // answer the next one, whatever order the list is in.
+    $forgetStoredScope();
+
+    $warm = $send($method, $url);
+
+    /*
+     * A non-200 is a failure of the run, not a case that is merely empty. A 404 in particular
+     * used to be reported in the same breath as "withheld" — and a benchmark that measures a
+     * 404 in four milliseconds is measuring nothing while looking like a pass. The two profile
+     * cases spent a cycle in that state because the harness was passing a local primary key
+     * where the route takes an identity.
+     */
+    if ($warm['status'] !== 200) {
+        printf("%-30s %s\n", $label, 'FAILED HTTP '.$warm['status'].' — '.mb_substr(preg_replace('/\s+/', ' ', $warm['body']) ?? '', 0, 48));
+        $failed[$label] = 'HTTP '.$warm['status'];
+
+        continue;
+    }
+
+    $payload = json_decode($warm['body'], true) ?: [];
+    $figures = $availableFigures($payload);
+    $rows = $rowCount($payload);
+    $scope = $resolvedScope($payload);
+
+    // The guard. A case that cannot show the product doing real work is not reported as a time.
+    if (array_key_exists('ok', $expect) && $figures < $expect['ok']) {
+        printf("%-30s %s\n", $label, "EMPTY — {$figures} figures available, expected at least {$expect['ok']}");
+        $empty[$label] = "{$figures}/{$expect['ok']} figures";
+
+        continue;
+    }
+
+    if (array_key_exists('rows', $expect) && $expect['rows'] > 0 && $rows < $expect['rows']) {
+        printf("%-30s %s\n", $label, "EMPTY — {$rows} rows, expected at least {$expect['rows']}");
+        $empty[$label] = "{$rows}/{$expect['rows']} rows";
+
+        continue;
+    }
+
+    $times = [];
+    $queries = [];
+
+    for ($i = 0; $i < $runs; $i++) {
+        if ($cold) {
+            Cache::flush();
+        }
+
+        DB::flushQueryLog();
+        DB::enableQueryLog();
+        $result = $send($method, $url);
+        DB::disableQueryLog();
+
+        if ($result['status'] !== 200) {
+            printf("%-30s %s\n", $label, 'FAILED HTTP '.$result['status'].' on run '.($i + 1));
+            $failed[$label] = 'HTTP '.$result['status'].' on run '.($i + 1);
+
+            continue 2;
+        }
+
+        $times[] = $result['ms'];
+        $queries[] = count(DB::getQueryLog());
+    }
+
+    sort($times);
+    $p = static fn (float $q): float => $times[max(0, (int) ceil($q * count($times)) - 1)];
+    $p95 = $p(0.95);
+
+    $results[$label] = [
+        'p50' => round($p(0.5), 1),
+        'p95' => round($p95, 1),
+        'max' => round($times[count($times) - 1], 1),
+        'target' => $target,
+        'queries' => (int) round(array_sum($queries) / count($queries)),
+        'rows' => $rows,
+        'figures' => $figures,
+        'met' => $p95 <= $target,
+        /*
+         * What this figure was measured over. `scope_asked` is what the case's own URL named —
+         * `all`, or the company ids — and `scope_resolved` is what the server said it answered
+         * at, where the payload publishes `meta.company_scope`; null where it does not. Two
+         * passes of the same case list in opposite orders must agree on both, and before this
+         * was recorded there was no way to tell that they did not.
+         */
+        'scope_asked' => $scopeAsked[$label] ?? null,
+        'scope_resolved' => $scope,
+    ];
+
+    if ($p95 > $target) {
+        $over[] = $label;
+    }
+
+    printf(
+        "%-30s %8.1f %8.1f %8.1f %8d %7d %6d  %s\n",
+        $label,
+        $results[$label]['p50'],
+        $p95,
+        $results[$label]['max'],
+        $target,
+        $results[$label]['queries'],
+        $rows,
+        $p95 > $target ? 'OVER' : '',
+    );
+}
+
+echo str_repeat('─', 100), "\n";
+printf(
+    "%d measured, %d over target, %d withheld or empty, %d failed\n",
+    count($results),
+    count($over),
+    count($empty),
+    count($failed),
+);
+
+foreach ($over as $label) {
+    printf("  OVER  %s — p95 %.1f ms against %d ms\n", $label, $results[$label]['p95'], $results[$label]['target']);
+}
+
+foreach ($empty as $label => $why) {
+    printf("  EMPTY %s — %s\n", $label, $why);
+}
+
+foreach ($failed as $label => $why) {
+    printf("  FAIL  %s — %s\n", $label, $why);
+}
+
+if ($options['json'] !== '') {
+    file_put_contents((string) $options['json'], json_encode([
+        'database' => $options['database'],
+        'runs' => $runs,
+        'cache' => $cold ? 'cold' : 'warm',
+        'php' => PHP_VERSION,
+        'bcmath' => extension_loaded('bcmath'),
+        'opcache' => extension_loaded('Zend OPcache'),
+        'period' => $period,
+        'results' => $results,
+        'empty' => $empty,
+        'failed' => $failed,
+    ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES)."\n");
+
+    printf("\nWritten to %s\n", $options['json']);
+}
+
+/*
+ * 0 nothing to report · 2 a case was withheld as empty · 1 a case failed outright.
+ *
+ * A failure outranks an empty case: a 404 or a 500 means the harness measured nothing at all,
+ * and §9's recipe should stop rather than publish a table with a hole in it.
+ */
+exit(match (true) {
+    $failed !== [] => 1,
+    $empty !== [] => 2,
+    default => 0,
+});

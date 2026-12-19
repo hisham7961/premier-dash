@@ -1,0 +1,159 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Ai\Attachments;
+
+use Illuminate\Validation\ValidationException;
+
+/**
+ * An upload that was not accepted, with a reason the reader can act on.
+ *
+ * Every refusal here says what to do instead, because "unsupported file type" is a dead end
+ * and "macro-enabled workbooks are not accepted — save it as .xlsx" is not. Both languages,
+ * because the owner reads Arabic by default.
+ *
+ * Thrown as a `ValidationException` so it reaches the client as a 422 with the message on the
+ * field, like every other refused input, rather than as a bespoke error shape the two clients
+ * would each have to learn.
+ */
+final class AttachmentRefused extends \RuntimeException
+{
+    public function __construct(
+        public readonly string $reason,
+        /** @var array{en: string, ar: string} */
+        public readonly array $said,
+    ) {
+        parent::__construct($said['en']);
+    }
+
+    /** Turn this into the 422 the client sees, in the reader's own language. */
+    public function asValidation(string $locale = 'en'): ValidationException
+    {
+        return ValidationException::withMessages([
+            'file' => $this->said[$locale] ?? $this->said['en'],
+        ]);
+    }
+
+    public static function tooMany(int $limit): self
+    {
+        return new self('too_many', [
+            'en' => "This conversation already holds {$limit} files. Remove one before adding another.",
+            'ar' => "تحتوي هذه المحادثة على {$limit} ملفات بالفعل. احذف واحداً قبل إضافة غيره.",
+        ]);
+    }
+
+    public static function tooManyOnQuestion(int $limit): self
+    {
+        return new self('too_many_on_question', [
+            'en' => "One question may carry at most {$limit} files.",
+            'ar' => "يمكن أن يحمل السؤال الواحد {$limit} ملفات كحدّ أقصى.",
+        ]);
+    }
+
+    public static function tooLarge(int $bytes, int $limit): self
+    {
+        $given = self::megabytes($bytes);
+        $most = self::megabytes($limit);
+
+        return new self('too_large', [
+            'en' => "That file is {$given} MB. The limit is {$most} MB.",
+            'ar' => "حجم الملف {$given} ميجابايت، والحدّ الأقصى {$most} ميجابايت.",
+        ]);
+    }
+
+    public static function empty(): self
+    {
+        return new self('empty', [
+            'en' => 'That file is empty.',
+            'ar' => 'هذا الملف فارغ.',
+        ]);
+    }
+
+    public static function upload(): self
+    {
+        return new self('upload_failed', [
+            'en' => 'The file did not arrive completely. Try again.',
+            'ar' => 'لم يصل الملف كاملاً. حاول مرّة أخرى.',
+        ]);
+    }
+
+    public static function missing(): self
+    {
+        return new self('missing', [
+            'en' => 'One of those files is not on this conversation.',
+            'ar' => 'أحد تلك الملفات ليس ضمن هذه المحادثة.',
+        ]);
+    }
+
+    public static function withheld(): self
+    {
+        return new self('withheld', [
+            'en' => 'That file was attached under a company you no longer have access to.',
+            'ar' => 'أُرفق ذلك الملف ضمن شركة لم تعد تملك صلاحية الاطلاع عليها.',
+        ]);
+    }
+
+    /**
+     * The reader may use the assistant but not attachments.
+     *
+     * Distinct from `withheld()`, which is about the company a file was attached under. Saying
+     * "that file was attached under a company you no longer have access to" to someone whose
+     * company access is intact and whose `ai.use_attachments` grant is not would be a false
+     * sentence, and the reader would go looking for the wrong thing.
+     */
+    public static function notPermitted(): self
+    {
+        return new self('not_permitted', [
+            'en' => 'Your account may use the assistant but not attach files to a question. Ask the owner for the AI attachments permission.',
+            'ar' => 'يسمح حسابك باستخدام المساعد دون إرفاق ملفات بالسؤال. اطلب من المالك صلاحية مرفقات الذكاء الاصطناعي.',
+        ]);
+    }
+
+    /** The bytes are not what the extension promised. */
+    public static function mismatch(string $extension, string $mime): self
+    {
+        return new self('type_mismatch', [
+            'en' => "That file is named .{$extension} but its contents are {$mime}. Upload the real file.",
+            'ar' => "اسم الملف ينتهي بـ .{$extension} لكن محتواه {$mime}. ارفع الملف الأصلي.",
+        ]);
+    }
+
+    /**
+     * A type refused by name, with the sentence that says what to do about it.
+     */
+    public static function type(string $extension, string $reason): self
+    {
+        $accepted = implode(', ', array_map(static fn (string $e): string => '.'.$e, AcceptedTypes::extensions()));
+
+        $said = match ($reason) {
+            'macro_enabled' => [
+                'en' => 'Macro-enabled files are not accepted, because Premier never runs the code inside one. Save it as .xlsx or .docx and upload that.',
+                'ar' => 'الملفات التي تحتوي على ماكرو غير مقبولة، لأن بريمير لا يشغّل الشيفرة الموجودة داخلها. احفظ الملف بصيغة ‎.xlsx أو ‎.docx وارفعه.',
+            ],
+            'legacy_binary' => [
+                'en' => "There is no safe reader for .{$extension} here. Save it as .xlsx, .docx or .pdf and upload that.",
+                'ar' => "لا يوجد قارئ آمن لصيغة ‎.{$extension} هنا. احفظ الملف بصيغة ‎.xlsx أو ‎.docx أو ‎.pdf وارفعه.",
+            ],
+            'no_text_recognition' => [
+                'en' => 'Premier cannot read text out of a picture — there is no text recognition here. Upload a PDF whose text can be selected, a spreadsheet, or a CSV.',
+                'ar' => 'لا يستطيع بريمير قراءة النص من صورة، إذ لا توجد هنا قدرة على التعرّف الضوئي على الحروف. ارفع ملف PDF يمكن تحديد نصّه، أو جدول بيانات، أو ملف CSV.',
+            ],
+            'archive' => [
+                'en' => 'Archives are not accepted. Upload the file itself rather than a folder of files.',
+                'ar' => 'الملفات المضغوطة غير مقبولة. ارفع الملف نفسه بدلاً من مجلد يحتوي على ملفات.',
+            ],
+            default => [
+                'en' => "Files of type .{$extension} are not accepted. Accepted: {$accepted}.",
+                'ar' => "صيغة ‎.{$extension} غير مقبولة. الصيغ المقبولة: {$accepted}.",
+            ],
+        };
+
+        return new self($reason, $said);
+    }
+
+    private static function megabytes(int $bytes): string
+    {
+        return rtrim(rtrim(number_format($bytes / (1024 * 1024), 1, '.', ''), '0'), '.');
+    }
+}

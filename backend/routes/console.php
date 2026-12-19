@@ -1,0 +1,191 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Domain\Support\Redactor;
+use App\Jobs\RunOdooSyncCycle;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Schedule;
+
+/*
+|--------------------------------------------------------------------------
+| Scheduled work
+|--------------------------------------------------------------------------
+|
+| Synchronisation is scheduled per tier rather than per model: the scheduler fires
+| frequently and each cycle job filters down to the steps whose own interval has elapsed
+| (see SyncCheckpoint::isDue), so a model's cadence is configuration, not a cron line.
+|
+| Nothing here contacts Odoo on its own: every cycle goes through its own connection's
+| provider, which is the mock provider until the owner installs a key and switches it.
+|
+| EVERY connected account is queued, not one. These two entries used to read a single id
+| (`where('is_active', true)->value('id')`), so a second Odoo account the owner connected
+| was never synchronised at all — no incremental read, no nightly reconcile, and no error
+| anywhere to say its mirror had stopped moving.
+*/
+
+$fanOut = static function (string $mode, bool $onlyDue): void {
+    // Resolved per tick (not at boot) so installing a connection does not need a restart.
+    try {
+        RunOdooSyncCycle::dispatchForEveryActiveConnection($mode, $onlyDue);
+    } catch (Throwable $e) {
+        /*
+         * Swallowed so scheduling cannot break artisan on a database that is not migrated yet —
+         * and now recorded, which it was not.
+         *
+         * Everything inside the fan-out already logs: `dispatchForEveryActiveConnection()` wraps
+         * each per-connection dispatch in its own try/catch and writes `sync.cycle_not_queued` on
+         * the `odoo` channel. What reached here and left no trace at all is the one step outside
+         * that loop — `OdooConnection::activeConnections()`, a plain select — so the failure this
+         * line can see is a database that is unreachable or not yet migrated. In that state very
+         * little else works either, but "very little else works" is a thing an operator finds out
+         * from a log, and this line wrote nothing every minute instead.
+         *
+         * Redacted like every other message on this channel: a `QueryException` carries the SQL
+         * and its bindings.
+         */
+        Log::channel('odoo')->error('sync.fan_out_failed', [
+            'mode' => $mode,
+            'only_due' => $onlyDue,
+            'error' => Redactor::string($e->getMessage()),
+        ]);
+    }
+};
+
+Schedule::call(fn () => $fanOut('incremental', true))
+    ->everyMinute()
+    ->name('odoo-sync-cycle')
+    ->withoutOverlapping(10)
+    ->onOneServer()
+    ->description('Queue the due Odoo steps for every connected account');
+
+// A nightly reconcile pass re-reads recent history in full, so a record whose write_date
+// was never bumped (or that was missed during an outage) is still corrected.
+Schedule::call(fn () => $fanOut('reconcile', false))
+    ->dailyAt('03:17')
+    ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))
+    ->name('odoo-nightly-reconcile')
+    ->onOneServer()
+    ->description('Full re-read of every model to correct anything the incremental window missed');
+
+// The field map goes stale silently: a module installed in Odoo, or an upgrade that adds a
+// field, changes nothing here until the database is probed again. Weekly is often enough for
+// a change nobody announces, and cheap — one fields_get per model.
+Schedule::command('odoo:discover --all')
+    ->weeklyOn(1, '02:05')
+    ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))
+    ->name('odoo-rediscover')
+    ->onOneServer()
+    ->description('Re-probe which Odoo models and fields this database exposes');
+
+// The SQL conversion path joins a day-by-day rate calendar, and falls back to converting in PHP
+// — same figures, several times slower — whenever that calendar no longer describes the rate
+// table. A sync rebuilds it (PostSyncPasses::rebuildRateCalendar), but a database that has been
+// migrated and not yet synced, or one whose rebuild failed, would otherwise stay on the slow path
+// with nothing on screen to say so. The command returns immediately when the calendar is already
+// fresh, so running it hourly costs one freshness check an hour.
+Schedule::command('premier:rate-calendar')
+    ->hourly()
+    ->name('rate-calendar')
+    ->onOneServer()
+    ->withoutOverlapping(30)
+    ->description('Rebuild the exchange rate calendar when it no longer describes the rate table');
+
+Schedule::command('odoo:key-reminders')
+    ->dailyAt('08:00')
+    ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))
+    ->name('odoo-key-reminders')
+    ->onOneServer()
+    ->description('Warn the owner before the Odoo API key expires');
+
+// Alerts are evaluated on their own cadence, not inside the sync: a detector that is slow
+// or that throws must not hold up the next read from Odoo, and the mirror it reads is
+// whatever the sync has most recently put there.
+//
+// The daily summary, the executive brief and the target digests are excluded here and run
+// once each morning — evaluating them every ten minutes would do the same expensive work 144
+// times to produce one notification that the dedupe key would discard 143 times. The brief is
+// the most expensive of the three by far: it runs every insight detector once per reader.
+Schedule::command('notifications:evaluate --type=sync_failing --type=security_event '
+    .'--type=large_order --type=large_payment --type=overdue_invoice '
+    .'--type=low_stock --type=expiring_stock')
+    ->everyTenMinutes()
+    ->name('notifications-evaluate')
+    ->withoutOverlapping(10)
+    ->onOneServer()
+    ->description('Raise alerts for anything the mirror has started showing');
+
+Schedule::command('notifications:evaluate --type=daily_summary --type=target_reached --type=target_at_risk')
+    ->dailyAt('07:10')
+    ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))
+    ->name('notifications-morning')
+    ->onOneServer()
+    ->description('Yesterday\'s summary and where the month\'s targets stand');
+
+// V3 §39's executive brief, a quarter of an hour behind the rest of the morning. It runs
+// every insight detector once for every reader, so it is given its own slot rather than
+// holding up the summary that is three queries long, and `withoutOverlapping` so a slow run
+// is never joined by the next morning's.
+Schedule::command('notifications:evaluate --type=executive_brief')
+    ->dailyAt('07:25')
+    ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))
+    ->name('notifications-executive-brief')
+    ->withoutOverlapping(60)
+    ->onOneServer()
+    ->description('What the Insights Center found, per reader');
+
+/*
+ | Scheduled reports are produced hourly rather than at a fixed minute: each schedule names
+ | the hour it wants, and a delivery claims its slot before doing any work, so an hourly
+ | pass delivers each one once and a missed hour still catches up the same day instead of
+ | skipping it.
+ */
+Schedule::command('premier:deliver-scheduled-reports')
+    ->hourly()
+    ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))
+    ->name('deliver-scheduled-reports')
+    ->withoutOverlapping(30)
+    ->onOneServer()
+    ->description('Produce the reports people have scheduled, once each per slot');
+
+Schedule::command('premier:prune-exports')
+    ->dailyAt('02:30')
+    ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))
+    ->name('prune-exports')
+    ->onOneServer()
+    ->description('Delete generated report files past their retention window');
+
+Schedule::command('premier:prune-notifications')
+    ->dailyAt('02:45')
+    ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))
+    ->name('prune-notifications')
+    ->onOneServer()
+    ->description('Delete delivered notifications past their retention window');
+
+/*
+ * Horizon's Metrics page is built from snapshots, and nothing was taking them: the queue-throughput
+ * and job-runtime graphs an operator reads during an incident were empty for ever. `horizon:status`
+ * and queue depth do not need snapshots, which is why no runbook step noticed.
+ */
+Schedule::command('horizon:snapshot')
+    ->everyFiveMinutes()
+    ->name('horizon-snapshot')
+    ->onOneServer()
+    ->description('Record queue throughput and runtime for Horizon\'s Metrics page');
+
+/*
+ * Proof that the per-minute loop is still turning, which is what the scheduler container's
+ * healthcheck reads. Without it, a scheduler whose loop has stopped while its dependencies are
+ * up still answers healthy — the dependencies are exactly what `premier:health` can see and the
+ * loop is exactly what it cannot. Deliberately NOT `onOneServer`: each host has to be able to
+ * prove its own loop, and a lock would let one healthy scheduler vouch for a stopped one.
+ */
+Schedule::command('premier:heartbeat')
+    ->everyMinute()
+    ->name('scheduler-heartbeat')
+    ->description('Write the timestamp the scheduler healthcheck reads');
+
+Schedule::command('auth:clear-resets')->daily()->onOneServer();
+Schedule::command('sanctum:prune-expired --hours=24')->daily()->onOneServer();
+Schedule::command('queue:prune-failed --hours=336')->daily()->onOneServer();

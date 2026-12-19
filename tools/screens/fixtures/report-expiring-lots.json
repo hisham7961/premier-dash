@@ -1,0 +1,172 @@
+{
+    "data": {
+        "columns": [
+            {
+                "id": "lot",
+                "label": "Batch",
+                "label_ar": "الدفعة",
+                "type": "text",
+                "currency_from": null,
+                "unit": null,
+                "sortable": false,
+                "sort": null,
+                "note": null,
+                "note_ar": null,
+                "status_set": null
+            },
+            {
+                "id": "sku",
+                "label": "SKU",
+                "label_ar": "رمز المنتج",
+                "type": "text",
+                "currency_from": null,
+                "unit": null,
+                "sortable": true,
+                "sort": "sku",
+                "note": null,
+                "note_ar": null,
+                "status_set": null
+            },
+            {
+                "id": "product",
+                "label": "Product",
+                "label_ar": "المنتج",
+                "type": "text",
+                "currency_from": null,
+                "unit": null,
+                "sortable": true,
+                "sort": "product",
+                "note": null,
+                "note_ar": null,
+                "status_set": null
+            },
+            {
+                "id": "quantity",
+                "label": "Quantity",
+                "label_ar": "الكمية",
+                "type": "quantity",
+                "currency_from": null,
+                "unit": null,
+                "sortable": true,
+                "sort": "quantity",
+                "note": null,
+                "note_ar": null,
+                "status_set": null
+            },
+            {
+                "id": "expiry",
+                "label": "Expiry",
+                "label_ar": "انتهاء الصلاحية",
+                "type": "date",
+                "currency_from": null,
+                "unit": null,
+                "sortable": true,
+                "sort": "expiry",
+                "note": null,
+                "note_ar": null,
+                "status_set": null
+            },
+            {
+                "id": "days_remaining",
+                "label": "Days remaining",
+                "label_ar": "الأيام المتبقية",
+                "type": "count",
+                "currency_from": null,
+                "unit": null,
+                "sortable": false,
+                "sort": null,
+                "note": null,
+                "note_ar": null,
+                "status_set": null
+            }
+        ],
+        "rows": [
+            {
+                "lot": "LOT-742201",
+                "sku": "ZNT-0160",
+                "product": "Zenith Gauze Roll 60 Caps",
+                "quantity": "210",
+                "expiry": "2026-11-26",
+                "days_remaining": -17
+            },
+            {
+                "lot": "LOT-184113",
+                "sku": "ORN-0186",
+                "product": "Orion Nitrile Glove Medium",
+                "quantity": "1123",
+                "expiry": "2026-12-03",
+                "days_remaining": -10
+            },
+            {
+                "lot": "LOT-164003",
+                "sku": "ZNT-0172",
+                "product": "Zenith Thermometer 250ml",
+                "quantity": "1352",
+                "expiry": "2026-12-09",
+                "days_remaining": -4
+            },
+            {
+                "lot": "LOT-706232",
+                "sku": "CRS-0137",
+                "product": "Crescent Thermometer 500ml",
+                "quantity": "618",
+                "expiry": "2026-12-11",
+                "days_remaining": -2
+            },
+            {
+                "lot": "LOT-715668",
+                "sku": "MDR-0148",
+                "product": "Medora Glucose Strip 30 Sachets",
+                "quantity": "1794",
+                "expiry": "2026-12-13",
+                "days_remaining": 0
+            }
+        ],
+        "totals": []
+    },
+    "meta": {
+        "report": "expiring_lots",
+        "label": "Batches by expiry",
+        "label_ar": "الدفعات حسب الصلاحية",
+        "kind": "records",
+        "category": "inventory",
+        "available": true,
+        "unavailable_reason": null,
+        "unavailable_reason_ar": null,
+        "missing_requirements": [],
+        "range": {
+            "preset": "last_365_days",
+            "start": "2025-12-15",
+            "end": "2026-12-14",
+            "days": 365,
+            "granularity": "week"
+        },
+        "companies": [
+            1,
+            2
+        ],
+        "currency": null,
+        "date_basis": null,
+        "methodology": "Only batches that still hold stock. Days remaining go negative for a batch already past its date, because that is the case this report exists for.",
+        "methodology_ar": "الدفعات التي ما زالت تحمل رصيداً فقط. والأيام المتبقية تصبح سالبة للدفعة التي تجاوزت تاريخها، فهذه هي الحالة التي وُجد التقرير من أجلها.",
+        "formats": [
+            "csv",
+            "xlsx",
+            "pdf"
+        ],
+        "drilldown": null,
+        "generated_at": "2026-12-14T01:52:20+00:00",
+        "total": 5,
+        "current_page": 1,
+        "per_page": 12,
+        "last_page": 1,
+        "sort": "expiry",
+        "direction": "asc",
+        "sortable": [
+            "sku",
+            "product",
+            "quantity",
+            "expiry"
+        ]
+    }
+}

@@ -1,0 +1,126 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Jobs;
+
+use App\Domain\Odoo\CapabilityDiscovery;
+use App\Domain\Odoo\Exceptions\OdooException;
+use App\Domain\Odoo\ModelRegistry;
+use App\Domain\Odoo\ProviderFactory;
+use App\Domain\Odoo\SubscriptionSource;
+use App\Domain\Support\Redactor;
+use App\Domain\Sync\SyncCursors;
+use App\Domain\Sync\SyncLane;
+use App\Models\OdooConnection;
+use App\Models\SyncRun;
+use Illuminate\Contracts\Queue\ShouldBeUnique;
+use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Foundation\Queue\Queueable;
+use Illuminate\Support\Facades\Log;
+
+/**
+ * Re-read the field map of every supported model (fields_get plus a zero-row search_count).
+ *
+ * Read-only, like everything the sync does. A model Odoo could not be asked about keeps its
+ * previous map; the sync step for it then fails visibly rather than guessing.
+ */
+class RefreshOdooCapabilities implements ShouldBeUnique, ShouldQueue
+{
+    use Queueable;
+
+    public int $tries = 1;
+
+    public int $timeout = 600;
+
+    public function __construct(
+        public readonly int $connectionId,
+        public readonly ?int $syncRunId = null,
+    ) {
+        // This account's own lane, so a long chain on one account does not hold up another.
+        $this->onQueue(SyncLane::forId($this->connectionId));
+    }
+
+    public function uniqueId(): string
+    {
+        return "capabilities:{$this->connectionId}";
+    }
+
+    /**
+     * Hold the lock no longer than the job may run, so a crashed worker cannot block forever.
+     *
+     * Without this, `Illuminate\Bus\UniqueLock::acquire()` resolves the duration to 0 and
+     * `RedisLock::acquire()` takes its `setnx` branch, which writes the key with NO EXPIRY. A
+     * worker killed without running `failed()` — OOM, container eviction, `kill -9` during a
+     * deploy — then leaves that connection's lock in Redis for good, and every later run of
+     * this job for that account is silently dropped until somebody flushes the key by hand.
+     */
+    public function uniqueFor(): int
+    {
+        return 600;
+    }
+
+    public function handle(): void
+    {
+        $connection = OdooConnection::find($this->connectionId);
+        $run = $this->syncRunId !== null ? SyncRun::find($this->syncRunId) : null;
+
+        if ($connection === null || ! $connection->is_active) {
+            $run?->forceFill(['status' => 'failed', 'finished_at' => now()])->save();
+
+            return;
+        }
+
+        $discovery = new CapabilityDiscovery(app(ProviderFactory::class)->for($connection), $connection);
+        $models = array_keys(ModelRegistry::all());
+        $failed = 0;
+
+        $run?->forceFill(['steps_total' => count($models)])->save();
+
+        foreach ($models as $model) {
+            $run?->beat($model);
+
+            try {
+                $discovery->discover($model);
+            } catch (OdooException $e) {
+                $failed++;
+                Log::channel('odoo')->warning('capabilities.refresh_failed', [
+                    'model' => $model,
+                    'error' => Redactor::string($e->getMessage()),
+                ]);
+            }
+
+            $run?->increment('steps_done');
+        }
+
+        // The subscription candidates were among those models, so what they answered is now
+        // known: record the conclusion on the account while it is (V3 §17).
+        $before = $connection->subscription_shape;
+        $after = app(SubscriptionSource::class)->record($connection)->shape;
+
+        /*
+         * An account that has just become known to carry subscriptions has to have its orders
+         * read again.
+         *
+         * The subscription columns live on `sales_orders`, and incremental synchronisation reads
+         * by `write_date`: every order that existed before the Subscriptions app was installed
+         * would keep a null `is_subscription` forever, which reads exactly like a database that
+         * has no subscriptions at all. Clearing one step's cursor is bookkeeping — nothing is
+         * deleted, and the next run upserts over what is held.
+         *
+         * Only on the transition, and only into a shape the mirror reads. A nightly refresh that
+         * finds the same shape as yesterday changes nothing, so this costs one extra full read of
+         * `sale.order` per account, once, at the moment the answer changed.
+         */
+        if ($after !== $before && SubscriptionSource::mirrors($after)) {
+            SyncCursors::resetStep($connection, 'sales_orders');
+        }
+
+        $run?->forceFill([
+            'status' => $failed === 0 ? 'succeeded' : ($failed >= count($models) ? 'failed' : 'partial'),
+            'steps_failed' => $failed,
+            'current_step' => null,
+            'finished_at' => now(),
+        ])->save();
+    }
+}

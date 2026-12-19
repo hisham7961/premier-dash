@@ -1,0 +1,188 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature\Odoo;
+
+use App\Domain\Odoo\Contracts\OdooProvider;
+use App\Domain\Odoo\DTO\OdooPage;
+use App\Domain\Odoo\ModelRegistry;
+use App\Domain\Odoo\ProviderFactory;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\Test;
+use Tests\Support\FakeFieldsGet;
+use Tests\Support\FixedProviderFactory;
+use Tests\TestCase;
+
+/**
+ * The fourth check: the operator verification, held to what it claims.
+ *
+ * `checkAccessRights()` is called from nothing in the request path — only from
+ * `premier:odoo-verify-readonly` — so it is a verification, not a layer, and
+ * `ReadOnlyGuaranteeTest`'s docblock now says so. What it IS is the only thing that would catch
+ * a write-capable API key, and it had no test at all: nothing asserted that a provider
+ * reporting `write: true` makes the command fail, and nothing asserted that a provider that
+ * cannot answer is not counted as a pass.
+ *
+ * Both matter because the command's verdict column prints "read-only" from the absence of a
+ * `true`, and `false` is what every unanswerable question used to resolve to.
+ */
+final class ReadOnlyVerificationCommandTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private function useProvider(OdooProvider $provider): void
+    {
+        $this->app->instance(ProviderFactory::class, new FixedProviderFactory($provider));
+    }
+
+    #[Test]
+    public function odoo_verify_readonly_fails_when_odoo_reports_write(): void
+    {
+        [$connection] = $this->seedCompanies();
+        $this->useProvider(new AccessAnsweringProvider(write: ['sale.order']));
+
+        $this->artisan('odoo:verify-readonly', ['--connection' => (string) $connection->id])
+            ->expectsOutputToContain('sale.order')
+            ->assertExitCode(1);
+    }
+
+    #[Test]
+    public function a_model_that_could_not_be_asked_is_not_counted_as_a_pass(): void
+    {
+        // `null` is "we could not check", and an unverified model is not a verified one. This
+        // is the half the chain used to destroy by answering `false` for every refusal it could
+        // not interpret — which the command prints as the verdict "read-only".
+        [$connection] = $this->seedCompanies();
+        $this->useProvider(new AccessAnsweringProvider(unknown: ['sale.order']));
+
+        $this->artisan('odoo:verify-readonly', ['--connection' => (string) $connection->id])
+            ->expectsOutputToContain('could not be verified')
+            ->assertExitCode(1);
+    }
+
+    #[Test]
+    public function a_genuinely_read_only_key_passes(): void
+    {
+        [$connection] = $this->seedCompanies();
+        $this->useProvider(new AccessAnsweringProvider);
+
+        $this->artisan('odoo:verify-readonly', ['--connection' => (string) $connection->id])
+            ->expectsOutputToContain('PASSED')
+            ->assertExitCode(0);
+    }
+
+    #[Test]
+    public function the_command_never_asks_odoo_to_do_anything(): void
+    {
+        [$connection] = $this->seedCompanies();
+        $provider = new AccessAnsweringProvider;
+        $this->useProvider($provider);
+
+        $this->artisan('odoo:verify-readonly', ['--connection' => (string) $connection->id])->run();
+
+        self::assertSame([], $provider->dataCalls, 'the verification read records from Odoo');
+        self::assertNotSame([], $provider->accessCalls);
+
+        foreach ($provider->accessCalls as [, $operation]) {
+            self::assertContains($operation, ['read', 'write', 'create', 'unlink']);
+        }
+    }
+}
+
+/**
+ * A provider that answers access questions from a script and records what it was asked.
+ *
+ * Named models report the operation as granted or as unanswerable; everything else is
+ * read-only, which is the state a correctly configured integration user is in.
+ */
+final class AccessAnsweringProvider implements OdooProvider
+{
+    /** @var list<array{0:string, 1:string}> */
+    public array $accessCalls = [];
+
+    /** @var list<string> */
+    public array $dataCalls = [];
+
+    /**
+     * @param  list<string>  $write  models whose integration user may write
+     * @param  list<string>  $unknown  models whose rights Odoo would not say
+     */
+    public function __construct(
+        private readonly array $write = [],
+        private readonly array $unknown = [],
+    ) {}
+
+    public function name(): string
+    {
+        return 'recording';
+    }
+
+    public function isDemo(): bool
+    {
+        return false;
+    }
+
+    public function testConnection(): array
+    {
+        return ['ok' => true];
+    }
+
+    public function version(): array
+    {
+        return ['server_version' => '19.0+e'];
+    }
+
+    public function fieldsGet(string $model, array $attributes = ['string', 'type', 'required', 'store', 'relation']): array
+    {
+        return FakeFieldsGet::for($model);
+    }
+
+    public function searchRead(string $model, array $domain, array $fields, int $offset = 0, int $limit = 200, array $options = []): OdooPage
+    {
+        $this->dataCalls[] = $model.'.search_read';
+
+        return OdooPage::empty();
+    }
+
+    public function searchCount(string $model, array $domain, array $options = []): int
+    {
+        $this->dataCalls[] = $model.'.search_count';
+
+        return 0;
+    }
+
+    public function read(string $model, array $ids, array $fields, array $options = []): array
+    {
+        $this->dataCalls[] = $model.'.read';
+
+        return [];
+    }
+
+    public function readGroup(string $model, array $domain, array $fields, array $groupBy, array $options = []): array
+    {
+        $this->dataCalls[] = $model.'.read_group';
+
+        return [];
+    }
+
+    public function modelIsAvailable(string $model): bool
+    {
+        return ModelRegistry::isKnown($model);
+    }
+
+    public function checkAccessRights(string $model, string $operation): ?bool
+    {
+        $this->accessCalls[] = [$model, $operation];
+
+        if (in_array($model, $this->unknown, true)) {
+            return null;
+        }
+
+        if ($operation === 'read') {
+            return true;
+        }
+
+        return in_array($model, $this->write, true);
+    }
+}

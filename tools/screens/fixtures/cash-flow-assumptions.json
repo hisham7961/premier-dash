@@ -1,0 +1,28 @@
+{
+    "data": [],
+    "meta": {
+        "companies": [
+            1
+        ],
+        "statuses": [
+            "proposed",
+            "approved",
+            "rejected",
+            "withdrawn"
+        ],
+        "decisions": [
+            "approved",
+            "rejected",
+            "withdrawn"
+        ],
+        "directions": [
+            "inflow",
+            "outflow"
+        ],
+        "permissions": {
+            "finance.plan_cash": true
+        },
+        "local_only": "A planning assumption is entered here and lives here. Nothing is written to Odoo and no accounting record is created.",
+        "local_only_ar": "\u0627\u0641\u062a\u0631\u0627\u0636 \u0627\u0644\u062a\u062e\u0637\u064a\u0637 \u064a\u064f\u062f\u062e\u064e\u0644 \u0647\u0646\u0627 \u0648\u064a\u0628\u0642\u0649 \u0647\u0646\u0627. \u0641\u0644\u0627 \u0634\u064a\u0621 \u064a\u064f\u0643\u062a\u0628 \u0641\u064a \u0623\u0648\u062f\u0648 \u0648\u0644\u0627 \u064a\u064f\u0646\u0634\u064e\u0623 \u0623\u064a \u0642\u064a\u062f \u0645\u062d\u0627\u0633\u0628\u064a."
+    }
+}

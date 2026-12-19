@@ -1,0 +1,76 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+
+import { LRI, PDI, figure, isolate, isolateFigures } from './figureText.js';
+
+const wrap = (text) => LRI + text + PDI;
+
+test('a figure is fenced off at both ends', () => {
+    assert.equal(isolate('−300,000'), wrap('−300,000'));
+    assert.equal(isolate('40.8%'), wrap('40.8%'));
+});
+
+test('a figure the server already isolated is not isolated twice', () => {
+    assert.equal(isolate(wrap('463,332.392 KWD')), wrap('463,332.392 KWD'));
+});
+
+test('nothing is invented for a missing figure', () => {
+    assert.equal(isolate(null), null);
+    assert.equal(isolate(undefined), undefined);
+    assert.equal(isolate(''), '');
+});
+
+test('the currency code follows the amount, the way the server writes it', () => {
+    assert.equal(figure('463,332.392', 'KWD'), wrap('463,332.392 KWD'));
+    assert.equal(figure('463,332.392', null), wrap('463,332.392'));
+});
+
+test('a bare figure inside Arabic prose is isolated', () => {
+    assert.equal(
+        isolateFigures('من 40.8% في الفترة السابقة إلى 37.2% في هذه الفترة.'),
+        `من ${wrap('40.8%')} في الفترة السابقة إلى ${wrap('37.2%')} في هذه الفترة.`,
+    );
+});
+
+test('the full stop that ends the sentence is not swallowed into the number', () => {
+    assert.equal(isolateFigures('نسبة التحصيل هذه الفترة: 26.2%.'), `نسبة التحصيل هذه الفترة: ${wrap('26.2%')}.`);
+    assert.equal(isolateFigures('بلغ 3.6 نقطة.'), `بلغ ${wrap('3.6')} نقطة.`);
+});
+
+test('an amount keeps its currency code inside the same isolate', () => {
+    assert.equal(
+        isolateFigures('هذه الفترة: 690,382.826 KWD.'),
+        `هذه الفترة: ${wrap('690,382.826 KWD')}.`,
+    );
+});
+
+test('a date is one run, so its parts cannot change places', () => {
+    assert.equal(
+        isolateFigures('إيراد مرتفع بشكل غير معتاد في 2026-12-11'),
+        `إيراد مرتفع بشكل غير معتاد في ${wrap('2026-12-11')}`,
+    );
+});
+
+test('a figure the server isolated is left exactly as it arrived', () => {
+    const body = `المستحق الآن: ${wrap('463,332.392 KWD')}. نسبة التحصيل: 26.2%.`;
+
+    assert.equal(isolateFigures(body), `المستحق الآن: ${wrap('463,332.392 KWD')}. نسبة التحصيل: ${wrap('26.2%')}.`);
+});
+
+test('running it twice changes nothing the first run did not', () => {
+    const once = isolateFigures('الإيراد منخفض 12.5%');
+
+    assert.equal(isolateFigures(once), once);
+});
+
+test('a sentence with no figure in it is handed back unchanged', () => {
+    assert.equal(isolateFigures('لا توجد بيانات لهذه الفترة.'), 'لا توجد بيانات لهذه الفترة.');
+    assert.equal(isolateFigures(null), null);
+});
+
+test('English prose is isolated by the same rule', () => {
+    assert.equal(
+        isolateFigures('From 40.8% in the previous period to 37.2% in this one.'),
+        `From ${wrap('40.8%')} in the previous period to ${wrap('37.2%')} in this one.`,
+    );
+});

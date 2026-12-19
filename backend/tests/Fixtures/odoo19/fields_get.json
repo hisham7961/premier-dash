@@ -1,0 +1,2452 @@
+{
+ "account.account": {
+  "account_type": {
+   "required": false,
+   "store": true,
+   "string": "Account Type",
+   "type": "selection"
+  },
+  "active": {
+   "required": false,
+   "store": true,
+   "string": "Active",
+   "type": "boolean"
+  },
+  "code": {
+   "required": false,
+   "store": false,
+   "string": "Code",
+   "type": "char"
+  },
+  "company_ids": {
+   "relation": "res.company",
+   "required": true,
+   "store": true,
+   "string": "Company Ids",
+   "type": "many2many"
+  },
+  "currency_id": {
+   "relation": "res.currency",
+   "required": false,
+   "store": true,
+   "string": "Currency Id",
+   "type": "many2one"
+  },
+  "id": {
+   "required": false,
+   "store": true,
+   "string": "Id",
+   "type": "integer"
+  },
+  "internal_group": {
+   "required": false,
+   "store": false,
+   "string": "Internal Group",
+   "type": "selection"
+  },
+  "name": {
+   "required": true,
+   "store": true,
+   "string": "Name",
+   "type": "char"
+  },
+  "reconcile": {
+   "required": false,
+   "store": true,
+   "string": "Reconcile",
+   "type": "boolean"
+  },
+  "write_date": {
+   "required": false,
+   "store": true,
+   "string": "Write Date",
+   "type": "datetime"
+  }
+ },
+ "account.fiscal.position": {
+  "active": {
+   "required": false,
+   "store": true,
+   "string": "Active",
+   "type": "boolean"
+  },
+  "auto_apply": {
+   "required": false,
+   "store": true,
+   "string": "Auto Apply",
+   "type": "boolean"
+  },
+  "company_id": {
+   "relation": "res.company",
+   "required": true,
+   "store": true,
+   "string": "Company Id",
+   "type": "many2one"
+  },
+  "country_id": {
+   "relation": "res.country",
+   "required": false,
+   "store": true,
+   "string": "Country Id",
+   "type": "many2one"
+  },
+  "foreign_vat": {
+   "required": false,
+   "store": true,
+   "string": "Foreign Vat",
+   "type": "char"
+  },
+  "id": {
+   "required": false,
+   "store": true,
+   "string": "Id",
+   "type": "integer"
+  },
+  "name": {
+   "required": true,
+   "store": true,
+   "string": "Name",
+   "type": "char"
+  },
+  "sequence": {
+   "required": false,
+   "store": true,
+   "string": "Sequence",
+   "type": "integer"
+  },
+  "vat_required": {
+   "required": false,
+   "store": true,
+   "string": "Vat Required",
+   "type": "boolean"
+  },
+  "write_date": {
+   "required": false,
+   "store": true,
+   "string": "Write Date",
+   "type": "datetime"
+  }
+ },
+ "account.journal": {
+  "active": {
+   "required": false,
+   "store": true,
+   "string": "Active",
+   "type": "boolean"
+  },
+  "code": {
+   "required": true,
+   "store": true,
+   "string": "Code",
+   "type": "char"
+  },
+  "company_id": {
+   "relation": "res.company",
+   "required": true,
+   "store": true,
+   "string": "Company Id",
+   "type": "many2one"
+  },
+  "currency_id": {
+   "relation": "res.currency",
+   "required": false,
+   "store": true,
+   "string": "Currency Id",
+   "type": "many2one"
+  },
+  "default_account_id": {
+   "relation": "account.account",
+   "required": false,
+   "store": true,
+   "string": "Default Account Id",
+   "type": "many2one"
+  },
+  "id": {
+   "required": false,
+   "store": true,
+   "string": "Id",
+   "type": "integer"
+  },
+  "name": {
+   "required": true,
+   "store": true,
+   "string": "Name",
+   "type": "char"
+  },
+  "type": {
+   "required": true,
+   "store": true,
+   "string": "Type",
+   "type": "selection"
+  },
+  "write_date": {
+   "required": false,
+   "store": true,
+   "string": "Write Date",
+   "type": "datetime"
+  }
+ },
+ "account.move": {
+  "amount_residual": {
+   "required": false,
+   "store": true,
+   "string": "Amount Residual",
+   "type": "monetary"
+  },
+  "amount_residual_signed": {
+   "required": false,
+   "store": true,
+   "string": "Amount Residual Signed",
+   "type": "monetary"
+  },
+  "amount_tax": {
+   "required": false,
+   "store": true,
+   "string": "Amount Tax",
+   "type": "monetary"
+  },
+  "amount_total": {
+   "required": false,
+   "store": true,
+   "string": "Amount Total",
+   "type": "monetary"
+  },
+  "amount_total_signed": {
+   "required": false,
+   "store": true,
+   "string": "Amount Total Signed",
+   "type": "monetary"
+  },
+  "amount_untaxed": {
+   "required": false,
+   "store": true,
+   "string": "Amount Untaxed",
+   "type": "monetary"
+  },
+  "amount_untaxed_signed": {
+   "required": false,
+   "store": true,
+   "string": "Amount Untaxed Signed",
+   "type": "monetary"
+  },
+  "commercial_partner_id": {
+   "relation": "res.partner",
+   "required": false,
+   "store": true,
+   "string": "Commercial Partner Id",
+   "type": "many2one"
+  },
+  "company_id": {
+   "relation": "res.company",
+   "required": false,
+   "store": true,
+   "string": "Company Id",
+   "type": "many2one"
+  },
+  "create_date": {
+   "required": false,
+   "store": true,
+   "string": "Create Date",
+   "type": "datetime"
+  },
+  "currency_id": {
+   "relation": "res.currency",
+   "required": true,
+   "store": true,
+   "string": "Currency Id",
+   "type": "many2one"
+  },
+  "date": {
+   "required": true,
+   "store": true,
+   "string": "Date",
+   "type": "date"
+  },
+  "fiscal_position_id": {
+   "relation": "account.fiscal.position",
+   "required": false,
+   "store": true,
+   "string": "Fiscal Position Id",
+   "type": "many2one"
+  },
+  "id": {
+   "required": false,
+   "store": true,
+   "string": "Id",
+   "type": "integer"
+  },
+  "invoice_date": {
+   "required": false,
+   "store": true,
+   "string": "Invoice Date",
+   "type": "date"
+  },
+  "invoice_date_due": {
+   "required": false,
+   "store": true,
+   "string": "Invoice Date Due",
+   "type": "date"
+  },
+  "invoice_origin": {
+   "required": false,
+   "store": true,
+   "string": "Invoice Origin",
+   "type": "char"
+  },
+  "invoice_user_id": {
+   "relation": "res.users",
+   "required": false,
+   "store": true,
+   "string": "Invoice User Id",
+   "type": "many2one"
+  },
+  "journal_id": {
+   "relation": "account.journal",
+   "required": true,
+   "store": true,
+   "string": "Journal Id",
+   "type": "many2one"
+  },
+  "move_type": {
+   "required": true,
+   "store": true,
+   "string": "Move Type",
+   "type": "selection"
+  },
+  "name": {
+   "required": false,
+   "store": true,
+   "string": "Name",
+   "type": "char"
+  },
+  "partner_id": {
+   "relation": "res.partner",
+   "required": false,
+   "store": true,
+   "string": "Partner Id",
+   "type": "many2one"
+  },
+  "payment_state": {
+   "required": false,
+   "store": true,
+   "string": "Payment State",
+   "type": "selection"
+  },
+  "ref": {
+   "required": false,
+   "store": true,
+   "string": "Ref",
+   "type": "char"
+  },
+  "reversed_entry_id": {
+   "relation": "account.move",
+   "required": false,
+   "store": true,
+   "string": "Reversed Entry Id",
+   "type": "many2one"
+  },
+  "state": {
+   "required": true,
+   "store": true,
+   "string": "State",
+   "type": "selection"
+  },
+  "write_date": {
+   "required": false,
+   "store": true,
+   "string": "Write Date",
+   "type": "datetime"
+  }
+ },
+ "account.move.line": {
+  "account_id": {
+   "relation": "account.account",
+   "required": false,
+   "store": true,
+   "string": "Account Id",
+   "type": "many2one"
+  },
+  "account_type": {
+   "required": false,
+   "store": false,
+   "string": "Account Type",
+   "type": "selection"
+  },
+  "amount_currency": {
+   "required": false,
+   "store": true,
+   "string": "Amount Currency",
+   "type": "monetary"
+  },
+  "amount_residual": {
+   "required": false,
+   "store": true,
+   "string": "Amount Residual",
+   "type": "monetary"
+  },
+  "amount_residual_currency": {
+   "required": false,
+   "store": true,
+   "string": "Amount Residual Currency",
+   "type": "monetary"
+  },
+  "balance": {
+   "required": false,
+   "store": true,
+   "string": "Balance",
+   "type": "monetary"
+  },
+  "company_currency_id": {
+   "required": false,
+   "store": true,
+   "string": "Company Currency Id",
+   "type": "many2one"
+  },
+  "company_id": {
+   "required": false,
+   "store": true,
+   "string": "Company Id",
+   "type": "many2one"
+  },
+  "credit": {
+   "required": false,
+   "store": true,
+   "string": "Credit",
+   "type": "monetary"
+  },
+  "currency_id": {
+   "relation": "res.currency",
+   "required": true,
+   "store": true,
+   "string": "Currency Id",
+   "type": "many2one"
+  },
+  "date": {
+   "required": false,
+   "store": true,
+   "string": "Date",
+   "type": "date"
+  },
+  "date_maturity": {
+   "required": false,
+   "store": true,
+   "string": "Date Maturity",
+   "type": "date"
+  },
+  "debit": {
+   "required": false,
+   "store": true,
+   "string": "Debit",
+   "type": "monetary"
+  },
+  "discount": {
+   "required": false,
+   "store": true,
+   "string": "Discount",
+   "type": "float"
+  },
+  "display_type": {
+   "required": false,
+   "store": true,
+   "string": "Display Type",
+   "type": "selection"
+  },
+  "full_reconcile_id": {
+   "relation": "account.full.reconcile",
+   "required": false,
+   "store": true,
+   "string": "Full Reconcile Id",
+   "type": "many2one"
+  },
+  "id": {
+   "required": false,
+   "store": true,
+   "string": "Id",
+   "type": "integer"
+  },
+  "journal_id": {
+   "required": false,
+   "store": true,
+   "string": "Journal Id",
+   "type": "many2one"
+  },
+  "matching_number": {
+   "required": false,
+   "store": true,
+   "string": "Matching Number",
+   "type": "char"
+  },
+  "move_id": {
+   "relation": "account.move",
+   "required": true,
+   "store": true,
+   "string": "Move Id",
+   "type": "many2one"
+  },
+  "move_name": {
+   "required": false,
+   "store": true,
+   "string": "Move Name",
+   "type": "char"
+  },
+  "move_type": {
+   "required": false,
+   "store": false,
+   "string": "Move Type",
+   "type": "selection"
+  },
+  "name": {
+   "required": false,
+   "store": true,
+   "string": "Name",
+   "type": "char"
+  },
+  "parent_state": {
+   "required": false,
+   "store": true,
+   "string": "Parent State",
+   "type": "selection"
+  },
+  "partner_id": {
+   "relation": "res.partner",
+   "required": false,
+   "store": true,
+   "string": "Partner Id",
+   "type": "many2one"
+  },
+  "price_subtotal": {
+   "required": false,
+   "store": true,
+   "string": "Price Subtotal",
+   "type": "monetary"
+  },
+  "price_total": {
+   "required": false,
+   "store": true,
+   "string": "Price Total",
+   "type": "monetary"
+  },
+  "price_unit": {
+   "required": false,
+   "store": true,
+   "string": "Price Unit",
+   "type": "float"
+  },
+  "product_id": {
+   "relation": "product.product",
+   "required": false,
+   "store": true,
+   "string": "Product Id",
+   "type": "many2one"
+  },
+  "product_uom_id": {
+   "relation": "uom.uom",
+   "required": false,
+   "store": true,
+   "string": "Product Uom Id",
+   "type": "many2one"
+  },
+  "quantity": {
+   "required": false,
+   "store": true,
+   "string": "Quantity",
+   "type": "float"
+  },
+  "reconciled": {
+   "required": false,
+   "store": true,
+   "string": "Reconciled",
+   "type": "boolean"
+  },
+  "tax_base_amount": {
+   "required": false,
+   "store": true,
+   "string": "Tax Base Amount",
+   "type": "monetary"
+  },
+  "tax_group_id": {
+   "required": false,
+   "store": true,
+   "string": "Tax Group Id",
+   "type": "many2one"
+  },
+  "tax_ids": {
+   "relation": "account.tax",
+   "required": false,
+   "store": true,
+   "string": "Tax Ids",
+   "type": "many2many"
+  },
+  "tax_line_id": {
+   "relation": "account.tax",
+   "required": false,
+   "store": true,
+   "string": "Tax Line Id",
+   "type": "many2one"
+  },
+  "write_date": {
+   "required": false,
+   "store": true,
+   "string": "Write Date",
+   "type": "datetime"
+  }
+ },
+ "account.partial.reconcile": {
+  "amount": {
+   "required": false,
+   "store": true,
+   "string": "Amount",
+   "type": "monetary"
+  },
+  "company_id": {
+   "relation": "res.company",
+   "required": false,
+   "store": true,
+   "string": "Company Id",
+   "type": "many2one"
+  },
+  "credit_amount_currency": {
+   "required": false,
+   "store": true,
+   "string": "Credit Amount Currency",
+   "type": "monetary"
+  },
+  "credit_currency_id": {
+   "relation": "res.currency",
+   "required": false,
+   "store": true,
+   "string": "Credit Currency Id",
+   "type": "many2one"
+  },
+  "credit_move_id": {
+   "relation": "account.move.line",
+   "required": true,
+   "store": true,
+   "string": "Credit Move Id",
+   "type": "many2one"
+  },
+  "debit_amount_currency": {
+   "required": false,
+   "store": true,
+   "string": "Debit Amount Currency",
+   "type": "monetary"
+  },
+  "debit_move_id": {
+   "relation": "account.move.line",
+   "required": true,
+   "store": true,
+   "string": "Debit Move Id",
+   "type": "many2one"
+  },
+  "full_reconcile_id": {
+   "relation": "account.full.reconcile",
+   "required": false,
+   "store": true,
+   "string": "Full Reconcile Id",
+   "type": "many2one"
+  },
+  "id": {
+   "required": false,
+   "store": true,
+   "string": "Id",
+   "type": "integer"
+  },
+  "max_date": {
+   "required": false,
+   "store": true,
+   "string": "Max Date",
+   "type": "date"
+  },
+  "write_date": {
+   "required": false,
+   "store": true,
+   "string": "Write Date",
+   "type": "datetime"
+  }
+ },
+ "account.payment": {
+  "amount": {
+   "required": false,
+   "store": true,
+   "string": "Amount",
+   "type": "monetary"
+  },
+  "company_id": {
+   "relation": "res.company",
+   "required": true,
+   "store": true,
+   "string": "Company Id",
+   "type": "many2one"
+  },
+  "currency_id": {
+   "relation": "res.currency",
+   "required": false,
+   "store": true,
+   "string": "Currency Id",
+   "type": "many2one"
+  },
+  "date": {
+   "required": true,
+   "store": true,
+   "string": "Date",
+   "type": "date"
+  },
+  "id": {
+   "required": false,
+   "store": true,
+   "string": "Id",
+   "type": "integer"
+  },
+  "is_reconciled": {
+   "required": false,
+   "store": true,
+   "string": "Is Reconciled",
+   "type": "boolean"
+  },
+  "journal_id": {
+   "relation": "account.journal",
+   "required": true,
+   "store": true,
+   "string": "Journal Id",
+   "type": "many2one"
+  },
+  "memo": {
+   "required": false,
+   "store": true,
+   "string": "Memo",
+   "type": "char"
+  },
+  "move_id": {
+   "relation": "account.move",
+   "required": false,
+   "store": true,
+   "string": "Move Id",
+   "type": "many2one"
+  },
+  "name": {
+   "required": false,
+   "store": true,
+   "string": "Name",
+   "type": "char"
+  },
+  "paired_internal_transfer_payment_id": {
+   "relation": "account.payment",
+   "required": false,
+   "store": true,
+   "string": "Paired Internal Transfer Payment Id",
+   "type": "many2one"
+  },
+  "partner_id": {
+   "relation": "res.partner",
+   "required": false,
+   "store": true,
+   "string": "Partner Id",
+   "type": "many2one"
+  },
+  "partner_type": {
+   "required": false,
+   "store": true,
+   "string": "Partner Type",
+   "type": "selection"
+  },
+  "payment_type": {
+   "required": false,
+   "store": true,
+   "string": "Payment Type",
+   "type": "selection"
+  },
+  "state": {
+   "required": true,
+   "store": true,
+   "string": "State",
+   "type": "selection"
+  },
+  "write_date": {
+   "required": false,
+   "store": true,
+   "string": "Write Date",
+   "type": "datetime"
+  }
+ },
+ "account.tax": {
+  "active": {
+   "required": false,
+   "store": true,
+   "string": "Active",
+   "type": "boolean"
+  },
+  "amount": {
+   "required": true,
+   "store": true,
+   "string": "Amount",
+   "type": "float"
+  },
+  "amount_type": {
+   "required": false,
+   "store": true,
+   "string": "Amount Type",
+   "type": "selection"
+  },
+  "company_id": {
+   "relation": "res.company",
+   "required": true,
+   "store": true,
+   "string": "Company Id",
+   "type": "many2one"
+  },
+  "country_code": {
+   "required": false,
+   "store": false,
+   "string": "Country Code",
+   "type": "char"
+  },
+  "country_id": {
+   "relation": "res.country",
+   "required": true,
+   "store": true,
+   "string": "Country Id",
+   "type": "many2one"
+  },
+  "id": {
+   "required": false,
+   "store": true,
+   "string": "Id",
+   "type": "integer"
+  },
+  "include_base_amount": {
+   "required": false,
+   "store": true,
+   "string": "Include Base Amount",
+   "type": "boolean"
+  },
+  "invoice_label": {
+   "required": false,
+   "store": true,
+   "string": "Invoice Label",
+   "type": "char"
+  },
+  "name": {
+   "required": true,
+   "store": true,
+   "string": "Name",
+   "type": "char"
+  },
+  "price_include": {
+   "required": false,
+   "store": false,
+   "string": "Price Include",
+   "type": "boolean"
+  },
+  "price_include_override": {
+   "required": false,
+   "store": true,
+   "string": "Price Include Override",
+   "type": "selection"
+  },
+  "sequence": {
+   "required": true,
+   "store": true,
+   "string": "Sequence",
+   "type": "integer"
+  },
+  "tax_group_id": {
+   "relation": "account.tax.group",
+   "required": true,
+   "store": true,
+   "string": "Tax Group Id",
+   "type": "many2one"
+  },
+  "tax_scope": {
+   "required": false,
+   "store": true,
+   "string": "Tax Scope",
+   "type": "selection"
+  },
+  "type_tax_use": {
+   "required": true,
+   "store": true,
+   "string": "Type Tax Use",
+   "type": "selection"
+  },
+  "write_date": {
+   "required": false,
+   "store": true,
+   "string": "Write Date",
+   "type": "datetime"
+  }
+ },
+ "account.tax.group": {
+  "company_id": {
+   "relation": "res.company",
+   "required": true,
+   "store": true,
+   "string": "Company Id",
+   "type": "many2one"
+  },
+  "country_code": {
+   "required": false,
+   "store": false,
+   "string": "Country Code",
+   "type": "char"
+  },
+  "country_id": {
+   "relation": "res.country",
+   "required": false,
+   "store": true,
+   "string": "Country Id",
+   "type": "many2one"
+  },
+  "id": {
+   "required": false,
+   "store": true,
+   "string": "Id",
+   "type": "integer"
+  },
+  "name": {
+   "required": true,
+   "store": true,
+   "string": "Name",
+   "type": "char"
+  },
+  "sequence": {
+   "required": false,
+   "store": true,
+   "string": "Sequence",
+   "type": "integer"
+  },
+  "write_date": {
+   "required": false,
+   "store": true,
+   "string": "Write Date",
+   "type": "datetime"
+  }
+ },
+ "ir.module.module": {
+  "id": {
+   "required": false,
+   "store": true,
+   "string": "Id",
+   "type": "integer"
+  },
+  "latest_version": {
+   "required": false,
+   "store": true,
+   "string": "Latest Version",
+   "type": "char"
+  },
+  "name": {
+   "required": true,
+   "store": true,
+   "string": "Name",
+   "type": "char"
+  },
+  "state": {
+   "required": false,
+   "store": true,
+   "string": "State",
+   "type": "selection"
+  }
+ },
+ "product.category": {
+  "complete_name": {
+   "required": false,
+   "store": true,
+   "string": "Complete Name",
+   "type": "char"
+  },
+  "id": {
+   "required": false,
+   "store": true,
+   "string": "Id",
+   "type": "integer"
+  },
+  "name": {
+   "required": true,
+   "store": true,
+   "string": "Name",
+   "type": "char"
+  },
+  "parent_id": {
+   "relation": "product.category",
+   "required": false,
+   "store": true,
+   "string": "Parent Id",
+   "type": "many2one"
+  },
+  "write_date": {
+   "required": false,
+   "store": true,
+   "string": "Write Date",
+   "type": "datetime"
+  }
+ },
+ "product.product": {
+  "active": {
+   "required": false,
+   "store": true,
+   "string": "Active",
+   "type": "boolean"
+  },
+  "barcode": {
+   "required": false,
+   "store": true,
+   "string": "Barcode",
+   "type": "char"
+  },
+  "categ_id": {
+   "relation": "product.category",
+   "required": false,
+   "store": true,
+   "string": "Categ Id",
+   "type": "many2one"
+  },
+  "company_id": {
+   "relation": "res.company",
+   "required": false,
+   "store": true,
+   "string": "Company Id",
+   "type": "many2one"
+  },
+  "currency_id": {
+   "relation": "res.currency",
+   "required": false,
+   "store": false,
+   "string": "Currency Id",
+   "type": "many2one"
+  },
+  "default_code": {
+   "required": false,
+   "store": true,
+   "string": "Default Code",
+   "type": "char"
+  },
+  "id": {
+   "required": false,
+   "store": true,
+   "string": "Id",
+   "type": "integer"
+  },
+  "is_storable": {
+   "required": false,
+   "store": true,
+   "string": "Is Storable",
+   "type": "boolean"
+  },
+  "list_price": {
+   "required": false,
+   "store": true,
+   "string": "List Price",
+   "type": "float"
+  },
+  "lst_price": {
+   "required": false,
+   "store": false,
+   "string": "Lst Price",
+   "type": "float"
+  },
+  "name": {
+   "required": true,
+   "store": true,
+   "string": "Name",
+   "type": "char"
+  },
+  "product_template_attribute_value_ids": {
+   "relation": "product.template.attribute.value",
+   "required": false,
+   "store": true,
+   "string": "Product Template Attribute Value Ids",
+   "type": "many2many"
+  },
+  "product_tmpl_id": {
+   "relation": "product.template",
+   "required": true,
+   "store": true,
+   "string": "Product Tmpl Id",
+   "type": "many2one"
+  },
+  "standard_price": {
+   "required": false,
+   "store": true,
+   "string": "Standard Price",
+   "type": "float"
+  },
+  "type": {
+   "required": true,
+   "store": true,
+   "string": "Type",
+   "type": "selection"
+  },
+  "uom_id": {
+   "relation": "uom.uom",
+   "required": true,
+   "store": true,
+   "string": "Uom Id",
+   "type": "many2one"
+  },
+  "write_date": {
+   "required": false,
+   "store": true,
+   "string": "Write Date",
+   "type": "datetime"
+  }
+ },
+ "product.template": {
+  "active": {
+   "required": false,
+   "store": true,
+   "string": "Active",
+   "type": "boolean"
+  },
+  "barcode": {
+   "required": false,
+   "store": false,
+   "string": "Barcode",
+   "type": "char"
+  },
+  "categ_id": {
+   "relation": "product.category",
+   "required": false,
+   "store": true,
+   "string": "Categ Id",
+   "type": "many2one"
+  },
+  "company_id": {
+   "relation": "res.company",
+   "required": false,
+   "store": true,
+   "string": "Company Id",
+   "type": "many2one"
+  },
+  "default_code": {
+   "required": false,
+   "store": true,
+   "string": "Default Code",
+   "type": "char"
+  },
+  "id": {
+   "required": false,
+   "store": true,
+   "string": "Id",
+   "type": "integer"
+  },
+  "list_price": {
+   "required": false,
+   "store": true,
+   "string": "List Price",
+   "type": "float"
+  },
+  "name": {
+   "required": true,
+   "store": true,
+   "string": "Name",
+   "type": "char"
+  },
+  "standard_price": {
+   "required": false,
+   "store": false,
+   "string": "Standard Price",
+   "type": "float"
+  },
+  "type": {
+   "required": true,
+   "store": true,
+   "string": "Type",
+   "type": "selection"
+  },
+  "write_date": {
+   "required": false,
+   "store": true,
+   "string": "Write Date",
+   "type": "datetime"
+  }
+ },
+ "purchase.order": {
+  "amount_tax": {
+   "required": false,
+   "store": true,
+   "string": "Amount Tax",
+   "type": "monetary"
+  },
+  "amount_total": {
+   "required": false,
+   "store": true,
+   "string": "Amount Total",
+   "type": "monetary"
+  },
+  "amount_untaxed": {
+   "required": false,
+   "store": true,
+   "string": "Amount Untaxed",
+   "type": "monetary"
+  },
+  "company_id": {
+   "relation": "res.company",
+   "required": true,
+   "store": true,
+   "string": "Company Id",
+   "type": "many2one"
+  },
+  "create_date": {
+   "required": false,
+   "store": true,
+   "string": "Create Date",
+   "type": "datetime"
+  },
+  "currency_id": {
+   "relation": "res.currency",
+   "required": true,
+   "store": true,
+   "string": "Currency Id",
+   "type": "many2one"
+  },
+  "date_approve": {
+   "required": false,
+   "store": true,
+   "string": "Date Approve",
+   "type": "datetime"
+  },
+  "date_order": {
+   "required": true,
+   "store": true,
+   "string": "Date Order",
+   "type": "datetime"
+  },
+  "date_planned": {
+   "required": false,
+   "store": true,
+   "string": "Date Planned",
+   "type": "datetime"
+  },
+  "id": {
+   "required": false,
+   "store": true,
+   "string": "Id",
+   "type": "integer"
+  },
+  "invoice_status": {
+   "required": false,
+   "store": true,
+   "string": "Invoice Status",
+   "type": "selection"
+  },
+  "name": {
+   "required": true,
+   "store": true,
+   "string": "Name",
+   "type": "char"
+  },
+  "partner_id": {
+   "relation": "res.partner",
+   "required": true,
+   "store": true,
+   "string": "Partner Id",
+   "type": "many2one"
+  },
+  "partner_ref": {
+   "required": false,
+   "store": true,
+   "string": "Partner Ref",
+   "type": "char"
+  },
+  "receipt_status": {
+   "required": false,
+   "store": true,
+   "string": "Receipt Status",
+   "type": "selection"
+  },
+  "state": {
+   "required": false,
+   "store": true,
+   "string": "State",
+   "type": "selection"
+  },
+  "user_id": {
+   "relation": "res.users",
+   "required": false,
+   "store": true,
+   "string": "User Id",
+   "type": "many2one"
+  },
+  "write_date": {
+   "required": false,
+   "store": true,
+   "string": "Write Date",
+   "type": "datetime"
+  }
+ },
+ "purchase.order.line": {
+  "company_id": {
+   "relation": "res.company",
+   "required": false,
+   "store": true,
+   "string": "Company Id",
+   "type": "many2one"
+  },
+  "currency_id": {
+   "required": false,
+   "store": false,
+   "string": "Currency Id",
+   "type": "many2one"
+  },
+  "date_planned": {
+   "required": false,
+   "store": true,
+   "string": "Date Planned",
+   "type": "datetime"
+  },
+  "discount": {
+   "required": false,
+   "store": true,
+   "string": "Discount",
+   "type": "float"
+  },
+  "id": {
+   "required": false,
+   "store": true,
+   "string": "Id",
+   "type": "integer"
+  },
+  "name": {
+   "required": true,
+   "store": true,
+   "string": "Name",
+   "type": "text"
+  },
+  "order_id": {
+   "relation": "purchase.order",
+   "required": true,
+   "store": true,
+   "string": "Order Id",
+   "type": "many2one"
+  },
+  "price_subtotal": {
+   "required": false,
+   "store": true,
+   "string": "Price Subtotal",
+   "type": "monetary"
+  },
+  "price_tax": {
+   "required": false,
+   "store": true,
+   "string": "Price Tax",
+   "type": "float"
+  },
+  "price_total": {
+   "required": false,
+   "store": true,
+   "string": "Price Total",
+   "type": "monetary"
+  },
+  "price_unit": {
+   "required": true,
+   "store": true,
+   "string": "Price Unit",
+   "type": "float"
+  },
+  "product_id": {
+   "relation": "product.product",
+   "required": false,
+   "store": true,
+   "string": "Product Id",
+   "type": "many2one"
+  },
+  "product_qty": {
+   "required": true,
+   "store": true,
+   "string": "Product Qty",
+   "type": "float"
+  },
+  "product_uom_id": {
+   "relation": "uom.uom",
+   "required": false,
+   "store": true,
+   "string": "Product Uom Id",
+   "type": "many2one"
+  },
+  "qty_invoiced": {
+   "required": false,
+   "store": true,
+   "string": "Qty Invoiced",
+   "type": "float"
+  },
+  "qty_received": {
+   "required": false,
+   "store": true,
+   "string": "Qty Received",
+   "type": "float"
+  },
+  "write_date": {
+   "required": false,
+   "store": true,
+   "string": "Write Date",
+   "type": "datetime"
+  }
+ },
+ "res.company": {
+  "active": {
+   "required": false,
+   "store": true,
+   "string": "Active",
+   "type": "boolean"
+  },
+  "country_id": {
+   "relation": "res.country",
+   "required": false,
+   "store": false,
+   "string": "Country Id",
+   "type": "many2one"
+  },
+  "currency_id": {
+   "relation": "res.currency",
+   "required": true,
+   "store": true,
+   "string": "Currency Id",
+   "type": "many2one"
+  },
+  "email": {
+   "required": false,
+   "store": true,
+   "string": "Email",
+   "type": "char"
+  },
+  "id": {
+   "required": false,
+   "store": true,
+   "string": "Id",
+   "type": "integer"
+  },
+  "logo": {
+   "required": false,
+   "store": false,
+   "string": "Logo",
+   "type": "binary"
+  },
+  "name": {
+   "required": true,
+   "store": true,
+   "string": "Name",
+   "type": "char"
+  },
+  "parent_id": {
+   "relation": "res.company",
+   "required": false,
+   "store": true,
+   "string": "Parent Id",
+   "type": "many2one"
+  },
+  "phone": {
+   "required": false,
+   "store": true,
+   "string": "Phone",
+   "type": "char"
+  },
+  "sequence": {
+   "required": false,
+   "store": true,
+   "string": "Sequence",
+   "type": "integer"
+  },
+  "vat": {
+   "required": false,
+   "store": false,
+   "string": "Vat",
+   "type": "char"
+  },
+  "write_date": {
+   "required": false,
+   "store": true,
+   "string": "Write Date",
+   "type": "datetime"
+  }
+ },
+ "res.currency": {
+  "active": {
+   "required": false,
+   "store": true,
+   "string": "Active",
+   "type": "boolean"
+  },
+  "decimal_places": {
+   "required": false,
+   "store": true,
+   "string": "Decimal Places",
+   "type": "integer"
+  },
+  "full_name": {
+   "required": false,
+   "store": true,
+   "string": "Full Name",
+   "type": "char"
+  },
+  "id": {
+   "required": false,
+   "store": true,
+   "string": "Id",
+   "type": "integer"
+  },
+  "name": {
+   "required": true,
+   "store": true,
+   "string": "Name",
+   "type": "char"
+  },
+  "position": {
+   "required": false,
+   "store": true,
+   "string": "Position",
+   "type": "selection"
+  },
+  "rounding": {
+   "required": false,
+   "store": true,
+   "string": "Rounding",
+   "type": "float"
+  },
+  "symbol": {
+   "required": true,
+   "store": true,
+   "string": "Symbol",
+   "type": "char"
+  },
+  "write_date": {
+   "required": false,
+   "store": true,
+   "string": "Write Date",
+   "type": "datetime"
+  }
+ },
+ "res.currency.rate": {
+  "company_id": {
+   "relation": "res.company",
+   "required": false,
+   "store": true,
+   "string": "Company Id",
+   "type": "many2one"
+  },
+  "company_rate": {
+   "required": false,
+   "store": false,
+   "string": "Company Rate",
+   "type": "float"
+  },
+  "currency_id": {
+   "relation": "res.currency",
+   "required": true,
+   "store": true,
+   "string": "Currency Id",
+   "type": "many2one"
+  },
+  "id": {
+   "required": false,
+   "store": true,
+   "string": "Id",
+   "type": "integer"
+  },
+  "inverse_company_rate": {
+   "required": false,
+   "store": false,
+   "string": "Inverse Company Rate",
+   "type": "float"
+  },
+  "name": {
+   "required": true,
+   "store": true,
+   "string": "Name",
+   "type": "date"
+  },
+  "rate": {
+   "required": false,
+   "store": true,
+   "string": "Rate",
+   "type": "float"
+  },
+  "write_date": {
+   "required": false,
+   "store": true,
+   "string": "Write Date",
+   "type": "datetime"
+  }
+ },
+ "res.partner": {
+  "active": {
+   "required": false,
+   "store": true,
+   "string": "Active",
+   "type": "boolean"
+  },
+  "city": {
+   "required": false,
+   "store": true,
+   "string": "City",
+   "type": "char"
+  },
+  "commercial_partner_id": {
+   "relation": "res.partner",
+   "required": false,
+   "store": true,
+   "string": "Commercial Partner Id",
+   "type": "many2one"
+  },
+  "company_id": {
+   "relation": "res.company",
+   "required": false,
+   "store": true,
+   "string": "Company Id",
+   "type": "many2one"
+  },
+  "country_id": {
+   "relation": "res.country",
+   "required": false,
+   "store": true,
+   "string": "Country Id",
+   "type": "many2one"
+  },
+  "create_date": {
+   "required": false,
+   "store": true,
+   "string": "Create Date",
+   "type": "datetime"
+  },
+  "customer_rank": {
+   "required": false,
+   "store": true,
+   "string": "Customer Rank",
+   "type": "integer"
+  },
+  "display_name": {
+   "required": false,
+   "store": true,
+   "string": "Display Name",
+   "type": "char"
+  },
+  "email": {
+   "required": false,
+   "store": true,
+   "string": "Email",
+   "type": "char"
+  },
+  "id": {
+   "required": false,
+   "store": true,
+   "string": "Id",
+   "type": "integer"
+  },
+  "is_company": {
+   "required": false,
+   "store": true,
+   "string": "Is Company",
+   "type": "boolean"
+  },
+  "lang": {
+   "required": false,
+   "store": true,
+   "string": "Lang",
+   "type": "selection"
+  },
+  "name": {
+   "required": false,
+   "store": true,
+   "string": "Name",
+   "type": "char"
+  },
+  "parent_id": {
+   "relation": "res.partner",
+   "required": false,
+   "store": true,
+   "string": "Parent Id",
+   "type": "many2one"
+  },
+  "phone": {
+   "required": false,
+   "store": true,
+   "string": "Phone",
+   "type": "char"
+  },
+  "state_id": {
+   "relation": "res.country.state",
+   "required": false,
+   "store": true,
+   "string": "State Id",
+   "type": "many2one"
+  },
+  "street": {
+   "required": false,
+   "store": true,
+   "string": "Street",
+   "type": "char"
+  },
+  "street2": {
+   "required": false,
+   "store": true,
+   "string": "Street2",
+   "type": "char"
+  },
+  "supplier_rank": {
+   "required": false,
+   "store": true,
+   "string": "Supplier Rank",
+   "type": "integer"
+  },
+  "vat": {
+   "required": false,
+   "store": true,
+   "string": "Vat",
+   "type": "char"
+  },
+  "write_date": {
+   "required": false,
+   "store": true,
+   "string": "Write Date",
+   "type": "datetime"
+  },
+  "zip": {
+   "required": false,
+   "store": true,
+   "string": "Zip",
+   "type": "char"
+  }
+ },
+ "sale.order": {
+  "amount_tax": {
+   "required": false,
+   "store": true,
+   "string": "Amount Tax",
+   "type": "monetary"
+  },
+  "amount_total": {
+   "required": false,
+   "store": true,
+   "string": "Amount Total",
+   "type": "monetary"
+  },
+  "amount_untaxed": {
+   "required": false,
+   "store": true,
+   "string": "Amount Untaxed",
+   "type": "monetary"
+  },
+  "client_order_ref": {
+   "required": false,
+   "store": true,
+   "string": "Client Order Ref",
+   "type": "char"
+  },
+  "commitment_date": {
+   "required": false,
+   "store": true,
+   "string": "Commitment Date",
+   "type": "datetime"
+  },
+  "company_id": {
+   "relation": "res.company",
+   "required": true,
+   "store": true,
+   "string": "Company Id",
+   "type": "many2one"
+  },
+  "create_date": {
+   "required": false,
+   "store": true,
+   "string": "Create Date",
+   "type": "datetime"
+  },
+  "currency_id": {
+   "relation": "res.currency",
+   "required": false,
+   "store": true,
+   "string": "Currency Id",
+   "type": "many2one"
+  },
+  "date_order": {
+   "required": true,
+   "store": true,
+   "string": "Date Order",
+   "type": "datetime"
+  },
+  "delivery_status": {
+   "required": false,
+   "store": true,
+   "string": "Delivery Status",
+   "type": "selection"
+  },
+  "id": {
+   "required": false,
+   "store": true,
+   "string": "Id",
+   "type": "integer"
+  },
+  "invoice_status": {
+   "required": false,
+   "store": true,
+   "string": "Invoice Status",
+   "type": "selection"
+  },
+  "name": {
+   "required": true,
+   "store": true,
+   "string": "Name",
+   "type": "char"
+  },
+  "note": {
+   "required": false,
+   "store": true,
+   "string": "Note",
+   "type": "html"
+  },
+  "partner_id": {
+   "relation": "res.partner",
+   "required": true,
+   "store": true,
+   "string": "Partner Id",
+   "type": "many2one"
+  },
+  "partner_invoice_id": {
+   "relation": "res.partner",
+   "required": true,
+   "store": true,
+   "string": "Partner Invoice Id",
+   "type": "many2one"
+  },
+  "state": {
+   "required": false,
+   "store": true,
+   "string": "State",
+   "type": "selection"
+  },
+  "team_id": {
+   "relation": "crm.team",
+   "required": false,
+   "store": true,
+   "string": "Team Id",
+   "type": "many2one"
+  },
+  "user_id": {
+   "relation": "res.users",
+   "required": false,
+   "store": true,
+   "string": "User Id",
+   "type": "many2one"
+  },
+  "write_date": {
+   "required": false,
+   "store": true,
+   "string": "Write Date",
+   "type": "datetime"
+  }
+ },
+ "sale.order.line": {
+  "company_id": {
+   "required": false,
+   "store": true,
+   "string": "Company Id",
+   "type": "many2one"
+  },
+  "currency_id": {
+   "required": false,
+   "store": true,
+   "string": "Currency Id",
+   "type": "many2one"
+  },
+  "discount": {
+   "required": false,
+   "store": true,
+   "string": "Discount",
+   "type": "float"
+  },
+  "display_type": {
+   "required": false,
+   "store": true,
+   "string": "Display Type",
+   "type": "selection"
+  },
+  "id": {
+   "required": false,
+   "store": true,
+   "string": "Id",
+   "type": "integer"
+  },
+  "margin": {
+   "required": false,
+   "store": true,
+   "string": "Margin",
+   "type": "float"
+  },
+  "name": {
+   "required": true,
+   "store": true,
+   "string": "Name",
+   "type": "text"
+  },
+  "order_id": {
+   "relation": "sale.order",
+   "required": true,
+   "store": true,
+   "string": "Order Id",
+   "type": "many2one"
+  },
+  "price_subtotal": {
+   "required": false,
+   "store": true,
+   "string": "Price Subtotal",
+   "type": "monetary"
+  },
+  "price_tax": {
+   "required": false,
+   "store": true,
+   "string": "Price Tax",
+   "type": "float"
+  },
+  "price_total": {
+   "required": false,
+   "store": true,
+   "string": "Price Total",
+   "type": "monetary"
+  },
+  "price_unit": {
+   "required": true,
+   "store": true,
+   "string": "Price Unit",
+   "type": "float"
+  },
+  "product_id": {
+   "relation": "product.product",
+   "required": false,
+   "store": true,
+   "string": "Product Id",
+   "type": "many2one"
+  },
+  "product_uom_id": {
+   "relation": "uom.uom",
+   "required": false,
+   "store": true,
+   "string": "Product Uom Id",
+   "type": "many2one"
+  },
+  "product_uom_qty": {
+   "required": true,
+   "store": true,
+   "string": "Product Uom Qty",
+   "type": "float"
+  },
+  "purchase_price": {
+   "required": false,
+   "store": true,
+   "string": "Purchase Price",
+   "type": "float"
+  },
+  "qty_delivered": {
+   "required": false,
+   "store": true,
+   "string": "Qty Delivered",
+   "type": "float"
+  },
+  "qty_invoiced": {
+   "required": false,
+   "store": true,
+   "string": "Qty Invoiced",
+   "type": "float"
+  },
+  "sequence": {
+   "required": false,
+   "store": true,
+   "string": "Sequence",
+   "type": "integer"
+  },
+  "write_date": {
+   "required": false,
+   "store": true,
+   "string": "Write Date",
+   "type": "datetime"
+  }
+ },
+ "stock.location": {
+  "active": {
+   "required": false,
+   "store": true,
+   "string": "Active",
+   "type": "boolean"
+  },
+  "company_id": {
+   "relation": "res.company",
+   "required": false,
+   "store": true,
+   "string": "Company Id",
+   "type": "many2one"
+  },
+  "complete_name": {
+   "required": false,
+   "store": true,
+   "string": "Complete Name",
+   "type": "char"
+  },
+  "id": {
+   "required": false,
+   "store": true,
+   "string": "Id",
+   "type": "integer"
+  },
+  "location_id": {
+   "relation": "stock.location",
+   "required": false,
+   "store": true,
+   "string": "Location Id",
+   "type": "many2one"
+  },
+  "name": {
+   "required": true,
+   "store": true,
+   "string": "Name",
+   "type": "char"
+  },
+  "usage": {
+   "required": true,
+   "store": true,
+   "string": "Usage",
+   "type": "selection"
+  },
+  "warehouse_id": {
+   "relation": "stock.warehouse",
+   "required": false,
+   "store": true,
+   "string": "Warehouse Id",
+   "type": "many2one"
+  },
+  "write_date": {
+   "required": false,
+   "store": true,
+   "string": "Write Date",
+   "type": "datetime"
+  }
+ },
+ "stock.lot": {
+  "company_id": {
+   "relation": "res.company",
+   "required": false,
+   "store": true,
+   "string": "Company Id",
+   "type": "many2one"
+  },
+  "expiration_date": {
+   "required": false,
+   "store": true,
+   "string": "Expiration Date",
+   "type": "datetime"
+  },
+  "id": {
+   "required": false,
+   "store": true,
+   "string": "Id",
+   "type": "integer"
+  },
+  "name": {
+   "required": true,
+   "store": true,
+   "string": "Name",
+   "type": "char"
+  },
+  "product_id": {
+   "relation": "product.product",
+   "required": true,
+   "store": true,
+   "string": "Product Id",
+   "type": "many2one"
+  },
+  "product_qty": {
+   "required": false,
+   "store": false,
+   "string": "Product Qty",
+   "type": "float"
+  },
+  "removal_date": {
+   "required": false,
+   "store": true,
+   "string": "Removal Date",
+   "type": "datetime"
+  },
+  "write_date": {
+   "required": false,
+   "store": true,
+   "string": "Write Date",
+   "type": "datetime"
+  }
+ },
+ "stock.move": {
+  "company_id": {
+   "relation": "res.company",
+   "required": true,
+   "store": true,
+   "string": "Company Id",
+   "type": "many2one"
+  },
+  "date": {
+   "required": true,
+   "store": true,
+   "string": "Date",
+   "type": "datetime"
+  },
+  "id": {
+   "required": false,
+   "store": true,
+   "string": "Id",
+   "type": "integer"
+  },
+  "location_dest_id": {
+   "relation": "stock.location",
+   "required": true,
+   "store": true,
+   "string": "Location Dest Id",
+   "type": "many2one"
+  },
+  "location_id": {
+   "relation": "stock.location",
+   "required": true,
+   "store": true,
+   "string": "Location Id",
+   "type": "many2one"
+  },
+  "origin": {
+   "required": false,
+   "store": true,
+   "string": "Origin",
+   "type": "char"
+  },
+  "origin_returned_move_id": {
+   "relation": "stock.move",
+   "required": false,
+   "store": true,
+   "string": "Origin Returned Move Id",
+   "type": "many2one"
+  },
+  "partner_id": {
+   "relation": "res.partner",
+   "required": false,
+   "store": true,
+   "string": "Partner Id",
+   "type": "many2one"
+  },
+  "picking_id": {
+   "relation": "stock.picking",
+   "required": false,
+   "store": true,
+   "string": "Picking Id",
+   "type": "many2one"
+  },
+  "product_id": {
+   "relation": "product.product",
+   "required": true,
+   "store": true,
+   "string": "Product Id",
+   "type": "many2one"
+  },
+  "product_uom": {
+   "relation": "uom.uom",
+   "required": true,
+   "store": true,
+   "string": "Product Uom",
+   "type": "many2one"
+  },
+  "product_uom_qty": {
+   "required": true,
+   "store": true,
+   "string": "Product Uom Qty",
+   "type": "float"
+  },
+  "quantity": {
+   "required": false,
+   "store": true,
+   "string": "Quantity",
+   "type": "float"
+  },
+  "reference": {
+   "required": false,
+   "store": true,
+   "string": "Reference",
+   "type": "char"
+  },
+  "state": {
+   "required": false,
+   "store": true,
+   "string": "State",
+   "type": "selection"
+  },
+  "write_date": {
+   "required": false,
+   "store": true,
+   "string": "Write Date",
+   "type": "datetime"
+  }
+ },
+ "stock.picking": {
+  "company_id": {
+   "relation": "res.company",
+   "required": false,
+   "store": true,
+   "string": "Company Id",
+   "type": "many2one"
+  },
+  "date_done": {
+   "required": false,
+   "store": true,
+   "string": "Date Done",
+   "type": "datetime"
+  },
+  "id": {
+   "required": false,
+   "store": true,
+   "string": "Id",
+   "type": "integer"
+  },
+  "name": {
+   "required": false,
+   "store": true,
+   "string": "Name",
+   "type": "char"
+  },
+  "origin": {
+   "required": false,
+   "store": true,
+   "string": "Origin",
+   "type": "char"
+  },
+  "partner_id": {
+   "relation": "res.partner",
+   "required": false,
+   "store": true,
+   "string": "Partner Id",
+   "type": "many2one"
+  },
+  "picking_type_code": {
+   "required": false,
+   "store": false,
+   "string": "Picking Type Code",
+   "type": "selection"
+  },
+  "purchase_id": {
+   "relation": "purchase.order",
+   "required": false,
+   "store": false,
+   "string": "Purchase Id",
+   "type": "many2one"
+  },
+  "sale_id": {
+   "relation": "sale.order",
+   "required": false,
+   "store": true,
+   "string": "Sale Id",
+   "type": "many2one"
+  },
+  "scheduled_date": {
+   "required": false,
+   "store": true,
+   "string": "Scheduled Date",
+   "type": "datetime"
+  },
+  "state": {
+   "required": false,
+   "store": true,
+   "string": "State",
+   "type": "selection"
+  },
+  "write_date": {
+   "required": false,
+   "store": true,
+   "string": "Write Date",
+   "type": "datetime"
+  }
+ },
+ "stock.quant": {
+  "available_quantity": {
+   "required": false,
+   "store": true,
+   "string": "Available Quantity",
+   "type": "float"
+  },
+  "company_id": {
+   "required": false,
+   "store": true,
+   "string": "Company Id",
+   "type": "many2one"
+  },
+  "currency_id": {
+   "relation": "res.currency",
+   "required": false,
+   "store": false,
+   "string": "Currency Id",
+   "type": "many2one"
+  },
+  "id": {
+   "required": false,
+   "store": true,
+   "string": "Id",
+   "type": "integer"
+  },
+  "inventory_date": {
+   "required": false,
+   "store": true,
+   "string": "Inventory Date",
+   "type": "date"
+  },
+  "location_id": {
+   "relation": "stock.location",
+   "required": true,
+   "store": true,
+   "string": "Location Id",
+   "type": "many2one"
+  },
+  "lot_id": {
+   "relation": "stock.lot",
+   "required": false,
+   "store": true,
+   "string": "Lot Id",
+   "type": "many2one"
+  },
+  "product_id": {
+   "relation": "product.product",
+   "required": true,
+   "store": true,
+   "string": "Product Id",
+   "type": "many2one"
+  },
+  "quantity": {
+   "required": false,
+   "store": true,
+   "string": "Quantity",
+   "type": "float"
+  },
+  "reserved_quantity": {
+   "required": true,
+   "store": true,
+   "string": "Reserved Quantity",
+   "type": "float"
+  },
+  "value": {
+   "required": false,
+   "store": false,
+   "string": "Value",
+   "type": "monetary"
+  },
+  "warehouse_id": {
+   "relation": "stock.warehouse",
+   "required": false,
+   "store": false,
+   "string": "Warehouse Id",
+   "type": "many2one"
+  },
+  "write_date": {
+   "required": false,
+   "store": true,
+   "string": "Write Date",
+   "type": "datetime"
+  }
+ },
+ "stock.warehouse": {
+  "active": {
+   "required": false,
+   "store": true,
+   "string": "Active",
+   "type": "boolean"
+  },
+  "code": {
+   "required": true,
+   "store": true,
+   "string": "Code",
+   "type": "char"
+  },
+  "company_id": {
+   "relation": "res.company",
+   "required": true,
+   "store": true,
+   "string": "Company Id",
+   "type": "many2one"
+  },
+  "id": {
+   "required": false,
+   "store": true,
+   "string": "Id",
+   "type": "integer"
+  },
+  "lot_stock_id": {
+   "relation": "stock.location",
+   "required": true,
+   "store": true,
+   "string": "Lot Stock Id",
+   "type": "many2one"
+  },
+  "name": {
+   "required": true,
+   "store": true,
+   "string": "Name",
+   "type": "char"
+  },
+  "view_location_id": {
+   "relation": "stock.location",
+   "required": true,
+   "store": true,
+   "string": "View Location Id",
+   "type": "many2one"
+  },
+  "write_date": {
+   "required": false,
+   "store": true,
+   "string": "Write Date",
+   "type": "datetime"
+  }
+ },
+ "uom.uom": {
+  "active": {
+   "required": false,
+   "store": true,
+   "string": "Active",
+   "type": "boolean"
+  },
+  "factor": {
+   "required": false,
+   "store": true,
+   "string": "Factor",
+   "type": "float"
+  },
+  "id": {
+   "required": false,
+   "store": true,
+   "string": "Id",
+   "type": "integer"
+  },
+  "name": {
+   "required": true,
+   "store": true,
+   "string": "Name",
+   "type": "char"
+  },
+  "parent_path": {
+   "required": false,
+   "store": true,
+   "string": "Parent Path",
+   "type": "char"
+  },
+  "relative_factor": {
+   "required": true,
+   "store": true,
+   "string": "Relative Factor",
+   "type": "float"
+  },
+  "relative_uom_id": {
+   "relation": "uom.uom",
+   "required": false,
+   "store": true,
+   "string": "Relative Uom Id",
+   "type": "many2one"
+  },
+  "rounding": {
+   "required": false,
+   "store": false,
+   "string": "Rounding",
+   "type": "float"
+  },
+  "write_date": {
+   "required": false,
+   "store": true,
+   "string": "Write Date",
+   "type": "datetime"
+  }
+ }
+}

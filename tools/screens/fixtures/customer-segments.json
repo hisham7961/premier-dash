@@ -1,0 +1,4866 @@
+{
+    "data": {
+        "state": "ok",
+        "reason": null,
+        "window": {
+            "start": "2025-12-15",
+            "end": "2026-12-14",
+            "days": 365
+        },
+        "segments": [
+            {
+                "id": "champions",
+                "label": "Champions",
+                "label_ar": "الأفضل",
+                "description": "Bought recently, buy often, and spend the most.",
+                "description_ar": "اشتروا مؤخرًا، ويشترون كثيرًا، وينفقون الأكثر.",
+                "customers": 43,
+                "revenue": "4351875.127"
+            },
+            {
+                "id": "cannot_lose",
+                "label": "Cannot lose",
+                "label_ar": "لا يمكن خسارتهم",
+                "description": "Were among the best buyers and have not ordered in a long time.",
+                "description_ar": "كانوا من أفضل المشترين ولم يطلبوا منذ مدة طويلة.",
+                "customers": 3,
+                "revenue": "336319.270"
+            },
+            {
+                "id": "loyal",
+                "label": "Loyal",
+                "label_ar": "الأوفياء",
+                "description": "Order regularly and ordered recently enough.",
+                "description_ar": "يطلبون بانتظام وكان آخر طلب قريبًا بما يكفي.",
+                "customers": 26,
+                "revenue": "1849942.046"
+            },
+            {
+                "id": "new",
+                "label": "New",
+                "label_ar": "جدد",
+                "description": "One order in the window, placed recently.",
+                "description_ar": "طلب واحد خلال المدة، وقد تم مؤخرًا.",
+                "customers": 2,
+                "revenue": "31963.882"
+            },
+            {
+                "id": "big_spender",
+                "label": "Big spender",
+                "label_ar": "إنفاق كبير",
+                "description": "Few orders, large ones, and still active.",
+                "description_ar": "طلبات قليلة لكنها كبيرة، وما زالوا نشطين.",
+                "customers": 5,
+                "revenue": "210839.760"
+            },
+            {
+                "id": "potential_loyalist",
+                "label": "Potential loyalist",
+                "label_ar": "وفاء محتمل",
+                "description": "Ordered recently but not yet often.",
+                "description_ar": "طلبوا مؤخرًا لكن ليس كثيرًا بعد.",
+                "customers": 3,
+                "revenue": "27112.211"
+            },
+            {
+                "id": "needs_attention",
+                "label": "Needs attention",
+                "label_ar": "يحتاج متابعة",
+                "description": "The last order is getting old and there were not many.",
+                "description_ar": "آخر طلب بدأ يتقادم ولم تكن الطلبات كثيرة.",
+                "customers": 5,
+                "revenue": "72019.024"
+            },
+            {
+                "id": "at_risk",
+                "label": "At risk",
+                "label_ar": "معرَّضون للفقدان",
+                "description": "Used to order regularly, and nothing lately.",
+                "description_ar": "كانوا يطلبون بانتظام، ولا شيء مؤخرًا.",
+                "customers": 5,
+                "revenue": "214992.145"
+            },
+            {
+                "id": "lost",
+                "label": "Lost",
+                "label_ar": "مفقودون",
+                "description": "A single order, a long time ago.",
+                "description_ar": "طلب واحد فقط، منذ مدة طويلة.",
+                "customers": 2,
+                "revenue": "8464.696"
+            },
+            {
+                "id": "hibernating",
+                "label": "Hibernating",
+                "label_ar": "خاملون",
+                "description": "Few orders and none of them recent.",
+                "description_ar": "طلبات قليلة ولا شيء منها قريب.",
+                "customers": 4,
+                "revenue": "67162.831"
+            }
+        ],
+        "rules": [
+            {
+                "id": "champions",
+                "label": "Champions",
+                "label_ar": "الأفضل",
+                "description": "Bought recently, buy often, and spend the most.",
+                "description_ar": "اشتروا مؤخرًا، ويشترون كثيرًا، وينفقون الأكثر.",
+                "condition": "R 4–5 and F 4–5 and M 4–5",
+                "condition_ar": "حداثة 4–5 وتكرار 4–5 وقيمة 4–5",
+                "recency": [
+                    4,
+                    5
+                ],
+                "frequency": [
+                    4,
+                    5
+                ],
+                "monetary": [
+                    4,
+                    5
+                ]
+            },
+            {
+                "id": "cannot_lose",
+                "label": "Cannot lose",
+                "label_ar": "لا يمكن خسارتهم",
+                "description": "Were among the best buyers and have not ordered in a long time.",
+                "description_ar": "كانوا من أفضل المشترين ولم يطلبوا منذ مدة طويلة.",
+                "condition": "R 1–2 and F 4–5 and M 4–5",
+                "condition_ar": "حداثة 1–2 وتكرار 4–5 وقيمة 4–5",
+                "recency": [
+                    1,
+                    2
+                ],
+                "frequency": [
+                    4,
+                    5
+                ],
+                "monetary": [
+                    4,
+                    5
+                ]
+            },
+            {
+                "id": "loyal",
+                "label": "Loyal",
+                "label_ar": "الأوفياء",
+                "description": "Order regularly and ordered recently enough.",
+                "description_ar": "يطلبون بانتظام وكان آخر طلب قريبًا بما يكفي.",
+                "condition": "R 3–5 and F 3–5",
+                "condition_ar": "حداثة 3–5 وتكرار 3–5",
+                "recency": [
+                    3,
+                    5
+                ],
+                "frequency": [
+                    3,
+                    5
+                ],
+                "monetary": [
+                    1,
+                    5
+                ]
+            },
+            {
+                "id": "new",
+                "label": "New",
+                "label_ar": "جدد",
+                "description": "One order in the window, placed recently.",
+                "description_ar": "طلب واحد خلال المدة، وقد تم مؤخرًا.",
+                "condition": "R = 5 and F = 1",
+                "condition_ar": "حداثة = 5 وتكرار = 1",
+                "recency": [
+                    5,
+                    5
+                ],
+                "frequency": [
+                    1,
+                    1
+                ],
+                "monetary": [
+                    1,
+                    5
+                ]
+            },
+            {
+                "id": "big_spender",
+                "label": "Big spender",
+                "label_ar": "إنفاق كبير",
+                "description": "Few orders, large ones, and still active.",
+                "description_ar": "طلبات قليلة لكنها كبيرة، وما زالوا نشطين.",
+                "condition": "R 3–5 and F 1–2 and M 4–5",
+                "condition_ar": "حداثة 3–5 وتكرار 1–2 وقيمة 4–5",
+                "recency": [
+                    3,
+                    5
+                ],
+                "frequency": [
+                    1,
+                    2
+                ],
+                "monetary": [
+                    4,
+                    5
+                ]
+            },
+            {
+                "id": "potential_loyalist",
+                "label": "Potential loyalist",
+                "label_ar": "وفاء محتمل",
+                "description": "Ordered recently but not yet often.",
+                "description_ar": "طلبوا مؤخرًا لكن ليس كثيرًا بعد.",
+                "condition": "R 4–5 and F 1–2 and M 1–3",
+                "condition_ar": "حداثة 4–5 وتكرار 1–2 وقيمة 1–3",
+                "recency": [
+                    4,
+                    5
+                ],
+                "frequency": [
+                    1,
+                    2
+                ],
+                "monetary": [
+                    1,
+                    3
+                ]
+            },
+            {
+                "id": "needs_attention",
+                "label": "Needs attention",
+                "label_ar": "يحتاج متابعة",
+                "description": "The last order is getting old and there were not many.",
+                "description_ar": "آخر طلب بدأ يتقادم ولم تكن الطلبات كثيرة.",
+                "condition": "R = 3 and F 1–2 and M 1–3",
+                "condition_ar": "حداثة = 3 وتكرار 1–2 وقيمة 1–3",
+                "recency": [
+                    3,
+                    3
+                ],
+                "frequency": [
+                    1,
+                    2
+                ],
+                "monetary": [
+                    1,
+                    3
+                ]
+            },
+            {
+                "id": "at_risk",
+                "label": "At risk",
+                "label_ar": "معرَّضون للفقدان",
+                "description": "Used to order regularly, and nothing lately.",
+                "description_ar": "كانوا يطلبون بانتظام، ولا شيء مؤخرًا.",
+                "condition": "R 1–2 and F 3–5",
+                "condition_ar": "حداثة 1–2 وتكرار 3–5",
+                "recency": [
+                    1,
+                    2
+                ],
+                "frequency": [
+                    3,
+                    5
+                ],
+                "monetary": [
+                    1,
+                    5
+                ]
+            },
+            {
+                "id": "lost",
+                "label": "Lost",
+                "label_ar": "مفقودون",
+                "description": "A single order, a long time ago.",
+                "description_ar": "طلب واحد فقط، منذ مدة طويلة.",
+                "condition": "R = 1 and F = 1",
+                "condition_ar": "حداثة = 1 وتكرار = 1",
+                "recency": [
+                    1,
+                    1
+                ],
+                "frequency": [
+                    1,
+                    1
+                ],
+                "monetary": [
+                    1,
+                    5
+                ]
+            },
+            {
+                "id": "hibernating",
+                "label": "Hibernating",
+                "label_ar": "خاملون",
+                "description": "Few orders and none of them recent.",
+                "description_ar": "طلبات قليلة ولا شيء منها قريب.",
+                "condition": "R 1–2 and F 1–2",
+                "condition_ar": "حداثة 1–2 وتكرار 1–2",
+                "recency": [
+                    1,
+                    2
+                ],
+                "frequency": [
+                    1,
+                    2
+                ],
+                "monetary": [
+                    1,
+                    5
+                ]
+            }
+        ],
+        "customers": [
+            {
+                "id": "1:1004",
+                "name": "Zenith Polyclinic",
+                "segment": "loyal",
+                "segment_label": "Loyal",
+                "segment_label_ar": "الأوفياء",
+                "rule": "R 3–5 and F 3–5",
+                "rule_ar": "حداثة 3–5 وتكرار 3–5",
+                "scores": {
+                    "recency": 3,
+                    "frequency": 5,
+                    "monetary": 5
+                },
+                "evidence": {
+                    "last_order_at": "2026-09-26",
+                    "days_since_order": 79,
+                    "orders": 12,
+                    "revenue": "230476.258",
+                    "currency": "KWD",
+                    "recency_band": {
+                        "score": 3,
+                        "from": "61",
+                        "to": "120",
+                        "unit": "days",
+                        "from_exclusive": false
+                    },
+                    "frequency_band": {
+                        "score": 5,
+                        "from": "8",
+                        "to": null,
+                        "unit": "orders",
+                        "from_exclusive": true
+                    },
+                    "monetary_band": {
+                        "score": 5,
+                        "from": "50000",
+                        "to": null,
+                        "unit": "KWD",
+                        "from_exclusive": true
+                    }
+                },
+                "revenue": "230476.258",
+                "currency": "KWD",
+                "orders": 12,
+                "days_since_order": 79
+            },
+            {
+                "id": "1:1005",
+                "name": "Orion Wellness",
+                "segment": "loyal",
+                "segment_label": "Loyal",
+                "segment_label_ar": "الأوفياء",
+                "rule": "R 3–5 and F 3–5",
+                "rule_ar": "حداثة 3–5 وتكرار 3–5",
+                "scores": {
+                    "recency": 3,
+                    "frequency": 5,
+                    "monetary": 5
+                },
+                "evidence": {
+                    "last_order_at": "2026-09-26",
+                    "days_since_order": 79,
+                    "orders": 12,
+                    "revenue": "201820.029",
+                    "currency": "KWD",
+                    "recency_band": {
+                        "score": 3,
+                        "from": "61",
+                        "to": "120",
+                        "unit": "days",
+                        "from_exclusive": false
+                    },
+                    "frequency_band": {
+                        "score": 5,
+                        "from": "8",
+                        "to": null,
+                        "unit": "orders",
+                        "from_exclusive": true
+                    },
+                    "monetary_band": {
+                        "score": 5,
+                        "from": "50000",
+                        "to": null,
+                        "unit": "KWD",
+                        "from_exclusive": true
+                    }
+                },
+                "revenue": "201820.029",
+                "currency": "KWD",
+                "orders": 12,
+                "days_since_order": 79
+            },
+            {
+                "id": "1:1018",
+                "name": "فهد الرشيد",
+                "segment": "champions",
+                "segment_label": "Champions",
+                "segment_label_ar": "الأفضل",
+                "rule": "R 4–5 and F 4–5 and M 4–5",
+                "rule_ar": "حداثة 4–5 وتكرار 4–5 وقيمة 4–5",
+                "scores": {
+                    "recency": 5,
+                    "frequency": 5,
+                    "monetary": 5
+                },
+                "evidence": {
+                    "last_order_at": "2026-12-09",
+                    "days_since_order": 5,
+                    "orders": 11,
+                    "revenue": "195091.115",
+                    "currency": "KWD",
+                    "recency_band": {
+                        "score": 5,
+                        "from": "0",
+                        "to": "30",
+                        "unit": "days",
+                        "from_exclusive": false
+                    },
+                    "frequency_band": {
+                        "score": 5,
+                        "from": "8",
+                        "to": null,
+                        "unit": "orders",
+                        "from_exclusive": true
+                    },
+                    "monetary_band": {
+                        "score": 5,
+                        "from": "50000",
+                        "to": null,
+                        "unit": "KWD",
+                        "from_exclusive": true
+                    }
+                },
+                "revenue": "195091.115",
+                "currency": "KWD",
+                "orders": 11,
+                "days_since_order": 5
+            },
+            {
+                "id": "1:1024",
+                "name": "Delta Care Distribution",
+                "segment": "champions",
+                "segment_label": "Champions",
+                "segment_label_ar": "الأفضل",
+                "rule": "R 4–5 and F 4–5 and M 4–5",
+                "rule_ar": "حداثة 4–5 وتكرار 4–5 وقيمة 4–5",
+                "scores": {
+                    "recency": 5,
+                    "frequency": 4,
+                    "monetary": 5
+                },
+                "evidence": {
+                    "last_order_at": "2026-12-11",
+                    "days_since_order": 3,
+                    "orders": 8,
+                    "revenue": "185593.026",
+                    "currency": "KWD",
+                    "recency_band": {
+                        "score": 5,
+                        "from": "0",
+                        "to": "30",
+                        "unit": "days",
+                        "from_exclusive": false
+                    },
+                    "frequency_band": {
+                        "score": 4,
+                        "from": "4",
+                        "to": "8",
+                        "unit": "orders",
+                        "from_exclusive": true
+                    },
+                    "monetary_band": {
+                        "score": 5,
+                        "from": "50000",
+                        "to": null,
+                        "unit": "KWD",
+                        "from_exclusive": true
+                    }
+                },
+                "revenue": "185593.026",
+                "currency": "KWD",
+                "orders": 8,
+                "days_since_order": 3
+            },
+            {
+                "id": "1:1041",
+                "name": "عبدالله القحطاني",
+                "segment": "champions",
+                "segment_label": "Champions",
+                "segment_label_ar": "الأفضل",
+                "rule": "R 4–5 and F 4–5 and M 4–5",
+                "rule_ar": "حداثة 4–5 وتكرار 4–5 وقيمة 4–5",
+                "scores": {
+                    "recency": 5,
+                    "frequency": 4,
+                    "monetary": 5
+                },
+                "evidence": {
+                    "last_order_at": "2026-12-01",
+                    "days_since_order": 13,
+                    "orders": 7,
+                    "revenue": "164703.695",
+                    "currency": "KWD",
+                    "recency_band": {
+                        "score": 5,
+                        "from": "0",
+                        "to": "30",
+                        "unit": "days",
+                        "from_exclusive": false
+                    },
+                    "frequency_band": {
+                        "score": 4,
+                        "from": "4",
+                        "to": "8",
+                        "unit": "orders",
+                        "from_exclusive": true
+                    },
+                    "monetary_band": {
+                        "score": 5,
+                        "from": "50000",
+                        "to": null,
+                        "unit": "KWD",
+                        "from_exclusive": true
+                    }
+                },
+                "revenue": "164703.695",
+                "currency": "KWD",
+                "orders": 7,
+                "days_since_order": 13
+            },
+            {
+                "id": "1:1003",
+                "name": "Pearl Bay Polyclinic",
+                "segment": "champions",
+                "segment_label": "Champions",
+                "segment_label_ar": "الأفضل",
+                "rule": "R 4–5 and F 4–5 and M 4–5",
+                "rule_ar": "حداثة 4–5 وتكرار 4–5 وقيمة 4–5",
+                "scores": {
+                    "recency": 5,
+                    "frequency": 5,
+                    "monetary": 5
+                },
+                "evidence": {
+                    "last_order_at": "2026-11-17",
+                    "days_since_order": 27,
+                    "orders": 9,
+                    "revenue": "161621.558",
+                    "currency": "KWD",
+                    "recency_band": {
+                        "score": 5,
+                        "from": "0",
+                        "to": "30",
+                        "unit": "days",
+                        "from_exclusive": false
+                    },
+                    "frequency_band": {
+                        "score": 5,
+                        "from": "8",
+                        "to": null,
+                        "unit": "orders",
+                        "from_exclusive": true
+                    },
+                    "monetary_band": {
+                        "score": 5,
+                        "from": "50000",
+                        "to": null,
+                        "unit": "KWD",
+                        "from_exclusive": true
+                    }
+                },
+                "revenue": "161621.558",
+                "currency": "KWD",
+                "orders": 9,
+                "days_since_order": 27
+            },
+            {
+                "id": "1:1023",
+                "name": "لطيفة السالم",
+                "segment": "champions",
+                "segment_label": "Champions",
+                "segment_label_ar": "الأفضل",
+                "rule": "R 4–5 and F 4–5 and M 4–5",
+                "rule_ar": "حداثة 4–5 وتكرار 4–5 وقيمة 4–5",
+                "scores": {
+                    "recency": 5,
+                    "frequency": 5,
+                    "monetary": 5
+                },
+                "evidence": {
+                    "last_order_at": "2026-11-19",
+                    "days_since_order": 25,
+                    "orders": 12,
+                    "revenue": "160162.271",
+                    "currency": "KWD",
+                    "recency_band": {
+                        "score": 5,
+                        "from": "0",
+                        "to": "30",
+                        "unit": "days",
+                        "from_exclusive": false
+                    },
+                    "frequency_band": {
+                        "score": 5,
+                        "from": "8",
+                        "to": null,
+                        "unit": "orders",
+                        "from_exclusive": true
+                    },
+                    "monetary_band": {
+                        "score": 5,
+                        "from": "50000",
+                        "to": null,
+                        "unit": "KWD",
+                        "from_exclusive": true
+                    }
+                },
+                "revenue": "160162.271",
+                "currency": "KWD",
+                "orders": 12,
+                "days_since_order": 25
+            },
+            {
+                "id": "1:1001",
+                "name": "Orion Clinics Group",
+                "segment": "champions",
+                "segment_label": "Champions",
+                "segment_label_ar": "الأفضل",
+                "rule": "R 4–5 and F 4–5 and M 4–5",
+                "rule_ar": "حداثة 4–5 وتكرار 4–5 وقيمة 4–5",
+                "scores": {
+                    "recency": 4,
+                    "frequency": 5,
+                    "monetary": 5
+                },
+                "evidence": {
+                    "last_order_at": "2026-11-13",
+                    "days_since_order": 31,
+                    "orders": 11,
+                    "revenue": "146177.755",
+                    "currency": "KWD",
+                    "recency_band": {
+                        "score": 4,
+                        "from": "31",
+                        "to": "60",
+                        "unit": "days",
+                        "from_exclusive": false
+                    },
+                    "frequency_band": {
+                        "score": 5,
+                        "from": "8",
+                        "to": null,
+                        "unit": "orders",
+                        "from_exclusive": true
+                    },
+                    "monetary_band": {
+                        "score": 5,
+                        "from": "50000",
+                        "to": null,
+                        "unit": "KWD",
+                        "from_exclusive": true
+                    }
+                },
+                "revenue": "146177.755",
+                "currency": "KWD",
+                "orders": 11,
+                "days_since_order": 31
+            },
+            {
+                "id": "1:1037",
+                "name": "مريم السالم",
+                "segment": "champions",
+                "segment_label": "Champions",
+                "segment_label_ar": "الأفضل",
+                "rule": "R 4–5 and F 4–5 and M 4–5",
+                "rule_ar": "حداثة 4–5 وتكرار 4–5 وقيمة 4–5",
+                "scores": {
+                    "recency": 4,
+                    "frequency": 4,
+                    "monetary": 5
+                },
+                "evidence": {
+                    "last_order_at": "2026-10-17",
+                    "days_since_order": 58,
+                    "orders": 8,
+                    "revenue": "142052.555",
+                    "currency": "KWD",
+                    "recency_band": {
+                        "score": 4,
+                        "from": "31",
+                        "to": "60",
+                        "unit": "days",
+                        "from_exclusive": false
+                    },
+                    "frequency_band": {
+                        "score": 4,
+                        "from": "4",
+                        "to": "8",
+                        "unit": "orders",
+                        "from_exclusive": true
+                    },
+                    "monetary_band": {
+                        "score": 5,
+                        "from": "50000",
+                        "to": null,
+                        "unit": "KWD",
+                        "from_exclusive": true
+                    }
+                },
+                "revenue": "142052.555",
+                "currency": "KWD",
+                "orders": 8,
+                "days_since_order": 58
+            },
+            {
+                "id": "1:1007",
+                "name": "Gulfline Wellness",
+                "segment": "champions",
+                "segment_label": "Champions",
+                "segment_label_ar": "الأفضل",
+                "rule": "R 4–5 and F 4–5 and M 4–5",
+                "rule_ar": "حداثة 4–5 وتكرار 4–5 وقيمة 4–5",
+                "scores": {
+                    "recency": 5,
+                    "frequency": 5,
+                    "monetary": 5
+                },
+                "evidence": {
+                    "last_order_at": "2026-12-01",
+                    "days_since_order": 13,
+                    "orders": 10,
+                    "revenue": "138828.399",
+                    "currency": "KWD",
+                    "recency_band": {
+                        "score": 5,
+                        "from": "0",
+                        "to": "30",
+                        "unit": "days",
+                        "from_exclusive": false
+                    },
+                    "frequency_band": {
+                        "score": 5,
+                        "from": "8",
+                        "to": null,
+                        "unit": "orders",
+                        "from_exclusive": true
+                    },
+                    "monetary_band": {
+                        "score": 5,
+                        "from": "50000",
+                        "to": null,
+                        "unit": "KWD",
+                        "from_exclusive": true
+                    }
+                },
+                "revenue": "138828.399",
+                "currency": "KWD",
+                "orders": 10,
+                "days_since_order": 13
+            },
+            {
+                "id": "1:1000",
+                "name": "Orion Medical Centre",
+                "segment": "cannot_lose",
+                "segment_label": "Cannot lose",
+                "segment_label_ar": "لا يمكن خسارتهم",
+                "rule": "R 1–2 and F 4–5 and M 4–5",
+                "rule_ar": "حداثة 1–2 وتكرار 4–5 وقيمة 4–5",
+                "scores": {
+                    "recency": 2,
+                    "frequency": 4,
+                    "monetary": 5
+                },
+                "evidence": {
+                    "last_order_at": "2026-07-06",
+                    "days_since_order": 161,
+                    "orders": 8,
+                    "revenue": "136934.145",
+                    "currency": "KWD",
+                    "recency_band": {
+                        "score": 2,
+                        "from": "121",
+                        "to": "240",
+                        "unit": "days",
+                        "from_exclusive": false
+                    },
+                    "frequency_band": {
+                        "score": 4,
+                        "from": "4",
+                        "to": "8",
+                        "unit": "orders",
+                        "from_exclusive": true
+                    },
+                    "monetary_band": {
+                        "score": 5,
+                        "from": "50000",
+                        "to": null,
+                        "unit": "KWD",
+                        "from_exclusive": true
+                    }
+                },
+                "revenue": "136934.145",
+                "currency": "KWD",
+                "orders": 8,
+                "days_since_order": 161
+            },
+            {
+                "id": "1:1044",
+                "name": "Orion Pharmacy",
+                "segment": "champions",
+                "segment_label": "Champions",
+                "segment_label_ar": "الأفضل",
+                "rule": "R 4–5 and F 4–5 and M 4–5",
+                "rule_ar": "حداثة 4–5 وتكرار 4–5 وقيمة 4–5",
+                "scores": {
+                    "recency": 4,
+                    "frequency": 4,
+                    "monetary": 5
+                },
+                "evidence": {
+                    "last_order_at": "2026-11-05",
+                    "days_since_order": 39,
+                    "orders": 7,
+                    "revenue": "132857.247",
+                    "currency": "KWD",
+                    "recency_band": {
+                        "score": 4,
+                        "from": "31",
+                        "to": "60",
+                        "unit": "days",
+                        "from_exclusive": false
+                    },
+                    "frequency_band": {
+                        "score": 4,
+                        "from": "4",
+                        "to": "8",
+                        "unit": "orders",
+                        "from_exclusive": true
+                    },
+                    "monetary_band": {
+                        "score": 5,
+                        "from": "50000",
+                        "to": null,
+                        "unit": "KWD",
+                        "from_exclusive": true
+                    }
+                },
+                "revenue": "132857.247",
+                "currency": "KWD",
+                "orders": 7,
+                "days_since_order": 39
+            },
+            {
+                "id": "1:1006",
+                "name": "Khaleej Clinics Group",
+                "segment": "cannot_lose",
+                "segment_label": "Cannot lose",
+                "segment_label_ar": "لا يمكن خسارتهم",
+                "rule": "R 1–2 and F 4–5 and M 4–5",
+                "rule_ar": "حداثة 1–2 وتكرار 4–5 وقيمة 4–5",
+                "scores": {
+                    "recency": 2,
+                    "frequency": 4,
+                    "monetary": 5
+                },
+                "evidence": {
+                    "last_order_at": "2026-05-29",
+                    "days_since_order": 199,
+                    "orders": 7,
+                    "revenue": "122821.052",
+                    "currency": "KWD",
+                    "recency_band": {
+                        "score": 2,
+                        "from": "121",
+                        "to": "240",
+                        "unit": "days",
+                        "from_exclusive": false
+                    },
+                    "frequency_band": {
+                        "score": 4,
+                        "from": "4",
+                        "to": "8",
+                        "unit": "orders",
+                        "from_exclusive": true
+                    },
+                    "monetary_band": {
+                        "score": 5,
+                        "from": "50000",
+                        "to": null,
+                        "unit": "KWD",
+                        "from_exclusive": true
+                    }
+                },
+                "revenue": "122821.052",
+                "currency": "KWD",
+                "orders": 7,
+                "days_since_order": 199
+            },
+            {
+                "id": "1:1050",
+                "name": "لطيفة الشمري",
+                "segment": "loyal",
+                "segment_label": "Loyal",
+                "segment_label_ar": "الأوفياء",
+                "rule": "R 3–5 and F 3–5",
+                "rule_ar": "حداثة 3–5 وتكرار 3–5",
+                "scores": {
+                    "recency": 3,
+                    "frequency": 4,
+                    "monetary": 5
+                },
+                "evidence": {
+                    "last_order_at": "2026-08-18",
+                    "days_since_order": 118,
+                    "orders": 7,
+                    "revenue": "120168.784",
+                    "currency": "KWD",
+                    "recency_band": {
+                        "score": 3,
+                        "from": "61",
+                        "to": "120",
+                        "unit": "days",
+                        "from_exclusive": false
+                    },
+                    "frequency_band": {
+                        "score": 4,
+                        "from": "4",
+                        "to": "8",
+                        "unit": "orders",
+                        "from_exclusive": true
+                    },
+                    "monetary_band": {
+                        "score": 5,
+                        "from": "50000",
+                        "to": null,
+                        "unit": "KWD",
+                        "from_exclusive": true
+                    }
+                },
+                "revenue": "120168.784",
+                "currency": "KWD",
+                "orders": 7,
+                "days_since_order": 118
+            },
+            {
+                "id": "1:1049",
+                "name": "AlNahda Distribution",
+                "segment": "loyal",
+                "segment_label": "Loyal",
+                "segment_label_ar": "الأوفياء",
+                "rule": "R 3–5 and F 3–5",
+                "rule_ar": "حداثة 3–5 وتكرار 3–5",
+                "scores": {
+                    "recency": 3,
+                    "frequency": 4,
+                    "monetary": 5
+                },
+                "evidence": {
+                    "last_order_at": "2026-10-03",
+                    "days_since_order": 72,
+                    "orders": 6,
+                    "revenue": "119049.421",
+                    "currency": "KWD",
+                    "recency_band": {
+                        "score": 3,
+                        "from": "61",
+                        "to": "120",
+                        "unit": "days",
+                        "from_exclusive": false
+                    },
+                    "frequency_band": {
+                        "score": 4,
+                        "from": "4",
+                        "to": "8",
+                        "unit": "orders",
+                        "from_exclusive": true
+                    },
+                    "monetary_band": {
+                        "score": 5,
+                        "from": "50000",
+                        "to": null,
+                        "unit": "KWD",
+                        "from_exclusive": true
+                    }
+                },
+                "revenue": "119049.421",
+                "currency": "KWD",
+                "orders": 6,
+                "days_since_order": 72
+            },
+            {
+                "id": "1:1030",
+                "name": "Delta Care Pharmacy",
+                "segment": "champions",
+                "segment_label": "Champions",
+                "segment_label_ar": "الأفضل",
+                "rule": "R 4–5 and F 4–5 and M 4–5",
+                "rule_ar": "حداثة 4–5 وتكرار 4–5 وقيمة 4–5",
+                "scores": {
+                    "recency": 5,
+                    "frequency": 4,
+                    "monetary": 5
+                },
+                "evidence": {
+                    "last_order_at": "2026-12-11",
+                    "days_since_order": 3,
+                    "orders": 8,
+                    "revenue": "117503.811",
+                    "currency": "KWD",
+                    "recency_band": {
+                        "score": 5,
+                        "from": "0",
+                        "to": "30",
+                        "unit": "days",
+                        "from_exclusive": false
+                    },
+                    "frequency_band": {
+                        "score": 4,
+                        "from": "4",
+                        "to": "8",
+                        "unit": "orders",
+                        "from_exclusive": true
+                    },
+                    "monetary_band": {
+                        "score": 5,
+                        "from": "50000",
+                        "to": null,
+                        "unit": "KWD",
+                        "from_exclusive": true
+                    }
+                },
+                "revenue": "117503.811",
+                "currency": "KWD",
+                "orders": 8,
+                "days_since_order": 3
+            },
+            {
+                "id": "1:1032",
+                "name": "مريم العنزي",
+                "segment": "champions",
+                "segment_label": "Champions",
+                "segment_label_ar": "الأفضل",
+                "rule": "R 4–5 and F 4–5 and M 4–5",
+                "rule_ar": "حداثة 4–5 وتكرار 4–5 وقيمة 4–5",
+                "scores": {
+                    "recency": 5,
+                    "frequency": 4,
+                    "monetary": 5
+                },
+                "evidence": {
+                    "last_order_at": "2026-12-11",
+                    "days_since_order": 3,
+                    "orders": 8,
+                    "revenue": "115787.015",
+                    "currency": "KWD",
+                    "recency_band": {
+                        "score": 5,
+                        "from": "0",
+                        "to": "30",
+                        "unit": "days",
+                        "from_exclusive": false
+                    },
+                    "frequency_band": {
+                        "score": 4,
+                        "from": "4",
+                        "to": "8",
+                        "unit": "orders",
+                        "from_exclusive": true
+                    },
+                    "monetary_band": {
+                        "score": 5,
+                        "from": "50000",
+                        "to": null,
+                        "unit": "KWD",
+                        "from_exclusive": true
+                    }
+                },
+                "revenue": "115787.015",
+                "currency": "KWD",
+                "orders": 8,
+                "days_since_order": 3
+            },
+            {
+                "id": "1:1071",
+                "name": "يوسف الحربي",
+                "segment": "champions",
+                "segment_label": "Champions",
+                "segment_label_ar": "الأفضل",
+                "rule": "R 4–5 and F 4–5 and M 4–5",
+                "rule_ar": "حداثة 4–5 وتكرار 4–5 وقيمة 4–5",
+                "scores": {
+                    "recency": 5,
+                    "frequency": 4,
+                    "monetary": 5
+                },
+                "evidence": {
+                    "last_order_at": "2026-12-09",
+                    "days_since_order": 5,
+                    "orders": 6,
+                    "revenue": "114187.997",
+                    "currency": "KWD",
+                    "recency_band": {
+                        "score": 5,
+                        "from": "0",
+                        "to": "30",
+                        "unit": "days",
+                        "from_exclusive": false
+                    },
+                    "frequency_band": {
+                        "score": 4,
+                        "from": "4",
+                        "to": "8",
+                        "unit": "orders",
+                        "from_exclusive": true
+                    },
+                    "monetary_band": {
+                        "score": 5,
+                        "from": "50000",
+                        "to": null,
+                        "unit": "KWD",
+                        "from_exclusive": true
+                    }
+                },
+                "revenue": "114187.997",
+                "currency": "KWD",
+                "orders": 6,
+                "days_since_order": 5
+            },
+            {
+                "id": "1:1035",
+                "name": "Vitalis Hospital",
+                "segment": "champions",
+                "segment_label": "Champions",
+                "segment_label_ar": "الأفضل",
+                "rule": "R 4–5 and F 4–5 and M 4–5",
+                "rule_ar": "حداثة 4–5 وتكرار 4–5 وقيمة 4–5",
+                "scores": {
+                    "recency": 4,
+                    "frequency": 5,
+                    "monetary": 5
+                },
+                "evidence": {
+                    "last_order_at": "2026-11-07",
+                    "days_since_order": 37,
+                    "orders": 9,
+                    "revenue": "112453.968",
+                    "currency": "KWD",
+                    "recency_band": {
+                        "score": 4,
+                        "from": "31",
+                        "to": "60",
+                        "unit": "days",
+                        "from_exclusive": false
+                    },
+                    "frequency_band": {
+                        "score": 5,
+                        "from": "8",
+                        "to": null,
+                        "unit": "orders",
+                        "from_exclusive": true
+                    },
+                    "monetary_band": {
+                        "score": 5,
+                        "from": "50000",
+                        "to": null,
+                        "unit": "KWD",
+                        "from_exclusive": true
+                    }
+                },
+                "revenue": "112453.968",
+                "currency": "KWD",
+                "orders": 9,
+                "days_since_order": 37
+            },
+            {
+                "id": "1:1098",
+                "name": "سلطان الرشيد",
+                "segment": "champions",
+                "segment_label": "Champions",
+                "segment_label_ar": "الأفضل",
+                "rule": "R 4–5 and F 4–5 and M 4–5",
+                "rule_ar": "حداثة 4–5 وتكرار 4–5 وقيمة 4–5",
+                "scores": {
+                    "recency": 4,
+                    "frequency": 4,
+                    "monetary": 5
+                },
+                "evidence": {
+                    "last_order_at": "2026-10-15",
+                    "days_since_order": 60,
+                    "orders": 5,
+                    "revenue": "112328.879",
+                    "currency": "KWD",
+                    "recency_band": {
+                        "score": 4,
+                        "from": "31",
+                        "to": "60",
+                        "unit": "days",
+                        "from_exclusive": false
+                    },
+                    "frequency_band": {
+                        "score": 4,
+                        "from": "4",
+                        "to": "8",
+                        "unit": "orders",
+                        "from_exclusive": true
+                    },
+                    "monetary_band": {
+                        "score": 5,
+                        "from": "50000",
+                        "to": null,
+                        "unit": "KWD",
+                        "from_exclusive": true
+                    }
+                },
+                "revenue": "112328.879",
+                "currency": "KWD",
+                "orders": 5,
+                "days_since_order": 60
+            },
+            {
+                "id": "1:1026",
+                "name": "AlNahda Polyclinic",
+                "segment": "loyal",
+                "segment_label": "Loyal",
+                "segment_label_ar": "الأوفياء",
+                "rule": "R 3–5 and F 3–5",
+                "rule_ar": "حداثة 3–5 وتكرار 3–5",
+                "scores": {
+                    "recency": 5,
+                    "frequency": 3,
+                    "monetary": 5
+                },
+                "evidence": {
+                    "last_order_at": "2026-12-08",
+                    "days_since_order": 6,
+                    "orders": 4,
+                    "revenue": "109520.891",
+                    "currency": "KWD",
+                    "recency_band": {
+                        "score": 5,
+                        "from": "0",
+                        "to": "30",
+                        "unit": "days",
+                        "from_exclusive": false
+                    },
+                    "frequency_band": {
+                        "score": 3,
+                        "from": "2",
+                        "to": "4",
+                        "unit": "orders",
+                        "from_exclusive": true
+                    },
+                    "monetary_band": {
+                        "score": 5,
+                        "from": "50000",
+                        "to": null,
+                        "unit": "KWD",
+                        "from_exclusive": true
+                    }
+                },
+                "revenue": "109520.891",
+                "currency": "KWD",
+                "orders": 4,
+                "days_since_order": 6
+            },
+            {
+                "id": "1:1078",
+                "name": "AlNahda Trading Co.",
+                "segment": "champions",
+                "segment_label": "Champions",
+                "segment_label_ar": "الأفضل",
+                "rule": "R 4–5 and F 4–5 and M 4–5",
+                "rule_ar": "حداثة 4–5 وتكرار 4–5 وقيمة 4–5",
+                "scores": {
+                    "recency": 5,
+                    "frequency": 4,
+                    "monetary": 5
+                },
+                "evidence": {
+                    "last_order_at": "2026-11-25",
+                    "days_since_order": 19,
+                    "orders": 7,
+                    "revenue": "106988.274",
+                    "currency": "KWD",
+                    "recency_band": {
+                        "score": 5,
+                        "from": "0",
+                        "to": "30",
+                        "unit": "days",
+                        "from_exclusive": false
+                    },
+                    "frequency_band": {
+                        "score": 4,
+                        "from": "4",
+                        "to": "8",
+                        "unit": "orders",
+                        "from_exclusive": true
+                    },
+                    "monetary_band": {
+                        "score": 5,
+                        "from": "50000",
+                        "to": null,
+                        "unit": "KWD",
+                        "from_exclusive": true
+                    }
+                },
+                "revenue": "106988.274",
+                "currency": "KWD",
+                "orders": 7,
+                "days_since_order": 19
+            },
+            {
+                "id": "1:1073",
+                "name": "Khaleej Trading Co.",
+                "segment": "champions",
+                "segment_label": "Champions",
+                "segment_label_ar": "الأفضل",
+                "rule": "R 4–5 and F 4–5 and M 4–5",
+                "rule_ar": "حداثة 4–5 وتكرار 4–5 وقيمة 4–5",
+                "scores": {
+                    "recency": 5,
+                    "frequency": 4,
+                    "monetary": 5
+                },
+                "evidence": {
+                    "last_order_at": "2026-12-07",
+                    "days_since_order": 7,
+                    "orders": 7,
+                    "revenue": "106202.176",
+                    "currency": "KWD",
+                    "recency_band": {
+                        "score": 5,
+                        "from": "0",
+                        "to": "30",
+                        "unit": "days",
+                        "from_exclusive": false
+                    },
+                    "frequency_band": {
+                        "score": 4,
+                        "from": "4",
+                        "to": "8",
+                        "unit": "orders",
+                        "from_exclusive": true
+                    },
+                    "monetary_band": {
+                        "score": 5,
+                        "from": "50000",
+                        "to": null,
+                        "unit": "KWD",
+                        "from_exclusive": true
+                    }
+                },
+                "revenue": "106202.176",
+                "currency": "KWD",
+                "orders": 7,
+                "days_since_order": 7
+            },
+            {
+                "id": "1:1033",
+                "name": "بدر الصباح",
+                "segment": "champions",
+                "segment_label": "Champions",
+                "segment_label_ar": "الأفضل",
+                "rule": "R 4–5 and F 4–5 and M 4–5",
+                "rule_ar": "حداثة 4–5 وتكرار 4–5 وقيمة 4–5",
+                "scores": {
+                    "recency": 5,
+                    "frequency": 4,
+                    "monetary": 5
+                },
+                "evidence": {
+                    "last_order_at": "2026-12-01",
+                    "days_since_order": 13,
+                    "orders": 8,
+                    "revenue": "103703.832",
+                    "currency": "KWD",
+                    "recency_band": {
+                        "score": 5,
+                        "from": "0",
+                        "to": "30",
+                        "unit": "days",
+                        "from_exclusive": false
+                    },
+                    "frequency_band": {
+                        "score": 4,
+                        "from": "4",
+                        "to": "8",
+                        "unit": "orders",
+                        "from_exclusive": true
+                    },
+                    "monetary_band": {
+                        "score": 5,
+                        "from": "50000",
+                        "to": null,
+                        "unit": "KWD",
+                        "from_exclusive": true
+                    }
+                },
+                "revenue": "103703.832",
+                "currency": "KWD",
+                "orders": 8,
+                "days_since_order": 13
+            },
+            {
+                "id": "1:1008",
+                "name": "سلطان الرشيد",
+                "segment": "champions",
+                "segment_label": "Champions",
+                "segment_label_ar": "الأفضل",
+                "rule": "R 4–5 and F 4–5 and M 4–5",
+                "rule_ar": "حداثة 4–5 وتكرار 4–5 وقيمة 4–5",
+                "scores": {
+                    "recency": 5,
+                    "frequency": 5,
+                    "monetary": 5
+                },
+                "evidence": {
+                    "last_order_at": "2026-12-08",
+                    "days_since_order": 6,
+                    "orders": 10,
+                    "revenue": "103501.392",
+                    "currency": "KWD",
+                    "recency_band": {
+                        "score": 5,
+                        "from": "0",
+                        "to": "30",
+                        "unit": "days",
+                        "from_exclusive": false
+                    },
+                    "frequency_band": {
+                        "score": 5,
+                        "from": "8",
+                        "to": null,
+                        "unit": "orders",
+                        "from_exclusive": true
+                    },
+                    "monetary_band": {
+                        "score": 5,
+                        "from": "50000",
+                        "to": null,
+                        "unit": "KWD",
+                        "from_exclusive": true
+                    }
+                },
+                "revenue": "103501.392",
+                "currency": "KWD",
+                "orders": 10,
+                "days_since_order": 6
+            },
+            {
+                "id": "1:1042",
+                "name": "سارة الشمري",
+                "segment": "champions",
+                "segment_label": "Champions",
+                "segment_label_ar": "الأفضل",
+                "rule": "R 4–5 and F 4–5 and M 4–5",
+                "rule_ar": "حداثة 4–5 وتكرار 4–5 وقيمة 4–5",
+                "scores": {
+                    "recency": 4,
+                    "frequency": 4,
+                    "monetary": 5
+                },
+                "evidence": {
+                    "last_order_at": "2026-10-26",
+                    "days_since_order": 49,
+                    "orders": 6,
+                    "revenue": "100534.575",
+                    "currency": "KWD",
+                    "recency_band": {
+                        "score": 4,
+                        "from": "31",
+                        "to": "60",
+                        "unit": "days",
+                        "from_exclusive": false
+                    },
+                    "frequency_band": {
+                        "score": 4,
+                        "from": "4",
+                        "to": "8",
+                        "unit": "orders",
+                        "from_exclusive": true
+                    },
+                    "monetary_band": {
+                        "score": 5,
+                        "from": "50000",
+                        "to": null,
+                        "unit": "KWD",
+                        "from_exclusive": true
+                    }
+                },
+                "revenue": "100534.575",
+                "currency": "KWD",
+                "orders": 6,
+                "days_since_order": 49
+            },
+            {
+                "id": "1:1038",
+                "name": "Medora Trading Co.",
+                "segment": "champions",
+                "segment_label": "Champions",
+                "segment_label_ar": "الأفضل",
+                "rule": "R 4–5 and F 4–5 and M 4–5",
+                "rule_ar": "حداثة 4–5 وتكرار 4–5 وقيمة 4–5",
+                "scores": {
+                    "recency": 5,
+                    "frequency": 4,
+                    "monetary": 5
+                },
+                "evidence": {
+                    "last_order_at": "2026-11-17",
+                    "days_since_order": 27,
+                    "orders": 8,
+                    "revenue": "100092.790",
+                    "currency": "KWD",
+                    "recency_band": {
+                        "score": 5,
+                        "from": "0",
+                        "to": "30",
+                        "unit": "days",
+                        "from_exclusive": false
+                    },
+                    "frequency_band": {
+                        "score": 4,
+                        "from": "4",
+                        "to": "8",
+                        "unit": "orders",
+                        "from_exclusive": true
+                    },
+                    "monetary_band": {
+                        "score": 5,
+                        "from": "50000",
+                        "to": null,
+                        "unit": "KWD",
+                        "from_exclusive": true
+                    }
+                },
+                "revenue": "100092.790",
+                "currency": "KWD",
+                "orders": 8,
+                "days_since_order": 27
+            },
+            {
+                "id": "1:1010",
+                "name": "Vitalis Clinics Group",
+                "segment": "champions",
+                "segment_label": "Champions",
+                "segment_label_ar": "الأفضل",
+                "rule": "R 4–5 and F 4–5 and M 4–5",
+                "rule_ar": "حداثة 4–5 وتكرار 4–5 وقيمة 4–5",
+                "scores": {
+                    "recency": 5,
+                    "frequency": 4,
+                    "monetary": 5
+                },
+                "evidence": {
+                    "last_order_at": "2026-11-18",
+                    "days_since_order": 26,
+                    "orders": 8,
+                    "revenue": "99149.083",
+                    "currency": "KWD",
+                    "recency_band": {
+                        "score": 5,
+                        "from": "0",
+                        "to": "30",
+                        "unit": "days",
+                        "from_exclusive": false
+                    },
+                    "frequency_band": {
+                        "score": 4,
+                        "from": "4",
+                        "to": "8",
+                        "unit": "orders",
+                        "from_exclusive": true
+                    },
+                    "monetary_band": {
+                        "score": 5,
+                        "from": "50000",
+                        "to": null,
+                        "unit": "KWD",
+                        "from_exclusive": true
+                    }
+                },
+                "revenue": "99149.083",
+                "currency": "KWD",
+                "orders": 8,
+                "days_since_order": 26
+            },
+            {
+                "id": "1:1103",
+                "name": "Medora Wellness",
+                "segment": "champions",
+                "segment_label": "Champions",
+                "segment_label_ar": "الأفضل",
+                "rule": "R 4–5 and F 4–5 and M 4–5",
+                "rule_ar": "حداثة 4–5 وتكرار 4–5 وقيمة 4–5",
+                "scores": {
+                    "recency": 5,
+                    "frequency": 4,
+                    "monetary": 5
+                },
+                "evidence": {
+                    "last_order_at": "2026-12-07",
+                    "days_since_order": 7,
+                    "orders": 7,
+                    "revenue": "97903.383",
+                    "currency": "KWD",
+                    "recency_band": {
+                        "score": 5,
+                        "from": "0",
+                        "to": "30",
+                        "unit": "days",
+                        "from_exclusive": false
+                    },
+                    "frequency_band": {
+                        "score": 4,
+                        "from": "4",
+                        "to": "8",
+                        "unit": "orders",
+                        "from_exclusive": true
+                    },
+                    "monetary_band": {
+                        "score": 5,
+                        "from": "50000",
+                        "to": null,
+                        "unit": "KWD",
+                        "from_exclusive": true
+                    }
+                },
+                "revenue": "97903.383",
+                "currency": "KWD",
+                "orders": 7,
+                "days_since_order": 7
+            },
+            {
+                "id": "1:1031",
+                "name": "Orion Pharmacy",
+                "segment": "champions",
+                "segment_label": "Champions",
+                "segment_label_ar": "الأفضل",
+                "rule": "R 4–5 and F 4–5 and M 4–5",
+                "rule_ar": "حداثة 4–5 وتكرار 4–5 وقيمة 4–5",
+                "scores": {
+                    "recency": 5,
+                    "frequency": 4,
+                    "monetary": 5
+                },
+                "evidence": {
+                    "last_order_at": "2026-11-24",
+                    "days_since_order": 20,
+                    "orders": 7,
+                    "revenue": "97627.113",
+                    "currency": "KWD",
+                    "recency_band": {
+                        "score": 5,
+                        "from": "0",
+                        "to": "30",
+                        "unit": "days",
+                        "from_exclusive": false
+                    },
+                    "frequency_band": {
+                        "score": 4,
+                        "from": "4",
+                        "to": "8",
+                        "unit": "orders",
+                        "from_exclusive": true
+                    },
+                    "monetary_band": {
+                        "score": 5,
+                        "from": "50000",
+                        "to": null,
+                        "unit": "KWD",
+                        "from_exclusive": true
+                    }
+                },
+                "revenue": "97627.113",
+                "currency": "KWD",
+                "orders": 7,
+                "days_since_order": 20
+            },
+            {
+                "id": "1:1053",
+                "name": "Crescent Wellness",
+                "segment": "champions",
+                "segment_label": "Champions",
+                "segment_label_ar": "الأفضل",
+                "rule": "R 4–5 and F 4–5 and M 4–5",
+                "rule_ar": "حداثة 4–5 وتكرار 4–5 وقيمة 4–5",
+                "scores": {
+                    "recency": 5,
+                    "frequency": 4,
+                    "monetary": 5
+                },
+                "evidence": {
+                    "last_order_at": "2026-11-28",
+                    "days_since_order": 16,
+                    "orders": 6,
+                    "revenue": "89997.848",
+                    "currency": "KWD",
+                    "recency_band": {
+                        "score": 5,
+                        "from": "0",
+                        "to": "30",
+                        "unit": "days",
+                        "from_exclusive": false
+                    },
+                    "frequency_band": {
+                        "score": 4,
+                        "from": "4",
+                        "to": "8",
+                        "unit": "orders",
+                        "from_exclusive": true
+                    },
+                    "monetary_band": {
+                        "score": 5,
+                        "from": "50000",
+                        "to": null,
+                        "unit": "KWD",
+                        "from_exclusive": true
+                    }
+                },
+                "revenue": "89997.848",
+                "currency": "KWD",
+                "orders": 6,
+                "days_since_order": 16
+            },
+            {
+                "id": "1:1013",
+                "name": "مريم القحطاني",
+                "segment": "champions",
+                "segment_label": "Champions",
+                "segment_label_ar": "الأفضل",
+                "rule": "R 4–5 and F 4–5 and M 4–5",
+                "rule_ar": "حداثة 4–5 وتكرار 4–5 وقيمة 4–5",
+                "scores": {
+                    "recency": 4,
+                    "frequency": 4,
+                    "monetary": 5
+                },
+                "evidence": {
+                    "last_order_at": "2026-11-01",
+                    "days_since_order": 43,
+                    "orders": 5,
+                    "revenue": "88615.642",
+                    "currency": "KWD",
+                    "recency_band": {
+                        "score": 4,
+                        "from": "31",
+                        "to": "60",
+                        "unit": "days",
+                        "from_exclusive": false
+                    },
+                    "frequency_band": {
+                        "score": 4,
+                        "from": "4",
+                        "to": "8",
+                        "unit": "orders",
+                        "from_exclusive": true
+                    },
+                    "monetary_band": {
+                        "score": 5,
+                        "from": "50000",
+                        "to": null,
+                        "unit": "KWD",
+                        "from_exclusive": true
+                    }
+                },
+                "revenue": "88615.642",
+                "currency": "KWD",
+                "orders": 5,
+                "days_since_order": 43
+            },
+            {
+                "id": "1:1009",
+                "name": "Zenith Hospital",
+                "segment": "champions",
+                "segment_label": "Champions",
+                "segment_label_ar": "الأفضل",
+                "rule": "R 4–5 and F 4–5 and M 4–5",
+                "rule_ar": "حداثة 4–5 وتكرار 4–5 وقيمة 4–5",
+                "scores": {
+                    "recency": 5,
+                    "frequency": 4,
+                    "monetary": 5
+                },
+                "evidence": {
+                    "last_order_at": "2026-11-22",
+                    "days_since_order": 22,
+                    "orders": 5,
+                    "revenue": "86924.783",
+                    "currency": "KWD",
+                    "recency_band": {
+                        "score": 5,
+                        "from": "0",
+                        "to": "30",
+                        "unit": "days",
+                        "from_exclusive": false
+                    },
+                    "frequency_band": {
+                        "score": 4,
+                        "from": "4",
+                        "to": "8",
+                        "unit": "orders",
+                        "from_exclusive": true
+                    },
+                    "monetary_band": {
+                        "score": 5,
+                        "from": "50000",
+                        "to": null,
+                        "unit": "KWD",
+                        "from_exclusive": true
+                    }
+                },
+                "revenue": "86924.783",
+                "currency": "KWD",
+                "orders": 5,
+                "days_since_order": 22
+            },
+            {
+                "id": "1:1016",
+                "name": "فهد الشمري",
+                "segment": "champions",
+                "segment_label": "Champions",
+                "segment_label_ar": "الأفضل",
+                "rule": "R 4–5 and F 4–5 and M 4–5",
+                "rule_ar": "حداثة 4–5 وتكرار 4–5 وقيمة 4–5",
+                "scores": {
+                    "recency": 5,
+                    "frequency": 4,
+                    "monetary": 5
+                },
+                "evidence": {
+                    "last_order_at": "2026-12-06",
+                    "days_since_order": 8,
+                    "orders": 8,
+                    "revenue": "85905.002",
+                    "currency": "KWD",
+                    "recency_band": {
+                        "score": 5,
+                        "from": "0",
+                        "to": "30",
+                        "unit": "days",
+                        "from_exclusive": false
+                    },
+                    "frequency_band": {
+                        "score": 4,
+                        "from": "4",
+                        "to": "8",
+                        "unit": "orders",
+                        "from_exclusive": true
+                    },
+                    "monetary_band": {
+                        "score": 5,
+                        "from": "50000",
+                        "to": null,
+                        "unit": "KWD",
+                        "from_exclusive": true
+                    }
+                },
+                "revenue": "85905.002",
+                "currency": "KWD",
+                "orders": 8,
+                "days_since_order": 8
+            },
+            {
+                "id": "1:1094",
+                "name": "Gulfline Distribution",
+                "segment": "loyal",
+                "segment_label": "Loyal",
+                "segment_label_ar": "الأوفياء",
+                "rule": "R 3–5 and F 3–5",
+                "rule_ar": "حداثة 3–5 وتكرار 3–5",
+                "scores": {
+                    "recency": 4,
+                    "frequency": 3,
+                    "monetary": 5
+                },
+                "evidence": {
+                    "last_order_at": "2026-10-25",
+                    "days_since_order": 50,
+                    "orders": 4,
+                    "revenue": "84998.905",
+                    "currency": "KWD",
+                    "recency_band": {
+                        "score": 4,
+                        "from": "31",
+                        "to": "60",
+                        "unit": "days",
+                        "from_exclusive": false
+                    },
+                    "frequency_band": {
+                        "score": 3,
+                        "from": "2",
+                        "to": "4",
+                        "unit": "orders",
+                        "from_exclusive": true
+                    },
+                    "monetary_band": {
+                        "score": 5,
+                        "from": "50000",
+                        "to": null,
+                        "unit": "KWD",
+                        "from_exclusive": true
+                    }
+                },
+                "revenue": "84998.905",
+                "currency": "KWD",
+                "orders": 4,
+                "days_since_order": 50
+            },
+            {
+                "id": "1:1102",
+                "name": "فاطمة الصباح",
+                "segment": "loyal",
+                "segment_label": "Loyal",
+                "segment_label_ar": "الأوفياء",
+                "rule": "R 3–5 and F 3–5",
+                "rule_ar": "حداثة 3–5 وتكرار 3–5",
+                "scores": {
+                    "recency": 5,
+                    "frequency": 3,
+                    "monetary": 5
+                },
+                "evidence": {
+                    "last_order_at": "2026-11-28",
+                    "days_since_order": 16,
+                    "orders": 4,
+                    "revenue": "84752.376",
+                    "currency": "KWD",
+                    "recency_band": {
+                        "score": 5,
+                        "from": "0",
+                        "to": "30",
+                        "unit": "days",
+                        "from_exclusive": false
+                    },
+                    "frequency_band": {
+                        "score": 3,
+                        "from": "2",
+                        "to": "4",
+                        "unit": "orders",
+                        "from_exclusive": true
+                    },
+                    "monetary_band": {
+                        "score": 5,
+                        "from": "50000",
+                        "to": null,
+                        "unit": "KWD",
+                        "from_exclusive": true
+                    }
+                },
+                "revenue": "84752.376",
+                "currency": "KWD",
+                "orders": 4,
+                "days_since_order": 16
+            },
+            {
+                "id": "1:1025",
+                "name": "يوسف الرشيد",
+                "segment": "champions",
+                "segment_label": "Champions",
+                "segment_label_ar": "الأفضل",
+                "rule": "R 4–5 and F 4–5 and M 4–5",
+                "rule_ar": "حداثة 4–5 وتكرار 4–5 وقيمة 4–5",
+                "scores": {
+                    "recency": 5,
+                    "frequency": 5,
+                    "monetary": 5
+                },
+                "evidence": {
+                    "last_order_at": "2026-11-30",
+                    "days_since_order": 14,
+                    "orders": 9,
+                    "revenue": "84104.656",
+                    "currency": "KWD",
+                    "recency_band": {
+                        "score": 5,
+                        "from": "0",
+                        "to": "30",
+                        "unit": "days",
+                        "from_exclusive": false
+                    },
+                    "frequency_band": {
+                        "score": 5,
+                        "from": "8",
+                        "to": null,
+                        "unit": "orders",
+                        "from_exclusive": true
+                    },
+                    "monetary_band": {
+                        "score": 5,
+                        "from": "50000",
+                        "to": null,
+                        "unit": "KWD",
+                        "from_exclusive": true
+                    }
+                },
+                "revenue": "84104.656",
+                "currency": "KWD",
+                "orders": 9,
+                "days_since_order": 14
+            },
+            {
+                "id": "1:1108",
+                "name": "طارق الحربي",
+                "segment": "cannot_lose",
+                "segment_label": "Cannot lose",
+                "segment_label_ar": "لا يمكن خسارتهم",
+                "rule": "R 1–2 and F 4–5 and M 4–5",
+                "rule_ar": "حداثة 1–2 وتكرار 4–5 وقيمة 4–5",
+                "scores": {
+                    "recency": 2,
+                    "frequency": 4,
+                    "monetary": 5
+                },
+                "evidence": {
+                    "last_order_at": "2026-07-06",
+                    "days_since_order": 161,
+                    "orders": 5,
+                    "revenue": "76564.073",
+                    "currency": "KWD",
+                    "recency_band": {
+                        "score": 2,
+                        "from": "121",
+                        "to": "240",
+                        "unit": "days",
+                        "from_exclusive": false
+                    },
+                    "frequency_band": {
+                        "score": 4,
+                        "from": "4",
+                        "to": "8",
+                        "unit": "orders",
+                        "from_exclusive": true
+                    },
+                    "monetary_band": {
+                        "score": 5,
+                        "from": "50000",
+                        "to": null,
+                        "unit": "KWD",
+                        "from_exclusive": true
+                    }
+                },
+                "revenue": "76564.073",
+                "currency": "KWD",
+                "orders": 5,
+                "days_since_order": 161
+            },
+            {
+                "id": "1:1022",
+                "name": "Medora Trading Co.",
+                "segment": "champions",
+                "segment_label": "Champions",
+                "segment_label_ar": "الأفضل",
+                "rule": "R 4–5 and F 4–5 and M 4–5",
+                "rule_ar": "حداثة 4–5 وتكرار 4–5 وقيمة 4–5",
+                "scores": {
+                    "recency": 5,
+                    "frequency": 4,
+                    "monetary": 5
+                },
+                "evidence": {
+                    "last_order_at": "2026-11-26",
+                    "days_since_order": 18,
+                    "orders": 5,
+                    "revenue": "76127.104",
+                    "currency": "KWD",
+                    "recency_band": {
+                        "score": 5,
+                        "from": "0",
+                        "to": "30",
+                        "unit": "days",
+                        "from_exclusive": false
+                    },
+                    "frequency_band": {
+                        "score": 4,
+                        "from": "4",
+                        "to": "8",
+                        "unit": "orders",
+                        "from_exclusive": true
+                    },
+                    "monetary_band": {
+                        "score": 5,
+                        "from": "50000",
+                        "to": null,
+                        "unit": "KWD",
+                        "from_exclusive": true
+                    }
+                },
+                "revenue": "76127.104",
+                "currency": "KWD",
+                "orders": 5,
+                "days_since_order": 18
+            },
+            {
+                "id": "1:1067",
+                "name": "Crescent Pharmacy",
+                "segment": "loyal",
+                "segment_label": "Loyal",
+                "segment_label_ar": "الأوفياء",
+                "rule": "R 3–5 and F 3–5",
+                "rule_ar": "حداثة 3–5 وتكرار 3–5",
+                "scores": {
+                    "recency": 4,
+                    "frequency": 3,
+                    "monetary": 5
+                },
+                "evidence": {
+                    "last_order_at": "2026-10-27",
+                    "days_since_order": 48,
+                    "orders": 4,
+                    "revenue": "76053.030",
+                    "currency": "KWD",
+                    "recency_band": {
+                        "score": 4,
+                        "from": "31",
+                        "to": "60",
+                        "unit": "days",
+                        "from_exclusive": false
+                    },
+                    "frequency_band": {
+                        "score": 3,
+                        "from": "2",
+                        "to": "4",
+                        "unit": "orders",
+                        "from_exclusive": true
+                    },
+                    "monetary_band": {
+                        "score": 5,
+                        "from": "50000",
+                        "to": null,
+                        "unit": "KWD",
+                        "from_exclusive": true
+                    }
+                },
+                "revenue": "76053.030",
+                "currency": "KWD",
+                "orders": 4,
+                "days_since_order": 48
+            },
+            {
+                "id": "1:1084",
+                "name": "سارة الحربي",
+                "segment": "champions",
+                "segment_label": "Champions",
+                "segment_label_ar": "الأفضل",
+                "rule": "R 4–5 and F 4–5 and M 4–5",
+                "rule_ar": "حداثة 4–5 وتكرار 4–5 وقيمة 4–5",
+                "scores": {
+                    "recency": 5,
+                    "frequency": 4,
+                    "monetary": 5
+                },
+                "evidence": {
+                    "last_order_at": "2026-12-04",
+                    "days_since_order": 10,
+                    "orders": 6,
+                    "revenue": "74469.571",
+                    "currency": "KWD",
+                    "recency_band": {
+                        "score": 5,
+                        "from": "0",
+                        "to": "30",
+                        "unit": "days",
+                        "from_exclusive": false
+                    },
+                    "frequency_band": {
+                        "score": 4,
+                        "from": "4",
+                        "to": "8",
+                        "unit": "orders",
+                        "from_exclusive": true
+                    },
+                    "monetary_band": {
+                        "score": 5,
+                        "from": "50000",
+                        "to": null,
+                        "unit": "KWD",
+                        "from_exclusive": true
+                    }
+                },
+                "revenue": "74469.571",
+                "currency": "KWD",
+                "orders": 6,
+                "days_since_order": 10
+            },
+            {
+                "id": "1:1088",
+                "name": "بدر الرشيد",
+                "segment": "at_risk",
+                "segment_label": "At risk",
+                "segment_label_ar": "معرَّضون للفقدان",
+                "rule": "R 1–2 and F 3–5",
+                "rule_ar": "حداثة 1–2 وتكرار 3–5",
+                "scores": {
+                    "recency": 2,
+                    "frequency": 3,
+                    "monetary": 5
+                },
+                "evidence": {
+                    "last_order_at": "2026-07-30",
+                    "days_since_order": 137,
+                    "orders": 4,
+                    "revenue": "74114.726",
+                    "currency": "KWD",
+                    "recency_band": {
+                        "score": 2,
+                        "from": "121",
+                        "to": "240",
+                        "unit": "days",
+                        "from_exclusive": false
+                    },
+                    "frequency_band": {
+                        "score": 3,
+                        "from": "2",
+                        "to": "4",
+                        "unit": "orders",
+                        "from_exclusive": true
+                    },
+                    "monetary_band": {
+                        "score": 5,
+                        "from": "50000",
+                        "to": null,
+                        "unit": "KWD",
+                        "from_exclusive": true
+                    }
+                },
+                "revenue": "74114.726",
+                "currency": "KWD",
+                "orders": 4,
+                "days_since_order": 137
+            },
+            {
+                "id": "1:1076",
+                "name": "Khaleej Polyclinic",
+                "segment": "champions",
+                "segment_label": "Champions",
+                "segment_label_ar": "الأفضل",
+                "rule": "R 4–5 and F 4–5 and M 4–5",
+                "rule_ar": "حداثة 4–5 وتكرار 4–5 وقيمة 4–5",
+                "scores": {
+                    "recency": 5,
+                    "frequency": 4,
+                    "monetary": 5
+                },
+                "evidence": {
+                    "last_order_at": "2026-12-14",
+                    "days_since_order": 0,
+                    "orders": 7,
+                    "revenue": "74084.494",
+                    "currency": "KWD",
+                    "recency_band": {
+                        "score": 5,
+                        "from": "0",
+                        "to": "30",
+                        "unit": "days",
+                        "from_exclusive": false
+                    },
+                    "frequency_band": {
+                        "score": 4,
+                        "from": "4",
+                        "to": "8",
+                        "unit": "orders",
+                        "from_exclusive": true
+                    },
+                    "monetary_band": {
+                        "score": 5,
+                        "from": "50000",
+                        "to": null,
+                        "unit": "KWD",
+                        "from_exclusive": true
+                    }
+                },
+                "revenue": "74084.494",
+                "currency": "KWD",
+                "orders": 7,
+                "days_since_order": 0
+            },
+            {
+                "id": "1:1020",
+                "name": "Medora Polyclinic",
+                "segment": "champions",
+                "segment_label": "Champions",
+                "segment_label_ar": "الأفضل",
+                "rule": "R 4–5 and F 4–5 and M 4–5",
+                "rule_ar": "حداثة 4–5 وتكرار 4–5 وقيمة 4–5",
+                "scores": {
+                    "recency": 5,
+                    "frequency": 4,
+                    "monetary": 5
+                },
+                "evidence": {
+                    "last_order_at": "2026-12-10",
+                    "days_since_order": 4,
+                    "orders": 6,
+                    "revenue": "72362.961",
+                    "currency": "KWD",
+                    "recency_band": {
+                        "score": 5,
+                        "from": "0",
+                        "to": "30",
+                        "unit": "days",
+                        "from_exclusive": false
+                    },
+                    "frequency_band": {
+                        "score": 4,
+                        "from": "4",
+                        "to": "8",
+                        "unit": "orders",
+                        "from_exclusive": true
+                    },
+                    "monetary_band": {
+                        "score": 5,
+                        "from": "50000",
+                        "to": null,
+                        "unit": "KWD",
+                        "from_exclusive": true
+                    }
+                },
+                "revenue": "72362.961",
+                "currency": "KWD",
+                "orders": 6,
+                "days_since_order": 4
+            },
+            {
+                "id": "1:1089",
+                "name": "Medora Distribution",
+                "segment": "loyal",
+                "segment_label": "Loyal",
+                "segment_label_ar": "الأوفياء",
+                "rule": "R 3–5 and F 3–5",
+                "rule_ar": "حداثة 3–5 وتكرار 3–5",
+                "scores": {
+                    "recency": 3,
+                    "frequency": 4,
+                    "monetary": 5
+                },
+                "evidence": {
+                    "last_order_at": "2026-09-20",
+                    "days_since_order": 85,
+                    "orders": 7,
+                    "revenue": "70839.429",
+                    "currency": "KWD",
+                    "recency_band": {
+                        "score": 3,
+                        "from": "61",
+                        "to": "120",
+                        "unit": "days",
+                        "from_exclusive": false
+                    },
+                    "frequency_band": {
+                        "score": 4,
+                        "from": "4",
+                        "to": "8",
+                        "unit": "orders",
+                        "from_exclusive": true
+                    },
+                    "monetary_band": {
+                        "score": 5,
+                        "from": "50000",
+                        "to": null,
+                        "unit": "KWD",
+                        "from_exclusive": true
+                    }
+                },
+                "revenue": "70839.429",
+                "currency": "KWD",
+                "orders": 7,
+                "days_since_order": 85
+            },
+            {
+                "id": "1:1002",
+                "name": "NordMed Trading Co.",
+                "segment": "champions",
+                "segment_label": "Champions",
+                "segment_label_ar": "الأفضل",
+                "rule": "R 4–5 and F 4–5 and M 4–5",
+                "rule_ar": "حداثة 4–5 وتكرار 4–5 وقيمة 4–5",
+                "scores": {
+                    "recency": 5,
+                    "frequency": 4,
+                    "monetary": 5
+                },
+                "evidence": {
+                    "last_order_at": "2026-11-16",
+                    "days_since_order": 28,
+                    "orders": 6,
+                    "revenue": "70595.567",
+                    "currency": "KWD",
+                    "recency_band": {
+                        "score": 5,
+                        "from": "0",
+                        "to": "30",
+                        "unit": "days",
+                        "from_exclusive": false
+                    },
+                    "frequency_band": {
+                        "score": 4,
+                        "from": "4",
+                        "to": "8",
+                        "unit": "orders",
+                        "from_exclusive": true
+                    },
+                    "monetary_band": {
+                        "score": 5,
+                        "from": "50000",
+                        "to": null,
+                        "unit": "KWD",
+                        "from_exclusive": true
+                    }
+                },
+                "revenue": "70595.567",
+                "currency": "KWD",
+                "orders": 6,
+                "days_since_order": 28
+            },
+            {
+                "id": "1:1047",
+                "name": "Pearl Bay Trading Co.",
+                "segment": "loyal",
+                "segment_label": "Loyal",
+                "segment_label_ar": "الأوفياء",
+                "rule": "R 3–5 and F 3–5",
+                "rule_ar": "حداثة 3–5 وتكرار 3–5",
+                "scores": {
+                    "recency": 3,
+                    "frequency": 3,
+                    "monetary": 5
+                },
+                "evidence": {
+                    "last_order_at": "2026-08-19",
+                    "days_since_order": 117,
+                    "orders": 4,
+                    "revenue": "69811.177",
+                    "currency": "KWD",
+                    "recency_band": {
+                        "score": 3,
+                        "from": "61",
+                        "to": "120",
+                        "unit": "days",
+                        "from_exclusive": false
+                    },
+                    "frequency_band": {
+                        "score": 3,
+                        "from": "2",
+                        "to": "4",
+                        "unit": "orders",
+                        "from_exclusive": true
+                    },
+                    "monetary_band": {
+                        "score": 5,
+                        "from": "50000",
+                        "to": null,
+                        "unit": "KWD",
+                        "from_exclusive": true
+                    }
+                },
+                "revenue": "69811.177",
+                "currency": "KWD",
+                "orders": 4,
+                "days_since_order": 117
+            },
+            {
+                "id": "1:1097",
+                "name": "فهد الصباح",
+                "segment": "champions",
+                "segment_label": "Champions",
+                "segment_label_ar": "الأفضل",
+                "rule": "R 4–5 and F 4–5 and M 4–5",
+                "rule_ar": "حداثة 4–5 وتكرار 4–5 وقيمة 4–5",
+                "scores": {
+                    "recency": 4,
+                    "frequency": 4,
+                    "monetary": 5
+                },
+                "evidence": {
+                    "last_order_at": "2026-10-27",
+                    "days_since_order": 48,
+                    "orders": 5,
+                    "revenue": "69774.144",
+                    "currency": "KWD",
+                    "recency_band": {
+                        "score": 4,
+                        "from": "31",
+                        "to": "60",
+                        "unit": "days",
+                        "from_exclusive": false
+                    },
+                    "frequency_band": {
+                        "score": 4,
+                        "from": "4",
+                        "to": "8",
+                        "unit": "orders",
+                        "from_exclusive": true
+                    },
+                    "monetary_band": {
+                        "score": 5,
+                        "from": "50000",
+                        "to": null,
+                        "unit": "KWD",
+                        "from_exclusive": true
+                    }
+                },
+                "revenue": "69774.144",
+                "currency": "KWD",
+                "orders": 5,
+                "days_since_order": 48
+            },
+            {
+                "id": "1:1017",
+                "name": "Crescent Trading Co.",
+                "segment": "champions",
+                "segment_label": "Champions",
+                "segment_label_ar": "الأفضل",
+                "rule": "R 4–5 and F 4–5 and M 4–5",
+                "rule_ar": "حداثة 4–5 وتكرار 4–5 وقيمة 4–5",
+                "scores": {
+                    "recency": 4,
+                    "frequency": 4,
+                    "monetary": 5
+                },
+                "evidence": {
+                    "last_order_at": "2026-10-16",
+                    "days_since_order": 59,
+                    "orders": 5,
+                    "revenue": "68213.177",
+                    "currency": "KWD",
+                    "recency_band": {
+                        "score": 4,
+                        "from": "31",
+                        "to": "60",
+                        "unit": "days",
+                        "from_exclusive": false
+                    },
+                    "frequency_band": {
+                        "score": 4,
+                        "from": "4",
+                        "to": "8",
+                        "unit": "orders",
+                        "from_exclusive": true
+                    },
+                    "monetary_band": {
+                        "score": 5,
+                        "from": "50000",
+                        "to": null,
+                        "unit": "KWD",
+                        "from_exclusive": true
+                    }
+                },
+                "revenue": "68213.177",
+                "currency": "KWD",
+                "orders": 5,
+                "days_since_order": 59
+            },
+            {
+                "id": "1:1039",
+                "name": "Crescent Distribution",
+                "segment": "champions",
+                "segment_label": "Champions",
+                "segment_label_ar": "الأفضل",
+                "rule": "R 4–5 and F 4–5 and M 4–5",
+                "rule_ar": "حداثة 4–5 وتكرار 4–5 وقيمة 4–5",
+                "scores": {
+                    "recency": 4,
+                    "frequency": 4,
+                    "monetary": 5
+                },
+                "evidence": {
+                    "last_order_at": "2026-10-20",
+                    "days_since_order": 55,
+                    "orders": 6,
+                    "revenue": "68175.127",
+                    "currency": "KWD",
+                    "recency_band": {
+                        "score": 4,
+                        "from": "31",
+                        "to": "60",
+                        "unit": "days",
+                        "from_exclusive": false
+                    },
+                    "frequency_band": {
+                        "score": 4,
+                        "from": "4",
+                        "to": "8",
+                        "unit": "orders",
+                        "from_exclusive": true
+                    },
+                    "monetary_band": {
+                        "score": 5,
+                        "from": "50000",
+                        "to": null,
+                        "unit": "KWD",
+                        "from_exclusive": true
+                    }
+                },
+                "revenue": "68175.127",
+                "currency": "KWD",
+                "orders": 6,
+                "days_since_order": 55
+            },
+            {
+                "id": "1:1034",
+                "name": "Pearl Bay Polyclinic",
+                "segment": "champions",
+                "segment_label": "Champions",
+                "segment_label_ar": "الأفضل",
+                "rule": "R 4–5 and F 4–5 and M 4–5",
+                "rule_ar": "حداثة 4–5 وتكرار 4–5 وقيمة 4–5",
+                "scores": {
+                    "recency": 5,
+                    "frequency": 4,
+                    "monetary": 5
+                },
+                "evidence": {
+                    "last_order_at": "2026-12-03",
+                    "days_since_order": 11,
+                    "orders": 6,
+                    "revenue": "67313.337",
+                    "currency": "KWD",
+                    "recency_band": {
+                        "score": 5,
+                        "from": "0",
+                        "to": "30",
+                        "unit": "days",
+                        "from_exclusive": false
+                    },
+                    "frequency_band": {
+                        "score": 4,
+                        "from": "4",
+                        "to": "8",
+                        "unit": "orders",
+                        "from_exclusive": true
+                    },
+                    "monetary_band": {
+                        "score": 5,
+                        "from": "50000",
+                        "to": null,
+                        "unit": "KWD",
+                        "from_exclusive": true
+                    }
+                },
+                "revenue": "67313.337",
+                "currency": "KWD",
+                "orders": 6,
+                "days_since_order": 11
+            },
+            {
+                "id": "1:1096",
+                "name": "Gulfline Distribution",
+                "segment": "big_spender",
+                "segment_label": "Big spender",
+                "segment_label_ar": "إنفاق كبير",
+                "rule": "R 3–5 and F 1–2 and M 4–5",
+                "rule_ar": "حداثة 3–5 وتكرار 1–2 وقيمة 4–5",
+                "scores": {
+                    "recency": 5,
+                    "frequency": 2,
+                    "monetary": 5
+                },
+                "evidence": {
+                    "last_order_at": "2026-12-13",
+                    "days_since_order": 1,
+                    "orders": 2,
+                    "revenue": "66409.379",
+                    "currency": "KWD",
+                    "recency_band": {
+                        "score": 5,
+                        "from": "0",
+                        "to": "30",
+                        "unit": "days",
+                        "from_exclusive": false
+                    },
+                    "frequency_band": {
+                        "score": 2,
+                        "from": "1",
+                        "to": "2",
+                        "unit": "orders",
+                        "from_exclusive": true
+                    },
+                    "monetary_band": {
+                        "score": 5,
+                        "from": "50000",
+                        "to": null,
+                        "unit": "KWD",
+                        "from_exclusive": true
+                    }
+                },
+                "revenue": "66409.379",
+                "currency": "KWD",
+                "orders": 2,
+                "days_since_order": 1
+            },
+            {
+                "id": "1:1083",
+                "name": "لطيفة العجمي",
+                "segment": "champions",
+                "segment_label": "Champions",
+                "segment_label_ar": "الأفضل",
+                "rule": "R 4–5 and F 4–5 and M 4–5",
+                "rule_ar": "حداثة 4–5 وتكرار 4–5 وقيمة 4–5",
+                "scores": {
+                    "recency": 4,
+                    "frequency": 4,
+                    "monetary": 5
+                },
+                "evidence": {
+                    "last_order_at": "2026-10-22",
+                    "days_since_order": 53,
+                    "orders": 5,
+                    "revenue": "66394.455",
+                    "currency": "KWD",
+                    "recency_band": {
+                        "score": 4,
+                        "from": "31",
+                        "to": "60",
+                        "unit": "days",
+                        "from_exclusive": false
+                    },
+                    "frequency_band": {
+                        "score": 4,
+                        "from": "4",
+                        "to": "8",
+                        "unit": "orders",
+                        "from_exclusive": true
+                    },
+                    "monetary_band": {
+                        "score": 5,
+                        "from": "50000",
+                        "to": null,
+                        "unit": "KWD",
+                        "from_exclusive": true
+                    }
+                },
+                "revenue": "66394.455",
+                "currency": "KWD",
+                "orders": 5,
+                "days_since_order": 53
+            },
+            {
+                "id": "1:1086",
+                "name": "هدى الحربي",
+                "segment": "champions",
+                "segment_label": "Champions",
+                "segment_label_ar": "الأفضل",
+                "rule": "R 4–5 and F 4–5 and M 4–5",
+                "rule_ar": "حداثة 4–5 وتكرار 4–5 وقيمة 4–5",
+                "scores": {
+                    "recency": 5,
+                    "frequency": 4,
+                    "monetary": 5
+                },
+                "evidence": {
+                    "last_order_at": "2026-12-08",
+                    "days_since_order": 6,
+                    "orders": 6,
+                    "revenue": "65190.655",
+                    "currency": "KWD",
+                    "recency_band": {
+                        "score": 5,
+                        "from": "0",
+                        "to": "30",
+                        "unit": "days",
+                        "from_exclusive": false
+                    },
+                    "frequency_band": {
+                        "score": 4,
+                        "from": "4",
+                        "to": "8",
+                        "unit": "orders",
+                        "from_exclusive": true
+                    },
+                    "monetary_band": {
+                        "score": 5,
+                        "from": "50000",
+                        "to": null,
+                        "unit": "KWD",
+                        "from_exclusive": true
+                    }
+                },
+                "revenue": "65190.655",
+                "currency": "KWD",
+                "orders": 6,
+                "days_since_order": 6
+            },
+            {
+                "id": "1:1090",
+                "name": "Khaleej Trading Co.",
+                "segment": "champions",
+                "segment_label": "Champions",
+                "segment_label_ar": "الأفضل",
+                "rule": "R 4–5 and F 4–5 and M 4–5",
+                "rule_ar": "حداثة 4–5 وتكرار 4–5 وقيمة 4–5",
+                "scores": {
+                    "recency": 5,
+                    "frequency": 4,
+                    "monetary": 5
+                },
+                "evidence": {
+                    "last_order_at": "2026-11-22",
+                    "days_since_order": 22,
+                    "orders": 5,
+                    "revenue": "64797.552",
+                    "currency": "KWD",
+                    "recency_band": {
+                        "score": 5,
+                        "from": "0",
+                        "to": "30",
+                        "unit": "days",
+                        "from_exclusive": false
+                    },
+                    "frequency_band": {
+                        "score": 4,
+                        "from": "4",
+                        "to": "8",
+                        "unit": "orders",
+                        "from_exclusive": true
+                    },
+                    "monetary_band": {
+                        "score": 5,
+                        "from": "50000",
+                        "to": null,
+                        "unit": "KWD",
+                        "from_exclusive": true
+                    }
+                },
+                "revenue": "64797.552",
+                "currency": "KWD",
+                "orders": 5,
+                "days_since_order": 22
+            },
+            {
+                "id": "1:1082",
+                "name": "Vitalis Distribution",
+                "segment": "loyal",
+                "segment_label": "Loyal",
+                "segment_label_ar": "الأوفياء",
+                "rule": "R 3–5 and F 3–5",
+                "rule_ar": "حداثة 3–5 وتكرار 3–5",
+                "scores": {
+                    "recency": 3,
+                    "frequency": 4,
+                    "monetary": 5
+                },
+                "evidence": {
+                    "last_order_at": "2026-09-20",
+                    "days_since_order": 85,
+                    "orders": 5,
+                    "revenue": "62527.648",
+                    "currency": "KWD",
+                    "recency_band": {
+                        "score": 3,
+                        "from": "61",
+                        "to": "120",
+                        "unit": "days",
+                        "from_exclusive": false
+                    },
+                    "frequency_band": {
+                        "score": 4,
+                        "from": "4",
+                        "to": "8",
+                        "unit": "orders",
+                        "from_exclusive": true
+                    },
+                    "monetary_band": {
+                        "score": 5,
+                        "from": "50000",
+                        "to": null,
+                        "unit": "KWD",
+                        "from_exclusive": true
+                    }
+                },
+                "revenue": "62527.648",
+                "currency": "KWD",
+                "orders": 5,
+                "days_since_order": 85
+            },
+            {
+                "id": "1:1092",
+                "name": "Medora Pharmacy",
+                "segment": "champions",
+                "segment_label": "Champions",
+                "segment_label_ar": "الأفضل",
+                "rule": "R 4–5 and F 4–5 and M 4–5",
+                "rule_ar": "حداثة 4–5 وتكرار 4–5 وقيمة 4–5",
+                "scores": {
+                    "recency": 4,
+                    "frequency": 4,
+                    "monetary": 5
+                },
+                "evidence": {
+                    "last_order_at": "2026-10-26",
+                    "days_since_order": 49,
+                    "orders": 5,
+                    "revenue": "59830.610",
+                    "currency": "KWD",
+                    "recency_band": {
+                        "score": 4,
+                        "from": "31",
+                        "to": "60",
+                        "unit": "days",
+                        "from_exclusive": false
+                    },
+                    "frequency_band": {
+                        "score": 4,
+                        "from": "4",
+                        "to": "8",
+                        "unit": "orders",
+                        "from_exclusive": true
+                    },
+                    "monetary_band": {
+                        "score": 5,
+                        "from": "50000",
+                        "to": null,
+                        "unit": "KWD",
+                        "from_exclusive": true
+                    }
+                },
+                "revenue": "59830.610",
+                "currency": "KWD",
+                "orders": 5,
+                "days_since_order": 49
+            },
+            {
+                "id": "1:1052",
+                "name": "Gulfline Pharmacy",
+                "segment": "loyal",
+                "segment_label": "Loyal",
+                "segment_label_ar": "الأوفياء",
+                "rule": "R 3–5 and F 3–5",
+                "rule_ar": "حداثة 3–5 وتكرار 3–5",
+                "scores": {
+                    "recency": 3,
+                    "frequency": 4,
+                    "monetary": 5
+                },
+                "evidence": {
+                    "last_order_at": "2026-08-17",
+                    "days_since_order": 119,
+                    "orders": 5,
+                    "revenue": "59391.749",
+                    "currency": "KWD",
+                    "recency_band": {
+                        "score": 3,
+                        "from": "61",
+                        "to": "120",
+                        "unit": "days",
+                        "from_exclusive": false
+                    },
+                    "frequency_band": {
+                        "score": 4,
+                        "from": "4",
+                        "to": "8",
+                        "unit": "orders",
+                        "from_exclusive": true
+                    },
+                    "monetary_band": {
+                        "score": 5,
+                        "from": "50000",
+                        "to": null,
+                        "unit": "KWD",
+                        "from_exclusive": true
+                    }
+                },
+                "revenue": "59391.749",
+                "currency": "KWD",
+                "orders": 5,
+                "days_since_order": 119
+            },
+            {
+                "id": "1:1028",
+                "name": "Pearl Bay Hospital",
+                "segment": "loyal",
+                "segment_label": "Loyal",
+                "segment_label_ar": "الأوفياء",
+                "rule": "R 3–5 and F 3–5",
+                "rule_ar": "حداثة 3–5 وتكرار 3–5",
+                "scores": {
+                    "recency": 4,
+                    "frequency": 3,
+                    "monetary": 5
+                },
+                "evidence": {
+                    "last_order_at": "2026-10-22",
+                    "days_since_order": 53,
+                    "orders": 4,
+                    "revenue": "55766.950",
+                    "currency": "KWD",
+                    "recency_band": {
+                        "score": 4,
+                        "from": "31",
+                        "to": "60",
+                        "unit": "days",
+                        "from_exclusive": false
+                    },
+                    "frequency_band": {
+                        "score": 3,
+                        "from": "2",
+                        "to": "4",
+                        "unit": "orders",
+                        "from_exclusive": true
+                    },
+                    "monetary_band": {
+                        "score": 5,
+                        "from": "50000",
+                        "to": null,
+                        "unit": "KWD",
+                        "from_exclusive": true
+                    }
+                },
+                "revenue": "55766.950",
+                "currency": "KWD",
+                "orders": 4,
+                "days_since_order": 53
+            },
+            {
+                "id": "1:1106",
+                "name": "NordMed Medical Centre",
+                "segment": "champions",
+                "segment_label": "Champions",
+                "segment_label_ar": "الأفضل",
+                "rule": "R 4–5 and F 4–5 and M 4–5",
+                "rule_ar": "حداثة 4–5 وتكرار 4–5 وقيمة 4–5",
+                "scores": {
+                    "recency": 4,
+                    "frequency": 4,
+                    "monetary": 5
+                },
+                "evidence": {
+                    "last_order_at": "2026-10-15",
+                    "days_since_order": 60,
+                    "orders": 6,
+                    "revenue": "53775.543",
+                    "currency": "KWD",
+                    "recency_band": {
+                        "score": 4,
+                        "from": "31",
+                        "to": "60",
+                        "unit": "days",
+                        "from_exclusive": false
+                    },
+                    "frequency_band": {
+                        "score": 4,
+                        "from": "4",
+                        "to": "8",
+                        "unit": "orders",
+                        "from_exclusive": true
+                    },
+                    "monetary_band": {
+                        "score": 5,
+                        "from": "50000",
+                        "to": null,
+                        "unit": "KWD",
+                        "from_exclusive": true
+                    }
+                },
+                "revenue": "53775.543",
+                "currency": "KWD",
+                "orders": 6,
+                "days_since_order": 60
+            },
+            {
+                "id": "1:1048",
+                "name": "Medora Distribution",
+                "segment": "loyal",
+                "segment_label": "Loyal",
+                "segment_label_ar": "الأوفياء",
+                "rule": "R 3–5 and F 3–5",
+                "rule_ar": "حداثة 3–5 وتكرار 3–5",
+                "scores": {
+                    "recency": 4,
+                    "frequency": 3,
+                    "monetary": 5
+                },
+                "evidence": {
+                    "last_order_at": "2026-10-31",
+                    "days_since_order": 44,
+                    "orders": 4,
+                    "revenue": "51326.724",
+                    "currency": "KWD",
+                    "recency_band": {
+                        "score": 4,
+                        "from": "31",
+                        "to": "60",
+                        "unit": "days",
+                        "from_exclusive": false
+                    },
+                    "frequency_band": {
+                        "score": 3,
+                        "from": "2",
+                        "to": "4",
+                        "unit": "orders",
+                        "from_exclusive": true
+                    },
+                    "monetary_band": {
+                        "score": 5,
+                        "from": "50000",
+                        "to": null,
+                        "unit": "KWD",
+                        "from_exclusive": true
+                    }
+                },
+                "revenue": "51326.724",
+                "currency": "KWD",
+                "orders": 4,
+                "days_since_order": 44
+            },
+            {
+                "id": "1:1011",
+                "name": "NordMed Distribution",
+                "segment": "champions",
+                "segment_label": "Champions",
+                "segment_label_ar": "الأفضل",
+                "rule": "R 4–5 and F 4–5 and M 4–5",
+                "rule_ar": "حداثة 4–5 وتكرار 4–5 وقيمة 4–5",
+                "scores": {
+                    "recency": 4,
+                    "frequency": 4,
+                    "monetary": 5
+                },
+                "evidence": {
+                    "last_order_at": "2026-10-25",
+                    "days_since_order": 50,
+                    "orders": 5,
+                    "revenue": "50170.990",
+                    "currency": "KWD",
+                    "recency_band": {
+                        "score": 4,
+                        "from": "31",
+                        "to": "60",
+                        "unit": "days",
+                        "from_exclusive": false
+                    },
+                    "frequency_band": {
+                        "score": 4,
+                        "from": "4",
+                        "to": "8",
+                        "unit": "orders",
+                        "from_exclusive": true
+                    },
+                    "monetary_band": {
+                        "score": 5,
+                        "from": "50000",
+                        "to": null,
+                        "unit": "KWD",
+                        "from_exclusive": true
+                    }
+                },
+                "revenue": "50170.990",
+                "currency": "KWD",
+                "orders": 5,
+                "days_since_order": 50
+            },
+            {
+                "id": "1:1087",
+                "name": "Crescent Distribution",
+                "segment": "loyal",
+                "segment_label": "Loyal",
+                "segment_label_ar": "الأوفياء",
+                "rule": "R 3–5 and F 3–5",
+                "rule_ar": "حداثة 3–5 وتكرار 3–5",
+                "scores": {
+                    "recency": 3,
+                    "frequency": 4,
+                    "monetary": 4
+                },
+                "evidence": {
+                    "last_order_at": "2026-09-19",
+                    "days_since_order": 86,
+                    "orders": 5,
+                    "revenue": "49620.148",
+                    "currency": "KWD",
+                    "recency_band": {
+                        "score": 3,
+                        "from": "61",
+                        "to": "120",
+                        "unit": "days",
+                        "from_exclusive": false
+                    },
+                    "frequency_band": {
+                        "score": 4,
+                        "from": "4",
+                        "to": "8",
+                        "unit": "orders",
+                        "from_exclusive": true
+                    },
+                    "monetary_band": {
+                        "score": 4,
+                        "from": "20000",
+                        "to": "50000",
+                        "unit": "KWD",
+                        "from_exclusive": true
+                    }
+                },
+                "revenue": "49620.148",
+                "currency": "KWD",
+                "orders": 5,
+                "days_since_order": 86
+            },
+            {
+                "id": "1:1074",
+                "name": "هدى القحطاني",
+                "segment": "loyal",
+                "segment_label": "Loyal",
+                "segment_label_ar": "الأوفياء",
+                "rule": "R 3–5 and F 3–5",
+                "rule_ar": "حداثة 3–5 وتكرار 3–5",
+                "scores": {
+                    "recency": 5,
+                    "frequency": 3,
+                    "monetary": 4
+                },
+                "evidence": {
+                    "last_order_at": "2026-12-13",
+                    "days_since_order": 1,
+                    "orders": 4,
+                    "revenue": "49454.124",
+                    "currency": "KWD",
+                    "recency_band": {
+                        "score": 5,
+                        "from": "0",
+                        "to": "30",
+                        "unit": "days",
+                        "from_exclusive": false
+                    },
+                    "frequency_band": {
+                        "score": 3,
+                        "from": "2",
+                        "to": "4",
+                        "unit": "orders",
+                        "from_exclusive": true
+                    },
+                    "monetary_band": {
+                        "score": 4,
+                        "from": "20000",
+                        "to": "50000",
+                        "unit": "KWD",
+                        "from_exclusive": true
+                    }
+                },
+                "revenue": "49454.124",
+                "currency": "KWD",
+                "orders": 4,
+                "days_since_order": 1
+            },
+            {
+                "id": "1:1036",
+                "name": "هدى العجمي",
+                "segment": "loyal",
+                "segment_label": "Loyal",
+                "segment_label_ar": "الأوفياء",
+                "rule": "R 3–5 and F 3–5",
+                "rule_ar": "حداثة 3–5 وتكرار 3–5",
+                "scores": {
+                    "recency": 3,
+                    "frequency": 3,
+                    "monetary": 4
+                },
+                "evidence": {
+                    "last_order_at": "2026-09-26",
+                    "days_since_order": 79,
+                    "orders": 4,
+                    "revenue": "46723.655",
+                    "currency": "KWD",
+                    "recency_band": {
+                        "score": 3,
+                        "from": "61",
+                        "to": "120",
+                        "unit": "days",
+                        "from_exclusive": false
+                    },
+                    "frequency_band": {
+                        "score": 3,
+                        "from": "2",
+                        "to": "4",
+                        "unit": "orders",
+                        "from_exclusive": true
+                    },
+                    "monetary_band": {
+                        "score": 4,
+                        "from": "20000",
+                        "to": "50000",
+                        "unit": "KWD",
+                        "from_exclusive": true
+                    }
+                },
+                "revenue": "46723.655",
+                "currency": "KWD",
+                "orders": 4,
+                "days_since_order": 79
+            },
+            {
+                "id": "1:1051",
+                "name": "بدر المطيري",
+                "segment": "at_risk",
+                "segment_label": "At risk",
+                "segment_label_ar": "معرَّضون للفقدان",
+                "rule": "R 1–2 and F 3–5",
+                "rule_ar": "حداثة 1–2 وتكرار 3–5",
+                "scores": {
+                    "recency": 2,
+                    "frequency": 3,
+                    "monetary": 4
+                },
+                "evidence": {
+                    "last_order_at": "2026-05-25",
+                    "days_since_order": 203,
+                    "orders": 4,
+                    "revenue": "46007.350",
+                    "currency": "KWD",
+                    "recency_band": {
+                        "score": 2,
+                        "from": "121",
+                        "to": "240",
+                        "unit": "days",
+                        "from_exclusive": false
+                    },
+                    "frequency_band": {
+                        "score": 3,
+                        "from": "2",
+                        "to": "4",
+                        "unit": "orders",
+                        "from_exclusive": true
+                    },
+                    "monetary_band": {
+                        "score": 4,
+                        "from": "20000",
+                        "to": "50000",
+                        "unit": "KWD",
+                        "from_exclusive": true
+                    }
+                },
+                "revenue": "46007.350",
+                "currency": "KWD",
+                "orders": 4,
+                "days_since_order": 203
+            },
+            {
+                "id": "1:1079",
+                "name": "Crescent Distribution",
+                "segment": "big_spender",
+                "segment_label": "Big spender",
+                "segment_label_ar": "إنفاق كبير",
+                "rule": "R 3–5 and F 1–2 and M 4–5",
+                "rule_ar": "حداثة 3–5 وتكرار 1–2 وقيمة 4–5",
+                "scores": {
+                    "recency": 5,
+                    "frequency": 2,
+                    "monetary": 4
+                },
+                "evidence": {
+                    "last_order_at": "2026-11-18",
+                    "days_since_order": 26,
+                    "orders": 2,
+                    "revenue": "45229.822",
+                    "currency": "KWD",
+                    "recency_band": {
+                        "score": 5,
+                        "from": "0",
+                        "to": "30",
+                        "unit": "days",
+                        "from_exclusive": false
+                    },
+                    "frequency_band": {
+                        "score": 2,
+                        "from": "1",
+                        "to": "2",
+                        "unit": "orders",
+                        "from_exclusive": true
+                    },
+                    "monetary_band": {
+                        "score": 4,
+                        "from": "20000",
+                        "to": "50000",
+                        "unit": "KWD",
+                        "from_exclusive": true
+                    }
+                },
+                "revenue": "45229.822",
+                "currency": "KWD",
+                "orders": 2,
+                "days_since_order": 26
+            },
+            {
+                "id": "1:1075",
+                "name": "Gulfline Medical Centre",
+                "segment": "loyal",
+                "segment_label": "Loyal",
+                "segment_label_ar": "الأوفياء",
+                "rule": "R 3–5 and F 3–5",
+                "rule_ar": "حداثة 3–5 وتكرار 3–5",
+                "scores": {
+                    "recency": 3,
+                    "frequency": 4,
+                    "monetary": 4
+                },
+                "evidence": {
+                    "last_order_at": "2026-09-22",
+                    "days_since_order": 83,
+                    "orders": 6,
+                    "revenue": "45168.301",
+                    "currency": "KWD",
+                    "recency_band": {
+                        "score": 3,
+                        "from": "61",
+                        "to": "120",
+                        "unit": "days",
+                        "from_exclusive": false
+                    },
+                    "frequency_band": {
+                        "score": 4,
+                        "from": "4",
+                        "to": "8",
+                        "unit": "orders",
+                        "from_exclusive": true
+                    },
+                    "monetary_band": {
+                        "score": 4,
+                        "from": "20000",
+                        "to": "50000",
+                        "unit": "KWD",
+                        "from_exclusive": true
+                    }
+                },
+                "revenue": "45168.301",
+                "currency": "KWD",
+                "orders": 6,
+                "days_since_order": 83
+            },
+            {
+                "id": "1:1014",
+                "name": "NordMed Distribution",
+                "segment": "big_spender",
+                "segment_label": "Big spender",
+                "segment_label_ar": "إنفاق كبير",
+                "rule": "R 3–5 and F 1–2 and M 4–5",
+                "rule_ar": "حداثة 3–5 وتكرار 1–2 وقيمة 4–5",
+                "scores": {
+                    "recency": 4,
+                    "frequency": 2,
+                    "monetary": 4
+                },
+                "evidence": {
+                    "last_order_at": "2026-10-18",
+                    "days_since_order": 57,
+                    "orders": 2,
+                    "revenue": "44357.565",
+                    "currency": "KWD",
+                    "recency_band": {
+                        "score": 4,
+                        "from": "31",
+                        "to": "60",
+                        "unit": "days",
+                        "from_exclusive": false
+                    },
+                    "frequency_band": {
+                        "score": 2,
+                        "from": "1",
+                        "to": "2",
+                        "unit": "orders",
+                        "from_exclusive": true
+                    },
+                    "monetary_band": {
+                        "score": 4,
+                        "from": "20000",
+                        "to": "50000",
+                        "unit": "KWD",
+                        "from_exclusive": true
+                    }
+                },
+                "revenue": "44357.565",
+                "currency": "KWD",
+                "orders": 2,
+                "days_since_order": 57
+            },
+            {
+                "id": "1:1015",
+                "name": "طارق الصباح",
+                "segment": "loyal",
+                "segment_label": "Loyal",
+                "segment_label_ar": "الأوفياء",
+                "rule": "R 3–5 and F 3–5",
+                "rule_ar": "حداثة 3–5 وتكرار 3–5",
+                "scores": {
+                    "recency": 3,
+                    "frequency": 3,
+                    "monetary": 4
+                },
+                "evidence": {
+                    "last_order_at": "2026-08-20",
+                    "days_since_order": 116,
+                    "orders": 3,
+                    "revenue": "41672.125",
+                    "currency": "KWD",
+                    "recency_band": {
+                        "score": 3,
+                        "from": "61",
+                        "to": "120",
+                        "unit": "days",
+                        "from_exclusive": false
+                    },
+                    "frequency_band": {
+                        "score": 3,
+                        "from": "2",
+                        "to": "4",
+                        "unit": "orders",
+                        "from_exclusive": true
+                    },
+                    "monetary_band": {
+                        "score": 4,
+                        "from": "20000",
+                        "to": "50000",
+                        "unit": "KWD",
+                        "from_exclusive": true
+                    }
+                },
+                "revenue": "41672.125",
+                "currency": "KWD",
+                "orders": 3,
+                "days_since_order": 116
+            },
+            {
+                "id": "1:1069",
+                "name": "مريم الصباح",
+                "segment": "loyal",
+                "segment_label": "Loyal",
+                "segment_label_ar": "الأوفياء",
+                "rule": "R 3–5 and F 3–5",
+                "rule_ar": "حداثة 3–5 وتكرار 3–5",
+                "scores": {
+                    "recency": 5,
+                    "frequency": 3,
+                    "monetary": 4
+                },
+                "evidence": {
+                    "last_order_at": "2026-12-01",
+                    "days_since_order": 13,
+                    "orders": 3,
+                    "revenue": "40640.093",
+                    "currency": "KWD",
+                    "recency_band": {
+                        "score": 5,
+                        "from": "0",
+                        "to": "30",
+                        "unit": "days",
+                        "from_exclusive": false
+                    },
+                    "frequency_band": {
+                        "score": 3,
+                        "from": "2",
+                        "to": "4",
+                        "unit": "orders",
+                        "from_exclusive": true
+                    },
+                    "monetary_band": {
+                        "score": 4,
+                        "from": "20000",
+                        "to": "50000",
+                        "unit": "KWD",
+                        "from_exclusive": true
+                    }
+                },
+                "revenue": "40640.093",
+                "currency": "KWD",
+                "orders": 3,
+                "days_since_order": 13
+            },
+            {
+                "id": "1:1029",
+                "name": "Vitalis Polyclinic",
+                "segment": "loyal",
+                "segment_label": "Loyal",
+                "segment_label_ar": "الأوفياء",
+                "rule": "R 3–5 and F 3–5",
+                "rule_ar": "حداثة 3–5 وتكرار 3–5",
+                "scores": {
+                    "recency": 4,
+                    "frequency": 3,
+                    "monetary": 4
+                },
+                "evidence": {
+                    "last_order_at": "2026-10-26",
+                    "days_since_order": 49,
+                    "orders": 4,
+                    "revenue": "35761.221",
+                    "currency": "KWD",
+                    "recency_band": {
+                        "score": 4,
+                        "from": "31",
+                        "to": "60",
+                        "unit": "days",
+                        "from_exclusive": false
+                    },
+                    "frequency_band": {
+                        "score": 3,
+                        "from": "2",
+                        "to": "4",
+                        "unit": "orders",
+                        "from_exclusive": true
+                    },
+                    "monetary_band": {
+                        "score": 4,
+                        "from": "20000",
+                        "to": "50000",
+                        "unit": "KWD",
+                        "from_exclusive": true
+                    }
+                },
+                "revenue": "35761.221",
+                "currency": "KWD",
+                "orders": 4,
+                "days_since_order": 49
+            },
+            {
+                "id": "1:1085",
+                "name": "فهد الصباح",
+                "segment": "at_risk",
+                "segment_label": "At risk",
+                "segment_label_ar": "معرَّضون للفقدان",
+                "rule": "R 1–2 and F 3–5",
+                "rule_ar": "حداثة 1–2 وتكرار 3–5",
+                "scores": {
+                    "recency": 1,
+                    "frequency": 3,
+                    "monetary": 4
+                },
+                "evidence": {
+                    "last_order_at": "2026-04-10",
+                    "days_since_order": 248,
+                    "orders": 3,
+                    "revenue": "34511.809",
+                    "currency": "KWD",
+                    "recency_band": {
+                        "score": 1,
+                        "from": "241",
+                        "to": null,
+                        "unit": "days",
+                        "from_exclusive": false
+                    },
+                    "frequency_band": {
+                        "score": 3,
+                        "from": "2",
+                        "to": "4",
+                        "unit": "orders",
+                        "from_exclusive": true
+                    },
+                    "monetary_band": {
+                        "score": 4,
+                        "from": "20000",
+                        "to": "50000",
+                        "unit": "KWD",
+                        "from_exclusive": true
+                    }
+                },
+                "revenue": "34511.809",
+                "currency": "KWD",
+                "orders": 3,
+                "days_since_order": 248
+            },
+            {
+                "id": "1:1021",
+                "name": "Crescent Hospital",
+                "segment": "loyal",
+                "segment_label": "Loyal",
+                "segment_label_ar": "الأوفياء",
+                "rule": "R 3–5 and F 3–5",
+                "rule_ar": "حداثة 3–5 وتكرار 3–5",
+                "scores": {
+                    "recency": 5,
+                    "frequency": 3,
+                    "monetary": 4
+                },
+                "evidence": {
+                    "last_order_at": "2026-12-08",
+                    "days_since_order": 6,
+                    "orders": 4,
+                    "revenue": "32733.714",
+                    "currency": "KWD",
+                    "recency_band": {
+                        "score": 5,
+                        "from": "0",
+                        "to": "30",
+                        "unit": "days",
+                        "from_exclusive": false
+                    },
+                    "frequency_band": {
+                        "score": 3,
+                        "from": "2",
+                        "to": "4",
+                        "unit": "orders",
+                        "from_exclusive": true
+                    },
+                    "monetary_band": {
+                        "score": 4,
+                        "from": "20000",
+                        "to": "50000",
+                        "unit": "KWD",
+                        "from_exclusive": true
+                    }
+                },
+                "revenue": "32733.714",
+                "currency": "KWD",
+                "orders": 4,
+                "days_since_order": 6
+            },
+            {
+                "id": "1:1019",
+                "name": "سلطان العجمي",
+                "segment": "big_spender",
+                "segment_label": "Big spender",
+                "segment_label_ar": "إنفاق كبير",
+                "rule": "R 3–5 and F 1–2 and M 4–5",
+                "rule_ar": "حداثة 3–5 وتكرار 1–2 وقيمة 4–5",
+                "scores": {
+                    "recency": 5,
+                    "frequency": 2,
+                    "monetary": 4
+                },
+                "evidence": {
+                    "last_order_at": "2026-12-07",
+                    "days_since_order": 7,
+                    "orders": 2,
+                    "revenue": "32311.723",
+                    "currency": "KWD",
+                    "recency_band": {
+                        "score": 5,
+                        "from": "0",
+                        "to": "30",
+                        "unit": "days",
+                        "from_exclusive": false
+                    },
+                    "frequency_band": {
+                        "score": 2,
+                        "from": "1",
+                        "to": "2",
+                        "unit": "orders",
+                        "from_exclusive": true
+                    },
+                    "monetary_band": {
+                        "score": 4,
+                        "from": "20000",
+                        "to": "50000",
+                        "unit": "KWD",
+                        "from_exclusive": true
+                    }
+                },
+                "revenue": "32311.723",
+                "currency": "KWD",
+                "orders": 2,
+                "days_since_order": 7
+            },
+            {
+                "id": "1:1066",
+                "name": "محمد الشمري",
+                "segment": "at_risk",
+                "segment_label": "At risk",
+                "segment_label_ar": "معرَّضون للفقدان",
+                "rule": "R 1–2 and F 3–5",
+                "rule_ar": "حداثة 1–2 وتكرار 3–5",
+                "scores": {
+                    "recency": 2,
+                    "frequency": 3,
+                    "monetary": 4
+                },
+                "evidence": {
+                    "last_order_at": "2026-05-08",
+                    "days_since_order": 220,
+                    "orders": 3,
+                    "revenue": "31823.803",
+                    "currency": "KWD",
+                    "recency_band": {
+                        "score": 2,
+                        "from": "121",
+                        "to": "240",
+                        "unit": "days",
+                        "from_exclusive": false
+                    },
+                    "frequency_band": {
+                        "score": 3,
+                        "from": "2",
+                        "to": "4",
+                        "unit": "orders",
+                        "from_exclusive": true
+                    },
+                    "monetary_band": {
+                        "score": 4,
+                        "from": "20000",
+                        "to": "50000",
+                        "unit": "KWD",
+                        "from_exclusive": true
+                    }
+                },
+                "revenue": "31823.803",
+                "currency": "KWD",
+                "orders": 3,
+                "days_since_order": 220
+            },
+            {
+                "id": "1:1012",
+                "name": "Khaleej Trading Co.",
+                "segment": "loyal",
+                "segment_label": "Loyal",
+                "segment_label_ar": "الأوفياء",
+                "rule": "R 3–5 and F 3–5",
+                "rule_ar": "حداثة 3–5 وتكرار 3–5",
+                "scores": {
+                    "recency": 3,
+                    "frequency": 3,
+                    "monetary": 4
+                },
+                "evidence": {
+                    "last_order_at": "2026-09-08",
+                    "days_since_order": 97,
+                    "orders": 3,
+                    "revenue": "31469.365",
+                    "currency": "KWD",
+                    "recency_band": {
+                        "score": 3,
+                        "from": "61",
+                        "to": "120",
+                        "unit": "days",
+                        "from_exclusive": false
+                    },
+                    "frequency_band": {
+                        "score": 3,
+                        "from": "2",
+                        "to": "4",
+                        "unit": "orders",
+                        "from_exclusive": true
+                    },
+                    "monetary_band": {
+                        "score": 4,
+                        "from": "20000",
+                        "to": "50000",
+                        "unit": "KWD",
+                        "from_exclusive": true
+                    }
+                },
+                "revenue": "31469.365",
+                "currency": "KWD",
+                "orders": 3,
+                "days_since_order": 97
+            },
+            {
+                "id": "1:1093",
+                "name": "Sawa Clinics Group",
+                "segment": "at_risk",
+                "segment_label": "At risk",
+                "segment_label_ar": "معرَّضون للفقدان",
+                "rule": "R 1–2 and F 3–5",
+                "rule_ar": "حداثة 1–2 وتكرار 3–5",
+                "scores": {
+                    "recency": 2,
+                    "frequency": 3,
+                    "monetary": 4
+                },
+                "evidence": {
+                    "last_order_at": "2026-07-19",
+                    "days_since_order": 148,
+                    "orders": 3,
+                    "revenue": "28534.457",
+                    "currency": "KWD",
+                    "recency_band": {
+                        "score": 2,
+                        "from": "121",
+                        "to": "240",
+                        "unit": "days",
+                        "from_exclusive": false
+                    },
+                    "frequency_band": {
+                        "score": 3,
+                        "from": "2",
+                        "to": "4",
+                        "unit": "orders",
+                        "from_exclusive": true
+                    },
+                    "monetary_band": {
+                        "score": 4,
+                        "from": "20000",
+                        "to": "50000",
+                        "unit": "KWD",
+                        "from_exclusive": true
+                    }
+                },
+                "revenue": "28534.457",
+                "currency": "KWD",
+                "orders": 3,
+                "days_since_order": 148
+            },
+            {
+                "id": "1:1070",
+                "name": "Gulfline Distribution",
+                "segment": "loyal",
+                "segment_label": "Loyal",
+                "segment_label_ar": "الأوفياء",
+                "rule": "R 3–5 and F 3–5",
+                "rule_ar": "حداثة 3–5 وتكرار 3–5",
+                "scores": {
+                    "recency": 5,
+                    "frequency": 3,
+                    "monetary": 4
+                },
+                "evidence": {
+                    "last_order_at": "2026-11-26",
+                    "days_since_order": 18,
+                    "orders": 4,
+                    "revenue": "28093.447",
+                    "currency": "KWD",
+                    "recency_band": {
+                        "score": 5,
+                        "from": "0",
+                        "to": "30",
+                        "unit": "days",
+                        "from_exclusive": false
+                    },
+                    "frequency_band": {
+                        "score": 3,
+                        "from": "2",
+                        "to": "4",
+                        "unit": "orders",
+                        "from_exclusive": true
+                    },
+                    "monetary_band": {
+                        "score": 4,
+                        "from": "20000",
+                        "to": "50000",
+                        "unit": "KWD",
+                        "from_exclusive": true
+                    }
+                },
+                "revenue": "28093.447",
+                "currency": "KWD",
+                "orders": 4,
+                "days_since_order": 18
+            },
+            {
+                "id": "1:1109",
+                "name": "Zenith Distribution",
+                "segment": "loyal",
+                "segment_label": "Loyal",
+                "segment_label_ar": "الأوفياء",
+                "rule": "R 3–5 and F 3–5",
+                "rule_ar": "حداثة 3–5 وتكرار 3–5",
+                "scores": {
+                    "recency": 5,
+                    "frequency": 3,
+                    "monetary": 4
+                },
+                "evidence": {
+                    "last_order_at": "2026-11-28",
+                    "days_since_order": 16,
+                    "orders": 4,
+                    "revenue": "27023.262",
+                    "currency": "KWD",
+                    "recency_band": {
+                        "score": 5,
+                        "from": "0",
+                        "to": "30",
+                        "unit": "days",
+                        "from_exclusive": false
+                    },
+                    "frequency_band": {
+                        "score": 3,
+                        "from": "2",
+                        "to": "4",
+                        "unit": "orders",
+                        "from_exclusive": true
+                    },
+                    "monetary_band": {
+                        "score": 4,
+                        "from": "20000",
+                        "to": "50000",
+                        "unit": "KWD",
+                        "from_exclusive": true
+                    }
+                },
+                "revenue": "27023.262",
+                "currency": "KWD",
+                "orders": 4,
+                "days_since_order": 16
+            },
+            {
+                "id": "1:1110",
+                "name": "Vitalis Wellness",
+                "segment": "loyal",
+                "segment_label": "Loyal",
+                "segment_label_ar": "الأوفياء",
+                "rule": "R 3–5 and F 3–5",
+                "rule_ar": "حداثة 3–5 وتكرار 3–5",
+                "scores": {
+                    "recency": 5,
+                    "frequency": 3,
+                    "monetary": 4
+                },
+                "evidence": {
+                    "last_order_at": "2026-12-08",
+                    "days_since_order": 6,
+                    "orders": 4,
+                    "revenue": "25079.220",
+                    "currency": "KWD",
+                    "recency_band": {
+                        "score": 5,
+                        "from": "0",
+                        "to": "30",
+                        "unit": "days",
+                        "from_exclusive": false
+                    },
+                    "frequency_band": {
+                        "score": 3,
+                        "from": "2",
+                        "to": "4",
+                        "unit": "orders",
+                        "from_exclusive": true
+                    },
+                    "monetary_band": {
+                        "score": 4,
+                        "from": "20000",
+                        "to": "50000",
+                        "unit": "KWD",
+                        "from_exclusive": true
+                    }
+                },
+                "revenue": "25079.220",
+                "currency": "KWD",
+                "orders": 4,
+                "days_since_order": 6
+            },
+            {
+                "id": "1:1043",
+                "name": "نورة العنزي",
+                "segment": "hibernating",
+                "segment_label": "Hibernating",
+                "segment_label_ar": "خاملون",
+                "rule": "R 1–2 and F 1–2",
+                "rule_ar": "حداثة 1–2 وتكرار 1–2",
+                "scores": {
+                    "recency": 2,
+                    "frequency": 2,
+                    "monetary": 4
+                },
+                "evidence": {
+                    "last_order_at": "2026-06-03",
+                    "days_since_order": 194,
+                    "orders": 2,
+                    "revenue": "23639.320",
+                    "currency": "KWD",
+                    "recency_band": {
+                        "score": 2,
+                        "from": "121",
+                        "to": "240",
+                        "unit": "days",
+                        "from_exclusive": false
+                    },
+                    "frequency_band": {
+                        "score": 2,
+                        "from": "1",
+                        "to": "2",
+                        "unit": "orders",
+                        "from_exclusive": true
+                    },
+                    "monetary_band": {
+                        "score": 4,
+                        "from": "20000",
+                        "to": "50000",
+                        "unit": "KWD",
+                        "from_exclusive": true
+                    }
+                },
+                "revenue": "23639.320",
+                "currency": "KWD",
+                "orders": 2,
+                "days_since_order": 194
+            },
+            {
+                "id": "1:1027",
+                "name": "فاطمة الدوسري",
+                "segment": "big_spender",
+                "segment_label": "Big spender",
+                "segment_label_ar": "إنفاق كبير",
+                "rule": "R 3–5 and F 1–2 and M 4–5",
+                "rule_ar": "حداثة 3–5 وتكرار 1–2 وقيمة 4–5",
+                "scores": {
+                    "recency": 4,
+                    "frequency": 1,
+                    "monetary": 4
+                },
+                "evidence": {
+                    "last_order_at": "2026-11-09",
+                    "days_since_order": 35,
+                    "orders": 1,
+                    "revenue": "22531.271",
+                    "currency": "KWD",
+                    "recency_band": {
+                        "score": 4,
+                        "from": "31",
+                        "to": "60",
+                        "unit": "days",
+                        "from_exclusive": false
+                    },
+                    "frequency_band": {
+                        "score": 1,
+                        "from": null,
+                        "to": "1",
+                        "unit": "orders",
+                        "from_exclusive": true
+                    },
+                    "monetary_band": {
+                        "score": 4,
+                        "from": "20000",
+                        "to": "50000",
+                        "unit": "KWD",
+                        "from_exclusive": true
+                    }
+                },
+                "revenue": "22531.271",
+                "currency": "KWD",
+                "orders": 1,
+                "days_since_order": 35
+            },
+            {
+                "id": "1:1068",
+                "name": "طارق الحربي",
+                "segment": "new",
+                "segment_label": "New",
+                "segment_label_ar": "جدد",
+                "rule": "R = 5 and F = 1",
+                "rule_ar": "حداثة = 5 وتكرار = 1",
+                "scores": {
+                    "recency": 5,
+                    "frequency": 1,
+                    "monetary": 4
+                },
+                "evidence": {
+                    "last_order_at": "2026-12-03",
+                    "days_since_order": 11,
+                    "orders": 1,
+                    "revenue": "20276.866",
+                    "currency": "KWD",
+                    "recency_band": {
+                        "score": 5,
+                        "from": "0",
+                        "to": "30",
+                        "unit": "days",
+                        "from_exclusive": false
+                    },
+                    "frequency_band": {
+                        "score": 1,
+                        "from": null,
+                        "to": "1",
+                        "unit": "orders",
+                        "from_exclusive": true
+                    },
+                    "monetary_band": {
+                        "score": 4,
+                        "from": "20000",
+                        "to": "50000",
+                        "unit": "KWD",
+                        "from_exclusive": true
+                    }
+                },
+                "revenue": "20276.866",
+                "currency": "KWD",
+                "orders": 1,
+                "days_since_order": 11
+            },
+            {
+                "id": "1:1091",
+                "name": "Khaleej Pharmacy",
+                "segment": "hibernating",
+                "segment_label": "Hibernating",
+                "segment_label_ar": "خاملون",
+                "rule": "R 1–2 and F 1–2",
+                "rule_ar": "حداثة 1–2 وتكرار 1–2",
+                "scores": {
+                    "recency": 2,
+                    "frequency": 2,
+                    "monetary": 3
+                },
+                "evidence": {
+                    "last_order_at": "2026-08-13",
+                    "days_since_order": 123,
+                    "orders": 2,
+                    "revenue": "18911.747",
+                    "currency": "KWD",
+                    "recency_band": {
+                        "score": 2,
+                        "from": "121",
+                        "to": "240",
+                        "unit": "days",
+                        "from_exclusive": false
+                    },
+                    "frequency_band": {
+                        "score": 2,
+                        "from": "1",
+                        "to": "2",
+                        "unit": "orders",
+                        "from_exclusive": true
+                    },
+                    "monetary_band": {
+                        "score": 3,
+                        "from": "5000",
+                        "to": "20000",
+                        "unit": "KWD",
+                        "from_exclusive": true
+                    }
+                },
+                "revenue": "18911.747",
+                "currency": "KWD",
+                "orders": 2,
+                "days_since_order": 123
+            },
+            {
+                "id": "1:1045",
+                "name": "خالد السالم",
+                "segment": "needs_attention",
+                "segment_label": "Needs attention",
+                "segment_label_ar": "يحتاج متابعة",
+                "rule": "R = 3 and F 1–2 and M 1–3",
+                "rule_ar": "حداثة = 3 وتكرار 1–2 وقيمة 1–3",
+                "scores": {
+                    "recency": 3,
+                    "frequency": 1,
+                    "monetary": 3
+                },
+                "evidence": {
+                    "last_order_at": "2026-09-17",
+                    "days_since_order": 88,
+                    "orders": 1,
+                    "revenue": "16308.776",
+                    "currency": "KWD",
+                    "recency_band": {
+                        "score": 3,
+                        "from": "61",
+                        "to": "120",
+                        "unit": "days",
+                        "from_exclusive": false
+                    },
+                    "frequency_band": {
+                        "score": 1,
+                        "from": null,
+                        "to": "1",
+                        "unit": "orders",
+                        "from_exclusive": true
+                    },
+                    "monetary_band": {
+                        "score": 3,
+                        "from": "5000",
+                        "to": "20000",
+                        "unit": "KWD",
+                        "from_exclusive": true
+                    }
+                },
+                "revenue": "16308.776",
+                "currency": "KWD",
+                "orders": 1,
+                "days_since_order": 88
+            },
+            {
+                "id": "1:1095",
+                "name": "Gulfline Clinics Group",
+                "segment": "hibernating",
+                "segment_label": "Hibernating",
+                "segment_label_ar": "خاملون",
+                "rule": "R 1–2 and F 1–2",
+                "rule_ar": "حداثة 1–2 وتكرار 1–2",
+                "scores": {
+                    "recency": 2,
+                    "frequency": 1,
+                    "monetary": 3
+                },
+                "evidence": {
+                    "last_order_at": "2026-05-27",
+                    "days_since_order": 201,
+                    "orders": 1,
+                    "revenue": "16258.258",
+                    "currency": "KWD",
+                    "recency_band": {
+                        "score": 2,
+                        "from": "121",
+                        "to": "240",
+                        "unit": "days",
+                        "from_exclusive": false
+                    },
+                    "frequency_band": {
+                        "score": 1,
+                        "from": null,
+                        "to": "1",
+                        "unit": "orders",
+                        "from_exclusive": true
+                    },
+                    "monetary_band": {
+                        "score": 3,
+                        "from": "5000",
+                        "to": "20000",
+                        "unit": "KWD",
+                        "from_exclusive": true
+                    }
+                },
+                "revenue": "16258.258",
+                "currency": "KWD",
+                "orders": 1,
+                "days_since_order": 201
+            },
+            {
+                "id": "1:1080",
+                "name": "هدى المطيري",
+                "segment": "needs_attention",
+                "segment_label": "Needs attention",
+                "segment_label_ar": "يحتاج متابعة",
+                "rule": "R = 3 and F 1–2 and M 1–3",
+                "rule_ar": "حداثة = 3 وتكرار 1–2 وقيمة 1–3",
+                "scores": {
+                    "recency": 3,
+                    "frequency": 1,
+                    "monetary": 3
+                },
+                "evidence": {
+                    "last_order_at": "2026-09-22",
+                    "days_since_order": 83,
+                    "orders": 1,
+                    "revenue": "15898.718",
+                    "currency": "KWD",
+                    "recency_band": {
+                        "score": 3,
+                        "from": "61",
+                        "to": "120",
+                        "unit": "days",
+                        "from_exclusive": false
+                    },
+                    "frequency_band": {
+                        "score": 1,
+                        "from": null,
+                        "to": "1",
+                        "unit": "orders",
+                        "from_exclusive": true
+                    },
+                    "monetary_band": {
+                        "score": 3,
+                        "from": "5000",
+                        "to": "20000",
+                        "unit": "KWD",
+                        "from_exclusive": true
+                    }
+                },
+                "revenue": "15898.718",
+                "currency": "KWD",
+                "orders": 1,
+                "days_since_order": 83
+            },
+            {
+                "id": "1:1081",
+                "name": "سلطان العنزي",
+                "segment": "needs_attention",
+                "segment_label": "Needs attention",
+                "segment_label_ar": "يحتاج متابعة",
+                "rule": "R = 3 and F 1–2 and M 1–3",
+                "rule_ar": "حداثة = 3 وتكرار 1–2 وقيمة 1–3",
+                "scores": {
+                    "recency": 3,
+                    "frequency": 1,
+                    "monetary": 3
+                },
+                "evidence": {
+                    "last_order_at": "2026-08-20",
+                    "days_since_order": 116,
+                    "orders": 1,
+                    "revenue": "15309.973",
+                    "currency": "KWD",
+                    "recency_band": {
+                        "score": 3,
+                        "from": "61",
+                        "to": "120",
+                        "unit": "days",
+                        "from_exclusive": false
+                    },
+                    "frequency_band": {
+                        "score": 1,
+                        "from": null,
+                        "to": "1",
+                        "unit": "orders",
+                        "from_exclusive": true
+                    },
+                    "monetary_band": {
+                        "score": 3,
+                        "from": "5000",
+                        "to": "20000",
+                        "unit": "KWD",
+                        "from_exclusive": true
+                    }
+                },
+                "revenue": "15309.973",
+                "currency": "KWD",
+                "orders": 1,
+                "days_since_order": 116
+            },
+            {
+                "id": "1:1100",
+                "name": "Gulfline Trading Co.",
+                "segment": "needs_attention",
+                "segment_label": "Needs attention",
+                "segment_label_ar": "يحتاج متابعة",
+                "rule": "R = 3 and F 1–2 and M 1–3",
+                "rule_ar": "حداثة = 3 وتكرار 1–2 وقيمة 1–3",
+                "scores": {
+                    "recency": 3,
+                    "frequency": 1,
+                    "monetary": 3
+                },
+                "evidence": {
+                    "last_order_at": "2026-08-21",
+                    "days_since_order": 115,
+                    "orders": 1,
+                    "revenue": "14738.740",
+                    "currency": "KWD",
+                    "recency_band": {
+                        "score": 3,
+                        "from": "61",
+                        "to": "120",
+                        "unit": "days",
+                        "from_exclusive": false
+                    },
+                    "frequency_band": {
+                        "score": 1,
+                        "from": null,
+                        "to": "1",
+                        "unit": "orders",
+                        "from_exclusive": true
+                    },
+                    "monetary_band": {
+                        "score": 3,
+                        "from": "5000",
+                        "to": "20000",
+                        "unit": "KWD",
+                        "from_exclusive": true
+                    }
+                },
+                "revenue": "14738.740",
+                "currency": "KWD",
+                "orders": 1,
+                "days_since_order": 115
+            },
+            {
+                "id": "1:1077",
+                "name": "خالد القحطاني",
+                "segment": "new",
+                "segment_label": "New",
+                "segment_label_ar": "جدد",
+                "rule": "R = 5 and F = 1",
+                "rule_ar": "حداثة = 5 وتكرار = 1",
+                "scores": {
+                    "recency": 5,
+                    "frequency": 1,
+                    "monetary": 3
+                },
+                "evidence": {
+                    "last_order_at": "2026-12-02",
+                    "days_since_order": 12,
+                    "orders": 1,
+                    "revenue": "11687.016",
+                    "currency": "KWD",
+                    "recency_band": {
+                        "score": 5,
+                        "from": "0",
+                        "to": "30",
+                        "unit": "days",
+                        "from_exclusive": false
+                    },
+                    "frequency_band": {
+                        "score": 1,
+                        "from": null,
+                        "to": "1",
+                        "unit": "orders",
+                        "from_exclusive": true
+                    },
+                    "monetary_band": {
+                        "score": 3,
+                        "from": "5000",
+                        "to": "20000",
+                        "unit": "KWD",
+                        "from_exclusive": true
+                    }
+                },
+                "revenue": "11687.016",
+                "currency": "KWD",
+                "orders": 1,
+                "days_since_order": 12
+            },
+            {
+                "id": "1:1040",
+                "name": "طارق الصباح",
+                "segment": "potential_loyalist",
+                "segment_label": "Potential loyalist",
+                "segment_label_ar": "وفاء محتمل",
+                "rule": "R 4–5 and F 1–2 and M 1–3",
+                "rule_ar": "حداثة 4–5 وتكرار 1–2 وقيمة 1–3",
+                "scores": {
+                    "recency": 4,
+                    "frequency": 1,
+                    "monetary": 3
+                },
+                "evidence": {
+                    "last_order_at": "2026-10-24",
+                    "days_since_order": 51,
+                    "orders": 1,
+                    "revenue": "11283.049",
+                    "currency": "KWD",
+                    "recency_band": {
+                        "score": 4,
+                        "from": "31",
+                        "to": "60",
+                        "unit": "days",
+                        "from_exclusive": false
+                    },
+                    "frequency_band": {
+                        "score": 1,
+                        "from": null,
+                        "to": "1",
+                        "unit": "orders",
+                        "from_exclusive": true
+                    },
+                    "monetary_band": {
+                        "score": 3,
+                        "from": "5000",
+                        "to": "20000",
+                        "unit": "KWD",
+                        "from_exclusive": true
+                    }
+                },
+                "revenue": "11283.049",
+                "currency": "KWD",
+                "orders": 1,
+                "days_since_order": 51
+            },
+            {
+                "id": "1:1072",
+                "name": "NordMed Hospital",
+                "segment": "potential_loyalist",
+                "segment_label": "Potential loyalist",
+                "segment_label_ar": "وفاء محتمل",
+                "rule": "R 4–5 and F 1–2 and M 1–3",
+                "rule_ar": "حداثة 4–5 وتكرار 1–2 وقيمة 1–3",
+                "scores": {
+                    "recency": 5,
+                    "frequency": 2,
+                    "monetary": 3
+                },
+                "evidence": {
+                    "last_order_at": "2026-12-01",
+                    "days_since_order": 13,
+                    "orders": 2,
+                    "revenue": "10611.000",
+                    "currency": "KWD",
+                    "recency_band": {
+                        "score": 5,
+                        "from": "0",
+                        "to": "30",
+                        "unit": "days",
+                        "from_exclusive": false
+                    },
+                    "frequency_band": {
+                        "score": 2,
+                        "from": "1",
+                        "to": "2",
+                        "unit": "orders",
+                        "from_exclusive": true
+                    },
+                    "monetary_band": {
+                        "score": 3,
+                        "from": "5000",
+                        "to": "20000",
+                        "unit": "KWD",
+                        "from_exclusive": true
+                    }
+                },
+                "revenue": "10611.000",
+                "currency": "KWD",
+                "orders": 2,
+                "days_since_order": 13
+            },
+            {
+                "id": "1:1104",
+                "name": "Khaleej Pharmacy",
+                "segment": "needs_attention",
+                "segment_label": "Needs attention",
+                "segment_label_ar": "يحتاج متابعة",
+                "rule": "R = 3 and F 1–2 and M 1–3",
+                "rule_ar": "حداثة = 3 وتكرار 1–2 وقيمة 1–3",
+                "scores": {
+                    "recency": 3,
+                    "frequency": 1,
+                    "monetary": 3
+                },
+                "evidence": {
+                    "last_order_at": "2026-08-19",
+                    "days_since_order": 117,
+                    "orders": 1,
+                    "revenue": "9762.817",
+                    "currency": "KWD",
+                    "recency_band": {
+                        "score": 3,
+                        "from": "61",
+                        "to": "120",
+                        "unit": "days",
+                        "from_exclusive": false
+                    },
+                    "frequency_band": {
+                        "score": 1,
+                        "from": null,
+                        "to": "1",
+                        "unit": "orders",
+                        "from_exclusive": true
+                    },
+                    "monetary_band": {
+                        "score": 3,
+                        "from": "5000",
+                        "to": "20000",
+                        "unit": "KWD",
+                        "from_exclusive": true
+                    }
+                },
+                "revenue": "9762.817",
+                "currency": "KWD",
+                "orders": 1,
+                "days_since_order": 117
+            },
+            {
+                "id": "1:1111",
+                "name": "خالد السالم",
+                "segment": "hibernating",
+                "segment_label": "Hibernating",
+                "segment_label_ar": "خاملون",
+                "rule": "R 1–2 and F 1–2",
+                "rule_ar": "حداثة 1–2 وتكرار 1–2",
+                "scores": {
+                    "recency": 2,
+                    "frequency": 2,
+                    "monetary": 3
+                },
+                "evidence": {
+                    "last_order_at": "2026-05-11",
+                    "days_since_order": 217,
+                    "orders": 2,
+                    "revenue": "8353.506",
+                    "currency": "KWD",
+                    "recency_band": {
+                        "score": 2,
+                        "from": "121",
+                        "to": "240",
+                        "unit": "days",
+                        "from_exclusive": false
+                    },
+                    "frequency_band": {
+                        "score": 2,
+                        "from": "1",
+                        "to": "2",
+                        "unit": "orders",
+                        "from_exclusive": true
+                    },
+                    "monetary_band": {
+                        "score": 3,
+                        "from": "5000",
+                        "to": "20000",
+                        "unit": "KWD",
+                        "from_exclusive": true
+                    }
+                },
+                "revenue": "8353.506",
+                "currency": "KWD",
+                "orders": 2,
+                "days_since_order": 217
+            },
+            {
+                "id": "1:1099",
+                "name": "محمد الصباح",
+                "segment": "potential_loyalist",
+                "segment_label": "Potential loyalist",
+                "segment_label_ar": "وفاء محتمل",
+                "rule": "R 4–5 and F 1–2 and M 1–3",
+                "rule_ar": "حداثة 4–5 وتكرار 1–2 وقيمة 1–3",
+                "scores": {
+                    "recency": 4,
+                    "frequency": 2,
+                    "monetary": 3
+                },
+                "evidence": {
+                    "last_order_at": "2026-10-15",
+                    "days_since_order": 60,
+                    "orders": 2,
+                    "revenue": "5218.162",
+                    "currency": "KWD",
+                    "recency_band": {
+                        "score": 4,
+                        "from": "31",
+                        "to": "60",
+                        "unit": "days",
+                        "from_exclusive": false
+                    },
+                    "frequency_band": {
+                        "score": 2,
+                        "from": "1",
+                        "to": "2",
+                        "unit": "orders",
+                        "from_exclusive": true
+                    },
+                    "monetary_band": {
+                        "score": 3,
+                        "from": "5000",
+                        "to": "20000",
+                        "unit": "KWD",
+                        "from_exclusive": true
+                    }
+                },
+                "revenue": "5218.162",
+                "currency": "KWD",
+                "orders": 2,
+                "days_since_order": 60
+            },
+            {
+                "id": "1:1046",
+                "name": "دانة الشمري",
+                "segment": "lost",
+                "segment_label": "Lost",
+                "segment_label_ar": "مفقودون",
+                "rule": "R = 1 and F = 1",
+                "rule_ar": "حداثة = 1 وتكرار = 1",
+                "scores": {
+                    "recency": 1,
+                    "frequency": 1,
+                    "monetary": 2
+                },
+                "evidence": {
+                    "last_order_at": "2026-04-08",
+                    "days_since_order": 250,
+                    "orders": 1,
+                    "revenue": "4954.243",
+                    "currency": "KWD",
+                    "recency_band": {
+                        "score": 1,
+                        "from": "241",
+                        "to": null,
+                        "unit": "days",
+                        "from_exclusive": false
+                    },
+                    "frequency_band": {
+                        "score": 1,
+                        "from": null,
+                        "to": "1",
+                        "unit": "orders",
+                        "from_exclusive": true
+                    },
+                    "monetary_band": {
+                        "score": 2,
+                        "from": "1000",
+                        "to": "5000",
+                        "unit": "KWD",
+                        "from_exclusive": true
+                    }
+                },
+                "revenue": "4954.243",
+                "currency": "KWD",
+                "orders": 1,
+                "days_since_order": 250
+            },
+            {
+                "id": "1:1107",
+                "name": "محمد الدوسري",
+                "segment": "lost",
+                "segment_label": "Lost",
+                "segment_label_ar": "مفقودون",
+                "rule": "R = 1 and F = 1",
+                "rule_ar": "حداثة = 1 وتكرار = 1",
+                "scores": {
+                    "recency": 1,
+                    "frequency": 1,
+                    "monetary": 2
+                },
+                "evidence": {
+                    "last_order_at": "2026-04-17",
+                    "days_since_order": 241,
+                    "orders": 1,
+                    "revenue": "3510.453",
+                    "currency": "KWD",
+                    "recency_band": {
+                        "score": 1,
+                        "from": "241",
+                        "to": null,
+                        "unit": "days",
+                        "from_exclusive": false
+                    },
+                    "frequency_band": {
+                        "score": 1,
+                        "from": null,
+                        "to": "1",
+                        "unit": "orders",
+                        "from_exclusive": true
+                    },
+                    "monetary_band": {
+                        "score": 2,
+                        "from": "1000",
+                        "to": "5000",
+                        "unit": "KWD",
+                        "from_exclusive": true
+                    }
+                },
+                "revenue": "3510.453",
+                "currency": "KWD",
+                "orders": 1,
+                "days_since_order": 241
+            }
+        ],
+        "coverage": {
+            "customers_with_orders": 98,
+            "customers_scored": 98,
+            "customers_shown": 98,
+            "excluded_no_convertible_revenue": 0,
+            "excluded_no_contact_record": 0,
+            "currency": "KWD"
+        }
+    },
+    "meta": {
+        "thresholds": {
+            "window_days": 365,
+            "recency_days": [
+                30,
+                60,
+                120,
+                240
+            ],
+            "frequency_orders": [
+                1,
+                2,
+                4,
+                8
+            ],
+            "monetary_amounts": [
+                "1000",
+                "5000",
+                "20000",
+                "50000"
+            ],
+            "currency": "KWD",
+            "updated_at": null,
+            "updated_by": null
+        },
+        "thresholds_are_default": true,
+        "window_note": "Segments describe the customer over the configured window, not the selected date range.",
+        "currency": "KWD",
+        "company_scope": [
+            1,
+            2
+        ]
+    }
+}

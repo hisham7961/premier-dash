@@ -1,0 +1,277 @@
+{
+    "data": {
+        "history": [
+            {
+                "bucket": "2025-11-01 00:00:00",
+                "value": "820000.000"
+            },
+            {
+                "bucket": "2025-12-01 00:00:00",
+                "value": "844000.000"
+            },
+            {
+                "bucket": "2026-01-01 00:00:00",
+                "value": "868000.000"
+            },
+            {
+                "bucket": "2026-02-01 00:00:00",
+                "value": "892000.000"
+            },
+            {
+                "bucket": "2026-03-01 00:00:00",
+                "value": "916000.000"
+            },
+            {
+                "bucket": "2026-04-01 00:00:00",
+                "value": "940000.000"
+            },
+            {
+                "bucket": "2026-05-01 00:00:00",
+                "value": "964000.000"
+            },
+            {
+                "bucket": "2026-06-01 00:00:00",
+                "value": "988000.000"
+            },
+            {
+                "bucket": "2026-07-01 00:00:00",
+                "value": "1012000.000"
+            },
+            {
+                "bucket": "2026-08-01 00:00:00",
+                "value": "1036000.000"
+            },
+            {
+                "bucket": "2026-09-01 00:00:00",
+                "value": "1060000.000"
+            },
+            {
+                "bucket": "2026-10-01 00:00:00",
+                "value": "1264000.000"
+            },
+            {
+                "bucket": "2026-11-01 00:00:00",
+                "value": "1108000.000"
+            }
+        ],
+        "projection": {
+            "available": true,
+            "method": "linear_trend",
+            "method_label": "Straight-line trend",
+            "method_label_ar": "الاتجاه الخطي",
+            "methodology": "A least-squares straight line through every measured bucket, extended forward. It assumes the rate of change holds, which it does not do indefinitely: the further out a bucket is, the less the line is worth.",
+            "methodology_ar": "خط مستقيم بطريقة المربعات الصغرى عبر كل الفترات المقاسة، ممتداً إلى الأمام. يفترض ثبات معدّل التغيّر، وهو ما لا يدوم: كلما بعُدت الفترة قلّت قيمة الخط.",
+            "season": null,
+            "accuracy": {
+                "mae": null,
+                "mape": null,
+                "rmse": null,
+                "folds": 1,
+                "buckets_scored": 0,
+                "buckets_without_percentage": 0,
+                "reason": "Measured over 1 held-out window of 6 buckets and compared on, but not published: 2 windows are needed before an error figure is quoted, which takes 16 observations, and this history has 13. One origin says how wrong the method was on a single occasion and leaves no spread at any step to draw a band from.",
+                "reason_ar": "قيست على 1 نافذة محجوزة من 6 فترة وقورنت بها، دون نشرها: المطلوب 2 نافذة قبل ذكر رقم خطأ، أي 16 قياساً، وهذا التاريخ لديه 13. الأصل الواحد يقول كم أخطأت الطريقة في مناسبة واحدة، ولا يترك عند أي خطوة تشتّتاً يُرسم منه نطاق.",
+                "observations_needed": 16
+            },
+            "caveat": "A projection extends the shape of measured history. It knows nothing of promotions, holidays, price changes, a lost customer or a won tender, and it is not a commitment.",
+            "caveat_ar": "الإسقاط يمدّ شكل التاريخ المقاس. لا يعرف شيئاً عن العروض أو الأعياد أو تغيّر الأسعار أو فقدان عميل أو ترسية مناقصة، وليس التزاماً.",
+            "interval_shown": false,
+            "buckets_excluded": [],
+            "buckets_excluded_reason": null,
+            "buckets_excluded_reason_ar": null,
+            "interval_basis": null,
+            "interval_basis_ar": null,
+            "points": [
+                {
+                    "bucket": "2026-12-01 00:00:00",
+                    "value": "1180461.538461538461000000000000",
+                    "lower": null,
+                    "upper": null
+                },
+                {
+                    "bucket": "2027-01-01 00:00:00",
+                    "value": "1209406.593406593406000000000000",
+                    "lower": null,
+                    "upper": null
+                },
+                {
+                    "bucket": "2027-02-01 00:00:00",
+                    "value": "1238351.648351648351000000000000",
+                    "lower": null,
+                    "upper": null
+                },
+                {
+                    "bucket": "2027-03-01 00:00:00",
+                    "value": "1267296.703296703296000000000000",
+                    "lower": null,
+                    "upper": null
+                },
+                {
+                    "bucket": "2027-04-01 00:00:00",
+                    "value": "1296241.758241758241000000000000",
+                    "lower": null,
+                    "upper": null
+                },
+                {
+                    "bucket": "2027-05-01 00:00:00",
+                    "value": "1325186.813186813186000000000000",
+                    "lower": null,
+                    "upper": null
+                }
+            ],
+            "considered": [
+                {
+                    "method": "naive",
+                    "label": "Last value repeated",
+                    "label_ar": "تكرار آخر قيمة",
+                    "accuracy": {
+                        "mae": null,
+                        "mape": null,
+                        "rmse": null,
+                        "folds": 1,
+                        "buckets_scored": 0,
+                        "buckets_without_percentage": 0,
+                        "reason": "Measured over 1 held-out window of 6 buckets and compared on, but not published: 2 windows are needed before an error figure is quoted, which takes 16 observations, and this history has 13. One origin says how wrong the method was on a single occasion and leaves no spread at any step to draw a band from.",
+                        "reason_ar": "قيست على 1 نافذة محجوزة من 6 فترة وقورنت بها، دون نشرها: المطلوب 2 نافذة قبل ذكر رقم خطأ، أي 16 قياساً، وهذا التاريخ لديه 13. الأصل الواحد يقول كم أخطأت الطريقة في مناسبة واحدة، ولا يترك عند أي خطوة تشتّتاً يُرسم منه نطاق.",
+                        "observations_needed": 16
+                    }
+                },
+                {
+                    "method": "moving_average",
+                    "label": "Moving average",
+                    "label_ar": "المتوسط المتحرك",
+                    "accuracy": {
+                        "mae": null,
+                        "mape": null,
+                        "rmse": null,
+                        "folds": 1,
+                        "buckets_scored": 0,
+                        "buckets_without_percentage": 0,
+                        "reason": "Measured over 1 held-out window of 6 buckets and compared on, but not published: 2 windows are needed before an error figure is quoted, which takes 16 observations, and this history has 13. One origin says how wrong the method was on a single occasion and leaves no spread at any step to draw a band from.",
+                        "reason_ar": "قيست على 1 نافذة محجوزة من 6 فترة وقورنت بها، دون نشرها: المطلوب 2 نافذة قبل ذكر رقم خطأ، أي 16 قياساً، وهذا التاريخ لديه 13. الأصل الواحد يقول كم أخطأت الطريقة في مناسبة واحدة، ولا يترك عند أي خطوة تشتّتاً يُرسم منه نطاق.",
+                        "observations_needed": 16
+                    }
+                },
+                {
+                    "method": "linear_trend",
+                    "label": "Straight-line trend",
+                    "label_ar": "الاتجاه الخطي",
+                    "accuracy": {
+                        "mae": null,
+                        "mape": null,
+                        "rmse": null,
+                        "folds": 1,
+                        "buckets_scored": 0,
+                        "buckets_without_percentage": 0,
+                        "reason": "Measured over 1 held-out window of 6 buckets and compared on, but not published: 2 windows are needed before an error figure is quoted, which takes 16 observations, and this history has 13. One origin says how wrong the method was on a single occasion and leaves no spread at any step to draw a band from.",
+                        "reason_ar": "قيست على 1 نافذة محجوزة من 6 فترة وقورنت بها، دون نشرها: المطلوب 2 نافذة قبل ذكر رقم خطأ، أي 16 قياساً، وهذا التاريخ لديه 13. الأصل الواحد يقول كم أخطأت الطريقة في مناسبة واحدة، ولا يترك عند أي خطوة تشتّتاً يُرسم منه نطاق.",
+                        "observations_needed": 16
+                    }
+                }
+            ]
+        },
+        "anomalies": []
+    },
+    "meta": {
+        "companies": [
+            1,
+            2
+        ],
+        "range": {
+            "preset": "custom",
+            "start": "2024-10-01",
+            "end": "2026-12-14",
+            "days": 805,
+            "granularity": "month"
+        },
+        "currency": "KWD",
+        "currency_decimals": 3,
+        "tax": "excluding",
+        "sources": {
+            "sales_lines": {
+                "en": "Lines of confirmed sales orders (state Sale or Done), excluding section and note rows, measured on the order date.",
+                "ar": "بنود طلبات البيع المؤكدة (حالة «مؤكد» أو «منتهٍ»)، باستثناء صفوف الأقسام والملاحظات، ومقاسة على تاريخ الطلب."
+            }
+        },
+        "definitions": [
+            {
+                "id": "revenue",
+                "label": "Revenue",
+                "label_ar": "الإيراد",
+                "description": "The value of confirmed order lines, net of tax, converted to the reporting currency at each order's own date.",
+                "description_ar": "قيمة بنود الطلبات المؤكدة بدون الضريبة، محوَّلة إلى عملة التقارير بسعر الصرف في تاريخ كل طلب.",
+                "group": "sales",
+                "source": "sales_lines",
+                "source_description": "Lines of confirmed sales orders (state Sale or Done), excluding section and note rows, measured on the order date.",
+                "source_description_ar": "بنود طلبات البيع المؤكدة (حالة «مؤكد» أو «منتهٍ»)، باستثناء صفوف الأقسام والملاحظات، ومقاسة على تاريخ الطلب.",
+                "value_type": "money",
+                "aggregation": "additive",
+                "unit": null,
+                "currency_behaviour": "converted_at_transaction_date",
+                "tax_basis": "net",
+                "responds_to_tax_switch": true,
+                "date_basis": "order_date",
+                "permission": "sales.view",
+                "dimensions": [
+                    "company",
+                    "product",
+                    "brand",
+                    "category",
+                    "customer",
+                    "salesperson",
+                    "sales_team",
+                    "country",
+                    "city",
+                    "currency",
+                    "invoice_status",
+                    "delivery_status",
+                    "order_status"
+                ],
+                "sortable": true,
+                "higher_is_better": true,
+                "drilldown": "orders",
+                "totals_by_sum": true
+            }
+        ],
+        "dimensions": [],
+        "metric": "revenue",
+        "grain": "month",
+        "horizon": 6,
+        "observations": 13,
+        "buckets_not_measured": 0,
+        "buckets_incomplete": 1,
+        "anomaly_threshold": "3.5",
+        "methods": [
+            {
+                "id": "naive",
+                "en": "Last value repeated",
+                "ar": "تكرار آخر قيمة",
+                "minimum_observations": 2
+            },
+            {
+                "id": "seasonal_naive",
+                "en": "Same period last cycle",
+                "ar": "الفترة نفسها من الدورة السابقة",
+                "minimum_observations": 24
+            },
+            {
+                "id": "moving_average",
+                "en": "Moving average",
+                "ar": "المتوسط المتحرك",
+                "minimum_observations": 4
+            },
+            {
+                "id": "linear_trend",
+                "en": "Straight-line trend",
+                "ar": "الاتجاه الخطي",
+                "minimum_observations": 4
+            },
+            {
+                "id": "seasonal_trend",
+                "en": "Trend with season",
+                "ar": "الاتجاه مع الموسمية",
+                "minimum_observations": 26
+            }
+        ]
+    }
+}

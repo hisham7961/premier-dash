@@ -1,0 +1,663 @@
+{
+    "data": {
+        "headline": {
+            "confirmed_orders": {
+                "current": {
+                    "state": "ok",
+                    "value": "655821.422",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "meta": {
+                        "records": 41,
+                        "currencies": [
+                            "AED",
+                            "KWD",
+                            "SAR",
+                            "USD"
+                        ]
+                    }
+                },
+                "previous": {
+                    "state": "ok",
+                    "value": "603660.770",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "meta": {
+                        "records": 44,
+                        "currencies": [
+                            "AED",
+                            "USD",
+                            "KWD",
+                            "SAR",
+                            "OMR"
+                        ]
+                    }
+                },
+                "change": {
+                    "state": "ok",
+                    "value": "52160.651",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "percent": {
+                    "state": "ok",
+                    "value": "8.64",
+                    "meta": {
+                        "unit": "percent",
+                        "direction": "up"
+                    }
+                }
+            },
+            "order_count": {
+                "current": {
+                    "state": "ok",
+                    "value": 41
+                },
+                "previous": {
+                    "state": "ok",
+                    "value": 44
+                },
+                "change": {
+                    "state": "ok",
+                    "value": -3
+                },
+                "percent": {
+                    "state": "ok",
+                    "value": "-6.82",
+                    "meta": {
+                        "unit": "percent",
+                        "direction": "down"
+                    }
+                }
+            },
+            "average_order_value": {
+                "current": {
+                    "state": "ok",
+                    "value": "15995.644",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "meta": {
+                        "order_count": 41
+                    }
+                },
+                "previous": {
+                    "state": "ok",
+                    "value": "13719.563",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "meta": {
+                        "order_count": 44
+                    }
+                },
+                "change": {
+                    "state": "ok",
+                    "value": "2276.081",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "percent": {
+                    "state": "ok",
+                    "value": "16.59",
+                    "meta": {
+                        "unit": "percent",
+                        "direction": "up"
+                    }
+                }
+            },
+            "net_invoiced_sales": {
+                "current": {
+                    "state": "ok",
+                    "value": "520916.708",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "meta": {
+                        "records": 39,
+                        "currencies": [
+                            "KWD",
+                            "AED"
+                        ]
+                    }
+                },
+                "previous": {
+                    "state": "ok",
+                    "value": "435225.129",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "meta": {
+                        "records": 35,
+                        "currencies": [
+                            "KWD",
+                            "AED"
+                        ]
+                    }
+                },
+                "change": {
+                    "state": "ok",
+                    "value": "85691.579",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "percent": {
+                    "state": "ok",
+                    "value": "19.69",
+                    "meta": {
+                        "unit": "percent",
+                        "direction": "up"
+                    }
+                }
+            },
+            "gross_profit": {
+                "current": {
+                    "state": "ok",
+                    "value": "357810.702",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "meta": {
+                        "revenue": "520916.708",
+                        "cost_of_sales": "163106.006"
+                    }
+                },
+                "previous": {
+                    "state": "ok",
+                    "value": "258239.986",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "meta": {
+                        "revenue": "435225.129",
+                        "cost_of_sales": "176985.143"
+                    }
+                },
+                "change": {
+                    "state": "ok",
+                    "value": "99570.716",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "percent": {
+                    "state": "ok",
+                    "value": "38.56",
+                    "meta": {
+                        "unit": "percent",
+                        "direction": "up"
+                    }
+                }
+            },
+            "net_profit": {
+                "current": {
+                    "state": "ok",
+                    "value": "274401.829",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "meta": {
+                        "gross_profit": "357810.702",
+                        "operating_expenses": "83408.873"
+                    }
+                },
+                "previous": {
+                    "state": "ok",
+                    "value": "193473.663",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "meta": {
+                        "gross_profit": "258239.986",
+                        "operating_expenses": "64766.323"
+                    }
+                },
+                "change": {
+                    "state": "ok",
+                    "value": "80928.166",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "percent": {
+                    "state": "ok",
+                    "value": "41.83",
+                    "meta": {
+                        "unit": "percent",
+                        "direction": "up"
+                    }
+                }
+            },
+            "collections": {
+                "current": {
+                    "state": "ok",
+                    "value": "358435.188",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "meta": {
+                        "records": 25,
+                        "currencies": [
+                            "AED",
+                            "KWD"
+                        ]
+                    }
+                },
+                "previous": {
+                    "state": "ok",
+                    "value": "496180.955",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "meta": {
+                        "records": 38,
+                        "currencies": [
+                            "AED",
+                            "KWD"
+                        ]
+                    }
+                },
+                "change": {
+                    "state": "ok",
+                    "value": "-137745.767",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "percent": {
+                    "state": "ok",
+                    "value": "-27.76",
+                    "meta": {
+                        "unit": "percent",
+                        "direction": "down"
+                    }
+                }
+            },
+            "active_customers": {
+                "current": {
+                    "state": "ok",
+                    "value": 32
+                },
+                "previous": {
+                    "state": "ok",
+                    "value": 33
+                },
+                "change": {
+                    "state": "ok",
+                    "value": -1
+                },
+                "percent": {
+                    "state": "ok",
+                    "value": "-3.03",
+                    "meta": {
+                        "unit": "percent",
+                        "direction": "down"
+                    }
+                }
+            }
+        },
+        "position": {
+            "receivables": {
+                "state": "ok",
+                "value": "3825002.940",
+                "currency": "KWD",
+                "decimals": 3,
+                "meta": {
+                    "records": 1627,
+                    "currencies": [
+                        "AED",
+                        "KWD"
+                    ]
+                }
+            },
+            "payables": {
+                "state": "ok",
+                "value": "3815356.269",
+                "currency": "KWD",
+                "decimals": 3,
+                "meta": {
+                    "records": 238,
+                    "currencies": [
+                        "AED",
+                        "KWD"
+                    ]
+                }
+            },
+            "cash": {
+                "state": "ok",
+                "value": "1482383.130",
+                "currency": "KWD",
+                "decimals": 3,
+                "meta": {
+                    "records": 1101,
+                    "currencies": [
+                        "AED",
+                        "KWD"
+                    ]
+                }
+            },
+            "stock_value": {
+                "state": "ok",
+                "value": "23355458.714",
+                "currency": "KWD",
+                "decimals": 3,
+                "meta": {
+                    "records": 194,
+                    "currencies": [
+                        "AED",
+                        "KWD"
+                    ]
+                }
+            }
+        },
+        "margin": {
+            "gross_margin_percent": {
+                "state": "ok",
+                "value": "68.69",
+                "meta": {
+                    "unit": "percent"
+                }
+            }
+        },
+        "customers": {
+            "new": {
+                "state": "ok",
+                "value": 0
+            },
+            "returning": {
+                "state": "ok",
+                "value": 32
+            },
+            "total": {
+                "state": "ok",
+                "value": 32
+            }
+        },
+        "trend": {
+            "points": [
+                {
+                    "bucket": "2026-11-14 00:00:00",
+                    "value": "57182.706",
+                    "count": 3,
+                    "state": "ok"
+                },
+                {
+                    "bucket": "2026-11-15 00:00:00",
+                    "value": "14654.305",
+                    "count": 1,
+                    "state": "ok"
+                },
+                {
+                    "bucket": "2026-11-16 00:00:00",
+                    "value": "49398.166",
+                    "count": 2,
+                    "state": "ok"
+                },
+                {
+                    "bucket": "2026-11-17 00:00:00",
+                    "value": "25586.532",
+                    "count": 1,
+                    "state": "ok"
+                },
+                {
+                    "bucket": "2026-11-18 00:00:00",
+                    "value": "5581.260",
+                    "count": 1,
+                    "state": "ok"
+                },
+                {
+                    "bucket": "2026-11-19 00:00:00",
+                    "value": "9838.704",
+                    "count": 1,
+                    "state": "ok"
+                },
+                {
+                    "bucket": "2026-11-20 00:00:00",
+                    "value": "28375.042",
+                    "count": 1,
+                    "state": "ok"
+                },
+                {
+                    "bucket": "2026-11-21 00:00:00",
+                    "value": "0.000",
+                    "count": 0,
+                    "state": "ok"
+                },
+                {
+                    "bucket": "2026-11-22 00:00:00",
+                    "value": "15080.789",
+                    "count": 2,
+                    "state": "ok"
+                },
+                {
+                    "bucket": "2026-11-23 00:00:00",
+                    "value": "13176.489",
+                    "count": 2,
+                    "state": "ok"
+                },
+                {
+                    "bucket": "2026-11-24 00:00:00",
+                    "value": "0.000",
+                    "count": 0,
+                    "state": "ok"
+                },
+                {
+                    "bucket": "2026-11-25 00:00:00",
+                    "value": "21196.323",
+                    "count": 2,
+                    "state": "ok"
+                },
+                {
+                    "bucket": "2026-11-26 00:00:00",
+                    "value": "22166.561",
+                    "count": 1,
+                    "state": "ok"
+                },
+                {
+                    "bucket": "2026-11-27 00:00:00",
+                    "value": "0.000",
+                    "count": 0,
+                    "state": "ok"
+                },
+                {
+                    "bucket": "2026-11-28 00:00:00",
+                    "value": "0.000",
+                    "count": 0,
+                    "state": "ok"
+                },
+                {
+                    "bucket": "2026-11-29 00:00:00",
+                    "value": "0.000",
+                    "count": 0,
+                    "state": "ok"
+                },
+                {
+                    "bucket": "2026-11-30 00:00:00",
+                    "value": "0.000",
+                    "count": 0,
+                    "state": "ok"
+                },
+                {
+                    "bucket": "2026-12-01 00:00:00",
+                    "value": "16617.139",
+                    "count": 1,
+                    "state": "ok"
+                },
+                {
+                    "bucket": "2026-12-02 00:00:00",
+                    "value": "2141.625",
+                    "count": 1,
+                    "state": "ok"
+                },
+                {
+                    "bucket": "2026-12-03 00:00:00",
+                    "value": "0.000",
+                    "count": 0,
+                    "state": "ok"
+                },
+                {
+                    "bucket": "2026-12-04 00:00:00",
+                    "value": "52059.749",
+                    "count": 2,
+                    "state": "ok"
+                },
+                {
+                    "bucket": "2026-12-05 00:00:00",
+                    "value": "66425.480",
+                    "count": 3,
+                    "state": "ok"
+                },
+                {
+                    "bucket": "2026-12-06 00:00:00",
+                    "value": "0.000",
+                    "count": 0,
+                    "state": "ok"
+                },
+                {
+                    "bucket": "2026-12-07 00:00:00",
+                    "value": "17359.861",
+                    "count": 2,
+                    "state": "ok"
+                },
+                {
+                    "bucket": "2026-12-08 00:00:00",
+                    "value": "52149.918",
+                    "count": 5,
+                    "state": "ok"
+                },
+                {
+                    "bucket": "2026-12-09 00:00:00",
+                    "value": "74900.679",
+                    "count": 4,
+                    "state": "ok"
+                },
+                {
+                    "bucket": "2026-12-10 00:00:00",
+                    "value": "30854.680",
+                    "count": 2,
+                    "state": "ok"
+                },
+                {
+                    "bucket": "2026-12-11 00:00:00",
+                    "value": "0.000",
+                    "count": 0,
+                    "state": "ok"
+                },
+                {
+                    "bucket": "2026-12-12 00:00:00",
+                    "value": "0.000",
+                    "count": 0,
+                    "state": "ok"
+                },
+                {
+                    "bucket": "2026-12-13 00:00:00",
+                    "value": "81075.414",
+                    "count": 4,
+                    "state": "ok"
+                }
+            ],
+            "total": {
+                "state": "ok",
+                "value": "655821.422",
+                "currency": "KWD",
+                "decimals": 3,
+                "meta": {
+                    "records": 41,
+                    "currencies": [
+                        "KWD",
+                        "AED",
+                        "SAR",
+                        "USD"
+                    ]
+                }
+            },
+            "granularity": "day"
+        },
+        "target": {
+            "target": {
+                "state": "ok",
+                "value": "250000.000",
+                "currency": "KWD",
+                "decimals": 3,
+                "meta": {
+                    "targets": 1
+                }
+            },
+            "achieved": {
+                "state": "ok",
+                "value": "277741.991",
+                "currency": "KWD",
+                "decimals": 3
+            },
+            "remaining": {
+                "state": "ok",
+                "value": "-27741.991",
+                "currency": "KWD",
+                "decimals": 3
+            },
+            "percent": {
+                "state": "ok",
+                "value": "111.10",
+                "meta": {
+                    "unit": "percent"
+                }
+            },
+            "pace": {
+                "state": "ok",
+                "value": "164.92",
+                "meta": {
+                    "unit": "percent",
+                    "basis": "straight_line",
+                    "expected_to_date": "104838.709677",
+                    "days_elapsed": 13,
+                    "days_total": 31
+                }
+            },
+            "metric_key": "net_invoiced_sales",
+            "period": {
+                "type": "month",
+                "start": "2026-12-01",
+                "end": "2026-12-31",
+                "days_elapsed": 13,
+                "days_total": 31
+            }
+        },
+        "meta": {
+            "range": {
+                "preset": "last_30_days",
+                "start": "2026-11-14",
+                "end": "2026-12-13",
+                "days": 30,
+                "granularity": "day"
+            },
+            "companies": [
+                1,
+                2
+            ],
+            "reporting_currency": "KWD",
+            "tax_basis": "excluding_tax",
+            "freshness": {
+                "state": "stale",
+                "data_as_of": "2026-12-13T18:26:04+00:00",
+                "age_seconds": 2845,
+                "next_sync_in_seconds": 0,
+                "demo": true,
+                "stale_models": [
+                    "warehouses",
+                    "locations",
+                    "lots",
+                    "sales_orders",
+                    "sales_order_lines",
+                    "purchase_orders",
+                    "purchase_order_lines",
+                    "invoices",
+                    "accounting_entries",
+                    "ledger_lines",
+                    "invoice_items",
+                    "payments",
+                    "companies",
+                    "currencies",
+                    "currency_rates",
+                    "accounts",
+                    "journals",
+                    "partners",
+                    "product_categories",
+                    "products",
+                    "reconciliations",
+                    "shipments",
+                    "stock_moves",
+                    "quants"
+                ],
+                "failing_models": []
+            },
+            "generated_at": "2026-12-13T19:13:29+00:00"
+        }
+    }
+}

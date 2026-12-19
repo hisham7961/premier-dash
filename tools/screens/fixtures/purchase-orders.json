@@ -1,0 +1,209 @@
+{
+    "data": [
+        {
+            "id": 2790,
+            "number": "P0200120",
+            "company_id": 2,
+            "supplier": {
+                "partner_id": 3095,
+                "partner_odoo_id": 1123,
+                "name": "AlNahda Logistics"
+            },
+            "date_order": "2026-12-13T09:00:00+00:00",
+            "approved_at": "2026-12-14T09:00:00+00:00",
+            "expected_date": "2027-01-13T09:00:00+00:00",
+            "state": "purchase",
+            "receipt_status": "partial",
+            "invoice_status": "to invoice",
+            "currency": "AED",
+            "amount_untaxed": "1811475.160000",
+            "amount_tax": "90573.760000",
+            "amount_total": "1902048.920000",
+            "company_currency": "AED",
+            "amount_total_company": "",
+            "buyer": "Procurement",
+            "supplier_reference": "SO-6313",
+            "synced_at": "2026-12-13T18:26:06+00:00"
+        },
+        {
+            "id": 2789,
+            "number": "P0100118",
+            "company_id": 1,
+            "supplier": {
+                "partner_id": 3049,
+                "partner_odoo_id": 1064,
+                "name": "AlNahda Labs"
+            },
+            "date_order": "2026-12-11T17:00:00+00:00",
+            "approved_at": "2026-12-12T17:00:00+00:00",
+            "expected_date": "2027-01-18T17:00:00+00:00",
+            "state": "purchase",
+            "receipt_status": "partial",
+            "invoice_status": "to invoice",
+            "currency": "AED",
+            "amount_untaxed": "486239.450000",
+            "amount_tax": "24311.980000",
+            "amount_total": "510551.430000",
+            "company_currency": "KWD",
+            "amount_total_company": "",
+            "buyer": "Procurement",
+            "supplier_reference": "SO-7838",
+            "synced_at": "2026-12-13T18:26:06+00:00"
+        },
+        {
+            "id": 2788,
+            "number": "P0200014",
+            "company_id": 2,
+            "supplier": {
+                "partner_id": 3033,
+                "partner_odoo_id": 1121,
+                "name": "Vitalis Labs"
+            },
+            "date_order": "2026-12-06T14:00:00+00:00",
+            "approved_at": "2026-12-07T14:00:00+00:00",
+            "expected_date": "2027-01-13T14:00:00+00:00",
+            "state": "purchase",
+            "receipt_status": "partial",
+            "invoice_status": "invoiced",
+            "currency": "AED",
+            "amount_untaxed": "685364.210000",
+            "amount_tax": "34268.210000",
+            "amount_total": "719632.420000",
+            "company_currency": "AED",
+            "amount_total_company": "",
+            "buyer": "Procurement",
+            "supplier_reference": null,
+            "synced_at": "2026-12-13T18:26:06+00:00"
+        },
+        {
+            "id": 2787,
+            "number": "P0100107",
+            "company_id": 1,
+            "supplier": {
+                "partner_id": 3031,
+                "partner_odoo_id": 1060,
+                "name": "Zenith Logistics"
+            },
+            "date_order": "2026-12-06T08:00:00+00:00",
+            "approved_at": "2026-12-07T08:00:00+00:00",
+            "expected_date": "2027-01-17T08:00:00+00:00",
+            "state": "purchase",
+            "receipt_status": "partial",
+            "invoice_status": "invoiced",
+            "currency": "EUR",
+            "amount_untaxed": "341061.430000",
+            "amount_tax": "17053.070000",
+            "amount_total": "358114.500000",
+            "company_currency": "KWD",
+            "amount_total_company": "",
+            "buyer": "Procurement",
+            "supplier_reference": null,
+            "synced_at": "2026-12-13T18:26:06+00:00"
+        },
+        {
+            "id": 2786,
+            "number": "P0100134",
+            "company_id": 1,
+            "supplier": {
+                "partner_id": 3108,
+                "partner_odoo_id": 1062,
+                "name": "NordMed Labs"
+            },
+            "date_order": "2026-12-03T16:00:00+00:00",
+            "approved_at": "2026-12-04T16:00:00+00:00",
+            "expected_date": "2026-12-22T16:00:00+00:00",
+            "state": "purchase",
+            "receipt_status": "full",
+            "invoice_status": "invoiced",
+            "currency": "AED",
+            "amount_untaxed": "993.510000",
+            "amount_tax": "49.680000",
+            "amount_total": "1043.190000",
+            "company_currency": "KWD",
+            "amount_total_company": "",
+            "buyer": "Procurement",
+            "supplier_reference": null,
+            "synced_at": "2026-12-13T18:26:06+00:00"
+        },
+        {
+            "id": 2785,
+            "number": "P0200071",
+            "company_id": 2,
+            "supplier": {
+                "partner_id": 3039,
+                "partner_odoo_id": 1112,
+                "name": "AlNahda Labs"
+            },
+            "date_order": "2026-11-28T16:00:00+00:00",
+            "approved_at": "2026-11-29T16:00:00+00:00",
+            "expected_date": "2026-12-15T16:00:00+00:00",
+            "state": "purchase",
+            "receipt_status": "partial",
+            "invoice_status": "to invoice",
+            "currency": "AED",
+            "amount_untaxed": "336876.240000",
+            "amount_tax": "16843.810000",
+            "amount_total": "353720.050000",
+            "company_currency": "AED",
+            "amount_total_company": "",
+            "buyer": "Procurement",
+            "supplier_reference": null,
+            "synced_at": "2026-12-13T18:26:06+00:00"
+        },
+        {
+            "id": 2784,
+            "number": "P0200099",
+            "company_id": 2,
+            "supplier": {
+                "partner_id": 3019,
+                "partner_odoo_id": 1120,
+                "name": "NordMed Supplies"
+            },
+            "date_order": "2026-11-17T08:00:00+00:00",
+            "approved_at": "2026-11-18T08:00:00+00:00",
+            "expected_date": "2026-12-27T08:00:00+00:00",
+            "state": "purchase",
+            "receipt_status": "full",
+            "invoice_status": "to invoice",
+            "currency": "EUR",
+            "amount_untaxed": "162009.180000",
+            "amount_tax": "8100.460000",
+            "amount_total": "170109.640000",
+            "company_currency": "AED",
+            "amount_total_company": "",
+            "buyer": "Procurement",
+            "supplier_reference": "SO-2629",
+            "synced_at": "2026-12-13T18:26:06+00:00"
+        }
+    ],
+    "meta": {
+        "total": 7,
+        "per_page": 15,
+        "current_page": 1,
+        "last_page": 1,
+        "from": 1,
+        "to": 7,
+        "sort": "date",
+        "direction": "desc",
+        "sortable": [
+            "date",
+            "number",
+            "supplier",
+            "amount",
+            "state",
+            "expected",
+            "synced_at"
+        ],
+        "sort_fallback": null,
+        "company_scope": [
+            1,
+            2
+        ],
+        "states_included": [
+            "purchase",
+            "done"
+        ],
+        "amounts": "Each order is shown in its own currency, as Odoo recorded it. Converted totals are on the analytics endpoints.",
+        "basis": "A purchase order is a commitment. It is not an expense and is not counted as one."
+    }
+}

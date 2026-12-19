@@ -1,0 +1,372 @@
+<script setup>
+/*
+ * One answer, rendered.
+ *
+ * Every analytical surface uses this: a Statistics Centre panel, the Data Explorer, a saved
+ * analysis. It takes the engine's answer exactly as it arrives and does not recompute
+ * anything — a total shown here is the total the server produced, not the sum of the page.
+ *
+ * Two jobs beyond drawing. It says what the figures do not cover: a column whose total was
+ * recounted rather than added says so, an estimate prints the basis it was estimated on, and
+ * an unavailable figure prints its reason instead of a zero. And it states the conditions
+ * under each answer — the period, the currency, the tax presentation and the records the
+ * figures came from — because a figure without its conditions is a figure somebody will
+ * misquote.
+ */
+import { computed, defineAsyncComponent } from 'vue';
+import DataTable from './DataTable.vue';
+import MoneyText from './MoneyText.vue';
+import StateBlock from './StateBlock.vue';
+import { formatDate, formatList, formatNumber } from '../lib/format.js';
+import { formatPercent } from '../lib/money.js';
+import { isAvailable, unavailableText } from '../lib/metric.js';
+import { decimalsFor, estimateNotes, metricColumns, rowKey, rowLabel, totalIsASum } from '../lib/analysis.js';
+import { useI18n } from '../i18n/index.js';
+
+/* ECharts is only pulled in when a chart is actually asked for; a table view never loads it. */
+const AnalysisChart = defineAsyncComponent(() => import('./AnalysisChart.vue'));
+
+const props = defineProps({
+    /** The engine's `data` envelope: { rows, totals, metrics, total_groups }. */
+    result: { type: Object, default: null },
+    /** The engine's `meta`: companies, range, currency, tax, grain, sources, definitions. */
+    meta: { type: Object, default: null },
+    /** 'table' | 'bar' | 'line' | 'area' | 'donut' */
+    view: { type: String, default: 'table' },
+    sort: { type: String, default: null },
+    direction: { type: String, default: 'desc' },
+    loading: { type: Boolean, default: false },
+    error: { type: Boolean, default: false },
+    /** Hide the conditions footer where the surrounding page already states them. */
+    conditions: { type: Boolean, default: true },
+    chartHeight: { type: Number, default: 260 },
+});
+
+/*
+ * `drill` is gone, and it is worth saying why rather than leaving a gap.
+ *
+ * It was declared, emitted from a button rendered on every grouped row label, and bound
+ * by none of the four screens that mount this component — the Explorer, the Statistics
+ * Centre, the Reports Centre and a dashboard widget. So every one of those rows drew a
+ * dash-underlined label with a hover colour, and clicking it did nothing at all: an
+ * affordance the reader is offered and the product does not honour, which is worse than
+ * the invisible kind of dead event. `RankingPanel` has a drilldown that works and is
+ * where that behaviour lives today.
+ *
+ * Reinstating one here means adding the handler and the affordance in the same change.
+ */
+const emit = defineEmits(['sort', 'retry']);
+
+const { t, locale } = useI18n();
+
+const rows = computed(() => props.result?.rows ?? []);
+const currency = computed(() => props.meta?.currency ?? null);
+const currencyDecimals = computed(() => props.meta?.currency_decimals ?? 2);
+const grain = computed(() => props.meta?.grain ?? null);
+const grouped = computed(() => (props.meta?.dimensions ?? []).length > 0);
+
+/** The first column names what each row is: the grouping, or the period for a series. */
+const labelColumn = computed(() => ({
+    key: '__label',
+    label: grouped.value
+        ? (props.meta?.dimensions ?? []).map((id) => t(`dimension.${id}`)).join(' · ')
+        : t('explorer.period'),
+    sortable: true,
+    align: 'start',
+}));
+
+/*
+ * The currency, said once.
+ *
+ * Every money figure in an answer is converted to one reporting currency, so repeating the
+ * code on each of a hundred cells is ink that carries no information — and it costs enough
+ * width to push the last column out of view. The code moves into the column heading instead,
+ * where it is read once and still read before any figure under it. Where an answer somehow
+ * mixes currencies the per-cell code comes back, because then it is information again.
+ */
+const uniformCurrency = computed(() => {
+    const codes = new Set();
+    const collect = (metrics) => Object.values(metrics ?? {}).forEach((metric) => {
+        if (metric?.currency) codes.add(metric.currency);
+    });
+    rows.value.forEach((row) => collect(row.metrics));
+    collect(props.result?.totals);
+
+    if (codes.size > 1) return null;
+
+    return codes.values().next().value ?? currency.value ?? null;
+});
+
+const columns = computed(() =>
+    [labelColumn.value, ...metricColumns(props.result, props.meta, locale.value)].map((column) =>
+        column.kind === 'money' && uniformCurrency.value
+            ? { ...column, label: `${column.label} (${uniformCurrency.value})` }
+            : column,
+    ),
+);
+
+/*
+ * DataTable takes flat rows keyed by column, so the engine's rows are adapted here rather
+ * than a second table being written. The metric envelope is passed through untouched: the
+ * cell renders its state, not a number pulled out of it.
+ */
+const tableRows = computed(() =>
+    rows.value.map((row, index) => {
+        const flat = {
+            id: rowKey(row, index),
+            __label: row.bucket ? formatDate(row.bucket, locale.value) : rowLabel(row, { meta: props.meta, locale: locale.value }),
+            __keys: row.keys && Object.keys(row.keys).length ? row.keys : null,
+        };
+        Object.entries(row.metrics ?? {}).forEach(([id, metric]) => {
+            flat[id] = metric;
+        });
+        return flat;
+    }),
+);
+
+/*
+ * A total under a single row repeats it word for word, which teaches a reader to skip the
+ * total row everywhere else. It only appears once there is something to add up.
+ */
+const totalsRow = computed(() => {
+    const totals = props.result?.totals;
+    if (!totals || Object.keys(totals).length === 0 || rows.value.length < 2) return null;
+    return { id: '__totals', __label: t('explorer.total'), ...totals };
+});
+
+/*
+ * The grouping a chart splits into series, when the answer is bucketed by time as well.
+ *
+ * The engine lists its groupings outermost first, and that outermost one is the split the
+ * reader asked for; any inner grouping stays in the table, because a chart that nested two
+ * of them would need a legend nobody could read.
+ */
+const splitDimension = computed(() => props.meta?.dimensions?.[0] ?? null);
+
+/*
+ * Whether this page holds every group the answer has.
+ *
+ * `total_groups` counts the groups the engine found; `rows` is the page it returned. The
+ * chart needs to know, because a stacked bar on page one of two shows a month short by
+ * whatever is on page two.
+ */
+const wholeAnswer = computed(() => {
+    const groups = props.result?.total_groups;
+    return typeof groups !== 'number' || rows.value.length >= groups;
+});
+
+/** The metric a chart plots: the sort column when it is one, else the first figure. */
+const plotted = computed(() => {
+    const metrics = props.result?.metrics ?? [];
+    if (props.sort && metrics.includes(props.sort)) return props.sort;
+    return metrics[0] ?? null;
+});
+
+const plottedDefinition = computed(() =>
+    (props.meta?.definitions ?? []).find((definition) => definition.id === plotted.value) ?? null,
+);
+
+/*
+ * What the chart is a chart of.
+ *
+ * A line with no caption is a shape, not a figure: the axis prints 1.8M and leaves the
+ * reader to guess whether that is dinars, orders or units. The measure is named above the
+ * plot, with its currency where it has one, so the chart can be read on its own — and
+ * screenshotted, printed or quoted on its own.
+ */
+const plottedLabel = computed(() => {
+    if (!plottedDefinition.value) return '';
+    const label = locale.value === 'ar' ? plottedDefinition.value.label_ar : plottedDefinition.value.label;
+    const money = plottedDefinition.value.value_type === 'money';
+
+    return money && uniformCurrency.value ? `${label} · ${uniformCurrency.value}` : label;
+});
+
+const notes = computed(() => estimateNotes(props.result, locale.value));
+
+/** Columns whose total was recounted over the whole set rather than added up. */
+const recounted = computed(() =>
+    columns.value
+        .filter((column) => column.definition && !totalIsASum(column.definition))
+        .map((column) => column.label),
+);
+
+const truncated = computed(() => {
+    const total = props.result?.total_groups ?? 0;
+    return grouped.value && total > rows.value.length ? total : 0;
+});
+
+const sources = computed(() => {
+    const described = props.meta?.sources ?? {};
+    return Object.values(described).map((source) => (locale.value === 'ar' ? source.ar : source.en));
+});
+
+function cellText(metric, column) {
+    if (!isAvailable(metric)) return unavailableText(metric, t, locale.value);
+    if (column.kind === 'percent') return formatPercent(metric.value, { locale: locale.value });
+    return formatNumber(metric.value, {
+        locale: locale.value,
+        decimals: decimalsFor(metric, column.definition, currencyDecimals.value),
+    });
+}
+
+function onSort(event) {
+    emit('sort', event);
+}
+</script>
+
+<template>
+    <div class="analysis">
+        <StateBlock v-if="error" state="error" @retry="emit('retry')" />
+        <StateBlock v-else-if="loading && !result" state="loading" :rows="5" />
+
+        <template v-else-if="result">
+            <p v-if="view !== 'table' && plotted && plottedLabel" class="t-label plotted">{{ plottedLabel }}</p>
+
+            <AnalysisChart
+                v-if="view !== 'table' && plotted"
+                :kind="view"
+                :rows="rows"
+                :metric="plotted"
+                :definition="plottedDefinition"
+                :currency="currency"
+                :currency-decimals="currencyDecimals"
+                :grain="grain"
+                :dimension="splitDimension"
+                :complete="wholeAnswer"
+                :meta="meta"
+                :label="plottedDefinition ? (locale === 'ar' ? plottedDefinition.label_ar : plottedDefinition.label) : ''"
+                :height="chartHeight"
+            />
+
+            <DataTable
+                v-else
+                :columns="columns"
+                :rows="tableRows"
+                :totals="totalsRow"
+                :totals-label="t('explorer.total')"
+                :sort="sort"
+                :direction="direction"
+                :empty-text="t('explorer.noRows')"
+                @sort="onSort"
+            >
+                <template #cell-__label="{ row }">
+                    <bdi>{{ row.__label }}</bdi>
+                </template>
+
+                <template v-for="column in columns.slice(1)" #[`cell-${column.key}`]="{ row }" :key="column.key">
+                    <MoneyText
+                        v-if="column.kind === 'money'"
+                        :metric="row[column.key]"
+                        :currency="row[column.key]?.currency ?? currency"
+                        :decimals="decimalsFor(row[column.key], column.definition, currencyDecimals)"
+                        :show-currency="!uniformCurrency"
+                    />
+                    <span v-else class="figure" :class="{ 'figure--missing': !isAvailable(row[column.key]) }">
+                        {{ cellText(row[column.key], column) }}
+                    </span>
+                </template>
+            </DataTable>
+
+            <p v-if="truncated" class="analysis__note">
+                {{ t('explorer.showingOf', { shown: rows.length, total: truncated }) }}
+            </p>
+
+            <p v-if="recounted.length && grouped && view === 'table'" class="analysis__note">
+                {{ t('explorer.recounted', { columns: formatList(recounted, locale) }) }}
+            </p>
+
+            <p v-for="note in notes" :key="note" class="analysis__note analysis__note--estimate">
+                {{ note }}
+            </p>
+
+            <dl v-if="conditions" class="conditions">
+                <div>
+                    <dt>{{ t('explorer.period') }}</dt>
+                    <dd>
+                        <bdi>{{ formatDate(meta?.range?.start, locale) }} – {{ formatDate(meta?.range?.end, locale) }}</bdi>
+                    </dd>
+                </div>
+                <div v-if="currency">
+                    <dt>{{ t('explorer.currency') }}</dt>
+                    <dd><bdi>{{ currency }}</bdi></dd>
+                </div>
+                <div v-if="meta?.tax">
+                    <dt>{{ t('explorer.tax') }}</dt>
+                    <dd>{{ t(`taxPresentation.${meta.tax}`) }}</dd>
+                </div>
+                <div v-if="sources.length">
+                    <dt>{{ t('explorer.source') }}</dt>
+                    <dd>{{ sources.join('؛ ') }}</dd>
+                </div>
+            </dl>
+        </template>
+    </div>
+</template>
+
+<style scoped>
+.plotted {
+    margin: 0 0 6px;
+    padding-inline-start: 2px;
+    color: var(--text-muted);
+}
+.analysis {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.figure {
+    font-variant-numeric: tabular-nums;
+    direction: ltr;
+    unicode-bidi: isolate;
+}
+.figure--missing {
+    color: var(--text-muted);
+    font-size: 12.5px;
+    font-variant-numeric: normal;
+    direction: inherit;
+}
+.analysis__note {
+    margin: 0;
+    font-size: 12.5px;
+    color: var(--text-muted);
+    line-height: 1.7;
+}
+.analysis__note--estimate {
+    color: var(--warning-text);
+}
+/*
+ * The conditions a figure was computed under. Set small and quiet, but never hidden behind
+ * a tooltip: somebody about to quote one of these numbers in a meeting needs to see the
+ * period and the currency without hovering.
+ */
+.conditions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 20px;
+    margin: 2px 0 0;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--text-muted);
+}
+.conditions > div {
+    display: flex;
+    gap: 6px;
+    align-items: baseline;
+    /* On a phone the longest pair is a whole sentence; it takes its own line rather than
+       squeezing the three short ones into columns. */
+    max-width: 100%;
+}
+.conditions dt {
+    font-weight: 600;
+    /* "Calculated on" is two words in Arabic, and at 390px the flex row squeezed the label
+       until it broke between them — a lone "على" under "محسوب", reading as a stray word in
+       the sentence beside it. The label never wraps; the value does. */
+    white-space: nowrap;
+}
+.conditions dd {
+    margin: 0;
+    min-width: 0;
+}
+</style>

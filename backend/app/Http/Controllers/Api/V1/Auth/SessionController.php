@@ -1,0 +1,112 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers\Api\V1\Auth;
+
+use App\Domain\Access\AuditLogger;
+use App\Domain\Sync\DataSource;
+use App\Http\Controllers\Controller;
+use App\Http\Resources\UserResource;
+use App\Models\User;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Laravel\Sanctum\PersonalAccessToken;
+
+/**
+ * The signed-in session: who am I, sign out, and the devices holding a token.
+ */
+class SessionController extends Controller
+{
+    public function __construct(private readonly AuditLogger $audit) {}
+
+    public function me(Request $request): JsonResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+
+        return response()->json([
+            'user' => new UserResource($user->load(UserResource::relations())),
+            'server_time' => now()->toIso8601String(),
+            // The badge follows where the data actually comes from — the active connection's
+            // provider — not an environment flag that can be left on after go-live.
+            'demo_mode' => DataSource::isDemo(),
+            'data_source' => DataSource::describe(),
+        ]);
+    }
+
+    /** Revoke the token this request authenticated with. Other devices stay signed in. */
+    public function logout(Request $request): JsonResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+        $token = $user->currentAccessToken();
+
+        if ($token instanceof PersonalAccessToken) {
+            $this->audit->log('auth.logout', $user, actor: $user, context: ['token_id' => $token->getKey()]);
+            $token->delete();
+        }
+
+        return response()->json(['message' => 'Signed out.']);
+    }
+
+    /** Revoke every token for this account — the "sign out everywhere" button. */
+    public function logoutAll(Request $request): JsonResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+        $count = $user->tokens()->count();
+
+        $user->tokens()->delete();
+
+        $this->audit->log('auth.token_revoked', $user, actor: $user, context: ['scope' => 'all', 'count' => $count]);
+
+        return response()->json(['message' => "Signed out of {$count} session(s)."]);
+    }
+
+    /**
+     * The tokens currently issued for this account.
+     *
+     * Token values are never returned — only the name, abilities, and when the token was
+     * created and last used, so the owner can recognise and revoke a device.
+     */
+    public function sessions(Request $request): JsonResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+        $currentId = $user->currentAccessToken()?->getKey();
+
+        return response()->json([
+            'data' => $user->tokens()->latest('last_used_at')->get()->map(fn (PersonalAccessToken $token) => [
+                'id' => $token->getKey(),
+                'name' => $token->name,
+                'abilities' => $token->abilities,
+                'created_at' => $token->created_at?->toIso8601String(),
+                'last_used_at' => $token->last_used_at?->toIso8601String(),
+                'expires_at' => $token->expires_at?->toIso8601String(),
+                'current' => $token->getKey() === $currentId,
+            ])->values(),
+        ]);
+    }
+
+    public function revokeSession(Request $request, int $tokenId): JsonResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+
+        $token = $user->tokens()->whereKey($tokenId)->first();
+
+        if ($token === null) {
+            return response()->json(['message' => 'That session does not exist.'], 404);
+        }
+
+        $this->audit->log('auth.token_revoked', $user, actor: $user, context: [
+            'token_id' => $tokenId,
+            'token_name' => $token->name,
+        ]);
+
+        $token->delete();
+
+        return response()->json(['message' => 'Session revoked.']);
+    }
+}

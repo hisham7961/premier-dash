@@ -1,0 +1,879 @@
+{
+    "data": {
+        "rows": [
+            {
+                "metrics": {
+                    "revenue": {
+                        "state": "ok",
+                        "value": "147139.722",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "meta": {
+                            "records": 27,
+                            "currencies": [
+                                "AED",
+                                "KWD",
+                                "SAR",
+                                "USD"
+                            ]
+                        }
+                    },
+                    "gross_profit": {
+                        "state": "estimated",
+                        "value": "56669.657",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "basis": "Computed over the 22 of 27 lines (81%) that carry a cost recorded at the time of sale. The remaining 5 are excluded rather than treated as costless.",
+                        "basis_ar": "محسوب على 22 من 27 بنداً (81%) تحمل تكلفة مسجّلة وقت البيع. البنود الـ5 الباقية مستبعَدة ولم تُعامل على أنها بلا تكلفة.",
+                        "meta": {
+                            "records": 24,
+                            "currencies": [
+                                "AED",
+                                "KWD",
+                                "SAR",
+                                "USD"
+                            ],
+                            "lines_with_cost": 22,
+                            "lines_without_cost": 5,
+                            "cost_coverage_percent": 81
+                        }
+                    },
+                    "margin_percent": {
+                        "state": "estimated",
+                        "value": "43.75",
+                        "basis": "Computed over the 22 of 27 lines (81%) that carry a cost recorded at the time of sale. The remaining 5 are excluded rather than treated as costless.",
+                        "basis_ar": "محسوب على 22 من 27 بنداً (81%) تحمل تكلفة مسجّلة وقت البيع. البنود الـ5 الباقية مستبعَدة ولم تُعامل على أنها بلا تكلفة."
+                    },
+                    "product_count": {
+                        "state": "ok",
+                        "value": 11
+                    },
+                    "order_count": {
+                        "state": "ok",
+                        "value": 20
+                    }
+                },
+                "keys": {
+                    "brand": 6
+                },
+                "labels": {
+                    "brand": "ORN"
+                }
+            },
+            {
+                "metrics": {
+                    "revenue": {
+                        "state": "ok",
+                        "value": "114608.305",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "meta": {
+                            "records": 25,
+                            "currencies": [
+                                "AED",
+                                "KWD",
+                                "SAR",
+                                "USD"
+                            ]
+                        }
+                    },
+                    "gross_profit": {
+                        "state": "estimated",
+                        "value": "32849.320",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "basis": "Computed over the 20 of 25 lines (80%) that carry a cost recorded at the time of sale. The remaining 5 are excluded rather than treated as costless.",
+                        "basis_ar": "محسوب على 20 من 25 بنداً (80%) تحمل تكلفة مسجّلة وقت البيع. البنود الـ5 الباقية مستبعَدة ولم تُعامل على أنها بلا تكلفة.",
+                        "meta": {
+                            "records": 21,
+                            "currencies": [
+                                "AED",
+                                "KWD",
+                                "SAR"
+                            ],
+                            "lines_with_cost": 20,
+                            "lines_without_cost": 5,
+                            "cost_coverage_percent": 80
+                        }
+                    },
+                    "margin_percent": {
+                        "state": "estimated",
+                        "value": "32.75",
+                        "basis": "Computed over the 20 of 25 lines (80%) that carry a cost recorded at the time of sale. The remaining 5 are excluded rather than treated as costless.",
+                        "basis_ar": "محسوب على 20 من 25 بنداً (80%) تحمل تكلفة مسجّلة وقت البيع. البنود الـ5 الباقية مستبعَدة ولم تُعامل على أنها بلا تكلفة."
+                    },
+                    "product_count": {
+                        "state": "ok",
+                        "value": 11
+                    },
+                    "order_count": {
+                        "state": "ok",
+                        "value": 20
+                    }
+                },
+                "keys": {
+                    "brand": 1
+                },
+                "labels": {
+                    "brand": "MDR"
+                }
+            },
+            {
+                "metrics": {
+                    "revenue": {
+                        "state": "ok",
+                        "value": "99129.427",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "meta": {
+                            "records": 27,
+                            "currencies": [
+                                "AED",
+                                "KWD",
+                                "SAR"
+                            ]
+                        }
+                    },
+                    "gross_profit": {
+                        "state": "estimated",
+                        "value": "39742.319",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "basis": "Computed over the 24 of 27 lines (89%) that carry a cost recorded at the time of sale. The remaining 3 are excluded rather than treated as costless.",
+                        "basis_ar": "محسوب على 24 من 27 بنداً (89%) تحمل تكلفة مسجّلة وقت البيع. البنود الـ3 الباقية مستبعَدة ولم تُعامل على أنها بلا تكلفة.",
+                        "meta": {
+                            "records": 24,
+                            "currencies": [
+                                "AED",
+                                "KWD",
+                                "SAR"
+                            ],
+                            "lines_with_cost": 24,
+                            "lines_without_cost": 3,
+                            "cost_coverage_percent": 89
+                        }
+                    },
+                    "margin_percent": {
+                        "state": "estimated",
+                        "value": "41.37",
+                        "basis": "Computed over the 24 of 27 lines (89%) that carry a cost recorded at the time of sale. The remaining 3 are excluded rather than treated as costless.",
+                        "basis_ar": "محسوب على 24 من 27 بنداً (89%) تحمل تكلفة مسجّلة وقت البيع. البنود الـ3 الباقية مستبعَدة ولم تُعامل على أنها بلا تكلفة."
+                    },
+                    "product_count": {
+                        "state": "ok",
+                        "value": 13
+                    },
+                    "order_count": {
+                        "state": "ok",
+                        "value": 22
+                    }
+                },
+                "keys": {
+                    "brand": 2
+                },
+                "labels": {
+                    "brand": "NRD"
+                }
+            },
+            {
+                "metrics": {
+                    "revenue": {
+                        "state": "ok",
+                        "value": "92526.141",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "meta": {
+                            "records": 23,
+                            "currencies": [
+                                "AED",
+                                "KWD",
+                                "SAR",
+                                "USD"
+                            ]
+                        }
+                    },
+                    "gross_profit": {
+                        "state": "estimated",
+                        "value": "24499.354",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "basis": "Computed over the 18 of 23 lines (78%) that carry a cost recorded at the time of sale. The remaining 5 are excluded rather than treated as costless.",
+                        "basis_ar": "محسوب على 18 من 23 بنداً (78%) تحمل تكلفة مسجّلة وقت البيع. البنود الـ5 الباقية مستبعَدة ولم تُعامل على أنها بلا تكلفة.",
+                        "meta": {
+                            "records": 22,
+                            "currencies": [
+                                "AED",
+                                "KWD",
+                                "SAR",
+                                "USD"
+                            ],
+                            "lines_with_cost": 18,
+                            "lines_without_cost": 5,
+                            "cost_coverage_percent": 78
+                        }
+                    },
+                    "margin_percent": {
+                        "state": "estimated",
+                        "value": "27.96",
+                        "basis": "Computed over the 18 of 23 lines (78%) that carry a cost recorded at the time of sale. The remaining 5 are excluded rather than treated as costless.",
+                        "basis_ar": "محسوب على 18 من 23 بنداً (78%) تحمل تكلفة مسجّلة وقت البيع. البنود الـ5 الباقية مستبعَدة ولم تُعامل على أنها بلا تكلفة."
+                    },
+                    "product_count": {
+                        "state": "ok",
+                        "value": 11
+                    },
+                    "order_count": {
+                        "state": "ok",
+                        "value": 18
+                    }
+                },
+                "keys": {
+                    "brand": 3
+                },
+                "labels": {
+                    "brand": "VTL"
+                }
+            },
+            {
+                "metrics": {
+                    "revenue": {
+                        "state": "ok",
+                        "value": "84795.277",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "meta": {
+                            "records": 21,
+                            "currencies": [
+                                "AED",
+                                "KWD",
+                                "SAR",
+                                "USD"
+                            ]
+                        }
+                    },
+                    "gross_profit": {
+                        "state": "estimated",
+                        "value": "25994.874",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "basis": "Computed over the 16 of 21 lines (76%) that carry a cost recorded at the time of sale. The remaining 5 are excluded rather than treated as costless.",
+                        "basis_ar": "محسوب على 16 من 21 بنداً (76%) تحمل تكلفة مسجّلة وقت البيع. البنود الـ5 الباقية مستبعَدة ولم تُعامل على أنها بلا تكلفة.",
+                        "meta": {
+                            "records": 18,
+                            "currencies": [
+                                "AED",
+                                "KWD",
+                                "SAR",
+                                "USD"
+                            ],
+                            "lines_with_cost": 16,
+                            "lines_without_cost": 5,
+                            "cost_coverage_percent": 76
+                        }
+                    },
+                    "margin_percent": {
+                        "state": "estimated",
+                        "value": "34.47",
+                        "basis": "Computed over the 16 of 21 lines (76%) that carry a cost recorded at the time of sale. The remaining 5 are excluded rather than treated as costless.",
+                        "basis_ar": "محسوب على 16 من 21 بنداً (76%) تحمل تكلفة مسجّلة وقت البيع. البنود الـ5 الباقية مستبعَدة ولم تُعامل على أنها بلا تكلفة."
+                    },
+                    "product_count": {
+                        "state": "ok",
+                        "value": 11
+                    },
+                    "order_count": {
+                        "state": "ok",
+                        "value": 18
+                    }
+                },
+                "keys": {
+                    "brand": 5
+                },
+                "labels": {
+                    "brand": "ZNT"
+                }
+            },
+            {
+                "metrics": {
+                    "revenue": {
+                        "state": "ok",
+                        "value": "60439.843",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "meta": {
+                            "records": 18,
+                            "currencies": [
+                                "AED",
+                                "KWD",
+                                "SAR",
+                                "USD"
+                            ]
+                        }
+                    },
+                    "gross_profit": {
+                        "state": "estimated",
+                        "value": "14248.137",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "basis": "Computed over the 12 of 18 lines (67%) that carry a cost recorded at the time of sale. The remaining 6 are excluded rather than treated as costless.",
+                        "basis_ar": "محسوب على 12 من 18 بنداً (67%) تحمل تكلفة مسجّلة وقت البيع. البنود الـ6 الباقية مستبعَدة ولم تُعامل على أنها بلا تكلفة.",
+                        "meta": {
+                            "records": 12,
+                            "currencies": [
+                                "AED",
+                                "KWD",
+                                "SAR",
+                                "USD"
+                            ],
+                            "lines_with_cost": 12,
+                            "lines_without_cost": 6,
+                            "cost_coverage_percent": 67
+                        }
+                    },
+                    "margin_percent": {
+                        "state": "estimated",
+                        "value": "27.75",
+                        "basis": "Computed over the 12 of 18 lines (67%) that carry a cost recorded at the time of sale. The remaining 6 are excluded rather than treated as costless.",
+                        "basis_ar": "محسوب على 12 من 18 بنداً (67%) تحمل تكلفة مسجّلة وقت البيع. البنود الـ6 الباقية مستبعَدة ولم تُعامل على أنها بلا تكلفة."
+                    },
+                    "product_count": {
+                        "state": "ok",
+                        "value": 11
+                    },
+                    "order_count": {
+                        "state": "ok",
+                        "value": 17
+                    }
+                },
+                "keys": {
+                    "brand": 4
+                },
+                "labels": {
+                    "brand": "CRS"
+                }
+            }
+        ],
+        "totals": {
+            "revenue": {
+                "state": "ok",
+                "value": "598638.716",
+                "currency": "KWD",
+                "decimals": 3,
+                "meta": {
+                    "records": 141,
+                    "currencies": [
+                        "AED",
+                        "KWD",
+                        "SAR",
+                        "USD"
+                    ]
+                }
+            },
+            "gross_profit": {
+                "state": "estimated",
+                "value": "194003.661",
+                "currency": "KWD",
+                "decimals": 3,
+                "basis": "Computed over the 112 of 141 lines (79%) that carry a cost recorded at the time of sale. The remaining 29 are excluded rather than treated as costless.",
+                "basis_ar": "محسوب على 112 من 141 بنداً (79%) تحمل تكلفة مسجّلة وقت البيع. البنود الـ29 الباقية مستبعَدة ولم تُعامل على أنها بلا تكلفة.",
+                "meta": {
+                    "records": 139,
+                    "currencies": [
+                        "AED",
+                        "KWD",
+                        "SAR",
+                        "USD"
+                    ],
+                    "lines_with_cost": 112,
+                    "lines_without_cost": 29,
+                    "cost_coverage_percent": 79
+                }
+            },
+            "margin_percent": {
+                "state": "estimated",
+                "value": "35.91",
+                "basis": "Computed over the 112 of 141 lines (79%) that carry a cost recorded at the time of sale. The remaining 29 are excluded rather than treated as costless.",
+                "basis_ar": "محسوب على 112 من 141 بنداً (79%) تحمل تكلفة مسجّلة وقت البيع. البنود الـ29 الباقية مستبعَدة ولم تُعامل على أنها بلا تكلفة."
+            },
+            "product_count": {
+                "state": "ok",
+                "value": 68
+            },
+            "order_count": {
+                "state": "ok",
+                "value": 38
+            }
+        },
+        "metrics": [
+            "revenue",
+            "gross_profit",
+            "margin_percent",
+            "product_count",
+            "order_count"
+        ],
+        "total_groups": 6,
+        "meta": {
+            "companies": [
+                1,
+                2
+            ],
+            "range": {
+                "preset": "last_30_days",
+                "start": "2026-11-15",
+                "end": "2026-12-14",
+                "days": 30,
+                "granularity": "day"
+            },
+            "currency": "KWD",
+            "currency_decimals": 3,
+            "tax": "excluding",
+            "grain": null,
+            "dimensions": [
+                "brand"
+            ],
+            "sources": {
+                "sales_lines": {
+                    "en": "Lines of confirmed sales orders (state Sale or Done), excluding section and note rows, measured on the order date.",
+                    "ar": "بنود طلبات البيع المؤكدة (حالة «مؤكد» أو «منتهٍ»)، باستثناء صفوف الأقسام والملاحظات، ومقاسة على تاريخ الطلب."
+                }
+            },
+            "definitions": [
+                {
+                    "id": "revenue",
+                    "label": "Revenue",
+                    "label_ar": "الإيراد",
+                    "description": "The value of confirmed order lines, net of tax, converted to the reporting currency at each order's own date.",
+                    "description_ar": "قيمة بنود الطلبات المؤكدة بدون الضريبة، محوَّلة إلى عملة التقارير بسعر الصرف في تاريخ كل طلب.",
+                    "group": "sales",
+                    "source": "sales_lines",
+                    "source_description": "Lines of confirmed sales orders (state Sale or Done), excluding section and note rows, measured on the order date.",
+                    "source_description_ar": "بنود طلبات البيع المؤكدة (حالة «مؤكد» أو «منتهٍ»)، باستثناء صفوف الأقسام والملاحظات، ومقاسة على تاريخ الطلب.",
+                    "value_type": "money",
+                    "aggregation": "additive",
+                    "unit": null,
+                    "currency_behaviour": "converted_at_transaction_date",
+                    "tax_basis": "net",
+                    "responds_to_tax_switch": true,
+                    "date_basis": "order_date",
+                    "permission": "sales.view",
+                    "dimensions": [
+                        "company",
+                        "product",
+                        "brand",
+                        "category",
+                        "customer",
+                        "salesperson",
+                        "sales_team",
+                        "country",
+                        "city",
+                        "currency",
+                        "invoice_status",
+                        "delivery_status",
+                        "order_status"
+                    ],
+                    "sortable": true,
+                    "higher_is_better": true,
+                    "drilldown": "orders",
+                    "totals_by_sum": true
+                },
+                {
+                    "id": "gross_profit",
+                    "label": "Gross profit",
+                    "label_ar": "إجمالي الربح",
+                    "description": "Net revenue less the cost Odoo recorded on the line at the time of sale. Lines with no recorded cost are excluded and counted, never treated as costless.",
+                    "description_ar": "صافي الإيراد ناقص التكلفة التي سجَّلها أودو على البند وقت البيع. تُستبعَد البنود التي بلا تكلفة مسجَّلة وتُحصى، ولا تُعامَل أبداً كأنها بلا تكلفة.",
+                    "group": "profit",
+                    "source": "sales_lines",
+                    "source_description": "Lines of confirmed sales orders (state Sale or Done), excluding section and note rows, measured on the order date.",
+                    "source_description_ar": "بنود طلبات البيع المؤكدة (حالة «مؤكد» أو «منتهٍ»)، باستثناء صفوف الأقسام والملاحظات، ومقاسة على تاريخ الطلب.",
+                    "value_type": "money",
+                    "aggregation": "additive",
+                    "unit": null,
+                    "currency_behaviour": "converted_at_transaction_date",
+                    "tax_basis": "none",
+                    "responds_to_tax_switch": false,
+                    "date_basis": "order_date",
+                    "permission": "finance.view_profit",
+                    "dimensions": [
+                        "company",
+                        "product",
+                        "brand",
+                        "category",
+                        "customer",
+                        "salesperson",
+                        "sales_team",
+                        "country",
+                        "city",
+                        "currency",
+                        "invoice_status",
+                        "delivery_status",
+                        "order_status"
+                    ],
+                    "sortable": true,
+                    "higher_is_better": true,
+                    "drilldown": "orders",
+                    "totals_by_sum": true
+                },
+                {
+                    "id": "margin_percent",
+                    "label": "Gross margin",
+                    "label_ar": "هامش الربح",
+                    "description": "Gross profit as a percentage of the revenue of the lines it was earned on, recomputed from both totals at every level of grouping rather than averaged.",
+                    "description_ar": "إجمالي الربح كنسبة من إيراد البنود التي تحقق عليها، يُعاد حسابه من المجموعين عند كل مستوى تجميع بدل أخذ المتوسط.",
+                    "group": "profit",
+                    "source": "sales_lines",
+                    "source_description": "Lines of confirmed sales orders (state Sale or Done), excluding section and note rows, measured on the order date.",
+                    "source_description_ar": "بنود طلبات البيع المؤكدة (حالة «مؤكد» أو «منتهٍ»)، باستثناء صفوف الأقسام والملاحظات، ومقاسة على تاريخ الطلب.",
+                    "value_type": "percent",
+                    "aggregation": "ratio",
+                    "unit": null,
+                    "currency_behaviour": "not_applicable",
+                    "tax_basis": "none",
+                    "responds_to_tax_switch": false,
+                    "date_basis": "order_date",
+                    "permission": "finance.view_profit",
+                    "dimensions": [
+                        "company",
+                        "product",
+                        "brand",
+                        "category",
+                        "customer",
+                        "salesperson",
+                        "sales_team",
+                        "country",
+                        "city",
+                        "currency",
+                        "invoice_status",
+                        "delivery_status",
+                        "order_status"
+                    ],
+                    "sortable": true,
+                    "higher_is_better": true,
+                    "drilldown": null,
+                    "totals_by_sum": false
+                },
+                {
+                    "id": "product_count",
+                    "label": "Distinct products",
+                    "label_ar": "عدد المنتجات",
+                    "description": "How many different products were sold in scope.",
+                    "description_ar": "عدد المنتجات المختلفة التي بيعت ضمن النطاق.",
+                    "group": "products",
+                    "source": "sales_lines",
+                    "source_description": "Lines of confirmed sales orders (state Sale or Done), excluding section and note rows, measured on the order date.",
+                    "source_description_ar": "بنود طلبات البيع المؤكدة (حالة «مؤكد» أو «منتهٍ»)، باستثناء صفوف الأقسام والملاحظات، ومقاسة على تاريخ الطلب.",
+                    "value_type": "count",
+                    "aggregation": "non_additive",
+                    "unit": null,
+                    "currency_behaviour": "not_applicable",
+                    "tax_basis": "none",
+                    "responds_to_tax_switch": false,
+                    "date_basis": "order_date",
+                    "permission": "products.view",
+                    "dimensions": [
+                        "company",
+                        "product",
+                        "brand",
+                        "category",
+                        "customer",
+                        "salesperson",
+                        "sales_team",
+                        "country",
+                        "city",
+                        "currency",
+                        "invoice_status",
+                        "delivery_status",
+                        "order_status"
+                    ],
+                    "sortable": true,
+                    "higher_is_better": true,
+                    "drilldown": "products",
+                    "totals_by_sum": false
+                },
+                {
+                    "id": "order_count",
+                    "label": "Orders",
+                    "label_ar": "عدد الطلبات",
+                    "description": "The number of distinct confirmed orders. Counted distinctly rather than summed, because one order appears on as many lines as it has products.",
+                    "description_ar": "عدد الطلبات المؤكدة المتمايزة. يُحسب بالتمايز لا بالجمع، لأن الطلب الواحد يظهر في عدد من البنود بقدر ما يحوي من منتجات.",
+                    "group": "sales",
+                    "source": "sales_lines",
+                    "source_description": "Lines of confirmed sales orders (state Sale or Done), excluding section and note rows, measured on the order date.",
+                    "source_description_ar": "بنود طلبات البيع المؤكدة (حالة «مؤكد» أو «منتهٍ»)، باستثناء صفوف الأقسام والملاحظات، ومقاسة على تاريخ الطلب.",
+                    "value_type": "count",
+                    "aggregation": "non_additive",
+                    "unit": null,
+                    "currency_behaviour": "not_applicable",
+                    "tax_basis": "none",
+                    "responds_to_tax_switch": false,
+                    "date_basis": "order_date",
+                    "permission": "sales.view",
+                    "dimensions": [
+                        "company",
+                        "product",
+                        "brand",
+                        "category",
+                        "customer",
+                        "salesperson",
+                        "sales_team",
+                        "country",
+                        "city",
+                        "currency",
+                        "invoice_status",
+                        "delivery_status",
+                        "order_status"
+                    ],
+                    "sortable": true,
+                    "higher_is_better": true,
+                    "drilldown": "orders",
+                    "totals_by_sum": false
+                }
+            ]
+        }
+    },
+    "meta": {
+        "companies": [
+            1,
+            2
+        ],
+        "range": {
+            "preset": "last_30_days",
+            "start": "2026-11-15",
+            "end": "2026-12-14",
+            "days": 30,
+            "granularity": "day"
+        },
+        "currency": "KWD",
+        "currency_decimals": 3,
+        "tax": "excluding",
+        "grain": null,
+        "dimensions": [
+            "brand"
+        ],
+        "sources": {
+            "sales_lines": {
+                "en": "Lines of confirmed sales orders (state Sale or Done), excluding section and note rows, measured on the order date.",
+                "ar": "بنود طلبات البيع المؤكدة (حالة «مؤكد» أو «منتهٍ»)، باستثناء صفوف الأقسام والملاحظات، ومقاسة على تاريخ الطلب."
+            }
+        },
+        "definitions": [
+            {
+                "id": "revenue",
+                "label": "Revenue",
+                "label_ar": "الإيراد",
+                "description": "The value of confirmed order lines, net of tax, converted to the reporting currency at each order's own date.",
+                "description_ar": "قيمة بنود الطلبات المؤكدة بدون الضريبة، محوَّلة إلى عملة التقارير بسعر الصرف في تاريخ كل طلب.",
+                "group": "sales",
+                "source": "sales_lines",
+                "source_description": "Lines of confirmed sales orders (state Sale or Done), excluding section and note rows, measured on the order date.",
+                "source_description_ar": "بنود طلبات البيع المؤكدة (حالة «مؤكد» أو «منتهٍ»)، باستثناء صفوف الأقسام والملاحظات، ومقاسة على تاريخ الطلب.",
+                "value_type": "money",
+                "aggregation": "additive",
+                "unit": null,
+                "currency_behaviour": "converted_at_transaction_date",
+                "tax_basis": "net",
+                "responds_to_tax_switch": true,
+                "date_basis": "order_date",
+                "permission": "sales.view",
+                "dimensions": [
+                    "company",
+                    "product",
+                    "brand",
+                    "category",
+                    "customer",
+                    "salesperson",
+                    "sales_team",
+                    "country",
+                    "city",
+                    "currency",
+                    "invoice_status",
+                    "delivery_status",
+                    "order_status"
+                ],
+                "sortable": true,
+                "higher_is_better": true,
+                "drilldown": "orders",
+                "totals_by_sum": true
+            },
+            {
+                "id": "gross_profit",
+                "label": "Gross profit",
+                "label_ar": "إجمالي الربح",
+                "description": "Net revenue less the cost Odoo recorded on the line at the time of sale. Lines with no recorded cost are excluded and counted, never treated as costless.",
+                "description_ar": "صافي الإيراد ناقص التكلفة التي سجَّلها أودو على البند وقت البيع. تُستبعَد البنود التي بلا تكلفة مسجَّلة وتُحصى، ولا تُعامَل أبداً كأنها بلا تكلفة.",
+                "group": "profit",
+                "source": "sales_lines",
+                "source_description": "Lines of confirmed sales orders (state Sale or Done), excluding section and note rows, measured on the order date.",
+                "source_description_ar": "بنود طلبات البيع المؤكدة (حالة «مؤكد» أو «منتهٍ»)، باستثناء صفوف الأقسام والملاحظات، ومقاسة على تاريخ الطلب.",
+                "value_type": "money",
+                "aggregation": "additive",
+                "unit": null,
+                "currency_behaviour": "converted_at_transaction_date",
+                "tax_basis": "none",
+                "responds_to_tax_switch": false,
+                "date_basis": "order_date",
+                "permission": "finance.view_profit",
+                "dimensions": [
+                    "company",
+                    "product",
+                    "brand",
+                    "category",
+                    "customer",
+                    "salesperson",
+                    "sales_team",
+                    "country",
+                    "city",
+                    "currency",
+                    "invoice_status",
+                    "delivery_status",
+                    "order_status"
+                ],
+                "sortable": true,
+                "higher_is_better": true,
+                "drilldown": "orders",
+                "totals_by_sum": true
+            },
+            {
+                "id": "margin_percent",
+                "label": "Gross margin",
+                "label_ar": "هامش الربح",
+                "description": "Gross profit as a percentage of the revenue of the lines it was earned on, recomputed from both totals at every level of grouping rather than averaged.",
+                "description_ar": "إجمالي الربح كنسبة من إيراد البنود التي تحقق عليها، يُعاد حسابه من المجموعين عند كل مستوى تجميع بدل أخذ المتوسط.",
+                "group": "profit",
+                "source": "sales_lines",
+                "source_description": "Lines of confirmed sales orders (state Sale or Done), excluding section and note rows, measured on the order date.",
+                "source_description_ar": "بنود طلبات البيع المؤكدة (حالة «مؤكد» أو «منتهٍ»)، باستثناء صفوف الأقسام والملاحظات، ومقاسة على تاريخ الطلب.",
+                "value_type": "percent",
+                "aggregation": "ratio",
+                "unit": null,
+                "currency_behaviour": "not_applicable",
+                "tax_basis": "none",
+                "responds_to_tax_switch": false,
+                "date_basis": "order_date",
+                "permission": "finance.view_profit",
+                "dimensions": [
+                    "company",
+                    "product",
+                    "brand",
+                    "category",
+                    "customer",
+                    "salesperson",
+                    "sales_team",
+                    "country",
+                    "city",
+                    "currency",
+                    "invoice_status",
+                    "delivery_status",
+                    "order_status"
+                ],
+                "sortable": true,
+                "higher_is_better": true,
+                "drilldown": null,
+                "totals_by_sum": false
+            },
+            {
+                "id": "product_count",
+                "label": "Distinct products",
+                "label_ar": "عدد المنتجات",
+                "description": "How many different products were sold in scope.",
+                "description_ar": "عدد المنتجات المختلفة التي بيعت ضمن النطاق.",
+                "group": "products",
+                "source": "sales_lines",
+                "source_description": "Lines of confirmed sales orders (state Sale or Done), excluding section and note rows, measured on the order date.",
+                "source_description_ar": "بنود طلبات البيع المؤكدة (حالة «مؤكد» أو «منتهٍ»)، باستثناء صفوف الأقسام والملاحظات، ومقاسة على تاريخ الطلب.",
+                "value_type": "count",
+                "aggregation": "non_additive",
+                "unit": null,
+                "currency_behaviour": "not_applicable",
+                "tax_basis": "none",
+                "responds_to_tax_switch": false,
+                "date_basis": "order_date",
+                "permission": "products.view",
+                "dimensions": [
+                    "company",
+                    "product",
+                    "brand",
+                    "category",
+                    "customer",
+                    "salesperson",
+                    "sales_team",
+                    "country",
+                    "city",
+                    "currency",
+                    "invoice_status",
+                    "delivery_status",
+                    "order_status"
+                ],
+                "sortable": true,
+                "higher_is_better": true,
+                "drilldown": "products",
+                "totals_by_sum": false
+            },
+            {
+                "id": "order_count",
+                "label": "Orders",
+                "label_ar": "عدد الطلبات",
+                "description": "The number of distinct confirmed orders. Counted distinctly rather than summed, because one order appears on as many lines as it has products.",
+                "description_ar": "عدد الطلبات المؤكدة المتمايزة. يُحسب بالتمايز لا بالجمع، لأن الطلب الواحد يظهر في عدد من البنود بقدر ما يحوي من منتجات.",
+                "group": "sales",
+                "source": "sales_lines",
+                "source_description": "Lines of confirmed sales orders (state Sale or Done), excluding section and note rows, measured on the order date.",
+                "source_description_ar": "بنود طلبات البيع المؤكدة (حالة «مؤكد» أو «منتهٍ»)، باستثناء صفوف الأقسام والملاحظات، ومقاسة على تاريخ الطلب.",
+                "value_type": "count",
+                "aggregation": "non_additive",
+                "unit": null,
+                "currency_behaviour": "not_applicable",
+                "tax_basis": "none",
+                "responds_to_tax_switch": false,
+                "date_basis": "order_date",
+                "permission": "sales.view",
+                "dimensions": [
+                    "company",
+                    "product",
+                    "brand",
+                    "category",
+                    "customer",
+                    "salesperson",
+                    "sales_team",
+                    "country",
+                    "city",
+                    "currency",
+                    "invoice_status",
+                    "delivery_status",
+                    "order_status"
+                ],
+                "sortable": true,
+                "higher_is_better": true,
+                "drilldown": "orders",
+                "totals_by_sum": false
+            }
+        ],
+        "definition": {
+            "metrics": [
+                "revenue",
+                "gross_profit",
+                "margin_percent",
+                "product_count",
+                "order_count"
+            ],
+            "dimensions": [
+                "brand"
+            ],
+            "grain": null,
+            "tax": "excluding",
+            "sort": "revenue",
+            "direction": "desc",
+            "limit": 50,
+            "filters": [],
+            "range": "last_30_days",
+            "start": "2026-11-15",
+            "end": "2026-12-14",
+            "currency": null,
+            "companies": [],
+            "compare": "none",
+            "compare_start": null,
+            "compare_end": null,
+            "visualisation": "bar"
+        }
+    }
+}

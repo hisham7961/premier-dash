@@ -1,0 +1,40 @@
+{
+ "fixed": [
+  "standard-price-presented-as-the-cost-with-no-company-qualifier",
+  "integration-doc-still-describes-offset-paging-after-keyset-landed",
+  "lar-list-search-columns-without-trigram-indexes",
+  "no-healthcheck-on-php-worker-or-scheduler-and-up-cannot-fail",
+  "no-log-rotation-on-the-six-application-containers",
+  "openapi-misstates-success-status-and-body-for-every-operation",
+  "rollback-names-a-git-tag-the-release-process-never-creates",
+  "catalogue-names-columns-the-run-endpoint-withholds",
+  "cfo-financial-summary-export-mixes-bases-and-leaks-payload-paths",
+  "payment-settled-states-names-a-state-odoo-does-not-have",
+  "registration-date-finding-ignores-the-selected-period",
+  "restore-over-live-never-clears-redis",
+  "ci-credential-check-iterates-a-hardcoded-list-of-six-services"
+ ],
+ "partial": [
+  "pdf-export-ships-permanently-unavailable-because-nothing-installs-chromium"
+ ],
+ "blocked": [],
+ "handoffs": [
+  {
+   "file": "tools/screens/fixtures/tax-consistency.json",
+   "change": "REQUIRED - the one red test my changes leave. TaxConsistency::recordedTax() now returns two further evidence keys, `scanned` and `scanned_ar`, so TaxScreenFixtureTest::the_screen_fixtures_still_match_what_the_api_answers fails on the captured shape. Re-capture with: cd backend && CAPTURE_SCREEN_FIXTURES=1 DB_DATABASE=<your db> php artisan test tests/Feature/Tax/TaxScreenFixtureTest.php  - it rewrites tax-settings.json and tax-consistency.json from the live controller. Note another cluster has already changed the same file (evidence key `names` -> `examples`); one capture after both land produces the correct merged file, so run it last. I did not write it because tools/screens/fixtures/** is a generated artefact the chair keeps in step."
+  },
+  {
+   "file": "backend/routes/console.php",
+   "change": "OPTIONAL, and it is the remaining half of no-healthcheck-on-php-worker-or-scheduler. Add:  Schedule::command('premier:heartbeat')->everyMinute();  - the command is in the image (backend/app/Console/Commands/SchedulerHeartbeat.php, new, mine) and writes one timestamp per run to storage/framework/scheduler-heartbeat; `premier:heartbeat --check` exits 1 when the last one is more than 180 seconds old. Once that line exists, tighten the scheduler's healthcheck in infrastructure/docker-compose.prod.yml from  test: ['CMD', 'php', 'artisan', 'premier:health']  to  test: ['CMD-SHELL', 'php artisan premier:health && php artisan premier:heartbeat --check']  and delete the paragraph above it that says the loop is not yet provable. Without it, a scheduler whose per-minute loop has stopped while its dependencies are up still reports healthy - which is strictly better than today (no healthcheck at all) and not yet complete."
+  },
+  {
+   "file": "tools/screens/fixtures/reports.json, report-financial-summary.json, products.json, inventory-balances.json",
+   "change": "COSMETIC, nothing asserts these. The products report gained a `cost_company` column, financial_summary gained `basis`/`basis_ar` and bilingual row labels, and inventory_balances' `value_currency` now carries inventory.view_valuation - so these four photographed payloads are stale. Re-photograph whenever the screens tool is next run; no test reads them (ScreenFixtureDriftTest covers only definitions.json and analytics-metrics.json)."
+  },
+  {
+   "file": "backend/app/Domain/Odoo/ConnectionRetention.php",
+   "change": "NOT MINE, and the second red test in the full suite. tests/Feature/Odoo/ConnectionRetentionTest::the_table_list_covers_every_table_keyed_by_a_connection fails because the new (untracked) migration 2026_12_25_090000_a_currencys_precision_belongs_to_the_account_that_published_it adds `odoo_connection_id` to `currencies`, and SCOPED_TABLES does not name it. Fix: add 'currencies' to SCOPED_TABLES immediately AFTER 'currency_rates' (line ~62) - the list is in deletion order and a rate references a currency, so the rates have to go first. I did not apply it: neither the file nor the migration is mine and the finding belongs to whichever cluster added the column."
+  }
+ ],
+ "tests": "Full backend suite: DB_DATABASE=premier_v12 php artisan test -> 4133 passed, 2 skipped, 2 failed (45356 assertions, 1138s). Both failures are named in `handoffs` and neither is a defect in my changes: TaxScreenFixtureTest needs the tax-consistency fixture re-captured for the two evidence keys I added, and ConnectionRetentionTest fails on another cluster's `currencies.odoo_connection_id` migration. Suites run on their own as well: tests/Architecture -> 206 passed (5219 assertions); tests/Feature/Reporting -> 189 passed; tests/Feature/Tax -> 25 passed / 1 failed (the fixture handoff); tests/Feature/Intelligence/CollectionsDefinitionTest -> 11 passed; tests/Feature/Analytics/ProductCostCompanyScopeTest -> 12 passed; tests/Feature/OpenApiDocumentTest -> 6 passed. New test files, all green and all verified red against HEAD: tests/Architecture/IntegrationDocTest (2), SearchIndexCoverageTest (2), OpenApiResponseContractTest (7), DeploymentDocumentTest (5), tests/Feature/HealthEndpointTest (5), tests/Feature/Reporting/PdfSingletonRetryTest (4), CatalogueWithholdsColumnsTest (3), FinancialSummaryRowsTest (5). npm test -> 446 pass, 0 fail. npm run build -> built in 6.19s. vendor/bin/pint -> passed on every PHP file I changed. premier:openapi/metrics-doc/ai-corpus --check -> all three up to date; docs/openapi.json was regenerated with premier:openapi and is committed. bash -n over every `run:` block in .github/workflows/ci.yml -> 0 syntax errors; the rewritten credential loop was run against a rendered copy of the compose file with a planted `metrics-exporter` service holding LITELLM_MASTER_KEY and went red (fail=1), which the shipped loop does not. NOT RUN: docker build, docker compose config, and every assertion in CI's `deployment` job - there is no Docker daemon in this container."
+}

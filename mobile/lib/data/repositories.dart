@@ -1,0 +1,1254 @@
+/// What the app asks the backend for.
+///
+/// Thin on purpose: the backend already decided what a KPI means, which companies a person
+/// may see and how a currency was converted. Re-deriving any of that on the phone would be a
+/// second source of truth, and a second source of truth for money is a bug waiting for a
+/// board meeting.
+library;
+
+import '../core/api_client.dart';
+import '../models/analysis.dart';
+import '../models/ask_about.dart';
+import '../models/assistant.dart';
+import '../models/dashboards.dart';
+import '../models/decisions.dart';
+import '../models/definitions.dart';
+import '../models/exports.dart';
+import '../models/forecast.dart';
+import '../models/insights.dart';
+import '../models/segmentation.dart';
+import '../models/subscriptions.dart';
+import '../models/targets.dart';
+import '../models/what_if.dart';
+import '../models/reports.dart';
+import '../models/brands.dart';
+import '../models/budgets.dart';
+import '../models/concentration.dart';
+import '../models/planning.dart';
+import '../models/records.dart';
+import '../models/json.dart';
+
+class AuthRepository {
+  AuthRepository(this._api);
+
+  final ApiClient _api;
+
+  /// Returns either a token or a two-factor challenge; the API answers with one or the other.
+  Future<Map<String, dynamic>> signIn({
+    required String email,
+    required String password,
+    String? deviceName,
+  }) => _api.post(
+    '/auth/login',
+    body: {'email': email, 'password': password, 'device_name': ?deviceName},
+  );
+
+  /// Exchanges the handle from a two-factor sign-in for a token.
+  ///
+  /// The field is `challenge_token`, which is what the server returns and what it requires
+  /// back. This sent `challenge` and read `challenge`, so every account with two-factor
+  /// authentication enabled was locked out of the app entirely — and the 422 surfaced as the
+  /// generic "wrong code", so the owner would have concluded their authenticator was broken.
+  Future<Map<String, dynamic>> twoFactor({
+    required String challenge,
+    String? code,
+    String? recoveryCode,
+  }) => _api.post(
+    '/auth/login/two-factor',
+    body: {'challenge_token': challenge, 'code': ?code, 'recovery_code': ?recoveryCode},
+  );
+
+  Future<SessionUser> me() async => SessionUser.from(await _api.get('/auth/me'));
+
+  Future<void> signOut() => _api.post('/auth/logout');
+
+  Future<void> signOutEverywhere() => _api.post('/auth/logout-all');
+
+  Future<void> changePassword({
+    required String current,
+    required String next,
+    required String confirmation,
+  }) => _api.put(
+    '/auth/password',
+    body: {'current_password': current, 'password': next, 'password_confirmation': confirmation},
+  );
+
+  /// Registers this handset for push. The token comes from whatever messaging service the
+  /// build is wired to; the app does not invent one, and a build with no push service simply
+  /// never calls this.
+  ///
+  /// `token` and `device_name`, not `push_token` and `name`: the endpoint requires the first
+  /// pair, so the version of this call that sent the second pair could never have registered
+  /// a device at all. `locale` is sent because the push is written in the device's own
+  /// language, and the server has no other way to know which that is.
+  Future<Map<String, dynamic>> registerDevice({
+    required String name,
+    required String platform,
+    required String pushToken,
+    String? locale,
+    String? appVersion,
+    String? osVersion,
+    String? deviceModel,
+  }) => _api.post(
+    '/auth/devices',
+    body: {
+      'token': pushToken,
+      'platform': platform,
+      'device_name': name,
+      'locale': ?locale,
+      'app_version': ?appVersion,
+      'os_version': ?osVersion,
+      'device_model': ?deviceModel,
+    },
+  );
+}
+
+class AnalyticsRepository {
+  AnalyticsRepository(this._api);
+
+  final ApiClient _api;
+
+  Future<List<Company>> companies() async {
+    final body = await _api.get('/companies');
+    return ((body['data'] as List?) ?? const [])
+        .whereType<Map>()
+        .map((c) => Company.from(c.cast<String, dynamic>()))
+        .toList();
+  }
+
+  Future<Map<String, dynamic>> dashboard(Map<String, dynamic> query) async =>
+      (await _api.get('/dashboard', query: query))['data'] as Map<String, dynamic>? ?? const {};
+
+  Future<Map<String, dynamic>> sales(Map<String, dynamic> query) async =>
+      (await _api.get('/sales', query: query))['data'] as Map<String, dynamic>? ?? const {};
+
+  Future<Map<String, dynamic>> finance(Map<String, dynamic> query) async =>
+      (await _api.get('/finance', query: query))['data'] as Map<String, dynamic>? ?? const {};
+
+  Future<Map<String, dynamic>> inventory(Map<String, dynamic> query) async =>
+      (await _api.get('/inventory', query: query))['data'] as Map<String, dynamic>? ?? const {};
+
+  Future<Map<String, dynamic>> definitions() => _api.get('/kpis/definitions');
+
+  /// The same catalogue, read into objects for the screen that lists it.
+  ///
+  /// The raw form above is still used where only one entry is wanted beside a figure; this
+  /// one is for the reference screen, which needs every entry and needs to search them.
+  Future<DefinitionsAnswer> definitionCatalogue() async =>
+      DefinitionsAnswer.from(await _api.get('/kpis/definitions'));
+}
+
+/// The Business Intelligence engine: the Statistics Centre, the Data Explorer and the
+/// questions the owner saved.
+///
+/// Every call sends a filter set and reads an answer; none of them sends a query. The
+/// definitions the Explorer saves are structured documents the server validates and stores
+/// by version, so a question written on the phone runs identically on the web and neither
+/// client can smuggle anything executable into one.
+class IntelligenceRepository {
+  IntelligenceRepository(this._api);
+
+  final ApiClient _api;
+
+  /// The sections and panels this reader may open, with the choices the Centre offers.
+  Future<StatisticsCentre> centre(Map<String, dynamic> query) async =>
+      StatisticsCentre.from(await _api.get('/statistics', query: query));
+
+  /// One panel's answer. [overrides] carries the reader's own choices — a different bucket,
+  /// a different sort, more rows — over the panel's declared defaults.
+  Future<AnalysisResult> panel(String id, Map<String, dynamic> query) async =>
+      AnalysisResult.from(await _api.get('/statistics/panels/$id', query: query));
+
+  /// A ranked or bucketed question, asked at the same door the web asks it: identifiers
+  /// only — which figures, which breakdown, which order, how many rows — never a query. The
+  /// server assembles it from its own registries, ranks the whole filtered set and returns
+  /// the page, so a ranking on the phone is the ranking on the web.
+  Future<AnalysisResult> query(Map<String, dynamic> body) async =>
+      AnalysisResult.from(await _api.post('/analytics/query', body: body));
+
+  /// The same question, answered into a file rather than a payload.
+  ///
+  /// Not a spreadsheet written here out of the rows in memory: that file would lose every
+  /// figure the engine withheld as unavailable, round money to whatever Dart thinks a dinar
+  /// is, and carry none of the period, currency, order or comparison window a file is read
+  /// out of context without. The server writes it, from the same question the list came
+  /// from, and answers with the record. [Downloads] streams the bytes.
+  ///
+  /// [scope] is `page` — the rows the reader is looking at — or `all`, every group behind
+  /// them. Returns the download path and the name to save it under.
+  Future<({String path, String filename, int? rows})> exportQuery(
+    Map<String, dynamic> body, {
+    required String format,
+    String scope = 'page',
+  }) async {
+    final answer = await _api.post(
+      '/analytics/query/export',
+      body: {...body, 'format': format, 'scope': scope},
+    );
+
+    final data = mapOf(answer['data']);
+    final url = '${data['download_url'] ?? ''}';
+    final token = url.isEmpty ? '' : url.split('/').last;
+
+    if (token.isEmpty) {
+      throw ApiException(
+        status: 0,
+        code: 'export_unfinished',
+        message: '${data['status'] ?? 'The file was not produced.'}',
+      );
+    }
+
+    return (
+      path: '/exports/download/$token',
+      filename: 'premier-view-${DateTime.now().toIso8601String().substring(0, 10)}.$format',
+      rows: data['row_count'] as int?,
+    );
+  }
+
+  /// An answer to a question assembled in the Explorer, which the server validates before
+  /// it runs.
+  Future<AnalysisResult> explore(Map<String, dynamic> definition) async =>
+      AnalysisResult.from(await _api.post('/statistics/explore', body: definition));
+
+  /// What the measured history of one figure suggests comes next, and which of its buckets
+  /// the engine could not explain. The server reads the history through the same engine as
+  /// every other question, so a projection of revenue starts from the revenue the dashboard
+  /// shows — this client never computes a figure of its own.
+  Future<Forecast> forecast(Map<String, dynamic> query) async =>
+      Forecast.from(await _api.get('/analytics/forecast', query: query));
+
+  Future<List<MetricInfo>> metrics(Map<String, dynamic> query) async {
+    final body = await _api.get('/analytics/metrics', query: query);
+    return ((body['data'] as List?) ?? const [])
+        .whereType<Map>()
+        .map((m) => MetricInfo.from(m.cast<String, dynamic>()))
+        .toList();
+  }
+
+  Future<List<DimensionInfo>> dimensions(Map<String, dynamic> query) async {
+    final body = await _api.get('/analytics/dimensions', query: query);
+    return ((body['data'] as List?) ?? const [])
+        .whereType<Map>()
+        .map((d) => DimensionInfo.from(d.cast<String, dynamic>()))
+        .toList();
+  }
+
+  Future<List<SavedAnalysis>> saved({String kind = 'analysis'}) async {
+    final body = await _api.get('/saved-analyses', query: {'kind': kind});
+    return ((body['data'] as List?) ?? const [])
+        .whereType<Map>()
+        .map((a) => SavedAnalysis.from(a.cast<String, dynamic>()))
+        .toList();
+  }
+
+  Future<SavedAnalysis> save({
+    required String name,
+    required Map<String, dynamic> definition,
+    String? description,
+    bool shared = false,
+    String kind = 'analysis',
+  }) async {
+    final body = await _api.post(
+      '/saved-analyses',
+      body: {
+        'name': name,
+        'description': ?description,
+        'kind': kind,
+        'shared': shared,
+        'definition': definition,
+      },
+    );
+
+    return SavedAnalysis.from(mapOf(body['data']));
+  }
+
+  /// Runs a saved question. The server resolves its definition against this reader's own
+  /// permissions and companies afresh, so a shared question carries no access with it.
+  Future<AnalysisResult> run(int id, Map<String, dynamic> query) async =>
+      AnalysisResult.from(await _api.get('/saved-analyses/$id/run', query: query));
+
+  Future<void> remove(int id) => _api.delete('/saved-analyses/$id');
+
+  /// What stands out about the period, and what could not be looked at.
+  ///
+  /// Detectors, not a model: the same six checks the web dashboard runs, computed from the
+  /// same registry, so a finding read on the phone is the finding read at the desk.
+  Future<InsightsAnswer> insights(Map<String, dynamic> query) async =>
+      InsightsAnswer.from(await _api.get('/insights', query: query));
+
+  /// The findings this reader saved or gave themselves a date for.
+  Future<DecisionBook> decisions() async =>
+      DecisionBook.from(await _api.get('/insights/decisions'));
+
+  /// Files a decision about a finding.
+  ///
+  /// What is stored is the finding's identity — detector, subject, period and scope — not its
+  /// figures: opening it later measures the period again. [followUpOn] may be left out for a
+  /// follow-up without a date, which is not the same as an overdue one.
+  Future<void> decide({
+    required String kind,
+    required String state,
+    required String periodStart,
+    required String periodEnd,
+    required List<int> companies,
+    String? subject,
+    String? note,
+    String? followUpOn,
+  }) => _api.post(
+    '/insights/decisions',
+    body: {
+      'kind': kind,
+      'state': state,
+      'period_start': periodStart,
+      'period_end': periodEnd,
+      'companies': companies,
+      'subject': ?subject,
+      'note': ?note,
+      'follow_up_on': ?followUpOn,
+    },
+  );
+
+  /// Withdraws one. The finding itself is untouched: it will be found again next time the
+  /// checks run, which is the point — a decision is about the owner, not about the figures.
+  Future<void> forget(int id) => _api.delete('/insights/decisions/$id');
+
+  /// Which figures can be classified at all, and which breakdowns are worth ranking.
+  ///
+  /// Asked of the server rather than guessed: a figure whose parts do not add to its whole —
+  /// a distinct count, a ratio — has no share to apportion, and the server is the only thing
+  /// that knows which of the ninety-two those are.
+  Future<AbcOptions> concentrationOptions(Map<String, dynamic> query) async =>
+      AbcOptions.from(await _api.get('/analytics/abc/options', query: query));
+
+  /// One run of the concentration analysis: the ranking, the classes, and the sentence that
+  /// says what the shares are shares OF.
+  Future<Concentration> concentration(
+    Map<String, dynamic> query, {
+    required String metric,
+    required String dimension,
+    int? limit,
+  }) async => Concentration.from(
+    await _api.get(
+      '/analytics/abc',
+      query: {...query, 'metric': metric, 'dimension': dimension, 'limit': ?limit},
+    ),
+  );
+}
+
+/// The assistant: conversations, and whether there is one to have.
+///
+/// Every call is re-authorised on the server against today's permissions, including reads of
+/// conversations this reader wrote themselves. A company taken away is a company whose
+/// figures stop coming back through old turns too, which is why `withheld` exists.
+class AssistantRepository {
+  AssistantRepository(this._api);
+
+  final ApiClient _api;
+
+  /// Whether the owner has configured and switched the assistant on, and what is missing.
+  /// The blockers arrive as sentences; the handset prints them rather than deciding what
+  /// counts as ready.
+  Future<AssistantStatus> status() async => AssistantStatus.from(await _api.get('/ai/status'));
+
+  Future<List<Conversation>> conversations() async {
+    final body = await _api.get('/ai/conversations');
+    return ((body['data'] as List?) ?? const [])
+        .whereType<Map>()
+        .map((row) => Conversation.from(row.cast<String, dynamic>()))
+        .toList();
+  }
+
+  Future<Conversation> conversation(int id) async {
+    final body = await _api.get('/ai/conversations/$id');
+    final meta = mapOf(body['meta']);
+
+    return Conversation.from(
+      mapOf(body['data']).cast<String, dynamic>(),
+      withheld: meta['withheld'] is int ? meta['withheld'] as int : 0,
+    );
+  }
+
+  /// What the server will accept as an attachment. Asked for rather than assumed: the
+  /// limits are the server's, and a handset that hard-coded them would start refusing files
+  /// the server would have taken, or taking files it would not.
+  Future<AttachmentLimits> attachmentLimits() async {
+    final node = (await _capabilities())['attachments'] as Map?;
+
+    return node == null
+        ? AttachmentLimits.none
+        : AttachmentLimits.from(node.cast<String, dynamic>());
+  }
+
+  /// What voice can do here. Read from the same endpoint, in one call where the screen needs
+  /// both — see [capabilities].
+  Future<VoiceLimits> voiceLimits() async {
+    final node = (await _capabilities())['voice'] as Map?;
+
+    return node == null ? VoiceLimits.none : VoiceLimits.from(node.cast<String, dynamic>());
+  }
+
+  /// Attachments and voice together, which is what the assistant screen actually wants: one
+  /// request rather than two for the same payload.
+  Future<({AttachmentLimits files, VoiceLimits voice, AskCapability ask})> capabilities() async {
+    final data = await _capabilities();
+    final files = data['attachments'] as Map?;
+    final voice = data['voice'] as Map?;
+    final ask = data['ask_about'] as Map?;
+
+    return (
+      files: files == null
+          ? AttachmentLimits.none
+          : AttachmentLimits.from(files.cast<String, dynamic>()),
+      voice: voice == null ? VoiceLimits.none : VoiceLimits.from(voice.cast<String, dynamic>()),
+      ask: ask == null ? AskCapability.none : AskCapability.from(ask.cast<String, dynamic>()),
+    );
+  }
+
+  /// Which record kinds this reader may ask about, and what each offers.
+  ///
+  /// Asked for by the record screens so a button is never drawn on a module the reader cannot
+  /// open. An action that always fails teaches the reader to ignore the row it sits in.
+  Future<AskCapability> askCapability() async {
+    final node = (await _capabilities())['ask_about'] as Map?;
+
+    return node == null ? AskCapability.none : AskCapability.from(node.cast<String, dynamic>());
+  }
+
+  Future<Map<String, dynamic>> _capabilities() async {
+    final body = await _api.get('/ai/capabilities');
+
+    return mapOf(body['data']).cast<String, dynamic>();
+  }
+
+  /// Sends a recording to Premier's own gateway and returns the words it heard.
+  ///
+  /// Not to the handset's own recogniser, which ships audio to Google: a spoken question here
+  /// names a customer and a figure, so that would put business speech in front of a provider
+  /// the owner never approved. The file is uploaded as it is read from disk — see
+  /// `ApiClient.upload` — and the caller deletes it as soon as this returns.
+  ///
+  /// What comes back goes in the composer. Nothing here asks the question: a recogniser that
+  /// hears one customer's name as another would otherwise produce a confident answer about the
+  /// wrong company with no moment at which the reader could notice.
+  Future<Transcript> transcribe({
+    required String filePath,
+    required String filename,
+    required String language,
+    int? seconds,
+  }) async {
+    final body = await _api.upload(
+      '/ai/conversations/voice/transcribe',
+      field: 'recording',
+      filePath: filePath,
+      filename: filename,
+      fields: {'language': language, if (seconds != null) 'seconds': '$seconds'},
+    );
+
+    return Transcript.from(mapOf(body['data']).cast<String, dynamic>());
+  }
+
+  /// Sends a file to a conversation, starting one if there is none yet. The file is read
+  /// from disk as it goes — see `ApiClient.upload`.
+  ///
+  /// Returns the conversation the file now belongs to and the server's account of the file,
+  /// including the cases where nothing could be read out of it.
+  Future<({int conversation, Attachment attachment})> attach({
+    required String filePath,
+    required String filename,
+    int? conversation,
+  }) async {
+    final body = await _api.upload(
+      '/ai/conversations/attachments',
+      field: 'file',
+      filePath: filePath,
+      filename: filename,
+      fields: {if (conversation != null) 'conversation_id': '$conversation'},
+    );
+
+    final data = mapOf(body['data']).cast<String, dynamic>();
+    final owner = mapOf(data['conversation']).cast<String, dynamic>();
+
+    return (
+      conversation: owner['id'] is int ? owner['id'] as int : (conversation ?? 0),
+      attachment: Attachment.from(mapOf(data['attachment']).cast<String, dynamic>()),
+    );
+  }
+
+  /// Takes a file off a conversation. The server deletes the stored bytes with it.
+  Future<void> detach(int attachment) => _api.delete('/ai/conversations/attachments/$attachment');
+
+  /// Asks a question, in an existing conversation or a new one. The answer comes back whole:
+  /// the conversation as it now stands, and the turn that was just added to it.
+  ///
+  /// [attachments] are ids of files already on the conversation. The server re-checks every
+  /// one against this reader and this conversation; sending an id here is a request, not a
+  /// grant.
+  /// [context] is the subject the question was asked from, built by [askContext]: a kind, an
+  /// id, and the period, currency and tax basis on screen. The server resolves it to a record
+  /// it has confirmed this reader may open, and refuses the question otherwise.
+  ///
+  /// [intent] names one of the actions the server offered for that kind, instead of a typed
+  /// question. The sentence is then written on the server, which is what keeps this handset
+  /// and the browser asking the model the same thing — and means no prose composed here is
+  /// ever handed to a model.
+  Future<({Conversation conversation, ChatMessage question, ChatMessage message})> ask({
+    String? question,
+    Map<String, dynamic>? context,
+    String? intent,
+    int? conversation,
+    List<int> attachments = const [],
+  }) async {
+    final body = await _api.post(
+      '/ai/conversations/ask',
+      body: {
+        'question': ?question,
+        'context': ?context,
+        'intent': ?intent,
+        'conversation_id': ?conversation,
+        if (attachments.isNotEmpty) 'attachment_ids': attachments,
+      },
+    );
+
+    final data = mapOf(body['data']).cast<String, dynamic>();
+
+    return (
+      conversation: Conversation.from(mapOf(data['conversation']).cast<String, dynamic>()),
+      // The server's own record of the question, which carries the subject it resolved and
+      // the wording it composed. Not rebuilt from the text in the composer: a question asked
+      // by pressing a button has no text in the composer to rebuild it from.
+      question: ChatMessage.from(mapOf(data['question']).cast<String, dynamic>()),
+      message: ChatMessage.from(mapOf(data['message']).cast<String, dynamic>()),
+    );
+  }
+
+  Future<void> remove(int id) => _api.delete('/ai/conversations/$id');
+}
+
+class RecordsRepository {
+  RecordsRepository(this._api);
+
+  final ApiClient _api;
+
+  Future<Page<OrderRow>> orders(Map<String, dynamic> query) async =>
+      Page.from(await _api.get('/orders', query: query), OrderRow.from);
+
+  Future<Map<String, dynamic>> order(int id) async =>
+      (await _api.get('/orders/$id'))['data'] as Map<String, dynamic>? ?? const {};
+
+  /// The id is the counterparty identity — `"<connectionId>:<odooId>"` — and not a local
+  /// key or a bare Odoo id: the same customer must be one record whichever company it traded
+  /// with, and two connected Odoo accounts both number their partners from 1.
+  Future<Page<CustomerRow>> customers(Map<String, dynamic> query) async =>
+      Page.from(await _api.get('/customers', query: query), CustomerRow.from);
+
+  Future<Map<String, dynamic>> customer(String id, Map<String, dynamic> query) async =>
+      (await _api.get('/customers/$id', query: query))['data'] as Map<String, dynamic>? ?? const {};
+
+  /// Segments are measured over their own window, so the page filter is not sent: only the
+  /// company narrowing, which decides which companies' orders are read at all.
+  Future<Segmentation> customerSegments(Map<String, dynamic> query) async =>
+      Segmentation.from(await _api.get('/customers/segments', query: query));
+
+  /// Settlement history over every settled invoice in the mirror, not the selected period.
+  Future<SlowPayers> paymentBehaviour(Map<String, dynamic> query) async =>
+      SlowPayers.from(await _api.get('/customers/payment-behaviour', query: query));
+
+  /// The id is the counterparty identity — `"<connectionId>:<odooId>"`: the same supplier
+  /// must be one record whichever company bought from it, and an Odoo id alone is not an
+  /// identity across two connected accounts.
+  Future<Page<SupplierRow>> suppliers(Map<String, dynamic> query) async =>
+      Page.from(await _api.get('/suppliers', query: query), SupplierRow.from);
+
+  Future<Map<String, dynamic>> supplier(String id, Map<String, dynamic> query) async =>
+      (await _api.get('/suppliers/$id', query: query))['data'] as Map<String, dynamic>? ?? const {};
+
+  Future<Page<PurchaseOrderRow>> purchaseOrders(Map<String, dynamic> query) async =>
+      Page.from(await _api.get('/purchase-orders', query: query), PurchaseOrderRow.from);
+
+  Future<Map<String, dynamic>> purchaseOrder(int id) async =>
+      (await _api.get('/purchase-orders/$id'))['data'] as Map<String, dynamic>? ?? const {};
+
+  Future<Page<InvoiceRow>> invoices(Map<String, dynamic> query) async =>
+      Page.from(await _api.get('/invoices', query: query), InvoiceRow.from);
+
+  Future<Map<String, dynamic>> invoice(int id) async =>
+      (await _api.get('/invoices/$id'))['data'] as Map<String, dynamic>? ?? const {};
+
+  /// Money that actually moved.
+  ///
+  /// The server excludes transfers between the business's own accounts by default and says
+  /// so in `meta`; it also decides which directions this reader may see at all, so the
+  /// phone sends no payment_type unless the reader picked one.
+  Future<Page<PaymentRow>> payments(Map<String, dynamic> query) async =>
+      Page.from(await _api.get('/payments', query: query), PaymentRow.from);
+
+  Future<Map<String, dynamic>> payment(int id) async =>
+      (await _api.get('/payments/$id'))['data'] as Map<String, dynamic>? ?? const {};
+
+  /// Deliveries, receipts and internal transfers.
+  ///
+  /// `date_basis` decides which of a picking's two dates a range filters against. It is sent
+  /// explicitly rather than left to the server's default, so the screen and the answer can
+  /// never disagree about which date the list is about.
+  Future<Page<DeliveryRow>> deliveries(Map<String, dynamic> query) async =>
+      Page.from(await _api.get('/deliveries', query: query), DeliveryRow.from);
+
+  Future<Map<String, dynamic>> delivery(int id) async =>
+      (await _api.get('/deliveries/$id'))['data'] as Map<String, dynamic>? ?? const {};
+
+  Future<Page<StockRow>> stock(Map<String, dynamic> query) async =>
+      Page.from(await _api.get('/inventory/balances', query: query), StockRow.from);
+
+  /// Batches with an expiry date, soonest first by default.
+  ///
+  /// Not warehouse-scoped, and deliberately: an expiry belongs to the batch, not to the
+  /// shelf it is standing on, and `/inventory/lots` has no warehouse to filter by. A
+  /// picker here would show a selection the list had quietly ignored.
+  Future<Page<LotRow>> lots(Map<String, dynamic> query) async =>
+      Page.from(await _api.get('/inventory/lots', query: query), LotRow.from);
+
+  /// The warehouses that actually hold stock, for the filter. Not paginated.
+  Future<List<WarehouseOption>> warehouses() async {
+    final body = await _api.get('/inventory/warehouses');
+    return ((body['data'] as List?) ?? const [])
+        .whereType<Map>()
+        .map((row) => WarehouseOption.from(row.cast<String, dynamic>()))
+        .toList();
+  }
+
+  Future<Page<ProductRow>> products(Map<String, dynamic> query) async =>
+      Page.from(await _api.get('/products', query: query), ProductRow.from);
+
+  /// One product, with how it has sold over [query]'s period where the reader may see it.
+  ///
+  /// The period is the global filter's, so the figures here answer the same question the
+  /// dashboard was asked; the server decides what a reader may see and prunes the block.
+  Future<Map<String, dynamic>> product(int id, [Map<String, dynamic>? query]) async =>
+      (await _api.get('/products/$id', query: query))['data'] as Map<String, dynamic>? ?? const {};
+
+  /// One term, every kind of record this reader may open.
+  ///
+  /// The server decides which kinds those are and says which it skipped; the phone does not
+  /// re-derive permissions, and it does not filter the answer either. Two characters is the
+  /// server's floor, so the screen never sends fewer.
+  Future<SearchAnswer> search(String term, {int perGroup = 5}) async =>
+      SearchAnswer.from(await _api.get('/search', query: {'q': term, 'per_group': perGroup}));
+}
+
+/// What the reports screen reads in one call: the catalogue, the history, the retention.
+typedef ExportCatalogue = ({
+  List<ReportKind> reports,
+  List<ExportRecord> recent,
+  int retentionHours,
+});
+
+/// Targets: the owner's own goals, and the only place in the app that writes a business
+/// figure anywhere.
+///
+/// It writes to Premier's own database and never to Odoo, which has no target to write to.
+/// Viewing and setting are separate permissions on the server — `targets.view` and
+/// `targets.manage` — so a manager can watch progress without being able to move the
+/// goalposts, and this repository does not pretend otherwise: the write calls will be
+/// refused for a reader who only has the first.
+/// Dashboards somebody built for themselves — V3 §38.
+///
+/// Every call here sends identifiers and reads an answer. The layout this client PATCHes is
+/// validated by the server against its own registries, and the answers it reads are resolved
+/// against this reader's own companies and permissions on every render — so a dashboard a
+/// colleague shared shows this reader their own figures, and refuses the rest in place.
+class DashboardsRepository {
+  DashboardsRepository(this._api);
+
+  final ApiClient _api;
+
+  Future<List<DashboardSummary>> list() async {
+    final body = await _api.get('/dashboards');
+    return ((body['data'] as List?) ?? const [])
+        .whereType<Map>()
+        .map((d) => DashboardSummary.from(d.cast<String, dynamic>()))
+        .toList();
+  }
+
+  /// What a dashboard can be built out of, with `permitted` already decided per reader.
+  Future<DashboardCatalogue> catalogue() async =>
+      DashboardCatalogue.from(await _api.get('/dashboards/catalogue'));
+
+  /// The stored layout — the question, never an answer.
+  Future<List<Map<String, dynamic>>> layout(int id) async {
+    final body = await _api.get('/dashboards/$id');
+    return ((mapOf(body['data'])['widgets'] as List?) ?? const [])
+        .whereType<Map>()
+        .map((w) => w.cast<String, dynamic>())
+        .toList();
+  }
+
+  /// The answers, one per widget, for the period and companies in [query].
+  Future<RenderedDashboard> render(int id, Map<String, dynamic> query) async =>
+      RenderedDashboard.from(await _api.get('/dashboards/$id/render', query: query));
+
+  Future<DashboardSummary> create({
+    required String name,
+    String? nameAr,
+    String? template,
+    int? companyId,
+  }) async {
+    final body = await _api.post(
+      '/dashboards',
+      body: {
+        'name': name,
+        if (nameAr != null && nameAr.isNotEmpty) 'name_ar': nameAr,
+        'template': ?template,
+        'company_id': ?companyId,
+      },
+    );
+
+    return DashboardSummary.from(mapOf(body['data']).cast<String, dynamic>());
+  }
+
+  /// Replaces the arrangement. The server re-validates every widget and drops anything it
+  /// was not asked for, so this client never has to be the thing that keeps a layout safe.
+  Future<void> rearrange(int id, List<Map<String, dynamic>> widgets) =>
+      _api.patch('/dashboards/$id', body: {'widgets': widgets});
+
+  Future<void> rename(int id, {required String name, String? nameAr}) => _api.patch(
+    '/dashboards/$id',
+    body: {'name': name, 'name_ar': (nameAr ?? '').isEmpty ? null : nameAr},
+  );
+
+  Future<void> share(int id, bool shared) =>
+      _api.patch('/dashboards/$id', body: {'shared': shared});
+
+  Future<DashboardSummary> duplicate(int id) async {
+    final body = await _api.post('/dashboards/$id/duplicate');
+    return DashboardSummary.from(mapOf(body['data']).cast<String, dynamic>());
+  }
+
+  Future<void> reset(int id) => _api.post('/dashboards/$id/reset');
+
+  Future<void> makeDefault(int id) => _api.post('/dashboards/$id/default');
+
+  Future<void> remove(int id) => _api.delete('/dashboards/$id');
+}
+
+class TargetsRepository {
+  TargetsRepository(this._api);
+
+  final ApiClient _api;
+
+  Future<TargetsAnswer> list() async => TargetsAnswer.from(await _api.get('/targets'));
+
+  /// The budgets this reader may see, with their periods and the years behind them.
+  ///
+  /// Read-only on the handset, as it is on the web: a budget is typed once, deliberately, and
+  /// nothing about reading one against the ledger needs a form.
+  Future<BudgetBook> budgets(Map<String, dynamic> query) async =>
+      BudgetBook.from(await _api.get('/budgets', query: query));
+
+  /// A new target. The server snaps the start date to the real boundary of its period, so a
+  /// target entered on the 14th still covers the whole month.
+  Future<int> create({
+    required int companyId,
+    required String metric,
+    required String periodType,
+    required String periodStart,
+    required String amount,
+    required String currency,
+    String? note,
+  }) async {
+    final body = await _api.post(
+      '/targets',
+      body: {
+        'company_id': companyId,
+        'metric': metric,
+        'period_type': periodType,
+        'period_start': periodStart,
+        'target_amount': amount,
+        'currency_code': currency,
+        if (note != null && note.isNotEmpty) 'note': note,
+      },
+    );
+
+    return (mapOf(body['data'])['id'] as int?) ?? 0;
+  }
+
+  /// The amount, the currency and the note. Not the metric and not the period: those two are
+  /// what a target *is*, and the server refuses to change them for the same reason the form
+  /// does not offer them.
+  Future<void> update(int id, {required String amount, required String currency, String? note}) =>
+      _api.patch(
+        '/targets/$id',
+        body: {
+          'target_amount': amount,
+          'currency_code': currency,
+          'note': (note?.isEmpty ?? true) ? null : note,
+        },
+      );
+
+  Future<void> remove(int id) => _api.delete('/targets/$id');
+}
+
+/// Reports: what may be run, running one, and the history of runs.
+///
+/// The file itself is not fetched here — [Downloads] does that, streaming it to disk. This
+/// repository deals only in the records.
+class ExportsRepository {
+  ExportsRepository(this._api);
+
+  final ApiClient _api;
+
+  /// The catalogue this role may export, plus that person's recent runs.
+  Future<ExportCatalogue> catalogue() async {
+    final body = await _api.get('/exports');
+    final data = mapOf(body['data']);
+    final meta = mapOf(body['meta']);
+
+    return (
+      reports: ((data['reports'] as List?) ?? const [])
+          .whereType<Map>()
+          .map((r) => ReportKind.from(r.cast<String, dynamic>()))
+          .toList(),
+      recent: ((data['recent'] as List?) ?? const [])
+          .whereType<Map>()
+          .map((r) => ExportRecord.from(r.cast<String, dynamic>()))
+          .toList(),
+      retentionHours: meta['retention_hours'] as int? ?? 48,
+    );
+  }
+
+  /// Runs a report. The server answers with the record, which may already be complete or
+  /// still queued; the screen polls the history rather than assuming either.
+  Future<ExportRecord> run({
+    required String report,
+    required String format,
+    String? range,
+    String? from,
+    String? to,
+    String? currency,
+  }) async {
+    final body = await _api.post(
+      '/exports',
+      body: {
+        'report': report,
+        'format': format,
+        'range': ?range,
+        'from': ?from,
+        'to': ?to,
+        'currency': ?currency,
+      },
+    );
+
+    return ExportRecord.from(mapOf(body['data']));
+  }
+
+  /// Asks a report that is still being built to stop.
+  ///
+  /// The answer is the record, which still reads `queued` or `running` with
+  /// `cancel_requested` set: the worker honours it at the next block of rows, because that is
+  /// the only place a streaming aggregate can be interrupted without leaving a partial file.
+  /// The screen keeps watching for the status to change rather than claiming it has.
+  Future<ExportRecord> cancel(int id) async {
+    final body = await _api.post('/exports/$id/cancel');
+
+    return ExportRecord.from(mapOf(body['data']));
+  }
+
+  /// One run of this reader's own, for watching a queued report.
+  Future<ExportRecord> show(int id) async {
+    final body = await _api.get('/exports/$id');
+
+    return ExportRecord.from(mapOf(body['data']));
+  }
+
+  /// Where a finished export's bytes are, as a path for [Downloads].
+  static String downloadPath(ExportRecord export) => '/exports/download/${export.downloadToken}';
+}
+
+/// What the Reports Centre needs before it can offer anything.
+typedef ReportsCatalogue = ({List<ReportCategory> categories, List<String> ranges});
+
+/// The Reports Centre: the catalogue, running one, keeping a setup, and standing deliveries.
+///
+/// Nothing executable crosses this boundary in either direction. A run names a declared
+/// report and sends overrides the report itself decides whether to honour; a saved setup is
+/// the same configuration stored by version. The server resolves the report's permission on
+/// every call, which is why a setup shared by a colleague can stop answering without this
+/// screen knowing anything about roles.
+class ReportsRepository {
+  ReportsRepository(this._api);
+
+  final ApiClient _api;
+
+  /// Every report this reader may run, grouped, each saying whether its records were ever
+  /// imported. A report the reader has no permission for is not in the answer at all.
+  Future<ReportsCatalogue> catalogue(Map<String, dynamic> query) async {
+    final body = await _api.get('/reports', query: query);
+    final meta = mapOf(body['meta']);
+
+    return (
+      categories: ((body['data'] as List?) ?? const [])
+          .whereType<Map>()
+          .map((c) => ReportCategory.from(c.cast<String, dynamic>()))
+          .toList(),
+      ranges: ((meta['ranges'] as List?) ?? const []).map((r) => '$r').toList(),
+    );
+  }
+
+  Future<ReportAnswer> run(String report, Map<String, dynamic> query) async =>
+      ReportAnswer.from(await _api.get('/reports/$report', query: query));
+
+  /// This reader's own setups, plus the ones colleagues shared. A setup naming a report
+  /// this reader may not run is left out by the server.
+  Future<List<SavedReportSetup>> saved() async {
+    final body = await _api.get('/reports/saved');
+    return ((body['data'] as List?) ?? const [])
+        .whereType<Map>()
+        .map((r) => SavedReportSetup.from(r.cast<String, dynamic>()))
+        .toList();
+  }
+
+  Future<SavedReportSetup> save({
+    required String name,
+    String? description,
+    bool shared = false,
+    required Map<String, dynamic> definition,
+  }) async {
+    final body = await _api.post(
+      '/reports/saved',
+      body: {'name': name, 'description': ?description, 'shared': shared, ...definition},
+    );
+
+    return SavedReportSetup.from(mapOf(body['data']));
+  }
+
+  /// Runs a saved setup. The report's permission and each of its figures are resolved again
+  /// for whoever opened it, so sharing shares the question and not the data behind it.
+  Future<ReportAnswer> runSaved(int id, Map<String, dynamic> query) async =>
+      ReportAnswer.from(await _api.get('/reports/saved/$id/run', query: query));
+
+  Future<void> removeSaved(int id) => _api.delete('/reports/saved/$id');
+
+  Future<List<ReportScheduleRow>> schedules() async {
+    final body = await _api.get('/reports/schedules');
+    return ((body['data'] as List?) ?? const [])
+        .whereType<Map>()
+        .map((r) => ReportScheduleRow.from(r.cast<String, dynamic>()))
+        .toList();
+  }
+
+  Future<ReportScheduleRow> schedule({
+    int? id,
+    required String name,
+    required String format,
+    required String cadence,
+    required int hour,
+    int? weekday,
+    int? dayOfMonth,
+    bool enabled = true,
+    required Map<String, dynamic> definition,
+  }) async {
+    final payload = {
+      'name': name,
+      'format': format,
+      'cadence': cadence,
+      'hour': hour,
+      'weekday': ?weekday,
+      'day_of_month': ?dayOfMonth,
+      'enabled': enabled,
+      ...definition,
+    };
+
+    final body = id == null
+        ? await _api.post('/reports/schedules', body: payload)
+        : await _api.put('/reports/schedules/$id', body: payload);
+
+    return ReportScheduleRow.from(mapOf(body['data']));
+  }
+
+  Future<void> removeSchedule(int id) => _api.delete('/reports/schedules/$id');
+}
+
+/// Recurring revenue — V3 §17.
+///
+/// Five questions about one book of contracts: what it is worth now and how it got there
+/// (movement), what it has been worth at every date somebody looked (series), what falls due
+/// next (renewals), how long customers stay (cohorts), and whether any of it was observed at
+/// all (history).
+///
+/// The last one is not a footnote. Odoo supplies the contracts; it does not supply their past.
+/// Every other answer here therefore carries its own coverage, and a screen that printed a
+/// figure without reading it would be publishing an assumption as a measurement.
+/// The screens that answer "what should I do" rather than "what happened" — V3 §32–§36.
+///
+/// What they share: every figure is on a document that already exists, and anything that is
+/// not says so. Cash flow keeps the owner's own assumptions on a chain of their own rather
+/// than folding them into the ledger's answer, and a reorder recommendation travels with the
+/// cover and the demand it was read from.
+class PlanningRepository {
+  PlanningRepository(this._api);
+
+  final ApiClient _api;
+
+  /// The cash timeline: what the books already commit to, period by period.
+  ///
+  /// `basis` is `confirmed` (an amount on a document, on the date the document says) or
+  /// `expected` (the same amount on a date moved by how late this company's customers have
+  /// actually paid). The amount is real either way; only the timing changes, and the
+  /// statement says so in its own words.
+  Future<CashStatement> cashFlow(
+    Map<String, dynamic> query, {
+    int horizon = 90,
+    String? basis,
+    String? scenario,
+    String? grain,
+  }) async => CashStatement.from(
+    await _api.get(
+      '/analytics/cash-flow',
+      query: {
+        ...query,
+        'horizon': horizon,
+        'basis': ?basis,
+        'scenario': ?scenario,
+        'grain': ?grain,
+      },
+    ),
+  );
+
+  /// What is running down, how fast, and what would cover it.
+  ///
+  /// A watch list, not an order. Nothing in this repository writes to Odoo and nothing here
+  /// creates a purchase order — V3 §36 forbids both, and the server enforces it.
+  /// What may be supposed, how far, and which levers this engine does not model at all.
+  Future<LeverCatalogue> levers(Map<String, dynamic> query) async =>
+      LeverCatalogue.from(await _api.get('/analytics/what-if/levers', query: query));
+
+  /// Runs one simulation.
+  ///
+  /// [assumptions] is a list of `{lever, change_percent}`. The server refuses a price or
+  /// discount assumption that arrives without a sales-volume one beside it — §36 will not
+  /// suppose that customers buy the same amount at a different price unless somebody says so,
+  /// and nought is a valid thing to say.
+  Future<WhatIfResult> simulate(
+    Map<String, dynamic> query,
+    List<Map<String, String>> assumptions,
+  ) async => WhatIfResult.from(
+    await _api.post('/analytics/what-if', body: {...query, 'assumptions': assumptions}),
+  );
+
+  Future<ReorderList> reorder(Map<String, dynamic> query, {String? risk}) async =>
+      ReorderList.from(await _api.get('/analytics/reorder', query: {...query, 'risk': ?risk}));
+
+  /// Files the owner's own decision about one product against the quantity they saw.
+  ///
+  /// `against_quantity` is the figure that was on screen when they decided, sent as the
+  /// decimal string it was printed from: the server compares it exactly, so a reader can be
+  /// told later that the position moved since they decided rather than silently acting on a
+  /// stale number. Nothing is ordered — this records what the owner chose, in Premier.
+  Future<void> decideReorder({
+    required int company,
+    required int product,
+    required String status,
+    String? note,
+    String? reference,
+    String? againstQuantity,
+  }) => _api.post(
+    '/analytics/reorder/decisions',
+    body: {
+      'company': company,
+      'product': product,
+      'status': status,
+      'note': ?note,
+      'reference': ?reference,
+      'against_quantity': ?againstQuantity,
+    },
+  );
+}
+
+class SubscriptionsRepository {
+  SubscriptionsRepository(this._api);
+
+  final ApiClient _api;
+
+  /// The recurring-revenue bridge over the period: opening, new, expansion, contraction,
+  /// churn, closing.
+  Future<SubscriptionMovement> movement(Map<String, dynamic> query) async {
+    final body = await _api.get('/analytics/subscriptions/movement', query: query);
+    return SubscriptionMovement.from(mapOf(body['data']));
+  }
+
+  /// The same observations as a line. `grain` buckets them; the server takes the last
+  /// observation inside each bucket, because a bucket's figure is what the book was worth at
+  /// the end of it.
+  Future<SubscriptionSeries> series(Map<String, dynamic> query, {String grain = 'month'}) async {
+    final body = await _api.get(
+      '/analytics/subscriptions/series',
+      query: {...query, 'grain': grain},
+    );
+
+    return SubscriptionSeries.from(mapOf(body['data']));
+  }
+
+  /// Contracts billing inside the forward window. This one needs no observed history: it
+  /// reads the contract book Odoo supplies, so it answers on the first day of a mirror.
+  Future<RenewalWindow> renewals(Map<String, dynamic> query, {int days = 30}) async {
+    final body = await _api.get(
+      '/analytics/subscriptions/renewals',
+      query: {...query, 'days': days},
+    );
+
+    return RenewalWindow.from(mapOf(body['data']), meta: mapOrNull(body['meta']));
+  }
+
+  /// Cohort retention and subscription lifetime.
+  Future<SubscriptionCohorts> cohorts(Map<String, dynamic> query, {int months = 6}) async {
+    final body = await _api.get(
+      '/analytics/subscriptions/cohorts',
+      query: {...query, 'months': months},
+    );
+
+    return SubscriptionCohorts.from(mapOf(body['data']));
+  }
+
+  /// What each connection has observed, and whether it covers the period on screen.
+  Future<SubscriptionHistory> history(Map<String, dynamic> query) async {
+    final body = await _api.get('/analytics/subscriptions/coverage', query: query);
+    return SubscriptionHistory.from(mapOf(body['data']), meta: mapOrNull(body['meta']));
+  }
+}
+
+class NotificationsRepository {
+  NotificationsRepository(this._api);
+
+  final ApiClient _api;
+
+  /// `unread_only`, which is what `NotificationController` reads. This sent `unread`, a
+  /// parameter the endpoint does not know, so asking for the unread ones returned all of
+  /// them.
+  Future<Map<String, dynamic>> index({int page = 1, bool unreadOnly = false}) =>
+      _api.get('/notifications', query: {'page': page, if (unreadOnly) 'unread_only': 1});
+
+  /// One page of alerts, with the server's own total beside it.
+  ///
+  /// The screen asked for page one and nothing else, and read neither `meta.total` nor
+  /// `meta.last_page`, so an owner with more than thirty alerts was shown thirty and told
+  /// nothing was missing. The rows stay as the server's own maps: an alert is a sentence the
+  /// server wrote in both languages plus a severity and a link, and there is nothing for a
+  /// model to compute.
+  Future<Page<Map<String, dynamic>>> page({int page = 1, bool unreadOnly = false}) async =>
+      Page.from(await index(page: page, unreadOnly: unreadOnly), (row) => row);
+
+  Future<void> markRead({List<int>? ids}) =>
+      _api.post('/notifications/read', body: {if (ids != null) 'ids': ids else 'all': true});
+}
+
+/// Product brands: Premier's own grouping over the mirror.
+///
+/// Admin-prefixed on the server and gated by `products.manage_brands`, but it is not
+/// administration in §46's sense — a brand is a fact about the business, which is why it is
+/// on the handset at all.
+class BrandsRepository {
+  BrandsRepository(this._api);
+
+  final ApiClient _api;
+
+  Future<BrandBook> list() async => BrandBook.from(await _api.get('/admin/brands'));
+
+  Future<int> create({required String name, String? nameAr, String? colour, int? sortOrder}) async {
+    final body = await _api.post(
+      '/admin/brands',
+      body: {
+        'name': name,
+        if (nameAr != null && nameAr.isNotEmpty) 'name_ar': nameAr,
+        if (colour != null && colour.isNotEmpty) 'color': colour,
+        'sort_order': ?sortOrder,
+      },
+    );
+
+    return (mapOf(body['data'])['id'] as num?)?.toInt() ?? 0;
+  }
+
+  /// Only the fields named are sent, because the server treats a missing key as "leave it".
+  /// `nameAr` and `colour` are nullable *values* rather than absent ones — clearing a brand's
+  /// Arabic name has to be expressible, and `null` is how the API spells it.
+  Future<void> update(
+    int id, {
+    String? name,
+    bool clearNameAr = false,
+    String? nameAr,
+    bool clearColour = false,
+    String? colour,
+    bool? isActive,
+    int? sortOrder,
+  }) async {
+    final body = <String, dynamic>{'name': ?name, 'is_active': ?isActive, 'sort_order': ?sortOrder};
+    // Written out rather than folded into the literal: `null` is a value the server acts on
+    // here, so "clear the Arabic name" and "leave the Arabic name alone" cannot both be the
+    // absence of a key.
+    if (clearNameAr) {
+      body['name_ar'] = null;
+    } else if (nameAr != null) {
+      body['name_ar'] = nameAr;
+    }
+    if (clearColour) {
+      body['color'] = null;
+    } else if (colour != null) {
+      body['color'] = colour;
+    }
+
+    await _api.patch('/admin/brands/$id', body: body);
+  }
+
+  /// Refused with 422 `brand_in_use` when products carry it; the screen offers deactivation
+  /// instead rather than reporting a failure, because that is the action the owner wanted.
+  Future<void> remove(int id) async => _api.delete('/admin/brands/$id');
+
+  Future<void> addRule(
+    int brandId, {
+    required String matchType,
+    required String matchValue,
+    String? matchField,
+    int? priority,
+  }) async {
+    await _api.post(
+      '/admin/brands/$brandId/mappings',
+      body: {
+        'match_type': matchType,
+        'match_value': matchValue,
+        if (matchField != null && matchField.isNotEmpty) 'match_field': matchField,
+        'priority': ?priority,
+      },
+    );
+  }
+
+  Future<void> removeRule(int brandId, int ruleId) async =>
+      _api.delete('/admin/brands/$brandId/mappings/$ruleId');
+}
+
+/// V3 §30's Data Quality Centre, read-only.
+///
+/// One method, one endpoint, and the whole report in one answer: the server evaluates every
+/// condition in a single sweep and groups the findings by state, so there is nothing to page
+/// through and nothing to ask twice. Opening it contacts Odoo not at all — the checks read the
+/// mirror and what the synchronisation and the reconciliation already wrote down — which is
+/// what makes a pull-to-refresh on this screen free.
+///
+/// The company scope is the one `?companies=` carries, resolved by the same middleware every
+/// other screen goes through, so a reader is never shown a condition about a company they hold
+/// nothing in. The window, the currency and the tax basis are NOT sent: a condition is a fact
+/// about the mirror rather than about a period, and sending a range the endpoint ignores would
+/// put a filter on screen that changes nothing.
+class QualityRepository {
+  QualityRepository(this._api);
+
+  final ApiClient _api;
+
+  /// The full report. `connectionId` narrows it to one Odoo connection — §30's per-connection
+  /// view — and is left out for the global one.
+  Future<Map<String, dynamic>> report({List<int> companies = const [], int? connectionId}) =>
+      _api.get(
+        '/admin/data-quality',
+        query: {
+          if (companies.isNotEmpty) 'companies': (companies.toList()..sort()),
+          'connection_id': ?connectionId,
+        },
+      );
+}

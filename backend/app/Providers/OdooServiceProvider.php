@@ -1,0 +1,162 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Providers;
+
+use App\Domain\Access\CompanyContext;
+use App\Domain\Analytics\KpiService;
+use App\Domain\Intelligence\SqlMoneyFold;
+use App\Domain\Money\CurrencyConverter;
+use App\Domain\Money\DatabaseConversion;
+use App\Domain\Money\RateCalendar;
+use App\Domain\Odoo\CircuitBreaker;
+use App\Domain\Odoo\ConnectionRetention;
+use App\Domain\Odoo\Contracts\OdooProvider;
+use App\Domain\Odoo\Exceptions\OdooNotConfiguredException;
+use App\Domain\Odoo\OdooClient;
+use App\Domain\Odoo\ProviderFactory;
+use App\Domain\Odoo\SubscriptionConnectors;
+use App\Domain\Odoo\Support\FixtureStore;
+use App\Domain\Odoo\Support\HostGuard;
+use App\Models\OdooConnection;
+use Illuminate\Contracts\Cache\Repository as CacheRepository;
+use Illuminate\Http\Client\Factory as HttpFactory;
+use Illuminate\Support\ServiceProvider;
+
+class OdooServiceProvider extends ServiceProvider
+{
+    public function register(): void
+    {
+        // One company scope per request/job. Everything — queries, cache keys, exports,
+        // notifications — reads the same instance, so a single request can never mix scopes.
+        $this->app->scoped(CompanyContext::class, fn () => new CompanyContext);
+
+        $this->app->scoped(CurrencyConverter::class, fn () => CurrencyConverter::make());
+
+        // Both read the same tolerance window from configuration, and both must read it the same
+        // way: a calendar built under one window and consulted under another is a calendar that
+        // disagrees with the converter about which days have a rate. `RateCalendar::isFresh()`
+        // checks for exactly that, and these bindings keep it from happening in the first place.
+        // Scoped, not singleton: the calendar memoises its freshness for the life of an instance,
+        // and a queue worker that ran for hours would otherwise never notice a rebuild.
+        $this->app->scoped(RateCalendar::class, fn () => RateCalendar::make());
+        $this->app->scoped(DatabaseConversion::class, fn ($app) => new DatabaseConversion($app->make(RateCalendar::class)));
+        $this->app->scoped(SqlMoneyFold::class, fn ($app) => new SqlMoneyFold($app->make(DatabaseConversion::class)));
+
+        $this->app->singleton(FixtureStore::class, fn () => FixtureStore::default());
+
+        // Zero external billing connectors, which is the whole point: §17 asks for the interface
+        // so a company whose subscriptions live outside Odoo can be read one day, and forbids
+        // inventing subscription records in the meantime. Scoped rather than singleton so a test
+        // that registers a fake cannot leave it registered for the next one.
+        $this->app->scoped(SubscriptionConnectors::class, fn () => new SubscriptionConnectors);
+
+        $this->app->bind(HostGuard::class, fn () => HostGuard::fromConfig());
+
+        /*
+         * The ambient account, for the bindings below.
+         *
+         * This is deliberately NOT a container binding of OdooConnection::class. Laravel's
+         * implicit route-model binding resolves a typed route parameter through the
+         * container, so binding the model class meant that every
+         * /admin/odoo/{connection} route resolved "the active connection" before the route
+         * key was even looked at — and threw when there was none. The Integration Center
+         * exists precisely to administer accounts that are disabled or not yet live, and a
+         * newly added one starts disabled, so that route-model binding has to work when
+         * `active()` answers null.
+         */
+        $ambient = static function (): OdooConnection {
+            $connection = OdooConnection::active();
+
+            if ($connection === null) {
+                throw new OdooNotConfiguredException(
+                    'No active Odoo connection. Create one in Administration → Odoo connection.'
+                );
+            }
+
+            return $connection;
+        };
+
+        /*
+         * KpiService asks for the ambient account by type, and nothing else may.
+         *
+         * `OdooConnection::class` is deliberately unbound (see above), so Laravel's reflection
+         * resolver built KpiService's typed `OdooConnection` argument as a FRESH, UNSAVED model
+         * with a null key. `Freshness::forSteps()` then filtered `where('odoo_connection_id', null)`
+         * and matched no checkpoint, so the provenance line on /dashboard, /sales, /finance and
+         * /inventory read `never_synced` on every request, with every step listed as unsynced —
+         * a step with nine consecutive failures was byte-identical to a healthy one. Every
+         * freshness test passed throughout, because they all call the domain service directly.
+         *
+         * Contextual, not a global bind: route-model binding resolves a typed route parameter
+         * through the container too, and binding the class globally would make
+         * /admin/odoo/{connection} answer "the active account" before the route key was read.
+         */
+        $this->app->when(KpiService::class)->needs(OdooConnection::class)->give($ambient);
+
+        /*
+         * Every reader is built for ONE named account. The factory is the only place that
+         * knows how, so a caller holding a connection can get its reader directly instead of
+         * asking the container for "the" provider and being handed another account's.
+         */
+        $this->app->bind(ProviderFactory::class, fn ($app): ProviderFactory => new ProviderFactory(
+            http: $app->make(HttpFactory::class),
+            cache: $app->make(CacheRepository::class),
+            hostGuard: $app->make(HostGuard::class),
+            fixtures: $app->make(FixtureStore::class),
+        ));
+
+        /*
+         * The ambient bindings, for the callers that genuinely mean "the installed account":
+         * the console commands' default when no --connection is given, and the data-source
+         * badge. Each is built through the factory above, so there is one construction path.
+         *
+         * Anything that already knows which account it means — a queued sync, a capability
+         * probe, a connection test — must NOT use these. It resolves ProviderFactory and asks
+         * for that account by name. With more than one connection installed, these bindings
+         * answer for whichever one `active()` returns, which is nobody's business but its own.
+         */
+        $this->app->bind(CircuitBreaker::class, fn ($app): CircuitBreaker => $app->make(ProviderFactory::class)
+            ->breakerFor($ambient()));
+
+        $this->app->bind(OdooClient::class, fn ($app): OdooClient => $app->make(ProviderFactory::class)
+            ->clientFor($ambient()));
+
+        /*
+         * The provider swap.
+         *
+         * The CONNECTION decides, not an environment variable, so switching to live data is
+         * an audited change made in the admin panel after the owner authorises a connection
+         * test. There is deliberately no automatic fallback from json2 to mock: if the real
+         * integration fails, the application reports the failure rather than silently serving
+         * fictional numbers in its place.
+         */
+        $this->app->bind(
+            OdooProvider::class,
+            fn ($app): OdooProvider => $app->make(ProviderFactory::class)->for($ambient()),
+        );
+    }
+
+    public function boot(): void
+    {
+        /*
+         * Deleting a connection is guarded, from here.
+         *
+         * Every one of the 35 foreign keys referencing `odoo_connections.id` is ON DELETE
+         * CASCADE, and `companies` is one of them with 33 more cascading keys of its own, so
+         * `$connection->delete()` would take every mirrored invoice, payment, order,
+         * customer and product of that account — and with them the owner's own sales
+         * targets, inventory thresholds, notification rules, tax settings and per-company
+         * staff access, none of which can be re-read from Odoo.
+         *
+         * A model event, so the guard holds on every path: an endpoint, a console script, a
+         * queued job, a tinker session. Registered here rather than in the model's `booted()`
+         * because a model may not import the Odoo layer (ARCHITECTURE.md rule 1, enforced by
+         * LayeringTest).
+         */
+        OdooConnection::deleting(static function (OdooConnection $connection): void {
+            ConnectionRetention::assertSafeToDelete($connection);
+        });
+    }
+}

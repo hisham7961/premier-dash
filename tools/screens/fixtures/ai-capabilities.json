@@ -1,0 +1,164 @@
+{
+  "data": {
+    "tools": [
+      {
+        "name": "list_metrics",
+        "purpose": "List the business metrics this user may ask for and the dimensions each can be broken down by. Call this before query_metrics if you are unsure a metric or dimension name exists. Returns names and definitions only, never figures."
+      },
+      {
+        "name": "query_metrics",
+        "purpose": "Read business figures: one or more metrics, optionally broken down by dimensions and optionally compared with an earlier period. Use list_metrics first if you are not sure a name exists. All arithmetic is done by the application — read the figures it returns and do not recompute them. The companies in scope are decided by the signed-in user, not by this call."
+      },
+      {
+        "name": "data_freshness",
+        "purpose": "Report when business data was last synchronised from the accounting system, and whether any part of it is behind. Call this before answering anything about today or the last few days, and say in your answer how old the figures are whenever they are stale. A period that has not been synchronised yet is not a period with no activity."
+      },
+      {
+        "name": "business_insights",
+        "purpose": "What stands out about the business in a period: significant changes, anomalies, concentration and data-freshness problems. Each item carries the figures it was computed from and the method used. The application computes these; do not add findings of your own and do not recompute the figures. Also reports what could not be checked and why — say so rather than implying nothing was wrong."
+      }
+    ],
+    "call_ceiling": 12,
+    "attachments": {
+      "accepted_extensions": [
+        "csv",
+        "tsv",
+        "txt",
+        "md",
+        "json",
+        "xlsx",
+        "ods",
+        "docx",
+        "pdf"
+      ],
+      "refused_extensions": {
+        "xlsm": "macro_enabled",
+        "xltm": "macro_enabled",
+        "docm": "macro_enabled",
+        "dotm": "macro_enabled",
+        "pptm": "macro_enabled",
+        "xlsb": "legacy_binary",
+        "xls": "legacy_binary",
+        "doc": "legacy_binary",
+        "ppt": "legacy_binary",
+        "rtf": "not_accepted",
+        "png": "no_text_recognition",
+        "jpg": "no_text_recognition",
+        "jpeg": "no_text_recognition",
+        "gif": "no_text_recognition",
+        "webp": "no_text_recognition",
+        "heic": "no_text_recognition",
+        "tif": "no_text_recognition",
+        "tiff": "no_text_recognition",
+        "bmp": "no_text_recognition",
+        "zip": "archive",
+        "rar": "archive",
+        "7z": "archive",
+        "gz": "archive",
+        "tar": "archive",
+        "exe": "not_accepted",
+        "js": "not_accepted",
+        "html": "not_accepted",
+        "htm": "not_accepted",
+        "svg": "not_accepted",
+        "xml": "not_accepted"
+      },
+      "max_bytes": 10485760,
+      "max_per_conversation": 20,
+      "max_per_question": 4,
+      "text_recognition": false
+    },
+    "voice": {
+      "input": true,
+      "output": true,
+      "max_bytes": 26214400,
+      "max_seconds": 120,
+      "accepted_extensions": [
+        "webm",
+        "ogg",
+        "oga",
+        "opus",
+        "mp3",
+        "mp4",
+        "m4a",
+        "wav",
+        "aac",
+        "flac"
+      ],
+      "confirm_before_asking": true
+    },
+    "ask_about": {
+      "kinds": [
+        "product",
+        "customer",
+        "supplier",
+        "order",
+        "invoice",
+        "dashboard",
+        "metric",
+        "report"
+      ],
+      "intents": {
+        "product": [
+          "analyse",
+          "explain_change",
+          "compare_year",
+          "risks"
+        ],
+        "customer": [
+          "analyse",
+          "explain_change",
+          "compare_year",
+          "risks"
+        ],
+        "supplier": [
+          "analyse",
+          "compare_year",
+          "risks"
+        ],
+        "order": [
+          "analyse",
+          "risks"
+        ],
+        "invoice": [
+          "analyse",
+          "risks"
+        ],
+        "dashboard": [
+          "analyse",
+          "explain_change",
+          "compare_year",
+          "risks"
+        ],
+        "metric": [
+          "explain_change",
+          "compare_year",
+          "analyse"
+        ],
+        "report": [
+          "analyse",
+          "explain_change"
+        ]
+      },
+      "labels": {
+        "analyse": "Analyse this",
+        "explain_change": "Explain the change",
+        "risks": "What should worry me?",
+        "compare_year": "Against last year"
+      },
+      "nouns": {
+        "product": "product",
+        "customer": "customer",
+        "supplier": "supplier",
+        "order": "sales order",
+        "invoice": "invoice",
+        "dashboard": "dashboard",
+        "metric": "metric",
+        "report": "report"
+      }
+    }
+  },
+  "meta": {
+    "ready": true
+  }
+}

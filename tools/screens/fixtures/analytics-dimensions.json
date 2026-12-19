@@ -1,0 +1,398 @@
+{
+    "data": [
+        {
+            "id": "company",
+            "label": "Company",
+            "label_ar": "الشركة",
+            "group": "business",
+            "multi_select": true,
+            "sources": [
+                "sales_lines",
+                "sales_orders",
+                "invoice_lines",
+                "invoices",
+                "payments",
+                "inventory"
+            ],
+            "available": true
+        },
+        {
+            "id": "product",
+            "label": "Product",
+            "label_ar": "المنتج",
+            "group": "catalogue",
+            "multi_select": true,
+            "sources": [
+                "sales_lines",
+                "invoice_lines",
+                "inventory"
+            ],
+            "available": true
+        },
+        {
+            "id": "brand",
+            "label": "Brand",
+            "label_ar": "العلامة التجارية",
+            "group": "catalogue",
+            "multi_select": true,
+            "sources": [
+                "sales_lines",
+                "invoice_lines",
+                "inventory"
+            ],
+            "available": true
+        },
+        {
+            "id": "category",
+            "label": "Product category",
+            "label_ar": "فئة المنتج",
+            "group": "catalogue",
+            "multi_select": true,
+            "sources": [
+                "sales_lines",
+                "inventory"
+            ],
+            "available": true
+        },
+        {
+            "id": "customer",
+            "label": "Customer",
+            "label_ar": "العميل",
+            "group": "business",
+            "multi_select": true,
+            "sources": [
+                "sales_lines",
+                "sales_orders",
+                "invoice_lines",
+                "invoices",
+                "payments"
+            ],
+            "available": true
+        },
+        {
+            "id": "salesperson",
+            "label": "Salesperson",
+            "label_ar": "مندوب المبيعات",
+            "group": "business",
+            "multi_select": true,
+            "sources": [
+                "sales_lines",
+                "sales_orders"
+            ],
+            "available": true
+        },
+        {
+            "id": "sales_team",
+            "label": "Sales team",
+            "label_ar": "فريق المبيعات",
+            "group": "business",
+            "multi_select": true,
+            "sources": [
+                "sales_lines",
+                "sales_orders"
+            ],
+            "available": true
+        },
+        {
+            "id": "country",
+            "label": "Customer country",
+            "label_ar": "دولة العميل",
+            "group": "geography",
+            "multi_select": true,
+            "sources": [
+                "sales_lines",
+                "sales_orders",
+                "invoices"
+            ],
+            "available": true
+        },
+        {
+            "id": "city",
+            "label": "Customer city",
+            "label_ar": "مدينة العميل",
+            "group": "geography",
+            "multi_select": true,
+            "sources": [
+                "sales_lines",
+                "sales_orders"
+            ],
+            "available": true
+        },
+        {
+            "id": "currency",
+            "label": "Transaction currency",
+            "label_ar": "عملة المعاملة",
+            "group": "finance",
+            "multi_select": true,
+            "sources": [
+                "sales_lines",
+                "sales_orders",
+                "invoice_lines",
+                "invoices",
+                "payments"
+            ],
+            "available": true
+        },
+        {
+            "id": "invoice_status",
+            "label": "Invoicing status",
+            "label_ar": "حالة الفوترة",
+            "group": "status",
+            "multi_select": true,
+            "sources": [
+                "sales_lines",
+                "sales_orders"
+            ],
+            "available": true
+        },
+        {
+            "id": "delivery_status",
+            "label": "Delivery status",
+            "label_ar": "حالة التسليم",
+            "group": "status",
+            "multi_select": true,
+            "sources": [
+                "sales_lines",
+                "sales_orders"
+            ],
+            "available": true
+        },
+        {
+            "id": "order_status",
+            "label": "Order status",
+            "label_ar": "حالة الطلب",
+            "group": "status",
+            "multi_select": true,
+            "sources": [
+                "sales_lines",
+                "sales_orders"
+            ],
+            "available": true
+        },
+        {
+            "id": "payment_status",
+            "label": "Payment status",
+            "label_ar": "حالة السداد",
+            "group": "status",
+            "multi_select": true,
+            "sources": [
+                "invoices",
+                "invoice_lines"
+            ],
+            "available": true
+        },
+        {
+            "id": "document_type",
+            "label": "Document type",
+            "label_ar": "نوع المستند",
+            "group": "status",
+            "multi_select": true,
+            "sources": [
+                "invoices",
+                "invoice_lines"
+            ],
+            "available": true
+        },
+        {
+            "id": "warehouse",
+            "label": "Warehouse",
+            "label_ar": "المستودع",
+            "group": "operations",
+            "multi_select": true,
+            "sources": [
+                "inventory"
+            ],
+            "available": true
+        },
+        {
+            "id": "stock_location",
+            "label": "Stock location",
+            "label_ar": "موقع التخزين",
+            "group": "operations",
+            "multi_select": true,
+            "sources": [
+                "inventory"
+            ],
+            "available": true
+        },
+        {
+            "id": "sales_channel",
+            "label": "Sales channel",
+            "label_ar": "قناة البيع",
+            "group": "business",
+            "multi_select": true,
+            "sources": [],
+            "available": false,
+            "unavailable_reason": "No sales channel field is imported from Odoo. Sales team is the closest dimension this mirror supports.",
+            "unavailable_reason_ar": "لا يوجد حقل لقناة البيع مستورد من أودو. وأقرب بُعد تدعمه النسخة المحلية هو فريق المبيعات."
+        }
+    ],
+    "meta": {
+        "by_source": {
+            "sales_lines": [
+                "company",
+                "product",
+                "brand",
+                "category",
+                "customer",
+                "salesperson",
+                "sales_team",
+                "country",
+                "city",
+                "currency",
+                "invoice_status",
+                "delivery_status",
+                "order_status"
+            ],
+            "sales_orders": [
+                "company",
+                "customer",
+                "salesperson",
+                "sales_team",
+                "country",
+                "city",
+                "currency",
+                "invoice_status",
+                "delivery_status",
+                "order_status"
+            ],
+            "invoice_lines": [
+                "company",
+                "product",
+                "brand",
+                "customer",
+                "currency",
+                "payment_status",
+                "document_type"
+            ],
+            "invoices": [
+                "company",
+                "customer",
+                "country",
+                "currency",
+                "payment_status",
+                "document_type"
+            ],
+            "payments": [
+                "company",
+                "customer",
+                "currency"
+            ],
+            "inventory": [
+                "company",
+                "product",
+                "brand",
+                "category",
+                "warehouse",
+                "stock_location"
+            ]
+        },
+        "grains": [
+            {
+                "id": "hour",
+                "en": "Hourly",
+                "ar": "كل ساعة"
+            },
+            {
+                "id": "day",
+                "en": "Daily",
+                "ar": "يومي"
+            },
+            {
+                "id": "week",
+                "en": "Weekly",
+                "ar": "أسبوعي"
+            },
+            {
+                "id": "month",
+                "en": "Monthly",
+                "ar": "شهري"
+            },
+            {
+                "id": "quarter",
+                "en": "Quarterly",
+                "ar": "ربع سنوي"
+            },
+            {
+                "id": "year",
+                "en": "Yearly",
+                "ar": "سنوي"
+            }
+        ],
+        "tax_presentations": [
+            {
+                "id": "excluding",
+                "en": "Excluding tax",
+                "ar": "بدون الضريبة"
+            },
+            {
+                "id": "including",
+                "en": "Including tax",
+                "ar": "شاملاً الضريبة"
+            },
+            {
+                "id": "tax_only",
+                "en": "Tax only",
+                "ar": "الضريبة فقط"
+            },
+            {
+                "id": "breakdown",
+                "en": "Full breakdown",
+                "ar": "تفصيل كامل"
+            }
+        ],
+        "comparisons": [
+            {
+                "id": "none",
+                "en": "No comparison",
+                "ar": "بدون مقارنة"
+            },
+            {
+                "id": "previous_period",
+                "en": "Previous period",
+                "ar": "الفترة السابقة"
+            },
+            {
+                "id": "same_period_last_year",
+                "en": "Same period last year",
+                "ar": "الفترة نفسها من العام الماضي"
+            },
+            {
+                "id": "month_over_month",
+                "en": "Month over month",
+                "ar": "مقارنة شهرية"
+            },
+            {
+                "id": "quarter_over_quarter",
+                "en": "Quarter over quarter",
+                "ar": "مقارنة ربع سنوية"
+            },
+            {
+                "id": "custom",
+                "en": "Custom period",
+                "ar": "فترة مخصصة"
+            }
+        ],
+        "ranges": [
+            "today",
+            "yesterday",
+            "last_7_days",
+            "last_14_days",
+            "last_30_days",
+            "last_60_days",
+            "last_90_days",
+            "last_180_days",
+            "last_365_days",
+            "this_week",
+            "last_week",
+            "this_month",
+            "last_month",
+            "this_quarter",
+            "last_quarter",
+            "month_to_date",
+            "this_year",
+            "year_to_date",
+            "last_year"
+        ]
+    }
+}

@@ -1,0 +1,120 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Access;
+
+use App\Domain\Support\Redactor;
+use App\Models\AuditLog;
+use App\Models\User;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
+
+/**
+ * Writes the audit trail.
+ *
+ * Every entry passes through Redactor, so a payload that happens to carry a token, key or
+ * password is masked before it reaches the database. An audit log that leaks the secret it
+ * was recording is worse than none.
+ */
+class AuditLogger
+{
+    /** Actions that are security-relevant and also go to the security log channel. */
+    private const SECURITY_ACTIONS = [
+        'auth.login',
+        'auth.login_failed',
+        // A wrong password typed inside a session, at any of the three handlers that ask for
+        // it again. Security-relevant for the same reason `auth.login_failed` is: a run of
+        // them is somebody working through guesses.
+        'auth.password_check_failed',
+        'auth.locked_out',
+        'auth.logout',
+        'auth.token_revoked',
+        'auth.password_changed',
+        'auth.2fa_enabled',
+        'auth.2fa_disabled',
+        'auth.2fa_failed',
+        'auth.recovery_code_used',
+        'admin.user_created',
+        'admin.user_suspended',
+        'admin.role_changed',
+        'admin.permissions_changed',
+        'admin.company_access_changed',
+        'odoo.key_installed',
+        'odoo.connection_tested',
+        'odoo.provider_switched',
+        'export.downloaded',
+    ];
+
+    public function __construct(private readonly ?Request $request = null) {}
+
+    /**
+     * @param  array<string, mixed>  $changes
+     * @param  array<string, mixed>  $context
+     */
+    public function log(
+        string $action,
+        ?Model $subject = null,
+        array $changes = [],
+        array $context = [],
+        ?User $actor = null,
+        ?int $companyId = null,
+    ): AuditLog {
+        $actor ??= $this->currentUser();
+        $request = $this->request ?? request();
+
+        $entry = AuditLog::create([
+            'user_id' => $actor?->id,
+            'actor_type' => $actor !== null ? 'user' : (app()->runningInConsole() ? 'scheduler' : 'system'),
+            'actor_label' => $actor?->email ?? (app()->runningInConsole() ? 'console' : null),
+            'action' => $action,
+            'subject_type' => $subject !== null ? $subject::class : null,
+            'subject_id' => $subject !== null ? (string) $subject->getKey() : null,
+            'company_id' => $companyId,
+            'ip' => $request?->ip(),
+            'user_agent' => $request !== null ? mb_substr((string) $request->userAgent(), 0, 512) : null,
+            'changes' => $changes === [] ? null : Redactor::array($changes),
+            'context' => $context === [] ? null : Redactor::array($context),
+        ]);
+
+        if (in_array($action, self::SECURITY_ACTIONS, true)) {
+            Log::channel('security')->info($action, [
+                'audit_id' => $entry->id,
+                'user_id' => $actor?->id,
+                'ip' => $request?->ip(),
+                ...Redactor::array($context),
+            ]);
+        }
+
+        return $entry;
+    }
+
+    /**
+     * Record a model change as before/after, with unchanged attributes omitted.
+     *
+     * @param  array<string, mixed>  $before
+     */
+    public function logChange(string $action, Model $subject, array $before, ?User $actor = null): AuditLog
+    {
+        $after = $subject->getAttributes();
+        $changes = [];
+
+        foreach ($after as $key => $value) {
+            $old = $before[$key] ?? null;
+
+            if ($old !== $value) {
+                $changes[$key] = ['from' => $old, 'to' => $value];
+            }
+        }
+
+        return $this->log($action, $subject, $changes, actor: $actor);
+    }
+
+    private function currentUser(): ?User
+    {
+        $user = auth()->user();
+
+        return $user instanceof User ? $user : null;
+    }
+}

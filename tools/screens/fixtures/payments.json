@@ -1,0 +1,371 @@
+{
+    "data": [
+        {
+            "id": 26741,
+            "number": "CUST.IN/2026/00095",
+            "company_id": 1,
+            "payment_type": "inbound",
+            "partner_type": "customer",
+            "partner": {
+                "partner_id": 3006,
+                "name": "Orion Medical Centre"
+            },
+            "date": "2026-12-12",
+            "state": "paid",
+            "is_settled": true,
+            "is_internal_transfer": false,
+            "is_reconciled": true,
+            "currency": "KWD",
+            "amount": "6457.878000",
+            "company_currency": "KWD",
+            "journal_type": "bank",
+            "memo": "INV/2026/00280",
+            "synced_at": "2026-12-13T18:26:17+00:00"
+        },
+        {
+            "id": 26740,
+            "number": "CUST.IN/2026/00433",
+            "company_id": 2,
+            "payment_type": "inbound",
+            "partner_type": "customer",
+            "partner": {
+                "partner_id": 3061,
+                "name": "بدر الرشيد"
+            },
+            "date": "2026-12-11",
+            "state": "paid",
+            "is_settled": true,
+            "is_internal_transfer": false,
+            "is_reconciled": true,
+            "currency": "AED",
+            "amount": "327768.870000",
+            "company_currency": "AED",
+            "journal_type": "bank",
+            "memo": "INV/2026/01522",
+            "synced_at": "2026-12-13T18:26:17+00:00"
+        },
+        {
+            "id": 26739,
+            "number": "CUST.IN/2026/00482",
+            "company_id": 2,
+            "payment_type": "inbound",
+            "partner_type": "customer",
+            "partner": {
+                "partner_id": 3086,
+                "name": "NordMed Hospital"
+            },
+            "date": "2026-12-11",
+            "state": "paid",
+            "is_settled": true,
+            "is_internal_transfer": false,
+            "is_reconciled": true,
+            "currency": "AED",
+            "amount": "467375.630000",
+            "company_currency": "AED",
+            "journal_type": "bank",
+            "memo": "INV/2026/01672",
+            "synced_at": "2026-12-13T18:26:17+00:00"
+        },
+        {
+            "id": 26738,
+            "number": "CUST.IN/2026/00473",
+            "company_id": 2,
+            "payment_type": "inbound",
+            "partner_type": "customer",
+            "partner": {
+                "partner_id": 3008,
+                "name": "AlNahda Trading Co."
+            },
+            "date": "2026-12-10",
+            "state": "paid",
+            "is_settled": true,
+            "is_internal_transfer": false,
+            "is_reconciled": true,
+            "currency": "USD",
+            "amount": "73201.100000",
+            "company_currency": "AED",
+            "journal_type": "cash",
+            "memo": "INV/2026/01644",
+            "synced_at": "2026-12-13T18:26:17+00:00"
+        },
+        {
+            "id": 26737,
+            "number": "CUST.IN/2026/00513",
+            "company_id": 2,
+            "payment_type": "inbound",
+            "partner_type": "customer",
+            "partner": {
+                "partner_id": 3029,
+                "name": "Vitalis Distribution"
+            },
+            "date": "2026-12-08",
+            "state": "paid",
+            "is_settled": true,
+            "is_internal_transfer": false,
+            "is_reconciled": true,
+            "currency": "SAR",
+            "amount": "458539.490000",
+            "company_currency": "AED",
+            "journal_type": "cash",
+            "memo": "INV/2026/01760",
+            "synced_at": "2026-12-13T18:26:17+00:00"
+        },
+        {
+            "id": 26736,
+            "number": "CUST.IN/2026/00556",
+            "company_id": 2,
+            "payment_type": "inbound",
+            "partner_type": "customer",
+            "partner": {
+                "partner_id": 3003,
+                "name": "محمد الصباح"
+            },
+            "date": "2026-12-06",
+            "state": "paid",
+            "is_settled": true,
+            "is_internal_transfer": false,
+            "is_reconciled": true,
+            "currency": "AED",
+            "amount": "46749.660000",
+            "company_currency": "AED",
+            "journal_type": "bank",
+            "memo": "INV/2026/01892",
+            "synced_at": "2026-12-13T18:26:17+00:00"
+        },
+        {
+            "id": 26735,
+            "number": "CUST.IN/2026/00053",
+            "company_id": 1,
+            "payment_type": "inbound",
+            "partner_type": "customer",
+            "partner": {
+                "partner_id": 3040,
+                "name": "Crescent Wellness"
+            },
+            "date": "2026-12-04",
+            "state": "paid",
+            "is_settled": true,
+            "is_internal_transfer": false,
+            "is_reconciled": true,
+            "currency": "SAR",
+            "amount": "321339.310000",
+            "company_currency": "KWD",
+            "journal_type": "bank",
+            "memo": "INV/2026/00149",
+            "synced_at": "2026-12-13T18:26:17+00:00"
+        },
+        {
+            "id": 26734,
+            "number": "CUST.IN/2026/00130",
+            "company_id": 1,
+            "payment_type": "inbound",
+            "partner_type": "customer",
+            "partner": {
+                "partner_id": 3105,
+                "name": "Crescent Trading Co."
+            },
+            "date": "2026-12-02",
+            "state": "paid",
+            "is_settled": true,
+            "is_internal_transfer": false,
+            "is_reconciled": true,
+            "currency": "KWD",
+            "amount": "12955.648000",
+            "company_currency": "KWD",
+            "journal_type": "bank",
+            "memo": "INV/2026/00391",
+            "synced_at": "2026-12-13T18:26:17+00:00"
+        },
+        {
+            "id": 26733,
+            "number": "CUST.IN/2026/00549",
+            "company_id": 2,
+            "payment_type": "inbound",
+            "partner_type": "customer",
+            "partner": {
+                "partner_id": 3001,
+                "name": "محمد الشمري"
+            },
+            "date": "2026-12-02",
+            "state": "paid",
+            "is_settled": true,
+            "is_internal_transfer": false,
+            "is_reconciled": true,
+            "currency": "SAR",
+            "amount": "29835.920000",
+            "company_currency": "AED",
+            "journal_type": "cash",
+            "memo": "INV/2026/01860",
+            "synced_at": "2026-12-13T18:26:17+00:00"
+        },
+        {
+            "id": 26732,
+            "number": "CUST.IN/2026/00108",
+            "company_id": 1,
+            "payment_type": "inbound",
+            "partner_type": "customer",
+            "partner": {
+                "partner_id": 3006,
+                "name": "Orion Medical Centre"
+            },
+            "date": "2026-12-01",
+            "state": "paid",
+            "is_settled": true,
+            "is_internal_transfer": false,
+            "is_reconciled": true,
+            "currency": "AED",
+            "amount": "15450.380000",
+            "company_currency": "KWD",
+            "journal_type": "bank",
+            "memo": "INV/2026/00319",
+            "synced_at": "2026-12-13T18:26:17+00:00"
+        },
+        {
+            "id": 26731,
+            "number": "CUST.IN/2026/00522",
+            "company_id": 2,
+            "payment_type": "inbound",
+            "partner_type": "customer",
+            "partner": {
+                "partner_id": 3053,
+                "name": "Gulfline Distribution"
+            },
+            "date": "2026-12-01",
+            "state": "paid",
+            "is_settled": true,
+            "is_internal_transfer": false,
+            "is_reconciled": true,
+            "currency": "SAR",
+            "amount": "297763.930000",
+            "company_currency": "AED",
+            "journal_type": "bank",
+            "memo": "INV/2026/01785",
+            "synced_at": "2026-12-13T18:26:17+00:00"
+        },
+        {
+            "id": 26728,
+            "number": "CUST.IN/2026/00625",
+            "company_id": 2,
+            "payment_type": "inbound",
+            "partner_type": "customer",
+            "partner": {
+                "partner_id": 3089,
+                "name": "Orion Clinics Group"
+            },
+            "date": "2026-11-30",
+            "state": "paid",
+            "is_settled": true,
+            "is_internal_transfer": false,
+            "is_reconciled": true,
+            "currency": "USD",
+            "amount": "58375.610000",
+            "company_currency": "AED",
+            "journal_type": "bank",
+            "memo": "INV/2026/02090",
+            "synced_at": "2026-12-13T18:26:17+00:00"
+        },
+        {
+            "id": 26727,
+            "number": "CUST.IN/2026/00589",
+            "company_id": 2,
+            "payment_type": "inbound",
+            "partner_type": "customer",
+            "partner": {
+                "partner_id": 3052,
+                "name": "Medora Pharmacy"
+            },
+            "date": "2026-11-29",
+            "state": "paid",
+            "is_settled": true,
+            "is_internal_transfer": false,
+            "is_reconciled": true,
+            "currency": "USD",
+            "amount": "90339.090000",
+            "company_currency": "AED",
+            "journal_type": "bank",
+            "memo": "INV/2026/01980",
+            "synced_at": "2026-12-13T18:26:17+00:00"
+        },
+        {
+            "id": 26726,
+            "number": "CUST.IN/2026/00567",
+            "company_id": 2,
+            "payment_type": "inbound",
+            "partner_type": "customer",
+            "partner": {
+                "partner_id": 2997,
+                "name": "لطيفة العجمي"
+            },
+            "date": "2026-11-26",
+            "state": "paid",
+            "is_settled": true,
+            "is_internal_transfer": false,
+            "is_reconciled": true,
+            "currency": "AED",
+            "amount": "1755.430000",
+            "company_currency": "AED",
+            "journal_type": "cash",
+            "memo": "INV/2026/01921",
+            "synced_at": "2026-12-13T18:26:17+00:00"
+        },
+        {
+            "id": 26725,
+            "number": "CUST.IN/2026/00514",
+            "company_id": 2,
+            "payment_type": "inbound",
+            "partner_type": "customer",
+            "partner": {
+                "partner_id": 3062,
+                "name": "Vitalis Wellness"
+            },
+            "date": "2026-11-24",
+            "state": "paid",
+            "is_settled": true,
+            "is_internal_transfer": false,
+            "is_reconciled": true,
+            "currency": "SAR",
+            "amount": "113297.770000",
+            "company_currency": "AED",
+            "journal_type": "cash",
+            "memo": "INV/2026/01765",
+            "synced_at": "2026-12-13T18:26:17+00:00"
+        }
+    ],
+    "meta": {
+        "total": 694,
+        "per_page": 15,
+        "current_page": 1,
+        "last_page": 47,
+        "from": 1,
+        "to": 15,
+        "sort": "date",
+        "direction": "desc",
+        "sortable": [
+            "date",
+            "amount",
+            "partner",
+            "number",
+            "synced_at"
+        ],
+        "sort_fallback": null,
+        "company_scope": [
+            1,
+            2
+        ],
+        "payment_types": [
+            "inbound",
+            "outbound"
+        ],
+        "states": [
+            "paid",
+            "posted",
+            "in_process",
+            "reconciled"
+        ],
+        "internal_transfers": "excluded",
+        "scope_note": "Transfers between the business's own accounts are excluded.",
+        "scope_note_ar": "التحويلات بين حسابات المنشأة نفسها مستبعدة.",
+        "amounts_note": "Each amount is in the currency it was paid in, so amounts here cannot be added together. The converted collections total is on the finance summary.",
+        "amounts_note_ar": "كل مبلغ بالعملة التي دُفع بها، فلا تُجمع المبالغ هنا. أما إجمالي التحصيلات المحوّل فيظهر في الملخص المالي."
+    }
+}

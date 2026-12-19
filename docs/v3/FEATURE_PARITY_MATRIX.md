@@ -1,0 +1,285 @@
+# Feature parity matrix — web and handset
+
+V3 §46: *"The Flutter application must be a complete business application, not a reduced
+companion… Sensitive administration such as credential management may remain web-only.
+Document this intended exception."*
+
+This is that document. It lists every destination on both clients, says which permission each
+is gated on, and names what is deliberately on one surface only and why.
+
+**Rule: a row says what is there, not what is planned.** A screen that does not exist says so.
+
+Last checked 2026-12-18, against `backend/resources/js/components/SideNav.vue`,
+`backend/resources/js/router.js`, `mobile/lib/ui/screens/shell_screen.dart` and — for the panel
+widgets that open a screen of their own — `backend/app/Domain/Dashboards/WidgetKind.php` beside
+`mobile/lib/ui/screens/dashboards_screen.dart`.
+
+---
+
+## 1. The shape of each client
+
+The web has a side navigation of four content groups and an administration group. The handset
+has four bottom tabs for the screens an owner opens between meetings, and a sheet holding the
+same four groups the web uses, in the same order, so a reader who has learned one client has
+learned the other.
+
+| | Web | Handset |
+|---|---|---|
+| Primary navigation | Side rail, five groups | Four bottom tabs + a "More" sheet |
+| Content destinations | 31 | 35 |
+| Administration destinations | 15 | 0 — see §4 |
+| Search | A box in the top bar | A destination of its own |
+| Settings | `/settings` | A destination of its own |
+
+The handset's four extra content destinations are **Search** and **Settings**, which the web
+carries in its chrome rather than as pages in the rail, and **Brands** and **Data quality**,
+which the web files under administration and the handset does not — see §4.
+
+---
+
+## 2. Business screens — both surfaces
+
+Every row below exists on both clients, reads the same endpoint, and is gated on the same
+permission on both. Where the two clients name a thing differently, both names are given.
+
+### Overview
+
+| Screen | Permission | Web | Handset |
+|---|---|---|---|
+| Dashboard / Home | `dashboard.view` | yes | yes (tab) |
+| Statistics | `dashboard.view` | yes | yes |
+| Explorer | `dashboard.view` | yes | yes |
+| Outlook | `dashboard.view` | yes | yes |
+| Worth attention (Insights) | `dashboard.view` | yes | yes |
+| My decisions | `dashboard.view` | yes | yes |
+| Sales | `sales.view` | yes | yes (tab) |
+| Subscriptions | `sales.view` | yes | yes |
+| Finance | `finance.view` | yes | yes (tab) |
+| Inventory | `inventory.view` | yes | yes (tab) |
+| Dashboards (builder) | `dashboard.view` | yes (Tools) | yes (Overview) |
+| Targets | `targets.view` | yes (Tools) | yes (Overview) |
+
+### Planning
+
+| Screen | Permission | Web | Handset |
+|---|---|---|---|
+| Cash flow | `finance.view` | yes | yes |
+| Budgets | `targets.view` | yes | yes |
+| What if | `finance.view` | yes | yes |
+| Reorder | `inventory.view` | yes | yes |
+| Concentration (ABC) | `dashboard.view` | yes | yes |
+
+### Records
+
+| Screen | Permission | Web | Handset |
+|---|---|---|---|
+| Orders | `sales.view` | yes | yes |
+| Customers | `sales.view_customers` | yes | yes |
+| Purchases | `purchases.view` | yes | yes |
+| Suppliers | `purchases.view` | yes | yes |
+| Invoices | `finance.view` | yes | yes |
+| Payments | `finance.view` | yes | yes |
+| Products | `products.view` | yes | yes |
+| Stock | `inventory.view` | yes | yes |
+| Deliveries | `inventory.view` | yes | yes |
+
+Each record list opens a detail screen on both clients, and the batch/lot view lives inside
+Stock on the handset where it is a segment of that screen rather than a destination.
+
+### Tools
+
+| Screen | Permission | Web | Handset |
+|---|---|---|---|
+| Assistant | `ai.use` | yes | yes |
+| Reports | `reports.view` | yes | yes |
+| Exports | `reports.export` | yes | yes |
+| Alerts | none | yes | yes |
+| Definitions | none | yes | yes |
+| Search | none | top bar | destination |
+| Settings | none | `/settings` | destination |
+
+---
+
+## 3. Two defects this comparison found
+
+Writing this matrix is what turned them up; both are fixed.
+
+1. **Budgets was gated on `finance.view` on the web** — in the router meta and in the side
+   navigation — while the server gates `GET /budgets` on `targets.view`. A reader holding
+   `targets.view` and not `finance.view` could not see the link to a screen they were allowed
+   to open; a reader holding `finance.view` and not `targets.view` saw the link and met a 403.
+2. **Reports was gated on `dashboard.view` on the handset**, while the server gates the reports
+   catalogue on `reports.view`. Same failure in the other direction: the entry was offered to
+   readers who were refused the moment they opened it.
+
+Both clients now name the permission the server actually enforces. The client-side gate is
+courtesy — the server has already refused — but a courtesy that points at the wrong door is
+worse than none.
+
+---
+
+## 4. Web-only, and why
+
+§46 permits sensitive administration to stay on the web. These thirteen screens are web-only:
+
+| Screen | Permission | Why web-only |
+|---|---|---|
+| Users | `admin.manage_users` | Creating and disabling people's access. |
+| Permission centre | `admin.manage_users` | Granting and denying per person, per company. |
+| Roles | `admin.manage_roles` | Editing what a role carries. |
+| Companies | `admin.manage_companies` | Which companies exist and who may reach them. |
+| Odoo connections | `admin.manage_odoo` | **Credential management.** The URL, database and API key of a live ERP. This is the screen §46 names explicitly. |
+| Sync health | `admin.view_sync_health` | Running and watching a sync. |
+| AI Core | `ai.manage` | Approving a provider decides what leaves the building. |
+| AI benchmarks | `ai.manage` | Starts paid model runs; see §40's authorisation rule. |
+| Reconciliation | `admin.view_sync_health` | Compares the mirror against Odoo, record by record. |
+| Account classification | `admin.manage_settings` | Mapping a chart of accounts. |
+| Tax rules | `admin.manage_settings` | Tax treatment per company. |
+| Audit log | `admin.view_audit_log` | Sensitive by its own permission's definition. |
+| Thresholds | `inventory.manage_thresholds` | **Operational, not administrative** — see below. |
+
+Twelve of the thirteen are administration in the sense §46 means, and are intentionally
+web-only: each is a sit-down task on a wide screen, several are destructive, and one of them
+holds a live ERP's credentials. **None of the twelve is named in §46's improve list** — which is
+the test this section failed for one release, and the reason the sentence now says so. §46's
+exception is for sensitive administration; it is not a licence to classify a screen the section
+names by name as administration because it is filed under `/admin` on the web.
+
+**One is not.** Setting stock thresholds is something an owner does about the business rather
+than about the software, and §46's exception does not really cover it. It is **not built on the
+handset**, which is a gap rather than a decision. The handset reads them — the reorder screen
+prints the thresholds and the policy behind every recommendation — but it cannot change them.
+Recorded here rather than left for someone to discover.
+
+The threshold builder is four levels deep (global, company, category, product) across seventeen
+fields, and each level states which of the ones above it is overriding. That is a form to work
+through at a desk, not one to thumb through between meetings; building it on a phone would mean
+either a worse version of the same form or a simplified one that silently sets fewer fields than
+the owner thinks. Until there is a reason to do otherwise, it stays on the web and this entry
+stays here.
+
+**Brands used to be the second.** It is now built on the handset — `BrandsScreen`, reached from
+Records — because a brand is a fact about what the owner sells rather than about who may log in,
+and the rules that claim products (`sku_prefix`, `category`, `name_contains`) are each one line.
+The screen creates, edits, activates, deactivates and deletes a brand, and adds and removes its
+rules. Two things it deliberately does not do: assigning individual products by hand, which is a
+two-pane search that belongs on the web, and deleting a brand products already carry — the
+server refuses that with `brand_in_use`, and the screen says so *before* asking and offers the
+deactivation the owner wanted, rather than sending a request it knows will fail. The behaviour is
+pinned by `mobile/test/brands_test.dart`, which asserts among other things that the delete never
+reaches the server for a brand with products on it.
+
+**Data quality was the third, and it should never have been on this list at all.** §46's improve
+list names it — between Dashboard Builder and AI Chat — so the one screen the section asks for by
+name was counted inside the thirteen this page said §46's administration exception permitted. The reason
+given was "a long findings table meant to be worked through at a desk", which is a claim about
+the web's layout rather than about the screen's nature: reading it writes nothing, starts
+nothing, and contacts Odoo not at all. It is now built — `DataQualityScreen`, reached from Tools
+beside *How figures work*, gated on `admin.view_sync_health`, which is what the server gates
+`GET /admin/data-quality` on and what the web router gates the page on.
+
+The table did not become narrow; it became a list. Each finding is a row carrying the two facts
+that decide whether it matters — its severity and what it is — with the paragraph, the evidence,
+the figures it makes wrong and the remediation behind one tap, and the state group and severity
+band in a bottom sheet with the current selection printed on the screen behind it. Three things
+the handset keeps from §30 because dropping any of them would be the point of the module gone:
+no quality percentage is published and the refusal is printed in words; an unknown check is
+counted and named rather than folded into healthy; and an answer with no checks in it is drawn as
+"nothing is known", never as a nought. `mobile/test/data_quality_test.dart` pins all three, along
+with the permission gate and the company scope the report is asked for.
+
+The gate assertion earns that sentence only since this branch's review. The More sheet is a
+lazily built list, and the absence of the Data quality row was asserted before the sheet had been
+scrolled to where the row would be — so `findsNothing` matched nothing whatever the gate said,
+and the test passed with the permission replaced by `null`. It now scrolls to the row's
+neighbours on either side, *How figures work* and *Settings*, and asserts the absence with the
+place the row would occupy built and on screen; with the permission removed it fails.
+`mobile/test/navigation_test.dart` had the same hole and it is closed too. Its absence
+assertions were measured rather than assumed: with each entry's permission replaced by `null` in
+turn, Orders and Suppliers failed as they should, because those rows are built without scrolling,
+while Assistant still passed — that row was below the fold, so `findsNothing` matched an unbuilt
+list rather than a withheld destination. The Assistant assertion now comes last, after a scroll to
+*Settings* and a positive check that *How figures work* — Assistant's neighbour in the Tools group
+— is on screen, so the place the row would occupy has been built before its absence is asserted.
+Measured again afterwards: dropping `'ai.use'` from the reader's grant fails the case.
+
+Each finding's evidence is a set of label-and-value pairs, and the labels are the handset's own
+words rather than the server's: 149 of them, one for every array key the quality checks under
+`backend/app/Domain/Quality/` write, in English and in Arabic. Sixteen were translated when the
+screen was built and the rest printed their own spelling — `missing_fields` and `fields_available`,
+the two most frequent keys in the captured report, read as English words beside a correctly
+translated *نموذج أودو*. A key that arrives anyway is not prettified into words: it is named as
+the field it is (*الحقل ⁨some_key⁩*), because "some key" reads as a label somebody forgot to
+translate. The residue is the server's free text, which cannot be enumerated and is not
+translated: a finding's `dataset`, and the `company` and `connection` names it was evaluated
+against, are printed as the server sent them.
+
+---
+
+## 5. What the handset proves about itself
+
+`mobile/test/handset_layout_test.dart` lays all 35 destinations out at 390×844 with real
+fonts — Arabic and English, light and dark, at the default text size and at 1.5×, every one of
+the eight combinations — and asserts that nothing was thrown. 280 cases. A Flutter overflow is an exception rather than a quietly
+clipped pixel, which makes that the cheapest honest answer to "has this been looked at": a card
+that cannot hold a Kuwaiti dinar at 1.5× in Arabic fails there, loudly, rather than on
+somebody's phone.
+
+It found 52 failures across twelve screens the first time it was run, all of them fixed.
+
+The combination list was five of the eight until the pre-review audit of this branch, and the
+three it omitted — English dark at either size, and Arabic light at 1.5× — were the three a
+reader of this page would have assumed were covered, because the sentence above named both
+languages, both themes and both sizes. Filling the cross product took the suite from 170 cases
+to 272 — 280 now, with Data quality — and found nothing: those layouts were already sound, merely
+unmeasured. That is the ordinary outcome of closing a coverage gap, and it is still worth the 102
+cases — the claim now means what it says, and an English dark regression would be caught rather
+than shipped.
+
+`mobile/test/navigation_test.dart` proves the four groups appear in the web's order and that a
+destination the reader's permissions do not cover is absent rather than present and refused.
+
+---
+
+## 6. Dashboard panels, and where each one opens
+
+§38's builder offers ten **panel** widgets: a panel does not hold an answer, it holds a pointer
+to the screen that owns the figure, and the pointer is the `source` the SERVER sends from
+`WidgetKind::catalogue()` — never anything a stored layout asked for, because a shared dashboard
+must not be able to send a reader somewhere its author chose.
+
+All ten now resolve to a handset screen:
+
+| Panel | Source | Handset screen |
+|---|---|---|
+| Financial summary | `finance` | Finance (tab) |
+| Subscriptions | `subscriptions.movement` | Subscriptions |
+| Forecast | `analytics.forecast` | Outlook |
+| Cash flow | `cash-flow.statement` | Cash flow |
+| ABC analysis | `analytics.abc` | Concentration |
+| Reorder | `analytics.reorder` | Reorder |
+| Data quality | `admin.data-quality` | Data quality |
+| What needs you | `insights` | Insights |
+| Expenses | `finance.expenses` | Finance (tab) |
+| Targets | `targets` | Targets |
+
+**Five of the ten used to say "This panel opens on the web."** The mapping in
+`dashboards_screen.dart` covered the other five — in four arms, because `finance` and
+`finance.expenses` share one — and Subscriptions, Cash flow, Concentration, Reorder and Data
+quality each arrived on the handset afterwards without anybody re-reading it. A panel telling a
+reader their screen is on the web, while that screen is on the phone they are holding, is a worse
+failure than one honestly saying it has none — the reader stops looking.
+
+Two tests hold the two halves of that mapping together, and it took both:
+
+* `mobile/test/data_quality_test.dart` renders a dashboard made of all ten panels and asserts
+  each one offers its screen rather than the web-only sentence. Its list of ten is copied by
+  hand, and the recorded `dashboard-catalogue` fixture it fetches carries no `source` key at
+  all, so it cannot notice a source the registry gains.
+* `backend/tests/Feature/Dashboards/PanelParityTest.php` reads `_panelScreen()` out of
+  `mobile/lib/ui/screens/dashboards_screen.dart` as text and compares it with
+  `WidgetKind::catalogue()` in both directions — a panel source with no arm, and an arm for a
+  source the registry no longer sends. It also checks the table above against the registry, so
+  the page cannot drift from the code either. An eleventh panel source added to the registry
+  fails there, which is where the registry is, rather than being discovered by a reader who
+  followed a panel to a web page already on their phone.

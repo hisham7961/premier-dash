@@ -1,0 +1,256 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Quality\Checks;
+
+use App\Domain\Quality\Finding;
+use App\Domain\Quality\MirrorCheck;
+use App\Domain\Quality\QualityScope;
+use Brick\Math\BigDecimal;
+use Illuminate\Database\Query\Builder;
+use Illuminate\Support\Collection;
+
+/**
+ * Documents whose lines do not add up to the document — asked the same way of invoices and orders.
+ *
+ * A document and its lines come from two different Odoo models read in two different passes, so the
+ * mirror can hold one without the other, or hold a page of one and not the rest. The document's own
+ * total is the figure the owner sees on a revenue card; the lines are what every product, brand,
+ * category and margin figure is built from. When they disagree, both numbers are still reported —
+ * neither is corrected to match the other — and this check is how the owner learns which is short.
+ *
+ * ## Why the comparison is made on absolute values
+ *
+ * Odoo signs credit notes and refunds on the document, on the line, or on both, depending on the
+ * model and the version. Comparing signed sums would report every credit note on some versions and
+ * none on others. Comparing magnitudes answers the question actually being asked — *is a line
+ * missing* — without depending on where this particular Odoo puts the minus.
+ *
+ * ## Why the tolerance is the currency's own smallest unit
+ *
+ * A line total and a document total are both rounded by Odoo at their own decimal places, so a
+ * hundred-line invoice can legitimately differ from the sum of its lines by a few thousandths. The
+ * tolerance is one smallest unit of the document's currency per line, plus one — large enough to
+ * absorb that, far smaller than any real missing line. It is computed in exact decimals, never in
+ * floating point, like every other money comparison in this platform.
+ */
+abstract class IncompleteLines extends MirrorCheck
+{
+    /** Name at most this many documents; the rest are counted. */
+    private const EXAMPLES = 10;
+
+    /** Below this the gap is not worth reading at all, in any currency. */
+    private const NOISE = '0.005';
+
+    /** The document table, its line table, and the key the line points back with. */
+    abstract protected function documentTable(): string;
+
+    abstract protected function lineTable(): string;
+
+    abstract protected function lineKey(): string;
+
+    /** The document's own untaxed total, which the lines should add up to. */
+    abstract protected function totalColumn(): string;
+
+    /** What this kind of document is called, for the sentences. */
+    abstract protected function noun(): string;
+
+    abstract protected function nounAr(): string;
+
+    /** Documents in a state worth comparing — a draft order has no lines yet and that is not a defect. */
+    abstract protected function states(): array;
+
+    abstract protected function stateColumn(): string;
+
+    abstract protected function dateColumn(): string;
+
+    public function run(QualityScope $scope): array
+    {
+        if ($scope->isEmpty()) {
+            return [];
+        }
+
+        $verifiedAt = $this->mirrorWrittenAt($scope->connectionIds());
+        $rows = $this->gaps($scope);
+
+        $empty = [];
+        $short = [];
+
+        foreach ($rows as $row) {
+            $gap = BigDecimal::of((string) $row->document_total)->abs()
+                ->minus(BigDecimal::of((string) $row->line_total)->abs());
+
+            if ($gap->abs()->isLessThanOrEqualTo($this->tolerance((int) $row->decimal_places, (int) $row->lines))) {
+                continue;
+            }
+
+            if ((int) $row->lines === 0) {
+                $empty[] = $row;
+            } else {
+                $short[] = $row;
+            }
+        }
+
+        $findings = [];
+
+        foreach ($this->byCompany($empty) as $companyId => $documents) {
+            $findings[] = $this->report(
+                $scope, $companyId, $documents, $verifiedAt, true,
+            );
+        }
+
+        foreach ($this->byCompany($short) as $companyId => $documents) {
+            $findings[] = $this->report(
+                $scope, $companyId, $documents, $verifiedAt, false,
+            );
+        }
+
+        if ($findings === []) {
+            $findings[] = $this->clean(
+                [
+                    'en' => 'Every '.$this->noun().' in scope is matched by lines that add up to it, '
+                        .'within the rounding its own currency allows.',
+                    'ar' => 'كل '.$this->nounAr().' ضمن النطاق تقابله سطور تجمع إليه، ضمن التقريب '
+                        .'الذي تسمح به عملته.',
+                ],
+                ['document' => $this->documentTable(), 'lines' => $this->lineTable()],
+                $verifiedAt,
+            );
+        }
+
+        return $findings;
+    }
+
+    /**
+     * One row per document whose lines do not already agree with it to the thousandth.
+     *
+     * The sums are taken in Postgres `numeric`, which is exact, and compared against a noise floor
+     * written as a decimal literal rather than a float, so nothing in this query rounds money.
+     */
+    private function gaps(QualityScope $scope): Collection
+    {
+        return $this->documents($scope)
+            ->leftJoin($this->lineTable().' as l', function ($join): void {
+                $join->on('l.'.$this->lineKey(), '=', 't.id')
+                    ->whereNull('l.removed_at');
+            })
+            ->leftJoin('currencies as cur', 'cur.code', '=', 't.currency_code')
+            ->whereNull('t.removed_at')
+            ->whereIn('t.'.$this->stateColumn(), $this->states())
+            ->selectRaw('t.id, t.company_id, t.name, t.currency_code, t.'.$this->dateColumn().' as happened_on,
+                coalesce(cur.decimal_places, 2) as decimal_places,
+                t.'.$this->totalColumn().' as document_total,
+                count(l.id) as lines,
+                coalesce(sum(l.price_subtotal), 0) as line_total')
+            ->groupBy('t.id', 't.company_id', 't.name', 't.currency_code', 't.'.$this->dateColumn(),
+                't.'.$this->totalColumn())
+            ->groupByRaw('coalesce(cur.decimal_places, 2)')
+            ->havingRaw('abs(abs(t.'.$this->totalColumn().') - abs(coalesce(sum(l.price_subtotal), 0))) >= '
+                .self::NOISE)
+            ->orderByRaw('abs(abs(t.'.$this->totalColumn().') - abs(coalesce(sum(l.price_subtotal), 0))) desc')
+            ->limit(500)
+            ->get();
+    }
+
+    private function documents(QualityScope $scope): Builder
+    {
+        return $scope->table($this->documentTable());
+    }
+
+    /** One smallest unit of the currency per line, plus one, in exact decimals. */
+    private function tolerance(int $decimals, int $lines): BigDecimal
+    {
+        return BigDecimal::one()->dividedBy(
+            BigDecimal::of(10)->power(max(0, min(6, $decimals))),
+            6,
+        )->multipliedBy($lines + 1);
+    }
+
+    /**
+     * @param  list<object>  $rows
+     * @return array<int, list<object>>
+     */
+    private function byCompany(array $rows): array
+    {
+        $grouped = [];
+
+        foreach ($rows as $row) {
+            $grouped[(int) $row->company_id][] = $row;
+        }
+
+        return $grouped;
+    }
+
+    /** @param  list<object>  $documents */
+    private function report(
+        QualityScope $scope,
+        int $companyId,
+        array $documents,
+        ?string $verifiedAt,
+        bool $empty,
+    ): Finding {
+        $examples = [];
+
+        foreach (array_slice($documents, 0, self::EXAMPLES) as $row) {
+            $examples[] = [
+                'document' => (string) $row->name,
+                'happened_on' => $row->happened_on === null ? null : (string) $row->happened_on,
+                'currency' => (string) $row->currency_code,
+                'document_total' => (string) $row->document_total,
+                'line_total' => (string) $row->line_total,
+                'lines' => (int) $row->lines,
+            ];
+        }
+
+        $connectionId = $scope->connectionOf($companyId);
+        $count = count($documents);
+
+        $title = $empty
+            ? [
+                'en' => $count.' '.$this->noun().($count === 1 ? '' : 's').' have no lines at all',
+                'ar' => $count.' '.$this->nounAr().' بلا سطور إطلاقاً',
+            ]
+            : [
+                'en' => 'The lines of '.$count.' '.$this->noun().($count === 1 ? '' : 's')
+                    .' do not add up to the '.$this->noun(),
+                'ar' => 'سطور '.$count.' '.$this->nounAr().' لا تجمع إلى المستند',
+            ];
+
+        $detail = $empty
+            ? [
+                'en' => 'The '.$this->noun().' carries a total and the mirror holds none of its '
+                    .'lines, so every product, brand, category and margin figure is short by the '
+                    .'whole document while the total itself still reads correctly. This is normally '
+                    .'a line pass that has not caught up.',
+                'ar' => 'يحمل المستند إجمالياً ولا تحوي المرآة أياً من سطوره، فكل رقم للمنتج '
+                    .'والعلامة والفئة والهامش ناقصٌ بالمستند كله بينما يظل الإجمالي نفسه صحيحاً. '
+                    .'وهذا عادةً تمريرةُ سطورٍ لم تلحق بعد.',
+            ]
+            : [
+                'en' => 'Both numbers are reported as they stand — neither is corrected to match '
+                    .'the other. A figure read from the document is right; a figure read from the '
+                    .'lines is short, or long, by the gap shown.',
+                'ar' => 'يُعرض الرقمان كما هما — ولا يُصحَّح أحدهما ليطابق الآخر. فالرقم المقروء من '
+                    .'المستند صحيح؛ أما المقروء من السطور فناقص أو زائد بمقدار الفرق المعروض.',
+            ];
+
+        return $this->confirmed(
+            $count > 20 ? Finding::HIGH : Finding::MEDIUM,
+            $title,
+            $detail,
+            [
+                'documents' => $count,
+                'shape' => $empty ? 'no_lines' : 'lines_do_not_sum',
+                'examples' => $examples,
+            ],
+            $connectionId, $connectionId === null ? null : $scope->connectionName($connectionId),
+            $companyId, $scope->companyName($companyId), $verifiedAt,
+        );
+    }
+
+    protected function retryAction(): ?string
+    {
+        return 'api.v1.admin.sync.run';
+    }
+}

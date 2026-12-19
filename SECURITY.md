@@ -1,0 +1,239 @@
+# Security
+
+Premier Dashboard holds one thing worth stealing: a read-only mirror of two companies'
+financial records, and the credentials that keep it refreshed. This document says what is
+defended, how, and what the owner has to do that the code cannot do for them.
+
+---
+
+## 1. What this system is, in security terms
+
+- A **single-tenant private application**. There is no public registration, no sign-up form
+  and no self-service password reset. Accounts exist because the owner created them.
+- A **reader of Odoo**, never a writer. Odoo stays the authoritative record.
+- An **aggregator of sensitive data**. Individually a sales order is unremarkable; a dashboard
+  that puts cash position, margin, receivables ageing and supplier payables on one screen is
+  a complete picture of a business. It should be treated as such.
+
+---
+
+## 2. The read-only guarantee
+
+Three enforced layers in the request path, each independent: any one of them failing still
+leaves two. A fourth check — asking Odoo whether the integration user may write — is an operator
+verification run by `premier:odoo-verify-readonly`, not a layer: nothing in the request path
+calls it, so it cannot stop a write, only confirm that the server agrees with the three that
+can.
+
+| Layer | Where | What it stops |
+|---|---|---|
+| 1. Method allowlist | `app/Domain/Odoo/MethodAllowlist.php` | A call to anything but the 13 verified read methods. No pattern matching, no `starts_with('get_')`, no configuration override. |
+| 2. Model allowlist | `app/Domain/Odoo/ModelRegistry.php` | A read of a model this platform has no business reading. |
+| 3. Request-body scan | `MethodAllowlist::assertBodyIsClean()` | A mutating method smuggled into a context or a nested call, at any depth. Only keys that *name* a method are inspected; `['state', '=', 'cancel']` stays an ordinary filter, because keys carry intent and values are data. |
+| 4. Odoo-side rights | The integration user's own access rights, in Odoo | Everything, if the first three were bypassed. **Verified with `check_access_rights`, not assumed.** |
+
+Layer 4 is the one the code cannot create for the owner. See §4.
+
+> An API key is **not** inherently read-only. An Odoo API key carries exactly the rights of
+> the user it belongs to. A key generated on an administrator account can write anything that
+> administrator can write. The integration user's rights are the real boundary.
+
+### What is explicitly refused
+
+`create`, `write`, `unlink`, `copy`, every `action_*` and `button_*`, payment registration,
+reconciliation, `message_post`, `web_save`, `onchange`, `default_get`, `load`, `import_data`,
+`execute_kw` and `exec_workflow`. The full list is `MethodAllowlist::KNOWN_MUTATING`, kept
+explicit so that an attempt produces a precise error rather than a vague refusal.
+
+### No RPC proxy
+
+There is no endpoint, anywhere in the API, that takes a model and a method from the client and
+passes them to Odoo. The frontend asks for *dashboards*; the backend decides what that means
+in Odoo terms. Adding such a proxy would defeat all four layers at once.
+
+---
+
+## 3. Secrets
+
+| Secret | Where it lives | Who can read it |
+|---|---|---|
+| Odoo API key | `odoo_connections.api_key_encrypted`, encrypted with the app key | The backend process only. Never returned by any endpoint, in any shape. |
+| `APP_KEY` | `.env` on the server, outside the document root | The server's operating system |
+| Database password | `.env` | Same |
+| User passwords | `users.password`, bcrypt | Nobody; they are hashes |
+| 2FA secrets | Encrypted at rest | The backend process only |
+| Session tokens | Sanctum, hashed in `personal_access_tokens` | Nobody; the plaintext exists once, in the sign-in response |
+
+### Redaction
+
+`app/Domain/Odoo/Support/` redacts credentials from anything logged — exception messages,
+request traces, sync error records, audit entries. There is a test that asserts it
+(`the redactor removes credentials from anything logged`). A log file is a file someone will
+eventually email to someone else.
+
+### What must never happen
+
+- A key in Git, in a fixture, in a seeder, in a comment, in an issue or in a screenshot.
+- A key in an API response, including an admin one. The admin screens show *whether* a key is
+  installed, its fingerprint and its expiry — never the key.
+- A key in the Vue app, the Flutter app, browser storage or a mobile keychain. Every Odoo call
+  originates on the server.
+- A production credential as a default value in `config/`, `.env.example` or a migration.
+
+---
+
+## 4. The Odoo integration user — the owner's job
+
+The code cannot create this user. Until it exists, layer 4 does not.
+
+1. In Odoo, create a dedicated user, e.g. `premier-dashboard-integration@…`.
+   **Do not use the owner's administrator account.** An administrator's key can write.
+2. Give it **read access only**, to the models this platform reads, for the companies it
+   should see. In Odoo terms: the relevant read groups, and nothing with create, write or
+   unlink rights.
+3. Turn off its ability to log in to the Odoo web interface if the Odoo edition allows it.
+4. Generate an API key **on that user**, not on the owner's account.
+5. Install the key through the admin panel (Admin → Odoo connection). It is encrypted on the
+   way in and never leaves the server.
+6. Run the connection test. It calls `check_access_rights` for every model and reports which
+   are readable and which are writable. **A model reported writable is a misconfiguration**:
+   fix the rights in Odoo before going further.
+
+### Key rotation
+
+Odoo 19 API keys expire after at most three months. The platform warns at 30, 14, 7 and 1
+days. Rotation is manual and deliberately so: automating it would require granting the
+integration user the right to manage keys, which is a larger permission than reading data.
+
+---
+
+## 5. Authentication and authorisation
+
+- **Passwords** — bcrypt. A password set by an administrator sets `must_change_password`, and
+  every endpoint but the password change itself is refused until it is cleared.
+- **2FA** — TOTP via `pragmarx/google2fa`, with single-use recovery codes.
+- **Tokens** — Sanctum. Revocable individually or all at once. The mobile app and the web
+  dashboard hold separate tokens.
+- **Rate limiting** — on sign-in and on the two-factor challenge, by both IP and account.
+- **Sessions and devices** — listed per user, revocable by the owner.
+- **Permissions** — a role is a named set of permission keys; a permission is checked in the
+  controller and again, where relevant, in the query. Sensitive fields (cost, margin) are
+  separate permissions, so a salesperson can see revenue without seeing what it cost.
+- **Company scope** — `CompanyContext` is the intersection of what was requested and what the
+  account may see. `CompanyScope`, a global Eloquent scope, applies it to every model that
+  carries a company. It **fails closed**: an account with no companies sees nothing, not
+  everything.
+
+---
+
+## 6. Transport and the application surface
+
+- HTTPS only. HSTS, `X-Content-Type-Options`, `X-Frame-Options`, a restrictive CSP and
+  `Referrer-Policy` are set by middleware.
+- CORS is restricted to the dashboard's own origin. The mobile app is not a browser and sends
+  no `Origin`.
+- CSRF applies to the session-authenticated web surface; the token-authenticated API does not
+  use cookies.
+- Input is validated by request class, not by hand, at every endpoint.
+- Queries go through Eloquent's bindings. There is no raw user input in SQL.
+- Output is escaped by Vue and by Blade; there is no `v-html` in the dashboard.
+- **SSRF** — the Odoo client refuses any host but the configured one, refuses a URL with
+  embedded credentials, and refuses a redirect to a different host. It also refuses an address in
+  a private, loopback, link-local, metadata or reserved range, re-resolved at request time so a
+  host repointed inside the network after it was approved is refused too, and it judges the
+  address **in whatever encoding it arrives** — the IPv4-mapped form `::ffff:169.254.169.254`,
+  the fully expanded form and the NAT64 form all reduce to the IPv4 address they reach. That
+  last part was added in the pre-V4 review: the mapped forms used to be handed to PHP's
+  `FILTER_FLAG_NO_PRIV_RANGE` flags, which do not treat `::ffff:0:0/96` as private, so the
+  metadata address was refused when written plainly and accepted when written as a mapped one.
+  Tested over every range in every encoding in
+  `backend/tests/Unit/Odoo/HostGuardIpRangeTest.php`.
+
+---
+
+## 7. Audit
+
+Every sign-in, sign-out, permission change, role change, user change, key installation, key
+removal, provider switch, export and sync run is recorded with the actor, the subject, the IP
+and the change. The log is **append-only**: there is no endpoint that edits or deletes an
+entry, because a trail someone can tidy up is not a trail.
+
+---
+
+## 8. Demo mode
+
+Demo mode exists so the platform can be built and reviewed without live credentials. It is
+not a fallback.
+
+- Demo data is served only when demo mode is explicitly on.
+- Every response carries `freshness.demo = true`, and both clients raise a banner that cannot
+  be dismissed.
+- Demo records and production records are never mixed in one database.
+- **A failing production sync never falls back to demo data.** It reports that the sync is
+  failing and shows the last good copy, clearly labelled as old.
+
+---
+
+## 9. Alerts and push
+
+An alert is a read of data the recipient is already entitled to see, delivered without them
+asking. That makes the delivery path an authorisation surface, so:
+
+- **Every alert type names a permission.** The dispatcher resolves recipients by that
+  permission, then by company access (`canAccessCompany`), then by `is_active`. A user who
+  cannot open a company's revenue on the dashboard is never told about that company's large
+  order. Deactivating a user stops their alerts in the same pass.
+- **A rule can only narrow.** Per-user rules raise thresholds, mute types and set quiet hours.
+  There is no rule, and no setting, that widens who may receive a type.
+- **A push message carries no figures.** `PushMessage` holds a per-type headline, the
+  notification's own id and the company id — never an amount, a customer, a product or a
+  balance, and never the notification's own title or body, which are written for a screen that
+  has already authenticated its reader. The app fetches those over an authenticated request
+  when the notification is opened, so a notification sitting on a lock screen or in a push
+  provider's logs discloses nothing beyond "something of this kind happened".
+- **The Firebase service-account key is a secret like any other.** It is read from the path in
+  `FCM_SERVICE_ACCOUNT_PATH`, which must point outside version control
+  (`storage/app/private/` is git-ignored and is the suggested home), is never copied into
+  `config:cache`, a log line, an API response or a fixture, and only the short-lived OAuth
+  access token derived from it is cached. The default push driver is `null`: a deployment
+  that has not been given a key sends nothing rather than failing open to some other channel.
+- **A dead token is revoked, not retried.** `UNREGISTERED`, `INVALID_ARGUMENT` and
+  `SENDER_ID_MISMATCH` cause the device row to be revoked immediately, so a reassigned or
+  reinstalled device stops receiving another person's alerts.
+- **Delivery is recorded as it happened.** `push_result` says `no_transport`, `no_devices`,
+  `sent:N`, `dead_tokens` or `failed`. Nothing in the system reports a push as sent that was
+  not handed to a transport, and the FCM transport has never executed a real send — see
+  `docs/NOTIFICATIONS.md`.
+- **A withheld filter is stated, not hidden.** If a user's minimum-amount rule cannot be
+  applied because no exchange rate exists for that currency and day, the alert is still
+  raised and carries `threshold_applied: false` with the reason, shown on both clients. The
+  alternative — dropping it silently — would mean a filter the owner set quietly deciding
+  they should not hear about a payment.
+
+---
+
+## 10. Reporting a problem
+
+This is a private system with one owner. There is no bug bounty and no external disclosure
+process. If you have been given access and you find something, tell the owner directly.
+
+---
+
+## 11. Hardening checklist for the server
+
+- [ ] `APP_DEBUG=false`, `APP_ENV=production`
+- [ ] `SESSION_SECURE_COOKIE=true` — the development template ships `false`, with the warning on
+      its own line, and the session cookie travels over plain HTTP until it is changed
+- [ ] `LOG_LEVEL=warning` — the development template ships `debug`, which writes query-level
+      detail about real records once the mirror holds any
+- [ ] `PREMIER_DEMO_MODE=false`
+- [ ] `APP_KEY` generated on the server, not copied from anywhere
+- [ ] `.env` readable only by the application user (`chmod 600`)
+- [ ] PostgreSQL listening on localhost or a private network only
+- [ ] Redis password-protected and not exposed
+- [ ] A firewall allowing 443, and 22 from known addresses only
+- [ ] Automatic security updates on
+- [ ] Encrypted, tested, off-server backups (see DEPLOYMENT.md §6)
+- [ ] The Odoo integration user verified read-only by the connection test
+- [ ] The owner's own account on 2FA
+- [ ] `php artisan premier:reset-password` used to set the first real password, not a default

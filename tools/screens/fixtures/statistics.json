@@ -1,0 +1,734 @@
+{
+    "data": [
+        {
+            "id": "company",
+            "label": "Company performance",
+            "label_ar": "أداء الشركة",
+            "description": "The shape of the business over time, and how the companies compare.",
+            "description_ar": "شكل النشاط عبر الزمن، ومقارنة الشركات ببعضها.",
+            "panels": [
+                {
+                    "id": "company_trend",
+                    "section": "company",
+                    "label": "Revenue over time",
+                    "label_ar": "الإيرادات عبر الزمن",
+                    "description": "Net revenue of confirmed orders, bucketed at the grain that suits the period.",
+                    "description_ar": "صافي إيرادات الطلبات المؤكدة، مجمّعة بالتفصيل المناسب للفترة.",
+                    "metrics": [
+                        "revenue",
+                        "order_count"
+                    ],
+                    "dimensions": [],
+                    "grain": "auto",
+                    "auto_grain": true,
+                    "visualisation": "line",
+                    "sort": null,
+                    "limit": 50
+                },
+                {
+                    "id": "company_comparison",
+                    "section": "company",
+                    "label": "Company against company",
+                    "label_ar": "الشركات مقارنةً ببعضها",
+                    "description": "Each company in the reporting currency, converted before it is added.",
+                    "description_ar": "كل شركة بعملة التقارير، محوَّلة قبل الجمع.",
+                    "metrics": [
+                        "revenue",
+                        "gross_profit",
+                        "margin_percent",
+                        "order_count"
+                    ],
+                    "dimensions": [
+                        "company"
+                    ],
+                    "grain": null,
+                    "auto_grain": false,
+                    "visualisation": "bar",
+                    "sort": null,
+                    "limit": 50
+                },
+                {
+                    "id": "company_quality",
+                    "section": "company",
+                    "label": "Order quality",
+                    "label_ar": "جودة الطلبات",
+                    "description": "Average order value, average basket size and the discount being given away.",
+                    "description_ar": "متوسط قيمة الطلب وحجم السلة ونسبة الخصم الممنوح.",
+                    "metrics": [
+                        "average_order_value",
+                        "average_order_quantity",
+                        "discount_rate",
+                        "delivery_rate"
+                    ],
+                    "dimensions": [],
+                    "grain": null,
+                    "auto_grain": false,
+                    "visualisation": "table",
+                    "sort": null,
+                    "limit": 50
+                }
+            ]
+        },
+        {
+            "id": "sales",
+            "label": "Sales",
+            "label_ar": "المبيعات",
+            "description": "Orders, order size, discounts, returns and who sold what.",
+            "description_ar": "الطلبات وحجمها والخصومات والمرتجعات ومن باع ماذا.",
+            "panels": [
+                {
+                    "id": "sales_by_salesperson",
+                    "section": "sales",
+                    "label": "Salespeople",
+                    "label_ar": "المندوبون",
+                    "description": "Revenue, profit and order count by the person recorded on the order.",
+                    "description_ar": "الإيرادات والأرباح وعدد الطلبات حسب المسؤول المسجّل على الطلب.",
+                    "metrics": [
+                        "revenue",
+                        "gross_profit",
+                        "margin_percent",
+                        "order_count",
+                        "customer_count"
+                    ],
+                    "dimensions": [
+                        "salesperson"
+                    ],
+                    "grain": null,
+                    "auto_grain": false,
+                    "visualisation": "bar",
+                    "sort": null,
+                    "limit": 50
+                },
+                {
+                    "id": "sales_by_team",
+                    "section": "sales",
+                    "label": "Sales teams",
+                    "label_ar": "فرق المبيعات",
+                    "description": "The same figures one level up, by the team the order was booked under.",
+                    "description_ar": "نفس الأرقام على مستوى الفريق الذي سُجّل الطلب تحته.",
+                    "metrics": [
+                        "revenue",
+                        "order_count",
+                        "average_order_value"
+                    ],
+                    "dimensions": [
+                        "sales_team"
+                    ],
+                    "grain": null,
+                    "auto_grain": false,
+                    "visualisation": "bar",
+                    "sort": null,
+                    "limit": 50
+                },
+                {
+                    "id": "sales_fulfilment",
+                    "section": "sales",
+                    "label": "Ordered against delivered",
+                    "label_ar": "المطلوب مقابل المسلَّم",
+                    "description": "How much of what was ordered has actually left the warehouse.",
+                    "description_ar": "كم من المطلوب غادر المستودع فعلاً.",
+                    "metrics": [
+                        "qty_ordered",
+                        "qty_delivered",
+                        "qty_undelivered",
+                        "delivery_rate"
+                    ],
+                    "dimensions": [],
+                    "grain": "auto",
+                    "auto_grain": true,
+                    "visualisation": "area",
+                    "sort": null,
+                    "limit": 50
+                },
+                {
+                    "id": "sales_discounting",
+                    "section": "sales",
+                    "label": "Discounting",
+                    "label_ar": "الخصومات",
+                    "description": "List value against what was actually charged, and the gap between them.",
+                    "description_ar": "قيمة السعر المعلن مقابل ما حُصّل فعلاً، والفارق بينهما.",
+                    "metrics": [
+                        "gross_sales",
+                        "revenue",
+                        "discount_amount",
+                        "discount_rate"
+                    ],
+                    "dimensions": [],
+                    "grain": "auto",
+                    "auto_grain": true,
+                    "visualisation": "line",
+                    "sort": null,
+                    "limit": 50
+                },
+                {
+                    "id": "sales_returns",
+                    "section": "sales",
+                    "label": "Returns",
+                    "label_ar": "المرتجعات",
+                    "description": "Credit notes as a share of what was invoiced, from the posted ledger.",
+                    "description_ar": "إشعارات الدائن كنسبة من المفوتر، من القيود المرحّلة.",
+                    "metrics": [
+                        "returned_value",
+                        "returned_qty",
+                        "return_rate"
+                    ],
+                    "dimensions": [],
+                    "grain": "auto",
+                    "auto_grain": true,
+                    "visualisation": "line",
+                    "sort": null,
+                    "limit": 50
+                }
+            ]
+        },
+        {
+            "id": "product",
+            "label": "Products",
+            "label_ar": "المنتجات",
+            "description": "What sells, what earns, what is slowing down.",
+            "description_ar": "ما الذي يُباع، وما الذي يربح، وما الذي يتباطأ.",
+            "panels": [
+                {
+                    "id": "product_ranking",
+                    "section": "product",
+                    "label": "Product ranking",
+                    "label_ar": "ترتيب المنتجات",
+                    "description": "Every product ranked across the whole filtered period, not just this page.",
+                    "description_ar": "كل المنتجات مرتّبة على كامل الفترة المحدّدة، لا على هذه الصفحة فقط.",
+                    "metrics": [
+                        "revenue",
+                        "qty_ordered",
+                        "gross_profit",
+                        "margin_percent",
+                        "order_count"
+                    ],
+                    "dimensions": [
+                        "product"
+                    ],
+                    "grain": null,
+                    "auto_grain": false,
+                    "visualisation": "table",
+                    "sort": null,
+                    "limit": 20
+                },
+                {
+                    "id": "product_profitability",
+                    "section": "product",
+                    "label": "Profitability by product",
+                    "label_ar": "ربحية المنتجات",
+                    "description": "Margin per product, computed only over the lines that carry a recorded cost.",
+                    "description_ar": "هامش كل منتج، محسوباً على البنود التي تحمل تكلفة مسجّلة فقط.",
+                    "metrics": [
+                        "gross_profit",
+                        "margin_percent",
+                        "revenue_with_cost",
+                        "cost_of_sales"
+                    ],
+                    "dimensions": [
+                        "product"
+                    ],
+                    "grain": null,
+                    "auto_grain": false,
+                    "visualisation": "table",
+                    "sort": "gross_profit",
+                    "limit": 20
+                },
+                {
+                    "id": "product_price",
+                    "section": "product",
+                    "label": "Average selling price",
+                    "label_ar": "متوسط سعر البيع",
+                    "description": "What each product actually sold for, per unit, after discount.",
+                    "description_ar": "السعر الفعلي لكل وحدة من كل منتج بعد الخصم.",
+                    "metrics": [
+                        "average_selling_price",
+                        "qty_ordered",
+                        "revenue"
+                    ],
+                    "dimensions": [
+                        "product"
+                    ],
+                    "grain": null,
+                    "auto_grain": false,
+                    "visualisation": "table",
+                    "sort": "revenue",
+                    "limit": 20
+                }
+            ]
+        },
+        {
+            "id": "assortment",
+            "label": "Brands and categories",
+            "label_ar": "العلامات والفئات",
+            "description": "How the range is performing above the level of a single product.",
+            "description_ar": "أداء التشكيلة على مستوى أعلى من المنتج الواحد.",
+            "panels": [
+                {
+                    "id": "brand_ranking",
+                    "section": "assortment",
+                    "label": "Brands",
+                    "label_ar": "العلامات التجارية",
+                    "description": "Revenue and profit by brand, with the number of products behind each.",
+                    "description_ar": "الإيرادات والأرباح حسب العلامة، مع عدد المنتجات خلف كل منها.",
+                    "metrics": [
+                        "revenue",
+                        "gross_profit",
+                        "margin_percent",
+                        "product_count",
+                        "order_count"
+                    ],
+                    "dimensions": [
+                        "brand"
+                    ],
+                    "grain": null,
+                    "auto_grain": false,
+                    "visualisation": "bar",
+                    "sort": null,
+                    "limit": 50
+                },
+                {
+                    "id": "category_ranking",
+                    "section": "assortment",
+                    "label": "Categories",
+                    "label_ar": "الفئات",
+                    "description": "The same by the Odoo product category.",
+                    "description_ar": "نفس التحليل حسب فئة المنتج في أودو.",
+                    "metrics": [
+                        "revenue",
+                        "gross_profit",
+                        "margin_percent",
+                        "product_count"
+                    ],
+                    "dimensions": [
+                        "category"
+                    ],
+                    "grain": null,
+                    "auto_grain": false,
+                    "visualisation": "bar",
+                    "sort": null,
+                    "limit": 50
+                },
+                {
+                    "id": "brand_trend",
+                    "section": "assortment",
+                    "label": "Brands over time",
+                    "label_ar": "العلامات عبر الزمن",
+                    "description": "How each brand has moved across the period.",
+                    "description_ar": "كيف تحرّكت كل علامة عبر الفترة.",
+                    "metrics": [
+                        "revenue"
+                    ],
+                    "dimensions": [
+                        "brand"
+                    ],
+                    "grain": "auto",
+                    "auto_grain": true,
+                    "visualisation": "line",
+                    "sort": null,
+                    "limit": 8
+                }
+            ]
+        },
+        {
+            "id": "customer",
+            "label": "Customers",
+            "label_ar": "العملاء",
+            "description": "Who buys, how much, how often, and how concentrated the business is.",
+            "description_ar": "من يشتري، وكم، وكم مرة، ومدى تركّز النشاط.",
+            "panels": [
+                {
+                    "id": "customer_ranking",
+                    "section": "customer",
+                    "label": "Customer ranking",
+                    "label_ar": "ترتيب العملاء",
+                    "description": "Ranked by revenue, keyed on the commercial partner so branches do not double count.",
+                    "description_ar": "مرتّبون حسب الإيرادات، بمفتاح الشريك التجاري حتى لا تتكرّر الفروع.",
+                    "metrics": [
+                        "revenue",
+                        "order_count",
+                        "average_order_value",
+                        "gross_profit"
+                    ],
+                    "dimensions": [
+                        "customer"
+                    ],
+                    "grain": null,
+                    "auto_grain": false,
+                    "visualisation": "table",
+                    "sort": null,
+                    "limit": 20
+                },
+                {
+                    "id": "customer_activity",
+                    "section": "customer",
+                    "label": "Active customers over time",
+                    "label_ar": "العملاء النشطون عبر الزمن",
+                    "description": "Distinct customers who ordered in each bucket, recounted rather than summed.",
+                    "description_ar": "عدد العملاء المختلفين في كل فترة، يُعاد عدّهم ولا يُجمعون.",
+                    "metrics": [
+                        "customer_count",
+                        "order_count"
+                    ],
+                    "dimensions": [],
+                    "grain": "auto",
+                    "auto_grain": true,
+                    "visualisation": "line",
+                    "sort": null,
+                    "limit": 50
+                },
+                {
+                    "id": "customer_value",
+                    "section": "customer",
+                    "label": "Revenue per customer",
+                    "label_ar": "الإيراد لكل عميل",
+                    "description": "Average revenue per distinct customer, recomputed at each level it is shown.",
+                    "description_ar": "متوسط الإيراد لكل عميل، يُعاد حسابه عند كل مستوى يُعرض فيه.",
+                    "metrics": [
+                        "revenue_per_customer",
+                        "customer_count",
+                        "revenue"
+                    ],
+                    "dimensions": [],
+                    "grain": "auto",
+                    "auto_grain": true,
+                    "visualisation": "line",
+                    "sort": null,
+                    "limit": 50
+                }
+            ]
+        },
+        {
+            "id": "financial",
+            "label": "Financial",
+            "label_ar": "المالية",
+            "description": "Invoicing, collection and what is still outstanding.",
+            "description_ar": "الفوترة والتحصيل وما لا يزال مستحقاً.",
+            "panels": [
+                {
+                    "id": "invoicing_trend",
+                    "section": "financial",
+                    "label": "Invoicing",
+                    "label_ar": "الفوترة",
+                    "description": "Posted customer invoices net of credit notes, by invoice date.",
+                    "description_ar": "فواتير العملاء المرحّلة بعد خصم إشعارات الدائن، حسب تاريخ الفاتورة.",
+                    "metrics": [
+                        "invoiced_total",
+                        "invoice_count",
+                        "invoice_tax"
+                    ],
+                    "dimensions": [],
+                    "grain": "auto",
+                    "auto_grain": true,
+                    "visualisation": "line",
+                    "sort": null,
+                    "limit": 50
+                },
+                {
+                    "id": "collection_trend",
+                    "section": "financial",
+                    "label": "Collections",
+                    "label_ar": "التحصيل",
+                    "description": "Settled incoming customer payments, with internal transfers excluded.",
+                    "description_ar": "المدفوعات الواردة المسوّاة من العملاء، باستثناء التحويلات الداخلية.",
+                    "metrics": [
+                        "collections",
+                        "payment_count",
+                        "average_payment"
+                    ],
+                    "dimensions": [],
+                    "grain": "auto",
+                    "auto_grain": true,
+                    "visualisation": "line",
+                    "sort": null,
+                    "limit": 50
+                },
+                {
+                    "id": "outstanding_position",
+                    "section": "financial",
+                    "label": "Outstanding",
+                    "label_ar": "المستحقّات",
+                    "description": "What is still owed. A balance, so it is never plotted as a sum over time.",
+                    "description_ar": "ما لا يزال مستحقاً. رصيد، لذلك لا يُرسم كمجموع عبر الزمن.",
+                    "metrics": [
+                        "outstanding_balance",
+                        "invoiced_total",
+                        "settled_amount",
+                        "collection_rate"
+                    ],
+                    "dimensions": [],
+                    "grain": null,
+                    "auto_grain": false,
+                    "visualisation": "table",
+                    "sort": null,
+                    "limit": 50
+                },
+                {
+                    "id": "invoicing_by_document",
+                    "section": "financial",
+                    "label": "Invoices and credit notes",
+                    "label_ar": "الفواتير وإشعارات الدائن",
+                    "description": "The two document types side by side, so a refund month is visible as one.",
+                    "description_ar": "نوعا المستند جنباً إلى جنب، ليظهر شهر المرتجعات على حقيقته.",
+                    "metrics": [
+                        "invoiced_total",
+                        "invoice_count"
+                    ],
+                    "dimensions": [
+                        "document_type"
+                    ],
+                    "grain": null,
+                    "auto_grain": false,
+                    "visualisation": "bar",
+                    "sort": null,
+                    "limit": 50
+                }
+            ]
+        },
+        {
+            "id": "inventory",
+            "label": "Inventory",
+            "label_ar": "المخزون",
+            "description": "What is on hand and what it is worth, by warehouse.",
+            "description_ar": "ما هو متوفر وقيمته، حسب المستودع.",
+            "panels": [
+                {
+                    "id": "stock_by_warehouse",
+                    "section": "inventory",
+                    "label": "Stock by warehouse",
+                    "label_ar": "المخزون حسب المستودع",
+                    "description": "On-hand quantity and value at internal locations, as at the snapshot date.",
+                    "description_ar": "الكمية والقيمة في المواقع الداخلية، بتاريخ اللقطة المخزنية.",
+                    "metrics": [
+                        "stock_quantity",
+                        "available_quantity",
+                        "reserved_quantity",
+                        "inventory_value"
+                    ],
+                    "dimensions": [
+                        "warehouse"
+                    ],
+                    "grain": null,
+                    "auto_grain": false,
+                    "visualisation": "table",
+                    "sort": null,
+                    "limit": 50
+                },
+                {
+                    "id": "stock_by_product",
+                    "section": "inventory",
+                    "label": "Stock by product",
+                    "label_ar": "المخزون حسب المنتج",
+                    "description": "Which products are holding the value.",
+                    "description_ar": "أي المنتجات تحتجز القيمة.",
+                    "metrics": [
+                        "inventory_value",
+                        "stock_quantity",
+                        "available_quantity"
+                    ],
+                    "dimensions": [
+                        "product"
+                    ],
+                    "grain": null,
+                    "auto_grain": false,
+                    "visualisation": "table",
+                    "sort": "inventory_value",
+                    "limit": 20
+                },
+                {
+                    "id": "stock_by_brand",
+                    "section": "inventory",
+                    "label": "Stock by brand",
+                    "label_ar": "المخزون حسب العلامة",
+                    "description": "The same value one level up.",
+                    "description_ar": "نفس القيمة على مستوى أعلى.",
+                    "metrics": [
+                        "inventory_value",
+                        "stock_quantity"
+                    ],
+                    "dimensions": [
+                        "brand"
+                    ],
+                    "grain": null,
+                    "auto_grain": false,
+                    "visualisation": "bar",
+                    "sort": "inventory_value",
+                    "limit": 50
+                }
+            ]
+        },
+        {
+            "id": "geography",
+            "label": "Geography",
+            "label_ar": "التوزيع الجغرافي",
+            "description": "Where the business comes from, as far as the addresses recorded allow.",
+            "description_ar": "من أين يأتي النشاط، بقدر ما تسمح به العناوين المسجّلة.",
+            "panels": [
+                {
+                    "id": "revenue_by_country",
+                    "section": "geography",
+                    "label": "By country",
+                    "label_ar": "حسب الدولة",
+                    "description": "From the billing address recorded on the order. Orders without one are grouped as unrecorded.",
+                    "description_ar": "من عنوان الفوترة المسجّل على الطلب. الطلبات بلا عنوان تُجمع كغير مسجّلة.",
+                    "metrics": [
+                        "revenue",
+                        "order_count",
+                        "customer_count"
+                    ],
+                    "dimensions": [
+                        "country"
+                    ],
+                    "grain": null,
+                    "auto_grain": false,
+                    "visualisation": "bar",
+                    "sort": null,
+                    "limit": 50
+                },
+                {
+                    "id": "revenue_by_city",
+                    "section": "geography",
+                    "label": "By city",
+                    "label_ar": "حسب المدينة",
+                    "description": "The same, one level finer, and only as complete as the addresses in Odoo.",
+                    "description_ar": "نفس التحليل بتفصيل أدق، وبنفس اكتمال العناوين في أودو.",
+                    "metrics": [
+                        "revenue",
+                        "order_count",
+                        "customer_count"
+                    ],
+                    "dimensions": [
+                        "city"
+                    ],
+                    "grain": null,
+                    "auto_grain": false,
+                    "visualisation": "table",
+                    "sort": null,
+                    "limit": 20
+                }
+            ]
+        }
+    ],
+    "meta": {
+        "total_panels": 26,
+        "of": 26,
+        "grains": [
+            {
+                "id": "hour",
+                "en": "Hourly",
+                "ar": "كل ساعة"
+            },
+            {
+                "id": "day",
+                "en": "Daily",
+                "ar": "يومي"
+            },
+            {
+                "id": "week",
+                "en": "Weekly",
+                "ar": "أسبوعي"
+            },
+            {
+                "id": "month",
+                "en": "Monthly",
+                "ar": "شهري"
+            },
+            {
+                "id": "quarter",
+                "en": "Quarterly",
+                "ar": "ربع سنوي"
+            },
+            {
+                "id": "year",
+                "en": "Yearly",
+                "ar": "سنوي"
+            }
+        ],
+        "suggested_grain": "day",
+        "ranges": [
+            "today",
+            "yesterday",
+            "last_7_days",
+            "last_14_days",
+            "last_30_days",
+            "last_60_days",
+            "last_90_days",
+            "last_180_days",
+            "last_365_days",
+            "this_week",
+            "last_week",
+            "this_month",
+            "last_month",
+            "this_quarter",
+            "last_quarter",
+            "month_to_date",
+            "this_year",
+            "year_to_date",
+            "last_year"
+        ],
+        "tax_presentations": [
+            {
+                "id": "excluding",
+                "en": "Excluding tax",
+                "ar": "بدون الضريبة"
+            },
+            {
+                "id": "including",
+                "en": "Including tax",
+                "ar": "شاملاً الضريبة"
+            },
+            {
+                "id": "tax_only",
+                "en": "Tax only",
+                "ar": "الضريبة فقط"
+            },
+            {
+                "id": "breakdown",
+                "en": "Full breakdown",
+                "ar": "تفصيل كامل"
+            }
+        ],
+        "comparisons": [
+            {
+                "id": "none",
+                "en": "No comparison",
+                "ar": "بدون مقارنة"
+            },
+            {
+                "id": "previous_period",
+                "en": "Previous period",
+                "ar": "الفترة السابقة"
+            },
+            {
+                "id": "same_period_last_year",
+                "en": "Same period last year",
+                "ar": "الفترة نفسها من العام الماضي"
+            },
+            {
+                "id": "month_over_month",
+                "en": "Month over month",
+                "ar": "مقارنة شهرية"
+            },
+            {
+                "id": "quarter_over_quarter",
+                "en": "Quarter over quarter",
+                "ar": "مقارنة ربع سنوية"
+            },
+            {
+                "id": "custom",
+                "en": "Custom period",
+                "ar": "فترة مخصصة"
+            }
+        ],
+        "coverage": {
+            "earliest": "2024-10-02",
+            "latest": "2026-12-13",
+            "full_range": {
+                "preset": "all_time",
+                "start": "2024-10-02",
+                "end": "2026-12-13",
+                "days": 803,
+                "granularity": "month"
+            }
+        }
+    }
+}

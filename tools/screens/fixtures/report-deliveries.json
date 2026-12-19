@@ -1,0 +1,151 @@
+{
+    "data": {
+        "columns": [
+            {
+                "id": "number",
+                "label": "Reference",
+                "label_ar": "المرجع",
+                "type": "text",
+                "currency_from": null,
+                "unit": null,
+                "sortable": true,
+                "sort": "number",
+                "note": null,
+                "note_ar": null,
+                "status_set": null
+            },
+            {
+                "id": "kind",
+                "label": "Kind",
+                "label_ar": "النوع",
+                "type": "status",
+                "currency_from": null,
+                "unit": null,
+                "sortable": false,
+                "sort": null,
+                "note": null,
+                "note_ar": null,
+                "status_set": "shipment_kind"
+            },
+            {
+                "id": "partner",
+                "label": "Customer / supplier",
+                "label_ar": "العميل / المورّد",
+                "type": "text",
+                "currency_from": null,
+                "unit": null,
+                "sortable": true,
+                "sort": "partner",
+                "note": null,
+                "note_ar": null,
+                "status_set": null
+            },
+            {
+                "id": "state",
+                "label": "State",
+                "label_ar": "الحالة",
+                "type": "status",
+                "currency_from": null,
+                "unit": null,
+                "sortable": false,
+                "sort": null,
+                "note": null,
+                "note_ar": null,
+                "status_set": "shipment_state"
+            },
+            {
+                "id": "scheduled",
+                "label": "Scheduled",
+                "label_ar": "المجدول",
+                "type": "date",
+                "currency_from": null,
+                "unit": null,
+                "sortable": true,
+                "sort": "scheduled",
+                "note": null,
+                "note_ar": null,
+                "status_set": null
+            },
+            {
+                "id": "completed",
+                "label": "Completed",
+                "label_ar": "المنفَّذ",
+                "type": "date",
+                "currency_from": null,
+                "unit": null,
+                "sortable": true,
+                "sort": "completed",
+                "note": null,
+                "note_ar": null,
+                "status_set": null
+            },
+            {
+                "id": "days_late",
+                "label": "Days late",
+                "label_ar": "أيام التأخر",
+                "type": "count",
+                "currency_from": null,
+                "unit": null,
+                "sortable": false,
+                "sort": null,
+                "note": null,
+                "note_ar": null,
+                "status_set": null
+            },
+            {
+                "id": "source_document",
+                "label": "Source document",
+                "label_ar": "المستند المصدر",
+                "type": "text",
+                "currency_from": null,
+                "unit": null,
+                "sortable": false,
+                "sort": null,
+                "note": null,
+                "note_ar": null,
+                "status_set": null
+            }
+        ],
+        "rows": [],
+        "totals": []
+    },
+    "meta": {
+        "report": "deliveries",
+        "label": "Delivery performance",
+        "label_ar": "أداء التسليم",
+        "kind": "records",
+        "category": "inventory",
+        "available": false,
+        "unavailable_reason": "No deliveries or receipts have been synchronised yet.",
+        "unavailable_reason_ar": "لم تتم مزامنة أي تسليمات أو استلامات بعد.",
+        "missing_requirements": [
+            "shipments"
+        ],
+        "range": {
+            "preset": "last_30_days",
+            "start": "2026-11-15",
+            "end": "2026-12-14",
+            "days": 30,
+            "granularity": "day"
+        },
+        "companies": [
+            1,
+            2
+        ],
+        "currency": null,
+        "date_basis": null,
+        "methodology": "Filtered and sorted by the date the movement was scheduled for, which is the only date a pending movement has. A finished or cancelled movement is never late.",
+        "methodology_ar": "التصفية والترتيب بالتاريخ المجدول للحركة، وهو التاريخ الوحيد المتاح لحركة لم تُنفَّذ بعد. والحركة المنفَّذة أو الملغاة لا تُعد متأخرة.",
+        "formats": [
+            "csv",
+            "xlsx",
+            "pdf"
+        ],
+        "drilldown": "delivery",
+        "generated_at": "2026-12-14T02:03:43+00:00",
+        "total": 0,
+        "current_page": 1,
+        "per_page": 0,
+        "last_page": 1
+    }
+}

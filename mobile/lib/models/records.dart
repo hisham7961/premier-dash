@@ -1,0 +1,855 @@
+/// The list and detail records the app reads: orders, invoices, products, stock, users.
+///
+/// Each one keeps money as the string the API sent. There is no `double amount` anywhere in
+/// this file, deliberately.
+library;
+
+import 'metric.dart';
+import 'json.dart';
+
+class Company {
+  const Company({
+    required this.id,
+    required this.name,
+    required this.displayName,
+    this.currency,
+    this.color,
+    this.connectionId,
+    this.connectionName,
+  });
+
+  final int id;
+  final String name;
+  final String displayName;
+  final String? currency;
+  final String? color;
+
+  /// The connected Odoo account this company was mirrored out of — V3 §7's "one Odoo
+  /// connection". The filter sheet groups its companies under [connectionName] and the filter
+  /// button names the active one, so a reader with companies in two accounts can tell which
+  /// account they are reading. Nothing is sent back: no endpoint takes a connection.
+  ///
+  /// Both are null against a server that sends no `odoo_connection`, and the sheet then draws
+  /// the flat list of chips it drew before. A name is never invented from the id.
+  final int? connectionId;
+  final String? connectionName;
+
+  /// Parses `CompanySummaryResource`, which is what both `/api/v1/me` and `/api/v1/companies`
+  /// send. Three of the five keys were read under names the API has never used — `display_name`,
+  /// `currency` and `color` against `name`, `currency_code` and `accent_color` — so `currency`
+  /// and `color` were null for every company on every path. Nothing looked broken, because
+  /// `displayName` fell back to `name` and the accent colour is decorative, but the handset's
+  /// reporting-currency control reads `currency` to decide whether more than one currency is in
+  /// play, so it could never appear. The resource sends the owner's display override as `name`
+  /// and Odoo's own as `odoo_name`.
+  factory Company.from(Map<String, dynamic> map) {
+    final connection = mapOrNull(map['odoo_connection']);
+    final account = connection?['name'];
+
+    return Company(
+      id: map['id'] as int,
+      name: '${map['odoo_name'] ?? map['name']}',
+      displayName: '${map['name'] ?? map['odoo_name']}',
+      currency: map['currency_code'] as String?,
+      color: map['accent_color'] as String?,
+      connectionId: (connection?['id'] as num?)?.toInt(),
+      // Interpolated only when there is something to interpolate: `'${null}'` is the four
+      // letters n-u-l-l, which would read as an account called "null" rather than as no
+      // account at all.
+      connectionName: account == null || '$account'.isEmpty ? null : '$account',
+    );
+  }
+}
+
+class OrderRow {
+  const OrderRow({
+    required this.id,
+    required this.name,
+    required this.state,
+    this.partner,
+    this.dateOrder,
+    this.amountTotal,
+    this.amountUntaxed,
+    this.currency,
+    this.currencyDecimals,
+    this.companyId,
+    this.companyName,
+    this.lineCount,
+  });
+
+  final int id;
+  final String name;
+  final String state;
+  final String? partner;
+  final String? dateOrder;
+  final String? amountTotal;
+  final String? amountUntaxed;
+  final String? currency;
+
+  /// How many decimals that currency has, as the server states it. Hard-coded three
+  /// before, which is the dinar's and not a dirham's.
+  final int? currencyDecimals;
+  final int? companyId;
+  final String? companyName;
+  final int? lineCount;
+
+  factory OrderRow.from(Map<String, dynamic> map) => OrderRow(
+    id: map['id'] as int,
+    name: '${map['number'] ?? map['id']}',
+    state: '${map['state'] ?? 'unknown'}',
+    partner: mapOf(map['customer'])['name'] as String?,
+    dateOrder: map['date_order'] as String?,
+    amountTotal: map['amount_total']?.toString(),
+    amountUntaxed: map['amount_untaxed']?.toString(),
+    currency: map['currency'] as String?,
+    currencyDecimals: map['currency_decimals'] as int?,
+    companyId: map['company_id'] as int?,
+    companyName: map['salesperson'] as String?,
+    lineCount: map['item_count'] as int?,
+  );
+}
+
+class InvoiceRow {
+  const InvoiceRow({
+    required this.id,
+    required this.name,
+    required this.state,
+    this.paymentState,
+    this.partner,
+    this.invoiceDate,
+    this.dueDate,
+    this.amountTotal,
+    this.amountResidual,
+    this.currency,
+    this.currencyDecimals,
+    this.companyName,
+    this.daysOverdue,
+    this.isCreditNote = false,
+  });
+
+  final int id;
+  final String name;
+  final String state;
+  final String? paymentState;
+  final String? partner;
+  final String? invoiceDate;
+  final String? dueDate;
+  final String? amountTotal;
+  final String? amountResidual;
+  final String? currency;
+
+  /// How many decimals that currency has, as the server states it. Hard-coded three
+  /// before, which is the dinar's and not a dirham's.
+  final int? currencyDecimals;
+  final String? companyName;
+  final int? daysOverdue;
+
+  /// Whether this document is a credit note rather than an invoice.
+  ///
+  /// The API has sent this since the register shipped (`is_credit_note`) and neither client
+  /// read it. It matters because Odoo reports a credit note's residual as a positive
+  /// magnitude, so an unapplied credit sat in the overdue register with a red "N days
+  /// overdue" chip and a positive outstanding figure, indistinguishable from a debt — and
+  /// the owner reading that list is reading it in order to chase late payers.
+  final bool isCreditNote;
+
+  factory InvoiceRow.from(Map<String, dynamic> map) => InvoiceRow(
+    id: map['id'] as int,
+    name: '${map['number'] ?? map['id']}',
+    state: '${map['state'] ?? 'unknown'}',
+    paymentState: map['payment_state'] as String?,
+    partner: mapOf(map['customer'])['name'] as String?,
+    invoiceDate: map['invoice_date'] as String?,
+    dueDate: map['due_date'] as String?,
+    // The document's own currency and its own total; the company-currency figures sit
+    // beside them under *_signed_company and are never mixed into the same column.
+    amountTotal: map['amount_total']?.toString(),
+    amountResidual: map['amount_outstanding']?.toString(),
+    currency: map['currency'] as String?,
+    currencyDecimals: map['currency_decimals'] as int?,
+    companyName: map['reference'] as String?,
+    daysOverdue: map['days_overdue'] as int?,
+    isCreditNote: map['is_credit_note'] == true,
+  );
+}
+
+class ProductRow {
+  const ProductRow({
+    required this.id,
+    required this.name,
+    this.sku,
+    this.category,
+    this.brand,
+    this.quantityOnHand,
+    this.uom,
+    this.listPrice,
+    this.currency,
+    this.currencyDecimals,
+    this.stockState,
+    this.lowStockThreshold,
+  });
+
+  final int id;
+  final String name;
+  final String? sku;
+  final String? category;
+  final String? brand;
+  final String? quantityOnHand;
+  final String? uom;
+  final String? listPrice;
+  final String? currency;
+
+  /// How many decimals that currency has, as the server states it. Hard-coded three
+  /// before, which is the dinar's and not a dirham's.
+  final int? currencyDecimals;
+
+  /// 'healthy' | 'low' | 'out' | 'not_configured' — the last one means no threshold was
+  /// ever set for this product, which is not the same as healthy and must not read as it.
+  final String? stockState;
+  final String? lowStockThreshold;
+
+  factory ProductRow.from(Map<String, dynamic> map) => ProductRow(
+    id: map['id'] as int,
+    name: '${map['name'] ?? map['id']}',
+    sku: map['sku'] as String?,
+    category: map['type'] as String?,
+    brand: mapOf(map['brand'])['name'] as String?,
+    quantityOnHand: map['quantity_on_hand']?.toString(),
+    uom: map['unit'] as String?,
+    listPrice: map['list_price']?.toString(),
+    currency: map['currency'] as String?,
+    currencyDecimals: map['currency_decimals'] as int?,
+    stockState: map['stock_state'] as String?,
+    lowStockThreshold: map['low_stock_threshold']?.toString(),
+  );
+}
+
+/// A payment, as the list shows it.
+///
+/// There is deliberately no converted amount here. The mirror holds none for a payment, and
+/// a field that is always null would be shown as a zero sooner or later. Every figure on
+/// this row is in [currency], the currency the payment was actually made in.
+class PaymentRow {
+  const PaymentRow({
+    required this.id,
+    required this.name,
+    required this.paymentType,
+    required this.state,
+    required this.isInternalTransfer,
+    this.partner,
+    this.date,
+    this.amount,
+    this.currency,
+    this.currencyDecimals,
+    this.isReconciled = false,
+  });
+
+  final int id;
+  final String name;
+
+  /// 'inbound' (received) or 'outbound' (paid out). Not a filter but a disclosure: the two
+  /// are permitted separately on the server.
+  final String paymentType;
+  final String state;
+
+  /// Whether this is the business moving money between its own accounts — `null` when Odoo
+  /// never said.
+  ///
+  /// Three states, not two. Odoo 18 removed the field this was read from, so against the
+  /// database this product targets a payment can arrive unclassified, and the server now
+  /// publishes that as null rather than flattening it to "no". Reading it back as a plain
+  /// `bool` here would re-tell the same lie one layer further out, on the screen where
+  /// somebody reads it.
+  final bool? isInternalTransfer;
+  final String? partner;
+  final String? date;
+  final String? amount;
+  final String? currency;
+
+  /// How many decimals that currency has, as the server states it. Hard-coded three
+  /// before, which is the dinar's and not a dirham's.
+  final int? currencyDecimals;
+  final bool isReconciled;
+
+  bool get isInbound => paymentType == 'inbound';
+
+  factory PaymentRow.from(Map<String, dynamic> map) => PaymentRow(
+    id: map['id'] as int,
+    name: '${map['number'] ?? map['id']}',
+    paymentType: '${map['payment_type'] ?? 'inbound'}',
+    state: '${map['state'] ?? 'unknown'}',
+    isInternalTransfer: map['is_internal_transfer'] is bool
+        ? map['is_internal_transfer'] as bool
+        : null,
+    partner: mapOf(map['partner'])['name'] as String?,
+    date: map['date'] as String?,
+    amount: map['amount']?.toString(),
+    currency: map['currency'] as String?,
+    currencyDecimals: map['currency_decimals'] as int?,
+    isReconciled: map['is_reconciled'] == true,
+  );
+}
+
+/// A stock movement: a delivery out, a receipt in, or an internal transfer.
+///
+/// [scheduledAt] is when it was meant to happen and is the only date a pending movement
+/// has; [completedAt] is when it actually did and is null until then. Both are kept, because
+/// a screen that shows one of them and filters on the other is how last month's deliveries
+/// turn up in this month's list.
+class DeliveryRow {
+  const DeliveryRow({
+    required this.id,
+    required this.name,
+    required this.kind,
+    required this.state,
+    required this.isLate,
+    this.partner,
+    this.scheduledAt,
+    this.completedAt,
+    this.daysLate,
+    this.sourceDocument,
+  });
+
+  final int id;
+  final String name;
+
+  /// 'outgoing' | 'incoming' | 'internal'.
+  final String kind;
+  final String state;
+  final bool isLate;
+  final String? partner;
+  final String? scheduledAt;
+  final String? completedAt;
+  final int? daysLate;
+  final String? sourceDocument;
+
+  factory DeliveryRow.from(Map<String, dynamic> map) => DeliveryRow(
+    id: map['id'] as int,
+    name: '${map['number'] ?? map['id']}',
+    kind: '${map['kind'] ?? 'outgoing'}',
+    state: '${map['state'] ?? 'unknown'}',
+    isLate: map['is_late'] == true,
+    partner: mapOf(map['partner'])['name'] as String?,
+    scheduledAt: map['scheduled_at'] as String?,
+    completedAt: map['completed_at'] as String?,
+    daysLate: map['days_late'] as int?,
+    sourceDocument: map['source_document'] as String?,
+  );
+}
+
+/// One stock position: a product in a warehouse, optionally in a batch.
+class StockRow {
+  const StockRow({
+    required this.id,
+    required this.product,
+    required this.quantity,
+    this.sku,
+    this.warehouse,
+    this.lot,
+    this.reserved,
+    this.available,
+    this.value,
+    this.valueCurrency,
+    this.valueCurrencyDecimals,
+    this.companyId,
+  });
+
+  final int id;
+  final String product;
+  final String quantity;
+  final String? sku;
+  final String? warehouse;
+  final String? lot;
+  final String? reserved;
+  final String? available;
+
+  /// Absent when the reader has no permission to see valuation. Null is "not shown to you",
+  /// not "worth nothing", and the screen must say so in words rather than print a zero.
+  final String? value;
+  final String? valueCurrency;
+
+  /// How many decimals that currency has, as the server states it. Hard-coded three
+  /// before, which is the dinar's and not a dirham's.
+  final int? valueCurrencyDecimals;
+  final int? companyId;
+
+  factory StockRow.from(Map<String, dynamic> map) {
+    final product = mapOf(map['product']);
+
+    return StockRow(
+      id: map['id'] as int,
+      product: '${product['name'] ?? ''}',
+      sku: product['sku'] as String?,
+      quantity: '${map['quantity'] ?? '0'}',
+      warehouse: map['warehouse'] as String?,
+      lot: map['lot'] as String?,
+      reserved: map['reserved']?.toString(),
+      available: map['available']?.toString(),
+      value: map['value']?.toString(),
+      valueCurrency: map['value_currency'] as String?,
+      valueCurrencyDecimals: map['value_currency_decimals'] as int?,
+      companyId: map['company_id'] as int?,
+    );
+  }
+}
+
+/// A warehouse the stock filter may offer. Only ones that hold a position are returned, so
+/// the picker cannot offer a choice that is certain to come back empty.
+class WarehouseOption {
+  const WarehouseOption({required this.id, required this.name, this.code, this.companyId});
+
+  final int id;
+  final String name;
+  final String? code;
+  final int? companyId;
+
+  factory WarehouseOption.from(Map<String, dynamic> map) => WarehouseOption(
+    id: map['id'] as int,
+    name: '${map['name'] ?? ''}',
+    code: map['code'] as String?,
+    companyId: map['company_id'] as int?,
+  );
+}
+
+/// A page of rows plus the API's own pagination block. The totals shown under a list come
+/// from `meta`, never from counting what this page happens to hold.
+/// One customer in the directory: a commercial partner, not a contact row.
+///
+/// Revenue and the open balance are metrics rather than plain strings, because a customer
+/// trading in two currencies on a day with no rate on file has no honest total and the row
+/// must say so rather than show one.
+class CustomerRow {
+  const CustomerRow({
+    required this.id,
+    required this.name,
+    required this.isCompany,
+    required this.revenue,
+    required this.openBalance,
+    required this.orders,
+    this.city,
+    this.country,
+    this.email,
+    this.phone,
+    this.lastOrderAt,
+  });
+
+  /// The counterparty's identity, which is a token and not a number.
+  ///
+  /// `"<connectionId>:<odooId>"` — `"2:901"`. Two connected Odoo accounts both number their
+  /// partners from 1, so a bare Odoo id merged two unrelated businesses into one customer;
+  /// the identity is the pair. Read as a string because that is what it is: an `as int` on
+  /// this threw and the customers list stopped parsing altogether.
+  final String id;
+  final String name;
+  final bool isCompany;
+  final Metric revenue;
+  final Metric openBalance;
+  final int orders;
+  final String? city;
+  final String? country;
+  final String? email;
+  final String? phone;
+  final String? lastOrderAt;
+
+  /// Where the customer is, in one line, with whichever of the two parts exists.
+  String? get place {
+    final parts = [city, country].whereType<String>().where((part) => part.isNotEmpty);
+    return parts.isEmpty ? null : parts.join(' · ');
+  }
+
+  factory CustomerRow.from(Map<String, dynamic> map) => CustomerRow(
+    id: identityOf(map['id']),
+    name: '${map['name'] ?? ''}',
+    isCompany: map['is_company'] == true,
+    revenue: Metric.from(map['revenue']),
+    openBalance: Metric.from(map['open_balance']),
+    orders: map['orders'] as int? ?? 0,
+    city: map['city'] as String?,
+    country: map['country'] as String? ?? map['country_name'] as String?,
+    email: map['email'] as String?,
+    phone: map['phone'] as String?,
+    lastOrderAt: map['last_order_at'] as String?,
+  );
+}
+
+/// A supplier, as the directory lists it.
+///
+/// Identity works exactly as it does for a customer — the id is the Odoo commercial partner
+/// id, so a supplier's head office and its three branch accounts are one entry.
+///
+/// `committed` is the value of confirmed purchase orders, not money spent. The two are
+/// different numbers and the screen says which one this is, because a reader who takes a
+/// commitment for an expense has read the business backwards.
+class SupplierRow {
+  const SupplierRow({
+    required this.id,
+    required this.name,
+    required this.isCompany,
+    required this.committed,
+    required this.openPayable,
+    required this.orders,
+    this.city,
+    this.country,
+    this.email,
+    this.phone,
+    this.firstOrderAt,
+    this.lastOrderAt,
+  });
+
+  /// The counterparty's identity: `"<connectionId>:<odooId>"`. See [CustomerRow.id].
+  final String id;
+  final String name;
+  final bool isCompany;
+  final Metric committed;
+  final Metric openPayable;
+  final int orders;
+  final String? city;
+  final String? country;
+  final String? email;
+  final String? phone;
+  final String? firstOrderAt;
+  final String? lastOrderAt;
+
+  /// Where the supplier is, in one line, with whichever of the two parts exists.
+  String? get place {
+    final parts = [city, country].whereType<String>().where((part) => part.isNotEmpty);
+    return parts.isEmpty ? null : parts.join(' · ');
+  }
+
+  factory SupplierRow.from(Map<String, dynamic> map) => SupplierRow(
+    id: identityOf(map['id']),
+    name: '${map['name'] ?? ''}',
+    isCompany: map['is_company'] == true,
+    committed: Metric.from(map['committed']),
+    openPayable: Metric.from(map['open_payable']),
+    orders: map['orders'] as int? ?? 0,
+    city: map['city'] as String?,
+    country: map['country'] as String? ?? map['country_name'] as String?,
+    email: map['email'] as String?,
+    phone: map['phone'] as String?,
+    firstOrderAt: map['first_order_at'] as String?,
+    lastOrderAt: map['last_order_at'] as String?,
+  );
+}
+
+/// One purchase order in a list.
+///
+/// Carries its own currency rather than a converted figure: these are documents, and a
+/// document is worth what it says it is worth. `receiptStatus` and `invoiceStatus` are
+/// Odoo's own, not derived here.
+class PurchaseOrderRow {
+  const PurchaseOrderRow({
+    required this.id,
+    required this.name,
+    required this.state,
+    this.supplier,
+    this.dateOrder,
+    this.expectedDate,
+    this.amountTotal,
+    this.amountUntaxed,
+    this.currency,
+    this.currencyDecimals,
+    this.companyId,
+    this.receiptStatus,
+    this.invoiceStatus,
+    this.supplierReference,
+  });
+
+  final int id;
+  final String name;
+  final String state;
+  final String? supplier;
+  final String? dateOrder;
+  final String? expectedDate;
+  final String? amountTotal;
+  final String? amountUntaxed;
+  final String? currency;
+
+  /// How many decimals that currency has, as the server states it. Hard-coded three
+  /// before, which is the dinar's and not a dirham's.
+  final int? currencyDecimals;
+  final int? companyId;
+  final String? receiptStatus;
+  final String? invoiceStatus;
+  final String? supplierReference;
+
+  factory PurchaseOrderRow.from(Map<String, dynamic> map) => PurchaseOrderRow(
+    id: map['id'] as int,
+    name: '${map['number'] ?? map['id']}',
+    state: '${map['state'] ?? 'unknown'}',
+    supplier: mapOf(map['supplier'])['name'] as String?,
+    dateOrder: map['date_order'] as String?,
+    expectedDate: map['expected_date'] as String?,
+    amountTotal: map['amount_total']?.toString(),
+    amountUntaxed: map['amount_untaxed']?.toString(),
+    currency: map['currency'] as String?,
+    currencyDecimals: map['currency_decimals'] as int?,
+    companyId: map['company_id'] as int?,
+    receiptStatus: map['receipt_status'] as String?,
+    invoiceStatus: map['invoice_status'] as String?,
+    supplierReference: map['supplier_reference'] as String?,
+  );
+}
+
+class Page<T> {
+  const Page({
+    required this.rows,
+    required this.total,
+    required this.page,
+    required this.lastPage,
+    this.meta = const {},
+  });
+
+  final List<T> rows;
+  final int total;
+  final int page;
+  final int lastPage;
+  final Map<String, dynamic> meta;
+
+  bool get hasMore => page < lastPage;
+
+  static Page<T> from<T>(Map<String, dynamic> body, T Function(Map<String, dynamic>) item) {
+    final meta = mapOrNull(body['meta']) ?? const <String, dynamic>{};
+    return Page<T>(
+      rows: ((body['data'] as List?) ?? const [])
+          .whereType<Map>()
+          .map((row) => item(row.cast<String, dynamic>()))
+          .toList(),
+      total: meta['total'] as int? ?? 0,
+      page: meta['current_page'] as int? ?? meta['page'] as int? ?? 1,
+      lastPage: meta['last_page'] as int? ?? 1,
+      meta: meta,
+    );
+  }
+}
+
+class SessionUser {
+  const SessionUser({
+    required this.id,
+    required this.name,
+    required this.email,
+    required this.permissions,
+    required this.companies,
+    required this.mustChangePassword,
+    required this.twoFactorEnabled,
+    this.locale,
+    this.roleName,
+    this.roleNameAr,
+  });
+
+  final int id;
+  final String name;
+  final String email;
+  final Set<String> permissions;
+  final List<Company> companies;
+  final bool mustChangePassword;
+  final bool twoFactorEnabled;
+  final String? locale;
+  final String? roleName;
+
+  /// The role's Arabic name, when the server has one. The chip in Settings reads this on an
+  /// Arabic screen, so the owner is not labelled "Owner" in the middle of an Arabic page.
+  final String? roleNameAr;
+
+  bool can(String permission) => permissions.contains(permission) || permissions.contains('*');
+
+  /// `/auth/me` answers `{user, server_time, demo_mode}`, and `/auth/login` answers
+  /// `{token, user, ...}`. Both wrap the person under `user`; reading only `data` or the
+  /// body root found no `id` at all and threw before the first screen could draw, so the
+  /// app could not get past sign-in against a real server.
+  factory SessionUser.from(Map<String, dynamic> body) {
+    final user = mapOrNull(body['user']) ?? mapOrNull(body['data']) ?? body;
+    final security = mapOf(user['security']);
+    return SessionUser(
+      // Read, not asserted. `user['id'] as int` threw a `_TypeError` — which is not an
+      // `ApiException`, and `ApiException` is the only failure `AuthController` catches — for
+      // any answer that omitted the field or sent it as a string, so one such answer escaped
+      // `bootstrap()` and left the splash spinner as the app's last state. An identity cannot
+      // be invented, so a payload that names nobody is still a refusal; it is now the refusal
+      // this layer declares. See test/contract_check_test.dart.
+      id: idOf(user['id']),
+      name: '${user['name']}',
+      email: '${user['email']}',
+      permissions: ((user['permissions'] as List?) ?? const []).map((p) => '$p').toSet(),
+      companies: ((user['companies'] as List?) ?? const [])
+          .whereType<Map>()
+          .map((c) => Company.from(c.cast<String, dynamic>()))
+          .toList(),
+      mustChangePassword: security['must_change_password'] == true,
+      twoFactorEnabled: security['two_factor_enabled'] == true,
+      // The account's language lives under `preferences`, which is where the server puts it.
+      locale: (mapOf(user['preferences'])['locale'] ?? user['locale']) as String?,
+      roleName: mapOf(user['role'])['name'] as String?,
+      roleNameAr: mapOf(user['role'])['name_ar'] as String?,
+    );
+  }
+}
+
+/// One answer from the global search box.
+///
+/// No money on it, on purpose: the API does not send an amount with a search hit, and the
+/// phone must not invent one. A hit is enough to recognise a record and open it; the figure
+/// belongs on the screen that guards it.
+class SearchHit {
+  const SearchHit({
+    required this.id,
+    required this.identity,
+    required this.title,
+    this.subtitle,
+    this.date,
+    this.status,
+    this.companyId,
+  });
+
+  final int id;
+
+  /// The same id as the server sent it, as text.
+  ///
+  /// A hit on an order, an invoice, a product or a purchase order is a row id and a number.
+  /// A hit on a customer or a supplier is a counterparty identity —
+  /// `"<connectionId>:<odooId>"` — because two connected Odoo accounts both number their
+  /// partners from 1. Both arrive in the same `id` field, so the kind decides which of these
+  /// two readings is the right one, and [id] is nought for a hit that is not a number.
+  final String identity;
+
+  final String title;
+  final String? subtitle;
+  final String? date;
+  final String? status;
+  final int? companyId;
+
+  static SearchHit from(Map<String, dynamic> row) => SearchHit(
+    id: row['id'] is int ? row['id'] as int : int.tryParse('${row['id']}') ?? 0,
+    identity: row['id'] == null ? '' : '${row['id']}',
+    title: '${row['title'] ?? ''}',
+    subtitle: row['subtitle'] as String?,
+    date: row['date'] as String?,
+    status: row['status'] as String?,
+    companyId: row['company_id'] as int?,
+  );
+}
+
+/// The hits of one kind, and how many there were in total.
+///
+/// [total] is the count in the mirror, not the length of [hits]: the server returns the first
+/// few of each kind, and a reader who sees "Orders 3" against three rows knows they are
+/// looking at all of them, while "Orders 48" tells them to narrow the term.
+class SearchGroup {
+  const SearchGroup({
+    required this.type,
+    required this.route,
+    required this.total,
+    required this.hits,
+  });
+
+  final String type;
+  final String route;
+  final int total;
+  final List<SearchHit> hits;
+
+  bool get isComplete => hits.length >= total;
+
+  static SearchGroup from(Map<String, dynamic> row) => SearchGroup(
+    type: '${row['type'] ?? ''}',
+    route: '${row['route'] ?? ''}',
+    total: row['total'] as int? ?? 0,
+    hits: ((row['results'] as List?) ?? const [])
+        .whereType<Map>()
+        .map((hit) => SearchHit.from(hit.cast<String, dynamic>()))
+        .toList(),
+  );
+}
+
+/// A kind that was not searched, and why.
+///
+/// The reason is the server's word, not the phone's guess: today it is always
+/// `not_permitted`, and a second reason added later must not silently read as that one.
+class SearchSkip {
+  const SearchSkip({required this.type, required this.reason});
+
+  final String type;
+  final String reason;
+
+  static SearchSkip from(Map<String, dynamic> row) =>
+      SearchSkip(type: '${row['type'] ?? ''}', reason: '${row['reason'] ?? ''}');
+}
+
+/// A whole answer: what was found, and what was not looked at.
+///
+/// [skipped] carries the kinds this reader has no permission to open. They were never
+/// queried, and naming them is the difference between "you may not see customers" and the
+/// silent gap that reads as "there is no customer by that name".
+class SearchAnswer {
+  const SearchAnswer({required this.groups, required this.searched, required this.skipped});
+
+  final List<SearchGroup> groups;
+  final List<String> searched;
+  final List<SearchSkip> skipped;
+
+  bool get isEmpty => groups.isEmpty;
+
+  static SearchAnswer from(Map<String, dynamic> body) {
+    final data = mapOf(body['data']);
+    final meta = mapOf(body['meta']);
+
+    return SearchAnswer(
+      groups: ((data['groups'] as List?) ?? const [])
+          .whereType<Map>()
+          .map((group) => SearchGroup.from(group.cast<String, dynamic>()))
+          .toList(),
+      searched: ((meta['searched'] as List?) ?? const []).map((t) => '$t').toList(),
+      // `{type, reason}` objects, not bare strings: the reason is part of the answer.
+      skipped: ((meta['skipped'] as List?) ?? const [])
+          .whereType<Map>()
+          .map((row) => SearchSkip.from(row.cast<String, dynamic>()))
+          .toList(),
+    );
+  }
+}
+
+/// One batch of stock and how long it has left.
+///
+/// [daysRemaining] is signed on purpose. A negative value is stock that passed its date and
+/// is still on a shelf somewhere, which is exactly the case worth seeing; clamping it to
+/// zero would turn the only urgent row on the screen into an ordinary one.
+class LotRow {
+  const LotRow({
+    required this.id,
+    required this.lot,
+    required this.quantity,
+    this.product,
+    this.sku,
+    this.expiryDate,
+    this.daysRemaining,
+    this.removalDate,
+    this.companyId,
+  });
+
+  final int id;
+  final String lot;
+  final String quantity;
+  final String? product;
+  final String? sku;
+  final DateTime? expiryDate;
+  final int? daysRemaining;
+  final DateTime? removalDate;
+  final int? companyId;
+
+  bool get expired => daysRemaining != null && daysRemaining! < 0;
+
+  factory LotRow.from(Map<String, dynamic> map) {
+    final product = mapOrNull(map['product']);
+
+    return LotRow(
+      id: map['id'] as int,
+      lot: '${map['lot'] ?? ''}',
+      quantity: '${map['quantity'] ?? '0'}',
+      product: product?['name'] as String?,
+      sku: product?['sku'] as String?,
+      expiryDate: DateTime.tryParse('${map['expiry_date'] ?? ''}'),
+      daysRemaining: map['days_remaining'] as int?,
+      removalDate: DateTime.tryParse('${map['removal_date'] ?? ''}'),
+      companyId: map['company_id'] as int?,
+    );
+  }
+}

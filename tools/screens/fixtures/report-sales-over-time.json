@@ -1,0 +1,920 @@
+{
+    "data": {
+        "columns": [
+            {
+                "id": "bucket",
+                "label": "Monthly",
+                "label_ar": "شهري",
+                "type": "period",
+                "sortable": false,
+                "sort": null
+            },
+            {
+                "id": "revenue",
+                "label": "Revenue",
+                "label_ar": "الإيراد",
+                "type": "money",
+                "unit": null,
+                "aggregation": "additive",
+                "sortable": true,
+                "sort": "revenue"
+            },
+            {
+                "id": "order_count",
+                "label": "Orders",
+                "label_ar": "عدد الطلبات",
+                "type": "count",
+                "unit": null,
+                "aggregation": "non_additive",
+                "sortable": true,
+                "sort": "order_count"
+            },
+            {
+                "id": "average_order_value",
+                "label": "Average order value",
+                "label_ar": "متوسط قيمة الطلب",
+                "type": "money",
+                "unit": null,
+                "aggregation": "ratio",
+                "sortable": true,
+                "sort": "average_order_value"
+            },
+            {
+                "id": "customer_count",
+                "label": "Distinct customers",
+                "label_ar": "عدد العملاء",
+                "type": "count",
+                "unit": null,
+                "aggregation": "non_additive",
+                "sortable": true,
+                "sort": "customer_count"
+            }
+        ],
+        "rows": [
+            {
+                "metrics": {
+                    "revenue": {
+                        "state": "ok",
+                        "value": "735034.487",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "meta": {
+                            "records": 156,
+                            "currencies": [
+                                "KWD",
+                                "OMR",
+                                "USD",
+                                "SAR",
+                                "AED"
+                            ]
+                        }
+                    },
+                    "order_count": {
+                        "state": "ok",
+                        "value": 50
+                    },
+                    "average_order_value": {
+                        "state": "ok",
+                        "value": "14700.690",
+                        "currency": "KWD",
+                        "decimals": 3
+                    },
+                    "customer_count": {
+                        "state": "ok",
+                        "value": 41
+                    }
+                },
+                "bucket": "2025-12-01 00:00:00"
+            },
+            {
+                "metrics": {
+                    "revenue": {
+                        "state": "ok",
+                        "value": "1659969.554",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "meta": {
+                            "records": 339,
+                            "currencies": [
+                                "KWD",
+                                "SAR",
+                                "AED",
+                                "OMR",
+                                "USD"
+                            ]
+                        }
+                    },
+                    "order_count": {
+                        "state": "ok",
+                        "value": 105
+                    },
+                    "average_order_value": {
+                        "state": "ok",
+                        "value": "15809.234",
+                        "currency": "KWD",
+                        "decimals": 3
+                    },
+                    "customer_count": {
+                        "state": "ok",
+                        "value": 66
+                    }
+                },
+                "bucket": "2026-01-01 00:00:00"
+            },
+            {
+                "metrics": {
+                    "revenue": {
+                        "state": "ok",
+                        "value": "1098568.587",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "meta": {
+                            "records": 262,
+                            "currencies": [
+                                "KWD",
+                                "AED",
+                                "SAR",
+                                "USD",
+                                "OMR"
+                            ]
+                        }
+                    },
+                    "order_count": {
+                        "state": "ok",
+                        "value": 74
+                    },
+                    "average_order_value": {
+                        "state": "ok",
+                        "value": "14845.521",
+                        "currency": "KWD",
+                        "decimals": 3
+                    },
+                    "customer_count": {
+                        "state": "ok",
+                        "value": 50
+                    }
+                },
+                "bucket": "2026-02-01 00:00:00"
+            },
+            {
+                "metrics": {
+                    "revenue": {
+                        "state": "ok",
+                        "value": "1285657.096",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "meta": {
+                            "records": 286,
+                            "currencies": [
+                                "KWD",
+                                "AED",
+                                "USD",
+                                "SAR",
+                                "OMR"
+                            ]
+                        }
+                    },
+                    "order_count": {
+                        "state": "ok",
+                        "value": 81
+                    },
+                    "average_order_value": {
+                        "state": "ok",
+                        "value": "15872.310",
+                        "currency": "KWD",
+                        "decimals": 3
+                    },
+                    "customer_count": {
+                        "state": "ok",
+                        "value": 55
+                    }
+                },
+                "bucket": "2026-03-01 00:00:00"
+            },
+            {
+                "metrics": {
+                    "revenue": {
+                        "state": "ok",
+                        "value": "982227.782",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "meta": {
+                            "records": 215,
+                            "currencies": [
+                                "AED",
+                                "USD",
+                                "KWD",
+                                "SAR",
+                                "OMR"
+                            ]
+                        }
+                    },
+                    "order_count": {
+                        "state": "ok",
+                        "value": 66
+                    },
+                    "average_order_value": {
+                        "state": "ok",
+                        "value": "14882.239",
+                        "currency": "KWD",
+                        "decimals": 3
+                    },
+                    "customer_count": {
+                        "state": "ok",
+                        "value": 50
+                    }
+                },
+                "bucket": "2026-04-01 00:00:00"
+            },
+            {
+                "metrics": {
+                    "revenue": {
+                        "state": "ok",
+                        "value": "1205115.712",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "meta": {
+                            "records": 266,
+                            "currencies": [
+                                "AED",
+                                "KWD",
+                                "SAR",
+                                "OMR",
+                                "USD"
+                            ]
+                        }
+                    },
+                    "order_count": {
+                        "state": "ok",
+                        "value": 83
+                    },
+                    "average_order_value": {
+                        "state": "ok",
+                        "value": "14519.466",
+                        "currency": "KWD",
+                        "decimals": 3
+                    },
+                    "customer_count": {
+                        "state": "ok",
+                        "value": 55
+                    }
+                },
+                "bucket": "2026-05-01 00:00:00"
+            },
+            {
+                "metrics": {
+                    "revenue": {
+                        "state": "ok",
+                        "value": "1256646.228",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "meta": {
+                            "records": 299,
+                            "currencies": [
+                                "OMR",
+                                "AED",
+                                "KWD",
+                                "SAR",
+                                "USD"
+                            ]
+                        }
+                    },
+                    "order_count": {
+                        "state": "ok",
+                        "value": 85
+                    },
+                    "average_order_value": {
+                        "state": "ok",
+                        "value": "14784.073",
+                        "currency": "KWD",
+                        "decimals": 3
+                    },
+                    "customer_count": {
+                        "state": "ok",
+                        "value": 57
+                    }
+                },
+                "bucket": "2026-06-01 00:00:00"
+            },
+            {
+                "metrics": {
+                    "revenue": {
+                        "state": "ok",
+                        "value": "1242534.671",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "meta": {
+                            "records": 272,
+                            "currencies": [
+                                "SAR",
+                                "AED",
+                                "KWD",
+                                "OMR",
+                                "USD"
+                            ]
+                        }
+                    },
+                    "order_count": {
+                        "state": "ok",
+                        "value": 75
+                    },
+                    "average_order_value": {
+                        "state": "ok",
+                        "value": "16567.129",
+                        "currency": "KWD",
+                        "decimals": 3
+                    },
+                    "customer_count": {
+                        "state": "ok",
+                        "value": 57
+                    }
+                },
+                "bucket": "2026-07-01 00:00:00"
+            },
+            {
+                "metrics": {
+                    "revenue": {
+                        "state": "ok",
+                        "value": "1069622.339",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "meta": {
+                            "records": 262,
+                            "currencies": [
+                                "KWD",
+                                "OMR",
+                                "AED",
+                                "USD",
+                                "SAR"
+                            ]
+                        }
+                    },
+                    "order_count": {
+                        "state": "ok",
+                        "value": 75
+                    },
+                    "average_order_value": {
+                        "state": "ok",
+                        "value": "14261.631",
+                        "currency": "KWD",
+                        "decimals": 3
+                    },
+                    "customer_count": {
+                        "state": "ok",
+                        "value": 51
+                    }
+                },
+                "bucket": "2026-08-01 00:00:00"
+            },
+            {
+                "metrics": {
+                    "revenue": {
+                        "state": "ok",
+                        "value": "1309012.517",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "meta": {
+                            "records": 312,
+                            "currencies": [
+                                "AED",
+                                "USD",
+                                "KWD",
+                                "SAR",
+                                "OMR"
+                            ]
+                        }
+                    },
+                    "order_count": {
+                        "state": "ok",
+                        "value": 89
+                    },
+                    "average_order_value": {
+                        "state": "ok",
+                        "value": "14708.006",
+                        "currency": "KWD",
+                        "decimals": 3
+                    },
+                    "customer_count": {
+                        "state": "ok",
+                        "value": 54
+                    }
+                },
+                "bucket": "2026-09-01 00:00:00"
+            },
+            {
+                "metrics": {
+                    "revenue": {
+                        "state": "ok",
+                        "value": "1010451.996",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "meta": {
+                            "records": 225,
+                            "currencies": [
+                                "AED",
+                                "USD",
+                                "KWD",
+                                "OMR",
+                                "SAR"
+                            ]
+                        }
+                    },
+                    "order_count": {
+                        "state": "ok",
+                        "value": 68
+                    },
+                    "average_order_value": {
+                        "state": "ok",
+                        "value": "14859.588",
+                        "currency": "KWD",
+                        "decimals": 3
+                    },
+                    "customer_count": {
+                        "state": "ok",
+                        "value": 47
+                    }
+                },
+                "bucket": "2026-10-01 00:00:00"
+            },
+            {
+                "metrics": {
+                    "revenue": {
+                        "state": "ok",
+                        "value": "1131918.526",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "meta": {
+                            "records": 282,
+                            "currencies": [
+                                "USD",
+                                "KWD",
+                                "AED",
+                                "SAR",
+                                "OMR"
+                            ]
+                        }
+                    },
+                    "order_count": {
+                        "state": "ok",
+                        "value": 78
+                    },
+                    "average_order_value": {
+                        "state": "ok",
+                        "value": "14511.776",
+                        "currency": "KWD",
+                        "decimals": 3
+                    },
+                    "customer_count": {
+                        "state": "ok",
+                        "value": 52
+                    }
+                },
+                "bucket": "2026-11-01 00:00:00"
+            }
+        ],
+        "totals": {
+            "revenue": {
+                "state": "ok",
+                "value": "14466387.112",
+                "currency": "KWD",
+                "decimals": 3,
+                "meta": {
+                    "records": 3285,
+                    "currencies": [
+                        "AED",
+                        "SAR",
+                        "OMR",
+                        "KWD",
+                        "USD"
+                    ]
+                }
+            },
+            "order_count": {
+                "state": "ok",
+                "value": 956
+            },
+            "average_order_value": {
+                "state": "ok",
+                "value": "15132.204",
+                "currency": "KWD",
+                "decimals": 3
+            },
+            "customer_count": {
+                "state": "ok",
+                "value": 99
+            }
+        },
+        "metrics": [
+            "revenue",
+            "order_count",
+            "average_order_value",
+            "customer_count"
+        ],
+        "total_groups": 13
+    },
+    "meta": {
+        "companies": [
+            1,
+            2
+        ],
+        "range": {
+            "preset": "last_365_days",
+            "start": "2025-12-15",
+            "end": "2026-12-14",
+            "days": 365,
+            "granularity": "week"
+        },
+        "currency": "KWD",
+        "currency_decimals": 3,
+        "tax": "excluding",
+        "grain": "month",
+        "dimensions": [],
+        "sources": {
+            "sales_lines": {
+                "en": "Lines of confirmed sales orders (state Sale or Done), excluding section and note rows, measured on the order date.",
+                "ar": "بنود طلبات البيع المؤكدة (حالة «مؤكد» أو «منتهٍ»)، باستثناء صفوف الأقسام والملاحظات، ومقاسة على تاريخ الطلب."
+            }
+        },
+        "definitions": [
+            {
+                "id": "revenue",
+                "label": "Revenue",
+                "label_ar": "الإيراد",
+                "description": "The value of confirmed order lines, net of tax, converted to the reporting currency at each order's own date.",
+                "description_ar": "قيمة بنود الطلبات المؤكدة بدون الضريبة، محوَّلة إلى عملة التقارير بسعر الصرف في تاريخ كل طلب.",
+                "group": "sales",
+                "source": "sales_lines",
+                "source_description": "Lines of confirmed sales orders (state Sale or Done), excluding section and note rows, measured on the order date.",
+                "source_description_ar": "بنود طلبات البيع المؤكدة (حالة «مؤكد» أو «منتهٍ»)، باستثناء صفوف الأقسام والملاحظات، ومقاسة على تاريخ الطلب.",
+                "value_type": "money",
+                "aggregation": "additive",
+                "unit": null,
+                "currency_behaviour": "converted_at_transaction_date",
+                "tax_basis": "net",
+                "responds_to_tax_switch": true,
+                "date_basis": "order_date",
+                "permission": "sales.view",
+                "dimensions": [
+                    "company",
+                    "product",
+                    "brand",
+                    "category",
+                    "customer",
+                    "salesperson",
+                    "sales_team",
+                    "country",
+                    "city",
+                    "currency",
+                    "invoice_status",
+                    "delivery_status",
+                    "order_status"
+                ],
+                "sortable": true,
+                "higher_is_better": true,
+                "drilldown": "orders",
+                "totals_by_sum": true
+            },
+            {
+                "id": "order_count",
+                "label": "Orders",
+                "label_ar": "عدد الطلبات",
+                "description": "The number of distinct confirmed orders. Counted distinctly rather than summed, because one order appears on as many lines as it has products.",
+                "description_ar": "عدد الطلبات المؤكدة المتمايزة. يُحسب بالتمايز لا بالجمع، لأن الطلب الواحد يظهر في عدد من البنود بقدر ما يحوي من منتجات.",
+                "group": "sales",
+                "source": "sales_lines",
+                "source_description": "Lines of confirmed sales orders (state Sale or Done), excluding section and note rows, measured on the order date.",
+                "source_description_ar": "بنود طلبات البيع المؤكدة (حالة «مؤكد» أو «منتهٍ»)، باستثناء صفوف الأقسام والملاحظات، ومقاسة على تاريخ الطلب.",
+                "value_type": "count",
+                "aggregation": "non_additive",
+                "unit": null,
+                "currency_behaviour": "not_applicable",
+                "tax_basis": "none",
+                "responds_to_tax_switch": false,
+                "date_basis": "order_date",
+                "permission": "sales.view",
+                "dimensions": [
+                    "company",
+                    "product",
+                    "brand",
+                    "category",
+                    "customer",
+                    "salesperson",
+                    "sales_team",
+                    "country",
+                    "city",
+                    "currency",
+                    "invoice_status",
+                    "delivery_status",
+                    "order_status"
+                ],
+                "sortable": true,
+                "higher_is_better": true,
+                "drilldown": "orders",
+                "totals_by_sum": false
+            },
+            {
+                "id": "average_order_value",
+                "label": "Average order value",
+                "label_ar": "متوسط قيمة الطلب",
+                "description": "Net revenue divided by the number of distinct orders.",
+                "description_ar": "صافي الإيراد مقسوماً على عدد الطلبات المتمايزة.",
+                "group": "sales",
+                "source": "sales_lines",
+                "source_description": "Lines of confirmed sales orders (state Sale or Done), excluding section and note rows, measured on the order date.",
+                "source_description_ar": "بنود طلبات البيع المؤكدة (حالة «مؤكد» أو «منتهٍ»)، باستثناء صفوف الأقسام والملاحظات، ومقاسة على تاريخ الطلب.",
+                "value_type": "money",
+                "aggregation": "ratio",
+                "unit": null,
+                "currency_behaviour": "converted_at_transaction_date",
+                "tax_basis": "none",
+                "responds_to_tax_switch": false,
+                "date_basis": "order_date",
+                "permission": "sales.view",
+                "dimensions": [
+                    "company",
+                    "product",
+                    "brand",
+                    "category",
+                    "customer",
+                    "salesperson",
+                    "sales_team",
+                    "country",
+                    "city",
+                    "currency",
+                    "invoice_status",
+                    "delivery_status",
+                    "order_status"
+                ],
+                "sortable": true,
+                "higher_is_better": true,
+                "drilldown": null,
+                "totals_by_sum": false
+            },
+            {
+                "id": "customer_count",
+                "label": "Distinct customers",
+                "label_ar": "عدد العملاء",
+                "description": "How many different customers bought, keyed on the Odoo commercial partner so a delivery contact is not counted as a separate buyer.",
+                "description_ar": "عدد العملاء المختلفين الذين اشتروا، بالاعتماد على الشريك التجاري في أودو حتى لا يُحتسب عنوان التسليم عميلاً منفصلاً.",
+                "group": "customers",
+                "source": "sales_lines",
+                "source_description": "Lines of confirmed sales orders (state Sale or Done), excluding section and note rows, measured on the order date.",
+                "source_description_ar": "بنود طلبات البيع المؤكدة (حالة «مؤكد» أو «منتهٍ»)، باستثناء صفوف الأقسام والملاحظات، ومقاسة على تاريخ الطلب.",
+                "value_type": "count",
+                "aggregation": "non_additive",
+                "unit": null,
+                "currency_behaviour": "not_applicable",
+                "tax_basis": "none",
+                "responds_to_tax_switch": false,
+                "date_basis": "order_date",
+                "permission": "sales.view_customers",
+                "dimensions": [
+                    "company",
+                    "product",
+                    "brand",
+                    "category",
+                    "customer",
+                    "salesperson",
+                    "sales_team",
+                    "country",
+                    "city",
+                    "currency",
+                    "invoice_status",
+                    "delivery_status",
+                    "order_status"
+                ],
+                "sortable": true,
+                "higher_is_better": true,
+                "drilldown": "customers",
+                "totals_by_sum": false
+            }
+        ],
+        "report": "sales_over_time",
+        "label": "Sales over time",
+        "label_ar": "المبيعات عبر الزمن",
+        "kind": "analysis",
+        "category": "sales",
+        "available": true,
+        "unavailable_reason": null,
+        "unavailable_reason_ar": null,
+        "missing_requirements": [],
+        "date_basis": "order_date",
+        "methodology": "Lines of confirmed sales orders, measured on the order date. The bucket size follows the period unless you choose one.",
+        "methodology_ar": "بنود طلبات البيع المؤكدة، مقاسة على تاريخ الطلب. حجم الفترة يتبع المدة المختارة ما لم تحدده بنفسك.",
+        "formats": [
+            "csv",
+            "xlsx",
+            "pdf"
+        ],
+        "drilldown": null,
+        "generated_at": "2026-12-14T01:52:19+00:00",
+        "total": 13,
+        "current_page": 1,
+        "per_page": 12,
+        "last_page": 2,
+        "definition": {
+            "metrics": [
+                "revenue",
+                "order_count",
+                "average_order_value",
+                "customer_count"
+            ],
+            "dimensions": [],
+            "grain": "month",
+            "tax": "excluding",
+            "sort": null,
+            "direction": "asc",
+            "limit": 12,
+            "filters": [],
+            "range": "last_365_days",
+            "start": "2025-12-15",
+            "end": "2026-12-14",
+            "currency": null,
+            "companies": [],
+            "compare": "none",
+            "compare_start": null,
+            "compare_end": null,
+            "visualisation": "line"
+        },
+        "sort": null,
+        "direction": "asc",
+        "engine": {
+            "companies": [
+                1,
+                2
+            ],
+            "range": {
+                "preset": "last_365_days",
+                "start": "2025-12-15",
+                "end": "2026-12-14",
+                "days": 365,
+                "granularity": "week"
+            },
+            "currency": "KWD",
+            "currency_decimals": 3,
+            "tax": "excluding",
+            "grain": "month",
+            "dimensions": [],
+            "sources": {
+                "sales_lines": {
+                    "en": "Lines of confirmed sales orders (state Sale or Done), excluding section and note rows, measured on the order date.",
+                    "ar": "بنود طلبات البيع المؤكدة (حالة «مؤكد» أو «منتهٍ»)، باستثناء صفوف الأقسام والملاحظات، ومقاسة على تاريخ الطلب."
+                }
+            },
+            "definitions": [
+                {
+                    "id": "revenue",
+                    "label": "Revenue",
+                    "label_ar": "الإيراد",
+                    "description": "The value of confirmed order lines, net of tax, converted to the reporting currency at each order's own date.",
+                    "description_ar": "قيمة بنود الطلبات المؤكدة بدون الضريبة، محوَّلة إلى عملة التقارير بسعر الصرف في تاريخ كل طلب.",
+                    "group": "sales",
+                    "source": "sales_lines",
+                    "source_description": "Lines of confirmed sales orders (state Sale or Done), excluding section and note rows, measured on the order date.",
+                    "source_description_ar": "بنود طلبات البيع المؤكدة (حالة «مؤكد» أو «منتهٍ»)، باستثناء صفوف الأقسام والملاحظات، ومقاسة على تاريخ الطلب.",
+                    "value_type": "money",
+                    "aggregation": "additive",
+                    "unit": null,
+                    "currency_behaviour": "converted_at_transaction_date",
+                    "tax_basis": "net",
+                    "responds_to_tax_switch": true,
+                    "date_basis": "order_date",
+                    "permission": "sales.view",
+                    "dimensions": [
+                        "company",
+                        "product",
+                        "brand",
+                        "category",
+                        "customer",
+                        "salesperson",
+                        "sales_team",
+                        "country",
+                        "city",
+                        "currency",
+                        "invoice_status",
+                        "delivery_status",
+                        "order_status"
+                    ],
+                    "sortable": true,
+                    "higher_is_better": true,
+                    "drilldown": "orders",
+                    "totals_by_sum": true
+                },
+                {
+                    "id": "order_count",
+                    "label": "Orders",
+                    "label_ar": "عدد الطلبات",
+                    "description": "The number of distinct confirmed orders. Counted distinctly rather than summed, because one order appears on as many lines as it has products.",
+                    "description_ar": "عدد الطلبات المؤكدة المتمايزة. يُحسب بالتمايز لا بالجمع، لأن الطلب الواحد يظهر في عدد من البنود بقدر ما يحوي من منتجات.",
+                    "group": "sales",
+                    "source": "sales_lines",
+                    "source_description": "Lines of confirmed sales orders (state Sale or Done), excluding section and note rows, measured on the order date.",
+                    "source_description_ar": "بنود طلبات البيع المؤكدة (حالة «مؤكد» أو «منتهٍ»)، باستثناء صفوف الأقسام والملاحظات، ومقاسة على تاريخ الطلب.",
+                    "value_type": "count",
+                    "aggregation": "non_additive",
+                    "unit": null,
+                    "currency_behaviour": "not_applicable",
+                    "tax_basis": "none",
+                    "responds_to_tax_switch": false,
+                    "date_basis": "order_date",
+                    "permission": "sales.view",
+                    "dimensions": [
+                        "company",
+                        "product",
+                        "brand",
+                        "category",
+                        "customer",
+                        "salesperson",
+                        "sales_team",
+                        "country",
+                        "city",
+                        "currency",
+                        "invoice_status",
+                        "delivery_status",
+                        "order_status"
+                    ],
+                    "sortable": true,
+                    "higher_is_better": true,
+                    "drilldown": "orders",
+                    "totals_by_sum": false
+                },
+                {
+                    "id": "average_order_value",
+                    "label": "Average order value",
+                    "label_ar": "متوسط قيمة الطلب",
+                    "description": "Net revenue divided by the number of distinct orders.",
+                    "description_ar": "صافي الإيراد مقسوماً على عدد الطلبات المتمايزة.",
+                    "group": "sales",
+                    "source": "sales_lines",
+                    "source_description": "Lines of confirmed sales orders (state Sale or Done), excluding section and note rows, measured on the order date.",
+                    "source_description_ar": "بنود طلبات البيع المؤكدة (حالة «مؤكد» أو «منتهٍ»)، باستثناء صفوف الأقسام والملاحظات، ومقاسة على تاريخ الطلب.",
+                    "value_type": "money",
+                    "aggregation": "ratio",
+                    "unit": null,
+                    "currency_behaviour": "converted_at_transaction_date",
+                    "tax_basis": "none",
+                    "responds_to_tax_switch": false,
+                    "date_basis": "order_date",
+                    "permission": "sales.view",
+                    "dimensions": [
+                        "company",
+                        "product",
+                        "brand",
+                        "category",
+                        "customer",
+                        "salesperson",
+                        "sales_team",
+                        "country",
+                        "city",
+                        "currency",
+                        "invoice_status",
+                        "delivery_status",
+                        "order_status"
+                    ],
+                    "sortable": true,
+                    "higher_is_better": true,
+                    "drilldown": null,
+                    "totals_by_sum": false
+                },
+                {
+                    "id": "customer_count",
+                    "label": "Distinct customers",
+                    "label_ar": "عدد العملاء",
+                    "description": "How many different customers bought, keyed on the Odoo commercial partner so a delivery contact is not counted as a separate buyer.",
+                    "description_ar": "عدد العملاء المختلفين الذين اشتروا، بالاعتماد على الشريك التجاري في أودو حتى لا يُحتسب عنوان التسليم عميلاً منفصلاً.",
+                    "group": "customers",
+                    "source": "sales_lines",
+                    "source_description": "Lines of confirmed sales orders (state Sale or Done), excluding section and note rows, measured on the order date.",
+                    "source_description_ar": "بنود طلبات البيع المؤكدة (حالة «مؤكد» أو «منتهٍ»)، باستثناء صفوف الأقسام والملاحظات، ومقاسة على تاريخ الطلب.",
+                    "value_type": "count",
+                    "aggregation": "non_additive",
+                    "unit": null,
+                    "currency_behaviour": "not_applicable",
+                    "tax_basis": "none",
+                    "responds_to_tax_switch": false,
+                    "date_basis": "order_date",
+                    "permission": "sales.view_customers",
+                    "dimensions": [
+                        "company",
+                        "product",
+                        "brand",
+                        "category",
+                        "customer",
+                        "salesperson",
+                        "sales_team",
+                        "country",
+                        "city",
+                        "currency",
+                        "invoice_status",
+                        "delivery_status",
+                        "order_status"
+                    ],
+                    "sortable": true,
+                    "higher_is_better": true,
+                    "drilldown": "customers",
+                    "totals_by_sum": false
+                }
+            ]
+        }
+    }
+}

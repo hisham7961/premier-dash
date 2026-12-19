@@ -1,0 +1,50 @@
+{
+    "data": {
+        "id": 3521,
+        "number": "INC01/00069",
+        "company_id": 1,
+        "kind": "incoming",
+        "state": "assigned",
+        "partner": {
+            "partner_id": 3069,
+            "name": "سلطان الرشيد"
+        },
+        "scheduled_at": "2025-10-21T18:26:03+00:00",
+        "completed_at": null,
+        "is_late": true,
+        "days_late": 419,
+        "source_document": null,
+        "synced_at": "2026-12-13T18:26:17+00:00",
+        "lines": [
+            {
+                "id": 3521,
+                "product_id": 5755,
+                "product": "Medora Antigen Kit 30 Sachets",
+                "sku": "MDR-0151",
+                "quantity_done": "105.000000",
+                "quantity_demanded": "63.000000",
+                "state": "assigned",
+                "is_return": false
+            }
+        ],
+        "order": null,
+        "source": {
+            "companies": [
+                {
+                    "id": 1,
+                    "name": "Premier Care Medical Supplies",
+                    "odoo_name": "Premier Care Medical Supplies",
+                    "currency_code": "KWD",
+                    "accent_color": null,
+                    "is_active": true
+                }
+            ],
+            "connection": {
+                "id": 1,
+                "name": "Premier Kuwait"
+            },
+            "connection_unavailable_reason": null,
+            "connection_matches_company": false
+        }
+    }
+}

@@ -1,0 +1,129 @@
+# Secret scanning for this repository.
+#
+#   gitleaks git --redact -v .
+#
+# The rules are gitleaks' own defaults; what this file adds is a list of deliberately fake
+# strings and a list of paths. A scanner that reports the same harmless line on every run
+# teaches people to skip the output, which is the only way a real secret gets through — so
+# each exception says why it is here.
+#
+# Two of those exceptions are directory patterns, not named files, and an earlier version of
+# this comment claimed otherwise. `backend/tests/`, `backend/database/factories/` and
+# `tools/screens/fixtures/` are excluded wholesale from the generic-key rule, because a test
+# whose job is to prove a credential never escapes has to contain something credential-shaped.
+# The cost is real: a genuine key committed under those paths would not be reported, and the
+# four named strings below are the only ones there that this file has actually looked at.
+#
+# One thing these rules do not do, and were never going to: they look for high-entropy
+# credential-shaped strings, so a hostname or a database name is invisible to them whether the
+# file is read or skipped. A green run here says no key leaked. It says nothing about whose
+# server is named in the tree — `NoLiveOdooHostTest` is what checks that.
+
+[extend]
+useDefault = true
+
+# A Laravel application key, which no rule in force matched.
+#
+# `APP_KEY=base64:<44 chars>` is 32 random bytes — the key the Odoo API key, the session cookie
+# and every encrypted column in the database are protected with, and the one value DEPLOYMENT.md
+# §2 insists is generated on the server and copied from nowhere. Neither gitleaks' own
+# `generic-api-key` nor the narrowed one below can match it: both capture `[\w.=-]{10,150}`, and
+# base64 of 32 bytes almost always contains a `+` or a `/`, which `\w` excludes. Verified by
+# writing a real generated key into the working tree and watching `gitleaks dir` report
+# "no leaks found".
+#
+# Entropy is not asserted. The shape is specific enough on its own — the literal `base64:`
+# prefix, exactly 43 base64 characters and the single `=` that 32 bytes always pads to — and an
+# entropy floor would let a low-entropy but entirely real key through.
+[[rules]]
+id = "laravel-app-key"
+description = "Laravel APP_KEY (base64-encoded encryption key)"
+regex = '''(?i)app[_-]?key\s*=\s*["']?base64:([A-Za-z0-9+/]{43}=)'''
+keywords = ["base64:"]
+
+  [rules.allowlist]
+  description = """
+  The placeholder shape, and nothing else. An example file may carry `APP_KEY=` with no value or
+  with an obvious placeholder; it may not carry 44 characters of base64, in any file, the example
+  files included, because a real key pasted into one is exactly the mistake this rule is for.
+  """
+  regexes = [
+    '''base64:(?:x{43}|X{43}|placeholder|CHANGE_?ME|generate[_-]?this)''',
+  ]
+  # The live environment files, which are SUPPOSED to hold a real key and are gitignored —
+  # `.gitignore:2-5` ignores `.env` and `.env.*` and un-ignores only the two `*.example` names.
+  # `gitleaks dir` reads the working copy including ignored files, deliberately, so without this
+  # every developer and every operator sees their own correct key reported on every run, which
+  # is how people learn to stop reading the output.
+  #
+  # This exempts a *path*, so it would also hide one of these files if it were ever committed.
+  # That hole is closed by a cheaper and more direct check than entropy matching: the `secrets`
+  # job asserts `git ls-files` lists no `.env` but the two templates. Change one, change both.
+  paths = [
+    '''(^|/)\.env$''',
+    '''(^|/)\.env\.prod$''',
+    '''(^|/)\.env\.(?:local|testing|backup|production)$''',
+  ]
+
+# The backup private key, which is the one secret that must never be on this machine at all.
+#
+# `scripts/backup.sh` encrypts every archive to an age *public* key so that the server cannot
+# read the backups it has already written; the identity file lives offline with the owner.
+# SECURITY.md and DEPLOYMENT.md §6 both say so. A committed identity undoes all of it in one
+# line, and no rule matched its shape either — `AGE-SECRET-KEY-1…` is bech32, so the hyphenated
+# keyword never gets near a `=` or `:` for the generic rule's separator to find.
+[[rules]]
+id = "age-secret-key"
+description = "age identity (backup decryption key)"
+regex = '''AGE-SECRET-KEY-1[0-9A-Z]{50,}'''
+keywords = ["AGE-SECRET-KEY-1"]
+
+[[rules]]
+id = "generic-api-key"
+description = "Generic API key"
+regex = '''(?i)(?:key|api|token|secret|password)[\w.-]{0,20}[\s'"]{0,3}(?:=|>|:=|\|\|:|<=|=>|:)[\s'"]{0,3}([\w.=-]{10,150})'''
+entropy = 3.5
+keywords = ["key", "api", "token", "secret", "password"]
+
+  [rules.allowlist]
+  description = """
+  Fixtures and test doubles. Each of these is a string chosen to look like a credential so
+  that a test can prove it never reaches a log line, an API response or a database column.
+
+  The last entry is a different case and worth reading twice. `abcd0123456789efgh` is the
+  dummy key that this scanner found in ReadOnlyGuaranteeTest.php during the security audit;
+  it was removed in 4550a35, and docs/audit/REMEDIATION_TRACKER.md then quoted it as the
+  evidence for that finding. So the scan now reports the record of its own earlier report.
+  Excluding the string rather than the file keeps the audit history readable without
+  blinding the rule across a directory that will hold future findings.
+  """
+  paths = [
+    '''backend/tests/.*\.php$''',
+    '''backend/database/factories/.*\.php$''',
+    '''tools/screens/fixtures/.*\.json$''',
+  ]
+  regexes = [
+    '''THIS-IS-NOT-A-REAL-KEY''',
+    '''JBSWY3DPEHPK3PXP''',
+    '''hunter2''',
+    '''abcd0123456789efgh''',
+  ]
+
+[allowlist]
+description = """
+The dependency trees, which are not committed — `gitleaks dir` reads the working copy, so
+without this it reports other people's test fixtures from vendor/ and node_modules/.
+
+The two example environment files used to be here too, which exempted them from **every rule**,
+including the Laravel app key rule above and gitleaks' own high-confidence ones. They are the
+files most likely to receive a real value by accident: an operator who edits the template in
+place instead of copying it, or a developer who pastes a working key in to reproduce something.
+The exemption turned out to protect nothing — scanned on their own with it removed, both files
+report no leaks, because the placeholders in them are hostnames and short literals with no
+credential shape at all. So it is gone rather than narrowed.
+"""
+paths = [
+  '''(^|/)vendor/''',
+  '''(^|/)node_modules/''',
+  '''(^|/)\.git/''',
+]

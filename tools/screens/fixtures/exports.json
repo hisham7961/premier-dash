@@ -1,0 +1,511 @@
+{
+    "data": {
+        "reports": [
+            {
+                "key": "sales_orders",
+                "name": "Sales orders",
+                "name_ar": "طلبات البيع",
+                "description": "Confirmed orders with customer, date, state and amounts.",
+                "description_ar": "الطلبات المؤكدة مع العميل والتاريخ والحالة والمبالغ.",
+                "formats": [
+                    "csv",
+                    "xlsx",
+                    "pdf"
+                ],
+                "includes_sensitive_columns": null
+            },
+            {
+                "key": "invoices",
+                "name": "Customer invoices",
+                "name_ar": "فواتير العملاء",
+                "description": "Posted invoices and credit notes with outstanding balances.",
+                "description_ar": "الفواتير المرحّلة والإشعارات الدائنة مع المبالغ المستحقة.",
+                "formats": [
+                    "csv",
+                    "xlsx",
+                    "pdf"
+                ],
+                "includes_sensitive_columns": null
+            },
+            {
+                "key": "receivables_ageing",
+                "name": "Receivables ageing",
+                "name_ar": "أعمار الذمم المدينة",
+                "description": "Outstanding customer balances by how overdue they are.",
+                "description_ar": "أرصدة العملاء المستحقة مرتّبة حسب مدة التأخر.",
+                "formats": [
+                    "csv",
+                    "xlsx",
+                    "pdf"
+                ],
+                "includes_sensitive_columns": null
+            },
+            {
+                "key": "inventory_balances",
+                "name": "Stock on hand",
+                "name_ar": "المخزون المتوفر",
+                "description": "Quantities by product, warehouse and lot. Values included only with valuation permission.",
+                "description_ar": "الكميات حسب المنتج والمستودع والدفعة. القيم تظهر فقط مع صلاحية تقييم المخزون.",
+                "formats": [
+                    "csv",
+                    "xlsx",
+                    "pdf"
+                ],
+                "includes_sensitive_columns": true
+            },
+            {
+                "key": "products",
+                "name": "Products",
+                "name_ar": "المنتجات",
+                "description": "Catalogue with prices. Costs included only with cost permission.",
+                "description_ar": "قائمة المنتجات مع الأسعار. التكاليف تظهر فقط مع صلاحية عرض التكلفة.",
+                "formats": [
+                    "csv",
+                    "xlsx",
+                    "pdf"
+                ],
+                "includes_sensitive_columns": true
+            },
+            {
+                "key": "financial_summary",
+                "name": "Financial summary",
+                "name_ar": "الملخص المالي",
+                "description": "The dashboard's finance figures for a period, including the ones that are unavailable and the reason each is.",
+                "description_ar": "أرقام المالية في اللوحة لفترة محددة، بما فيها الأرقام غير المتاحة وسبب عدم توفر كل منها.",
+                "formats": [
+                    "csv",
+                    "xlsx",
+                    "pdf"
+                ],
+                "includes_sensitive_columns": true
+            }
+        ],
+        "recent": [
+            {
+                "id": 42,
+                "report": "financial_summary",
+                "format": "pdf",
+                "status": "completed",
+                "row_count": 26,
+                "file_size": 65706,
+                "filters": {
+                    "to": "2026-12-13",
+                    "from": "2026-01-01",
+                    "companies": [
+                        1,
+                        2
+                    ]
+                },
+                "error": null,
+                "expires_at": "2026-12-15T17:34:33+00:00",
+                "created_at": "2026-12-13T17:34:32+00:00",
+                "download_url": "http://localhost/api/v1/exports/download/DczY7B9PmKimc2n2gMSk3xHOOwOiTsrZ2xQvB0GGs2KWYMRwym2MIxlgXujLeXkY",
+                "revoked": null
+            },
+            {
+                "id": 41,
+                "report": "financial_summary",
+                "format": "xlsx",
+                "status": "completed",
+                "row_count": 26,
+                "file_size": 5401,
+                "filters": {
+                    "to": "2026-12-13",
+                    "from": "2026-01-01",
+                    "companies": [
+                        1,
+                        2
+                    ]
+                },
+                "error": null,
+                "expires_at": "2026-12-15T17:34:32+00:00",
+                "created_at": "2026-12-13T17:34:32+00:00",
+                "download_url": "http://localhost/api/v1/exports/download/6dQHrUnhnNhsk4lkRptK279yKawdHsrdfWVA5CAY79IpuGal2wAWUmOw4l6DinbF",
+                "revoked": null
+            },
+            {
+                "id": 40,
+                "report": "financial_summary",
+                "format": "csv",
+                "status": "completed",
+                "row_count": 26,
+                "file_size": 1531,
+                "filters": {
+                    "to": "2026-12-13",
+                    "from": "2026-01-01",
+                    "companies": [
+                        1,
+                        2
+                    ]
+                },
+                "error": null,
+                "expires_at": "2026-12-15T17:34:32+00:00",
+                "created_at": "2026-12-13T17:34:32+00:00",
+                "download_url": "http://localhost/api/v1/exports/download/HEPAgReMCs2AiKIr54z03y2epVCtLJAqS3SWog9tOdWnpRjCKsAq2yApjrzUws04",
+                "revoked": null
+            },
+            {
+                "id": 39,
+                "report": "products",
+                "format": "pdf",
+                "status": "completed",
+                "row_count": 84,
+                "file_size": 263262,
+                "filters": {
+                    "to": "2026-12-13",
+                    "from": "2026-01-01",
+                    "companies": [
+                        1,
+                        2
+                    ]
+                },
+                "error": null,
+                "expires_at": "2026-12-15T17:34:32+00:00",
+                "created_at": "2026-12-13T17:34:32+00:00",
+                "download_url": "http://localhost/api/v1/exports/download/otdywOJgBxpEzkukU5TvICmgw1JjtSs2UE1o9HuiUcxnBqJAD7OCKqv2cr4XflEE",
+                "revoked": null
+            },
+            {
+                "id": 38,
+                "report": "products",
+                "format": "xlsx",
+                "status": "completed",
+                "row_count": 84,
+                "file_size": 8599,
+                "filters": {
+                    "to": "2026-12-13",
+                    "from": "2026-01-01",
+                    "companies": [
+                        1,
+                        2
+                    ]
+                },
+                "error": null,
+                "expires_at": "2026-12-15T17:34:32+00:00",
+                "created_at": "2026-12-13T17:34:32+00:00",
+                "download_url": "http://localhost/api/v1/exports/download/AgnC249eYNNDGpGETgAoqYiKBmxoHwoJrDulUZd2AwLQIZF9DMAITvHwfJf2294V",
+                "revoked": null
+            },
+            {
+                "id": 37,
+                "report": "products",
+                "format": "csv",
+                "status": "completed",
+                "row_count": 84,
+                "file_size": 6741,
+                "filters": {
+                    "to": "2026-12-13",
+                    "from": "2026-01-01",
+                    "companies": [
+                        1,
+                        2
+                    ]
+                },
+                "error": null,
+                "expires_at": "2026-12-15T17:34:32+00:00",
+                "created_at": "2026-12-13T17:34:32+00:00",
+                "download_url": "http://localhost/api/v1/exports/download/uJk533VsiJukeM9nSzLKoYCcKwtbbnF1taVZqOOxUhYodNQb8cDnxAHZDwEXxAWn",
+                "revoked": null
+            },
+            {
+                "id": 36,
+                "report": "inventory_balances",
+                "format": "pdf",
+                "status": "completed",
+                "row_count": 240,
+                "file_size": 729620,
+                "filters": {
+                    "to": "2026-12-13",
+                    "from": "2026-01-01",
+                    "companies": [
+                        1,
+                        2
+                    ]
+                },
+                "error": null,
+                "expires_at": "2026-12-15T17:34:32+00:00",
+                "created_at": "2026-12-13T17:34:31+00:00",
+                "download_url": "http://localhost/api/v1/exports/download/A3qxDGRpaUEAsHMrStUqoxOx0jTm5FBBObXRs20v3lG4Utw4K1BFHU08I8rZXQbZ",
+                "revoked": null
+            },
+            {
+                "id": 35,
+                "report": "inventory_balances",
+                "format": "xlsx",
+                "status": "completed",
+                "row_count": 240,
+                "file_size": 16419,
+                "filters": {
+                    "to": "2026-12-13",
+                    "from": "2026-01-01",
+                    "companies": [
+                        1,
+                        2
+                    ]
+                },
+                "error": null,
+                "expires_at": "2026-12-15T17:34:31+00:00",
+                "created_at": "2026-12-13T17:34:31+00:00",
+                "download_url": "http://localhost/api/v1/exports/download/PVMFBTDiWUGA7v44PblCk9uIsIOBbJSiK7ZwfXmO0NkpJZKf4nSPX2w37sFiFT80",
+                "revoked": null
+            },
+            {
+                "id": 34,
+                "report": "inventory_balances",
+                "format": "csv",
+                "status": "completed",
+                "row_count": 240,
+                "file_size": 25954,
+                "filters": {
+                    "to": "2026-12-13",
+                    "from": "2026-01-01",
+                    "companies": [
+                        1,
+                        2
+                    ]
+                },
+                "error": null,
+                "expires_at": "2026-12-15T17:34:31+00:00",
+                "created_at": "2026-12-13T17:34:31+00:00",
+                "download_url": "http://localhost/api/v1/exports/download/c3xoz8wT4IhXmAREDQuS6ixh8eGgL9nV0NC0ns0cd3JnY7Djn0hwIZ3LeBumpFBV",
+                "revoked": null
+            },
+            {
+                "id": 33,
+                "report": "receivables_ageing",
+                "format": "pdf",
+                "status": "completed",
+                "row_count": 415,
+                "file_size": 1070989,
+                "filters": {
+                    "to": "2026-12-13",
+                    "from": "2026-01-01",
+                    "companies": [
+                        1,
+                        2
+                    ]
+                },
+                "error": null,
+                "expires_at": "2026-12-15T17:34:31+00:00",
+                "created_at": "2026-12-13T17:34:30+00:00",
+                "download_url": "http://localhost/api/v1/exports/download/7rGvIucAPXMrwTCs6zLbIpHCpUpxYwK2QlfVz1J3Hh2vuwgUimcQtV7ApU9RDi0K",
+                "revoked": null
+            },
+            {
+                "id": 32,
+                "report": "receivables_ageing",
+                "format": "xlsx",
+                "status": "completed",
+                "row_count": 415,
+                "file_size": 22589,
+                "filters": {
+                    "to": "2026-12-13",
+                    "from": "2026-01-01",
+                    "companies": [
+                        1,
+                        2
+                    ]
+                },
+                "error": null,
+                "expires_at": "2026-12-15T17:34:30+00:00",
+                "created_at": "2026-12-13T17:34:30+00:00",
+                "download_url": "http://localhost/api/v1/exports/download/ZLNoPk2rbnNfKpM8pLPQW1r3z2w6DBBlNpxoIw4FMLfa9sVd6jJf7N6x4b8H5KK7",
+                "revoked": null
+            },
+            {
+                "id": 31,
+                "report": "receivables_ageing",
+                "format": "csv",
+                "status": "completed",
+                "row_count": 415,
+                "file_size": 33335,
+                "filters": {
+                    "to": "2026-12-13",
+                    "from": "2026-01-01",
+                    "companies": [
+                        1,
+                        2
+                    ]
+                },
+                "error": null,
+                "expires_at": "2026-12-15T17:34:30+00:00",
+                "created_at": "2026-12-13T17:34:30+00:00",
+                "download_url": "http://localhost/api/v1/exports/download/R0jXlB2sYa39UAvNxc1zWAsjLKLmXPEsE30EE1xUBksPuKHz5Kh6ciYswkSwvP8G",
+                "revoked": null
+            },
+            {
+                "id": 30,
+                "report": "invoices",
+                "format": "pdf",
+                "status": "completed",
+                "row_count": 442,
+                "file_size": 1770966,
+                "filters": {
+                    "to": "2026-12-13",
+                    "from": "2026-01-01",
+                    "companies": [
+                        1,
+                        2
+                    ]
+                },
+                "error": null,
+                "expires_at": "2026-12-15T17:34:30+00:00",
+                "created_at": "2026-12-13T17:34:29+00:00",
+                "download_url": "http://localhost/api/v1/exports/download/jK7L5Fm1KKNbdSG2B0i2B3LTqG2tJl5RUn6mKqNeNKnN4s7VsbjbcyJVbIsOFaQn",
+                "revoked": null
+            },
+            {
+                "id": 29,
+                "report": "invoices",
+                "format": "xlsx",
+                "status": "completed",
+                "row_count": 442,
+                "file_size": 31047,
+                "filters": {
+                    "to": "2026-12-13",
+                    "from": "2026-01-01",
+                    "companies": [
+                        1,
+                        2
+                    ]
+                },
+                "error": null,
+                "expires_at": "2026-12-15T17:34:29+00:00",
+                "created_at": "2026-12-13T17:34:29+00:00",
+                "download_url": "http://localhost/api/v1/exports/download/ilhuBQK4rJvXmxSM7Fwap3HRRwhgCMBow6i1UK8mhiMkuOFaYtJziSOXI41n3ccr",
+                "revoked": null
+            },
+            {
+                "id": 28,
+                "report": "invoices",
+                "format": "csv",
+                "status": "completed",
+                "row_count": 442,
+                "file_size": 53040,
+                "filters": {
+                    "to": "2026-12-13",
+                    "from": "2026-01-01",
+                    "companies": [
+                        1,
+                        2
+                    ]
+                },
+                "error": null,
+                "expires_at": "2026-12-15T17:34:29+00:00",
+                "created_at": "2026-12-13T17:34:29+00:00",
+                "download_url": "http://localhost/api/v1/exports/download/SFD1UVDHgH0obSBcsVHhNDvRxh8lBDwY17QnkMbkm9WHFN8FmEtNyl6r6PKf18WQ",
+                "revoked": null
+            },
+            {
+                "id": 27,
+                "report": "sales_orders",
+                "format": "pdf",
+                "status": "completed",
+                "row_count": 547,
+                "file_size": 1954491,
+                "filters": {
+                    "to": "2026-12-13",
+                    "from": "2026-01-01",
+                    "companies": [
+                        1,
+                        2
+                    ]
+                },
+                "error": null,
+                "expires_at": "2026-12-15T17:34:29+00:00",
+                "created_at": "2026-12-13T17:34:28+00:00",
+                "download_url": "http://localhost/api/v1/exports/download/OY67LZHccgaenpGIaS1Y2bRUk9doAKDHvHAlVDigURPmcvqFWxqrS33ENk3kQlNM",
+                "revoked": null
+            },
+            {
+                "id": 26,
+                "report": "sales_orders",
+                "format": "xlsx",
+                "status": "completed",
+                "row_count": 547,
+                "file_size": 38127,
+                "filters": {
+                    "to": "2026-12-13",
+                    "from": "2026-01-01",
+                    "companies": [
+                        1,
+                        2
+                    ]
+                },
+                "error": null,
+                "expires_at": "2026-12-15T17:34:28+00:00",
+                "created_at": "2026-12-13T17:34:28+00:00",
+                "download_url": "http://localhost/api/v1/exports/download/eGIs2B3NNcdlmGqGGPLvz1kTit7DO3XAD1P8ej3YzVIloo0V781xivU5ejkDAvfi",
+                "revoked": null
+            },
+            {
+                "id": 25,
+                "report": "sales_orders",
+                "format": "csv",
+                "status": "completed",
+                "row_count": 547,
+                "file_size": 63167,
+                "filters": {
+                    "to": "2026-12-13",
+                    "from": "2026-01-01",
+                    "companies": [
+                        1,
+                        2
+                    ]
+                },
+                "error": null,
+                "expires_at": "2026-12-15T17:34:28+00:00",
+                "created_at": "2026-12-13T17:34:28+00:00",
+                "download_url": "http://localhost/api/v1/exports/download/N5naN45lGvKMt8bNv4TbL59VyvM1yniobrP4Aq2hClNFcIiKxXUpCB6HWZ50aFmQ",
+                "revoked": null
+            },
+            {
+                "id": 24,
+                "report": "financial_summary",
+                "format": "pdf",
+                "status": "completed",
+                "row_count": 27,
+                "file_size": 66483,
+                "filters": {
+                    "to": "2026-12-13",
+                    "from": "2026-01-01",
+                    "companies": [
+                        1,
+                        2
+                    ]
+                },
+                "error": null,
+                "expires_at": "2026-12-15T17:33:38+00:00",
+                "created_at": "2026-12-13T17:33:38+00:00",
+                "download_url": "http://localhost/api/v1/exports/download/t3UkUqC2K46HkWBIAHyHIpi0L359w4kLmHu4qAzlgKWS1SRnR0cLEU7jfApquagK",
+                "revoked": null
+            },
+            {
+                "id": 23,
+                "report": "financial_summary",
+                "format": "xlsx",
+                "status": "completed",
+                "row_count": 27,
+                "file_size": 5427,
+                "filters": {
+                    "to": "2026-12-13",
+                    "from": "2026-01-01",
+                    "companies": [
+                        1,
+                        2
+                    ]
+                },
+                "error": null,
+                "expires_at": "2026-12-15T17:33:38+00:00",
+                "created_at": "2026-12-13T17:33:38+00:00",
+                "download_url": "http://localhost/api/v1/exports/download/sLcDC7TeACMTc0DIYrcyuSjjyVhFmYkhZnXocNwRDoSKDKGAyHlycm1lPpZbbbhJ",
+                "revoked": null
+            }
+        ]
+    },
+    "meta": {
+        "retention_hours": 48,
+        "max_rows": 100000,
+        "note": "A download link expires after the retention period. The record of the export is kept after the file is gone."
+    }
+}

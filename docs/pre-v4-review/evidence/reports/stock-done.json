@@ -1,0 +1,38 @@
+{
+  "fixed": [
+    "INV-per-company-cost-priced-in-the-products-currency",
+    "INV-abc-class-subtotal-reads-clean-over-estimated-rows",
+    "INV-partial-receipt-read-as-a-finished-wait",
+    "anomaly-score-is-uninformative-in-the-fallback-branch",
+    "export-and-cash-flow-provenance-reads-every-account-and-reports-the-newest-step",
+    "intermittent-accuracy-and-band-measure-different-quantities",
+    "INV-delivery-list-filters-on-utc-days",
+    "INV-expired-lot-reads-zero-days-remaining",
+    "stock-quant-inventory-quantity-is-mapped-but-never-requested"
+  ],
+  "partial": [
+    "INV-purchase-order-line-shows-three-quantities-with-no-unit",
+    "INV-suggested-quantity-is-not-a-multiple-of-the-packaging"
+  ],
+  "blocked": [],
+  "notes": {
+    "INV-purchase-order-line-shows-three-quantities-with-no-unit": "Purchase order lines now carry unit, unit_basis and unit_unavailable_reason, with a test. Sales order lines are in app/Http/Controllers/Api/V1/OrderController.php, which this cluster does not own - handoff supplied.",
+    "INV-suggested-quantity-is-not-a-multiple-of-the-packaging": "The docblock's false reason is corrected and the remainder is now pinned by a property-style test naming the open question. The behaviour change (minimum first, then the ceiling) needs the owner's decision, which a subagent cannot obtain; ReorderPolicy.php:269-274 and ReorderPolicyTest.php's two assertions move together when they make it.",
+    "export-and-cash-flow-provenance-reads-every-account-and-reports-the-newest-step": "All seven copies were replaced. Six of the seven files sit outside this cluster's nominal area (ReportMeta, AnalyticsController, WhatIfController, CashFlowController, BudgetController, DeliverScheduledReports); the sync cluster had already handed this finding back for the same reason, so it was fixed here rather than handed back twice. The edits are identical and mechanical - a private syncedAt() body replaced by one call - and the new architecture test keeps them that way."
+  },
+  "handoffs": [
+    {
+      "file": "backend/app/Http/Controllers/Api/V1/OrderController.php",
+      "change": "Sales order lines, the other half of INV-purchase-order-line-shows-three-quantities-with-no-unit. At the items block (around :195-212, `$detail['items'] = ...->map(fn (SalesOrderItem $item): array => [...]`), do what PurchaseOrderController now does: add to the builder before ->get()  ->leftJoin('products as unit_product', 'unit_product.id', '=', 'sales_order_items.product_id')  ->leftJoin('units_of_measure as line_unit', fn ($join) => $join->whereRaw('line_unit.id = coalesce(sales_order_items.uom_id, unit_product.uom_id)'))  ->select(['sales_order_items.*', 'line_unit.name as resolved_unit', DB::raw(\"case when sales_order_items.uom_id is not null then 'line' when unit_product.uom_id is not null then 'product' end as resolved_unit_basis\")]) and add to the mapped line: 'unit' => $item->resolved_unit === null ? null : (string) $item->resolved_unit, 'unit_basis' => $item->resolved_unit === null ? null : (string) $item->resolved_unit_basis, plus 'unit_unavailable_reason' => 'no_unit_recorded' where resolved_unit is null. Needs use Illuminate\\Support\\Facades\\DB;. The unit's OWN name, never coalesce(reference_name, name): the quantity on the line is in the line's own unit with nothing converted, and labelling forty boxes with their category reference publishes them as forty pieces. A test modelled on backend/tests/Feature/Api/PurchaseOrderLineUnitTest.php covers it."
+    },
+    {
+      "file": "docs/v2/FORECASTING.md",
+      "change": "Two sentences are now stale after anomaly-score-is-uninformative-in-the-fallback-branch. (1) In the mean-absolute-deviation bullet (around :331-338), after '...whether the gap is 200.000 KWD or 0.001.' add: 'So the score is no longer published in that branch. Every finding carries `spread_basis` naming the spread it was divided by, and where that is the mean absolute deviation `score` is null and `gap_share_percent` - the gap as a share of the baseline - stands in its place. The insight card names the spread that was actually used in its method sentence, which previously said the median absolute deviation in both branches.' (2) In 'What an anomaly says: the bucket, the direction, the measured figure, the expected figure, the gap and the score.' add 'the spread it was measured against, the gap as a share of the baseline' and note that the score is withheld in the degenerate branch."
+    },
+    {
+      "file": "backend/app/Domain/Odoo/ConnectionRetention.php",
+      "change": "Not from this cluster's work, reported because its test is red in the tree: tests/Feature/Odoo/ConnectionRetentionTest.php::the_table_list_covers_every_table_keyed_by_a_connection fails because the uncommitted migration 2026_12_25_090000_a_currencys_precision_belongs_to_the_account_that_published_it.php adds odoo_connection_id to `currencies` and that table is in none of ConnectionRetention's three lists. Whoever owns that migration should add 'currencies' to the mirror list beside 'currency_rates'."
+    }
+  ],
+  "tests": "DB_DATABASE=premier_v10 php artisan test, by area, from backend/: tests/Unit + tests/Feature/{Intelligence,Analytics,Reporting,Api} = 1900 passed, 1 failed (Reporting/ExportTest::every_report_can_be_produced_in_every_format - Chromium/dbus flake, 'Chromium reported success but wrote no PDF'; passes alone, 19 passed, and passed in a second full-directory run). tests/Feature/{Odoo,Sync,Quality,Dashboards,Budgeting,Finance,Logistics,Purchasing,Inventory} + tests/Architecture = 810 passed, 1 failed (Odoo/ConnectionRetentionTest, another cluster's uncommitted currencies migration - handoff above; touches nothing this cluster changed). Narrow runs after each fix: AbcAnalysisTest 23 passed, LeadTimeTest 25 passed, StockValuationTest 8 passed, AnomalyDetectorTest 16 passed, IntermittentDemandTest 23 passed, AnomalySpreadBasisTest 2 passed, AnomalousPeriodInsightTest 9 passed, ProvenanceScopeTest 4 passed, ProvenanceSourceTest + MapperFieldContractTest + tests/Feature/Api 13 passed, ReorderPolicyTest 20 passed. Web: npm test 446 passed, npm run build clean. Mobile: flutter test 1123 passed, dart format lib test 0 changed. vendor/bin/pint passed on every PHP file changed. premier:openapi --check, premier:metrics-doc --check and premier:ai-corpus --check all report up to date, so no generated artefact moved."
+}

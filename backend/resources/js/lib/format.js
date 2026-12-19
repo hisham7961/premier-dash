@@ -1,0 +1,193 @@
+/*
+ * Dates, times and plain numbers.
+ *
+ * The business timezone is Asia/Kuwait and every timestamp from the API is UTC ISO-8601.
+ * Formatting always names the timezone explicitly, so a laptop set to another zone still
+ * shows the same "today" the backend used to compute the figures.
+ */
+
+const TZ = window.__PREMIER__?.timezone ?? 'Asia/Kuwait';
+
+function dtf(locale, options, zone = TZ) {
+    return new Intl.DateTimeFormat(locale, { timeZone: zone, ...options });
+}
+
+/**
+ * A bucket is business-local wall clock, not an instant.
+ *
+ * The engine writes `date_trunc(..., date_order AT TIME ZONE 'UTC' AT TIME ZONE 'Asia/Kuwait')`
+ * and serialises it with no zone at all, so "2026-12-18 14:00:00" means two in the afternoon in
+ * Kuwait and nowhere else. `new Date()` on that form reads it in the *browser's* zone, and
+ * converting the result into Asia/Kuwait then adds the offset a second time: a reader in London
+ * saw an hourly axis drawn three hours late, which is the one thing naming the timezone
+ * explicitly was supposed to prevent.
+ *
+ * So: a string that named a zone is an instant and is shown in the business zone. A string that
+ * did not is read as UTC and shown as UTC, which makes the fields displayed the fields written,
+ * whatever the reader's machine is set to.
+ */
+function wallClock(value) {
+    const text = String(value).trim();
+
+    if (/([Zz]|[+-]\d{2}:?\d{2})$/.test(text)) return { at: new Date(text), zone: TZ };
+
+    return { at: new Date(`${text.replace(' ', 'T')}Z`), zone: 'UTC' };
+}
+
+/** 13 Dec 2026 */
+export function formatDate(value, locale = 'en') {
+    if (!value) return '—';
+    return dtf(locale, { day: '2-digit', month: 'short', year: 'numeric' }).format(new Date(value));
+}
+
+/**
+ * A time bucket, named at the grain it was aggregated to.
+ *
+ * A monthly bucket is a month, not the first day of one: "Dec 2026" is what the figure is
+ * about, and "01 Dec 2026" invites a reader to think the whole month's revenue landed on
+ * the first. `long` spells the month out where the label stands alone in a sentence.
+ *
+ * @param {string|null} value
+ * @param {string|null} grain  hour | day | week | month | quarter | year
+ * @param {string} locale
+ * @param {{ long?: boolean }} options
+ */
+export function formatBucket(value, grain, locale = 'en', { long = false } = {}) {
+    if (!value) return '';
+    const { at, zone } = wallClock(value);
+
+    if (grain === 'hour') return dtf(locale, { hour: 'numeric' }, zone).format(at);
+    if (grain === 'year') return String(value).slice(0, 4);
+    if (grain === 'month' || grain === 'quarter') {
+        return dtf(locale, { month: long ? 'long' : 'short', year: long ? 'numeric' : '2-digit' }, zone).format(at);
+    }
+    return dtf(locale, { day: 'numeric', month: long ? 'long' : 'short' }, zone).format(at);
+}
+
+/** 13 Dec 2026, 15:04 */
+export function formatDateTime(value, locale = 'en') {
+    if (!value) return '—';
+    return dtf(locale, {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false,
+    }).format(new Date(value));
+}
+
+/** 15:04 — used where the date is already obvious from context. */
+export function formatTime(value, locale = 'en') {
+    if (!value) return '—';
+    return dtf(locale, { hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(value));
+}
+
+/** Y-m-d in the business timezone, for sending back to the API. */
+export function toApiDate(date) {
+    const parts = new Intl.DateTimeFormat('en-CA', {
+        timeZone: TZ,
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+    }).formatToParts(date);
+    const get = (type) => parts.find((p) => p.type === type).value;
+    return `${get('year')}-${get('month')}-${get('day')}`;
+}
+
+/**
+ * "4 minutes ago" — used only for freshness, where the age matters more than the clock
+ * time. Everything else shows an absolute timestamp.
+ *
+ * Takes `tn`, not `t`: "1 min ago" is wrong in English and "قبل 1 دقيقة" is worse in Arabic.
+ */
+export function formatAge(seconds, tn) {
+    if (seconds === null || seconds === undefined) return tn('freshness.never', 0);
+    const s = Math.max(0, Math.round(seconds));
+    if (s < 60) return tn('freshness.secondsAgo', s);
+    if (s < 3600) return tn('freshness.minutesAgo', Math.round(s / 60));
+    if (s < 86400) return tn('freshness.hoursAgo', Math.round(s / 3600));
+    return tn('freshness.daysAgo', Math.round(s / 86400));
+}
+
+/** Counts and quantities: grouped, no currency, locale separators. */
+export function formatNumber(value, { locale = 'en', decimals = 0 } = {}) {
+    if (value === null || value === undefined || value === '') return '—';
+    const asString = String(value);
+    // Quantities also arrive as decimal strings ("3269.000000"); trim to the places asked
+    // for rather than parsing, so a six-decimal quantity does not render as 3269.000000.
+    if (asString.includes('.')) {
+        const [int, frac] = asString.split('.');
+        const trimmed = decimals > 0 ? `${int}.${frac.slice(0, decimals).padEnd(decimals, '0')}` : int;
+        return new Intl.NumberFormat(locale, {
+            minimumFractionDigits: decimals,
+            maximumFractionDigits: decimals,
+        }).format(Number(trimmed));
+    }
+    return new Intl.NumberFormat(locale, {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals,
+    }).format(Number(asString));
+}
+
+/**
+ * Add decimal strings exactly, in minor units.
+ *
+ * Money arrives from the API as a decimal string precisely so that nothing on the way to the
+ * screen has to go through a binary float. A total built with `+` reopens that door — three
+ * KWD buckets can add up to 94912.09999999999 — so the parts are scaled to integers, summed
+ * as BigInt and written back out. Anything that is not a plain decimal makes the whole sum
+ * null, because a total missing one of its parts reads as a smaller debt than the real one.
+ *
+ * @param {Array<string|number>} values
+ * @param {number} decimals Places to keep, the currency's own precision.
+ * @returns {string|null}
+ */
+export function sumDecimalStrings(values, decimals = 2) {
+    const scale = 10n ** BigInt(decimals);
+    let total = 0n;
+
+    for (const value of values) {
+        const match = /^(-?)(\d+)(?:\.(\d*))?$/.exec(String(value ?? '').trim());
+        if (!match) return null;
+
+        const [, sign, whole, fraction = ''] = match;
+        const digits = fraction.slice(0, decimals).padEnd(decimals, '0');
+        const minor = BigInt(whole) * scale + BigInt(digits || '0');
+        total += sign === '-' ? -minor : minor;
+    }
+
+    const negative = total < 0n;
+    const digits = (negative ? -total : total).toString().padStart(decimals + 1, '0');
+    const whole = digits.slice(0, digits.length - decimals);
+    const fraction = decimals > 0 ? `.${digits.slice(digits.length - decimals)}` : '';
+
+    return `${negative ? '-' : ''}${whole}${fraction}`;
+}
+
+/** Clamp a percentage string to 0–100 for a progress bar's width. */
+export function progressWidth(percentString) {
+    const n = Number(percentString);
+    if (!Number.isFinite(n)) return 0;
+    return Math.min(100, Math.max(0, n));
+}
+
+/**
+ * Join items into a list in the reader's language.
+ *
+ * English separates with a comma, Arabic joins the last pair with و, and hard-coding either
+ * leaves the other language reading like a translation nobody finished. Intl knows both.
+ *
+ * @param {Array<string|null|undefined>} items
+ * @param {string} locale
+ * @returns {string}
+ */
+export function formatList(items, locale = 'en') {
+    const clean = (items ?? []).filter((item) => item !== null && item !== undefined && item !== '').map(String);
+
+    try {
+        return new Intl.ListFormat(locale, { style: 'short', type: 'unit' }).format(clean);
+    } catch {
+        return clean.join(', ');
+    }
+}

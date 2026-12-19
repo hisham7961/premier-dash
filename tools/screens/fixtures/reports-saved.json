@@ -1,0 +1,46 @@
+{
+    "data": [
+        {
+            "id": 3,
+            "name": "أفضل المنتجات ربحًا — الربع",
+            "description": "مرتّب حسب هامش الربح، بالدينار، شاملًا الضريبة.",
+            "kind": "report",
+            "definition": {
+                "sort": "gross_profit",
+                "range": "this_quarter",
+                "report": "sales_by_product",
+                "per_page": 25,
+                "direction": "desc",
+                "visualisation": "table"
+            },
+            "definition_version": 1,
+            "shared": false,
+            "mine": true,
+            "author": "Hisham",
+            "last_run_at": null,
+            "updated_at": "2026-12-14T02:36:04+00:00"
+        },
+        {
+            "id": 4,
+            "name": "الإيراد الشهري حسب الشركة",
+            "description": null,
+            "kind": "report",
+            "definition": {
+                "grain": "monthly",
+                "range": "last_365_days",
+                "report": "sales_over_time",
+                "per_page": 25,
+                "visualisation": "line"
+            },
+            "definition_version": 1,
+            "shared": true,
+            "mine": true,
+            "author": "Hisham",
+            "last_run_at": null,
+            "updated_at": "2026-12-14T02:36:04+00:00"
+        }
+    ],
+    "meta": {
+        "total": 2
+    }
+}

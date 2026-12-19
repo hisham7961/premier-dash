@@ -1,0 +1,68 @@
+{
+  "data": {
+    "available": true,
+    "reason": null,
+    "coverage": {
+      "state": "covered",
+      "from": "2026-11-01",
+      "to": "2026-11-30",
+      "observed_from": "2026-10-01",
+      "days_observed": 30,
+      "gap_days": 0,
+      "reason": null,
+      "detail": null,
+      "detail_ar": null
+    },
+    "currency": "KWD",
+    "measured_from": "2026-11-01",
+    "measured_to": "2026-11-30",
+    "opening": "48250.000",
+    "closing": "51575.000",
+    "new": "6400.000",
+    "expansion": "2150.000",
+    "contraction": "1325.000",
+    "churned": "3900.000",
+    "reconciles": true,
+    "counts": {
+      "opening": 184,
+      "closing": 191,
+      "new": 21,
+      "churned": 14,
+      "expanded": 9,
+      "contracted": 6,
+      "unchanged": 148,
+      "customers_opening": 97,
+      "customers_closing": 101,
+      "customers_churned": 8
+    },
+    "rates": {
+      "gross_revenue_retention": "89.17",
+      "net_revenue_retention": "93.63",
+      "revenue_churn": "10.83",
+      "customer_churn": "7.61"
+    },
+    "unconvertible": [],
+    "basis": "Measured from what this platform observed on 2026-11-01 and on 2026-11-30, both converted at the closing date's exchange rate so that currency movement is not reported as expansion.",
+    "basis_ar": "مقيس مما لاحظته هذه المنصة في 2026-11-01 وفي 2026-11-30، وكلاهما محوَّل بسعر الصرف في تاريخ الإقفال حتى لا يُعرض تحرّك العملة على أنه توسّع."
+  },
+  "meta": {
+    "company_scope": [
+      1
+    ],
+    "range": {
+      "from": "2026-09-20",
+      "to": "2026-12-18",
+      "preset": "last_90_days"
+    },
+    "states": {
+      "billing": [
+        "3_progress"
+      ],
+      "live": [
+        "3_progress",
+        "4_paused"
+      ]
+    },
+    "identity": "closing = opening + new + expansion − contraction − churned"
+  }
+}

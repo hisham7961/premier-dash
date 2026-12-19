@@ -1,0 +1,549 @@
+/// The signed-in shell: four tabs along the bottom, a sheet for everything else.
+///
+/// Four, because a bottom bar with six is a bar nobody can hit. Orders, invoices, products,
+/// alerts and settings live behind "More", which is where a reader goes deliberately rather
+/// than by accident.
+library;
+
+import 'dart:async';
+
+import 'package:material_ui/material_ui.dart';
+
+import '../../l10n/strings.dart';
+import '../../models/records.dart' show Company;
+import '../../state/app_state.dart';
+import '../widgets/primitives.dart';
+import 'analytics_screens.dart';
+import 'assistant_screen.dart';
+import 'cash_flow_screen.dart';
+import 'customers_screen.dart';
+import 'dashboard_screen.dart';
+import 'dashboards_screen.dart';
+import 'data_quality_screen.dart';
+import 'definitions_screen.dart';
+import 'explorer_screen.dart';
+import 'insights_screen.dart';
+import 'outlook_screen.dart';
+import 'exports_screen.dart';
+import 'list_screens.dart';
+import 'logistics_screens.dart';
+import 'notifications_screen.dart';
+import 'brands_screen.dart';
+import 'budgets_screen.dart';
+import 'decisions_screen.dart';
+import 'what_if_screen.dart';
+import 'concentration_screen.dart';
+import 'reorder_screen.dart';
+import 'reports_screen.dart';
+import 'purchase_orders_screen.dart';
+import 'search_screen.dart';
+import 'settings_screen.dart';
+import 'statistics_screen.dart';
+import 'targets_screen.dart';
+import 'subscriptions_screen.dart';
+import 'suppliers_screen.dart';
+
+class ShellScreen extends StatefulWidget {
+  const ShellScreen({super.key, required this.auth, required this.filters, required this.settings});
+
+  final AuthController auth;
+  final FiltersController filters;
+  final SettingsController settings;
+
+  @override
+  State<ShellScreen> createState() => _ShellScreenState();
+}
+
+class _ShellScreenState extends State<ShellScreen> {
+  int _index = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadScope();
+    _loadTerminology();
+    // The words arrive after the first frame, so the destinations that carry one are rebuilt
+    // when they do. Without this a reader who opened "More" before the profile landed would
+    // read the default label until they navigated away and back.
+    widget.auth.terminology.addListener(_onTerminology);
+    // And the words describe the companies in scope, so moving the scope re-asks for them.
+    widget.filters.addListener(_onFilters);
+  }
+
+  @override
+  void dispose() {
+    widget.auth.terminology.removeListener(_onTerminology);
+    widget.filters.removeListener(_onFilters);
+    super.dispose();
+  }
+
+  void _onTerminology() {
+    if (mounted) setState(() {});
+  }
+
+  /// The filter sheet moved. Re-ask for the profile if the companies in it changed.
+  ///
+  /// Every notification, not only a company one: `TerminologyController.load` compares the
+  /// selection against the one it already answered for, so moving the date range costs the
+  /// comparison and nothing else.
+  void _onFilters() {
+    unawaited(_loadTerminology());
+  }
+
+  /// What the filter sheet offers, and whether its group control is a control.
+  ///
+  /// Both come from the session payload — `UserResource`'s `companies`, which is the reader's
+  /// GRANT, and its `permissions`. The companies used to come from a silent
+  /// `GET /api/v1/companies`, which returns `CompanyContext::companies()`: the RESOLVED scope.
+  /// With no `companies` parameter that falls through to `ScopeSelection::remembered()`, which
+  /// answers with a single company for any reader without a stored, still-authorised
+  /// multi-company choice — so `available.length` was 1, the sheet's whole company section was
+  /// hidden behind its `length > 1` gate, and with it the account headings, the select-all and
+  /// the filter button's account line. The web switcher reads `auth.companies` from the same
+  /// payload for the same reason: a switcher has to offer what the reader may choose, not what
+  /// they are currently resolved to.
+  ///
+  /// `canCombine` is V3 §8's `reports.view_combined`, read from the server's own answer rather
+  /// than guessed at here: it is a permission, and the server enforces it on every request.
+  /// Nothing in `lib/` set it before, so for a two-company account the select-all was dead
+  /// code and the heading was always only a label.
+  ///
+  /// Failure is not fatal: an empty list means "all companies", which is what an empty filter
+  /// already sends.
+  Future<void> _loadScope() async {
+    final user = widget.auth.user;
+    widget.filters.setCanCombine(user?.can('reports.view_combined') ?? false);
+
+    final granted = user?.companies ?? const <Company>[];
+    if (granted.isNotEmpty) {
+      widget.filters.setAvailable(granted);
+      return;
+    }
+
+    /*
+     * An owner's grant can be implicit: `CompanyContext` gives an owner every active, selected
+     * company whether or not a row in `user_company_access` says so, and the payload carries
+     * only the rows. Where there are none the resolved list is still better than nothing, and
+     * it is exactly what this screen read before — so the single company it answers with is no
+     * worse than today rather than a regression.
+     */
+    try {
+      final companies = await widget.auth.analytics.companies();
+      if (!mounted) return;
+      widget.filters.setAvailable(companies);
+    } catch (_) {
+      // Left empty on purpose.
+    }
+  }
+
+  /// What this business calls things — V3 §15. Failure is not fatal: a profile that cannot be
+  /// read leaves every label at its default, which is what the navigation read before this.
+  Future<void> _loadTerminology() =>
+      widget.auth.loadTerminology(companies: widget.filters.companyIds);
+
+  /// A destination's name, in this business's own word where the profile defines one.
+  ///
+  /// Only the destinations whose word the registry actually defines are listed. Customers is
+  /// deliberately absent: the registry names a customer in the singular ("Shopper",
+  /// "Subscriber") and never in the plural, and pluralising المتسوّق is guesswork rather than
+  /// translation, so the plural heading keeps the ordinary word.
+  String _destination(Strings strings, String key) {
+    final fallback = strings(key);
+
+    return switch (key) {
+      'nav.orders' => widget.auth.terminology.term('orders', fallback, arabic: strings.isArabic),
+      'nav.products' => widget.auth.terminology.term(
+        'products',
+        fallback,
+        arabic: strings.isArabic,
+      ),
+      _ => fallback,
+    };
+  }
+
+  /// Everything that is not one of the four tabs, grouped the way the web groups it.
+  ///
+  /// Thirty-one destinations in one unbroken list is a list nobody reads to the end of. They
+  /// are the same three groups the web side navigation uses — Overview, Records, Tools — so a
+  /// reader who has learned one client has learned the other, and the order inside each group
+  /// matches too.
+  void _openMore() {
+    final strings = Strings.of(context);
+
+    final groups = <(String, List<(IconData, String, String?, Widget Function())>)>[
+      (
+        'nav.groupAnalytics',
+        [
+          (
+            Icons.space_dashboard_outlined,
+            'nav.dashboards',
+            'dashboard.view',
+            () => DashboardsScreen(auth: widget.auth, filters: widget.filters),
+          ),
+          (
+            Icons.query_stats_rounded,
+            'nav.statistics',
+            'dashboard.view',
+            () => StatisticsScreen(auth: widget.auth, filters: widget.filters),
+          ),
+          (
+            Icons.insights_outlined,
+            'nav.explorer',
+            'dashboard.view',
+            () => ExplorerScreen(auth: widget.auth, filters: widget.filters),
+          ),
+          (
+            Icons.trending_up_rounded,
+            'nav.outlook',
+            'dashboard.view',
+            () => OutlookScreen(auth: widget.auth, filters: widget.filters),
+          ),
+          // Recurring revenue sits with the overview screens, as it does on the web, and
+          // directly after sales: it answers the same question about a different book.
+          (
+            Icons.autorenew_rounded,
+            'nav.subscriptions',
+            'sales.view',
+            () => SubscriptionsScreen(auth: widget.auth, filters: widget.filters),
+          ),
+          (
+            Icons.flag_outlined,
+            'nav.insights',
+            'dashboard.view',
+            () => InsightsScreen(auth: widget.auth, filters: widget.filters),
+          ),
+          (
+            Icons.bookmark_border_rounded,
+            'nav.decisions',
+            'dashboard.view',
+            () => DecisionsScreen(auth: widget.auth),
+          ),
+          (
+            Icons.adjust_rounded,
+            'nav.targets',
+            'targets.view',
+            () => TargetsScreen(auth: widget.auth, filters: widget.filters),
+          ),
+        ],
+      ),
+      (
+        // The screens that answer "what should I do" rather than "what happened". Kept apart
+        // from the overview, as the web keeps them, because an owner reaches for them at a
+        // different moment.
+        'nav.groupPlanning',
+        [
+          (
+            Icons.account_balance_wallet_rounded,
+            'nav.cashFlow',
+            'finance.view',
+            () => CashFlowScreen(auth: widget.auth, filters: widget.filters),
+          ),
+          (
+            Icons.account_balance_wallet_rounded,
+            'nav.budgets',
+            'targets.view',
+            () => BudgetsScreen(auth: widget.auth, filters: widget.filters),
+          ),
+          (
+            Icons.alt_route_rounded,
+            'nav.whatIf',
+            'finance.view',
+            () => WhatIfScreen(auth: widget.auth, filters: widget.filters),
+          ),
+          (
+            Icons.inventory_rounded,
+            'nav.reorder',
+            'inventory.view',
+            () => ReorderScreen(auth: widget.auth, filters: widget.filters),
+          ),
+          (
+            Icons.donut_large_rounded,
+            'nav.abc',
+            'dashboard.view',
+            () => ConcentrationScreen(auth: widget.auth, filters: widget.filters),
+          ),
+        ],
+      ),
+      (
+        'nav.groupRecords',
+        [
+          (
+            Icons.receipt_long_outlined,
+            'nav.orders',
+            'sales.view',
+            () => OrdersScreen(auth: widget.auth, filters: widget.filters),
+          ),
+          (
+            Icons.people_alt_outlined,
+            'nav.customers',
+            'sales.view_customers',
+            () => CustomersScreen(auth: widget.auth, filters: widget.filters),
+          ),
+          (
+            Icons.shopping_cart_outlined,
+            'nav.purchases',
+            'purchases.view',
+            () => PurchaseOrdersScreen(auth: widget.auth, filters: widget.filters),
+          ),
+          (
+            Icons.local_shipping_outlined,
+            'nav.suppliers',
+            'purchases.view',
+            () => SuppliersScreen(auth: widget.auth, filters: widget.filters),
+          ),
+          (
+            Icons.request_quote_outlined,
+            'nav.invoices',
+            'finance.view',
+            () => InvoicesScreen(auth: widget.auth, filters: widget.filters),
+          ),
+          (
+            Icons.account_balance_wallet_outlined,
+            'nav.payments',
+            'finance.view',
+            () => PaymentsScreen(auth: widget.auth),
+          ),
+          (
+            Icons.inventory_2_outlined,
+            'nav.products',
+            'products.view',
+            () => ProductsScreen(auth: widget.auth, filters: widget.filters),
+          ),
+          // Beside products, because that is what a brand is a grouping of. The web keeps it
+          // under administration for permission reasons; §46's exception is for sensitive
+          // administration, and a brand is a fact about what the owner sells.
+          (
+            Icons.label_outline_rounded,
+            'nav.brands',
+            'products.manage_brands',
+            () => BrandsScreen(auth: widget.auth),
+          ),
+          (
+            Icons.warehouse_outlined,
+            'nav.stock',
+            'inventory.view',
+            () => StockScreen(auth: widget.auth),
+          ),
+          (
+            Icons.local_shipping_rounded,
+            'nav.deliveries',
+            'inventory.view',
+            () => DeliveriesScreen(auth: widget.auth),
+          ),
+        ],
+      ),
+      (
+        'nav.groupTools',
+        [
+          // The assistant stays here as well as in every app bar: a reader looking for it in
+          // a menu should find it where the web keeps it, not only where it follows them.
+          (
+            Icons.auto_awesome_outlined,
+            'nav.assistant',
+            'ai.use',
+            () => AssistantScreen(auth: widget.auth, filters: widget.filters),
+          ),
+          (
+            Icons.search_rounded,
+            'nav.search',
+            null,
+            () => SearchScreen(auth: widget.auth, filters: widget.filters),
+          ),
+          (
+            Icons.summarize_outlined,
+            'nav.reports',
+            // What the server gates the reports catalogue on. Offered on `dashboard.view`
+            // the entry appeared for readers who met a 403 the moment they opened it.
+            'reports.view',
+            () => ReportsScreen(auth: widget.auth, filters: widget.filters),
+          ),
+          (
+            Icons.folder_zip_outlined,
+            'nav.exports',
+            'reports.export',
+            () => ExportsScreen(auth: widget.auth, filters: widget.filters),
+          ),
+          (
+            Icons.notifications_none_rounded,
+            'nav.notifications',
+            null,
+            () => NotificationsScreen(auth: widget.auth, filters: widget.filters),
+          ),
+          (
+            Icons.functions_rounded,
+            'nav.definitions',
+            null,
+            () => DefinitionsScreen(auth: widget.auth),
+          ),
+          // Beside "how figures work", because this is the other half of that question: what
+          // in the mirror would make one of those figures wrong, and which figures. §46 names
+          // Data Quality in its improve list, and the web-only exception it grants is for
+          // sensitive administration — reading the findings writes nothing, starts nothing,
+          // and contacts Odoo not at all. Gated on what the server gates the endpoint on.
+          (
+            Icons.rule_rounded,
+            'nav.dataQuality',
+            'admin.view_sync_health',
+            () => DataQualityScreen(auth: widget.auth, filters: widget.filters),
+          ),
+          (
+            Icons.settings_outlined,
+            'app.settings',
+            null,
+            () => SettingsScreen(auth: widget.auth, settings: widget.settings),
+          ),
+        ],
+      ),
+    ];
+
+    // A screen the role cannot open is absent rather than present and refused, and a group
+    // left with nothing in it takes its heading with it — the web navigation does the same.
+    //
+    // Two gates for an administration page, not one. `routes/api.php` wraps the whole
+    // `/admin` prefix in `permission:admin.view` and then puts the page's own key on the
+    // route inside it — its own comment says so — and this table stated only the second. A
+    // Manager holds `admin.view_sync_health` without `admin.view`, so Data Quality was
+    // offered to them and answered 403 the moment they opened it, with nothing on screen to
+    // say whether the page was broken or simply not theirs. Derived from the prefix once
+    // here rather than repeated on every admin row, so a new admin destination inherits it.
+    bool allowed(String? permission) {
+      if (permission == null) return true;
+
+      final user = widget.auth.user;
+      if (user == null) return false;
+      if (permission.startsWith('admin.') && !user.can(_adminSection)) return false;
+
+      return user.can(permission);
+    }
+
+    final visible = [
+      for (final (heading, entries) in groups)
+        if (entries.any((entry) => allowed(entry.$3)))
+          (
+            heading,
+            [
+              for (final entry in entries)
+                if (allowed(entry.$3)) entry,
+            ],
+          ),
+    ];
+
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      // Thirty-one rows do not fit on a phone, so the sheet is draggable and scrolls inside
+      // itself rather than clipping the last group off the bottom.
+      isScrollControlled: true,
+      builder: (sheetContext) => DraggableScrollableSheet(
+        expand: false,
+        initialChildSize: 0.75,
+        minChildSize: 0.4,
+        maxChildSize: 0.92,
+        builder: (context, controller) => SafeArea(
+          child: ListView(
+            controller: controller,
+            padding: const EdgeInsets.only(bottom: 8),
+            children: [
+              for (final (heading, entries) in visible) ...[
+                Padding(
+                  padding: const EdgeInsetsDirectional.fromSTEB(16, 14, 16, 4),
+                  child: Text(
+                    strings(heading),
+                    style: Theme.of(context).textTheme.labelLarge
+                        ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+                  ),
+                ),
+                for (final (icon, labelKey, _, builder) in entries)
+                  ListTile(
+                    // Tighter than a default list row. Thirty-one destinations at 71 points
+                    // apiece is eight on a phone screen and a scroll for the rest; at 56 it
+                    // is twelve, which is most of a group at a time.
+                    //
+                    // `dense: true` gives 48. `visualDensity: compact` then took 8 off it —
+                    // its own `baseSizeAdjustment` — and the comment here accounted only for
+                    // the first, so every row in this sheet measured 40.0, tile and InkWell
+                    // alike, against the 44x44 docs/DESIGN_SYSTEM.md requires of a hit target
+                    // on mobile. This is the only route to most of the app's destinations and
+                    // the rows have no separator between them, so a mistap lands on the
+                    // neighbouring one. `minTileHeight` keeps the density and restores the
+                    // target; test/navigation_test.dart measures it.
+                    dense: true,
+                    visualDensity: VisualDensity.compact,
+                    minTileHeight: 48,
+                    minLeadingWidth: 24,
+                    leading: UprightIcon(icon, size: 22),
+                    title: Text(_destination(strings, labelKey)),
+                    onTap: () {
+                      Navigator.of(sheetContext).pop();
+                      Navigator.of(this.context)
+                          .push(MaterialPageRoute<void>(builder: (_) => builder()));
+                    },
+                  ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// The permission that reaches the administration section at all, whatever is inside it.
+  static const String _adminSection = 'admin.view';
+
+  /// How much larger than normal the reader has asked their text to be.
+  static double _textScale(BuildContext context) => MediaQuery.textScalerOf(context).scale(12) / 12;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+
+    final pages = [
+      DashboardScreen(auth: widget.auth, filters: widget.filters),
+      SalesScreen(auth: widget.auth, filters: widget.filters),
+      FinanceScreen(auth: widget.auth, filters: widget.filters),
+      InventoryScreen(auth: widget.auth, filters: widget.filters),
+    ];
+
+    return Scaffold(
+      body: IndexedStack(index: _index, children: pages),
+      bottomNavigationBar: NavigationBar(
+        // The bar is a fixed 80 high by default, and at the text sizes this product's
+        // readers actually use that clipped the labels: "Dashboard" wrapped to a second line
+        // and the second line was drawn below the bar, so the bottom of the app read as
+        // broken. The height follows the reader's text instead, to a ceiling, because a bar
+        // that keeps growing eventually eats the screen it is meant to navigate.
+        height: 80 * _textScale(context).clamp(1.0, 1.8),
+        selectedIndex: _index,
+        onDestinationSelected: (index) => index == 4 ? _openMore() : setState(() => _index = index),
+        destinations: [
+          NavigationDestination(
+            icon: const Icon(Icons.space_dashboard_outlined),
+            selectedIcon: const Icon(Icons.space_dashboard_rounded),
+            label: strings('nav.home'),
+          ),
+          NavigationDestination(
+            // Upright: mirrored, a line that rises becomes a line that falls, over a tab
+            // that opens charts still plotting time from left to right.
+            icon: const UprightIcon(Icons.trending_up_outlined),
+            selectedIcon: const UprightIcon(Icons.trending_up_rounded),
+            label: strings('nav.sales'),
+          ),
+          NavigationDestination(
+            icon: const Icon(Icons.account_balance_outlined),
+            selectedIcon: const Icon(Icons.account_balance_rounded),
+            label: strings('nav.finance'),
+          ),
+          NavigationDestination(
+            icon: const Icon(Icons.inventory_outlined),
+            selectedIcon: const Icon(Icons.inventory_rounded),
+            label: strings('nav.inventory'),
+          ),
+          NavigationDestination(
+            icon: const Icon(Icons.more_horiz_rounded),
+            label: strings('nav.more'),
+          ),
+        ],
+      ),
+    );
+  }
+}
