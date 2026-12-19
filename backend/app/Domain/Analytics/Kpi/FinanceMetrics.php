@@ -324,9 +324,19 @@ class FinanceMetrics
      * entered directly in a bank journal counts too, and a payment that was never posted
      * does not.
      *
-     * `fromOutside()` is what stops a bank-to-cash transfer being read as money collected.
-     * Without it this figure counted the owner moving their own money, and counted it again
-     * when it was moved back.
+     * `fromCustomer()` is what makes this the figure its name claims: a liquidity debit counts
+     * when its move settles a receivable. It replaced `fromOutside()`, which only asked whether
+     * the move had some counterpart that was not itself liquidity — enough to exclude a
+     * bank-to-cash transfer, and not enough to exclude anything else. Under that test a drawdown
+     * on the overdraft facility and a shareholder's capital injection were both reported here as
+     * cash collected, and on a month with either the card rose by the whole financing while the
+     * daily push called it "collected" on the owner's phone. The gross inflow is a real figure
+     * and is not this one; nothing on either surface asked for it.
+     *
+     * This is the same question `Payment::scopeCollections()` answers over the payment register
+     * — inbound, settled, not an internal transfer, and from a customer — which is what
+     * `MetricRegistry`'s `collections` already tells the reader the dashboard answers from the
+     * ledger. `CollectionsDefinitionTest` pins the agreement.
      */
     public function collections(MetricContext $context): Metric
     {
@@ -339,7 +349,7 @@ class FinanceMetrics
         }
 
         return $this->aggregator->sum(
-            $this->ledgerQuery($context)->liquidity()->fromOutside()->where('debit', '>', 0),
+            $this->ledgerQuery($context)->liquidity()->fromCustomer()->where('debit', '>', 0),
             'debit',
             'company_currency_code',
             'date',

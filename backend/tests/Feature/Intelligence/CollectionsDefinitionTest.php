@@ -5,11 +5,14 @@ declare(strict_types=1);
 namespace Tests\Feature\Intelligence;
 
 use App\Domain\Access\CompanyContext;
+use App\Domain\Analytics\Kpi\FinanceMetrics;
 use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Intelligence\AnalyticsQuery;
 use App\Domain\Intelligence\QueryEngine;
 use App\Domain\Intelligence\ResultRow;
+use App\Models\AccountingEntry;
+use App\Models\AccountingEntryLine;
 use App\Models\OdooConnection;
 use App\Models\Partner;
 use App\Models\Payment;
@@ -17,6 +20,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Feature\Access\PartnerIdentityIsolationTest;
+use Tests\Support\Ledger;
 use Tests\TestCase;
 
 /**
@@ -143,6 +147,52 @@ final class CollectionsDefinitionTest extends TestCase
         $this->payment(7022, null, '15.000');
 
         self::assertSame('1', $this->metric('payment_count'));
+    }
+
+    /**
+     * The third surface, and the one the title of this file has always promised.
+     *
+     * Agreement between `Payment::scopeCollections()` and the engine is two readings of one
+     * table. The figure an owner actually reads on the finance screen is a third,
+     * `FinanceMetrics::collections()`, computed from the ledger — and `MetricRegistry`'s
+     * `collections` tells the reader in so many words that "the dashboard answers the same
+     * question from the ledger instead, under 'Cash collected (books)'". Nothing tested that
+     * sentence, and it was false: the ledger figure counted every liquidity debit whose move had
+     * any non-liquidity counterpart, so over the facts below it answered 51,000.000 against the
+     * register's 1,000.000 — the whole drawdown of difference, under the same word.
+     *
+     * One body of facts: a customer pays 1,000, recorded both as an `account.payment` and as the
+     * journal entry that payment posts; and the business draws 50,000 on its facility, which is
+     * a journal entry and no customer's money. Whatever the figure is, all three must say it.
+     */
+    #[Test]
+    public function the_ledger_and_the_payment_register_agree_on_one_body_of_facts(): void
+    {
+        $this->payment(7070, 'customer', '1000.000');
+
+        // The same receipt as Odoo posts it: bank debited, the receivable it settles credited.
+        $this->entry(9700, '2026-05-12', [
+            ['bank', 'asset_cash', '1000', '0', 'bank'],
+            ['recv', 'asset_receivable', '0', '1000', 'bank'],
+        ]);
+
+        // A drawdown on the overdraft facility. Money arriving, nobody's debt settled.
+        $this->entry(9701, '2026-05-12', [
+            ['bank', 'asset_cash', '50000', '0', 'bank'],
+            ['loan', 'liability_non_current', '0', '50000', 'bank'],
+        ]);
+
+        $scope = Payment::query()->withoutCompanyScope()->collections()
+            ->where('company_id', $this->companyId)
+            ->whereBetween('date', ['2026-05-01', '2026-05-31'])
+            ->sum('amount');
+
+        $ledger = app(FinanceMetrics::class)->collections($this->context());
+
+        self::assertSame('1000.000', $this->collections(), 'the engine');
+        self::assertSame('1000.000', number_format((float) $scope, 3, '.', ''), 'the model scope');
+        self::assertTrue($ledger->isAvailable(), 'the ledger figure: '.(string) $ledger->reason);
+        self::assertSame('1000.000', $ledger->money()->toResponseString(), 'the ledger');
     }
 
     // ─── Which customer a collection belongs to ───────────────────────────────────────────
@@ -329,6 +379,52 @@ final class CollectionsDefinitionTest extends TestCase
             'active' => true,
             'synced_at' => now(),
         ]);
+    }
+
+    /**
+     * A posted journal entry, in the shape the ledger figures read.
+     *
+     * @param  list<array{0: string, 1: string, 2: string, 3: string, 4?: string}>  $lines
+     */
+    private function entry(int $odooId, string $date, array $lines): void
+    {
+        $entry = AccountingEntry::query()->create([
+            'odoo_connection_id' => $this->connectionId,
+            'odoo_id' => $odooId,
+            'company_id' => $this->companyId,
+            'name' => 'JE-'.$odooId,
+            'date' => $date,
+            'state' => 'posted',
+            'move_type' => 'entry',
+            'amount_total_signed' => '0',
+            'currency_code' => 'KWD',
+        ]);
+
+        foreach ($lines as $index => [$label, $accountType, $debit, $credit]) {
+            AccountingEntryLine::query()->create([
+                'odoo_connection_id' => $this->connectionId,
+                'odoo_id' => $odooId * 100 + $index,
+                'company_id' => $this->companyId,
+                'move_odoo_id' => $odooId,
+                'accounting_entry_id' => $entry->id,
+                'move_name' => $entry->name,
+                'move_type' => 'entry',
+                'move_state' => 'posted',
+                'account_code' => strtoupper($label),
+                'account_type' => $accountType,
+                'internal_group' => str_starts_with($accountType, 'asset') ? 'asset' : 'liability',
+                'journal_type' => $lines[$index][4] ?? 'general',
+                'date' => $date,
+                'name' => $label,
+                'debit' => $debit,
+                'credit' => $credit,
+                'balance' => Ledger::balance($debit, $credit),
+                'currency_code' => 'KWD',
+                'company_currency_code' => 'KWD',
+                'amount_residual' => '0',
+                'reconciled' => false,
+            ]);
+        }
     }
 
     private function payment(

@@ -5,8 +5,12 @@ declare(strict_types=1);
 namespace Tests\Feature\Intelligence;
 
 use App\Domain\Access\CompanyContext;
+use App\Domain\Analytics\Kpi\InventoryMetrics;
 use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Analytics\Support\DateRange;
+use App\Domain\Analytics\Support\UnitBasis;
+use App\Domain\Intelligence\AnalyticsQuery;
+use App\Domain\Intelligence\QueryEngine;
 use App\Domain\Intelligence\Reorder\InventoryPosition;
 use App\Domain\Intelligence\Reorder\PositionReader;
 use App\Models\Product;
@@ -250,6 +254,228 @@ final class InventoryPositionTest extends TestCase
         self::assertSame('40.000', $this->figure($position, 'outstanding_demand'));
         self::assertSame('85.000', $this->figure($position, 'position'));
         self::assertSame('Units', $position->unit);
+
+        // Two units in one category, so the position is reported in the category's reference
+        // unit — the same answer `UnitBasis` gives the stock tile and the BI engine for a
+        // product counted in two units. The assertion above is the figure; this is the scale it
+        // is on, and it was not stated before.
+        self::assertSame('100.000', $this->figure($position, 'on_hand'));
+    }
+
+    /**
+     * The three readings of a position are on one scale, and the label names it.
+     *
+     * The fixture this test needs is the one the shipped `a_promise_in_boxes...` case above does
+     * NOT build: there, the PRODUCT is counted in pieces and only the LINE is in boxes, so the
+     * missing conversion on the on-hand side is a no-op and the test passes over the defect. Here
+     * the product's own unit is the box — the ordinary state of a wholesaler, and the state Odoo's
+     * UoM domain is built for — and the readings came out on two different scales: the shelf was
+     * left in boxes, the promise was converted to pieces, and the one unit label said "Units"
+     * whichever scale the numbers were on. A hundred boxes with four boxes promised reported sixty
+     * free, so the engine recommended buying stock already on the shelf.
+     *
+     * The scale chosen is the one {@see UnitBasis} already decides
+     * for every other reader of a quantity: one unit is reported in its own name and nothing is
+     * converted, several units in one category are converted to the reference. Not because either
+     * is prettier, but because three other surfaces have already made that choice — the stock
+     * tile, the BI `stock_quantity`, and `qty_ordered`, which is the forecast this very engine
+     * sizes an order against. A position on a scale of its own would be compared with a demand
+     * rate on another.
+     */
+    #[Test]
+    public function a_position_in_the_products_own_unit_is_read_on_one_scale(): void
+    {
+        [, $boxes] = $this->unitsOfMeasure();
+
+        // The product itself is stocked, sold and bought in boxes of ten.
+        DB::table('products')->where('id', $this->productId)->update(['uom_id' => $boxes]);
+        DB::table('sales_order_items')->update(['uom_id' => $boxes, 'product_uom_qty' => '4']);
+
+        $position = $this->read();
+
+        self::assertTrue($position->convertible);
+        self::assertSame('Boxes', $position->unit, 'the label has to name the scale the figures are on');
+        self::assertSame('100.000', $this->figure($position, 'on_hand'));
+        self::assertSame('40.000', $this->figure($position, 'reserved'));
+        self::assertSame('60.000', $this->figure($position, 'odoo_available'));
+        self::assertSame('4.000', $this->figure($position, 'outstanding_demand'));
+        self::assertSame('25.000', $this->figure($position, 'incoming'));
+
+        // 100 − 4 + 25, all of them boxes. Read across two scales this was 100 − 40 + 25 = 85
+        // with 60 free, which is a recommendation to buy what is already there.
+        self::assertSame('121.000', $this->figure($position, 'position'));
+        self::assertSame('96.000', $this->figure($position, 'free'));
+    }
+
+    /**
+     * A line that names no unit is counted in the product's own, as the code has always said.
+     *
+     * Odoo leaves `uom_id` unset often enough that this is the ordinary case, and
+     * `outstandingDemand()`'s own comment says what it means: "an unset unit means the product's
+     * own". That was implemented as a conversion factor of 1 — which is the product's own scale
+     * only when the product's unit happens to be its category's reference.
+     *
+     * This is the case that settles the shape of the fix. The refuter's prescription was to
+     * convert the on-hand figure up to the reference and leave the other two as they are; on this
+     * fixture that reads a hundred boxes as a thousand pieces and subtracts four *boxes* from it,
+     * for 996 free where 96 are free. Measured, not argued: it is why the factor is resolved from
+     * the product where the line is silent, and why the scale is chosen once for all three
+     * readings rather than fixed at the reference.
+     */
+    #[Test]
+    public function a_line_with_no_unit_of_its_own_is_counted_in_the_products_unit(): void
+    {
+        [, $boxes] = $this->unitsOfMeasure();
+
+        DB::table('products')->where('id', $this->productId)->update(['uom_id' => $boxes]);
+        // Four boxes promised, with Odoo leaving the line's own unit unset.
+        DB::table('sales_order_items')->update(['uom_id' => null, 'product_uom_qty' => '4']);
+
+        $position = $this->read();
+
+        self::assertSame('Boxes', $position->unit);
+        self::assertSame('100.000', $this->figure($position, 'on_hand'));
+        self::assertSame('4.000', $this->figure($position, 'outstanding_demand'));
+        self::assertSame('25.000', $this->figure($position, 'incoming'));
+        self::assertSame('96.000', $this->figure($position, 'free'));
+    }
+
+    /**
+     * Several units in one category, which is the other half of the same decision.
+     *
+     * The shelf is in boxes, the promise in pieces and the arrival in boxes. There is no single
+     * unit to report in, so everything converts to the category's reference with Odoo's own ratio
+     * — and the on-hand figure has to convert too, which is the limb that was missing.
+     */
+    #[Test]
+    public function several_units_in_one_category_put_every_reading_on_the_reference(): void
+    {
+        [$pieces, $boxes] = $this->unitsOfMeasure();
+
+        DB::table('products')->where('id', $this->productId)->update(['uom_id' => $boxes]);
+        DB::table('sales_order_items')->update(['uom_id' => $pieces, 'product_uom_qty' => '20']);
+        DB::table('purchase_order_items')->update(['uom_id' => $boxes, 'product_qty' => '25']);
+
+        $position = $this->read();
+
+        self::assertTrue($position->convertible);
+        self::assertSame('Units', $position->unit);
+        self::assertSame('1000.000', $this->figure($position, 'on_hand'));
+        self::assertSame('400.000', $this->figure($position, 'reserved'));
+        self::assertSame('20.000', $this->figure($position, 'outstanding_demand'));
+        self::assertSame('250.000', $this->figure($position, 'incoming'));
+        self::assertSame('1230.000', $this->figure($position, 'position'));
+    }
+
+    /**
+     * The cross-surface property the whole unit apparatus exists to hold.
+     *
+     * One product, a hundred boxes of it, and three readers of the same question: the home
+     * dashboard's stock tile, the BI engine's `stock_quantity`, and this position. All three must
+     * answer with the same figure in the same unit, because a reader who sees them side by side
+     * is entitled to assume they are one fact. The position was the one that did not.
+     */
+    #[Test]
+    public function the_tile_the_bi_engine_and_the_position_agree_on_one_product_held_in_boxes(): void
+    {
+        [, $boxes] = $this->unitsOfMeasure();
+        DB::table('products')->where('id', $this->productId)->update(['uom_id' => $boxes]);
+
+        $user = $this->userWithEverything([$this->companyId]);
+        $context = MetricContext::from(
+            app(CompanyContext::class)->resolve($user, [$this->companyId]),
+            DateRange::of('2026-01-01', '2026-12-31'),
+            'KWD',
+        );
+
+        $tile = app(InventoryMetrics::class)->quantityOnHand($context);
+        self::assertTrue($tile->isAvailable());
+        self::assertSame('100', (string) $tile->decimal());
+        self::assertSame(['Boxes'], $tile->meta['units'] ?? null);
+
+        $engine = app(QueryEngine::class)->run(
+            AnalyticsQuery::fromArray(['metrics' => ['stock_quantity']], $user, $context->range),
+            $context,
+        );
+        $stock = $engine->totals['stock_quantity'];
+        self::assertTrue($stock->isAvailable(), (string) $stock->reason);
+        self::assertSame('100', (string) $stock->decimal());
+        self::assertSame(['Boxes'], $stock->meta['units'] ?? null);
+
+        $position = $this->read();
+        self::assertSame('100.000', $this->figure($position, 'on_hand'));
+        self::assertSame('Boxes', $position->unit);
+    }
+
+    /**
+     * One term spanning two unit categories is refused, and refused every time.
+     *
+     * Not named by the finding this file was reopened for, and closed by the same change: `fold()`
+     * kept one unit group per reading by plain assignment, so the last row's group survived and a
+     * disagreement INSIDE one term — a single order carrying a line in pieces and a line in
+     * kilograms — was erased before the guard could see it, while the quantities were added
+     * anyway. Ten pieces and four kilograms were published as a demand of fourteen.
+     *
+     * Worse than the figure: which row survived is which row Postgres returned last from a GROUP
+     * BY with no ORDER BY, so the same data was answered two ways on different runs. The loop
+     * below is deliberate — a guard that refuses on some runs is not a guard.
+     *
+     * (Filed separately as `INV-position-folds-incompatible-units-inside-one-term`, P2, in another
+     * cluster's list. Both findings live in `fold()` and one change closes them, so it is pinned
+     * here rather than left for a second pass over the same twenty lines.)
+     */
+    #[Test]
+    public function one_term_spanning_two_unit_categories_refuses_the_position_every_time(): void
+    {
+        $pieces = DB::table('units_of_measure')->insertGetId([
+            'odoo_connection_id' => $this->connectionId, 'odoo_id' => 13, 'name' => 'Units',
+            'category_odoo_id' => 1, 'unit_group' => 'category:1', 'reference_name' => 'Units',
+            'factor' => '1', 'factor_inv' => '1', 'synced_at' => now(),
+            'created_at' => now(), 'updated_at' => now(),
+        ]);
+        $kilograms = DB::table('units_of_measure')->insertGetId([
+            'odoo_connection_id' => $this->connectionId, 'odoo_id' => 20, 'name' => 'Kilograms',
+            'category_odoo_id' => 2, 'unit_group' => 'category:2', 'reference_name' => 'Kilograms',
+            'factor' => '1', 'factor_inv' => '1', 'synced_at' => now(),
+            'created_at' => now(), 'updated_at' => now(),
+        ]);
+
+        DB::table('products')->where('id', $this->productId)->update(['uom_id' => $pieces]);
+        DB::table('sales_order_items')->update(['uom_id' => $pieces, 'product_uom_qty' => '10', 'qty_delivered' => '0']);
+
+        // A second open line on the same product, in kilograms, both of them owed.
+        $this->salesOrder(ordered: '4', delivered: '0', odooId: 2005);
+        DB::table('sales_order_items')->where('odoo_id', 20050)->update(['uom_id' => $kilograms]);
+
+        for ($run = 0; $run < 5; $run++) {
+            $position = $this->read();
+
+            self::assertFalse($position->convertible, "run {$run}");
+            self::assertFalse($position->jsonSerialize()['readable'], "run {$run}");
+        }
+    }
+
+    /**
+     * Pieces and boxes of ten, in one category, as Odoo publishes them.
+     *
+     * @return array{0: int, 1: int}
+     */
+    private function unitsOfMeasure(): array
+    {
+        $pieces = DB::table('units_of_measure')->insertGetId([
+            'odoo_connection_id' => $this->connectionId, 'odoo_id' => 13, 'name' => 'Units',
+            'category_odoo_id' => 1, 'unit_group' => 'category:1', 'reference_name' => 'Units',
+            'factor' => '1', 'factor_inv' => '1', 'synced_at' => now(),
+            'created_at' => now(), 'updated_at' => now(),
+        ]);
+        $boxes = DB::table('units_of_measure')->insertGetId([
+            'odoo_connection_id' => $this->connectionId, 'odoo_id' => 14, 'name' => 'Boxes',
+            'category_odoo_id' => 1, 'unit_group' => 'category:1', 'reference_name' => 'Units',
+            'factor' => '0.1', 'factor_inv' => '10', 'synced_at' => now(),
+            'created_at' => now(), 'updated_at' => now(),
+        ]);
+
+        return [$pieces, $boxes];
     }
 
     #[Test]

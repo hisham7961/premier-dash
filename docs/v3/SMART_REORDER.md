@@ -11,7 +11,7 @@
 |---|---|---|
 | A documented inventory position definition | `InventoryPosition`, `PositionReader` | Done — §2 |
 | Reservations and open demand not subtracted twice | `InventoryPosition::position()` | Done — §2 |
-| Compatible unit conversions | `UnitBasis::toReference()` in both readings | Done — §2 |
+| Compatible unit conversions | `UnitBasis` decides the scale across all three readings — one unit in its own name, several in the category reference | Done — §2 |
 | On hand, available, reserved | `inventory_balances` | Done — §2 |
 | Incoming purchase quantities and expected dates | `purchase_order_items`, `date_planned` | Done — §2 |
 | Outstanding demand | `sales_order_items`, undelivered on confirmed orders | Done — §2 |
@@ -103,10 +103,14 @@ different hat.
   genuinely short. What went out beyond the order is already off the shelf and in the on-hand
   figure; it is not owed back. The same on the purchase side, where a wholesaler shipping a full
   carton against a part-carton order is ordinary.
-- **The conversion factor is coalesced to 1.** `UnitBasis::toReference()` is null when the join
-  found no unit row, null multiplies the quantity away, and the line would leave the sum without
-  appearing anywhere as missing — a promise to a customer silently worth nothing, on the most
-  ordinary row in Odoo. An unset unit means the product's own.
+- **An unset line unit resolves to the product's unit, not to the factor 1.** A line that names
+  no unit of its own is written in the product's, so the join reads
+  `u.id = coalesce(f.uom_id, p.uom_id)` and the whole of `UnitBasis` sits behind the fallback.
+  Coalescing the *factor* to 1 instead put the line on the product's scale while the reading it
+  joined was on the category reference: on a product stocked in boxes of ten, 100 boxes read as
+  1,000 pieces and 4 boxes were then subtracted from it, so 996 were reported free where 96 are.
+  A null factor is worse still — null multiplies the quantity away and the line leaves the sum
+  without appearing anywhere as missing, a promise to a customer silently worth nothing.
 - **Three queries, not one join.** On hand is one row per product per location per lot, the
   promise is one per order line, the arrival another: joined, each would multiply by the others
   and every sum would be wrong by whatever the row counts happen to be. The hardest kind of wrong

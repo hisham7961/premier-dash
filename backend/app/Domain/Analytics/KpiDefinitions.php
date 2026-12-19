@@ -255,8 +255,8 @@ final class KpiDefinitions
                 'name_ar' => 'المبالغ المحصلة (حسب الدفاتر)',
                 'source' => 'Posted journal lines on bank and cash accounts.',
                 'source_ar' => 'بنود القيود المرحَّلة على حسابات البنوك والنقد.',
-                'formula' => 'Money received into bank and cash accounts.',
-                'formula_ar' => 'المبالغ الواردة إلى حسابات البنوك والنقد.',
+                'formula' => 'Money received into bank and cash accounts on entries that settle a customer balance.',
+                'formula_ar' => 'المبالغ الواردة إلى حسابات البنوك والنقد في القيود التي تسدِّد رصيد عميل.',
                 'date_basis' => 'Accounting date.',
                 'date_basis_ar' => 'التاريخ المحاسبي.',
                 'currency' => 'Company currency, converted at the rate for the accounting date.',
@@ -264,8 +264,8 @@ final class KpiDefinitions
                 'unavailable_when' => 'No exchange rate is recorded for part of the period.',
                 'unavailable_when_ar' => 'لا يوجد سعر صرف مسجَّل لجزء من الفترة.',
                 'permission' => Permissions::FINANCE_VIEW,
-                'caution' => 'Read from the ledger rather than from payment records, so a receipt entered straight into a bank journal is counted and an unposted payment is not. Internal transfers between your own accounts are not collections.',
-                'caution_ar' => 'تُقرأ من دفتر الأستاذ لا من سجلات المدفوعات، فيُحتسب الإيصال المقيَّد مباشرة في دفتر البنك، ولا تُحتسب الدفعة غير المرحَّلة. والتحويلات الداخلية بين حساباتكم ليست تحصيلاً.',
+                'caution' => 'Read from the ledger rather than from payment records, so a receipt entered straight into a bank journal is counted and an unposted payment is not. Only money that reduces what a customer owes is counted: internal transfers between your own accounts, a loan drawn down and capital you put in are all money arriving in the bank and none of them is a collection.',
+                'caution_ar' => 'تُقرأ من دفتر الأستاذ لا من سجلات المدفوعات، فيُحتسب الإيصال المقيَّد مباشرة في دفتر البنك، ولا تُحتسب الدفعة غير المرحَّلة. ولا يُحتسب إلا ما يخفّض ما على العميل: فالتحويلات الداخلية بين حساباتكم، والقرض المسحوب، ورأس المال الذي تضخّونه، كلها أموال واردة إلى البنك وليس أيٌّ منها تحصيلاً.',
             ],
 
             'receivables' => [

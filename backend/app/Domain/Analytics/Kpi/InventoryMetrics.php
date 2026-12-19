@@ -443,6 +443,33 @@ class InventoryMetrics
      * Where no rule applies at all the fallback is used, and the row says which window it
      * was judged against so the alert can be explained rather than merely trusted.
      *
+     * ## One rule per lot, chosen before anything is multiplied by it
+     *
+     * This used to read the rules through three left joins, and carried two defects the
+     * low-stock query had already had corrected. The product and brand joins matched on the
+     * product and the brand alone, with no company condition, so a company that had set no
+     * rule at all was judged against another company's window — warned three months early,
+     * with `warning_is_default` false asserting the deadline was its own choice. And
+     * `SUM(inventory_balances.quantity)` was aggregated AFTER a one-to-many join to those
+     * rules, so ten units on the shelf read as twenty when two rules matched and thirty when
+     * three did. The second survives the first: a company's own product rule and a
+     * platform-wide product rule both match legitimately, and the quantity still doubled.
+     *
+     * So the window is resolved by a LATERAL that returns exactly one row — the most specific
+     * active rule — and the stock is pre-aggregated per lot before it is joined. Nothing in
+     * the query fans out, which is why there is no GROUP BY left to get wrong.
+     *
+     * The precedence is the one `PolicyReader` documents
+     * and applies: the product, then its brand, then the company, and at each width a rule
+     * naming a company beats one that names none, because a null `company_id` means every
+     * company the owner holds and is the broader claim. Ties go to the lower `priority`, then
+     * to the rule written last. A rule naming a warehouse is skipped for the reason
+     * `PolicyReader` gives — reading it as the company's rule would apply a setting more
+     * widely than its own row says, which is this very defect one column over — and so is a
+     * rule naming a supplier, whose only subjects are the wait, a minimum order and an order
+     * multiple; `expiry_warning_days` carries a column default, so a supplier's lead-time rule
+     * would otherwise impose a thirty-day expiry window nobody typed.
+     *
      * @param  list<int>  $companyIds
      * @param  int  $withinDays  Outer bound on the search, whatever the rules say.
      * @return list<array{lot_id: int, company_id: ?int, lot: string, product: string, product_id: ?int, expiry_date: string, days_remaining: int, quantity: string, warning_days: int, warning_is_default: bool}>
@@ -462,42 +489,21 @@ class InventoryMetrics
             ->whereNotNull('expiration_date')
             ->whereDate('expiration_date', '<=', $today->addDays($withinDays)->toDateString())
             ->leftJoin('products', 'products.id', '=', 'inventory_lots.product_id')
-            ->leftJoin('inventory_thresholds as t_product', function ($join): void {
-                $join->on('t_product.product_id', '=', 'inventory_lots.product_id')
-                    ->where('t_product.is_active', true);
-            })
-            ->leftJoin('inventory_thresholds as t_brand', function ($join): void {
-                $join->on('t_brand.product_brand_id', '=', 'products.product_brand_id')
-                    ->whereNull('t_brand.product_id')
-                    ->where('t_brand.is_active', true);
-            })
-            ->leftJoin('inventory_thresholds as t_company', function ($join): void {
-                $join->on('t_company.company_id', '=', 'inventory_lots.company_id')
-                    ->whereNull('t_company.product_id')
-                    ->whereNull('t_company.product_brand_id')
-                    ->where('t_company.is_active', true);
-            })
-            ->leftJoin('inventory_balances', function ($join): void {
-                $join->on('inventory_balances.inventory_lot_id', '=', 'inventory_lots.id')
-                    ->where('inventory_balances.location_usage', '=', 'internal');
+            ->leftJoinLateral($this->expiryWindowRule(), 't_rule')
+            ->leftJoinSub($this->physicalStockByLot(), 'lot_stock', function ($join): void {
+                $join->on('lot_stock.inventory_lot_id', '=', 'inventory_lots.id');
             })
             ->whereRaw(
-                'inventory_lots.expiration_date <= ?::date + COALESCE(
-                    t_product.expiry_warning_days, t_brand.expiry_warning_days,
-                    t_company.expiry_warning_days, ?)',
+                'inventory_lots.expiration_date <= ?::date + COALESCE(t_rule.expiry_warning_days, ?)',
                 [$today->toDateString(), $fallback],
             )
+            ->whereRaw('COALESCE(lot_stock.quantity, 0) > 0')
             ->selectRaw('inventory_lots.id as lot_id, inventory_lots.company_id,
                 inventory_lots.name as lot, inventory_lots.expiration_date,
                 inventory_lots.product_id,
                 COALESCE(products.name, \'—\') as product,
-                COALESCE(t_product.expiry_warning_days, t_brand.expiry_warning_days,
-                    t_company.expiry_warning_days) as warning_days,
-                COALESCE(SUM(inventory_balances.quantity), 0) as quantity')
-            ->groupBy('inventory_lots.id', 'inventory_lots.company_id', 'inventory_lots.name',
-                'inventory_lots.expiration_date', 'inventory_lots.product_id', 'products.name',
-                't_product.expiry_warning_days', 't_brand.expiry_warning_days', 't_company.expiry_warning_days')
-            ->havingRaw('COALESCE(SUM(inventory_balances.quantity), 0) > 0')
+                t_rule.expiry_warning_days as warning_days,
+                COALESCE(lot_stock.quantity, 0) as quantity')
             ->orderBy('inventory_lots.expiration_date')
             ->limit($limit)
             ->get();
@@ -555,6 +561,60 @@ class InventoryMetrics
             substr($value, 0, 10),
             config('premier.business_timezone', 'Asia/Kuwait'),
         )->startOfDay();
+    }
+
+    /**
+     * The one expiry rule that applies to a lot, as a correlated LATERAL.
+     *
+     * Correlates with `inventory_lots` and `products` in the outer query, so it can only be used
+     * where both are in scope. Returns at most one row, which is the whole point: resolving the
+     * rule in a join is what multiplied the lot's quantity by the number of rules that matched it.
+     *
+     * The three arms are the three widths a rule can be written at for a lot — its product, its
+     * brand, the company — and each is matched on its own subject AND on its own company. The
+     * company arm requires a named company, as the low-stock query's company level does: a row
+     * naming no company, no product and no brand says nothing about anybody and is not a blanket
+     * rule. `priority` then `id` break a tie, which is `PolicyReader`'s rule as well, so the two
+     * readers of this table cannot answer differently.
+     */
+    private function expiryWindowRule(): \Illuminate\Database\Query\Builder
+    {
+        return DB::table('inventory_thresholds as t')
+            ->select('t.expiry_warning_days')
+            ->where('t.is_active', true)
+            ->whereNull('t.warehouse_id')
+            ->whereNull('t.supplier_id')
+            ->whereRaw('(t.company_id is null or t.company_id = inventory_lots.company_id)')
+            ->whereRaw('(
+                (t.product_id is not null and t.product_id = inventory_lots.product_id)
+                or (t.product_id is null and t.product_brand_id is not null
+                    and t.product_brand_id = products.product_brand_id)
+                or (t.product_id is null and t.product_brand_id is null
+                    and t.company_id = inventory_lots.company_id)
+            )')
+            ->orderByRaw('case when t.product_id is not null then 0
+                when t.product_brand_id is not null then 1 else 2 end')
+            ->orderByRaw('case when t.company_id is not null then 0 else 1 end')
+            ->orderBy('t.priority')
+            ->orderByDesc('t.id')
+            ->limit(1);
+    }
+
+    /**
+     * Physical stock per lot, summed before anything joins it.
+     *
+     * Read through the model rather than as a raw join, so `PresentInOdooScope` applies: a quant
+     * Odoo no longer has is not stock about to expire. The lot's own company scopes the rows —
+     * a quant belongs to the lot it is a quant of.
+     */
+    private function physicalStockByLot(): Builder
+    {
+        return InventoryBalance::query()
+            ->withoutGlobalScope(CompanyScope::class)
+            ->physical()
+            ->whereNotNull('inventory_balances.inventory_lot_id')
+            ->selectRaw('inventory_balances.inventory_lot_id, SUM(inventory_balances.quantity) as quantity')
+            ->groupBy('inventory_balances.inventory_lot_id');
     }
 
     /**

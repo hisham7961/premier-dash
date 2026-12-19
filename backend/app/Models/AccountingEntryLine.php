@@ -120,20 +120,37 @@ class AccountingEntryLine extends Model
     }
 
     /**
-     * Money that came from outside, rather than money moved between our own accounts.
+     * Money a customer paid us, rather than any other money arriving in a bank account.
      *
-     * A customer receipt posts a liquidity debit against a receivable credit. An internal
-     * transfer — bank to cash, cash to bank — posts a liquidity debit against a liquidity
-     * credit and nothing else: no counterparty, no income, no expense. Summing every
-     * liquidity debit therefore counts a transfer as a collection, and the money is counted
-     * again when it is moved back. The demo generator's own comment calls this "the classic
-     * double-count trap", and the application fell into it.
+     * A customer receipt posts a liquidity debit against a receivable credit: what the customer
+     * owed goes down by what arrived. That counterpart is the ledger's equivalent of the payment
+     * register's `partner_type = customer`, and it is what this scope tests.
      *
-     * The test is structural rather than a flag, because a transfer need not be an
-     * `account.payment` at all: a bookkeeper can post one straight into a bank journal. A
-     * move every one of whose lines sits in a liquidity account has moved nothing in or out.
+     * It replaces `fromOutside()`, which asked the opposite question — "is there a counterpart
+     * that is NOT liquidity?" — and so stood for "not a transfer between our own accounts"
+     * instead of "from a customer". That excluded the bank-to-cash transfer it was written for,
+     * which the demo generator's own comment calls "the classic double-count trap", and admitted
+     * everything else: a drawdown on the overdraft facility (liquidity debit against
+     * `liability_non_current`), a shareholder's capital injection (against `equity`) and the
+     * bank leg of a receipt routed through an outstanding-receipts account (against
+     * `asset_current`) each read as cash collected from customers. Asking for the receivable
+     * directly excludes all four shapes, including the two transfer shapes, so nothing the old
+     * scope caught is let through.
+     *
+     * The test stays structural rather than reading a flag, because a receipt need not be an
+     * `account.payment` at all: a bookkeeper can post one straight into a bank journal, and the
+     * reason this figure is read from the ledger instead of from `payments` is to count it.
+     *
+     * Known limit, in the open: the counterpart is matched over the whole move, so a single move
+     * that batched a customer receipt together with a financing inflow would count both of its
+     * liquidity debits. Odoo posts one move per payment and one per bank-statement line, so that
+     * shape is not one the mirror produces; a fixture can build it.
+     *
+     * The subquery names its own `removed_at` predicate because raw SQL does not carry
+     * `PresentInOdooScope`: a receivable line Odoo no longer has must not qualify an inflow as
+     * collected, for the same reason it no longer counts as a receivable.
      */
-    public function scopeFromOutside(Builder $query): Builder
+    public function scopeFromCustomer(Builder $query): Builder
     {
         return $query->whereExists(function ($sub): void {
             $sub->selectRaw('1')
@@ -141,7 +158,8 @@ class AccountingEntryLine extends Model
                 ->whereColumn('counterpart.move_odoo_id', 'accounting_entry_lines.move_odoo_id')
                 ->whereColumn('counterpart.odoo_connection_id', 'accounting_entry_lines.odoo_connection_id')
                 ->whereColumn('counterpart.company_id', 'accounting_entry_lines.company_id')
-                ->whereNotIn('counterpart.account_type', self::LIQUIDITY_TYPES);
+                ->where('counterpart.account_type', self::RECEIVABLE_TYPE)
+                ->whereNull('counterpart.removed_at');
         });
     }
 

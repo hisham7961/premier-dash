@@ -193,19 +193,27 @@ final class AnalyticsQuery implements JsonSerializable
                 throw new InvalidAnalyticsQuery('grain', "Unknown time grain '{$grain}'.");
             }
 
+            /*
+             * A ratio standing on a balance cannot be plotted either, and the component is what
+             * the reader has to be told about.
+             *
+             * This loop tested the metrics that were ASKED FOR, so a RATIO passed — correctly, on
+             * its own account: a rate per month is a meaningful thing to draw. What was not
+             * checked is what the rate is a rate OF. `QueryEngine` nulls the grain for a snapshot
+             * source, so the snapshot's row came back with no bucket, never merged with the
+             * bucketed rows, and `complete()` filled the gap with a hard money zero; `stock_cover_days`
+             * then published 0.00 days of cover in a month holding 200.000 of stock, and
+             * `inventory_turnover`, whose sides are reversed, reported "No activity in either
+             * period" in a month in which goods were sold.
+             *
+             * The components were already being walked eleven lines above, for permissions. The
+             * test is `FactSource::isSnapshot()` rather than the aggregation, which closes
+             * `subscribed_customers` as well — NON_ADDITIVE over the same snapshot source, and
+             * accepted on a time axis because only SEMI_ADDITIVE was refused.
+             */
             foreach ($definitions as $metric) {
-                if (! Aggregation::allowsTimeGrain($metric->aggregation)) {
-                    throw new InvalidAnalyticsQuery(
-                        'grain',
-                        "'{$metric->label}' is a balance, not a flow. It cannot be plotted over time, because the same stock would be counted again on every date.",
-                    );
-                }
-
-                if ($grain === Grain::HOUR && ! FactSource::supportsHour($metric->source)) {
-                    throw new InvalidAnalyticsQuery(
-                        'grain',
-                        "'{$metric->label}' is measured on a date that carries no time of day, so it cannot be grouped by hour.",
-                    );
+                if (($refusal = self::refusesTimeGrain($metric->id, $grain)) !== null) {
+                    throw new InvalidAnalyticsQuery('grain', $refusal);
                 }
             }
 
@@ -317,6 +325,44 @@ final class AnalyticsQuery implements JsonSerializable
         }
 
         return array_values(array_unique($ids));
+    }
+
+    /**
+     * Why this metric cannot be drawn over time, or null if it can.
+     *
+     * Public and by id because the dashboard builder asks the same question at save time and has
+     * been answering it differently: `DashboardLayout::validate()` checks that a metric exists and
+     * nothing more, so a line chart of a balance is accepted, stored, and then refused by the
+     * engine every time it is drawn. One rule, asked in both places, or the two drift — which is
+     * the shape of the defect this guard was written for.
+     */
+    public static function refusesTimeGrain(string $metricId, string $grain): ?string
+    {
+        if (! MetricRegistry::has($metricId)) {
+            return null;
+        }
+
+        $metric = MetricRegistry::get($metricId);
+
+        // Components before the metric itself, so the refusal names the figure that cannot be
+        // drawn rather than the rate standing on it. Told that "days of stock cover is a balance",
+        // a reader would conclude a rate cannot be plotted over time, which is false and is not
+        // the reason.
+        foreach ([...self::componentsOf($metric), $metric->id] as $partId) {
+            $part = MetricRegistry::get($partId);
+
+            if (! Aggregation::allowsTimeGrain($part->aggregation) || FactSource::isSnapshot($part->source)) {
+                return "'{$part->label}' is a balance, not a flow. It cannot be plotted over time, "
+                    .'because the same stock would be counted again on every date.';
+            }
+
+            if ($grain === Grain::HOUR && ! FactSource::supportsHour($part->source)) {
+                return "'{$part->label}' is measured on a date that carries no time of day, so it "
+                    .'cannot be grouped by hour.';
+            }
+        }
+
+        return null;
     }
 
     /** @return list<string> */
