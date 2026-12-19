@@ -214,7 +214,7 @@ onMounted(() => {
                 <template #cell-reserved="{ row }">{{ formatNumber(row.reserved, { locale, decimals: 2 }) }}</template>
                 <template #cell-available="{ row }">{{ formatNumber(row.available, { locale, decimals: 2 }) }}</template>
                 <template #cell-value="{ row }">
-                    <MoneyText :value="row.value" :currency="row.value_currency" :decimals="3" :show-currency="!pageCurrency" />
+                    <MoneyText :value="row.value" :currency="row.value_currency" :decimals="moneyDecimals(row.value_currency_decimals)" :show-currency="!pageCurrency" />
                 </template>
                 <template #cell-expiry_date="{ row }">{{ formatDate(row.expiry_date, locale) }}</template>
                 <template #cell-days_remaining="{ row }">

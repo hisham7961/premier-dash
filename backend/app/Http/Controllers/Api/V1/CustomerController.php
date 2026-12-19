@@ -86,6 +86,9 @@ final class CustomerController extends Controller
                 // owner to wonder why the list is not in the order they clicked for.
                 'ranking' => $result['ranking'] ?? null,
                 'currency' => $context->reportingCurrency,
+                // The reporting currency's own precision, beside the code. A record row carries its
+                // document currency's; this is for the figures stated in the reporting currency.
+                'currency_decimals' => CurrencyPrecision::for($context->reportingCurrency),
                 'range' => $context->range,
                 'company_scope' => $context->companyIds,
                 // Said plainly, because an owner who opens "Customers" and sees 40 names when
@@ -201,6 +204,9 @@ final class CustomerController extends Controller
             ],
             'meta' => [
                 'currency' => $context->reportingCurrency,
+                // The reporting currency's own precision, beside the code. A record row carries its
+                // document currency's; this is for the figures stated in the reporting currency.
+                'currency_decimals' => CurrencyPrecision::for($context->reportingCurrency),
                 'range' => $context->range,
                 'company_scope' => $context->companyIds,
             ],

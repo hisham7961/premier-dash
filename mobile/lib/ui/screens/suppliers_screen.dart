@@ -14,6 +14,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/money.dart';
 import '../../core/formats.dart';
 import '../../l10n/strings.dart';
 import '../../models/metric.dart';
@@ -530,7 +531,7 @@ class _Documents extends StatelessWidget {
                               MoneyText(
                                 trailingAmount(row),
                                 currency: currency(row),
-                                decimals: 3,
+                                decimals: moneyDecimals([row['currency_decimals']]),
                                 style: Theme.of(context).textTheme.bodyMedium,
                               ),
                             ],

@@ -18,6 +18,7 @@ import MoneyText from '../components/MoneyText.vue';
 import StateBlock from '../components/StateBlock.vue';
 import DataTable from '../components/DataTable.vue';
 import AlertBanner from '../components/AlertBanner.vue';
+import { moneyDecimals } from '../lib/money.js';
 import { records } from '../api/endpoints.js';
 import { useResource } from '../composables/useResource.js';
 import { useI18n } from '../i18n/index.js';
@@ -28,6 +29,18 @@ const { t, locale } = useI18n();
 
 const { data, state, load, blocked } = useResource(() => records.payment(route.params.id));
 const payment = computed(() => data.value?.data ?? null);
+
+/*
+ * How many decimals this document's currency has, as the server states it. Every money figure
+ * on this page used to pass a hard-coded three, which is right for the dinar and wrong for a
+ * dirham, a euro or a dollar document — the amount printed a fils the currency has not got,
+ * with nothing on screen saying the place was invented.
+ */
+const places = computed(() => moneyDecimals(payment.value?.currency_decimals));
+
+// The company-currency figure beside it is in a DIFFERENT currency, so it has its own answer:
+// a dinar-booked company reading a dirham document needs both on one screen.
+const companyPlaces = computed(() => moneyDecimals(payment.value?.company_currency_decimals));
 
 // V3 §21–§25's source company and source connection, as a quiet line in the facts block.
 // The rationale, and why the two names are compared on the server, is on OrderDetailPage.
@@ -121,7 +134,7 @@ onMounted(load);
                     <div>
                         <dt>{{ t('payments.amount') }}</dt>
                         <dd class="facts__strong">
-                            <MoneyText :value="payment.amount" :currency="payment.currency" :decimals="3" />
+                            <MoneyText :value="payment.amount" :currency="payment.currency" :decimals="places" />
                         </dd>
                     </div>
                     <div><dt>{{ t('payments.journal') }}</dt><dd>{{ payment.journal_type ? t(`payments.journals.${payment.journal_type}`, {}, payment.journal_type) : '—' }}</dd></div>
@@ -160,7 +173,7 @@ onMounted(load);
                     <template #cell-invoice_date="{ row }">{{ formatDate(row.invoice_date, locale) }}</template>
                     <template #cell-due_date="{ row }">{{ formatDate(row.due_date, locale) }}</template>
                     <template #cell-allocated_company="{ row }">
-                        <MoneyText :value="row.allocated_company" :currency="row.company_currency" :decimals="3" />
+                        <MoneyText :value="row.allocated_company" :currency="row.company_currency" :decimals="moneyDecimals(row.company_currency_decimals, companyPlaces)" />
                     </template>
                 </DataTable>
                 <StateBlock

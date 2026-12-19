@@ -15,6 +15,7 @@ use App\Domain\Analytics\Kpi\TargetMetrics;
 use App\Domain\Analytics\Support\Freshness;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Intelligence\MetricRegistry;
+use App\Domain\Money\CurrencyPrecision;
 use App\Domain\Odoo\Contracts\OdooProvider;
 use App\Models\OdooConnection;
 use Illuminate\Contracts\Cache\LockProvider;
@@ -272,6 +273,9 @@ class KpiService
             'range' => $context->range,
             'companies' => $context->companyIds,
             'reporting_currency' => $context->reportingCurrency,
+            // Its precision beside it, so a client charting figures stated in this currency
+            // stops assuming the home currency's three places.
+            'reporting_currency_decimals' => CurrencyPrecision::for($context->reportingCurrency),
             'tax_basis' => $context->includeTax ? 'including_tax' : 'excluding_tax',
             /*
              * Several companies in one reading is management aggregation, not consolidation:

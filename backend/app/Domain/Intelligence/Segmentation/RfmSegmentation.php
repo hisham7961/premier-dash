@@ -13,6 +13,7 @@ use App\Domain\Analytics\Kpi\PartnerIdentity;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
+use App\Domain\Money\CurrencyPrecision;
 use App\Models\SalesOrder;
 use App\Models\Scopes\CompanyScope;
 use Brick\Math\BigDecimal;
@@ -149,6 +150,7 @@ final class RfmSegmentation
                 'excluded_no_convertible_revenue' => $unscorable,
                 'excluded_no_contact_record' => $unnamed,
                 'currency' => $settings->currency,
+                'currency_decimals' => CurrencyPrecision::for($settings->currency),
             ],
         ];
     }
@@ -236,12 +238,14 @@ final class RfmSegmentation
                 'orders' => $row['orders'],
                 'revenue' => $revenue,
                 'currency' => $settings->currency,
+                'currency_decimals' => CurrencyPrecision::for($settings->currency),
                 'recency_band' => $settings->recencyBand($recency),
                 'frequency_band' => $settings->frequencyBand($frequency),
                 'monetary_band' => $settings->monetaryBand($monetary),
             ],
             'revenue' => $revenue,
             'currency' => $settings->currency,
+            'currency_decimals' => CurrencyPrecision::for($settings->currency),
             'orders' => $row['orders'],
             'days_since_order' => $daysSince,
         ];
@@ -393,6 +397,7 @@ final class RfmSegmentation
                 'excluded_no_convertible_revenue' => 0,
                 'excluded_no_contact_record' => 0,
                 'currency' => $settings->currency,
+                'currency_decimals' => CurrencyPrecision::for($settings->currency),
             ],
         ];
     }

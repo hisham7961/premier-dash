@@ -20,6 +20,7 @@ import StateBlock from './StateBlock.vue';
 import MoneyText from './MoneyText.vue';
 import { useTerminologyStore } from '../stores/terminology.js';
 import { useI18n } from '../i18n/index.js';
+import { moneyDecimals } from '../lib/money.js';
 import { formatDate, formatNumber } from '../lib/format.js';
 
 const props = defineProps({
@@ -48,6 +49,13 @@ const segments = computed(() => props.data?.segments ?? []);
 const rules = computed(() => props.data?.rules ?? []);
 const coverage = computed(() => props.data?.coverage ?? null);
 const currency = computed(() => props.meta?.currency ?? coverage.value?.currency ?? null);
+
+/*
+ * Segment revenue is folded into the currency the thresholds are declared in, so one precision
+ * answers for the whole panel rather than one per row. Hard-coded three before, which is the
+ * dinar's and not a dirham's.
+ */
+const places = computed(() => moneyDecimals(props.meta?.currency_decimals, coverage.value?.currency_decimals));
 const thresholds = computed(() => props.meta?.thresholds ?? null);
 
 /* The bar is scaled against the biggest segment, not the total: one dominant segment would
@@ -196,7 +204,7 @@ function bandFor(cuts, score, descending) {
                                 class="bar__money"
                                 :value="row.revenue"
                                 :currency="currency"
-                                :decimals="3"
+                                :decimals="places"
                                 :show-currency="false"
                             />
                         </button>
@@ -289,7 +297,7 @@ function bandFor(cuts, score, descending) {
                     {{ formatNumber(row.orders, { locale, decimals: 0 }) }}
                 </template>
                 <template #cell-revenue="{ row }">
-                    <MoneyText :value="row.revenue" :currency="row.currency" :decimals="3" :show-currency="false" />
+                    <MoneyText :value="row.revenue" :currency="row.currency" :decimals="moneyDecimals(row.currency_decimals, places)" :show-currency="false" />
                 </template>
                 <template #cell-scores="{ row }">
                     <span class="scores">

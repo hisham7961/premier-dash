@@ -298,6 +298,7 @@ class _Body extends StatelessWidget {
                       },
                   ],
                   currency: plan.currency,
+                  decimals: plan.currencyDecimals,
                   grain: plan.grain,
                 ),
               ],

@@ -267,6 +267,12 @@ final class InvoiceController extends Controller
             'amount_total' => (string) $invoice->amount_total,
             'amount_outstanding' => (string) $invoice->amount_residual,
             'company_currency' => $invoice->company_currency_code,
+            // A different currency from the document's, so it needs its own precision: a
+            // dinar-booked company reading an AED invoice has two answers on one payload.
+            'company_currency_decimals' => CurrencyPrecision::for(
+                (string) $invoice->company_currency_code,
+                (int) $invoice->odoo_connection_id,
+            ),
             // The signed amounts are Odoo's own, already converted into the company's currency
             // — a 4,748 OMR invoice carries a signed total of 45,310 AED. The key says so,
             // because `amount_total_signed` sitting next to `amount_total` reads as the same

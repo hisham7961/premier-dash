@@ -184,7 +184,7 @@ onMounted(load);
                     </span>
                 </template>
                 <template #cell-target_amount="{ row }">
-                    <MoneyText :value="row.target_amount" :currency="row.currency_code" :decimals="3" />
+                    <MoneyText :value="row.target_amount" :currency="row.currency_code" :decimals="moneyDecimals(row.currency_decimals)" />
                 </template>
                 <template #cell-actions="{ row }">
                     <span v-if="canManage" class="actions">

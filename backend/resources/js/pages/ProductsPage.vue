@@ -15,6 +15,7 @@ import DataTable from '../components/DataTable.vue';
 import TablePager from '../components/TablePager.vue';
 import StatusChip from '../components/StatusChip.vue';
 import MoneyText from '../components/MoneyText.vue';
+import { moneyDecimals } from '../lib/money.js';
 import { records } from '../api/endpoints.js';
 import { useResource } from '../composables/useResource.js';
 import { useListQuery } from '../composables/useListQuery.js';
@@ -117,11 +118,17 @@ onMounted(load);
             >
                 <template #cell-brand="{ row }"><bdi>{{ row.brand?.name ?? '—' }}</bdi></template>
                 <template #cell-price="{ row }">
-                    <MoneyText :value="row.list_price" :currency="row.currency" :decimals="3" :show-currency="!pageCurrency" />
+                    <MoneyText :value="row.list_price" :currency="row.currency" :decimals="moneyDecimals(row.currency_decimals)" :show-currency="!pageCurrency" />
                 </template>
                 <template #cell-cost="{ row }">
                     <span v-if="!hasCost(row)" class="no-cost" :title="t('products.costNotRecorded')">—</span>
-                    <MoneyText v-else :value="row.cost" :currency="row.currency" :decimals="3" :show-currency="!pageCurrency" />
+                    <MoneyText
+                        v-else
+                        :value="row.cost"
+                        :currency="row.cost_currency ?? row.currency"
+                        :decimals="moneyDecimals(row.cost_currency_decimals, row.currency_decimals)"
+                        :show-currency="!pageCurrency || row.cost_currency !== row.currency"
+                    />
                 </template>
                 <template #cell-active="{ row }">
                     <StatusChip :tone="row.active ? 'positive' : 'neutral'" :label="row.active ? t('app.yes') : t('app.no')" />

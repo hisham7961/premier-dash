@@ -133,7 +133,7 @@ onMounted(load);
                     />
                 </template>
                 <template #cell-amount="{ row }">
-                    <MoneyText :value="row.amount_total" :currency="row.currency" :decimals="3" />
+                    <MoneyText :value="row.amount_total" :currency="row.currency" :decimals="moneyDecimals(row.currency_decimals)" />
                 </template>
             </DataTable>
 

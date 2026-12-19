@@ -262,6 +262,12 @@ final class PaymentController extends Controller
             // company-currency field for account.payment has not been verified against
             // Odoo 19. Publishing an empty string there would read as zero.
             'company_currency' => $payment->company_currency_code,
+            // A different currency from the document's, so it needs its own precision: a
+            // dinar-booked company reading an AED invoice has two answers on one payload.
+            'company_currency_decimals' => CurrencyPrecision::for(
+                (string) $payment->company_currency_code,
+                (int) $payment->odoo_connection_id,
+            ),
             'journal_type' => $payment->journal_type,
             'memo' => $payment->memo,
             'synced_at' => $payment->synced_at?->toIso8601String(),

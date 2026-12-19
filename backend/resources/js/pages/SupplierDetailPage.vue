@@ -25,6 +25,7 @@ import SegmentedTabs from '../components/SegmentedTabs.vue';
 import DataTable from '../components/DataTable.vue';
 import StatusChip from '../components/StatusChip.vue';
 import MoneyText from '../components/MoneyText.vue';
+import { moneyDecimals } from '../lib/money.js';
 import { records } from '../api/endpoints.js';
 import { useResource } from '../composables/useResource.js';
 import { useFilterStore } from '../stores/filters.js';
@@ -264,7 +265,7 @@ watch(() => route.params.id, () => load());
                         />
                     </template>
                     <template #cell-amount_total="{ row }">
-                        <MoneyText :value="row.amount_total" :currency="row.currency" :decimals="3" />
+                        <MoneyText :value="row.amount_total" :currency="row.currency" :decimals="moneyDecimals(row.currency_decimals)" />
                     </template>
                 </DataTable>
 
@@ -283,10 +284,10 @@ watch(() => route.params.id, () => load());
                         />
                     </template>
                     <template #cell-amount_total="{ row }">
-                        <MoneyText :value="row.amount_total" :currency="row.currency" :decimals="3" />
+                        <MoneyText :value="row.amount_total" :currency="row.currency" :decimals="moneyDecimals(row.currency_decimals)" />
                     </template>
                     <template #cell-amount_residual="{ row }">
-                        <MoneyText :value="row.amount_residual" :currency="row.currency" :decimals="3" />
+                        <MoneyText :value="row.amount_residual" :currency="row.currency" :decimals="moneyDecimals(row.currency_decimals)" />
                     </template>
                 </DataTable>
 
@@ -298,7 +299,7 @@ watch(() => route.params.id, () => load());
                 >
                     <template #cell-date="{ row }">{{ formatDate(row.date, locale) }}</template>
                     <template #cell-amount="{ row }">
-                        <MoneyText :value="row.amount" :currency="row.currency" :decimals="3" />
+                        <MoneyText :value="row.amount" :currency="row.currency" :decimals="moneyDecimals(row.currency_decimals)" />
                     </template>
                 </DataTable>
             </UiCard>

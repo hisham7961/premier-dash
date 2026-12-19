@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Api\V1;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\BusinessTime;
+use App\Domain\Money\CurrencyPrecision;
 use App\Http\Controllers\Controller;
 use App\Http\Support\ListQuery;
 use App\Models\InventoryBalance;
@@ -109,6 +110,11 @@ final class InventoryController extends Controller
                 if ($canSeeValue) {
                     $payload['value'] = $row->value === null ? null : (string) $row->value;
                     $payload['value_currency'] = $row->currency_code;
+                    // How many places that currency has, so the client stops printing three.
+                    $payload['value_currency_decimals'] = CurrencyPrecision::for(
+                        (string) $row->currency_code,
+                        (int) $row->odoo_connection_id,
+                    );
                 }
 
                 return $payload;

@@ -390,11 +390,22 @@ class _Banner extends StatelessWidget {
 /// The trend, as a line. The points are the API's own buckets; nothing is interpolated and
 /// nothing is smoothed into a shape the data does not have.
 class TrendChart extends StatelessWidget {
-  const TrendChart({super.key, required this.points, this.currency, this.partialFrom, this.grain});
+  const TrendChart({
+    super.key,
+    required this.points,
+    this.currency,
+    this.decimals,
+    this.partialFrom,
+    this.grain,
+  });
 
   /// Each entry is `{ bucket, value, count, state }` straight from the API.
   final List<Map<String, dynamic>> points;
   final String? currency;
+
+  /// How many decimals that currency has, as the server states it. The tooltip prints the
+  /// figure to this many places; three was assumed before, which is the dinar's.
+  final int? decimals;
 
   /// What a bucket is: an hour, a day, a week, a month. A monthly bucket is labelled as a
   /// month, because "1 Dec" twice over on a thirteen-month axis names two different years.
@@ -510,7 +521,7 @@ class TrendChart extends StatelessWidget {
                 getTooltipItems: (touched) => [
                   for (final spot in touched)
                     LineTooltipItem(
-                      '${figureRun(const MoneyFormat().format(Decimal.tryParse(points[spot.x.round()]['value']) ?? Decimal.zero, decimals: 3), currency: currency)}'
+                      '${figureRun(const MoneyFormat().format(Decimal.tryParse(points[spot.x.round()]['value']) ?? Decimal.zero, decimals: moneyDecimals([decimals])), currency: currency)}'
                       '\n${formats.date('${points[spot.x.round()]['bucket']}'.replaceAll(' ', 'T'))}',
                       TextStyle(
                         color: colors.chartTooltipText,

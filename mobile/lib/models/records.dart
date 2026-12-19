@@ -71,6 +71,7 @@ class OrderRow {
     this.amountTotal,
     this.amountUntaxed,
     this.currency,
+    this.currencyDecimals,
     this.companyId,
     this.companyName,
     this.lineCount,
@@ -84,6 +85,10 @@ class OrderRow {
   final String? amountTotal;
   final String? amountUntaxed;
   final String? currency;
+
+  /// How many decimals that currency has, as the server states it. Hard-coded three
+  /// before, which is the dinar's and not a dirham's.
+  final int? currencyDecimals;
   final int? companyId;
   final String? companyName;
   final int? lineCount;
@@ -97,6 +102,7 @@ class OrderRow {
     amountTotal: map['amount_total']?.toString(),
     amountUntaxed: map['amount_untaxed']?.toString(),
     currency: map['currency'] as String?,
+    currencyDecimals: map['currency_decimals'] as int?,
     companyId: map['company_id'] as int?,
     companyName: map['salesperson'] as String?,
     lineCount: map['item_count'] as int?,
@@ -115,6 +121,7 @@ class InvoiceRow {
     this.amountTotal,
     this.amountResidual,
     this.currency,
+    this.currencyDecimals,
     this.companyName,
     this.daysOverdue,
     this.isCreditNote = false,
@@ -130,6 +137,10 @@ class InvoiceRow {
   final String? amountTotal;
   final String? amountResidual;
   final String? currency;
+
+  /// How many decimals that currency has, as the server states it. Hard-coded three
+  /// before, which is the dinar's and not a dirham's.
+  final int? currencyDecimals;
   final String? companyName;
   final int? daysOverdue;
 
@@ -155,6 +166,7 @@ class InvoiceRow {
     amountTotal: map['amount_total']?.toString(),
     amountResidual: map['amount_outstanding']?.toString(),
     currency: map['currency'] as String?,
+    currencyDecimals: map['currency_decimals'] as int?,
     companyName: map['reference'] as String?,
     daysOverdue: map['days_overdue'] as int?,
     isCreditNote: map['is_credit_note'] == true,
@@ -172,6 +184,7 @@ class ProductRow {
     this.uom,
     this.listPrice,
     this.currency,
+    this.currencyDecimals,
     this.stockState,
     this.lowStockThreshold,
   });
@@ -185,6 +198,10 @@ class ProductRow {
   final String? uom;
   final String? listPrice;
   final String? currency;
+
+  /// How many decimals that currency has, as the server states it. Hard-coded three
+  /// before, which is the dinar's and not a dirham's.
+  final int? currencyDecimals;
 
   /// 'healthy' | 'low' | 'out' | 'not_configured' — the last one means no threshold was
   /// ever set for this product, which is not the same as healthy and must not read as it.
@@ -201,6 +218,7 @@ class ProductRow {
     uom: map['unit'] as String?,
     listPrice: map['list_price']?.toString(),
     currency: map['currency'] as String?,
+    currencyDecimals: map['currency_decimals'] as int?,
     stockState: map['stock_state'] as String?,
     lowStockThreshold: map['low_stock_threshold']?.toString(),
   );
@@ -222,6 +240,7 @@ class PaymentRow {
     this.date,
     this.amount,
     this.currency,
+    this.currencyDecimals,
     this.isReconciled = false,
   });
 
@@ -246,6 +265,10 @@ class PaymentRow {
   final String? date;
   final String? amount;
   final String? currency;
+
+  /// How many decimals that currency has, as the server states it. Hard-coded three
+  /// before, which is the dinar's and not a dirham's.
+  final int? currencyDecimals;
   final bool isReconciled;
 
   bool get isInbound => paymentType == 'inbound';
@@ -262,6 +285,7 @@ class PaymentRow {
     date: map['date'] as String?,
     amount: map['amount']?.toString(),
     currency: map['currency'] as String?,
+    currencyDecimals: map['currency_decimals'] as int?,
     isReconciled: map['is_reconciled'] == true,
   );
 }
@@ -326,6 +350,7 @@ class StockRow {
     this.available,
     this.value,
     this.valueCurrency,
+    this.valueCurrencyDecimals,
     this.companyId,
   });
 
@@ -342,6 +367,10 @@ class StockRow {
   /// not "worth nothing", and the screen must say so in words rather than print a zero.
   final String? value;
   final String? valueCurrency;
+
+  /// How many decimals that currency has, as the server states it. Hard-coded three
+  /// before, which is the dinar's and not a dirham's.
+  final int? valueCurrencyDecimals;
   final int? companyId;
 
   factory StockRow.from(Map<String, dynamic> map) {
@@ -358,6 +387,7 @@ class StockRow {
       available: map['available']?.toString(),
       value: map['value']?.toString(),
       valueCurrency: map['value_currency'] as String?,
+      valueCurrencyDecimals: map['value_currency_decimals'] as int?,
       companyId: map['company_id'] as int?,
     );
   }
@@ -518,6 +548,7 @@ class PurchaseOrderRow {
     this.amountTotal,
     this.amountUntaxed,
     this.currency,
+    this.currencyDecimals,
     this.companyId,
     this.receiptStatus,
     this.invoiceStatus,
@@ -533,6 +564,10 @@ class PurchaseOrderRow {
   final String? amountTotal;
   final String? amountUntaxed;
   final String? currency;
+
+  /// How many decimals that currency has, as the server states it. Hard-coded three
+  /// before, which is the dinar's and not a dirham's.
+  final int? currencyDecimals;
   final int? companyId;
   final String? receiptStatus;
   final String? invoiceStatus;
@@ -548,6 +583,7 @@ class PurchaseOrderRow {
     amountTotal: map['amount_total']?.toString(),
     amountUntaxed: map['amount_untaxed']?.toString(),
     currency: map['currency'] as String?,
+    currencyDecimals: map['currency_decimals'] as int?,
     companyId: map['company_id'] as int?,
     receiptStatus: map['receipt_status'] as String?,
     invoiceStatus: map['invoice_status'] as String?,

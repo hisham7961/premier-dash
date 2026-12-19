@@ -112,6 +112,36 @@ export function decimalsOf(amount, fallback = 2) {
     return places > 0 ? places : fallback;
 }
 
+/**
+ * How many decimals to print, taking the server's answer over anybody's assumption.
+ *
+ * Record rows used to arrive with a currency code and no precision, so all 45 money call sites
+ * in this client hard-coded three — right for the dinar, and wrong for every other currency
+ * this business trades in. A dirham total printed 1,234.500 where the books say 1,234.50, and
+ * nothing on the screen said the third place was invented.
+ *
+ * The server now publishes the precision beside the code on every record row and in the meta of
+ * every figure stated in the reporting currency, so a call site hands those candidates here in
+ * the order it trusts them. `decimalsOf()` is deliberately NOT the fallback: amounts arrive at
+ * the column's stored scale of six, so reading the places off the figure prints six of them.
+ *
+ * @param {...(number|null|undefined)} candidates
+ */
+export function moneyDecimals(...candidates) {
+    for (const candidate of candidates) {
+        if (Number.isInteger(candidate) && candidate >= 0 && candidate <= 6) return candidate;
+    }
+
+    /*
+     * The platform's home currency, which is what every call site assumed before the server
+     * answered. It is reached only where a payload predates the precision keys — an older
+     * cached response, or a surface that is still to carry them — so it keeps the screen
+     * reading as it did rather than silently changing a figure, and
+     * `resources/js/lib/money.test.mjs` pins that it is three and why.
+     */
+    return 3;
+}
+
 export function formatDecimal(decimal, { decimals = 2, locale = 'en', compact = false, signed = false } = {}) {
     if (decimal === null || decimal === undefined || decimal === '') return '—';
 

@@ -11,6 +11,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/money.dart';
 import '../../core/formats.dart';
 import '../../l10n/strings.dart';
 import '../../models/segmentation.dart';
@@ -133,7 +134,11 @@ class SegmentCard extends StatelessWidget {
           _Fact(
             label: strings('segments.monetary'),
             // The one figure here with no column to name its currency, so it carries it.
-            money: MoneyText(evidence.revenue, currency: evidence.currency, decimals: 3),
+            money: MoneyText(
+              evidence.revenue,
+              currency: evidence.currency,
+              decimals: moneyDecimals([evidence.currencyDecimals]),
+            ),
             note:
                 '${strings('segments.score', {'score': '${customer.monetary}'})} · '
                 '${bandText(strings, formats, evidence.monetaryBand)}',
@@ -289,6 +294,9 @@ class SegmentBars extends StatelessWidget {
     final theme = Theme.of(context);
     final arabic = strings.isArabic;
     final currency = segmentation.coverage.currency;
+    // Segment revenue is folded into the currency the thresholds are declared in, so one
+    // precision answers for the whole panel. Three before, which is the dinar's.
+    final places = moneyDecimals([segmentation.coverage.currencyDecimals]);
 
     final widest = segmentation.segments.fold<int>(
       0,
@@ -353,7 +361,7 @@ class SegmentBars extends StatelessWidget {
                       MoneyText(
                         row.revenue,
                         currency: currency,
-                        decimals: 3,
+                        decimals: places,
                         compact: true,
                         style: theme.textTheme.bodySmall?.copyWith(color: colors.muted),
                       ),

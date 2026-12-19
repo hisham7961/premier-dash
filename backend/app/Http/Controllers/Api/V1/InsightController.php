@@ -13,6 +13,7 @@ use App\Domain\Intelligence\Insights\InsightEngine;
 use App\Domain\Intelligence\Insights\InsightPresenter;
 use App\Domain\Intelligence\Insights\SubjectNames;
 use App\Domain\Intelligence\Insights\Unavailable;
+use App\Domain\Money\CurrencyPrecision;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\InsightDecisionRequest;
 use App\Models\Currency;
@@ -185,6 +186,9 @@ class InsightController extends Controller
             'meta' => [
                 'companies' => $companies->ids(),
                 'currency' => $context->reportingCurrency,
+                // The reporting currency's own precision, beside the code. A record row carries its
+                // document currency's; this is for the figures stated in the reporting currency.
+                'currency_decimals' => CurrencyPrecision::for($context->reportingCurrency),
                 'range' => $range,
                 // Named so a screen can say "six checks ran, two could not".
                 'ran' => $found['ran'],

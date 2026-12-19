@@ -78,6 +78,7 @@ class AnalyticsMeta {
     this.end,
     this.days,
     this.reportingCurrency,
+    this.reportingCurrencyDecimals,
     this.taxBasis,
     this.companies = const [],
   });
@@ -88,6 +89,10 @@ class AnalyticsMeta {
   final String? end;
   final int? days;
   final String? reportingCurrency;
+
+  /// How many decimals the reporting currency has, as the server states it. Every chart
+  /// and figure stated in it used to assume the home currency's three.
+  final int? reportingCurrencyDecimals;
   final String? taxBasis;
   final List<int> companies;
 
@@ -104,6 +109,7 @@ class AnalyticsMeta {
       end: range['end'] as String?,
       days: range['days'] is int ? range['days'] as int : null,
       reportingCurrency: map['reporting_currency'] as String?,
+      reportingCurrencyDecimals: map['reporting_currency_decimals'] as int?,
       taxBasis: map['tax_basis'] as String?,
       companies: ((map['companies'] as List?) ?? const [])
           .map((c) => c is int ? c : int.tryParse('$c') ?? 0)

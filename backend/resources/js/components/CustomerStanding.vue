@@ -13,6 +13,7 @@
 import { computed } from 'vue';
 import UiCard from './UiCard.vue';
 import MoneyText from './MoneyText.vue';
+import { moneyDecimals } from '../lib/money.js';
 import { useI18n } from '../i18n/index.js';
 import { formatDate, formatNumber } from '../lib/format.js';
 
@@ -50,7 +51,12 @@ const facts = computed(() => {
             key: 'monetary',
             label: t('segments.monetary'),
             value: null,
-            money: { value: evidence.value.revenue, currency: evidence.value.currency },
+            money: {
+                value: evidence.value.revenue,
+                currency: evidence.value.currency,
+                // The evidence states the precision of the currency it folded into.
+                currency_decimals: evidence.value.currency_decimals,
+            },
             score: props.segment.scores.monetary,
             band: evidence.value.monetary_band,
         },
@@ -124,7 +130,7 @@ const unmeasured = computed(() => {
                                 v-if="fact.money"
                                 :value="fact.money.value"
                                 :currency="fact.money.currency"
-                                :decimals="3"
+                                :decimals="moneyDecimals(fact.money.currency_decimals)"
                             />
                             <span v-else>{{ fact.value }}</span>
                             <small>{{ t('segments.band', { score: fact.score }) }} · {{ bandText(fact.band) }}</small>

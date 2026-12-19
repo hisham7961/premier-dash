@@ -746,7 +746,12 @@ class _GrowthView extends StatelessWidget {
               // TrendChart leaves a null figure out of the line rather than plotting it at
               // nought, which is the whole reason an unconvertible point can be drawn at all.
               if (answer.points.length > 1)
-                TrendChart(points: points, currency: answer.currency, grain: answer.grain)
+                TrendChart(
+                  points: points,
+                  currency: answer.currency,
+                  decimals: answer.currencyDecimals,
+                  grain: answer.grain,
+                )
               else
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 18),

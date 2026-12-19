@@ -23,6 +23,7 @@ class Target {
     required this.periodEnd,
     required this.amount,
     required this.currency,
+    this.currencyDecimals,
     required this.scope,
     this.companyId,
     this.company,
@@ -40,6 +41,9 @@ class Target {
   /// Kept as the string the API sent. No target amount becomes a double anywhere.
   final String amount;
   final String currency;
+
+  /// How many decimals that currency has, as the server states it.
+  final int? currencyDecimals;
 
   /// `company`, `brand` or `salesperson` — the server decides which, from what is set.
   final String scope;
@@ -62,6 +66,7 @@ class Target {
     periodEnd: DateTime.tryParse('${map['period_end'] ?? ''}') ?? DateTime.utc(1970),
     amount: '${map['target_amount'] ?? '0'}',
     currency: '${map['currency_code'] ?? ''}',
+    currencyDecimals: map['currency_decimals'] as int?,
     scope: '${map['scope'] ?? 'company'}',
     companyId: map['company_id'] as int?,
     company: map['company'] as String?,

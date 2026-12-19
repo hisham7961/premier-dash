@@ -134,6 +134,7 @@ class CashStatement {
     this.buckets = const [],
     this.warnings = const [],
     this.currency,
+    this.currencyDecimals,
     this.synced,
     this.horizonPresets = const [],
     this.grains = const [],
@@ -184,6 +185,10 @@ class CashStatement {
   final List<PlanWarning> warnings;
 
   final String? currency;
+
+  /// How many decimals that currency has, as the server states it (`CashFlowController`'s
+  /// `currency_decimals`). The chart's tooltip assumed the home currency's three.
+  final int? currencyDecimals;
   final String? synced;
   final List<int> horizonPresets;
   final List<String> grains;
@@ -251,6 +256,7 @@ class CashStatement {
       buckets: listOf(data['buckets']).map((raw) => CashBucket.from(mapOf(raw))).toList(),
       warnings: listOf(data['warnings']).map((raw) => PlanWarning.from(mapOf(raw))).toList(),
       currency: meta['currency']?.toString(),
+      currencyDecimals: meta['currency_decimals'] as int?,
       synced: meta['synced']?.toString(),
       horizonPresets: listOf(meta['horizon_presets'])
           .map((raw) => (raw as num?)?.toInt() ?? 0)

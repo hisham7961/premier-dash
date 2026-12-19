@@ -29,6 +29,7 @@ import BarList from '../components/BarList.vue';
 import TrendChart from '../components/TrendChart.vue';
 import StateBlock from '../components/StateBlock.vue';
 import StatusChip from '../components/StatusChip.vue';
+import { moneyDecimals } from '../lib/money.js';
 import { records } from '../api/endpoints.js';
 import { useResource } from '../composables/useResource.js';
 import { useFilterStore } from '../stores/filters.js';
@@ -94,6 +95,17 @@ const performance = computed(() => product.value?.performance ?? null);
 const available = computed(() => performance.value?.state === 'ok');
 const period = computed(() => performance.value?.period ?? {});
 const currency = computed(() => data.value?.meta?.currency ?? product.value?.currency ?? null);
+
+/*
+ * The reporting currency's precision, for the figures on this page that are stated in it: the
+ * trend and the buyers list, both of which take one number for a whole series. The KPI tiles
+ * carry their own `decimals` per figure and are left to it — passing a number there overrode
+ * what the server said about each one.
+ */
+const reportingPlaces = computed(() => moneyDecimals(
+    data.value?.meta?.currency_decimals,
+    product.value?.currency_decimals,
+));
 
 /*
  * The detail endpoint returns a single on-hand figure as well as the warehouse split; the
@@ -306,7 +318,7 @@ watch(() => route.params.id, () => load());
                 <section class="lede">
                     <div class="lede__main">
                         <p class="t-label lede__caption">{{ label('revenue') }}</p>
-                        <p class="lede__figure"><MoneyText :metric="period.revenue" :decimals="3" /></p>
+                        <p class="lede__figure"><MoneyText :metric="period.revenue" /></p>
                         <p v-if="change('revenue')" class="lede__change">
                             <ChangeBadge
                                 :percent="change('revenue').percent"
@@ -361,7 +373,7 @@ watch(() => route.params.id, () => load());
                         <div v-for="item in earns" :key="item.id" class="strip__cell">
                             <p class="strip__label">{{ item.label }}</p>
                             <p class="strip__value">
-                                <MoneyText v-if="item.money" :metric="item.metric" :decimals="3" />
+                                <MoneyText v-if="item.money" :metric="item.metric" />
                                 <span v-else class="num">{{ item.reading?.text ?? '—' }}</span>
                             </p>
                             <ChangeBadge
@@ -388,7 +400,7 @@ watch(() => route.params.id, () => load());
                 <TrendChart
                     :points="trend"
                     :currency="currency"
-                    :decimals="3"
+                    :decimals="reportingPlaces"
                     :partial-from="partialFrom"
                     :grain="performance?.trend?.grain"
                     :label="label('revenue')"
@@ -406,7 +418,7 @@ watch(() => route.params.id, () => load());
                 <BarList
                     :rows="buyers"
                     :currency="currency"
-                    :decimals="3"
+                    :decimals="reportingPlaces"
                     count-key="count"
                     count-label="products.unitsSold"
                     :empty-text="t('products.noBuyers')"
@@ -463,11 +475,15 @@ watch(() => route.params.id, () => load());
                     <div><dt>{{ t('products.uom') }}</dt><dd>{{ product.unit ?? '—' }}</dd></div>
                     <div>
                         <dt>{{ t('products.price') }}</dt>
-                        <dd><MoneyText :value="product.list_price" :currency="product.currency" :decimals="3" /></dd>
+                        <dd><MoneyText :value="product.list_price" :currency="product.currency" :decimals="moneyDecimals(product.currency_decimals)" /></dd>
                     </div>
                     <div v-if="product.cost !== undefined">
                         <dt>{{ t('products.cost') }}</dt>
-                        <dd><MoneyText :value="product.cost" :currency="product.currency" :decimals="3" /></dd>
+                        <dd><MoneyText
+                            :value="product.cost"
+                            :currency="product.cost_currency ?? product.currency"
+                            :decimals="moneyDecimals(product.cost_currency_decimals, product.currency_decimals)"
+                        /></dd>
                     </div>
                     <div v-if="onHand !== null">
                         <dt>{{ t('products.onHand') }}</dt>

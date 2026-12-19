@@ -16,6 +16,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/money.dart';
 import '../../core/formats.dart';
 import '../../l10n/strings.dart';
 import '../../models/records.dart' hide Page;
@@ -194,7 +195,7 @@ class _PurchaseOrdersScreenState extends State<PurchaseOrdersScreen> {
                     start: MoneyText(
                       order.amountTotal,
                       currency: order.currency,
-                      decimals: 3,
+                      decimals: moneyDecimals([order.currencyDecimals]),
                       style: Theme.of(context).textTheme.bodyLarge
                           ?.copyWith(fontSize: 14, fontWeight: FontWeight.w700),
                     ),
@@ -339,16 +340,19 @@ class PurchaseOrderDetailScreen extends StatelessWidget {
                         label: strings('purchases.untaxed'),
                         value: data['amount_untaxed'],
                         currency: currency,
+                        decimals: data['currency_decimals'] as int?,
                       ),
                       _Amount(
                         label: strings('purchases.tax'),
                         value: data['amount_tax'],
                         currency: currency,
+                        decimals: data['currency_decimals'] as int?,
                       ),
                       _Amount(
                         label: strings('purchases.total'),
                         value: data['amount_total'],
                         currency: currency,
+                        decimals: data['currency_decimals'] as int?,
                         strong: true,
                       ),
                     ],
@@ -374,6 +378,7 @@ class PurchaseOrderDetailScreen extends StatelessWidget {
                         _Line(
                           line: line.cast<String, dynamic>(),
                           currency: currency,
+                          decimals: data['currency_decimals'] as int?,
                           pricingWithheld: pricingWithheld,
                         ),
                     ],
@@ -423,11 +428,20 @@ class _Fact extends StatelessWidget {
 }
 
 class _Amount extends StatelessWidget {
-  const _Amount({required this.label, required this.value, this.currency, this.strong = false});
+  const _Amount({
+    required this.label,
+    required this.value,
+    this.currency,
+    this.decimals,
+    this.strong = false,
+  });
 
   final String label;
   final Object? value;
   final String? currency;
+
+  /// How many decimals that currency has, as the server states it.
+  final int? decimals;
   final bool strong;
 
   @override
@@ -439,7 +453,7 @@ class _Amount extends StatelessWidget {
         MoneyText(
           value,
           currency: currency,
-          decimals: 3,
+          decimals: moneyDecimals([decimals]),
           style: Theme.of(context).textTheme.bodyLarge?.copyWith(
             fontSize: strong ? 15 : 13.5,
             fontWeight: strong ? FontWeight.w700 : FontWeight.w500,
@@ -454,11 +468,14 @@ class _Amount extends StatelessWidget {
 /// been billed. Quantities are always shown — they are not pricing — and the money beside
 /// them appears only for a role that may see supplier prices.
 class _Line extends StatelessWidget {
-  const _Line({required this.line, required this.pricingWithheld, this.currency});
+  const _Line({required this.line, required this.pricingWithheld, this.currency, this.decimals});
 
   final Map<String, dynamic> line;
   final bool pricingWithheld;
   final String? currency;
+
+  /// The document's precision, for a line that does not carry its own.
+  final int? decimals;
 
   @override
   Widget build(BuildContext context) {
@@ -500,7 +517,7 @@ class _Line extends StatelessWidget {
                 MoneyText(
                   line['subtotal'],
                   currency: currency,
-                  decimals: 3,
+                  decimals: moneyDecimals([line['currency_decimals'], decimals]),
                   style: Theme.of(context).textTheme.bodyLarge
                       ?.copyWith(fontSize: 13, fontWeight: FontWeight.w700),
                 ),
@@ -518,7 +535,7 @@ class _Line extends StatelessWidget {
                   ),
                   MoneyText(
                     line['unit_price'],
-                    decimals: 3,
+                    decimals: moneyDecimals([line['currency_decimals'], decimals]),
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11.5),
                   ),
                 ],

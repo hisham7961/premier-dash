@@ -287,6 +287,12 @@ final class OrderController extends Controller
             'amount_tax' => (string) $order->amount_tax,
             'amount_total' => (string) $order->amount_total,
             'company_currency' => $order->company_currency_code,
+            // A different currency from the document's, so it needs its own precision: a
+            // dinar-booked company reading an AED invoice has two answers on one payload.
+            'company_currency_decimals' => CurrencyPrecision::for(
+                (string) $order->company_currency_code,
+                (int) $order->odoo_connection_id,
+            ),
             'amount_total_company' => (string) $order->amount_total_company,
             'salesperson' => $order->salesperson_name,
             'customer_reference' => $order->client_order_ref,

@@ -200,6 +200,7 @@ class SubscriptionSeries {
     required this.available,
     required this.coverage,
     required this.currency,
+    this.currencyDecimals,
     this.grain = 'month',
     this.reason,
     this.points = const [],
@@ -211,6 +212,9 @@ class SubscriptionSeries {
   final bool available;
   final SubscriptionCoverage coverage;
   final String currency;
+
+  /// How many decimals that currency has, as the server states it.
+  final int? currencyDecimals;
   final String grain;
   final String? reason;
 
@@ -227,6 +231,7 @@ class SubscriptionSeries {
     available: map['available'] == true,
     coverage: SubscriptionCoverage.from(mapOf(map['coverage'])),
     currency: '${map['currency'] ?? ''}',
+    currencyDecimals: map['currency_decimals'] as int?,
     grain: '${map['grain'] ?? 'month'}',
     reason: map['reason']?.toString(),
     points: listOf(map['points']).map((raw) => SubscriptionObservation.from(mapOf(raw))).toList(),

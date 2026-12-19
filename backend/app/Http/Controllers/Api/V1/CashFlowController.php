@@ -14,6 +14,7 @@ use App\Domain\Intelligence\CashFlow\RecurringCostReader;
 use App\Domain\Intelligence\CashFlow\Scenario;
 use App\Domain\Intelligence\CashFlow\Stratum;
 use App\Domain\Intelligence\Receivables\PaymentBehaviour;
+use App\Domain\Money\CurrencyPrecision;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\AnalyticsRequest;
 use App\Http\Requests\CashFlowPlanDecisionRequest;
@@ -84,6 +85,9 @@ class CashFlowController extends Controller
             'meta' => [
                 'companies' => $context->companyIds,
                 'currency' => $context->reportingCurrency,
+                // The reporting currency's own precision, beside the code. A record row carries its
+                // document currency's; this is for the figures stated in the reporting currency.
+                'currency_decimals' => CurrencyPrecision::for($context->reportingCurrency),
                 'synced' => $this->syncedAt(),
                 'horizon_presets' => Horizon::PRESETS,
                 'max_days' => Horizon::MAX_DAYS,

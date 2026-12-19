@@ -13,6 +13,7 @@ use App\Domain\Intelligence\WhatIf\ScenarioComparison;
 use App\Domain\Intelligence\WhatIf\ScenarioDefinition;
 use App\Domain\Intelligence\WhatIf\ScenarioLibrary;
 use App\Domain\Intelligence\WhatIf\SimulationEngine;
+use App\Domain\Money\CurrencyPrecision;
 use App\Domain\Reporting\MissingPdfBrowser;
 use App\Domain\Reporting\ReportRunner;
 use App\Domain\Reporting\ReportWriter;
@@ -72,6 +73,9 @@ class WhatIfController extends Controller
             'meta' => array_merge($this->rules($request->user()), [
                 'companies' => $context->companyIds,
                 'currency' => $context->reportingCurrency,
+                // The reporting currency's own precision, beside the code. A record row carries its
+                // document currency's; this is for the figures stated in the reporting currency.
+                'currency_decimals' => CurrencyPrecision::for($context->reportingCurrency),
                 'range' => [
                     'start' => $context->range->start->toDateString(),
                     'end' => $context->range->end->toDateString(),
@@ -196,6 +200,9 @@ class WhatIfController extends Controller
                 'scenario' => $this->library->present($found->fresh(['user:id,name']) ?? $found, $request->user()),
                 'companies' => $context->companyIds,
                 'currency' => $context->reportingCurrency,
+                // The reporting currency's own precision, beside the code. A record row carries its
+                // document currency's; this is for the figures stated in the reporting currency.
+                'currency_decimals' => CurrencyPrecision::for($context->reportingCurrency),
                 'range' => [
                     'start' => $context->range->start->toDateString(),
                     'end' => $context->range->end->toDateString(),

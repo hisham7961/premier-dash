@@ -13,6 +13,7 @@ use App\Domain\Budgeting\BudgetMeasure;
 use App\Domain\Budgeting\BudgetPlanner;
 use App\Domain\Budgeting\BudgetProgress;
 use App\Domain\Budgeting\BudgetScope;
+use App\Domain\Money\CurrencyPrecision;
 use App\Domain\Reporting\BudgetView;
 use App\Domain\Reporting\MissingPdfBrowser;
 use App\Domain\Reporting\ReportRunner;
@@ -125,6 +126,9 @@ final class BudgetController extends Controller
                     'preset' => $context->range->preset,
                 ],
                 'currency' => $context->reportingCurrency,
+                // The reporting currency's own precision, beside the code. A record row carries its
+                // document currency's; this is for the figures stated in the reporting currency.
+                'currency_decimals' => CurrencyPrecision::for($context->reportingCurrency),
                 'companies' => $context->companyIds,
                 'budgets' => count($budgets),
                 'warnings' => $answer['warnings'],

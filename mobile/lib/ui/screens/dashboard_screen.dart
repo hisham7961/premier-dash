@@ -162,6 +162,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   .map((p) => p.cast<String, dynamic>())
                   .toList(),
               currency: meta.reportingCurrency,
+              decimals: meta.reportingCurrencyDecimals,
               grain: trend['granularity']?.toString(),
             ),
           ),

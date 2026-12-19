@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Api\V1\Admin;
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Analytics\KpiCacheVersion;
+use App\Domain\Money\CurrencyPrecision;
 use App\Http\Controllers\Controller;
 use App\Models\Currency;
 use App\Models\SalesTarget;
@@ -67,6 +68,10 @@ final class TargetController extends Controller
                 'period_end' => $target->period_end->toDateString(),
                 'target_amount' => (string) $target->target_amount,
                 'currency_code' => $target->currency_code,
+                // A target is typed by the owner in a currency of their choosing, so the row
+                // says how many places that currency has rather than leaving the client to
+                // assume the home currency's three.
+                'currency_decimals' => CurrencyPrecision::for((string) $target->currency_code),
                 'note' => $target->note,
                 'scope' => $this->describeScope($target),
             ])->all(),

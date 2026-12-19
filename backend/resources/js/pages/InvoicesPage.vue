@@ -152,10 +152,10 @@ onMounted(load);
                     />
                 </template>
                 <template #cell-amount="{ row }">
-                    <MoneyText :value="row.amount_total" :currency="row.currency" :decimals="3" />
+                    <MoneyText :value="row.amount_total" :currency="row.currency" :decimals="moneyDecimals(row.currency_decimals)" />
                 </template>
                 <template #cell-outstanding="{ row }">
-                    <MoneyText :value="row.amount_outstanding" :currency="row.currency" :decimals="3" :show-currency="false" />
+                    <MoneyText :value="row.amount_outstanding" :currency="row.currency" :decimals="moneyDecimals(row.currency_decimals)" :show-currency="false" />
                 </template>
             </DataTable>
 

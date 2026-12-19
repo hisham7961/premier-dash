@@ -233,6 +233,7 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
       const SizedBox(height: 14),
       _Totals(
         currency: currency,
+        decimals: data['currency_decimals'] as int?,
         rows: [
           (strings('orders.untaxed'), data['amount_untaxed']),
           (strings('orders.tax'), data['amount_tax']),
@@ -246,7 +247,11 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
           child: Column(
             children: [
               for (final line in items.whereType<Map>())
-                _Line(line: line.cast<String, dynamic>(), currency: currency),
+                _Line(
+                  line: line.cast<String, dynamic>(),
+                  currency: currency,
+                  decimals: data['currency_decimals'] as int?,
+                ),
             ],
           ),
         ),
@@ -299,6 +304,7 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
       const SizedBox(height: 14),
       _Totals(
         currency: currency,
+        decimals: data['currency_decimals'] as int?,
         rows: [
           (strings('orders.untaxed'), data['amount_untaxed']),
           (strings('orders.tax'), data['amount_tax']),
@@ -312,6 +318,7 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
                 strings('invoices.companyTotal'),
                 data['amount_total_signed_company'],
                 '${data['company_currency']}',
+                data['company_currency_decimals'] as int?,
                 strings('invoices.companyNote'),
               )
             : null,
@@ -323,7 +330,11 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
           child: Column(
             children: [
               for (final line in items.whereType<Map>())
-                _Line(line: line.cast<String, dynamic>(), currency: currency),
+                _Line(
+                  line: line.cast<String, dynamic>(),
+                  currency: currency,
+                  decimals: data['currency_decimals'] as int?,
+                ),
             ],
           ),
         ),
@@ -349,7 +360,17 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
     final performance = Performance.from(data['performance']);
 
     return [
-      ...productPerformance(context, performance, currency),
+      // The product's own precision, which is what the currency printed beside these
+      // figures belongs to. (That the currency printed is the product's at all, while the
+      // figures themselves are stated in the reporting currency, is a separate defect
+      // recorded in the review's `PHASE_D_FINDINGS.md`: the repository drops the `meta`
+      // block this screen would need to tell them apart.)
+      ...productPerformance(
+        context,
+        performance,
+        currency,
+        decimals: data['currency_decimals'] as int?,
+      ),
       // One card for what the record says about itself. On hand is left out where the
       // warehouse panel above already carries it, broken down and totalled.
       SectionCard(
@@ -369,12 +390,23 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
               (strings('products.barcode'), _text(data['barcode'])),
               (
                 strings('products.price'),
-                MoneyText(data['list_price'], currency: currency, decimals: 3),
+                MoneyText(
+                  data['list_price'],
+                  currency: currency,
+                  decimals: moneyDecimals([data['currency_decimals']]),
+                ),
               ),
               (
                 strings('products.cost'),
                 hasCost
-                    ? MoneyText(cost, currency: currency, decimals: 3)
+                    ? MoneyText(
+                        cost,
+                        currency: data['cost_currency'] as String? ?? currency,
+                        decimals: moneyDecimals([
+                          data['cost_currency_decimals'],
+                          data['currency_decimals'],
+                        ]),
+                      )
                     : _muted(context, strings('products.costNotRecorded')),
               ),
               if (!performance.warehousesAvailable || performance.warehouses.isEmpty)
@@ -442,7 +474,7 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
             MoneyText(
               data['amount'],
               currency: data['currency'] as String?,
-              decimals: 3,
+              decimals: moneyDecimals([data['currency_decimals']]),
               style: Theme.of(context).textTheme.bodyLarge
                   ?.copyWith(fontSize: 14, fontWeight: FontWeight.w700),
             ),
@@ -704,15 +736,27 @@ class _Fields extends StatelessWidget {
 
 /// The money at the foot of a document: the parts, then the total on its own.
 class _Totals extends StatelessWidget {
-  const _Totals({required this.currency, required this.rows, required this.total, this.footnote});
+  const _Totals({
+    required this.currency,
+    required this.rows,
+    required this.total,
+    this.decimals,
+    this.footnote,
+  });
 
   final String? currency;
+
+  /// How many decimals this document's currency has, as the server states it. Every
+  /// figure here passed a hard-coded three before, which is the dinar's precision and
+  /// not a dirham's: an AED total printed a fils the currency has not got.
+  final int? decimals;
   final List<(String, Object?)> rows;
   final (String, Object?) total;
 
-  /// Label, amount, its currency, and the sentence that keeps it from being mistaken for
-  /// the document's own total.
-  final (String, Object?, String, String)? footnote;
+  /// Label, amount, its currency, how many decimals that currency has, and the sentence that
+  /// keeps it from being mistaken for the document's own total. Its own precision because it
+  /// is a DIFFERENT currency: the company's books, not the document.
+  final (String, Object?, String, int?, String)? footnote;
 
   @override
   Widget build(BuildContext context) {
@@ -727,7 +771,8 @@ class _Totals extends StatelessWidget {
         children: [
           _Fields([
             for (final (label, value) in rows)
-              if (value != null && '$value'.isNotEmpty) (label, MoneyText(value, decimals: 3)),
+              if (value != null && '$value'.isNotEmpty)
+                (label, MoneyText(value, decimals: moneyDecimals([decimals]))),
           ]),
           const Padding(padding: EdgeInsets.symmetric(vertical: 8), child: Divider(height: 1)),
           Row(
@@ -741,17 +786,26 @@ class _Totals extends StatelessWidget {
               MoneyText(
                 total.$2,
                 currency: currency,
-                decimals: 3,
+                decimals: moneyDecimals([decimals]),
                 style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
               ),
             ],
           ),
           if (footnote != null && '${footnote!.$2}'.isNotEmpty) ...[
             const SizedBox(height: 12),
-            _Fields([(footnote!.$1, MoneyText(footnote!.$2, currency: footnote!.$3, decimals: 3))]),
+            _Fields([
+              (
+                footnote!.$1,
+                MoneyText(
+                  footnote!.$2,
+                  currency: footnote!.$3,
+                  decimals: moneyDecimals([footnote!.$4]),
+                ),
+              ),
+            ]),
             const SizedBox(height: 4),
             Text(
-              footnote!.$4,
+              footnote!.$5,
               style: theme.textTheme.bodySmall?.copyWith(color: colors.subtle, fontSize: 11.5),
             ),
           ],
@@ -858,7 +912,7 @@ class _Allocation extends StatelessWidget {
           MoneyText(
             row['allocated_company'],
             currency: row['company_currency'] as String?,
-            decimals: 3,
+            decimals: moneyDecimals([row['company_currency_decimals']]),
             style: theme.textTheme.bodyLarge?.copyWith(fontSize: 13, fontWeight: FontWeight.w700),
           ),
         ],
@@ -947,10 +1001,13 @@ class _Movement extends StatelessWidget {
 }
 
 class _Line extends StatelessWidget {
-  const _Line({required this.line, this.currency});
+  const _Line({required this.line, this.currency, this.decimals});
 
   final Map<String, dynamic> line;
   final String? currency;
+
+  /// The document's precision, for a line that does not carry its own.
+  final int? decimals;
 
   @override
   Widget build(BuildContext context) {
@@ -992,7 +1049,7 @@ class _Line extends StatelessWidget {
                         Text(' × ', style: theme.textTheme.bodySmall?.copyWith(fontSize: 11.5)),
                         MoneyText(
                           line['unit_price'],
-                          decimals: 3,
+                          decimals: moneyDecimals([line['currency_decimals'], decimals]),
                           style: theme.textTheme.bodySmall?.copyWith(fontSize: 11.5),
                         ),
                       ],
@@ -1003,7 +1060,7 @@ class _Line extends StatelessWidget {
                 MoneyText(
                   line['total'] ?? line['subtotal'],
                   currency: currency,
-                  decimals: 3,
+                  decimals: moneyDecimals([line['currency_decimals'], decimals]),
                   style: theme.textTheme.bodyLarge?.copyWith(
                     fontSize: 13,
                     fontWeight: FontWeight.w700,

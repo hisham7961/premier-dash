@@ -66,7 +66,7 @@ green too; everything after `d1e054e` on `claude/affectionate-cray-1vk336` is do
 | P0 | 11 | 11 | — | — | — | **0** |
 | P1 | 52 | 48 | 4 | — | — | **0** |
 | P2 | 94 | 82 | 9 | 2 | 1 | **0** |
-| P3 | 100 | 84 | 15 | 1 | — | **0** |
+| P3 | 100 | 85 | 14 | 1 | — | **0** |
 
 Nothing is open. Every actionable finding is corrected, partly corrected with the outstanding
 half named, blocked on a decision that is the owner's, or — in one case — refuted in Phase D
@@ -90,11 +90,11 @@ What a session picking this up should do, and in this order:
 2. If the owner has decided any of the five product questions, implement that decision — they
    are listed in §3 and each has a test pinning the current behaviour so the decision shows up
    as a diff.
-3. The one piece of ordinary engineering left is condition 1: the client half of
-   `record-rows-carry-no-currency-precision-so-both-clients-hard-code-three-decimals`. The
-   server publishes `currency_decimals` on every record row and
-   `tests/Architecture/RecordPrecisionTest` holds it there; 45 call sites in
-   `backend/resources/js` and 27 in `mobile/lib` still pass a hard-coded 3.
+3. Condition 1 is **closed**: `record-rows-carry-no-currency-precision-so-both-clients-hard-code-three-decimals`
+   is corrected on both sides. The server publishes the precision beside every currency code it
+   serves and three tests hold it there — `tests/Architecture/RecordPrecisionTest`,
+   `resources/js/lib/moneyPrecision.test.mjs` and `mobile/test/money_precision_test.dart`. There
+   is no hard-coded money precision left in either client.
 4. Do not merge into `main`, do not deploy, do not begin V4.
 
 ## The standing constraints, unchanged

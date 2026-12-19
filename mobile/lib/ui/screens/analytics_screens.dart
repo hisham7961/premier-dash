@@ -151,6 +151,7 @@ class _SalesState extends _AnalyticsState<SalesScreen> {
                 .map((p) => p.cast<String, dynamic>())
                 .toList(),
             currency: meta.reportingCurrency,
+            decimals: meta.reportingCurrencyDecimals,
             grain: trend['granularity']?.toString(),
           ),
         ),

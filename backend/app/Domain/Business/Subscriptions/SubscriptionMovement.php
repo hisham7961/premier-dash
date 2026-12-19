@@ -9,6 +9,7 @@ use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Money\CurrencyConverter;
+use App\Domain\Money\CurrencyPrecision;
 use App\Domain\Money\MissingExchangeRateException;
 use App\Domain\Money\Money;
 use Brick\Math\BigDecimal;
@@ -292,6 +293,7 @@ final class SubscriptionMovement
             'reason' => null,
             'coverage' => $coverage,
             'currency' => $currency,
+            'currency_decimals' => CurrencyPrecision::for($currency),
             'measured_from' => $from,
             'measured_to' => $to,
             'opening' => $totals['opening']->toResponseString(),
@@ -369,6 +371,8 @@ final class SubscriptionMovement
                 'reason' => $coverage['reason'],
                 'coverage' => $coverage,
                 'currency' => $currency,
+                'currency_decimals' => CurrencyPrecision::for($currency),
+                'currency_decimals' => CurrencyPrecision::for($currency),
                 'grain' => $grain,
                 'points' => [],
                 'unconvertible' => [],
@@ -426,6 +430,7 @@ final class SubscriptionMovement
             'reason' => $points === [] ? 'no_observation_in_range' : null,
             'coverage' => $coverage,
             'currency' => $currency,
+            'currency_decimals' => CurrencyPrecision::for($currency),
             'grain' => $grain,
             'points' => $points,
             'unconvertible' => self::listUnconvertible($unconvertible),
@@ -874,6 +879,7 @@ final class SubscriptionMovement
             'reason' => $coverage['reason'],
             'coverage' => $coverage,
             'currency' => $currency,
+            'currency_decimals' => CurrencyPrecision::for($currency),
             'measured_from' => null,
             'measured_to' => null,
             'opening' => null,

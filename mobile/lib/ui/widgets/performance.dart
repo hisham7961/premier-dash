@@ -11,6 +11,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/money.dart';
 import '../../core/formats.dart';
 import '../../l10n/strings.dart';
 import '../../models/metric.dart';
@@ -179,7 +180,12 @@ class Performance {
 }
 
 /// The panels, in the order the question is asked.
-List<Widget> productPerformance(BuildContext context, Performance performance, String? currency) {
+List<Widget> productPerformance(
+  BuildContext context,
+  Performance performance,
+  String? currency, {
+  int? decimals,
+}) {
   final strings = Strings.of(context);
 
   if (performance.isForbidden) {
@@ -194,11 +200,11 @@ List<Widget> productPerformance(BuildContext context, Performance performance, S
     _Earnings(performance: performance),
     if (performance.trend.length > 1) ...[
       const SizedBox(height: 14),
-      _Trend(performance: performance, currency: currency),
+      _Trend(performance: performance, currency: currency, decimals: decimals),
     ],
     if (performance.customersAvailable && performance.customers.isNotEmpty) ...[
       const SizedBox(height: 14),
-      _Buyers(performance: performance, currency: currency),
+      _Buyers(performance: performance, currency: currency, decimals: decimals),
     ],
     if (performance.warehousesAvailable && performance.warehouses.isNotEmpty) ...[
       const SizedBox(height: 14),
@@ -600,10 +606,13 @@ class _Earning extends StatelessWidget {
 
 /// Revenue by bucket, with whatever the period does not cover in full named in words.
 class _Trend extends StatelessWidget {
-  const _Trend({required this.performance, required this.currency});
+  const _Trend({required this.performance, required this.currency, this.decimals});
 
   final Performance performance;
   final String? currency;
+
+  /// How many decimals that currency has, as the server states it.
+  final int? decimals;
 
   @override
   Widget build(BuildContext context) {
@@ -624,6 +633,7 @@ class _Trend extends StatelessWidget {
                 {'bucket': point['bucket'], 'value': Metric.from(point['revenue']).raw},
             ],
             currency: currency,
+            decimals: decimals,
             partialFrom: performance.partialFrom,
             grain: performance.trendGrain,
           ),
@@ -654,10 +664,13 @@ class _Trend extends StatelessWidget {
 
 /// Who buys it, biggest first, with how many there were in all.
 class _Buyers extends StatelessWidget {
-  const _Buyers({required this.performance, required this.currency});
+  const _Buyers({required this.performance, required this.currency, this.decimals});
 
   final Performance performance;
   final String? currency;
+
+  /// How many decimals that currency has, as the server states it.
+  final int? decimals;
 
   /// How many went to this buyer, as a counted noun — Arabic names one, two, a few and
   /// many differently, so the whole phrase comes from the dictionary.
@@ -689,7 +702,7 @@ class _Buyers extends StatelessWidget {
             },
         ],
         currency: currency,
-        decimals: 3,
+        decimals: moneyDecimals([decimals]),
         secondaryKey: 'sold',
       ),
     );

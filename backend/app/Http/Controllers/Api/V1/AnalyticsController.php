@@ -24,6 +24,7 @@ use App\Domain\Intelligence\MetricRegistry;
 use App\Domain\Intelligence\QueryEngine;
 use App\Domain\Intelligence\TaxPresentation;
 use App\Domain\Intelligence\ValueType;
+use App\Domain\Money\CurrencyPrecision;
 use App\Domain\Navigation\DrilldownRegistry;
 use App\Domain\Reporting\AdHocView;
 use App\Domain\Reporting\MissingPdfBrowser;
@@ -299,6 +300,9 @@ class AnalyticsController extends Controller
                 'from' => $range->start->toDateString(),
                 'to' => $range->end->toDateString(),
                 'currency' => $context->reportingCurrency,
+                // The reporting currency's own precision, beside the code. A record row carries its
+                // document currency's; this is for the figures stated in the reporting currency.
+                'currency_decimals' => CurrencyPrecision::for($context->reportingCurrency),
                 'companies' => $companies->ids(),
                 'query' => $query->jsonSerialize(),
                 'compare' => $mode,
@@ -313,6 +317,9 @@ class AnalyticsController extends Controller
                     ->map(fn (Company $c): string => $c->displayName())
                     ->implode(', '),
                 'currency' => $context->reportingCurrency,
+                // The reporting currency's own precision, beside the code. A record row carries its
+                // document currency's; this is for the figures stated in the reporting currency.
+                'currency_decimals' => CurrencyPrecision::for($context->reportingCurrency),
                 'generated' => CarbonImmutable::now(BusinessTime::zone())->format('Y-m-d H:i'),
                 'synced' => $this->syncedAt(),
             ],

@@ -48,6 +48,7 @@ class SegmentEvidence {
     required this.orders,
     required this.revenue,
     required this.currency,
+    this.currencyDecimals,
     required this.recencyBand,
     required this.frequencyBand,
     required this.monetaryBand,
@@ -58,6 +59,9 @@ class SegmentEvidence {
   final int orders;
   final String revenue;
   final String currency;
+
+  /// How many decimals that currency has, as the server states it.
+  final int? currencyDecimals;
   final ScoreBand recencyBand;
   final ScoreBand frequencyBand;
   final ScoreBand monetaryBand;
@@ -68,6 +72,7 @@ class SegmentEvidence {
     orders: (body['orders'] as num?)?.toInt() ?? 0,
     revenue: '${body['revenue'] ?? '0'}',
     currency: body['currency'] as String? ?? '',
+    currencyDecimals: body['currency_decimals'] as int?,
     recencyBand: ScoreBand.parse(mapOrNull(body['recency_band'])),
     frequencyBand: ScoreBand.parse(mapOrNull(body['frequency_band'])),
     monetaryBand: ScoreBand.parse(mapOrNull(body['monetary_band'])),
@@ -90,6 +95,7 @@ class ScoredCustomer {
     required this.evidence,
     required this.revenue,
     required this.currency,
+    this.currencyDecimals,
     required this.orders,
     required this.daysSinceOrder,
   });
@@ -113,6 +119,9 @@ class ScoredCustomer {
   final SegmentEvidence evidence;
   final String revenue;
   final String currency;
+
+  /// How many decimals that currency has, as the server states it.
+  final int? currencyDecimals;
   final int orders;
   final int daysSinceOrder;
 
@@ -137,6 +146,7 @@ class ScoredCustomer {
       evidence: SegmentEvidence.from(mapOf(body['evidence'])),
       revenue: '${body['revenue'] ?? '0'}',
       currency: body['currency'] as String? ?? '',
+      currencyDecimals: body['currency_decimals'] as int?,
       orders: (body['orders'] as num?)?.toInt() ?? 0,
       daysSinceOrder: (body['days_since_order'] as num?)?.toInt() ?? 0,
     );
@@ -224,6 +234,7 @@ class RfmThresholds {
     required this.frequencyOrders,
     required this.monetaryAmounts,
     required this.currency,
+    this.currencyDecimals,
     required this.updatedAt,
   });
 
@@ -232,6 +243,9 @@ class RfmThresholds {
   final List<int> frequencyOrders;
   final List<String> monetaryAmounts;
   final String currency;
+
+  /// How many decimals that currency has, as the server states it.
+  final int? currencyDecimals;
   final String? updatedAt;
 
   static RfmThresholds from(Map<String, dynamic>? body) => RfmThresholds(
@@ -246,6 +260,7 @@ class RfmThresholds {
         .map((value) => '$value')
         .toList(growable: false),
     currency: body?['currency'] as String? ?? '',
+    currencyDecimals: body?['currency_decimals'] as int?,
     updatedAt: body?['updated_at'] as String?,
   );
 
@@ -292,6 +307,7 @@ class SegmentCoverage {
     required this.noConvertibleRevenue,
     required this.noContactRecord,
     required this.currency,
+    this.currencyDecimals,
   });
 
   final int withOrders;
@@ -301,6 +317,9 @@ class SegmentCoverage {
   final int noContactRecord;
   final String currency;
 
+  /// How many decimals that currency has, as the server states it.
+  final int? currencyDecimals;
+
   static SegmentCoverage from(Map<String, dynamic>? body) => SegmentCoverage(
     withOrders: (body?['customers_with_orders'] as num?)?.toInt() ?? 0,
     scored: (body?['customers_scored'] as num?)?.toInt() ?? 0,
@@ -308,6 +327,7 @@ class SegmentCoverage {
     noConvertibleRevenue: (body?['excluded_no_convertible_revenue'] as num?)?.toInt() ?? 0,
     noContactRecord: (body?['excluded_no_contact_record'] as num?)?.toInt() ?? 0,
     currency: body?['currency'] as String? ?? '',
+    currencyDecimals: body?['currency_decimals'] as int?,
   );
 }
 

@@ -9,6 +9,7 @@ import StatusChip from '../components/StatusChip.vue';
 import MoneyText from '../components/MoneyText.vue';
 import StateBlock from '../components/StateBlock.vue';
 import DataTable from '../components/DataTable.vue';
+import { moneyDecimals } from '../lib/money.js';
 import { records } from '../api/endpoints.js';
 import { useResource } from '../composables/useResource.js';
 import { useTerminologyStore } from '../stores/terminology.js';
@@ -27,6 +28,14 @@ terminology.load();
 
 const { data, state, load, blocked } = useResource(() => records.order(route.params.id));
 const order = computed(() => data.value?.data ?? null);
+
+/*
+ * How many decimals this document's currency has, as the server states it. Every money figure
+ * on this page used to pass a hard-coded three, which is right for the dinar and wrong for a
+ * dirham, a euro or a dollar document — the amount printed a fils the currency has not got,
+ * with nothing on screen saying the place was invented.
+ */
+const places = computed(() => moneyDecimals(order.value?.currency_decimals));
 
 /*
  * V3 §21–§25: which of the owner's companies this record belongs to, and which connected
@@ -105,9 +114,9 @@ onMounted(load);
                     <div><dt>{{ t('orders.date') }}</dt><dd>{{ formatDate(order.date_order, locale) }}</dd></div>
                     <div v-if="order.commitment_date"><dt>{{ t('orders.delivery') }}</dt><dd>{{ formatDate(order.commitment_date, locale) }}</dd></div>
                     <div><dt>{{ t('orders.salesperson') }}</dt><dd>{{ order.salesperson ?? '—' }}</dd></div>
-                    <div><dt>{{ t('sales.excluding_tax') }}</dt><dd><MoneyText :value="order.amount_untaxed" :currency="order.currency" :decimals="3" /></dd></div>
-                    <div><dt>{{ t('sales.tax') }}</dt><dd><MoneyText :value="order.amount_tax" :currency="order.currency" :decimals="3" /></dd></div>
-                    <div><dt>{{ t('orders.amount') }}</dt><dd class="facts__strong"><MoneyText :value="order.amount_total" :currency="order.currency" :decimals="3" /></dd></div>
+                    <div><dt>{{ t('sales.excluding_tax') }}</dt><dd><MoneyText :value="order.amount_untaxed" :currency="order.currency" :decimals="places" /></dd></div>
+                    <div><dt>{{ t('sales.tax') }}</dt><dd><MoneyText :value="order.amount_tax" :currency="order.currency" :decimals="places" /></dd></div>
+                    <div><dt>{{ t('orders.amount') }}</dt><dd class="facts__strong"><MoneyText :value="order.amount_total" :currency="order.currency" :decimals="places" /></dd></div>
                 </dl>
             </UiCard>
 
@@ -120,10 +129,10 @@ onMounted(load);
                 >
                     <template #cell-quantity="{ row }">{{ formatNumber(row.quantity, { locale, decimals: 2 }) }}</template>
                     <template #cell-unit_price="{ row }">
-                        <MoneyText :value="row.unit_price" :currency="row.currency" :decimals="3" :show-currency="false" />
+                        <MoneyText :value="row.unit_price" :currency="row.currency" :decimals="moneyDecimals(row.currency_decimals, places)" :show-currency="false" />
                     </template>
                     <template #cell-subtotal="{ row }">
-                        <MoneyText :value="row.subtotal" :currency="row.currency" :decimals="3" :show-currency="false" />
+                        <MoneyText :value="row.subtotal" :currency="row.currency" :decimals="moneyDecimals(row.currency_decimals, places)" :show-currency="false" />
                     </template>
                 </DataTable>
                 <StateBlock v-else state="forbidden" :body="t('orders.detailForbidden')" :retryable="false" />

@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Api\V1;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Intelligence\Catalogue\ProductStanding;
+use App\Domain\Money\CurrencyPrecision;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\AnalyticsRequest;
 use App\Http\Resources\RecordSourceResource;
@@ -222,6 +223,11 @@ final class ProductController extends Controller
             'meta' => [
                 'range' => $context->range,
                 'currency' => $context->reportingCurrency,
+                // The reporting currency's own precision, for the figures on this page that are
+                // stated in it rather than in the product's — the trend, the buyers and the
+                // period totals. The KPI figures carry their own `decimals`; this is for the
+                // chart and the bar list, which take one number for the whole series.
+                'currency_decimals' => CurrencyPrecision::for($context->reportingCurrency),
             ],
         ]);
     }
@@ -243,6 +249,12 @@ final class ProductController extends Controller
             'unit' => $product->uom_name,
             'list_price' => (string) $product->list_price,
             'currency' => $product->currency_code,
+            // How many places that currency has. Without it the clients printed three, which
+            // is right for the dinar and wrong for every other currency this business trades in.
+            'currency_decimals' => CurrencyPrecision::for(
+                (string) $product->currency_code,
+                (int) $product->odoo_connection_id,
+            ),
             'brand' => $product->brand === null ? null : [
                 'id' => $product->brand->id,
                 'name' => $product->brand->name,
@@ -295,6 +307,8 @@ final class ProductController extends Controller
                 'cost' => null,
                 'cost_company_id' => null,
                 'cost_company' => null,
+                'cost_currency' => null,
+                'cost_currency_decimals' => null,
                 'cost_unavailable_reason' => 'no_company_scope',
             ]);
         }
@@ -305,22 +319,42 @@ final class ProductController extends Controller
             ->pluck('name', 'id')
             ->all();
 
-        $fallbacks = Product::query()
+        // The product's own row is the fallback for the amount AND for the currency it is in:
+        // where the company-dependent pass has not run, `products.standard_price` IS the cost
+        // and `products.currency_code` is what it is written in.
+        $products = Product::query()
             ->withoutGlobalScopes()
             ->whereIn('id', $productIds)
-            ->pluck('standard_price', 'id')
-            ->all();
+            ->get(['id', 'standard_price', 'currency_code', 'odoo_connection_id']);
+
+        $fallbacks = $products->pluck('standard_price', 'id')->all();
+        $fallbackCurrencies = $products->pluck('currency_code', 'id')->all();
+        $fallbackConnections = $products->pluck('odoo_connection_id', 'id')->all();
 
         $rows = DB::table('product_company_costs')
             ->whereIn('product_id', $productIds)
             ->whereIn('company_id', $companyIds)
-            ->get(['product_id', 'company_id', 'standard_price']);
+            ->get(['product_id', 'company_id', 'standard_price', 'currency_code', 'odoo_connection_id']);
 
         /** @var array<int, array<int, string>> $perCompany */
         $perCompany = [];
+        /** @var array<int, array<int, array{0: ?string, 1: int}>> $perCompanyCurrency */
+        $perCompanyCurrency = [];
 
         foreach ($rows as $row) {
             $perCompany[(int) $row->product_id][(int) $row->company_id] = (string) $row->standard_price;
+            /*
+             * The currency the cost was RECORDED in, which is not the currency the product is
+             * sold in. Both clients rendered the cost with `currency`, the selling currency, so
+             * a product sold in dinars and costed in dirhams by one company had its cost priced
+             * in the wrong currency on screen — the same defect the stock valuation had, one
+             * surface over. `currency_code` on this table is nullable, so a row that names none
+             * says so rather than borrowing one.
+             */
+            $perCompanyCurrency[(int) $row->product_id][(int) $row->company_id] = [
+                $row->currency_code === null ? null : (string) $row->currency_code,
+                (int) $row->odoo_connection_id,
+            ];
         }
 
         $resolved = [];
@@ -340,10 +374,17 @@ final class ProductController extends Controller
                 // first in scope, which is the one a reader with no selector is reading as.
                 $companyId = (int) array_key_first($byCompany);
 
+                [$costCurrency, $costConnection] = $perCompanyCurrency[$productId][$companyId]
+                    ?? [$fallbackCurrencies[$productId] ?? null, $fallbackConnections[$productId] ?? 0];
+
                 $resolved[$productId] = [
                     'cost' => $byCompany[$companyId],
                     'cost_company_id' => $companyId,
                     'cost_company' => $names[$companyId] ?? null,
+                    'cost_currency' => $costCurrency,
+                    'cost_currency_decimals' => $costCurrency === null
+                        ? null
+                        : CurrencyPrecision::for($costCurrency, $costConnection),
                     'cost_unavailable_reason' => null,
                 ];
 
@@ -354,13 +395,22 @@ final class ProductController extends Controller
                 'cost' => null,
                 'cost_company_id' => null,
                 'cost_company' => null,
+                'cost_currency' => null,
+                'cost_currency_decimals' => null,
                 'cost_unavailable_reason' => 'differs_by_company',
                 'cost_by_company' => array_map(
-                    static fn (int $id) => [
-                        'company_id' => $id,
-                        'company' => $names[$id] ?? null,
-                        'cost' => $byCompany[$id],
-                    ],
+                    function (int $id) use ($byCompany, $names, $perCompanyCurrency, $productId, $fallbackCurrencies, $fallbackConnections): array {
+                        [$code, $connection] = $perCompanyCurrency[$productId][$id]
+                            ?? [$fallbackCurrencies[$productId] ?? null, $fallbackConnections[$productId] ?? 0];
+
+                        return [
+                            'company_id' => $id,
+                            'company' => $names[$id] ?? null,
+                            'cost' => $byCompany[$id],
+                            'currency' => $code,
+                            'currency_decimals' => $code === null ? null : CurrencyPrecision::for($code, $connection),
+                        ];
+                    },
                     $companyIds,
                 ),
             ];
@@ -384,6 +434,8 @@ final class ProductController extends Controller
             'cost' => null,
             'cost_company_id' => null,
             'cost_company' => null,
+            'cost_currency' => null,
+            'cost_currency_decimals' => null,
             'cost_unavailable_reason' => 'no_company_scope',
         ];
     }

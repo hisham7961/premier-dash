@@ -63,6 +63,9 @@ final class SupplierController extends Controller
                 'sort' => $sort,
                 'direction' => $direction,
                 'currency' => $context->reportingCurrency,
+                // The reporting currency's own precision, beside the code. A record row carries its
+                // document currency's; this is for the figures stated in the reporting currency.
+                'currency_decimals' => CurrencyPrecision::for($context->reportingCurrency),
                 'range' => $context->range,
                 'company_scope' => $context->companyIds,
                 // Said plainly, because an owner who opens "Suppliers" and sees 9 names when
@@ -150,6 +153,9 @@ final class SupplierController extends Controller
             ],
             'meta' => [
                 'currency' => $context->reportingCurrency,
+                // The reporting currency's own precision, beside the code. A record row carries its
+                // document currency's; this is for the figures stated in the reporting currency.
+                'currency_decimals' => CurrencyPrecision::for($context->reportingCurrency),
                 'range' => $context->range,
                 'company_scope' => $context->companyIds,
                 'committed_note' => 'Committed is the value of confirmed purchase orders, not money spent.',

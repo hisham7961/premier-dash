@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Domain\Access\CompanyContext;
 use App\Domain\Business\LedgerDisclosure;
+use App\Domain\Money\CurrencyPrecision;
 use App\Http\Controllers\Controller;
 use App\Http\Support\ListQuery;
 use App\Http\Support\RequestedRange;
@@ -199,6 +200,10 @@ final class LedgerController extends Controller
             'credit' => (string) $line->credit,
             'balance' => (string) $line->balance,
             'company_currency' => $line->company_currency_code,
+            'company_currency_decimals' => CurrencyPrecision::for(
+                (string) $line->company_currency_code,
+                (int) $line->odoo_connection_id,
+            ),
             'currency' => $line->currency_code,
             'company_id' => $line->company_id,
         ];

@@ -193,6 +193,15 @@ these are the ones left standing, so that they are on a list rather than in a ha
   does not agree at a count of one.
 - `Company::currency()` is a `belongsTo` on `currency_code → code`, now a non-unique column. It
   has no caller anywhere in `app/`, so nothing is wrong today.
+- **The handset labels the product trend and buyers with the product's currency, and those
+  figures are stated in the reporting currency.** Found while closing the currency-precision
+  condition. `ProductStanding::for()` is built in the metric context, so its figures are
+  converted into the reporting currency; the web page reads `meta.currency` for them and falls
+  back to the product's, and the handset reads `data['currency']` — the product's — because
+  `RecordsRepository.product()` returns `['data']` and throws the `meta` block away. On this
+  owner's books both are usually KWD, which is why nothing showed. Fixing it properly means
+  changing what that repository returns and every caller of it, so it was left and the
+  precision passed was made to match the currency actually printed. **Worth filing.**
 - `tools/bench/api.php` does not check that its own database is migrated. It reported two
   endpoints as `FAILED HTTP 500` when the only fault was that `premier_bench` was a schema
   behind; a harness that says "the endpoint is broken" will be believed. See

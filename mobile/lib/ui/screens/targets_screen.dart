@@ -17,6 +17,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/money.dart';
 import '../../core/api_client.dart';
 import '../../core/formats.dart';
 import '../../l10n/strings.dart';
@@ -307,7 +308,7 @@ class _TargetCard extends StatelessWidget {
                 MoneyText(
                   target.amount,
                   currency: target.currency,
-                  decimals: 3,
+                  decimals: moneyDecimals([target.currencyDecimals]),
                   style: Theme.of(context).textTheme.titleLarge?.copyWith(fontSize: 19),
                 ),
               ],

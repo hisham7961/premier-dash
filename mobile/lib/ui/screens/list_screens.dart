@@ -7,6 +7,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/money.dart';
 import '../../core/api_client.dart';
 import '../../core/formats.dart';
 import '../../l10n/strings.dart';
@@ -373,7 +374,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
                     start: MoneyText(
                       order.amountTotal,
                       currency: order.currency,
-                      decimals: 3,
+                      decimals: moneyDecimals([order.currencyDecimals]),
                       style: Theme.of(context).textTheme.bodyLarge
                           ?.copyWith(fontSize: 14, fontWeight: FontWeight.w700),
                     ),
@@ -499,7 +500,7 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
                     start: MoneyText(
                       invoice.amountTotal,
                       currency: invoice.currency,
-                      decimals: 3,
+                      decimals: moneyDecimals([invoice.currencyDecimals]),
                       style: Theme.of(context).textTheme.bodyLarge
                           ?.copyWith(fontSize: 14, fontWeight: FontWeight.w700),
                     ),
@@ -540,7 +541,7 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
                           ),
                           MoneyText(
                             invoice.amountResidual,
-                            decimals: 3,
+                            decimals: moneyDecimals([invoice.currencyDecimals]),
                             style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11.5),
                           ),
                         ],
@@ -670,7 +671,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
                         MoneyText(
                           product.listPrice,
                           currency: product.currency,
-                          decimals: 3,
+                          decimals: moneyDecimals([product.currencyDecimals]),
                           style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 12),
                         ),
                       ],

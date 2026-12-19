@@ -123,6 +123,30 @@ int decimalsOf(Iterable<Object?> amounts, {int fallback = 2}) {
   return fallback;
 }
 
+/// How many decimals to print, taking the server's answer over anybody's assumption.
+///
+/// Record rows used to arrive with a currency code and no precision, so all 27 money call
+/// sites in this app passed a hard-coded three — right for the dinar, and wrong for every
+/// other currency this business trades in. A dirham total printed 1,234.500 where the books
+/// say 1,234.50, and nothing on the screen said the third place was invented.
+///
+/// The server now publishes the precision beside the code on every record row and in the meta
+/// of every figure stated in the reporting currency, so a call site hands those candidates
+/// here in the order it trusts them. [decimalsOf] is deliberately NOT the fallback: amounts
+/// arrive at the column's stored scale of six, so reading the places off the figure prints six
+/// of them.
+///
+/// The fallback is the platform's home currency, which is what every call site assumed before
+/// the server answered. It is reached only where a payload predates the precision keys — an
+/// older cached response, or a surface still to carry them — so the screen keeps reading as it
+/// did rather than silently changing a figure.
+int moneyDecimals(List<Object?> candidates, {int fallback = 3}) {
+  for (final candidate in candidates) {
+    if (candidate is int && candidate >= 0 && candidate <= 6) return candidate;
+  }
+  return fallback;
+}
+
 /// How a figure is written for a reader.
 class MoneyFormat {
   const MoneyFormat({this.group = ',', this.point = '.', this.minus = '−'});
