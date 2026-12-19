@@ -17,16 +17,24 @@ WORKDIR /app
 COPY backend/composer.json backend/composer.lock ./
 # --no-scripts because artisan is not here yet; the scripts run in the final stage.
 #
-# --ignore-platform-req=ext-pcntl, named rather than blanket. laravel/horizon requires pcntl,
-# the composer:2 image is the one image in this build that does not have it, and this stage
-# only downloads and unpacks archives — it never runs Horizon. The runtime stage below does
-# install pcntl, and its `composer dump-autoload` re-checks the platform there, which is where
-# the requirement is real. Verified by listing `php -m` in both images against every ext-*
-# in composer.lock: pcntl is the only one composer:2 lacks, and the runtime satisfies all of
-# them. Without this the production image could not be built at all — which is what the
-# `deployment` CI job reported the first time it ran, three cycles after the image was written.
+# --ignore-platform-req, named per extension rather than blanket. Two are named, and for the
+# same reason: this stage only downloads and unpacks archives, it runs nothing, and the
+# composer:2 image lacks both. laravel/horizon requires pcntl. The application requires bcmath
+# — `OdooReconciliationDiscrepancies` calls `bccomp`, `bcmul` and `bcdiv` directly, and the
+# requirement was added to composer.json in this review after the suite failed 46 tests on a
+# container without the extension while nothing declared it.
+#
+# The runtime stage below installs both, and its `composer dump-autoload` re-checks the
+# platform there, which is where the requirement is real: an image whose PHP lacked bcmath
+# would fail that step rather than ship.
+#
+# The comment here used to say pcntl was the only extension composer:2 lacks. That was true
+# when it was written and the `deployment` job disproved it the first run after bcmath was
+# declared — which is the second time this job has caught an unbuildable image, and the reason
+# it exists.
 RUN composer install --no-dev --no-scripts --no-autoloader --prefer-dist --no-interaction \
-    --ignore-platform-req=ext-pcntl
+    --ignore-platform-req=ext-pcntl \
+    --ignore-platform-req=ext-bcmath
 
 # ─── Stage 2: frontend assets ─────────────────────────────────────────────────
 FROM node:22-alpine AS assets
@@ -72,8 +80,10 @@ COPY docs/legal /var/www/docs/legal
 # production, which has no business carrying a package manager. Verified that the mount both
 # appears during the step and leaves nothing behind afterwards.
 #
-# No --ignore-platform-req here, unlike the vendor stage: this image installs pcntl, so the
-# platform requirement is genuinely satisfied at the point it is genuinely checked.
+# No --ignore-platform-req here, unlike the vendor stage: this image installs pcntl and bcmath,
+# so both platform requirements are genuinely satisfied at the point they are genuinely checked.
+# This step is the enforcement — an image whose PHP lacked either would fail here rather than
+# ship and fatal in the Data Quality Center on the day somebody opened it.
 RUN --mount=from=composer:2,source=/usr/bin/composer,target=/usr/local/bin/composer \
     composer dump-autoload --optimize --no-dev --classmap-authoritative \
  && chown -R www-data:www-data storage bootstrap/cache \
