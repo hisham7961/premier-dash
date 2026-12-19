@@ -7,6 +7,7 @@ namespace App\Domain\Analytics\Kpi;
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
+use App\Domain\Analytics\Support\UnitBasis;
 use App\Domain\Money\Money;
 use App\Models\InventoryBalance;
 use App\Models\InventoryLot;
@@ -38,9 +39,34 @@ class InventoryMetrics
             return $guard;
         }
 
-        $quantity = (string) ($this->onHandQuery($context)->sum('quantity') ?: '0');
+        /*
+         * The unit is decided here, not asserted.
+         *
+         * This tile used to sum `quantity` and label the result `units`, which is a claim it had
+         * never checked: Odoo records the unit on the product, so a company selling bottles by the
+         * bottle and chemicals by the kilogram had both added into one number under a unit neither
+         * of them is. The BI engine's `stock_quantity` answers the same question and has decided it
+         * in {@see UnitBasis} since V2.1 — one unit is reported in its own name, several units in
+         * one category are converted with Odoo's own ratio and reported in the reference unit, and
+         * two categories are **unavailable** rather than added. The two surfaces disagreed about
+         * one question, which is the defect; they now share the decision, which is the fix.
+         */
+        $columns = UnitBasis::columns('inventory_balances.quantity');
 
-        return Metric::ok(BigDecimal::of($quantity), ['unit' => 'units']);
+        $basis = $this->onHandQuery($context)
+            ->leftJoin('products as dim_product', 'dim_product.id', '=', 'inventory_balances.product_id')
+            ->leftJoin('units_of_measure as '.UnitBasis::ALIAS, UnitBasis::ALIAS.'.id', '=', 'dim_product.uom_id')
+            ->toBase()
+            ->selectRaw(implode(', ', array_map(
+                static fn (string $sql, string $alias): string => $sql.' as '.$alias,
+                array_values($columns),
+                array_keys($columns),
+            )).', SUM(inventory_balances.quantity) as total')
+            ->first();
+
+        $total = BigDecimal::of(UnitBasis::trim((string) ($basis->total ?? '0')));
+
+        return UnitBasis::decide(Metric::ok($total), (array) ($basis ?? []));
     }
 
     /**

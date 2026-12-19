@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Intelligence;
 
 use App\Domain\Access\CompanyContext;
+use App\Domain\Analytics\Kpi\InventoryMetrics;
 use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Intelligence\AnalyticsQuery;
@@ -12,6 +13,7 @@ use App\Domain\Intelligence\QueryEngine;
 use App\Models\InventoryBalance;
 use App\Models\InventoryLocation;
 use App\Models\Product;
+use App\Models\UnitOfMeasure;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\Test;
@@ -157,6 +159,142 @@ final class StockOnHandDefinitionTest extends TestCase
     }
 
     // ─── Fixtures ─────────────────────────────────────────────────────────────────────────
+
+    // ───────────────────────── the unit the tile used to assert ─────────────────────────
+
+    /**
+     * The tile is the third reader of this question, and it used to answer without units.
+     *
+     * `quantityOnHand()` summed `quantity` and labelled the result `units` — a claim it had never
+     * checked. A company selling bottles by the bottle and chemicals by the kilogram had both
+     * added into one number under a unit neither of them is.
+     */
+    #[Test]
+    public function the_tile_refuses_to_add_two_unit_categories(): void
+    {
+        $bottles = $this->unit(10, 'Bottles', category: 1, reference: 'Bottles', factorInv: '1');
+        $kilograms = $this->unit(20, 'kg', category: 2, reference: 'kg', factorInv: '1');
+
+        $this->productWithUnit(702, 'Juice', $bottles);
+        $this->productWithUnit(703, 'Chlorine', $kilograms);
+
+        InventoryBalance::query()->withoutCompanyScope()->delete();
+        $this->balanceFor(10, 702, '40');
+        $this->balanceFor(11, 703, '15');
+
+        $tile = app(InventoryMetrics::class)->quantityOnHand($this->context());
+
+        self::assertFalse($tile->isAvailable(), '40 bottles and 15 kilograms were added into one number.');
+        self::assertSame('units_do_not_convert', (string) $tile->reason);
+
+        // And the engine answers the same way, which is the point: one question, one answer.
+        $engine = $this->engine->run(
+            AnalyticsQuery::fromArray(['metrics' => ['stock_quantity']], $this->user, $this->context()->range),
+            $this->context(),
+        )->totals['stock_quantity'];
+
+        self::assertFalse($engine->isAvailable());
+        self::assertSame((string) $engine->reason, (string) $tile->reason);
+    }
+
+    #[Test]
+    public function the_tile_converts_within_one_category_and_names_the_reference_unit(): void
+    {
+        // A box of twelve and loose units, in one category. 2 boxes and 6 loose is 30 units.
+        $each = $this->unit(30, 'Units', category: 1, reference: 'Units', factorInv: '1');
+        $boxes = $this->unit(31, 'Boxes', category: 1, reference: 'Units', factorInv: '12');
+
+        $this->productWithUnit(704, 'Loose', $each);
+        $this->productWithUnit(705, 'Boxed', $boxes);
+
+        InventoryBalance::query()->withoutCompanyScope()->delete();
+        $this->balanceFor(12, 704, '6');
+        $this->balanceFor(13, 705, '2');
+
+        $tile = app(InventoryMetrics::class)->quantityOnHand($this->context());
+
+        self::assertTrue($tile->isAvailable(), (string) $tile->reason);
+        self::assertSame('30', (string) $tile->decimal());
+        self::assertSame('30', $this->stockQuantity());
+    }
+
+    #[Test]
+    public function the_tile_names_the_real_unit_rather_than_the_word_units(): void
+    {
+        $boxes = $this->unit(40, 'Boxes', category: 1, reference: 'Units', factorInv: '12');
+        $this->productWithUnit(706, 'Boxed only', $boxes);
+
+        InventoryBalance::query()->withoutCompanyScope()->delete();
+        $this->balanceFor(14, 706, '5');
+
+        $tile = app(InventoryMetrics::class)->quantityOnHand($this->context());
+
+        self::assertTrue($tile->isAvailable(), (string) $tile->reason);
+        self::assertSame('5', (string) $tile->decimal());
+
+        // One unit, every row placed: reported in that unit's own name, unconverted — five boxes,
+        // which is what the owner's own Odoo screen says. The literal string 'units' is gone.
+        self::assertSame(['Boxes'], $tile->meta['units'] ?? null);
+        self::assertArrayNotHasKey('unit', $tile->meta);
+    }
+
+    private function context(): MetricContext
+    {
+        return MetricContext::from(
+            app(CompanyContext::class)->resolve($this->user, [$this->companyId]),
+            DateRange::of('2026-06-01', '2026-06-30'),
+            'KWD',
+        );
+    }
+
+    private function unit(int $odooId, string $name, int $category, string $reference, string $factorInv): int
+    {
+        return UnitOfMeasure::query()->create([
+            'odoo_connection_id' => $this->connectionId,
+            'odoo_id' => $odooId,
+            'name' => $name,
+            'category_odoo_id' => $category,
+            'category_name' => 'Category '.$category,
+            'factor_inv' => $factorInv,
+            'factor' => '1',
+            'uom_type' => $factorInv === '1' ? 'reference' : 'bigger',
+            'reference_name' => $reference,
+            'active' => true,
+            'synced_at' => now(),
+        ])->id;
+    }
+
+    private function productWithUnit(int $odooId, string $name, int $uomId): int
+    {
+        return Product::query()->create([
+            'odoo_connection_id' => $this->connectionId, 'odoo_id' => $odooId, 'company_id' => null,
+            'name' => $name, 'default_code' => 'SKU-'.$odooId, 'product_type' => 'consu',
+            'is_storable' => true, 'uom_id' => $uomId, 'currency_code' => 'KWD', 'active' => true,
+            'synced_at' => now(),
+        ])->id;
+    }
+
+    private function balanceFor(int $odooId, int $productOdooId, string $quantity): void
+    {
+        $product = Product::query()->withoutCompanyScope()->where('odoo_id', $productOdooId)->firstOrFail();
+
+        InventoryBalance::query()->create([
+            'odoo_connection_id' => $this->connectionId,
+            'odoo_id' => $odooId,
+            'company_id' => $this->companyId,
+            'product_id' => $product->id,
+            'product_odoo_id' => $productOdooId,
+            'location_odoo_id' => 51,
+            'location_usage' => 'internal',
+            'quantity' => $quantity,
+            'reserved_quantity' => '0',
+            'available_quantity' => $quantity,
+            'value' => '0',
+            'currency_code' => 'KWD',
+            'inventory_date' => '2026-06-03 08:00:00',
+            'synced_at' => now(),
+        ]);
+    }
 
     private function stockQuantity(): string
     {

@@ -162,7 +162,7 @@ final class UnitBasis
 
         // 3. One category, several units, all of them convertible.
         if ($unknown === 0 && $converted !== null && $reference !== null) {
-            return Metric::ok(BigDecimal::of((string) $converted), [
+            return Metric::ok(BigDecimal::of(self::trim((string) $converted)), [
                 ...$metric->meta,
                 'units' => [(string) $reference],
                 'converted_from' => $units,
@@ -179,5 +179,24 @@ final class UnitBasis
             [...$metric->meta, 'units' => $units, 'mixed_units' => true, 'lines_without_unit' => $unknown],
             "يجمع كميات من {$rows} بنداً، منها {$unknown} بلا وحدة قياس يمكن لهذه النسخة تحويلها. البنود الـ{$placed} الباقية بوحدة ".implode('، ', $units).'، وما عداها يُجمع كما هو مسجَّل.',
         );
+    }
+
+    /**
+     * A quantity without the trailing zeros its column's scale printed.
+     *
+     * `inventory_balances.quantity` is `numeric(20,6)`, so PostgreSQL hands back thirty boxes as
+     * `30.000000`. The figure is the same either way, but the string reaches a screen and an
+     * export, and "30" is what the owner's own Odoo says. Trimming belongs here rather than in each
+     * caller because this class is where a converted quantity is built.
+     */
+    public static function trim(string $decimal): string
+    {
+        if (! str_contains($decimal, '.')) {
+            return $decimal;
+        }
+
+        $trimmed = rtrim(rtrim($decimal, '0'), '.');
+
+        return $trimmed === '' || $trimmed === '-' ? '0' : $trimmed;
     }
 }

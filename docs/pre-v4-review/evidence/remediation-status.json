@@ -1,4 +1,8 @@
 {
+ "INV-quantity-on-hand-adds-kilograms-to-bottles": {
+  "note": "`quantityOnHand()` routed through `UnitBasis`, so the tile and the BI engine decide the unit once; `StockOnHandDefinitionTest` gains three cases",
+  "state": "fixed"
+ },
  "budget-subject-picker-names-and-stores-another-accounts-categories": {
   "note": "Category dimension joins and keys corrected; `ProductCategory` gains `ConnectionScope`; `CrossConnectionGroupIdentityTest`, `CategoryCatalogueIsolationTest`, `BudgetProgressTest`",
   "state": "fixed"

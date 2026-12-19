@@ -56,15 +56,15 @@ again.
 
 ## Remediation status
 
-**7 of 257 actionable findings corrected.**
+**8 of 257 actionable findings corrected.**
 
 | Severity | Actionable | Corrected | Partly | Open | Blocked | Out of scope |
 |---|---:|---:|---:|---:|---:|---:|
 | P0 | 11 | 3 | 0 | 8 | 0 | 0 |
-| P1 | 52 | 3 | 0 | 49 | 0 | 0 |
+| P1 | 52 | 4 | 0 | 48 | 0 | 0 |
 | P2 | 94 | 0 | 1 | 93 | 0 | 0 |
 | P3 | 100 | 0 | 0 | 100 | 0 | 0 |
-| **Total** | **257** | **6** | **1** | **250** | **0** | **0** |
+| **Total** | **257** | **7** | **1** | **249** | **0** | **0** |
 
 ### P0 — adjudicated actionable (11)
 
@@ -86,12 +86,12 @@ again.
 
 | Finding | Verdict | Batch | State | Where it was corrected |
 |---|---|---|---|---|
+| `INV-quantity-on-hand-adds-kilograms-to-bottles` | CONFIRMED | `inventory` | corrected | `quantityOnHand()` routed through `UnitBasis`, so the tile and the BI engine decide the unit once; `StockOnHandDefinitionTest` gains three cases |
 | `cash-position-converts-a-balance-movement-by-movement` | CONFIRMED | `money-rates` | corrected | `cashPosition()` converts once at the as-of rate and the KPI dictionary now matches the specification; `BalanceTranslationBasisTest` |
 | `gross-margin-reads-positive-on-a-loss-making-period` | UNDERSTATED | `money-agg` | corrected | Negative money denominators withheld in `FinanceMetrics::grossMarginPercent()` and `QueryEngine::ratio()`; `FinancialAccuracyTest`, `NegativeRatioDenominatorTest` |
 | `product-category-budget-measures-nothing-because-the-key-is-the-local-id` | CONFIRMED | `ident` | corrected | Category dimension joins and keys corrected; `ProductCategory` gains `ConnectionScope`; `CrossConnectionGroupIdentityTest`, `CategoryCatalogueIsolationTest`, `BudgetProgressTest` |
 | `INV-expiring-lot-quantity-doubled-by-another-companys-rule` | CONFIRMED | `inventory` | open |  |
 | `INV-per-company-cost-priced-in-the-products-currency` | CONFIRMED | `money-rates` | open |  |
-| `INV-quantity-on-hand-adds-kilograms-to-bottles` | CONFIRMED | `inventory` | open |  |
 | `INV-reorder-position-mixes-the-products-own-unit-with-the-category-reference` | OVERSTATED | `inventory` | open |  |
 | `QA-ad-hoc-exports-are-refused-to-the-reader-who-made-them` | CONFIRMED | `inventory` | open |  |
 | `a-cycle-in-which-no-step-ran-reports-succeeded` | CONFIRMED | `sync-runner` | open |  |
