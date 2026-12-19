@@ -1,15 +1,12 @@
 # Pre-V4 review board — findings register
 
-Phase B of the pre-V4 review board: one adversarial discovery round over the whole platform.
-Twenty-three specialist reviewers read an assigned slice of the tree at the review baseline and
-each returned findings against a fixed schema. This document is the consolidated register of
-what they reported, before adjudication.
+The consolidated register of the pre-V4 review: what twenty-three specialist reviewers reported
+in Phase B, what nineteen refuters made of it in Phase C, and what Phase D did about it. Phase B's
+findings are reproduced below exactly as they were filed, severities included, because a claim and
+its adjudication are different things and flattening them would hide the review's own corrections.
 
-**Everything in this register is a claim.** A finding here has been asserted by one reviewer
-and has not yet been challenged. Phase C refutes them: each is reproduced or not, its severity
-corrected, its duplicates merged, and the refuted ones withdrawn with the evidence that refutes
-them. The adjudicated outcome is in `REFUTATION_LOG.md`, and only what survives there is
-remediated. Read that document before acting on anything written here.
+**Read `REFUTATION_LOG.md` before acting on anything in the Phase B sections.** A finding there
+carries the evidence that settled it; a finding here carries only what one reviewer believed.
 
 ## Baseline
 
@@ -17,66 +14,368 @@ remediated. Read that document before acting on anything written here.
 |---|---|
 | Baseline commit | `09efaa88b0e2025e29ccd93f9e8fc20b1ba5d30b` |
 | Branch | `claude/affectionate-cray-1vk336` |
-| Reviewers | 23, each with its own PostgreSQL database and its own port |
-| Tree access during discovery | read-only; no reviewer created, edited or deleted a repository file |
-| Odoo | not contacted; fixtures and mocked providers only |
+| Reviewers | 23 in discovery, 19 refuters in adjudication, each with its own PostgreSQL database |
+| Tree access during discovery and adjudication | read-only, with one sanctioned exception: the test-vacuity refuter mutated eight implementation files one at a time and restored each byte-for-byte, md5 verified |
+| Odoo | not contacted; fixtures, mocked providers and upstream Odoo 19 source only |
 | Paid AI | not called |
 | Findings recorded | **270** |
+| Findings adjudicated | **270** — every one |
 
-## What was reported
+## Adjudicated outcome
 
-| Severity | Count | What the severity means here |
-|---|---:|---|
-| P0 | 16 | Claimed release blocker: a cross-company or cross-connection leak, a wrong figure an owner would act on, an authorization failure, or silent data loss |
-| P1 | 60 | Claimed must-fix before V4 |
-| P2 | 110 | Claimed should-fix |
-| P3 | 84 | Claimed minor, cosmetic, or a documentation inaccuracy |
-| **Total** | **270** | |
+| Verdict | Count |
+|---|---:|
+| CONFIRMED | 201 |
+| UNDERSTATED | 12 |
+| OVERSTATED | 44 |
+| DUPLICATE | 13 |
+| **Total** | **270** |
 
-Severities in this table are **as the discovering reviewer set them**. Discovery severity is
-known to run high: a reviewer who has just built a reproduction tends to read its consequence
-at its worst, and nothing in a discovery round forces it to check whether a guard downstream
-already blunts what it found. Phase C exists to correct that in both directions.
+Nothing was refuted outright and nothing was left unverifiable: every one of the 270 findings
+was reproduced or its consequence corrected against executed evidence. That is an unusual result
+for a refutation round and the refuters said so themselves — several opened their reports by
+treating their own high confirmation rate as a warning sign and re-derived each reproduction from
+their own fixtures rather than re-running the reviewer's. What the round did move is **severity
+and reach**: 44 findings were reproduced with a milder consequence than claimed, 12 with a worse
+one, and 13 turned out to be a second description of a defect already filed.
 
-## Where the findings fall
+Severity, as discovery set it against as adjudication corrected it:
 
-Grouped as they were routed for adjudication: one refuter holds every finding in a row, so that
-findings one fix would close are settled together.
+| Severity | At discovery | After adjudication | Actionable |
+|---|---:|---:|---:|
+| P0 | 16 | 13 | 11 |
+| P1 | 60 | 55 | 52 |
+| P2 | 110 | 97 | 94 |
+| P3 | 84 | 105 | 100 |
+| **Total** | **270** | **270** | **257** |
 
-| Group | P0 | P1 | P2 | P3 | Total |
-|---|---:|---:|---:|---:|---:|
-| Identity across Odoo connections | 6 | 3 | 3 | 1 | 13 |
-| Currency, rates, precision and translation | 1 | 6 | 5 | 4 | 16 |
-| Money aggregation, margins and cash position | 2 | 3 | 5 | 4 | 14 |
-| Journal semantics, ageing, collections and reconciliation |  | 3 | 7 | 8 | 18 |
-| Tax presentation and the reports centre |  | 2 | 7 | 3 | 12 |
-| Inventory valuation, units of measure and reorder | 2 | 6 | 3 | 7 | 18 |
-| Subscription analytics and the observation boundary |  | 8 | 7 | 6 | 21 |
-| The sync runner and its mechanics | 1 | 5 | 5 |  | 11 |
-| What the platform believes about Odoo 19 |  | 4 | 8 | 1 | 13 |
-| Authorization gates | 1 | 2 | 12 | 3 | 18 |
-| Company scope, session state and admin surfaces |  | 5 | 8 | 6 | 19 |
-| AI outbound minimisation and classification ceilings | 2 | 2 | 1 | 2 | 7 |
-| AI orchestration, benchmark integrity and cost |  | 3 | 3 | 4 | 10 |
-| Forecasting, seasonality and anomaly baselines |  | 1 | 5 | 2 | 8 |
-| The Vue client |  | 1 | 6 | 6 | 13 |
-| The Flutter client | 1 | 1 | 8 | 7 | 17 |
-| Backend engineering and dead code |  | 2 | 2 | 8 | 12 |
-| Tests that may not be able to fail |  | 2 | 1 | 2 | 5 |
-| Documents and labels that may not describe the tree |  | 1 | 14 | 10 | 25 |
-| **Total** | **16** | **60** | **110** | **84** | **270** |
+A finding is **actionable** when its verdict is CONFIRMED, UNDERSTATED or OVERSTATED: all three
+mean the defect was reproduced, and differ only in whether the reviewer read its consequence
+correctly. A DUPLICATE is closed by the fix named against its canonical finding and is not counted
+again.
+
+## Remediation status
+
+**0 of 257 actionable findings corrected.**
+
+| Severity | Actionable | Corrected | Partly | Open | Blocked | Out of scope |
+|---|---:|---:|---:|---:|---:|---:|
+| P0 | 11 | 0 | 0 | 11 | 0 | 0 |
+| P1 | 52 | 0 | 0 | 52 | 0 | 0 |
+| P2 | 94 | 0 | 0 | 94 | 0 | 0 |
+| P3 | 100 | 0 | 0 | 100 | 0 | 0 |
+| **Total** | **257** | **0** | **0** | **257** | **0** | **0** |
+
+### P0 — adjudicated actionable (11)
+
+| Finding | Verdict | Batch | State | Where it was corrected |
+|---|---|---|---|---|
+| `budget-subject-picker-names-and-stores-another-accounts-categories` | UNDERSTATED | `authz-gates` | open |  |
+| `category-dimension-joins-product-categories-on-odoo-id-alone` | CONFIRMED | `ident` | open |  |
+| `counterparty-dimension-is-not-an-identity-so-partner-names-leave-unmasked` | CONFIRMED | `ident` | open |  |
+| `counterparty-identity-is-not-namespaced-by-odoo-connection` | CONFIRMED | `ident` | open |  |
+| `cross-connection-partner-identity-collapses-two-customers-into-one` | CONFIRMED | `ident` | open |  |
+| `keyset-resume-cursor-truncated-to-the-second-loses-records-permanently` | CONFIRMED | `sync-runner` | open |  |
+| `mapper-preloads-key-the-mirror-by-odoo-id-alone-merging-two-installations` | CONFIRMED | `inventory` | open |  |
+| `money-figures-count-rows-odoo-no-longer-has` | CONFIRMED | `money-agg` | open |  |
+| `only-the-first-identifying-dimension-is-tokenised` | CONFIRMED | `ai-privacy` | open |  |
+| `sec-bi-dimension-parameter-bypasses-sales-view-customers` | UNDERSTATED | `inventory` | open |  |
+| `specialist-ceiling-lets-a-confidential-attachment-reach-an-internal-only-provider` | CONFIRMED | `ai-privacy` | open |  |
+
+### P1 — adjudicated actionable (52)
+
+| Finding | Verdict | Batch | State | Where it was corrected |
+|---|---|---|---|---|
+| `INV-expiring-lot-quantity-doubled-by-another-companys-rule` | CONFIRMED | `inventory` | open |  |
+| `INV-per-company-cost-priced-in-the-products-currency` | CONFIRMED | `money-rates` | open |  |
+| `INV-quantity-on-hand-adds-kilograms-to-bottles` | CONFIRMED | `inventory` | open |  |
+| `INV-reorder-position-mixes-the-products-own-unit-with-the-category-reference` | OVERSTATED | `inventory` | open |  |
+| `QA-ad-hoc-exports-are-refused-to-the-reader-who-made-them` | CONFIRMED | `inventory` | open |  |
+| `a-cycle-in-which-no-step-ran-reports-succeeded` | CONFIRMED | `sync-runner` | open |  |
+| `a-subscription-removed-from-odoo-never-leaves-the-observed-book` | CONFIRMED | `subscriptions` | open |  |
+| `any-404-is-reported-as-model-not-installed-and-the-cycle-still-succeeds` | CONFIRMED | `subscriptions` | open |  |
+| `benchmark-budget-never-accrues-unreported-cost` | CONFIRMED | `ai-architecture` | open |  |
+| `benchmark-publishes-cost-known-as-nought-for-a-paid-run` | CONFIRMED | `authz-gates` | open |  |
+| `bridge-converts-a-contract-at-another-odoo-accounts-exchange-rate` | CONFIRMED | `money-rates` | open |  |
+| `cash-position-converts-a-balance-movement-by-movement` | CONFIRMED | `money-rates` | open |  |
+| `churn-rising-compares-a-truncated-earlier-window-and-names-the-wrong-one` | CONFIRMED | `subscriptions` | open |  |
+| `cohort-coverage-merged-by-min-claims-observation-that-does-not-exist` | CONFIRMED | `subscriptions` | open |  |
+| `cohort-retention-can-exceed-one-hundred-percent` | CONFIRMED | `subscriptions` | open |  |
+| `collections-counts-loan-drawdowns-and-capital-injections` | CONFIRMED | `accounting` | open |  |
+| `customer-churn-counts-a-customer-who-is-still-paying` | CONFIRMED | `money-agg` | open |  |
+| `dashboard-freshness-always-reports-never-synced-because-the-container-injects-an-unsaved-connection` | CONFIRMED | `odoo-contract` | open |  |
+| `export-and-scheduled-delivery-drop-every-run-option` | CONFIRMED | `tax-reports` | open |  |
+| `flt-001-non-json-payload-escapes-the-api-layer-and-strands-the-app-on-the-splash-screen` | OVERSTATED | `mobile` | open |  |
+| `flt-004-one-apply-tap-asks-twenty-four-questions-three-quarters-of-them-unchosen` | CONFIRMED | `mobile` | open |  |
+| `gross-margin-reads-positive-on-a-loss-making-period` | UNDERSTATED | `money-agg` | open |  |
+| `growth-chart-drops-every-month-that-was-observed-and-did-not-change` | CONFIRMED | `subscriptions` | open |  |
+| `lar-dashboard-company-eager-load-names-a-missing-column` | CONFIRMED | `engineering` | open |  |
+| `lar-shared-dashboard-record-routes-name-another-odoo-account` | CONFIRMED | `engineering` | open |  |
+| `ledger-move-state-keeps-a-cancelled-invoice-in-receivables` | CONFIRMED | `accounting` | open |  |
+| `missing-rate-check-is-blind-to-the-reporting-currency-leg` | CONFIRMED | `money-rates` | open |  |
+| `negative-projection-becomes-a-negative-demand-rate` | CONFIRMED | `money-rates` | open |  |
+| `notification-detectors-combine-companies-without-the-permission` | CONFIRMED | `authz-scope` | open |  |
+| `paid-turns-discarded-when-a-later-turn-fails` | CONFIRMED | `ai-architecture` | open |  |
+| `per-record-mapper-failure-is-never-written-to-sync-errors` | CONFIRMED | `sync-runner` | open |  |
+| `product-category-budget-measures-nothing-because-the-key-is-the-local-id` | CONFIRMED | `ident` | open |  |
+| `production-horizon-reverts-the-per-account-sync-lanes-and-its-guard-test-reads-the-wrong-key` | CONFIRMED | `sync-runner` | open |  |
+| `purchase-cost-claims-the-tax-switch-and-silently-stays-net` | CONFIRMED | `tax-reports` | open |  |
+| `queue-retry-after-is-shorter-than-every-job-timeout` | CONFIRMED | `sync-runner` | open |  |
+| `queued-report-exports-are-dispatched-to-a-queue-no-worker-reads` | CONFIRMED | `authz-scope` | open |  |
+| `renewal-into-a-successor-is-reported-as-total-churn` | OVERSTATED | `money-agg` | open |  |
+| `report-artefact-dropped-when-a-second-tool-is-called` | CONFIRMED | `ai-architecture` | open |  |
+| `report-export-repeats-or-drops-rows-when-a-sync-writes` | CONFIRMED | `odoo-contract` | open |  |
+| `scale-words-defeat-the-grounding-check` | CONFIRMED | `ai-privacy` | open |  |
+| `seasonal-offsets-read-within-cycle-trend-as-season` | CONFIRMED | `sync-runner` | open |  |
+| `sec-combined-export-download-reports-false-revocation` | UNDERSTATED | `authz-scope` | open |  |
+| `sec-owner-sign-in-identity-mutable-by-non-owner-admin` | CONFIRMED | `ident` | open |  |
+| `sec-user-restore-has-no-escalation-check-or-credential-reset` | UNDERSTATED | `authz-scope` | open |  |
+| `snapshot-ratio-over-time-reports-zero-days-of-cover` | CONFIRMED | `forecasting` | open |  |
+| `specialist-ceiling-is-not-enforced-over-the-tools-it-keeps` | CONFIRMED | `ai-privacy` | open |  |
+| `standard-price-presented-as-the-cost-with-no-company-qualifier` | UNDERSTATED | `odoo-contract` | open |  |
+| `subscribed-customers-collapses-two-odoo-accounts-partners` | CONFIRMED | `ident` | open |  |
+| `three-observation-seasonal-baseline-fabricates-anomalies` | CONFIRMED | `subscriptions` | open |  |
+| `unmeasured-zero-passes-after-any-sub-half-measurement` | CONFIRMED | `tests-vacuity` | open |  |
+| `web-coverage-tab-reads-keys-the-api-does-not-send` | CONFIRMED | `subscriptions` | open |  |
+| `weekday-share-bars-clamp-above-62-percent` | CONFIRMED | `web` | open |  |
+
+### P2 — adjudicated actionable (94)
+
+| Finding | Verdict | Batch | State | Where it was corrected |
+|---|---|---|---|---|
+| `INV-abc-class-subtotal-reads-clean-over-estimated-rows` | UNDERSTATED | `inventory` | open |  |
+| `INV-partial-receipt-read-as-a-finished-wait` | OVERSTATED | `inventory` | open |  |
+| `INV-position-folds-incompatible-units-inside-one-term` | OVERSTATED | `inventory` | open |  |
+| `QA-odoo-circuit-breaker-behaviour-is-unheld-recovery-included` | CONFIRMED | `odoo-contract` | open |  |
+| `QA-quiet-hours-tested-only-in-the-middle-of-the-window` | CONFIRMED | `tests-vacuity` | open |  |
+| `QA-scheduled-report-company-scope-is-enforced-but-untested` | CONFIRMED | `authz-gates` | open |  |
+| `QA-ten-of-the-twenty-four-data-quality-conditions-are-never-run` | UNDERSTATED | `docs-accuracy` | open |  |
+| `QA-two-of-the-four-odoo-read-only-layers-are-held-by-no-test` | OVERSTATED | `tests-vacuity` | open |  |
+| `a-first-sighting-is-counted-as-new-recurring-revenue` | CONFIRMED | `subscriptions` | open |  |
+| `a-read-request-rewrites-the-readers-default-company-scope` | CONFIRMED | `authz-gates` | open |  |
+| `ai-tool-directs-the-model-to-misdescribe-cohort-membership` | CONFIRMED | `subscriptions` | open |  |
+| `anomaly-score-is-uninformative-in-the-fallback-branch` | CONFIRMED | `forecasting` | open |  |
+| `ask-panel-subject-leaks-across-sign-out` | OVERSTATED | `authz-gates` | open |  |
+| `benchmark-company-scope-is-not-pinned-so-the-published-figures-are-not-reproducible` | CONFIRMED | `authz-gates` | open |  |
+| `cash-flow-chart-and-bucket-table-vanish-together-when-the-chain-breaks` | CONFIRMED | `forecasting` | open |  |
+| `cash-flow-scenario-does-nothing-on-the-confirmed-basis` | CONFIRMED | `forecasting` | open |  |
+| `cfo-dashboard-trend-chart-carries-the-wrong-method-sentence` | CONFIRMED | `subscriptions` | open |  |
+| `cfo-handset-cash-flow-chart-cannot-draw-a-shortfall` | CONFIRMED | `tax-reports` | open |  |
+| `cfo-intercompany-transfer-counted-as-a-collection-and-grossed-up-in-working-capital` | OVERSTATED | `money-agg` | open |  |
+| `cfo-net-invoiced-sales-turns-tax-inclusive-under-a-formula-that-says-excluding-tax` | CONFIRMED | `tax-reports` | open |  |
+| `cfo-no-test-binds-a-card-to-its-method-sentence` | CONFIRMED | `web` | open |  |
+| `cfo-receivables-payables-ageing-formulas-describe-the-rejected-implementation` | CONFIRMED | `accounting` | open |  |
+| `check-access-fallback-rung-cannot-answer-on-odoo-18-or-19-and-returns-a-definitive-no` | CONFIRMED | `odoo-contract` | open |  |
+| `company-scope-403-is-reported-as-a-model-permission-problem` | CONFIRMED | `odoo-contract` | open |  |
+| `control-centre-cannot-read-or-order-the-fallback-chain` | CONFIRMED | `authz-gates` | open |  |
+| `converter-will-not-price-a-pair-from-the-reciprocal-series` | OVERSTATED | `money-rates` | open |  |
+| `credit-notes-ignore-the-tax-basis-the-figure-beside-them-obeys` | CONFIRMED | `accounting` | open |  |
+| `dark-active-nav-and-brand-chip-3-58-to-1` | CONFIRMED | `authz-gates` | open |  |
+| `dashboard-presents-empty-scope-as-all-companies` | CONFIRMED | `authz-gates` | open |  |
+| `datatable-renders-forbidden-and-offline-as-generic-error` | CONFIRMED | `web` | open |  |
+| `dead-config-and-an-env-var-the-production-template-advertises-that-nothing-reads` | UNDERSTATED | `engineering` | open |  |
+| `documented-key-generation-command-fails-on-a-fresh-clone` | CONFIRMED | `docs-accuracy` | open |  |
+| `donut-widget-accepts-non-additive-metrics` | CONFIRMED | `tax-reports` | open |  |
+| `effective-permission-matrix-reports-a-grant-the-application-refuses` | CONFIRMED | `authz-gates` | open |  |
+| `export-and-cash-flow-provenance-reads-every-account-and-reports-the-newest-step` | CONFIRMED | `inventory` | open |  |
+| `figures-stated-and-figures-grounded-use-different-counters` | CONFIRMED | `ai-architecture` | open |  |
+| `filter-sheet-silently-resets-tax-presentation` | CONFIRMED | `web` | open |  |
+| `filter-store-survives-sign-out-and-is-never-validated` | CONFIRMED | `authz-gates` | open |  |
+| `financial-reasoning-measure-measures-nothing-of-its-own` | CONFIRMED | `ai-architecture` | open |  |
+| `flt-007-the-assistant-collapses-every-failure-into-one-generic-sentence` | CONFIRMED | `ident` | open |  |
+| `flt-008-the-company-scope-outlives-a-sign-out` | CONFIRMED | `authz-gates` | open |  |
+| `flt-012-notification-rows-are-not-tappable-and-only-page-one-is-fetched` | UNDERSTATED | `web` | open |  |
+| `form-control-boundaries-below-3-to-1` | CONFIRMED | `authz-gates` | open |  |
+| `fourth-read-only-layer-is-a-diagnostic-not-an-enforcement-layer-and-is-untested` | CONFIRMED | `engineering` | open |  |
+| `frontend-ci-job-is-named-for-the-dashboard-and-renders-no-component` | CONFIRMED | `authz-gates` | open |  |
+| `host-install-procedure-produces-a-production-install-with-debug-on` | OVERSTATED | `docs-accuracy` | open |  |
+| `integration-doc-still-describes-offset-paging-after-keyset-landed` | CONFIRMED | `sync-runner` | open |  |
+| `intermittent-accuracy-and-band-measure-different-quantities` | CONFIRMED | `forecasting` | open |  |
+| `lar-list-search-columns-without-trigram-indexes` | CONFIRMED | `accounting` | open |  |
+| `lar-saved-analysis-routes-do-not-check-the-row-kind` | UNDERSTATED | `engineering` | open |  |
+| `lar-sync-chain-truncates-silently-when-a-step-lock-is-held` | CONFIRMED | `sync-runner` | open |  |
+| `lar-sync-trigger-reports-queued-while-the-dispatch-is-dropped` | CONFIRMED | `sync-runner` | open |  |
+| `lar-unique-sync-jobs-hold-a-redis-lock-with-no-expiry` | CONFIRMED | `odoo-contract` | open |  |
+| `maintenance-mode-command-in-the-update-procedure-cannot-work` | CONFIRMED | `docs-accuracy` | open |  |
+| `mape-near-zero-floor-collapses-when-the-median-actual-is-zero` | CONFIRMED | `ident` | open |  |
+| `metric-dictionary-cache-outlives-reader-and-company-scope` | OVERSTATED | `authz-scope` | open |  |
+| `metric-tile-icons-render-empty-svg` | CONFIRMED | `web` | open |  |
+| `mob-cash-flow-lri-breaks-arabic-date` | UNDERSTATED | `tax-reports` | open |  |
+| `mob-chart-tooltip-unreadable-in-the-light-theme` | CONFIRMED | `forecasting` | open |  |
+| `mob-dashboard-chart-period-is-a-raw-iso-range-that-reverses-in-arabic` | CONFIRMED | `money-agg` | open |  |
+| `mob-hero-currency-code-is-a-row-sibling-before-the-amount` | CONFIRMED | `money-rates` | open |  |
+| `mob-more-sheet-rows-are-40pt-not-the-48pt-the-comment-claims` | CONFIRMED | `mobile` | open |  |
+| `mob-nav-labels-clip-at-1-5x-and-the-test-that-claims-otherwise-is-vacuous` | CONFIRMED | `mobile` | open |  |
+| `mock-benchmark-run-is-presented-as-a-models-performance` | CONFIRMED | `authz-scope` | open |  |
+| `module-boundary-table-is-incomplete-violated-and-guarded-over-a-missing-directory` | CONFIRMED | `odoo-contract` | open |  |
+| `monetary-balances-translated-at-each-entrys-own-rate-not-the-as-of-rate` | OVERSTATED | `money-rates` | open |  |
+| `neutral-chip-uses-fill-token-as-ink` | CONFIRMED | `web` | open |  |
+| `no-healthcheck-on-php-worker-or-scheduler-and-up-cannot-fail` | CONFIRMED | `docs-accuracy` | open |  |
+| `no-log-rotation-on-the-six-application-containers` | CONFIRMED | `docs-accuracy` | open |  |
+| `num-class-reverses-arabic-sentences` | CONFIRMED | `authz-scope` | open |  |
+| `one-global-currencies-row-lets-a-second-odoo-account-rewrite-precision-platform-wide` | CONFIRMED | `money-rates` | open |  |
+| `openapi-misstates-success-status-and-body-for-every-operation` | CONFIRMED | `money-agg` | open |  |
+| `pdf-export-ships-permanently-unavailable-because-nothing-installs-chromium` | CONFIRMED | `docs-accuracy` | open |  |
+| `report-methodology-claims-a-normalisation-the-figure-never-performs` | CONFIRMED | `subscriptions` | open |  |
+| `reports-centre-mixes-gross-revenue-with-net-margin-with-no-label` | CONFIRMED | `money-agg` | open |  |
+| `requirements-13-claims-identity-is-never-odoo-id-alone` | CONFIRMED | `ident` | open |  |
+| `rollback-names-a-git-tag-the-release-process-never-creates` | CONFIRMED | `docs-accuracy` | open |  |
+| `rollback-runbook-command-rolls-back-the-wrong-migrations` | CONFIRMED | `money-agg` | open |  |
+| `router-meta-permission-is-read-by-nothing` | OVERSTATED | `authz-scope` | open |  |
+| `screens-json-photographs-login-as-dashboard` | CONFIRMED | `docs-accuracy` | open |  |
+| `sec-hostguard-accepts-ipv4-mapped-ipv6-addresses` | CONFIRMED | `authz-scope` | open |  |
+| `sec-in-session-password-verification-unthrottled-unaudited` | CONFIRMED | `authz-scope` | open |  |
+| `section-31-reconciliation-verifies-unsigned-columns-no-dashboard-figure-uses` | CONFIRMED | `accounting` | open |  |
+| `sidenav-offers-admin-pages-that-always-403` | OVERSTATED | `authz-scope` | open |  |
+| `six-company-tax-settings-are-write-only` | CONFIRMED | `authz-scope` | open |  |
+| `tax-reconciliation-never-checks-receipts` | OVERSTATED | `accounting` | open |  |
+| `tax-screen-offers-a-control-the-tax-endpoint-answers-404-for` | CONFIRMED | `tax-reports` | open |  |
+| `tax-summary-says-company-currency-and-converts` | CONFIRMED | `money-rates` | open |  |
+| `text-subtle-fails-4-5-to-1-in-both-themes` | CONFIRMED | `web` | open |  |
+| `unapplied-credit-notes-shown-as-overdue-receivables` | CONFIRMED | `accounting` | open |  |
+| `untaxed-sales-never-looks-at-receipts` | CONFIRMED | `odoo-contract` | open |  |
+| `upcoming-renewals-window-has-no-lower-bound` | CONFIRMED | `subscriptions` | open |  |
+| `voice-duration-bound-depends-on-the-client-volunteering-it` | CONFIRMED | `engineering` | open |  |
+| `withheld-attachment-still-names-the-customer-it-belonged-to` | CONFIRMED | `ai-privacy` | open |  |
+
+### P3 — adjudicated actionable (100)
+
+| Finding | Verdict | Batch | State | Where it was corrected |
+|---|---|---|---|---|
+| `INV-delivery-list-filters-on-utc-days` | CONFIRMED | `inventory` | open |  |
+| `INV-expired-lot-reads-zero-days-remaining` | CONFIRMED | `inventory` | open |  |
+| `INV-purchase-order-line-shows-three-quantities-with-no-unit` | CONFIRMED | `inventory` | open |  |
+| `INV-requirements-row-contradicts-the-lead-time-code-and-its-own-reference` | CONFIRMED | `inventory` | open |  |
+| `INV-suggested-quantity-is-not-a-multiple-of-the-packaging` | OVERSTATED | `inventory` | open |  |
+| `INV-turnover-mixes-two-valuation-bases` | CONFIRMED | `inventory` | open |  |
+| `QA-companyscoped-claims-an-architecture-test-that-does-not-exist` | CONFIRMED | `odoo-contract` | open |  |
+| `QA-runaibenchmark-has-no-failed-handler-and-no-test` | CONFIRMED | `ai-architecture` | open |  |
+| `a-gross-figure-beside-a-net-one-is-never-disclosed-on-the-net-reading` | CONFIRMED | `money-agg` | open |  |
+| `a-negative-ageing-bucket-renders-as-an-empty-bar-beside-a-negative-figure` | CONFIRMED | `accounting` | open |  |
+| `a-rate-up-to-31-days-stale-is-presented-as-the-rate-for-that-date` | CONFIRMED | `money-rates` | open |  |
+| `admin-ai-page-scrolls-sideways-at-phone-width` | OVERSTATED | `authz-gates` | open |  |
+| `ageing-export-sorts-on-a-different-date-from-the-one-it-displays` | CONFIRMED | `accounting` | open |  |
+| `agent-budget-kind-is-declared-and-never-read` | CONFIRMED | `ai-architecture` | open |  |
+| `an-unreadable-settlement-date-is-silently-dated-today` | CONFIRMED | `accounting` | open |  |
+| `analytics-metrics-fetched-twice-per-page-load` | CONFIRMED | `engineering` | open |  |
+| `api-error-shape-is-not-single` | CONFIRMED | `ai-architecture` | open |  |
+| `arpa-numerator-and-denominator-span-different-populations` | OVERSTATED | `subscriptions` | open |  |
+| `banner-badge-2-15-to-1` | CONFIRMED | `web` | open |  |
+| `both-chart-components-claim-the-band-widens-with-distance` | CONFIRMED | `forecasting` | open |  |
+| `brand-mapping-first-or-create-has-no-unique-index-behind-it` | OVERSTATED | `money-agg` | open |  |
+| `catalogue-names-columns-the-run-endpoint-withholds` | CONFIRMED | `docs-accuracy` | open |  |
+| `cfo-credit-notes-has-no-published-methodology` | CONFIRMED | `accounting` | open |  |
+| `cfo-financial-summary-export-mixes-bases-and-leaks-payload-paths` | CONFIRMED | `docs-accuracy` | open |  |
+| `cfo-handset-has-no-per-card-method-disclosure` | OVERSTATED | `mobile` | open |  |
+| `cfo-position-grid-mixes-as-at-dates` | OVERSTATED | `docs-accuracy` | open |  |
+| `chart-accessible-table-headers-untranslated` | CONFIRMED | `forecasting` | open |  |
+| `chart-accessible-table-prints-null-kwd` | CONFIRMED | `subscriptions` | open |  |
+| `churn-card-renders-percentage-points-with-a-percent-sign` | CONFIRMED | `subscriptions` | open |  |
+| `ci-credential-check-iterates-a-hardcoded-list-of-six-services` | CONFIRMED | `money-rates` | open |  |
+| `ci-never-validates-the-nginx-configuration-or-the-backup-scripts` | CONFIRMED | `docs-accuracy` | open |  |
+| `context-company-id-comment-is-wrong-for-odoo-19` | CONFIRMED | `docs-accuracy` | open |  |
+| `danger-button-label-3-76-to-1` | CONFIRMED | `authz-gates` | open |  |
+| `dark-theme-links-below-4-5-to-1` | CONFIRMED | `subscriptions` | open |  |
+| `dashboards-page-overflows-from-the-estimate-badge` | CONFIRMED | `web` | open |  |
+| `documented-rollback-reverts-one-migration-not-the-release` | CONFIRMED | `authz-gates` | open |  |
+| `drilldown-registry-is-published-to-clients-that-do-not-read-it-and-its-document-undercounts-it` | CONFIRMED | `docs-accuracy` | open |  |
+| `filter-sheet-emits-an-applied-event-nothing-binds` | CONFIRMED | `web` | open |  |
+| `flt-005-the-dashboard-target-chip-rounds-a-percentage-through-a-double` | OVERSTATED | `mobile` | open |  |
+| `flt-006-the-first-run-server-picker-is-dead-code-and-a-production-host-is-compiled-in-under-a-comment-denying-it` | OVERSTATED | `mobile` | open |  |
+| `flt-009-token-expiry-does-not-clear-downloaded-exports` | OVERSTATED | `mobile` | open |  |
+| `flt-010-the-handset-compile-guard-test-cannot-fail` | OVERSTATED | `mobile` | open |  |
+| `flt-011-compact-money-truncates-and-its-one-live-site-shows-no-exact-value` | CONFIRMED | `tax-reports` | open |  |
+| `flt-013-decisions-overdue-uses-the-handset-date-not-the-business-date` | CONFIRMED | `mobile` | open |  |
+| `flt-014-the-request-timeout-covers-only-the-response-headers` | CONFIRMED | `mobile` | open |  |
+| `flt-015-the-contract-check-precedes-the-401-check-so-one-401-never-clears-the-token` | CONFIRMED | `mobile` | open |  |
+| `flt-016-three-load-bearing-comments-state-things-the-code-does-not-do` | CONFIRMED | `mobile` | open |  |
+| `flt-017-counts-rendered-by-raw-interpolation-instead-of-the-shared-formatter` | OVERSTATED | `subscriptions` | open |  |
+| `flt-018-a-ranking-panels-view-preference-persists-across-a-sign-out` | CONFIRMED | `authz-gates` | open |  |
+| `forecast-tool-tells-the-model-five-methods-when-there-are-eight` | CONFIRMED | `ai-architecture` | open |  |
+| `four-image-columns-added-in-the-first-batch-and-never-written` | CONFIRMED | `ident` | open |  |
+| `horizon-snapshot-unscheduled-and-failed-jobs-read-by-nobody` | OVERSTATED | `tax-reports` | open |  |
+| `invented-reference-note-says-it-was-dropped-when-it-was-not` | CONFIRMED | `ai-privacy` | open |  |
+| `isolation-gate-cache-key-tests-exercise-a-method-with-no-caller` | OVERSTATED | `tests-vacuity` | open |  |
+| `language-switch-does-not-persist` | CONFIRMED | `engineering` | open |  |
+| `lar-push-notification-skips-the-company-re-authorisation` | OVERSTATED | `engineering` | open |  |
+| `lar-sync-errors-negative-per-page-lifts-the-row-limit` | OVERSTATED | `sync-runner` | open |  |
+| `ledger-drilldown-cannot-reconcile-to-the-figures-it-backs` | OVERSTATED | `accounting` | open |  |
+| `mob-budgets-of-plan-negative-percent-paints-backwards` | CONFIRMED | `mobile` | open |  |
+| `mob-cohort-grid-has-no-frozen-cohort-column` | CONFIRMED | `subscriptions` | open |  |
+| `mob-dashboard-footnote-reads-30-of-asia-kuwait` | OVERSTATED | `mobile` | open |  |
+| `mob-hero-previous-figure-carries-no-currency-code` | CONFIRMED | `money-rates` | open |  |
+| `mob-plural-call-sites-override-the-grouped-isolated-count` | CONFIRMED | `mobile` | open |  |
+| `mob-ranking-rows-truncate-every-name-at-1-5x-arabic` | CONFIRMED | `tax-reports` | open |  |
+| `mob-server-arabic-prose-percentages-not-isolated-at-nine-sites` | OVERSTATED | `inventory` | open |  |
+| `money-through-a-float-in-the-http-layer-outside-the-architecture-guard` | CONFIRMED | `engineering` | open |  |
+| `nginx-healthcheck-probes-the-port-that-only-redirects` | CONFIRMED | `docs-accuracy` | open |  |
+| `parity-matrix-and-requirements-describe-gates-that-do-not-exist` | CONFIRMED | `docs-accuracy` | open |  |
+| `payment-settled-states-names-a-state-odoo-does-not-have` | CONFIRMED | `docs-accuracy` | open |  |
+| `profit-basis-test-claims-a-self-extending-loop-that-silently-skips` | CONFIRMED | `tests-vacuity` | open |  |
+| `ranking-bars-mirror-while-progress-bars-do-not` | CONFIRMED | `web` | open |  |
+| `record-rows-carry-no-currency-precision-so-both-clients-hard-code-three-decimals` | OVERSTATED | `money-rates` | open |  |
+| `records-skipped-conflates-a-deliberate-filter-with-a-mapping-failure` | OVERSTATED | `money-rates` | open |  |
+| `registered-until-is-collected-and-never-checked` | CONFIRMED | `authz-scope` | open |  |
+| `registration-date-finding-ignores-the-selected-period` | CONFIRMED | `docs-accuracy` | open |  |
+| `removed-at-indexes-are-full-btrees-over-an-all-null-column` | CONFIRMED | `authz-scope` | open |  |
+| `requirements-credits-historical-coverage-with-the-subscription-boundary` | OVERSTATED | `subscriptions` | open |  |
+| `restore-drill-leaves-a-permanent-unencrypted-copy-of-the-financial-database` | OVERSTATED | `docs-accuracy` | open |  |
+| `restore-over-live-never-clears-redis` | OVERSTATED | `docs-accuracy` | open |  |
+| `restore-reports-verified-when-it-compared-nothing` | OVERSTATED | `docs-accuracy` | open |  |
+| `saved-filters-table-and-model-are-entirely-dead` | CONFIRMED | `engineering` | open |  |
+| `sec-ci-does-not-audit-dart-dependencies` | CONFIRMED | `authz-scope` | open |  |
+| `sec-login-email-lookup-case-sensitive` | CONFIRMED | `authz-scope` | open |  |
+| `sec-security-md-claims-no-v-html-but-one-exists` | CONFIRMED | `authz-scope` | open |  |
+| `secret-scanning-cannot-match-a-laravel-app-key-and-exempts-the-example-env-files-from-every-rule` | OVERSTATED | `docs-accuracy` | open |  |
+| `sensitive-permission-declared-but-never-gates-anything` | CONFIRMED | `authz-scope` | open |  |
+| `sql-conversion-diverges-from-brick-math-above-the-tested-magnitude` | OVERSTATED | `money-agg` | open |  |
+| `stale-premise-that-no-second-connection-exists` | CONFIRMED | `accounting` | open |  |
+| `stock-quant-inventory-quantity-is-mapped-but-never-requested` | CONFIRMED | `inventory` | open |  |
+| `subscription-intelligence-doc-permission-column-is-stale` | CONFIRMED | `subscriptions` | open |  |
+| `sync-fan-out-swallows-every-throwable-with-no-log-line` | OVERSTATED | `odoo-contract` | open |  |
+| `tax-agent-must-cite-evidence-that-nothing-produces` | CONFIRMED | `tax-reports` | open |  |
+| `tax-consistency-reports-the-example-list-length-as-the-count` | OVERSTATED | `tax-reports` | open |  |
+| `the-published-queries-column-is-the-warm-count-presented-beside-the-cold-timings` | CONFIRMED | `engineering` | open |  |
+| `two-documentation-claims-about-the-tax-switch-are-false` | CONFIRMED | `money-agg` | open |  |
+| `two-figures-both-called-invoiced-count-different-document-types` | CONFIRMED | `accounting` | open |  |
+| `uiicon-reports-declared-twice` | CONFIRMED | `web` | open |  |
+| `unknown-tool-calls-escape-the-per-answer-call-ceiling` | CONFIRMED | `ai-privacy` | open |  |
+| `what-if-publishes-books-profit-under-the-bare-label-the-product-removed` | OVERSTATED | `mobile` | open |  |
+| `worker-and-scheduler-start-before-the-migration-completes` | CONFIRMED | `docs-accuracy` | open |  |
+
+### Duplicates (13)
+
+| Finding | Closed by |
+|---|---|
+| `benchmark-pass-can-be-reserved-twice-and-pay-twice` | `queue-retry-after-is-shorter-than-every-job-timeout` |
+| `cfo-conversion-silently-uses-a-rate-up-to-31-days-stale` | `a-rate-up-to-31-days-stale-is-presented-as-the-rate-for-that-date` |
+| `cfo-customer-identity-merges-across-odoo-connections` | `counterparty-identity-is-not-namespaced-by-odoo-connection` |
+| `counterparty-identity-merges-two-odoo-accounts-customers` | `counterparty-identity-is-not-namespaced-by-odoo-connection` |
+| `flt-002-async-view-refresh-has-no-generation-guard-so-a-superseded-answer-wins` | `flt-002-async-view-refresh-has-no-generation-guard-so-a-superseded-answer-wins` |
+| `flt-003-a-refused-or-failed-refresh-keeps-the-previous-scopes-figures-with-no-notice` | `flt-003-a-refused-or-failed-refresh-keeps-the-previous-scopes-figures-with-no-notice` |
+| `internal-transfer-exclusion-assumes-both-legs-are-cash-accounts` | `collections-counts-loan-drawdowns-and-capital-injections` |
+| `mob-three-decimals-for-two-decimal-currencies` | `record-rows-carry-no-currency-precision-so-both-clients-hard-code-three-decimals` |
+| `no-architecture-test-forbids-the-http-layer-dropping-the-company-scope` | `QA-companyscoped-claims-an-architecture-test-that-does-not-exist` |
+| `premier-business-timezone-is-deployed-to-every-container-and-read-by-nothing` | `dead-config-and-an-env-var-the-production-template-advertises-that-nothing-reads` |
+| `published-receivables-formula-describes-the-method-the-code-rejects` | `cfo-receivables-payables-ageing-formulas-describe-the-rejected-implementation` |
+| `receivables-definition-shown-to-the-owner-describes-the-wrong-formula` | `cfo-receivables-payables-ageing-formulas-describe-the-rejected-implementation` |
+| `sync-lane-process-guard-asserts-on-a-config-key-every-deployment-overrides` | `production-horizon-reverts-the-per-account-sync-lanes-and-its-guard-test-reads-the-wrong-key` |
+
+---
 
 ## How the register was assembled
 
-Each reviewer returned a structured report; the findings were extracted from the four workflow
+Each reviewer returned a structured report; the findings were extracted from the workflow
 journals, deduplicated by finding id, and sorted by severity and subsystem. No finding was
 dropped, reworded or re-severitied on the way in. Where two reviewers found the same defect
 they appear here twice, under their own ids, because establishing that they are the same defect
 is itself an adjudication and belongs in Phase C.
 
 For Phase C the findings were routed into nineteen batches by subsystem and shared cause, so
-that one refuter holds every finding that one fix would close. The batches are listed in
-`REFUTATION_LOG.md`.
+that one refuter holds every finding that one fix would close. Eight batches were adjudicated
+before the first account reached its weekly limit; the remaining eleven were run on resumption
+from the same committed harness, the same batch files and the same per-batch databases. The
+batches and their verdicts are in `REFUTATION_LOG.md`.
 
 ---
 

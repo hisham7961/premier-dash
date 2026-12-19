@@ -1,88 +1,58 @@
-# Pre-V4 review board — where this stopped, and how to carry it on
+# Pre-V4 review board — where this stands, and how to carry it on
 
-The owner's account hit its weekly limit part-way through Phase C. This file is the handover:
-what is finished, what is half-finished, and the exact commands that continue it. A session that
-reads this file and the two documents it names needs nothing else from the lost context.
-
-**Resumed 2026-12-19** in a second container on a second account. The checkpoint below was
-verified against the preserved files before any new work: 270 discovery findings, 140 preserved
-verdicts over 138 unique ids in 8 batches, and exactly 132 unjudged findings in exactly the 11
-batches named below — no finding stranded outside a batch, no batch half-done. The baseline was
-re-measured in the new container and matches `REVIEW_SCOPE.md` figure for figure; what the
-rebuild cost and what it uncovered is in `evidence/RESUMED_ENVIRONMENT.md`. One correction to
-the list below: `cash-position-converts-a-balance-movement-by-movement` was in fact adjudicated
-in the `money-rates` batch (CONFIRMED, corrected to P1), so three unsettled release blockers
-remain in the refused batches, not four.
+The owner's first account hit its weekly limit part-way through Phase C. A second account resumed
+from this file on 2026-12-19. This is the running handover: what is finished, what is in flight,
+and the exact next step. A session that reads this file and the two documents it names needs
+nothing else from any lost context.
 
 ## State
 
 | Phase | State |
 |---|---|
-| A — freeze the baseline | **done**, `docs/pre-v4-review/REVIEW_SCOPE.md` |
+| A — freeze the baseline | **done**, `REVIEW_SCOPE.md` |
 | B — one specialist discovery round | **done**, 23 reviewers, 270 findings, `FINDINGS_REGISTER.md` |
-| C — one consolidated refutation round | **8 of 19 batches adjudicated**, `REFUTATION_LOG.md` |
-| D — remediation | not started |
+| C — one consolidated refutation round | **done, 19 of 19 batches, 270 verdicts**, `REFUTATION_LOG.md` |
+| D — remediation | **in progress** |
 | E — verification | not started |
 | F — readiness decision and the Arabic owner report | not started |
 
-Nothing in the application has been changed by the review. The last commit that touched code is
-`456cee4`; everything since is documentation. The tree is clean, CI was green at `09efaa8`, and
-the repository is public with `main` untouched.
+Phase C closed with every finding adjudicated: 201 CONFIRMED, 12 UNDERSTATED, 44 OVERSTATED,
+13 DUPLICATE, none refuted and none left unverifiable. 231 of the 270 rest on a reproduction the
+refuter executed itself. After adjudication the corrected severities are 13 P0, 55 P1, 97 P2 and
+105 P3, of which **257 are actionable** (11 P0, 52 P1, 94 P2, 100 P3) — a DUPLICATE is closed by
+its canonical finding's fix and is not counted again.
 
-## The eleven batches that were refused
+The per-finding remediation state lives in `evidence/remediation-status.json` and is rendered
+into `FINDINGS_REGISTER.md` by `evidence/gen_register.py`. **That JSON file is the checkpoint**:
+a session that is interrupted leaves it behind, and the next one reads it rather than re-deriving
+what has been done.
 
-`money-agg`, `accounting`, `tax-reports`, `sync-runner`, `odoo-contract`, `ai-privacy`,
-`ai-architecture`, `forecasting`, `engineering`, `tests-vacuity`, `docs-accuracy`.
+## The eleven batches that the first account could not run
 
-Their findings are in `FINDINGS_REGISTER.md` as discovery claims and are **not adjudicated**.
-Four of the sixteen claimed release blockers sit in them and are therefore still unsettled:
+All eleven were run on resumption, from the committed harness, the same batch files and the same
+per-batch databases: `money-agg`, `accounting`, `tax-reports`, `sync-runner`, `odoo-contract`,
+`ai-privacy`, `ai-architecture`, `forecasting`, `engineering`, `tests-vacuity`, `docs-accuracy`.
+No completed batch was re-run and no settled verdict was re-derived.
 
-- `money-figures-count-rows-odoo-no-longer-has` (`money-agg`)
-- `cash-position-converts-a-balance-movement-by-movement` (`money-agg`)
-- `keyset-resume-cursor-truncated-to-the-second-loses-records-permanently` (`sync-runner`)
-- `specialist-ceiling-lets-a-confidential-attachment-reach-an-internal-only-provider`,
-  `counterparty-dimension-is-not-an-identity-so-partner-names-leave-unmasked` and
-  `only-the-first-identifying-dimension-is-tokenised` (`ai-privacy`)
+The four release blockers that were unsettled at the handover are settled:
 
-## How to finish Phase C
+| Finding | Outcome |
+|---|---|
+| `money-figures-count-rows-odoo-no-longer-has` | CONFIRMED P0 — 36 of 40 call sites in 8 classes; the BI engine and the dashboard genuinely disagree and the BI engine is right |
+| `keyset-resume-cursor-truncated-to-the-second-loses-records-permanently` | CONFIRMED P0 — the loss is permanent, no later pass repairs it, and the nightly reconcile converts the miss into a false deletion |
+| `only-the-first-identifying-dimension-is-tokenised` | CONFIRMED P0 — a second, distinct defect from the counterparty sibling: membership of the list against arity of its one consultation |
+| `specialist-ceiling-lets-a-confidential-attachment-reach-an-internal-only-provider` | CONFIRMED P0 — 7 of 7 internal-ceiling specialists sent the whole document; reachable on **any** hosted provider, not only an internal-only one |
 
-The harness is committed under `docs/pre-v4-review/harness/`. Copy it to a scratch directory —
-it writes nothing to the repository, but its paths are absolute and point at a scratchpad:
+`cash-position-converts-a-balance-movement-by-movement` was listed as a fifth unsettled blocker at
+the handover; it had in fact been adjudicated in the `money-rates` batch (CONFIRMED, corrected to
+P1), which the earlier version of this file missed.
 
-    mkdir -p "$SCRATCH/review" && cp -r docs/pre-v4-review/harness/* "$SCRATCH/review/"
-    cp docs/pre-v4-review/evidence/discovery-findings.json "$SCRATCH/review/findings.json"
-    cp docs/pre-v4-review/evidence/CHAIR_FINDINGS.md "$SCRATCH/review/chair-findings.md"
+## Environment
 
-Then edit the two absolute paths at the top of `refute.js` (`const DIR = …`) to that directory
-and run the refused batches, in bands so they run concurrently:
-
-    Workflow({scriptPath: "$SCRATCH/review/refute.js",
-              args: {keys: ["money-agg","accounting","tax-reports"]}})
-    Workflow({scriptPath: "$SCRATCH/review/refute.js",
-              args: {keys: ["sync-runner","odoo-contract","forecasting"]}})
-    Workflow({scriptPath: "$SCRATCH/review/refute.js",
-              args: {keys: ["ai-privacy","ai-architecture"]}})
-    Workflow({scriptPath: "$SCRATCH/review/refute.js",
-              args: {keys: ["engineering","tests-vacuity","docs-accuracy"]}})
-
-Then regenerate the log with `python3 collect_refute.py && python3 <the generator in the commit
-that added REFUTATION_LOG.md>`, adding the new run ids to `RUNS` in `collect_refute.py`.
-
-## Environment facts a new session will need
-
-- Services stop when the container restarts: `service postgresql start`, `service redis-server start`.
-- Databases `premier_v1`–`premier_v24` exist for parallel suites. `phpunit.xml` does not force
-  `DB_DATABASE`, so `DB_DATABASE=premier_vN php artisan test …` works. **Never run two suites
-  against one database.**
-- `flutter test` is not concurrency-safe. Take the mutex:
-  `L=$SCRATCH/flutter.lock; while ! mkdir "$L" 2>/dev/null; do sleep 15; done; trap 'rmdir "$L"' EXIT`
-  and `export PATH="/opt/flutter/bin:$PATH"`.
-- Web tests are `node --test`, not vitest: `npm test` from `backend/`.
-- `tools/screens/shoot.mjs` needs `PLAYWRIGHT_PATH=/opt/node-tools/node_modules/playwright/index.js`
-  and takes `SHOT_DIR`.
-- `vendor/bin/pint` lives under `backend/`.
-- Generated artefacts CI checks: `premier:openapi --check`, `premier:metrics-doc --check`,
-  `premier:ai-corpus --check`, and the screen fixture guarded by `ScreenFixtureDriftTest`.
+`evidence/RESUMED_ENVIRONMENT.md` records what rebuilding the container took, command by command,
+and the baseline re-measured here — identical to `REVIEW_SCOPE.md` on every line. Read it before
+running anything; `ext-bcmath` in particular is absent from a fresh container and 46 tests fail
+without it.
 
 ## The standing constraints, unchanged
 
