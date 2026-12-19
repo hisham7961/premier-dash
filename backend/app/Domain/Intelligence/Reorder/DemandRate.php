@@ -186,7 +186,15 @@ final class DemandRate implements JsonSerializable
         return $this->available ? $this->buckets[0]['per_day'] : BigDecimal::zero();
     }
 
-    /** Is every projected bucket nought? A measured nought, not a missing figure. */
+    /**
+     * Is every projected bucket nought? A measured nought, not a missing figure.
+     *
+     * `isPositive()` was the wrong test: it reads a *negative* rate as quiet too, so a product
+     * whose sales were falling — 100 down to 2 over the history — was reported as having no demand
+     * rather than as a series nothing here can extrapolate. The projection is floored at nought for
+     * a quantity now, so a genuine negative should not reach this; the test is exact anyway,
+     * because "quiet" is a claim about a measurement and only a nought supports it.
+     */
     public function isQuiet(): bool
     {
         if (! $this->available) {
@@ -194,12 +202,18 @@ final class DemandRate implements JsonSerializable
         }
 
         foreach ($this->buckets as $bucket) {
-            if ($bucket['per_day']->isPositive()) {
+            if (! $bucket['per_day']->isZero()) {
                 return false;
             }
         }
 
         return true;
+    }
+
+    /** A rate below nought, which is not a rate. Kept apart from quiet, which is a measured zero. */
+    public function isNegative(): bool
+    {
+        return $this->available && $this->perDay()->isNegative();
     }
 
     /**

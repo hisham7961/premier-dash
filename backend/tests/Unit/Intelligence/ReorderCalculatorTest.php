@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Tests\Unit\Intelligence;
 
 use App\Domain\Intelligence\Forecast\Accuracy;
+use App\Domain\Intelligence\Forecast\ForecastEngine;
 use App\Domain\Intelligence\Forecast\ForecastMethod;
 use App\Domain\Intelligence\Forecast\Projection;
+use App\Domain\Intelligence\Forecast\Series;
 use App\Domain\Intelligence\Grain;
 use App\Domain\Intelligence\Reorder\DemandRate;
 use App\Domain\Intelligence\Reorder\InventoryPosition;
@@ -200,6 +202,82 @@ final class ReorderCalculatorTest extends TestCase
         self::assertSame(ReorderRecommendation::NOT_ASSESSABLE, $result->risk);
         self::assertSame('Never bought.', $result->reason);
         self::assertNull($result->suggestedQuantity);
+    }
+
+    /**
+     * A falling series is not a quiet one, and a negative rate is not a rate.
+     *
+     * `isQuiet()` tested `isPositive()`, which reads a negative projected rate as quiet as well as
+     * a nought one — so a product whose sales fell from 100 to 2 over its history was reported as
+     * having no demand. The refuter measured −0.4697 a day with `isQuiet()` true.
+     */
+    #[Test]
+    public function a_demand_rate_below_nought_is_refused_rather_than_read_as_quiet(): void
+    {
+        $falling = $this->rate(['-20', '-20', '-20']);
+
+        self::assertTrue($falling->isNegative());
+        self::assertFalse($falling->isQuiet(), 'a falling line was reported as no demand');
+
+        $result = $this->calculator->decide(
+            'Insulin pen',
+            $this->position('100'),
+            $this->lead(),
+            ReorderPolicy::defaults(601, 7),
+            $falling,
+            CarbonImmutable::parse(self::TODAY),
+        );
+
+        self::assertSame(ReorderRecommendation::NOT_ASSESSABLE, $result->risk);
+        self::assertStringContainsString('below nought', (string) $result->reason);
+        self::assertNull($result->suggestedQuantity);
+    }
+
+    /** A measured nought is still quiet, and must stay that way. */
+    #[Test]
+    public function a_measured_nought_is_still_quiet(): void
+    {
+        $quiet = $this->rate(['0', '0', '0']);
+
+        self::assertTrue($quiet->isQuiet());
+        self::assertFalse($quiet->isNegative());
+    }
+
+    #[Test]
+    public function a_forecast_for_a_quantity_is_floored_at_nought(): void
+    {
+        // A straight line through a declining history crosses zero; a quantity cannot.
+        $history = Series::of([
+            '2026-01-01' => '100', '2026-02-01' => '80', '2026-03-01' => '60',
+            '2026-04-01' => '40', '2026-05-01' => '20', '2026-06-01' => '2',
+        ]);
+
+        $engine = app(ForecastEngine::class);
+
+        // The trend method is forced: the engine's own scoring may prefer a flatter candidate on
+        // six observations, and what is being pinned here is the floor, not the choice of method.
+        $trend = ForecastMethod::LINEAR_TREND;
+
+        $unfloored = $engine->project($history, Grain::MONTH, 6, $trend);
+        $floored = $engine->project($history, Grain::MONTH, 6, $trend, nonNegative: true);
+
+        self::assertTrue($floored->available, (string) $floored->reason);
+
+        $negatives = array_filter(
+            $unfloored->points,
+            static fn (array $point): bool => $point['value']->isNegative(),
+        );
+
+        self::assertNotSame([], $negatives, 'the fixture does not drive the line below nought, so this proves nothing');
+
+        foreach ($floored->points as $point) {
+            self::assertFalse($point['value']->isNegative(), 'a projected quantity was below nought');
+            self::assertFalse($point['lower']?->isNegative() ?? false, 'a band floor was below nought');
+        }
+
+        // And the reader is told, so a flat tail is not read as steady demand.
+        self::assertNotNull($floored->floored);
+        self::assertGreaterThan(0, $floored->floored['buckets']);
     }
 
     #[Test]

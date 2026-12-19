@@ -56,15 +56,15 @@ again.
 
 ## Remediation status
 
-**8 of 257 actionable findings corrected.**
+**9 of 257 actionable findings corrected.**
 
 | Severity | Actionable | Corrected | Partly | Open | Blocked | Out of scope |
 |---|---:|---:|---:|---:|---:|---:|
 | P0 | 11 | 3 | 0 | 8 | 0 | 0 |
-| P1 | 52 | 4 | 0 | 48 | 0 | 0 |
+| P1 | 52 | 5 | 0 | 47 | 0 | 0 |
 | P2 | 94 | 0 | 1 | 93 | 0 | 0 |
 | P3 | 100 | 0 | 0 | 100 | 0 | 0 |
-| **Total** | **257** | **7** | **1** | **249** | **0** | **0** |
+| **Total** | **257** | **8** | **1** | **248** | **0** | **0** |
 
 ### P0 — adjudicated actionable (11)
 
@@ -89,6 +89,7 @@ again.
 | `INV-quantity-on-hand-adds-kilograms-to-bottles` | CONFIRMED | `inventory` | corrected | `quantityOnHand()` routed through `UnitBasis`, so the tile and the BI engine decide the unit once; `StockOnHandDefinitionTest` gains three cases |
 | `cash-position-converts-a-balance-movement-by-movement` | CONFIRMED | `money-rates` | corrected | `cashPosition()` converts once at the as-of rate and the KPI dictionary now matches the specification; `BalanceTranslationBasisTest` |
 | `gross-margin-reads-positive-on-a-loss-making-period` | UNDERSTATED | `money-agg` | corrected | Negative money denominators withheld in `FinanceMetrics::grossMarginPercent()` and `QueryEngine::ratio()`; `FinancialAccuracyTest`, `NegativeRatioDenominatorTest` |
+| `negative-projection-becomes-a-negative-demand-rate` | CONFIRMED | `money-rates` | corrected | Projections for a quantity floored at nought and the crossing bucket reported; `isQuiet()` now means a measured nought and a negative rate is refused by name; `ReorderCalculatorTest` |
 | `product-category-budget-measures-nothing-because-the-key-is-the-local-id` | CONFIRMED | `ident` | corrected | Category dimension joins and keys corrected; `ProductCategory` gains `ConnectionScope`; `CrossConnectionGroupIdentityTest`, `CategoryCatalogueIsolationTest`, `BudgetProgressTest` |
 | `INV-expiring-lot-quantity-doubled-by-another-companys-rule` | CONFIRMED | `inventory` | open |  |
 | `INV-per-company-cost-priced-in-the-products-currency` | CONFIRMED | `money-rates` | open |  |
@@ -114,7 +115,6 @@ again.
 | `lar-shared-dashboard-record-routes-name-another-odoo-account` | CONFIRMED | `engineering` | open |  |
 | `ledger-move-state-keeps-a-cancelled-invoice-in-receivables` | CONFIRMED | `accounting` | open |  |
 | `missing-rate-check-is-blind-to-the-reporting-currency-leg` | CONFIRMED | `money-rates` | open |  |
-| `negative-projection-becomes-a-negative-demand-rate` | CONFIRMED | `money-rates` | open |  |
 | `notification-detectors-combine-companies-without-the-permission` | CONFIRMED | `authz-scope` | open |  |
 | `paid-turns-discarded-when-a-later-turn-fails` | CONFIRMED | `ai-architecture` | open |  |
 | `per-record-mapper-failure-is-never-written-to-sync-errors` | CONFIRMED | `sync-runner` | open |  |

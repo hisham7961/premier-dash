@@ -132,6 +132,15 @@ final class ReorderCalculator
             return ['en' => (string) $demand->reason, 'ar' => (string) $demand->reasonAr];
         }
 
+        // A negative rate is not a slow rate. Nothing can be ordered against it and no cover can be
+        // computed from it, so it is refused by name rather than carried into the arithmetic.
+        if ($demand->isNegative()) {
+            return [
+                'en' => 'The measured history falls fast enough that the projected rate is below nought, which is not a rate anything can be ordered against.',
+                'ar' => 'التاريخ المقاس ينخفض بما يكفي ليصبح المعدل المتوقَّع أقل من الصفر، وهذا ليس معدلاً يمكن الطلب على أساسه.',
+            ];
+        }
+
         return null;
     }
 

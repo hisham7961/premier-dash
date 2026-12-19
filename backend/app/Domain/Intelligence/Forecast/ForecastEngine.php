@@ -62,8 +62,12 @@ final class ForecastEngine
     /**
      * @param  int  $horizon  How many buckets to project.
      * @param  string|null  $force  A method to use instead of the best-scoring one.
+     * @param  bool  $nonNegative  True where the measure cannot go below nought — a quantity or a
+     *                             count. A straight line fitted to a declining history is otherwise
+     *                             extrapolated straight through zero, and the reorder engine read
+     *                             the resulting negative rate as "no demand".
      */
-    public function project(Series $history, string $grain, int $horizon, ?string $force = null): Projection
+    public function project(Series $history, string $grain, int $horizon, ?string $force = null, bool $nonNegative = false): Projection
     {
         $count = $history->count();
 
@@ -356,6 +360,12 @@ final class ForecastEngine
             ];
         }
 
+        $floored = null;
+
+        if ($nonNegative) {
+            [$points, $floored] = Projection::floorAtZero($points);
+        }
+
         return Projection::made(
             $best,
             $points,
@@ -369,6 +379,7 @@ final class ForecastEngine
             $excluded,
             $excludedBecause,
             $this->decomposition($best, $history),
+            $floored,
         );
     }
 

@@ -47,6 +47,17 @@ final class Projection implements JsonSerializable
          * @var array{size: string, interval: string, events: int, buckets: int}|null
          */
         public readonly ?array $decomposition = null,
+        /**
+         * Where a non-negative metric's fitted line crossed zero, and how many buckets were floored.
+         *
+         * A quantity cannot be negative, so a straight line fitted to a declining history is
+         * floored at nought rather than extrapolated through it. The floor is a refusal to
+         * extrapolate, not a measurement, and the reader is told which bucket it began at so the
+         * flat tail is not read as a forecast of steady demand.
+         *
+         * @var array{from: string, buckets: int}|null
+         */
+        public readonly ?array $floored = null,
     ) {}
 
     /**
@@ -66,6 +77,7 @@ final class Projection implements JsonSerializable
         array $excluded = [],
         ?array $excludedBecause = null,
         ?array $decomposition = null,
+        ?array $floored = null,
     ): self {
         return new self(
             true,
@@ -79,7 +91,42 @@ final class Projection implements JsonSerializable
             excludedReason: $excludedBecause['en'] ?? null,
             excludedReasonAr: $excludedBecause['ar'] ?? null,
             decomposition: $decomposition,
+            floored: $floored,
         );
+    }
+
+    /**
+     * Floor a non-negative metric's points at nought, reporting where that began.
+     *
+     * Applied to `value` and to `lower`; `upper` is left alone, because the top of a band over a
+     * falling series is a real possibility and clamping it would narrow the band on the side that
+     * carries information.
+     *
+     * @param  list<array{bucket: string, value: BigDecimal, lower: ?BigDecimal, upper: ?BigDecimal}>  $points
+     * @return array{0: list<array{bucket: string, value: BigDecimal, lower: ?BigDecimal, upper: ?BigDecimal}>, 1: array{from: string, buckets: int}|null}
+     */
+    public static function floorAtZero(array $points): array
+    {
+        $zero = BigDecimal::zero();
+        $from = null;
+        $count = 0;
+
+        foreach ($points as $index => $point) {
+            $flooredValue = $point['value']->isNegative();
+            $flooredLower = $point['lower'] !== null && $point['lower']->isNegative();
+
+            if ($flooredValue) {
+                $points[$index]['value'] = $zero;
+                $from ??= $point['bucket'];
+                $count++;
+            }
+
+            if ($flooredLower) {
+                $points[$index]['lower'] = $zero;
+            }
+        }
+
+        return [$points, $from === null ? null : ['from' => $from, 'buckets' => $count]];
     }
 
     public static function insufficient(string $reason, string $reasonAr, ?int $needs = null, ?int $has = null): self

@@ -27,6 +27,10 @@
   "note": "`MoneyAggregator::sum()` and `sumByKey()` now unwrap with `toBase()`; `RemovedRowsInMoneyFiguresTest`, `EloquentScopeUnwrapTest`",
   "state": "fixed"
  },
+ "negative-projection-becomes-a-negative-demand-rate": {
+  "note": "Projections for a quantity floored at nought and the crossing bucket reported; `isQuiet()` now means a measured nought and a negative rate is refused by name; `ReorderCalculatorTest`",
+  "state": "fixed"
+ },
  "product-category-budget-measures-nothing-because-the-key-is-the-local-id": {
   "note": "Category dimension joins and keys corrected; `ProductCategory` gains `ConnectionScope`; `CrossConnectionGroupIdentityTest`, `CategoryCatalogueIsolationTest`, `BudgetProgressTest`",
   "state": "fixed"

@@ -262,7 +262,9 @@ final class ReorderEngine
                 ksort($buckets);
 
                 $out[$companyId][$productId] = DemandRate::of(
-                    $this->forecasts->project(Series::of($buckets), Grain::MONTH, self::HORIZON),
+                    // A quantity sold cannot be negative. Without the floor a declining history is
+                    // extrapolated straight through nought and the rate below read as "no demand".
+                    $this->forecasts->project(Series::of($buckets), Grain::MONTH, self::HORIZON, nonNegative: true),
                     Grain::MONTH,
                 );
             }
