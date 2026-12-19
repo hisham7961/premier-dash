@@ -202,20 +202,42 @@ final class Accuracy implements JsonSerializable
     }
 
     /**
-     * The smallest actual MAPE will divide by: a share of the median of the actuals.
+     * The smallest actual MAPE will divide by: a share of the typical actual.
      *
      * The median and not the mean, for the same reason the anomaly detector uses one — the
      * near-dead bucket this floor exists to catch would drag a mean towards itself and lower
      * the bar it is being measured against.
      *
+     * But a median can itself be nought, and on exactly the series the floor exists for. A book
+     * that has gone quiet — actuals `[0, 0, 0, 0, 0, 0.5, 5000, 5100]` — has a median of nought, so
+     * the floor becomes nought, the guard switches off, and the 0.5 bucket is divided into:
+     * measured MAPE 333,300.65% against a prediction of 5,000. The very data the floor is for is
+     * what disarmed it.
+     *
+     * So the median is taken over the actuals that are not nought. A zero actual is skipped by the
+     * percentage anyway — `buckets_without_percentage` counts it, and MAE and RMSE still score it —
+     * so the non-zero actuals are exactly the population the percentage is computed over, and the
+     * floor should be a share of their scale rather than of a scale half of which the percentage
+     * never sees. Where every actual is nought there is no percentage to compute at all and the
+     * floor is irrelevant.
+     *
+     * MAE and RMSE are untouched: they divide by nothing and need no floor.
+     *
      * @param  list<array{actual: BigDecimal, predicted: BigDecimal}>  $pairs
      */
     private static function percentageFloor(array $pairs): BigDecimal
     {
-        $actuals = array_map(
-            static fn (array $pair): BigDecimal => $pair['actual']->abs(),
-            $pairs,
-        );
+        $actuals = array_values(array_filter(
+            array_map(
+                static fn (array $pair): BigDecimal => $pair['actual']->abs(),
+                $pairs,
+            ),
+            static fn (BigDecimal $actual): bool => ! $actual->isZero(),
+        ));
+
+        if ($actuals === []) {
+            return BigDecimal::zero();
+        }
 
         usort($actuals, static fn (BigDecimal $a, BigDecimal $b): int => $a->compareTo($b));
         $middle = intdiv(count($actuals), 2);

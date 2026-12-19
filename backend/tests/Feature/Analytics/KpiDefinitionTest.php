@@ -93,4 +93,64 @@ final class KpiDefinitionTest extends TestCase
             'meta' => ['count', 'reporting_currency', 'timezone', 'note', 'note_ar'],
         ]);
     }
+
+    /**
+     * The working-capital formulas name the residual, because that is what the figures are.
+     *
+     * All three were written for the account-balance implementation and were not rewritten when
+     * the measure became the residual as of the date. The balance form was not a different style
+     * of the same answer, it was rejected for being wrong: a payment posts its own credit line to
+     * the same account carrying the payment's date, so the balance filed the invoice under how
+     * overdue the invoice was and the payment under how overdue the payment was — two wrong buckets
+     * whose errors happened to cancel in the total. The owner reads these sentences behind the
+     * information icon and sizes a collections decision on them.
+     */
+    #[Test]
+    public function the_working_capital_formulas_name_the_residual(): void
+    {
+        $definitions = KpiDefinitions::all();
+
+        foreach (['receivables', 'payables', 'receivables_ageing'] as $id) {
+            $formula = $definitions[$id]['formula'];
+
+            self::assertMatchesRegularExpression(
+                '/residual|reconciled/i',
+                $formula,
+                "{$id} does not say that the figure is the residual",
+            );
+            self::assertStringNotContainsString('balance of the receivable accounts', $formula);
+            self::assertStringNotContainsString('balance of the payable accounts', $formula);
+
+            // The Arabic says the same thing, or the Arabic reader is told something else.
+            self::assertMatchesRegularExpression(
+                '/المتبقي|سُوِّي|سوي/u',
+                $definitions[$id]['formula_ar'],
+                "{$id} does not say in Arabic that the figure is the residual",
+            );
+        }
+    }
+
+    /**
+     * The dictionary and the specification describe the same measure.
+     *
+     * Two documents the owner can read disagreed about cash position — the specification said the
+     * closing rate, the dictionary said each entry's date — and the code followed the dictionary.
+     * This is the drift guard for that class of defect.
+     */
+    #[Test]
+    public function the_dictionary_and_the_specification_agree_about_the_working_capital_measures(): void
+    {
+        $specification = (string) file_get_contents(__DIR__.'/../../../../docs/KPI_DEFINITIONS.md');
+
+        // The specification states the receivable measure as a residual too.
+        self::assertMatchesRegularExpression('/residual/i', $specification);
+
+        foreach (['receivables', 'payables'] as $id) {
+            self::assertMatchesRegularExpression(
+                '/residual|reconciled/i',
+                KpiDefinitions::all()[$id]['formula'],
+                "{$id} disagrees with the specification about what it measures",
+            );
+        }
+    }
 }

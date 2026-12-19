@@ -236,8 +236,12 @@ final class KpiDefinitions
                 'name_ar' => 'المستحق على العملاء',
                 'source' => 'Posted journal lines on receivable accounts.',
                 'source_ar' => 'بنود القيود المرحَّلة على حسابات المدينين.',
-                'formula' => 'The balance of the receivable accounts up to the selected date. Payments post their own entries to the same accounts, so the balance is what is genuinely outstanding.',
-                'formula_ar' => 'رصيد حسابات المدينين حتى التاريخ المحدد. والمدفوعات تُرحِّل قيودها إلى الحسابات نفسها، فيكون الرصيد هو المستحق فعلاً.',
+                // Residual, not balance. The account balance was the earlier implementation and was
+                // rejected: a payment posts its own credit line to the same account carrying the
+                // payment's date, so summing the balance filed the invoice under how overdue the
+                // invoice was and the payment under how overdue the payment was.
+                'formula' => 'Each posted receivable line\'s own balance, less whatever had been reconciled against it by the selected date. A line that has been settled contributes nothing; an unapplied credit note keeps its negative residual, which is a real negative receivable.',
+                'formula_ar' => 'رصيد كل بند مدين مرحَّل، ناقص ما سُوِّي مقابله حتى التاريخ المحدد. فالبند المسدَّد لا يضيف شيئاً، وإشعار الدائن غير المطبَّق يحتفظ برصيده السالب، وهو ذمة مدينة سالبة حقيقية.',
                 'date_basis' => 'Accounting date, up to and including the end of the selected period.',
                 'date_basis_ar' => 'التاريخ المحاسبي، حتى نهاية الفترة المحددة وشاملاً لها.',
                 'currency' => 'Company currency, converted at the rate for each entry\'s date.',
@@ -254,8 +258,8 @@ final class KpiDefinitions
                 'name_ar' => 'أعمار الذمم المدينة',
                 'source' => 'Posted journal lines on receivable accounts.',
                 'source_ar' => 'بنود القيود المرحَّلة على حسابات المدينين.',
-                'formula' => 'The same balance, split by how many days past the due date each entry is.',
-                'formula_ar' => 'الرصيد نفسه، موزَّعاً بحسب عدد الأيام التي تجاوز فيها كل قيد تاريخ استحقاقه.',
+                'formula' => 'The same residual, split by how many days past the due date each line is. Each bucket is converted on its own, so one missing rate makes that bucket unavailable rather than quietly shrinking the total.',
+                'formula_ar' => 'الرصيد المتبقي نفسه، موزَّعاً بحسب عدد الأيام التي تجاوز فيها كل بند تاريخ استحقاقه. وكل شريحة تُحوَّل وحدها، فيجعل سعرُ صرف مفقود تلك الشريحة غير متاحة بدل أن يُنقِص الإجمالي بصمت.',
                 'date_basis' => 'Due date where one is recorded, otherwise the accounting date.',
                 'date_basis_ar' => 'تاريخ الاستحقاق حيث يكون مسجَّلاً، وإلا فالتاريخ المحاسبي.',
                 'currency' => 'Reporting currency.',
@@ -272,8 +276,8 @@ final class KpiDefinitions
                 'name_ar' => 'المستحق للموردين',
                 'source' => 'Posted journal lines on payable accounts.',
                 'source_ar' => 'بنود القيود المرحَّلة على حسابات الدائنين.',
-                'formula' => 'The balance of the payable accounts up to the selected date.',
-                'formula_ar' => 'رصيد حسابات الدائنين حتى التاريخ المحدد.',
+                'formula' => 'Each posted payable line\'s own balance, less whatever had been reconciled against it by the selected date, with the sign inverted — a payable is credited when the bill arrives.',
+                'formula_ar' => 'رصيد كل بند دائن مرحَّل، ناقص ما سُوِّي مقابله حتى التاريخ المحدد، مع عكس الإشارة؛ فالحساب الدائن يُقيَّد دائناً عند وصول الفاتورة.',
                 'date_basis' => 'Accounting date, up to the end of the selected period.',
                 'date_basis_ar' => 'التاريخ المحاسبي، حتى نهاية الفترة المحددة.',
                 'currency' => 'Company currency, converted at the rate for each entry\'s date.',

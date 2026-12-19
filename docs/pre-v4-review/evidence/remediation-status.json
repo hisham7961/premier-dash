@@ -15,8 +15,16 @@
   "note": "Category dimension joins and keys corrected; `ProductCategory` gains `ConnectionScope`; `CrossConnectionGroupIdentityTest`, `CategoryCatalogueIsolationTest`, `BudgetProgressTest`",
   "state": "fixed"
  },
+ "cfo-receivables-payables-ageing-formulas-describe-the-rejected-implementation": {
+  "note": "The three working-capital `formula` strings now name the residual in both languages; `KpiDefinitionTest` gains a wording test and a dictionary-against-specification drift guard",
+  "state": "fixed"
+ },
  "gross-margin-reads-positive-on-a-loss-making-period": {
   "note": "Negative money denominators withheld in `FinanceMetrics::grossMarginPercent()` and `QueryEngine::ratio()`; `FinancialAccuracyTest`, `NegativeRatioDenominatorTest`",
+  "state": "fixed"
+ },
+ "mape-near-zero-floor-collapses-when-the-median-actual-is-zero": {
+  "note": "The MAPE floor is a share of the median of the NON-ZERO actuals, so a quiet series cannot disarm it; `ForecastIntervalTest`",
   "state": "fixed"
  },
  "monetary-balances-translated-at-each-entrys-own-rate-not-the-as-of-rate": {

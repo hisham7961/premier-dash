@@ -599,6 +599,38 @@ final class ForecastIntervalTest extends TestCase
         self::assertSame('516.6250', (string) $accuracy->mae);
     }
 
+    /**
+     * A floor measured against a zero median is not a floor.
+     *
+     * The guard existed for exactly this series and this series disarmed it: a book that has gone
+     * quiet has a median of nought, so the floor became nought, and the one near-dead bucket was
+     * divided into. The refuter measured a published MAPE of 333,300.65%.
+     */
+    #[Test]
+    public function a_floor_measured_against_a_zero_median_is_not_a_floor(): void
+    {
+        $pairs = [];
+
+        foreach (['0', '0', '0', '0', '0', '0.5', '5000', '5100'] as $actual) {
+            $pairs[] = ['actual' => BigDecimal::of($actual), 'predicted' => BigDecimal::of('5000')];
+        }
+
+        $accuracy = Accuracy::of($pairs, folds: 2);
+
+        // Five zeros are skipped by the percentage whatever the floor is; the 0.5 must be skipped
+        // too, because the floor is now a share of the scale the percentage actually sees.
+        self::assertSame(6, $accuracy->skipped, 'the near-dead bucket was divided into');
+
+        self::assertTrue(
+            $accuracy->mape === null || $accuracy->mape->isLessThan(BigDecimal::of('1000')),
+            'a percentage error of '.(string) $accuracy->mape.' was published as a measurement',
+        );
+
+        // MAE and RMSE are untouched and still carry every bucket: the forecast really was
+        // 5,000 out on five of these months and nothing should hide it.
+        self::assertNotNull($accuracy->mae);
+    }
+
     #[Test]
     public function an_ordinary_series_is_not_touched_by_the_floor(): void
     {

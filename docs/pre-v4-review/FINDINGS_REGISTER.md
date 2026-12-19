@@ -56,15 +56,15 @@ again.
 
 ## Remediation status
 
-**10 of 257 actionable findings corrected.**
+**12 of 257 actionable findings corrected.**
 
 | Severity | Actionable | Corrected | Partly | Open | Blocked | Out of scope |
 |---|---:|---:|---:|---:|---:|---:|
 | P0 | 11 | 3 | 0 | 8 | 0 | 0 |
 | P1 | 52 | 6 | 0 | 46 | 0 | 0 |
-| P2 | 94 | 0 | 1 | 93 | 0 | 0 |
+| P2 | 94 | 2 | 1 | 91 | 0 | 0 |
 | P3 | 100 | 0 | 0 | 100 | 0 | 0 |
-| **Total** | **257** | **9** | **1** | **247** | **0** | **0** |
+| **Total** | **257** | **11** | **1** | **245** | **0** | **0** |
 
 ### P0 — adjudicated actionable (11)
 
@@ -143,6 +143,8 @@ again.
 
 | Finding | Verdict | Batch | State | Where it was corrected |
 |---|---|---|---|---|
+| `cfo-receivables-payables-ageing-formulas-describe-the-rejected-implementation` | CONFIRMED | `accounting` | corrected | The three working-capital `formula` strings now name the residual in both languages; `KpiDefinitionTest` gains a wording test and a dictionary-against-specification drift guard |
+| `mape-near-zero-floor-collapses-when-the-median-actual-is-zero` | CONFIRMED | `ident` | corrected | The MAPE floor is a share of the median of the NON-ZERO actuals, so a quiet series cannot disarm it; `ForecastIntervalTest` |
 | `monetary-balances-translated-at-each-entrys-own-rate-not-the-as-of-rate` | OVERSTATED | `money-rates` | partly corrected | Cash position corrected under its sibling. Receivables, payables and ageing deliberately left on the per-entry rate: that is the basis their own published formula states, and changing it is the owner s decision, not a defect fix. `BalanceTranslationBasisTest` pins the flow figures as unchanged. |
 | `INV-abc-class-subtotal-reads-clean-over-estimated-rows` | UNDERSTATED | `inventory` | open |  |
 | `INV-partial-receipt-read-as-a-finished-wait` | OVERSTATED | `inventory` | open |  |
@@ -165,7 +167,6 @@ again.
 | `cfo-intercompany-transfer-counted-as-a-collection-and-grossed-up-in-working-capital` | OVERSTATED | `money-agg` | open |  |
 | `cfo-net-invoiced-sales-turns-tax-inclusive-under-a-formula-that-says-excluding-tax` | CONFIRMED | `tax-reports` | open |  |
 | `cfo-no-test-binds-a-card-to-its-method-sentence` | CONFIRMED | `web` | open |  |
-| `cfo-receivables-payables-ageing-formulas-describe-the-rejected-implementation` | CONFIRMED | `accounting` | open |  |
 | `check-access-fallback-rung-cannot-answer-on-odoo-18-or-19-and-returns-a-definitive-no` | CONFIRMED | `odoo-contract` | open |  |
 | `company-scope-403-is-reported-as-a-model-permission-problem` | CONFIRMED | `odoo-contract` | open |  |
 | `control-centre-cannot-read-or-order-the-fallback-chain` | CONFIRMED | `authz-gates` | open |  |
@@ -198,7 +199,6 @@ again.
 | `lar-sync-trigger-reports-queued-while-the-dispatch-is-dropped` | CONFIRMED | `sync-runner` | open |  |
 | `lar-unique-sync-jobs-hold-a-redis-lock-with-no-expiry` | CONFIRMED | `odoo-contract` | open |  |
 | `maintenance-mode-command-in-the-update-procedure-cannot-work` | CONFIRMED | `docs-accuracy` | open |  |
-| `mape-near-zero-floor-collapses-when-the-median-actual-is-zero` | CONFIRMED | `ident` | open |  |
 | `metric-dictionary-cache-outlives-reader-and-company-scope` | OVERSTATED | `authz-scope` | open |  |
 | `metric-tile-icons-render-empty-svg` | CONFIRMED | `web` | open |  |
 | `mob-cash-flow-lri-breaks-arabic-date` | UNDERSTATED | `tax-reports` | open |  |
