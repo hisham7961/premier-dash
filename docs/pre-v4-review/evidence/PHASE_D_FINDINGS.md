@@ -79,3 +79,38 @@ documented to carry. The consequence is that a holder of `finance.view_tax` with
 Whether that is the right trade is the owner's call, not the board's. It is named here so the
 decision is a decision rather than an accident, and the classification test means a dimension added
 later cannot inherit the same silence.
+
+---
+
+## D5 — the host-install procedure names an nginx too old for the configuration it ships
+
+**Not fixed.** `DEPLOYMENT.md:22` says nginx 1.24 or newer. `infrastructure/nginx/premier.conf:24`
+uses `http2 on;`, which is nginx 1.25.1 syntax — 1.24 rejects it as an unknown directive and will
+not start. Found by running `nginx -t` while fixing the healthcheck, not by reading.
+
+The shipped image is `nginx:1.27-alpine`, so no release is affected. A host install that follows
+§3 on 1.24 does not come up. The new CI step validates the configuration against 1.27 and would not
+catch it; pinning the documented floor to 1.25.1, or asserting the floor against the directive, is
+the fix and neither was applied.
+
+---
+
+## D6 — the Integration Center lists every connected account's companies
+
+**Open by justification, not by omission.** `OdooConnectionController::index` bounds its company
+list by `odoo_connection_id` rather than by the reader's company grant, so a holder of the
+administrative permission sees the companies of every connected Odoo account.
+
+That is plausibly what the Integration Center is for — it exists to administer accounts, including
+ones whose companies nobody has been granted yet. It was not changed. What changed is that it is no
+longer invisible: it is now an entry in `HttpCompanyScopeTest`'s allowlist with that justification
+written beside it, so the next reader of that test meets the decision rather than the silence.
+
+---
+
+## D7 — one test is not perfectly isolated
+
+**Not a defect in the application.** `DrilldownFilterTest::a_document_carrying_a_product_twice_is_
+listed_once` failed once inside a `--filter=Product` run and passes in its own file and in the full
+suite. It looks like cross-test state rather than a product fault, and it is recorded so that a
+future flake in that file is read as a known shape rather than investigated from scratch.
