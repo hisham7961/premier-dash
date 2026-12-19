@@ -15,11 +15,17 @@ use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 /**
- * The owner's settings decide presentation. They never decide a figure.
+ * The owner's settings record a registration and decide grouping. They never decide a figure.
  *
  * The rule under test throughout: *a local setting that identifies a company as
  * non-tax-registered must not silently erase tax amounts actually recorded in Odoo. Flag
  * inconsistencies for review.*
+ *
+ * Every payload here used to carry `presentation` and `show_tax_columns`, because the validator
+ * required them. It no longer accepts either: the owner decided on 2026-12-19 to remove the four
+ * controls that were stored, echoed back and read by nothing rather than invent a meaning for
+ * them, so these requests now send what the screen sends. Nothing about what this file asserts
+ * has changed — the settings never decided any of these figures, which was the whole finding.
  */
 final class TaxSettingsTest extends TestCase
 {
@@ -36,8 +42,6 @@ final class TaxSettingsTest extends TestCase
 
         $this->actingAs($user)->putJson("/api/v1/tax/settings/{$company->id}", [
             'registration_state' => CompanyTaxSetting::NOT_REGISTERED,
-            'presentation' => 'excluding',
-            'show_tax_columns' => true,
             'reports_visible' => true,
         ])->assertOk();
 
@@ -67,8 +71,6 @@ final class TaxSettingsTest extends TestCase
         // nothing to disagree about, and an empty list is the answer rather than silence.
         $this->actingAs($user)->putJson("/api/v1/tax/settings/{$company->id}", [
             'registration_state' => CompanyTaxSetting::NOT_REGISTERED,
-            'presentation' => 'excluding',
-            'show_tax_columns' => false,
             'reports_visible' => true,
         ])->assertOk();
 
@@ -203,8 +205,6 @@ final class TaxSettingsTest extends TestCase
         $this->actingAs($user)
             ->putJson("/api/v1/tax/settings/{$second->id}", [
                 'registration_state' => CompanyTaxSetting::REGISTERED,
-                'presentation' => 'excluding',
-                'show_tax_columns' => true,
                 'reports_visible' => true,
             ])
             ->assertNotFound();
@@ -238,8 +238,6 @@ final class TaxSettingsTest extends TestCase
 
         $this->actingAs($reader)->putJson("/api/v1/tax/settings/{$company->id}", [
             'registration_state' => CompanyTaxSetting::REGISTERED,
-            'presentation' => 'excluding',
-            'show_tax_columns' => true,
             'reports_visible' => true,
         ])->assertForbidden();
     }
@@ -299,8 +297,6 @@ final class TaxSettingsTest extends TestCase
             'registration_state' => CompanyTaxSetting::REGISTERED,
             'registered_from' => now()->subYears(2)->toDateString(),
             'registered_until' => $lapsed,
-            'presentation' => 'excluding',
-            'show_tax_columns' => true,
             'reports_visible' => true,
         ])->assertOk();
 
@@ -333,8 +329,6 @@ final class TaxSettingsTest extends TestCase
             'registration_state' => CompanyTaxSetting::REGISTERED,
             'registered_from' => now()->subYears(2)->toDateString(),
             'registered_until' => now()->addYear()->toDateString(),
-            'presentation' => 'excluding',
-            'show_tax_columns' => true,
             'reports_visible' => true,
         ])->assertOk();
 
@@ -363,8 +357,6 @@ final class TaxSettingsTest extends TestCase
             'registration_state' => CompanyTaxSetting::REGISTERED,
             'registered_from' => now()->subYears(2)->toDateString(),
             'registered_until' => $lapsed,
-            'presentation' => 'excluding',
-            'show_tax_columns' => true,
             'reports_visible' => true,
         ])->assertOk();
 
@@ -403,8 +395,6 @@ final class TaxSettingsTest extends TestCase
         $this->actingAs($user)->putJson("/api/v1/tax/settings/{$company->id}", [
             'registration_state' => CompanyTaxSetting::REGISTERED,
             'registered_from' => '2026-06-01',
-            'presentation' => 'excluding',
-            'show_tax_columns' => true,
             'reports_visible' => true,
         ])->assertOk();
 
@@ -445,8 +435,6 @@ final class TaxSettingsTest extends TestCase
 
         $this->actingAs($user)->putJson("/api/v1/tax/settings/{$company->id}", [
             'registration_state' => CompanyTaxSetting::NOT_REGISTERED,
-            'presentation' => 'excluding',
-            'show_tax_columns' => true,
             'reports_visible' => true,
         ])->assertOk();
 

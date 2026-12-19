@@ -278,15 +278,23 @@ class KpiService
             'reporting_currency_decimals' => CurrencyPrecision::for($context->reportingCurrency),
             'tax_basis' => $context->includeTax ? 'including_tax' : 'excluding_tax',
             /*
-             * Several companies in one reading is management aggregation, not consolidation:
-             * a transfer between two of the owner's own companies is counted on both sides and
-             * nothing is eliminated. `docs/v3/DATA_ISOLATION_ARCHITECTURE.md` has said so since
-             * V3 and no payload said it, so an owner reading receivables grossed up by their own
-             * transfer was told only in a document. False rather than absent for one company,
-             * so a client can tell "nothing to eliminate" from "this payload predates the
-             * disclosure".
+             * Several companies in one reading is management aggregation, not consolidation.
+             * `docs/v3/DATA_ISOLATION_ARCHITECTURE.md` has said so since V3 and no payload said
+             * it, so an owner reading receivables grossed up by their own transfer was told only
+             * in a document. False rather than absent for one company, so a client can tell
+             * "nothing to eliminate" from "this payload predates the disclosure".
+             *
+             * Still true after the owner's decision of 2026-12-19, and deliberately so. What
+             * that decision eliminates is one movement — a cash transfer between two companies
+             * in the reading, matched leg to leg by `IntercompanyTransfers` — not intercompany
+             * trading: an invoice one company raises on another, a management fee and stock sold
+             * between them are all still counted on both sides. The key beneath it is what says
+             * the transfer went, because a reader told only "not eliminated" would not know.
              */
             'intercompany_not_eliminated' => count($context->companyIds) > 1,
+            // Cash transfers between the companies in scope, matched and removed from
+            // collections, receivables, payables and the ageing. See `IntercompanyTransfers`.
+            'intercompany_transfers_eliminated' => count($context->companyIds) > 1,
             'freshness' => Freshness::overall($this->connection, $this->provider),
             'generated_at' => now()->toIso8601String(),
         ];

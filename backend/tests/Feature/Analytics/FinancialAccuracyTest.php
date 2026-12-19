@@ -275,7 +275,7 @@ final class FinancialAccuracyTest extends TestCase
     }
 
     #[Test]
-    public function a_two_move_transfer_the_receiver_books_as_a_receivable_is_still_counted(): void
+    public function a_two_move_transfer_the_receiver_books_as_a_receivable_leaves_the_combined_reading_only(): void
     {
         $date = CarbonImmutable::parse('2026-06-20');
         $second = Company::query()->where('odoo_id', 2)->firstOrFail();
@@ -293,18 +293,27 @@ final class FinancialAccuracyTest extends TestCase
             ['ic', 'asset_receivable', '0', '1000'],
         ], $second->id);
 
-        // This pins the DISCLOSED LIMIT, not a figure anybody wants. Read on its own books the
-        // receiving company really did receive 1,000 against a balance somebody owed it, which
-        // is why the second assertion matters as much as the first: eliminating the movement
-        // from a combined reading has to be scope-aware, and a blanket suppression that also
-        // emptied the single-company reading would be a worse answer, not a better one.
-        // Detecting the pair (a liquidity debit in one in-scope company against a liquidity
-        // credit of the same amount, currency and date in another in-scope company of the same
-        // account) and eliminating it is a product decision. Until it is taken, the honest
-        // remedy is disclosure — see `AccountingEntryLine::scopeFromCustomer()`'s known limit
-        // and the `collections` caution in `KpiDefinitions`. When elimination arrives this
-        // expectation becomes 0.000 for the combined scope and stays 1,000.000 for the company.
-        self::assertSame('1000.000', $this->finance->collections($this->combined($second))->money()->toResponseString());
+        /*
+         * THE FIGURE MOVED BECAUSE A DECISION WAS TAKEN, NOT BECAUSE A BUG WAS FIXED.
+         *
+         * Until 2026-12-19 both of these read 1,000.000, and this case was called "…is still
+         * counted": it pinned a disclosed limit rather than a figure anybody wanted. Whether to
+         * eliminate it was the owner's to take, because it is a statement about what a combined
+         * reading IS — management aggregation, which counts both companies' books as they
+         * stand, or something closer to a consolidation. The owner took it, on the board's
+         * recommendation, and chose scope-aware elimination.
+         *
+         * So the combined expectation is now 0.000: no outside money arrived, and the figure
+         * says so. The single-company expectation stays 1,000.000, and it matters as much as
+         * the first — read on its own books the receiving company really did receive 1,000
+         * against a balance somebody owed it. A blanket suppression that emptied that reading
+         * too would be a worse answer, not a better one, which is the whole reason the
+         * elimination is defined over the companies in scope: one company's reading cannot
+         * contain the far leg, so nothing matches and nothing is taken out.
+         *
+         * `IntercompanyTransfers` holds the rule and the matching window.
+         */
+        self::assertSame('0.000', $this->finance->collections($this->combined($second))->money()->toResponseString());
         self::assertSame('1000.000', $this->finance->collections($this->onlyFor($second))->money()->toResponseString());
     }
 

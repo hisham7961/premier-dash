@@ -14,8 +14,15 @@
  *
  *   · What Odoo recorded — the tax, its rate, what it is used on, and the classification the
  *     mirror derived from the record. Read-only here and everywhere.
- *   · What the owner declares — registration, presentation defaults, and which line of a
- *     return each tax is reported on. Presentation and grouping only.
+ *   · What the owner declares — the registration, whether the Reports Centre offers its tax
+ *     section, which return lines this company files under, and which line of a return each tax
+ *     is reported on. Grouping and what is offered, never a figure.
+ *
+ * Four controls were taken off this screen on the owner's decision of 2026-12-19 — a default
+ * presentation, "prices are entered including tax", "show tax columns in reports" and a
+ * per-company reporting currency. All four were saved, echoed back and read by nothing at all,
+ * and the page labelled them as behaviour. The server no longer accepts them; their columns stay
+ * in the database because the owner's past answers are in them.
  *
  * Where the two disagree the server reports it rather than resolving it, and the findings are
  * printed at the foot of this page over the period in the global filter.
@@ -83,9 +90,6 @@ const categoryLabels = computed(() =>
 const stateOptions = computed(() =>
     (meta.value.states ?? []).map((s) => ({ value: s, label: t(`admin.tax.states.${s}`) })),
 );
-const presentationOptions = computed(() =>
-    (meta.value.presentations ?? []).map((p) => ({ value: p, label: t(`taxPresentation.${p}`) })),
-);
 
 const stateTone = { registered: 'positive', not_registered: 'neutral', unknown: 'warning' };
 const severityTone = { high: 'danger', medium: 'warning', low: 'info' };
@@ -127,10 +131,6 @@ function startEditSettings() {
         registered_from: s.registered_from ?? '',
         registered_until: s.registered_until ?? '',
         registration_number: s.registration_number ?? '',
-        presentation: s.presentation ?? 'excluding',
-        prices_include_tax: s.prices_include_tax ?? false,
-        show_tax_columns: s.show_tax_columns ?? true,
-        reporting_currency: s.reporting_currency ?? '',
         enabled_categories: [...(s.enabled_categories ?? [])],
         reports_visible: s.reports_visible ?? true,
         note: s.note ?? '',
@@ -160,10 +160,6 @@ async function saveSettings() {
             registered_from: blank(form.value.registered_from),
             registered_until: blank(form.value.registered_until),
             registration_number: blank(form.value.registration_number),
-            presentation: form.value.presentation,
-            prices_include_tax: form.value.prices_include_tax,
-            show_tax_columns: form.value.show_tax_columns,
-            reporting_currency: blank(form.value.reporting_currency) || null,
             enabled_categories: form.value.enabled_categories,
             reports_visible: form.value.reports_visible,
             note: blank(form.value.note),
@@ -285,18 +281,6 @@ onMounted(() => {
                         <dd class="num">{{ current.settings.registered_until }}</dd>
                     </div>
                     <div class="facts__item">
-                        <dt class="t-label">{{ t('admin.tax.presentation') }}</dt>
-                        <dd>{{ t(`taxPresentation.${current.settings.presentation}`) }}</dd>
-                    </div>
-                    <div class="facts__item">
-                        <dt class="t-label">{{ t('admin.tax.reportingCurrency') }}</dt>
-                        <dd class="num">{{ current.settings.reporting_currency ?? current.currency }}</dd>
-                    </div>
-                    <div class="facts__item">
-                        <dt class="t-label">{{ t('admin.tax.showColumns') }}</dt>
-                        <dd>{{ current.settings.show_tax_columns ? t('app.yes') : t('app.no') }}</dd>
-                    </div>
-                    <div class="facts__item">
                         <dt class="t-label">{{ t('admin.tax.reportsVisible') }}</dt>
                         <dd>{{ current.settings.reports_visible ? t('app.yes') : t('app.no') }}</dd>
                     </div>
@@ -389,12 +373,6 @@ onMounted(() => {
                 <UiField :label="t('admin.tax.registeredUntil')" :error="errors.registered_until">
                     <UiInput v-model="form.registered_until" type="date" />
                 </UiField>
-                <UiField :label="t('admin.tax.presentation')" :error="errors.presentation">
-                    <UiSelect v-model="form.presentation" :options="presentationOptions" />
-                </UiField>
-                <UiField :label="t('admin.tax.reportingCurrency')" :error="errors.reporting_currency">
-                    <UiInput v-model="form.reporting_currency" />
-                </UiField>
                 <UiField :label="t('admin.tax.enabledCategories')" :error="errors.enabled_categories">
                     <div class="chips">
                         <button
@@ -410,8 +388,6 @@ onMounted(() => {
                         </button>
                     </div>
                 </UiField>
-                <UiSwitch v-model="form.prices_include_tax" :label="t('admin.tax.pricesIncludeTax')" />
-                <UiSwitch v-model="form.show_tax_columns" :label="t('admin.tax.showColumns')" />
                 <UiSwitch v-model="form.reports_visible" :label="t('admin.tax.reportsVisible')" />
                 <UiField :label="t('admin.tax.note')" :error="errors.note">
                     <UiInput v-model="form.note" :placeholder="t('admin.tax.notePlaceholder')" />

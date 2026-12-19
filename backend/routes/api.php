@@ -31,6 +31,7 @@ use App\Http\Controllers\Api\V1\Auth\TwoFactorSetupController;
 use App\Http\Controllers\Api\V1\BudgetController;
 use App\Http\Controllers\Api\V1\CashFlowController;
 use App\Http\Controllers\Api\V1\CompanyController;
+use App\Http\Controllers\Api\V1\CompanySelectionController;
 use App\Http\Controllers\Api\V1\CustomerController;
 use App\Http\Controllers\Api\V1\DashboardBuilderController;
 use App\Http\Controllers\Api\V1\DashboardController;
@@ -134,6 +135,25 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         });
 
         Route::get('companies', [CompanyController::class, 'index'])->name('companies.index');
+
+        /*
+        | Choosing a company, which is an act rather than a side effect of reading.
+        |
+        | The owner's decision of 2026-12-19: a company selection is stored only by a request
+        | that means to store one. `ResolveCompanyContext` used to write the selection down
+        | on any read that named `companies`, and both clients name it on every scoped read
+        | once the reader has a selection — so a second tab or a background poll moved the
+        | reader's other surfaces. This is the one writer now; nothing else touches
+        | `scope.companies`.
+        |
+        | No permission middleware, deliberately, and the same reasoning as `companies.index`
+        | above: this does not grant a scope, it records a preference inside one the reader
+        | already holds. The middleware that runs ahead of it resolves the list through
+        | `ScopeSelection` — which refuses a combination without `reports.view_combined` — and
+        | intersects it with the grant, so a reader cannot store a company they may not see.
+        */
+        Route::put('companies/selection', CompanySelectionController::class)
+            ->name('companies.selection.update');
 
         /*
         | One search box over every record the reader may open. No permission middleware: the

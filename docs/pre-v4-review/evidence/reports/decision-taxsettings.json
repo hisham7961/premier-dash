@@ -1,0 +1,216 @@
+{
+  "agent": "taxsettings",
+  "branch": "claude/affectionate-cray-1vk336",
+  "database": "premier_v18",
+  "decisions_implemented": [
+    {
+      "id": "six-company-tax-settings-are-write-only",
+      "decision": "Implement reports_visible and enabled_categories with a clear reading; remove presentation, prices_include_tax, show_tax_columns and the tax setting's own reporting_currency.",
+      "implemented": {
+        "reports_visible": {
+          "reader": "backend/app/Domain/Tax/TaxReportVisibility.php (new) :: taxCategoryIsHidden()",
+          "rule": "true only when EVERY company in the reader's resolved scope has reports_visible false; an unconfigured company and a null column read as visible; an empty scope is not hidden",
+          "why_every_not_any": "stated in the method docblock: under 'any', adding one hidden company to a combination of five would take the tax section away from a report covering the other four, so narrowing or widening the company selector would become a way to make tax figures vanish - a worse property than the one being fixed",
+          "effect": "withdraws the Reports Centre tax CATEGORY from the catalogue listing; ReportController::index() already drops a category with nothing in it, so the whole shelf goes",
+          "needs_handoff": "yes - one line plus an import in ReportCatalogue::permitted(), see handoffs"
+        },
+        "enabled_categories": {
+          "reader": "backend/app/Domain/Tax/EnabledTaxCategories.php (new) :: narrow()",
+          "applied_at": [
+            "TaxController::assignCategory() - a second, separately worded 422 when the owner has not enabled the category",
+            "TaxController::settings() - each tax's category_candidates"
+          ],
+          "empty_or_absent_list": "means ALL of them, not none",
+          "unknown_always_survives": "TaxCategory::UNKNOWN is the absence of a declaration, not a return line; dropping it would leave a categorised tax with no way back to undecided"
+        }
+      },
+      "removed": {
+        "fields": ["presentation", "prices_include_tax", "show_tax_columns", "reporting_currency"],
+        "where": [
+          "backend/resources/js/pages/admin/TaxPage.vue - form fields, switches, summary rows, presentationOptions computed, save payload, form init",
+          "TaxController::updateSettings() - validation rules",
+          "TaxController::settings() - the four echoes AND meta.presentations (the vocabulary the removed select was drawn from; only TaxPage read it)",
+          "CompanyTaxSetting::forCompany() - the stale unsaved defaults for presentation and show_tax_columns"
+        ],
+        "columns_remain": true,
+        "columns_remain_why": "the owner has filled them in; a migration dropping a column the owner answered is not part of this decision, and ConnectionRetention and the mappers have their own views on that table. The casts for prices_include_tax and show_tax_columns are kept so a stored row still reads as what it is, with a comment saying they are retained data and not settings.",
+        "sent_and_ignored_not_refused": "an old client still posting the four gets 200, not 422 - the server simply does not read them"
+      },
+      "documentation_corrected": [
+        "docs/v2/TAX.md - the settings table rewritten; the row that read '`show_tax_columns`, `reports_visible` - Whether tax is shown at all for this company' is gone, replaced by a new section 'Four columns that are data, not settings', a section on what reports_visible does and why the word is 'every', and two new rows in the tests table",
+        "backend/app/Models/CompanyTaxSetting.php:15 - the docblock asserting 'It decides presentation and which reports are offered' replaced with the actual list of what it decides and an explicit statement that four columns are retained data",
+        "backend/app/Http/Controllers/Api/V1/TaxController.php - class docblock and assignCategory docblock",
+        "backend/resources/js/pages/admin/TaxPage.vue - file docblock",
+        "TaxController::settings() meta.note / note_ar - 'These settings decide presentation and grouping' -> 'record a registration and decide grouping' (both languages)"
+      ],
+      "i18n_keys_removed": [
+        "en.js admin.tax.presentation ('Default presentation')",
+        "en.js admin.tax.pricesIncludeTax ('Prices are entered including tax')",
+        "en.js admin.tax.showColumns ('Show tax columns in reports')",
+        "en.js admin.tax.reportingCurrency ('Reporting currency')",
+        "ar.js admin.tax.presentation ('العرض الافتراضي')",
+        "ar.js admin.tax.pricesIncludeTax ('الأسعار مُدخَلة شاملة الضريبة')",
+        "ar.js admin.tax.showColumns ('إظهار أعمدة الضريبة في التقارير')",
+        "ar.js admin.tax.reportingCurrency ('عملة الإبلاغ')"
+      ],
+      "i18n_keys_NOT_touched": [
+        "settings.reportingCurrency in en.js:1413 / ar.js:1461 - a DIFFERENT key, the user's own reporting-currency preference, read by auth.js, SettingsPage.vue, TargetsPage.vue, DateFilterSheet.vue, DashboardBuilderPage.vue, NotificationsPage.vue",
+        "taxPresentation.* in both locale files and in mobile/lib/l10n/strings.dart - the per-REQUEST tax presentation switch, unrelated to the company column of the same name",
+        "admin.tax.reportsVisible and admin.tax.enabledCategories - the two controls that stayed"
+      ],
+      "mobile": "no change needed. mobile/lib/l10n/strings.dart carries no admin.tax.* key for any of the four, and nothing in mobile/ reads tax/settings, reports_visible, enabled_categories, show_tax_columns or prices_include_tax. flutter test not run - no Dart touched."
+    }
+  ],
+  "new_tests": [
+    {
+      "file": "backend/tests/Architecture/TaxSettingFieldsAreReadTest.php",
+      "cases": [
+        "every_editable_tax_setting_has_a_consumer",
+        "the_two_settings_the_owner_kept_are_read_outside_the_controller",
+        "the_four_settings_the_owner_removed_are_no_longer_accepted"
+      ],
+      "written_first": true,
+      "failed_on_six_before_the_change": "presentation, prices_include_tax, show_tax_columns, reporting_currency, enabled_categories, reports_visible - verbatim from the run",
+      "how_it_decides": "parses the top-level keys of updateSettings()'s inline validate() out of the source, then for each key scans app/ for a file that NAMES CompanyTaxSetting (the only way to come by one) and reads ->field off it, excluding app/Models/CompanyTaxSetting.php, app/Http/Controllers/Api/V1/TaxController.php and app/Domain/Sync/Mappers/",
+      "documented_exemption": "note - the only validated key that is prose rather than a control. Being displayed IS what it does; it promises no behaviour, so nothing can fail to honour it. Declared in a PROSE const with that reason. A naive per-field grep without this would also have flagged note, which is why the refuter's count of six and not seven is right.",
+      "why_the_class_must_be_named": "a bare ->field grep over app/ gives false positives: ->reporting_currency hits User.php and UserAdminController.php (the user preference column of the same name) and ->note hits thirty-odd unrelated models. Requiring the file to name CompanyTaxSetting removes all of them."
+    },
+    {
+      "file": "backend/tests/Feature/Tax/TaxSettingConsumersTest.php",
+      "cases": [
+        "a_company_whose_tax_reports_are_hidden_is_not_offered_the_tax_category (THE ONE RED TEST - needs the handoff)",
+        "hiding_the_section_does_not_change_a_figure_or_refuse_a_report_that_is_run",
+        "one_hidden_company_beside_a_visible_one_does_not_hide_the_section",
+        "a_company_nobody_has_configured_keeps_its_tax_reports",
+        "an_empty_scope_is_not_every_company",
+        "the_screen_offers_only_the_return_lines_the_owner_enabled",
+        "a_return_line_the_owner_has_not_enabled_is_refused_in_its_own_words",
+        "an_empty_list_means_every_category_rather_than_none",
+        "a_company_nobody_has_configured_keeps_every_return_line",
+        "the_enabled_categories_control_is_still_drawn_from_the_whole_vocabulary",
+        "the_four_removed_controls_are_neither_accepted_nor_echoed",
+        "the_catalogue_still_has_a_tax_section"
+      ],
+      "status": "11 of 12 green without the handoff; all 12 verified green with the handoff temporarily applied"
+    }
+  ],
+  "existing_tests_changed": [
+    {
+      "file": "backend/tests/Feature/Tax/TaxScreenFixtureTest.php",
+      "what_it_asserted": "that tools/screens/fixtures/tax-settings.json has the shape GET /api/v1/tax/settings answers with - and the committed fixture carried presentation, prices_include_tax, show_tax_columns and reporting_currency under data.*.settings plus presentations under meta",
+      "what_changed": "the two PUT payloads no longer send presentation/show_tax_columns, and the fixture was re-captured with CAPTURE_SCREEN_FIXTURES=1 DB_DATABASE=premier_v18 php artisan test tests/Feature/Tax/TaxScreenFixtureTest.php. Five keys left the payload.",
+      "why_a_decision_not_a_loosening": "a key disappearing is exactly what this test exists to catch; the comment added to the class docblock says the five keys went because the owner took a decision on 2026-12-19, names the old keys, and says the fixture was re-captured rather than hand-edited. The test's rule is unchanged and it would still fail if the API drifted again.",
+      "recaptured": true
+    },
+    {
+      "file": "backend/tests/Feature/Tax/TaxSettingsTest.php",
+      "what_changed": "nine PUT payloads dropped 'presentation' => 'excluding' and show_tax_columns, because the validator no longer accepts them; class docblock updated to say why and to record that nothing this file asserts has changed",
+      "why_a_decision_not_a_loosening": "no assertion was altered, added or removed. The fields were in these payloads only because the validator marked presentation and show_tax_columns required; the tests are about whether a setting erases a figure, which they still assert in full."
+    }
+  ],
+  "handoffs": [
+    {
+      "file": "backend/app/Domain/Reporting/Definition/ReportCatalogue.php",
+      "why": "not mine; the catalogue exposes no hook - permitted() and ReportDefinition::permits() are both static with no extension point, and permits(User) has no company-scope knowledge, which is what this gate needs",
+      "patch_file": "/tmp/claude-0/s/351242639335/scratchpad/decisions/../taxsettings/report-catalogue-tax-gate.patch",
+      "patch_file_absolute": "/tmp/claude-0/s/351242639335/scratchpad/taxsettings/report-catalogue-tax-gate.patch",
+      "apply_with": "git apply from /home/user/premier-dash",
+      "change_1": {
+        "after_line": "use App\\Domain\\Intelligence\\FactSource;",
+        "insert": "use App\\Domain\\Tax\\TaxReportVisibility;"
+      },
+      "change_2": {
+        "replace": "    public static function permitted(User $user): array\n    {\n        return array_filter(\n            self::all(),\n            static fn (ReportDefinition $report): bool => $report->permits($user),\n        );\n    }",
+        "with": "    public static function permitted(User $user): array\n    {\n        // And the owner's own answer, for the one section that has one: the tax category is\n        // withdrawn when every company in scope has `reports_visible` off. Every, not any —\n        // `TaxReportVisibility` says why. This hides a shelf and never a figure: a tax report\n        // that is run still answers.\n        $taxIsHidden = TaxReportVisibility::taxCategoryIsHidden();\n\n        return array_filter(\n            self::all(),\n            static fn (ReportDefinition $report): bool => $report->permits($user)\n                && ! ($taxIsHidden && $report->category === TaxReportVisibility::CATEGORY),\n        );\n    }"
+      },
+      "verified": "applied temporarily, tests/Feature/Tax tests/Feature/Reporting tests/Feature/Access tests/Architecture run green with it (746 passed, only the environmental Chromium PDF flake), pint passed on the patched file, then restored byte-identical (git diff on the file is empty)",
+      "module_boundary": "allowed - ModuleBoundaryTest.php:74 lists 'Reporting' => [... 'Tax'] and :77 'Tax' => ['Access']",
+      "unblocks": "tests/Feature/Tax/TaxSettingConsumersTest::a_company_whose_tax_reports_are_hidden_is_not_offered_the_tax_category, the one red test"
+    },
+    {
+      "file": "backend/resources/js/i18n/en.js and ar.js",
+      "optional": true,
+      "why": "shared file and my brief authorises removals only, not additions",
+      "suggestion": "the switch label 'Tax reports visible' / 'تقارير الضريبة ظاهرة' promises slightly more than the setting delivers, because the section is withdrawn only when EVERY company in scope has it off. A one-line hint under the switch would say so. UiSwitch has no hint prop, so this needs a new admin.tax.reportsVisibleHint key in both locale files plus a <p class=\"t-body-sm note\"> under the switch in TaxPage.vue. Not done."
+    }
+  ],
+  "corrections_to_the_verdict": [
+    {
+      "prescription": "'narrow TaxCategory::candidatesFor() in assignCategory AND the category list in settings()'s meta'",
+      "finding": "narrowing meta.categories would be a defect. TaxPage.vue draws the enabled-categories chips from exactly that list (v-for=\"category in meta.categories\"), so an owner who turned 'reduced' off would never again be offered a chip to turn it back on - disabling would be irreversible from the screen. meta.categories is also global while enabled_categories is per company, so narrowing it by one company's setting is incoherent on a multi-company screen.",
+      "done_instead": "meta.categories stays the whole vocabulary, with a comment saying why; the narrowing is applied per tax in data.*.taxes.*.category_candidates, where it is per company and coherent, and in assignCategory. Pinned by the_enabled_categories_control_is_still_drawn_from_the_whole_vocabulary."
+    },
+    {
+      "prescription": "the regression test should 'scan app/ for a read of that attribute'",
+      "finding": "a bare grep is not enough on its own: ->reporting_currency and ->note both hit unrelated models (User, Budget, Decision, HostApprovals and ~30 more), so a literal implementation would have passed reporting_currency as 'consumed' and failed note as a seventh offender.",
+      "done_instead": "the scan requires the file to NAME CompanyTaxSetting as well, and note is exempted with a stated reason. The test still fails on exactly the six the verdict names."
+    },
+    {
+      "prescription": "implement reports_visible by gating 'the tax category in the Reports Centre catalogue'",
+      "finding": "read as the catalogue LISTING (ReportCatalogue::permitted()), not as ReportDefinition::permits(). permits() is the permission boundary used by the run endpoint, the export writer, saved reports, schedules and scheduled delivery; gating there would silently stop a scheduled tax report the owner had set up and would make a presentation preference behave like a revocation. reports_visible withdraws an offer, which is what the label says.",
+      "consequence": "a tax report reached directly by its id still runs and still answers. Pinned by hiding_the_section_does_not_change_a_figure_or_refuse_a_report_that_is_run, and stated in docs/v2/TAX.md and in TaxReportVisibility's docblock."
+    }
+  ],
+  "found_that_no_finding_names": [
+    "meta.presentations in the tax settings payload existed only to populate the removed presentation select - TaxPage.vue was its one consumer anywhere (web, mobile, tools, tests). Removed with the control.",
+    "CompanyTaxSetting::forCompany() set unsaved defaults for presentation and show_tax_columns that only ever reached the echo. Removed; reports_visible => true stays and is now load-bearing, because TaxReportVisibility reads an unconfigured company the same way.",
+    "TaxController::settings()'s own meta.note said 'These settings decide presentation and grouping' in both languages - the same false claim as the class docblock, one layer down, and not named by the finding. Corrected.",
+    "tools/screens/shots/tax-settings-*.png now show four controls that no longer exist. Not a CI-checked artefact and not in my suites, so not regenerated - flagging it for whoever next re-shoots the screens.",
+    "`note` is a seventh validated field with no consumer, and is genuinely fine: it is prose. Worth recording because the next person to run this grep will see seven, not six."
+  ],
+  "commands_run": [
+    "DB_DATABASE=premier_v18 php artisan test tests/Architecture/TaxSettingFieldsAreReadTest.php -> before the change: 3 failed, naming all six fields. After: 3 passed, 14 assertions.",
+    "DB_DATABASE=premier_v18 php artisan test tests/Feature/Tax/TaxSettingConsumersTest.php -> 11 passed 1 failed without the handoff; 12 passed, 55 assertions with it applied",
+    "CAPTURE_SCREEN_FIXTURES=1 DB_DATABASE=premier_v18 php artisan test tests/Feature/Tax/TaxScreenFixtureTest.php -> 1 passed, 11 assertions (fixture re-captured)",
+    "DB_DATABASE=premier_v18 php artisan test tests/Feature/Tax tests/Feature/Reporting tests/Feature/Access tests/Architecture -> 746 passed, 1 failed (ExportTest 'every report can be produced in every format', environmental - see below)",
+    "DB_DATABASE=premier_v18 php artisan test (whole backend suite) -> 4176 passed, 3 failed, 2 skipped, 45607 assertions, 491.83s",
+    "npm test -> 450 pass, 0 fail",
+    "npm run build -> built in 3.19s",
+    "vendor/bin/pint on all nine changed/created PHP files -> passed",
+    "php artisan premier:openapi --check -> up to date; premier:metrics-doc --check -> matches; premier:ai-corpus --check -> matches, 303 cases. No regeneration needed - nothing I changed moves a metric, dimension or route."
+  ],
+  "final_suite_failures": [
+    {
+      "test": "Tests\\Feature\\Tax\\TaxSettingConsumersTest::a_company_whose_tax_reports_are_hidden_is_not_offered_the_tax_category",
+      "mine": true,
+      "reason": "waiting on the one-line ReportCatalogue::permitted() handoff above. Verified green with it applied. Its failure message names the handoff.",
+      "deliberate": "left red rather than rewritten to pass against the ungated catalogue: a green test that no longer tests the endpoint would be a loosening, and the brief asked for this test by name."
+    },
+    {
+      "test": "Tests\\Feature\\Odoo\\SubscriptionSourceTest::(subscriptions metric list)",
+      "mine": false,
+      "reason": "another agent's in-flight MetricRegistry/SubscriptionMovement work - both files show as modified in git status and I touched neither"
+    },
+    {
+      "test": "Tests\\Feature\\OpenApiDocumentTest::every_route_carries_a_written_description",
+      "mine": false,
+      "reason": "'api.v1.companies.selection.update' has no description - another agent's new CompanySelectionController/routes/api.php work"
+    },
+    {
+      "test": "Tests\\Feature\\Reporting\\ExportTest::every_report_can_be_produced_in_every_format",
+      "mine": false,
+      "flaky": true,
+      "reason": "'Chromium reported success but wrote no PDF ... Failed to connect to the bus: /run/dbus/system_bus_socket' on sales_over_time.pdf, not a tax report. Reproduced with ReportCatalogue restored to its original, so not caused by the handoff; did not recur in the full-suite run. Concurrent headless Chromium from other agents."
+    }
+  ],
+  "not_done": [
+    "No migration drops any column - deliberate, per the brief.",
+    "flutter test not run: no Dart changed.",
+    "tools/screens/shots/tax-settings-*.png not re-shot."
+  ],
+  "files_changed": [
+    "backend/app/Models/CompanyTaxSetting.php",
+    "backend/app/Http/Controllers/Api/V1/TaxController.php",
+    "backend/app/Domain/Tax/TaxReportVisibility.php (new)",
+    "backend/app/Domain/Tax/EnabledTaxCategories.php (new)",
+    "backend/resources/js/pages/admin/TaxPage.vue",
+    "backend/resources/js/i18n/en.js",
+    "backend/resources/js/i18n/ar.js",
+    "backend/tests/Architecture/TaxSettingFieldsAreReadTest.php (new)",
+    "backend/tests/Feature/Tax/TaxSettingConsumersTest.php (new)",
+    "backend/tests/Feature/Tax/TaxSettingsTest.php",
+    "backend/tests/Feature/Tax/TaxScreenFixtureTest.php",
+    "docs/v2/TAX.md",
+    "tools/screens/fixtures/tax-settings.json (re-captured)"
+  ]
+}

@@ -14,6 +14,7 @@ import '../../models/freshness.dart';
 import '../../models/metric.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../widgets/metric_hint.dart';
 import '../widgets/metrics.dart';
 import '../widgets/primitives.dart';
 import '../widgets/states.dart';
@@ -63,11 +64,18 @@ class _DashboardScreenState extends State<DashboardScreen> {
           AskButton(auth: widget.auth, filters: widget.filters),
         ],
       ),
-      body: AsyncView<Map<String, dynamic>>(
-        key: _view,
-        load: () => widget.auth.analytics.dashboard(widget.filters.query),
-        skeleton: const _DashboardSkeleton(),
-        builder: (context, data, state) => _body(context, data, state),
+      // §29's hints, at the figure rather than only in the index under More. One request
+      // for the catalogue, shared by every tile below it; no marker where the reader's
+      // permissions leave a figure out of it. See `metric_hint.dart`.
+      body: MetricDictionaryScope(
+        load: () => widget.auth.analytics.definitionCatalogue(),
+        reader: '${widget.auth.user?.id}',
+        child: AsyncView<Map<String, dynamic>>(
+          key: _view,
+          load: () => widget.auth.analytics.dashboard(widget.filters.query),
+          skeleton: const _DashboardSkeleton(),
+          builder: (context, data, state) => _body(context, data, state),
+        ),
       ),
     );
   }
@@ -131,6 +139,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     final series = MetricSeries.from(headline[key]);
                     return MetricTile(
                       label: strings('kpi.$key'),
+                      metricKey: key,
                       metric: series.current,
                       change: series.percent,
                       dense: true,
@@ -140,6 +149,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             if (margin['gross_margin_percent'] != null)
               MetricTile(
                 label: strings('kpi.gross_margin_percent'),
+                metricKey: 'gross_margin_percent',
                 metric: Metric.from(margin['gross_margin_percent']),
                 dense: true,
               ),
@@ -185,6 +195,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   label: entry.key == 'stock_value'
                       ? strings('kpi.stock_value.asAtToday')
                       : strings('kpi.${entry.key}'),
+                  // `cash` is explained in the catalogue as `cash_position`, which is the
+                  // same indirection `DashboardPage.vue`'s positionTiles carries for the
+                  // same tile. Without it this is the one figure in the grid whose
+                  // derivation the reader cannot reach.
+                  metricKey: entry.key == 'cash' ? 'cash_position' : entry.key,
                   metric: Metric.from(entry.value),
                   dense: true,
                 ),
@@ -195,6 +210,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
           const SizedBox(height: 14),
           SectionCard(
             title: strings('dashboard.customers'),
+            // One entry for the section, as the web does it: `new`, `returning` and `total`
+            // are the parts of `new_vs_returning` and the catalogue explains them together.
+            metrics: const ['new_vs_returning'],
             child: Row(
               children: [
                 for (final key in const ['new', 'returning', 'total'])
@@ -250,6 +268,11 @@ class _Hero extends StatelessWidget {
                     style: Theme.of(context).textTheme.labelSmall,
                   ),
                 ),
+                // The figure the owner reads first is the one whose derivation matters most:
+                // the catalogue's own caution on this entry is that confirmed orders are not
+                // revenue and are never added to invoiced sales. The web gives this card its
+                // own note for the same reason (DashboardPage.vue).
+                const MetricHint(metricKey: 'confirmed_orders'),
                 StatusChip(
                   strings('range.${meta.preset ?? 'last_30_days'}'),
                   tone: PremierColors.of(context).brand,

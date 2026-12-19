@@ -17,18 +17,9 @@ import '../../l10n/strings.dart';
 import '../../models/definitions.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../widgets/metric_hint.dart';
 import '../widgets/primitives.dart';
 import '../widgets/states.dart';
-
-/// The fields of one entry, in the order they answer the reader's questions: what is it
-/// made of, how is it worked out, which date, which currency, and when is there no answer.
-const List<(String, String)> _fields = [
-  ('source', 'definitions.source'),
-  ('formula', 'definitions.formula'),
-  ('date_basis', 'definitions.dateBasis'),
-  ('currency', 'definitions.currency'),
-  ('unavailable_when', 'definitions.unavailableWhen'),
-];
 
 class DefinitionsScreen extends StatefulWidget {
   const DefinitionsScreen({super.key, required this.auth});
@@ -141,10 +132,8 @@ class _DefinitionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final strings = Strings.of(context);
     final colors = PremierColors.of(context);
     final title = definition.titleIn(locale);
-    final caution = definition.say('caution', locale);
 
     return Card(
       margin: const EdgeInsets.only(bottom: 8),
@@ -170,60 +159,10 @@ class _DefinitionCard extends StatelessWidget {
           style: Theme.of(context).textTheme.bodySmall
               ?.copyWith(fontSize: 11, color: colors.subtle),
         ),
-        children: [
-          for (final (field, labelKey) in _fields)
-            if (definition.say(field, locale) case final text?)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 10),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      strings(labelKey),
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.w600,
-                        color: colors.muted,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    // An English sentence inside the Arabic page keeps its own punctuation at
-                    // its own end: the catalogue falls back to English where a translation is
-                    // missing, so mixed direction is the normal case here, not an edge one.
-                    Text(
-                      text,
-                      textDirection: directionOf(text),
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontSize: 13.5),
-                    ),
-                  ],
-                ),
-              ),
-          if (caution != null)
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: PremierColors.of(context).warning.withValues(alpha: 0.10),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    strings('definitions.caution'),
-                    style: Theme.of(context).textTheme.bodySmall
-                        ?.copyWith(fontSize: 11.5, fontWeight: FontWeight.w700),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    caution,
-                    textDirection: directionOf(caution),
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 13),
-                  ),
-                ],
-              ),
-            ),
-        ],
+        // The same body the hint sheet shows beside the figure itself. One rendering of one
+        // entry, so the index and the sheet cannot drift into explaining the same figure
+        // differently.
+        children: [MetricDefinitionBody(definition: definition, locale: locale)],
       ),
     );
   }

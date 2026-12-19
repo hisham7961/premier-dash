@@ -166,20 +166,43 @@ final class EngineRows
             $money('closing'),
         ];
 
+        /*
+         * The rates are plain strings or nulls, which is what `SubscriptionMovement` publishes
+         * and has always published. This block used to read each one as an array of
+         * `{state, value, reason}`, so `is_array()` was false every time and all four printed as
+         * `unavailable` with value null and — because `$available` is true — no reason at all, on
+         * every COVERED window. The only case any test asserted was an uncovered one, where the
+         * same code happens to give the right answer.
+         *
+         * Three ways a rate can be empty, and the row now says which: the window was not covered
+         * at all; the four rates were withheld because too many renewals could not be matched to
+         * a successor, which is the owner's decision of 2026-12-19 and whose `rates_reason` names
+         * the counts; or the rate's own denominator was nought.
+         */
         $rates = is_array($bridge['rates'] ?? null) ? $bridge['rates'] : [];
+        $withheld = ($bridge['rates_withheld'] ?? false) === true;
 
         foreach (['gross_revenue_retention', 'net_revenue_retention', 'revenue_churn', 'customer_churn'] as $id) {
-            $rate = is_array($rates[$id] ?? null) ? $rates[$id] : [];
+            $value = $rates[$id] ?? null;
+
+            [$why, $whyAr] = match (true) {
+                ! $available => [$reasonEn, $reasonAr],
+                $withheld => [$bridge['rates_reason'] ?? null, $bridge['rates_reason_ar'] ?? null],
+                default => [
+                    'No subscription was billing at the start of the period, so there is no opening book to measure retention against.',
+                    'لم يكن أي اشتراك يُفوتر في بداية المدة، فلا دفتر افتتاح يُقاس عليه الاحتفاظ.',
+                ],
+            };
 
             $rows[] = [
                 'id' => $id,
                 'figure' => $id,
-                'state' => (string) ($rate['state'] ?? 'unavailable'),
-                'value' => $rate['value'] ?? null,
+                'state' => $value === null ? 'unavailable' : 'ok',
+                'value' => $value,
                 'currency' => '',
                 'unit' => '%',
-                'reason' => $rate['reason'] ?? ($available ? null : $reasonEn),
-                'reason_ar' => $rate['reason_ar'] ?? $rate['reason'] ?? ($available ? null : $reasonAr),
+                'reason' => $value === null ? $why : null,
+                'reason_ar' => $value === null ? $whyAr : null,
             ];
         }
 

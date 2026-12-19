@@ -12,6 +12,7 @@ use App\Domain\Money\CurrencyConverter;
 use App\Domain\Money\CurrencyPrecision;
 use App\Domain\Money\MissingExchangeRateException;
 use App\Domain\Money\Money;
+use App\Domain\Support\Figures;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
 use Carbon\CarbonImmutable;
@@ -90,6 +91,9 @@ final class SubscriptionMovement
      *     reconciles: bool,
      *     counts: array<string, int>,
      *     rates: array<string, ?string>,
+     *     rates_withheld: bool,
+     *     rates_reason: ?string,
+     *     rates_reason_ar: ?string,
      *     unconvertible: list<array{currency: string, subscriptions: int}>,
      *     basis: string,
      *     basis_ar: string,
@@ -233,7 +237,9 @@ final class SubscriptionMovement
                  * in the scope being measured — the whole amount is still booked as churn, which
                  * is what this did for every renewal before the link existed. That residue is
                  * counted as `renewed_unlinked` and disclosed in words by
-                 * `ChurnRising::limitations()` and `RecurringRevenueShift::limitations()`.
+                 * `ChurnRising::limitations()` and `RecurringRevenueShift::limitations()` — and,
+                 * once it reaches a tenth of the contracts that closed, the four rates are
+                 * withheld outright. See `rates()` for that threshold and whose decision it is.
                  */
                 $successorId = $successors[$orderId] ?? null;
 
@@ -320,7 +326,7 @@ final class SubscriptionMovement
                 'customers_with_a_churned_contract' => count($customers['churned']),
                 'customers_lost' => count(array_diff_key($customers['opening'], $customers['closing'])),
             ],
-            'rates' => $this->retention($totals, $customers),
+            ...$this->rates($totals, $customers, $counts),
             'unconvertible' => self::listUnconvertible($unconvertible),
             'basis' => 'Measured from what this platform observed on '.$from.' and on '.$to
                 .', both converted at the closing date\'s exchange rate so that currency movement is not reported as expansion.',
@@ -371,7 +377,6 @@ final class SubscriptionMovement
                 'reason' => $coverage['reason'],
                 'coverage' => $coverage,
                 'currency' => $currency,
-                'currency_decimals' => CurrencyPrecision::for($currency),
                 'currency_decimals' => CurrencyPrecision::for($currency),
                 'grain' => $grain,
                 'points' => [],
@@ -589,6 +594,84 @@ final class SubscriptionMovement
         }
 
         return $pairs;
+    }
+
+    /**
+     * The four §17 rates, published or withheld, with the reason beside them either way.
+     *
+     * **The owner's decision of 2026-12-19, on the board's recommendation.** A renewal whose
+     * successor cannot be matched is still booked as churn (see `bridge()`), and the question put
+     * to them was whether the existence of ANY such residue should empty the four rates. It should
+     * not: on an account that does not use Odoo's renewal flow at all there is no residue, and on
+     * one that uses it for a single contract in a hundred the rates are very nearly right and four
+     * emptied cards would be the worse answer. So they are published with the disclosure the
+     * detectors already carry, and withheld only where the residue is MATERIAL — a tenth of the
+     * closed contracts or more. Before this decision they were published at every residue, up to
+     * and including a month of nothing but unmatched renewals, where revenue churn reads 100%.
+     *
+     * ## The predicate, and why this one
+     *
+     * `renewed_unlinked` over `churned + renewed`: the contracts that left the billing book, one
+     * way or the other. Note what the denominator is NOT. `renewed_unlinked` is incremented in the
+     * churn branch of `bridge()`, beside `churned++` and never instead of it — an unmatched
+     * renewal is a subset of the churn, not a fifth category beside it — so
+     * `churned + renewed + renewed_unlinked` would count the residue twice and understate its
+     * share by up to a tenth of itself. `churned + renewed` counts every closed contract exactly
+     * once, which is the population whose composition decides whether a retention figure means
+     * anything.
+     *
+     * Not `opening` either, which is the rates' own denominator: a book of a thousand contracts
+     * that closed two, one of them an unmatched renewal, has a residue of a fifth of its closures
+     * and a fiftieth of a per cent of its opening. The rates are about what left, so the test is
+     * about what left.
+     *
+     * A denominator of nought withholds nothing. Nothing closed means no residue either — the
+     * count is a subset of the churn — so the only rates null there are the ones whose own
+     * denominator is nought, which they already were.
+     *
+     * @param  array<string, Money>  $totals
+     * @param  array<string, array<string, true>>  $customers
+     * @param  array<string, int>  $counts
+     * @return array{rates: array<string, ?string>, rates_withheld: bool, rates_reason: ?string, rates_reason_ar: ?string}
+     */
+    private function rates(array $totals, array $customers, array $counts): array
+    {
+        $unlinked = $counts['renewed_unlinked'];
+        $closed = $counts['churned'] + $counts['renewed'];
+
+        // A tenth or more, in integers, so a residue of 1 in 10 withholds and 1 in 11 does not
+        // without a rounding rule deciding it.
+        if ($closed > 0 && $unlinked * 10 >= $closed) {
+            return [
+                'rates' => [
+                    'gross_revenue_retention' => null,
+                    'net_revenue_retention' => null,
+                    'revenue_churn' => null,
+                    'customer_churn' => null,
+                ],
+                'rates_withheld' => true,
+                'rates_reason' => 'Too many renewals could not be matched to a successor for a '
+                    .'retention figure to mean anything: '.$unlinked.' of the '.$closed
+                    .' contracts that left the billing book '.($unlinked === 1 ? 'is' : 'are')
+                    .' in Odoo\'s renewed stage with no successor this platform can see, so '
+                    .($unlinked === 1 ? 'its' : 'their').' revenue is counted as churn. The four '
+                    .'rates are withheld rather than published wrong. The bridge\'s own amounts '
+                    .'above are unaffected and still reconcile.',
+                'rates_reason_ar' => 'تعذّر مطابقة عدد من التجديدات بعقد لاحق يفوق ما يبقى معه '
+                    .'لمعدّل الاحتفاظ معنى: '.Figures::inline((string) $unlinked).' من '
+                    .Figures::inline((string) $closed).' عقداً غادرت دفتر الفوترة هي في مرحلة '
+                    .'«مجدَّد» في أودو بلا عقد لاحق تراه هذه المنصة، فيُحتسب إيرادها انتهاءً. '
+                    .'والمعدّلات الأربعة محجوبة بدل نشرها خاطئة. أما مبالغ الجسر أعلاه فغير '
+                    .'متأثرة وما تزال متطابقة.',
+            ];
+        }
+
+        return [
+            'rates' => $this->retention($totals, $customers),
+            'rates_withheld' => false,
+            'rates_reason' => null,
+            'rates_reason_ar' => null,
+        ];
     }
 
     /**
@@ -896,6 +979,15 @@ final class SubscriptionMovement
                 'revenue_churn' => null,
                 'customer_churn' => null,
             ],
+            /*
+             * Not withheld — unavailable, which is a different thing and already said above.
+             * `rates_withheld` names one cause (too many unmatched renewals) and claiming it for
+             * a window nothing was observed in would misreport why the cards are empty; `reason`
+             * and `basis` carry the real one.
+             */
+            'rates_withheld' => false,
+            'rates_reason' => null,
+            'rates_reason_ar' => null,
             'unconvertible' => [],
             'basis' => (string) $coverage['detail'],
             'basis_ar' => (string) $coverage['detail_ar'],

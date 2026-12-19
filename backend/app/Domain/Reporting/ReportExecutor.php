@@ -84,12 +84,12 @@ final class ReportExecutor
         return [
             'data' => [
                 'columns' => $report->isAnalysis()
-                    ? $this->analysisColumns($report, $report->dimensions, $report->metrics)
+                    ? $this->analysisColumns($report, $report->dimensionsFor($user), $report->metricsFor($user))
                     : array_map(static fn (ReportColumn $c): array => $c->jsonSerialize(), $report->columnsFor($user)),
                 'rows' => [],
                 'totals' => (object) [],
             ],
-            'meta' => $this->meta($report, $context, $availability) + [
+            'meta' => $this->meta($report, $user, $context, $availability) + [
                 'total' => 0,
                 'current_page' => 1,
                 'per_page' => 0,
@@ -119,7 +119,7 @@ final class ReportExecutor
         // The reader may swap the grouping for one the report declares as optional, and
         // nothing else. An arbitrary dimension would be a query builder wearing a report's
         // name, and the permission checks would have nothing to attach to.
-        $dimensions = $this->chosenDimensions($report, $options);
+        $dimensions = $this->chosenDimensions($report, $options, $user);
 
         $definition = $definition->with(array_filter([
             'dimensions' => $dimensions,
@@ -154,7 +154,7 @@ final class ReportExecutor
             // answer on the Statistics Centre and in the Data Explorer, and it reads the
             // figures' labels and units from here; building a report's meta without it was
             // how a column came out headed `margin_percent`.
-            'meta' => $result->meta + $this->meta($report, $resolved['context'], $availability) + [
+            'meta' => $result->meta + $this->meta($report, $user, $resolved['context'], $availability) + [
                 'total' => $result->totalGroups,
                 'current_page' => $page,
                 'per_page' => $perPage,
@@ -198,7 +198,7 @@ final class ReportExecutor
                     ),
                     'totals' => (object) [],
                 ],
-                'meta' => $this->meta($report, $context, $availability) + [
+                'meta' => $this->meta($report, $user, $context, $availability) + [
                     'total' => $total,
                     'current_page' => $page,
                     'per_page' => $perPage,
@@ -232,7 +232,7 @@ final class ReportExecutor
                     ->all(),
                 'totals' => (object) [],
             ],
-            'meta' => $this->meta($report, $context, $availability) + [
+            'meta' => $this->meta($report, $user, $context, $availability) + [
                 'total' => $total,
                 'current_page' => $page,
                 'per_page' => $perPage,
@@ -462,18 +462,27 @@ final class ReportExecutor
      * copy of this gate in `ReportFile` is how an export comes to honour a dimension the
      * report does not declare, or to drop one it does.
      *
+     * The reader is taken so that a grouping their role does not open is dropped here as well
+     * as in `ReportDefinition::definition()`. Without it the withholding would be undone by
+     * this very method: the declared list is the fallback when nothing was asked for, and the
+     * optional list is what a reader-chosen grouping is checked against — so a withheld
+     * grouping would come straight back, reach `AnalyticsQuery`, and 403 the whole report
+     * (D4, the owner's decision of 2026-12-19).
+     *
      * @param  array<string, mixed>  $options
      * @return list<string>
      */
-    public function chosenDimensions(ReportDefinition $report, array $options): array
+    public function chosenDimensions(ReportDefinition $report, array $options, ?User $user = null): array
     {
         $asked = $options['dimensions'] ?? null;
 
         if (! is_array($asked) || $asked === []) {
-            return $report->dimensions;
+            return $user === null ? $report->dimensions : $report->dimensionsFor($user);
         }
 
-        $allowed = [...$report->dimensions, ...$report->optionalDimensions];
+        $allowed = $user === null
+            ? [...$report->dimensions, ...$report->optionalDimensions]
+            : [...$report->dimensionsFor($user), ...$report->optionalDimensionsFor($user)];
 
         return array_values(array_unique(array_filter(
             array_map(static fn (mixed $d): string => (string) $d, $asked),
@@ -534,7 +543,7 @@ final class ReportExecutor
      * @param  array{available: bool, missing: list<string>, reason: ?string, reason_ar: ?string}  $availability
      * @return array<string, mixed>
      */
-    private function meta(ReportDefinition $report, MetricContext $context, array $availability): array
+    private function meta(ReportDefinition $report, User $user, MetricContext $context, array $availability): array
     {
         return [
             'report' => $report->id,
@@ -546,6 +555,19 @@ final class ReportExecutor
             'unavailable_reason' => $availability['reason'],
             'unavailable_reason_ar' => $availability['reason_ar'],
             'missing_requirements' => $availability['missing'],
+            /*
+             * The groupings this report would have carried and this reader may not see, each
+             * with the reason and the permission it needed.
+             *
+             * Beside `unavailable_reason` rather than folded into it, because the two are
+             * different things: that one says the report could not be produced at all, this
+             * one says it was produced with a column missing. Empty for almost every reader
+             * and every report — the one dimension the owner's decision withholds rather than
+             * refuses over is `counterparty`, on the tax reports (D4, 2026-12-19). A column
+             * that simply vanished would read as a report that never had one, which is the
+             * whole reason this key exists.
+             */
+            'withheld_dimensions' => $report->withheldDimensionsFor($user),
             'range' => $context->range->jsonSerialize(),
             'companies' => $context->companyIds,
             'currency' => $report->respondsToCurrency ? $context->reportingCurrency : null,

@@ -14,6 +14,7 @@ import '../../models/segmentation.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
 import '../widgets/calendar.dart';
+import '../widgets/metric_hint.dart';
 import '../widgets/metrics.dart';
 import '../widgets/primitives.dart';
 import '../widgets/ranking.dart';
@@ -69,24 +70,31 @@ abstract class _AnalyticsState<T extends _AnalyticsScreen> extends State<T> {
           AskButton(auth: widget.auth, filters: widget.filters),
         ],
       ),
-      body: AsyncView<Map<String, dynamic>>(
-        key: view,
-        load: fetch,
-        builder: (context, data, state) {
-          final meta = AnalyticsMeta.from(data['meta']);
-          return ListView(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
-            children: [
-              if (state == LoadState.offline)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
-                  child: StateBlock(state: LoadState.offline, onRetry: () async => reload()),
-                ),
-              FreshnessBanners(meta.freshness),
-              ...blocks(context, data, meta),
-            ],
-          );
-        },
+      // §29's hints, at the figure rather than only in the index under More — for all three
+      // screens at once, since all three lay their figures out through this. One request for
+      // the catalogue; no marker where the reader's permissions leave a figure out of it.
+      body: MetricDictionaryScope(
+        load: () => widget.auth.analytics.definitionCatalogue(),
+        reader: '${widget.auth.user?.id}',
+        child: AsyncView<Map<String, dynamic>>(
+          key: view,
+          load: fetch,
+          builder: (context, data, state) {
+            final meta = AnalyticsMeta.from(data['meta']);
+            return ListView(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+              children: [
+                if (state == LoadState.offline)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: StateBlock(state: LoadState.offline, onRetry: () async => reload()),
+                  ),
+                FreshnessBanners(meta.freshness),
+                ...blocks(context, data, meta),
+              ],
+            );
+          },
+        ),
       ),
     );
   }
@@ -122,6 +130,7 @@ class _SalesState extends _AnalyticsState<SalesScreen> {
                 final series = MetricSeries.from(entry.value);
                 return MetricTile(
                   label: strings('kpi.${entry.key}'),
+                  metricKey: entry.key,
                   metric: series.current,
                   change: series.percent,
                   previous: series.previous,
@@ -136,6 +145,7 @@ class _SalesState extends _AnalyticsState<SalesScreen> {
                 // but one, so the order count, the average order, the open quotations and
                 // the units sold were all labelled as a money total.
                 label: strings('kpi.${entry.key}'),
+                metricKey: entry.key,
                 metric: Metric.from(entry.value),
                 dense: true,
               ),
@@ -246,6 +256,7 @@ class _FinanceState extends _AnalyticsState<FinanceScreen> {
                 for (final entry in (data[key] as Map).cast<String, dynamic>().entries)
                   MetricTile(
                     label: strings('kpi.${entry.key}'),
+                    metricKey: entry.key,
                     metric: Metric.from(entry.value),
                     dense: true,
                   ),
@@ -263,6 +274,7 @@ class _FinanceState extends _AnalyticsState<FinanceScreen> {
                 if (entry.key != 'receivables_ageing')
                   MetricTile(
                     label: strings('kpi.${entry.key}'),
+                    metricKey: entry.key,
                     metric: Metric.from(entry.value),
                     dense: true,
                   ),
@@ -274,6 +286,9 @@ class _FinanceState extends _AnalyticsState<FinanceScreen> {
         SectionCard(
           title: strings('finance.ageing'),
           subtitle: meta.reportingCurrency,
+          // The buckets are rows rather than tiles, so the card carries the entry — the same
+          // place the web puts it.
+          metrics: const ['receivables_ageing'],
           child: Column(
             children: [
               for (final entry in ageing.entries)
@@ -547,6 +562,7 @@ class _InventoryState extends _AnalyticsState<InventoryScreen> {
           for (final entry in position.entries)
             MetricTile(
               label: strings('kpi.${entry.key}'),
+              metricKey: entry.key,
               metric: Metric.from(entry.value),
               dense: true,
             ),

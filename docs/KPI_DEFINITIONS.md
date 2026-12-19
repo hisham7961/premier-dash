@@ -387,11 +387,23 @@ stored in.
 
 When more than one company is selected, figures are converted to `R` and summed.
 
-Because intercompany elimination rules are not configured, combined outputs are labelled
-**"Aggregated management report"** and explicitly **not** consolidated financial statements.
-Where a reliable intercompany partner mapping exists, intercompany transactions are
-identified and shown as a separate, subtractable line so the owner can see the gross-up —
-they are not silently eliminated.
+Combined outputs are labelled **"Aggregated management report"** and are explicitly **not**
+consolidated financial statements. Every combined payload carries
+`intercompany_not_eliminated: true` so the reading says so itself.
+
+One kind of intercompany movement **is** eliminated, by the owner's decision of 2026-12-19: a
+cash transfer between two of the companies in the reading — a liquidity debit in one matched by
+a liquidity credit of the same amount, currency and accounting date in another company of the
+same Odoo connection. Both legs leave `collections`, and the control-account lines they were
+posted against leave `receivables`, `payables` and every ageing bucket, so the figures are no
+longer grossed up by money the group owes itself. `cash_position` is deliberately untouched:
+the money genuinely moved between two real bank accounts. A single company's own reading is
+never eliminated from — on its own books the receipt is real — which is why the rule is defined
+over the companies in scope. See `App\Domain\Analytics\Kpi\IntercompanyTransfers`.
+
+Nothing else is eliminated. Intercompany invoicing, management fees and stock sold between the
+companies are still counted on both sides, as is a transfer whose two legs differ in amount,
+currency or date.
 
 ---
 

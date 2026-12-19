@@ -149,6 +149,13 @@ A remembered selection is re-validated on every use. A company that has since be
 or a combination whose permission has since been revoked, falls back to a single company
 rather than to the part that is still allowed.
 
+A selection is stored only by `PUT /api/v1/companies/selection`, which is the act of choosing.
+A read that names companies is answered for exactly those companies and changes nothing the
+reader will meet on their next request, so a second tab, a deep link or a background poll
+cannot relocate their other surfaces. The owner took that decision on 2026-12-19; before it, the
+middleware treated the presence of the parameter as a choice and both clients attach it to every
+scoped read.
+
 ### Configuration is not viewing
 
 An administrative screen whose subject *is* a company — a tax registration, a target, a stock

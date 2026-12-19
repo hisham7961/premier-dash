@@ -133,7 +133,10 @@ function apply() {
         filters.setRange(range.value);
     }
 
-    filters.setCompanies(companies.value);
+    // `chooseCompanies`, not `setCompanies`: this is where a reader switches company, and
+    // since the owner's decision of 2026-12-19 the act of choosing is what stores the
+    // selection — a read naming `companies` no longer does. See `stores/filters.js`.
+    filters.chooseCompanies(companies.value);
     filters.setCurrency(currency.value);
     filters.setTaxBasis(taxBasis.value);
 

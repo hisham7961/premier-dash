@@ -9,6 +9,7 @@
 /// shared shows the reader their own companies and their own permissions.
 library;
 
+import '../l10n/strings.dart';
 import 'analysis.dart';
 import 'json.dart';
 
@@ -258,6 +259,7 @@ class ReportAnswer {
     required this.reasonAr,
     required this.methodology,
     required this.methodologyAr,
+    this.withheldDimensions = const [],
     this.taxBasisNote,
     this.taxBasisNoteAr,
     required this.formats,
@@ -285,6 +287,19 @@ class ReportAnswer {
   final String? reasonAr;
   final String? methodology;
   final String? methodologyAr;
+
+  /// Columns this reader's role does not open, named rather than silently absent.
+  ///
+  /// The server drops the dimension from the question and from the header and says so here,
+  /// so a reader comparing two answers can tell a column that is withheld from one that was
+  /// never asked for. Empty for anyone holding the permission, which is why the owner sees
+  /// nothing new. Each entry carries a reason code the dictionary already translates.
+  final List<WithheldDimension> withheldDimensions;
+
+  /// Each withheld column as one sentence in the reader's language.
+  List<String> withheldSaid(Strings strings, bool arabic) => withheldDimensions
+      .map((entry) => '${entry.label(arabic)} — ${strings('metric.reason.${entry.reason}')}')
+      .toList();
 
   /// Which of this report's own figures the tax switch cannot move, as the server names
   /// them, in each language.
@@ -349,6 +364,9 @@ class ReportAnswer {
       reasonAr: meta['unavailable_reason_ar'] as String?,
       methodology: meta['methodology'] as String?,
       methodologyAr: meta['methodology_ar'] as String?,
+      withheldDimensions: listOf(meta['withheld_dimensions'])
+          .map((raw) => WithheldDimension.from(mapOf(raw)))
+          .toList(),
       taxBasisNote: meta['tax_basis_note'] as String?,
       taxBasisNoteAr: meta['tax_basis_note_ar'] as String?,
       formats: _strings(meta['formats']),
@@ -483,3 +501,29 @@ class ReportScheduleRow {
 }
 
 List<String> _strings(Object? value) => ((value as List?) ?? const []).map((v) => '$v').toList();
+
+/// A grouping the server left out of an answer because the reader's role does not open it.
+class WithheldDimension {
+  const WithheldDimension({
+    required this.id,
+    required this.labelEn,
+    required this.labelAr,
+    required this.reason,
+  });
+
+  final String id;
+  final String labelEn;
+  final String labelAr;
+
+  /// A reason code, not a sentence: both locale tables already translate it.
+  final String reason;
+
+  String label(bool arabic) => arabic && labelAr.isNotEmpty ? labelAr : labelEn;
+
+  factory WithheldDimension.from(Map<String, dynamic> map) => WithheldDimension(
+    id: '${map['id'] ?? ''}',
+    labelEn: '${map['label'] ?? map['id'] ?? ''}',
+    labelAr: '${map['label_ar'] ?? ''}',
+    reason: '${map['reason'] ?? 'not_permitted'}',
+  );
+}

@@ -494,11 +494,16 @@ class _MovementView extends StatelessWidget {
           ),
         ),
 
-        if (rates.isNotEmpty) ...[
+        // The card stands while the rates are WITHHELD as well as while they are measured:
+        // dropping it would leave the reader with nothing where four figures were, which is the
+        // one thing the owner's decision of 2026-12-19 rules out. The sentence below the rows
+        // says why they are dashes, naming the count of renewals the mirror could not match.
+        if (rates.isNotEmpty || movement.ratesWithheld) ...[
           const SizedBox(height: 14),
           SectionCard(
             title: strings('subscriptions.ratesTitle'),
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 for (final rate in rates)
                   Padding(
@@ -521,6 +526,14 @@ class _MovementView extends StatelessWidget {
                           style: theme.textTheme.bodyMedium,
                         ),
                       ],
+                    ),
+                  ),
+                if (movement.ratesReasonText(strings.isArabic) case final String why)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: Text(
+                      why,
+                      style: theme.textTheme.bodySmall?.copyWith(color: colors.warning),
                     ),
                   ),
               ],

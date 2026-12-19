@@ -1681,6 +1681,12 @@ const Map<String, String> _en = {
   'definitions.noMatch': 'No figure by that name',
   'definitions.noMatchBody': 'The catalogue only lists figures your role can see.',
 
+  // The hint beside a figure, V3 §29 — the same catalogue above, reached from the figure
+  // itself rather than only from the index under More.
+  'hint.open': 'How is this measured?',
+  'hint.card': 'How these figures are measured',
+  'hint.index': 'Every figure this app can show is listed under More › How figures are calculated.',
+
   // --- stock: the batch list the phone did not have ------------------------------------
   'stock.lotsTitle': 'Batches by expiry',
   'stock.lotsEmpty': 'No batch carries an expiry date.',
@@ -3813,6 +3819,11 @@ const Map<String, String> _ar = {
   'definitions.countFew': '{n} أرقام',
   'definitions.noMatch': 'لا يوجد رقم بهذا الاسم',
   'definitions.noMatchBody': 'لا يسرد الدليل إلا الأرقام التي يراها دوركم.',
+
+  // The hint beside a figure, V3 §29.
+  'hint.open': 'كيف يُحتسب هذا الرقم؟',
+  'hint.card': 'كيف تُحتسب هذه الأرقام؟',
+  'hint.index': 'كل رقم يعرضه هذا التطبيق مُدرَج في «المزيد ‹ طريقة احتساب الأرقام».',
 
   // --- stock: the batch list the phone did not have ------------------------------------
   'stock.lotsTitle': 'الدفعات حسب الانتهاء',

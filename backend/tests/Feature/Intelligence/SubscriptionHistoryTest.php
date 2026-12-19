@@ -286,6 +286,60 @@ final class SubscriptionHistoryTest extends TestCase
         self::assertSame(0, DB::table('subscription_observations')->where('sales_order_id', $order->id)->count());
     }
 
+    #[Test]
+    public function the_reports_centre_prints_the_four_rates_rather_than_four_blanks(): void
+    {
+        /*
+         * The gap that let a defect live for the life of the report. `EngineRows` read each rate
+         * as an array of `{state, value, reason}`; the bridge publishes them as plain strings, so
+         * `is_array()` was false every time and all four printed as `unavailable` with no reason
+         * at all on every COVERED window. The one shipped assertion exercised an UNCOVERED
+         * window, where the same code is accidentally right — so nothing was ever asserted about
+         * the case the report exists for.
+         *
+         * A contract billing at both ends of the window: opening and closing agree, so every
+         * retention rate is a hundred per cent and every churn rate is nought. Those are figures,
+         * not blanks, and they are what this case is for.
+         */
+        $this->subscription('95.000');
+
+        $this->observe();
+        $this->ageObservations(1);
+        $this->observe();
+
+        $yesterday = CarbonImmutable::parse($this->today)->subDay()->toDateString();
+
+        $rows = $this->actingAs($this->user)
+            ->getJson('/api/v1/reports/subscription_movement?'.http_build_query([
+                'start' => $yesterday,
+                'end' => $this->today,
+                'range' => 'custom',
+            ]))
+            ->assertOk()
+            ->json('data.rows');
+
+        $rates = [];
+
+        foreach ($rows as $row) {
+            if (in_array($row['figure'], ['gross_revenue_retention', 'net_revenue_retention', 'revenue_churn', 'customer_churn'], true)) {
+                $rates[$row['figure']] = $row;
+            }
+        }
+
+        self::assertCount(4, $rates, 'The bridge report stopped printing its rates.');
+
+        foreach ($rates as $figure => $row) {
+            self::assertSame('ok', $row['state'], "{$figure} is printed as unavailable on a covered window.");
+            self::assertNotNull($row['value'], "{$figure} carries no figure on a covered window.");
+            self::assertNull($row['reason'], "{$figure} gives a reason for being empty while carrying a figure.");
+        }
+
+        self::assertSame('100.000', (string) $rates['gross_revenue_retention']['value']);
+        self::assertSame('100.000', (string) $rates['net_revenue_retention']['value']);
+        self::assertSame('0.000', (string) $rates['revenue_churn']['value']);
+        self::assertSame('0.000', (string) $rates['customer_churn']['value']);
+    }
+
     // ── An unobserved period is refused ─────────────────────────────────────────────
 
     #[Test]
@@ -611,6 +665,163 @@ final class SubscriptionHistoryTest extends TestCase
             .'nothing on the payload says why the churn is what it is.',
         );
         self::assertTrue($bridge['reconciles']);
+
+        /*
+         * And here the four rates are withheld, which they were not when this test shipped.
+         *
+         * **The owner's decision of 2026-12-19**, on the board's recommendation. Before it, this
+         * fixture published `gross_revenue_retention` '0.00', `net_revenue_retention` '0.00',
+         * `revenue_churn` '100.00' and `customer_churn` '100.00' — the maximum possible wrong
+         * value on a book where half of what left only moved — with the disclosure carried in the
+         * detectors' prose and nothing on the payload itself. One of the two contracts that closed
+         * is an unmatched renewal, which is a half and so far above a tenth that no reading of the
+         * threshold leaves these published.
+         *
+         * The amounts above are deliberately NOT withheld with them: `churned` really is 700.000
+         * of contracts that stopped billing, and the identity still reconciles. It is the four
+         * RATES that cannot be stood behind, because each divides a churn figure the residue
+         * inflates by a book it does not.
+         */
+        self::assertTrue($bridge['rates_withheld']);
+        self::assertNull($bridge['rates']['gross_revenue_retention'], 'was 0.00 before the decision');
+        self::assertNull($bridge['rates']['net_revenue_retention'], 'was 0.00 before the decision');
+        self::assertNull($bridge['rates']['revenue_churn'], 'was 100.00 before the decision');
+        self::assertNull($bridge['rates']['customer_churn'], 'was 100.00 before the decision');
+
+        // Never a silent omission: the reason says what happened and names both counts, in both
+        // languages, so a reader sees an explanation where a figure was rather than a blank.
+        self::assertStringContainsString(
+            'could not be matched to a successor',
+            (string) $bridge['rates_reason'],
+        );
+        self::assertStringContainsString('1 of the 2 contracts', (string) $bridge['rates_reason']);
+        self::assertNotNull($bridge['rates_reason_ar']);
+        self::assertStringNotContainsString(
+            'could not be matched',
+            (string) $bridge['rates_reason_ar'],
+            'the Arabic reason is Arabic prose, not the English sentence',
+        );
+    }
+
+    /**
+     * The threshold itself: a tenth of the contracts that closed, and the two sides of it.
+     *
+     * **The owner's decision of 2026-12-19**, on the board's recommendation, settling the half of
+     * `renewal-into-a-successor-is-reported-as-total-churn` that was left to them. Withholding the
+     * four rates on ANY unmatched renewal would empty four cards on a book where one closure in
+     * fifty moved rather than left; publishing them on any residue at all is what produced revenue
+     * churn 100% for a month in which nothing was lost. The line drawn is a tenth of the contracts
+     * that left the billing book.
+     *
+     * One fixture, measured twice over the same window, so the only thing that differs between
+     * the two readings is the size of the denominator. Ten closures with one unmatched renewal is
+     * exactly a tenth and withholds; one more closure makes it eleven, which is under a tenth, and
+     * the rates come back. The boundary is asserted ON the boundary because that is the only
+     * place an off-by-one in the predicate can hide.
+     *
+     * `counts.renewed_unlinked` is counted in the churn branch BESIDE `counts.churned`, never
+     * instead of it, so the denominator is `churned + renewed` — adding `renewed_unlinked` to it
+     * would count the residue twice. That is why eleven closures here read as eleven and not as
+     * twelve.
+     */
+    #[Test]
+    public function the_rates_are_withheld_at_a_tenth_of_the_closed_contracts_and_published_below_it(): void
+    {
+        $orders = [];
+
+        for ($i = 0; $i < 12; $i++) {
+            $orders[] = $this->subscription('100.000');
+        }
+
+        $this->observe();
+        $this->ageObservations(30);
+        $opened = CarbonImmutable::parse($this->today)->subDays(30)->toDateString();
+        $window = DateRange::of($opened, $this->today);
+
+        // One renewal with no successor anywhere in the mirror, and nine outright departures:
+        // ten contracts closed, one of them unmatched. A tenth exactly.
+        DB::table('sales_orders')->where('id', $orders[0]->id)
+            ->update(['subscription_state' => SubscriptionState::RENEWED]);
+        DB::table('sales_orders')->whereIn('id', array_map(
+            static fn (SalesOrder $order): int => $order->id,
+            array_slice($orders, 1, 9),
+        ))->update(['subscription_state' => SubscriptionState::CHURNED]);
+
+        $this->observe();
+
+        $atTheThreshold = $this->bridge($window);
+
+        self::assertSame(10, $atTheThreshold['counts']['churned']);
+        self::assertSame(0, $atTheThreshold['counts']['renewed']);
+        self::assertSame(1, $atTheThreshold['counts']['renewed_unlinked']);
+        self::assertTrue(
+            $atTheThreshold['rates_withheld'],
+            'one unmatched renewal in ten closures is a tenth, and a tenth is material',
+        );
+        self::assertNull($atTheThreshold['rates']['revenue_churn']);
+        self::assertStringContainsString('1 of the 10 contracts', (string) $atTheThreshold['rates_reason']);
+
+        // The amounts are untouched by the withholding, and still reconcile.
+        self::assertSame('1200.000', $atTheThreshold['opening']);
+        self::assertSame('1000.000', $atTheThreshold['churned']);
+        self::assertTrue($atTheThreshold['reconciles']);
+
+        // One more departure: eleven closed, still one unmatched, which is under a tenth.
+        DB::table('sales_orders')->where('id', $orders[10]->id)
+            ->update(['subscription_state' => SubscriptionState::CHURNED]);
+
+        $this->observe();
+
+        $belowIt = $this->bridge($window);
+
+        self::assertSame(11, $belowIt['counts']['churned']);
+        self::assertSame(1, $belowIt['counts']['renewed_unlinked']);
+        self::assertFalse(
+            $belowIt['rates_withheld'],
+            'one in eleven is below a tenth, so the four rates are published with the disclosure '
+            .'the detectors carry rather than removed from the owner\'s screen',
+        );
+        self::assertNull($belowIt['rates_reason']);
+        self::assertSame('1200.000', $belowIt['opening']);
+        self::assertSame('1100.000', $belowIt['churned']);
+        self::assertSame('8.33', $belowIt['rates']['gross_revenue_retention'], '(1200 - 1100) / 1200');
+        self::assertSame('8.33', $belowIt['rates']['net_revenue_retention']);
+        self::assertSame('91.67', $belowIt['rates']['revenue_churn'], '1100 / 1200');
+        self::assertSame('91.67', $belowIt['rates']['customer_churn'], 'eleven of twelve customers left');
+        self::assertTrue($belowIt['reconciles']);
+    }
+
+    /**
+     * A book where nothing closed withholds nothing, however the predicate is written.
+     *
+     * The denominator of the materiality test is the contracts that closed, and a denominator of
+     * nought must not withhold: a month in which no contract left the book has no residue either —
+     * `renewed_unlinked` is a subset of the churn — and four rates emptied by a division by nought
+     * would be the decision applied backwards.
+     */
+    #[Test]
+    public function a_month_in_which_nothing_closed_withholds_nothing(): void
+    {
+        $this->subscription('100.000');
+        $this->subscription('200.000');
+
+        $this->observe();
+        $this->ageObservations(30);
+
+        $this->observe();
+
+        $bridge = $this->bridge(DateRange::of(
+            CarbonImmutable::parse($this->today)->subDays(30)->toDateString(),
+            $this->today,
+        ));
+
+        self::assertSame(0, $bridge['counts']['churned']);
+        self::assertSame(0, $bridge['counts']['renewed']);
+        self::assertSame(0, $bridge['counts']['renewed_unlinked']);
+        self::assertFalse($bridge['rates_withheld']);
+        self::assertNull($bridge['rates_reason']);
+        self::assertSame('100.00', $bridge['rates']['gross_revenue_retention']);
+        self::assertSame('0.00', $bridge['rates']['revenue_churn']);
     }
 
     /**

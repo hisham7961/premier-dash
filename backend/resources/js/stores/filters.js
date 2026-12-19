@@ -7,6 +7,7 @@
  */
 
 import { defineStore } from 'pinia';
+import { analytics as analyticsApi } from '../api/endpoints.js';
 
 const STORAGE_KEY = 'premier.filters';
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -245,6 +246,35 @@ export const useFilterStore = defineStore('filters', {
         setCompanies(ids) {
             this.companies = [...ids];
             this.persist();
+        },
+
+        /*
+         * The reader chose a company, which is a different thing from this tab reading one.
+         *
+         * The owner's decision of 2026-12-19: a company selection is stored only by a request
+         * that means to store one. `ResolveCompanyContext` used to write the selection down on
+         * any read naming `companies`, and `query` below attaches `companies` to every scoped
+         * read once there is a selection — so a second tab, a deep link or a background poll
+         * relocated the reader's other surfaces mid-session, and a record list they were
+         * reading became a 404 with no act of theirs.
+         *
+         * So the switcher says so explicitly, and nothing else does. Called from
+         * `DateFilterSheet.apply()`, which is where a reader actually switches; `setCompanies`
+         * stays the local-only setter for the callers that are not a reader choosing
+         * (`confineToGranted`, and the tests).
+         *
+         * The selection is applied locally first and unconditionally. Every read carries it in
+         * its own query, so the figures on this tab are right whether or not the server
+         * recorded the preference; what a failure costs is stickiness — the next silent
+         * request lands where it landed before — and that is not worth an error in front of
+         * the reader. A refusal (a combination without `reports.view_combined`) is the server
+         * refusing the same scope it would refuse on every read, which the sheet already hides
+         * the affordance for.
+         */
+        chooseCompanies(ids) {
+            this.setCompanies(ids);
+
+            return analyticsApi.chooseCompanies(this.companies).catch(() => null);
         },
 
         toggleCompany(id) {

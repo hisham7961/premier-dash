@@ -83,6 +83,14 @@ final class ScopeSelection
      * find the company they chose, not the intersection that applied the day they chose it.
      * Validity is rechecked on the way out, in `remembered()`.
      *
+     * That is this method's contract and not, today, the system's behaviour: the one caller —
+     * `CompanySelectionController`, the only writer of this preference since the owner's
+     * decision of 2026-12-19 — hands over the scope `CompanyContext` resolved rather than the
+     * list the reader sent, as `ResolveCompanyContext` did before it. The intersection can
+     * only narrow, so nothing wider than the grant was ever stored either way; what does not
+     * arise is the widening case above. Said here rather than quietly: a caller that wants it
+     * passes the requested ids, and this method will store them.
+     *
      * @param  list<int>  $companyIds
      */
     public function remember(User $user, array $companyIds): void

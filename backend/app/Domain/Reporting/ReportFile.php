@@ -309,7 +309,7 @@ final class ReportFile
          * there, because an export is not a wider API than the screen.
          */
         $definition = $definition->with(array_filter([
-            'dimensions' => $this->executor->chosenDimensions($report, $filters),
+            'dimensions' => $this->executor->chosenDimensions($report, $filters, $user),
             'grain' => $this->executor->chosenGrain($report, $filters),
             'sort' => $filters['sort'] ?? null,
             'direction' => $filters['direction'] ?? null,

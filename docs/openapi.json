@@ -8003,6 +8003,48 @@
                 "x-rate-limit": "api"
             }
         },
+        "/api/v1/companies/selection": {
+            "put": {
+                "operationId": "companiesSelectionUpdate",
+                "summary": "Choose which companies this reader is looking at — the only request that stores a selection. Every scoped read accepts a `companies` parameter and is answered for exactly the companies it names, and nothing more: a read does not become the reader's default, so a second tab, a deep link or a background poll cannot relocate their other surfaces mid-session. This is the act that does. The body names the companies as a list of ids; an empty list means \"every company I may see\" and clears the stored choice, so a reader who has stopped choosing a company is not left pinned to it. `all` is a report shape rather than a place to be and is refused here. The list is resolved exactly as it is on a read — a combination of more than one company needs reports.view_combined, and the result is intersected with the reader's own grant — so a company the reader may not see cannot be stored, and a selection that resolves to no company at all is refused rather than written down. The answer is where a request that names no company will land from now on: the stored selection if it is still authorised, otherwise the first company the reader may see.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/v1/customers": {
             "get": {
                 "operationId": "customersIndex",

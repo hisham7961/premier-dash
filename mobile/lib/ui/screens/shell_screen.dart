@@ -68,13 +68,40 @@ class _ShellScreenState extends State<ShellScreen> {
     widget.auth.terminology.addListener(_onTerminology);
     // And the words describe the companies in scope, so moving the scope re-asks for them.
     widget.filters.addListener(_onFilters);
+    // The shell holds the API client, so the shell is what lets a choice reach the server.
+    widget.filters.onCompaniesChosen = _rememberCompanies;
   }
 
   @override
   void dispose() {
     widget.auth.terminology.removeListener(_onTerminology);
     widget.filters.removeListener(_onFilters);
+    widget.filters.onCompaniesChosen = null;
     super.dispose();
+  }
+
+  /// The reader chose companies in the filter sheet, so the server is told.
+  ///
+  /// The owner's decision of 2026-12-19: a company selection is stored only by a request that
+  /// means to store one. `ResolveCompanyContext` used to write it down on any read naming
+  /// `companies`, and every scoped read names them once there is a selection — so this app's
+  /// polling moved the reader's web tabs, and a web tab moved this app. `PUT
+  /// /api/v1/companies/selection` is the only writer now, and this is the one place the app
+  /// calls it.
+  ///
+  /// Failure is not fatal and raises nothing: the filter sheet has already moved the local
+  /// selection, every read carries it in its own query, so the figures are right either way.
+  /// What a failure costs is stickiness — the next silent request lands where it landed
+  /// before — and a combination this reader may not ask for is refused here exactly as it
+  /// would be on every read under that scope.
+  void _rememberCompanies(Set<int> companyIds) {
+    unawaited(() async {
+      try {
+        await widget.auth.analytics.chooseCompanies(companyIds);
+      } catch (_) {
+        // Left empty on purpose, for the reason in the docblock.
+      }
+    }());
   }
 
   void _onTerminology() {

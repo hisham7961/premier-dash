@@ -113,11 +113,47 @@ Read a tax figure in the company's own currency before filing from it.
 | `registration_state` | `registered` / `not_registered` / `unknown`. **The default is `unknown`**, which is the truth before the owner has said anything, and is never treated as either answer |
 | `registered_from`, `registered_until` | The effective dates of that registration |
 | `registration_number` | The owner's own record of it, checked against the registrations Odoo holds on its fiscal positions |
-| `presentation` | The default tax presentation for this company's figures |
-| `prices_include_tax` | Null means the owner has not said, and each tax's own `price_include` answers |
-| `show_tax_columns`, `reports_visible` | Whether tax is shown at all for this company |
-| `enabled_categories` | Which reporting categories this company files under |
-| `reporting_currency` | The currency this company's tax is reported in |
+| `reports_visible` | Whether the Reports Centre offers its **tax section**. Withdrawn only when *every* company in scope has it off — see below |
+| `enabled_categories` | Which return lines this company files under. Narrows the categories a tax may be assigned; an empty or absent list means all of them, not none |
+| `note` | The owner's own sentence about this company, shown back to them |
+
+### Four columns that are data, not settings
+
+`presentation`, `prices_include_tax`, `show_tax_columns` and `reporting_currency` are on the
+table and **nothing reads them**. They were collected, validated, echoed back and labelled as
+behaviour, and this document is where the lie was most explicit: the row above used to read
+"`show_tax_columns`, `reports_visible` — whether tax is shown at all for this company", which was
+true of neither. `CompanyTaxSetting`'s own docblock asserted that it "decides presentation and
+which reports are offered".
+
+The owner decided on 2026-12-19: implement the two with a clear reading, remove the other four
+from the screen and the validator. `PUT /api/v1/tax/settings/{company}` no longer validates them
+and `GET /api/v1/tax/settings` no longer echoes them, so no client can set one. The **columns
+stay** — the owner filled them in, and dropping a column the owner has answered is not a decision
+this one covers.
+
+Per-company tax presentation is not a gap this leaves. The tax presentation switch is a per-request
+choice (§6 below), and the reporting currency comes from the reader's own preference and then
+`premier.default_reporting_currency` — `MetricContext` never consulted this column.
+
+`Tests\Architecture\TaxSettingFieldsAreReadTest::every_editable_tax_setting_has_a_consumer` is
+what keeps this honest: every column `updateSettings()` validates has to be read by something
+outside the model, the controller and the mappers, or the test names it. It failed on six.
+
+### What `reports_visible` does, and the word "every"
+
+`App\Domain\Tax\TaxReportVisibility::taxCategoryIsHidden()` withdraws the Reports Centre's tax
+category when **every** company in the reader's scope has `reports_visible` off. A company nobody
+has configured counts as visible, and an empty scope is not hidden.
+
+Every, not any, and the difference matters more than the feature does: under "any", adding one
+company with tax reports turned off to a combination of five would take the tax section away from
+a report covering the other four, so narrowing or widening the company selector would become a way
+to make tax figures vanish. That is a worse property than the one this setting was asked to fix.
+
+It hides a shelf, never a figure. A tax report that is run — saved, scheduled, or reached by its
+own id — still answers, and `TaxConsistency` and the tax settings screen are unaffected: the owner
+has to be able to see what they have configured.
 
 `tax_category_assignments` maps a tax to one of eleven reporting categories: `standard`,
 `reduced`, `zero_rated`, `exempt`, `out_of_scope`, `no_tax`, `recoverable`,
@@ -357,6 +393,8 @@ Two requirements gate the section, resolved against what has actually been impor
 | The net reconciles across currencies | Same file, the 81.633 / 40.816 / 40.817 case |
 | A reader without `finance.view` cannot ask for tax | Same file: a 403 naming `tax_collected` |
 | A setting never erases a recorded figure | `TaxSettingsTest` |
+| Every editable setting is read by something | `Tests\Architecture\TaxSettingFieldsAreReadTest` — it failed on six |
+| `reports_visible` and `enabled_categories` do what their labels say | `Tests\Feature\Tax\TaxSettingConsumersTest` — 12 cases, including the "every, not any" scope rule |
 | The fourteen reports run, and say what they are | `TaxReportsTest` — 11 tests, 93 assertions |
 | An unavailable section states its limitation | `TaxReportsTest`: `meta.available === false`, `missing_requirements === ['tax_lines']`, a reason in both languages, columns but no rows |
 | Both clients print words, not codes | `analysis.test.mjs` (web), `reports_test.dart` (phone), and the rendered pictures below |

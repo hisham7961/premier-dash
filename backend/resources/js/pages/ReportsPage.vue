@@ -112,6 +112,20 @@ const label = (entry) => inLocale(entry, 'label') ?? entry?.id ?? '';
 const unavailableReason = computed(() => inLocale(meta.value, 'unavailable_reason'));
 const methodology = computed(() => inLocale(meta.value, 'methodology'));
 
+/*
+ * A column this reader's role does not open, named rather than silently absent. The server
+ * drops the dimension from the question and the header and says so in `withheld_dimensions`;
+ * printing nothing here would leave a reader comparing two exports unable to tell a column that
+ * is missing from one that was never asked for. Empty for anyone holding the permission, so the
+ * owner sees nothing new. The reason code is one the dictionary already translates.
+ */
+const withheldDimensions = computed(() =>
+    (meta.value?.withheld_dimensions ?? []).map((entry) => ({
+        id: entry.id,
+        text: `${label(entry)} — ${t(`metric.reason.${entry.reason}`)}`,
+    })),
+);
+
 const isRecords = computed(() => meta.value?.kind === 'records');
 const columns = computed(() => result.value?.columns ?? []);
 
@@ -760,6 +774,7 @@ watch(() => filters.analyticsQuery, () => {
                         </div>
 
                         <p v-if="methodology" class="t-body-sm note">{{ methodology }}</p>
+                        <p v-for="entry in withheldDimensions" :key="entry.id" class="t-body-sm note">{{ entry.text }}</p>
                         <p v-for="(line, index) in columnNotes" :key="index" class="t-body-sm note">{{ line }}</p>
                     </UiCard>
 

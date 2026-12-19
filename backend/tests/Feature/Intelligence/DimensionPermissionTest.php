@@ -10,6 +10,7 @@ use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Intelligence\AnalyticsQuery;
 use App\Domain\Intelligence\DimensionRegistry;
 use App\Domain\Intelligence\InvalidAnalyticsQuery;
+use App\Domain\Intelligence\MetricRegistry;
 use App\Domain\Reporting\Definition\ReportCatalogue;
 use App\Domain\Reporting\Definition\ReportDefinition;
 use App\Models\Product;
@@ -249,6 +250,13 @@ final class DimensionPermissionTest extends TestCase
      * Every dimension classified as needing a permission is refused — as a grouping AND as a
      * filter — to a reader who does not hold it. Driven off the table rather than off a list
      * written out here, so adding a gated dimension extends this test by itself.
+     *
+     * The figure is chosen per dimension rather than being `revenue` for all of them. It was
+     * `revenue` while `customer` was the only gated dimension, and `counterparty` — gated by
+     * the owner's decision of 2026-12-19 — is readable from the tax sources alone, so the
+     * accepting half of this loop would have been refused with 422 for asking a sales figure
+     * to be cut by a tax grouping. That refusal would have been correct and about something
+     * else entirely, which is the one thing this loop must not measure.
      */
     #[Test]
     public function every_gated_dimension_is_refused_to_a_reader_who_lacks_its_permission(): void
@@ -261,6 +269,7 @@ final class DimensionPermissionTest extends TestCase
 
         foreach ($gated as $dimension) {
             $permission = DimensionPermissions::for($dimension);
+            $metric = $this->aMetricCutBy($dimension);
 
             $without = $this->userWith(
                 array_values(array_diff(array_keys(Permissions::catalogue()), [$permission])),
@@ -269,12 +278,21 @@ final class DimensionPermissionTest extends TestCase
 
             self::assertFalse($without->hasPermission((string) $permission));
 
+            // And holds the figure's own key, so a refusal below can only be about the
+            // grouping. Both are 403, so without this the loop could pass on the wrong one.
+            self::assertSame(
+                [$metric],
+                MetricRegistry::readableBy($without, [$metric]),
+                "The reader built for '{$dimension}' cannot read '{$metric}', so a refusal would "
+                    .'be about the figure rather than the grouping.',
+            );
+
             foreach ([
                 ['dimensions' => [$dimension]],
                 ['filters' => [$dimension => [1]]],
             ] as $shape) {
                 try {
-                    AnalyticsQuery::fromArray(['metrics' => ['revenue'], ...$shape], $without, $range);
+                    AnalyticsQuery::fromArray(['metrics' => [$metric], ...$shape], $without, $range);
 
                     self::fail("The grouping '{$dimension}' needs '{$permission}' and was accepted without it: "
                         .json_encode($shape));
@@ -291,8 +309,21 @@ final class DimensionPermissionTest extends TestCase
             // everything.
             $with = $this->userWithEverything([$this->companyId]);
 
-            AnalyticsQuery::fromArray(['metrics' => ['revenue'], 'dimensions' => [$dimension]], $with, $range);
+            AnalyticsQuery::fromArray(['metrics' => [$metric], 'dimensions' => [$dimension]], $with, $range);
         }
+    }
+
+    /** A figure the registry says this grouping can cut, so the gate is what is being measured. */
+    private function aMetricCutBy(string $dimension): string
+    {
+        foreach (MetricRegistry::all() as $id => $metric) {
+            if ($metric->supportsDimension($dimension)) {
+                return (string) $id;
+            }
+        }
+
+        self::fail("No metric in the registry can be cut by '{$dimension}', so the gate on it "
+            .'cannot be exercised through the engine at all.');
     }
 
     /**
@@ -317,6 +348,34 @@ final class DimensionPermissionTest extends TestCase
             'Unclassified: '.implode(', ', array_diff($registry, $classified)),
             'Classified but not in the registry: '.implode(', ', array_diff($classified, $registry)),
         ]));
+    }
+
+    /**
+     * `counterparty` is gated, and until the owner's decision it was not.
+     *
+     * **The expectation moved on 2026-12-19, when the owner took the decision recorded as D4.**
+     * The old classification was `null` — "deliberately open" — with the reasoning written into
+     * `DimensionPermissions`: `counterparty` is carried by the tax sources alone, where the
+     * partner column holds a customer on an invoice and a supplier on a bill, and closing it
+     * "would remove a column the tax reports are documented to carry". Nothing in this file
+     * named it: it was open, so the table-driven cases above passed over it in silence, which
+     * is exactly the silence the classification table was built to end.
+     *
+     * It is named here now so the decision is met by whoever reads this file, and the column
+     * the reasoning was protecting is kept by withholding it with a reason rather than by
+     * leaving the gate open — `Tests\Feature\Access\CounterpartyVisibilityTest` holds that
+     * half, including that a `finance.view_tax` reader's tax reports still run.
+     */
+    #[Test]
+    public function the_counterparty_grouping_is_gated_on_customer_visibility(): void
+    {
+        self::assertSame(Permissions::SALES_VIEW_CUSTOMERS, DimensionPermissions::for('counterparty'));
+        self::assertContains('counterparty', DimensionPermissions::gated());
+
+        // Which the parity loop above then exercises against the engine for free. What it
+        // cannot say is that this is a decision rather than a side effect of the table, so the
+        // withholding list is asserted too: one dimension, by the owner's own choice.
+        self::assertSame(['counterparty'], DimensionPermissions::withholdable());
     }
 
     /** Every permission the table names is a real one. */

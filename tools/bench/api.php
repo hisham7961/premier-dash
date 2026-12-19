@@ -46,7 +46,9 @@ declare(strict_types=1);
  *
  * EVERY CASE STATES ITS SCOPE
  * ---------------------------
- * `ResolveCompanyContext` treats a read that names companies as a choice and stores it, so until
+ * `ResolveCompanyContext` used to treat a read that names companies as a choice and store it —
+ * the owner ended that on 2026-12-19, and `PUT /api/v1/companies/selection` is now the only
+ * writer — so until
  * this was fixed the harness measured its own residue: the four `scope:` cases below each
  * rewrote `user_preferences` mid-run, and the silent cases that followed were answered for
  * whatever the last of them had left behind — a different scope depending on the order the cases
@@ -520,8 +522,11 @@ $cases['scope: every company (ledger)'] = ['GET', '/api/v1/ledger/entry-lines?'.
  * Every case states its scope.
  *
  * A case that names no `companies` is answered for the reader's *stored* selection, which the
- * `scope:` cases above rewrite as they run — so the silent cases measured whatever the previous
- * case, or the previous pass, happened to leave in `user_preferences`. `companies=all` is the
+ * `scope:` cases above used to rewrite as they ran — so the silent cases measured whatever the
+ * previous case, or the previous pass, happened to leave in `user_preferences`. They no longer
+ * rewrite it: the owner decided on 2026-12-19 that a read never stores a selection, and
+ * `PUT /api/v1/companies/selection` is the only writer. The pinning below stays, because it is
+ * what keeps a run independent of whatever a person or an earlier branch left in the row. `companies=all` is the
  * scope this table is published at, and it is the one scope `ScopeSelection::remember()` never
  * stores, so a case asking for it neither inherits a selection nor leaves one.
  *
@@ -696,7 +701,9 @@ foreach ($cases as $label => [$method, $url, $target, $expect]) {
     }
 
     // Each case begins from no stored selection, so a case that names a narrow scope cannot
-    // answer the next one, whatever order the list is in.
+    // answer the next one, whatever order the list is in. Since 2026-12-19 no case can leave one
+    // either — a read does not store a selection and this harness never calls the switch
+    // endpoint — so this clears what a person or an earlier branch left, not what the run made.
     $forgetStoredScope();
 
     $warm = $send($method, $url);

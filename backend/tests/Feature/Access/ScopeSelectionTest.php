@@ -20,6 +20,16 @@ use Tests\TestCase;
  * Until V3 the answer was "every company you may see, added together". The owner found two
  * businesses' sales in one figure with nothing on the screen saying so, which is the defect
  * V3 §7 and §8 exist to close: one company by default, and combining them is a permission.
+ *
+ * **Three cases below make their choice with `PUT /api/v1/companies/selection` where they used
+ * to make it with a GET naming a company.** The owner's decision of 2026-12-19 — a company
+ * selection is stored only by a request that means to store one — took the storing out of
+ * `ResolveCompanyContext`, so a read no longer leaves a choice behind for the next silent
+ * request to find (`a-read-request-rewrites-the-readers-default-company-scope`). What those
+ * cases are about is `ScopeSelection::remembered()`, which is unchanged: a stored choice is
+ * honoured, rechecked against the grant, and rechecked against `reports.view_combined`. Two of
+ * them would now pass with nothing stored at all, because a reader with no stored selection
+ * also lands on their first company — so the switch is what keeps them testing anything.
  */
 final class ScopeSelectionTest extends TestCase
 {
@@ -136,12 +146,22 @@ final class ScopeSelectionTest extends TestCase
         self::assertSame(['S-SECOND-1'], array_column($response->json('data'), 'number'));
     }
 
+    /**
+     * §7's rule, and the only reason the stored row exists.
+     *
+     * The choice is made by the request that means to make one. It used to be made by the GET
+     * on the line above this comment's predecessor — `/api/v1/orders?companies=<second>` — and
+     * that is what the owner's decision changed; what it did not change is that a choice, once
+     * made, is where the next silent request lands.
+     */
     #[Test]
     public function the_choice_is_remembered_for_the_next_silent_request(): void
     {
         $user = $this->userWith([Permissions::SALES_VIEW], [$this->firstId, $this->secondId]);
 
-        $this->actingAs($user)->getJson('/api/v1/orders?companies='.$this->secondId)->assertOk();
+        $this->actingAs($user)
+            ->putJson('/api/v1/companies/selection', ['companies' => [$this->secondId]])
+            ->assertOk();
 
         $stored = UserPreference::query()
             ->where('user_id', $user->id)
@@ -165,7 +185,11 @@ final class ScopeSelectionTest extends TestCase
     {
         $user = $this->userWith([Permissions::SALES_VIEW], [$this->firstId, $this->secondId]);
 
-        $this->actingAs($user)->getJson('/api/v1/orders?companies='.$this->secondId)->assertOk();
+        // Chosen, not merely read: since the owner's decision a read stores nothing, and with
+        // nothing stored this case would pass without exercising `remembered()` at all.
+        $this->actingAs($user)
+            ->putJson('/api/v1/companies/selection', ['companies' => [$this->secondId]])
+            ->assertOk();
 
         // Access to that company is withdrawn.
         $user->companies()->sync([$this->firstId]);
@@ -184,8 +208,10 @@ final class ScopeSelectionTest extends TestCase
             [$this->firstId, $this->secondId],
         );
 
+        // Chosen, not merely read, for the same reason as the case above: a read leaves
+        // nothing behind, and a reader with nothing stored already lands on one company.
         $this->actingAs($user)
-            ->getJson('/api/v1/orders?companies='.$this->firstId.','.$this->secondId)
+            ->putJson('/api/v1/companies/selection', ['companies' => [$this->firstId, $this->secondId]])
             ->assertOk();
 
         // The permission goes; the stored selection stays.

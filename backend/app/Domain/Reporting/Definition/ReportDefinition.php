@@ -6,7 +6,9 @@ namespace App\Domain\Reporting\Definition;
 
 use App\Domain\Access\DimensionPermissions;
 use App\Domain\Analytics\Support\DateRange;
+use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Intelligence\AnalysisDefinition;
+use App\Domain\Intelligence\DimensionRegistry;
 use App\Domain\Intelligence\FactSource;
 use App\Domain\Intelligence\Grain;
 use App\Domain\Intelligence\InvalidAnalyticsQuery;
@@ -224,11 +226,16 @@ final class ReportDefinition implements JsonSerializable
         }
 
         $metrics = $user === null ? $this->metrics : $this->metricsFor($user);
-        $sort = $this->sort ?? ($this->dimensions === [] ? null : ($metrics[0] ?? null));
+        // A grouping this reader may not see is dropped from the question for the same reason
+        // a figure is: the report is a declaration, not something they asked for. Only the
+        // groupings the owner's decision allows to be withheld can come out of this list —
+        // `permits()` has already refused the report over any other (D4).
+        $dimensions = $user === null ? $this->dimensions : $this->dimensionsFor($user);
+        $sort = $this->sort ?? ($dimensions === [] ? null : ($metrics[0] ?? null));
 
         return AnalysisDefinition::fromArray([
             'metrics' => $metrics,
-            'dimensions' => $this->dimensions,
+            'dimensions' => $dimensions,
             'filters' => $this->fixedFilters,
             'grain' => $this->autoGrain() ? Grain::suggest($range) : $this->grain,
             'tax' => $this->respondsToTaxSwitch ? $tax : TaxPresentation::EXCLUDING,
@@ -308,12 +315,96 @@ final class ReportDefinition implements JsonSerializable
          * them — a download button that 403s is worse than a report that is not there.
          */
         foreach ($this->dimensions as $dimension) {
-            if (! DimensionPermissions::permitted($dimension, $user)) {
+            if (DimensionPermissions::permitted($dimension, $user)) {
+                continue;
+            }
+
+            /*
+             * Unless the grouping is one the report survives without, which `counterparty`
+             * is by the owner's decision of 2026-12-19 (D4). Then the column is withheld with
+             * a reason — `withheldDimensionsFor()` names it, `dimensionsFor()` drops it from
+             * the question — and the rest of the report is answered, exactly as a figure the
+             * reader may not see is dropped rather than used to refuse the whole thing. The
+             * tax reports are documented to carry that column and their figures are the ones
+             * a return is filed from; see `DimensionPermissions::WITHHELD_FROM_REPORTS`.
+             */
+            if (! DimensionPermissions::withheldFromReports($dimension)) {
                 return false;
             }
         }
 
         return ! $this->isAnalysis() || $this->metricsFor($user) !== [];
+    }
+
+    /**
+     * The declared groupings this reader may see, in the order the report declares them.
+     *
+     * Everything a withheld grouping touches reads this rather than `$this->dimensions`: the
+     * engine question, the column list, the catalogue entry and the exported file. A grouping
+     * left in the question would be refused by `AnalyticsQuery` with 403 and take the whole
+     * report with it; left in the column list alone it would head an empty column, which
+     * `ReportColumn`'s own rule forbids — "a column the reader may not see is dropped from the
+     * header as well as from the rows: left in place and blank it would still disclose that
+     * the figure exists".
+     *
+     * @return list<string>
+     */
+    public function dimensionsFor(User $user): array
+    {
+        return array_values(array_filter(
+            $this->dimensions,
+            static fn (string $dimension): bool => DimensionPermissions::permitted($dimension, $user),
+        ));
+    }
+
+    /**
+     * The optional groupings this reader may swap in.
+     *
+     * Same reasoning as `columnsFor()`: the catalogue must offer what the run endpoint will
+     * actually honour. A chip the reader can tap that answers 403 is the download button that
+     * 403s, one control along.
+     *
+     * @return list<string>
+     */
+    public function optionalDimensionsFor(User $user): array
+    {
+        return array_values(array_filter(
+            $this->optionalDimensions,
+            static fn (string $dimension): bool => DimensionPermissions::permitted($dimension, $user),
+        ));
+    }
+
+    /**
+     * The groupings this report would have carried and this reader may not see.
+     *
+     * Named rather than silently absent, because silence is what the owner's decision was
+     * about: a tax report whose counterparty column had simply vanished would read as a report
+     * that never had one. The reason code is `Unavailable::NOT_PERMITTED`, which every client
+     * already turns into a sentence in both languages, so nothing new has to be translated.
+     *
+     * @return list<array{id: string, label: string, label_ar: string, reason: string, permission: string}>
+     */
+    public function withheldDimensionsFor(User $user): array
+    {
+        $withheld = [];
+
+        foreach ([...$this->dimensions, ...$this->optionalDimensions] as $dimension) {
+            if (DimensionPermissions::permitted($dimension, $user)) {
+                continue;
+            }
+
+            $definition = DimensionRegistry::has($dimension) ? DimensionRegistry::get($dimension) : null;
+
+            $withheld[$dimension] = [
+                'id' => $dimension,
+                'label' => $definition->label ?? $dimension,
+                'label_ar' => $definition->labelAr ?? $dimension,
+                'reason' => Unavailable::NOT_PERMITTED,
+                'permission' => (string) DimensionPermissions::for($dimension),
+            ];
+        }
+
+        return array_values($withheld);
     }
 
     /** @return array<string, mixed> */
@@ -343,6 +434,15 @@ final class ReportDefinition implements JsonSerializable
             ...$this->jsonSerialize(),
             'columns' => $this->columnsFor($user),
             'metrics' => $this->metricsFor($user),
+            // And the groupings, for the same reason the figures are filtered here: a
+            // grouping this reader may not see is dropped from the question the run endpoint
+            // will actually ask, so the catalogue must not name it as a column they will get
+            // or a chip they may swap in. `withheld_dimensions` is what keeps that honest
+            // rather than silent — a column that simply vanished would read as a report that
+            // never carried one (D4, the owner's decision of 2026-12-19).
+            'dimensions' => $this->dimensionsFor($user),
+            'optional_dimensions' => $this->optionalDimensionsFor($user),
+            'withheld_dimensions' => $this->withheldDimensionsFor($user),
         ];
     }
 

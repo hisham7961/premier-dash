@@ -11,6 +11,7 @@ import '../../models/freshness.dart';
 import '../../models/metric.dart';
 import '../../theme/app_theme.dart';
 import 'figure_text.dart';
+import 'metric_hint.dart';
 import 'motion.dart';
 import 'primitives.dart';
 
@@ -57,11 +58,19 @@ class MetricText extends StatelessWidget {
 ///
 /// A metric the backend could not compute is shown as the reason it could not, never as a
 /// zero and never as a blank. That is the single rule this whole app is arranged around.
+///
+/// [metricKey] names the figure in the server's dictionary, and naming it puts a ⓘ beside
+/// the label that opens that figure's own entry — the hint the web has carried under every
+/// finance section since §29, which the handset published only as a separate index screen.
+/// See `metric_hint.dart`. A key the reader's permissions hide has no entry and therefore no
+/// marker; so does a tile on a screen that installs no [MetricDictionaryScope], which is why
+/// naming the key is safe everywhere and changes nothing on its own.
 class MetricTile extends StatelessWidget {
   const MetricTile({
     super.key,
     required this.label,
     required this.metric,
+    this.metricKey,
     this.change,
     this.previous,
     this.dense = false,
@@ -70,6 +79,10 @@ class MetricTile extends StatelessWidget {
 
   final String label;
   final Metric metric;
+
+  /// The figure's key in `GET /api/v1/kpis/definitions`, e.g. `gross_profit`.
+  final String? metricKey;
+
   final Metric? change;
   final Metric? previous;
   final bool dense;
@@ -81,6 +94,7 @@ class MetricTile extends StatelessWidget {
     final colors = PremierColors.of(context);
     final theme = Theme.of(context);
     final basisNote = metric.basisText(strings.isArabic, strings.or, strings('metric.estimate'));
+    final explained = MetricDictionaryScope.entryOf(context, metricKey) != null;
 
     return InkWell(
       onTap: onTap,
@@ -101,7 +115,37 @@ class MetricTile extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
             ),
             const SizedBox(height: 8),
-            if (metric.isAvailable) _value(context) else _unavailable(context, strings, colors),
+            /*
+             * The marker shares the figure's line, not the label's.
+             *
+             * Measured both ways before choosing. On the label's line it cost 22 points of
+             * every line of a dense tile's two — the tile is a third of a phone wide — and
+             * at the ordinary text size that was enough to take "المفوترة" off the end of
+             * "صافي المبيعات المفوترة", which turns net invoiced sales into net sales. A
+             * clipped label is not a shorter label; it is a different figure's name. The
+             * figure beside it is already laid out in a `FittedBox`, so the same 22 points
+             * cost it nothing but, at the extreme, a hair of type size, and nothing of the
+             * amount itself.
+             *
+             * Without an entry there is no row at all, so a tile whose figure the catalogue
+             * does not carry — which includes every figure this reader's role hides — is
+             * laid out exactly as it was before this existed.
+             */
+            if (explained)
+              Row(
+                children: [
+                  Expanded(
+                    child: metric.isAvailable
+                        ? _value(context)
+                        : _unavailable(context, strings, colors),
+                  ),
+                  MetricHint(metricKey: metricKey),
+                ],
+              )
+            else if (metric.isAvailable)
+              _value(context)
+            else
+              _unavailable(context, strings, colors),
             if (change != null && change!.isAvailable) ...[
               const SizedBox(height: 6),
               ChangeBadge(change!, compact: dense),

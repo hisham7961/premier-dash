@@ -698,7 +698,7 @@ fixtures that had no such row in them.
 | A product rule still outranks its supplier's, field by field | Same file |
 | A service level or a method this platform cannot use, written onto a row, is not read | Same file |
 | An inactive rule, and a rule scoped to a warehouse, are left alone | Same file |
-| Packaging rounds up to the multiple and then up to the minimum | Same file |
+| Packaging answers the smallest whole number of packs that meets the minimum | Same file |
 | A budget is read for a company and a supplier, nowhere else, and only in scope | Same file |
 | The safety factor is an exact decimal from the table; an unknown level yields null | Same file |
 | A rule may say only how a product is packaged, and keeps no low-stock level | `tests/Feature/Admin/ThresholdPolicyApiTest.php` |

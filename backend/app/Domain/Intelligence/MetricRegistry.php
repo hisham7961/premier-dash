@@ -1582,12 +1582,50 @@ final class MetricRegistry
                     ." FILTER (WHERE {$live} AND coalesce(f.commercial_partner_odoo_id, f.partner_odoo_id) IS NOT NULL)",
                 drilldown: 'subscriptions',
             ),
+            /*
+             * The denominator ARPA does NOT use, published so the difference is on the screen.
+             *
+             * **The owner's decision of 2026-12-19**, on the board's recommendation, settling
+             * `arpa-numerator-and-denominator-span-different-populations`.
+             * `revenue_per_subscribed_customer` divides a BILLING numerator by a LIVE denominator,
+             * which is a deliberate convention: a paused contract is still a subscription and
+             * bills nothing, so its customer is counted among the subscribers and contributes
+             * nothing to the revenue, and ARPA is depressed by their share. The convention is
+             * named in the ratio's own description and in both of the figures beside it.
+             *
+             * What the owner was asked was not whether to change the ratio — they were asked
+             * nothing of the sort and the ratio is unchanged — but whether the gap should be
+             * visible beside the figure rather than only in a description a reader may not open.
+             * It should. This is `subscribed_customers`' expression with the BILLING predicate in
+             * place of LIVE, so the two read side by side and the paused-only share is the
+             * difference between them. A reader who wants revenue over billing customers can do
+             * that division themselves and see that it is a different figure; a reader who does
+             * not now at least knows the two populations are not the same size.
+             *
+             * Keyed on the connection and the commercial partner together, for the reason
+             * `subscribed_customers` records: two Odoo accounts number their partners from 1.
+             */
+            new MetricDefinition(
+                id: 'billing_customers',
+                label: 'Customers billing a subscription',
+                labelAr: 'العملاء الذين تُفوتَر اشتراكاتهم',
+                description: 'How many different customers hold a subscription that is actually billing, keyed on the Odoo commercial partner. Narrower than the customers on a subscription beside it, by exactly the customers whose every contract is paused: a paused contract is still a subscription and bills nothing. The pair is published so that gap is visible, because monthly revenue per subscribed customer divides the billing revenue by the wider of the two. A snapshot.',
+                descriptionAr: 'عدد العملاء المختلفين الذين يملكون اشتراكاً يُفوتر فعلاً، بالاعتماد على الشريك التجاري في أودو. وهو أضيق من «العملاء المشتركين» المجاور له بمقدار العملاء الذين أُوقفت كل عقودهم تماماً: فالعقد الموقوف يظل اشتراكاً ولا يُفوتر شيئاً. ويُنشَر الرقمان معاً ليكون هذا الفارق ظاهراً، لأن الإيراد الشهري لكل عميل مشترك يقسم إيراد الفوترة على الأوسع منهما. لقطة لحظية.',
+                source: FactSource::SUBSCRIPTIONS,
+                valueType: ValueType::COUNT,
+                aggregation: Aggregation::NON_ADDITIVE,
+                permission: Permissions::SALES_VIEW_CUSTOMERS,
+                group: 'subscriptions',
+                expression: 'COUNT(DISTINCT (f.odoo_connection_id, coalesce(f.commercial_partner_odoo_id, f.partner_odoo_id)))'
+                    ." FILTER (WHERE {$billing} AND coalesce(f.commercial_partner_odoo_id, f.partner_odoo_id) IS NOT NULL)",
+                drilldown: 'subscriptions',
+            ),
             new MetricDefinition(
                 id: 'revenue_per_subscribed_customer',
                 label: 'Monthly revenue per subscribed customer',
                 labelAr: 'الإيراد الشهري لكل عميل مشترك',
-                description: 'Monthly recurring revenue divided by the customers holding a live subscription — ARPA, on the two figures beside it. A customer on two subscriptions counts once, so this is revenue per customer and not per subscription.',
-                descriptionAr: 'الإيراد الشهري المتكرر مقسوماً على العملاء الذين يملكون اشتراكاً قائماً — متوسط الإيراد لكل حساب، محسوباً من الرقمين المجاورين. العميل صاحب اشتراكين يُحتسب مرة واحدة، فهذا إيراد لكل عميل لا لكل اشتراك.',
+                description: 'Monthly recurring revenue divided by the customers holding a live subscription — ARPA, on the two figures beside it. A customer on two subscriptions counts once, so this is revenue per customer and not per subscription. The live set is wider than the billing one: the customers actually billing are published as a figure of their own, so the share whose every contract is paused is the difference between the two counts and needs no note to be seen.',
+                descriptionAr: 'الإيراد الشهري المتكرر مقسوماً على العملاء الذين يملكون اشتراكاً قائماً — متوسط الإيراد لكل حساب، محسوباً من الرقمين المجاورين. العميل صاحب اشتراكين يُحتسب مرة واحدة، فهذا إيراد لكل عميل لا لكل اشتراك. والمجموعة القائمة أوسع من المفوترة: فالعملاء الذين تُفوتَر اشتراكاتهم منشورون رقماً مستقلاً، فيصير نصيب مَن أُوقفت كل عقودهم هو الفرق بين الرقمين بلا حاجة إلى قراءة هذه الملاحظة.',
                 source: FactSource::SUBSCRIPTIONS,
                 valueType: ValueType::MONEY,
                 aggregation: Aggregation::RATIO,

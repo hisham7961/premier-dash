@@ -44,8 +44,8 @@
   "state": "fixed"
  },
  "INV-suggested-quantity-is-not-a-multiple-of-the-packaging": {
-  "note": "The docblock false reason is corrected \u2014 a ceiling cannot reduce a quantity, so the hazard it cited is impossible, and what the order of operations really decides is that the minimum wins \u2014 and the remainder is now a recorded property rather than a surprise: ReorderPolicyTest loops five multiple and minimum pairs and asserts the answer and whether it is a whole number of packs. The behaviour is unchanged on purpose: reversing it moves a shipped assertion, which is the owner call.",
-  "state": "fixed-partial"
+  "note": "The owner decided on 2026-12-19 to compose the two rather than sequence them: the answer is the smallest whole number of packs that meets the minimum, so 25 against a multiple of 10 is 30 rather than 25 \u2014 a quantity a supplier shipping in tens can actually ship. ReorderPolicyTest kept its five-pair loop and moved every expectation; the whole-pack column goes from three falses to five trues. docs/v3/SMART_REORDER.md had already described the composed order at line 380, so the document and the engine now agree.",
+  "state": "fixed"
  },
  "INV-turnover-mixes-two-valuation-bases": {
   "note": "Cross-connection identity cluster. See `evidence/reports/identity-done.json`.",
@@ -104,8 +104,8 @@
   "state": "fixed-partial"
  },
  "a-read-request-rewrites-the-readers-default-company-scope": {
-  "note": "Needs the owner. Whether a company choice follows a reader across surfaces is a product decision, not a middleware bug, and the refutation log marks it as needing authorization. `ScopeStickinessTest` pins the current behaviour so the decision shows up as a diff \u2014 and pins the measurement that refutes the verdict cost limb.",
-  "state": "blocked"
+  "note": "The owner decided on 2026-12-19 that a company selection is stored only by a request that means to store one. `ResolveCompanyContext` no longer writes it; `PUT /api/v1/companies/selection` is the only writer, and both clients call it where a reader actually switches \u2014 the filter sheet Apply on the web, the switcher on the handset, and only when the set changed. The middleware has already run on the PUT, so the list arrives resolved, authorised and intersected: a combination without reports.view_combined is 403, a selection resolving to no company is 422, and an explicit empty list forgets. A mechanism rather than a header, because the defect was a read with a side effect and a header leaves the write on the GET. ScopeStickinessTest moved its expectation and keeps the measurement that refutes the verdict cost limb \u2014 updateOrCreate saves no dirty attributes, so repeated reads cost SELECTs and no writes, and a comparison guard would buy nothing.",
+  "state": "fixed"
  },
  "a-subscription-removed-from-odoo-never-leaves-the-observed-book": {
   "note": "SubscriptionMovement::snapshot() joins sales_orders and treats a contract as not billing from the business-local date on so.removed_at, a dated measurement reconciliation took, so recurring revenue drops it and the opening of an earlier window is not rewritten. The second path \u2014 Odoo no longer returning the optional is_subscription field \u2014 is closed in SubscriptionObserver, which dates the departure because it is the thing that looked, with the de-flagged arm believed only while some contract is still flagged so a lost field cannot be recorded as every contract ending. tests/Feature/Intelligence/SubscriptionHistoryTest.php, four new cases.",
@@ -148,8 +148,8 @@
   "state": "fixed-partial"
  },
  "arpa-numerator-and-denominator-span-different-populations": {
-  "note": "The convention as shipped is now pinned by measurement rather than by a reading of the SQL: RecurringRevenueQueryTest asserts that a customer whose only contract is paused is in the denominator, at recurring revenue 100.000, subscribed customers 2 and ARPA 50.000. Publishing a billing_customers companion beside it needs a new metric in the registry, and changing the ratio is what the verdict marks as the owner call; neither was done, so the mismatch is disclosed and not corrected.",
-  "state": "fixed-partial"
+  "note": "The owner decided on 2026-12-19 that the ratio stands and is explained beside itself. `billing_customers` is published next to `subscribed_customers` with the same key expression filtered to the billing predicate, so the paused-only share is visible at the figure rather than only in a description. `revenue_per_subscribed_customer` is unchanged by design; RecurringRevenueQueryTest keeps its ARPA expectation of 50.000 and gains the companion assertion.",
+  "state": "fixed"
  },
  "ask-panel-subject-leaks-across-sign-out": {
   "note": "Web cluster. See `evidence/reports/web-done.json` for the per-finding file and test.",
@@ -224,12 +224,12 @@
   "state": "fixed"
  },
  "cfo-handset-has-no-per-card-method-disclosure": {
-  "note": "Adjudicated an enhancement and a scope decision for the owner; no figure is wrong and each has a route to its derivation.",
-  "state": "blocked"
+  "note": "The owner decided on 2026-12-19 in favour of parity. A tappable marker on the figure own line opens a sheet with that figure own entry from the same GET /api/v1/kpis/definitions dictionary the web reads, and definitions_screen stays the index rather than the only route. Placement was measured rather than guessed: on the label line the marker took the last word off a dense Arabic tile at the ordinary text size, which renames the figure, and a test now asserts no label is clipped that was not clipped before, in both languages at two text scales. A figure with no entry \u2014 which is what a permission-filtered figure looks like \u2014 gets no marker and never an empty sheet. No cache, deliberately: the endpoint answers from visibleTo(user) alone with no company scope, so there is nothing a switch can stale, and the handset has no reader-scoped reset to hang module state on.",
+  "state": "fixed"
  },
  "cfo-intercompany-transfer-counted-as-a-collection-and-grossed-up-in-working-capital": {
-  "note": "The shape of this finding changed under the collections fix and both halves are now reachable, decided by how one account is typed. Receivable on one side and payable on the other gives the working-capital gross-up: receivables 1,000 and payables 1,000 where the truth is nought, re-measured and standing. Receivable on both sides \u2014 the sister company carried as a debtor, an ordinary way to carry one \u2014 gives combined collections 1,000.000 against a truth of nought. Both are pinned in FinancialAccuracyTest and the limit is in scopeFromCustomer() docblock in the open, and every combined payload now carries intercompany_not_eliminated so the reader is told rather than left to a document. Eliminating intercompany is the product decision: a blanket suppression would empty the single-company reading too, which a test forbids.",
-  "state": "fixed-partial"
+  "note": "The owner decided on 2026-12-19 in favour of scope-aware elimination. `IntercompanyTransfers` detects the pair \u2014 a liquidity debit in one in-scope company against a liquidity credit of the same amount, currency and accounting date in another in-scope company of the same Odoo connection \u2014 and the matched legs leave collections while the control-account lines of the two moves leave receivables, payables and every ageing bucket. Scope-awareness is structural rather than a flag: with fewer than two companies in scope the rule returns empty without a query, so a single company reading is never eliminated from. One debit pairs with one credit in PHP, because three outbound 1,000s against one inbound satisfy a whereExists four times and are one transfer. `cashPosition()` is deliberately untouched: the money genuinely moved between two real bank accounts. FinancialAccuracyTest moved its combined expectation from 1,000.000 to 0.000 and keeps the company own at 1,000.000, which is what the comment it shipped with said would happen; IntercompanyEliminationTest adds 10 cases including five shapes that are not a pair, and one that pins the false positive out loud \u2014 a supplier payment in one company on the same day as a customer receipt of the same amount in another is indistinguishable in the ledger and is eliminated. Matching window zero days, chosen because a false positive deletes money from a published figure.",
+  "state": "fixed"
  },
  "cfo-net-invoiced-sales-turns-tax-inclusive-under-a-formula-that-says-excluding-tax": {
   "note": "Client half done; the named server or documentation half is outstanding. See `evidence/reports/web-done.json`.",
@@ -788,7 +788,7 @@
   "state": "fixed"
  },
  "renewal-into-a-successor-is-reported-as-total-churn": {
-  "note": "Odoo does carry the link and the field name was verified rather than assumed: sale_subscription names subscription_id as the parent contract, read out of the module own translation catalogues because the module is enterprise and not in the public source. It is mirrored as an OPTIONAL field, so a database without the Subscriptions app sends a byte-identical request and a wrong name degrades to a null column rather than a wrong figure. A predecessor and successor are paired only where the successor names it, the predecessor was billing at the opening and is not at the close with a last state of renewed, and the successor is billing at the close and was not at the opening; such a pair books only the difference and nothing as churn, and the successor is not counted as new. The residue is published as counts.renewed_unlinked. The bridge identity still holds and is asserted in every new case. The four rates are deliberately left alone: suppressing them is the owner decision.",
+  "note": "The owner decided on 2026-12-19 that the four rates are published with their disclosure and withheld only when the unmatched-renewal residue is material. The predicate is `renewed_unlinked * 10 >= churned + renewed` with a denominator above nought: `renewed_unlinked` is incremented beside `churned` rather than instead of it, so adding it to the denominator would count the residue twice. Withheld carries `rates_withheld` and a reason naming both counts, never a zero and never a silent omission. ChurnRising now refuses its card with that sentence instead of returning silence, which the home screen rendered as churn did not rise. The Reports Centre, the web page, the handset and the assistant all carry the withholding; EngineRows had been printing all four as unavailable with no reason on every covered window, which a test now forbids.",
   "state": "fixed"
  },
  "report-artefact-dropped-when-a-second-tool-is-called": {
@@ -908,8 +908,8 @@
   "state": "fixed"
  },
  "six-company-tax-settings-are-write-only": {
-  "note": "Every part is outside the Vue client and which tax fields survive to V4 is the owner decision; the form was deliberately not stripped while the server still accepts the fields.",
-  "state": "blocked"
+  "note": "The owner decided on 2026-12-19 to implement the two settings with a clear reading and remove the other four. `reports_visible` gates the tax category in the Reports Centre listing \u2014 only when EVERY company in scope has it false, because under any, adding one hidden company to a combination of five would take the section away from a report covering the other four, and choosing a scope would become a way to make figures disappear. It gates the listing rather than ReportDefinition::permits(), so a tax report the owner already scheduled still runs and still answers. `enabled_categories` narrows the categories offered on assignment and on each tax candidate list; empty means all, not none, and UNKNOWN always survives. `presentation`, `prices_include_tax`, `show_tax_columns` and the setting own `reporting_currency` are out of the screen, the validator and the echo; the columns stay in the database because dropping a column the owner answered is not part of this decision. The documentation that agreed with the lie is corrected in three places, including the meta note that made the same false claim in both languages. TaxSettingFieldsAreReadTest was written first and failed naming exactly six.",
+  "state": "fixed"
  },
  "snapshot-ratio-over-time-reports-zero-days-of-cover": {
   "note": "The grain guard now walks componentsOf() and tests FactSource::isSnapshot, so a balance behind a rate refuses the time axis and the refusal names the component. Factored into AnalyticsQuery::refusesTimeGrain so the dashboard builder asks the same question. tests/Feature/Intelligence/SnapshotRatioGrainTest.php, 5 cases, the second enumerating the whole registry.",

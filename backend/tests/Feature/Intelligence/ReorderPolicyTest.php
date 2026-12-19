@@ -438,17 +438,25 @@ final class ReorderPolicyTest extends TestCase
     }
 
     #[Test]
-    public function packaging_rounds_an_order_up_to_the_multiple_and_then_up_to_the_minimum(): void
+    public function packaging_rounds_an_order_up_to_the_smallest_whole_number_of_packs_that_meets_the_minimum(): void
     {
         /*
-         * Up, and in that order: rounding down would recommend less than the shortfall and leave
-         * the product short by the remainder.
+         * Up, and composed rather than sequenced: rounding down would recommend less than the
+         * shortfall and leave the product short by the remainder, and raising to the minimum
+         * AFTER the ceiling would answer a quantity the packaging cannot express.
          *
-         * The reason given here used to be that "applying the minimum first would let the multiple
-         * round it back below the minimum", which cannot happen — the rounding is a ceiling and a
-         * ceiling never reduces a quantity. What this order of operations actually decides is that
-         * THE MINIMUM WINS where the two disagree, and that is the open question recorded in
-         * `a_minimum_that_is_not_a_whole_number_of_packs_answers_the_minimum` below.
+         * **The expectation at `$both->packaged(13)` moved because the owner took a decision on
+         * 2026-12-19**, on the board's recommendation, settling
+         * `INV-suggested-quantity-is-not-a-multiple-of-the-packaging`. It asserted 50 — the
+         * minimum, reached by rounding 13 up to 24 and then raising it to 50, which is not a whole
+         * number of twelves. It now asserts 60: the minimum is raised to the packaging like any
+         * other quantity. Twelve to a box and never below fifty means five boxes, because four is
+         * 48 and the owner said never below fifty.
+         *
+         * The reason this test used to give for the old order was that "applying the minimum first
+         * would let the multiple round it back below the minimum", which cannot happen — the
+         * rounding is a ceiling and a ceiling never reduces a quantity. Correcting that reasoning
+         * is what left the old order with nothing behind it; the decision is what changed it.
          */
         $this->rule([
             'company_id' => $this->companyId, 'product_id' => $this->productId,
@@ -468,8 +476,9 @@ final class ReorderPolicyTest extends TestCase
         $this->assertTrue($multipleOnly->packaged(BigDecimal::of('12'))->isEqualTo(12));
         $this->assertTrue($multipleOnly->packaged(BigDecimal::of('1'))->isEqualTo(12));
 
-        // Twelve to a box and never below fifty: two boxes is still short of the minimum.
-        $this->assertTrue($both->packaged(BigDecimal::of('13'))->isEqualTo(50));
+        // Twelve to a box and never below fifty: two boxes is short of the minimum, and fifty is
+        // not a whole number of twelves, so the answer is the five boxes that cover it.
+        $this->assertTrue($both->packaged(BigDecimal::of('13'))->isEqualTo(60));
         $this->assertTrue($both->packaged(BigDecimal::of('51'))->isEqualTo(60));
         $this->assertTrue($both->packaged(BigDecimal::of('60'))->isEqualTo(60));
 
@@ -479,30 +488,35 @@ final class ReorderPolicyTest extends TestCase
     }
 
     #[Test]
-    public function a_minimum_that_is_not_a_whole_number_of_packs_answers_the_minimum(): void
+    public function a_minimum_that_is_not_a_whole_number_of_packs_is_raised_to_the_next_whole_pack(): void
     {
         /*
-         * The owner's decision, pinned until they make it.
+         * The owner's decision, taken on 2026-12-19 on the board's recommendation, settling
+         * `INV-suggested-quantity-is-not-a-multiple-of-the-packaging`.
          *
-         * Where both a minimum and a multiple are configured and the minimum is not itself a
-         * multiple of it, the answer is the minimum — a figure the packaging cannot express. A
-         * supplier shipping in tens cannot ship 25. Three things cap it: the pair of settings is
-         * the owner's own, the output is advisory (V3 §34 — the engine never raises a purchase
-         * order), and the test above has asserted this answer since it shipped. So changing it is
-         * a decision rather than a repair: taking max(quantity, minimum) first and then the
-         * ceiling would answer 30 here and 60 above, and both assertions would move together.
+         * **What this used to assert, under the name
+         * `a_minimum_that_is_not_a_whole_number_of_packs_answers_the_minimum`:** where both a
+         * minimum and a multiple are configured and the minimum is not itself a multiple of it,
+         * the answer was the minimum — 25 against a multiple of 10, 50 against a multiple of 12,
+         * 20 against a multiple of 6 — and three of the five pairs below came back with a
+         * remainder against the pack. A supplier shipping in tens cannot ship 25. That answer was
+         * pinned deliberately, because the pair of settings is the owner's own and the output is
+         * advisory (V3 §34 — the engine never raises a purchase order), so changing it was a
+         * decision and not a repair.
          *
-         * Written down rather than left implicit so that whoever makes that decision can see what
-         * it changes, and so the remainder is a recorded property of the engine rather than a
-         * surprise in an export.
+         * **What it asserts now:** the minimum is raised to the packaging like any other
+         * quantity, so every pair comes back a whole number of packs and none below the minimum.
+         * The loop is unchanged and the fifth column, which was the open question, is now a
+         * constant `true` — kept rather than dropped, because it is the property the decision
+         * bought and a regression would show up in it first.
          */
         $pairs = [
-            // multiple, minimum, asked, answered today, a whole number of packs?
-            ['10', '25', '1', '25', false],
-            ['10', '25', '12', '25', false],
+            // multiple, minimum, asked, answered, a whole number of packs?
+            ['10', '25', '1', '30', true],
+            ['10', '25', '12', '30', true],
             ['10', '30', '12', '30', true],
-            ['12', '50', '26', '50', false],
-            ['6', '20', '12', '20', false],
+            ['12', '50', '26', '60', true],
+            ['6', '20', '12', '24', true],
         ];
 
         foreach ($pairs as $index => [$multiple, $minimum, $asked, $answer, $whole]) {
@@ -522,10 +536,10 @@ final class ReorderPolicyTest extends TestCase
                 "multiple {$multiple}, minimum {$minimum}, asked {$asked}: got {$packaged}",
             );
 
-            // Never below the minimum, whichever way the open question is settled.
+            // Never below the minimum, which the decision did not change.
             self::assertTrue($packaged->isGreaterThanOrEqualTo(BigDecimal::of($minimum)));
 
-            // And whether that answer is a whole number of packs, which is the question itself.
+            // And a whole number of packs, every pair, which is what the decision bought.
             self::assertSame(
                 $whole,
                 $packaged->remainder(BigDecimal::of($multiple))->isZero(),

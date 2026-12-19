@@ -26,6 +26,16 @@ use Tests\TestCase;
  *
  * The comparison is of shape, not of figures: the fixture is a photograph of a payload, and a
  * seeded total that happens to differ is not a defect. A key that appears or disappears is.
+ *
+ * ## Why the shape moved
+ *
+ * The committed fixtures used to carry `presentation`, `prices_include_tax`, `show_tax_columns`
+ * and `reporting_currency` under `data.*.settings`, and `presentations` under `meta` — the
+ * photograph of a screen offering four controls that were stored, echoed back, labelled as
+ * behaviour and read by nothing. The owner decided on 2026-12-19 to remove them rather than
+ * implement them, so the five keys are gone from the payload and the fixtures were re-captured
+ * with `CAPTURE_SCREEN_FIXTURES=1`. A key disappearing is exactly what this test is for; it
+ * disappeared because a decision was taken, not because the API drifted.
  */
 final class TaxScreenFixtureTest extends TestCase
 {
@@ -60,8 +70,6 @@ final class TaxScreenFixtureTest extends TestCase
             'registration_state' => CompanyTaxSetting::REGISTERED,
             'registered_from' => '2024-01-01',
             'registration_number' => '300123456789003',
-            'presentation' => 'excluding',
-            'show_tax_columns' => true,
             'reports_visible' => true,
             'note' => 'Registered from the start of 2024. Figures are presented net of tax.',
         ])->assertOk();
@@ -75,8 +83,6 @@ final class TaxScreenFixtureTest extends TestCase
         $this->taxLine((int) $second->id, '12.500');
         $this->actingAs($user)->putJson("/api/v1/tax/settings/{$second->id}", [
             'registration_state' => CompanyTaxSetting::NOT_REGISTERED,
-            'presentation' => 'excluding',
-            'show_tax_columns' => false,
             'reports_visible' => true,
         ])->assertOk();
 

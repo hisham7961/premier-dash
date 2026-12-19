@@ -668,6 +668,30 @@ class FiltersController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Called when the reader CHOOSES companies, which is not the same as this app reading some.
+  ///
+  /// The owner's decision of 2026-12-19: a company selection is stored only by a request that
+  /// means to store one. `ResolveCompanyContext` used to treat the presence of a `companies`
+  /// parameter as an explicit choice and write it down, and [query] attaches `companies` to
+  /// every scoped read once there is a selection — so this app's polling relocated the
+  /// reader's other surfaces mid-session and a record list they were reading became a 404 with
+  /// no act of theirs. `PUT /api/v1/companies/selection` is the only writer now.
+  ///
+  /// A callback rather than a repository, because this controller is handed to the filter
+  /// sheet and to twenty-four widgets and has never known how to make a request; the shell,
+  /// which holds the API client, installs it — exactly as it installs [canCombine]. Null until
+  /// it does, and in a test, so nothing here depends on a network being there.
+  ///
+  /// Fired by [apply], [setCompanies] and [toggleCompany], and only when the set actually
+  /// changed. Deliberately NOT by [reset], which ends a session rather than choosing anything,
+  /// nor by [setAvailable], which is the grant arriving rather than a reader touching it.
+  void Function(Set<int> companyIds)? onCompaniesChosen;
+
+  void _chosen(Set<int> before) {
+    if (before.length == companyIds.length && before.containsAll(companyIds)) return;
+    onCompaniesChosen?.call({...companyIds});
+  }
+
   void setAvailable(List<Company> companies) {
     available = companies;
     notifyListeners();
@@ -752,12 +776,16 @@ class FiltersController extends ChangeNotifier {
   }
 
   void toggleCompany(int id) {
+    final before = {...companyIds};
     companyIds.contains(id) ? companyIds.remove(id) : companyIds.add(id);
+    _chosen(before);
     notifyListeners();
   }
 
   void setCompanies(Set<int> ids) {
+    final before = {...companyIds};
     companyIds = ids;
+    _chosen(before);
     notifyListeners();
   }
 
@@ -804,6 +832,7 @@ class FiltersController extends ChangeNotifier {
     required String? currency,
   }) {
     final before = signature;
+    final companiesBefore = {...companyIds};
 
     if (preset == 'custom' && customStart != null && customEnd != null) {
       this.preset = 'custom';
@@ -826,6 +855,11 @@ class FiltersController extends ChangeNotifier {
     }
 
     this.currency = currency;
+
+    // The reader chose, if they chose a different set. Before the early return: a sheet whose
+    // only change was the company set still changes the signature, but putting it after would
+    // make that order load-bearing for a request the server has to receive.
+    _chosen(companiesBefore);
 
     if (signature == before) return;
     notifyListeners();

@@ -189,8 +189,11 @@ final class SubscriptionTool implements AiTool
                     .'to `measured_to` and may be shorter than the period asked for. Churn and '
                     .'contraction are different things and must not be added together. If '
                     .'`reconciles` is false, say the bridge does not add up rather than presenting '
-                    .'its parts as if it did. Any currency in `unconvertible` is excluded from '
-                    .'every total — name it.'
+                    .'its parts as if it did. If `rates_withheld` is true the four retention '
+                    .'rates are withheld rather than measured: give `rates_reason` verbatim, and '
+                    .'never read a withheld rate as nought, as a hundred per cent, or as '
+                    .'unchanged. Any currency in `unconvertible` is excluded from every total '
+                    .'— name it.'
                 : 'Say that recurring revenue cannot be reported for this period and give the '
                     .'reason verbatim. Do not estimate it from invoices, and do not describe a '
                     .'missing measurement as no change.',
@@ -360,7 +363,12 @@ final class SubscriptionTool implements AiTool
 
         $from = (string) ($bridge['measured_from'] ?? $asked);
 
-        if ($from === $asked && ($bridge['reconciles'] ?? true) === true) {
+        // Withheld rates are a third reason to say something. A model handed four nulls with no
+        // instruction will describe churn as unchanged, which is the one reading they must not
+        // get — the owner's decision of 2026-12-19 withholds them rather than measuring them.
+        $withheld = ($bridge['rates_withheld'] ?? false) === true;
+
+        if ($from === $asked && ($bridge['reconciles'] ?? true) === true && ! $withheld) {
             return null;
         }
 
@@ -374,13 +382,15 @@ final class SubscriptionTool implements AiTool
                 .(($bridge['reconciles'] ?? true) === true
                     ? ''
                     : 'The parts of the bridge do not add to its two ends, so treat each figure as '
-                        .'its own measurement rather than as a decomposition.'),
+                        .'its own measurement rather than as a decomposition.')
+                .($withheld ? ' '.(string) ($bridge['rates_reason'] ?? '') : ''),
             'ar' => ($narrowed
                 ? 'مقيس من '.$from.' لا من '.$asked.'، لأن ذلك أول ما لاحظت فيه هذه المنصة هذه العقود. '
                 : '')
                 .(($bridge['reconciles'] ?? true) === true
                     ? ''
-                    : 'أجزاء الجسر لا تساوي طرفيه، فعامل كل رقم بوصفه قياساً مستقلاً لا تفكيكاً.'),
+                    : 'أجزاء الجسر لا تساوي طرفيه، فعامل كل رقم بوصفه قياساً مستقلاً لا تفكيكاً.')
+                .($withheld ? ' '.(string) ($bridge['rates_reason_ar'] ?? '') : ''),
         ];
     }
 }

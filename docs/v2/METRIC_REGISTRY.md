@@ -448,6 +448,7 @@ Recomputed as `discount_amount` ÷ `gross_sales` × 100.
 | `annual_recurring_revenue` — Annual recurring revenue | الإيراد السنوي المتكرر | money | `semi_additive` | as_of_last_sync | `net` | `sales.view_subscriptions` |
 | `active_subscriptions` — Live subscriptions | الاشتراكات القائمة | count | `semi_additive` | as_of_last_sync | `none` | `sales.view_subscriptions` |
 | `subscribed_customers` — Customers on a subscription | العملاء المشتركون | count | `non_additive` | as_of_last_sync | `none` | `sales.view_customers` |
+| `billing_customers` — Customers billing a subscription | العملاء الذين تُفوتَر اشتراكاتهم | count | `non_additive` | as_of_last_sync | `none` | `sales.view_customers` |
 | `revenue_per_subscribed_customer` — Monthly revenue per subscribed customer | الإيراد الشهري لكل عميل مشترك | money | `ratio` | as_of_last_sync | `net` | `sales.view_customers` |
 
 **`recurring_revenue`** · What the running subscriptions are contracted to bill each month, as Odoo itself computes it. Contracted, not invoiced and not collected. A snapshot of how things stand: the mirror keeps no history of what a subscription was worth, so this figure cannot be asked about a past period. Subscriptions that are paused, ended, renewed into a successor, or still a quotation are excluded.
@@ -458,7 +459,9 @@ Recomputed as `discount_amount` ÷ `gross_sales` × 100.
 
 **`subscribed_customers`** · How many different customers hold a live subscription, keyed on the Odoo commercial partner so a company ordering through two site contacts is one customer. A snapshot.
 
-**`revenue_per_subscribed_customer`** · Monthly recurring revenue divided by the customers holding a live subscription — ARPA, on the two figures beside it. A customer on two subscriptions counts once, so this is revenue per customer and not per subscription.
+**`billing_customers`** · How many different customers hold a subscription that is actually billing, keyed on the Odoo commercial partner. Narrower than the customers on a subscription beside it, by exactly the customers whose every contract is paused: a paused contract is still a subscription and bills nothing. The pair is published so that gap is visible, because monthly revenue per subscribed customer divides the billing revenue by the wider of the two. A snapshot.
+
+**`revenue_per_subscribed_customer`** · Monthly recurring revenue divided by the customers holding a live subscription — ARPA, on the two figures beside it. A customer on two subscriptions counts once, so this is revenue per customer and not per subscription. The live set is wider than the billing one: the customers actually billing are published as a figure of their own, so the share whose every contract is paused is the difference between the two counts and needs no note to be seen.
 
 Recomputed as `recurring_revenue` ÷ `subscribed_customers`.
 
@@ -546,4 +549,4 @@ filter that silently returns nothing.
 
 ---
 
-92 metrics across 11 groups, 37 dimensions, 15 record sets, 4 aggregation classes.
+93 metrics across 11 groups, 37 dimensions, 15 record sets, 4 aggregation classes.

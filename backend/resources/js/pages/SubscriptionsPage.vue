@@ -201,6 +201,20 @@ const rates = computed(() => {
     return RATES.map((key) => ({ key, value: given[key] })).filter((rate) => rate.value !== null && rate.value !== undefined);
 });
 
+/*
+ * Withheld is not absent. Where too many renewals could not be matched to a successor the server
+ * publishes no rate and a sentence saying so, naming the count — the owner's decision of
+ * 2026-12-19 — and dropping the card would leave the reader with nothing where four figures were.
+ */
+const ratesWithheld = computed(() => bridge.value?.rates_withheld === true);
+
+const ratesReason = computed(() => {
+    if (!bridge.value) return null;
+    return locale.value === 'ar'
+        ? (bridge.value.rates_reason_ar ?? bridge.value.rates_reason)
+        : bridge.value.rates_reason;
+});
+
 const renewalRows = computed(() => renewals.data.value?.data?.renewals ?? []);
 /*
  * The backlog, as its own list.
@@ -396,13 +410,14 @@ watch(() => filters.analyticsQuery, reload, { deep: true });
                     </p>
                 </UiCard>
 
-                <UiCard v-if="rates.length" :title="t('subscriptions.ratesTitle')" padded>
-                    <dl class="rates">
+                <UiCard v-if="rates.length || ratesWithheld" :title="t('subscriptions.ratesTitle')" padded>
+                    <dl v-if="rates.length" class="rates">
                         <div v-for="rate in rates" :key="rate.key" class="rates__pair">
                             <dt>{{ t(`subscriptions.rate.${rate.key}`) }}</dt>
                             <dd dir="ltr">{{ rate.value }}%</dd>
                         </div>
                     </dl>
+                    <p v-if="ratesWithheld" class="note">{{ ratesReason }}</p>
                     <p class="note">{{ basis(bridge) }}</p>
                 </UiCard>
 

@@ -155,6 +155,33 @@ final class ChurnRising implements Detector
         $customerNow = self::rate($now, 'customer_churn');
         $customerBefore = self::rate($before, 'customer_churn');
 
+        /*
+         * Either window may have withheld its rates, and silence is the wrong answer to that.
+         *
+         * `SubscriptionMovement::rates()` withholds the four retention rates where more than a
+         * tenth of the contracts that closed are renewals it could not match to a successor —
+         * the owner's decision of 2026-12-19. This detector's whole input is two of those rates,
+         * so there is nothing to compare; returning `[]` would put that on the screen as "churn
+         * did not rise", which is exactly the reading this class refuses elsewhere for a window
+         * the record does not reach. The bridge's own sentence is repeated verbatim, because it
+         * names the count and this detector would only paraphrase it.
+         *
+         * Reported under `metric_unavailable`: the figure this check needs is genuinely not
+         * available for the scope, and the reason beside it says why.
+         */
+        $thisPeriod = $now['rates_withheld'] === true;
+
+        if ($thisPeriod || $before['rates_withheld'] === true) {
+            $withheld = $thisPeriod ? $now : $before;
+
+            return new Unavailable(Unavailable::METRIC_UNAVAILABLE, [
+                'en' => 'Churn cannot be measured over '.($thisPeriod ? 'this period' : 'the period before this one')
+                    .'. '.(string) $withheld['rates_reason'],
+                'ar' => 'لا يمكن قياس الانتهاء خلال '.($thisPeriod ? 'هذه المدة' : 'المدة السابقة لها')
+                    .'. '.(string) $withheld['rates_reason_ar'],
+            ]);
+        }
+
         if ($revenueNow === null || $revenueBefore === null) {
             return [];
         }
@@ -351,13 +378,17 @@ final class ChurnRising implements Detector
                         .'way. Where the link is not recorded — a database whose Odoo does not '
                         .'carry the field, or a successor outside the companies being measured — '
                         .'the whole amount still leaves the book as churn; `counts.renewed_unlinked` '
-                        .'is how many.',
+                        .'is how many. Where that residue reaches a tenth of the contracts that '
+                        .'closed, the four retention rates are withheld altogether and this card '
+                        .'is not raised at all.',
                     'ar' => 'والعقد الذي جدّده أودو إلى عقد لاحق يُخصم مقابل خلفه حيث يسجّل أودو '
                         .'الرابط بينهما، فلا يُعرض إلا الفرق بين العقدين تغيّراً ولا يُحتسب شيء '
                         .'انتهاءً. و`counts.renewed` هو عدد ما خُصم على هذا النحو. وحيث لا يكون '
                         .'الرابط مسجّلاً — قاعدة لا يحمل أودو فيها الحقل، أو خلف خارج الشركات '
                         .'المقيسة — يغادر المبلغ كاملاً الدفتر انتهاءً، و'
-                        .'`counts.renewed_unlinked` هو عددها.',
+                        .'`counts.renewed_unlinked` هو عددها. وحيث يبلغ هذا الباقي عُشر العقود '
+                        .'التي أُقفلت تُحجَب معدّلات الاحتفاظ الأربعة كلها ولا تُعرض هذه البطاقة '
+                        .'أصلاً.',
                 ],
                 [
                     'en' => 'A rate measured over the comparison window alone. Two periods are a '

@@ -6,6 +6,7 @@ namespace App\Domain\Reporting\Definition;
 
 use App\Domain\Access\Permissions;
 use App\Domain\Intelligence\FactSource;
+use App\Domain\Tax\TaxReportVisibility;
 use App\Models\User;
 
 /**
@@ -77,9 +78,24 @@ final class ReportCatalogue
      */
     public static function permitted(User $user): array
     {
+        /*
+         * `reports_visible`, which the owner decided on 2026-12-19 should mean what its label
+         * says. The gate is on the LISTING and deliberately not on `ReportDefinition::permits()`:
+         * that is the permission boundary the run endpoint, the export writer, saved reports and
+         * scheduled delivery all consult, and gating there would silently stop a tax report the
+         * owner had already scheduled — a presentation preference behaving like a revocation.
+         * A tax report reached by its id still runs and still answers the same figures.
+         *
+         * `ReportController::index()` drops a category with nothing left in it, so the whole
+         * shelf goes rather than an empty heading. See `TaxReportVisibility` for why the rule is
+         * "every company in scope" and not "any".
+         */
+        $taxIsHidden = TaxReportVisibility::taxCategoryIsHidden();
+
         return array_filter(
             self::all(),
-            static fn (ReportDefinition $report): bool => $report->permits($user),
+            static fn (ReportDefinition $report): bool => $report->permits($user)
+                && ! ($taxIsHidden && $report->category === TaxReportVisibility::CATEGORY),
         );
     }
 
@@ -378,8 +394,8 @@ final class ReportCatalogue
                 sort: 'due_date',
                 direction: 'asc',
                 respondsToCurrency: false,
-                methodology: "The balance is each line's residual as at the end of the period, and days overdue are counted from that date — not from today. A report about March describes March.",
-                methodologyAr: 'الرصيد هو المتبقي على كل بند حتى نهاية الفترة، وأيام التأخر تُحسب من ذلك التاريخ لا من اليوم. فتقرير مارس يصف مارس.',
+                methodology: "The balance is each line's residual as at the end of the period, and days overdue are counted from that date — not from today. A report about March describes March. Every open receivable line is listed, including an intercompany control account: over several companies at once the dashboard's receivable figure eliminates a detected transfer between two of them and this list does not, so the two can differ by that amount.",
+                methodologyAr: 'الرصيد هو المتبقي على كل بند حتى نهاية الفترة، وأيام التأخر تُحسب من ذلك التاريخ لا من اليوم. فتقرير مارس يصف مارس. وتُدرَج كل بنود الذمم المفتوحة، ومنها حساب المعاملات البينية: فعند قراءة عدة شركات معاً يستبعد رقم الذمم في لوحة المعلومات التحويل المكتشف بين شركتين منها بينما لا تستبعده هذه القائمة، فقد يختلف الاثنان بذلك المبلغ.',
             ),
             new ReportDefinition(
                 id: 'collections_over_time',

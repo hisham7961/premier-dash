@@ -6,14 +6,13 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\CompanyContext;
-use App\Domain\Intelligence\TaxPresentation;
+use App\Domain\Tax\EnabledTaxCategories;
 use App\Domain\Tax\TaxCategory;
 use App\Domain\Tax\TaxClassification;
 use App\Domain\Tax\TaxConsistency;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\AnalyticsRequest;
 use App\Models\CompanyTaxSetting;
-use App\Models\Currency;
 use App\Models\Tax;
 use App\Models\TaxCategoryAssignment;
 use Illuminate\Http\JsonResponse;
@@ -23,10 +22,17 @@ use Illuminate\Validation\Rule;
 /**
  * The tax configuration the owner controls, and the disagreements it has with Odoo.
  *
- * Nothing here writes to Odoo and nothing here changes a figure. A setting decides how tax is
- * presented and which reports are offered; an assignment decides which line of a return a tax
- * is grouped on. The amounts stay exactly as Odoo posted them, including — especially —
- * where the owner's settings say they should not exist.
+ * Nothing here writes to Odoo and nothing here changes a figure. A setting records the owner's
+ * registration, whether the Reports Centre offers its tax section, and which return lines this
+ * company files under; an assignment decides which line of a return a tax is grouped on. The
+ * amounts stay exactly as Odoo posted them, including — especially — where the owner's settings
+ * say they should not exist.
+ *
+ * Four controls this endpoint used to accept — `presentation`, `prices_include_tax`,
+ * `show_tax_columns` and the tax setting's own `reporting_currency` — were validated, stored and
+ * echoed back and read by nothing. The owner decided on 2026-12-19 to remove them rather than
+ * invent a meaning for them, so they are no longer validated and no longer echoed. Their columns
+ * stay; see `CompanyTaxSetting`.
  */
 final class TaxController extends Controller
 {
@@ -75,10 +81,6 @@ final class TaxController extends Controller
                     'registered_from' => $settings->registered_from?->toDateString(),
                     'registered_until' => $settings->registered_until?->toDateString(),
                     'registration_number' => $settings->registration_number,
-                    'presentation' => $settings->presentation,
-                    'prices_include_tax' => $settings->prices_include_tax,
-                    'show_tax_columns' => (bool) $settings->show_tax_columns,
-                    'reporting_currency' => $settings->reporting_currency,
                     'enabled_categories' => $settings->enabled_categories ?? TaxCategory::ALL,
                     'reports_visible' => (bool) $settings->reports_visible,
                     'note' => $settings->note,
@@ -99,7 +101,12 @@ final class TaxController extends Controller
                     'classification_label_ar' => TaxClassification::labelAr($tax->classification),
                     // … and what the owner has declared on top of it, if anything.
                     'category' => $assigned->get($tax->id)?->category,
-                    'category_candidates' => TaxCategory::candidatesFor($tax->classification),
+                    // Two narrowings, and they answer different questions: what Odoo's own
+                    // record leaves open, and what this company's owner has said it files.
+                    'category_candidates' => EnabledTaxCategories::narrow(
+                        TaxCategory::candidatesFor($tax->classification),
+                        $settings,
+                    ),
                 ])->all(),
             ];
         }
@@ -108,14 +115,22 @@ final class TaxController extends Controller
             'data' => $data,
             'meta' => [
                 'states' => CompanyTaxSetting::STATES,
-                'presentations' => TaxPresentation::all(),
+                /*
+                 * The whole vocabulary, NOT this company's enabled subset — correcting the
+                 * refuter's prescription, which asked for the meta list to be narrowed too.
+                 * This list is what the `enabled_categories` control itself is drawn from, so
+                 * narrowing it would make disabling a category irreversible: the owner who
+                 * turned `reduced` off would never again be offered a chip to turn it back on.
+                 * The narrowing that matters is per tax, above, where it is coherent — the
+                 * enabled list is per company and this list is not.
+                 */
                 'categories' => array_map(fn (string $c): array => [
                     'id' => $c,
                     'label' => TaxCategory::label($c),
                     'label_ar' => TaxCategory::labelAr($c),
                 ], TaxCategory::ALL),
-                'note' => 'These settings decide presentation and grouping. They never change a recorded amount: where a setting and Odoo disagree, both are kept and the disagreement is reported.',
-                'note_ar' => 'تحدِّد هذه الإعدادات طريقة العرض والتجميع، ولا تغيّر أي مبلغ مسجَّل. وعند اختلاف الإعداد عمّا في أودو، يُحتفظ بالاثنين ويُبلَّغ عن الاختلاف.',
+                'note' => 'These settings record a registration and decide grouping. They never change a recorded amount: where a setting and Odoo disagree, both are kept and the disagreement is reported.',
+                'note_ar' => 'تسجِّل هذه الإعدادات التسجيل الضريبي وتحدِّد التجميع، ولا تغيّر أي مبلغ مسجَّل. وعند اختلاف الإعداد عمّا في أودو، يُحتفظ بالاثنين ويُبلَّغ عن الاختلاف.',
             ],
         ]);
     }
@@ -132,10 +147,6 @@ final class TaxController extends Controller
             'registered_from' => ['nullable', 'date_format:Y-m-d'],
             'registered_until' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:registered_from'],
             'registration_number' => ['nullable', 'string', 'max:64'],
-            'presentation' => ['required', Rule::in(TaxPresentation::all())],
-            'prices_include_tax' => ['nullable', 'boolean'],
-            'show_tax_columns' => ['required', 'boolean'],
-            'reporting_currency' => ['nullable', ...Currency::codeRules()],
             'enabled_categories' => ['nullable', 'array'],
             'enabled_categories.*' => [Rule::in(TaxCategory::ALL)],
             'reports_visible' => ['required', 'boolean'],
@@ -165,6 +176,10 @@ final class TaxController extends Controller
      * Only a category Odoo's own record leaves open is accepted. A tax recorded at 5% cannot
      * be filed as zero-rated here, because that would not be a reporting decision — it would
      * be a contradiction of the books.
+     *
+     * And only one of the return lines the owner enabled for this company. Two narrowings, two
+     * refusals and two sentences: Odoo rules a category out, the owner declines to file one, and
+     * saying the first when the second is true would blame the books for a configuration answer.
      */
     public function assignCategory(Request $request, int $tax): JsonResponse
     {
@@ -195,6 +210,18 @@ final class TaxController extends Controller
 
         if ($category !== null && ! in_array($category, TaxCategory::candidatesFor($tax->classification), true)) {
             abort(422, 'Odoo recorded this tax as '.TaxClassification::label($tax->classification).', which rules that category out.');
+        }
+
+        /*
+         * And the owner's own list, which is a separate refusal with a separate sentence: a
+         * category Odoo leaves open but this company does not file under is a configuration
+         * answer, not a contradiction of the books, and telling the owner that Odoo ruled it out
+         * would be untrue.
+         */
+        $settings = CompanyTaxSetting::forCompany((int) $tax->company_id);
+
+        if ($category !== null && ! in_array($category, EnabledTaxCategories::narrow(TaxCategory::ALL, $settings), true)) {
+            abort(422, TaxCategory::label($category).' is not one of the return lines enabled for this company.');
         }
 
         if ($category === null) {

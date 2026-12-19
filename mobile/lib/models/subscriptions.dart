@@ -96,6 +96,9 @@ class SubscriptionMovement {
     this.reconciles = false,
     this.counts = const {},
     this.rates = const {},
+    this.ratesWithheld = false,
+    this.ratesReason,
+    this.ratesReasonAr,
     this.unconvertible = const [],
     this.basis,
     this.basisAr,
@@ -126,6 +129,15 @@ class SubscriptionMovement {
   /// its denominator was nought: a period that opened with no subscriptions has no retention,
   /// and a hundred per cent of nothing is not an answer.
   final Map<String, String?> rates;
+
+  /// Whether the server withheld all four rates because too many renewals could not be matched
+  /// to a successor — the owner's decision of 2026-12-19. A withheld rate is not a rate of
+  /// nought and not a rate nobody asked for, so the reason travels beside it.
+  final bool ratesWithheld;
+  final String? ratesReason;
+  final String? ratesReasonAr;
+
+  String? ratesReasonText(bool arabic) => arabic ? (ratesReasonAr ?? ratesReason) : ratesReason;
   final List<UnconvertibleCurrency> unconvertible;
   final String? basis;
   final String? basisAr;
@@ -161,6 +173,9 @@ class SubscriptionMovement {
         entry.key: (entry.value as num?)?.toInt() ?? 0,
     },
     rates: {for (final entry in mapOf(map['rates']).entries) entry.key: entry.value?.toString()},
+    ratesWithheld: map['rates_withheld'] == true,
+    ratesReason: map['rates_reason']?.toString(),
+    ratesReasonAr: map['rates_reason_ar']?.toString(),
     unconvertible: listOf(map['unconvertible'])
         .map((raw) => UnconvertibleCurrency.from(mapOf(raw)))
         .toList(),

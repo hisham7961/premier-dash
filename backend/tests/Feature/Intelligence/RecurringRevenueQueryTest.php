@@ -363,9 +363,13 @@ final class RecurringRevenueQueryTest extends TestCase
      * may already be reading against their own records; it is not a remediation's to change.
      *
      * What this pins is the arithmetic as shipped, so the gap is a measured fact rather than a
-     * reading of the SQL. The remaining presentation gap — a `billing_customers` companion
-     * published beside the figure, so the difference is visible on the card and not only in a
-     * collapsed description — needs `MetricRegistry`, and is recorded as a hand-off.
+     * reading of the SQL. **The owner took the presentation half of it on 2026-12-19**, on the
+     * board's recommendation: `billing_customers` is now published beside `subscribed_customers`,
+     * so the paused-only share is the difference between two figures on the screen instead of a
+     * sentence in a collapsed description. The ratio is unchanged and was never put to them —
+     * `revenue_per_subscribed_customer` still divides the billing revenue by the LIVE customers
+     * and still answers 50.000 here, which is why that assertion has not moved. The one added
+     * below is the companion: 1, against a subscribed count of 2, which is the gap itself.
      */
     #[Test]
     public function a_customer_whose_only_contract_is_paused_is_in_the_denominator(): void
@@ -382,6 +386,7 @@ final class RecurringRevenueQueryTest extends TestCase
             'recurring_revenue',
             'active_subscriptions',
             'subscribed_customers',
+            'billing_customers',
             'revenue_per_subscribed_customer',
         ])->totals;
 
@@ -397,6 +402,16 @@ final class RecurringRevenueQueryTest extends TestCase
             $totals['revenue_per_subscribed_customer']->money()->toResponseString(),
             'so ARPA is 100 over 2 and not 100 over 1: the two tiles beside it do divide into it, '
             .'and the convention is the denominator being the wider population',
+        );
+
+        // The companion the owner asked for, which is what makes the convention readable: one of
+        // the two subscribed customers is actually billing, and the other is the whole of the gap
+        // between ARPA and revenue over billing customers.
+        self::assertSame(
+            1,
+            $totals['billing_customers']->value,
+            'the paused-only customer is a subscribed customer and not a billing one, and the '
+            .'difference between the two counts is exactly that customer',
         );
     }
 

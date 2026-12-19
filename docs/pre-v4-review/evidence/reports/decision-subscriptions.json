@@ -1,0 +1,223 @@
+{
+  "agent": "subscriptions",
+  "database": "premier_v16",
+  "branch": "claude/affectionate-cray-1vk336",
+  "decisions": [
+    {
+      "id": "the-four-retention-rates-withheld-only-when-the-residue-is-material",
+      "finding": "renewal-into-a-successor-is-reported-as-total-churn",
+      "decision": "Publish the four rates with the existing disclosure; withhold them only when the unlinked renewal residue is a tenth of the closed contracts or more.",
+      "predicate_chosen": "counts.renewed_unlinked * 10 >= counts.churned + counts.renewed, and only when that denominator is greater than nought.",
+      "why_this_predicate": "counts.renewed_unlinked is incremented in the churn branch of SubscriptionMovement::bridge() BESIDE counts.churned (line 262, immediately after churned++), never instead of it, so an unmatched renewal is already inside counts.churned. The brief's suggested denominator churned + renewed + renewed_unlinked would therefore count the residue twice and understate its share by up to a tenth of itself; churned + renewed counts every contract that left the billing book exactly once. counts.opening was rejected as a denominator because the rates are about what left, not about the size of the book: 2 closures out of 1,000 with one unmatched is a fifth of the closures and a fiftieth of a per cent of the opening. Integer arithmetic rather than a division, so 1 in 10 withholds and 1 in 11 does not without a rounding rule deciding it. A denominator of nought withholds nothing, and cannot be reached with a non-zero residue anyway because the residue is a subset of the churn.",
+      "files_changed": [
+        "backend/app/Domain/Business/Subscriptions/SubscriptionMovement.php",
+        "backend/app/Domain/Intelligence/Insights/Detectors/ChurnRising.php",
+        "backend/app/Domain/Intelligence/Insights/Detectors/RecurringRevenueShift.php"
+      ],
+      "payload_shape": "The bridge keeps rates as a flat map of nullable strings (so the web page, the handset model and the AI corpus read it unchanged, which is what 'below the threshold they are published as now' requires) and gains three siblings: rates_withheld (bool), rates_reason and rates_reason_ar. Above the threshold the four rates are null AND the reason names both counts; refusal() sets rates_withheld false with null reasons, because an uncovered window is unavailable rather than withheld and claiming the renewal cause there would misreport why the cards are empty.",
+      "tests_whose_expectation_moved": [
+        {
+          "test": "tests/Feature/Intelligence/SubscriptionHistoryTest::a_renewal_whose_successor_is_not_mirrored_is_still_counted_as_churn",
+          "used_to_assert": "Nothing about the rates. On this fixture (one unmatched renewal and one outright departure, two contracts closed) the bridge published gross_revenue_retention 0.00, net_revenue_retention 0.00, revenue_churn 100.00 and customer_churn 100.00, and the test was silent about them.",
+          "now_asserts": "rates_withheld true, all four rates null with the old values named in the assertion messages, and rates_reason containing both the phrase and the counts ('1 of the 2 contracts'), with rates_reason_ar present and not the English sentence. The amounts (churned 700.000) and reconciles are unchanged and still asserted.",
+          "why_a_decision_not_a_loosening": "The assertions were added, not removed; the figures that moved are named in the comment with the date, whose decision it was and what they used to be."
+        }
+      ],
+      "new_tests": [
+        "tests/Feature/Intelligence/SubscriptionHistoryTest::the_rates_are_withheld_at_a_tenth_of_the_closed_contracts_and_published_below_it — one fixture of twelve contracts measured twice over the same window: ten closures with one unmatched renewal withholds (exactly a tenth), then one further departure makes eleven closures and the four rates come back at 8.33 / 8.33 / 91.67 / 91.67. Asserts the boundary on the boundary, where an off-by-one would hide.",
+        "tests/Feature/Intelligence/SubscriptionHistoryTest::a_month_in_which_nothing_closed_withholds_nothing — a denominator of nought publishes.",
+        "tests/Feature/Intelligence/SubscriptionInsightTest::a_month_of_renewals_the_mirror_could_not_match_refuses_the_card_and_says_why — ChurnRising now returns Unavailable(METRIC_UNAVAILABLE) carrying the bridge's sentence and count instead of an empty list, because an empty list renders on the home screen as 'churn did not rise'."
+      ],
+      "neighbours_checked": [
+        "ChurnRising: its whole input is two of the withheld rates. It used to fall into `return []` (silence). It now refuses by name, which also means the URGENT churn card cannot be raised off a withheld rate.",
+        "RecurringRevenueShift: its subject is the amounts, which the residue does not touch, so the card still stands. Its two retention figures go null and a new limitation says they are withheld and not nought, carrying the reason verbatim.",
+        "Both detectors' existing renewal limitation now also states the threshold, in English and Arabic.",
+        "The AI subscription tool passes the whole bridge through EngineReading::plain(), so rates_withheld and both reasons already reach the assistant; only its `direction` and `bridgeNote` prose need the clause, and that file is not mine — see handoffs.",
+        "The Reports Centre reads the rates through EngineRows::subscriptionMovement(), which is broken independently of this decision — see findings and handoffs.",
+        "The handset renders all four keys through MoneyText(null), so a withheld rate is already a dash rather than a blank card; it needs the reason sentence — see handoffs.",
+        "The web page filters nulls out and hides the card when none remain, which is the silent omission the decision forbids — see handoffs."
+      ]
+    },
+    {
+      "id": "billing-customers-beside-arpa",
+      "finding": "arpa-numerator-and-denominator-span-different-populations",
+      "decision": "Publish a billing_customers companion beside subscribed_customers. revenue_per_subscribed_customer is unchanged and still divides the billing revenue by the LIVE customers.",
+      "files_changed": ["backend/app/Domain/Intelligence/MetricRegistry.php"],
+      "what_was_added": "A new MetricDefinition `billing_customers` ('Customers billing a subscription' / 'العملاء الذين تُفوتَر اشتراكاتهم'), count, non_additive, Permissions::SALES_VIEW_CUSTOMERS, group subscriptions, drilldown subscriptions, with exactly the expression the flows cluster handed back — subscribed_customers' key expression filtered to the BILLING predicate. revenue_per_subscribed_customer's own description gained one clause in both languages naming the companion; its ratio, permission and arithmetic are untouched.",
+      "tests_whose_expectation_moved": [
+        {
+          "test": "tests/Feature/Intelligence/RecurringRevenueQueryTest::a_customer_whose_only_contract_is_paused_is_in_the_denominator",
+          "used_to_assert": "recurring_revenue 100.000, active_subscriptions 2, subscribed_customers 2, revenue_per_subscribed_customer 50.000 — all four unchanged.",
+          "now_asserts": "the same four, plus billing_customers 1. Extended rather than duplicated, as the brief asked. Its docblock's closing paragraph, which recorded the companion as a pending hand-off, now records the decision.",
+          "why_a_decision_not_a_loosening": "No expectation was weakened: one assertion was added to the same fixture."
+        },
+        {
+          "test": "tests/Feature/Odoo/SubscriptionSourceTest::an_account_on_the_shape_the_mirror_reads_now_reports_figures_too",
+          "used_to_assert": "The subscriptions group holds exactly five metrics, by id and in order.",
+          "now_asserts": "Six, with billing_customers between subscribed_customers and revenue_per_subscribed_customer, and a comment naming the decision and the date.",
+          "why_a_decision_not_a_loosening": "The list is still exact and still ordered; one id was added because one metric was added. NOTE: this file is not in my brief's ownership list. I edited it because my change is what broke it and leaving the tree red is worse; the exact change is also under handoffs so the chair can move it if they would rather own it."
+        }
+      ],
+      "regenerated": [
+        "php artisan premier:metrics-doc → docs/v2/METRIC_REGISTRY.md (92 metrics → 93)",
+        "php artisan premier:openapi → docs/openapi.json (see caveat below: the only diff in this file is ANOTHER agent's new /companies/selection route, not mine — my change adds no route)",
+        "php artisan premier:ai-corpus → resources/ai/evaluation-corpus.json unchanged (303 cases, same hash): no corpus case names a metric list or the four rates on a renewal fixture",
+        "php artisan premier:metrics-fixture → tools/screens/fixtures/analytics-metrics.json, which Tests\\Architecture\\ScreenFixtureDriftTest holds byte-equal to the registry. Not named in my brief; it is a fourth generated artefact and only MetricRegistry.php (which I own) can move it."
+      ],
+      "i18n": "No key was needed. tests/Architecture/MetricVocabularyCoverageTest covers metric GROUPS and DIMENSIONS, not metric ids — `subscriptions` is an existing group — and no client dictionary is keyed by metric id (the labels travel from the server on the definition). tests/Architecture/UnavailableReasonCoverageTest reflects App\\Domain\\Analytics\\Support\\Unavailable, a different class from the insight Unavailable I used, and I added no constant to either. en.js, ar.js and strings.dart are untouched, so npm test and flutter test were not required and were not run."
+    },
+    {
+      "id": "compose-the-reorder-quantity-with-the-packaging-multiple",
+      "finding": "INV-suggested-quantity-is-not-a-multiple-of-the-packaging",
+      "decision": "Compose them: the answer is the smallest multiple of the packaging that is at least the minimum. 25 against a multiple of 10 is now 30.",
+      "files_changed": ["backend/app/Domain/Intelligence/Reorder/ReorderPolicy.php"],
+      "implementation": "ReorderPolicy::packaged() now raises the quantity to the minimum first and divides up to the multiple after, instead of the reverse. Equivalent to ceil(max(q, minimum) / multiple) * multiple, which is the same answer as max(ceil(q/m), ceil(min/m)) * m because a ceiling is monotonic. Nought and negatives still answer nought, the figure is still never below the minimum, a product with no multiple configured is still rounded to nothing at all, and nothing about the advisory nature of the figure changed (ReorderCalculator still calls it only where needsOrder, and the engine still raises no purchase order).",
+      "note_on_the_brief": "The brief names tests/Unit/Intelligence/ReorderPolicyTest. The test is at tests/Feature/Intelligence/ReorderPolicyTest.php — there is no Unit copy. tests/Unit/Intelligence/ReorderCalculatorTest.php exists and was unaffected.",
+      "tests_whose_expectation_moved": [
+        {
+          "test": "tests/Feature/Intelligence/ReorderPolicyTest::a_minimum_that_is_not_a_whole_number_of_packs_answers_the_minimum",
+          "renamed_to": "a_minimum_that_is_not_a_whole_number_of_packs_is_raised_to_the_next_whole_pack",
+          "used_to_assert": "Five multiple/minimum/asked pairs answering 25, 25, 30, 50 and 20, with the fifth column — whether the answer is a whole number of packs — false on three of the five.",
+          "now_asserts": "The same five pairs answering 30, 30, 30, 60 and 24, with the fifth column true on every one. The loop and the never-below-the-minimum assertion are unchanged; the fifth column was kept rather than dropped because it is the property the decision bought.",
+          "why_a_decision_not_a_loosening": "The assertions are strictly stronger — the remainder column went from three falses to five trues — and the docblock names the decision, its date, and every old answer."
+        },
+        {
+          "test": "tests/Feature/Intelligence/ReorderPolicyTest::packaging_rounds_an_order_up_to_the_multiple_and_then_up_to_the_minimum",
+          "renamed_to": "packaging_rounds_an_order_up_to_the_smallest_whole_number_of_packs_that_meets_the_minimum",
+          "used_to_assert": "$both->packaged(13) equals 50 — a multiple of 12 with a minimum of 50, answering a figure that is not a whole number of twelves. Its own comment already recorded that this assertion would move with the decision.",
+          "now_asserts": "60. The two multiple-only assertions (13→24, 12→12, 1→12), the 51→60 and 60→60 assertions and the nought/negative assertions are unchanged.",
+          "why_a_decision_not_a_loosening": "One expectation moved from 50 to 60, named as the decision with its date and the old answer; nothing was removed or relaxed."
+        }
+      ],
+      "new_tests": [],
+      "neighbours_checked": [
+        "ReorderCalculator::decide() is packaged()'s only caller; tests/Unit/Intelligence/ReorderCalculatorTest, ReorderEngineTest, ReorderApiTest and ReorderDecisionTest all pass unchanged (81 tests, 510 assertions) because none of their fixtures configures both a minimum and a multiple that disagree.",
+        "tests/Architecture/ReorderDocumentConsistencyTest holds only the lead-time sentences, not the packaging ones, so no architecture test pinned the old order.",
+        "docs/v3/SMART_REORDER.md line 380 ALREADY described the composed order ('lifted to the minimum order quantity and rounded up to the packaging multiple, in that order'), so the document and the engine disagreed before this change and agree after it. Line 701 still names the test by its old behaviour — see handoffs."
+      ]
+    }
+  ],
+  "could_not_do": [
+    {
+      "what": "Show the withheld reason on the web page, the handset and in the assistant's direction; fix the Reports Centre's reading of the four rates; correct the one stale line in docs/v3/SMART_REORDER.md.",
+      "why": "Those files are not in my brief's ownership list and other agents are editing this tree. Each is specified exactly under handoffs."
+    },
+    {
+      "what": "A fully green `php artisan test` for the whole backend.",
+      "why": "Four of the five failures in my full run belong to other agents' decisions in flight (NarrowedGrantTest and DimensionPermissionTest on the counterparty dimension gating; TaxSettingConsumersTest, whose own message says 'Apply the ReportCatalogue::permitted() handoff'; OpenApiDocumentTest, which I then fixed by regenerating after their route landed). The fifth, Tests\\Feature\\Reporting\\ExportTest::every_report_can_be_produced_in_every_format_it_offers, is an environment flake: /run/dbus is empty in this container, Chromium intermittently 'reports success but writes no PDF' under the 14 concurrent chrome processes other agents are running, and the report it fails on differs every run (sales_over_time, tax_documents, collections_over_time, sales_by_brand) while one run of it passed clean. It is never a subscription or reorder report, and PdfSandboxFallbackTest and PdfSingletonRetryTest pass."
+    }
+  ],
+  "handoffs": [
+    {
+      "file": "backend/app/Domain/Reporting/Definition/EngineRows.php",
+      "lines": "169-184 (the whole $rates block inside subscriptionMovement())",
+      "why": "A defect no finding names, found while checking the neighbours. This block reads each rate as an array of {state, value, reason, reason_ar}; SubscriptionMovement::bridge() publishes rates as a flat map of nullable STRINGS, and always has. So is_array($rates[$id]) is false for every rate, $rate becomes [], and on EVERY covered window the Reports Centre prints all four rates as state 'unavailable' with value null and — because $available is true — no reason at all. The only shipped assertion is V3ReportFamiliesTest::the_recurring_revenue_bridge_reports_an_uncovered_window_rather_than_nought, which exercises the uncovered window, where the same code accidentally gives the right answer. Nothing covers the covered case. The replacement below also carries the new withholding reason.",
+      "replace": "        $rates = is_array($bridge['rates'] ?? null) ? $bridge['rates'] : [];\n\n        foreach (['gross_revenue_retention', 'net_revenue_retention', 'revenue_churn', 'customer_churn'] as $id) {\n            $rate = is_array($rates[$id] ?? null) ? $rates[$id] : [];\n\n            $rows[] = [\n                'id' => $id,\n                'figure' => $id,\n                'state' => (string) ($rate['state'] ?? 'unavailable'),\n                'value' => $rate['value'] ?? null,\n                'currency' => '',\n                'unit' => '%',\n                'reason' => $rate['reason'] ?? ($available ? null : $reasonEn),\n                'reason_ar' => $rate['reason_ar'] ?? $rate['reason'] ?? ($available ? null : $reasonAr),\n            ];\n        }",
+      "with": "        /*\n         * The rates are plain strings or nulls, which is what `SubscriptionMovement::rates()`\n         * publishes and has always published. This block used to read each one as an array of\n         * `{state, value, reason}`, so `is_array()` was false every time and all four printed as\n         * `unavailable` with no reason on every COVERED window — the only case asserted was an\n         * uncovered one, where the same code happens to be right.\n         *\n         * Three ways a rate can be empty, and each says which: the window was not covered at all,\n         * the four rates were withheld because too many renewals could not be matched to a\n         * successor (the owner's decision of 2026-12-19 — `rates_reason` names the counts), or the\n         * rate's own denominator was nought.\n         */\n        $rates = is_array($bridge['rates'] ?? null) ? $bridge['rates'] : [];\n        $withheld = ($bridge['rates_withheld'] ?? false) === true;\n\n        foreach (['gross_revenue_retention', 'net_revenue_retention', 'revenue_churn', 'customer_churn'] as $id) {\n            $value = $rates[$id] ?? null;\n\n            [$why, $whyAr] = match (true) {\n                ! $available => [$reasonEn, $reasonAr],\n                $withheld => [$bridge['rates_reason'] ?? null, $bridge['rates_reason_ar'] ?? null],\n                default => [\n                    'No subscription was billing at the start of the period, so there is no opening book to measure retention against.',\n                    'لم يكن أي اشتراك يُفوتر في بداية المدة، فلا دفتر افتتاح يُقاس عليه الاحتفاظ.',\n                ],\n            };\n\n            $rows[] = [\n                'id' => $id,\n                'figure' => $id,\n                'state' => $value === null ? 'unavailable' : 'ok',\n                'value' => $value,\n                'currency' => '',\n                'unit' => '%',\n                'reason' => $value === null ? $why : null,\n                'reason_ar' => $value === null ? $whyAr : null,\n            ];\n        }",
+      "keeps_green": "V3ReportFamiliesTest::the_recurring_revenue_bridge_reports_an_uncovered_window_rather_than_nought still passes: on an uncovered window every value is null, so every row is state 'unavailable' with the coverage reason, which is what it asserts.",
+      "suggested_test": "Extend that same test with a covered window asserting state 'ok' and the published percentage on all four rows, and a third arm over a book with a material unmatched-renewal residue asserting state 'unavailable' with rates_reason."
+    },
+    {
+      "file": "backend/resources/js/pages/SubscriptionsPage.vue",
+      "lines": "199-202 and 399-407",
+      "why": "The page filters null rates out and hides the whole card when none remain (`v-if=\"rates.length\"`), so a withheld set of rates is a silent omission on the web — the one thing the decision rules out.",
+      "replace_1": "const rates = computed(() => {\n    const given = bridge.value?.rates ?? {};\n    return RATES.map((key) => ({ key, value: given[key] })).filter((rate) => rate.value !== null && rate.value !== undefined);\n});",
+      "with_1": "const rates = computed(() => {\n    const given = bridge.value?.rates ?? {};\n    return RATES.map((key) => ({ key, value: given[key] })).filter((rate) => rate.value !== null && rate.value !== undefined);\n});\n\n/*\n * Withheld is not absent. Where too many renewals could not be matched to a successor the server\n * publishes no rate and a sentence saying so, naming the count — the owner's decision of\n * 2026-12-19 — and dropping the card would leave the reader with nothing where four figures were.\n */\nconst ratesWithheld = computed(() => bridge.value?.rates_withheld === true);\n\nconst ratesReason = computed(() => {\n    if (!bridge.value) return null;\n    return locale.value === 'ar'\n        ? (bridge.value.rates_reason_ar ?? bridge.value.rates_reason)\n        : bridge.value.rates_reason;\n});",
+      "replace_2": "                <UiCard v-if=\"rates.length\" :title=\"t('subscriptions.ratesTitle')\" padded>\n                    <dl class=\"rates\">\n                        <div v-for=\"rate in rates\" :key=\"rate.key\" class=\"rates__pair\">\n                            <dt>{{ t(`subscriptions.rate.${rate.key}`) }}</dt>\n                            <dd dir=\"ltr\">{{ rate.value }}%</dd>\n                        </div>\n                    </dl>\n                    <p class=\"note\">{{ basis(bridge) }}</p>\n                </UiCard>",
+      "with_2": "                <UiCard v-if=\"rates.length || ratesWithheld\" :title=\"t('subscriptions.ratesTitle')\" padded>\n                    <dl v-if=\"rates.length\" class=\"rates\">\n                        <div v-for=\"rate in rates\" :key=\"rate.key\" class=\"rates__pair\">\n                            <dt>{{ t(`subscriptions.rate.${rate.key}`) }}</dt>\n                            <dd dir=\"ltr\">{{ rate.value }}%</dd>\n                        </div>\n                    </dl>\n                    <p v-if=\"ratesWithheld\" class=\"note\">{{ ratesReason }}</p>\n                    <p class=\"note\">{{ basis(bridge) }}</p>\n                </UiCard>",
+      "note": "`locale` is already destructured from useI18n() at line 40 and `basis()` at line 119 is the same language convention. No i18n key is needed: the sentence is server prose in both languages, like `basis`."
+    },
+    {
+      "file": "mobile/lib/models/subscriptions.dart",
+      "lines": "98, 128, 163",
+      "why": "The handset renders all four keys through MoneyText(null), so a withheld rate is already a dash rather than a blank card — but nothing says why it is a dash.",
+      "insert_after_line_98": "    this.ratesWithheld = false,\n    this.ratesReason,\n    this.ratesReasonAr,",
+      "insert_after_line_128": "\n  /// Whether the server withheld all four rates because too many renewals could not be matched\n  /// to a successor — the owner's decision of 2026-12-19. A withheld rate is not a rate of\n  /// nought and not a rate nobody asked for, so the reason travels beside it.\n  final bool ratesWithheld;\n  final String? ratesReason;\n  final String? ratesReasonAr;\n\n  String? ratesReasonText(bool arabic) => arabic ? (ratesReasonAr ?? ratesReason) : ratesReason;",
+      "insert_after_line_163": "    ratesWithheld: map['rates_withheld'] == true,\n    ratesReason: map['rates_reason']?.toString(),\n    ratesReasonAr: map['rates_reason_ar']?.toString(),",
+      "note": "Mirrors the existing basis / basisAr / basisText(bool) convention in the same class. Run `dart format lib test` after."
+    },
+    {
+      "file": "mobile/lib/ui/screens/subscriptions_screen.dart",
+      "lines": "immediately before line 526, the `              ],` that closes the rate rows' Column children",
+      "insert": "                if (movement.ratesReasonText(strings.isArabic) != null)\n                  Padding(\n                    padding: const EdgeInsets.only(top: 8),\n                    child: Text(\n                      movement.ratesReasonText(strings.isArabic)!,\n                      style: theme.textTheme.bodySmall?.copyWith(color: colors.warning),\n                    ),\n                  ),",
+      "note": "`strings`, `theme` and `colors` are all already in scope in that build method, and `colors.warning` is the same colour the non-reconciling row above uses."
+    },
+    {
+      "file": "backend/app/Domain/Ai/Tools/Definitions/SubscriptionTool.php",
+      "why": "The whole bridge already reaches the model through EngineReading::plain(), so rates_withheld and both reasons are in the payload; only the note and the direction are silent about them, and a model reading four nulls with no instruction may describe churn as unchanged.",
+      "change_1": {
+        "lines": "363-367",
+        "replace": "        if ($from === $asked && ($bridge['reconciles'] ?? true) === true) {\n            return null;\n        }\n\n        $narrowed = $from !== $asked;",
+        "with": "        $withheld = ($bridge['rates_withheld'] ?? false) === true;\n\n        if ($from === $asked && ($bridge['reconciles'] ?? true) === true && ! $withheld) {\n            return null;\n        }\n\n        $narrowed = $from !== $asked;",
+        "and_append_to_the_en_string": ".($withheld ? ' '.(string) $bridge['rates_reason'] : '')",
+        "and_append_to_the_ar_string": ".($withheld ? ' '.(string) $bridge['rates_reason_ar'] : '')"
+      },
+      "change_2": {
+        "where": "the `direction` argument's available branch (the string beginning 'State the window the figures were actually measured over')",
+        "append": " If `rates_withheld` is true the four retention rates are withheld rather than measured: give `rates_reason` verbatim, and never read a withheld rate as nought, as a hundred per cent, or as unchanged."
+      }
+    },
+    {
+      "file": "docs/v3/SMART_REORDER.md",
+      "line": 701,
+      "replace": "| Packaging rounds up to the multiple and then up to the minimum | Same file |",
+      "with": "| Packaging answers the smallest whole number of packs that meets the minimum | Same file |",
+      "why": "It names the test by the behaviour the owner's decision of 2026-12-19 reversed, and the test has been renamed to match. Nothing in CI holds this table to the test names, which is why it is a hand-off rather than a failure.",
+      "also_worth_the_chair_s_eye": [
+        "Line 380 of the same document already said 'lifted to the minimum order quantity and rounded up to the packaging multiple, in that order', i.e. the composed order. The document was right and the engine was not; they agree now. No edit needed.",
+        "Line 800 is a historical record of a mutation round and lists 'the minimum applied before the multiple' among mutations that were caught. That is now the shipped behaviour, so the sentence reads oddly. It is a record of what was done at the time, so I propose annotating rather than rewriting it; the chair's call.",
+        "Line 339's defaults table says 'Order multiple | 1', while ReorderPolicy::defaults() leaves it null on purpose and its own docblock explains at length why a multiple of one would be an invention for a product weighed rather than counted. Pre-existing, unrelated to this decision, and not corrected by me."
+      ]
+    },
+    {
+      "file": "backend/tests/Feature/Odoo/SubscriptionSourceTest.php",
+      "why": "Already applied by me (line 222's list of the subscriptions group, which my new metric broke). Recorded here because the file is not in my ownership list, so the chair can move or re-own the edit. It adds 'billing_customers' between 'subscribed_customers' and 'revenue_per_subscribed_customer' with a comment naming the decision.",
+      "status": "applied"
+    }
+  ],
+  "existing_tests_changed": [
+    "tests/Feature/Intelligence/ReorderPolicyTest.php — two tests renamed and two expectations moved (50→60, and five pairs 25/25/30/50/20→30/30/30/60/24 with the remainder column going from three falses to five trues). A decision: the assertions are strictly stronger and each carries the date, the decider and the old answer.",
+    "tests/Feature/Intelligence/SubscriptionHistoryTest.php — a_renewal_whose_successor_is_not_mirrored_is_still_counted_as_churn gained the withholding assertions; nothing it asserted was removed.",
+    "tests/Feature/Intelligence/RecurringRevenueQueryTest.php — a_customer_whose_only_contract_is_paused_is_in_the_denominator gained one assertion; the ARPA expectation of 50.000 deliberately did NOT move, because the ratio was not the decision.",
+    "tests/Feature/Odoo/SubscriptionSourceTest.php — the subscriptions group's exact metric list went from five ids to six."
+  ],
+  "found_that_no_finding_names": [
+    "backend/app/Domain/Reporting/Definition/EngineRows.php:169-184 reads the bridge's four rates as arrays when the bridge publishes strings, so the Reports Centre prints all four as 'unavailable' with NO reason on every covered window. The one shipped assertion covers the uncovered window, where the bug is invisible. Exact fix under handoffs.",
+    "backend/app/Domain/Business/Subscriptions/SubscriptionMovement.php had a duplicate array key — 'currency_decimals' => CurrencyPrecision::for($currency) twice in a row, lines 374-375 at 9b650c3, introduced by that commit — in series()'s refusal block. Harmless at runtime and dead on arrival; removed, since I own the file.",
+    "docs/v3/SMART_REORDER.md line 380 already prescribed the composed packaging order the owner has now chosen, so the live document and the engine had been contradicting each other. The decision closed the gap rather than opening one.",
+    "Tests\\Feature\\Reporting\\ExportTest is flaky in this container and not on CI: /run/dbus is empty, so Chromium logs a bus failure on every render and intermittently writes no PDF under concurrent load. Four runs failed on four different reports and one run passed clean. Nothing to do with these decisions, but worth the chair knowing before reading a red suite."
+  ],
+  "caveats_for_the_chair": [
+    "docs/openapi.json is modified in my working tree, but the ONLY diff in it is another agent's new PUT /api/v1/companies/selection route, which my premier:openapi run picked up from the shared tree. My changes add no route. Re-run all three generators (premier:openapi, premier:metrics-doc, premier:ai-corpus) plus premier:metrics-fixture immediately before committing, once every agent's edits have landed.",
+    "tools/screens/fixtures/analytics-metrics.json is a fourth CI-checked generated artefact (Tests\\Architecture\\ScreenFixtureDriftTest holds it byte-equal to the registry) and is not named in COMMON.md's list of three. Adding or relabelling any metric moves it."
+  ],
+  "commands": [
+    {"command": "psql -U premier -h 127.0.0.1 -d postgres  (premier_v16 already existed) ; DB_DATABASE=premier_v16 php artisan migrate --force", "result": "migrated"},
+    {"command": "DB_DATABASE=premier_v16 php artisan test tests/Feature/Intelligence/ReorderPolicyTest.php", "result": "20 passed (140 assertions)"},
+    {"command": "DB_DATABASE=premier_v16 php artisan test tests/Unit/Intelligence/ReorderCalculatorTest.php tests/Feature/Intelligence/ReorderEngineTest.php tests/Feature/Intelligence/ReorderApiTest.php tests/Feature/Intelligence/ReorderDecisionTest.php", "result": "81 passed (510 assertions)"},
+    {"command": "DB_DATABASE=premier_v16 php artisan test tests/Feature/Intelligence/SubscriptionHistoryTest.php", "result": "37 passed (268 assertions)"},
+    {"command": "DB_DATABASE=premier_v16 php artisan test tests/Feature/Intelligence/SubscriptionInsightTest.php", "result": "33 passed (175 assertions)"},
+    {"command": "DB_DATABASE=premier_v16 php artisan test tests/Feature/Intelligence/RecurringRevenueQueryTest.php", "result": "21 passed (92 assertions)"},
+    {"command": "DB_DATABASE=premier_v16 php artisan test tests/Feature/Odoo/SubscriptionSourceTest.php", "result": "31 passed (170 assertions)"},
+    {"command": "DB_DATABASE=premier_v16 php artisan test tests/Feature/Intelligence tests/Unit/Intelligence tests/Feature/Reporting tests/Feature/Ai tests/Architecture", "result": "2246 passed, 1 failed (22481 assertions) — the one failure is the ExportTest Chromium flake described above"},
+    {"command": "DB_DATABASE=premier_v16 php artisan test  (whole backend)", "result": "4174 passed, 5 failed, 2 skipped (45602 assertions). Of the five: OpenApiDocumentTest (fixed afterwards by regenerating once another agent's route carried a description) and SubscriptionSourceTest (mine, fixed); NarrowedGrantTest and DimensionPermissionTest (another agent's counterparty-dimension decision, in flight); TaxSettingConsumersTest (another agent's ReportCatalogue::permitted() hand-off, named in its own failure message)"},
+    {"command": "vendor/bin/pint on all nine changed PHP files", "result": "passed"},
+    {"command": "php artisan premier:metrics-doc / premier:openapi / premier:ai-corpus / premier:metrics-fixture", "result": "all regenerated; corpus byte-identical"},
+    {"command": "npm test / flutter test", "result": "not run — no JS or Dart file was touched"}
+  ],
+  "files_changed": [
+    "backend/app/Domain/Business/Subscriptions/SubscriptionMovement.php",
+    "backend/app/Domain/Intelligence/Insights/Detectors/ChurnRising.php",
+    "backend/app/Domain/Intelligence/Insights/Detectors/RecurringRevenueShift.php",
+    "backend/app/Domain/Intelligence/MetricRegistry.php",
+    "backend/app/Domain/Intelligence/Reorder/ReorderPolicy.php",
+    "backend/tests/Feature/Intelligence/ReorderPolicyTest.php",
+    "backend/tests/Feature/Intelligence/SubscriptionHistoryTest.php",
+    "backend/tests/Feature/Intelligence/SubscriptionInsightTest.php",
+    "backend/tests/Feature/Intelligence/RecurringRevenueQueryTest.php",
+    "backend/tests/Feature/Odoo/SubscriptionSourceTest.php",
+    "docs/v2/METRIC_REGISTRY.md",
+    "docs/openapi.json",
+    "tools/screens/fixtures/analytics-metrics.json"
+  ]
+}

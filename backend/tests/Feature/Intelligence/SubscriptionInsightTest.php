@@ -476,6 +476,57 @@ final class SubscriptionInsightTest extends TestCase
     }
 
     /**
+     * The same month with the link missing: refused by name, never answered with silence.
+     *
+     * **The owner's decision of 2026-12-19**, on the board's recommendation. The case above is a
+     * month of renewals Odoo recorded the parent link for; this is the same month on a mirror that
+     * could not match any of them — an Odoo without the field, or five successors outside the
+     * companies in scope. There the five amounts are still booked as churn, so the bridge withholds
+     * its four retention rates once that residue reaches a tenth of what closed, and this detector
+     * has no rate left to compare.
+     *
+     * What it must not do is return `[]`. An empty answer renders on the home screen as "churn did
+     * not rise", which is the reading this class refuses outright for a window the record does not
+     * reach, and it would be a worse reading here: the residue means churn might have risen to
+     * anything at all. So the check reports that it could not run, carrying the bridge's own
+     * sentence and its count. Before the decision this fixture published revenue churn 100.00
+     * against an earlier window of 0.00 and led the home screen at URGENT with a hundred-point
+     * rise.
+     */
+    #[Test]
+    public function a_month_of_renewals_the_mirror_could_not_match_refuses_the_card_and_says_why(): void
+    {
+        $orders = $this->openingBook(5, '100');
+        $this->observe();
+        $this->ageObservations(60);
+
+        $this->observe();
+        $this->ageObservations(30);
+
+        // Renewed in Odoo's own sense and nowhere matched: no successor order exists at all, so
+        // every one of the five is `renewed_unlinked` and the whole of what closed is residue.
+        DB::table('sales_orders')
+            ->whereIn('id', array_map(static fn (SalesOrder $order): int => $order->id, $orders))
+            ->update(['subscription_state' => SubscriptionState::RENEWED]);
+
+        $this->observe();
+
+        $answer = app(ChurnRising::class)->detect($this->contextOver($this->range(-29, 0)), $this->user);
+
+        self::assertInstanceOf(
+            Unavailable::class,
+            $answer,
+            'a withheld rate is not a rate of nought, and an empty list reads as one',
+        );
+        self::assertSame(Unavailable::METRIC_UNAVAILABLE, $answer->reason);
+        self::assertStringContainsString('Churn cannot be measured over this period', $answer->said['en']);
+        self::assertStringContainsString('5 of the 5 contracts', $answer->said['en']);
+        self::assertStringContainsString('could not be matched to a successor', $answer->said['en']);
+        self::assertNotSame('', $answer->said['ar']);
+        self::assertStringContainsString('لا يمكن قياس الانتهاء', $answer->said['ar']);
+    }
+
+    /**
      * A rise in a rate is stated in points, and a rate is stated in per cent.
      *
      * The title went through `Figures::percent()`, which appends a sign the phrase then repeats

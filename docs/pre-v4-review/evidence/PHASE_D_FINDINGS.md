@@ -202,6 +202,41 @@ these are the ones left standing, so that they are on a list rather than in a ha
   owner's books both are usually KWD, which is why nothing showed. Fixing it properly means
   changing what that repository returns and every caller of it, so it was left and the
   precision passed was made to match the currency actually printed. **Worth filing.**
+- **The mirror holds no link between a company and its `res.partner`.** `companies` has no
+  `partner_odoo_id` and `res.company.partner_id` is absent from `ModelRegistry`. That absence is
+  exactly why the intercompany elimination has to be a heuristic over the shape of the entries:
+  the one fact that would settle whether a receipt came from a sister company is which partner it
+  came from. Mirror that single field and `IntercompanyTransfers` could demand partner
+  corroboration and stop being a heuristic. One sync field, large payoff. **Worth filing.**
+- **`Payment::scopeExternal()` reads Odoo's `is_internal_transfer`, which marks a transfer between
+  one company's own journals, not between two companies.** So the payment-register `collections`
+  metric carries the same double-count in a combined reading, by the same mechanism, on a
+  different table. Not corrected with the ledger figure: that path belongs to the BI engine, and
+  the registry's own description already tells the reader it answers a different question from a
+  different source. **Worth filing.**
+- **`RecordSource::receivablesAgeing()` is not scope-aware**, so over several companies the
+  drilldown list now includes a control-account line the headline receivable eliminates, and the
+  two can differ by that amount. The methodology says so, which is the honest minimum; making the
+  list itself eliminate needs a `MetricContext` the record source does not have.
+- **The three tax RECORD registers still publish counterparty names to a tax-only reader.**
+  `tax_documents` and `tax_reconciliation` carry an ungated `counterparty` column and
+  `untaxed_sales` an ungated `customer`. Gating the *grouping* was the owner's decision of
+  2026-12-19 and is done; gating the registers would be consistent only alongside
+  `GET /api/v1/invoices`, `/orders`, `/payments` and `/deliveries`, all of which publish a
+  counterparty name behind `finance.view` alone. A document register naming its own counterparty
+  is the platform's shipped position, so this is a larger decision and deliberately not taken
+  here. The exact edit is in `evidence/reports/access-done.json`. **Worth filing.**
+- **A seventh tax setting is validated and read by nothing**: `note`. It is exempt in
+  `TaxSettingFieldsAreReadTest` with the reason — it is the owner's own sentence shown back
+  verbatim, so being displayed is what it does — but the next person to run that grep will see
+  seven, not six.
+- **`AuthController.analytics` throws from a getter** when no server is configured, so a new call
+  site that touches it during `build()` takes the screen down. Nothing documents that; it was
+  found by taking all four tab screens down once.
+- **`DashboardPage.vue:98` maps the payload key `cash` to the dictionary key `cash_position`** —
+  an indirection for exactly one tile. A coverage test that intersects payload keys with the
+  catalogue cannot see it, because an unknown key is also what a permission-filtered figure looks
+  like. The handset now carries the same alias, each citing the other.
 - `tools/bench/api.php` does not check that its own database is migrated. It reported two
   endpoints as `FAILED HTTP 500` when the only fault was that `premier_bench` was a schema
   behind; a harness that says "the endpoint is broken" will be believed. See

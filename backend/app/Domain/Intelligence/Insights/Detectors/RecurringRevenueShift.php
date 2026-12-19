@@ -295,13 +295,15 @@ final class RecurringRevenueShift implements Detector
                     .'Where the link is not recorded — a database whose Odoo does not carry the '
                     .'field, or a successor outside the companies being measured — the whole '
                     .'amount still leaves as churn and arrives as new; `counts.renewed_unlinked` '
-                    .'is how many.',
+                    .'is how many, and where that residue reaches a tenth of the contracts that '
+                    .'closed the four retention rates are withheld rather than published.',
                 'ar' => 'والعقد الذي جدّده أودو إلى عقد لاحق لا يغادر الدفتر انتهاءً حيث يسجّل '
                     .'أودو الرابط بينهما: فيُقرأ الزوج عقداً واحداً مستمراً ولا يُعرض إلا الفرق '
                     .'بينهما توسّعاً أو انكماشاً. و`counts.renewed` هو عدد ما قُرئ هكذا. وحيث لا '
                     .'يكون الرابط مسجّلاً — قاعدة لا يحمل أودو فيها الحقل، أو خلف خارج الشركات '
                     .'المقيسة — يغادر المبلغ كاملاً انتهاءً ويصل جديداً، و'
-                    .'`counts.renewed_unlinked` هو عددها.',
+                    .'`counts.renewed_unlinked` هو عددها، وحيث يبلغ هذا الباقي عُشر العقود التي '
+                    .'أُقفلت تُحجَب معدّلات الاحتفاظ الأربعة بدل نشرها.',
             ],
             [
                 'en' => 'Contractual recurring revenue, which is not recognised revenue, invoices '
@@ -309,6 +311,23 @@ final class RecurringRevenueShift implements Detector
                 'ar' => 'إيراد متكرر تعاقدي، وليس إيراداً معترَفاً به ولا فواتير ولا نقداً محصَّلاً.',
             ],
         ];
+
+        /*
+         * The two retention rates on this card are null because the bridge withheld all four —
+         * the owner's decision of 2026-12-19, applied where more than a tenth of the contracts
+         * that closed are renewals with no matchable successor. The card itself stands: its
+         * subject is the opening and closing book and the four amounts that reconcile them, none
+         * of which the residue touches. What the reader must not do is read two empty rates as
+         * two measured noughts, so the bridge's own sentence is carried through verbatim.
+         */
+        if (($bridge['rates_withheld'] ?? false) === true) {
+            $limitations[] = [
+                'en' => 'The retention rates beside this card are withheld, not nought. '
+                    .(string) $bridge['rates_reason'],
+                'ar' => 'ومعدّلات الاحتفاظ المجاورة لهذه البطاقة محجوبة لا صفر. '
+                    .(string) $bridge['rates_reason_ar'],
+            ];
+        }
 
         if (($coverage['state'] ?? null) === 'partial') {
             $limitations[] = [

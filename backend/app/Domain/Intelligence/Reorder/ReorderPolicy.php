@@ -254,27 +254,35 @@ final class ReorderPolicy implements JsonSerializable
     }
 
     /**
-     * Round an order up to the packaging, then up to the minimum.
+     * The smallest whole number of packs that is at least the shortfall and at least the minimum.
      *
      * Up and never down: rounding down would recommend less than the shortfall and leave the
      * product short by the remainder.
      *
-     * **The minimum wins where the two disagree**, and that is what this order of operations
-     * means. Where the owner has configured both a minimum and a multiple and the minimum is not
-     * itself a multiple of it — a multiple of 10 with a minimum of 25 — the answer is the minimum,
-     * 25, which is not a whole number of packs. A supplier shipping in tens cannot ship 25, so the
-     * figure is one the packaging cannot express; it is the owner's own pair of settings, the
-     * output is advisory (V3 §34: the engine never raises a purchase order), and
-     * `ReorderPolicyTest` asserts this answer deliberately. Reversing it — the minimum first and
-     * then the ceiling, giving 30 — is a decision for the owner and not a repair, so it is left
-     * as it stands until they make it.
+     * **The packaging and the minimum are composed, not applied in sequence** — the owner's
+     * decision of 2026-12-19, on the board's recommendation, settling
+     * `INV-suggested-quantity-is-not-a-multiple-of-the-packaging`. The minimum is raised to the
+     * packaging like any other quantity, so a multiple of 10 with a minimum of 25 answers 30:
+     * `ceil(25 / 10) × 10`. Taking the two in sequence — the ceiling first and the minimum
+     * afterwards — answered 25, a quantity a supplier shipping in tens cannot ship, and
+     * `ReorderPolicyTest` asserted that answer deliberately for as long as it was the owner's
+     * open question. It is now settled the other way, and both tests moved with it.
      *
-     * What this docblock used to say was that "applying the minimum first would let the multiple
-     * round it back below the minimum". That cannot happen: the rounding is a CEILING, which never
-     * reduces a quantity, so the stated hazard does not exist and the order of operations here is
-     * what produces the remainder rather than what prevents one. The reasoning is corrected rather
-     * than left standing, because a comment defending a behaviour with an impossibility is worse
-     * than no comment at all.
+     * Nothing else about the figure changes. It is still advisory (V3 §34: the engine never
+     * raises a purchase order), it is still never below the minimum, and a product with no
+     * multiple configured is still rounded to nothing at all — see `$orderMultiple`, where a
+     * multiple of one would be an invention about a product weighed rather than counted.
+     *
+     * Taking the maximum first and the ceiling after is the same answer as taking the ceiling of
+     * each and the maximum after, because a ceiling is monotonic; the first is written because it
+     * is the sentence the decision is phrased in.
+     *
+     * What this docblock used to say, before the decision, was that "applying the minimum first
+     * would let the multiple round it back below the minimum". That cannot happen: the rounding
+     * is a CEILING, which never reduces a quantity, so the stated hazard never existed and it was
+     * the old order of operations that produced the remainder rather than prevented one. That
+     * correction was made before this decision was taken and is what left the decision with
+     * nothing on the other side of it.
      */
     public function packaged(BigDecimal $quantity): BigDecimal
     {
@@ -282,12 +290,12 @@ final class ReorderPolicy implements JsonSerializable
             return BigDecimal::zero();
         }
 
-        $rounded = $this->orderMultiple !== null && $this->orderMultiple->isPositive()
-            ? $quantity->dividedBy($this->orderMultiple, 0, RoundingMode::Ceiling)
-                ->multipliedBy($this->orderMultiple)
-            : $quantity;
+        $wanted = $quantity->isLessThan($this->minimumOrderQty) ? $this->minimumOrderQty : $quantity;
 
-        return $rounded->isLessThan($this->minimumOrderQty) ? $this->minimumOrderQty : $rounded;
+        return $this->orderMultiple !== null && $this->orderMultiple->isPositive()
+            ? $wanted->dividedBy($this->orderMultiple, 0, RoundingMode::Ceiling)
+                ->multipliedBy($this->orderMultiple)
+            : $wanted;
     }
 
     /**

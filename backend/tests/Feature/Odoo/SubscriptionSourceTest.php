@@ -224,6 +224,13 @@ final class SubscriptionSourceTest extends TestCase
             'annual_recurring_revenue',
             'active_subscriptions',
             'subscribed_customers',
+            // `billing_customers` joined the group on 2026-12-19, by the owner's decision on the
+            // board's recommendation for `arpa-numerator-and-denominator-span-different-populations`:
+            // the customers a subscription is actually billing, published beside the wider live
+            // count that `revenue_per_subscribed_customer` divides by, so the paused-only share is
+            // a visible difference between two figures rather than a sentence in a description.
+            // This list asserted five before it and asserts six now.
+            'billing_customers',
             'revenue_per_subscribed_customer',
         ], $subscriptionFigures);
     }

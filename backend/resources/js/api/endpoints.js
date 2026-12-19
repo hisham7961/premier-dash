@@ -28,6 +28,17 @@ export const auth = {
 
 export const analytics = {
     companies: () => api.get('/companies'),
+    /*
+     * Choosing which company the reader is looking at — the one request that stores a
+     * selection, and the owner's decision of 2026-12-19.
+     *
+     * Every scoped read carries `companies` once the reader has a selection (see
+     * `stores/filters.js`), and the server used to read the presence of that parameter as a
+     * choice and write it down. So a second tab, a deep link or a background poll moved the
+     * reader's other surfaces mid-session. Reads are now only answered; this is what chooses.
+     * An empty list is "every company I may see" and clears the stored choice.
+     */
+    chooseCompanies: (companies) => api.put('/companies/selection', { companies }),
     dashboard: (params, signal) => api.get('/dashboard', { params, signal }),
     sales: (params, signal) => api.get('/sales', { params, signal }),
     finance: (params, signal) => api.get('/finance', { params, signal }),

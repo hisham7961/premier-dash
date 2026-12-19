@@ -10,10 +10,6 @@
                 "registered_from": "2024-01-01",
                 "registered_until": null,
                 "registration_number": "300123456789003",
-                "presentation": "excluding",
-                "prices_include_tax": null,
-                "show_tax_columns": true,
-                "reporting_currency": null,
                 "enabled_categories": [
                     "standard",
                     "reduced",
@@ -88,10 +84,6 @@
                 "registered_from": null,
                 "registered_until": null,
                 "registration_number": null,
-                "presentation": "excluding",
-                "prices_include_tax": null,
-                "show_tax_columns": false,
-                "reporting_currency": null,
                 "enabled_categories": [
                     "standard",
                     "reduced",
@@ -141,12 +133,6 @@
             "registered",
             "not_registered",
             "unknown"
-        ],
-        "presentations": [
-            "excluding",
-            "including",
-            "tax_only",
-            "breakdown"
         ],
         "categories": [
             {
@@ -205,7 +191,7 @@
                 "label_ar": "غير مصنّف"
             }
         ],
-        "note": "These settings decide presentation and grouping. They never change a recorded amount: where a setting and Odoo disagree, both are kept and the disagreement is reported.",
-        "note_ar": "تحدِّد هذه الإعدادات طريقة العرض والتجميع، ولا تغيّر أي مبلغ مسجَّل. وعند اختلاف الإعداد عمّا في أودو، يُحتفظ بالاثنين ويُبلَّغ عن الاختلاف."
+        "note": "These settings record a registration and decide grouping. They never change a recorded amount: where a setting and Odoo disagree, both are kept and the disagreement is reported.",
+        "note_ar": "تسجِّل هذه الإعدادات التسجيل الضريبي وتحدِّد التجميع، ولا تغيّر أي مبلغ مسجَّل. وعند اختلاف الإعداد عمّا في أودو، يُحتفظ بالاثنين ويُبلَّغ عن الاختلاف."
     }
 }

@@ -32,6 +32,12 @@ use Illuminate\Database\Eloquent\Builder;
  * Every figure here is guarded twice: once for permission, and once for whether the table it
  * reads has ever been synchronised at all. The second guard exists because a sum over an
  * empty mirror is 0.000, and 0.000 is a claim about the business. See neverSynced().
+ *
+ * Where several of the owner's companies are read at once, a cash transfer between two of them
+ * is eliminated from the figures that would otherwise count it twice — `collections`,
+ * `receivablesAsOf`, `payablesAsOf` and the ageing buckets — and deliberately not from
+ * `cashPosition`, which is right without it. `IntercompanyTransfers` holds the rule and the
+ * reasoning; a single company's own reading is untouched by construction.
  */
 class FinanceMetrics
 {
@@ -52,7 +58,10 @@ class FinanceMetrics
      */
     private array $mirrored = [];
 
-    public function __construct(private readonly MoneyAggregator $aggregator) {}
+    public function __construct(
+        private readonly MoneyAggregator $aggregator,
+        private readonly IntercompanyTransfers $intercompany,
+    ) {}
 
     /**
      * Net invoiced sales: customer invoices less credit notes, excluding tax.
@@ -348,6 +357,23 @@ class FinanceMetrics
      * — inbound, settled, not an internal transfer, and from a customer — which is what
      * `MetricRegistry`'s `collections` already tells the reader the dashboard answers from the
      * ledger. `CollectionsDefinitionTest` pins the agreement.
+     *
+     * ## Intercompany, eliminated from a combined reading since 2026-12-19
+     *
+     * `fromCustomer()` judges one move at a time, and a transfer between two of the owner's own
+     * companies is two moves. Where the receiving company types its intercompany control account
+     * as a receivable — the sister company carried as a debtor — that company's bank leg really
+     * does settle a receivable, so this figure published the owner's own money as cash collected
+     * from a customer: 1,000.000 for a combined scope where the truth was nothing. It was
+     * measured, pinned and disclosed rather than fixed, because eliminating it is a statement
+     * about what a combined reading IS. The owner took that decision and chose scope-aware
+     * elimination, so `IntercompanyTransfers` now finds the mirrored pair and both legs leave
+     * this figure.
+     *
+     * Scope-aware, and the two halves matter equally. The detection is defined over the
+     * companies in scope, so one company's own reading still counts the receipt — on its own
+     * books it is real, and a suppression that emptied it too would be the worse answer.
+     * `FinancialAccuracyTest` holds both halves.
      */
     public function collections(MetricContext $context): Metric
     {
@@ -360,7 +386,10 @@ class FinanceMetrics
         }
 
         return $this->aggregator->sum(
-            $this->ledgerQuery($context)->liquidity()->fromCustomer()->where('debit', '>', 0),
+            $this->withoutIntercompanyLegs(
+                $this->ledgerQuery($context)->liquidity()->fromCustomer()->where('debit', '>', 0),
+                $context,
+            ),
             'debit',
             'company_currency_code',
             'date',
@@ -385,6 +414,11 @@ class FinanceMetrics
      *
      * Residual makes a settled line contribute zero whatever the rate, so the pair cancels
      * before conversion rather than after it.
+     *
+     * Over a combined scope the control-account side of a detected intercompany transfer is
+     * eliminated with it — see `withoutIntercompanyCounterparts()`. That is what takes the
+     * 1,000 the group owed itself out of the receivable book, and the matching 1,000 out of
+     * payables, instead of grossing working capital up by 2,000.
      */
     public function receivablesAsOf(MetricContext $context, ?CarbonImmutable $asOf = null): Metric
     {
@@ -462,6 +496,15 @@ class FinanceMetrics
      * but it is the basis their own published formula states, and changing what a receivable means
      * is the owner's decision rather than a defect to be corrected here. Only this figure
      * contradicted its own specification.
+     *
+     * ## And no intercompany elimination, on purpose
+     *
+     * The figures around it eliminate a transfer between two of the owner's own companies. This
+     * one does not, because it is the one figure the transfer does not disturb: the money really
+     * did leave one bank and arrive in another, the combined position nets the two legs itself,
+     * and each company's own balance is a fact about a real account. Taking a leg out here would
+     * put the cash figure at odds with the bank statement it is read against.
+     * `FinancialAccuracyTest` holds that, for a transfer inside one company and between two.
      */
     public function cashPosition(MetricContext $context, ?CarbonImmutable $asOf = null): Metric
     {
@@ -666,7 +709,56 @@ class FinanceMetrics
             $context->companyIds,
         );
 
-        return $query;
+        return $this->withoutIntercompanyCounterparts($query, $context, $asOf);
+    }
+
+    /**
+     * A FLOW figure with the liquidity legs of a detected intercompany transfer taken out.
+     *
+     * Only `collections` needs it. The other flows read income, cost and expense accounts, which
+     * a transfer between the owner's own bank accounts never touches.
+     *
+     * @param  Builder<AccountingEntryLine>  $query
+     * @return Builder<AccountingEntryLine>
+     */
+    private function withoutIntercompanyLegs(Builder $query, MetricContext $context): Builder
+    {
+        $legs = $this->intercompany->liquidityLegs($context, $context->range->start, $context->range->end);
+
+        return $legs === []
+            ? $query
+            : $query->whereIntegerNotInRaw('accounting_entry_lines.id', $legs);
+    }
+
+    /**
+     * A BALANCE figure with the control-account lines of a detected intercompany transfer taken
+     * out: receivables, payables and every ageing bucket, from one place so the ageing total
+     * cannot disagree with the headline receivable.
+     *
+     * The window runs from the beginning of the ledger to the as-of date, not over the reading's
+     * period: a transfer posted last March still sits in today's receivable balance, and a
+     * balance that eliminated only this month's transfers would be a third answer belonging to
+     * neither basis.
+     *
+     * `cashPosition()` is deliberately NOT given this treatment, and the figures are right
+     * because of it rather than in spite of it: the money genuinely is in the receiving
+     * company's bank, the combined position nets the two legs to zero on its own, and each
+     * company's own balance is a fact about a real bank account. Eliminating there would make
+     * the cash figure disagree with the bank.
+     *
+     * @param  Builder<AccountingEntryLine>  $query
+     * @return Builder<AccountingEntryLine>
+     */
+    private function withoutIntercompanyCounterparts(
+        Builder $query,
+        MetricContext $context,
+        CarbonImmutable $asOf,
+    ): Builder {
+        $lines = $this->intercompany->counterpartLines($context, null, $asOf);
+
+        return $lines === []
+            ? $query
+            : $query->whereIntegerNotInRaw('accounting_entry_lines.id', $lines);
     }
 
     /** A date literal for use inside a raw expression. Never from user input. */

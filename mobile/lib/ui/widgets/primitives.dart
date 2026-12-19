@@ -12,6 +12,7 @@ import '../../l10n/strings.dart';
 import '../../models/metric.dart';
 import '../../theme/app_theme.dart';
 import 'figure_text.dart';
+import 'metric_hint.dart';
 
 /// Which way a name coming out of Odoo should be laid out, read from the name itself.
 ///
@@ -384,6 +385,7 @@ class SectionCard extends StatelessWidget {
     this.title,
     this.subtitle,
     this.trailing,
+    this.metrics = const [],
     this.padding = const EdgeInsets.all(16),
   });
 
@@ -391,6 +393,17 @@ class SectionCard extends StatelessWidget {
   final String? title;
   final String? subtitle;
   final Widget? trailing;
+
+  /// The dictionary keys of the figures in this card, in the order they are shown.
+  ///
+  /// Naming them puts a ⓘ in the heading that opens each one's entry from the server's own
+  /// catalogue — the web's `MetricNotes`, which sits under every finance section there. It is
+  /// for a card whose figures are rows or a chart rather than tiles; a card of [MetricTile]s
+  /// names the key on each tile instead, so the marker sits beside the figure it explains.
+  /// Keys the reader may not see carry no entry and are dropped; with none left there is no
+  /// marker. See `metric_hint.dart`.
+  final List<String> metrics;
+
   final EdgeInsets padding;
 
   @override
@@ -422,6 +435,7 @@ class SectionCard extends StatelessWidget {
                       ],
                     ),
                   ),
+                  if (metrics.isNotEmpty) MetricHintGroup(metrics: metrics),
                   ?trailing,
                 ],
               ),

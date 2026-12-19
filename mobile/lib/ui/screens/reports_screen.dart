@@ -969,6 +969,16 @@ class _ReportsScreenState extends State<ReportsScreen> {
                       answer.how(arabic)!,
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted),
                     ),
+                  // A column this reader's role does not open, named rather than silently
+                  // absent — the same sentence the web prints beside the methodology. Empty
+                  // for anyone holding the permission, so the owner sees nothing new.
+                  for (final said in answer.withheldSaid(strings, arabic)) ...[
+                    const SizedBox(height: 6),
+                    Text(
+                      said,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted),
+                    ),
+                  ],
                   // Which of the figures in this table the tax switch cannot move. The
                   // exported file has disclosed this since it shipped and the screen that
                   // renders the switch did not, so a gross revenue column sat beside a net

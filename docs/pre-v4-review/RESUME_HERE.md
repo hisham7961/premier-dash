@@ -65,8 +65,8 @@ green too; everything after `d1e054e` on `claude/affectionate-cray-1vk336` is do
 |---|---|---|---|---|---|---|
 | P0 | 11 | 11 | — | — | — | **0** |
 | P1 | 52 | 48 | 4 | — | — | **0** |
-| P2 | 94 | 82 | 9 | 2 | 1 | **0** |
-| P3 | 100 | 85 | 14 | 1 | — | **0** |
+| P2 | 94 | 85 | 8 | — | 1 | **0** |
+| P3 | 100 | 88 | 12 | — | — | **0** |
 
 Nothing is open. Every actionable finding is corrected, partly corrected with the outstanding
 half named, blocked on a decision that is the owner's, or — in one case — refuted in Phase D
@@ -87,9 +87,10 @@ another session.
 What a session picking this up should do, and in this order:
 
 1. Read `FINAL_REPORT_AR.md` §10 and §11. Everything outstanding is there, with its reason.
-2. If the owner has decided any of the five product questions, implement that decision — they
-   are listed in §3 and each has a test pinning the current behaviour so the decision shows up
-   as a diff.
+2. **The owner took all eight decisions on 2026-12-19 and they are implemented.**
+   `DECISIONS.md` records what was asked, what was chosen and what the old answer was; each
+   finding's note in `evidence/remediation-status.json` carries the implementation. Nothing is
+   blocked on the owner any more — no finding is in the `blocked` state at all.
 3. Condition 1 is **closed**: `record-rows-carry-no-currency-precision-so-both-clients-hard-code-three-decimals`
    is corrected on both sides. The server publishes the precision beside every currency code it
    serves and three tests hold it there — `tests/Architecture/RecordPrecisionTest`,
