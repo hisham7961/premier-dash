@@ -444,9 +444,9 @@ Recomputed as `discount_amount` ÷ `gross_sales` × 100.
 
 | Metric | Arabic | Type | Combines | Measured on | Tax | Permission |
 | --- | --- | --- | --- | --- | --- | --- |
-| `recurring_revenue` — Monthly recurring revenue | الإيراد الشهري المتكرر | money | `semi_additive` | as_of_last_sync | `net` | `sales.view` |
-| `annual_recurring_revenue` — Annual recurring revenue | الإيراد السنوي المتكرر | money | `semi_additive` | as_of_last_sync | `net` | `sales.view` |
-| `active_subscriptions` — Live subscriptions | الاشتراكات القائمة | count | `semi_additive` | as_of_last_sync | `none` | `sales.view` |
+| `recurring_revenue` — Monthly recurring revenue | الإيراد الشهري المتكرر | money | `semi_additive` | as_of_last_sync | `net` | `sales.view_subscriptions` |
+| `annual_recurring_revenue` — Annual recurring revenue | الإيراد السنوي المتكرر | money | `semi_additive` | as_of_last_sync | `net` | `sales.view_subscriptions` |
+| `active_subscriptions` — Live subscriptions | الاشتراكات القائمة | count | `semi_additive` | as_of_last_sync | `none` | `sales.view_subscriptions` |
 | `subscribed_customers` — Customers on a subscription | العملاء المشتركون | count | `non_additive` | as_of_last_sync | `none` | `sales.view_customers` |
 | `revenue_per_subscribed_customer` — Monthly revenue per subscribed customer | الإيراد الشهري لكل عميل مشترك | money | `ratio` | as_of_last_sync | `net` | `sales.view_customers` |
 
@@ -468,13 +468,13 @@ Recomputed as `recurring_revenue` ÷ `subscribed_customers`.
 | --- | --- | --- | --- | --- | --- | --- |
 | `sales_tax` — Recorded sales tax (orders) | ضريبة المبيعات المسجَّلة (حسب أوامر البيع) | money | `additive` | order_date | `tax` | `sales.view` |
 | `invoice_tax` — Recorded invoice tax | ضريبة الفواتير المسجَّلة | money | `additive` | invoice_date | `tax` | `finance.view` |
-| `tax_collected` — Tax collected | الضريبة المحصَّلة | money | `additive` | invoice_date | `tax` | `finance.view` |
-| `tax_paid` — Tax paid on purchases | الضريبة المدفوعة على المشتريات | money | `additive` | invoice_date | `tax` | `finance.view` |
-| `tax_net` — Net tax position | صافي المركز الضريبي | money | `additive` | invoice_date | `tax` | `finance.view` |
-| `taxable_base` — Taxable base | الوعاء الخاضع للضريبة | money | `additive` | invoice_date | `net` | `finance.view` |
-| `taxable_base_collected` — Base of tax collected | وعاء الضريبة المحصَّلة | money | `additive` | invoice_date | `net` | `finance.view` |
-| `taxable_base_paid` — Base of tax paid | وعاء الضريبة المدفوعة | money | `additive` | invoice_date | `net` | `finance.view` |
-| `tax_line_count` — Tax lines | عدد السطور الضريبية | count | `additive` | invoice_date | `none` | `finance.view` |
+| `tax_collected` — Tax collected | الضريبة المحصَّلة | money | `additive` | invoice_date | `tax` | `finance.view_tax` |
+| `tax_paid` — Tax paid on purchases | الضريبة المدفوعة على المشتريات | money | `additive` | invoice_date | `tax` | `finance.view_tax` |
+| `tax_net` — Net tax position | صافي المركز الضريبي | money | `additive` | invoice_date | `tax` | `finance.view_tax` |
+| `taxable_base` — Taxable base | الوعاء الخاضع للضريبة | money | `additive` | invoice_date | `net` | `finance.view_tax` |
+| `taxable_base_collected` — Base of tax collected | وعاء الضريبة المحصَّلة | money | `additive` | invoice_date | `net` | `finance.view_tax` |
+| `taxable_base_paid` — Base of tax paid | وعاء الضريبة المدفوعة | money | `additive` | invoice_date | `net` | `finance.view_tax` |
+| `tax_line_count` — Tax lines | عدد السطور الضريبية | count | `additive` | invoice_date | `none` | `finance.view_tax` |
 
 **`sales_tax`** · The tax amount Odoo recorded on confirmed order lines. Read from the transaction; never derived by applying a rate.
 

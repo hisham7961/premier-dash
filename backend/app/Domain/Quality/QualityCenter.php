@@ -162,7 +162,15 @@ final class QualityCenter
             'warnings' => $grouped[Finding::WARNING],
             'unknowns' => $grouped[Finding::UNKNOWN],
             'healthy' => $grouped[Finding::HEALTHY],
-            'methodology' => $this->howThisWasMeasured($ran, $notPermitted, count($grouped[Finding::UNKNOWN])),
+            'methodology' => $this->howThisWasMeasured(
+                $ran,
+                $notPermitted,
+                count(array_unique(array_map(
+                    static fn (Finding $finding): string => $finding->check,
+                    $grouped[Finding::UNKNOWN],
+                ))),
+                count($grouped[Finding::UNKNOWN]),
+            ),
         ];
     }
 
@@ -219,13 +227,20 @@ final class QualityCenter
      * though it does — a name that only reads the same would make the guard cry wolf, and a guard
      * that cries wolf is the one somebody eventually relaxes.
      */
-    private function howThisWasMeasured(int $ran, int $notPermitted, int $unknown): array
+    /**
+     * `$unknownConditions` counts conditions, `$unknownFindings` counts findings, and they are
+     * different numbers on purpose: one condition can report several rows it could not settle.
+     * The sentence this builds says "of the conditions that ran", so it must be given the first,
+     * or an owner reads "3 of 24 conditions" off a screen where 24 ran and one failed.
+     */
+    private function howThisWasMeasured(int $ran, int $notPermitted, int $unknownConditions, int $unknownFindings): array
     {
         return [
             'conditions_total' => count(QualityRegistry::conditions()),
             'checks_run' => $ran,
             'checks_not_permitted' => $notPermitted,
-            'conditions_unknown' => $unknown,
+            'conditions_unknown' => $unknownConditions,
+            'findings_unknown' => $unknownFindings,
             'score' => null,
             'why_no_score' => [
                 'en' => 'No quality percentage is published. A single number would have to weigh '
@@ -239,14 +254,14 @@ final class QualityCenter
                     .'وكم منها تعذّر تقييمه أصلاً.',
             ],
             'unknown_coverage' => [
-                'en' => $unknown === 0
-                    ? 'Every condition in scope was evaluated.'
-                    : $unknown.' of '.count(QualityRegistry::conditions()).' conditions could not '
-                        .'be evaluated and are reported as unknown, never as healthy.',
-                'ar' => $unknown === 0
-                    ? 'قُيّمت كل حالة ضمن النطاق.'
-                    : 'تعذّر تقييم '.$unknown.' من '.count(QualityRegistry::conditions())
-                        .' حالة، وتُعرَض مجهولةً لا سليمة.',
+                'en' => $unknownConditions === 0
+                    ? 'Every condition that ran reached a verdict.'
+                    : $unknownConditions.' of the '.$ran.' conditions that ran could not reach a '
+                        .'verdict, and are reported as unknown, never as healthy.',
+                'ar' => $unknownConditions === 0
+                    ? 'بلغت كل حالة جرى فحصها حكماً.'
+                    : 'تعذّر على '.$unknownConditions.' من '.$ran
+                        .' حالة جرى فحصها بلوغُ حكم، وتُعرَض مجهولةً لا سليمة.',
             ],
         ];
     }

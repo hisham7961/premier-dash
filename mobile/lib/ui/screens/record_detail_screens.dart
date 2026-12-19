@@ -14,6 +14,7 @@ import '../../core/formats.dart';
 import '../../l10n/strings.dart';
 import '../../models/ask_about.dart';
 import '../../models/metric.dart';
+import '../../models/records.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
 import '../../core/money.dart';
@@ -119,17 +120,34 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
   void initState() {
     super.initState();
     widget.filters?.addListener(_periodChanged);
+    // §15: a record's counterparty is labelled with whatever this business calls a customer.
+    // The shell fetches the profile; this redraws the label if the answer lands while the
+    // record is open. It does not re-fetch the record — only the word around it changed.
+    widget.auth.terminology.addListener(_onTerminology);
   }
 
   @override
   void dispose() {
     widget.filters?.removeListener(_periodChanged);
+    widget.auth.terminology.removeListener(_onTerminology);
     super.dispose();
   }
 
   void _periodChanged() {
     if (mounted) setState(() => _reload = UniqueKey());
   }
+
+  void _onTerminology() {
+    if (mounted) setState(() {});
+  }
+
+  /// What this business calls a customer, or the default label — V3 §15.
+  ///
+  /// Both record screens that name a counterparty go through this, so an order and an invoice
+  /// never disagree about the word: a screen that said "Subscriber" on one and "Customer" on
+  /// the other would be worse than one that said "Customer" on both.
+  String _customerLabel(Strings strings, String key) =>
+      widget.auth.terminology.term('customer', strings(key), arabic: strings.isArabic);
 
   @override
   Widget build(BuildContext context) {
@@ -202,7 +220,8 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
                 tone: _orderTone(context, state),
               ),
         child: _Fields([
-          (strings('orders.customer'), _text(customer['name'])),
+          ..._source(context, data),
+          (_customerLabel(strings, 'orders.customer'), _text(customer['name'])),
           (strings('orders.date'), _text(formats.dateTime(data['date_order'] as String?))),
           (strings('orders.salesperson'), _text(data['salesperson'])),
           (strings('orders.reference'), _text(data['customer_reference'])),
@@ -257,7 +276,8 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
                 tone: _paymentTone(context, payment),
               ),
         child: _Fields([
-          (strings('invoices.customer'), _text(customer['name'])),
+          ..._source(context, data),
+          (_customerLabel(strings, 'invoices.customer'), _text(customer['name'])),
           if (data['is_credit_note'] == true)
             (strings('invoices.type'), _text(strings('invoices.creditNote'))),
           (strings('invoices.date'), _text(formats.date(data['invoice_date'] as String?))),
@@ -343,6 +363,7 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
           children: [
             _Fields([
               (strings('products.sku'), _text(data['sku'])),
+              ..._source(context, data),
               (strings('products.brand'), _text(brand?['name'])),
               (strings('products.uom'), _text(data['unit'])),
               (strings('products.barcode'), _text(data['barcode'])),
@@ -413,6 +434,7 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
           tone: data['payment_type'] == 'inbound' ? PremierColors.of(context).positive : null,
         ),
         child: _Fields([
+          ..._source(context, data),
           (strings('payments.partner'), _text(partner['name'])),
           (strings('payments.date'), _text(formats.date(data['date'] as String?))),
           (
@@ -499,6 +521,9 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
           tone: _deliveryTone(context, state),
         ),
         child: _Fields([
+          // The transfer's own company and Odoo account, now that `DeliveryController::show()`
+          // serves the block the other four details already carried.
+          ..._source(context, data),
           (strings('deliveries.partner'), _text(partner['name'])),
           (strings('deliveries.kind'), _text(strings.or('deliveries.kinds.$kind', kind))),
           (
@@ -544,6 +569,28 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
   }
 
   // --------------------------------------------------------------- pieces
+
+  /// Which company, and which connected Odoo account, this record came out of.
+  ///
+  /// V3 §21–§25 name both in words: §22 lists "source company" and "source connection" among
+  /// an order's fields, §23 and §24 repeat it, §25 asks a product for its source. Two of the
+  /// owner's Odoo databases both number an order SO0042, and a screen headed SO0042 with a
+  /// customer and a total under it is the same screen for both.
+  ///
+  /// Metadata, so it is two quiet rows in the facts block and not a card of its own. The
+  /// account is named only where it adds something: where it and the company read as the same
+  /// words the server says so with `connection_matches_company`, and the row is dropped — a
+  /// record screen should read as a business document, and a document does not state its own
+  /// filing twice.
+  ///
+  /// `companies` is a list because the server's identity screens have several, and empty for
+  /// a product Odoo shares across a whole account, which has no company of its own. Where the
+  /// account is outside this reader's grant the server sends no name at all, and nothing is
+  /// drawn: an Odoo account's name is itself a fact about a business the reader may hold
+  /// nothing in.
+  static List<(String, Widget?)> _source(BuildContext context, Map<String, dynamic> data) => [
+    for (final (label, value) in recordSourceRows(Strings.of(context), data)) (label, _text(value)),
+  ];
 
   static Widget? _text(Object? value) {
     final text = value == null ? '' : '$value';
@@ -995,4 +1042,92 @@ class _Line extends StatelessWidget {
     if (decimal == null) return '$value';
     return const MoneyFormat().format(decimal, decimals: metric.displayDecimals);
   }
+}
+
+/// The two source rows every record detail draws, as label and value.
+///
+/// Both the shared `RecordDetailScreen` layouts and `purchase_orders_screen.dart` read the one
+/// `source` block `RecordSourceResource` builds, and they have to read it the same way: the
+/// account is named only where it adds something, and where it and the company read as the same
+/// words the server says so with `connection_matches_company` and the row is dropped. A record
+/// screen should read as a business document, and a document does not state its own filing
+/// twice. Keeping the rule here means two screens cannot drift apart on it.
+///
+/// `companies` is a list because the identity screens have several, and empty for a product
+/// Odoo shares across a whole account, which has no company of its own. Where the account is
+/// outside this reader's grant the server sends no name at all and nothing is drawn: an Odoo
+/// account's name is itself a fact about a business the reader may hold nothing in.
+///
+/// A third row is drawn for one record only, and is keyed off the payload rather than off the
+/// kind: §25's "which of my companies sell this", which only the product endpoint answers and
+/// only it sends `selling_companies`. A product pinned to no company has no company row at all,
+/// so without this the handset drew nothing under a shared product while the web page named its
+/// sellers. It has three states and they are not interchangeable — the sellers, nobody has sold
+/// it yet, and the reader may not be told — because treating a withheld answer as "none" is the
+/// kind of silent zero V3 forbids by name.
+List<(String, String)> recordSourceRows(Strings strings, Map<String, dynamic> data) {
+  final source = (data['source'] as Map?)?.cast<String, dynamic>();
+
+  if (source == null) return const [];
+
+  final companies = ((source['companies'] as List?) ?? const [])
+      .whereType<Map>()
+      // `Company.from` requires the id the resource always sends; a row without one is a
+      // payload a build method must not throw on.
+      .where((row) => row['id'] is int)
+      .map((row) => Company.from(row.cast<String, dynamic>()).displayName)
+      .where((name) => name.isNotEmpty)
+      .toList();
+
+  final connection = (source['connection'] as Map?)?.cast<String, dynamic>();
+  final name = connection?['name'];
+  final sayAccount =
+      connection != null &&
+      source['connection_matches_company'] != true &&
+      name is String &&
+      name.isNotEmpty;
+
+  final separator = strings.isArabic ? '\u060C ' : ', ';
+
+  return [
+    if (companies.isNotEmpty)
+      (
+        strings(companies.length > 1 ? 'details.companies' : 'details.company'),
+        companies.join(separator),
+      ),
+    if (sayAccount) (strings('details.connection'), name),
+    ...sellingCompanyRow(strings, data, separator),
+  ];
+}
+
+/// §25's sellers, as nought or one row, from the product payload's own two keys.
+///
+/// Split out so the rule reads once and so a payload that carries neither key — every record but
+/// a product — costs a single map lookup. `selling_companies_unavailable_reason` is the server's
+/// word for why the list is empty, and `not_permitted` is the only value it sends: the reader may
+/// open the product but holds no sales grant, so the sellers are withheld rather than absent.
+List<(String, String)> sellingCompanyRow(
+  Strings strings,
+  Map<String, dynamic> data,
+  String separator,
+) {
+  if (!data.containsKey('selling_companies')) return const [];
+
+  if (data['selling_companies_unavailable_reason'] != null) {
+    return [(strings('details.soldBy'), strings('details.soldByWithheld'))];
+  }
+
+  final sellers = ((data['selling_companies'] as List?) ?? const [])
+      .whereType<Map>()
+      .where((row) => row['id'] is int)
+      .map((row) => Company.from(row.cast<String, dynamic>()).displayName)
+      .where((name) => name.isNotEmpty)
+      .toList();
+
+  return [
+    (
+      strings('details.soldBy'),
+      sellers.isEmpty ? strings('details.soldByNone') : sellers.join(separator),
+    ),
+  ];
 }

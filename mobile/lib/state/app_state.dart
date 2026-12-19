@@ -17,6 +17,7 @@ import '../core/secure_store.dart';
 import '../data/downloads.dart';
 import '../data/repositories.dart';
 import '../models/records.dart';
+import 'terminology.dart';
 
 enum AuthStage {
   starting,
@@ -87,6 +88,25 @@ class AuthController extends ChangeNotifier {
   DashboardsRepository get dashboards => DashboardsRepository(api);
   Downloads get downloads => Downloads(api);
 
+  /// What this business calls an order, a customer and a product — V3 §15.
+  ///
+  /// Carried here because every screen already receives this controller and the words are
+  /// useless without the server it points at. It is loaded once, by the shell, and failure is
+  /// not fatal: a screen that cannot read the profile keeps every default label, which is what
+  /// every install showed before profiles existed.
+  final TerminologyController terminology = TerminologyController();
+
+  /// Fetch the business's own words, if a server is configured. Never throws.
+  ///
+  /// [companies] is the filter sheet's current selection. The server computes the profile from
+  /// the companies in scope, so a request that names none is answered for whichever single
+  /// company `ScopeSelection` fell back to — never for the set the reader is looking at. The
+  /// shell passes its own selection and asks again when it moves.
+  Future<void> loadTerminology({Set<int> companies = const {}}) async {
+    if (_api == null) return;
+    await terminology.load(_api!, companies: companies);
+  }
+
   String? get twoFactorChallenge => _twoFactorChallenge;
 
   /// Decides the first screen: server, sign-in, biometric lock or the dashboard.
@@ -140,6 +160,9 @@ class AuthController extends ChangeNotifier {
         stage = AuthStage.contractMismatch;
       } else if (error.isUnauthenticated) {
         await _store.clearToken();
+        // A session that ran out is a session that ended: the next person to sign in on this
+        // handset must not inherit the last one's business words. See `signOut`.
+        terminology.reset();
         stage = AuthStage.signedOut;
         // Without this the login screen shows nothing at all, and the owner is left to guess
         // why they are looking at it again.
@@ -191,6 +214,8 @@ class AuthController extends ChangeNotifier {
       inner: _httpClient,
       onUnauthenticated: () {
         unawaited(_store.clearToken());
+        // The session this reader's words were fetched under is gone with the token.
+        terminology.reset();
         user = null;
         stage = AuthStage.signedOut;
         lastError = 'expired';
@@ -328,6 +353,11 @@ class AuthController extends ChangeNotifier {
     } on StateError {
       // No server configured: there is nothing to have downloaded.
     }
+    // And what this business calls things, for the same reason as the downloads: the words are
+    // a fact about what kind of business the signed-out reader's company is, `load()` returns
+    // immediately while it reads `ready`, and the next person holding the phone would have
+    // been shown them and never re-fetched their own.
+    terminology.reset();
     await _store.clearAll();
     user = null;
     stage = AuthStage.signedOut;
@@ -392,6 +422,63 @@ String authErrorText(String Function(String) strings, String? lastError) {
   return lastError;
 }
 
+/// One connected Odoo account, and the companies of it the reader holds.
+///
+/// V3 §7 describes the active scope as naming "one Odoo connection", then a company or a
+/// combined set. The scope here stores company ids and only company ids, and stays that way: a
+/// company determines its connection, so no figure was ever computed against the wrong account,
+/// and a stored connection would be a second dimension every query, cache key and export row
+/// would have to be kept in step with. What was missing is smaller — a reader with companies in
+/// two accounts had nothing on the screen saying which account a company sat in — so an account
+/// is a *grouping* of the companies already in the filter sheet.
+class CompanyAccount {
+  const CompanyAccount({required this.id, required this.name, required this.companies});
+
+  /// Null where the server named no account, which is also when [name] is null.
+  final int? id;
+
+  /// The account's own name, or null when the server sent none. Never invented from the id:
+  /// a group with no name draws no heading.
+  final String? name;
+
+  /// In the server's order — the owner's own `sequence` — not re-sorted by name.
+  final List<Company> companies;
+
+  /// Exactly this account's companies: what "choose this connection" selects.
+  Set<int> get companyIds => {for (final company in companies) company.id};
+}
+
+/// [companies] gathered under the Odoo account each belongs to.
+///
+/// Groups come back in the order their first company appears, so the owner's ordering survives
+/// both inside and between them. Companies whose account the server did not name fall into one
+/// unnamed group rather than being given a heading this code made up — which is the whole
+/// behaviour against a server that sends no `odoo_connection`: one group, and the flat list of
+/// chips the sheet drew before.
+///
+/// Keyed on the account id, never the name: two Odoo accounts may be called the same thing, and
+/// collapsing them would tell the reader they were one.
+List<CompanyAccount> groupByAccount(List<Company> companies) {
+  final order = <int?>[];
+  final grouped = <int?, List<Company>>{};
+  final names = <int?, String?>{};
+
+  for (final company in companies) {
+    final id = company.connectionId;
+    if (!grouped.containsKey(id)) {
+      order.add(id);
+      grouped[id] = [];
+      names[id] = company.connectionName;
+    }
+    grouped[id]!.add(company);
+  }
+
+  return [
+    for (final id in order)
+      CompanyAccount(id: id, name: names[id], companies: List.unmodifiable(grouped[id]!)),
+  ];
+}
+
 /// Period, companies, currency and tax basis — the four things every analytics call carries.
 class FiltersController extends ChangeNotifier {
   String preset = 'last_30_days';
@@ -453,9 +540,68 @@ class FiltersController extends ChangeNotifier {
 
   static const taxPresentations = ['excluding', 'including', 'tax_only', 'breakdown'];
 
+  /// Whether this reader holds `reports.view_combined` — V3 §8's permission for a figure that
+  /// covers more than one company.
+  ///
+  /// The filter sheet reads it to decide whether an account's heading is a control or only a
+  /// label: "select this account" means "select every company in it", and for an account
+  /// holding several that is a combination the server refuses without the permission. False
+  /// until something says otherwise, because an affordance that can only produce a 403 is worse
+  /// than no affordance. An account of one company is not a combination and needs nothing.
+  ///
+  /// It lives here rather than being read from `AuthController` because the sheet is given a
+  /// [FiltersController] and nothing else; the shell, which holds both, is what sets it.
+  bool canCombine = false;
+
+  void setCanCombine(bool value) {
+    if (canCombine == value) return;
+    canCombine = value;
+    notifyListeners();
+  }
+
   void setAvailable(List<Company> companies) {
     available = companies;
     notifyListeners();
+  }
+
+  /// The available companies, under the Odoo account each belongs to.
+  List<CompanyAccount> get accounts => groupByAccount(available);
+
+  /// True where the reader holds companies in more than one connected Odoo account.
+  ///
+  /// The one question the filter sheet and the filter button both ask: with a single account
+  /// the name is the same word everywhere, so neither the group headings nor the button's
+  /// account line appear.
+  bool get spansAccounts => accounts.length > 1;
+
+  /// The account whose figures are on the screen, or null when naming one would say nothing.
+  ///
+  /// Null in three cases, each of them honest silence rather than a gap: the reader holds one
+  /// account; the selection spans two, so no single account is "the" account; or the server
+  /// named none. An empty selection means "every company I may see", so it is read as all of
+  /// them — which spans every account the reader holds, and therefore names none.
+  ///
+  /// Built out of [groupByAccount] rather than beside it, which is the whole point. This
+  /// gathered a `Set<String?>` of names while the grouping gathered ids, so two Odoo accounts
+  /// that happen to be called the same thing collapsed to one here and stayed two there: a
+  /// selection spanning both was labelled with the shared name, and the app bar answered "whose
+  /// figures am I reading" with one account's name over figures that combine two.
+  String? get activeAccountName {
+    if (!spansAccounts) return null;
+
+    final selected = companyIds.isEmpty ? {for (final c in available) c.id} : companyIds;
+    final inScope = groupByAccount([
+      for (final company in available)
+        if (selected.contains(company.id)) company,
+    ]);
+
+    if (inScope.length != 1) return null;
+
+    final only = inScope.single;
+    if (only.id == null) return null;
+
+    final name = only.name;
+    return name == null || name.isEmpty ? null : name;
   }
 
   void setPreset(String value) {

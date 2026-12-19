@@ -343,6 +343,20 @@ final class ExportTest extends TestCase
                 // the AI administrator's.
                 Permissions::ADMIN_VIEW_SYNC_HEALTH,
                 Permissions::AI_MANAGE,
+                // The tax family moved out of `finance.view` and behind the key §27 names for
+                // it. This test's reader is whoever holds every grant the catalogue asks for,
+                // so the list grows with the catalogue; `NarrowedGrantTest` is what holds the
+                // separate question of whether splitting the key removed a family from a role.
+                Permissions::FINANCE_VIEW_TAX,
+                Permissions::SALES_VIEW_SUBSCRIPTIONS,
+                // The two projection reports ask for a second key beside their figures'
+                // (`ReportDefinition::$alsoRequires`), because a statement about dates that have
+                // not happened is a different permission from the figures being projected. The
+                // dashboard parents go in with them: a refinement opens nothing without the key
+                // it refines, which `User::grantedPermissionKeys()` enforces.
+                Permissions::DASHBOARD_VIEW,
+                Permissions::DASHBOARD_VIEW_FORECASTS,
+                Permissions::FINANCE_VIEW_SIMULATIONS,
             ],
             [$this->companyId],
         );

@@ -271,7 +271,9 @@ final class CompanyContext
             return collect();
         }
 
-        return Company::query()->whereIn('id', $this->ids())->orderBy('sequence')->get();
+        // Eager on the account, because `CompanySummaryResource` names it for every company
+        // it renders, and this collection is what `/api/v1/companies` and `/api/v1/me` return.
+        return Company::query()->with('connection:id,name')->whereIn('id', $this->ids())->orderBy('sequence')->get();
     }
 
     /**

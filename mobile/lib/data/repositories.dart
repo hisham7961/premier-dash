@@ -1207,3 +1207,33 @@ class BrandsRepository {
   Future<void> removeRule(int brandId, int ruleId) async =>
       _api.delete('/admin/brands/$brandId/mappings/$ruleId');
 }
+
+/// V3 §30's Data Quality Centre, read-only.
+///
+/// One method, one endpoint, and the whole report in one answer: the server evaluates every
+/// condition in a single sweep and groups the findings by state, so there is nothing to page
+/// through and nothing to ask twice. Opening it contacts Odoo not at all — the checks read the
+/// mirror and what the synchronisation and the reconciliation already wrote down — which is
+/// what makes a pull-to-refresh on this screen free.
+///
+/// The company scope is the one `?companies=` carries, resolved by the same middleware every
+/// other screen goes through, so a reader is never shown a condition about a company they hold
+/// nothing in. The window, the currency and the tax basis are NOT sent: a condition is a fact
+/// about the mirror rather than about a period, and sending a range the endpoint ignores would
+/// put a filter on screen that changes nothing.
+class QualityRepository {
+  QualityRepository(this._api);
+
+  final ApiClient _api;
+
+  /// The full report. `connectionId` narrows it to one Odoo connection — §30's per-connection
+  /// view — and is left out for the global one.
+  Future<Map<String, dynamic>> report({List<int> companies = const [], int? connectionId}) =>
+      _api.get(
+        '/admin/data-quality',
+        query: {
+          if (companies.isNotEmpty) 'companies': (companies.toList()..sort()),
+          'connection_id': ?connectionId,
+        },
+      );
+}

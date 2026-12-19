@@ -62,6 +62,27 @@ final class Roles
                     Permissions::NOTIFICATIONS_MANAGE_RULES,
                     Permissions::ADMIN_VIEW_SYNC_HEALTH,
                     Permissions::AI_USE,
+                    // The six keys §27 names that the catalogue gained later, all six of them.
+                    // Each role keeps exactly the features it had before those keys existed: a key
+                    // that narrows an existing grant has to be handed back to whoever held the
+                    // grant, or the narrowing is a silent removal rather than a finer boundary.
+                    // This role holds `ai.use`, `sales.view`, `dashboard.view` and `finance.view`,
+                    // which are the four parents the six were carved out of, so attachments,
+                    // voice, the subscription book, Outlook's forecast, What-if and the tax screen
+                    // were all reachable here before the carve-out and are all granted back.
+                    //
+                    // `finance.plan_cash` and `inventory.decide_reorder` are the contrast and are
+                    // deliberately absent: each opens something no parent grant reached, so
+                    // leaving it out removes nothing, and the owner grants it per person.
+                    Permissions::AI_USE_ATTACHMENTS,
+                    Permissions::AI_USE_VOICE,
+                    Permissions::SALES_VIEW_SUBSCRIPTIONS,
+                    Permissions::DASHBOARD_VIEW_FORECASTS,
+                    Permissions::FINANCE_VIEW_SIMULATIONS,
+                    // The fourteen tax report definitions moved from `finance.view` to
+                    // `finance.view_tax`, which is what §27's "view tax reports" names, so the
+                    // role that held `finance.view` keeps the reports it had.
+                    Permissions::FINANCE_VIEW_TAX,
                 ],
             ],
 
@@ -96,6 +117,19 @@ final class Roles
                     Permissions::REPORTS_VIEW_COMBINED,
                     Permissions::ADMIN_VIEW_SYNC_HEALTH,
                     Permissions::AI_USE,
+                    // As above: the same six keys, each narrowing a grant this role already
+                    // held. Manager holds all six as well — including the tax screen, because
+                    // Manager holds `finance.view`, which is what opened that screen before
+                    // `finance.view_tax` existed. Nothing here is a judgement about which role
+                    // ought to read tax; it is the narrowing handed back to both roles that could
+                    // already reach it. Withholding it from one person is a `granted = false`
+                    // override, which is the boundary the key was split to make possible.
+                    Permissions::AI_USE_ATTACHMENTS,
+                    Permissions::AI_USE_VOICE,
+                    Permissions::SALES_VIEW_SUBSCRIPTIONS,
+                    Permissions::DASHBOARD_VIEW_FORECASTS,
+                    Permissions::FINANCE_VIEW_SIMULATIONS,
+                    Permissions::FINANCE_VIEW_TAX,
                 ],
             ],
 
@@ -112,6 +146,13 @@ final class Roles
                     Permissions::PRODUCTS_VIEW,
                     Permissions::TARGETS_VIEW,
                     Permissions::REPORTS_VIEW,
+                    // `sales.view` opened the subscriptions screen before it had a key of its
+                    // own, and `dashboard.view` opened Outlook's forecast. This role is read-only
+                    // sales performance; a subscription book and a sales forecast are both sales
+                    // performance and neither is a financial, cost or margin figure, which is
+                    // what the description excludes. So it keeps both.
+                    Permissions::SALES_VIEW_SUBSCRIPTIONS,
+                    Permissions::DASHBOARD_VIEW_FORECASTS,
                 ],
             ],
 
@@ -126,6 +167,11 @@ final class Roles
                     Permissions::INVENTORY_MANAGE_THRESHOLDS,
                     Permissions::PRODUCTS_VIEW,
                     Permissions::REPORTS_VIEW,
+                    // Demand forecasting is what this role's dashboard forecast is: how much
+                    // stock the measured history says will move. It had it before the key, and
+                    // a projected quantity is not a valuation or a cost figure, which is what
+                    // the description excludes.
+                    Permissions::DASHBOARD_VIEW_FORECASTS,
                 ],
             ],
         ];

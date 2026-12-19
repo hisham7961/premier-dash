@@ -331,7 +331,7 @@ final class ForecastAnswerTest extends TestCase
         // `finance.view`, and the metric is refused before a figure is measured — the same
         // refusal `query_metrics` gives, from the same check.
         $this->forecast(
-            $this->userWith([Permissions::AI_USE, Permissions::DASHBOARD_VIEW, Permissions::SALES_VIEW], [$this->alpha->id]),
+            $this->userWith([Permissions::AI_USE, Permissions::DASHBOARD_VIEW, Permissions::DASHBOARD_VIEW_FORECASTS, Permissions::SALES_VIEW], [$this->alpha->id]),
             ['metric' => 'collected_payments', 'grain' => 'month'],
         );
     }
@@ -368,7 +368,7 @@ final class ForecastAnswerTest extends TestCase
         $this->risingMonths($this->beta, '900.000', 9600, 'Beta Holdings');
 
         $alphaOnly = $this->userWith(
-            [Permissions::AI_USE, Permissions::DASHBOARD_VIEW, Permissions::SALES_VIEW],
+            [Permissions::AI_USE, Permissions::DASHBOARD_VIEW, Permissions::DASHBOARD_VIEW_FORECASTS, Permissions::SALES_VIEW],
             [$this->alpha->id],
         );
 
@@ -498,6 +498,7 @@ final class ForecastAnswerTest extends TestCase
     private function reader(array $permissions = [
         Permissions::AI_USE,
         Permissions::DASHBOARD_VIEW,
+        Permissions::DASHBOARD_VIEW_FORECASTS,
         Permissions::SALES_VIEW,
     ]): User
     {

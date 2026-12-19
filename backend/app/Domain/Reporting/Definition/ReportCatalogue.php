@@ -689,7 +689,7 @@ final class ReportCatalogue
                 descriptionAr: 'الضريبة المحصَّلة والضريبة المدفوعة على المشتريات والمركز الحسابي بينهما، مع الوعاء الذي احتُسبت عليه كل منهما.',
                 kind: ReportDefinition::KIND_ANALYSIS,
                 source: FactSource::TAX_LINES,
-                permission: Permissions::FINANCE_VIEW,
+                permission: Permissions::FINANCE_VIEW_TAX,
                 metrics: ['tax_collected', 'taxable_base_collected', 'tax_paid', 'taxable_base_paid', 'tax_net', 'tax_line_count'],
                 dimensions: ['tax_direction'],
                 optionalDimensions: ['company', 'tax', 'tax_group', 'tax_category', 'fiscal_position'],
@@ -708,7 +708,7 @@ final class ReportCatalogue
                 descriptionAr: 'الأرقام الثلاثة نفسها موزّعة على فترات، بتاريخ ترحيل أودو لكل مستند. وفترة التقديم المحدَّدة بتاريخ آخر تُقرأ مع مراعاة ذلك.',
                 kind: ReportDefinition::KIND_ANALYSIS,
                 source: FactSource::TAX_LINES,
-                permission: Permissions::FINANCE_VIEW,
+                permission: Permissions::FINANCE_VIEW_TAX,
                 metrics: ['tax_collected', 'tax_paid', 'tax_net', 'taxable_base_collected', 'taxable_base_paid'],
                 grain: 'auto',
                 filters: ['period', 'companies', 'currency', 'grain'],
@@ -728,7 +728,7 @@ final class ReportCatalogue
                 descriptionAr: 'كل ضريبة احتسبها أودو، مع وعائها ومبلغها. والضريبة بلا نسبة — مبلغ ثابت أو حاوية لضرائب أخرى — تظهر كما هي.',
                 kind: ReportDefinition::KIND_ANALYSIS,
                 source: FactSource::TAX_LINES,
-                permission: Permissions::FINANCE_VIEW,
+                permission: Permissions::FINANCE_VIEW_TAX,
                 metrics: ['taxable_base_collected', 'tax_collected', 'taxable_base_paid', 'tax_paid', 'tax_line_count'],
                 dimensions: ['tax'],
                 optionalDimensions: ['tax_direction', 'tax_group', 'tax_category', 'company'],
@@ -748,7 +748,7 @@ final class ReportCatalogue
                 descriptionAr: 'مجموعات الضريبة في أودو نفسه، وهي عادةً بنود الإقرار الضريبي.',
                 kind: ReportDefinition::KIND_ANALYSIS,
                 source: FactSource::TAX_LINES,
-                permission: Permissions::FINANCE_VIEW,
+                permission: Permissions::FINANCE_VIEW_TAX,
                 metrics: ['taxable_base_collected', 'tax_collected', 'taxable_base_paid', 'tax_paid', 'tax_net', 'tax_line_count'],
                 dimensions: ['tax_group'],
                 optionalDimensions: ['tax_direction', 'tax', 'company'],
@@ -767,7 +767,7 @@ final class ReportCatalogue
                 descriptionAr: 'مجمَّعة حسب الفئة التي أسندتها لكل ضريبة من إعدادات الضريبة — أساسية أو مخفَّضة أو بنسبة صفر أو معفاة أو خارج النطاق أو قابلة للاسترداد أو غير قابلة أو عكسية أو استقطاع.',
                 kind: ReportDefinition::KIND_ANALYSIS,
                 source: FactSource::TAX_LINES,
-                permission: Permissions::FINANCE_VIEW,
+                permission: Permissions::FINANCE_VIEW_TAX,
                 metrics: ['taxable_base_collected', 'tax_collected', 'taxable_base_paid', 'tax_paid', 'tax_net', 'tax_line_count'],
                 dimensions: ['tax_category'],
                 optionalDimensions: ['tax_direction', 'tax', 'company'],
@@ -786,7 +786,7 @@ final class ReportCatalogue
                 descriptionAr: 'مجمَّعة حسب ما يقوله سجل الضريبة نفسه: نسبة، أو نسبة صفرية، أو مبلغ ثابت، أو حاوية لضرائب أخرى، أو ما لم تستطع هذه النسخة قراءته.',
                 kind: ReportDefinition::KIND_ANALYSIS,
                 source: FactSource::TAX_LINES,
-                permission: Permissions::FINANCE_VIEW,
+                permission: Permissions::FINANCE_VIEW_TAX,
                 metrics: ['taxable_base_collected', 'tax_collected', 'taxable_base_paid', 'tax_paid', 'tax_line_count'],
                 dimensions: ['tax_classification'],
                 optionalDimensions: ['tax_direction', 'tax', 'tax_category'],
@@ -805,7 +805,7 @@ final class ReportCatalogue
                 descriptionAr: 'ضريبة المخرجات حسب العميل الذي احتُسبت عليه، صافية من إشعارات الدائن الخاصة به.',
                 kind: ReportDefinition::KIND_ANALYSIS,
                 source: FactSource::TAX_LINES,
-                permission: Permissions::FINANCE_VIEW,
+                permission: Permissions::FINANCE_VIEW_TAX,
                 metrics: ['taxable_base', 'tax_collected', 'tax_line_count'],
                 dimensions: ['counterparty'],
                 optionalDimensions: ['tax', 'tax_group', 'tax_category', 'fiscal_position'],
@@ -826,7 +826,7 @@ final class ReportCatalogue
                 descriptionAr: 'ضريبة المدخلات حسب المورّد الذي احتسبها، صافية من إشعارات الدائن الخاصة به. وكون أي منها قابلاً للاسترداد فئة تسندها أنت ولا يسجلها أودو.',
                 kind: ReportDefinition::KIND_ANALYSIS,
                 source: FactSource::TAX_LINES,
-                permission: Permissions::FINANCE_VIEW,
+                permission: Permissions::FINANCE_VIEW_TAX,
                 metrics: ['taxable_base', 'tax_paid', 'tax_line_count'],
                 dimensions: ['counterparty'],
                 optionalDimensions: ['tax', 'tax_group', 'tax_category'],
@@ -847,7 +847,7 @@ final class ReportCatalogue
                 descriptionAr: 'الوضع الضريبي الذي طبَّقه أودو على كل مستند — محلي أو تصدير أو تسجيل أجنبي — مع الضريبة الناتجة عنه.',
                 kind: ReportDefinition::KIND_ANALYSIS,
                 source: FactSource::TAX_LINES,
-                permission: Permissions::FINANCE_VIEW,
+                permission: Permissions::FINANCE_VIEW_TAX,
                 metrics: ['taxable_base_collected', 'tax_collected', 'taxable_base_paid', 'tax_paid', 'tax_line_count'],
                 dimensions: ['fiscal_position'],
                 optionalDimensions: ['tax_direction', 'tax', 'counterparty'],
@@ -866,7 +866,7 @@ final class ReportCatalogue
                 descriptionAr: 'توريدات العملاء التي تحمل ضريبة مسجَّلة بصفر — فالإقرار يطلب قيمتها وإن لم تُحتسب عليها ضريبة.',
                 kind: ReportDefinition::KIND_ANALYSIS,
                 source: FactSource::TAX_LINES,
-                permission: Permissions::FINANCE_VIEW,
+                permission: Permissions::FINANCE_VIEW_TAX,
                 metrics: ['taxable_base', 'tax_collected', 'tax_line_count'],
                 dimensions: ['tax'],
                 optionalDimensions: ['counterparty', 'fiscal_position', 'tax_category', 'company'],
@@ -886,7 +886,7 @@ final class ReportCatalogue
                 descriptionAr: 'بنود الفواتير التي لم يسجّل أودو عليها أي ضريبة، والبنود التي لم تقرأ هذه النسخة ضرائبها. وليس أيٌّ منهما توريداً بنسبة صفر.',
                 kind: ReportDefinition::KIND_RECORDS,
                 source: 'invoice_items',
-                permission: Permissions::FINANCE_VIEW,
+                permission: Permissions::FINANCE_VIEW_TAX,
                 filters: ['period', 'companies'],
                 columns: [
                     ReportColumn::text('document', 'Document', 'المستند', sortable: true),
@@ -914,7 +914,7 @@ final class ReportCatalogue
                 descriptionAr: 'كل سطر ضريبي رحَّله أودو في الفترة — سطر لكل ضريبة في كل مستند، مع النسبة المسجَّلة على الضريبة التي رُحِّل بها.',
                 kind: ReportDefinition::KIND_RECORDS,
                 source: 'invoice_taxes',
-                permission: Permissions::FINANCE_VIEW,
+                permission: Permissions::FINANCE_VIEW_TAX,
                 filters: ['period', 'companies'],
                 columns: [
                     ReportColumn::text('document', 'Document', 'المستند', sortable: true),
@@ -948,7 +948,7 @@ final class ReportCatalogue
                 descriptionAr: 'إجمالي الضريبة المسجَّل على كل مستند مرحَّل مقابل السطور الضريبية المرحَّلة تحته، والفرق حيث يختلفان.',
                 kind: ReportDefinition::KIND_RECORDS,
                 source: 'invoices',
-                permission: Permissions::FINANCE_VIEW,
+                permission: Permissions::FINANCE_VIEW_TAX,
                 filters: ['period', 'companies'],
                 columns: [
                     ReportColumn::text('document', 'Document', 'المستند', sortable: true),
@@ -976,7 +976,7 @@ final class ReportCatalogue
                 descriptionAr: 'المواضع التي يختلف فيها ما أعلنته عن تسجيل الشركة الضريبي عمّا رحَّله أودو فعلاً، والضرائب التي لا تزال بلا فئة تقريرية.',
                 kind: ReportDefinition::KIND_RECORDS,
                 source: 'company_tax_settings',
-                permission: Permissions::FINANCE_VIEW,
+                permission: Permissions::FINANCE_VIEW_TAX,
                 filters: ['period', 'companies'],
                 columns: [
                     ReportColumn::status('severity', 'Severity', 'الأهمية', StatusLabels::REVIEW_SEVERITY),
@@ -1087,7 +1087,7 @@ final class ReportCatalogue
                 descriptionAr: 'الإيراد المتكرر الشهري والسنوي كما هو الآن، حسب خطة الاشتراك.',
                 kind: ReportDefinition::KIND_ANALYSIS,
                 source: FactSource::SUBSCRIPTIONS,
-                permission: Permissions::SALES_VIEW,
+                permission: Permissions::SALES_VIEW_SUBSCRIPTIONS,
                 metrics: ['recurring_revenue', 'annual_recurring_revenue', 'active_subscriptions', 'subscribed_customers', 'revenue_per_subscribed_customer'],
                 dimensions: ['subscription_plan'],
                 optionalDimensions: ['billing_cycle', 'subscription_state', 'customer', 'company', 'connection'],
@@ -1107,7 +1107,7 @@ final class ReportCatalogue
                 descriptionAr: 'العقود التي يتوقّع أودو فوترتها تالياً، الأقرب أولاً، ومعها ما مضى تاريخه.',
                 kind: ReportDefinition::KIND_RECORDS,
                 source: 'subscription_renewals',
-                permission: Permissions::SALES_VIEW,
+                permission: Permissions::SALES_VIEW_SUBSCRIPTIONS,
                 filters: ['companies', 'currency'],
                 columns: [
                     ReportColumn::date('due_on', 'Bills on', 'تاريخ الفوترة'),
@@ -1137,7 +1137,7 @@ final class ReportCatalogue
                 descriptionAr: 'ما كان في البداية، وما أُضيف، وما انكمش، وما انتهى، وما بقي — مع معدلات الاحتفاظ الأربعة على المدة نفسها.',
                 kind: ReportDefinition::KIND_RECORDS,
                 source: 'subscription_movement',
-                permission: Permissions::SALES_VIEW,
+                permission: Permissions::SALES_VIEW_SUBSCRIPTIONS,
                 filters: ['period', 'companies', 'currency'],
                 columns: [
                     ReportColumn::status('figure', 'Figure', 'الرقم', StatusLabels::BRIDGE_FIGURE),
@@ -1161,7 +1161,7 @@ final class ReportCatalogue
                 descriptionAr: 'لكل شهر اشترك فيه عميل لأول مرة، كم بقي من ذلك الفوج مشتركاً لاحقاً.',
                 kind: ReportDefinition::KIND_RECORDS,
                 source: 'subscription_retention',
-                permission: Permissions::SALES_VIEW,
+                permission: Permissions::SALES_VIEW_SUBSCRIPTIONS,
                 filters: ['companies'],
                 columns: [
                     ReportColumn::text('cohort', 'First subscribed', 'شهر أول اشتراك'),
@@ -1415,6 +1415,11 @@ final class ReportCatalogue
                 kind: ReportDefinition::KIND_RECORDS,
                 source: 'demand_forecast',
                 permission: Permissions::SALES_VIEW,
+                // The figures are revenue, so `sales.view`; the statement is about months
+                // that have not happened, so §27's forecast key as well — the same pair
+                // `/analytics/forecast` stacks as two middlewares. Without the second, a
+                // reader refused that endpoint read the identical projection here.
+                alsoRequires: Permissions::DASHBOARD_VIEW_FORECASTS,
                 filters: ['period', 'companies', 'currency'],
                 columns: [
                     ReportColumn::text('bucket', 'Period', 'الفترة'),
@@ -1440,6 +1445,13 @@ final class ReportCatalogue
                 kind: ReportDefinition::KIND_RECORDS,
                 source: 'cash_flow_forecast',
                 permission: Permissions::FINANCE_VIEW,
+                // No second key, unlike the two projections above, and deliberately so.
+                // §35's statement is not an extrapolation: it walks today's cash balance
+                // through what is already owed in and due out, and the engine withholds
+                // each component — bank, receivables, payables — on its own key, stopping
+                // the balance chain where something is missing rather than treating it as
+                // nought. `/cash-flow` is on `finance.view` for that reason, with the
+                // reasoning written out beside the route, and this agrees with it.
                 filters: ['period', 'companies', 'currency'],
                 columns: [
                     ReportColumn::text('bucket', 'Period', 'الفترة'),
@@ -1465,6 +1477,10 @@ final class ReportCatalogue
                 kind: ReportDefinition::KIND_RECORDS,
                 source: 'scenario_comparison',
                 permission: Permissions::FINANCE_VIEW,
+                // As above, for what-if: the figures are financial and the act of supposing
+                // a different price or volume is §27's simulation key, which the nine
+                // `/analytics/what-if*` routes already require.
+                alsoRequires: Permissions::FINANCE_VIEW_SIMULATIONS,
                 filters: ['period', 'companies', 'currency'],
                 columns: [
                     ReportColumn::text('scenario', 'Scenario', 'السيناريو'),

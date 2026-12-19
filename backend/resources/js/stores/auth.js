@@ -11,6 +11,7 @@ import { auth as authApi } from '../api/endpoints.js';
 import { setToken, getToken, setUnauthenticatedHandler, tokenExpiresAt } from '../api/client.js';
 import { setLocale } from '../i18n/index.js';
 import { remainingMs } from '../lib/session.js';
+import { useTerminologyStore } from './terminology.js';
 
 export const useAuthStore = defineStore('auth', {
     state: () => ({
@@ -153,6 +154,18 @@ export const useAuthStore = defineStore('auth', {
             this.twoFactorChallenge = null;
             this.endsAt = null;
             this.endedReason = reason;
+
+            /*
+             * Anything else this reader's session put in a store goes with them.
+             *
+             * `TopBar` signs out with `router.push('/login')` — SPA navigation, no page
+             * reload — so nothing else in this tab resets Pinia between one reader and the
+             * next. The terminology store holds what kind of business the last reader's
+             * company is, and its `load()` short-circuits while it reads `ready`, so without
+             * this the next person signing in on the same tab would be shown the previous
+             * one's business words and would never re-fetch their own.
+             */
+            useTerminologyStore().reset();
         },
     },
 });

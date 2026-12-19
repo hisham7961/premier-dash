@@ -26,7 +26,7 @@ class SessionController extends Controller
         $user = $request->user();
 
         return response()->json([
-            'user' => new UserResource($user->load(['role', 'companies'])),
+            'user' => new UserResource($user->load(UserResource::relations())),
             'server_time' => now()->toIso8601String(),
             // The badge follows where the data actually comes from — the active connection's
             // provider — not an environment flag that can be left on after go-live.

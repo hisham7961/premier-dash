@@ -34,6 +34,7 @@ import { useResource } from '../composables/useResource.js';
 import { useListQuery } from '../composables/useListQuery.js';
 import { useFilterStore } from '../stores/filters.js';
 import { useAuthStore } from '../stores/auth.js';
+import { useTerminologyStore } from '../stores/terminology.js';
 import { useI18n } from '../i18n/index.js';
 import { formatDate, formatNumber } from '../lib/format.js';
 import { isAvailable, unavailableText } from '../lib/metric.js';
@@ -41,6 +42,15 @@ import { isAvailable, unavailableText } from '../lib/metric.js';
 const filters = useFilterStore();
 const auth = useAuthStore();
 const { t, locale } = useI18n();
+
+/*
+ * What this business calls one of these — V3 §15. The singular heads the name column, which is
+ * the word the orders and invoices lists already use; the plural heading above it keeps the
+ * ordinary word, because the registry names a customer in the singular only and pluralising it
+ * is guesswork rather than translation.
+ */
+const terminology = useTerminologyStore();
+terminology.load();
 
 const filterOpen = ref(false);
 const view = ref('list');
@@ -110,9 +120,9 @@ const inCurrency = (label) => (meta.value?.currency
 
 const columns = computed(() => {
     const list = [
-        { key: 'name', label: t('customers.name'), sortable: true },
+        { key: 'name', label: terminology.term('customer', t('customers.name')), sortable: true },
         { key: 'city', label: t('customers.city') },
-        { key: 'orders', label: t('customers.orders'), sortable: true, align: 'end', numeric: true },
+        { key: 'orders', label: terminology.term('orders', t('customers.orders')), sortable: true, align: 'end', numeric: true },
         { key: 'revenue', label: inCurrency(t('customers.revenue')), sortable: true, align: 'end', numeric: true },
     ];
 

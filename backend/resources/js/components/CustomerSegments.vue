@@ -18,6 +18,7 @@ import UiCard from './UiCard.vue';
 import DataTable from './DataTable.vue';
 import StateBlock from './StateBlock.vue';
 import MoneyText from './MoneyText.vue';
+import { useTerminologyStore } from '../stores/terminology.js';
 import { useI18n } from '../i18n/index.js';
 import { formatDate, formatNumber } from '../lib/format.js';
 
@@ -33,6 +34,14 @@ defineEmits(['retry']);
 
 const { t, tn, locale } = useI18n();
 const arabic = computed(() => locale.value === 'ar');
+
+/*
+ * What this business calls one of these — V3 §15. The member list is the same table as the one
+ * on the Customers page behind it, so it takes the same two words: the singular for the name
+ * column, the registry's plural for the order count.
+ */
+const terminology = useTerminologyStore();
+terminology.load();
 const chosen = ref(null);
 
 const segments = computed(() => props.data?.segments ?? []);
@@ -66,9 +75,9 @@ const members = computed(() => {
 const chosenSegment = computed(() => segments.value.find((row) => row.id === chosen.value) ?? null);
 
 const columns = computed(() => [
-    { key: 'name', label: t('customers.name'), sortable: false },
+    { key: 'name', label: terminology.term('customer', t('customers.name')), sortable: false },
     { key: 'days', label: t('segments.daysSince'), align: 'end', numeric: true },
-    { key: 'orders', label: t('customers.orders'), align: 'end', numeric: true },
+    { key: 'orders', label: terminology.term('orders', t('customers.orders')), align: 'end', numeric: true },
     {
         key: 'revenue',
         label: currency.value ? t('segments.revenueIn', { currency: currency.value }) : t('segments.revenue'),

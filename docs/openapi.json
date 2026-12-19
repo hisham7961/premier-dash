@@ -3943,9 +3943,10 @@
                     }
                 },
                 "x-required-permissions": [
-                    "ai.use"
+                    "ai.use",
+                    "ai.use_attachments"
                 ],
-                "description": "Requires: ai.use. The owner account holds every permission implicitly.",
+                "description": "Requires: ai.use, ai.use_attachments. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api, ai",
                 "requestBody": {
                     "required": true,
@@ -4001,9 +4002,10 @@
                     }
                 },
                 "x-required-permissions": [
-                    "ai.use"
+                    "ai.use",
+                    "ai.use_attachments"
                 ],
-                "description": "Requires: ai.use. The owner account holds every permission implicitly.",
+                "description": "Requires: ai.use, ai.use_attachments. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api"
             }
         },
@@ -4059,9 +4061,10 @@
                     }
                 },
                 "x-required-permissions": [
-                    "ai.use"
+                    "ai.use",
+                    "ai.use_attachments"
                 ],
-                "description": "Requires: ai.use. The owner account holds every permission implicitly.",
+                "description": "Requires: ai.use, ai.use_attachments. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api"
             }
         },
@@ -4098,9 +4101,10 @@
                     }
                 },
                 "x-required-permissions": [
-                    "ai.use"
+                    "ai.use",
+                    "ai.use_voice"
                 ],
-                "description": "Requires: ai.use. The owner account holds every permission implicitly.",
+                "description": "Requires: ai.use, ai.use_voice. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api, ai",
                 "requestBody": {
                     "required": true,
@@ -5389,9 +5393,10 @@
                     }
                 },
                 "x-required-permissions": [
-                    "dashboard.view"
+                    "dashboard.view",
+                    "dashboard.view_forecasts"
                 ],
-                "description": "Requires: dashboard.view. The owner account holds every permission implicitly.",
+                "description": "Requires: dashboard.view, dashboard.view_forecasts. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api, analytics"
             },
             "post": {
@@ -5434,9 +5439,10 @@
                     }
                 },
                 "x-required-permissions": [
-                    "dashboard.view"
+                    "dashboard.view",
+                    "dashboard.view_forecasts"
                 ],
-                "description": "Requires: dashboard.view. The owner account holds every permission implicitly.",
+                "description": "Requires: dashboard.view, dashboard.view_forecasts. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api, analytics"
             }
         },
@@ -5960,9 +5966,10 @@
                 },
                 "x-required-permissions": [
                     "dashboard.view",
+                    "sales.view_subscriptions",
                     "sales.view_customers"
                 ],
-                "description": "Requires: dashboard.view, sales.view_customers. The owner account holds every permission implicitly.",
+                "description": "Requires: dashboard.view, sales.view_subscriptions, sales.view_customers. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api, analytics"
             }
         },
@@ -6008,9 +6015,10 @@
                 },
                 "x-required-permissions": [
                     "dashboard.view",
+                    "sales.view_subscriptions",
                     "sales.view"
                 ],
-                "description": "Requires: dashboard.view, sales.view. The owner account holds every permission implicitly.",
+                "description": "Requires: dashboard.view, sales.view_subscriptions, sales.view. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api"
             }
         },
@@ -6056,9 +6064,10 @@
                 },
                 "x-required-permissions": [
                     "dashboard.view",
+                    "sales.view_subscriptions",
                     "sales.view"
                 ],
-                "description": "Requires: dashboard.view, sales.view. The owner account holds every permission implicitly.",
+                "description": "Requires: dashboard.view, sales.view_subscriptions, sales.view. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api, analytics"
             }
         },
@@ -6104,9 +6113,10 @@
                 },
                 "x-required-permissions": [
                     "dashboard.view",
+                    "sales.view_subscriptions",
                     "sales.view"
                 ],
-                "description": "Requires: dashboard.view, sales.view. The owner account holds every permission implicitly.",
+                "description": "Requires: dashboard.view, sales.view_subscriptions, sales.view. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api"
             }
         },
@@ -6152,9 +6162,10 @@
                 },
                 "x-required-permissions": [
                     "dashboard.view",
+                    "sales.view_subscriptions",
                     "sales.view"
                 ],
-                "description": "Requires: dashboard.view, sales.view. The owner account holds every permission implicitly.",
+                "description": "Requires: dashboard.view, sales.view_subscriptions, sales.view. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api, analytics"
             }
         },
@@ -6200,9 +6211,10 @@
                 },
                 "x-required-permissions": [
                     "dashboard.view",
-                    "finance.view"
+                    "finance.view",
+                    "finance.view_simulations"
                 ],
-                "description": "Requires: dashboard.view, finance.view. The owner account holds every permission implicitly.",
+                "description": "Requires: dashboard.view, finance.view, finance.view_simulations. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api, analytics"
             },
             "post": {
@@ -6246,9 +6258,10 @@
                 },
                 "x-required-permissions": [
                     "dashboard.view",
-                    "finance.view"
+                    "finance.view",
+                    "finance.view_simulations"
                 ],
-                "description": "Requires: dashboard.view, finance.view. The owner account holds every permission implicitly.",
+                "description": "Requires: dashboard.view, finance.view, finance.view_simulations. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api, analytics"
             }
         },
@@ -6294,9 +6307,10 @@
                 },
                 "x-required-permissions": [
                     "dashboard.view",
-                    "finance.view"
+                    "finance.view",
+                    "finance.view_simulations"
                 ],
-                "description": "Requires: dashboard.view, finance.view. The owner account holds every permission implicitly.",
+                "description": "Requires: dashboard.view, finance.view, finance.view_simulations. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api, analytics"
             }
         },
@@ -6342,9 +6356,10 @@
                 },
                 "x-required-permissions": [
                     "dashboard.view",
-                    "finance.view"
+                    "finance.view",
+                    "finance.view_simulations"
                 ],
-                "description": "Requires: dashboard.view, finance.view. The owner account holds every permission implicitly.",
+                "description": "Requires: dashboard.view, finance.view, finance.view_simulations. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api, analytics"
             },
             "post": {
@@ -6380,9 +6395,10 @@
                 },
                 "x-required-permissions": [
                     "dashboard.view",
-                    "finance.view"
+                    "finance.view",
+                    "finance.view_simulations"
                 ],
-                "description": "Requires: dashboard.view, finance.view. The owner account holds every permission implicitly.",
+                "description": "Requires: dashboard.view, finance.view, finance.view_simulations. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api, analytics",
                 "requestBody": {
                     "required": true,
@@ -6438,9 +6454,10 @@
                 },
                 "x-required-permissions": [
                     "dashboard.view",
-                    "finance.view"
+                    "finance.view",
+                    "finance.view_simulations"
                 ],
-                "description": "Requires: dashboard.view, finance.view. The owner account holds every permission implicitly.",
+                "description": "Requires: dashboard.view, finance.view, finance.view_simulations. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api, analytics"
             },
             "post": {
@@ -6484,9 +6501,10 @@
                 },
                 "x-required-permissions": [
                     "dashboard.view",
-                    "finance.view"
+                    "finance.view",
+                    "finance.view_simulations"
                 ],
-                "description": "Requires: dashboard.view, finance.view. The owner account holds every permission implicitly.",
+                "description": "Requires: dashboard.view, finance.view, finance.view_simulations. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api, analytics"
             }
         },
@@ -6525,9 +6543,10 @@
                 "x-required-permissions": [
                     "dashboard.view",
                     "finance.view",
+                    "finance.view_simulations",
                     "reports.export"
                 ],
-                "description": "Requires: dashboard.view, finance.view, reports.export. The owner account holds every permission implicitly.",
+                "description": "Requires: dashboard.view, finance.view, finance.view_simulations, reports.export. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api, exports",
                 "requestBody": {
                     "required": true,
@@ -6587,9 +6606,10 @@
                 },
                 "x-required-permissions": [
                     "dashboard.view",
-                    "finance.view"
+                    "finance.view",
+                    "finance.view_simulations"
                 ],
-                "description": "Requires: dashboard.view, finance.view. The owner account holds every permission implicitly.",
+                "description": "Requires: dashboard.view, finance.view, finance.view_simulations. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api, analytics",
                 "requestBody": {
                     "required": true,
@@ -6644,9 +6664,10 @@
                 },
                 "x-required-permissions": [
                     "dashboard.view",
-                    "finance.view"
+                    "finance.view",
+                    "finance.view_simulations"
                 ],
-                "description": "Requires: dashboard.view, finance.view. The owner account holds every permission implicitly.",
+                "description": "Requires: dashboard.view, finance.view, finance.view_simulations. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api, analytics"
             }
         },
@@ -6703,9 +6724,10 @@
                 },
                 "x-required-permissions": [
                     "dashboard.view",
-                    "finance.view"
+                    "finance.view",
+                    "finance.view_simulations"
                 ],
-                "description": "Requires: dashboard.view, finance.view. The owner account holds every permission implicitly.",
+                "description": "Requires: dashboard.view, finance.view, finance.view_simulations. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api, analytics"
             },
             "post": {
@@ -6760,9 +6782,10 @@
                 },
                 "x-required-permissions": [
                     "dashboard.view",
-                    "finance.view"
+                    "finance.view",
+                    "finance.view_simulations"
                 ],
-                "description": "Requires: dashboard.view, finance.view. The owner account holds every permission implicitly.",
+                "description": "Requires: dashboard.view, finance.view, finance.view_simulations. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api, analytics"
             }
         },
@@ -13183,9 +13206,10 @@
                     }
                 },
                 "x-required-permissions": [
-                    "finance.view"
+                    "finance.view",
+                    "finance.view_tax"
                 ],
-                "description": "Requires: finance.view. The owner account holds every permission implicitly.",
+                "description": "Requires: finance.view, finance.view_tax. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api"
             }
         },
@@ -13230,9 +13254,10 @@
                     }
                 },
                 "x-required-permissions": [
-                    "finance.view"
+                    "finance.view",
+                    "finance.view_tax"
                 ],
-                "description": "Requires: finance.view. The owner account holds every permission implicitly.",
+                "description": "Requires: finance.view, finance.view_tax. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api"
             }
         },

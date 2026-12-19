@@ -104,8 +104,10 @@ final class ForecastTool implements AiTool
     {
         // The metric's own permission is checked inside `AnalyticsQuery::fromArray`, against
         // the reader. A metric this reader may not see is refused there, by name, as it is on
-        // every other path.
-        return Permissions::DASHBOARD_VIEW;
+        // every other path. This is the other half: §27's key for seeing a projected figure at
+        // all, which `/analytics/forecast` also requires, and which carries `dashboard.view`
+        // with it through `Permissions::refinements()`.
+        return Permissions::DASHBOARD_VIEW_FORECASTS;
     }
 
     public function run(array $arguments, ToolContext $context): ToolResult

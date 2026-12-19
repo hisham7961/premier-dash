@@ -7,8 +7,10 @@ library;
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/strings.dart';
+import '../../models/records.dart' show Company;
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../widgets/primitives.dart' show isolated;
 
 class FilterButton extends StatelessWidget {
   const FilterButton({super.key, required this.filters});
@@ -21,14 +23,55 @@ class FilterButton extends StatelessWidget {
 
     return ListenableBuilder(
       listenable: filters,
-      builder: (context, _) => TextButton.icon(
-        onPressed: () => showFilterSheet(context, filters),
-        icon: const Icon(Icons.tune_rounded, size: 18),
-        label: Text(
+      builder: (context, _) {
+        final period = Text(
           strings('range.${filters.preset}'),
-          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
-        ),
-      ),
+          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, height: 1.15),
+        );
+
+        /*
+         * Whose figures these are — V3 §7's "display company and source connection labels
+         * wherever ambiguity is possible", on the one control that is in every app bar.
+         *
+         * Only for a reader who holds companies in more than one connected Odoo account, and
+         * only where the selection sits inside one of them; `activeAccountName` is null
+         * otherwise, and the button is then the single line it has always been. So nothing
+         * changes for the common case of one account.
+         */
+        final account = filters.activeAccountName;
+
+        return TextButton.icon(
+          onPressed: () => showFilterSheet(context, filters),
+          icon: const Icon(Icons.tune_rounded, size: 18),
+          label: account == null
+              ? period
+              : ConstrainedBox(
+                  // An account name can be long and the period is the button's first duty, so
+                  // the name is what gives way.
+                  constraints: const BoxConstraints(maxWidth: 124),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      period,
+                      Text(
+                        // A name typed in either script keeps its own direction inside a bar
+                        // laid out in the other, without dragging the line's alignment with it.
+                        isolated(account),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w500,
+                          height: 1.1,
+                          color: PremierColors.of(context).muted,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+        );
+      },
     );
   }
 }
@@ -68,6 +111,40 @@ class _FilterSheetState extends State<_FilterSheet> {
     filters.setTaxBasis(_taxBasis);
     filters.setCurrency(_currency);
     Navigator.of(context).pop();
+  }
+
+  /// "Every company I may see", which is sent as no company filter at all.
+  Widget _allCompanies(Strings strings) => FilterChip(
+    label: Text(strings('filters.allCompanies')),
+    selected: _companies.isEmpty,
+    onSelected: (_) => setState(_companies.clear),
+  );
+
+  Widget _companyChip(Company company) => FilterChip(
+    label: Text(company.displayName),
+    selected: _companies.contains(company.id),
+    onSelected: (_) => setState(() {
+      _companies.contains(company.id) ? _companies.remove(company.id) : _companies.add(company.id);
+    }),
+  );
+
+  /// Whether this account's heading is a control or only a label.
+  ///
+  /// "Select this account" means "select every company in it", and selecting more than one
+  /// company is `reports.view_combined` (V3 §8), which the server enforces on every request —
+  /// so an affordance that builds that selection for a reader who may not hold it is an
+  /// affordance that only produces a refusal. An account holding a single company is not a
+  /// combination, so its heading stays a control for everyone.
+  bool _mayTakeWhole(CompanyAccount account) =>
+      account.companies.length == 1 || widget.filters.canCombine;
+
+  /// Exactly this account's companies — no more, and not added to what was already chosen.
+  void _takeWhole(CompanyAccount account) {
+    setState(() {
+      _companies
+        ..clear()
+        ..addAll(account.companyIds);
+    });
   }
 
   Future<void> _pickRange() async {
@@ -134,31 +211,80 @@ class _FilterSheetState extends State<_FilterSheet> {
                 ],
               ),
 
+              /*
+               * `available` is the reader's PERMITTED companies — the grant the session
+               * payload carries, which the shell fills this with. It used to be filled from a
+               * silent `GET /api/v1/companies`, which answers with the RESOLVED scope: a single
+               * company for any reader without a stored multi-company choice. This gate was
+               * therefore false for a default reader however many companies they held, and
+               * took the whole company section with it — the chips, the account headings and
+               * the select-all. A switcher has to offer what the reader may choose.
+               */
               if (filters.available.length > 1) ...[
                 const SizedBox(height: 18),
                 Text(strings('filters.companies'), style: Theme.of(context).textTheme.labelSmall),
                 const SizedBox(height: 8),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    FilterChip(
-                      label: Text(strings('filters.allCompanies')),
-                      selected: _companies.isEmpty,
-                      onSelected: (_) => setState(_companies.clear),
-                    ),
-                    for (final company in filters.available)
-                      FilterChip(
-                        label: Text(company.displayName),
-                        selected: _companies.contains(company.id),
-                        onSelected: (_) => setState(() {
-                          _companies.contains(company.id)
-                              ? _companies.remove(company.id)
-                              : _companies.add(company.id);
-                        }),
+
+                /*
+                 * One connected Odoo account is the common case, and a heading that is always
+                 * the same word is noise — so with one account this is exactly the flat row of
+                 * chips it has always been, "All companies" sharing it. The grouping appears
+                 * only once there are two, which is also when the reader needs it: two accounts
+                 * can hold companies whose names read as one.
+                 */
+                if (!filters.spansAccounts)
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      _allCompanies(strings),
+                      for (final company in filters.available) _companyChip(company),
+                    ],
+                  )
+                else ...[
+                  _allCompanies(strings),
+                  for (final account in filters.accounts) ...[
+                    if (account.name != null) ...[
+                      const SizedBox(height: 12),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              // A name typed in either script keeps its own direction inside a
+                              // sheet laid out in the other, without dragging the line's
+                              // alignment with it.
+                              isolated(account.name!),
+                              style: Theme.of(context).textTheme.labelSmall,
+                            ),
+                          ),
+                          // Present only where it can produce a selection the reader may hold.
+                          // Where it cannot, the account's name stays as a heading: the reader
+                          // is still told which account these companies are in, which is the
+                          // part of V3 §7 that was missing.
+                          if (_mayTakeWhole(account))
+                            TextButton(
+                              onPressed: () => _takeWhole(account),
+                              style: TextButton.styleFrom(
+                                padding: const EdgeInsetsDirectional.symmetric(horizontal: 8),
+                                minimumSize: const Size(0, 32),
+                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                              ),
+                              child: Text(
+                                strings('filters.selectConnection'),
+                                style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
+                              ),
+                            ),
+                        ],
                       ),
+                    ] else
+                      const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [for (final company in account.companies) _companyChip(company)],
+                    ),
                   ],
-                ),
+                ],
               ],
 
               const SizedBox(height: 18),

@@ -23,7 +23,7 @@ final class KpiDefinitionController extends Controller
         /** @var User $user */
         $user = $request->user();
 
-        $definitions = KpiDefinitions::visibleTo($user->permissionKeys(), $user->is_owner);
+        $definitions = KpiDefinitions::visibleTo($user->grantedPermissionKeys(), $user->is_owner);
 
         return response()->json([
             'data' => $definitions,

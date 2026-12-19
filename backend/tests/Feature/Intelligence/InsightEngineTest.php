@@ -422,6 +422,47 @@ final class InsightEngineTest extends TestCase
         )));
     }
 
+    /**
+     * The same rule for §27's subscription key, which the three recurring-revenue cards moved onto.
+     *
+     * They sat on the broad `sales.view` because `sales.view_subscriptions` did not exist when they
+     * were written, and the report and the metrics behind the same figures had already moved. A key
+     * that withholds the subscription report while the home screen announces the same monthly
+     * recurring revenue in a card withholds nothing, so this asserts the engine withholds all three
+     * from a reader who reads sales without the subscription grant — and that the grant is what
+     * brings them back, rather than their absence being some other state of the business.
+     */
+    #[Test]
+    public function a_reader_without_the_subscription_grant_is_told_nothing_of_the_recurring_book(): void
+    {
+        $this->synced();
+
+        $keys = ['recurring_revenue_shift', 'upcoming_renewals', 'churn_rising'];
+
+        $without = $this->owner([Permissions::DASHBOARD_VIEW, Permissions::SALES_VIEW]);
+        $found = $this->engine()->detect($this->context($without, '2026-06-11', '2026-06-20'), $without);
+
+        foreach ($keys as $key) {
+            $this->assertContains($key, $found['withheld'], $key.' was not withheld');
+            $this->assertNotContains($key, $this->kinds($found));
+            $this->assertNotContains($key, $found['ran'], $key.' was computed for a reader who may not have it');
+        }
+
+        // And with the grant the engine runs them, so the three above are a permission decision and
+        // not three detectors that never run in this fixture.
+        $with = $this->owner([
+            Permissions::DASHBOARD_VIEW,
+            Permissions::SALES_VIEW,
+            Permissions::SALES_VIEW_SUBSCRIPTIONS,
+        ]);
+        $ran = $this->engine()->detect($this->context($with, '2026-06-11', '2026-06-20'), $with);
+
+        foreach ($keys as $key) {
+            $this->assertNotContains($key, $ran['withheld'], $key.' is still withheld from a reader holding the grant');
+            $this->assertContains($key, $ran['ran'], $key.' did not run even with the grant');
+        }
+    }
+
     // ─── Concentration, grouped by buying entity ──────────────────────────────────────────
 
     #[Test]

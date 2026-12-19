@@ -18,15 +18,50 @@ import DataTable from '../components/DataTable.vue';
 import AlertBanner from '../components/AlertBanner.vue';
 import { records } from '../api/endpoints.js';
 import { useResource } from '../composables/useResource.js';
+import { useTerminologyStore } from '../stores/terminology.js';
 import { useI18n } from '../i18n/index.js';
-import { formatDateTime, formatNumber } from '../lib/format.js';
+import { formatDateTime, formatList, formatNumber } from '../lib/format.js';
 
 const route = useRoute();
 const { t, tn, locale } = useI18n();
 
+/*
+ * What this business calls what a line moves — V3 §15. A services company sells Services, and
+ * reads that word on its products list, its order lines and here alike.
+ */
+const terminology = useTerminologyStore();
+terminology.load();
+
 const { data, state, load, blocked } = useResource(() => records.delivery(route.params.id));
 const shipment = computed(() => data.value?.data ?? null);
 const lines = computed(() => shipment.value?.lines ?? []);
+/*
+ * V3 §22's "source company" and "source connection", read off the one `source` block the server
+ * builds for every record detail. Where the account and the only company read as the same words
+ * the server says so with `connection_matches_company` and the line is dropped: a document does
+ * not state its own filing twice. The comparison is the server's because it is the only side
+ * holding both names.
+ */
+const sourceFacts = computed(() => {
+    const source = shipment.value?.source;
+    if (!source) return [];
+
+    const names = (source.companies ?? []).map((company) => company.name);
+    const rows = names.length
+        ? [{
+            key: 'company',
+            label: t(names.length > 1 ? 'recordSource.companies' : 'recordSource.company'),
+            value: formatList(names, locale.value),
+        }]
+        : [];
+
+    if (source.connection && !source.connection_matches_company) {
+        rows.push({ key: 'connection', label: t('recordSource.connection'), value: source.connection.name });
+    }
+
+    return rows;
+});
+
 
 const STATE_TONES = {
     done: 'positive',
@@ -44,7 +79,7 @@ const orderTo = computed(() => {
 });
 
 const columns = computed(() => [
-    { key: 'product', label: t('orders.product') },
+    { key: 'product', label: terminology.term('product', t('orders.product')) },
     { key: 'quantity_demanded', label: t('deliveries.demanded'), align: 'end', numeric: true },
     { key: 'quantity_done', label: t('deliveries.moved'), align: 'end', numeric: true },
 ]);
@@ -86,6 +121,7 @@ onMounted(load);
 
             <UiCard>
                 <dl class="facts">
+                    <div v-for="fact in sourceFacts" :key="fact.key"><dt>{{ fact.label }}</dt><dd><bdi>{{ fact.value }}</bdi></dd></div>
                     <div>
                         <dt>{{ t('deliveries.scheduled') }}</dt>
                         <dd>{{ formatDateTime(shipment.scheduled_at, locale) }}</dd>

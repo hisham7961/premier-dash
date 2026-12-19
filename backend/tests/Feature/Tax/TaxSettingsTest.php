@@ -29,7 +29,7 @@ final class TaxSettingsTest extends TestCase
     {
         $this->seedPermissions();
         [, $company] = $this->seedCompanies();
-        $user = $this->userWith(['finance.view', 'admin.manage_settings'], [$company->id]);
+        $user = $this->userWith(['finance.view', 'finance.view_tax', 'admin.manage_settings'], [$company->id]);
 
         $this->taxLine($company->id, '12.500');
 
@@ -60,7 +60,7 @@ final class TaxSettingsTest extends TestCase
     {
         $this->seedPermissions();
         [, $company] = $this->seedCompanies();
-        $user = $this->userWith(['finance.view', 'admin.manage_settings'], [$company->id]);
+        $user = $this->userWith(['finance.view', 'finance.view_tax', 'admin.manage_settings'], [$company->id]);
 
         // No taxes, no tax lines, and the owner says the company is not registered. There is
         // nothing to disagree about, and an empty list is the answer rather than silence.
@@ -83,7 +83,7 @@ final class TaxSettingsTest extends TestCase
     {
         $this->seedPermissions();
         [, $company] = $this->seedCompanies();
-        $user = $this->userWith(['finance.view', 'admin.manage_settings'], [$company->id]);
+        $user = $this->userWith(['finance.view', 'finance.view_tax', 'admin.manage_settings'], [$company->id]);
 
         $taxId = $this->tax($company->id, 'VAT 5%', '5.0000', TaxClassification::RATED);
 
@@ -108,7 +108,7 @@ final class TaxSettingsTest extends TestCase
     {
         $this->seedPermissions();
         [, $company] = $this->seedCompanies();
-        $user = $this->userWith(['finance.view', 'admin.manage_settings'], [$company->id]);
+        $user = $this->userWith(['finance.view', 'finance.view_tax', 'admin.manage_settings'], [$company->id]);
 
         $taxId = $this->tax($company->id, 'VAT 0%', '0.0000', TaxClassification::ZERO_OR_EXEMPT);
 
@@ -129,7 +129,7 @@ final class TaxSettingsTest extends TestCase
     {
         $this->seedPermissions();
         [, $company] = $this->seedCompanies();
-        $user = $this->userWith(['finance.view', 'admin.manage_settings'], [$company->id]);
+        $user = $this->userWith(['finance.view', 'finance.view_tax', 'admin.manage_settings'], [$company->id]);
 
         $taxId = $this->tax($company->id, 'VAT 0%', '0.0000', TaxClassification::ZERO_OR_EXEMPT);
 
@@ -157,7 +157,7 @@ final class TaxSettingsTest extends TestCase
     {
         $this->seedPermissions();
         [, $first, $second] = $this->seedCompanies();
-        $user = $this->userWith(['finance.view', 'admin.manage_settings'], [$first->id]);
+        $user = $this->userWith(['finance.view', 'finance.view_tax', 'admin.manage_settings'], [$first->id]);
 
         $hidden = $this->tax($second->id, 'VAT 5%', '5.0000', TaxClassification::RATED);
 
@@ -184,11 +184,18 @@ final class TaxSettingsTest extends TestCase
         $this->seedPermissions();
         [, $company] = $this->seedCompanies();
 
-        $reader = $this->userWith(['finance.view'], [$company->id]);
+        $reader = $this->userWith(['finance.view', 'finance.view_tax'], [$company->id]);
         $outsider = $this->userWith(['dashboard.view'], [$company->id]);
 
         $this->actingAs($reader)->getJson('/api/v1/tax/settings')->assertOk();
         $this->actingAs($outsider)->getJson('/api/v1/tax/settings')->assertForbidden();
+
+        // Since §27's `finance.view_tax`, finance access is necessary and no longer sufficient:
+        // the tax screen is its own grant on top. `NamedPermissionGateTest` is where that pair
+        // is the subject; it is asserted here too so this test's name stays honest.
+        $this->actingAs($this->userWith(['finance.view'], [$company->id]))
+            ->getJson('/api/v1/tax/settings')
+            ->assertForbidden();
 
         $this->actingAs($reader)->putJson("/api/v1/tax/settings/{$company->id}", [
             'registration_state' => CompanyTaxSetting::REGISTERED,
@@ -203,7 +210,7 @@ final class TaxSettingsTest extends TestCase
     {
         $this->seedPermissions();
         [, $company] = $this->seedCompanies();
-        $user = $this->userWith(['finance.view'], [$company->id]);
+        $user = $this->userWith(['finance.view', 'finance.view_tax'], [$company->id]);
 
         $this->actingAs($user)->getJson('/api/v1/tax/settings')
             ->assertOk()

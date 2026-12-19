@@ -25,12 +25,20 @@ import { analytics, records } from '../api/endpoints.js';
 import { useResource } from '../composables/useResource.js';
 import { useFilterStore } from '../stores/filters.js';
 import { useAuthStore } from '../stores/auth.js';
+import { useTerminologyStore } from '../stores/terminology.js';
 import { useI18n } from '../i18n/index.js';
 import { formatNumber } from '../lib/format.js';
 
 const filters = useFilterStore();
 const auth = useAuthStore();
 const { t, tn, locale } = useI18n();
+
+/*
+ * What this business calls the party that owes it money — V3 §15. The same word the invoices
+ * list is headed with: these are the people on those invoices, so the two must agree.
+ */
+const terminology = useTerminologyStore();
+terminology.load();
 
 const filterOpen = ref(false);
 const { data, state, load, blocked } = useResource((signal) => analytics.finance(filters.query, signal));
@@ -51,7 +59,7 @@ const slowestRows = computed(() => slowest.data.value?.data?.rows ?? []);
 const slowestMeta = computed(() => slowest.data.value?.data ?? null);
 
 const slowestColumns = computed(() => [
-    { key: 'name', label: t('customers.name') },
+    { key: 'name', label: terminology.term('customer', t('customers.name')) },
     { key: 'invoices', label: t('finance.invoices'), align: 'end', numeric: true },
     { key: 'average_days', label: t('payment.averageDays'), align: 'end', numeric: true },
     { key: 'worst_days', label: t('payment.worstDays'), align: 'end', numeric: true },

@@ -10,6 +10,7 @@ use App\Domain\Analytics\Kpi\PartnerIdentity;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Business\RelatedDocuments;
 use App\Http\Controllers\Controller;
+use App\Http\Resources\RecordSourceResource;
 use App\Http\Support\ListQuery;
 use App\Http\Support\RequestedRange;
 use App\Models\Invoice;
@@ -168,6 +169,15 @@ final class InvoiceController extends Controller
         }
 
         $detail = $this->present($invoice);
+
+        // V3 §23's "company" and "connection", named rather than left as the bare
+        // `company_id` the list carries. On the detail payload and not in `present()`, which
+        // the list shares: a page of fifty rows does not need fifty company lookups.
+        $detail['source'] = RecordSourceResource::forRecord(
+            $this->companies,
+            $invoice->company_id === null ? null : (int) $invoice->company_id,
+            $invoice->odoo_connection_id === null ? null : (int) $invoice->odoo_connection_id,
+        );
 
         $detail['items'] = $invoice->items()
             ->get()

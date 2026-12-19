@@ -169,7 +169,7 @@ final class SpecialistToolsTest extends TestCase
     public function the_cohort_view_asks_for_the_customer_permission_the_route_asks_for(): void
     {
         $reader = $this->userWith(
-            [Permissions::DASHBOARD_VIEW, Permissions::SALES_VIEW],
+            [Permissions::DASHBOARD_VIEW, Permissions::SALES_VIEW, Permissions::SALES_VIEW_SUBSCRIPTIONS],
             [$this->companyId],
         );
 
@@ -341,13 +341,23 @@ final class SpecialistToolsTest extends TestCase
     private function invoke(string $key, array $arguments = [], array $extraPermissions = []): ToolResult
     {
         return app(ToolRegistry::class)->invoke($key, $arguments, $this->toolContext(
-            $this->userWith([
+            $this->userWith(array_values(array_unique([
                 Permissions::DASHBOARD_VIEW,
                 Permissions::SALES_VIEW,
                 Permissions::SALES_VIEW_CUSTOMERS,
                 Permissions::ADMIN_VIEW_SYNC_HEALTH,
+                // §27's own keys for the subscription book and for a simulation, which the
+                // tools require as their routes do. This helper's reader is whoever may use
+                // the tool being invoked; `NamedPermissionGateTest` holds the separate
+                // question of what happens to a reader with only the parent.
+                Permissions::SALES_VIEW_SUBSCRIPTIONS,
+                Permissions::FINANCE_VIEW,
+                Permissions::FINANCE_VIEW_SIMULATIONS,
                 ...$extraPermissions,
-            ], [$this->companyId]),
+                // `TestCase::userWith()` asserts every key it is handed exists, by count, so a
+                // caller passing `finance.view` on top of the base list would trip that rather
+                // than the catalogue check it is there for.
+            ])), [$this->companyId]),
         ));
     }
 

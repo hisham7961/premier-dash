@@ -48,6 +48,48 @@ const { data, state, load, blocked } = useResource((signal) =>
 );
 
 const product = computed(() => data.value?.data ?? null);
+
+// V3 §21–§25's source company and source connection, as a quiet line in the facts block.
+// The rationale, and why the two names are compared on the server, is on OrderDetailPage.
+const sourceFacts = computed(() => {
+    const source = product.value?.source;
+    if (!source) return [];
+
+    const names = (source.companies ?? []).map((company) => company.name);
+    const rows = names.length
+        ? [{
+            key: 'company',
+            label: t(names.length > 1 ? 'recordSource.companies' : 'recordSource.company'),
+            value: formatList(names, locale.value),
+        }]
+        : [];
+
+    if (source.connection && !source.connection_matches_company) {
+        rows.push({ key: 'connection', label: t('recordSource.connection'), value: source.connection.name });
+    }
+
+    /*
+     * V3 §25's "selling companies". Odoo shares most products across the companies of one
+     * database, so `source.companies` is empty for them and this is the only row that answers
+     * "whose product is this". It is drawn even when the answer is none, because "no company
+     * has sold it yet" is a fact about the product and an absent row is not.
+     *
+     * Withheld and empty are kept apart: a reader without `sales.view` is told the figure
+     * needs a permission rather than shown a blank, which would read as "nobody sells it".
+     */
+    const sellers = product.value?.selling_companies ?? [];
+    rows.push({
+        key: 'selling',
+        label: t('recordSource.sellingCompanies'),
+        value: product.value?.selling_companies_unavailable_reason
+            ? t('recordSource.sellingCompaniesWithheld')
+            : (sellers.length
+                ? formatList(sellers.map((company) => company.name), locale.value)
+                : t('recordSource.sellingCompaniesNone')),
+    });
+
+    return rows;
+});
 const performance = computed(() => product.value?.performance ?? null);
 const available = computed(() => performance.value?.state === 'ok');
 const period = computed(() => performance.value?.period ?? {});
@@ -416,6 +458,7 @@ watch(() => route.params.id, () => load());
 
             <UiCard :title="t('products.catalogue')">
                 <dl class="facts">
+                    <div v-for="fact in sourceFacts" :key="fact.key"><dt>{{ fact.label }}</dt><dd><bdi>{{ fact.value }}</bdi></dd></div>
                     <div><dt>{{ t('products.sku') }}</dt><dd class="mono">{{ product.sku ?? '—' }}</dd></div>
                     <div><dt>{{ t('products.uom') }}</dt><dd>{{ product.unit ?? '—' }}</dd></div>
                     <div>

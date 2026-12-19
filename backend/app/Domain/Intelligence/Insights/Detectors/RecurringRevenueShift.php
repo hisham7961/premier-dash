@@ -60,7 +60,13 @@ final class RecurringRevenueShift implements Detector
 
     public function permission(): ?string
     {
-        return Permissions::SALES_VIEW;
+        // §27's `sales.view_subscriptions`, not the broad `sales.view` this detector was written
+        // on before that key existed. The card states a figure from the recurring-revenue book,
+        // which is what the narrower key is described to the owner as covering, and the report and
+        // the metrics behind the same figures moved with it — a key that gates the report and not
+        // the card announcing the same number on the home screen gates nothing. It refines
+        // `sales.view`, so no role loses the card: every role holding the parent holds this.
+        return Permissions::SALES_VIEW_SUBSCRIPTIONS;
     }
 
     public function detect(MetricContext $context, User $user): array|Unavailable

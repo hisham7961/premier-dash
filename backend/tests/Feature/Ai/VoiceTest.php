@@ -61,9 +61,18 @@ final class VoiceTest extends TestCase
         AiGateway::rememberProbe(true);
     }
 
+    /**
+     * `ai.use_voice` is in the list because V3 §27's "use AI voice" is now a key of its own and
+     * this route is behind it as well as behind `ai.use`. Whether that gate holds is
+     * `Tests\Feature\Access\NamedPermissionGateTest`'s subject; these tests are about what the
+     * transcription does once it has opened, so the reader holds it.
+     */
     private function reader(): User
     {
-        return $this->userWith([Permissions::AI_USE, Permissions::DASHBOARD_VIEW], [$this->alpha->id]);
+        return $this->userWith(
+            [Permissions::AI_USE, Permissions::AI_USE_VOICE, Permissions::DASHBOARD_VIEW],
+            [$this->alpha->id],
+        );
     }
 
     /** A WebM container, which is what both clients actually record. */

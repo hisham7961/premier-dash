@@ -25,6 +25,7 @@ import '../widgets/primitives.dart';
 import '../widgets/states.dart';
 import 'filter_sheet.dart';
 import 'list_screens.dart';
+import 'record_detail_screens.dart';
 
 /// Odoo's own order states, coloured the way the sales list colours its own.
 Color purchaseStateTone(BuildContext context, String state) => switch (state) {
@@ -279,6 +280,10 @@ class PurchaseOrderDetailScreen extends StatelessWidget {
           final pricingWithheld = data['pricing_unavailable_reason'] != null;
 
           final facts = <(String, String?)>[
+            // V3 §22's source company and source account, read through the one helper the
+            // shared record layouts use, so the two screens cannot drift apart on when the
+            // account is worth naming.
+            ...recordSourceRows(strings, data),
             (strings('purchases.supplier'), (data['supplier'] as Map?)?['name'] as String?),
             (strings('purchases.reference'), data['supplier_reference'] as String?),
             (strings('purchases.date'), formats.date(data['date_order'] as String?)),

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Domain\Access\CompanyContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Kpi\CustomerDirectory;
 use App\Domain\Intelligence\Receivables\PaymentBehaviour;
@@ -12,6 +13,7 @@ use App\Domain\Intelligence\Segmentation\RfmSegmentation;
 use App\Domain\Intelligence\Segmentation\RfmSettings;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\CustomerListRequest;
+use App\Http\Resources\RecordSourceResource;
 use App\Http\Support\ListQuery;
 use App\Models\Currency;
 use App\Models\Invoice;
@@ -40,6 +42,7 @@ final class CustomerController extends Controller
         private readonly CustomerDirectory $directory,
         private readonly RfmSegmentation $segmentation,
         private readonly PaymentBehaviour $behaviour,
+        private readonly CompanyContext $companies,
     ) {}
 
     public function index(CustomerListRequest $request): JsonResponse
@@ -109,6 +112,15 @@ final class CustomerController extends Controller
         return response()->json([
             'data' => [
                 ...$profile,
+                /*
+                 * V3 §21's "company" and "connection" on opening a customer.
+                 *
+                 * An identity is not one row, so `companies` is a list: a hospital that buys
+                 * from two of the owner's companies is one customer with two companies behind
+                 * it. The list is what the profile already resolved under this reader's scope,
+                 * narrowed again to the grant inside the resource.
+                 */
+                'source' => RecordSourceResource::forIdentity($this->companies, $profile['company_ids'] ?? []),
                 'recent_orders' => $documents['orders']->map(fn (SalesOrder $order): array => [
                     'id' => $order->id,
                     'number' => $order->name,
@@ -141,7 +153,21 @@ final class CustomerController extends Controller
                     'amount' => (string) $payment->amount,
                     'memo' => $payment->memo,
                 ])->all(),
-                'payments_unavailable_reason' => $request->user()->hasPermission(Permissions::FINANCE_VIEW_RECEIVABLES)
+                /*
+                 * The gate that actually emptied the list, which is not the one this asked.
+                 *
+                 * `CustomerDirectory::recentDocuments()` fills `payments` behind `finance.view`,
+                 * and says in its own comment why the stricter key was wrong: the `payments`
+                 * report publishes every one of these rows for every customer at once on
+                 * `finance.view`, so withholding one customer's receipts from a reader who can
+                 * already list them protected nothing. This line kept asking for
+                 * `finance.view_receivables`, so the two disagreed in both directions — a reader
+                 * with `finance.view` alone was handed the receipts together with a flag saying
+                 * they had been withheld, and a reader with receivables but not `finance.view`
+                 * was handed an empty list with no reason at all, which reads as "no payments"
+                 * rather than "not shown to you". One key, read from the same place.
+                 */
+                'payments_unavailable_reason' => $request->user()->hasPermission(Permissions::FINANCE_VIEW)
                     ? null
                     : 'not_permitted',
                 // Where this customer stands and how they settle, both carrying the rule or

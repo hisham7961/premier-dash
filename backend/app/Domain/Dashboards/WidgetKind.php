@@ -201,7 +201,11 @@ final class WidgetKind
                 'label_ar' => 'الاشتراكات',
                 'description' => 'Recurring revenue, what moved it, and what is renewing.',
                 'description_ar' => 'الإيراد المتكرر، وما حرّكه، وما يُجدَّد قريباً.',
-                'permission' => Permissions::SALES_VIEW,
+                // The same key the panel's own source requires. A widget gated on the coarser
+                // grant is drawn with its label and its source name for a reader the endpoint
+                // will then refuse — no figure escapes, but the screen offers something it
+                // cannot deliver, and the two keys disagreeing is how that happens.
+                'permission' => Permissions::SALES_VIEW_SUBSCRIPTIONS,
                 'source' => 'subscriptions.movement',
                 'size' => ['w' => 2, 'h' => 1],
             ],
@@ -211,7 +215,7 @@ final class WidgetKind
                 'label_ar' => 'التوقّع',
                 'description' => 'Where a figure is heading, with the interval the method actually supports.',
                 'description_ar' => 'إلى أين يتجه الرقم، مع المجال الذي تدعمه الطريقة فعلاً.',
-                'permission' => Permissions::DASHBOARD_VIEW,
+                'permission' => Permissions::DASHBOARD_VIEW_FORECASTS,
                 'source' => 'analytics.forecast',
                 'size' => ['w' => 2, 'h' => 1],
             ],

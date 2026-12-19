@@ -12,14 +12,44 @@ import DataTable from '../components/DataTable.vue';
 import AlertBanner from '../components/AlertBanner.vue';
 import { records } from '../api/endpoints.js';
 import { useResource } from '../composables/useResource.js';
+import { useTerminologyStore } from '../stores/terminology.js';
 import { useI18n } from '../i18n/index.js';
-import { formatDate, formatNumber } from '../lib/format.js';
+import { formatDate, formatList, formatNumber } from '../lib/format.js';
 
 const route = useRoute();
 const { t, locale } = useI18n();
 
+/*
+ * What this business calls what a line bills for — V3 §15. The same word the products list and
+ * the order lines are headed with.
+ */
+const terminology = useTerminologyStore();
+terminology.load();
+
 const { data, state, load, blocked } = useResource(() => records.invoice(route.params.id));
 const invoice = computed(() => data.value?.data ?? null);
+
+// V3 §21–§25's source company and source connection, as a quiet line in the facts block.
+// The rationale, and why the two names are compared on the server, is on OrderDetailPage.
+const sourceFacts = computed(() => {
+    const source = invoice.value?.source;
+    if (!source) return [];
+
+    const names = (source.companies ?? []).map((company) => company.name);
+    const rows = names.length
+        ? [{
+            key: 'company',
+            label: t(names.length > 1 ? 'recordSource.companies' : 'recordSource.company'),
+            value: formatList(names, locale.value),
+        }]
+        : [];
+
+    if (source.connection && !source.connection_matches_company) {
+        rows.push({ key: 'connection', label: t('recordSource.connection'), value: source.connection.name });
+    }
+
+    return rows;
+});
 const items = computed(() => invoice.value?.items ?? []);
 
 // Every line of one document is priced in the document's own currency, so the heading
@@ -37,7 +67,7 @@ const PAYMENT_TONES = {
 };
 
 const columns = computed(() => [
-    { key: 'description', label: t('orders.product') },
+    { key: 'description', label: terminology.term('product', t('orders.product')) },
     { key: 'quantity', label: t('orders.quantity'), align: 'end', numeric: true },
     { key: 'unit_price', label: inCurrency(t('orders.unitPrice')), align: 'end', numeric: true },
     { key: 'subtotal', label: inCurrency(t('orders.subtotal')), align: 'end', numeric: true },
@@ -70,6 +100,7 @@ onMounted(load);
 
             <UiCard>
                 <dl class="facts">
+                    <div v-for="fact in sourceFacts" :key="fact.key"><dt>{{ fact.label }}</dt><dd><bdi>{{ fact.value }}</bdi></dd></div>
                     <div><dt>{{ t('invoices.date') }}</dt><dd>{{ formatDate(invoice.invoice_date, locale) }}</dd></div>
                     <div><dt>{{ t('invoices.dueDate') }}</dt><dd>{{ formatDate(invoice.due_date, locale) }}</dd></div>
                     <div><dt>{{ t('sales.excluding_tax') }}</dt><dd><MoneyText :value="invoice.amount_untaxed" :currency="invoice.currency" :decimals="3" /></dd></div>

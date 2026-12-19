@@ -33,7 +33,7 @@ final class Escalation
             return null;
         }
 
-        $held = $actor->permissionKeys();
+        $held = $actor->grantedPermissionKeys();
 
         foreach ($wanted as $key) {
             if (! in_array($key, $held, true)) {

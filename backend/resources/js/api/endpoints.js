@@ -41,7 +41,14 @@ export const analytics = {
  * a saved analysis are three ways of composing the same request.
  */
 export const intelligence = {
-    metrics: () => api.get('/analytics/metrics'),
+    /*
+     * The metric catalogue, and with it the business profile `BusinessProfile::describe()`
+     * publishes in `meta`. `params` carries the scope — `{ companies: [...] }` — because the
+     * profile is computed from the companies in scope and a request that names none is
+     * answered for whichever single company `ScopeSelection` fell back to. A caller that only
+     * wants the catalogue passes nothing and the query string stays empty, as it always was.
+     */
+    metrics: (params) => api.get('/analytics/metrics', { params }),
     dimensions: () => api.get('/analytics/dimensions'),
     coverage: (params, signal) => api.get('/analytics/coverage', { params, signal }),
     query: (payload, signal) => api.post('/analytics/query', payload, { signal }),

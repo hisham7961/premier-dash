@@ -28,13 +28,22 @@ import CustomerStanding from '../components/CustomerStanding.vue';
 import { records } from '../api/endpoints.js';
 import { useResource } from '../composables/useResource.js';
 import { useFilterStore } from '../stores/filters.js';
+import { useTerminologyStore } from '../stores/terminology.js';
 import { useI18n } from '../i18n/index.js';
-import { formatDate, formatNumber, sumDecimalStrings } from '../lib/format.js';
+import { formatDate, formatList, formatNumber, sumDecimalStrings } from '../lib/format.js';
 import { isAvailable } from '../lib/metric.js';
 
 const route = useRoute();
 const filters = useFilterStore();
 const { t, locale } = useI18n();
+
+/*
+ * What this business calls its sales records — V3 §15. The tab takes the registry's plural and
+ * the number column below it the singular, so the tab, the column and the orders list behind
+ * them all read the same word.
+ */
+const terminology = useTerminologyStore();
+terminology.load();
 
 const filterOpen = ref(false);
 const tab = ref('orders');
@@ -44,6 +53,28 @@ const { data, state, load, blocked } = useResource((signal) =>
 );
 
 const customer = computed(() => data.value?.data ?? null);
+
+// V3 §21–§25's source company and source connection, as a quiet line in the facts block.
+// The rationale, and why the two names are compared on the server, is on OrderDetailPage.
+const sourceFacts = computed(() => {
+    const source = customer.value?.source;
+    if (!source) return [];
+
+    const names = (source.companies ?? []).map((company) => company.name);
+    const rows = names.length
+        ? [{
+            key: 'company',
+            label: t(names.length > 1 ? 'recordSource.companies' : 'recordSource.company'),
+            value: formatList(names, locale.value),
+        }]
+        : [];
+
+    if (source.connection && !source.connection_matches_company) {
+        rows.push({ key: 'connection', label: t('recordSource.connection'), value: source.connection.name });
+    }
+
+    return rows;
+});
 const lifetime = computed(() => customer.value?.lifetime ?? {});
 const window = computed(() => customer.value?.window ?? {});
 const aging = computed(() => customer.value?.aging ?? null);
@@ -71,7 +102,7 @@ const agingCurrency = computed(() => agingRows.value[0]?.metric?.currency ?? nul
 
 const tabs = computed(() => {
     const list = [
-        { value: 'orders', label: t('customers.recentOrders') },
+        { value: 'orders', label: terminology.term('orders', t('customers.recentOrders')) },
         { value: 'invoices', label: t('customers.recentInvoices') },
     ];
     if (customer.value?.payments_unavailable_reason === null) {
@@ -81,7 +112,7 @@ const tabs = computed(() => {
 });
 
 const orderColumns = computed(() => [
-    { key: 'number', label: t('orders.number'), mono: true, primary: true },
+    { key: 'number', label: terminology.term('order', t('orders.number')), mono: true, primary: true },
     { key: 'date', label: t('orders.date'), nowrap: true },
     { key: 'state', label: t('orders.state'), align: 'center' },
     { key: 'amount_total', label: t('orders.amount'), align: 'end', numeric: true },
@@ -133,6 +164,7 @@ watch(() => route.params.id, () => load());
                     <div v-if="customer.phone"><dt>{{ t('customers.phone') }}</dt><dd dir="ltr">{{ customer.phone }}</dd></div>
                     <div v-if="customer.vat"><dt>{{ t('customers.vat') }}</dt><dd dir="ltr">{{ customer.vat }}</dd></div>
                     <div><dt>{{ t('customers.contacts') }}</dt><dd>{{ formatNumber(customer.contacts, { locale, decimals: 0 }) }}</dd></div>
+                    <div v-for="fact in sourceFacts" :key="fact.key"><dt>{{ fact.label }}</dt><dd><bdi>{{ fact.value }}</bdi></dd></div>
                     <div><dt>{{ t('customers.firstOrder') }}</dt><dd>{{ formatDate(lifetime.first_order_at, locale) }}</dd></div>
                     <div><dt>{{ t('customers.lastOrder') }}</dt><dd>{{ formatDate(lifetime.last_order_at, locale) }}</dd></div>
                 </dl>

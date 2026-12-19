@@ -289,6 +289,7 @@ final class WhatIfScenarioTest extends TestCase
         $narrower = $this->userWith([
             Permissions::DASHBOARD_VIEW,
             Permissions::FINANCE_VIEW,
+            Permissions::FINANCE_VIEW_SIMULATIONS,
         ], [$this->companyId]);
 
         $theirs = $this->actingAs($narrower)->getJson($this->url().'/'.$id.'/run')->assertOk()->json('data.scenario');
@@ -542,6 +543,7 @@ final class WhatIfScenarioTest extends TestCase
         $reader = $this->userWith([
             Permissions::DASHBOARD_VIEW,
             Permissions::FINANCE_VIEW,
+            Permissions::FINANCE_VIEW_SIMULATIONS,
             Permissions::FINANCE_VIEW_PROFIT,
             Permissions::FINANCE_VIEW_EXPENSES,
         ], [$this->companyId]);
@@ -563,6 +565,7 @@ final class WhatIfScenarioTest extends TestCase
         $narrower = $this->userWith([
             Permissions::DASHBOARD_VIEW,
             Permissions::FINANCE_VIEW,
+            Permissions::FINANCE_VIEW_SIMULATIONS,
             Permissions::REPORTS_EXPORT,
         ], [$this->companyId]);
 

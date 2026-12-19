@@ -2327,14 +2327,39 @@ a profile defines, and says "The profile changes presentation and feature availa
 *Evidence.* `BusinessProfile::describe()` emits `terminology` and `terminology_ar`, which
 `AnalyticsController.php:97` attaches to every metrics response, and the per-activity tables are
 real (`ActivityRegistry.php:202-203` retail Sale/Shopper, :234-235 SaaS Subscription/Subscriber,
-and three more). A repo-wide grep for `terminology` outside `vendor` returns seven files, none of
+and three more). A repo-wide grep for `terminology` outside `vendor` returned seven files, none of
 them under `backend/resources/js` or `mobile/lib`, and none under `backend/app/Domain/Ai` — so it
-does not reach the model either. `docs/v3/BUSINESS_PROFILES.md:146-157` lists what is not built
-and does not list this. `REQUIREMENTS.md:48` marks §15 met.
+did not reach the model either. `docs/v3/BUSINESS_PROFILES.md` listed what is not built and did
+not list this. `REQUIREMENTS.md:48` marks §15 met.
 
 *Remaining action.* Read the terminology on both clients for the labels it names, or move it to
 the "what is not built" list and correct §15's status. A served field that nothing reads is the
 cheapest kind of overclaim to make and the easiest to miss.
+
+*Resolution.* Closed on both clients. `backend/resources/js/stores/terminology.js` and
+`mobile/lib/state/terminology.dart` resolve a term key against the served tables and fall back to
+the dictionary word, and the same grep now returns 29 files — eighteen under
+`backend/resources/js` and five under `mobile/lib`. `docs/v3/BUSINESS_PROFILES.md` §8 derives the
+coverage rather than asserting it: thirteen labels substituted, five left at the default with the
+plural reason written out, and twelve reached only through a key built at run time, of which the
+three search-result groups are mapped back to a term key before they become dictionary keys.
+`backend/resources/js/pages/terminologyCoverage.test.mjs` re-derives all three tables from the
+tree and fails when a call site loses its wrapper, and `mobile/test/terminology_test.dart` holds
+the handset half. The store is cleared on sign-out and on an expired session, and the profile is
+fetched for the companies actually selected rather than for the whole grant — both of which were
+their own defects, found by the verifier on this strand and closed with it.
+
+Two parts of the original evidence are deliberately *not* closed, and are stated rather than
+quietly dropped. The AI layer still does not see the terminology: nothing under
+`backend/app/Domain/Ai` reads it, so an answer about a SaaS install's recurring book still says
+"orders" where the screens say "subscriptions". It is a wording difference in prose and not a
+wrong figure — every number in an answer comes from a tool, and a metric's own label comes from
+the server dictionary, which §29 makes the single source of truth — but it is a surface §15's
+"changes presentation" fairly covers, and it is listed as a remaining limitation in the owner
+report rather than counted as met. The second is the plural: Arabic needs six forms of a noun and
+the registry declares one, so counted nouns and the four plural labels keep the default until a
+plural key exists. `terminologyCoverage.test.mjs` asserts the registry still has no plural
+`customers`, so the day one arrives both this entry and §8 are reopened by a failing test.
 
 ### `data-quality-web-only-is-justified-against-a-rule-46-does-not-contain`
 

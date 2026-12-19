@@ -590,12 +590,15 @@ final class WhatIfSimulationTest extends TestCase
     #[Test]
     public function a_reader_without_the_profit_grant_gets_a_simulated_revenue_and_no_profit(): void
     {
-        // The route is behind finance.view alone, because the profit chain guards itself figure by
-        // figure. Gating the route on the profit grant would hide the revenue simulation from
-        // somebody entitled to revenue; gating it on nothing would hand profit to everybody.
+        // The route is behind finance.view and §27's finance.view_simulations, and nothing
+        // narrower, because the profit chain guards itself figure by figure. Gating the route on
+        // the profit grant would hide the revenue simulation from somebody entitled to revenue;
+        // gating it on nothing narrower than the module would hand profit to everybody who may
+        // open the simulator.
         $reader = $this->userWith([
             Permissions::DASHBOARD_VIEW,
             Permissions::FINANCE_VIEW,
+            Permissions::FINANCE_VIEW_SIMULATIONS,
             Permissions::FINANCE_VIEW_EXPENSES,
         ], [$this->companyId]);
 
@@ -627,6 +630,7 @@ final class WhatIfSimulationTest extends TestCase
         $reader = $this->userWith([
             Permissions::DASHBOARD_VIEW,
             Permissions::FINANCE_VIEW,
+            Permissions::FINANCE_VIEW_SIMULATIONS,
             Permissions::FINANCE_VIEW_PROFIT,
         ], [$this->companyId]);
 
@@ -648,6 +652,7 @@ final class WhatIfSimulationTest extends TestCase
         $reader = $this->userWith([
             Permissions::DASHBOARD_VIEW,
             Permissions::FINANCE_VIEW,
+            Permissions::FINANCE_VIEW_SIMULATIONS,
         ], [$this->companyId]);
 
         $warnings = $this->actingAs($reader)
@@ -729,6 +734,7 @@ final class WhatIfSimulationTest extends TestCase
         $scoped = $this->userWith([
             Permissions::DASHBOARD_VIEW,
             Permissions::FINANCE_VIEW,
+            Permissions::FINANCE_VIEW_SIMULATIONS,
             Permissions::FINANCE_VIEW_PROFIT,
             Permissions::FINANCE_VIEW_EXPENSES,
         ], [$this->companyId]);

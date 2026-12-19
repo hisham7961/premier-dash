@@ -133,7 +133,9 @@ final class DataQualityIssues implements Detector
             figures: [
                 'confirmed_findings' => count($confirmed),
                 'worst_severity' => $worst->severity,
-                'unknown_conditions' => $report['counts']['unknowns'],
+                // Conditions, not rows: `counts.unknowns` counts findings, and one condition can
+                // report several, so a figure named for conditions must come from the methodology.
+                'unknown_conditions' => $report['methodology']['conditions_unknown'],
                 'affected_figures' => array_keys($metrics),
             ],
             where: ['route' => '/admin/data-quality'],

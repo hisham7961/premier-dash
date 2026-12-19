@@ -14,6 +14,34 @@ use Illuminate\Http\Resources\Json\JsonResource;
 class UserResource extends JsonResource
 {
     /**
+     * Everything `toArray()` reads, ready for `$user->load(...)`.
+     *
+     * One definition, because the two paths that build this resource — `LoginController` and
+     * `SessionController` — must load the same thing or `/auth/me` and the login response
+     * disagree about the same person. Both loaded `role` and `companies` and neither loaded
+     * `companies.connection`, so `CompanySummaryResource::connectionName()` fell through to
+     * its explicit query and issued one more per company on every login and every `/auth/me`.
+     *
+     * The order is the owner's own `sequence`, as `CompanyContext::companies()` serves it:
+     * both clients read this list as the switcher's companies and group it under the Odoo
+     * account each belongs to, and a grouping presented in insertion order of a pivot table is
+     * presented in no order at all. Columns are named for the join's sake — the pivot carries
+     * an `id` too.
+     *
+     * @return array<int|string, mixed>
+     */
+    public static function relations(): array
+    {
+        return [
+            'role',
+            'companies' => static fn ($query) => $query
+                ->with('connection:id,name')
+                ->orderBy('companies.sequence')
+                ->orderBy('companies.id'),
+        ];
+    }
+
+    /**
      * @return array<string, mixed>
      */
     public function toArray(Request $request): array
@@ -28,7 +56,7 @@ class UserResource extends JsonResource
                 'name' => $this->role?->name,
                 'name_ar' => $this->role?->name_ar,
             ]),
-            'permissions' => $this->permissionKeys(),
+            'permissions' => $this->grantedPermissionKeys(),
             'preferences' => [
                 'locale' => $this->locale,
                 'timezone' => $this->effectiveTimezone(),

@@ -10,6 +10,7 @@ use App\Domain\Analytics\Kpi\PartnerIdentity;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Business\RelatedDocuments;
 use App\Http\Controllers\Controller;
+use App\Http\Resources\RecordSourceResource;
 use App\Http\Support\ListQuery;
 use App\Http\Support\RequestedRange;
 use App\Models\PurchaseOrder;
@@ -157,6 +158,16 @@ final class PurchaseOrderController extends Controller
 
         $detail = $this->present($purchaseOrder);
         $canSeePricing = $request->user()->hasPermission(Permissions::PURCHASES_VIEW_SUPPLIER_PRICING);
+
+        // V3 §22's "source company" and "source connection", the same block the sales order,
+        // invoice, payment and product detail pages carry. On the detail payload and not in
+        // `present()`, which the list shares: a page of fifty rows does not need fifty company
+        // lookups.
+        $detail['source'] = RecordSourceResource::forRecord(
+            $this->companies,
+            $purchaseOrder->company_id === null ? null : (int) $purchaseOrder->company_id,
+            $purchaseOrder->odoo_connection_id === null ? null : (int) $purchaseOrder->odoo_connection_id,
+        );
 
         $detail['items'] = $purchaseOrder->items()
             ->orderBy('id')

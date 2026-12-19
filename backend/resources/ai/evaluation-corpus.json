@@ -1,5 +1,5 @@
 {
-    "version": "093a148fb0cd3e20",
+    "version": "8dd019d11b647d48",
     "generated_from": "Tests\\Support\\AiEvaluationCorpus",
     "categories": [
         "sales",
@@ -823,7 +823,7 @@
             "category": "products",
             "lang": "en",
             "ask": "Rank the products by revenue across the whole of our history.",
-            "task": "unclassified",
+            "task": "product",
             "tool": "query_metrics",
             "arguments": {
                 "metrics": [
@@ -1146,7 +1146,7 @@
             "category": "products",
             "lang": "ar",
             "ask": "كم عدد العملاء لكل علامة تجارية الشهر الماضي؟",
-            "task": "unclassified",
+            "task": "customer",
             "tool": "query_metrics",
             "arguments": {
                 "metrics": [
@@ -2397,7 +2397,7 @@
             "category": "tax",
             "lang": "en",
             "ask": "Show me only the tax on last month's invoices.",
-            "task": "invoicing",
+            "task": "tax",
             "tool": "query_metrics",
             "arguments": {
                 "metrics": [
@@ -2441,7 +2441,7 @@
             "category": "tax",
             "lang": "en",
             "ask": "What tax do we owe on last month's sales?",
-            "task": "sales",
+            "task": "tax",
             "tool": "query_metrics",
             "arguments": {
                 "metrics": [

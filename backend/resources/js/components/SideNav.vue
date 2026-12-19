@@ -6,12 +6,23 @@
 import { computed } from 'vue';
 import { useAuthStore } from '../stores/auth.js';
 import { useUiStore } from '../stores/ui.js';
+import { useTerminologyStore } from '../stores/terminology.js';
 import { useI18n } from '../i18n/index.js';
 import UiIcon from './UiIcon.vue';
 
 const auth = useAuthStore();
 const ui = useUiStore();
 const { t } = useI18n();
+
+/*
+ * What this business calls an order and a product — V3 §15. The navigation is the first place
+ * the word is read, so it is where the profile is fetched; every other screen that asks finds
+ * it already loaded. `term()` can only replace a default label, never blank one, so a reader
+ * whose profile has not arrived yet, or whose business nobody has classified, sees exactly the
+ * navigation they saw before this existed.
+ */
+const terminology = useTerminologyStore();
+terminology.load();
 
 const groups = computed(() => [
     {
@@ -44,13 +55,13 @@ const groups = computed(() => [
     {
         key: 'groupRecords',
         items: [
-            { to: '/orders', label: t('nav.orders'), icon: 'orders', permission: 'sales.view' },
+            { to: '/orders', label: terminology.term('orders', t('nav.orders')), icon: 'orders', permission: 'sales.view' },
             { to: '/customers', label: t('nav.customers'), icon: 'customers', permission: 'sales.view_customers' },
             { to: '/purchase-orders', label: t('nav.purchases'), icon: 'purchases', permission: 'purchases.view' },
             { to: '/suppliers', label: t('nav.suppliers'), icon: 'suppliers', permission: 'purchases.view' },
             { to: '/invoices', label: t('nav.invoices'), icon: 'invoices', permission: 'finance.view' },
             { to: '/payments', label: t('nav.payments'), icon: 'payments', permission: 'finance.view' },
-            { to: '/products', label: t('nav.products'), icon: 'products', permission: 'products.view' },
+            { to: '/products', label: terminology.term('products', t('nav.products')), icon: 'products', permission: 'products.view' },
             { to: '/stock', label: t('nav.stock'), icon: 'stock', permission: 'inventory.view' },
             { to: '/deliveries', label: t('nav.deliveries'), icon: 'deliveries', permission: 'inventory.view' },
         ],

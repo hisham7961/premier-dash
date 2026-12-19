@@ -127,7 +127,11 @@ final class SubscriptionTool implements AiTool
 
     public function permission(): ?string
     {
-        return Permissions::SALES_VIEW;
+        // §27's own key for the recurring-revenue book, not the coarse sales grant it was
+        // carved out of. A tool runs in process and so cannot stack two middlewares the way
+        // `/analytics/subscriptions/*` does; `Permissions::refinements()` is what makes the
+        // single key mean both, so a reader refused the screen is refused the assistant too.
+        return Permissions::SALES_VIEW_SUBSCRIPTIONS;
     }
 
     public function run(array $arguments, ToolContext $context): ToolResult

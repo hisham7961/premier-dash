@@ -187,6 +187,8 @@ export default {
             few: '{n} شركات',
             other: '{n} شركة',
         },
+        connection: 'اتصال أودو',
+        selectConnection: 'تحديد الكل',
     },
     range: {
         today: 'اليوم',
@@ -718,6 +720,14 @@ export default {
             other: '{n} مجموعة بيانات لم تُزامَن قط. الأرقام المبنية عليها فارغة وليست صفراً، لأنه لم يُقَس شيء.',
         },
         neverSyncedBodyAll: 'لم يُقرأ شيء من أودو بعد، لذلك الأرقام هنا فارغة وليست صفراً.',
+    },
+    recordSource: {
+        company: 'الشركة',
+        companies: 'الشركات',
+        connection: 'اتصال أودو',
+        sellingCompanies: 'تبيعه',
+        sellingCompaniesNone: 'لم تبعه أي شركة بعد',
+        sellingCompaniesWithheld: 'يحتاج صلاحية المبيعات',
     },
     metric: {
         unavailable: 'غير متاح',
@@ -2660,7 +2670,7 @@ export default {
         title: 'جودة البيانات',
         subtitle: 'كل حالة تستطيع المنصة فحصها، وحال كل منها. وقراءة هذه الصفحة لا تتصل بأودو البتة.',
         headline: 'حالات تحتاج انتباهاً',
-        ofConditions: 'جرى تقييم {run} من {total} حالة',
+        ofConditions: 'جرى فحص {run} من {total} حالة',
         scopeCompanies: 'الشركات',
         scopeConnections: 'الاتصالات',
         groupLabel: 'أي الحالات تُعرض',

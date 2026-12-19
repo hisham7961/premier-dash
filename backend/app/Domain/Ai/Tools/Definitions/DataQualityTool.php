@@ -242,13 +242,18 @@ final class DataQualityTool implements AiTool
             $parts['ar'][] = $confirmed.' مشكلة جودة بيانات مؤكَّدة تؤثر في هذه الأرقام.';
         }
 
-        if ($unknown > 0) {
-            $parts['en'][] = $unknown.' of the '.$report['methodology']['conditions_total']
-                .' conditions could not be evaluated at all, so this is not a statement that '
+        // Conditions, not findings. `counts.unknowns` is a count of rows that could not be
+        // settled and one condition can report several of them, so saying "N of the 24
+        // conditions" off that number can print a figure larger than the catalogue itself.
+        $unknownConditions = (int) ($report['methodology']['conditions_unknown'] ?? 0);
+
+        if ($unknownConditions > 0) {
+            $parts['en'][] = $unknownConditions.' of the '.$report['methodology']['checks_run']
+                .' conditions that ran could not reach a verdict, so this is not a statement that '
                 .'nothing else is wrong.';
-            $parts['ar'][] = 'تعذّر تقييم '.$unknown.' من حالات الجودة الـ'
-                .$report['methodology']['conditions_total']
-                .' إطلاقاً، فليس هذا تصريحاً بأن لا خطأ سواها.';
+            $parts['ar'][] = 'تعذّر على '.$unknownConditions.' من حالات الجودة الـ'
+                .$report['methodology']['checks_run']
+                .' التي جرى فحصها بلوغُ حكم، فليس هذا تصريحاً بأن لا خطأ سواها.';
         }
 
         return ['en' => implode(' ', $parts['en']), 'ar' => implode(' ', $parts['ar'])];

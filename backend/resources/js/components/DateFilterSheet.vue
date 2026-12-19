@@ -11,7 +11,7 @@ import UiField from './UiField.vue';
 import UiInput from './UiInput.vue';
 import UiSelect from './UiSelect.vue';
 import SegmentedTabs from './SegmentedTabs.vue';
-import { useFilterStore, RANGE_PRESETS } from '../stores/filters.js';
+import { useFilterStore, RANGE_PRESETS, companyGroups } from '../stores/filters.js';
 import { useAuthStore } from '../stores/auth.js';
 import { useI18n } from '../i18n/index.js';
 
@@ -72,6 +72,46 @@ function toggleCompany(id) {
         : [...companies.value, id];
 }
 
+/*
+ * The companies, under the Odoo account each belongs to — V3 §7's "one Odoo connection".
+ *
+ * A reader with companies in two connected accounts could not tell from this sheet which
+ * account a company sat in, and two accounts can hold companies with similar names. The
+ * account is a grouping of the companies already here, not a second thing to choose: nothing
+ * about the stored selection, the query or any endpoint changes.
+ */
+const groups = computed(() => companyGroups(auth.companies));
+
+/*
+ * One account is the common case, and a heading that is always the same word is noise. So the
+ * headings appear only once there are two, which is also exactly when the reader needs them.
+ */
+const showAccounts = computed(() => groups.value.length > 1);
+
+/**
+ * Whether this account's heading is a control or only a label.
+ *
+ * "Select this account" means "select every company in it", and selecting more than one
+ * company is `reports.view_combined` (§8) — the server refuses the request either way, so an
+ * affordance that builds that selection for a reader who may not hold it is an affordance
+ * that only produces a 403. An account holding a single company is not a combination, so its
+ * heading stays a control for everyone.
+ */
+function mayTakeWhole(group) {
+    return group.companies.length === 1 || auth.can('reports.view_combined');
+}
+
+/** Exactly this account's companies — no more, and not added to what was already chosen. */
+function takeWhole(group) {
+    companies.value = group.companies.map((company) => company.id);
+}
+
+/** True when every company of this account, and nothing else, is currently chosen. */
+function isWhole(group) {
+    const ids = group.companies.map((company) => company.id);
+    return ids.length === companies.value.length && ids.every((id) => companies.value.includes(id));
+}
+
 function apply() {
     if (range.value === 'custom') {
         if (!start.value || !end.value) {
@@ -126,7 +166,15 @@ function apply() {
 
             <div v-if="auth.companies.length > 1" class="sheet__section">
                 <p class="t-label sheet__legend">{{ t('filters.companies') }}</p>
-                <div class="presets">
+
+                <!--
+                    "All companies" means every company in every account, so with more than one
+                    account it stands above them rather than inside any of them. With a single
+                    account it shares the row with the company chips, which is the row the sheet
+                    has always drawn: a line of its own there would cost a line and say nothing.
+                    Hence the same control written twice rather than a row that reads as two.
+                -->
+                <div v-if="showAccounts" class="presets">
                     <button
                         type="button"
                         class="preset"
@@ -135,16 +183,59 @@ function apply() {
                     >
                         {{ t('filters.allCompanies') }}
                     </button>
-                    <button
-                        v-for="company in auth.companies"
-                        :key="company.id"
-                        type="button"
-                        class="preset"
-                        :class="{ 'preset--active': companies.includes(company.id) }"
-                        @click="toggleCompany(company.id)"
-                    >
-                        <bdi>{{ company.display_name ?? company.name }}</bdi>
-                    </button>
+                </div>
+
+                <!-- Grouped by the Odoo account each company belongs to. -->
+                <div
+                    v-for="group in groups"
+                    :key="group.id ?? 'unnamed'"
+                    class="group"
+                    :class="{ 'group--titled': showAccounts && group.name }"
+                >
+                    <div v-if="showAccounts && group.name" class="group__head">
+                        <p class="t-label group__name">
+                            <span class="sr-only">{{ t('filters.connection') }}: </span>
+                            <bdi>{{ group.name }}</bdi>
+                        </p>
+                        <!--
+                            Present only where it can produce a selection the reader may hold.
+                            Where it cannot, the account's name stays as a heading: the reader
+                            is still told which account these companies are in, which is the
+                            part of §7 that was missing.
+                        -->
+                        <button
+                            v-if="mayTakeWhole(group)"
+                            type="button"
+                            class="group__all"
+                            :class="{ 'group__all--active': isWhole(group) }"
+                            :aria-pressed="isWhole(group) ? 'true' : 'false'"
+                            @click="takeWhole(group)"
+                        >
+                            {{ t('filters.selectConnection') }}
+                        </button>
+                    </div>
+
+                    <div class="presets">
+                        <button
+                            v-if="!showAccounts"
+                            type="button"
+                            class="preset"
+                            :class="{ 'preset--active': companies.length === 0 }"
+                            @click="companies = []"
+                        >
+                            {{ t('filters.allCompanies') }}
+                        </button>
+                        <button
+                            v-for="company in group.companies"
+                            :key="company.id"
+                            type="button"
+                            class="preset"
+                            :class="{ 'preset--active': companies.includes(company.id) }"
+                            @click="toggleCompany(company.id)"
+                        >
+                            <bdi>{{ company.display_name ?? company.name }}</bdi>
+                        </button>
+                    </div>
                 </div>
             </div>
 
@@ -201,6 +292,58 @@ function apply() {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
+}
+/* Groups sit directly under the "All companies" row; only a titled group needs separating,
+   and a hairline does that better than a gap. */
+.group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.group--titled {
+    padding-block-start: 10px;
+    border-block-start: 1px solid var(--border);
+}
+.group__head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+}
+.group__name {
+    margin: 0;
+    color: var(--text-muted);
+    /* An Odoo account name is a business's own name: whichever script it is written in, it
+       keeps its own direction inside a page of the other one. */
+    unicode-bidi: isolate;
+}
+.group__all {
+    border: 0;
+    background: transparent;
+    /* The house ink for brand tints, and the only brand value that clears 4.5:1 on a dark
+       screen: `--brand-600` measures 3.88:1 on the dark `--surface` this sheet is drawn on
+       and 3.58:1 on the `--brand-50` behind it on hover, both under the bar `contrast.test.mjs`
+       sets for 12.5px/600 text. `--brand-800` is 11.62:1 and 10.72:1 there, and 11.42:1 and
+       10.22:1 in the light theme. `scopeSwitcher.test.mjs` measures this control's own pair.
+       The chips below still read `--brand-600`: that is the pattern ~20 components share and
+       changing it is a piece of work of its own, not a line in this one. */
+    color: var(--brand-800);
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 4px 6px;
+    margin-inline-end: -6px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    min-height: 28px;
+    white-space: nowrap;
+}
+.group__all:hover,
+.group__all:focus-visible {
+    background: var(--brand-50);
+}
+.group__all--active {
+    background: var(--brand-50);
 }
 .preset {
     border: 1px solid var(--border-strong);

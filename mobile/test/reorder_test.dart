@@ -326,7 +326,7 @@ void main() {
       expect(find.text('اقتراحات إعادة الطلب'), findsOneWidget);
       expect(find.textContaining('قائمة متابعة وليست أمر شراء'), findsOneWidget);
       // Four is a "few" in Arabic, and the sentence has to agree with it.
-      expect(find.textContaining('تعذّر تقييم 4 منتجات'), findsOneWidget);
+      expect(find.textContaining('تعذّر تقييم \u20684\u2069 منتجات'), findsOneWidget);
     });
   });
 }

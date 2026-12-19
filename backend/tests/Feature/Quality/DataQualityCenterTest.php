@@ -83,6 +83,34 @@ final class DataQualityCenterTest extends TestCase
     }
 
     #[Test]
+    public function the_sentence_about_unknowns_counts_conditions_and_not_the_rows_they_could_not_settle(): void
+    {
+        // One condition, three rows it could not settle. The screen's two sentences share a
+        // denominator and a noun, so if this one counted findings an owner would read "one
+        // condition ran" above "three of the conditions reached no verdict".
+        $report = (new QualityCenter([new ThreeUnknownRowsCheck]))->report($this->scope());
+
+        self::assertSame(3, $report['counts']['unknowns']);
+        self::assertSame(3, $report['methodology']['findings_unknown']);
+        self::assertSame(1, $report['methodology']['conditions_unknown']);
+        self::assertSame(1, $report['methodology']['checks_run']);
+
+        self::assertStringContainsString('1 of the 1 conditions that ran', $report['methodology']['unknown_coverage']['en']);
+        self::assertStringNotContainsString('3 of', $report['methodology']['unknown_coverage']['en']);
+        self::assertStringContainsString('تعذّر على 1 من 1', $report['methodology']['unknown_coverage']['ar']);
+    }
+
+    #[Test]
+    public function a_run_in_which_every_condition_reached_a_verdict_says_so_rather_than_counting(): void
+    {
+        $report = (new QualityCenter([new HealthyCheck]))->report($this->scope());
+
+        self::assertSame(0, $report['methodology']['conditions_unknown']);
+        self::assertSame('Every condition that ran reached a verdict.', $report['methodology']['unknown_coverage']['en']);
+        self::assertSame('بلغت كل حالة جرى فحصها حكماً.', $report['methodology']['unknown_coverage']['ar']);
+    }
+
+    #[Test]
     public function every_finding_carries_the_nine_fields_the_specification_asks_for(): void
     {
         $this->aLedgerLineWithNoDocument();
@@ -814,6 +842,78 @@ final class DataQualityCenterTest extends TestCase
 }
 
 /** A check that fails, to prove a failure never lands in `healthy`. */
+/** One condition that cannot settle three separate rows — the shape the counting bug hid behind. */
+final class ThreeUnknownRowsCheck implements QualityCheck
+{
+    public function key(): string
+    {
+        return 'three_unknown_rows';
+    }
+
+    public function dataset(): string
+    {
+        return 'three rows';
+    }
+
+    public function permission(): ?string
+    {
+        return null;
+    }
+
+    public function affectedMetrics(): array
+    {
+        return ['revenue'];
+    }
+
+    public function run(QualityScope $scope): array
+    {
+        return array_map(static fn (int $n): Finding => new Finding(
+            check: 'three_unknown_rows',
+            state: Finding::UNKNOWN,
+            severity: Finding::LOW,
+            title: ['en' => 'Row '.$n, 'ar' => 'سطر '.$n],
+            detail: ['en' => 'Not settled.', 'ar' => 'لم يُحسم.'],
+            dataset: 'three rows',
+        ), [1, 2, 3]);
+    }
+}
+
+/** One condition that looked and found nothing wrong. */
+final class HealthyCheck implements QualityCheck
+{
+    public function key(): string
+    {
+        return 'healthy_check';
+    }
+
+    public function dataset(): string
+    {
+        return 'one clean table';
+    }
+
+    public function permission(): ?string
+    {
+        return null;
+    }
+
+    public function affectedMetrics(): array
+    {
+        return ['revenue'];
+    }
+
+    public function run(QualityScope $scope): array
+    {
+        return [new Finding(
+            check: 'healthy_check',
+            state: Finding::HEALTHY,
+            severity: Finding::LOW,
+            title: ['en' => 'Clean', 'ar' => 'سليم'],
+            detail: ['en' => 'Looked at, nothing wrong.', 'ar' => 'جرى الفحص ولا خلل.'],
+            dataset: 'one clean table',
+        )];
+    }
+}
+
 final class ThrowingCheck implements QualityCheck
 {
     public function key(): string

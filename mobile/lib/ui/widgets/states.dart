@@ -1,8 +1,10 @@
 /// The states a panel can be in, and what each one says.
 ///
-/// Six, not two. Loading, ready, empty, error, offline and forbidden all look different to a
-/// reader and mean different things to the business, and collapsing them into a spinner and
-/// a blank is how a dashboard ends up implying a figure is zero when it is simply missing.
+/// Seven, not two. Loading, ready, empty, error, offline and forbidden all look different to a
+/// reader and mean different things to the business — and `idle` is the seventh, the state
+/// before anything has been asked for, which is why a screen that has not fetched yet draws
+/// nothing rather than an empty table. Collapsing them into a spinner and a blank is how a
+/// dashboard ends up implying a figure is zero when it is simply missing.
 library;
 
 import 'package:material_ui/material_ui.dart';

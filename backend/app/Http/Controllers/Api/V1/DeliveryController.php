@@ -9,6 +9,7 @@ use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Kpi\PartnerIdentity;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Http\Controllers\Controller;
+use App\Http\Resources\RecordSourceResource;
 use App\Http\Support\ListQuery;
 use App\Http\Support\RequestedRange;
 use App\Models\InventoryMovement;
@@ -207,6 +208,16 @@ final class DeliveryController extends Controller
         $detail = $this->present($shipment);
         $detail['lines'] = $this->lines($shipment);
         $detail['order'] = $this->order($request, $shipment);
+
+        // V3 §22's "source company" and "source connection", the same block the sales order,
+        // invoice, payment and product detail pages carry. On the detail payload and not in
+        // `present()`, which the list shares: a page of fifty rows does not need fifty company
+        // lookups.
+        $detail['source'] = RecordSourceResource::forRecord(
+            $this->companies,
+            $shipment->company_id === null ? null : (int) $shipment->company_id,
+            $shipment->odoo_connection_id === null ? null : (int) $shipment->odoo_connection_id,
+        );
 
         return response()->json(['data' => $detail]);
     }

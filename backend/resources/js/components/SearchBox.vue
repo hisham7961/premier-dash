@@ -11,10 +11,26 @@
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { search as searchApi } from '../api/endpoints.js';
+import { useTerminologyStore } from '../stores/terminology.js';
 import { useI18n } from '../i18n/index.js';
 
 const router = useRouter();
 const { t, tn, locale } = useI18n();
+
+/*
+ * What this business calls the things it is searching for — V3 §15. A retail install heads its
+ * sales orders with its own word for a sale, and a services install heads its catalogue
+ * "Services". The search box was the last place on the web writing these three words bare.
+ *
+ * `customer` has no entry because the group's label is the plural "Customers"/"العملاء" and the
+ * registry declares only the singular; a key outside `TERM_KEYS` resolves to the default, so
+ * passing an empty one for that group needs no branch here.
+ */
+const terminology = useTerminologyStore();
+terminology.load();
+
+const SEARCH_TERMS = { order: 'orders', product: 'products' };
+const groupLabel = (type) => terminology.term(SEARCH_TERMS[type] ?? '', t('search.groups.' + type));
 
 const term = ref('');
 const open = ref(false);
@@ -177,7 +193,7 @@ defineExpose({ focusField });
             <template v-else>
                 <section v-for="(group, groupIndex) in groups" :key="group.type" class="search__group">
                     <h3 class="search__heading">
-                        {{ t('search.groups.' + group.type) }}
+                        {{ groupLabel(group.type) }}
                         <span class="search__count">{{ group.total }}</span>
                     </h3>
                     <button
@@ -202,7 +218,7 @@ defineExpose({ focusField });
             </template>
 
             <p v-if="skipped.length > 0" class="search__skipped">
-                {{ t('search.skipped', { groups: skipped.map((s) => t('search.groups.' + s.type)).join(locale === 'ar' ? '، ' : ', ') }) }}
+                {{ t('search.skipped', { groups: skipped.map((s) => groupLabel(s.type)).join(locale === 'ar' ? '، ' : ', ') }) }}
             </p>
         </div>
     </div>

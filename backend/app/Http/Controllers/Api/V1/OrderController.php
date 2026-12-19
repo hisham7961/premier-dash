@@ -11,6 +11,7 @@ use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Business\RelatedDocuments;
 use App\Domain\Business\Subscriptions\SubscriptionState;
 use App\Http\Controllers\Controller;
+use App\Http\Resources\RecordSourceResource;
 use App\Http\Support\ListQuery;
 use App\Http\Support\RequestedRange;
 use App\Models\SalesOrder;
@@ -162,6 +163,15 @@ final class OrderController extends Controller
         abort_unless($this->companies->allows((int) $order->company_id), 404);
 
         $detail = $this->present($order, $request);
+
+        // V3 §22's "source company" and "source connection", named rather than left as the
+        // bare `company_id` the list carries. On the detail payload and not in `present()`,
+        // which the list shares: a page of fifty rows does not need fifty company lookups.
+        $detail['source'] = RecordSourceResource::forRecord(
+            $this->companies,
+            $order->company_id === null ? null : (int) $order->company_id,
+            $order->odoo_connection_id === null ? null : (int) $order->odoo_connection_id,
+        );
 
         if ($request->user()->hasPermission(Permissions::SALES_VIEW_ORDER_DETAIL)) {
             $detail['items'] = $order->items()

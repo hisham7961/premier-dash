@@ -23,11 +23,21 @@ import { records } from '../api/endpoints.js';
 import { useResource } from '../composables/useResource.js';
 import { useListQuery } from '../composables/useListQuery.js';
 import { useAuthStore } from '../stores/auth.js';
+import { useTerminologyStore } from '../stores/terminology.js';
 import { useI18n } from '../i18n/index.js';
 import { formatDate } from '../lib/format.js';
 
 const auth = useAuthStore();
 const { t, tn, locale } = useI18n();
+
+/*
+ * What this business calls the person it invoices — V3 §15. The same word the orders list
+ * heads its own column with: a retail install reads Shopper on both, a SaaS install Subscriber
+ * on both, and an unclassified one Customer on both. Renaming one list and not the other is
+ * the half-translated screen §15 is not worth having.
+ */
+const terminology = useTerminologyStore();
+terminology.load();
 
 const { query, params, setPage, setPerPage, setSort, setFilter } = useListQuery({
     defaults: { sort: 'date', direction: 'desc' },
@@ -45,7 +55,7 @@ const meta = computed(() => data.value?.meta ?? null);
 
 const columns = computed(() => [
     { key: 'number', label: t('invoices.number'), sortable: true, mono: true },
-    { key: 'customer', label: t('invoices.customer'), sortable: true },
+    { key: 'customer', label: terminology.term('customer', t('invoices.customer')), sortable: true },
     { key: 'date', label: t('invoices.date'), sortable: true, nowrap: true },
     { key: 'due_date', label: t('invoices.dueDate'), sortable: true, nowrap: true },
     { key: 'payment_state', label: t('invoices.paymentState'), align: 'center' },
@@ -54,7 +64,10 @@ const columns = computed(() => [
 ]);
 
 const directionOptions = computed(() => {
-    const options = [{ value: '', label: t('app.all') }, { value: 'customer', label: t('invoices.customer') }];
+    const options = [
+        { value: '', label: t('app.all') },
+        { value: 'customer', label: terminology.term('customer', t('invoices.customer')) },
+    ];
     if (auth.can('finance.view_payables')) options.push({ value: 'vendor', label: t('invoices.vendor') });
     return options;
 });

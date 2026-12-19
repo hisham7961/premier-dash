@@ -9,8 +9,10 @@ use App\Domain\Access\Permissions;
 use App\Domain\Intelligence\Catalogue\ProductStanding;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\AnalyticsRequest;
+use App\Http\Resources\RecordSourceResource;
 use App\Http\Support\ListQuery;
 use App\Models\Product;
+use App\Models\SalesOrderItem;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -103,6 +105,60 @@ final class ProductController extends Controller
 
         $canSeeCost = $request->user()->hasPermission(Permissions::PRODUCTS_VIEW_COST);
         $detail = $this->present($product->load('brand:id,name,color'), $canSeeCost);
+
+        /*
+         * V3 §25's "source", named rather than left as the bare `company_id` the list carries.
+         *
+         * A product Odoo shares between the companies of one database carries no company at
+         * all, and `companies` is then empty rather than guessed at: the account is what the
+         * product belongs to, and the account is what gets named.
+         */
+        $detail['source'] = RecordSourceResource::forRecord(
+            $this->companies,
+            $product->company_id === null ? null : (int) $product->company_id,
+            $product->odoo_connection_id === null ? null : (int) $product->odoo_connection_id,
+        );
+
+        /*
+         * V3 §25's "selling companies". Which company Odoo pinned the product to and which of
+         * the owner's companies actually sell it are different questions, and for a product
+         * shared across a database the first has no answer at all. This one is derived from the
+         * order lines: a company with an order line for this product sells it.
+         *
+         * `odoo_connection_id` is matched as well as `product_id` so that a line mis-stamped in
+         * another Odoo account cannot add a company here — `product_id` is a local key and so
+         * already implies the account, which makes this the belt to that brace rather than the
+         * only guard.
+         *
+         * Three things narrow the companies, and it is worth being exact about which does the
+         * work. `SalesOrderItem` carries `CompanyScoped`, so its global scope has already
+         * narrowed the rows before the `whereIn` below is read; the `whereIn` is defence in
+         * depth against a future caller that bypasses the scope; and
+         * `RecordSourceResource::sellingCompanies()` intersects the result with the grant a
+         * third time. Each alone is enough: `a_company_outside_the_grant_is_not_listed_as
+         * _selling_it` stays green with any two removed and fails only with all three off,
+         * which was checked by hand rather than assumed.
+         *
+         * Behind `sales.view`, because it is a sales fact: a reader who may see the product and
+         * not its sales is told the field is there and why it is withheld, the same shape
+         * `pricing_unavailable_reason` uses on a purchase order.
+         */
+        if ($request->user()->hasPermission(Permissions::SALES_VIEW)) {
+            $sellers = SalesOrderItem::query()
+                ->where('product_id', $product->id)
+                ->where('odoo_connection_id', $product->odoo_connection_id)
+                ->whereIn('company_id', $this->companies->ids())
+                ->distinct()
+                ->pluck('company_id')
+                ->map(intval(...))
+                ->all();
+
+            $detail['selling_companies'] = RecordSourceResource::sellingCompanies($this->companies, $sellers);
+            $detail['selling_companies_unavailable_reason'] = null;
+        } else {
+            $detail['selling_companies'] = [];
+            $detail['selling_companies_unavailable_reason'] = 'not_permitted';
+        }
 
         if ($request->user()->hasPermission(Permissions::INVENTORY_VIEW)) {
             $onHand = $product->inventoryBalances()

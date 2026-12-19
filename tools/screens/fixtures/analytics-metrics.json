@@ -2029,7 +2029,7 @@
             "tax_basis": "net",
             "responds_to_tax_switch": false,
             "date_basis": "as_of_last_sync",
-            "permission": "sales.view",
+            "permission": "sales.view_subscriptions",
             "nullable_measure": false,
             "dimensions": [
                 "company",
@@ -2068,7 +2068,7 @@
             "tax_basis": "net",
             "responds_to_tax_switch": false,
             "date_basis": "as_of_last_sync",
-            "permission": "sales.view",
+            "permission": "sales.view_subscriptions",
             "nullable_measure": false,
             "dimensions": [
                 "company",
@@ -2107,7 +2107,7 @@
             "tax_basis": "none",
             "responds_to_tax_switch": false,
             "date_basis": "as_of_last_sync",
-            "permission": "sales.view",
+            "permission": "sales.view_subscriptions",
             "nullable_measure": false,
             "dimensions": [
                 "company",
@@ -2224,7 +2224,7 @@
             "tax_basis": "tax",
             "responds_to_tax_switch": false,
             "date_basis": "invoice_date",
-            "permission": "finance.view",
+            "permission": "finance.view_tax",
             "nullable_measure": false,
             "dimensions": [
                 "company",
@@ -2261,7 +2261,7 @@
             "tax_basis": "tax",
             "responds_to_tax_switch": false,
             "date_basis": "invoice_date",
-            "permission": "finance.view",
+            "permission": "finance.view_tax",
             "nullable_measure": false,
             "dimensions": [
                 "company",
@@ -2298,7 +2298,7 @@
             "tax_basis": "tax",
             "responds_to_tax_switch": false,
             "date_basis": "invoice_date",
-            "permission": "finance.view",
+            "permission": "finance.view_tax",
             "nullable_measure": false,
             "dimensions": [
                 "company",
@@ -2335,7 +2335,7 @@
             "tax_basis": "net",
             "responds_to_tax_switch": false,
             "date_basis": "invoice_date",
-            "permission": "finance.view",
+            "permission": "finance.view_tax",
             "nullable_measure": false,
             "dimensions": [
                 "company",
@@ -2372,7 +2372,7 @@
             "tax_basis": "net",
             "responds_to_tax_switch": false,
             "date_basis": "invoice_date",
-            "permission": "finance.view",
+            "permission": "finance.view_tax",
             "nullable_measure": false,
             "dimensions": [
                 "company",
@@ -2409,7 +2409,7 @@
             "tax_basis": "net",
             "responds_to_tax_switch": false,
             "date_basis": "invoice_date",
-            "permission": "finance.view",
+            "permission": "finance.view_tax",
             "nullable_measure": false,
             "dimensions": [
                 "company",
@@ -2446,7 +2446,7 @@
             "tax_basis": "none",
             "responds_to_tax_switch": false,
             "date_basis": "invoice_date",
-            "permission": "finance.view",
+            "permission": "finance.view_tax",
             "nullable_measure": false,
             "dimensions": [
                 "company",

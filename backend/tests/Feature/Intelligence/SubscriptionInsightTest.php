@@ -6,6 +6,7 @@ namespace Tests\Feature\Intelligence;
 
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\Permissions;
+use App\Domain\Access\Roles;
 use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Business\Subscriptions\SubscriptionState;
@@ -543,11 +544,48 @@ final class SubscriptionInsightTest extends TestCase
     // ── Permission ──────────────────────────────────────────────────────────────────
 
     #[Test]
-    public function all_three_sit_behind_the_sales_permission(): void
+    public function all_three_sit_behind_the_subscription_permission(): void
     {
         foreach ([UpcomingRenewals::class, RecurringRevenueShift::class, ChurnRising::class] as $class) {
-            self::assertSame(Permissions::SALES_VIEW, app($class)->permission(), $class);
+            self::assertSame(Permissions::SALES_VIEW_SUBSCRIPTIONS, app($class)->permission(), $class);
         }
+    }
+
+    /**
+     * The move off `sales.view` costs no existing reader the card, and that is why it was safe.
+     *
+     * `sales.view_subscriptions` refines `sales.view`: `User::hasPermission()` refuses the narrower
+     * key to anyone not holding the parent, and every role that was granted the parent was granted
+     * this with it. So the three cards are withheld only where an owner has deliberately taken the
+     * subscription grant off one account — which is the whole point of the key — and not from any
+     * role that could see them before.
+     */
+    #[Test]
+    public function the_narrower_key_is_a_refinement_every_sales_role_already_holds(): void
+    {
+        self::assertSame(Permissions::SALES_VIEW, Permissions::refines(Permissions::SALES_VIEW_SUBSCRIPTIONS));
+
+        $holders = 0;
+
+        foreach (Roles::catalogue() as $role => $definition) {
+            $granted = $definition['permissions'];
+
+            // The owner's grant is the string `*`, which already holds every key there is.
+            if (! is_array($granted) || ! in_array(Permissions::SALES_VIEW, $granted, true)) {
+                continue;
+            }
+
+            $holders++;
+
+            self::assertContains(
+                Permissions::SALES_VIEW_SUBSCRIPTIONS,
+                $granted,
+                "The '{$role}' role reads sales but was not granted the subscription key, so moving the three ".
+                'detectors onto it took the recurring-revenue cards away from a role that had them.',
+            );
+        }
+
+        self::assertGreaterThan(0, $holders, 'No role reads sales, so this proved nothing.');
     }
 
     // ── Fixture ─────────────────────────────────────────────────────────────────────

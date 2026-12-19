@@ -39,6 +39,7 @@ import 'package:premier_dashboard/ui/screens/concentration_screen.dart';
 import 'package:premier_dashboard/ui/screens/customers_screen.dart';
 import 'package:premier_dashboard/ui/screens/dashboard_screen.dart';
 import 'package:premier_dashboard/ui/screens/dashboards_screen.dart';
+import 'package:premier_dashboard/ui/screens/data_quality_screen.dart';
 import 'package:premier_dashboard/ui/screens/decisions_screen.dart';
 import 'package:premier_dashboard/ui/screens/definitions_screen.dart';
 import 'package:premier_dashboard/ui/screens/explorer_screen.dart';
@@ -147,6 +148,7 @@ class _FixtureClient extends http.BaseClient {
     '/notifications': 'notifications',
     '/notifications/rules': 'notification-rules',
     '/kpis/definitions': 'definitions',
+    '/admin/data-quality': 'data-quality',
     '/saved-analyses': 'saved-analyses',
   };
 
@@ -235,6 +237,7 @@ void main() {
     'Exports': () => ExportsScreen(auth: auth, filters: filters),
     'Alerts': () => NotificationsScreen(auth: auth),
     'Definitions': () => DefinitionsScreen(auth: auth),
+    'Data quality': () => DataQualityScreen(auth: auth, filters: filters),
     'Settings': () => SettingsScreen(auth: auth, settings: settings),
   };
 

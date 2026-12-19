@@ -391,7 +391,7 @@ final class V3ReportFamiliesTest extends TestCase
     public function a_subscription_report_says_so_when_nothing_has_been_mirrored(): void
     {
         Sanctum::actingAs($this->userWith(
-            [Permissions::REPORTS_VIEW, Permissions::DASHBOARD_VIEW, Permissions::SALES_VIEW],
+            [Permissions::REPORTS_VIEW, Permissions::DASHBOARD_VIEW, Permissions::SALES_VIEW, Permissions::SALES_VIEW_SUBSCRIPTIONS],
             [$this->companyId],
         ));
 
@@ -445,7 +445,7 @@ final class V3ReportFamiliesTest extends TestCase
         $this->mirrorSubscription($this->otherCompanyId, 9502, '2026-06-25', '400.000');
 
         Sanctum::actingAs($this->userWith(
-            [Permissions::REPORTS_VIEW, Permissions::DASHBOARD_VIEW, Permissions::SALES_VIEW],
+            [Permissions::REPORTS_VIEW, Permissions::DASHBOARD_VIEW, Permissions::SALES_VIEW, Permissions::SALES_VIEW_SUBSCRIPTIONS],
             [$this->companyId],
         ));
 
@@ -471,7 +471,7 @@ final class V3ReportFamiliesTest extends TestCase
         $this->mirrorSubscription($this->companyId, 9503, '2026-06-24', '120.000');
 
         Sanctum::actingAs($this->userWith(
-            [Permissions::REPORTS_VIEW, Permissions::DASHBOARD_VIEW, Permissions::SALES_VIEW],
+            [Permissions::REPORTS_VIEW, Permissions::DASHBOARD_VIEW, Permissions::SALES_VIEW, Permissions::SALES_VIEW_SUBSCRIPTIONS],
             [$this->companyId],
         ));
 

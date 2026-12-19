@@ -14,6 +14,8 @@ class Company {
     required this.displayName,
     this.currency,
     this.color,
+    this.connectionId,
+    this.connectionName,
   });
 
   final int id;
@@ -21,6 +23,16 @@ class Company {
   final String displayName;
   final String? currency;
   final String? color;
+
+  /// The connected Odoo account this company was mirrored out of — V3 §7's "one Odoo
+  /// connection". The filter sheet groups its companies under [connectionName] and the filter
+  /// button names the active one, so a reader with companies in two accounts can tell which
+  /// account they are reading. Nothing is sent back: no endpoint takes a connection.
+  ///
+  /// Both are null against a server that sends no `odoo_connection`, and the sheet then draws
+  /// the flat list of chips it drew before. A name is never invented from the id.
+  final int? connectionId;
+  final String? connectionName;
 
   /// Parses `CompanySummaryResource`, which is what both `/api/v1/me` and `/api/v1/companies`
   /// send. Three of the five keys were read under names the API has never used — `display_name`,
@@ -30,13 +42,23 @@ class Company {
   /// reporting-currency control reads `currency` to decide whether more than one currency is in
   /// play, so it could never appear. The resource sends the owner's display override as `name`
   /// and Odoo's own as `odoo_name`.
-  factory Company.from(Map<String, dynamic> map) => Company(
-    id: map['id'] as int,
-    name: '${map['odoo_name'] ?? map['name']}',
-    displayName: '${map['name'] ?? map['odoo_name']}',
-    currency: map['currency_code'] as String?,
-    color: map['accent_color'] as String?,
-  );
+  factory Company.from(Map<String, dynamic> map) {
+    final connection = mapOrNull(map['odoo_connection']);
+    final account = connection?['name'];
+
+    return Company(
+      id: map['id'] as int,
+      name: '${map['odoo_name'] ?? map['name']}',
+      displayName: '${map['name'] ?? map['odoo_name']}',
+      currency: map['currency_code'] as String?,
+      color: map['accent_color'] as String?,
+      connectionId: (connection?['id'] as num?)?.toInt(),
+      // Interpolated only when there is something to interpolate: `'${null}'` is the four
+      // letters n-u-l-l, which would read as an account called "null" rather than as no
+      // account at all.
+      connectionName: account == null || '$account'.isEmpty ? null : '$account',
+    );
+  }
 }
 
 class OrderRow {

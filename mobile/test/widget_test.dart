@@ -12,6 +12,13 @@ import 'package:premier_dashboard/models/metric.dart';
 import 'package:flutter/widgets.dart' show Locale;
 import 'package:premier_dashboard/l10n/strings.dart';
 
+/// The bidi isolates `Strings.plural` wraps an Arabic count in, spelled as escapes.
+///
+/// Written out rather than pasted: the analyzer rejects a literal U+2068 in source, because a
+/// code point that reorders the line it sits on makes the file read differently from how it
+/// compiles. `data_quality_test.dart` names its own copy `_n` for the same reason.
+String _n(String digits) => '\u2068$digits\u2069';
+
 void main() {
   group('Strings.plural', () {
     const ar = Strings(Locale('ar'));
@@ -21,15 +28,27 @@ void main() {
       expect(en.plural('list.count', 1), '1 result');
       expect(en.plural('list.count', 7), '7 results');
       expect(en.plural('list.count', 441), '441 results');
+
+      // Grouped from four figures up, and with no isolate: a left-to-right number in a
+      // left-to-right sentence needs none, and two invisible code points in every English count
+      // would reach exported text.
+      expect(en.plural('list.count', 1441), '1,441 results');
     });
 
     test('Arabic uses the broken plural for three to ten, and only there', () {
+      // The count carries its bidi isolates: the digits run left to right inside a right-to-left
+      // sentence, and without the pair the character beside them resolves against the sentence.
+      // The category is still chosen from the integer, so wrapping it changes which form is used
+      // not at all — 7 still takes the broken plural and 11 still does not.
       expect(ar.plural('list.count', 1), 'نتيجة واحدة');
-      expect(ar.plural('list.count', 7), '7 نتائج');
-      expect(ar.plural('list.count', 103), '103 نتائج');
-      expect(ar.plural('list.count', 441), '441 نتيجة');
-      expect(ar.plural('list.count', 11), '11 نتيجة');
-      expect(ar.plural('list.count', 0), '0 نتيجة');
+      expect(ar.plural('list.count', 7), '${_n('7')} نتائج');
+      expect(ar.plural('list.count', 103), '${_n('103')} نتائج');
+      expect(ar.plural('list.count', 441), '${_n('441')} نتيجة');
+      expect(ar.plural('list.count', 11), '${_n('11')} نتيجة');
+      expect(ar.plural('list.count', 0), '${_n('0')} نتيجة');
+
+      // Grouped as well, so a four-figure count reads the same on both clients.
+      expect(ar.plural('list.count', 1441), '${_n('1,441')} نتيجة');
     });
 
     test('a formatted count replaces the plain one without changing the form', () {
@@ -38,7 +57,7 @@ void main() {
     });
 
     test('a key with no few form falls back to the many form', () {
-      expect(ar.plural('suppliers.ordersCount', 7), 'عدد الأوامر: 7');
+      expect(ar.plural('suppliers.ordersCount', 7), 'عدد الأوامر: ${_n('7')}');
     });
   });
   group('Decimal', () {

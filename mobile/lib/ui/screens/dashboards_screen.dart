@@ -27,9 +27,14 @@ import '../widgets/metrics.dart';
 import '../widgets/primitives.dart';
 import '../widgets/states.dart';
 import 'analytics_screens.dart';
+import 'cash_flow_screen.dart';
+import 'concentration_screen.dart';
+import 'data_quality_screen.dart';
 import 'filter_sheet.dart';
 import 'insights_screen.dart';
 import 'outlook_screen.dart';
+import 'reorder_screen.dart';
+import 'subscriptions_screen.dart';
 import 'targets_screen.dart';
 
 /// What the screen needs before it can draw anything.
@@ -699,11 +704,28 @@ class WidgetCard extends StatelessWidget {
   /// Read from the `source` the SERVER sent, which comes from its widget registry and never
   /// from the stored configuration, so a shared dashboard cannot send anybody anywhere its
   /// author chose. A panel with no screen here says so rather than offering a dead button.
+  ///
+  /// `WidgetKind::catalogue()` declares ten panel sources, and this switch mapped five of them
+  /// — in four arms, because `finance` and `finance.expenses` share one — for as long as it
+  /// took the other destinations to be built: Subscriptions, Cash flow, Concentration and
+  /// Reorder each landed on the handset later in this branch, and Data quality with the change
+  /// that added this sentence, without anybody coming back to re-read the mapping. So five of
+  /// the ten told a reader their screen was on the web while it was on the phone they were
+  /// holding, which is a worse lie than a panel honestly saying it has none. All ten resolve
+  /// now, and an eleventh source added to the registry would land in `_ => null` and print
+  /// that sentence: `backend/tests/Feature/Dashboards/PanelParityTest.php` reads this switch
+  /// against the registry and fails when a panel source is not mapped here, which is where
+  /// that would be caught.
   Widget? _panelScreen() => switch (built.source) {
     'insights' => InsightsScreen(auth: auth, filters: filters),
     'analytics.forecast' => OutlookScreen(auth: auth, filters: filters),
     'targets' => TargetsScreen(auth: auth, filters: filters),
     'finance' || 'finance.expenses' => FinanceScreen(auth: auth, filters: filters),
+    'subscriptions.movement' => SubscriptionsScreen(auth: auth, filters: filters),
+    'cash-flow.statement' => CashFlowScreen(auth: auth, filters: filters),
+    'analytics.abc' => ConcentrationScreen(auth: auth, filters: filters),
+    'analytics.reorder' => ReorderScreen(auth: auth, filters: filters),
+    'admin.data-quality' => DataQualityScreen(auth: auth, filters: filters),
     _ => null,
   };
 

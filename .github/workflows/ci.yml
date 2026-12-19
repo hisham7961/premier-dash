@@ -143,6 +143,19 @@ jobs:
         # Editing the prose instead of the code would make the reference lie; this fails first.
         run: php artisan premier:metrics-doc --check
 
+      - name: The committed AI evaluation corpus must match its source
+        env:
+          DB_HOST: 127.0.0.1
+          DB_DATABASE: premier_dashboard_test
+          DB_USERNAME: premier
+          DB_PASSWORD: premier
+        # backend/resources/ai/evaluation-corpus.json is generated from
+        # Tests\Support\AiEvaluationCorpus and is what the benchmark runs against. It drifted
+        # once already — four cases had their task classification corrected in the source and the
+        # exported file kept the old one for several commits — so the same guard the other two
+        # generated artefacts have belongs here.
+        run: php artisan premier:ai-corpus --check
+
   frontend:
     name: Dashboard — Vue 3
     runs-on: ubuntu-latest

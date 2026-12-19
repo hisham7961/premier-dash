@@ -329,6 +329,9 @@ class KpiService
      */
     private function cacheKey(MetricContext $context, string $view): string
     {
+        // The grant as stored, deliberately, and not `grantedPermissionKeys()`: this is a cache
+        // key, not a gate. The stored set determines the effective one, so two readers who
+        // share it share every answer, and a narrower key never shares a bucket with a wider.
         $permissions = $context->user?->permissionKeys() ?? [];
         sort($permissions);
 

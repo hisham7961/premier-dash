@@ -69,7 +69,7 @@ final readonly class ReadScope
         return new self(
             array_values($companies->ids()),
             array_values($companies->connectionIds()),
-            $reader->is_owner ? [] : $reader->permissionKeys(),
+            $reader->is_owner ? [] : $reader->grantedPermissionKeys(),
             (bool) $reader->is_owner,
         );
     }

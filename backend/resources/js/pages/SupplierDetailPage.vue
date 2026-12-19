@@ -29,7 +29,7 @@ import { records } from '../api/endpoints.js';
 import { useResource } from '../composables/useResource.js';
 import { useFilterStore } from '../stores/filters.js';
 import { useI18n } from '../i18n/index.js';
-import { formatDate, formatNumber, sumDecimalStrings } from '../lib/format.js';
+import { formatDate, formatList, formatNumber, sumDecimalStrings } from '../lib/format.js';
 import { isAvailable } from '../lib/metric.js';
 
 const route = useRoute();
@@ -44,6 +44,28 @@ const { data, state, load, blocked } = useResource((signal) =>
 );
 
 const supplier = computed(() => data.value?.data ?? null);
+
+// V3 §21–§25's source company and source connection, as a quiet line in the facts block.
+// The rationale, and why the two names are compared on the server, is on OrderDetailPage.
+const sourceFacts = computed(() => {
+    const source = supplier.value?.source;
+    if (!source) return [];
+
+    const names = (source.companies ?? []).map((company) => company.name);
+    const rows = names.length
+        ? [{
+            key: 'company',
+            label: t(names.length > 1 ? 'recordSource.companies' : 'recordSource.company'),
+            value: formatList(names, locale.value),
+        }]
+        : [];
+
+    if (source.connection && !source.connection_matches_company) {
+        rows.push({ key: 'connection', label: t('recordSource.connection'), value: source.connection.name });
+    }
+
+    return rows;
+});
 const lifetime = computed(() => supplier.value?.lifetime ?? {});
 const period = computed(() => supplier.value?.window ?? {});
 const open = computed(() => supplier.value?.open_commitments ?? {});
@@ -149,6 +171,7 @@ watch(() => route.params.id, () => load());
                     <div v-if="supplier.phone"><dt>{{ t('suppliers.phone') }}</dt><dd dir="ltr">{{ supplier.phone }}</dd></div>
                     <div v-if="supplier.vat"><dt>{{ t('suppliers.vat') }}</dt><dd dir="ltr">{{ supplier.vat }}</dd></div>
                     <div><dt>{{ t('suppliers.contacts') }}</dt><dd>{{ formatNumber(supplier.contacts, { locale, decimals: 0 }) }}</dd></div>
+                    <div v-for="fact in sourceFacts" :key="fact.key"><dt>{{ fact.label }}</dt><dd><bdi>{{ fact.value }}</bdi></dd></div>
                     <div><dt>{{ t('suppliers.firstOrder') }}</dt><dd>{{ formatDate(lifetime.first_order_at, locale) }}</dd></div>
                     <div><dt>{{ t('suppliers.lastOrder') }}</dt><dd>{{ formatDate(lifetime.last_order_at, locale) }}</dd></div>
                 </dl>

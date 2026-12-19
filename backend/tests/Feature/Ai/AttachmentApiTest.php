@@ -16,6 +16,7 @@ use App\Models\AiAttachment;
 use App\Models\AiConversation;
 use App\Models\AiMessage;
 use App\Models\Company;
+use App\Models\Permission;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -62,10 +63,17 @@ final class AttachmentApiTest extends TestCase
         Storage::fake('local');
     }
 
+    /**
+     * `ai.use_attachments` is in the list because V3 §27's "use AI attachments" is now a key of
+     * its own and these routes are behind it as well as behind `ai.use`. Whether that gate holds
+     * is `Tests\Feature\Access\NamedPermissionGateTest`'s subject; these tests are about what
+     * happens once it has opened, so the reader holds it.
+     */
     private function reader(array $companyIds): User
     {
         return $this->userWith([
             Permissions::AI_USE,
+            Permissions::AI_USE_ATTACHMENTS,
             Permissions::DASHBOARD_VIEW,
             Permissions::SALES_VIEW,
         ], $companyIds);
@@ -296,6 +304,7 @@ final class AttachmentApiTest extends TestCase
         // permission. What this test is about is the file's fate when one of them is lost.
         $user = $this->userWith([
             Permissions::AI_USE,
+            Permissions::AI_USE_ATTACHMENTS,
             Permissions::DASHBOARD_VIEW,
             Permissions::SALES_VIEW,
             Permissions::REPORTS_VIEW_COMBINED,
@@ -334,6 +343,67 @@ final class AttachmentApiTest extends TestCase
                 'attachment_ids' => [$attachment->id],
             ])
             ->assertStatus(422);
+    }
+
+    #[Test]
+    public function a_question_cannot_carry_a_file_once_the_attachment_grant_is_withdrawn(): void
+    {
+        // The gate that §27 asked for sits on the three `attachments` routes, and the route that
+        // hands a file to a model is not one of them: `POST /ai/conversations/ask` is behind
+        // `ai.use` alone and takes `attachment_ids`. So the grant is checked in
+        // `Attachments::forQuestion()` as well, and this is the test of that — §31's sentence
+        // about recovering restricted data through old attachments, read as a permission rather
+        // than as a company scope.
+        $user = $this->reader([$this->alpha->id]);
+        $this->recordingAnswerer(new \stdClass);
+
+        $created = $this->actingAs($user)->post('/api/v1/ai/conversations/attachments', ['file' => $this->csv()]);
+        $conversationId = (int) $created->json('data.conversation.id');
+        $attachment = AiAttachment::query()->sole();
+
+        // It works while the grant is held: the engine is a recorder, so a 200 here means the
+        // question was accepted with the file on it.
+        $this->actingAs($user)
+            ->postJson('/api/v1/ai/conversations/ask', [
+                'question' => 'What is in that file?',
+                'conversation_id' => $conversationId,
+                'attachment_ids' => [$attachment->id],
+            ])
+            ->assertStatus(201);
+
+        // The owner withdraws only the attachment grant. Same account, same company, same file,
+        // same `ai.use`.
+        $user->permissionOverrides()->sync(
+            Permission::query()
+                ->whereIn('key', [Permissions::AI_USE, Permissions::DASHBOARD_VIEW, Permissions::SALES_VIEW])
+                ->pluck('id')
+                ->all(),
+        );
+        $user = User::query()->findOrFail($user->id);
+
+        $refused = $this->actingAs($user)
+            ->postJson('/api/v1/ai/conversations/ask', [
+                'question' => 'What is in that file?',
+                'conversation_id' => $conversationId,
+                'attachment_ids' => [$attachment->id],
+            ])
+            ->assertStatus(422);
+
+        // And the sentence says what is actually wrong. `withheld()` would have told this reader
+        // that the file was attached under a company they no longer hold, which is false: their
+        // company access never changed.
+        self::assertStringContainsString(
+            'may use the assistant but not attach files',
+            (string) $refused->json('errors.file.0'),
+        );
+
+        // The assistant itself still answers, without the file.
+        $this->actingAs($user)
+            ->postJson('/api/v1/ai/conversations/ask', [
+                'question' => 'What were sales last month?',
+                'conversation_id' => $conversationId,
+            ])
+            ->assertStatus(201);
     }
 
     #[Test]

@@ -40,7 +40,7 @@ final class TaxScreenFixtureTest extends TestCase
     {
         $this->seedPermissions();
         [, $first, $second] = $this->seedCompanies();
-        $user = $this->userWith(['finance.view', 'admin.manage_settings'], [$first->id, $second->id]);
+        $user = $this->userWith(['finance.view', 'finance.view_tax', 'admin.manage_settings'], [$first->id, $second->id]);
 
         // One tax whose line of a return the owner has decided, one left undecided, and one
         // on the second company — which is what the screen's two tabs are for.

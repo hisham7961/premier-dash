@@ -177,6 +177,11 @@ export default {
         end: 'To',
         allCompanies: 'All companies',
         nCompanies: { one: '{n} company', other: '{n} companies' },
+        // The heading over one connected Odoo account's companies, and the control that takes
+        // all of them. Both appear only where the reader holds companies in more than one
+        // account: with one, the heading would be the same word above every company.
+        connection: 'Odoo connection',
+        selectConnection: 'Select all',
     },
     range: {
         today: 'Today',
@@ -680,6 +685,22 @@ export default {
             other: '{n} data sets have never been synchronised. Figures that rest on them are blank rather than zero, because nothing has been measured.',
         },
         neverSyncedBodyAll: 'Nothing has been read from Odoo yet, so the figures here are blank rather than zero.',
+    },
+    /*
+     * Where a record came from — V3 §21–§25's "source company" and "source connection".
+     *
+     * Metadata, not a figure: it goes in the facts block as one quiet labelled line, and the
+     * connection line is dropped where the account and the company read as the same words.
+     */
+    recordSource: {
+        company: 'Company',
+        companies: 'Companies',
+        connection: 'Odoo connection',
+        // V3 §25. Which of the owner's companies have sold this product, which is not the same
+        // question as which company Odoo pinned it to — most products are pinned to none.
+        sellingCompanies: 'Sold by',
+        sellingCompaniesNone: 'Not sold by any company yet',
+        sellingCompaniesWithheld: 'Needs the sales permission',
     },
     metric: {
         unavailable: 'Not available',
@@ -2519,7 +2540,7 @@ export default {
         title: 'Data quality',
         subtitle: 'Every condition this platform can check, and the state of each. Reading this page contacts Odoo not at all.',
         headline: 'Conditions needing attention',
-        ofConditions: '{run} of {total} conditions evaluated',
+        ofConditions: '{run} of {total} conditions ran',
         scopeCompanies: 'Companies',
         scopeConnections: 'Connections',
         groupLabel: 'Which conditions to show',

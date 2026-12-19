@@ -21,13 +21,35 @@ import AlertBanner from '../components/AlertBanner.vue';
 import { records } from '../api/endpoints.js';
 import { useResource } from '../composables/useResource.js';
 import { useI18n } from '../i18n/index.js';
-import { formatDate } from '../lib/format.js';
+import { formatDate, formatList } from '../lib/format.js';
 
 const route = useRoute();
 const { t, locale } = useI18n();
 
 const { data, state, load, blocked } = useResource(() => records.payment(route.params.id));
 const payment = computed(() => data.value?.data ?? null);
+
+// V3 §21–§25's source company and source connection, as a quiet line in the facts block.
+// The rationale, and why the two names are compared on the server, is on OrderDetailPage.
+const sourceFacts = computed(() => {
+    const source = payment.value?.source;
+    if (!source) return [];
+
+    const names = (source.companies ?? []).map((company) => company.name);
+    const rows = names.length
+        ? [{
+            key: 'company',
+            label: t(names.length > 1 ? 'recordSource.companies' : 'recordSource.company'),
+            value: formatList(names, locale.value),
+        }]
+        : [];
+
+    if (source.connection && !source.connection_matches_company) {
+        rows.push({ key: 'connection', label: t('recordSource.connection'), value: source.connection.name });
+    }
+
+    return rows;
+});
 const settles = computed(() => payment.value?.settles ?? []);
 const unreadable = computed(() => payment.value?.settles_state === 'unavailable');
 
@@ -94,6 +116,7 @@ onMounted(load);
 
             <UiCard>
                 <dl class="facts">
+                    <div v-for="fact in sourceFacts" :key="fact.key"><dt>{{ fact.label }}</dt><dd><bdi>{{ fact.value }}</bdi></dd></div>
                     <div><dt>{{ t('payments.date') }}</dt><dd>{{ formatDate(payment.date, locale) }}</dd></div>
                     <div>
                         <dt>{{ t('payments.amount') }}</dt>

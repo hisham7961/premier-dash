@@ -81,7 +81,7 @@ final class UserAdminController extends Controller
                 // offering a control that will be refused on save.
                 'grantable' => $request->user()?->is_owner
                     ? array_keys(Permissions::catalogue())
-                    : ($request->user()?->permissionKeys() ?? []),
+                    : ($request->user()?->grantedPermissionKeys() ?? []),
                 'note' => 'A permission is only half of what somebody can reach. The companies '
                     .'below bound every figure they are allowed to read, and a permission over a '
                     .'company they do not hold shows them nothing.',

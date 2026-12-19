@@ -18,10 +18,23 @@ import MoneyText from '../components/MoneyText.vue';
 import { records } from '../api/endpoints.js';
 import { useResource } from '../composables/useResource.js';
 import { useListQuery } from '../composables/useListQuery.js';
+import { useTerminologyStore } from '../stores/terminology.js';
 import { useI18n } from '../i18n/index.js';
 import { sharedCurrency } from '../lib/columns.js';
 
 const { t } = useI18n();
+
+/*
+ * What this business calls what it sells — V3 §15. A services company sells Services, not
+ * Products; every other activity in the registry says nothing about the word, and for those
+ * the default stands.
+ *
+ * The heading takes the plural and the name column the singular, from the same table: a
+ * heading reading "الخدمات" over a column reading "المنتج" is the half-translation §15 is not
+ * worth having.
+ */
+const terminology = useTerminologyStore();
+terminology.load();
 
 const { query, params, setPage, setPerPage, setSort, setFilter } = useListQuery({
     defaults: { sort: 'sku', direction: 'asc' },
@@ -50,7 +63,7 @@ const hasCost = (row) => row.cost != null && Number(row.cost) > 0;
 const columns = computed(() => {
     const list = [
         { key: 'sku', label: t('products.sku'), sortable: true, mono: true, defaultDirection: 'asc' },
-        { key: 'name', label: t('products.name'), sortable: true, defaultDirection: 'asc' },
+        { key: 'name', label: terminology.term('product', t('products.name')), sortable: true, defaultDirection: 'asc' },
         { key: 'brand', label: t('products.brand') },
         { key: 'unit', label: t('products.uom') },
         { key: 'price', label: inCurrency(t('products.price')), sortable: true, align: 'end', numeric: true },
@@ -67,7 +80,7 @@ onMounted(load);
 
 <template>
     <PageBody>
-        <PageHeader :title="t('products.title')" />
+        <PageHeader :title="terminology.term('products', t('products.title'))" />
 
         <UiCard padded>
             <div class="filters">

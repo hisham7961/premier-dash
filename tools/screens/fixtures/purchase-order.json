@@ -94,6 +94,24 @@
                 "subtotal": "284428.840000",
                 "total": "298650.280000"
             }
-        ]
+        ],
+        "source": {
+            "companies": [
+                {
+                    "id": 2,
+                    "name": "Premier Vital Trading FZ",
+                    "odoo_name": "Premier Vital Trading FZ",
+                    "currency_code": "AED",
+                    "accent_color": null,
+                    "is_active": true
+                }
+            ],
+            "connection": {
+                "id": 2,
+                "name": "Premier Gulf"
+            },
+            "connection_unavailable_reason": null,
+            "connection_matches_company": false
+        }
     }
 }

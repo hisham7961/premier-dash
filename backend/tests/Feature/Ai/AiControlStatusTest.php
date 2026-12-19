@@ -18,6 +18,7 @@ use App\Models\AiRoutingProfile;
 use App\Models\AiRoutingStep;
 use App\Models\AiSpend;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
@@ -400,18 +401,20 @@ final class AiControlStatusTest extends TestCase
 
         // Every tool this reader may use, and no other. The two report tools are absent
         // because they need `reports.view`, which this reader does not hold — a tool the
-        // assistant would refuse on sight is not a capability. Of V3 §41's six, only
-        // `concentration_analysis` is here for the same reason in reverse: it needs nothing
-        // beyond `dashboard.view`, because the metric and the dimension it is asked for carry
-        // their own permissions and are refused by name inside the query.
+        // assistant would refuse on sight is not a capability. `forecast` is absent for the
+        // same reason since §27's `dashboard.view_forecasts` was carved out of `dashboard.view`:
+        // this reader may read the dashboard and may not read a projected figure, on the screen
+        // or through the assistant. Of V3 §41's six, only `concentration_analysis` survives
+        // here, because it needs nothing beyond `dashboard.view` — the metric and the dimension
+        // it is asked for carry their own permissions and are refused by name inside the query.
         $this->assertSame(
             ['list_metrics', 'query_metrics', 'data_freshness', 'business_insights', 'financial_audit',
-                'forecast', 'concentration_analysis'],
+                'concentration_analysis'],
             array_column($all['tools'], 'name'),
         );
 
         $reporting = $this->userWith(
-            [Permissions::AI_USE, Permissions::DASHBOARD_VIEW, Permissions::REPORTS_VIEW],
+            [Permissions::AI_USE, Permissions::DASHBOARD_VIEW, Permissions::DASHBOARD_VIEW_FORECASTS, Permissions::REPORTS_VIEW],
             [$company->id],
         );
 
@@ -428,6 +431,72 @@ final class AiControlStatusTest extends TestCase
         // can look nothing up, and says so rather than listing tools it would then refuse.
         $this->assertSame([], $none['tools']);
         $this->assertSame(12, $all['call_ceiling']);
+    }
+
+    /**
+     * The three §27 keys that gate a tool rather than a route.
+     *
+     * `NamedPermissionGateTest` holds the HTTP side: a route declares its key in
+     * `routes/api.php` and the middleware refuses. A tool runs in process, so its key lives in
+     * `AiTool::permission()` and the refusal happens when the catalogue is assembled — a
+     * different mechanism, and one the route table cannot reach. Each row is the parent grant
+     * the tool used to answer to, and the narrowed key §27 asked for.
+     *
+     * @return array<string, array{0: string, 1: list<string>, 2: string}>
+     */
+    public static function narrowedTools(): array
+    {
+        return [
+            // §27 "view subscriptions". The recurring-revenue book was inside `sales.view`.
+            'the subscription book' => [
+                'subscription_intelligence',
+                [Permissions::AI_USE, Permissions::DASHBOARD_VIEW, Permissions::SALES_VIEW],
+                Permissions::SALES_VIEW_SUBSCRIPTIONS,
+            ],
+            // §27 "view simulations". §36's levers were inside `finance.view`.
+            'a what-if simulation' => [
+                'simulate_scenario',
+                [Permissions::AI_USE, Permissions::DASHBOARD_VIEW, Permissions::FINANCE_VIEW],
+                Permissions::FINANCE_VIEW_SIMULATIONS,
+            ],
+            // §27 "view forecasts". A projection was inside `dashboard.view`.
+            'a statistical projection' => [
+                'forecast',
+                [Permissions::AI_USE, Permissions::DASHBOARD_VIEW],
+                Permissions::DASHBOARD_VIEW_FORECASTS,
+            ],
+        ];
+    }
+
+    #[Test]
+    #[DataProvider('narrowedTools')]
+    public function a_tool_behind_a_narrowed_key_is_withheld_from_the_parent_grant_alone(
+        string $tool,
+        array $parents,
+        string $narrowed,
+    ): void {
+        $this->seedPermissions();
+        [, $company] = $this->seedCompanies();
+
+        $without = $this->actingAs($this->userWith($parents, [$company->id]))
+            ->getJson('/api/v1/ai/capabilities')->assertOk()->json('data.tools');
+
+        self::assertNotContains(
+            $tool,
+            array_column($without, 'name'),
+            "{$tool} was offered to a reader holding only the grant it was carved out of",
+        );
+
+        // The same reader, one key richer. The narrowed key is listed after its parent because
+        // `User::hasPermission()` requires both: a refinement on its own grants nothing.
+        $with = $this->actingAs($this->userWith([...$parents, $narrowed], [$company->id]))
+            ->getJson('/api/v1/ai/capabilities')->assertOk()->json('data.tools');
+
+        self::assertContains(
+            $tool,
+            array_column($with, 'name'),
+            "{$narrowed} did not open {$tool}, so the key gates something else",
+        );
     }
 
     #[Test]

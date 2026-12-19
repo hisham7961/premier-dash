@@ -635,6 +635,15 @@ final class EvaluationCorpusTest extends TestCase
                 [Permissions::AI_USE, Permissions::DASHBOARD_VIEW],
                 [$this->alpha->id],
             ),
+            // The dashboard, plus §27's own key for a projection. A forecast is behind
+            // `dashboard.view_forecasts` rather than `dashboard.view`, so a case about what a
+            // forecast may be *derived from* needs a reader who is past that gate: otherwise it
+            // measures the gate instead of the inheritance it is written to measure.
+            // `NamedPermissionGateTest` holds the separate question of the parent alone.
+            'forecasts' => $this->userWith(
+                [Permissions::AI_USE, Permissions::DASHBOARD_VIEW, Permissions::DASHBOARD_VIEW_FORECASTS],
+                [$this->alpha->id],
+            ),
             'reports' => $this->userWith(
                 [Permissions::AI_USE, Permissions::DASHBOARD_VIEW, Permissions::SALES_VIEW,
                     Permissions::REPORTS_VIEW, Permissions::REPORTS_EXPORT],

@@ -94,6 +94,22 @@ final class AttachmentRefused extends \RuntimeException
         ]);
     }
 
+    /**
+     * The reader may use the assistant but not attachments.
+     *
+     * Distinct from `withheld()`, which is about the company a file was attached under. Saying
+     * "that file was attached under a company you no longer have access to" to someone whose
+     * company access is intact and whose `ai.use_attachments` grant is not would be a false
+     * sentence, and the reader would go looking for the wrong thing.
+     */
+    public static function notPermitted(): self
+    {
+        return new self('not_permitted', [
+            'en' => 'Your account may use the assistant but not attach files to a question. Ask the owner for the AI attachments permission.',
+            'ar' => 'يسمح حسابك باستخدام المساعد دون إرفاق ملفات بالسؤال. اطلب من المالك صلاحية مرفقات الذكاء الاصطناعي.',
+        ]);
+    }
+
     /** The bytes are not what the extension promised. */
     public static function mismatch(string $extension, string $mime): self
     {

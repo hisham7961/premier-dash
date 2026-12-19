@@ -29,6 +29,22 @@ use Tests\TestCase;
  * centre exposes both as records and as analysis, a reader who may list the records may also
  * ask for the summary. It says nothing about whether a given register should be readable — only
  * that the two doors into it agree.
+ *
+ * "Agree" is implication, not equality. §27 added keys that narrow a parent — `finance.view_tax`
+ * is only held by someone who also holds `finance.view`, which `User::hasPermission()` enforces
+ * and `Permissions::refinements()` declares — so a records report behind the narrower key is
+ * still reachable only by readers who can reach the summary behind the parent. That direction is
+ * sound and the equality assertion this test used to make rejected it. The opposite direction,
+ * the summary behind the narrower key and the rows behind the parent, is the inversion above and
+ * still fails: `finance.view` does not refine `finance.view_receivables`, so the
+ * `collections_over_time` case is caught exactly as before.
+ *
+ * The third method is the other half of the same rule, and the reason the metric gates moved with
+ * the report gates rather than after them. A report is composed of metrics, and the metrics
+ * endpoint and the dashboard panels serve those metrics directly. `tax_summary` is nothing but
+ * six totals; while it sat behind `finance.view_tax` and all six totals sat behind `finance.view`,
+ * the narrower key withheld a page and not one figure on it. A gate that is strictly harder to
+ * satisfy than the gates on everything inside it is decoration.
  */
 final class RegisterGateConsistencyTest extends TestCase
 {
@@ -54,14 +70,14 @@ final class RegisterGateConsistencyTest extends TestCase
 
                 $checked++;
 
-                self::assertSame(
-                    $records->permission,
-                    $analysis->permission,
+                self::assertTrue(
+                    self::implies($records->permission, $analysis->permission),
                     "'{$analysis->id}' summarises the same register as '{$records->id}' but is gated on ".
-                    "'{$analysis->permission}' where the records report asks only for '{$records->permission}'. ".
-                    'A reader refused the summary can list the rows and add them up, so the stricter gate '.
-                    'protects nothing. Decide one gate for this register and apply it to the report, the '.
-                    'records report and every metric over the same source.',
+                    "'{$analysis->permission}' where the records report asks only for '{$records->permission}', ".
+                    'which does not imply it. A reader refused the summary can list the rows and add them up, '.
+                    'so the stricter gate protects nothing. Decide one gate for this register and apply it to '.
+                    'the report, the records report and every metric over the same source — or declare one key '.
+                    'a refinement of the other in Permissions::refinements() if that is what it is.',
                 );
             }
         }
@@ -101,6 +117,48 @@ final class RegisterGateConsistencyTest extends TestCase
             'The permission catalogue describes finance.view to the owner as "Invoiced sales, collections '.
             'and financial summaries", so that is the gate collections were promised behind.',
         );
+    }
+
+    #[Test]
+    public function no_report_is_gated_more_strictly_than_the_metrics_it_is_made_of(): void
+    {
+        $checked = 0;
+
+        foreach (app(ReportCatalogue::class)->all() as $report) {
+            foreach ($report->metrics ?? [] as $metricId) {
+                $metric = MetricRegistry::get($metricId)->permission;
+
+                if ($metric === $report->permission) {
+                    continue;
+                }
+
+                $checked++;
+
+                // Only the refinement direction is a defect. A report on `sales.view` that carries
+                // `gross_profit` on `finance.view_profit` is the intended design: the page opens and
+                // the margin columns are withheld on their own key, which is neither stricter nor
+                // looser than the page's — the two keys are unrelated and either can be held alone.
+                // What is forbidden is the report's own key implying the metric's: then every figure
+                // on the page is already reachable without the report's key, from the metrics
+                // endpoint or a dashboard panel, and the report's key withholds only the layout.
+                self::assertFalse(
+                    self::implies($report->permission, $metric),
+                    "'{$report->id}' is gated on '{$report->permission}', which is only held by a reader who ".
+                    "also holds '{$metric}', the gate on its own metric '{$metricId}'. Every figure the report ".
+                    'shows is therefore reachable without the key on the report, through the metrics endpoint '.
+                    'or a dashboard panel, so that key withholds the page and not one number on it. Move the '.
+                    'metric to the gate the report asks for, or put the report back on the metric\'s.',
+                );
+            }
+        }
+
+        self::assertGreaterThan(0, $checked, 'No report carries a metric gated differently, so this proved nothing.');
+    }
+
+    /** Whether holding `$held` guarantees holding `$needed`, through §27's refinement declarations. */
+    private static function implies(string $held, string $needed): bool
+    {
+        return $held === $needed || Permissions::refines($held) === $needed;
     }
 
     private static function sourceOf(ReportDefinition $report): ?string

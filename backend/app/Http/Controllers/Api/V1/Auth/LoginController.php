@@ -153,7 +153,7 @@ class LoginController extends Controller
 
         $token = $user->createToken(
             mb_substr($deviceName, 0, 120),
-            $user->permissionKeys() ?: ['*'],
+            $user->grantedPermissionKeys() ?: ['*'],
             $expiresAt,
         );
 
@@ -170,7 +170,7 @@ class LoginController extends Controller
             'token' => $token->plainTextToken,
             'token_type' => 'Bearer',
             'expires_at' => $expiresAt->toIso8601String(),
-            'user' => new UserResource($user->load(['role', 'companies'])),
+            'user' => new UserResource($user->load(UserResource::relations())),
         ]);
     }
 }

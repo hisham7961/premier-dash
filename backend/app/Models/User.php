@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Domain\Access\Permissions;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -113,9 +114,50 @@ class User extends Authenticatable
         });
     }
 
+    /**
+     * The keys that open something, which is not always the keys the record holds.
+     *
+     * See {@see Permissions::refinements()}. Six of §27's keys were carved out of a coarser key
+     * that already existed, and a reader who holds the carve-out and not the key it was carved
+     * from holds a refinement of nothing: `finance.view_tax` narrows *which* of finance's
+     * figures may be read, so without `finance.view` there is nothing for it to narrow.
+     *
+     * This is the set every gate must ask. `permissionKeys()` above is the grant as stored —
+     * role, then overrides — and is the right answer to "what is on this account", which is why
+     * the administration screens and the cache keys still read it. It is the wrong answer to
+     * "may this reader do X", and the difference is not academic: `ReportDefinition::permits()`
+     * asked the stored set and let a reader holding `finance.view_tax` without `finance.view`
+     * run, export and schedule seven reports that `hasPermission()` refuses them. Having one
+     * filtered list, computed once, is what stops the next gate making the same mistake — a
+     * route can stack two middlewares, and a tool or a report definition that reads one key
+     * cannot.
+     *
+     * The owner holds everything by construction, so the filter is a no-op for them and is
+     * skipped rather than relied on.
+     *
+     * @return list<string>
+     */
+    public function grantedPermissionKeys(): array
+    {
+        return once(function (): array {
+            $keys = $this->permissionKeys();
+
+            if ($this->is_owner) {
+                return $keys;
+            }
+
+            return array_values(array_filter($keys, static function (string $key) use ($keys): bool {
+                $parent = Permissions::refines($key);
+
+                return $parent === null || in_array($parent, $keys, true);
+            }));
+        });
+    }
+
+    /** Does this reader hold a permission — and, where it refines another, that one as well? */
     public function hasPermission(string $key): bool
     {
-        return $this->is_owner || in_array($key, $this->permissionKeys(), true);
+        return (bool) $this->is_owner || in_array($key, $this->grantedPermissionKeys(), true);
     }
 
     public function hasAnyPermission(string ...$keys): bool

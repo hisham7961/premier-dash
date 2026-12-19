@@ -11,14 +11,61 @@ import StateBlock from '../components/StateBlock.vue';
 import DataTable from '../components/DataTable.vue';
 import { records } from '../api/endpoints.js';
 import { useResource } from '../composables/useResource.js';
+import { useTerminologyStore } from '../stores/terminology.js';
 import { useI18n } from '../i18n/index.js';
-import { formatDate, formatNumber } from '../lib/format.js';
+import { formatDate, formatList, formatNumber } from '../lib/format.js';
 
 const route = useRoute();
 const { t, locale } = useI18n();
 
+/*
+ * What this business calls what a line sells — V3 §15. The same word the products list is
+ * headed with, so a services company reads "Service" on the line it reads "Services" over.
+ */
+const terminology = useTerminologyStore();
+terminology.load();
+
 const { data, state, load, blocked } = useResource(() => records.order(route.params.id));
 const order = computed(() => data.value?.data ?? null);
+
+/*
+ * V3 §21–§25: which of the owner's companies this record belongs to, and which connected
+ * Odoo account it was mirrored out of.
+ *
+ * Metadata rather than a figure, so it reads as a labelled line inside the facts block and
+ * not as a card of its own. Two of the owner's Odoo databases both number an order SO0042,
+ * and a page headed SO0042 with a customer and a total under it is the same page for both.
+ *
+ * The account is named only where it adds something. Where one account and one company read
+ * as the same words, the server says so with `connection_matches_company` and the line is
+ * dropped: a record view should read as a business document, and a document does not state
+ * its own filing twice. That comparison is the server's because it is the only side holding
+ * both names, and three clients comparing them separately is three chances to differ.
+ *
+ * `companies` is a list because a commercial identity can be one: a hospital that buys from
+ * two of the owner's companies is one customer with two companies behind it (§21, §25). It
+ * is empty — and the line absent — for the rows Odoo shares across a whole account, and for
+ * a reader whose grant does not reach the company the record names.
+ */
+const sourceFacts = computed(() => {
+    const source = order.value?.source;
+    if (!source) return [];
+
+    const names = (source.companies ?? []).map((company) => company.name);
+    const rows = names.length
+        ? [{
+            key: 'company',
+            label: t(names.length > 1 ? 'recordSource.companies' : 'recordSource.company'),
+            value: formatList(names, locale.value),
+        }]
+        : [];
+
+    if (source.connection && !source.connection_matches_company) {
+        rows.push({ key: 'connection', label: t('recordSource.connection'), value: source.connection.name });
+    }
+
+    return rows;
+});
 const items = computed(() => (order.value?.items ?? []).filter((item) => !item.is_note));
 
 // Every line of one document is priced in the document's own currency, so the heading
@@ -30,7 +77,7 @@ const inCurrency = (label) => (order.value?.currency
 const STATE_TONES = { sale: 'positive', done: 'brand', draft: 'neutral', sent: 'info', cancel: 'danger' };
 
 const columns = computed(() => [
-    { key: 'description', label: t('orders.product') },
+    { key: 'description', label: terminology.term('product', t('orders.product')) },
     { key: 'quantity', label: t('orders.quantity'), align: 'end', numeric: true },
     { key: 'unit_price', label: inCurrency(t('orders.unitPrice')), align: 'end', numeric: true },
     { key: 'subtotal', label: inCurrency(t('orders.subtotal')), align: 'end', numeric: true },
@@ -54,6 +101,7 @@ onMounted(load);
 
             <UiCard>
                 <dl class="facts">
+                    <div v-for="fact in sourceFacts" :key="fact.key"><dt>{{ fact.label }}</dt><dd><bdi>{{ fact.value }}</bdi></dd></div>
                     <div><dt>{{ t('orders.date') }}</dt><dd>{{ formatDate(order.date_order, locale) }}</dd></div>
                     <div v-if="order.commitment_date"><dt>{{ t('orders.delivery') }}</dt><dd>{{ formatDate(order.commitment_date, locale) }}</dd></div>
                     <div><dt>{{ t('orders.salesperson') }}</dt><dd>{{ order.salesperson ?? '—' }}</dd></div>

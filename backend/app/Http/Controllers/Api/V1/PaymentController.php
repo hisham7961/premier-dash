@@ -9,6 +9,7 @@ use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Kpi\PartnerIdentity;
 use App\Domain\Business\PaymentAllocations;
 use App\Http\Controllers\Controller;
+use App\Http\Resources\RecordSourceResource;
 use App\Http\Support\ListQuery;
 use App\Http\Support\RequestedRange;
 use App\Models\Payment;
@@ -178,6 +179,16 @@ final class PaymentController extends Controller
         abort_unless(in_array($payment->payment_type, $this->allowedTypes($request), true), 404);
 
         $detail = $this->present($payment);
+
+        // V3 §24's "company" and "connection", named rather than left as the bare
+        // `company_id` the list carries. On the detail payload and not in `present()`, which
+        // the list shares: a page of fifty rows does not need fifty company lookups.
+        $detail['source'] = RecordSourceResource::forRecord(
+            $this->companies,
+            $payment->company_id === null ? null : (int) $payment->company_id,
+            $payment->odoo_connection_id === null ? null : (int) $payment->odoo_connection_id,
+        );
+
         $settled = PaymentAllocations::for($payment);
 
         $detail['settles'] = $settled['allocations'];

@@ -344,7 +344,25 @@
             }
         ],
         "recent_payments": [],
-        "payables_unavailable_reason": null
+        "payables_unavailable_reason": null,
+        "source": {
+            "companies": [
+                {
+                    "id": 2,
+                    "name": "Premier Vital Trading FZ",
+                    "odoo_name": "Premier Vital Trading FZ",
+                    "currency_code": "AED",
+                    "accent_color": null,
+                    "is_active": true
+                }
+            ],
+            "connection": {
+                "id": 2,
+                "name": "Premier Gulf"
+            },
+            "connection_unavailable_reason": null,
+            "connection_matches_company": false
+        }
     },
     "meta": {
         "currency": "KWD",

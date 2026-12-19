@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Ai\Attachments;
 
 use App\Domain\Access\CompanyContext;
+use App\Domain\Access\Permissions;
 use App\Models\AiAttachment;
 use App\Models\AiConversation;
 use App\Models\User;
@@ -181,6 +182,22 @@ final class Attachments
     {
         if ($ids === []) {
             return [];
+        }
+
+        /*
+         * The permission that gates uploading and downloading gates asking as well.
+         *
+         * `ai.use_attachments` was put on the three `attachments` routes, which is where a file
+         * is put in and taken out — and the route that hands it to a model is not one of them.
+         * `POST /ai/conversations/ask` takes `attachment_ids` and sits behind `ai.use` alone, so
+         * a reader whose attachment grant had been withdrawn could no longer download the file
+         * they uploaded and could still ask the assistant to read it back to them. That is §31's
+         * sentence about recovering restricted data through old conversations and attachments,
+         * and the grant is checked here rather than on the route so that every present and
+         * future caller of this method is covered by the same line.
+         */
+        if (! $user->hasPermission(Permissions::AI_USE_ATTACHMENTS)) {
+            throw AttachmentRefused::notPermitted();
         }
 
         if (count($ids) > Limits::perQuestion()) {

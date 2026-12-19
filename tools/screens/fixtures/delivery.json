@@ -27,6 +27,24 @@
                 "is_return": false
             }
         ],
-        "order": null
+        "order": null,
+        "source": {
+            "companies": [
+                {
+                    "id": 1,
+                    "name": "Premier Care Medical Supplies",
+                    "odoo_name": "Premier Care Medical Supplies",
+                    "currency_code": "KWD",
+                    "accent_color": null,
+                    "is_active": true
+                }
+            ],
+            "connection": {
+                "id": 1,
+                "name": "Premier Kuwait"
+            },
+            "connection_unavailable_reason": null,
+            "connection_matches_company": false
+        }
     }
 }

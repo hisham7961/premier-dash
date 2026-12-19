@@ -21,6 +21,7 @@ import MoneyText from '../components/MoneyText.vue';
 import { records } from '../api/endpoints.js';
 import { useResource } from '../composables/useResource.js';
 import { useListQuery } from '../composables/useListQuery.js';
+import { useTerminologyStore } from '../stores/terminology.js';
 import { useI18n } from '../i18n/index.js';
 import { formatNumber, formatDate } from '../lib/format.js';
 import { sharedCurrency } from '../lib/columns.js';
@@ -28,6 +29,14 @@ import { useAuthStore } from '../stores/auth.js';
 
 const { t, locale } = useI18n();
 const auth = useAuthStore();
+
+/*
+ * What this business calls the thing on the shelf — V3 §15. `services` is the one activity
+ * that renames a product, and the order, invoice and delivery lines already read its word, so
+ * a stock list still headed "المنتج" would disagree with the line the stock was moved against.
+ */
+const terminology = useTerminologyStore();
+terminology.load();
 
 const tab = ref('balances');
 
@@ -98,7 +107,7 @@ const tabs = computed(() => [
 
 const balanceColumns = computed(() => {
     const list = [
-        { key: 'product', label: t('products.name') },
+        { key: 'product', label: terminology.term('product', t('products.name')) },
         { key: 'warehouse', label: t('stock.warehouse') },
         { key: 'lot', label: t('inventory.batch'), mono: true },
         { key: 'quantity', label: t('stock.quantity'), sortable: true, align: 'end', numeric: true },
@@ -116,7 +125,7 @@ const balanceColumns = computed(() => {
 
 const lotColumns = computed(() => [
     { key: 'lot', label: t('inventory.batch'), sortable: true, mono: true, defaultDirection: 'asc' },
-    { key: 'product', label: t('products.name') },
+    { key: 'product', label: terminology.term('product', t('products.name')) },
     ...(manyCompanies.value ? [{ key: 'company', label: t('stock.company') }] : []),
     { key: 'expiry_date', label: t('inventory.expiry'), sortable: true, defaultDirection: 'asc', nowrap: true },
     { key: 'days_remaining', label: t('inventory.daysRemaining'), align: 'center' },

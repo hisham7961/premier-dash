@@ -285,15 +285,23 @@ class _OrdersScreenState extends State<OrdersScreen> {
   void initState() {
     super.initState();
     widget.filters.addListener(_reload);
+    // §15: this list is headed with whatever this business calls an order. The shell fetches
+    // the profile; this rebuilds the heading if the answer lands while the list is open.
+    widget.auth.terminology.addListener(_onTerminology);
   }
 
   @override
   void dispose() {
     widget.filters.removeListener(_reload);
+    widget.auth.terminology.removeListener(_onTerminology);
     super.dispose();
   }
 
   void _reload() => _list.currentState?.refresh();
+
+  void _onTerminology() {
+    if (mounted) setState(() {});
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -302,7 +310,9 @@ class _OrdersScreenState extends State<OrdersScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(strings('orders.title')),
+        title: Text(
+          widget.auth.terminology.term('orders', strings('orders.title'), arabic: strings.isArabic),
+        ),
         actions: [FilterButton(filters: widget.filters)],
       ),
       body: PagedList<OrderRow>(
@@ -549,9 +559,21 @@ class _ProductsScreenState extends State<ProductsScreen> {
   String _query = '';
 
   @override
+  void initState() {
+    super.initState();
+    // §15: a services company sells Services, not Products.
+    widget.auth.terminology.addListener(_onTerminology);
+  }
+
+  @override
   void dispose() {
+    widget.auth.terminology.removeListener(_onTerminology);
     _search.dispose();
     super.dispose();
+  }
+
+  void _onTerminology() {
+    if (mounted) setState(() {});
   }
 
   @override
@@ -559,7 +581,15 @@ class _ProductsScreenState extends State<ProductsScreen> {
     final strings = Strings.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: Text(strings('products.title'))),
+      appBar: AppBar(
+        title: Text(
+          widget.auth.terminology.term(
+            'products',
+            strings('products.title'),
+            arabic: strings.isArabic,
+          ),
+        ),
+      ),
       body: Column(
         children: [
           Padding(

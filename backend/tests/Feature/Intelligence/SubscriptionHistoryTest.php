@@ -528,15 +528,20 @@ final class SubscriptionHistoryTest extends TestCase
     #[Test]
     public function a_reader_without_the_customers_permission_cannot_open_the_cohorts(): void
     {
-        // The analytics group itself needs `dashboard.view`, so a reader of these figures holds
-        // that and `sales.view` and not the customers permission.
-        $limited = $this->userWith([Permissions::DASHBOARD_VIEW, Permissions::SALES_VIEW], [$this->kuwait]);
+        // The analytics group itself needs `dashboard.view` and the module needs §27's
+        // `sales.view_subscriptions`, so a reader of these figures holds those and `sales.view`
+        // and not the customers permission.
+        $limited = $this->userWith([
+            Permissions::DASHBOARD_VIEW,
+            Permissions::SALES_VIEW,
+            Permissions::SALES_VIEW_SUBSCRIPTIONS,
+        ], [$this->kuwait]);
 
         $this->actingAs($limited)
             ->getJson('/api/v1/analytics/subscriptions/cohorts')
             ->assertForbidden();
 
-        // The bridge itself needs only sales.view, which this reader has.
+        // The bridge itself needs the module grant and sales.view, both of which this reader has.
         $this->actingAs($limited)
             ->getJson('/api/v1/analytics/subscriptions/movement')
             ->assertOk();

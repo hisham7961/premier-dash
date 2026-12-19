@@ -263,10 +263,12 @@ void main() {
       await open(tester, without: ['sales.view', 'purchases.view', 'ai.use']);
       await openMore(tester);
 
+      // These three sit in the first group, which the sheet builds without being scrolled, so
+      // their absence is measured against a place that is in the tree. Probed by granting each
+      // permission back: all three then fail.
       expect(inSheet('Orders'), findsNothing);
       expect(inSheet('Purchases'), findsNothing);
       expect(inSheet('Suppliers'), findsNothing);
-      expect(inSheet('Assistant'), findsNothing);
 
       // And what the role may still open is untouched.
       await tester.scrollUntilVisible(
@@ -276,6 +278,25 @@ void main() {
         maxScrolls: 40,
       );
       expect(inSheet('Customers'), findsOneWidget);
+
+      /*
+       * Assistant is asserted last, and only after the group it belongs to is on screen.
+       *
+       * It is the first row of the Tools group, which is below the fold: asserted where the
+       * three above are, `findsNothing` passes whatever the gate says, because nothing in that
+       * group has been built yet. Measured — replacing the Assistant destination's permission
+       * with `null` left the assertion green there. Scrolling to `Settings`, the last row of the
+       * same group, forces every row between into the tree, so the place Assistant would occupy
+       * exists and its absence is a decision rather than a lazy list.
+       */
+      await tester.scrollUntilVisible(
+        inSheet('Settings'),
+        120,
+        scrollable: sheetList,
+        maxScrolls: 40,
+      );
+      expect(inSheet('How figures work'), findsOneWidget, reason: 'the Tools group was not built');
+      expect(inSheet('Assistant'), findsNothing);
     });
 
     testWidgets('a group with nothing left in it takes its heading away', (tester) async {

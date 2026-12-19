@@ -45,7 +45,7 @@ Test counts quoted here were taken on 2026-12-18: 3,259 backend tests (39,842 as
 
 | § | Requirement | Where | Proved by | State |
 |---|---|---|---|---|
-| 15 | Adaptive company business profiles | `app/Domain/Business/Profiles/` | `tests/Feature/Business/BusinessProfileTest.php` | Met |
+| 15 | Adaptive company business profiles | `app/Domain/Business/Profiles/`, `resources/js/stores/terminology.js`, `mobile/lib/state/terminology.dart` | `tests/Feature/Business/BusinessProfileTest.php`, `resources/js/pages/terminologyCoverage.test.mjs`, `mobile/test/terminology_test.dart` | Met on both clients — coverage derived from the tree in `docs/v3/BUSINESS_PROFILES.md` §8. Two stated exceptions: the AI layer does not apply the terminology to its prose, and Arabic plurals keep the default |
 | 16 | Product and trading profile | `docs/v3/TRADING_ANALYTICS.md` | `tests/Feature/Analytics/` | Met |
 | 17 | SaaS and subscription intelligence | `app/Domain/Business/Subscriptions/`, `app/Domain/Odoo/SubscriptionSource.php` | `tests/Feature/Intelligence/SubscriptionHistoryTest.php`, `RecurringRevenueQueryTest.php`, `tests/Feature/Odoo/SubscriptionMirrorTest.php` | Met, limited — recurring revenue, churn, expansion, contraction, retention and cohorts are computed from mirrored subscription state plus observations recorded from the first sync onward. Odoo does not expose a subscription's earlier history, so `HistoricalCoverage` marks every figure with the date observation began, and no figure is extrapolated backwards. See `docs/v3/SUBSCRIPTION_INTELLIGENCE.md` §4 |
 | 18 | Service and software profiles | `docs/v3/SERVICE_AND_COMMERCE.md` | `tests/Feature/Intelligence/ProfileDimensionsQueryTest.php` | Met |
@@ -57,17 +57,17 @@ Test counts quoted here were taken on 2026-12-18: 3,259 backend tests (39,842 as
 |---|---|---|---|---|
 | 20 | Deep drilldown architecture | `app/Domain/Navigation/`, `docs/v3/DRILLDOWN_ARCHITECTURE.md` | `tests/Architecture/DrilldownRegistryTest.php` | Met — every registered drilldown target is reachable and scope-checked |
 | 21 | Customer 360 | `CustomerController`, `resources/js/pages/CustomerDetailPage.vue`, `mobile/lib/ui/screens/record_detail_screens.dart` | `tests/Feature/Analytics/CustomerDirectoryTest.php` | Met, limited — the document history is capped at the most recent page; a customer with thousands of documents does not page past it |
-| 22 | Order 360 | `OrderController`, `OrderDetailPage.vue` | `tests/Feature/Logistics/` | Met |
+| 22 | Order 360 | `OrderController`, `OrderDetailPage.vue`, `app/Http/Resources/RecordSourceResource.php` | `tests/Feature/Logistics/`, `tests/Feature/Navigation/RecordSourceTest.php` | Met — the source company and source Odoo account are named on the order, the invoice, the payment, the product, the two identities, the purchase order and the transfer, on all three surfaces |
 | 23 | Invoice 360 | `InvoiceController`, `InvoiceDetailPage.vue` | `tests/Feature/Finance/` | Met |
 | 24 | Payment 360 | `PaymentController`, `app/Domain/Business/PaymentAllocations.php` | `tests/Feature/Finance/PaymentTest.php` | Met |
-| 25 | Product 360 and Supplier 360 | `ProductController`, `SupplierController` | `tests/Feature/Analytics/`, `tests/Feature/Purchasing/` | Met |
+| 25 | Product 360 and Supplier 360 | `ProductController`, `SupplierController`, `app/Http/Resources/RecordSourceResource.php` | `tests/Feature/Analytics/`, `tests/Feature/Purchasing/`, `tests/Feature/Navigation/RecordSourceTest.php` | Met — "selling companies" is derived from the order lines rather than from the company Odoo pinned the product to, which for a product shared across a database is none; withheld and "none yet" are kept apart. Drawn on both surfaces — `ProductDetailPage.vue` and `recordSourceRows` on the handset, with five cases in `mobile/test/record_source_test.dart` |
 
 ## §26–§29 Expenses, permissions, metric dictionary
 
 | § | Requirement | Where | Proved by | State |
 |---|---|---|---|---|
 | 26 | Expense management and financial intelligence | `app/Domain/Business/ExpenseClassification.php`, `docs/v3/EXPENSE_CENTER.md` | `tests/Unit/Business/ExpenseClassificationTest.php`, `tests/Feature/Intelligence/ExpenseBreakdownQueryTest.php` | Met |
-| 27 | Advanced permission management | `app/Domain/Access/Permissions.php`, `EffectivePermissions.php` | `tests/Feature/Access/EffectivePermissionTest.php`, `RouteGroupPermissionTest.php` | Met — every route group is covered, and the frontend is never the boundary |
+| 27 | Advanced permission management | `app/Domain/Access/Permissions.php`, `EffectivePermissions.php`, `Roles.php` | `tests/Feature/Access/EffectivePermissionTest.php`, `RouteGroupPermissionTest.php`, `NamedPermissionGateTest.php`, `NarrowedGrantTest.php`, `tests/Architecture/RegisterGateConsistencyTest.php` | Met — 44 keys, six of them narrowing a parent they may not be held without. Every route group is covered, the frontend is never the boundary, and a narrowed key gates the reports, the metrics and the insight cards over the same figures rather than one of the three |
 | 28 | Permission Center user experience | `resources/js/pages/admin/PermissionCenterPage.vue` | `tests/Feature/Access/PermissionCatalogueTest.php`; screens 41–44 | Met |
 | 29 | Universal metric explanations and KPI dictionary | `app/Domain/Intelligence/MetricRegistry.php`, `docs/v2/METRIC_REGISTRY.md` | `tests/Architecture/MetricVocabularyCoverageTest.php` | Met, limited — `active_customers` is served but has no dictionary entry; `average_purchase_order_value` has no direction of improvement because the owner has not said which way is better |
 

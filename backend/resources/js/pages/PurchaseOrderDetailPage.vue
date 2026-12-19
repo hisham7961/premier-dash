@@ -21,7 +21,7 @@ import DataTable from '../components/DataTable.vue';
 import { records } from '../api/endpoints.js';
 import { useResource } from '../composables/useResource.js';
 import { useI18n } from '../i18n/index.js';
-import { formatDate, formatNumber } from '../lib/format.js';
+import { formatDate, formatList, formatNumber } from '../lib/format.js';
 
 const route = useRoute();
 const { t, locale } = useI18n();
@@ -29,6 +29,33 @@ const { t, locale } = useI18n();
 const { data, state, load, blocked } = useResource(() => records.purchaseOrder(route.params.id));
 const order = computed(() => data.value?.data ?? null);
 const items = computed(() => order.value?.items ?? []);
+/*
+ * V3 §22's "source company" and "source connection", read off the one `source` block the server
+ * builds for every record detail. Where the account and the only company read as the same words
+ * the server says so with `connection_matches_company` and the line is dropped: a document does
+ * not state its own filing twice. The comparison is the server's because it is the only side
+ * holding both names.
+ */
+const sourceFacts = computed(() => {
+    const source = order.value?.source;
+    if (!source) return [];
+
+    const names = (source.companies ?? []).map((company) => company.name);
+    const rows = names.length
+        ? [{
+            key: 'company',
+            label: t(names.length > 1 ? 'recordSource.companies' : 'recordSource.company'),
+            value: formatList(names, locale.value),
+        }]
+        : [];
+
+    if (source.connection && !source.connection_matches_company) {
+        rows.push({ key: 'connection', label: t('recordSource.connection'), value: source.connection.name });
+    }
+
+    return rows;
+});
+
 const showsPricing = computed(() => order.value?.pricing_unavailable_reason == null);
 
 // Every line of one document is priced in the document's own currency, so the heading
@@ -77,6 +104,7 @@ onMounted(load);
 
             <UiCard>
                 <dl class="facts">
+                    <div v-for="fact in sourceFacts" :key="fact.key"><dt>{{ fact.label }}</dt><dd><bdi>{{ fact.value }}</bdi></dd></div>
                     <div><dt>{{ t('purchases.date') }}</dt><dd>{{ formatDate(order.date_order, locale) }}</dd></div>
                     <div><dt>{{ t('purchases.expected') }}</dt><dd>{{ formatDate(order.expected_date, locale) }}</dd></div>
                     <div><dt>{{ t('purchases.buyer') }}</dt><dd>{{ order.buyer ?? '—' }}</dd></div>

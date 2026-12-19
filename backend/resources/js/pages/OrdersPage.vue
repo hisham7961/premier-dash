@@ -19,10 +19,21 @@ import MoneyText from '../components/MoneyText.vue';
 import { records } from '../api/endpoints.js';
 import { useResource } from '../composables/useResource.js';
 import { useListQuery } from '../composables/useListQuery.js';
+import { useTerminologyStore } from '../stores/terminology.js';
 import { useI18n } from '../i18n/index.js';
 import { formatDate } from '../lib/format.js';
 
 const { t, locale } = useI18n();
+
+/*
+ * What this business calls an order, a single order, and the person who placed it — V3 §15. A
+ * retail install reads Sales / Sale / Shopper here, a SaaS install Subscriptions / Subscription
+ * / Subscriber, and an unclassified one the ordinary words. The page is renamed as a whole
+ * rather than in patches: a heading that said "Sales" above a column that said "Order" would be
+ * worse than leaving both alone.
+ */
+const terminology = useTerminologyStore();
+terminology.load();
 
 const { query, params, setPage, setPerPage, setSort, setFilter } = useListQuery({
     defaults: { sort: 'date', direction: 'desc' },
@@ -42,8 +53,8 @@ const rows = computed(() => data.value?.data ?? []);
 const meta = computed(() => data.value?.meta ?? null);
 
 const columns = computed(() => [
-    { key: 'number', label: t('orders.number'), sortable: true, mono: true },
-    { key: 'customer', label: t('orders.customer'), sortable: true },
+    { key: 'number', label: terminology.term('order', t('orders.number')), sortable: true, mono: true },
+    { key: 'customer', label: terminology.term('customer', t('orders.customer')), sortable: true },
     { key: 'date', label: t('orders.date'), sortable: true, nowrap: true },
     { key: 'salesperson', label: t('orders.salesperson') },
     { key: 'state', label: t('orders.state'), sortable: true, align: 'center' },
@@ -62,7 +73,7 @@ onMounted(load);
 
 <template>
     <PageBody>
-        <PageHeader :title="t('orders.title')" />
+        <PageHeader :title="terminology.term('orders', t('orders.title'))" />
 
         <UiCard padded>
             <div class="filters">

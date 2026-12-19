@@ -106,6 +106,9 @@ final class QualityCache
     /** @param list<string>|null $only */
     private function key(QualityScope $scope, ?array $only): string
     {
+        // The grant as stored, deliberately, and not `grantedPermissionKeys()`: this is a cache
+        // key, not a gate. The stored set determines the effective one, so two readers who
+        // share it share every answer, and a narrower key never shares a bucket with a wider.
         $permissions = $scope->user->permissionKeys();
         sort($permissions);
 

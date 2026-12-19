@@ -118,7 +118,9 @@ final class ScenarioTool implements AiTool
 
     public function permission(): ?string
     {
-        return Permissions::FINANCE_VIEW;
+        // §27's key for asking what happens if a price or a volume moves, as the nine what-if
+        // routes require it. Every figure inside a scenario still answers to its own grant.
+        return Permissions::FINANCE_VIEW_SIMULATIONS;
     }
 
     public function run(array $arguments, ToolContext $context): ToolResult

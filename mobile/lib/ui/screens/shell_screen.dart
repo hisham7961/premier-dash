@@ -5,9 +5,12 @@
 /// than by accident.
 library;
 
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/strings.dart';
+import '../../models/records.dart' show Company;
 import '../../state/app_state.dart';
 import '../widgets/primitives.dart';
 import 'analytics_screens.dart';
@@ -16,6 +19,7 @@ import 'cash_flow_screen.dart';
 import 'customers_screen.dart';
 import 'dashboard_screen.dart';
 import 'dashboards_screen.dart';
+import 'data_quality_screen.dart';
 import 'definitions_screen.dart';
 import 'explorer_screen.dart';
 import 'insights_screen.dart';
@@ -56,12 +60,73 @@ class _ShellScreenState extends State<ShellScreen> {
   @override
   void initState() {
     super.initState();
-    _loadCompanies();
+    _loadScope();
+    _loadTerminology();
+    // The words arrive after the first frame, so the destinations that carry one are rebuilt
+    // when they do. Without this a reader who opened "More" before the profile landed would
+    // read the default label until they navigated away and back.
+    widget.auth.terminology.addListener(_onTerminology);
+    // And the words describe the companies in scope, so moving the scope re-asks for them.
+    widget.filters.addListener(_onFilters);
   }
 
-  /// The company list drives the filter sheet. It is fetched once and failure is not fatal —
-  /// a missing list means "all companies", which is what an empty filter already sends.
-  Future<void> _loadCompanies() async {
+  @override
+  void dispose() {
+    widget.auth.terminology.removeListener(_onTerminology);
+    widget.filters.removeListener(_onFilters);
+    super.dispose();
+  }
+
+  void _onTerminology() {
+    if (mounted) setState(() {});
+  }
+
+  /// The filter sheet moved. Re-ask for the profile if the companies in it changed.
+  ///
+  /// Every notification, not only a company one: `TerminologyController.load` compares the
+  /// selection against the one it already answered for, so moving the date range costs the
+  /// comparison and nothing else.
+  void _onFilters() {
+    unawaited(_loadTerminology());
+  }
+
+  /// What the filter sheet offers, and whether its group control is a control.
+  ///
+  /// Both come from the session payload — `UserResource`'s `companies`, which is the reader's
+  /// GRANT, and its `permissions`. The companies used to come from a silent
+  /// `GET /api/v1/companies`, which returns `CompanyContext::companies()`: the RESOLVED scope.
+  /// With no `companies` parameter that falls through to `ScopeSelection::remembered()`, which
+  /// answers with a single company for any reader without a stored, still-authorised
+  /// multi-company choice — so `available.length` was 1, the sheet's whole company section was
+  /// hidden behind its `length > 1` gate, and with it the account headings, the select-all and
+  /// the filter button's account line. The web switcher reads `auth.companies` from the same
+  /// payload for the same reason: a switcher has to offer what the reader may choose, not what
+  /// they are currently resolved to.
+  ///
+  /// `canCombine` is V3 §8's `reports.view_combined`, read from the server's own answer rather
+  /// than guessed at here: it is a permission, and the server enforces it on every request.
+  /// Nothing in `lib/` set it before, so for a two-company account the select-all was dead
+  /// code and the heading was always only a label.
+  ///
+  /// Failure is not fatal: an empty list means "all companies", which is what an empty filter
+  /// already sends.
+  Future<void> _loadScope() async {
+    final user = widget.auth.user;
+    widget.filters.setCanCombine(user?.can('reports.view_combined') ?? false);
+
+    final granted = user?.companies ?? const <Company>[];
+    if (granted.isNotEmpty) {
+      widget.filters.setAvailable(granted);
+      return;
+    }
+
+    /*
+     * An owner's grant can be implicit: `CompanyContext` gives an owner every active, selected
+     * company whether or not a row in `user_company_access` says so, and the payload carries
+     * only the rows. Where there are none the resolved list is still better than nothing, and
+     * it is exactly what this screen read before — so the single company it answers with is no
+     * worse than today rather than a regression.
+     */
     try {
       final companies = await widget.auth.analytics.companies();
       if (!mounted) return;
@@ -71,9 +136,34 @@ class _ShellScreenState extends State<ShellScreen> {
     }
   }
 
+  /// What this business calls things — V3 §15. Failure is not fatal: a profile that cannot be
+  /// read leaves every label at its default, which is what the navigation read before this.
+  Future<void> _loadTerminology() =>
+      widget.auth.loadTerminology(companies: widget.filters.companyIds);
+
+  /// A destination's name, in this business's own word where the profile defines one.
+  ///
+  /// Only the destinations whose word the registry actually defines are listed. Customers is
+  /// deliberately absent: the registry names a customer in the singular ("Shopper",
+  /// "Subscriber") and never in the plural, and pluralising المتسوّق is guesswork rather than
+  /// translation, so the plural heading keeps the ordinary word.
+  String _destination(Strings strings, String key) {
+    final fallback = strings(key);
+
+    return switch (key) {
+      'nav.orders' => widget.auth.terminology.term('orders', fallback, arabic: strings.isArabic),
+      'nav.products' => widget.auth.terminology.term(
+        'products',
+        fallback,
+        arabic: strings.isArabic,
+      ),
+      _ => fallback,
+    };
+  }
+
   /// Everything that is not one of the four tabs, grouped the way the web groups it.
   ///
-  /// Twenty-one destinations in one unbroken list is a list nobody reads to the end of. They
+  /// Thirty-one destinations in one unbroken list is a list nobody reads to the end of. They
   /// are the same three groups the web side navigation uses — Overview, Records, Tools — so a
   /// reader who has learned one client has learned the other, and the order inside each group
   /// matches too.
@@ -285,6 +375,17 @@ class _ShellScreenState extends State<ShellScreen> {
             null,
             () => DefinitionsScreen(auth: widget.auth),
           ),
+          // Beside "how figures work", because this is the other half of that question: what
+          // in the mirror would make one of those figures wrong, and which figures. §46 names
+          // Data Quality in its improve list, and the web-only exception it grants is for
+          // sensitive administration — reading the findings writes nothing, starts nothing,
+          // and contacts Odoo not at all. Gated on what the server gates the endpoint on.
+          (
+            Icons.rule_rounded,
+            'nav.dataQuality',
+            'admin.view_sync_health',
+            () => DataQualityScreen(auth: widget.auth, filters: widget.filters),
+          ),
           (
             Icons.settings_outlined,
             'app.settings',
@@ -315,7 +416,7 @@ class _ShellScreenState extends State<ShellScreen> {
     showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
-      // Twenty-one rows do not fit on a phone, so the sheet is draggable and scrolls inside
+      // Thirty-one rows do not fit on a phone, so the sheet is draggable and scrolls inside
       // itself rather than clipping the last group off the bottom.
       isScrollControlled: true,
       builder: (sheetContext) => DraggableScrollableSheet(
@@ -339,14 +440,14 @@ class _ShellScreenState extends State<ShellScreen> {
                 ),
                 for (final (icon, labelKey, _, builder) in entries)
                   ListTile(
-                    // Tighter than a default list row. Twenty-one destinations at 71 points
+                    // Tighter than a default list row. Thirty-one destinations at 71 points
                     // apiece is eight on a phone screen and a scroll for the rest; at 56 it
                     // is twelve, which is most of a group at a time. Still a 48-point tap.
                     dense: true,
                     visualDensity: VisualDensity.compact,
                     minLeadingWidth: 24,
                     leading: UprightIcon(icon, size: 22),
-                    title: Text(strings(labelKey)),
+                    title: Text(_destination(strings, labelKey)),
                     onTap: () {
                       Navigator.of(sheetContext).pop();
                       Navigator.of(this.context)

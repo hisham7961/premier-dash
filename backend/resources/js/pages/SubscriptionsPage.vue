@@ -33,9 +33,27 @@ import { useResource } from '../composables/useResource.js';
 const WaterfallChart = defineAsyncComponent(() => import('../components/WaterfallChart.vue'));
 const TrendChart = defineAsyncComponent(() => import('../components/TrendChart.vue'));
 import { useFilterStore } from '../stores/filters.js';
+import { useTerminologyStore } from '../stores/terminology.js';
 import { useI18n } from '../i18n/index.js';
 
 const { t, tn, locale } = useI18n();
+
+/*
+ * What this business calls a subscriber — V3 §15. The `saas` profile is the one that renames a
+ * customer to "Subscriber", and this is its own screen, so leaving the renewals column headed
+ * "Customer" while the orders and invoices lists read "Subscriber" would be the half-translation
+ * §15 is not worth having.
+ *
+ * The renewals card's own "Customers" / "العملاء" count keeps the ordinary word all the same,
+ * and that is a decision rather than an oversight. The registry names a customer in the
+ * singular only — "Subscriber", "المشترك" — so the only word available here is one that reads
+ * "المشترك" over a count of twelve of them. A wrong word is worse than an ordinary one.
+ * Pluralising belongs in `ActivityRegistry`, where the Arabic forms would be written by whoever
+ * writes the rest of the Arabic, not in this screen; `docs/v3/BUSINESS_PROFILES.md` §8 lists
+ * this label among the ones that stay at the default, and says why.
+ */
+const terminology = useTerminologyStore();
+terminology.load();
 const filters = useFilterStore();
 
 const filterOpen = ref(false);
@@ -173,7 +191,7 @@ const renewalRows = computed(() => renewals.data.value?.data?.renewals ?? []);
 const renewalTotals = computed(() => renewals.data.value?.data ?? null);
 
 const renewalColumns = computed(() => [
-    { key: 'customer_name', label: t('subscriptions.column.customer') },
+    { key: 'customer_name', label: terminology.term('customer', t('subscriptions.column.customer')) },
     { key: 'plan_name', label: t('subscriptions.column.plan') },
     { key: 'due_on', label: t('subscriptions.column.dueOn') },
     { key: 'days_until', label: t('subscriptions.column.daysUntil'), numeric: true },

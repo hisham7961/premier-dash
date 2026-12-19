@@ -97,6 +97,21 @@ final class ReportDefinition implements JsonSerializable
         public readonly string $methodology = '',
         public readonly string $methodologyAr = '',
         public readonly ?string $drilldown = null,
+        /*
+         * A second key the reader must hold as well, for the reports whose subject needs two.
+         *
+         * Almost every definition needs one: the figures and the act of reading them are the
+         * same permission. §27's forecast and simulation keys broke that, because they gate a
+         * *kind of statement* rather than a subject — `dashboard.view_forecasts` is "may be told
+         * about dates that have not happened", and the figures being projected still need their
+         * own key. A route can stack two middlewares and did; a definition could not, so
+         * "Revenue outlook" sat on `sales.view` alone and a reader refused the forecast endpoint
+         * read the same projection out of the Reports Centre.
+         *
+         * It is deliberately one extra key and not a list. Two is what the requirement produced,
+         * and a list invites a definition to accumulate gates nobody can reason about.
+         */
+        public readonly ?string $alsoRequires = null,
     ) {}
 
     /**
@@ -211,7 +226,7 @@ final class ReportDefinition implements JsonSerializable
      */
     public function columnsFor(User $user): array
     {
-        $permissions = $user->permissionKeys();
+        $permissions = $user->grantedPermissionKeys();
         $isOwner = (bool) $user->is_owner;
 
         return array_values(array_filter(
@@ -246,7 +261,11 @@ final class ReportDefinition implements JsonSerializable
      */
     public function permits(User $user): bool
     {
-        if (! $user->is_owner && ! in_array($this->permission, $user->permissionKeys(), true)) {
+        if (! $user->hasPermission($this->permission)) {
+            return false;
+        }
+
+        if ($this->alsoRequires !== null && ! $user->hasPermission($this->alsoRequires)) {
             return false;
         }
 
@@ -278,6 +297,7 @@ final class ReportDefinition implements JsonSerializable
             'columns' => $this->columns,
             'permission' => $this->permission,
             'sensitive_permission' => $this->sensitivePermission,
+            'also_requires' => $this->alsoRequires,
             'sort' => $this->sort,
             'direction' => $this->direction,
             'visualisation' => $this->visualisation,

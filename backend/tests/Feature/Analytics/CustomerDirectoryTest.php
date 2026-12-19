@@ -153,6 +153,15 @@ final class CustomerDirectoryTest extends TestCase
         self::assertSame('2500.000', $response->json('data.open_balance.value'));
         self::assertSame(Unavailable::NOT_PERMITTED, $response->json('data.window.collected.reason'));
         self::assertSame([], $response->json('data.recent_payments'));
+
+        // And the empty list says why it is empty. `recentDocuments()` fills it behind
+        // `finance.view`, which this reader does not hold, so an empty list with no reason would
+        // read as "this customer has paid nothing" — the silent zero, on the one screen where a
+        // reader is deciding whether to chase somebody.
+        self::assertSame(
+            Unavailable::NOT_PERMITTED,
+            $response->json('data.payments_unavailable_reason'),
+        );
     }
 
     #[Test]
@@ -169,6 +178,11 @@ final class CustomerDirectoryTest extends TestCase
         self::assertSame('1500.000', $response->json('data.window.collected.value'));
         self::assertSame(['PAY-1'], array_column($response->json('data.recent_payments'), 'reference'));
         self::assertSame(Unavailable::NOT_PERMITTED, $response->json('data.open_balance.reason'));
+
+        // The receipts are here, so nothing was withheld. The flag asked for
+        // `finance.view_receivables` until this cycle and therefore contradicted the very rows
+        // beside it: a reader was handed PAY-1 and told the payments were not permitted.
+        self::assertNull($response->json('data.payments_unavailable_reason'));
     }
 
     #[Test]

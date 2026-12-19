@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Domain\Access\CompanyContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Kpi\SupplierDirectory;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\SupplierListRequest;
+use App\Http\Resources\RecordSourceResource;
 use App\Http\Support\ListQuery;
 use App\Models\Invoice;
 use App\Models\Payment;
@@ -29,7 +31,10 @@ use Illuminate\Http\JsonResponse;
  */
 final class SupplierController extends Controller
 {
-    public function __construct(private readonly SupplierDirectory $directory) {}
+    public function __construct(
+        private readonly SupplierDirectory $directory,
+        private readonly CompanyContext $companies,
+    ) {}
 
     public function index(SupplierListRequest $request): JsonResponse
     {
@@ -82,6 +87,13 @@ final class SupplierController extends Controller
         return response()->json([
             'data' => [
                 ...$profile,
+                /*
+                 * V3 §25's supplier profile, said the way §21 says it for a customer: which of
+                 * the owner's companies buy from this supplier, and which Odoo account the
+                 * identity was read out of. A list, because one supplier commonly supplies
+                 * more than one of the companies.
+                 */
+                'source' => RecordSourceResource::forIdentity($this->companies, $profile['company_ids'] ?? []),
                 'recent_orders' => $documents['orders']->map(fn (PurchaseOrder $order): array => [
                     'id' => $order->id,
                     'number' => $order->name,

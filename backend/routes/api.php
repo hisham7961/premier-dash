@@ -165,7 +165,9 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         |
         | `dashboard.view` opens the module. There is no separate permission for arranging
         | tiles: every widget is gated by the figures it draws, so rearranging a screen cannot
-        | reach a figure the reader was not already allowed.
+        | reach a figure the reader was not already allowed. §27 lists "manage dashboards" among
+        | its examples, and this is the reason it has no key — written down in
+        | `docs/v3/PERMISSION_MATRIX.md` §3 as well, so it is not only a route comment.
         */
         Route::prefix('dashboards')->name('dashboards.')
             ->middleware('permission:dashboard.view')
@@ -219,8 +221,15 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
             // Deterministic statistics over the same engine's answer: no second query, and
             // nothing a language model produced. Throttled with the rest, because a long
             // history and a backtest over four folds is real work.
+            //
+            // `dashboard.view_forecasts` on top of the group's `dashboard.view`, which is §27's
+            // "view forecasts". A measured figure and a projected one are different statements
+            // and an owner may want a reader to have the first without the second: a projection
+            // repeated outside the building is read as a commitment. Which metric may be
+            // forecast is still decided by that metric's own permission inside the engine, so
+            // this grant reaches no figure the reader could not already read.
             Route::match(['get', 'post'], 'forecast', [AnalyticsController::class, 'forecast'])
-                ->middleware('throttle:analytics')
+                ->middleware(['permission:dashboard.view_forecasts', 'throttle:analytics'])
                 ->name('forecast');
 
             /*
@@ -250,31 +259,40 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
             | cannot state. The coverage route is deliberately not throttled with the analytics
             | group: it reads two small indexed tables and a client is expected to lead with it, so
             | that a screen can say "observation began on the 18th" before it draws anything.
+            |
+            | `sales.view_subscriptions` is declared on the prefix — before `group()`, which is the
+            | only ordering that enforces anything — and is §27's "view subscriptions". Each route
+            | keeps its own sales grant on top, so both gates open or the door stays shut. What the
+            | book is worth, what renews and what churned is the figure an owner is least willing to
+            | have carried to a competitor, and it is not derivable from the order history a
+            | salesperson is entitled to.
             */
-            Route::prefix('subscriptions')->name('subscriptions.')->group(function (): void {
-                Route::get('coverage', [SubscriptionIntelligenceController::class, 'coverage'])
-                    ->middleware('permission:sales.view')
-                    ->name('coverage');
+            Route::prefix('subscriptions')->name('subscriptions.')
+                ->middleware('permission:sales.view_subscriptions')
+                ->group(function (): void {
+                    Route::get('coverage', [SubscriptionIntelligenceController::class, 'coverage'])
+                        ->middleware('permission:sales.view')
+                        ->name('coverage');
 
-                Route::get('renewals', [SubscriptionIntelligenceController::class, 'renewals'])
-                    ->middleware('permission:sales.view')
-                    ->name('renewals');
+                    Route::get('renewals', [SubscriptionIntelligenceController::class, 'renewals'])
+                        ->middleware('permission:sales.view')
+                        ->name('renewals');
 
-                Route::get('movement', [SubscriptionIntelligenceController::class, 'movement'])
-                    ->middleware(['permission:sales.view', 'throttle:analytics'])
-                    ->name('movement');
+                    Route::get('movement', [SubscriptionIntelligenceController::class, 'movement'])
+                        ->middleware(['permission:sales.view', 'throttle:analytics'])
+                        ->name('movement');
 
-                // The same observations as a line rather than a bridge: what the book has been
-                // worth at every date this platform looked. Throttled with the rest of analytics
-                // because a point costs a snapshot query apiece.
-                Route::get('series', [SubscriptionIntelligenceController::class, 'series'])
-                    ->middleware(['permission:sales.view', 'throttle:analytics'])
-                    ->name('series');
+                    // The same observations as a line rather than a bridge: what the book has been
+                    // worth at every date this platform looked. Throttled with the rest of analytics
+                    // because a point costs a snapshot query apiece.
+                    Route::get('series', [SubscriptionIntelligenceController::class, 'series'])
+                        ->middleware(['permission:sales.view', 'throttle:analytics'])
+                        ->name('series');
 
-                Route::get('cohorts', [SubscriptionIntelligenceController::class, 'cohorts'])
-                    ->middleware(['permission:sales.view_customers', 'throttle:analytics'])
-                    ->name('cohorts');
-            });
+                    Route::get('cohorts', [SubscriptionIntelligenceController::class, 'cohorts'])
+                        ->middleware(['permission:sales.view_customers', 'throttle:analytics'])
+                        ->name('cohorts');
+                });
 
             /*
             | Smart Reorder: what to buy, how much, and why.
@@ -377,20 +395,25 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
             | V3 §36: business simulation
             |------------------------------------------------------------------
             |
-            | Behind `finance.view` alone, like the cash flow statement and for the same reason:
+            | Behind `finance.view` and §27's "view simulations", `finance.view_simulations`.
+            |
+            | No narrower grant than `finance.view` is needed to keep a figure where it belongs —
             | the profit chain guards itself figure by figure, so a reader entitled to revenue and
-            | not to profit gets a simulated revenue and a withheld profit. Neither endpoint
-            | writes anything, which is how §36's "do not modify historical data" is kept.
+            | not to profit gets a simulated revenue and a withheld profit. What the second grant
+            | withholds is not a figure but the question: a lever is a statement of what the
+            | business is considering, and an owner may want a reader to have the finance screen
+            | and the cash flow statement without the simulator. Neither endpoint writes anything,
+            | which is how §36's "do not modify historical data" is kept.
             |
             | The assumptions travel in a body, so the simulation accepts POST as well as GET:
             | a set of levers does not fit comfortably in a query string.
             */
             Route::get('what-if/levers', [WhatIfController::class, 'levers'])
-                ->middleware(['permission:finance.view', 'throttle:analytics'])
+                ->middleware(['permission:finance.view', 'permission:finance.view_simulations', 'throttle:analytics'])
                 ->name('what-if.levers');
 
             Route::match(['get', 'post'], 'what-if', [WhatIfController::class, 'simulate'])
-                ->middleware(['permission:finance.view', 'throttle:analytics'])
+                ->middleware(['permission:finance.view', 'permission:finance.view_simulations', 'throttle:analytics'])
                 ->name('what-if');
 
             /*
@@ -398,44 +421,45 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
             | V3 §36's saved scenarios
             |------------------------------------------------------------------
             |
-            | Saving, comparing, editing and exporting, all behind `finance.view` — the same grant
-            | that reads a simulation, because a saved scenario holds a supposition and never an
-            | answer. Running one resolves every company and every guard against whoever runs it,
-            | so a shared scenario shares the question and not the money, and no narrower grant is
-            | needed to keep a figure where it belongs.
+            | Saving, comparing, editing and exporting, all behind the same two grants a simulation
+            | itself needs — `finance.view` and `finance.view_simulations` — because a saved
+            | scenario holds a supposition and never an answer. Running one resolves every company
+            | and every guard against whoever runs it, so a shared scenario shares the question and
+            | not the money, and no grant narrower than those two is needed to keep a figure where
+            | it belongs.
             |
             | The export needs `reports.export` on top, as every file this platform writes does.
             | Registered before the `{scenario}` routes so neither can shadow the other.
             */
             Route::get('what-if/scenarios', [WhatIfController::class, 'scenarios'])
-                ->middleware(['permission:finance.view', 'throttle:analytics'])
+                ->middleware(['permission:finance.view', 'permission:finance.view_simulations', 'throttle:analytics'])
                 ->name('what-if.scenarios');
 
             Route::post('what-if/scenarios', [WhatIfController::class, 'store'])
-                ->middleware(['permission:finance.view', 'throttle:analytics'])
+                ->middleware(['permission:finance.view', 'permission:finance.view_simulations', 'throttle:analytics'])
                 ->name('what-if.scenarios.store');
 
             Route::match(['get', 'post'], 'what-if/scenarios/compare', [WhatIfController::class, 'compare'])
-                ->middleware(['permission:finance.view', 'throttle:analytics'])
+                ->middleware(['permission:finance.view', 'permission:finance.view_simulations', 'throttle:analytics'])
                 ->name('what-if.scenarios.compare');
 
             Route::post('what-if/scenarios/export', [WhatIfController::class, 'export'])
-                ->middleware(['permission:finance.view', 'permission:reports.export', 'throttle:exports'])
+                ->middleware(['permission:finance.view', 'permission:finance.view_simulations', 'permission:reports.export', 'throttle:exports'])
                 ->name('what-if.scenarios.export');
 
             Route::match(['get', 'post'], 'what-if/scenarios/{scenario}/run', [WhatIfController::class, 'run'])
                 ->whereNumber('scenario')
-                ->middleware(['permission:finance.view', 'throttle:analytics'])
+                ->middleware(['permission:finance.view', 'permission:finance.view_simulations', 'throttle:analytics'])
                 ->name('what-if.scenarios.run');
 
             Route::patch('what-if/scenarios/{scenario}', [WhatIfController::class, 'update'])
                 ->whereNumber('scenario')
-                ->middleware(['permission:finance.view', 'throttle:analytics'])
+                ->middleware(['permission:finance.view', 'permission:finance.view_simulations', 'throttle:analytics'])
                 ->name('what-if.scenarios.update');
 
             Route::delete('what-if/scenarios/{scenario}', [WhatIfController::class, 'destroy'])
                 ->whereNumber('scenario')
-                ->middleware(['permission:finance.view', 'throttle:analytics'])
+                ->middleware(['permission:finance.view', 'permission:finance.view_simulations', 'throttle:analytics'])
                 ->name('what-if.scenarios.destroy');
         });
 
@@ -471,12 +495,26 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                 | workbook, walking a PDF's content streams — and the ceiling is per minute
                 | rather than per conversation, because the per-conversation limit is a
                 | product rule and this is a machine one.
+                |
+                | `ai.use_attachments` on top of the group's `ai.use`, which is §27's "use AI
+                | attachments". This is the route by which a document the platform never mirrored
+                | from Odoo is read by a model, and §27 names uploaded attachments in its own
+                | list of channels a figure must not escape through: an owner content for a
+                | manager to ask about last month's sales is not thereby content for them to
+                | upload a spreadsheet of salaries.
+                |
+                | The grant is on the prefix — before `group()`, the only ordering that enforces
+                | anything — so it covers the download as well as the upload. §27 requires that a
+                | permission revoked after a file was produced also closes later access to it,
+                | and a file already attached is that case exactly.
                 */
-                Route::prefix('attachments')->name('attachments.')->group(function (): void {
-                    Route::post('/', [AiChatController::class, 'attach'])->middleware('throttle:ai')->name('store');
-                    Route::get('{attachment}/download', [AiChatController::class, 'download'])->name('download');
-                    Route::delete('{attachment}', [AiChatController::class, 'detach'])->name('destroy');
-                });
+                Route::prefix('attachments')->name('attachments.')
+                    ->middleware('permission:ai.use_attachments')
+                    ->group(function (): void {
+                        Route::post('/', [AiChatController::class, 'attach'])->middleware('throttle:ai')->name('store');
+                        Route::get('{attachment}/download', [AiChatController::class, 'download'])->name('download');
+                        Route::delete('{attachment}', [AiChatController::class, 'detach'])->name('destroy');
+                    });
 
                 /*
                 | A spoken question, turned into words. Also declared before `{conversation}`,
@@ -485,9 +523,15 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                 | It returns a transcript and nothing else: the client puts it in the composer
                 | and the reader presses Ask. A mis-heard question about money must not be
                 | asked on the reader's behalf without their seeing it.
+                |
+                | `ai.use_voice` on top of the group's `ai.use`, which is §27's "use AI voice".
+                | A typed question leaves the building as the words the reader chose; a recording
+                | leaves as a recording, carrying whatever else was audible in the room. It is
+                | also the one AI route that spends money without producing an answer, so an
+                | owner metering the assistant has a second reason to grant the two separately.
                 */
                 Route::post('voice/transcribe', [AiChatController::class, 'transcribe'])
-                    ->middleware('throttle:ai')
+                    ->middleware(['permission:ai.use_voice', 'throttle:ai'])
                     ->name('voice.transcribe');
 
                 Route::get('{conversation}', [AiChatController::class, 'show'])->name('show');
@@ -712,12 +756,18 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         | Reading is a finance matter; changing a setting is an administrative one. Neither
         | writes to Odoo, and neither changes a recorded amount — a company marked as not
         | registered still reports the tax Odoo posted for it, with the disagreement named.
+        |
+        | Reading needs `finance.view_tax` as well as `finance.view`, which is §27's "view tax
+        | reports". A tax position is prepared for a filing and often handled by somebody
+        | engaged for that alone, and the screen discloses what the rest of finance does not:
+        | which jurisdictions the business is registered in, which fiscal positions it applies,
+        | and where the owner's own record and Odoo's posting disagree.
         */
         Route::prefix('tax')->name('tax.')->group(function (): void {
             Route::get('settings', [TaxController::class, 'settings'])
-                ->middleware('permission:finance.view')->name('settings');
+                ->middleware(['permission:finance.view', 'permission:finance.view_tax'])->name('settings');
             Route::get('consistency', [TaxController::class, 'consistency'])
-                ->middleware('permission:finance.view')->name('consistency');
+                ->middleware(['permission:finance.view', 'permission:finance.view_tax'])->name('consistency');
             Route::put('settings/{company}', [TaxController::class, 'updateSettings'])
                 ->whereNumber('company')
                 ->middleware('permission:admin.manage_settings')->name('settings.update');

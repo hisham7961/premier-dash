@@ -42,6 +42,100 @@ export const RANGE_PRESETS = [
 /** The four ways tax can be presented. The server resolves each to a different real figure. */
 export const TAX_PRESENTATIONS = ['excluding', 'including', 'tax_only', 'breakdown'];
 
+/*
+ * V3 §7 describes the active scope as naming "one Odoo connection", then a company or a
+ * combined set. The switcher stores companies and only companies, and that is deliberate: a
+ * company determines its connection, so a stored connection would be a second scope dimension
+ * that every cache key, export row and AI tool would have to be kept in step with. What was
+ * actually missing is smaller and is presentation: a reader with companies in two connected
+ * Odoo accounts had nothing on the screen telling them which account a company belongs to, or
+ * which account the figures in front of them come out of.
+ *
+ * So a connection is a *grouping* of the companies already in the switcher. These two
+ * functions are that grouping, and they are pure and exported because the only JavaScript
+ * test runner here is `node --test`, with no DOM: the component calls them, and they are what
+ * the test can hold.
+ */
+
+/**
+ * The switcher's companies, gathered under the Odoo account each belongs to.
+ *
+ * Order is the server's — `sequence`, the owner's own ordering — both inside a group and
+ * between groups, which are returned in the order their first company appears. Nothing is
+ * sorted by name, because the owner's order is the order they think in.
+ *
+ * A company whose account the server did not name goes into a single unnamed group rather
+ * than being given a heading this code invented. That is the whole behaviour against a server
+ * too old to send `odoo_connection`: one unnamed group, which draws exactly the flat list the
+ * switcher drew before.
+ *
+ * @param {Array<{id: number, odoo_connection?: {id: ?number, name: ?string}}>} companies
+ * @returns {Array<{id: ?number, name: ?string, companies: Array<object>}>}
+ */
+export function companyGroups(companies) {
+    const groups = [];
+    const byKey = new Map();
+
+    for (const company of companies ?? []) {
+        const connection = company?.odoo_connection ?? null;
+        const id = typeof connection?.id === 'number' ? connection.id : null;
+        const name = typeof connection?.name === 'string' && connection.name !== '' ? connection.name : null;
+        // Keyed on the id, not the name: two accounts may be called the same thing, and an
+        // account with no id is not evidence that two such companies share one.
+        const key = id === null ? 'unnamed' : `connection:${id}`;
+
+        let group = byKey.get(key);
+        if (group === undefined) {
+            group = { id, name, companies: [] };
+            byKey.set(key, group);
+            groups.push(group);
+        }
+
+        group.companies.push(company);
+    }
+
+    return groups;
+}
+
+/**
+ * The account whose figures are on the screen, or null when naming one would say nothing.
+ *
+ * Null in three cases, all of them honest silence rather than a gap: the reader holds
+ * companies in only one account, so a heading that is always the same word is noise; the
+ * selection spans two accounts, so no single account is "the" account; or the server named no
+ * account at all.
+ *
+ * An empty selection means "every company I may see" — the store's own convention — so it is
+ * read as all of them, which spans every account the reader holds and therefore names none.
+ *
+ * Built out of `companyGroups` rather than beside it, which is the whole point. This counted
+ * distinct account *names* while the grouping counted ids, so two accounts that happen to
+ * share a name collapsed into one here and stayed two there: a selection spanning both was
+ * labelled with the shared name, and the pill answered "whose figures am I reading" with one
+ * account's name over figures that combine two. Keying the indicator on the same thing the
+ * grouping keys on is what stops the two from ever disagreeing again.
+ *
+ * @param {Array<object>} companies every company the reader may see
+ * @param {Array<number>} selectedIds the switcher's current selection; empty means all
+ * @returns {?string}
+ */
+export function activeConnectionName(companies, selectedIds) {
+    const all = companies ?? [];
+    if (companyGroups(all).length < 2) return null;
+
+    const selected = selectedIds?.length ? selectedIds : all.map((company) => company.id);
+    const inScope = companyGroups(all.filter((company) => selected.includes(company.id)));
+
+    if (inScope.length !== 1) return null;
+
+    // The unnamed group — the server named no account — is the third silence: `companyGroups`
+    // has already reduced a blank or missing name to null, and a client told no name must
+    // draw no heading rather than a placeholder one.
+    const [only] = inScope;
+
+    return only.id === null ? null : only.name;
+}
+
 function restore() {
     try {
         const saved = JSON.parse(sessionStorage.getItem(STORAGE_KEY) ?? 'null');
