@@ -89,9 +89,12 @@ uses `http2 on;`, which is nginx 1.25.1 syntax — 1.24 rejects it as an unknown
 not start. Found by running `nginx -t` while fixing the healthcheck, not by reading.
 
 The shipped image is `nginx:1.27-alpine`, so no release is affected. A host install that follows
-§3 on 1.24 does not come up. The new CI step validates the configuration against 1.27 and would not
-catch it; pinning the documented floor to 1.25.1, or asserting the floor against the directive, is
-the fix and neither was applied.
+§3 on 1.24 does not come up.
+
+**Fixed after this file first recorded it as open.** `DEPLOYMENT.md:23` now says 1.25.1 and names
+the directive that sets the floor. The CI step validates the configuration against 1.27 and still
+would not catch a wrong floor in the document, so the number and the directive are stated together
+where a reader provisioning a host will meet them.
 
 ---
 

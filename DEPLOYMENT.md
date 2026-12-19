@@ -20,7 +20,7 @@ host**, which is what to reach for if the owner's provider does not offer Docker
 | PostgreSQL | 16+ | The mirror of Odoo's data |
 | Redis | 7+ | Cache, queue and sessions |
 | Node | 22+ | Building the dashboard's assets — build-time only, not needed at runtime |
-| nginx | 1.24+ | TLS and static files |
+| nginx | 1.25.1+ | TLS and static files. `premier.conf` uses `http2 on;`, which 1.24 rejects as an unknown directive and will not start on. The shipped image is `nginx:1.27-alpine`. |
 
 PHP extensions: `pdo_pgsql`, `mbstring`, `intl`, `zip`, `redis`, `opcache`, `pcntl`, `bcmath`.
 
