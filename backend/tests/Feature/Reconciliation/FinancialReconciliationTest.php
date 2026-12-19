@@ -204,9 +204,16 @@ final class FinancialReconciliationTest extends TestCase
     {
         $this->invoice($this->first->id, '1000', '50', '2026-02-10');
 
+        // Both measures now reconcile Odoo's signed company-currency totals, because those are
+        // the columns the metrics they declare aggregate: a measure that summed the unsigned
+        // magnitude agreed with a mirror whose signs were inverted. The fixture fills the signed
+        // columns the sync mirrors, and Odoo is asked for the fields the measures name — which is
+        // what a faithful stand-in answers. The point of the case is unchanged: Odoo's tax is
+        // 75 against the mirror's 50, and that gap must land on the tax measure rather than
+        // disappearing inside a tax-inclusive revenue comparison.
         $this->reconcile(['account.move' => [
-            ['company_id' => [1, 'First Company'], 'currency_id' => [1, 'KWD'],
-                'amount_untaxed' => '1000', 'amount_tax' => '75', '__count' => 1],
+            ['company_id' => [1, 'First Company'],
+                'amount_untaxed_signed' => '1000', 'amount_tax_signed' => '75', '__count' => 1],
         ]]);
 
         $revenue = $this->row(FinancialMeasure::INVOICED_REVENUE, '2026-02-01');
@@ -590,6 +597,12 @@ final class FinancialReconciliationTest extends TestCase
             'amount_tax' => $tax,
             'amount_total' => bcadd($untaxed, $tax, 3),
             'amount_residual' => bcadd($untaxed, $tax, 3),
+            // The sync mirrors these three beside the unsigned magnitudes; a fixture that left
+            // them at their column default was not a mirror row, and the measures that read them
+            // reconciled a zero against Odoo without the test noticing.
+            'amount_untaxed_signed' => $untaxed,
+            'amount_total_signed' => bcadd($untaxed, $tax, 3),
+            'amount_residual_signed' => bcadd($untaxed, $tax, 3),
             'company_currency_code' => 'KWD',
             'synced_at' => now(),
             'created_at' => now(),

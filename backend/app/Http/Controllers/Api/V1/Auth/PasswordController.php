@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1\Auth;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Access\CredentialCheck;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
@@ -19,10 +20,18 @@ use Laravel\Sanctum\PersonalAccessToken;
  *
  * A successful change revokes every other token for the account: if the old password was
  * compromised, the sessions it opened go with it. The current session stays signed in.
+ *
+ * The current password is verified through `CredentialCheck`, which treats it as the
+ * authentication attempt it is — counted, locked after five, and audited. Before that it was a
+ * validation rule, so an attacker holding a stolen token could work through the owner's
+ * password here at the pace of `throttle:api` and leave nothing behind.
  */
 class PasswordController extends Controller
 {
-    public function __construct(private readonly AuditLogger $audit) {}
+    public function __construct(
+        private readonly AuditLogger $audit,
+        private readonly CredentialCheck $credentials,
+    ) {}
 
     public function update(Request $request): JsonResponse
     {
@@ -36,11 +45,7 @@ class PasswordController extends Controller
             'password' => ['required', 'confirmed', Password::min(14)->letters()->mixedCase()->numbers()->symbols()],
         ]);
 
-        if (! Hash::check($data['current_password'], $user->password)) {
-            throw ValidationException::withMessages([
-                'current_password' => ['That password is not correct.'],
-            ]);
-        }
+        $this->credentials->verify($user, $data['current_password'], 'password_change');
 
         if (Hash::check($data['password'], $user->password)) {
             throw ValidationException::withMessages([

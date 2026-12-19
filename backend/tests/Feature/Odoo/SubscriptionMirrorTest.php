@@ -127,12 +127,79 @@ final class SubscriptionMirrorTest extends TestCase
 
         $requested = $this->callsTo('sale.order', 'search_read')[0]['body']['fields'];
 
-        foreach (['is_subscription', 'subscription_state', 'plan_id', 'recurring_monthly', 'next_invoice_date', 'start_date', 'end_date', 'first_contract_date'] as $field) {
+        foreach (['is_subscription', 'subscription_state', 'plan_id', 'recurring_monthly', 'next_invoice_date', 'start_date', 'end_date', 'first_contract_date', 'subscription_id'] as $field) {
             self::assertContains($field, $requested, "{$field} is in this database's field map and must be read");
         }
 
         // 16.4's name for the plan is not in this database's map, so it is not asked for.
         self::assertNotContains('recurrence_id', $requested);
+    }
+
+    /**
+     * The order a renewal came from, so revenue that moved is not read as revenue that left.
+     *
+     * `subscription_id` is Odoo's "Parent Contract" — the many2one the SUCCESSOR carries back to
+     * the order it renews. Without it `SubscriptionMovement::bridge()` can see only that one
+     * contract stopped billing and another started, and publishes a renewed month as 100% churn.
+     *
+     * Both halves are asserted: the successor carries the id, and the first order of a chain —
+     * which renews nothing — stays null rather than being given one.
+     */
+    #[Test]
+    public function the_order_a_renewal_came_from_is_mirrored(): void
+    {
+        $this->withSubscriptionModule();
+        $this->fakeOdoo([
+            'sale.order/search_read' => fn () => [
+                $this->subscriptionOrder(),
+                $this->order(502, [
+                    'is_subscription' => true,
+                    'subscription_state' => '3_progress',
+                    'plan_id' => [7, 'Monthly'],
+                    'recurring_monthly' => 130.0,
+                    'next_invoice_date' => '2027-03-01',
+                    'start_date' => '2027-02-01',
+                    'end_date' => false,
+                    'first_contract_date' => '2025-06-01',
+                    // Odoo names the parent as a many2one pair, like every other relation.
+                    'subscription_id' => [500, 'SO500'],
+                ]),
+            ],
+        ]);
+
+        self::assertSame('succeeded', $this->sync('sales_orders')->status);
+
+        self::assertSame(
+            500,
+            (int) DB::table('sales_orders')->where('odoo_id', 502)->value('subscription_parent_odoo_id'),
+            'the successor names the order it renews',
+        );
+        self::assertNull(
+            DB::table('sales_orders')->where('odoo_id', 500)->value('subscription_parent_odoo_id'),
+            'the first contract of a chain renews nothing, and no parent is invented for it',
+        );
+    }
+
+    /**
+     * A database without the Subscriptions app is asked for nothing new.
+     *
+     * The whole safety of adding `subscription_id` rests on this: the field is optional in
+     * `ModelRegistry`, so `CapabilityDiscovery::fieldsFor()` asks for it only where `fields_get`
+     * returned it. A wrong or absent field name therefore degrades to a null column, never to a
+     * failed read or a wrong figure.
+     */
+    #[Test]
+    public function a_database_without_the_module_is_not_asked_for_the_renewal_link(): void
+    {
+        $this->withoutSubscriptionModule();
+        $this->fakeOdoo(['sale.order/search_read' => fn () => []]);
+
+        $this->sync('sales_orders');
+
+        self::assertNotContains(
+            'subscription_id',
+            $this->callsTo('sale.order', 'search_read')[0]['body']['fields'],
+        );
     }
 
     #[Test]
@@ -446,6 +513,7 @@ final class SubscriptionMirrorTest extends TestCase
         $this->capability('sale.order', $this->orderFields([
             'is_subscription', 'subscription_state', 'plan_id', 'recurring_monthly',
             'next_invoice_date', 'start_date', 'end_date', 'first_contract_date',
+            'subscription_id',
         ]));
 
         $this->capability('sale.subscription.plan', [

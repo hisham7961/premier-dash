@@ -317,6 +317,35 @@ final class ReportDefinition implements JsonSerializable
     }
 
     /** @return array<string, mixed> */
+    /**
+     * The definition as one reader may see it.
+     *
+     * `jsonSerialize()` publishes the raw `columns` and `metrics` arrays, which is right for a
+     * reader with every permission and wrong for anybody else: the catalogue endpoint spread
+     * it straight into its response, so a reader without `inventory.view_valuation` was told
+     * that `inventory_balances` carries a column called "Value" — in a listing they reach on
+     * the default path — while the run endpoint, the file writer and the sort-key list all
+     * asked `columnsFor($user)` and left it out.
+     *
+     * No figure was disclosed either way. The existence and the name of the figure were, and
+     * `ReportColumn`'s own docblock states the principle this broke: "a column the reader may
+     * not see is dropped from the header as well as from the rows: left in place and blank it
+     * would still disclose that the figure exists."
+     *
+     * So every consumer that has a reader asks this, and `jsonSerialize()` stays what it is —
+     * the whole declaration, for a caller that has no reader to filter by.
+     *
+     * @return array<string, mixed>
+     */
+    public function toArray(User $user): array
+    {
+        return [
+            ...$this->jsonSerialize(),
+            'columns' => $this->columnsFor($user),
+            'metrics' => $this->metricsFor($user),
+        ];
+    }
+
     public function jsonSerialize(): array
     {
         return [

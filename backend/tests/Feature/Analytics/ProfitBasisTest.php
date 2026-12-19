@@ -342,20 +342,28 @@ final class ProfitBasisTest extends TestCase
     #[Test]
     public function on_one_clean_trade_every_shared_id_gives_the_same_answer(): void
     {
-        // The whole overlap, not the one instance of it: five metric ids are declared by both
+        // The whole overlap, not the one instance of it: seven metric ids are declared by both
         // engines, and on a trade the books and the lines both describe correctly, every one
-        // of the five agrees. That is the finding that settles what section 59 is about here.
+        // of the seven agrees. That is the finding that settles what section 59 is about here.
         // These are not two engines computing different arithmetic for the same quantity —
         // they agree whenever the world is simple enough for both to see the same thing. What
         // separates them is which events each one can see at all, and the four tests above
         // name those events one at a time.
         //
-        // Written as a loop over the intersection so that a sixth shared id added later is
+        // Written as a loop over the intersection so that an eighth shared id added later is
         // governed by the same rule without anyone remembering to extend this file. A new id
         // that disagrees here is a real defect in one of the two engines, not a labelling
         // question — a labelling question only arises for the divergences above, which are
         // caused by events, not by arithmetic.
-        $shared = array_intersect(array_keys(KpiDefinitions::all()), array_keys(MetricRegistry::all()));
+        //
+        // The loop only governs an id if it reaches `$answers`, and for a cycle it did not:
+        // `dashboardValue()` ended in `default => null`, a null pair was skipped without a
+        // word, and `ledger_revenue` — shared by both registries since the ledger work landed —
+        // was compared by nothing while this comment said every shared id was. So the two
+        // assertions below are the loop's own guard: every shared id must resolve on both
+        // sides, in the same order, and `dashboardValue()` fails rather than returning null
+        // for an id it does not name.
+        $shared = array_values(array_intersect(array_keys(KpiDefinitions::all()), array_keys(MetricRegistry::all())));
 
         self::assertNotEmpty($shared, 'if nothing is shared, this test has stopped testing anything');
 
@@ -370,7 +378,11 @@ final class ProfitBasisTest extends TestCase
             }
         }
 
-        self::assertNotEmpty($answers, 'every shared id came back unavailable — the fixture is wrong');
+        self::assertSame(
+            $shared,
+            array_keys($answers),
+            'a shared id was dropped from the comparison instead of failing it',
+        );
 
         foreach ($answers as $id => [$books, $sale]) {
             self::assertSame($books, $sale, $id.' is declared by both engines and they disagree on one clean trade');
@@ -387,7 +399,15 @@ final class ProfitBasisTest extends TestCase
             'operating_expenses' => $this->finance->operatingExpenses($this->context()),
             'order_count' => app(SalesMetrics::class)->confirmedOrderCount($this->context()),
             'average_order_value' => app(SalesMetrics::class)->averageOrderValue($this->context()),
-            default => null,
+            'ledger_revenue' => $this->finance->ledgerRevenue($this->context()),
+            /*
+             * Not `null`. An id this method does not name is a shared id nothing compares, and
+             * returning null for it made the loop above skip it in silence — which is how
+             * `ledger_revenue` went a cycle without being compared while the comment above said
+             * the whole overlap was. The next shared id added to both registries fails here, by
+             * name, until somebody resolves it on the dashboard side.
+             */
+            default => self::fail($id.' is declared by both engines and this file does not resolve it'),
         };
 
         return $metric?->isAvailable() === true ? (string) $metric->decimal() : null;

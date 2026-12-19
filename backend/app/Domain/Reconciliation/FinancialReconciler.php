@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Reconciliation;
 
+use App\Domain\Money\CurrencyPrecision;
 use App\Domain\Odoo\Contracts\OdooProvider;
 use App\Domain\Odoo\Exceptions\OdooException;
 use App\Domain\Odoo\Exceptions\OdooPermissionException;
@@ -513,9 +514,12 @@ final class FinancialReconciler
             return BigDecimal::of('0.001');
         }
 
-        $decimals = $currency === null ? 2 : (int) (DB::table('currencies')
-            ->where('code', $currency)
-            ->value('decimal_places') ?? 2);
+        // `currencies` is one row per (account, code) since a currency's precision became the
+        // property of the account that published it, so a first-row read took whichever row the
+        // planner happened to return. `CurrencyPrecision::for()` resolves the widest precision
+        // any account publishes, which here is the TIGHTEST tolerance — so a §31 comparison can
+        // no longer be loosened by another account disagreeing about a currency.
+        $decimals = $currency === null ? 2 : CurrencyPrecision::for($currency);
 
         return BigDecimal::one()->dividedBy(
             BigDecimal::of(10)->power(max(0, min(6, $decimals))),

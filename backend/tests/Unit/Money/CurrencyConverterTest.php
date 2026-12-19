@@ -121,6 +121,61 @@ final class CurrencyConverterTest extends TestCase
     }
 
     #[Test]
+    public function a_stale_rate_is_disclosed(): void
+    {
+        // One published rate and nothing else. The figure converted on the rate's own day and
+        // the figure converted on the last day of the tolerance window are the same number, the
+        // same state and — until this was carried — the same payload: 100.000 KWD either way,
+        // with nothing to say that the second was priced at a rate four weeks older than the
+        // date the explanation names. The step function is right and is Odoo's own rule; what
+        // was missing was any way for a reader reconciling against Odoo's rate table to tell the
+        // two apart. The arithmetic is unchanged, and these two assertions say so first.
+        $published = CarbonImmutable::parse('2026-06-01');
+        $this->rate('SAR', 'KWD', '8.0000', $published);
+
+        $sameDay = $this->converter->convert(Money::of('800', 'SAR'), 'KWD', $published);
+        $lastDay = $this->converter->convert(Money::of('800', 'SAR'), 'KWD', $published->addDays(31));
+
+        self::assertSame('100.000', $sameDay->toResponseString());
+        self::assertSame('100.000', $lastDay->toResponseString());
+
+        self::assertSame(0, $this->converter->rateAgeOn('SAR', 'KWD', $published));
+        self::assertSame(31, $this->converter->rateAgeOn('SAR', 'KWD', $published->addDays(31)));
+        self::assertSame(0, $this->converter->conversionAgeDays('SAR', 'KWD', $published, $this->companyId));
+        self::assertSame(31, $this->converter->conversionAgeDays('SAR', 'KWD', $published->addDays(31), $this->companyId));
+
+        // The day after the window closes the figure is withheld, so there is no age to report.
+        self::assertNull($this->converter->rateAgeOn('SAR', 'KWD', $published->addDays(32)));
+        self::assertNull($this->converter->conversionAgeDays('SAR', 'KWD', $published->addDays(32), $this->companyId));
+    }
+
+    #[Test]
+    public function a_conversion_is_only_as_fresh_as_the_staler_of_its_two_legs(): void
+    {
+        // SAR -> AED for a company whose books are in dinars goes SAR -> KWD -> AED, so it uses
+        // two published rates and is only as fresh as the older of them. Reporting the age of
+        // whichever leg was looked up last would call a month-old figure current.
+        $asked = CarbonImmutable::parse('2026-06-20');
+        $this->rate('SAR', 'KWD', '8.0000', $asked);
+        $this->rate('AED', 'KWD', '12.0000', $asked->subDays(20));
+
+        self::assertSame(0, $this->converter->rateAgeOn('SAR', 'KWD', $asked));
+        self::assertSame(20, $this->converter->rateAgeOn('AED', 'KWD', $asked));
+        self::assertSame(20, $this->converter->conversionAgeDays('SAR', 'AED', $asked, $this->companyId));
+    }
+
+    #[Test]
+    public function an_inverted_rate_is_no_fresher_than_the_row_it_was_read_from(): void
+    {
+        // The reciprocal arm reads the pair from the other end. Reading it backwards does not
+        // republish it: the age is the stored row's own.
+        $asked = CarbonImmutable::parse('2026-06-20');
+        $this->rate('KWD', 'SAR', '0.1250', $asked->subDays(10));
+
+        self::assertSame(10, $this->converter->rateAgeOn('SAR', 'KWD', $asked));
+    }
+
+    #[Test]
     public function a_rate_far_outside_the_tolerance_window_is_not_used(): void
     {
         // A rate from eight months ago is not evidence of today's rate. Using the nearest rate

@@ -70,7 +70,7 @@ final class ModuleBoundaryTest extends TestCase
         'Notifications' => ['Access', 'Analytics', 'Budgeting', 'Intelligence', 'Money'],
         'Odoo' => ['Business'],
         'Quality' => ['Analytics', 'Business', 'Money', 'Odoo', 'Reconciliation', 'Tax'],
-        'Reconciliation' => ['Odoo', 'Sync'],
+        'Reconciliation' => ['Money', 'Odoo', 'Sync'],
         'Reporting' => ['Access', 'Analytics', 'Budgeting', 'Business', 'Intelligence', 'Money', 'Quality', 'Tax'],
         'Support' => ['Money'],
         'Sync' => ['Business', 'Money', 'Odoo', 'Tax'],

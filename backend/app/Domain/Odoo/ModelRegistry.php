@@ -48,7 +48,15 @@ final class ModelRegistry
             ],
             'res.company' => [
                 'required' => ['id', 'name', 'currency_id'],
-                'optional' => ['logo', 'country_id', 'parent_id', 'vat', 'email', 'phone', 'sequence', 'active', 'write_date'],
+                /*
+                 * `logo` was here and is gone. It fetched a base64 image on every company read
+                 * and `CompanyMapper` discarded it — the mirror has no column to put it in, and
+                 * `companies.logo_path`, which the first migration batch created for it, was
+                 * dropped by `2026_12_28_090000_four_image_columns_no_writer_was_ever_built_for`
+                 * along with the other three. If V4 mirrors images, this comes back with a
+                 * mapper, a disk and a retention story beside it.
+                 */
+                'optional' => ['country_id', 'parent_id', 'vat', 'email', 'phone', 'sequence', 'active', 'write_date'],
                 'order' => 'id asc',
                 'tier' => 'core',
                 'company_field' => 'id',
@@ -128,7 +136,12 @@ final class ModelRegistry
             ],
             'product.category' => [
                 'required' => ['id', 'name'],
-                'optional' => ['complete_name', 'parent_id', 'write_date'],
+                // `active` because `ProductCategoryMapper` writes the column from it. Standard
+                // Odoo does not expose it on this model, which is why it is optional: where it
+                // is absent nothing is asked for and the mapper's own default of active stands,
+                // and where a database does carry it an archived category is mirrored as one
+                // rather than read as active because the field was never requested.
+                'optional' => ['complete_name', 'parent_id', 'active', 'write_date'],
                 'order' => 'id asc',
                 'tier' => 'master',
                 'company_field' => null,
@@ -182,6 +195,18 @@ final class ModelRegistry
                     'is_subscription', 'subscription_state', 'plan_id', 'recurrence_id',
                     'recurring_monthly', 'next_invoice_date', 'start_date', 'end_date',
                     'first_contract_date',
+                    /*
+                     * The order a renewal came from — Odoo labels `subscription_id` "Parent
+                     * Contract". Odoo's renewal flow raises a SUCCESSOR order and moves the
+                     * predecessor to `5_renewed`, so without this link the bridge cannot tell
+                     * revenue that moved from revenue that left and reports a renewed month as
+                     * total churn. See
+                     * `2026_12_26_090000_mirror_the_parent_contract_a_renewal_came_from` for how
+                     * the field name was established, and `SubscriptionMovement::bridge()` for
+                     * what is done with it. Optional like the rest, so a database without the
+                     * module is asked for nothing new.
+                     */
+                    'subscription_id',
                 ],
                 'order' => 'write_date asc, id asc',
                 'tier' => 'transaction',
@@ -289,7 +314,14 @@ final class ModelRegistry
                     // amount Odoo actually posted for it.
                     'tax_ids', 'tax_line_id', 'tax_group_id', 'tax_base_amount',
                     // The invoice line's own unit, for the same reason as sale.order.line.
-                    'product_uom_id',
+                    // Both spellings: Odoo 18 renamed `product_uom` to `product_uom_id`, and
+                    // `InvoiceLineMapper::uom()` reads whichever came back — a fallback that
+                    // could not fire, because only the new name was ever requested. Each is
+                    // optional, so each database is asked only for the one it has.
+                    'product_uom_id', 'product_uom',
+                    // The quantity under its document-line name, which is the fallback
+                    // `InvoiceLineMapper` reads where `quantity` is absent. Same reasoning.
+                    'product_uom_qty',
                 ],
                 'order' => 'write_date asc, id asc',
                 'tier' => 'transaction',
@@ -336,7 +368,17 @@ final class ModelRegistry
             ],
             'stock.quant' => [
                 'required' => ['id', 'product_id', 'location_id', 'quantity'],
-                'optional' => ['company_id', 'reserved_quantity', 'available_quantity', 'lot_id', 'warehouse_id', 'inventory_date', 'value', 'currency_id', 'write_date'],
+                'optional' => [
+                    'company_id', 'reserved_quantity', 'available_quantity', 'lot_id',
+                    'warehouse_id', 'inventory_date', 'value', 'currency_id', 'write_date',
+                    // The counted quantity from a physical count. `QuantMapper` has always
+                    // written a column from it and it was never requested, so the column was
+                    // null on every row ever mirrored — a schema promising data it never
+                    // receives, which reads as "Odoo reports no counted quantity" rather than
+                    // "we never asked". Optional, so a database that does not expose it is
+                    // simply not asked, which is what made this safe to add.
+                    'inventory_quantity',
+                ],
                 'order' => 'write_date asc, id asc',
                 'tier' => 'inventory',
                 'company_field' => 'company_id',

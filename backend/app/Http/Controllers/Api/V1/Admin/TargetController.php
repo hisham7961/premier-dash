@@ -77,8 +77,11 @@ final class TargetController extends Controller
                 // store rule validates against. Both clients used to build this list from
                 // the companies in scope, which could offer a code the save would then
                 // refuse — a form that fails only once it has been filled in.
+                // Distinct, because the table holds one row per (account, code): without it a
+                // two-account installation offers the dinar twice.
                 'currencies' => Currency::query()
                     ->where('is_active', true)
+                    ->distinct()
                     ->orderBy('code')
                     ->pluck('code')
                     ->all(),

@@ -272,11 +272,17 @@ final class SqlConversionEquivalenceTest extends TestCase
      * thousand pseudo-random triples, including the rate magnitudes a real table holds (a dinar
      * against a riyal, a fils against a dollar) and amounts at both ends of a ledger.
      *
+     * **At every magnitude the column holds.** The draw was ±2,000,000 — a hundredth of a
+     * percent of `decimal(20,6)`'s range — and the loop's own guard asserted its length and not
+     * its reach, so the one magnitude at which the function disagreed with `Brick\Math` was the
+     * one it never visited. It does now: the amount is drawn over the whole of the column, both
+     * signs, where the pre-fix function disagreed on about half the draws.
+     *
      * The seed is fixed, so a failure is reproducible and the suite does not change its mind
      * between runs.
      */
     #[Test]
-    public function the_sql_function_agrees_with_brick_math_on_amounts_nobody_chose(): void
+    public function the_sql_function_agrees_with_brick_math_at_every_magnitude_the_column_holds(): void
     {
         mt_srand(20261216);
 
@@ -284,7 +290,13 @@ final class SqlConversionEquivalenceTest extends TestCase
         $checked = 0;
 
         for ($i = 0; $i < 10000; $i++) {
-            $amount = BigDecimal::of((string) mt_rand(-2_000_000_000_000, 2_000_000_000_000))
+            // The whole of `decimal(20,6)`, either sign: twenty digits of base units, drawn in
+            // two halves because 1e20 does not fit in an integer and `mt_rand` is what makes the
+            // draw reproducible from the seed above.
+            $amount = BigDecimal::of((string) mt_rand(0, 99_999_999_999))
+                ->multipliedBy('1000000000')
+                ->plus(mt_rand(0, 999_999_999))
+                ->multipliedBy($i % 2 === 0 ? '1' : '-1')
                 ->dividedBy('1000000', 6, RoundingMode::Unnecessary);
 
             // Rates as the table holds them: twelve decimals, from a fraction of a unit to a
@@ -320,6 +332,65 @@ final class SqlConversionEquivalenceTest extends TestCase
     }
 
     /**
+     * The boundary, pinned by a named case rather than by chance in a seeded loop.
+     *
+     * A randomised sweep says "we looked and found nothing"; a named case says which number was
+     * wrong. This one was: the database returned 3,611,227,892.477878 where `Brick\Math`
+     * returns ...477877, and exact rational arithmetic agrees with Brick —
+     * 3686776593.157331 / 12.2 = 302194802.717814016393442..., half up at twelve decimals is
+     * 302194802.717814016393, times 11.95 is 3611227892.47787749589635, and at six decimals
+     * that rounds DOWN to ...477877.
+     */
+    #[Test]
+    public function the_named_boundary_case_converts_exactly(): void
+    {
+        self::assertSame('3611227892.477877', $this->convertRaw('3686776593.157331', '12.2', '11.95'));
+
+        // And at the column's own extremes, where the old form was out by 4.3e-4 rather than by
+        // one unit in the sixth place — the error grows with magnitude.
+        self::assertSame('97950819672131.147540', $this->convertRaw('99999999999999.999999', '12.2', '11.95'));
+        self::assertSame('-97950819672131.147540', $this->convertRaw('-99999999999999.999999', '12.2', '11.95'));
+    }
+
+    /**
+     * The mechanism, not only its symptom.
+     *
+     * PostgreSQL chooses the result scale of a numeric division, and for the quotients this
+     * function produces it chooses eight decimals where the conversion contract needs twelve:
+     * `scale(div(abs(round(3686776593.157331,6)) * 2e12 + 12.2, 12.2*2) / 1e12)` is 8. The first
+     * version of the function computed the twelve-decimal quotient exactly in integer space and
+     * then divided it by 1e12 on the next line, which threw four of those decimals away before
+     * `rate_to` was applied.
+     *
+     * So the property to hold is not "the figures agree today" — the cases above hold that — but
+     * that no step of the function asks PostgreSQL to choose a scale. Both roundings are integer
+     * divisions, and the only descent back to six decimals is a multiplication, which numeric
+     * performs exactly. A later edit that reintroduces `/ 1000000000000` fails here with the
+     * reason written beside it, rather than silently moving the sixth decimal back.
+     */
+    #[Test]
+    public function the_function_divides_by_no_power_of_ten(): void
+    {
+        /** @var string $body */
+        $body = DB::selectOne("select pg_get_functiondef('premier_convert_money(numeric,numeric,numeric)'::regprocedure) as def")->def;
+
+        // The trap is still in PostgreSQL; the function simply no longer walks into it.
+        self::assertSame(8, (int) DB::selectOne(
+            'select scale(div(abs(round(3686776593.157331, 6)) * 2000000000000::numeric + 12.2, 12.2 * 2) / 1000000000000::numeric) as s'
+        )->s, 'if PostgreSQL has changed its division scale, this whole test needs rereading rather than rebaselining');
+
+        self::assertDoesNotMatchRegularExpression(
+            '~/\s*(1000000|1000000000000)~',
+            $body,
+            'a numeric division by a power of ten is PostgreSQL choosing the scale of a money figure',
+        );
+
+        // The two integer-space roundings, and the exact descent.
+        self::assertStringContainsString('div(', $body);
+        self::assertStringContainsString('0.000001', $body);
+    }
+
+    /**
      * The expression `SqlMoneyFold` builds, run on one value.
      *
      * The two short-circuits are part of it: an amount already in the reporting currency is
@@ -327,6 +398,14 @@ final class SqlConversionEquivalenceTest extends TestCase
      * without a rate. Both are `convert()`'s own, and leaving either out of the SQL would turn
      * an untraded currency into an unavailable figure.
      */
+    private function convertRaw(string $amount, string $rateFrom, string $rateTo): string
+    {
+        return (string) BigDecimal::of((string) DB::selectOne(
+            'select premier_convert_money(?::numeric, ?::numeric, ?::numeric) as converted',
+            [$amount, $rateFrom, $rateTo],
+        )->converted)->toScale(6, RoundingMode::Unnecessary);
+    }
+
     private function convertInDatabase(string $amount, string $from, string $to, string $rateFrom, string $rateTo): string
     {
         $value = DB::selectOne(

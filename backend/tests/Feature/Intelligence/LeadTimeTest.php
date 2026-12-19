@@ -248,15 +248,82 @@ final class LeadTimeTest extends TestCase
     public function an_order_still_waiting_is_not_a_measured_wait(): void
     {
         // Reading an unfinished wait as finished today measures the calendar, not the supplier.
-        $order = $this->order(4001, supplier: 700, orderedOn: '2026-05-01');
+        $order = $this->order(4001, supplier: 700, orderedOn: '2026-05-01', received: '0');
         $this->receipt($order, 9001, doneOn: null, state: 'assigned');
 
         $lead = $this->read();
 
         self::assertFalse($lead->measured);
-        self::assertStringContainsString('no order has been received in full', (string) $lead->reason);
+        // The sentence says what the test is: no receipt of this supplier's orders has completed.
+        // It used to claim no order had been received in full, which is a different and stronger
+        // statement — and one this branch cannot make, because it is reached before any quantity
+        // has been looked at.
+        self::assertStringContainsString('no receipt has completed', (string) $lead->reason);
         self::assertStringContainsString('Wholesaler 700', (string) $lead->reason);
         self::assertNotSame('', (string) $lead->reasonAr);
+    }
+
+    #[Test]
+    public function a_partially_received_order_is_not_a_measured_wait(): void
+    {
+        /*
+         * Odoo raises a backorder picking on every partial validation, so this is the ordinary
+         * shape of an order still in flight: ten ordered, one arrived, the first receipt done and
+         * the backorder still assigned. Completeness read off the existence of a done receipt
+         * calls that a finished wait of two days — and with three of them the engine publishes a
+         * two-day lead time with no deviation at all over three waits that have not finished.
+         * The wait is over when the quantity has arrived, not when any receipt has.
+         */
+        foreach ([4001, 4002, 4003] as $index => $odooId) {
+            $order = $this->order($odooId, supplier: 700, orderedOn: '2026-05-01', received: '1');
+            $this->receipt($order, 9000 + $index * 2, doneOn: '2026-05-03');
+            $this->receipt($order, 9001 + $index * 2, doneOn: null, state: 'assigned');
+        }
+
+        $lead = $this->read();
+        $payload = $lead->jsonSerialize();
+
+        self::assertFalse($lead->measured);
+        self::assertSame(3, $payload['ignored_partly_received']);
+        self::assertSame(0, $payload['ignored_out_of_order']);
+        self::assertStringContainsString('not yet arrived in full', (string) $lead->reason);
+    }
+
+    #[Test]
+    public function the_wait_is_measured_to_the_last_receipt_of_a_fully_received_order(): void
+    {
+        // Half on day two and half on day nine is one finished wait of nine days: the quantity was
+        // complete on the ninth, and that is the day a reorder would have had to be placed by.
+        $order = $this->order(4001, supplier: 700, orderedOn: '2026-05-01', received: '10');
+        $this->receipt($order, 9001, doneOn: '2026-05-03');
+        $this->receipt($order, 9002, doneOn: '2026-05-10');
+
+        $lead = $this->read();
+
+        self::assertTrue($lead->measured);
+        self::assertSame('9.00', $lead->jsonSerialize()['days']);
+        self::assertSame(1, $lead->observations);
+        self::assertSame(0, $lead->jsonSerialize()['ignored_partly_received']);
+    }
+
+    #[Test]
+    public function a_part_received_order_is_set_aside_without_silencing_the_finished_ones(): void
+    {
+        // The set-aside orders are counted and named rather than dropped quietly, so a figure
+        // measured over one order out of four does not read as the whole purchase history.
+        $this->completedOrder(4001, 700, '2026-05-01', '2026-05-11');
+
+        $open = $this->order(4002, supplier: 700, orderedOn: '2026-05-01', received: '4');
+        $this->receipt($open, 9101, doneOn: '2026-05-03');
+
+        $lead = $this->read();
+        $payload = $lead->jsonSerialize();
+
+        self::assertTrue($lead->measured);
+        self::assertSame('10.00', $payload['days']);
+        self::assertSame(1, $lead->observations);
+        self::assertSame(1, $payload['ignored_partly_received']);
+        self::assertStringContainsString('not yet arrived in full', $payload['basis']);
     }
 
     #[Test]
@@ -273,7 +340,7 @@ final class LeadTimeTest extends TestCase
     #[Test]
     public function an_entered_lead_time_is_used_where_nothing_was_measured_and_says_so(): void
     {
-        $order = $this->order(4001, supplier: 700, orderedOn: '2026-05-01');
+        $order = $this->order(4001, supplier: 700, orderedOn: '2026-05-01', received: '0');
         $this->receipt($order, 9001, doneOn: null, state: 'assigned');
 
         $lead = $this->readWithConfigured(['7']);
@@ -457,7 +524,7 @@ final class LeadTimeTest extends TestCase
          * what a supplier does outranks what anybody says it does.
          */
         $partnerId = $this->partner(900, 'Wholesaler 900');
-        $this->order(7031, 900, '2026-03-01', partnerId: $partnerId);
+        $this->order(7031, 900, '2026-03-01', partnerId: $partnerId, received: '0');
 
         $lead = $this->readAcross(
             [$this->companyId],
@@ -572,6 +639,11 @@ final class LeadTimeTest extends TestCase
         $this->receipt($order, $odooId + 5000, $doneOn, companyId: $companyId);
     }
 
+    /**
+     * @param  string|null  $received  what has arrived; the whole order by default, because an
+     *                                 order whose receipts are done IS fully received in Odoo and
+     *                                 the fixture must not encode that the quantity is irrelevant
+     */
     private function order(
         int $odooId,
         int $supplier,
@@ -579,6 +651,7 @@ final class LeadTimeTest extends TestCase
         ?int $product = null,
         ?int $companyId = null,
         ?int $partnerId = null,
+        ?string $received = null,
     ): int {
         $companyId ??= $this->companyId;
 
@@ -597,7 +670,7 @@ final class LeadTimeTest extends TestCase
             'odoo_connection_id' => $this->connectionId, 'odoo_id' => $odooId * 10,
             'purchase_order_id' => $orderId, 'order_odoo_id' => $odooId, 'company_id' => $companyId,
             'product_id' => $product ?? $this->productId, 'product_odoo_id' => 601,
-            'name' => 'Line', 'product_qty' => '10', 'qty_received' => '0', 'qty_invoiced' => '0',
+            'name' => 'Line', 'product_qty' => '10', 'qty_received' => $received ?? '10', 'qty_invoiced' => '0',
             'price_unit' => '1.500', 'discount' => '0', 'price_subtotal' => '0',
             'price_total' => '0', 'price_tax' => '0', 'currency_code' => 'KWD',
             'order_date' => $orderedOn.' 10:00:00',

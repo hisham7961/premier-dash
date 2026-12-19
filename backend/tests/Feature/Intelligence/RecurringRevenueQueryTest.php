@@ -347,6 +347,60 @@ final class RecurringRevenueQueryTest extends TestCase
     }
 
     /**
+     * ARPA's numerator and its denominator describe different populations, on purpose.
+     *
+     * `recurring_revenue` filters to `SubscriptionState::BILLING` and `subscribed_customers` to
+     * `LIVE`, which is wider by one state: a paused contract is still a subscription and bills
+     * nothing. So a customer whose ONLY contract is paused is in the denominator and contributes
+     * nothing to the numerator, and ARPA is depressed by their share — in this fixture by half.
+     *
+     * That is a convention and not a defect. `revenue_per_subscribed_customer`'s own description
+     * names the denominator exactly ('divided by the customers holding a live subscription'),
+     * `active_subscriptions` and `subscribed_customers` each say in terms that the live set
+     * includes paused contracts and the revenue figures do not, and `SubscriptionState` records
+     * the judgement. Which ARPA the owner means — this one, or revenue over BILLING customers —
+     * is the owner's question to answer, because switching the denominator moves a figure they
+     * may already be reading against their own records; it is not a remediation's to change.
+     *
+     * What this pins is the arithmetic as shipped, so the gap is a measured fact rather than a
+     * reading of the SQL. The remaining presentation gap — a `billing_customers` companion
+     * published beside the figure, so the difference is visible on the card and not only in a
+     * collapsed description — needs `MetricRegistry`, and is recorded as a hand-off.
+     */
+    #[Test]
+    public function a_customer_whose_only_contract_is_paused_is_in_the_denominator(): void
+    {
+        $this->subscription(monthly: '100.000', partnerOdooId: 7001, commercialOdooId: 7001);
+        $this->subscription(
+            monthly: '100.000',
+            state: SubscriptionState::PAUSED,
+            partnerOdooId: 7002,
+            commercialOdooId: 7002,
+        );
+
+        $totals = $this->ask([
+            'recurring_revenue',
+            'active_subscriptions',
+            'subscribed_customers',
+            'revenue_per_subscribed_customer',
+        ])->totals;
+
+        self::assertSame(
+            '100.000',
+            $totals['recurring_revenue']->money()->toResponseString(),
+            'a paused contract bills nothing, so its amount is not recurring revenue',
+        );
+        self::assertSame(2, $totals['active_subscriptions']->value, 'but it is still a live subscription');
+        self::assertSame(2, $totals['subscribed_customers']->value, 'and its customer is still subscribed');
+        self::assertSame(
+            '50.000',
+            $totals['revenue_per_subscribed_customer']->money()->toResponseString(),
+            'so ARPA is 100 over 2 and not 100 over 1: the two tiles beside it do divide into it, '
+            .'and the convention is the denominator being the wider population',
+        );
+    }
+
+    /**
      * The same partner id in two Odoo accounts is two customers, and ARPA divides by two.
      *
      * Odoo numbers every database's partners from 1, so two connected accounts hold the same

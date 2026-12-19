@@ -21,8 +21,21 @@ host**, which is what to reach for if the owner's provider does not offer Docker
 | Redis | 7+ | Cache, queue and sessions |
 | Node | 22+ | Building the dashboard's assets — build-time only, not needed at runtime |
 | nginx | 1.25.1+ | TLS and static files. `premier.conf` uses `http2 on;`, which 1.24 rejects as an unknown directive and will not start on. The shipped image is `nginx:1.27-alpine`. |
+| Chromium | any current | **Required for PDF export, and for nothing else.** `ReportWriter` prints a report by asking a headless browser for a PDF. With no browser on the machine the five export surfaces answer 503 `pdf_unavailable` and offer CSV and XLSX instead — truthfully, permanently, and with nothing to tell the owner what to install. The Docker image installs it (`infrastructure/Dockerfile`, runtime stage); a host install has to. |
+| An Arabic-capable font | any | Required *with* Chromium, not after it. The browser draws with the machine's fontconfig fonts, and a server with none renders an Arabic report as a page of empty boxes — which is worse than no PDF, because it looks like a file. |
 
 PHP extensions: `pdo_pgsql`, `mbstring`, `intl`, `zip`, `redis`, `opcache`, `pcntl`, `bcmath`.
+
+### Without Chromium
+
+Nothing else degrades. These are the surfaces that lose their PDF option and keep every other
+format: the analytics export (`AnalyticsController`), the what-if comparison
+(`WhatIfController`), the budget report (`BudgetController`), the reorder list
+(`ReorderController`) and the Reports Centre's own export (`ExportController`). A scheduled
+report asked for in PDF is refused the same way, every time it runs.
+
+`CHROMIUM_BINARY` in the environment names the executable when it is somewhere other than
+`/usr/bin/chromium`, `/usr/bin/chromium-browser`, `/opt/pw-browsers/chromium` or `$PATH`.
 
 ---
 
@@ -80,6 +93,12 @@ docker compose -f infrastructure/docker-compose.prod.yml exec php \
 cd /var/www
 git clone https://github.com/hisham7961/premier-dash.git premier
 cd premier/backend
+
+# Chromium and the fonts it draws Arabic with. Required for PDF export; see §1. Without
+# these the install comes up and every PDF it is ever asked for is refused.
+sudo apt-get install -y --no-install-recommends \
+  chromium fonts-noto-core fonts-noto-ui-core
+chromium --version
 
 composer install --no-dev --optimize-autoloader
 cp .env.example .env && chmod 600 .env && $EDITOR .env
@@ -391,7 +410,8 @@ that stands between the archive and a reader.
 
 | Check | Where |
 |---|---|
-| Is it up | `GET /up` — a plain 200, no authentication, no data |
+| Is it up | `GET /up` — 200 when php-fpm is serving **and** this server can reach Postgres and Redis; 503 with a one-line reason when either is unreachable. No authentication and no data either way. It deliberately does not test Odoo, the model gateway or Horizon: all three are allowed to be down while the dashboard is up and says so, and a `/up` that went red for them would turn a degraded platform into a restarting one. |
+| Is each container alive | `docker compose … ps` — php and scheduler run the same dependency probe as `/up`; `worker` runs `horizon:status`, which is red on a paused or wedged Horizon. `migrate` is a one-shot job and has no healthcheck by design. |
 | Is the sync healthy | Admin → Sync, or `GET /api/v1/admin/sync/status` |
 | Is the data fresh | Every analytics response carries `meta.freshness` |
 | Is the API key about to expire | Warnings at 30, 14, 7 and 1 days, in-app and by notification |

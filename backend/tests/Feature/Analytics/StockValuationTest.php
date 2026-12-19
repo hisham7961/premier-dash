@@ -10,11 +10,13 @@ use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Money\CurrencyConverter;
 use App\Domain\Money\MoneySum;
+use App\Models\CurrencyRate;
 use App\Models\InventoryBalance;
 use App\Models\InventoryLocation;
 use App\Models\Product;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
@@ -120,6 +122,59 @@ final class StockValuationTest extends TestCase
     }
 
     #[Test]
+    public function a_per_company_cost_is_converted_from_its_own_currency(): void
+    {
+        // The reader's half of the company-dependent cost. `standard_price` is read once per
+        // company, in THAT company's currency, and `product_company_costs` now records it.
+        // `products.currency_code` is the product's SELLING currency as the first company in the
+        // context reported it, so pairing the per-company amount with it priced one company's cost
+        // in another's and then converted it again — the error is the whole of the exchange rate.
+        // Odoo's convention: the rate is how many of the foreign currency one of the base buys,
+        // so eight AED to the dinar.
+        $this->rate('AED', '8');
+        $this->companyCost('CST-A', '20.000000', 'AED');
+
+        $metric = app(InventoryMetrics::class)->estimatedStockValue($this->context);
+
+        self::assertTrue($metric->isAvailable());
+        // 12 × 20.000 AED = 240.000 AED = 30.000 KWD, plus B's 4 × 7.250 KWD. Read as KWD the
+        // per-company cost would have published 269.000.
+        self::assertSame('59.000', $metric->money()->toResponseString());
+    }
+
+    #[Test]
+    public function a_per_company_cost_with_no_currency_is_uncosted_rather_than_the_products_currency(): void
+    {
+        // A row written before the sync recorded the currency, or one whose company currency Odoo
+        // did not answer, says what the cost is and not what it is denominated in. That is missing
+        // data, and missing data is never the product's selling currency: converting it is exactly
+        // how one company's cost came to be priced in another's. It is excluded and counted, on the
+        // same ground as a product whose own currency is missing.
+        $this->companyCost('CST-A', '20.000000', null);
+
+        $metric = app(InventoryMetrics::class)->estimatedStockValue($this->context);
+
+        self::assertTrue($metric->isAvailable());
+        self::assertSame('29.000', $metric->money()->toResponseString());
+        self::assertSame(1, $metric->meta['products_without_currency']);
+    }
+
+    #[Test]
+    public function stock_costed_only_by_currencyless_company_rows_withholds_the_figure(): void
+    {
+        // And when that is all there is, the figure is withheld with the reason that names it
+        // rather than reported as a number in a currency nobody recorded.
+        $this->companyCost('CST-A', '20.000000', null);
+        $this->companyCost('CST-B', '7.250000', null);
+
+        $metric = app(InventoryMetrics::class)->estimatedStockValue($this->context);
+
+        self::assertFalse($metric->isAvailable());
+        self::assertSame('no_cost_basis', $metric->reason);
+        self::assertSame(2, $metric->meta['products_without_currency']);
+    }
+
+    #[Test]
     public function a_valued_balance_with_no_currency_is_named_on_the_authoritative_figure(): void
     {
         // The same silence on the other method. `stockValue()` has always guarded for a missing
@@ -151,6 +206,37 @@ final class StockValuationTest extends TestCase
         self::assertSame(1, $sum->withoutCurrency());
         self::assertSame(1, $sum->contributions());
         self::assertSame('1 amount carries no currency code.', $sum->failureSummary());
+    }
+
+    /** The per-company cost of a product in this test's company, in the currency given. */
+    private function companyCost(string $sku, string $price, ?string $currency): void
+    {
+        DB::table('product_company_costs')->insert([
+            'odoo_connection_id' => $this->connectionId,
+            'product_id' => Product::query()->withoutGlobalScopes()->where('default_code', $sku)->value('id'),
+            'company_id' => $this->companyId,
+            'standard_price' => $price,
+            'currency_code' => $currency,
+            'synced_at' => now(),
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+    }
+
+    /** A rate into KWD on the day the valuation converts at, which is today. */
+    private function rate(string $code, string $value): void
+    {
+        CurrencyRate::query()->create([
+            'odoo_connection_id' => $this->connectionId,
+            'currency_code' => $code,
+            'company_id' => null,
+            'base_currency_code' => 'KWD',
+            'rate_date' => CarbonImmutable::now()->toDateString(),
+            'rate' => $value,
+            'inverse_rate' => bcdiv('1', $value, 12),
+            'source' => 'test',
+            'synced_at' => now(),
+        ]);
     }
 
     private function stock(string $sku, string $cost, string $quantity): void

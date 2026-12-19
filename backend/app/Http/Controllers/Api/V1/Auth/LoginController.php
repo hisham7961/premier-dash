@@ -43,8 +43,23 @@ class LoginController extends Controller
             'device_name' => ['required', 'string', 'max:120'],
         ]);
 
+        /*
+         * Lower-cased before the lookup, because that is how the account was stored:
+         * `UserAdminController` writes `mb_strtolower($data['email'])` when it creates or renames
+         * one. Compared as typed, the two halves of the round trip disagreed — an owner whose
+         * keyboard capitalised the first letter of their own address was told their credentials
+         * were wrong, and because the lookup missed, `registerFailedLogin()` below was never
+         * reached either, so the attempt was not counted against the account it named.
+         *
+         * Normalising here and not in the validator is deliberate: what is stored is the
+         * canonical form, so the canonical form is what the query asks for, and the address the
+         * caller typed is left alone everywhere else. The failure response is unchanged either
+         * way — see `LoginEmailNormalisationTest`, which holds the unknown-address answer
+         * byte-identical to the wrong-password one so that this cannot become a way of asking
+         * which addresses have accounts here (SEC-06).
+         */
         /** @var User|null $user */
-        $user = User::query()->where('email', $data['email'])->first();
+        $user = User::query()->where('email', mb_strtolower($data['email']))->first();
 
         if ($user === null) {
             // Pay the same price for an address that does not exist.

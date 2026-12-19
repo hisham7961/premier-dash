@@ -129,7 +129,33 @@ the four milliseconds were the cost of saying so. A fast number against an empty
 easiest performance score in the world to fabricate by accident.
 
 The script exits non-zero when any case came back empty, so a run that measured less than it
-claims cannot be read as a clean pass.
+claims cannot be read as a clean pass: **2** when a case was withheld as empty, **1** when a case
+failed outright with a non-200. A failure outranks an empty case, because a 404 answered in four
+milliseconds measured nothing at all while looking like the fastest row in the table — which is
+exactly the state the two counterparty-profile cases were in for a cycle.
+
+### Every case states its scope
+
+`ResolveCompanyContext` treats a read naming companies as a choice and stores it, so the harness
+used to measure its own residue: the four `scope:` cases rewrote `user_preferences` mid-run, and
+every silent case after them was answered at whatever they had left behind — a different scope
+depending on the order the cases ran in, and a different one again on the next pass. The table in
+`docs/v3/PERFORMANCE_RESULTS.md` is headed as four companies over two connections; most of its
+rows were measured at something narrower than that, and nothing in the output said so.
+
+So every case that does not name a scope of its own is given `companies=all`, which is both the
+scope the table is published at and the one scope `ScopeSelection::remember()` never stores — a
+case asking for it neither inherits a selection nor leaves one. The four cases that deliberately
+measure a narrower scope keep it, and the stored selection is cleared before the run and again
+before every case. Each row then carries `scope_asked` and `scope_resolved` into the JSON, so a
+published figure says what it was measured over.
+
+`scope-selfcheck.sh` is what holds that: the same cases twice, the second time `--reverse`, with
+the scope each case was answered at compared between the two. It fails on the harness as it was.
+
+```bash
+bash tools/bench/scope-selfcheck.sh storage/bench
+```
 
 ### Options
 
@@ -140,6 +166,7 @@ claims cannot be read as a clean pass.
 | `--cold` | off | Flush the whole cache before **every** run |
 | `--user` | 1 | Whose permissions the requests carry |
 | `--filter` | — | Substrings of case names, comma-separated; a case matching any is kept |
+| `--reverse` | off | Run the kept cases back to front |
 | `--json` | — | Write the results as JSON as well |
 
 The period under test is read from the data rather than assumed, so a dataset whose trading
@@ -171,6 +198,7 @@ and not on `p95`.
 | `before-after.sh` | The three passes published in `docs/v2.1/PERFORMANCE_BEFORE_AFTER.md`: the PHP conversion fold with the ceiling lifted, the PHP fold as shipped, and the SQL fold — run back to back on one machine state, because figures taken on different machines are not comparable. Writes three JSON files. |
 | `before-after-table.py` | Turns those three files into the markdown tables in that document. |
 | `statements.php` | One case, with every statement it runs timed; `EXPLAIN ANALYZE` on a chosen statement; which statements repeat; and a statement run with and without PostgreSQL JIT. This is where a published root cause comes from. |
+| `scope-selfcheck.sh` | Runs a handful of cases forwards and then backwards and compares the company scope each was answered at. Not the times — those move with the machine — but the scope, because a case whose scope depends on what ran before it is not a measurement. |
 | `fold-answers.php` | Captures the three widest money answers as JSON so the SQL fold and the PHP fold can be compared at production volume with `diff`. An identical diff is the evidence that moving conversion into SQL moved no figure. |
 
 ```bash

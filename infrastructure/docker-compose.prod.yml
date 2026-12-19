@@ -73,6 +73,9 @@ x-app-env: &app-env
   # else — so a deployment that leaves it empty refuses every Odoo host, including its own, which
   # is the safe direction to fail in but only if the variable actually reaches the application.
   ODOO_ALLOWED_HOSTS: ${ODOO_ALLOWED_HOSTS}
+  # Empty on this image, which installs Chromium where ReportWriter looks first. Here so that
+  # an installation whose browser is elsewhere can say where without editing the compose file.
+  CHROMIUM_BINARY: ${CHROMIUM_BINARY}
   # The Odoo API key is deliberately absent: it is installed through the admin panel and kept
   # encrypted in the database. See SECURITY.md §4.
 
@@ -87,6 +90,21 @@ x-app-base: &app-base
     # Named explicitly because the Dockerfile has a stage after this one, for nginx. Without
     # a target, Docker builds the *last* stage of the file.
     target: runtime
+    # What this image was built from, recorded in the image itself.
+    #
+    # The rollback procedure addresses a release by `APP_VERSION` and tells an operator to
+    # "rebuild it from the tag it was built from" — and until this review nothing in the
+    # repository created a tag and no image could name its commit, so that mapping existed
+    # nowhere: not in the tree, not in the images, not in this file. `docs/RUNBOOK.md` §1 now
+    # exports GIT_SHA and pushes `v<APP_VERSION>` before the build; these two args are what
+    # put the answer inside the artefact, where it survives a lost shell history.
+    #
+    # Empty rather than required: an operator who builds without exporting GIT_SHA gets an
+    # image with no revision label, which the `deployment` job in CI refuses, rather than a
+    # compose file that will not render.
+    args:
+      GIT_SHA: ${GIT_SHA:-}
+      APP_VERSION: ${APP_VERSION:?set APP_VERSION in .env.prod — it is this release's image tag}
   # No `:-latest` default. A release whose image is tagged `latest` overwrites the image of
   # the release before it, and an overwritten image is one you cannot roll back to — see
   # docs/RUNBOOK.md. Each deployment names its own version and keeps the previous tag on the
@@ -100,6 +118,17 @@ x-app-base: &app-base
   # `default` for the business stack, `ai` to reach the model gateway when it is running. The
   # gateway publishes no port; this network is the only way to it.
   networks: [default, ai]
+  # Docker's json-file default is unbounded, and until this review only the two gateway
+  # services below were capped — both of which sit behind `profiles: [ai]`, so an ordinary
+  # `up -d` started six uncapped containers and no capped one. At the shipped
+  # `LOG_LEVEL=warning` the steady state is small; the reachable path is a boot loop, where
+  # `restart: unless-stopped` on a container that exits on a bad migration or a missing
+  # variable writes its trace at full rate into a file nothing truncates, on a single-disk
+  # VPS, and fills it in hours — taking Postgres's WAL with it. Same four lines everywhere, so
+  # there is one answer to "how much log can this host hold" rather than seven.
+  logging:
+    driver: json-file
+    options: {max-size: '10m', max-file: '3'}
 
 # The three long-running roles: the base, plus the migration they all need to have finished.
 #
@@ -133,8 +162,14 @@ services:
       context: ..
       dockerfile: infrastructure/Dockerfile
       target: web
+      args:
+        GIT_SHA: ${GIT_SHA:-}
+        APP_VERSION: ${APP_VERSION:?set APP_VERSION in .env.prod — it is this release's image tag}
     image: premier-dashboard-web:${APP_VERSION:?set APP_VERSION in .env.prod — it is this release's image tag}
     restart: unless-stopped
+    logging:
+      driver: json-file
+      options: {max-size: '10m', max-file: '3'}
     depends_on: [php]
     volumes:
       - ./nginx/premier.conf:/etc/nginx/conf.d/default.conf:ro
@@ -166,6 +201,21 @@ services:
   php:
     <<: *app
     command: ['php-fpm', '-F']
+    # php-fpm answers a FastCGI socket, not a port, so it cannot be asked `/up` the way nginx
+    # asks it — and this container has no FastCGI client. It runs the same probe `/up` runs
+    # instead: open the database connection, `select 1` on it, ping Redis.
+    #
+    # Those two are the failures that actually take the dashboard down, and neither of them
+    # moved anything before this release: `/up` answered 200 whenever PHP parsed, and php,
+    # worker and scheduler declared no healthcheck at all.
+    #
+    # `start_period` because the entrypoint builds the config, route and view caches first.
+    healthcheck:
+      test: ['CMD', 'php', 'artisan', 'premier:health']
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
 
   # The sync engine, the exports and the notifications all run here. Horizon supervises.
   worker:
@@ -175,10 +225,37 @@ services:
     # Horizon finishes the job in hand before it exits; killing it mid-sync would leave a
     # half-written window that the next run would have to notice and redo.
     stop_grace_period: 60s
+    # `horizon:status` reads the master supervisor's own record out of Redis: 0 running,
+    # 1 paused, 2 inactive. A wedged master stops renewing that record and reads as inactive,
+    # which is the failure this check exists for — a worker process that is still alive and no
+    # longer taking jobs is exactly what `restart: unless-stopped` cannot see, because it acts
+    # on exit rather than on a container that has stopped working.
+    #
+    # A paused Horizon is deliberately unhealthy too. It is not processing, and a deployment
+    # that left it paused is a deployment whose sync never resumes.
+    healthcheck:
+      test: ['CMD', 'php', 'artisan', 'horizon:status']
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
 
   scheduler:
     <<: *app
     command: ['php', 'artisan', 'schedule:work']
+    # The same dependency probe as php, and it is worth being exact about what it does and
+    # does not prove. It proves this container can still reach Postgres and Redis — which is
+    # what a scheduled step needs and what a restart would fix. On its own that does NOT prove
+    # the per-minute loop is still ticking — `schedule:work` leaves no trace a check could read —
+    # which is why `premier:heartbeat` writes one timestamp a minute and `--check` fails when the
+    # last is over 180 seconds old. The two together are the whole question: the dependencies a
+    # scheduled step needs, and the loop that would run it.
+    healthcheck:
+      test: ['CMD-SHELL', 'php artisan premier:health && php artisan premier:heartbeat --check']
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
 
   postgres:
     image: postgres:16-alpine
@@ -190,6 +267,9 @@ services:
     volumes:
       - postgres-data:/var/lib/postgresql/data
       - ./backups:/backups
+    logging:
+      driver: json-file
+      options: {max-size: '10m', max-file: '3'}
     healthcheck:
       test: ['CMD-SHELL', 'pg_isready -U ${DB_USERNAME} -d ${DB_DATABASE}']
       interval: 10s
@@ -202,6 +282,9 @@ services:
     command: ['redis-server', '--appendonly', 'yes', '--requirepass', '${REDIS_PASSWORD:?set REDIS_PASSWORD in .env.prod — Redis holds the sessions}']
     volumes:
       - redis-data:/data
+    logging:
+      driver: json-file
+      options: {max-size: '10m', max-file: '3'}
     # The password is handed to the container as well as put on the command line, because the
     # healthcheck below runs *inside* the container and reads it from there. Without this the
     # check expanded `$REDIS_PASSWORD` to the empty string, authentication failed, and PING

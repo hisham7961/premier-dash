@@ -25,9 +25,17 @@ final class CurrencyMapper extends BaseMapper
         return 'currencies';
     }
 
+    /**
+     * `odoo_connection_id` leads, for the same reason it leads in
+     * {@see CurrencyRateMapper::uniqueBy()}: a currency's `decimal_places`, `rounding` and
+     * `is_active` are what the account that published them says they are, and the ISO code
+     * alone made one row serve every account — so the last sync to run won every column, and
+     * a second account storing KWD at 2 took the first account's dinars down to two decimals
+     * platform-wide. See the 2026_12_25_090000 migration.
+     */
     public function uniqueBy(): array
     {
-        return ['code'];
+        return ['odoo_connection_id', 'code'];
     }
 
     public function map(array $record, OdooConnection $connection, ReferenceResolver $resolver): ?array
@@ -39,6 +47,7 @@ final class CurrencyMapper extends BaseMapper
         }
 
         return [
+            'odoo_connection_id' => $connection->id,
             'code' => $code,
             'odoo_id' => (int) $record['id'],
             'name' => OdooValue::string($record['full_name'] ?? $record['name'] ?? null, $code),

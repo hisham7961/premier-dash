@@ -37,6 +37,7 @@
 import { defineStore } from 'pinia';
 import { watch } from 'vue';
 import { metricCatalogue } from '../api/metricsCatalogue.js';
+import { useAuthStore } from './auth.js';
 import { useFilterStore } from './filters.js';
 import { locale } from '../i18n/index.js';
 
@@ -188,6 +189,12 @@ export const useTerminologyStore = defineStore('terminology', {
             unwatchScope = watch(
                 () => scopeKey(filters.companies),
                 () => {
+                    // Signing out clears the switcher's selection, which IS a scope change, and
+                    // the reset that drops this watcher runs in the same pass but not reliably
+                    // first. Without the guard the last act of a session is a request for the
+                    // profile sent with a token that has just been thrown away.
+                    if (!useAuthStore().isAuthenticated) return;
+
                     this.load();
                 },
                 // Synchronously, because nothing here renders: the switcher applies a

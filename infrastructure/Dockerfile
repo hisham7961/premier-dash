@@ -53,6 +53,29 @@ RUN apk add --no-cache postgresql-dev icu-dev oniguruma-dev libzip-dev $PHPIZE_D
  && pecl install redis && docker-php-ext-enable redis \
  && apk del $PHPIZE_DEPS
 
+# The headless browser PDF export needs, and the fonts it needs to draw Arabic with.
+#
+# Until this layer existed, no documented deployment installed a browser and no deployment
+# document said which package to add — so `ReportWriter::findBrowser()` returned null on every
+# by-the-book installation and the five export surfaces answered 503 `pdf_unavailable` for the
+# life of the install. The answer was honest and nothing told the owner how to make it false.
+#
+# `chromium` is Alpine's own build, which puts the binary at /usr/bin/chromium — the first
+# path `findBrowser()` tries. It is the largest thing in this image by a distance: roughly
+# 450 MB of the layer, against about 200 MB for everything else. That is the price of the
+# feature, and it is paid once per release on a host that `DEPLOYMENT.md` §1 already asks for
+# 40 GB on. An installation that does not want it can remove this line and get the honest 503
+# back; nothing else in the image depends on it.
+#
+# The fonts are not optional with it. Chromium draws with the fontconfig fonts the machine
+# has, and php:8.3-fpm-alpine has none at all: without these an Arabic report renders as a
+# page of empty boxes, which is worse than no PDF because it looks like a file.
+# `font-noto-arabic` carries the Arabic script and `ttf-dejavu` the Latin digits and the
+# product names that travel beside it.
+RUN apk add --no-cache chromium font-noto-arabic ttf-dejavu fontconfig \
+ && fc-cache -f \
+ && chromium --version
+
 COPY infrastructure/php/opcache.ini /usr/local/etc/php/conf.d/opcache.ini
 COPY infrastructure/php/php.ini /usr/local/etc/php/conf.d/premier.ini
 COPY infrastructure/php/www.conf /usr/local/etc/php-fpm.d/zz-premier.conf
@@ -94,6 +117,27 @@ RUN --mount=from=composer:2,source=/usr/bin/composer,target=/usr/local/bin/compo
 COPY infrastructure/entrypoint.sh /usr/local/bin/entrypoint
 RUN chmod +x /usr/local/bin/entrypoint
 
+# Which commit and which release this image is. Declared after the build steps so a change to
+# either does not invalidate a single cached layer.
+#
+# The rollback procedure addresses a release by `APP_VERSION` and its fallback says to
+# "rebuild it from the tag it was built from" — and before this there was no mapping from
+# either to a commit anywhere: `git tag | wc -l` was 0, no document created one, and no image
+# carried a label. An operator at 2am had `APP_VERSION` and nothing to resolve it with. Now
+# `docker image inspect premier-dashboard:$APP_VERSION` answers, offline, from the artefact
+# that is actually running.
+#
+# Empty by default and passed from compose, which reads GIT_SHA from the environment
+# (`docs/RUNBOOK.md` §1 exports it). CI's `deployment` job refuses an image whose revision
+# label is absent or disagrees with the commit being built, so a release cannot ship without
+# one.
+ARG GIT_SHA=""
+ARG APP_VERSION=""
+LABEL org.opencontainers.image.revision=$GIT_SHA \
+      org.opencontainers.image.version=$APP_VERSION \
+      org.opencontainers.image.title="Premier Dashboard" \
+      org.opencontainers.image.source="https://github.com/hisham7961/premier-dash"
+
 USER www-data
 ENTRYPOINT ["/usr/local/bin/entrypoint"]
 CMD ["php-fpm", "-F"]
@@ -111,3 +155,13 @@ CMD ["php-fpm", "-F"]
 FROM nginx:1.27-alpine AS web
 
 COPY --from=runtime /var/www/html/public /var/www/html/public
+
+# The same provenance on the front-end image. Both are built from one commit in one
+# `docker compose build`, and a rollback that restored one and rebuilt the other from a
+# different commit is precisely the failure this pair of labels makes visible.
+ARG GIT_SHA=""
+ARG APP_VERSION=""
+LABEL org.opencontainers.image.revision=$GIT_SHA \
+      org.opencontainers.image.version=$APP_VERSION \
+      org.opencontainers.image.title="Premier Dashboard (web)" \
+      org.opencontainers.image.source="https://github.com/hisham7961/premier-dash"

@@ -218,11 +218,11 @@ one for the mirror:
 | Measure | Odoo model | Summed | Shape |
 |---|---|---|---|
 | `sales_total` | `sale.order` | `amount_untaxed` | flow, per month |
-| `invoiced_revenue` | `account.move` | `amount_untaxed` | flow, per month |
+| `invoiced_revenue` | `account.move` | `amount_untaxed_signed` | flow, per month, company currency |
 | `payments` | `account.payment` | `amount` | flow, per month |
 | `receivables` | `account.move.line` | `amount_residual` | balance, as at |
 | `payables` | `account.move.line` | `amount_residual` | balance, as at |
-| `taxes` | `account.move` | `amount_tax` | flow, per month |
+| `taxes` | `account.move` | `amount_tax_signed` | flow, per month, company currency |
 | `inventory_quantity` | `stock.quant` | `quantity` | balance, now |
 | `inventory_value` | `stock.quant` | `value` | balance, now |
 
@@ -241,6 +241,12 @@ one for the mirror:
 - **Tax bases.** Revenue reconciles the untaxed total and tax reconciles the tax, separately. A
   tax-inclusive comparison would hide a tax error inside a revenue figure — and there is a test that
   fails if the two are ever merged.
+- **Signs.** A measure covering a population that holds both a document and its reversal reconciles
+  Odoo's signed company-currency column, because that is the column every metric it declares
+  aggregates. The unsigned magnitude agrees on 1,000 + 400 while the figure on screen is
+  1,000 − 400, and it agrees just as happily with a mirror in which an invoice has been inverted.
+  A signed column is in the company's own currency, so such a measure is not grouped by document
+  currency. The count of measures is unchanged: still eight, in §31's own order.
 
 A few shapes are worth spelling out:
 

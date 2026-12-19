@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1\Auth;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Access\CredentialCheck;
 use App\Domain\Access\Reauthentication;
 use App\Domain\Access\TwoFactor;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -30,6 +30,7 @@ class ReauthenticationController extends Controller
     public function __construct(
         private readonly TwoFactor $twoFactor,
         private readonly AuditLogger $audit,
+        private readonly CredentialCheck $credentials,
     ) {}
 
     public function __invoke(Request $request): JsonResponse
@@ -45,12 +46,18 @@ class ReauthenticationController extends Controller
 
         $token = Reauthentication::tokenOf($user);
 
-        if (! Hash::check($data['password'], $user->password)) {
+        /*
+         * Through `CredentialCheck`, so the attempt is counted and the account locks after
+         * five, as it would at the sign-in screen. The `auth.reauth_failed` row stays as well:
+         * it is the one that says which gate was being cleared, and the permission centre's
+         * own history reads it.
+         */
+        try {
+            $this->credentials->verify($user, $data['password'], 'reauthentication', field: 'password');
+        } catch (ValidationException $invalid) {
             $this->audit->log('auth.reauth_failed', $user, actor: $user, context: ['reason' => 'password']);
 
-            throw ValidationException::withMessages([
-                'password' => ['That password is not correct.'],
-            ]);
+            throw $invalid;
         }
 
         if ($user->hasTwoFactorEnabled()) {

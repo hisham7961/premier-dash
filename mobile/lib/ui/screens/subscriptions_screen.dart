@@ -891,7 +891,12 @@ class _RenewalsView extends StatelessWidget {
       return StateBlock(state: error?.isForbidden == true ? LoadState.forbidden : LoadState.error);
     }
 
-    final decimals = decimalsOf([answer.total, ...answer.renewals.map((r) => r.monthly)]);
+    final decimals = decimalsOf([
+      answer.total,
+      answer.overdueTotal,
+      ...answer.renewals.map((r) => r.monthly),
+      ...answer.overdueRenewals.map((r) => r.monthly),
+    ]);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -947,6 +952,9 @@ class _RenewalsView extends StatelessWidget {
                     label: strings('subscriptions.renewalsCustomers'),
                     value: _counts(context).count(answer.customers),
                   ),
+                  // The backlog, beside the window and not inside it: a billing date Odoo has
+                  // left in the past is not something that bills in the next thirty days, so
+                  // neither the headline amount nor the count above includes it.
                   if (answer.overdue > 0)
                     _Fact(
                       label: strings('subscriptions.renewalsOverdue'),
@@ -955,6 +963,25 @@ class _RenewalsView extends StatelessWidget {
                     ),
                 ],
               ),
+              if (answer.overdue > 0) ...[
+                const SizedBox(height: 6),
+                Row(
+                  children: [
+                    Text(
+                      '${strings('subscriptions.renewalsOverdueDue')} ',
+                      style: theme.textTheme.labelSmall?.copyWith(color: colors.muted),
+                    ),
+                    MoneyText(
+                      answer.overdueTotal,
+                      currency: answer.currency,
+                      decimals: decimals,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: PremierColors.of(context).warning,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
             ],
           ),
         ),
@@ -982,6 +1009,31 @@ class _RenewalsView extends StatelessWidget {
               ],
             ),
           ),
+
+        // The backlog's own rows. Published apart from the window by the endpoint, and rendered
+        // apart here, so nothing Odoo has left behind leaves the screen.
+        if (answer.overdueRenewals.isNotEmpty) ...[
+          const SizedBox(height: 14),
+          Text(
+            strings('subscriptions.renewalsOverdueTitle'),
+            style: theme.textTheme.labelSmall?.copyWith(color: colors.muted),
+          ),
+          const SizedBox(height: 8),
+          SectionCard(
+            child: Column(
+              children: [
+                for (var index = 0; index < answer.overdueRenewals.length; index++) ...[
+                  if (index > 0) const Divider(height: 18),
+                  _RenewalRow(
+                    renewal: answer.overdueRenewals[index],
+                    currency: answer.currency,
+                    decimals: decimals,
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
 
         if (answer.unconvertible.isNotEmpty) ...[
           const SizedBox(height: 14),
@@ -1154,47 +1206,94 @@ class _CohortsView extends StatelessWidget {
 /// A grid is the one shape this answer has, so it scrolls sideways rather than being folded
 /// into something a phone fits — a retention curve read a row at a time is not a cohort
 /// table, it is six unrelated percentages.
+///
+/// **The cohort column does not scroll with the months.** It used to: every column, the row
+/// headers included, sat inside the one horizontal scroll view, so on a 390 pt screen with a
+/// twelve-month horizon the label naming the row left the viewport well before the later months
+/// arrived and a retention figure was read without knowing whose it was — the cells lost their
+/// subject exactly when the scroll the grid depends on was used.
+///
+/// So the cohort and started columns are a fixed table of their own beside the scrolling one.
+/// The two share [_headingHeight], [_rowMinHeight] and [_rowMaxHeight] and are both built from
+/// `cohorts.cohorts` in the same order, which is what keeps row three on the left beside row
+/// three on the right. A `Row` lays the two out in the reading direction, so the pinned pair sits
+/// on the leading side — the right-hand side in Arabic — without any explicit side being named.
 class _CohortGrid extends StatelessWidget {
   const _CohortGrid({required this.cohorts});
 
   final SubscriptionCohorts cohorts;
 
+  /// Shared by both tables, so the rows of one line up with the rows of the other.
+  static const double _headingHeight = 36;
+
+  static const double _rowMinHeight = 34;
+
+  static const double _rowMaxHeight = 40;
+
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     final head = Theme.of(context).textTheme.labelSmall;
+    final counts = Formats(Localizations.localeOf(context).languageCode);
 
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: DataTable(
-        headingRowHeight: 36,
-        dataRowMinHeight: 34,
-        dataRowMaxHeight: 40,
-        horizontalMargin: 0,
-        columnSpacing: 18,
-        columns: [
-          DataColumn(label: Text(strings('subscriptions.column.cohort'), style: head)),
-          DataColumn(label: Text(strings('subscriptions.column.started'), style: head)),
-          for (final month in cohorts.months)
-            DataColumn(label: Text(strings('subscriptions.monthN', {'n': month}), style: head)),
-        ],
-        rows: [
-          for (final cohort in cohorts.cohorts)
-            DataRow(
-              cells: [
-                DataCell(Text(cohort.cohort, textDirection: TextDirection.ltr)),
-                DataCell(
-                  Text(
-                    Formats(Localizations.localeOf(context).languageCode)
-                        .count(cohort.subscriptions),
-                    textDirection: TextDirection.ltr,
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        // Pinned: who the row is about, and how many started.
+        DataTable(
+          headingRowHeight: _headingHeight,
+          dataRowMinHeight: _rowMinHeight,
+          dataRowMaxHeight: _rowMaxHeight,
+          horizontalMargin: 0,
+          columnSpacing: 18,
+          columns: [
+            DataColumn(label: Text(strings('subscriptions.column.cohort'), style: head)),
+            DataColumn(label: Text(strings('subscriptions.column.started'), style: head)),
+          ],
+          rows: [
+            for (final cohort in cohorts.cohorts)
+              DataRow(
+                cells: [
+                  DataCell(Text(cohort.cohort, textDirection: TextDirection.ltr)),
+                  DataCell(
+                    Text(counts.count(cohort.subscriptions), textDirection: TextDirection.ltr),
                   ),
-                ),
-                for (final month in cohorts.months) DataCell(_CohortCell(period: cohort.at(month))),
+                ],
+              ),
+          ],
+        ),
+        // The join between the pinned pair and the scrolling months.
+        const SizedBox(width: 14),
+        // Scrolling: one column per month of the horizon.
+        Flexible(
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: DataTable(
+              headingRowHeight: _headingHeight,
+              dataRowMinHeight: _rowMinHeight,
+              dataRowMaxHeight: _rowMaxHeight,
+              horizontalMargin: 0,
+              columnSpacing: 18,
+              columns: [
+                for (final month in cohorts.months)
+                  DataColumn(
+                    label: Text(strings('subscriptions.monthN', {'n': month}), style: head),
+                  ),
+              ],
+              rows: [
+                for (final cohort in cohorts.cohorts)
+                  DataRow(
+                    cells: [
+                      for (final month in cohorts.months)
+                        DataCell(_CohortCell(period: cohort.at(month))),
+                    ],
+                  ),
               ],
             ),
-        ],
-      ),
+          ),
+        ),
+      ],
     );
   }
 }

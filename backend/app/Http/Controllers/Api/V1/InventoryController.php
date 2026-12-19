@@ -202,11 +202,22 @@ final class InventoryController extends Controller
                 ],
                 'quantity' => (string) $lot->product_qty,
                 'expiry_date' => $lot->expiration_date?->toDateString(),
-                // Negative means it has already expired. Clamping that to zero would hide stock
-                // that is past its date and still on the shelf, which is the case that matters.
+                /*
+                 * Negative means it has already expired. Clamping that to zero would hide stock
+                 * that is past its date and still on the shelf, which is the case that matters —
+                 * and so did the arithmetic that used to be here. `expiration_date` is a date
+                 * cast, which lands on UTC midnight, and `today` is a business-timezone midnight:
+                 * the three-hour offset between them made a lot that expired yesterday −0.875 of
+                 * a day away, and an int cast truncates toward zero, so it reported 0 — the same
+                 * figure as a lot expiring today, in the same response that the `expired_only`
+                 * filter above correctly calls expired. Both sides go through `dayStart()` so the
+                 * difference is in whole business days, and `floor` keeps a partial day on the
+                 * negative side from rounding back towards nought.
+                 */
                 'days_remaining' => $lot->expiration_date === null
                     ? null
-                    : (int) $today->diffInDays($lot->expiration_date, false),
+                    : (int) floor(BusinessTime::dayStart($today->toDateString())
+                        ->diffInDays(BusinessTime::dayStart($lot->expiration_date->toDateString()), false)),
                 'removal_date' => $lot->removal_date?->toDateString(),
             ])->all(),
             'meta' => [

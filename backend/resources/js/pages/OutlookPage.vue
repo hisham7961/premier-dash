@@ -207,6 +207,21 @@ const consideredColumns = computed(() => [
     { key: 'rmse', label: t('outlook.rmse'), align: 'end' },
 ]);
 
+/*
+ * What the three error figures are errors IN.
+ *
+ * On a sparse series the methods are compared on the total over a held-out window of several
+ * buckets rather than on a single bucket — `Accuracy::basis` says so in the payload, and nothing
+ * here rendered it. The reader saw an RMSE of 0.0000 beside a wide dashed projection with nothing
+ * on the screen saying the figure was an error in a two-bucket total, which is the one sentence
+ * that makes the two halves of this page readable together.
+ */
+const accuracyBasis = computed(() =>
+    (locale.value === 'ar'
+        ? projection.value?.accuracy?.basis_ar
+        : projection.value?.accuracy?.basis) ?? null,
+);
+
 const consideredRows = computed(() =>
     (projection.value?.considered ?? []).map((entry) => ({
         id: entry.method,
@@ -368,6 +383,9 @@ watch(
                     </div>
                 </dl>
 
+                <!-- What those error figures are errors in, where it is not one bucket. -->
+                <p v-if="accuracyBasis" class="outlook__note">{{ accuracyBasis }}</p>
+
                 <!--
                     Why the error above is a dash, immediately under it. A method measured on a
                     single held-out window and deliberately not published reads, with only the
@@ -384,7 +402,12 @@ watch(
                 <p v-if="projection.interval_shown" class="outlook__methodology">
                     {{ locale === 'ar' ? projection.interval_basis_ar : projection.interval_basis }}
                 </p>
-                <p v-else class="outlook__methodology">{{ t('outlook.noBand') }}</p>
+                <!-- Where the server says WHY no band was drawn, that sentence stands in for the
+                     generic line: on a sparse series it is the same sentence that explains the
+                     error figures above. -->
+                <p v-else class="outlook__methodology">
+                    {{ (locale === 'ar' ? projection.interval_basis_ar : projection.interval_basis) || t('outlook.noBand') }}
+                </p>
 
                 <p
                     v-if="projection.accuracy?.buckets_without_percentage"
@@ -399,6 +422,10 @@ watch(
 
             <UiCard v-if="consideredRows.length > 1" :title="t('outlook.considered')">
                 <p class="outlook__note">{{ t('outlook.consideredNote') }}</p>
+                <!-- Beside the figures themselves, not only on the card above: these three
+                     columns are the error figures, and a column of errors in a window total
+                     labelled only "RMSE" is not a column a reader can act on. -->
+                <p v-if="accuracyBasis" class="outlook__note">{{ accuracyBasis }}</p>
                 <p v-if="sharedReason" class="outlook__note">{{ sharedReason }}</p>
                 <DataTable :columns="consideredColumns" :rows="consideredRows" :empty-text="t('table.noResults')">
                     <template #cell-label="{ row }">

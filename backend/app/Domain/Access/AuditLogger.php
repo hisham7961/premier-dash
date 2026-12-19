@@ -24,6 +24,10 @@ class AuditLogger
     private const SECURITY_ACTIONS = [
         'auth.login',
         'auth.login_failed',
+        // A wrong password typed inside a session, at any of the three handlers that ask for
+        // it again. Security-relevant for the same reason `auth.login_failed` is: a run of
+        // them is somebody working through guesses.
+        'auth.password_check_failed',
         'auth.locked_out',
         'auth.logout',
         'auth.token_revoked',

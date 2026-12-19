@@ -273,6 +273,16 @@ class KpiService
             'companies' => $context->companyIds,
             'reporting_currency' => $context->reportingCurrency,
             'tax_basis' => $context->includeTax ? 'including_tax' : 'excluding_tax',
+            /*
+             * Several companies in one reading is management aggregation, not consolidation:
+             * a transfer between two of the owner's own companies is counted on both sides and
+             * nothing is eliminated. `docs/v3/DATA_ISOLATION_ARCHITECTURE.md` has said so since
+             * V3 and no payload said it, so an owner reading receivables grossed up by their own
+             * transfer was told only in a document. False rather than absent for one company,
+             * so a client can tell "nothing to eliminate" from "this payload predates the
+             * disclosure".
+             */
+            'intercompany_not_eliminated' => count($context->companyIds) > 1,
             'freshness' => Freshness::overall($this->connection, $this->provider),
             'generated_at' => now()->toIso8601String(),
         ];

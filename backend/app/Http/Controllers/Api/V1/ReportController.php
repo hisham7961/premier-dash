@@ -51,8 +51,12 @@ class ReportController extends Controller
                     continue;
                 }
 
+                // toArray(), not jsonSerialize(): the catalogue must name the same columns
+                // and figures the run endpoint will actually return for this reader. The raw
+                // arrays told a reader without stock-valuation permission that a valuation
+                // column exists and what it is called.
                 $inCategory[] = [
-                    ...$report->jsonSerialize(),
+                    ...$report->toArray($request->user()),
                     ...$this->availability->check($report->requires),
                 ];
             }

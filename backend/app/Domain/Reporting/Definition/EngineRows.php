@@ -104,7 +104,14 @@ final class EngineRows
                 'recurring_currency' => $row['recurring_currency'],
                 'ends_on' => $row['ends_on'],
             ],
-            $window['renewals'] ?? [],
+            /*
+             * The backlog first, then the window, which keeps "soonest first" across both.
+             * `RenewalSchedule::dueWithin()` now partitions what bills before today from what
+             * bills inside the window, and this report's own description promises the ones
+             * whose date has already passed — so reading only `renewals` would have dropped
+             * every overdue row out of the file while the description still named them.
+             */
+            [...($window['overdue_renewals'] ?? []), ...($window['renewals'] ?? [])],
         );
     }
 

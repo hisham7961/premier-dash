@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1;
 
 use App\Domain\Access\Permissions;
-use App\Domain\Analytics\Support\BusinessTime;
+use App\Domain\Analytics\Support\ProvenanceLine;
 use App\Domain\Intelligence\CashFlow\Cadence;
 use App\Domain\Intelligence\CashFlow\CashFlowEngine;
 use App\Domain\Intelligence\CashFlow\Horizon;
@@ -20,8 +20,6 @@ use App\Http\Requests\CashFlowPlanDecisionRequest;
 use App\Http\Requests\CashFlowPlanRequest;
 use App\Http\Requests\CashFlowRequest;
 use App\Models\CashFlowAssumption;
-use App\Models\SyncCheckpoint;
-use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 
 /**
@@ -233,10 +231,10 @@ class CashFlowController extends Controller
     /** When the mirror these figures were read from last caught up with Odoo. */
     private function syncedAt(): ?string
     {
-        $last = SyncCheckpoint::query()->max('last_success_at');
-
-        return $last === null
-            ? null
-            : CarbonImmutable::parse((string) $last)->timezone(BusinessTime::zone())->format('Y-m-d H:i');
+        // Scoped to the accounts in the reader's own scope, and the OLDEST successful step of
+        // each: see `ProvenanceLine`, which implements both halves of the rule once. Read
+        // unscoped off the checkpoints, this reported the newest step of every account — so a
+        // figure drawn from an account a month behind carried another account's freshness.
+        return app(ProvenanceLine::class)->statedAt();
     }
 }

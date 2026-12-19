@@ -201,6 +201,43 @@ final class InvoicedTaxBasisTest extends TestCase
     }
 
     #[Test]
+    public function the_finance_revenue_card_reads_one_tax_basis(): void
+    {
+        // The revenue card publishes net invoiced sales beside credit notes issued
+        // (KpiService::finance(), 'revenue'). Seeded so the period's invoicing is a round
+        // 10,000.000 net / 10,500.000 gross and the credits against it 1,000.000 / 1,050.000:
+        // the existing INV-TAX of 100.000 net plus this 9,900.000 one.
+        $this->invoice(9440, 'INV-TAX-2', 'out_invoice', '9900.000', '495.000', '10395.000', '9900.000', '10395.000');
+        $this->invoice(9450, 'CN-TAX', 'out_refund', '1000.000', '50.000', '1050.000', '-1000.000', '-1050.000');
+
+        $excl = $this->finance('excluding_tax');
+
+        self::assertSame('9000.000', $excl['net_invoiced_sales']);
+        self::assertSame('1000.000', $excl['credit_notes']);
+
+        // Before this change the credit-note tile read ABS(amount_untaxed_signed) whatever the
+        // reader asked for, so including tax the card showed 9,450.000 beside 1,000.000 and the
+        // owner's gross-up came to 10,450.000 — fifty dinars short of any real quantity.
+        $incl = $this->finance('including_tax');
+
+        self::assertSame('9450.000', $incl['net_invoiced_sales']);
+        self::assertSame('1050.000', $incl['credit_notes']);
+
+        // The property that makes the card readable: on whichever basis is selected, the two
+        // tiles add back to the period's gross invoicing before credits.
+        self::assertSame(
+            '10000.000',
+            bcadd($excl['net_invoiced_sales'], $excl['credit_notes'], 3),
+            'Excluding tax, net invoiced sales plus credit notes is not the period\'s invoicing.',
+        );
+        self::assertSame(
+            '10500.000',
+            bcadd($incl['net_invoiced_sales'], $incl['credit_notes'], 3),
+            'Including tax, net invoiced sales plus credit notes is not the period\'s invoicing.',
+        );
+    }
+
+    #[Test]
     public function cash_and_what_is_still_owed_do_not_move_with_the_switch(): void
     {
         // The whole invoice is unpaid, so the open balance is the gross 105.000 on either
@@ -226,6 +263,71 @@ final class InvoicedTaxBasisTest extends TestCase
      * assertion on that bare id could not fail on a cross-account merge, because the merged row
      * carried the same id as the correct one. Naming the account is what makes it able to.
      */
+    /**
+     * The finance revenue card's two money tiles, as the endpoint serves them.
+     *
+     * @return array<string, string>
+     */
+    private function finance(string $tax): array
+    {
+        $user = $this->userWith([
+            Permissions::DASHBOARD_VIEW,
+            Permissions::FINANCE_VIEW,
+        ], [$this->company]);
+
+        $response = $this->actingAs($user)->getJson(
+            '/api/v1/finance?range=custom&start=2026-06-01&end=2026-06-30&tax_basis='.$tax
+        );
+
+        $response->assertOk();
+
+        $revenue = $response->json('data.revenue');
+
+        return [
+            'net_invoiced_sales' => $revenue['net_invoiced_sales']['value'],
+            'credit_notes' => $revenue['credit_notes']['value'],
+        ];
+    }
+
+    /** One posted customer document in the seeded company, in KWD at parity. */
+    private function invoice(
+        int $odooId,
+        string $name,
+        string $moveType,
+        string $untaxed,
+        string $tax,
+        string $total,
+        string $untaxedSigned,
+        string $totalSigned,
+    ): void {
+        Invoice::query()->create([
+            'odoo_connection_id' => $this->connectionId,
+            'odoo_id' => $odooId,
+            'company_id' => $this->company,
+            'name' => $name,
+            'partner_odoo_id' => 4100,
+            'commercial_partner_odoo_id' => 4100,
+            'partner_name' => 'Rumaithiya Pharmacy',
+            'move_type' => $moveType,
+            'state' => 'posted',
+            'payment_state' => 'not_paid',
+            'invoice_date' => '2026-06-05',
+            'invoice_date_due' => '2026-07-05',
+            'date' => '2026-06-05',
+            'amount_untaxed' => $untaxed,
+            'amount_tax' => $tax,
+            'amount_total' => $total,
+            'amount_residual' => $total,
+            'amount_untaxed_signed' => $untaxedSigned,
+            'amount_total_signed' => $totalSigned,
+            'amount_residual_signed' => $totalSigned,
+            'currency_code' => 'KWD',
+            'company_currency_code' => 'KWD',
+            'rate_to_company' => '1',
+            'synced_at' => now(),
+        ]);
+    }
+
     private function identity(int $odooId): string
     {
         return $this->connectionId.':'.$odooId;

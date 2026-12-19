@@ -169,7 +169,14 @@ test('the tax settings screen is reachable: a route, a nav entry, and a label in
      * reads the source instead.
      */
     const router = readFileSync(new URL('../router.js', import.meta.url), 'utf8');
-    assert.match(router, /path: '\/admin\/tax'[^}]*TaxPage\.vue'\)[^}]*permission: 'admin\.manage_settings'/);
+    /*
+     * `admin('admin.manage_settings')` rather than the bare key: every `/admin/*` route
+     * declares the section permission the API gates the whole prefix on as well as its own,
+     * and `admin()` is what writes the pair. This asks for more than the bare key did, not
+     * less — a route declaring only `admin.manage_settings` would now fail this line, and it
+     * would be declaring less than `GET /tax/settings` requires.
+     */
+    assert.match(router, /path: '\/admin\/tax'[^}]*TaxPage\.vue'\)[^}]*permission: admin\('admin\.manage_settings'\)/);
 
     const nav = readFileSync(new URL('../components/SideNav.vue', import.meta.url), 'utf8');
     const admin = nav.slice(nav.indexOf("key: 'admin'"), nav.indexOf("key: 'admin'") + 1400);

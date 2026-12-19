@@ -54,6 +54,12 @@ final class LeadTime implements JsonSerializable
         public readonly ?string $supplierName = null,
         public readonly int $ignoredOutOfOrder = 0,
         /**
+         * Orders left out because the quantity has not all arrived yet. Counted and published
+         * rather than dropped quietly: a figure measured over one order out of four must not read
+         * as the whole purchase history.
+         */
+        public readonly int $ignoredPartlyReceived = 0,
+        /**
          * The supplier's local `partners.id`, which is the identity a setting keys on: an Odoo
          * partner id is unique within one connection and not across them. Nullable because the
          * mirror's own column is.
@@ -73,6 +79,7 @@ final class LeadTime implements JsonSerializable
         ?string $supplierName,
         int $ignoredOutOfOrder = 0,
         ?int $supplierId = null,
+        int $ignoredPartlyReceived = 0,
     ): self {
         sort($days);
         $count = count($days);
@@ -92,6 +99,7 @@ final class LeadTime implements JsonSerializable
             supplierOdooId: $supplierOdooId,
             supplierName: $supplierName,
             ignoredOutOfOrder: $ignoredOutOfOrder,
+            ignoredPartlyReceived: $ignoredPartlyReceived,
             supplierId: $supplierId,
         );
     }
@@ -113,11 +121,16 @@ final class LeadTime implements JsonSerializable
         );
     }
 
-    public static function unknown(string $reason, string $reasonAr, int $ignoredOutOfOrder = 0): self
-    {
+    public static function unknown(
+        string $reason,
+        string $reasonAr,
+        int $ignoredOutOfOrder = 0,
+        int $ignoredPartlyReceived = 0,
+    ): self {
         return new self(
             measured: false,
             ignoredOutOfOrder: $ignoredOutOfOrder,
+            ignoredPartlyReceived: $ignoredPartlyReceived,
             reason: $reason,
             reasonAr: $reasonAr,
         );
@@ -138,6 +151,7 @@ final class LeadTime implements JsonSerializable
                 'reason_ar' => $this->reasonAr,
                 'observations' => 0,
                 'ignored_out_of_order' => $this->ignoredOutOfOrder,
+                'ignored_partly_received' => $this->ignoredPartlyReceived,
             ];
         }
 
@@ -154,6 +168,7 @@ final class LeadTime implements JsonSerializable
             'longest_days' => $this->longest,
             'observations' => $this->observations,
             'ignored_out_of_order' => $this->ignoredOutOfOrder,
+            'ignored_partly_received' => $this->ignoredPartlyReceived,
             'source' => $this->source,
             'supplier_id' => $this->supplierId,
             'supplier_odoo_id' => $this->supplierOdooId,
@@ -202,6 +217,15 @@ final class LeadTime implements JsonSerializable
                 .$this->shortest.', so the average is a poor single answer.';
             $ar .= ' واستغرق أطولها '.$this->longest.' يوماً وأقصرها '.$this->shortest
                 .'، فالمتوسط جواب مفرد ضعيف.';
+        }
+
+        if ($this->ignoredPartlyReceived > 0) {
+            $en .= ' '.$this->ignoredPartlyReceived.' '
+                .($this->ignoredPartlyReceived === 1 ? 'order was' : 'orders were')
+                .' left out because the goods have not yet arrived in full, so that wait has not '
+                .'finished and counting it would measure the calendar rather than the supplier.';
+            $ar .= ' واستُبعد '.$this->ignoredPartlyReceived.' طلب لأن بضاعته لم تصل بالكامل '
+                .'بعد، فذلك الانتظار لم ينتهِ وعدُّه يقيس التقويم لا المورِّد.';
         }
 
         if ($this->ignoredOutOfOrder > 0) {

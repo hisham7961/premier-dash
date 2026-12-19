@@ -11,6 +11,7 @@ use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Intelligence\AnalyticsQuery;
 use App\Domain\Intelligence\QueryEngine;
 use App\Domain\Intelligence\ResultRow;
+use App\Domain\Reporting\Definition\StatusLabels;
 use App\Models\AccountingEntry;
 use App\Models\AccountingEntryLine;
 use App\Models\OdooConnection;
@@ -313,6 +314,56 @@ final class CollectionsDefinitionTest extends TestCase
         // cross-account merge: the merged row carried the same id as the correct one.
         self::assertSame($this->connectionId.':900', (string) $rows[0]->keys['customer']);
         self::assertSame('Al Rayan Trading — Salmiya branch', $rows[0]->labels['customer']);
+    }
+
+    /**
+     * Every state that counts as settled is a state this platform can render.
+     *
+     * `SETTLED_STATES` carried `reconciled`, from a pre-14 `account.payment` series, and
+     * `StatusLabels::PAYMENT_STATUS` — the whole of this platform's payment vocabulary — has
+     * never contained it. A payment arriving in that state would have been counted as money
+     * that moved and then rendered with no label at all.
+     *
+     * No figure was ever wrong, because a value Odoo never sends matches no row in a
+     * `whereIn`. The cost was a reader who could not tell which Odoo series contributes which
+     * value, and the invitation to write `reconciled`-specific logic for a state that never
+     * arrives. This is the part of that which is decidable from the tree: the two lists agree.
+     */
+    #[Test]
+    public function every_settled_state_has_a_label_in_this_platforms_vocabulary(): void
+    {
+        $vocabulary = StatusLabels::sets()[StatusLabels::PAYMENT_STATUS];
+
+        // Not vacuous: the set has to be a set of payment states, or every value would "pass".
+        self::assertArrayHasKey('posted', $vocabulary);
+        self::assertArrayHasKey('draft', $vocabulary);
+
+        $unlabelled = array_values(array_diff(Payment::SETTLED_STATES, array_keys($vocabulary)));
+
+        self::assertSame(
+            [],
+            $unlabelled,
+            'Payment::SETTLED_STATES counts these as settled and StatusLabels::PAYMENT_STATUS '
+            .'cannot render them: '.implode(', ', $unlabelled),
+        );
+    }
+
+    /**
+     * The large-payment detector asks the same question as every KPI built on `scopeSettled`.
+     *
+     * It used to hold its own copy of the list — the same three values, which was this list
+     * minus `reconciled` — so the detector and the figures would have disagreed the moment
+     * either moved. The duplicate is gone; this is what keeps it gone.
+     */
+    #[Test]
+    public function the_large_payment_detector_reads_the_shared_definition(): void
+    {
+        $source = (string) file_get_contents(
+            base_path('app/Domain/Notifications/Detectors/LargePaymentDetector.php'),
+        );
+
+        self::assertStringContainsString('Payment::SETTLED_STATES', $source);
+        self::assertStringNotContainsString("'paid', 'in_process', 'posted'", $source);
     }
 
     // ─── Fixtures ─────────────────────────────────────────────────────────────────────────

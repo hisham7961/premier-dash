@@ -95,10 +95,30 @@ final class Metric implements JsonSerializable
         };
     }
 
-    /** @param array<string, mixed> $meta */
+    /**
+     * The same figure carrying more meta, and nothing else changed.
+     *
+     * Named arguments past the meta, which is not a style preference. Positionally,
+     * `$this->basis` landed in `detailAr` and `$this->basisAr` in `basis`, and `basisAr` was
+     * dropped: an unavailable figure lost its Arabic reason and fell back to the English
+     * sentence, and an estimated figure's English basis was replaced by its Arabic one. It is
+     * reached in production through `MetricRegistry::costState()` and its valuation and
+     * subscription siblings, and through `UnitBasis` and `InventoryMetrics`.
+     *
+     * @param  array<string, mixed>  $meta
+     */
     public function withMeta(array $meta): self
     {
-        return new self($this->state, $this->value, $this->reason, $this->detail, [...$this->meta, ...$meta], $this->basis, $this->basisAr);
+        return new self(
+            $this->state,
+            $this->value,
+            $this->reason,
+            $this->detail,
+            [...$this->meta, ...$meta],
+            detailAr: $this->detailAr,
+            basis: $this->basis,
+            basisAr: $this->basisAr,
+        );
     }
 
     /** @return array<string, mixed> */

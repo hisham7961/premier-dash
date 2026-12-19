@@ -104,7 +104,9 @@ final class SubscriptionTool implements AiTool
                     'type' => 'integer',
                     'minimum' => 1,
                     'maximum' => RenewalSchedule::MAX_DAYS,
-                    'description' => 'For the renewals view: how many days ahead to look. Defaults to 30.',
+                    'description' => 'For the renewals view: how many days ahead to look. Defaults to 30. '
+                        .'Contracts whose billing date has already passed are returned apart from '
+                        .'the window, under overdue_renewals, and are not counted in it.',
                 ],
                 'months' => [
                     'type' => 'integer',
@@ -207,7 +209,13 @@ final class SubscriptionTool implements AiTool
             self::MAX_ROWS,
         );
 
-        [$entities, $sources] = $this->identities($window['renewals'] ?? []);
+        // Both lists, because `dueWithin()` now partitions what bills inside the window from the
+        // backlog behind it, and the assistant is entitled to the customers in either: a
+        // contract whose billing date has already passed is the one a reader most wants named.
+        [$entities, $sources] = $this->identities([
+            ...($window['renewals'] ?? []),
+            ...($window['overdue_renewals'] ?? []),
+        ]);
 
         return new ToolResult(
             data: [
@@ -218,7 +226,13 @@ final class SubscriptionTool implements AiTool
                 'count' => $window['count'],
                 'customers' => $window['customers'],
                 'overdue' => EngineReading::plain($window['overdue']),
+                'overdue_total' => $window['overdue_total'],
+                'overdue_customers' => $window['overdue_customers'],
                 'renewals' => EngineReading::plain($window['renewals']),
+                // Counted apart from the window rather than inside it: a date that has already
+                // passed is not a renewal coming up, and summing the two would answer a
+                // question about the next N days with a figure from before them.
+                'overdue_renewals' => EngineReading::plain($window['overdue_renewals']),
                 'rows_capped_at' => self::MAX_ROWS,
                 'unconvertible' => EngineReading::plain($window['unconvertible']),
             ],

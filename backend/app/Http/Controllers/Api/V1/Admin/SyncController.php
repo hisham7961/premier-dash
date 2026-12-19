@@ -21,10 +21,13 @@ use App\Models\SyncError;
 use App\Models\SyncJob;
 use App\Models\SyncRun;
 use Carbon\CarbonImmutable;
+use Illuminate\Contracts\Events\Dispatcher as EventDispatcher;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Queue\Events\UniqueJobSkipped;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\Rule;
 
@@ -313,7 +316,7 @@ final class SyncController extends Controller
             'status' => 'queued',
         ]);
 
-        RunOdooSyncCycle::dispatch(
+        $cycle = new RunOdooSyncCycle(
             connectionId: $connection->id,
             stepKeys: $steps,
             mode: $mode,
@@ -321,6 +324,10 @@ final class SyncController extends Controller
             failedOnly: $failedOnly,
             syncRunId: $run->id,
         );
+
+        if (! $this->dispatched($cycle)) {
+            return $this->lockHeld($connection, $run, $failedOnly ? 'retry' : $mode, $cycle->uniqueId());
+        }
 
         if ($failedOnly) {
             $this->audit->log('admin.sync_retry_failed', $connection, context: ['steps' => $steps, 'run' => $run->id]);
@@ -365,7 +372,13 @@ final class SyncController extends Controller
         ]);
 
         CapabilityDiscovery::invalidate($connection);
-        RefreshOdooCapabilities::dispatch($connection->id, $run->id);
+
+        $job = new RefreshOdooCapabilities($connection->id, $run->id);
+
+        if (! $this->dispatched($job)) {
+            return $this->lockHeld($connection, $run, 'discovery', $job->uniqueId());
+        }
+
         $this->audit->log('admin.sync_discovery_refreshed', $connection, context: ['run' => $run->id]);
 
         return response()->json([
@@ -401,7 +414,12 @@ final class SyncController extends Controller
             'status' => 'queued',
         ]);
 
-        VerifySyncCompleteness::dispatch($connection->id, $data['steps'] ?? null, $run->id);
+        $job = new VerifySyncCompleteness($connection->id, $data['steps'] ?? null, $run->id);
+
+        if (! $this->dispatched($job)) {
+            return $this->lockHeld($connection, $run, 'verify', $job->uniqueId());
+        }
+
         $this->audit->log('admin.sync_verification_requested', $connection, context: ['run' => $run->id]);
 
         return response()->json([
@@ -487,6 +505,71 @@ final class SyncController extends Controller
         ], 409);
     }
 
+    /**
+     * Dispatch a unique sync job, and report whether the queue actually took it.
+     *
+     * `PendingDispatch::shouldDispatch()` (vendor/.../Foundation/Bus/PendingDispatch.php:202-224)
+     * drops a `ShouldBeUnique` job whose lock is already held: nothing is thrown and nothing is
+     * returned, so `Job::dispatch(...)` as a bare statement cannot tell a queued job from a
+     * discarded one. The framework does announce it, on `UniqueJobSkipped`, which is what this
+     * listens for — the same event `RunOdooSyncCycle::watchForDroppedChainLinks()` watches on the
+     * worker side, for the same drop one link further on.
+     *
+     * The listener is matched on the job object itself, so a listener left behind by an earlier
+     * dispatch in the same request cannot answer for this one.
+     */
+    private function dispatched(object $job): bool
+    {
+        $dropped = false;
+
+        app(EventDispatcher::class)->listen(
+            UniqueJobSkipped::class,
+            static function (UniqueJobSkipped $event) use ($job, &$dropped): void {
+                if ($event->job === $job) {
+                    $dropped = true;
+                }
+            },
+        );
+
+        dispatch($job);
+
+        return ! $dropped;
+    }
+
+    /**
+     * 409 for a trigger whose job was dropped, and no record that it ran.
+     *
+     * Answering 202 `queued: true` here was the defect: the owner was told their run was queued,
+     * the audit entry said so, nothing was running, and the `SyncRun` row — which is what
+     * {@see busy()} reads — then refused every later sync, discovery and verification on the
+     * connection until the 45-minute stale sweep closed a run that never started. So the row goes
+     * with the dispatch that did not happen, the audit entry is not written at all, and the
+     * answer names the lock. The lock itself expires on its own: every one of these jobs declares
+     * `uniqueFor()` (see `tests/Architecture/UniqueJobExpiryTest.php`).
+     */
+    private function lockHeld(OdooConnection $connection, SyncRun $run, string $mode, string $uniqueId): JsonResponse
+    {
+        $run->delete();
+
+        Log::channel('odoo')->warning('sync.trigger_not_queued', [
+            'odoo_connection_id' => $connection->id,
+            'mode' => $mode,
+            'unique_id' => $uniqueId,
+            'reason' => 'The unique lock for this job was already held, so the dispatch was '
+                .'dropped. No run was recorded and nothing was queued.',
+        ]);
+
+        return response()->json([
+            'error' => 'sync_lock_held',
+            'message' => 'A previous run of this job still holds its lock on this connection, so '
+                .'nothing was queued. The lock expires on its own; try again shortly.',
+            'meta' => [
+                'mode' => $mode,
+                'unique_id' => $uniqueId,
+            ],
+        ], 409);
+    }
+
     public function errors(Request $request): JsonResponse
     {
         $connection = $this->connection($request);
@@ -497,7 +580,15 @@ final class SyncController extends Controller
             ->when($request->filled('severity'), fn ($q) => $q->where('severity', $request->string('severity')->value()))
             ->when($request->filled('model'), fn ($q) => $q->where('model', $request->string('model')->value()))
             ->orderByDesc('occurred_at')
-            ->paginate(perPage: min($request->integer('per_page', 50), 200));
+            /*
+             * Clamped at both ends. `min(..., 200)` bounded only the top, and
+             * `Illuminate\Database\Query\Builder::limit()` applies its argument only `if ($value
+             * >= 0)` — so `per_page=-1` removed the LIMIT clause altogether and returned every
+             * unresolved error for the connection in one response, with `meta.per_page: -1` and a
+             * `last_page` of one row each for the client to render. `sync_errors` is pruned by
+             * nothing time-based, so that table grows without bound.
+             */
+            ->paginate(perPage: max(1, min($request->integer('per_page', 50), 200)));
 
         return response()->json([
             'data' => collect($errors->items())->map(fn (SyncError $error): array => [

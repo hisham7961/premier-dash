@@ -183,6 +183,18 @@ final class SalesOrderMapper extends BaseMapper
             'subscription_start_date' => OdooValue::date($record['start_date'] ?? null),
             'subscription_end_date' => OdooValue::date($record['end_date'] ?? null),
             'first_contract_date' => OdooValue::date($record['first_contract_date'] ?? null),
+            /*
+             * The order this one renews, by Odoo's id — `subscription_id`, "Parent Contract".
+             *
+             * Odoo's own id and not a resolved foreign key: a successor can be mirrored in the
+             * same page as its predecessor or before it, and a constrained column would refuse
+             * the row. `SubscriptionMovement::bridge()` resolves it against `(connection,
+             * odoo_id)`, which is the pair that identifies an order anyway.
+             *
+             * Absent on a database without the Subscriptions app, in which case the key is not
+             * in `$record` at all and this stays null — "not known", which is not "no parent".
+             */
+            'subscription_parent_odoo_id' => OdooValue::id($record['subscription_id'] ?? null),
         ];
     }
 

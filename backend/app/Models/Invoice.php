@@ -27,6 +27,23 @@ class Invoice extends Model
 
     public const SUPPLIER_TYPES = ['in_invoice', 'in_refund', 'in_receipt'];
 
+    /**
+     * The documents this platform calls *invoiced sales*.
+     *
+     * Not the same question as CUSTOMER_TYPES, which answers "is this a customer document at
+     * all" — a receipt is one, and belongs in the tax reports, the reconciliation and the
+     * Reports Centre's `invoiced_total` for exactly that reason. Whether a sales receipt is
+     * *revenue* depends on how a company configures them, so the figures published under the
+     * words "invoiced sales" leave them out and say so.
+     *
+     * The constant exists because the decision was previously made twice and differently:
+     * FinanceMetrics::netInvoicedSales() hard-coded two types while CustomerDirectory used all
+     * three, so on an estate that issues receipts the sum of the customer-profile invoiced
+     * figures exceeded the dashboard's net invoiced sales by the receipts, with nothing on
+     * either screen saying why. Two questions under one word.
+     */
+    public const INVOICED_SALES_TYPES = ['out_invoice', 'out_refund'];
+
     protected $guarded = ['id'];
 
     protected function casts(): array
@@ -82,6 +99,12 @@ class Invoice extends Model
     public function scopeSupplierDocuments(Builder $query): Builder
     {
         return $query->whereIn('move_type', self::SUPPLIER_TYPES);
+    }
+
+    /** Customer documents this platform counts as invoiced sales. See INVOICED_SALES_TYPES. */
+    public function scopeInvoicedSales(Builder $query): Builder
+    {
+        return $query->whereIn('move_type', self::INVOICED_SALES_TYPES);
     }
 
     public function scopeOverdue(Builder $query, ?\DateTimeInterface $asOf = null): Builder

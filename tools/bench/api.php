@@ -42,6 +42,25 @@ declare(strict_types=1);
  * rebuild rather than a first request that happened to find a partly warm cache.
  *
  * `--filter` takes a comma-separated list of substrings; a case matching any of them is kept.
+ * `--reverse` runs the kept cases back to front.
+ *
+ * EVERY CASE STATES ITS SCOPE
+ * ---------------------------
+ * `ResolveCompanyContext` treats a read that names companies as a choice and stores it, so until
+ * this was fixed the harness measured its own residue: the four `scope:` cases below each
+ * rewrote `user_preferences` mid-run, and the silent cases that followed were answered for
+ * whatever the last of them had left behind — a different scope depending on the order the cases
+ * ran in, and a different one again on the next pass. The published table was headed as four
+ * companies over two connections while most of its rows were measured at something narrower.
+ * A benchmark that depends on ambient state is not a measurement.
+ *
+ * So every case that does not name a scope of its own is given `companies=all`, which is the
+ * scope the table is published at and which `remember()` deliberately never stores — `all` is a
+ * report shape rather than a place to be. The four cases that do name a narrower scope keep it,
+ * and the stored selection is cleared before the run and again after each of them, so no case
+ * can be answered for the one before it. Every row then carries the scope it was measured at,
+ * asked and resolved, into the results JSON: a published figure that does not say what it was
+ * measured over cannot be compared with the next pass.
  *
  * A NOTE ON `p95`
  * --------------
@@ -78,6 +97,13 @@ $options = [
     'json' => '',
     'cold' => false,
     'queries' => false,
+    /*
+     * Run the case list back to front. For `tools/bench/scope-selfcheck.sh`, which measures the
+     * same cases in both orders and compares the scope each was answered at: `--filter` keeps the
+     * declared order whatever order its own list is written in, so without this there is no way
+     * to ask the harness the question the self-check exists to ask.
+     */
+    'reverse' => false,
 ];
 
 foreach (array_slice($argv, 1) as $argument) {
@@ -490,6 +516,36 @@ $cases['scope: every company'] = ['GET', '/api/v1/dashboard?'.$range('year').'&c
 $cases['scope: every company (query)'] = ['GET', '/api/v1/analytics/query?'.$range('year').'&companies=all&metrics[]=revenue&dimensions[]=customer&sort=revenue&direction=desc&limit=50&totals=1', 1000, ['rows' => 50]];
 $cases['scope: every company (ledger)'] = ['GET', '/api/v1/ledger/entry-lines?'.$range('year').'&companies=all&per_page=50', 1500, ['rows' => 50]];
 
+/*
+ * Every case states its scope.
+ *
+ * A case that names no `companies` is answered for the reader's *stored* selection, which the
+ * `scope:` cases above rewrite as they run — so the silent cases measured whatever the previous
+ * case, or the previous pass, happened to leave in `user_preferences`. `companies=all` is the
+ * scope this table is published at, and it is the one scope `ScopeSelection::remember()` never
+ * stores, so a case asking for it neither inherits a selection nor leaves one.
+ *
+ * The four cases that deliberately measure a narrower scope say so in their own URL and are left
+ * exactly as they are; `$scopeAsked` records what each case asked for so the results JSON can
+ * carry it.
+ *
+ * @var array<string, string> $scopeAsked  case label → the scope it asked for
+ */
+$scopeAsked = [];
+
+foreach ($cases as $label => $case) {
+    $url = $case[1];
+
+    if (preg_match('/[?&]companies=([^&]*)/', $url, $named) === 1) {
+        $scopeAsked[$label] = urldecode($named[1]);
+
+        continue;
+    }
+
+    $cases[$label][1] = $url.(str_contains($url, '?') ? '&' : '?').'companies=all';
+    $scopeAsked[$label] = 'all';
+}
+
 if ($options['filter'] !== '') {
     // Comma-separated, so one pass can measure a named handful of cases rather than a prefix.
     $wanted = array_filter(array_map('trim', explode(',', (string) $options['filter'])), 'strlen');
@@ -512,6 +568,10 @@ if ($options['filter'] !== '') {
         fwrite(STDERR, "No case matches --filter={$options['filter']}.\n");
         exit(1);
     }
+}
+
+if ($options['reverse']) {
+    $cases = array_reverse($cases, preserve_keys: true);
 }
 
 // ── Running ──────────────────────────────────────────────────────────────────────────────────
@@ -556,6 +616,34 @@ $rowCount = static function (array $payload): int {
     return 0;
 };
 
+/**
+ * Forget whatever company selection the benchmark user has stored.
+ *
+ * `ResolveCompanyContext` stores a selection whenever a request names companies, so the `scope:`
+ * cases leave one behind. Clearing it between cases is what makes the order of the case list
+ * irrelevant, which is the difference between a measurement and a reading of the last pass.
+ */
+$forgetStoredScope = static function () use ($options): void {
+    DB::table('user_preferences')
+        ->where('user_id', (int) $options['user'])
+        ->where('key', App\Domain\Access\ScopeSelection::PREFERENCE_KEY)
+        ->delete();
+};
+
+/** The scope the server says it answered at, when the payload says — `meta.company_scope`. */
+$resolvedScope = static function (array $payload): ?array {
+    $scope = $payload['meta']['company_scope'] ?? null;
+
+    if (! is_array($scope)) {
+        return null;
+    }
+
+    $ids = array_values(array_map(intval(...), array_filter($scope, 'is_numeric')));
+    sort($ids);
+
+    return $ids;
+};
+
 $send = static function (string $method, string $url) use ($app, $kernel, $token): array {
     // What a worker does between requests. Without it the next request inherits this one's
     // resolved company context and reads faster than it ever would behind a web server.
@@ -595,17 +683,34 @@ echo str_repeat('─', 100), "\n";
 $results = [];
 $over = [];
 $empty = [];
+$failed = [];
+
+// Nothing from a previous pass. Without this the first silent case of this run is answered at
+// whichever scope the last case of the last run stored, and the first figure in the table is
+// measured over a scope nobody chose.
+$forgetStoredScope();
 
 foreach ($cases as $label => [$method, $url, $target, $expect]) {
     if ($cold) {
         Cache::flush();
     }
 
+    // Each case begins from no stored selection, so a case that names a narrow scope cannot
+    // answer the next one, whatever order the list is in.
+    $forgetStoredScope();
+
     $warm = $send($method, $url);
 
+    /*
+     * A non-200 is a failure of the run, not a case that is merely empty. A 404 in particular
+     * used to be reported in the same breath as "withheld" — and a benchmark that measures a
+     * 404 in four milliseconds is measuring nothing while looking like a pass. The two profile
+     * cases spent a cycle in that state because the harness was passing a local primary key
+     * where the route takes an identity.
+     */
     if ($warm['status'] !== 200) {
-        printf("%-30s %s\n", $label, 'HTTP '.$warm['status'].' — '.mb_substr(preg_replace('/\s+/', ' ', $warm['body']) ?? '', 0, 56));
-        $empty[$label] = 'HTTP '.$warm['status'];
+        printf("%-30s %s\n", $label, 'FAILED HTTP '.$warm['status'].' — '.mb_substr(preg_replace('/\s+/', ' ', $warm['body']) ?? '', 0, 48));
+        $failed[$label] = 'HTTP '.$warm['status'];
 
         continue;
     }
@@ -613,6 +718,7 @@ foreach ($cases as $label => [$method, $url, $target, $expect]) {
     $payload = json_decode($warm['body'], true) ?: [];
     $figures = $availableFigures($payload);
     $rows = $rowCount($payload);
+    $scope = $resolvedScope($payload);
 
     // The guard. A case that cannot show the product doing real work is not reported as a time.
     if (array_key_exists('ok', $expect) && $figures < $expect['ok']) {
@@ -643,8 +749,8 @@ foreach ($cases as $label => [$method, $url, $target, $expect]) {
         DB::disableQueryLog();
 
         if ($result['status'] !== 200) {
-            printf("%-30s %s\n", $label, 'HTTP '.$result['status'].' on run '.($i + 1));
-            $empty[$label] = 'HTTP '.$result['status'];
+            printf("%-30s %s\n", $label, 'FAILED HTTP '.$result['status'].' on run '.($i + 1));
+            $failed[$label] = 'HTTP '.$result['status'].' on run '.($i + 1);
 
             continue 2;
         }
@@ -666,6 +772,15 @@ foreach ($cases as $label => [$method, $url, $target, $expect]) {
         'rows' => $rows,
         'figures' => $figures,
         'met' => $p95 <= $target,
+        /*
+         * What this figure was measured over. `scope_asked` is what the case's own URL named —
+         * `all`, or the company ids — and `scope_resolved` is what the server said it answered
+         * at, where the payload publishes `meta.company_scope`; null where it does not. Two
+         * passes of the same case list in opposite orders must agree on both, and before this
+         * was recorded there was no way to tell that they did not.
+         */
+        'scope_asked' => $scopeAsked[$label] ?? null,
+        'scope_resolved' => $scope,
     ];
 
     if ($p95 > $target) {
@@ -686,7 +801,13 @@ foreach ($cases as $label => [$method, $url, $target, $expect]) {
 }
 
 echo str_repeat('─', 100), "\n";
-printf("%d measured, %d over target, %d withheld or empty\n", count($results), count($over), count($empty));
+printf(
+    "%d measured, %d over target, %d withheld or empty, %d failed\n",
+    count($results),
+    count($over),
+    count($empty),
+    count($failed),
+);
 
 foreach ($over as $label) {
     printf("  OVER  %s — p95 %.1f ms against %d ms\n", $label, $results[$label]['p95'], $results[$label]['target']);
@@ -694,6 +815,10 @@ foreach ($over as $label) {
 
 foreach ($empty as $label => $why) {
     printf("  EMPTY %s — %s\n", $label, $why);
+}
+
+foreach ($failed as $label => $why) {
+    printf("  FAIL  %s — %s\n", $label, $why);
 }
 
 if ($options['json'] !== '') {
@@ -707,9 +832,20 @@ if ($options['json'] !== '') {
         'period' => $period,
         'results' => $results,
         'empty' => $empty,
+        'failed' => $failed,
     ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES)."\n");
 
     printf("\nWritten to %s\n", $options['json']);
 }
 
-exit($empty === [] ? 0 : 2);
+/*
+ * 0 nothing to report · 2 a case was withheld as empty · 1 a case failed outright.
+ *
+ * A failure outranks an empty case: a 404 or a 500 means the harness measured nothing at all,
+ * and §9's recipe should stop rather than publish a table with a hole in it.
+ */
+exit(match (true) {
+    $failed !== [] => 1,
+    $empty !== [] => 2,
+    default => 0,
+});

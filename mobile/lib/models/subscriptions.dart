@@ -282,7 +282,10 @@ class RenewalWindow {
     this.count = 0,
     this.customers = 0,
     this.overdue = 0,
+    this.overdueTotal,
+    this.overdueCustomers = 0,
     this.renewals = const [],
+    this.overdueRenewals = const [],
     this.unconvertible = const [],
     this.note,
     this.noteAr,
@@ -296,9 +299,20 @@ class RenewalWindow {
   final int count;
   final int customers;
 
-  /// How many of them are already past their billing date.
+  /// How many contracts carry a billing date Odoo has left in the past.
+  ///
+  /// Counted and totalled apart from the window, not inside it. A date that has already passed is
+  /// not something that bills in the next thirty days, and counting the two together made an
+  /// account with a few stale dates read as a much larger month of renewals than it had.
   final int overdue;
+  final String? overdueTotal;
+  final int overdueCustomers;
+
+  /// What bills on or after [from], soonest first.
   final List<UpcomingRenewal> renewals;
+
+  /// The backlog, as its own list, so no row leaves the screen.
+  final List<UpcomingRenewal> overdueRenewals;
   final List<UnconvertibleCurrency> unconvertible;
 
   /// What a billing date is, in Odoo's terms. It travels with the window because a renewal
@@ -317,8 +331,13 @@ class RenewalWindow {
         total: map['total']?.toString(),
         count: (map['count'] as num?)?.toInt() ?? 0,
         customers: (map['customers'] as num?)?.toInt() ?? 0,
-        overdue: (map['overdue'] as num?)?.toInt() ?? 0,
+        overdue: (map['overdue_count'] as num?)?.toInt() ?? (map['overdue'] as num?)?.toInt() ?? 0,
+        overdueTotal: map['overdue_total']?.toString(),
+        overdueCustomers: (map['overdue_customers'] as num?)?.toInt() ?? 0,
         renewals: listOf(map['renewals']).map((raw) => UpcomingRenewal.from(mapOf(raw))).toList(),
+        overdueRenewals: listOf(map['overdue_renewals'])
+            .map((raw) => UpcomingRenewal.from(mapOf(raw)))
+            .toList(),
         unconvertible: listOf(map['unconvertible'])
             .map((raw) => UnconvertibleCurrency.from(mapOf(raw)))
             .toList(),

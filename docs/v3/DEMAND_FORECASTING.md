@@ -161,8 +161,20 @@ Measured on that eighteen-bucket series at a horizon of one, scoring window tota
 `moving_average` the best published at 7.5000.
 
 The widening applies to scoring only. `window()` returns the horizon unchanged on a dense
-series, the points returned to the caller are always exactly the horizon asked for, and the band
-reads the per-step spread as before.
+series, and the points returned to the caller are always exactly the horizon asked for.
+
+**No band is drawn on a sparse series**, and that follows from the widening rather than sitting
+beside it. The comparison is the error in the total over the window, so the published MAE, MAPE and
+RMSE are errors in that total; the per-bucket residual is the question `window()` records that none
+of these methods claims to answer. Filling the per-step spread from those residuals anyway put the
+two halves of the Outlook card in different units: on 100, 0, 100, 0 … at a horizon of 2 the window
+totals match exactly, so RMSE is an honest 0.0000, while the ±50 single-bucket residuals drew a
+ribbon 98 wide — from −48 to 148 around a projected 50. A zero error reads as a method that is
+never wrong and a band four times the forecast reads as one that knows nothing, and the reader had
+no way to choose. So the spread comes back empty, `interval_shown` is false, and `interval_basis`
+carries the reason in the place the band's own sentence goes: this method projects a rate, not a
+schedule — it says how much, not when. Both clients render it, and both render `accuracy.basis`
+beside the error figures.
 
 ### What the answer carries
 

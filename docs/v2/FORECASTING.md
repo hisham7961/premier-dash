@@ -337,11 +337,18 @@ Three refinements, each with a test:
   `AnomalyDetector::MATERIALITY` sets the smallest reportable gap at a hundredth of the median,
   so a flicker is arithmetic and a tripling is still an event.
 
+  So the score is no longer published in that branch. Every finding carries `spread_basis`
+  naming the spread it was divided by, and where that is the mean absolute deviation `score` is
+  null and `gap_share_percent` — the gap as a share of the baseline — stands in its place. The
+  insight card names the spread actually used in its method sentence, which previously said the
+  median absolute deviation in both branches.
+
 Fewer than eight buckets: nothing is reported. A series with no spread at all: nothing is
 reported.
 
 What an anomaly says: the bucket, the direction, the measured figure, the expected figure, the
-gap and the score. What it does not say: why. There is no cause field in `Anomaly`, and that
+gap, the spread it was measured against, the gap as a share of the baseline, and — where the
+spread can tell one size of gap from another — the score. What it does not say: why. There is no cause field in `Anomaly`, and that
 is a design decision rather than an omission — the detector measures a gap, and a field naming
 a reason would be the application guessing at the business. Both clients print the note *"The
 gap is the finding; its cause is not."*

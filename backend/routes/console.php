@@ -2,7 +2,9 @@
 
 declare(strict_types=1);
 
+use App\Domain\Support\Redactor;
 use App\Jobs\RunOdooSyncCycle;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schedule;
 
 /*
@@ -27,8 +29,27 @@ $fanOut = static function (string $mode, bool $onlyDue): void {
     // Resolved per tick (not at boot) so installing a connection does not need a restart.
     try {
         RunOdooSyncCycle::dispatchForEveryActiveConnection($mode, $onlyDue);
-    } catch (Throwable) {
-        // Database not migrated yet — scheduling must not break artisan.
+    } catch (Throwable $e) {
+        /*
+         * Swallowed so scheduling cannot break artisan on a database that is not migrated yet —
+         * and now recorded, which it was not.
+         *
+         * Everything inside the fan-out already logs: `dispatchForEveryActiveConnection()` wraps
+         * each per-connection dispatch in its own try/catch and writes `sync.cycle_not_queued` on
+         * the `odoo` channel. What reached here and left no trace at all is the one step outside
+         * that loop — `OdooConnection::activeConnections()`, a plain select — so the failure this
+         * line can see is a database that is unreachable or not yet migrated. In that state very
+         * little else works either, but "very little else works" is a thing an operator finds out
+         * from a log, and this line wrote nothing every minute instead.
+         *
+         * Redacted like every other message on this channel: a `QueryException` carries the SQL
+         * and its bindings.
+         */
+        Log::channel('odoo')->error('sync.fan_out_failed', [
+            'mode' => $mode,
+            'only_due' => $onlyDue,
+            'error' => Redactor::string($e->getMessage()),
+        ]);
     }
 };
 
@@ -152,6 +173,18 @@ Schedule::command('horizon:snapshot')
     ->name('horizon-snapshot')
     ->onOneServer()
     ->description('Record queue throughput and runtime for Horizon\'s Metrics page');
+
+/*
+ * Proof that the per-minute loop is still turning, which is what the scheduler container's
+ * healthcheck reads. Without it, a scheduler whose loop has stopped while its dependencies are
+ * up still answers healthy — the dependencies are exactly what `premier:health` can see and the
+ * loop is exactly what it cannot. Deliberately NOT `onOneServer`: each host has to be able to
+ * prove its own loop, and a lock would let one healthy scheduler vouch for a stopped one.
+ */
+Schedule::command('premier:heartbeat')
+    ->everyMinute()
+    ->name('scheduler-heartbeat')
+    ->description('Write the timestamp the scheduler healthcheck reads');
 
 Schedule::command('auth:clear-resets')->daily()->onOneServer();
 Schedule::command('sanctum:prune-expired --hours=24')->daily()->onOneServer();

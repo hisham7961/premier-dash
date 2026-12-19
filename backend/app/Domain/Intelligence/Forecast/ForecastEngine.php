@@ -380,7 +380,32 @@ final class ForecastEngine
             $excludedBecause,
             $this->decomposition($best, $history),
             $floored,
+            // Why there is no band, where the reason is this one rather than an exact backtest:
+            // the error published beside the chart is an error in a total over several buckets,
+            // and a band drawn per bucket would be a different measurement wearing the same
+            // ribbon. Said here rather than left to a generic "no band" line on each client.
+            $bestAccuracy->spanBuckets > 1 ? $this->rateNotSchedule($bestAccuracy->spanBuckets) : null,
         );
+    }
+
+    /**
+     * Why a sparse projection carries no band, in the reader's own words.
+     *
+     * @return array{en: string, ar: string}
+     */
+    private function rateNotSchedule(int $span): array
+    {
+        return [
+            'en' => 'No band is drawn. On a series this sparse the methods were compared on how much '
+                .'arrives over '.$span.' buckets rather than on which bucket it arrives in, so the '
+                .'error figures beside this chart are errors in that total. A band drawn around a '
+                .'single bucket would be a spread of a different quantity, and this method projects '
+                .'a rate rather than a schedule: it says how much, not when.',
+            'ar' => 'لا يُرسم نطاق. فعلى سلسلة بهذا التناثر قُورنت الطرق على كم يصل خلال '.$span
+                .' فترة لا على أي فترة يصل فيها، فأرقام الخطأ بجانب هذا الرسم أخطاء في ذلك الإجمالي. '
+                .'والنطاق المرسوم حول فترة واحدة تشتّتٌ لكمية أخرى، وهذه الطريقة تُسقِط معدّلاً لا '
+                .'جدولاً: تقول كم لا متى.',
+        ];
     }
 
     /**
@@ -570,6 +595,13 @@ final class ForecastEngine
      * are different quantities and averaging them together loses exactly the information the
      * band is supposed to carry.
      *
+     * On an intermittent series the comparison moves to the total over a window — see
+     * `window()` — and no per-step spread comes back at all. The band and the published error
+     * have to be measurements of the same quantity or the reader is handed two answers and no way
+     * to choose between them, and the per-bucket residual on such a series is the question the
+     * method does not answer. So no band is drawn there, and `Projection` says why in the place
+     * the band's own sentence would have gone.
+     *
      * @return array{Accuracy, array<int, BigDecimal>} The pooled accuracy, and the RMSE at each step.
      */
     private function backtest(Series $history, string $method, ?int $season, int $horizon): array
@@ -611,11 +643,20 @@ final class ForecastEngine
             foreach ($actuals as $step => $actual) {
                 if (! $total) {
                     $pairs[] = ['actual' => $actual, 'predicted' => $predicted[$step]];
+                    // Only where the comparison is per bucket. On a sparse series the pairs are
+                    // window TOTALS, and filling this from the per-bucket residuals all the same
+                    // published an error in one quantity beside a band drawn from another: on the
+                    // 100, 0, 100, 0 fixture, an RMSE of 0.0000 — honest, the two-bucket totals
+                    // match exactly — beside a ribbon 98 wide, which is the spread of the ±50
+                    // single-bucket residuals. A reader cannot act on both, and nothing on the
+                    // screen said they were answers to different questions. The per-bucket
+                    // residual is the question `window()` records that none of these methods
+                    // claims to answer, so it is not measured rather than measured and mislabelled.
+                    $byStep[$step + 1][] = $predicted[$step]->minus($actual);
                 }
 
                 $actualTotal = $actualTotal->plus($actual);
                 $predictedTotal = $predictedTotal->plus($predicted[$step]);
-                $byStep[$step + 1][] = $predicted[$step]->minus($actual);
             }
 
             if ($total) {

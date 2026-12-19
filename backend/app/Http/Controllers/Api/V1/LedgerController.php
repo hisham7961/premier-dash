@@ -36,8 +36,24 @@ use Illuminate\Validation\Rule;
  * that is wrong by everything it omits.
  *
  * **Posted entries only, by default.** A draft journal entry is not an accounting fact, and the
- * dashboard's own expense figure excludes them. A list that included drafts would not reconcile
- * with the figure it was opened from, which is the one thing a drilldown has to do.
+ * dashboard's own expense figure excludes them. A list that included drafts could not add back to
+ * the §18 expense breakdown this list exists to open, which is the figure it is reached from.
+ *
+ * ## What these rows are, said plainly
+ *
+ * This is the drilldown the registry declares it is: `ledger-lines`, filtered by account and
+ * company, behind the expense breakdown — "a row reading 6100 Rent - 1,200 opens the four postings
+ * that make it up". Each row carries its own **posted balance in the company's own currency**, and
+ * `meta.measure` and `meta.measure_currency` now say so, because a reader who could not tell which
+ * measure the column was would reasonably read it as the figure on whatever screen they came from.
+ *
+ * It is deliberately *not* the working-capital drilldown. There is no residual as at a date and no
+ * maturity date here, so these rows are not what `receivablesAsOf()` or the ageing are built from —
+ * `balance - reconciled` and `coalesce(date_maturity, date)`. The receivables figure opens onto its
+ * records through the Reports Centre's `receivables_ageing` report, which carries `residual_as_of`,
+ * `due_date` and `days_overdue`, and `ReceivablesAgeingTest` proves those rows add back to the
+ * ageing total. Adding a residual here would be a decision to make this the working-capital
+ * drilldown as well, which is a product question rather than a defect.
  */
 final class LedgerController extends Controller
 {
@@ -145,6 +161,14 @@ final class LedgerController extends Controller
                 'segments_available' => $open,
                 'segments_note' => 'Only the ledger segments this account is permitted to read are included. Totals taken from this list are totals of those segments, not of the whole ledger.',
                 'segments_note_ar' => 'لا تتضمن القائمة إلا أقسام دفتر الأستاذ المسموح لهذا الحساب بقراءتها. وأي إجمالي يُحسب منها هو إجمالي تلك الأقسام لا دفتر الأستاذ كاملاً.',
+                // Which figure these rows are, and in which currency. Without it the meta said
+                // what the list omits and never what it holds, so a reader could take a posted
+                // company-currency balance for a residual, or for a figure in the reporting
+                // currency they had selected elsewhere.
+                'measure' => 'posted_balance',
+                'measure_currency' => 'company_currency',
+                'measure_note' => 'Each row is the line\'s own posted balance in its company\'s currency, not a residual as at a date and not converted into a reporting currency. Use the receivables ageing report for what is still owed.',
+                'measure_note_ar' => 'كل سطر هو رصيده المرحَّل بعملة شركته، لا الرصيد المتبقي في تاريخ معيَّن ولا محوَّلاً إلى عملة عرض. وللمتبقي من المستحقات استخدم تقرير أعمار الذمم المدينة.',
                 'date_basis' => 'accounting_date',
                 'posted_only' => $state === '' && ! $request->boolean('include_unposted'),
             ],

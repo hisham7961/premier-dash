@@ -137,6 +137,14 @@ A subtotal built from estimated figures is itself estimated. A ranking by gross 
 lines carry no cost is computed over the lines that do, and reporting the positive total as clean
 would launder that caveat out of exactly the figure every share is divided by.
 
+**A class subtotal is shaped and badged from its own rows**, and the caveat travels no further than
+the class that holds the estimated row. One sample taken over the whole entry list stood in for
+both the shape and the state of every class, so it was wrong in both directions at once: a class C
+holding the only estimated row was published clean, and where the first ranked row was the
+estimated one every class came back estimated — class B and class C among them, each carrying a
+basis sentence describing a row that is not in it. For a platform whose contract is that an
+estimate is never shown without saying so, a false caveat is as damaging as a missing one.
+
 ## 6. Classification before paging
 
 The classes are taken over the whole filtered set and the page is taken afterwards — the same order

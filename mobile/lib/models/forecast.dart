@@ -56,6 +56,8 @@ class ForecastAccuracy {
     this.withoutPercentage = 0,
     this.reason,
     this.reasonAr,
+    this.basis,
+    this.basisAr,
     this.observationsNeeded,
   });
 
@@ -78,6 +80,16 @@ class ForecastAccuracy {
   final String? reason;
   final String? reasonAr;
 
+  /// What these three figures are errors IN, where it is not a single bucket.
+  ///
+  /// On an intermittent series the engine compares methods on the total over a held-out window
+  /// of several buckets, because over one bucket a method with the rate exactly right and one
+  /// predicting nothing score alike. The server has always sent the sentence; this screen did
+  /// not read it, so an RMSE of 0.0000 on a slow-moving product read as a method that is never
+  /// wrong rather than as a zero error in a two-bucket total.
+  final String? basis;
+  final String? basisAr;
+
   /// How many observations publishing a figure would have taken.
   final int? observationsNeeded;
 
@@ -89,6 +101,9 @@ class ForecastAccuracy {
   bool get published => mae != null;
 
   String? reasonText(bool arabic) => arabic ? reasonAr : reason;
+
+  /// The basis sentence in the reader's language, or null where each error is one bucket's.
+  String? basisText(bool arabic) => arabic ? basisAr : basis;
 
   static ForecastAccuracy? from(Object? node) {
     if (node is! Map) return null;
@@ -102,6 +117,8 @@ class ForecastAccuracy {
       withoutPercentage: (map['buckets_without_percentage'] as num?)?.toInt() ?? 0,
       reason: map['reason'] as String?,
       reasonAr: map['reason_ar'] as String?,
+      basis: map['basis'] as String?,
+      basisAr: map['basis_ar'] as String?,
       observationsNeeded: (map['observations_needed'] as num?)?.toInt(),
     );
   }

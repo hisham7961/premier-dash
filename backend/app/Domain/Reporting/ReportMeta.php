@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Domain\Reporting;
 
+use App\Domain\Analytics\Support\ProvenanceLine;
 use App\Models\Company;
-use App\Models\SyncCheckpoint;
 use Carbon\CarbonImmutable;
 
 /**
@@ -43,24 +43,25 @@ final class ReportMeta
             'generated' => CarbonImmutable::now()
                 ->timezone((string) config('premier.business_timezone', 'Asia/Kuwait'))
                 ->format('Y-m-d H:i'),
-            'synced' => self::syncedAt(),
+            'synced' => self::syncedAt($companyIds),
         ];
     }
 
     /**
      * When the data behind an export was last pulled from Odoo, in business time.
      *
-     * Null when nothing has synced yet, which the provenance block then omits rather than
+     * Scoped to the accounts the export's own companies belong to, and the OLDEST successful step
+     * of each — {@see ProvenanceLine}, which is where that rule is implemented once. This used to
+     * read the newest step of every account, so a file holding one account's figures claimed the
+     * freshness of another's.
+     *
+     * Null when nothing in scope has synced yet, which the provenance block then omits rather than
      * printing a date that would be a guess.
+     *
+     * @param  list<int>  $companyIds
      */
-    private static function syncedAt(): ?string
+    private static function syncedAt(array $companyIds): ?string
     {
-        $last = SyncCheckpoint::query()->max('last_success_at');
-
-        return $last === null
-            ? null
-            : CarbonImmutable::parse($last)
-                ->timezone((string) config('premier.business_timezone', 'Asia/Kuwait'))
-                ->format('Y-m-d H:i');
+        return app(ProvenanceLine::class)->statedAt($companyIds);
     }
 }

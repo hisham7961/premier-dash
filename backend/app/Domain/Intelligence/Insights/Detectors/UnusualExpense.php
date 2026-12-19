@@ -130,7 +130,15 @@ final class UnusualExpense implements Detector
                 'direction' => $worst->direction,
                 'observed' => $observed,
                 'expected' => $expected,
-                'score' => (string) $worst->score->toScale(2, RoundingMode::HalfUp),
+                // See `AnomalousPeriod`: the score is published only in the branch where it
+                // discriminates, and the share of the typical figure where it does not.
+                'score' => $worst->scoreDiscriminates()
+                    ? (string) $worst->score->toScale(2, RoundingMode::HalfUp)
+                    : null,
+                'gap_share_percent' => $worst->shareOfBaseline === null
+                    ? null
+                    : (string) $worst->shareOfBaseline->toScale(2, RoundingMode::HalfUp),
+                'spread_basis' => $worst->spreadName(false),
                 'found' => $found,
             ],
             where: [
@@ -142,21 +150,23 @@ final class UnusualExpense implements Detector
                 ],
             ],
             method: [
-                'en' => 'A modified Z-score on the median absolute deviation of operating expenses '
+                'en' => 'A modified Z-score on '.$worst->spreadName(false).' of operating expenses '
                     .'excluding depreciation per '.$grain.', flagged above '
                     .AnomalyDetector::THRESHOLD.'. Needs at least '.AnomalyDetector::FLOOR.' '
                     .Grain::noun($grain).'s with costs posted. Measured on posted journal lines by '
                     .'their accounting date, which is when the cost was booked and not when it was '
                     .'paid. A '.$grain.' the range covers only in part is left out rather than read '
                     .'as a cheap one. No finding is reported against a typical figure of nothing. '
-                    .$this->scan->seasonSentence($seasonRemoved, $grain, false, $seasonObservations),
-                'ar' => 'درجة Z معدَّلة على الانحراف المطلق الوسيط للمصروفات التشغيلية باستثناء '
+                    .$this->scan->seasonSentence($seasonRemoved, $grain, false, $seasonObservations)
+                    .($worst->spreadCaveat(false) === '' ? '' : ' '.$worst->spreadCaveat(false)),
+                'ar' => 'درجة Z معدَّلة على '.$worst->spreadName(true).' للمصروفات التشغيلية باستثناء '
                     .'الإهلاك لكل '.$grainAr.'، تُعلَّم فوق '.AnomalyDetector::THRESHOLD.'. تحتاج '
                     .AnomalyDetector::FLOOR.' '.$grainAr.' فيه مصروفات مرحَّلة على الأقل. وهي مقيسة '
                     .'على بنود القيود المرحَّلة بتاريخها المحاسبي، أي حين حُمِّلت الكلفة لا حين '
                     .'سُدِّدت. والـ'.$grainAr.' الذي تغطّيه المدة جزئياً يُستبعد بدل أن يُقرأ فترةً '
                     .'رخيصة. ولا يُعلَّم شيء مقابل معتادٍ قدرُه لا شيء. '
-                    .$this->scan->seasonSentence($seasonRemoved, $grain, true, $seasonObservations),
+                    .$this->scan->seasonSentence($seasonRemoved, $grain, true, $seasonObservations)
+                    .($worst->spreadCaveat(true) === '' ? '' : ' '.$worst->spreadCaveat(true)),
             ],
             direction: $high ? Insight::UP : Insight::DOWN,
             companyIds: $context->companyIds,

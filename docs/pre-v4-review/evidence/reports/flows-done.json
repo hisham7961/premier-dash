@@ -1,0 +1,49 @@
+{
+  "fixed": [
+    "renewal-into-a-successor-is-reported-as-total-churn",
+    "lar-sync-trigger-reports-queued-while-the-dispatch-is-dropped",
+    "upcoming-renewals-window-has-no-lower-bound",
+    "churn-card-renders-percentage-points-with-a-percent-sign",
+    "lar-sync-errors-negative-per-page-lifts-the-row-limit",
+    "mob-cohort-grid-has-no-frozen-cohort-column",
+    "subscription-intelligence-doc-permission-column-is-stale",
+    "sync-fan-out-swallows-every-throwable-with-no-log-line"
+  ],
+  "partial": [
+    "report-methodology-claims-a-normalisation-the-figure-never-performs",
+    "arpa-numerator-and-denominator-span-different-populations"
+  ],
+  "blocked": [
+    {
+      "id": "requirements-credits-historical-coverage-with-the-subscription-boundary",
+      "reason": "Needs docs/v3/REQUIREMENTS.md, which neither my ownership list nor this finding's root_cause/minimal_fix names by path (the verdict's Evidence does). One-line replacement given under handoffs; the claim it rests on is verified correct."
+    }
+  ],
+  "handoffs": [
+    {
+      "file": "backend/app/Domain/Reporting/Definition/EngineRows.php",
+      "change": "REQUIRED with my RenewalSchedule change, same commit. subscriptionRenewals() at :104 maps `$window['renewals'] ?? []`, which is now the in-window rows only. The `subscription_renewals` report's own description promises 'with the ones whose date has already passed', so replace that last argument with:\n\n    [...($window['renewals'] ?? []), ...($window['overdue_renewals'] ?? [])],\n\nOverdue first keeps the report's stated 'soonest first' order, since those dates are the earliest. Without this the exported file silently loses the backlog rows it used to carry."
+    },
+    {
+      "file": "backend/app/Domain/Reporting/Definition/ReportCatalogue.php",
+      "change": "The core of `report-methodology-claims-a-normalisation-the-figure-never-performs`. `subscription_revenue` at :1082; replace the two methodology strings at :1098-1099 verbatim.\n\nmethodology, from:\n'A snapshot as at the last synchronisation, not a period figure: a subscription mirror holds what is running now and carries no history of its own, so the period filter is deliberately not offered. Recurring revenue is each contract normalised to a month using the mean Gregorian month, and the annual figure is twelve of those — neither is an amount anybody was invoiced.'\nto:\n'A snapshot as at the last synchronisation, not a period figure: a subscription mirror holds what is running now and carries no history of its own, so the period filter is deliberately not offered. Recurring revenue is each contract\\'s monthly amount as Odoo itself computes it, read from the record and not derived here, and the annual figure is twelve of it — neither is an amount anybody was invoiced. For a weekly or a daily billing cycle no exact monthly equivalent exists, so Odoo\\'s own figure for those rests on a calendar convention; the `billing_cycle` dimension says which cycle each row is on.'\n\nmethodologyAr, from:\n'لقطة عند آخر مزامنة لا رقم فترة: فنسخة الاشتراكات تحمل ما هو جارٍ الآن ولا تحمل تاريخاً خاصاً بها، لذلك لا يُعرض مرشّح الفترة عمداً. والإيراد المتكرر هو كل عقد مُحوَّلاً إلى شهر بمتوسط الشهر الميلادي، والرقم السنوي اثنا عشر مثله — وليس أيٌّ منهما مبلغاً فُوتر به أحد.'\nto:\n'لقطة عند آخر مزامنة لا رقم فترة: فنسخة الاشتراكات تحمل ما هو جارٍ الآن ولا تحمل تاريخاً خاصاً بها، لذلك لا يُعرض مرشّح الفترة عمداً. والإيراد المتكرر هو المبلغ الشهري لكل عقد كما يحسبه أودو نفسه، مقروءاً من السجل لا مشتقاً هنا، والرقم السنوي اثنا عشر مثله — وليس أيٌّ منهما مبلغاً فُوتر به أحد. ولا مكافئ شهري دقيق لدورة أسبوعية أو يومية، فرقم أودو لتلك الدورات يقوم على اصطلاح تقويمي؛ ويبيّن بُعد «دورة الفوترة» دورة كل سطر.'\n\nThe new text contains 'as Odoo' and no longer contains 'Gregorian', which is what the verdict's regression test asserts."
+    },
+    {
+      "file": "backend/tests/Feature/Reporting/SubscriptionReportMethodologyTest.php (new)",
+      "change": "The runtime half of the same verdict's regression test, to land WITH the ReportCatalogue change (it is red until then, which is why I did not add it). Body, in namespace Tests\\Feature\\Reporting, a final class extending Tests\\TestCase, one #[Test] method:\n\n  $report = \\App\\Domain\\Reporting\\Definition\\ReportCatalogue::find('subscription_revenue');\n  self::assertNotNull($report);\n  foreach (['methodologyFor' => false, 'methodologyFor_ar' => true] as $_ => $arabic) { /* or whatever accessor the definition exposes */ }\n  self::assertStringContainsString('as Odoo', $report->methodology);\n  self::assertStringNotContainsString('Gregorian', $report->methodology);\n  self::assertStringContainsString('أودو نفسه', $report->methodologyAr);\n\nThe other half of the verdict's pairing is already in the tree and passing: backend/tests/Unit/Subscriptions/BillingPeriodNormalisationTest.php fails if BillingPeriod::monthlyFrom() or annualFrom() gains an application caller."
+    },
+    {
+      "file": "backend/app/Domain/Intelligence/MetricRegistry.php",
+      "change": "The presentation half of `arpa-numerator-and-denominator-span-different-populations` (a nobody's file by the protocol). Add a `billing_customers` companion to `subscribed_customers` at :1567-1581, or a sibling metric, with the same key expression filtered to the BILLING predicate rather than LIVE:\n\n  'COUNT(DISTINCT (f.odoo_connection_id, coalesce(f.commercial_partner_odoo_id, f.partner_odoo_id)))'\n      .\" FILTER (WHERE {$billing} AND coalesce(f.commercial_partner_odoo_id, f.partner_odoo_id) IS NOT NULL)\"\n\nso the paused-only share is visible beside ARPA rather than only in a collapsed description. Do NOT change `revenue_per_subscribed_customer`'s ratio: the verdict marks that as the owner's call, and the convention as shipped is disclosed. Moves metrics-doc / openapi / ai-corpus, so regenerate. Once it exists, extend tests/Feature/Intelligence/RecurringRevenueQueryTest::a_customer_whose_only_contract_is_paused_is_in_the_denominator (added, passing) with the companion assertion — it already pins recurring_revenue 100.000, subscribed_customers 2, ARPA 50.000 over a paused-only customer."
+    },
+    {
+      "file": "docs/v3/REQUIREMENTS.md",
+      "change": "Row 17 (§15–§19 table, line 51). In the State cell replace:\n'so `HistoricalCoverage` marks every figure with the date observation began, and no figure is extrapolated backwards.'\nwith:\n'so `app/Domain/Business/Subscriptions/SubscriptionCoverage.php` marks every figure with the date observation began — per connection and per range, raised as a §30 finding by `app/Domain/Quality/Checks/MissingHistoricalPeriods.php` — and no figure is extrapolated backwards. `HistoricalCoverage` publishes the same boundary for the FLOW sources and deliberately skips this one (it continues on `FactSource::isSnapshot`), so it is not the class that answers for subscriptions.'\nVerified against the tree: HistoricalCoverage.php:43-46 skips snapshot sources, FactSource returns true for SUBSCRIPTIONS, and HistoricalCoverage has no subscription caller."
+    },
+    {
+      "file": "backend/app/Domain/Ai/Tools/Definitions/SubscriptionTool.php",
+      "change": "Optional, not required. renewals() at :212 passes `$window['renewals']` to the assistant, which is now the in-window rows only; `overdue` (the count) still travels. If the assistant should keep listing the backlog, add `'overdue_renewals' => EngineReading::plain($window['overdue_renewals'])` beside it and mention in `direction` that those are counted apart from the window. No figure is wrong without this."
+    }
+  ],
+  "tests": "DB_DATABASE=premier_v13 php artisan test from backend/. tests/Feature/Sync + tests/Feature/Intelligence + tests/Unit + tests/Architecture: 1845 passed, 15622 assertions (after fixing the two InsightVocabularyCoverageTest figure-label failures my new figures caused; the third, ProvenanceSourceTest, passes in isolation and is not mine). tests/Feature/Odoo + tests/Feature/Ai + tests/Feature/Reporting: 1066 passed, 20608 assertions, 2 failed — ConnectionRetentionTest::the_table_list_covers_every_table_keyed_by_a_connection (another cluster gave `currencies` an odoo_connection_id and did not add it to ConnectionRetention's lists) and Reporting/ExportTest::every_report_can_be_produced_in_every_format, which passes on its own (811 assertions) and failed only in a run that overlapped another agent's edits. tests/Feature/Odoo alone: 216 passed, 1 failed (the same ConnectionRetentionTest). npm test: 446 passed, 0 failed. npm run build: green. flutter test (whole suite, under the mutex): 1123 passed, 1 skipped. dart format lib test: clean. vendor/bin/pint --test over every PHP file I changed: clean (its only complaint in that set is tests/Feature/Sync/CurrencyPerConnectionTest.php, another cluster's new file). premier:openapi --check, premier:metrics-doc --check, premier:ai-corpus --check: all three up to date, so no generated artefact moved."
+}

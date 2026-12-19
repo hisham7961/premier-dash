@@ -386,19 +386,153 @@ final class GenerateOpenApi extends Command
     }
 
     /**
+     * The success codes and bodies each operation actually answers with.
+     *
+     * Route name => code => body kind. A route with no entry answers `200` with the shared
+     * envelope, which is true of about nine operations in ten. The entries are the exceptions,
+     * and each was read off the controller rather than inferred from the verb.
+     *
+     * ## Why this is a map and not a rule
+     *
+     * It used to be `($method === 'POST' ? '201' : '200')`, which the generator could not
+     * know. There are 74 POST routes under api/v1 and 24 places in the API controllers that
+     * answer 201, so the majority of the document's 201s named a code the server never sends —
+     * and a client generated from it treats the 200 it actually gets as a failure. Four
+     * further codes were absent altogether: the 202 `POST /exports` answers when the file is
+     * still being built, the 202 and 409 from a cancellation, the 204 from deleting a
+     * decision, and the 409 from the two-factor and connection endpoints.
+     *
+     * The body was the same mistake in the other direction: one untyped `Envelope`, with
+     * `required: ["data"]`, was asserted of all 244 success responses. Roughly twenty
+     * endpoints answer a flat object with no `data` key at all, and three stream a file.
+     *
+     * `Tests\Architecture\OpenApiResponseContractTest` holds this map against the
+     * application — not against its own regeneration, which is all `--check` can do.
+     *
+     * @var array<string, array<string, string>>
+     */
+    private const SUCCESS_RESPONSES = [
+        // ── Flat objects, no envelope ──────────────────────────────────────────────────
+        'api.v1.auth.me' => ['200' => 'Identity'],
+        'api.v1.auth.logout' => ['200' => 'Acknowledgement'],
+        'api.v1.auth.logout-all' => ['200' => 'Acknowledgement'],
+        'api.v1.auth.sessions.revoke' => ['200' => 'Acknowledgement'],
+        'api.v1.auth.password.update' => ['200' => 'Acknowledgement'],
+        'api.v1.auth.two-factor.begin' => ['200' => 'TwoFactorEnrolment'],
+        'api.v1.auth.two-factor.confirm' => ['200' => 'RecoveryCodes'],
+        'api.v1.auth.two-factor.recovery-codes' => ['200' => 'RecoveryCodes'],
+        'api.v1.auth.two-factor.disable' => ['200' => 'Acknowledgement'],
+        'api.v1.auth.devices.destroy' => ['200' => 'Acknowledgement'],
+        // 200 when the device was already registered, 201 the first time. Same body.
+        'api.v1.auth.devices.store' => ['200' => 'DeviceRegistration', '201' => 'DeviceRegistration'],
+
+        // ── No body at all ─────────────────────────────────────────────────────────────
+        'api.v1.insights.decisions.destroy' => ['204' => 'None'],
+
+        // ── A file, not JSON ───────────────────────────────────────────────────────────
+        'api.v1.exports.download' => ['200' => 'Binary'],
+        'api.v1.ai.conversations.attachments.download' => ['200' => 'Binary'],
+        'api.v1.admin.reconciliation.export' => ['200' => 'Binary'],
+
+        // ── Created ───────────────────────────────────────────────────────────────────
+        'api.v1.admin.brands.mappings.store' => ['201' => 'Envelope'],
+        'api.v1.admin.brands.store' => ['201' => 'Envelope'],
+        'api.v1.admin.odoo.store' => ['201' => 'Envelope'],
+        'api.v1.admin.roles.store' => ['201' => 'Envelope'],
+        'api.v1.admin.thresholds.store' => ['201' => 'Envelope'],
+        'api.v1.admin.users.store' => ['201' => 'Envelope'],
+        'api.v1.ai.benchmarks.store' => ['201' => 'Envelope'],
+        'api.v1.ai.conversations.ask' => ['201' => 'Envelope'],
+        'api.v1.ai.conversations.attachments.store' => ['201' => 'Envelope'],
+        'api.v1.analytics.cash-flow.assumptions.store' => ['201' => 'Envelope'],
+        'api.v1.analytics.query.export' => ['201' => 'Envelope'],
+        'api.v1.analytics.reorder.export' => ['201' => 'Envelope'],
+        'api.v1.analytics.what-if.scenarios.export' => ['201' => 'Envelope'],
+        'api.v1.analytics.what-if.scenarios.store' => ['201' => 'Envelope'],
+        'api.v1.budgets.export' => ['201' => 'Envelope'],
+        'api.v1.budgets.plans.store' => ['201' => 'Envelope'],
+        'api.v1.budgets.store' => ['201' => 'Envelope'],
+        'api.v1.dashboards.duplicate' => ['201' => 'Envelope'],
+        'api.v1.dashboards.store' => ['201' => 'Envelope'],
+        'api.v1.insights.decisions.store' => ['201' => 'Envelope'],
+        'api.v1.reports.saved.store' => ['201' => 'Envelope'],
+        'api.v1.reports.schedules.store' => ['201' => 'Envelope'],
+        'api.v1.saved-analyses.store' => ['201' => 'Envelope'],
+        'api.v1.targets.store' => ['201' => 'Envelope'],
+        'api.v1.analytics.reorder.decisions.store' => ['201' => 'Envelope'],
+
+        // ── Accepted, and finished-already where the work was quick ───────────────────
+        // A queued export that an idle worker finished inside the brief wait answers 201 with
+        // the completed row; one still running answers 202 with the row to watch. The
+        // generator's own prose for this operation said so while its machine-generated
+        // responses block listed 201 alone.
+        'api.v1.exports.store' => ['201' => 'Envelope', '202' => 'Envelope'],
+        'api.v1.exports.cancel' => ['202' => 'Envelope'],
+        'api.v1.admin.reconciliation.run' => ['202' => 'Envelope'],
+        'api.v1.admin.sync.discover' => ['202' => 'Envelope'],
+        'api.v1.admin.sync.run' => ['202' => 'Envelope'],
+        'api.v1.admin.sync.verify' => ['202' => 'Envelope'],
+    ];
+
+    /**
+     * Operations that answer 409 on a state the caller cannot see from outside.
+     *
+     * Not a validation failure and not a permission refusal: the request was well formed and
+     * allowed, and the thing it names is in a state that refuses it — a cancellation of an
+     * export that has already finished, a second enrolment over a live one, a connection with
+     * dependents, a reconciliation already running, a download whose file has expired.
+     *
+     * @var list<string>
+     */
+    private const CONFLICTS = [
+        'api.v1.admin.odoo.destroy',
+        'api.v1.admin.reconciliation.run',
+        'api.v1.analytics.reorder.decisions.store',
+        'api.v1.auth.two-factor.begin',
+        'api.v1.auth.two-factor.recovery-codes',
+        'api.v1.exports.cancel',
+        'api.v1.exports.download',
+        // Answers 409 when no model has been approved for the task and 502 for every other
+        // gateway refusal. Found by holding this map against the controllers rather than by
+        // reading: neither code was in the document.
+        'api.v1.ai.conversations.voice.transcribe',
+    ];
+
+    /**
+     * What a declared body kind refers to.
+     *
+     * @return array<string, mixed>
+     */
+    private function successContent(string $kind): array
+    {
+        return match ($kind) {
+            // 204. No content key at all — an empty `content` would still assert a body.
+            'None' => [],
+            'Binary' => ['content' => ['application/octet-stream' => [
+                'schema' => ['type' => 'string', 'format' => 'binary'],
+            ]]],
+            default => ['content' => ['application/json' => [
+                'schema' => ['$ref' => '#/components/schemas/'.$kind],
+            ]]],
+        };
+    }
+
+    /**
      * @param  list<string>  $permissions
      * @return array<string, mixed>
      */
     private function responses(RoutingRoute $route, array $permissions, bool $isPublic): array
     {
         $method = mb_strtoupper($route->methods()[0]);
+        $name = (string) $route->getName();
 
-        $responses = [
-            ($method === 'POST' ? '201' : '200') => [
-                'description' => 'Success',
-                'content' => ['application/json' => ['schema' => ['$ref' => '#/components/schemas/Envelope']]],
-            ],
-        ];
+        $responses = [];
+
+        foreach (self::SUCCESS_RESPONSES[$name] ?? ['200' => 'Envelope'] as $code => $kind) {
+            $responses[(string) $code] = [
+                'description' => self::SUCCESS_DESCRIPTIONS[(string) $code] ?? 'Success',
+            ] + $this->successContent($kind);
+        }
 
         if (! $isPublic) {
             $responses['401'] = ['$ref' => '#/components/responses/Unauthenticated'];
@@ -416,10 +550,26 @@ final class GenerateOpenApi extends Command
             $responses['422'] = ['$ref' => '#/components/responses/ValidationFailed'];
         }
 
+        if (in_array($name, self::CONFLICTS, true)) {
+            $responses['409'] = ['$ref' => '#/components/responses/Conflict'];
+        }
+
         $responses['429'] = ['$ref' => '#/components/responses/TooManyRequests'];
 
         return $responses;
     }
+
+    /**
+     * What each success code means here, so the document says why there are two of them.
+     *
+     * @var array<string, string>
+     */
+    private const SUCCESS_DESCRIPTIONS = [
+        '200' => 'Success',
+        '201' => 'Created',
+        '202' => 'Accepted — the work is under way and the body carries the row to watch',
+        '204' => 'Done. No body.',
+    ];
 
     private function tagFor(string $uri): string
     {
@@ -480,6 +630,64 @@ final class GenerateOpenApi extends Command
                         'meta' => ['$ref' => '#/components/schemas/Meta'],
                     ],
                     'required' => ['data'],
+                ],
+                'Acknowledgement' => [
+                    'type' => 'object',
+                    'description' => 'A flat object carrying one sentence and no data. These operations change '
+                        .'something and have nothing to return: there is no `data` key and a client that reads '
+                        .'one will find it absent. Until this review the document declared the shared envelope '
+                        .'here, whose `data` is required.',
+                    'properties' => [
+                        'message' => ['type' => 'string', 'description' => 'What happened, in the request language.'],
+                    ],
+                    'required' => ['message'],
+                ],
+                'Identity' => [
+                    'type' => 'object',
+                    'description' => 'The signed-in account and what this server is serving. Flat, not enveloped.',
+                    'properties' => [
+                        'user' => ['type' => 'object', 'description' => 'The account, its permissions and its companies.'],
+                        'server_time' => ['type' => 'string', 'format' => 'date-time'],
+                        'demo_mode' => [
+                            'type' => 'boolean',
+                            'description' => 'Follows the active connection\'s provider, not an environment flag — '
+                                .'so it cannot be left true after go-live.',
+                        ],
+                        'data_source' => ['type' => 'string', 'description' => 'Where the figures on this server come from.'],
+                    ],
+                    'required' => ['user', 'server_time', 'demo_mode', 'data_source'],
+                ],
+                'TwoFactorEnrolment' => [
+                    'type' => 'object',
+                    'description' => 'The material to enrol an authenticator with. Shown once, at the start of '
+                        .'enrolment; nothing here is retrievable afterwards.',
+                    'properties' => [
+                        'secret' => ['type' => 'string'],
+                        'otpauth_uri' => ['type' => 'string'],
+                        'qr_svg' => ['type' => 'string', 'description' => 'The same URI as an inline SVG.'],
+                        'message' => ['type' => 'string'],
+                    ],
+                    'required' => ['secret', 'otpauth_uri', 'qr_svg', 'message'],
+                ],
+                'RecoveryCodes' => [
+                    'type' => 'object',
+                    'description' => 'Single-use recovery codes, shown exactly once. They are stored hashed and '
+                        .'cannot be read back, so a client that does not show them loses them.',
+                    'properties' => [
+                        'recovery_codes' => ['type' => 'array', 'items' => ['type' => 'string']],
+                        'message' => ['type' => 'string'],
+                    ],
+                    'required' => ['recovery_codes', 'message'],
+                ],
+                'DeviceRegistration' => [
+                    'type' => 'object',
+                    'description' => 'The registered device. 201 the first time a token is seen, 200 when it was '
+                        .'already registered — the body is the same either way, which is why both are declared.',
+                    'properties' => [
+                        'id' => ['type' => 'integer'],
+                        'message' => ['type' => 'string'],
+                    ],
+                    'required' => ['id', 'message'],
                 ],
                 'Meta' => [
                     'type' => 'object',
@@ -597,6 +805,13 @@ final class GenerateOpenApi extends Command
                 ],
                 'Forbidden' => [
                     'description' => 'Authenticated, but the role does not include this.',
+                    'content' => ['application/json' => ['schema' => ['$ref' => '#/components/schemas/Error']]],
+                ],
+                'Conflict' => [
+                    'description' => 'The request was well formed and permitted, and the thing it names is in a '
+                        .'state that refuses it — an export that has already finished, an enrolment over a live '
+                        .'one, a connection with dependents, a pass already running, a download that has expired. '
+                        .'Not a validation failure: sending it again unchanged will not help.',
                     'content' => ['application/json' => ['schema' => ['$ref' => '#/components/schemas/Error']]],
                 ],
                 'NotFound' => [

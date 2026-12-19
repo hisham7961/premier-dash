@@ -127,6 +127,14 @@ class InventoryMetrics
      * and the stock being valued here belongs to one of them. `products.standard_price` is the
      * fallback, which is the right answer for a single-company deployment and the only answer
      * available before the per-company pass has run.
+     *
+     * A cost and the currency it is denominated in travel together. A per-company cost was read
+     * in that company's own currency, which `product_company_costs.currency_code` records;
+     * `products.currency_code` is the product's SELLING currency as the first company in the sync
+     * context reported it, and pairing the two priced one company's cost in another's and then
+     * converted it again — the error being the whole of the exchange rate. So the currency is
+     * taken from whichever row the amount came from, and a per-company row that names no currency
+     * is uncosted rather than converted at a currency nobody recorded for it.
      */
     public function estimatedStockValue(MetricContext $context): Metric
     {
@@ -135,6 +143,12 @@ class InventoryMetrics
         }
 
         $cost = 'COALESCE(product_company_costs.standard_price, products.standard_price)';
+
+        // Whichever row the amount was taken from names the currency it is in. Keyed on the
+        // amount and not on the currency, so a per-company row with an amount and no currency
+        // falls through to the currency test below rather than borrowing the product's.
+        $currency = 'CASE WHEN product_company_costs.standard_price IS NOT NULL '
+            .'THEN product_company_costs.currency_code ELSE products.currency_code END';
 
         // Odoo has no empty cost: a product nobody has costed reads as 0.00, exactly like a
         // product that is genuinely free. Multiplying stock by that zero would quietly drop
@@ -149,15 +163,15 @@ class InventoryMetrics
                     ->on('product_company_costs.company_id', '=', 'inventory_balances.company_id');
             });
 
-        // `products.currency_code` is nullable, and a cost with no currency is not a cost this
+        // Both currency columns are nullable, and a cost with no currency is not a cost this
         // can price. Left in, it reached `Money::of('')` through the aggregator and threw, so
         // one product out of eight thousand turned the whole inventory view into a 500. Left
         // out silently, the total would present itself as whole while being short by them. So
         // they are excluded and counted, exactly like the products with no cost above.
         $rows = $base()
             ->whereRaw($usable)
-            ->whereNotNull('products.currency_code')
-            ->selectRaw("products.currency_code as agg_currency, CURRENT_DATE as agg_date, inventory_balances.company_id as agg_company, SUM(inventory_balances.quantity * {$cost}) as agg_amount, COUNT(*) as agg_count")
+            ->whereRaw("({$currency}) IS NOT NULL")
+            ->selectRaw("({$currency}) as agg_currency, CURRENT_DATE as agg_date, inventory_balances.company_id as agg_company, SUM(inventory_balances.quantity * {$cost}) as agg_amount, COUNT(*) as agg_count")
             ->groupBy('agg_currency', 'agg_company')
             ->get();
 
@@ -168,7 +182,7 @@ class InventoryMetrics
 
         $withoutCurrency = (int) $base()
             ->whereRaw($usable)
-            ->whereNull('products.currency_code')
+            ->whereRaw("({$currency}) IS NULL")
             ->distinct()
             ->count('inventory_balances.product_id');
 

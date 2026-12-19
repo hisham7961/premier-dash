@@ -36,6 +36,17 @@ final class MoneySum
 
     private int $contributions = 0;
 
+    /**
+     * The age, in days, of the oldest published rate any contribution was converted at.
+     *
+     * Null until something is actually converted: a figure that needed no rate has no rate age,
+     * and reporting zero for it would say "today's rate" about a conversion that never happened.
+     * See {@see CurrencyConverter::rateAgeOn()} for why this is worth carrying — a rate is
+     * carried forward for up to 31 days, and a figure converted at a four-week-old rate used to
+     * be indistinguishable from one converted at the day's own.
+     */
+    private ?int $oldestRateAgeDays = null;
+
     public function __construct(
         private readonly string $reportingCurrency,
         private readonly CurrencyConverter $converter,
@@ -103,6 +114,7 @@ final class MoneySum
 
             $this->total = $this->total->plus($converted);
             $this->contributions++;
+            $this->noteRateAge($currency, $onDate, $companyId);
         } catch (MissingExchangeRateException $e) {
             $this->failures[] = [
                 'amount' => $amount,
@@ -133,6 +145,42 @@ final class MoneySum
     public function contributions(): int
     {
         return $this->contributions;
+    }
+
+    /**
+     * How old the oldest rate behind this figure is, in days, or null if nothing was converted.
+     *
+     * Asked of the converter rather than recorded by it, so this class does not depend on the
+     * converter holding state between two calls. Every lookup it needs is already memoised by
+     * the conversion that just happened, so the question costs no query.
+     */
+    public function oldestRateAgeDays(): ?int
+    {
+        return $this->oldestRateAgeDays;
+    }
+
+    private function noteRateAge(string $currency, DateTimeInterface $onDate, ?int $companyId): void
+    {
+        if (strtoupper(trim($currency)) === strtoupper($this->reportingCurrency)) {
+            // Nothing was converted, so there is no rate to be stale. Zero here would say
+            // "at today's rate" about a figure that never asked for one.
+            return;
+        }
+
+        $age = $this->converter->conversionAgeDays(
+            strtoupper(trim($currency)),
+            $this->reportingCurrency,
+            $onDate,
+            $companyId,
+        );
+
+        if ($age === null) {
+            return;
+        }
+
+        $this->oldestRateAgeDays = $this->oldestRateAgeDays === null
+            ? $age
+            : max($this->oldestRateAgeDays, $age);
     }
 
     /**

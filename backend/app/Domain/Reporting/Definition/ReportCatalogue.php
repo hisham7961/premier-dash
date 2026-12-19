@@ -480,15 +480,24 @@ final class ReportCatalogue
                 permission: Permissions::FINANCE_VIEW,
                 filters: ['period', 'companies', 'currency'],
                 columns: [
-                    ReportColumn::text('figure', 'Figure', 'الرقم'),
+                    // localisedText, not text: the row names are prose this platform writes,
+                    // and `text` defaults to `localised: false`. They used to be the KPI
+                    // payload's own English key path — `revenue / net_invoiced_sales` — in a
+                    // report whose every column header is in both languages.
+                    ReportColumn::localisedText('figure', 'Figure', 'الرقم'),
                     ReportColumn::text('state', 'State', 'الحالة'),
                     ReportColumn::money('value', 'Value', 'القيمة'),
                     ReportColumn::text('currency', 'Currency', 'العملة'),
+                    // Amounts, percentages, buckets and their subtotal all arrive in the one
+                    // money column. `currency` tells a percentage from an amount and nothing
+                    // more: it says nothing about a row that repeats another, or one that is
+                    // the sum of the rows above it. This does.
+                    ReportColumn::localisedText('basis', 'What this row is', 'ما يمثله هذا الصف'),
                     ReportColumn::text('reason', 'If unavailable, why', 'سبب عدم التوفر'),
                 ],
                 sensitiveHint: Permissions::FINANCE_VIEW_PROFIT,
-                methodology: 'Every figure the finance screen computes, including the unavailable ones. A figure that could not be computed is listed with its reason rather than omitted, because an export that drops them reads as a complete picture.',
-                methodologyAr: 'كل رقم تحسبه شاشة المالية، بما فيها غير المتاح. والرقم الذي تعذّر حسابه يُدرج مع سببه بدل حذفه، لأن تقريراً يحذفها يبدو صورة كاملة وليس كذلك.',
+                methodology: 'Every figure the finance screen computes, including the unavailable ones. A figure that could not be computed is listed with its reason rather than omitted, because an export that drops them reads as a complete picture. The value column is not a column to add up: it carries amounts, percentages, the five receivables-ageing buckets and their own subtotal, and each comparison figure is repeated beside its previous period. Read the "what this row is" column before totalling anything — only rows marked as an amount are additive.',
+                methodologyAr: 'كل رقم تحسبه شاشة المالية، بما فيها غير المتاح. والرقم الذي تعذّر حسابه يُدرج مع سببه بدل حذفه، لأن تقريراً يحذفها يبدو صورة كاملة وليس كذلك. وعمود القيمة ليس عموداً يُجمع: فهو يضم مبالغ ونسباً مئوية وشرائح أعمار الذمم الخمس ومجموعها الفرعي، كما يتكرر كل رقم مقارنة بجانب فترته السابقة. راجع عمود «ما يمثله هذا الصف» قبل جمع أي شيء — فالصفوف المعلَّمة كمبلغ وحدها قابلة للجمع.',
             ),
 
             // ------------------------------------------------------------ inventory
@@ -513,7 +522,16 @@ final class ReportCatalogue
                     ReportColumn::quantity('reserved', 'Reserved', 'المحجوز'),
                     ReportColumn::quantity('available', 'Available', 'المتاح'),
                     ReportColumn::money('value', 'Value', 'القيمة', currencyFrom: 'value_currency', permission: Permissions::INVENTORY_VIEW_VALUATION, sortable: true),
-                    ReportColumn::text('value_currency', 'Value currency', 'عملة القيمة'),
+                    // The same permission as the amount it denominates. Without it the run
+                    // endpoint dropped `value` and still named "Value currency" in the header
+                    // and emitted its values in the rows — so the column that was supposed to
+                    // be withheld announced itself through the one describing it.
+                    new ReportColumn(
+                        'value_currency',
+                        'Value currency',
+                        'عملة القيمة',
+                        permission: Permissions::INVENTORY_VIEW_VALUATION,
+                    ),
                 ],
                 requires: ['inventory'],
                 sensitiveHint: Permissions::INVENTORY_VIEW_VALUATION,
@@ -623,8 +641,26 @@ final class ReportCatalogue
                         permission: Permissions::PRODUCTS_VIEW_COST,
                         // On the column, not on the report: a reader without the cost
                         // permission must not be handed a sentence about costs.
-                        note: "Cost is the product's current standard price, not the cost of any past sale. It must not be read as a historical cost.",
-                        noteAr: 'التكلفة هي السعر المعياري الحالي للمنتج، لا تكلفة أي بيع سابق. ولا يصح قراءتها كتكلفة تاريخية.',
+                        // On the column rather than in the report's methodology for the same
+                        // reason the note is: the methodology is printed for every reader of
+                        // the report, so a sentence there about the cost would tell a reader
+                        // who may not see the column that the column exists.
+                        note: "Cost is the product's current standard price, not the cost of any past sale. It must not be read as a historical cost. It is company-dependent in Odoo, so it is resolved for the company named beside it, and left empty where the companies in scope pay different amounts for the same product.",
+                        noteAr: 'التكلفة هي السعر المعياري الحالي للمنتج، لا تكلفة أي بيع سابق. ولا يصح قراءتها كتكلفة تاريخية. وهي تختلف باختلاف الشركة في أودو، لذا تُحتسب للشركة المذكورة بجانبها، وتُترك فارغة إذا اختلفت تكلفة المنتج نفسه بين الشركات المشمولة بالنطاق.',
+                    ),
+                    // Whose cost it is. `standard_price` is company-dependent in Odoo, so a
+                    // cost with no company named is a figure a reader cannot place — and the
+                    // bare column served one company's figure to a reader granted another.
+                    // Empty when the companies in scope pay different amounts, which is the
+                    // row saying it has no single cost rather than picking one.
+                    //
+                    // The same permission as the column it qualifies: a reader who may not see
+                    // the cost must not be told which company's cost they are not seeing.
+                    new ReportColumn(
+                        'cost_company',
+                        'Cost company',
+                        'شركة التكلفة',
+                        permission: Permissions::PRODUCTS_VIEW_COST,
                     ),
                 ],
                 sensitiveHint: Permissions::PRODUCTS_VIEW_COST,
@@ -696,8 +732,8 @@ final class ReportCatalogue
                 filters: ['period', 'companies', 'currency', 'sort'],
                 requires: ['tax_lines'],
                 sort: 'taxable_base_collected',
-                methodology: 'The tax lines Odoo posted on posted documents, measured on the document date and read in the company currency. The net position is collected less paid.',
-                methodologyAr: 'السطور الضريبية التي رحَّلها أودو على المستندات المرحَّلة، مقاسة على تاريخ المستند ومقروءة بعملة الشركة. وصافي المركز هو المحصَّل ناقص المدفوع.',
+                methodology: 'The tax lines Odoo posted on posted documents, measured on the document date. The net position is collected less paid. Odoo records the taxable base and the tax in the company\'s own currency; the figures here are converted into the reporting currency you selected, each document at the rate for its own date. A return is filed in the company\'s currency, so read these in that currency before filing.',
+                methodologyAr: 'السطور الضريبية التي رحَّلها أودو على المستندات المرحَّلة، مقاسة على تاريخ المستند. وصافي المركز هو المحصَّل ناقص المدفوع. يسجّل أودو الوعاء الضريبي والضريبة بعملة الشركة نفسها؛ والأرقام هنا محوَّلة إلى عملة العرض التي اخترتها، كل مستند بسعر تاريخه. والإقرار يُقدَّم بعملة الشركة، فاقرأها بتلك العملة قبل التقديم.',
             ),
             new ReportDefinition(
                 id: 'tax_over_time',
@@ -716,8 +752,8 @@ final class ReportCatalogue
                 sort: null,
                 direction: 'asc',
                 visualisation: 'line',
-                methodology: 'Bucketed on the document date, which is the date Odoo posted the tax on. A document posted in one month for a supply made in another sits in the month it was posted.',
-                methodologyAr: 'موزّعة على تاريخ المستند، وهو التاريخ الذي رحَّل أودو الضريبة فيه. والمستند المرحَّل في شهر عن توريد تم في شهر آخر يقع في شهر ترحيله.',
+                methodology: 'Bucketed on the document date, which is the date Odoo posted the tax on. A document posted in one month for a supply made in another sits in the month it was posted. Odoo records the taxable base and the tax in the company\'s own currency; the figures here are converted into the reporting currency you selected, each document at the rate for its own date. A return is filed in the company\'s currency, so read these in that currency before filing.',
+                methodologyAr: 'موزّعة على تاريخ المستند، وهو التاريخ الذي رحَّل أودو الضريبة فيه. والمستند المرحَّل في شهر عن توريد تم في شهر آخر يقع في شهر ترحيله. يسجّل أودو الوعاء الضريبي والضريبة بعملة الشركة نفسها؛ والأرقام هنا محوَّلة إلى عملة العرض التي اخترتها، كل مستند بسعر تاريخه. والإقرار يُقدَّم بعملة الشركة، فاقرأها بتلك العملة قبل التقديم.',
             ),
             new ReportDefinition(
                 id: 'tax_by_rate',
@@ -736,8 +772,8 @@ final class ReportCatalogue
                 requires: ['tax_lines'],
                 sort: 'taxable_base_collected',
                 visualisation: 'bar',
-                methodology: 'Grouped by the tax on the journal item, not by the rate written on the tax today: a rate that changed since the document was posted would otherwise regroup history. A line whose tax Odoo did not name is grouped as unidentified rather than dropped. The rate itself is read a row at a time, in the "Recorded rate" column of the Tax line register, rather than grouped on here.',
-                methodologyAr: 'مجمَّعة حسب الضريبة المسجَّلة في القيد لا حسب النسبة المدوَّنة على الضريبة اليوم: فنسبة تغيَّرت بعد ترحيل المستند كانت ستعيد تجميع التاريخ. والسطر الذي لم يسمِّ أودو ضريبته يُجمَّع ضمن «غير محددة» بدل استبعاده. أما النسبة نفسها فتُقرأ سطراً سطراً في عمود «النسبة المسجَّلة» من «سجل السطور الضريبية» بدل التجميع عليها هنا.',
+                methodology: 'Grouped by the tax on the journal item, not by the rate written on the tax today: a rate that changed since the document was posted would otherwise regroup history. A line whose tax Odoo did not name is grouped as unidentified rather than dropped. The rate itself is read a row at a time, in the "Recorded rate" column of the Tax line register, rather than grouped on here. Odoo records the taxable base and the tax in the company\'s own currency; the figures here are converted into the reporting currency you selected, each document at the rate for its own date. A return is filed in the company\'s currency, so read these in that currency before filing.',
+                methodologyAr: 'مجمَّعة حسب الضريبة المسجَّلة في القيد لا حسب النسبة المدوَّنة على الضريبة اليوم: فنسبة تغيَّرت بعد ترحيل المستند كانت ستعيد تجميع التاريخ. والسطر الذي لم يسمِّ أودو ضريبته يُجمَّع ضمن «غير محددة» بدل استبعاده. أما النسبة نفسها فتُقرأ سطراً سطراً في عمود «النسبة المسجَّلة» من «سجل السطور الضريبية» بدل التجميع عليها هنا. يسجّل أودو الوعاء الضريبي والضريبة بعملة الشركة نفسها؛ والأرقام هنا محوَّلة إلى عملة العرض التي اخترتها، كل مستند بسعر تاريخه. والإقرار يُقدَّم بعملة الشركة، فاقرأها بتلك العملة قبل التقديم.',
             ),
             new ReportDefinition(
                 id: 'tax_by_group',
@@ -755,8 +791,8 @@ final class ReportCatalogue
                 filters: ['period', 'companies', 'currency', 'sort'],
                 requires: ['tax_lines'],
                 sort: 'taxable_base_collected',
-                methodology: 'A tax that belongs to no group is reported as having none rather than being folded into the largest group.',
-                methodologyAr: 'الضريبة التي لا تنتمي إلى مجموعة تُعرض بلا مجموعة بدل ضمّها إلى أكبر مجموعة.',
+                methodology: 'A tax that belongs to no group is reported as having none rather than being folded into the largest group. Odoo records the taxable base and the tax in the company\'s own currency; the figures here are converted into the reporting currency you selected, each document at the rate for its own date. A return is filed in the company\'s currency, so read these in that currency before filing.',
+                methodologyAr: 'الضريبة التي لا تنتمي إلى مجموعة تُعرض بلا مجموعة بدل ضمّها إلى أكبر مجموعة. يسجّل أودو الوعاء الضريبي والضريبة بعملة الشركة نفسها؛ والأرقام هنا محوَّلة إلى عملة العرض التي اخترتها، كل مستند بسعر تاريخه. والإقرار يُقدَّم بعملة الشركة، فاقرأها بتلك العملة قبل التقديم.',
             ),
             new ReportDefinition(
                 id: 'tax_by_category',
@@ -774,8 +810,8 @@ final class ReportCatalogue
                 filters: ['period', 'companies', 'currency', 'sort'],
                 requires: ['tax_lines'],
                 sort: 'taxable_base_collected',
-                methodology: 'The categories are your mapping, not Odoo\'s. A tax you have not categorised is reported as unknown — it is not assumed to be standard, and it is not left out.',
-                methodologyAr: 'الفئات إسنادك أنت لا إسناد أودو. والضريبة التي لم تُسنِد لها فئة تُعرض بوصفها «غير معروفة» — لا تُفترض أساسية ولا تُستبعد.',
+                methodology: 'The categories are your mapping, not Odoo\'s. A tax you have not categorised is reported as unknown — it is not assumed to be standard, and it is not left out. Odoo records the taxable base and the tax in the company\'s own currency; the figures here are converted into the reporting currency you selected, each document at the rate for its own date. A return is filed in the company\'s currency, so read these in that currency before filing.',
+                methodologyAr: 'الفئات إسنادك أنت لا إسناد أودو. والضريبة التي لم تُسنِد لها فئة تُعرض بوصفها «غير معروفة» — لا تُفترض أساسية ولا تُستبعد. يسجّل أودو الوعاء الضريبي والضريبة بعملة الشركة نفسها؛ والأرقام هنا محوَّلة إلى عملة العرض التي اخترتها، كل مستند بسعر تاريخه. والإقرار يُقدَّم بعملة الشركة، فاقرأها بتلك العملة قبل التقديم.',
             ),
             new ReportDefinition(
                 id: 'tax_as_recorded',
@@ -793,8 +829,8 @@ final class ReportCatalogue
                 filters: ['period', 'companies', 'currency', 'sort'],
                 requires: ['tax_lines'],
                 sort: 'taxable_base_collected',
-                methodology: 'This is evidence, not interpretation. A zero rate recorded in Odoo is reported as a zero rate; whether that supply is exempt, zero-rated or out of scope is the reporting category you assign, and the two are deliberately kept apart.',
-                methodologyAr: 'هذا دليل لا تفسير. فالنسبة الصفرية المسجَّلة في أودو تُعرض نسبةً صفرية؛ أما كون التوريد معفى أو بنسبة صفر أو خارج النطاق فهو الفئة التقريرية التي تسندها أنت، والاثنان مفصولان عمداً.',
+                methodology: 'This is evidence, not interpretation. A zero rate recorded in Odoo is reported as a zero rate; whether that supply is exempt, zero-rated or out of scope is the reporting category you assign, and the two are deliberately kept apart. Odoo records the taxable base and the tax in the company\'s own currency; the figures here are converted into the reporting currency you selected, each document at the rate for its own date. A return is filed in the company\'s currency, so read these in that currency before filing.',
+                methodologyAr: 'هذا دليل لا تفسير. فالنسبة الصفرية المسجَّلة في أودو تُعرض نسبةً صفرية؛ أما كون التوريد معفى أو بنسبة صفر أو خارج النطاق فهو الفئة التقريرية التي تسندها أنت، والاثنان مفصولان عمداً. يسجّل أودو الوعاء الضريبي والضريبة بعملة الشركة نفسها؛ والأرقام هنا محوَّلة إلى عملة العرض التي اخترتها، كل مستند بسعر تاريخه. والإقرار يُقدَّم بعملة الشركة، فاقرأها بتلك العملة قبل التقديم.',
             ),
             new ReportDefinition(
                 id: 'tax_by_customer',
@@ -814,8 +850,8 @@ final class ReportCatalogue
                 requires: ['tax_lines'],
                 sort: 'tax_collected',
                 visualisation: 'bar',
-                methodology: 'Customer documents only — this report is the customer side of the tax ledger and cannot be widened to both. Grouped by the commercial entity, so a branch and its head office are one customer rather than two.',
-                methodologyAr: 'مستندات العملاء وحدها — هذا التقرير هو جانب العملاء من دفتر الضريبة ولا يمكن توسيعه للجانبين. والتجميع حسب الكيان التجاري، فالفرع ومقرّه الرئيسي عميل واحد لا اثنان.',
+                methodology: 'Customer documents only — this report is the customer side of the tax ledger and cannot be widened to both. Grouped by the commercial entity, so a branch and its head office are one customer rather than two. Odoo records the taxable base and the tax in the company\'s own currency; the figures here are converted into the reporting currency you selected, each document at the rate for its own date. A return is filed in the company\'s currency, so read these in that currency before filing.',
+                methodologyAr: 'مستندات العملاء وحدها — هذا التقرير هو جانب العملاء من دفتر الضريبة ولا يمكن توسيعه للجانبين. والتجميع حسب الكيان التجاري، فالفرع ومقرّه الرئيسي عميل واحد لا اثنان. يسجّل أودو الوعاء الضريبي والضريبة بعملة الشركة نفسها؛ والأرقام هنا محوَّلة إلى عملة العرض التي اخترتها، كل مستند بسعر تاريخه. والإقرار يُقدَّم بعملة الشركة، فاقرأها بتلك العملة قبل التقديم.',
             ),
             new ReportDefinition(
                 id: 'tax_by_supplier',
@@ -835,8 +871,8 @@ final class ReportCatalogue
                 requires: ['tax_lines', 'supplier_tax'],
                 sort: 'tax_paid',
                 visualisation: 'bar',
-                methodology: 'Supplier documents only. A bill posted without tax contributes nothing here and is not evidence that no tax was charged — it is evidence that none was recorded.',
-                methodologyAr: 'مستندات الموردين وحدها. والفاتورة المرحَّلة بلا ضريبة لا تساهم هنا، وليست دليلاً على أن لا ضريبة احتُسبت، بل دليل على أن لا ضريبة سُجِّلت.',
+                methodology: 'Supplier documents only. A bill posted without tax contributes nothing here and is not evidence that no tax was charged — it is evidence that none was recorded. Odoo records the taxable base and the tax in the company\'s own currency; the figures here are converted into the reporting currency you selected, each document at the rate for its own date. A return is filed in the company\'s currency, so read these in that currency before filing.',
+                methodologyAr: 'مستندات الموردين وحدها. والفاتورة المرحَّلة بلا ضريبة لا تساهم هنا، وليست دليلاً على أن لا ضريبة احتُسبت، بل دليل على أن لا ضريبة سُجِّلت. يسجّل أودو الوعاء الضريبي والضريبة بعملة الشركة نفسها؛ والأرقام هنا محوَّلة إلى عملة العرض التي اخترتها، كل مستند بسعر تاريخه. والإقرار يُقدَّم بعملة الشركة، فاقرأها بتلك العملة قبل التقديم.',
             ),
             new ReportDefinition(
                 id: 'tax_by_fiscal_position',
@@ -854,8 +890,8 @@ final class ReportCatalogue
                 filters: ['period', 'companies', 'currency', 'sort'],
                 requires: ['tax_lines'],
                 sort: 'taxable_base_collected',
-                methodology: 'A document with no fiscal position is reported as having none. That is common and usually means the domestic default; it is not read as an export.',
-                methodologyAr: 'المستند بلا وضع ضريبي يُعرض بلا وضع. وهذا شائع ويعني عادةً الوضع المحلي الافتراضي، ولا يُقرأ تصديراً.',
+                methodology: 'A document with no fiscal position is reported as having none. That is common and usually means the domestic default; it is not read as an export. Odoo records the taxable base and the tax in the company\'s own currency; the figures here are converted into the reporting currency you selected, each document at the rate for its own date. A return is filed in the company\'s currency, so read these in that currency before filing.',
+                methodologyAr: 'المستند بلا وضع ضريبي يُعرض بلا وضع. وهذا شائع ويعني عادةً الوضع المحلي الافتراضي، ولا يُقرأ تصديراً. يسجّل أودو الوعاء الضريبي والضريبة بعملة الشركة نفسها؛ والأرقام هنا محوَّلة إلى عملة العرض التي اخترتها، كل مستند بسعر تاريخه. والإقرار يُقدَّم بعملة الشركة، فاقرأها بتلك العملة قبل التقديم.',
             ),
             new ReportDefinition(
                 id: 'zero_rated_sales',
@@ -874,8 +910,8 @@ final class ReportCatalogue
                 fixedFilters: ['tax_direction' => ['collected'], 'tax_classification' => ['zero_or_exempt']],
                 requires: ['tax_lines'],
                 sort: 'taxable_base',
-                methodology: 'A supply with a zero-rated tax on it is not the same thing as a supply with no tax on it, and this report holds only the first. The second is "Sales with no tax recorded", kept separate on purpose: one is a decision Odoo recorded, the other is the absence of one.',
-                methodologyAr: 'التوريد الذي عليه ضريبة بنسبة صفر ليس كالتوريد الذي لا ضريبة عليه، وهذا التقرير يضم الأول وحده. أما الثاني ففي «المبيعات بلا ضريبة مسجَّلة»، وقد فُصلا عمداً: الأول قرار سجَّله أودو، والثاني غياب قرار.',
+                methodology: 'A supply with a zero-rated tax on it is not the same thing as a supply with no tax on it, and this report holds only the first. The second is "Sales with no tax recorded", kept separate on purpose: one is a decision Odoo recorded, the other is the absence of one. Odoo records the taxable base and the tax in the company\'s own currency; the figures here are converted into the reporting currency you selected, each document at the rate for its own date. A return is filed in the company\'s currency, so read these in that currency before filing.',
+                methodologyAr: 'التوريد الذي عليه ضريبة بنسبة صفر ليس كالتوريد الذي لا ضريبة عليه، وهذا التقرير يضم الأول وحده. أما الثاني ففي «المبيعات بلا ضريبة مسجَّلة»، وقد فُصلا عمداً: الأول قرار سجَّله أودو، والثاني غياب قرار. يسجّل أودو الوعاء الضريبي والضريبة بعملة الشركة نفسها؛ والأرقام هنا محوَّلة إلى عملة العرض التي اخترتها، كل مستند بسعر تاريخه. والإقرار يُقدَّم بعملة الشركة، فاقرأها بتلك العملة قبل التقديم.',
             ),
             new ReportDefinition(
                 id: 'untaxed_sales',
@@ -901,8 +937,8 @@ final class ReportCatalogue
                 requires: ['invoices'],
                 sort: 'date',
                 respondsToCurrency: false,
-                methodology: 'Two different things in one list, told apart by the last column. "None recorded" is a line Odoo holds no tax on. "Not read" is a line synchronised before this mirror began reading tax references, and its tax is unknown rather than absent. Amounts are in each document\'s own currency and must not be summed across them.',
-                methodologyAr: 'شيئان مختلفان في قائمة واحدة، يفرّق بينهما العمود الأخير. «لا ضريبة مسجَّلة» بند لا يحمل أودو عليه ضريبة. و«لم تُقرأ» بند تمت مزامنته قبل أن تبدأ هذه النسخة بقراءة مراجع الضريبة، فضريبته مجهولة لا معدومة. والمبالغ بعملة كل مستند ولا يصح جمعها بين العملات.',
+                methodology: 'Two different things in one list, told apart by the last column. "None recorded" is a line Odoo holds no tax on. "Not read" is a line synchronised before this mirror began reading tax references, and its tax is unknown rather than absent. Customer documents only — invoices, credit notes and sales receipts — so a supplier bill with no tax on it is not here. Amounts are in each document\'s own currency and must not be summed across them.',
+                methodologyAr: 'شيئان مختلفان في قائمة واحدة، يفرّق بينهما العمود الأخير. «لا ضريبة مسجَّلة» بند لا يحمل أودو عليه ضريبة. و«لم تُقرأ» بند تمت مزامنته قبل أن تبدأ هذه النسخة بقراءة مراجع الضريبة، فضريبته مجهولة لا معدومة. ويقتصر التقرير على مستندات العملاء — الفواتير وإشعارات الدائن وإيصالات البيع — فلا تظهر فيه فاتورة مورّد بلا ضريبة. والمبالغ بعملة كل مستند ولا يصح جمعها بين العملات.',
                 drilldown: 'invoices',
             ),
             new ReportDefinition(
@@ -963,8 +999,8 @@ final class ReportCatalogue
                 requires: ['invoices'],
                 sort: 'difference',
                 respondsToCurrency: false,
-                methodology: 'Both figures are in the document\'s own currency: the header total Odoo wrote, and the sum of the tax lines it posted. They should be equal, and a difference is a synchronisation gap or a document Odoo itself holds inconsistently — either way it is shown rather than reconciled away. Rows are ordered by the largest difference first.',
-                methodologyAr: 'كلا الرقمين بعملة المستند: الإجمالي الذي كتبه أودو في الترويسة، ومجموع السطور الضريبية التي رحَّلها. ويُفترض تساويهما، والفرق إما فجوة مزامنة أو مستند يحمله أودو نفسه متعارضاً — وفي الحالين يُعرض بدل تسويته. والسطور مرتَّبة بالأكبر فرقاً أولاً.',
+                methodology: 'Both figures are in the document\'s own currency: the header total Odoo wrote, and the sum of the tax lines it posted. They should be equal, and a difference is a synchronisation gap or a document Odoo itself holds inconsistently — either way it is shown rather than reconciled away. Every posted document type is compared, customer and supplier alike: invoices, credit notes and receipts. Rows are ordered by the largest difference first.',
+                methodologyAr: 'كلا الرقمين بعملة المستند: الإجمالي الذي كتبه أودو في الترويسة، ومجموع السطور الضريبية التي رحَّلها. ويُفترض تساويهما، والفرق إما فجوة مزامنة أو مستند يحمله أودو نفسه متعارضاً — وفي الحالين يُعرض بدل تسويته. وتُقارَن كل أنواع المستندات المرحَّلة لدى العملاء والموردين: الفواتير وإشعارات الدائن والإيصالات. والسطور مرتَّبة بالأكبر فرقاً أولاً.',
                 drilldown: 'invoices',
             ),
             new ReportDefinition(
@@ -987,8 +1023,8 @@ final class ReportCatalogue
                 requires: [],
                 sort: 'severity',
                 respondsToCurrency: false,
-                methodology: 'A local setting never overrules the books. Declaring a company unregistered does not erase tax Odoo recorded for it: the tax is still reported, and the disagreement is listed here for you to resolve in one place or the other. An empty list means the two agree over this period.',
-                methodologyAr: 'الإعداد المحلي لا يَعلو على الدفاتر أبداً. فإعلان شركة غير مسجَّلة لا يمحو ضريبة سجَّلها أودو لها: تبقى الضريبة معروضة، ويُدرج التعارض هنا لتحسمه في أحد الموضعين. والقائمة الفارغة تعني اتفاقهما خلال هذه الفترة.',
+                methodology: 'A local setting never overrules the books. Declaring a company unregistered does not erase tax Odoo recorded for it: the tax is still reported, and the disagreement is listed here for you to resolve in one place or the other. Most of these checks are bounded by the period you chose. The registration-date checks are not, on purpose: a registration that began or ended on a date is a fact about the whole book and not about a month, so they scan every mirrored document before the registration date and every one after the date registration ended, whatever period is selected. Each finding states the range it was found in. An empty list means the two agree — over this period for the period-bounded checks, and over the whole mirrored history for the registration dates.',
+                methodologyAr: 'الإعداد المحلي لا يَعلو على الدفاتر أبداً. فإعلان شركة غير مسجَّلة لا يمحو ضريبة سجَّلها أودو لها: تبقى الضريبة معروضة، ويُدرج التعارض هنا لتحسمه في أحد الموضعين. ومعظم هذه الفحوص مقيَّدة بالفترة التي اخترتها، أما فحوص تاريخ التسجيل فغير مقيَّدة بها عن قصد: فبدء التسجيل أو انتهاؤه في تاريخ ما حقيقة تخص الدفتر كله لا شهراً بعينه، لذا تفحص كل مستند مُرحَّل قبل تاريخ التسجيل وكل مستند بعد تاريخ انتهائه، أياً كانت الفترة المختارة. وتذكر كل ملاحظة النطاق الذي وُجدت فيه. والقائمة الفارغة تعني اتفاقهما — خلال هذه الفترة للفحوص المقيَّدة بها، وعلى كامل التاريخ المُرحَّل لتواريخ التسجيل.',
             ),
 
             // ------------------------------------------- companies and connections
@@ -1095,8 +1131,8 @@ final class ReportCatalogue
                 requires: ['subscriptions'],
                 sort: 'recurring_revenue',
                 visualisation: 'bar',
-                methodology: 'A snapshot as at the last synchronisation, not a period figure: a subscription mirror holds what is running now and carries no history of its own, so the period filter is deliberately not offered. Recurring revenue is each contract normalised to a month using the mean Gregorian month, and the annual figure is twelve of those — neither is an amount anybody was invoiced.',
-                methodologyAr: 'لقطة عند آخر مزامنة لا رقم فترة: فنسخة الاشتراكات تحمل ما هو جارٍ الآن ولا تحمل تاريخاً خاصاً بها، لذلك لا يُعرض مرشّح الفترة عمداً. والإيراد المتكرر هو كل عقد مُحوَّلاً إلى شهر بمتوسط الشهر الميلادي، والرقم السنوي اثنا عشر مثله — وليس أيٌّ منهما مبلغاً فُوتر به أحد.',
+                methodology: 'A snapshot as at the last synchronisation, not a period figure: a subscription mirror holds what is running now and carries no history of its own, so the period filter is deliberately not offered. Recurring revenue is each contract\'s monthly amount as Odoo itself computes it, read from the record and not derived here, and the annual figure is twelve of it — neither is an amount anybody was invoiced. For a weekly or a daily billing cycle no exact monthly equivalent exists, so Odoo\'s own figure for those rests on a calendar convention; the `billing_cycle` dimension says which cycle each row is on.',
+                methodologyAr: 'لقطة عند آخر مزامنة لا رقم فترة: فنسخة الاشتراكات تحمل ما هو جارٍ الآن ولا تحمل تاريخاً خاصاً بها، لذلك لا يُعرض مرشّح الفترة عمداً. والإيراد المتكرر هو المبلغ الشهري لكل عقد كما يحسبه أودو نفسه، مقروءاً من السجل لا مشتقاً هنا، والرقم السنوي اثنا عشر مثله — وليس أيٌّ منهما مبلغاً فُوتر به أحد. وللدورة الأسبوعية أو اليومية لا يوجد مقابل شهري دقيق، فرقم أودو لها يقوم على اصطلاح تقويمي؛ ويبيّن تجميع «دورة الفوترة» دورةَ كل صف.',
             ),
             new ReportDefinition(
                 id: 'subscription_renewals',

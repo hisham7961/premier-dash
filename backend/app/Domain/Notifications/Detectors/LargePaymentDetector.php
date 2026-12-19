@@ -46,7 +46,11 @@ final class LargePaymentDetector implements Detector, ReportsTruncation
                 ->whereIn('company_id', $this->activeCompanyIds())
                 ->where('payment_type', 'inbound')
                 ->where('is_internal_transfer', false)
-                ->whereIn('state', ['paid', 'in_process', 'posted'])
+                // The constant, not a second copy of it. This line used to carry its own
+                // list — the same three values, which was the same list minus `reconciled` —
+                // so the detector and every KPI built on scopeSettled() would have disagreed
+                // the moment either changed.
+                ->whereIn('state', Payment::SETTLED_STATES)
                 ->where('synced_at', '>=', $window->appearedSince())
                 ->orderByDesc('amount'),
             $this->readLimit(),

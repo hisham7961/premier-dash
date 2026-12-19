@@ -160,8 +160,20 @@ final class DeliveryController extends Controller
                     ->where('scheduled_date', '<', BusinessTime::today()->toDateString())
                     ->whereNotIn('state', ['done', 'cancel']);
             })
-            ->when($request->filled('from'), fn ($q) => $q->where($column, '>=', $request->date('from')->startOfDay()))
-            ->when($request->filled('to'), fn ($q) => $q->where($column, '<=', $request->date('to')->endOfDay()))
+            /*
+             * Both columns are UTC timestamps and from/to are business-local calendar dates, so
+             * the bounds are the local days' own UTC edges — the same form, and for the same
+             * reason, as `PurchaseOrderController`. Parsed as UTC midnights these cut the first
+             * three hours off the first day and added three hours of the day after the last, so
+             * the same date typed on this screen and on the purchase orders it reconciles against
+             * selected different movements: a receipt completed at 01:00 was missing from the day
+             * it happened and present in the day before.
+             *
+             * Half-open at the top rather than `endOfDay()`, so a timestamp in the final fraction
+             * of the last second of the day is not dropped.
+             */
+            ->when($request->filled('from'), fn ($q) => $q->where($column, '>=', BusinessTime::dayStart($request->string('from')->value())))
+            ->when($request->filled('to'), fn ($q) => $q->where($column, '<', BusinessTime::dayStart($request->string('to')->value())->addDay()))
             ->when($request->filled('search'), function ($q) use ($request): void {
                 $term = '%'.$request->string('search')->trim()->value().'%';
                 $q->where(fn ($inner) => $inner

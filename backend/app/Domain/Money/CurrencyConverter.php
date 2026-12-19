@@ -45,7 +45,14 @@ use Illuminate\Support\Facades\Cache;
  */
 final class CurrencyConverter
 {
-    /** @var array<string, BigDecimal|null> in-request memo, keyed by currency|base|company|date */
+    /**
+     * In-request memo, keyed by currency|base|company|date. Each entry is the rate and the date
+     * of the step it came from, or null where the converter refuses. The step's date is carried
+     * because "the rate for that date" is the latest rate published ON OR BEFORE it, which can
+     * be up to the tolerance window old — see {@see self::rateAgeOn()}.
+     *
+     * @var array<string, array{0: BigDecimal, 1: string}|null>
+     */
     private array $memo = [];
 
     /**
@@ -203,6 +210,88 @@ final class CurrencyConverter
     }
 
     /**
+     * How many days old the rate this converter would use is, or null where it would refuse.
+     *
+     * The window this answers for is the one `convert()` and `rateOn()` already work inside, and
+     * nowhere a reader can see says so: the rate "for" a date is the latest rate published ON OR
+     * BEFORE it, carried forward for up to `premier.fx_rate_tolerance_days` — 31 days by default
+     * — after which the figure is withheld rather than converted. That is the right rule: it is
+     * how Odoo resolves a rate too, and refusing instead would put a blank tile where a
+     * defensible number belongs. But a figure converted at a rate published four weeks earlier
+     * and one converted at the day's own rate were indistinguishable in every channel the owner
+     * has, including the payload. Zero means the rate was published on the date asked for.
+     *
+     * @see self::conversionAgeDays() for the age of a whole conversion, which has two legs.
+     */
+    public function rateAgeOn(
+        string $currency,
+        string $base,
+        DateTimeInterface $onDate,
+        ?int $companyId = null,
+        ?int $connectionId = null,
+    ): ?int {
+        $date = ($onDate instanceof CarbonImmutable ? $onDate : CarbonImmutable::parse($onDate))->startOfDay();
+
+        $step = $this->resolveStep(
+            strtoupper($currency),
+            strtoupper($base),
+            $date,
+            $companyId,
+            $this->connectionFor($companyId, $connectionId),
+        );
+
+        return $step === null
+            ? null
+            : (int) CarbonImmutable::parse($step[1])->startOfDay()->diffInDays($date);
+    }
+
+    /**
+     * The age of the OLDEST rate a `convert()` of this pair on this date would use.
+     *
+     * A conversion between two currencies neither of which is the base goes through the base —
+     * from -> base -> to — so it uses two published rates, and the figure is only as fresh as
+     * the staler of them. This follows exactly the legs `convert()` takes, including its rules
+     * for which base and which account answer, so the two cannot disagree about what was used.
+     *
+     * Null where the conversion would be refused; zero where nothing had to be converted, or
+     * where every rate used was published on the date itself.
+     */
+    public function conversionAgeDays(
+        string $from,
+        string $to,
+        DateTimeInterface $onDate,
+        ?int $companyId = null,
+        ?string $baseCurrency = null,
+        ?int $connectionId = null,
+    ): ?int {
+        $from = strtoupper($from);
+        $to = strtoupper($to);
+
+        if ($from === $to) {
+            return 0;
+        }
+
+        $base = strtoupper($baseCurrency ?? $this->baseCurrencyFor($companyId) ?? $to);
+        $ages = [];
+
+        foreach ([$from, $to] as $leg) {
+            if ($leg === $base) {
+                continue;
+            }
+
+            $age = $this->rateAgeOn($leg, $base, $onDate, $companyId, $connectionId);
+
+            if ($age === null) {
+                return null;
+            }
+
+            $ages[] = $age;
+        }
+
+        return $ages === [] ? 0 : max($ages);
+    }
+
+    /**
      * Which Odoo account's rate table answers this conversion.
      *
      * Two databases publish their own series for the same currency pair, at rates maintained
@@ -280,8 +369,25 @@ final class CurrencyConverter
      */
     private function resolve(string $currency, string $base, CarbonImmutable $date, ?int $companyId, ?int $connectionId = null): ?BigDecimal
     {
+        $step = $this->resolveStep($currency, $base, $date, $companyId, $connectionId);
+
+        return $step === null ? null : $step[0];
+    }
+
+    /**
+     * The governing rate together with the date of the step it came from.
+     *
+     * Same decision as {@see self::resolve()}, which is a thin reading of this; the date is
+     * what lets a caller say how old the rate it used is, and nothing else reads it.
+     *
+     * @return array{0: BigDecimal, 1: string}|null
+     */
+    private function resolveStep(string $currency, string $base, CarbonImmutable $date, ?int $companyId, ?int $connectionId = null): ?array
+    {
         if ($currency === $base) {
-            return BigDecimal::one();
+            // An identity conversion uses no published rate at all, so its step is the day
+            // itself: zero days old, which is true and is not a rate.
+            return [BigDecimal::one(), $date->toDateString()];
         }
 
         $key = "{$currency}|{$base}|".($companyId ?? 'any').'|'.($connectionId ?? 'any').'|'.$date->toDateString();
@@ -290,13 +396,13 @@ final class CurrencyConverter
             return $this->memo[$key];
         }
 
-        $rate = $this->lookup($currency, $base, $date, $companyId, $connectionId);
+        $step = $this->lookup($currency, $base, $date, $companyId, $connectionId);
 
-        if ($rate === null || $rate->isZero() || $rate->isNegative()) {
+        if ($step === null || $step[0]->isZero() || $step[0]->isNegative()) {
             return $this->memo[$key] = null;
         }
 
-        return $this->memo[$key] = $rate;
+        return $this->memo[$key] = $step;
     }
 
     /**
@@ -329,8 +435,10 @@ final class CurrencyConverter
      * is written by the sync and would be a second rounding policy for the same question. The
      * inverse is computed here, at the same twelve places and the same half-up rule the rest of
      * this class uses, so there is one answer to "what is the reciprocal of this rate".
+     *
+     * @return array{0: BigDecimal, 1: string}|null the rate and the date of the step it came from
      */
-    private function lookup(string $currency, string $base, CarbonImmutable $date, ?int $companyId, ?int $connectionId = null): ?BigDecimal
+    private function lookup(string $currency, string $base, CarbonImmutable $date, ?int $companyId, ?int $connectionId = null): ?array
     {
         $on = $date->toDateString();
         $earliest = $date->subDays($this->toleranceDays)->toDateString();
@@ -341,15 +449,16 @@ final class CurrencyConverter
             $direct = $this->stepAt($this->series($currency, $base, $scope, $connectionId), $on, $earliest);
 
             if ($direct !== null) {
-                return $direct;
+                return [$direct[1], $direct[0]];
             }
 
-            $reciprocal = $this->reciprocalOf(
-                $this->stepAt($this->series($base, $currency, $scope, $connectionId), $on, $earliest)
-            );
+            $inverse = $this->stepAt($this->series($base, $currency, $scope, $connectionId), $on, $earliest);
+            $reciprocal = $this->reciprocalOf($inverse === null ? null : $inverse[1]);
 
             if ($reciprocal !== null) {
-                return $reciprocal;
+                // The inverted row's own date: reading a rate from the other end does not make
+                // it any fresher than the day it was published.
+                return [$reciprocal, (string) $inverse[0]];
             }
         }
 
@@ -378,8 +487,9 @@ final class CurrencyConverter
      * not older than the tolerance window. A rate from two years ago is not a rate for today.
      *
      * @param  list<array{0: string, 1: BigDecimal}>  $series
+     * @return array{0: string, 1: BigDecimal}|null the step's own date and its rate
      */
-    private function stepAt(array $series, string $on, string $earliest): ?BigDecimal
+    private function stepAt(array $series, string $on, string $earliest): ?array
     {
         $low = 0;
         $high = count($series) - 1;
@@ -396,7 +506,7 @@ final class CurrencyConverter
             }
         }
 
-        return $found !== null && $found[0] >= $earliest ? $found[1] : null;
+        return $found !== null && $found[0] >= $earliest ? $found : null;
     }
 
     /**

@@ -138,6 +138,16 @@ button, and a lead time to the hour is precision this question does not have.
 An order with no completed receipt contributes nothing. Reading an unfinished wait as finished
 today would measure the calendar rather than the supplier.
 
+Neither does an order whose quantity has not all arrived. Odoo raises a backorder picking on every
+partial validation, so a part-received order ordinarily *does* have a completed receipt: reading
+completeness off that receipt counts a ten-unit order with one unit in the warehouse as a finished
+two-day wait, and three of them publish a two-day lead time with no deviation at all over three
+waits that are still running. An order is measured once its received quantity has reached the
+quantity ordered; the rest are set aside, counted in `ignored_partly_received`, and named in the
+basis sentence. Where every order is still part-received the figure is refused, and the refusal
+says that the goods have not yet arrived in full rather than that no receipt has completed — which
+is the other refusal, and a different fact.
+
 ### Which supplier, and which orders
 
 **The supplier this product was most recently bought from**, named as that and not as "the

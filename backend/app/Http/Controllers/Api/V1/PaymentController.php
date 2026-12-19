@@ -9,6 +9,7 @@ use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Kpi\CounterpartyKey;
 use App\Domain\Analytics\Kpi\PartnerIdentity;
 use App\Domain\Business\PaymentAllocations;
+use App\Domain\Money\CurrencyPrecision;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\RecordSourceResource;
 use App\Http\Support\ListQuery;
@@ -248,7 +249,11 @@ final class PaymentController extends Controller
                 ? null
                 : (bool) $payment->is_internal_transfer,
             'is_reconciled' => (bool) $payment->is_reconciled,
+            // How many places this currency actually has, so a client stops hard-coding three
+            // and printing every AED figure with a fils it has not got. The amounts stay at
+            // their stored scale; this says how to read them.
             'currency' => $payment->currency_code,
+            'currency_decimals' => CurrencyPrecision::for($payment->currency_code, (int) $payment->odoo_connection_id),
             'amount' => (string) $payment->amount,
             // The company's reporting currency, for context. There is deliberately no
             // converted amount beside it: `payments.amount_company` and

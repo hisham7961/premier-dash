@@ -65,14 +65,18 @@ final class OdooClient
      */
     public function call(string $model, string $method, array $payload = []): mixed
     {
-        // Layer 1 — method allowlist. Nothing below this line runs for a mutating method.
+        // Layer 1 — method allowlist. Nothing below this line runs for a mutating method. That
+        // this line is here, and not only that the allowlist is right, is asserted by
+        // ReadOnlyGuaranteeTest::the_client_itself_refuses_a_mutating_method_and_sends_nothing;
+        // until that existed, deleting this line left the whole suite green.
         MethodAllowlist::assertAllowed($model, $method);
         // Layer 2 — model registry. Checked here rather than only in the provider's data
         // methods, because the documents present it as a layer every call passes through and
         // it was not one: the version probe and the access check both reached models the
         // registry had never heard of.
         ModelRegistry::assertRegistered($model);
-        // Layer 3 — body scan.
+        // Layer 3 — body scan. Held in the transport, not only as a rule, by
+        // ReadOnlyGuaranteeTest::the_client_itself_refuses_a_mutating_method_smuggled_into_the_body_and_sends_nothing.
         MethodAllowlist::assertBodyIsClean($model, $method, $payload);
 
         $this->breaker->assertClosed();

@@ -6,8 +6,11 @@ namespace Tests\Feature\Sync;
 
 use App\Jobs\RunOdooSyncCycle;
 use App\Models\OdooConnection;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Bus;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
@@ -147,6 +150,67 @@ final class MultiConnectionScheduleTest extends TestCase
             $alpha->fresh()->health_state,
             'a mistyped name must not end up testing, or stamping health on, another account',
         );
+    }
+
+    /**
+     * The one failure the fan-out closure can see is now written down.
+     *
+     * `routes/console.php` swallows `Throwable` so that scheduling cannot break `artisan` on a
+     * database that has not been migrated — and it used to swallow it without binding it and
+     * without writing a line, every minute, for ever. Everything inside the fan-out already logs
+     * (`RunOdooSyncCycle::dispatchForEveryActiveConnection()` wraps each per-connection dispatch
+     * in its own try/catch and writes `sync.cycle_not_queued`), so what reached this catch with no
+     * record was the one statement outside that loop: the select that enumerates the active
+     * connections. The table is dropped here to produce exactly that — a database the enumeration
+     * cannot read — which is the documented reachability of the defect.
+     *
+     * The `odoo` channel is pointed at a file of its own for the duration rather than mocked, so
+     * what is asserted is a line an operator would actually find.
+     */
+    #[Test]
+    public function a_fan_out_that_could_not_read_the_connections_writes_a_line(): void
+    {
+        $this->seedTwoConnections();
+
+        $path = storage_path('logs/testing-fan-out-'.bin2hex(random_bytes(6)).'.log');
+        config(['logging.channels.odoo' => ['driver' => 'single', 'path' => $path, 'level' => 'debug']]);
+        Log::forgetChannel('odoo');
+
+        // A savepoint of its own: the failing select below aborts the surrounding transaction, as
+        // Postgres does, so the rename is undone by rolling back to here rather than by a second
+        // statement that the aborted transaction would refuse.
+        DB::beginTransaction();
+
+        try {
+            Bus::fake();
+            // Renamed rather than dropped: every mirror table has a foreign key into this one, so
+            // a drop is refused. A rename gives the enumeration the same answer a database that
+            // has not been migrated gives it — the relation is not there.
+            DB::statement('alter table odoo_connections rename to odoo_connections_renamed');
+
+            $event = collect(app(Schedule::class)->events())
+                ->first(static fn ($event): bool => str_contains(
+                    (string) $event->description,
+                    'Queue the due Odoo steps for every connected account',
+                ));
+
+            self::assertNotNull($event, 'the per-minute fan-out must still be scheduled');
+
+            // The closure swallows the failure, so this must not throw.
+            $event->run($this->app);
+
+            self::assertFileExists($path, 'the failure left no record at all');
+            $written = (string) file_get_contents($path);
+
+            self::assertStringContainsString('sync.fan_out_failed', $written);
+            self::assertStringContainsString('"mode":"incremental"', $written);
+        } finally {
+            DB::rollBack();
+
+            if (is_file($path)) {
+                unlink($path);
+            }
+        }
     }
 
     #[Test]

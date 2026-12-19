@@ -251,6 +251,40 @@ final class AbcAnalysisTest extends TestCase
     }
 
     #[Test]
+    public function a_class_subtotal_is_estimated_when_any_of_its_rows_is(): void
+    {
+        // Echo is in class C. Give it a line with no cost basis and its own gross profit is an
+        // estimate, so the class C subtotal — which is that estimate plus Delta's clean figure —
+        // is an estimate too. The caveat has to travel to the subtotal of the class that holds
+        // the estimated row, and only to that class.
+        $this->sell('Echo-no-cost', '5', cost: null, product: 'Echo');
+
+        $data = $this->rank(['metric' => 'gross_profit'])['data'];
+
+        self::assertSame('estimated', $data['classes'][AbcClass::C]['contribution']['state']);
+        self::assertNotNull($data['classes'][AbcClass::C]['contribution']['basis']);
+    }
+
+    #[Test]
+    public function a_clean_class_is_not_badged_from_another_classs_estimate(): void
+    {
+        // The mirror image, and the more damaging direction: Alpha is in class A and is the first
+        // ranked row. An estimate on it must not be read over the whole list and stamped on class
+        // B and class C, which hold no estimated row at all — a caveat describing a row that is
+        // not in the class is as misleading as a missing one.
+        $this->sell('Alpha-no-cost', '500', cost: null, product: 'Alpha');
+
+        $data = $this->rank(['metric' => 'gross_profit'])['data'];
+
+        self::assertSame('estimated', $data['classes'][AbcClass::A]['contribution']['state']);
+
+        foreach ([AbcClass::B, AbcClass::C] as $clean) {
+            self::assertSame('ok', $data['classes'][$clean]['contribution']['state'], "class {$clean}");
+            self::assertNull($data['classes'][$clean]['contribution']['basis'] ?? null, "class {$clean}");
+        }
+    }
+
+    #[Test]
     public function the_classes_are_taken_over_the_whole_set_and_not_over_the_page(): void
     {
         /*

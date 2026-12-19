@@ -101,7 +101,11 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                 ->whereNumber('token')
                 ->name('sessions.revoke');
 
-            Route::put('password', [PasswordController::class, 'update'])->name('password.update');
+            // Every endpoint that takes `current_password` is a guessing surface against the
+            // session's own account, so they share one bucket keyed on that account.
+            Route::put('password', [PasswordController::class, 'update'])
+                ->middleware('throttle:password-verify')
+                ->name('password.update');
 
             // Proving, mid-session, that the token is still in its owner's hands. Throttled on
             // the login bucket: it takes a password, so it is a guessing surface.
@@ -110,10 +114,16 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                 ->name('reauthenticate');
 
             Route::prefix('two-factor')->name('two-factor.')->group(function (): void {
-                Route::post('begin', [TwoFactorSetupController::class, 'begin'])->name('begin');
+                Route::post('begin', [TwoFactorSetupController::class, 'begin'])
+                    ->middleware('throttle:password-verify')
+                    ->name('begin');
                 Route::post('confirm', [TwoFactorSetupController::class, 'confirm'])->name('confirm');
-                Route::post('recovery-codes', [TwoFactorSetupController::class, 'regenerateRecoveryCodes'])->name('recovery-codes');
-                Route::delete('/', [TwoFactorSetupController::class, 'disable'])->name('disable');
+                Route::post('recovery-codes', [TwoFactorSetupController::class, 'regenerateRecoveryCodes'])
+                    ->middleware('throttle:password-verify')
+                    ->name('recovery-codes');
+                Route::delete('/', [TwoFactorSetupController::class, 'disable'])
+                    ->middleware('throttle:password-verify')
+                    ->name('disable');
             });
 
             Route::prefix('devices')->name('devices.')->group(function (): void {

@@ -210,7 +210,15 @@ final class ChurnRising implements Detector
          */
         /** @var array{churned:int, customers_lost:int, opening:int} $counts */
         $counts = $now['counts'];
-        $points = (string) Figures::percent((string) $rise, 1);
+        /*
+         * A rise in a rate is measured in percentage POINTS, and `Figures::percent()` appends a
+         * per-cent sign. Through it the title read 'Revenue churn rose 25.0% points', which is
+         * ambiguous between a 25-point rise and a 25 per cent relative one — churn going 25%→31.25%
+         * against 25%→50% — on a card that can lead the page at URGENT. Grouped, not re-rounded
+         * at a second place: the scale is taken here because the figure arrives at the engine's
+         * own precision and the phrase states one decimal.
+         */
+        $points = Figures::group((string) $rise->toScale(1, RoundingMode::HalfUp));
         $churned = (string) Figures::money((string) $now['churned'], $currency);
 
         $pair = static fn (?BigDecimal $a, ?BigDecimal $b): string => $a === null || $b === null
@@ -336,15 +344,20 @@ final class ChurnRising implements Detector
                         .'شيئاً. ويعود جديداً إن استؤنف، فالإيقاف الموسمي يُقرأ مغادرةً ثم عودة.',
                 ],
                 [
-                    'en' => 'A contract Odoo has renewed into a successor counts as churn in full. '
-                        .'The mirror holds no link between a renewed order and the one that '
-                        .'replaced it, so revenue that MOVED cannot be told from revenue that '
-                        .'left, and only the difference between the two contracts is real change. '
-                        .'`counts.renewed` is how many in-scope contracts are in that state.',
-                    'ar' => 'والعقد الذي جدّده أودو إلى عقد لاحق يُحتسب انتهاءً بالكامل. فالمرآة '
-                        .'لا تحمل رابطاً بين الأمر المجدَّد وخلفه، فلا يُميَّز الإيراد المنتقل من '
-                        .'الإيراد المغادر، والتغيّر الحقيقي هو الفرق بينهما وحده. و'
-                        .'`counts.renewed` هو عدد العقود في هذه الحالة ضمن النطاق.',
+                    'en' => 'A contract Odoo has renewed into a successor is netted off against '
+                        .'that successor where Odoo records the link between them, so only the '
+                        .'difference between the two contracts is reported as change and nothing '
+                        .'is counted as churn. `counts.renewed` is how many were netted off that '
+                        .'way. Where the link is not recorded — a database whose Odoo does not '
+                        .'carry the field, or a successor outside the companies being measured — '
+                        .'the whole amount still leaves the book as churn; `counts.renewed_unlinked` '
+                        .'is how many.',
+                    'ar' => 'والعقد الذي جدّده أودو إلى عقد لاحق يُخصم مقابل خلفه حيث يسجّل أودو '
+                        .'الرابط بينهما، فلا يُعرض إلا الفرق بين العقدين تغيّراً ولا يُحتسب شيء '
+                        .'انتهاءً. و`counts.renewed` هو عدد ما خُصم على هذا النحو. وحيث لا يكون '
+                        .'الرابط مسجّلاً — قاعدة لا يحمل أودو فيها الحقل، أو خلف خارج الشركات '
+                        .'المقيسة — يغادر المبلغ كاملاً الدفتر انتهاءً، و'
+                        .'`counts.renewed_unlinked` هو عددها.',
                 ],
                 [
                     'en' => 'A rate measured over the comparison window alone. Two periods are a '

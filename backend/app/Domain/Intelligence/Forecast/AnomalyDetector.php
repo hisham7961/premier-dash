@@ -121,6 +121,7 @@ final class AnomalyDetector
         $spread = $this->median($deviations);
         $constant = self::CONSISTENCY;
         $floor = BigDecimal::zero();
+        $basis = Anomaly::MEDIAN_ABSOLUTE_DEVIATION;
 
         if ($spread->isZero()) {
             // More than half the buckets are identical, which makes the median deviation
@@ -133,6 +134,12 @@ final class AnomalyDetector
             $spread = ForecastMethod::mean($deviations);
             $constant = self::MEAN_CONSISTENCY;
             $floor = $median->abs()->multipliedBy(self::MATERIALITY);
+            // Named on every finding this branch produces. The score it yields depends only on
+            // how many buckets there are, so the materiality floor carries the discrimination
+            // the score cannot — and the finding says which spread it was divided by, so the
+            // caller publishes the share of the baseline in the score's place rather than a
+            // figure that reads as a modified Z-score on the median absolute deviation.
+            $basis = Anomaly::MEAN_ABSOLUTE_DEVIATION;
         }
 
         if ($spread->isZero()) {
@@ -189,6 +196,16 @@ final class AnomalyDetector
                 expected: $expected->toScale(4, RoundingMode::HalfUp),
                 deviation: $values[$index]->minus($expected)->toScale(4, RoundingMode::HalfUp),
                 score: $score->toScale(2, RoundingMode::HalfUp),
+                spreadBasis: $basis,
+                // Against the baseline this bucket was actually compared with, which is the
+                // positional one where a season was removed. Null where that baseline is
+                // nothing: a share of nothing is not a quantity, and the branch above has
+                // already refused to report against a baseline of nothing anyway.
+                shareOfBaseline: $expected->isZero()
+                    ? null
+                    : $values[$index]->minus($expected)
+                        ->multipliedBy(100)
+                        ->dividedBy($expected->abs(), 2, RoundingMode::HalfUp),
             );
         }
 

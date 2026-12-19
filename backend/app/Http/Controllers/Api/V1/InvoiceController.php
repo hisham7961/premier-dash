@@ -9,12 +9,14 @@ use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Kpi\PartnerIdentity;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Business\RelatedDocuments;
+use App\Domain\Money\CurrencyPrecision;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\RecordSourceResource;
 use App\Http\Support\ListQuery;
 use App\Http\Support\RequestedRange;
 use App\Models\Invoice;
 use App\Models\InvoiceItem;
+use Brick\Math\BigDecimal;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -198,6 +200,7 @@ final class InvoiceController extends Controller
                 'subtotal' => (string) $item->price_subtotal,
                 'total' => (string) $item->price_total,
                 'currency' => $item->currency_code,
+                'currency_decimals' => CurrencyPrecision::for($item->currency_code, (int) $item->odoo_connection_id),
             ])->all();
 
         // V3 §23: credit notes, both ways round. Odoo points from the reversal to the thing
@@ -221,7 +224,15 @@ final class InvoiceController extends Controller
     private function present(Invoice $invoice): array
     {
         $dueDate = $invoice->invoice_date_due;
-        $outstanding = (float) $invoice->amount_residual;
+
+        // A decimal string, compared in decimal. The cast was `(float)`, and the value it held
+        // is the one column on this row that decides whether the document is still owed — the
+        // sign test below. Nothing visibly wrong came of it, because the amounts beside it are
+        // emitted as strings and a float is only wrong about money in the last places; what was
+        // wrong is that the one layer where a value reaches the owner directly sat outside
+        // `FinancialEngineTest`'s Rule 2, so the next `(float)` on a presenter would not have
+        // been caught either. Rule 2 covers `app/Http` now, and this is what it would have found.
+        $outstanding = BigDecimal::of((string) $invoice->amount_residual);
 
         return [
             'id' => $invoice->id,
@@ -238,10 +249,19 @@ final class InvoiceController extends Controller
             'invoice_date' => $invoice->invoice_date?->toDateString(),
             'accounting_date' => $invoice->date?->toDateString(),
             'due_date' => $dueDate?->toDateString(),
-            'days_overdue' => $dueDate !== null && $outstanding > 0 && $dueDate->isPast()
+            'days_overdue' => $dueDate !== null && $outstanding->isPositive() && $dueDate->isPast()
                 ? (int) $dueDate->diffInDays(CarbonImmutable::now())
                 : null,
             'currency' => $invoice->currency_code,
+            // How many places this currency is written in — `res.currency.decimal_places` as the
+            // account that published it has it, two for the dirham and three for the dinar. The
+            // KPI path has always served this (`Metric::jsonSerialize()`), and the record
+            // registers did not, so both clients hard-coded the owner's home-currency scale and
+            // printed every AED document with a third decimal the currency does not have. The
+            // amounts stay at their stored scale of six: this says how to read them, and the
+            // reader rounds. `CurrencyPrecision` is memoised per process and per cache, so one
+            // answer per currency serves the whole page.
+            'currency_decimals' => CurrencyPrecision::for($invoice->currency_code, (int) $invoice->odoo_connection_id),
             'amount_untaxed' => (string) $invoice->amount_untaxed,
             'amount_tax' => (string) $invoice->amount_tax,
             'amount_total' => (string) $invoice->amount_total,

@@ -548,6 +548,12 @@ jobs:
     runs-on: ubuntu-latest
     if: github.event_name != 'schedule'
 
+    # Compose interpolates this into both images' `GIT_SHA` build arg, and the label step
+    # below asserts the image came back carrying it. In production the operator exports it
+    # from `git rev-parse HEAD` — `docs/RUNBOOK.md` §1.
+    env:
+      GIT_SHA: ${{ github.sha }}
+
     steps:
       - uses: actions/checkout@v4
 
@@ -573,7 +579,26 @@ jobs:
           fail=0
 
           echo '1. the gateway credentials reach the gateway and nothing else'
-          for s in nginx php worker scheduler postgres redis; do
+          # The complement of the two services that are allowed to hold them, not a list of
+          # the ones that exist today. The list form was correct the day it was written and
+          # stopped guarding the moment a service was added: `migrate` was added during this
+          # review and was exempt by default, and so would be any exporter, any sidecar, any
+          # second worker. The invariant this enforces is written as a universal at
+          # infrastructure/docker-compose.prod.yml:195 — "these two services are the only ones
+          # in the file that name LITELLM_MASTER_KEY, LITELLM_SALT_KEY or LITELLM_DB_PASSWORD,
+          # and they must stay the only ones" — so the check has to be a universal too.
+          #
+          # Check 3 below already iterates `.services | to_entries[]`, so this needs no new
+          # idea, only the same one applied to the service it was omitted from.
+          gateway='litellm litellm-db'
+          for allowed in $gateway; do
+            if ! jq -e --arg s "$allowed" '.services | has($s)' "$render" >/dev/null; then
+              echo "::error::$allowed is not in the rendered file; the gateway allowlist cannot be emptied by renaming it"
+              fail=1
+            fi
+          done
+
+          for s in $(jq -r '.services | keys[]' "$render" | grep -vxE 'litellm|litellm-db'); do
             leaked=$(jq -r --arg s "$s" '.services[$s].environment // {} | to_entries[]
               | select((.key | startswith("LITELLM")) or ((.value // "") | tostring | contains("ci-gateway-secret")))
               | .key' "$render" | sort -u | tr '\n' ' ')
@@ -581,7 +606,23 @@ jobs:
               echo "::error::service $s receives gateway credentials: $leaked"
               fail=1
             fi
+            # The second way in. `environment` is the only key the check used to read, and a
+            # blanket `env_file: [../.env.prod]` on the anchor is how all three application
+            # services came to hold the master key in the first place. Compose resolves an
+            # env_file into `environment` when it renders, so this is belt and braces — but
+            # the belt is one key name away from being the whole guard again.
+            if jq -e --arg s "$s" '.services[$s] | has("env_file")' "$render" >/dev/null; then
+              echo "::error::service $s declares env_file; it must name the variables it needs"
+              fail=1
+            fi
           done
+          # A complement that matched nothing would walk the loop zero times and pass.
+          checked=$(jq -r '.services | keys[]' "$render" | grep -cvxE 'litellm|litellm-db')
+          if [ "$checked" -lt 5 ]; then
+            echo "::error::only $checked non-gateway services were examined; the filter is wrong"
+            fail=1
+          fi
+          echo "   $checked non-gateway services examined"
 
           echo '2. every variable the example declares is handed to the application'
           for v in $(grep -oE '^[A-Z][A-Z0-9_]*=' infrastructure/.env.prod.example | sed 's/=$//'); do
@@ -640,6 +681,39 @@ jobs:
               echo "::error::$migration has restart policy '$policy'; a one-shot job must be 'no' or it restarts forever and never completes"
               fail=1
             fi
+          fi
+
+          echo '6. no container can fill the disk with its own log'
+          # Docker's json-file default is unbounded. Two services were capped and six were
+          # not — and the two capped ones sit behind `profiles: [ai]`, so an ordinary `up -d`
+          # started none of them. The reachable path is a boot loop writing a trace at full
+          # rate into a file nothing truncates, on the single-disk VPS §1 specifies.
+          uncapped=$(jq -r '.services | to_entries[]
+            | select((.value.logging.options["max-size"] // "") == "")
+            | .key' "$render" | sort | tr '\n' ' ')
+          if [ -n "${uncapped// }" ]; then
+            echo "::error::these services have no logging.options.max-size: $uncapped"
+            fail=1
+          else
+            echo "   every service caps its own log"
+          fi
+
+          echo '7. every long-running container reports on itself'
+          # php, worker and scheduler declared no healthcheck at all, so the two containers
+          # doing the work said nothing about themselves and `restart: unless-stopped` — which
+          # acts on exit, not on unhealthy — was the whole of the supervision.
+          #
+          # `migrate` is exempt and must be: it is a one-shot job that is meant to exit, and
+          # what depends on it is `service_completed_successfully`, which check 5 above holds.
+          unwatched=$(jq -r '.services | to_entries[]
+            | select(.key != "migrate")
+            | select((.value.healthcheck // {}) | has("test") | not)
+            | .key' "$render" | sort | tr '\n' ' ')
+          if [ -n "${unwatched// }" ]; then
+            echo "::error::these long-running services declare no healthcheck: $unwatched"
+            fail=1
+          else
+            echo "   every long-running service declares a healthcheck"
           fi
 
           exit "$fail"
@@ -810,6 +884,62 @@ jobs:
           in_app 'test -f /var/www/docs/legal/privacy.ar.md'
           in_app 'test -f /var/www/docs/legal/privacy.en.md'
           echo '    present: docs/legal/privacy.{ar,en}.md'
+
+          echo '--- the PDF export has a browser to render with ---'
+          # No documented deployment installed one, and no deployment document said which
+          # package to add, so `ReportWriter::findBrowser()` returned null on every
+          # by-the-book install and all five export surfaces answered 503 `pdf_unavailable`
+          # for the life of it. The runtime stage installs `chromium` now; this is what stops
+          # that line being dropped for image size in six months without anyone noticing that
+          # PDF export went with it.
+          #
+          # /usr/bin/chromium is the first path findBrowser() tries. Asserted by path and not
+          # only by `command -v`, because the resolution order is what the application uses.
+          in_app 'test -x /usr/bin/chromium'
+          echo '    present: /usr/bin/chromium'
+
+          # And it has to start, not merely exist. `runnable()` probes exactly this before it
+          # trusts a candidate: a path that is there and cannot exec — a dangling symlink into
+          # a browser bundle — is how the export once answered 500 instead of 503.
+          in_app 'chromium --version'
+
+          # One real render, because --version proves the binary and not the libraries a page
+          # needs. --no-sandbox here only: the runner's kernel forbids unprivileged user
+          # namespaces, which is the condition ReportWriter's own fallback exists for.
+          # HOME and --user-data-dir are both named on purpose: the image runs as www-data, and
+          # a Chromium that cannot write a profile exits before it has drawn anything. This is
+          # the same directory `ReportWriter::render()` passes, for the same reason.
+          in_app 'HOME=/tmp chromium --headless --no-sandbox --disable-gpu --disable-dev-shm-usage \
+                    --user-data-dir=/tmp/premier-chromium --dump-dom about:blank > /dev/null'
+          echo '    chromium renders a page'
+
+          # Arabic is half the product. Chromium draws with the machine's fontconfig fonts and
+          # php:8.3-fpm-alpine ships none, so without these an Arabic report renders as a page
+          # of empty boxes — which is worse than no PDF, because it looks like a file.
+          in_app 'fc-list | grep -qi arabic'
+          echo '    present: an Arabic-capable font'
+
+          echo '--- both images name the commit they were built from ---'
+          # The rollback procedure addresses a release by APP_VERSION and its fallback says to
+          # rebuild it "from the tag it was built from". Before this there was no mapping from
+          # either to a commit anywhere in the tree, the images or the compose file.
+          for i in "$app" "$web"; do
+            rev=$(docker image inspect -f '{{ index .Config.Labels "org.opencontainers.image.revision" }}' "$i")
+            ver=$(docker image inspect -f '{{ index .Config.Labels "org.opencontainers.image.version" }}' "$i")
+            if [ -z "$rev" ]; then
+              echo "::error::$i carries no org.opencontainers.image.revision; an image that cannot name its commit cannot be rebuilt from one"
+              exit 1
+            fi
+            if [ "$rev" != "$GIT_SHA" ]; then
+              echo "::error::$i says revision $rev; this build is $GIT_SHA"
+              exit 1
+            fi
+            if [ -z "$ver" ]; then
+              echo "::error::$i carries no org.opencontainers.image.version"
+              exit 1
+            fi
+            echo "    $i -> $ver @ $rev"
+          done
 
           echo '--- nginx serves this build, not an older one ---'
           # The two images are built from the same commit in the same `docker compose build`,

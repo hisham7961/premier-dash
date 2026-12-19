@@ -58,6 +58,18 @@ final class Projection implements JsonSerializable
          * @var array{from: string, buckets: int}|null
          */
         public readonly ?array $floored = null,
+        /**
+         * Why no band was drawn, where the reason is the method rather than an exact backtest.
+         *
+         * A sparse series is compared on the total over a window, so there is no per-bucket error
+         * to draw a band from — and the three error figures beside the chart are errors in that
+         * total. Stated where the band's own sentence would have gone, because a reader looking
+         * at a ribbon that is not there is owed the same explanation as one looking at a ribbon
+         * that is.
+         *
+         * @var array{en: string, ar: string}|null
+         */
+        public readonly ?array $intervalWithheld = null,
     ) {}
 
     /**
@@ -66,6 +78,7 @@ final class Projection implements JsonSerializable
      * @param  list<string>  $excluded  Measured buckets left out of the fit, earliest first.
      * @param  array{en: string, ar: string}|null  $excludedBecause  Why they were left out.
      * @param  array{size: string, interval: string, events: int, buckets: int}|null  $decomposition
+     * @param  array{en: string, ar: string}|null  $intervalWithheld  Why no band was drawn.
      */
     public static function made(
         string $method,
@@ -78,6 +91,7 @@ final class Projection implements JsonSerializable
         ?array $excludedBecause = null,
         ?array $decomposition = null,
         ?array $floored = null,
+        ?array $intervalWithheld = null,
     ): self {
         return new self(
             true,
@@ -92,6 +106,7 @@ final class Projection implements JsonSerializable
             excludedReasonAr: $excludedBecause['ar'] ?? null,
             decomposition: $decomposition,
             floored: $floored,
+            intervalWithheld: $intervalWithheld,
         );
     }
 
@@ -188,10 +203,13 @@ final class Projection implements JsonSerializable
             // of the step, so it matched the measured error at no distance at all.
             'interval_basis' => $this->intervalShown
                 ? 'Each band is 1.96 times the spread of the backtest errors measured at that same distance ahead. A bucket further out than the backtest reached carries no band. It is the spread of past errors, not a probability about the future.'
-                : null,
+                // And where none is drawn for a reason the reader needs, the same key carries it:
+                // the alternative was a generic "no band" line on each client beside error figures
+                // measuring a quantity the band would not have matched anyway.
+                : $this->intervalWithheld['en'] ?? null,
             'interval_basis_ar' => $this->intervalShown
                 ? 'كل نطاق يساوي 1.96 ضعف تشتّت أخطاء الاختبار التاريخي المقاسة على المسافة نفسها. والفترة الأبعد مما بلغه الاختبار لا نطاق لها. وهو تشتّت الأخطاء السابقة لا احتمال عن المستقبل.'
-                : null,
+                : $this->intervalWithheld['ar'] ?? null,
             'points' => array_map(static fn (array $point): array => [
                 'bucket' => $point['bucket'],
                 'value' => $point['value']->__toString(),

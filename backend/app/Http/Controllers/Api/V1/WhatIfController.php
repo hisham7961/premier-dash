@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Api\V1;
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Kpi\FinanceMetrics;
 use App\Domain\Analytics\Support\BusinessTime;
+use App\Domain\Analytics\Support\ProvenanceLine;
 use App\Domain\Intelligence\WhatIf\Lever;
 use App\Domain\Intelligence\WhatIf\ScenarioComparison;
 use App\Domain\Intelligence\WhatIf\ScenarioDefinition;
@@ -22,7 +23,6 @@ use App\Http\Requests\WhatIfCompareRequest;
 use App\Http\Requests\WhatIfRequest;
 use App\Http\Requests\WhatIfScenarioRequest;
 use App\Http\Requests\WhatIfScenarioUpdateRequest;
-use App\Models\SyncCheckpoint;
 use App\Models\User;
 use App\Models\WhatIfScenario;
 use Carbon\CarbonImmutable;
@@ -361,12 +361,13 @@ class WhatIfController extends Controller
         ];
     }
 
+    /** When the mirrored data behind these figures was last refreshed, in business time. */
     private function syncedAt(): ?string
     {
-        $last = SyncCheckpoint::query()->max('last_success_at');
-
-        return $last === null
-            ? null
-            : CarbonImmutable::parse((string) $last)->timezone(BusinessTime::zone())->format('Y-m-d H:i');
+        // Scoped to the accounts in the reader's own scope, and the OLDEST successful step of
+        // each: see `ProvenanceLine`, which implements both halves of the rule once. Read
+        // unscoped off the checkpoints, this reported the newest step of every account — so a
+        // figure drawn from an account a month behind carried another account's freshness.
+        return app(ProvenanceLine::class)->statedAt();
     }
 }

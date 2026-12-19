@@ -45,6 +45,14 @@ use Brick\Math\RoundingMode;
  * **Never urgent.** A renewal is expected revenue arriving on a known date; marking it urgent would
  * push a genuine collection or shortage finding down the page. The end of a term is notable for the
  * same reason — it is a date to prepare for, not a fire.
+ *
+ * **A date Odoo has left behind is a different question from the window.** `next_invoice_date` can
+ * sit in the past — a contract nobody invoiced, a sync that fell behind — and that is worth
+ * reporting, but it is not something that bills in the next thirty days. The title, the money
+ * figure and the materiality floor are therefore all taken from what bills on or after today
+ * ({@see RenewalSchedule::dueWithin()} publishes the two apart), and the backlog is raised as its
+ * own sentence with its own count and its own total. Counted together, an account with a few stale
+ * dates read as a much larger month of renewals than it had.
  */
 final class UpcomingRenewals implements Detector
 {
@@ -83,7 +91,7 @@ final class UpcomingRenewals implements Detector
             $context->reportingCurrency,
         );
 
-        if ($window['count'] === 0) {
+        if ($window['count'] === 0 && $window['overdue_count'] === 0) {
             return [];
         }
 
@@ -127,9 +135,10 @@ final class UpcomingRenewals implements Detector
         /** @var int $customers */
         $customers = $window['customers'];
         /** @var int $overdue */
-        $overdue = $window['overdue'];
+        $overdue = $window['overdue_count'];
         $currency = (string) $window['currency'];
         $money = Figures::money((string) $window['total'], $currency);
+        $overdueMoney = Figures::money((string) $window['overdue_total'], $currency);
         $plural = $count === 1 ? '' : 's';
 
         $limitations = self::limitations($window);
@@ -137,27 +146,49 @@ final class UpcomingRenewals implements Detector
         return new Insight(
             kind: $this->key(),
             severity: Insight::NOTABLE,
-            title: [
-                'en' => $count.' subscription'.$plural.' bill in the next '.self::DAYS.' days',
-                'ar' => Figures::inline((string) $count).' اشتراك يُفوتر خلال '
-                    .Figures::inline((string) self::DAYS).' يوماً القادمة',
-            ],
+            title: $count === 0
+                ? [
+                    // Nothing bills inside the window, so the card is about the backlog alone.
+                    // Titling it "0 subscriptions bill in the next 30 days" would bury the one
+                    // thing it has to say under a figure that is not the finding.
+                    'en' => $overdue.' subscription'.($overdue === 1 ? '' : 's')
+                        .' carry a billing date that has already passed',
+                    'ar' => Figures::inline((string) $overdue).' اشتراك يحمل تاريخ فوترة مضى',
+                ]
+                : [
+                    'en' => $count.' subscription'.$plural.' bill in the next '.self::DAYS.' days',
+                    'ar' => Figures::inline((string) $count).' اشتراك يُفوتر خلال '
+                        .Figures::inline((string) self::DAYS).' يوماً القادمة',
+                ],
             body: [
-                'en' => 'Worth '.$money.' a month between them, across '.$customers.' customer'
-                    .($customers === 1 ? '' : 's').'. The amount is what the contracts are worth '
-                    .'per month, not what the next invoices will come to: a contract billed yearly '
-                    .'renews once for twelve times its monthly figure.'
+                'en' => ($count === 0
+                    ? 'Nothing else bills inside the next '.self::DAYS.' days.'
+                    : 'Worth '.$money.' a month between them, across '.$customers.' customer'
+                        .($customers === 1 ? '' : 's').'. The amount is what the contracts are '
+                        .'worth per month, not what the next invoices will come to: a contract '
+                        .'billed yearly renews once for twelve times its monthly figure.')
                     .($overdue > 0
-                        ? ' '.$overdue.' of them carry a billing date that has already passed '
-                            .'without Odoo moving it on.'
+                        /*
+                         * Its own sentence with its own figures, and not a share of the ones
+                         * above. A date Odoo has left in the past is not something that bills in
+                         * the next thirty days, so it is counted apart from the window rather
+                         * than inside the count and the total the title and the figure state.
+                         */
+                        ? ' Separately, '.$overdue.' subscription'.($overdue === 1 ? '' : 's')
+                            .' worth '.$overdueMoney.' a month carry a billing date that has '
+                            .'already passed without Odoo moving it on. Those are not counted in '
+                            .'the figures above.'
                         : ''),
-                'ar' => 'قيمتها '.Figures::inline($money).' شهرياً مجتمعةً، لدى '
-                    .Figures::inline((string) $customers).' عميلاً. والمبلغ هو ما تساويه العقود '
-                    .'شهرياً، لا ما ستبلغه الفواتير القادمة: فالعقد المفوتر سنوياً يتجدَّد مرة '
-                    .'واحدة باثني عشر ضعف رقمه الشهري.'
+                'ar' => ($count === 0
+                    ? 'ولا يُفوتر غيرها خلال '.Figures::inline((string) self::DAYS).' يوماً القادمة.'
+                    : 'قيمتها '.Figures::inline($money).' شهرياً مجتمعةً، لدى '
+                        .Figures::inline((string) $customers).' عميلاً. والمبلغ هو ما تساويه '
+                        .'العقود شهرياً، لا ما ستبلغه الفواتير القادمة: فالعقد المفوتر سنوياً '
+                        .'يتجدَّد مرة واحدة باثني عشر ضعف رقمه الشهري.')
                     .($overdue > 0
-                        ? ' و'.Figures::inline((string) $overdue).' منها تحمل تاريخ فوترة مضى '
-                            .'دون أن يحرّكه أودو.'
+                        ? ' وعلى حدة، '.Figures::inline((string) $overdue).' اشتراكاً قيمتها '
+                            .Figures::inline($overdueMoney).' شهرياً تحمل تاريخ فوترة مضى دون أن '
+                            .'يحرّكه أودو، وهي غير محسوبة في الأرقام أعلاه.'
                         : ''),
             ],
             figures: [
@@ -167,6 +198,10 @@ final class UpcomingRenewals implements Detector
                 'currency' => $currency,
                 'customers_renewing' => $customers,
                 'renewals_overdue' => $overdue,
+                // The backlog's own money and customers, so a reader can see how large it is
+                // without inferring it from a count beside a total it is not part of.
+                'overdue_recurring_monthly' => (string) $window['overdue_total'],
+                'customers_overdue' => $window['overdue_customers'],
             ],
             where: [
                 'route' => '/orders',
@@ -175,7 +210,9 @@ final class UpcomingRenewals implements Detector
             method: self::method(),
             direction: Insight::FLAT,
             companyIds: self::companiesIn($window),
-            weight: (float) $count,
+            // A backlog-only card has no in-window count to sort on, and sorting it at nought
+            // would put it below every card with one renewal in it.
+            weight: (float) max($count, $overdue),
             action: [
                 'en' => 'Check the payment method and the credit position of each account before '
                     .'its date, and look at any contract whose term ends inside the window: a term '
@@ -355,15 +392,19 @@ final class UpcomingRenewals implements Detector
     private static function method(): array
     {
         return [
-            'en' => 'Subscriptions in Odoo\'s running stage whose next invoice date falls within '
-                .self::DAYS.' days, read from the mirrored `next_invoice_date` rather than computed '
+            'en' => 'Subscriptions in Odoo\'s running stage whose next invoice date falls between '
+                .'today and '.self::DAYS.' days from now, read from the mirrored `next_invoice_date` '
+                .'rather than computed '
                 .'from a start date and a cycle length, because Odoo moves that field itself for '
                 .'pauses, postponements and plan changes. Each monthly amount is converted at the '
                 .'date it bills, through its own company\'s base currency. A renewal is reported on '
                 .'its own card where it is at least '.self::MATERIAL_SHARE.'% of everything billing '
                 .'in the window — a share of a measured total, so the floor moves with the business '
-                .'rather than being a fixed amount. The period selected on the dashboard does not '
-                .'move this: a renewal due next week is due next week whichever month is in view.',
+                .'rather than being a fixed amount. A contract whose billing date has already '
+                .'passed is counted and totalled apart from the window, because a date Odoo has '
+                .'not moved on is not something that bills in the next '.self::DAYS.' days. The '
+                .'period selected on the dashboard does not move this: a renewal due next week is '
+                .'due next week whichever month is in view.',
             'ar' => 'الاشتراكات في مرحلة الجريان لدى أودو التي يقع تاريخ فاتورتها القادمة خلال '
                 .Figures::inline((string) self::DAYS).' يوماً، مقروءةً من حقل تاريخ الفاتورة '
                 .'القادمة المنسوخ لا محسوبةً من تاريخ البدء وطول الدورة، لأن أودو يحرّك ذلك الحقل '
@@ -371,8 +412,10 @@ final class UpcomingRenewals implements Detector
                 .'عبر العملة الأساسية لشركته. ويُعرض التجديد في بطاقة خاصة به حيث يبلغ '
                 .Figures::inline((string) self::MATERIAL_SHARE).'% فأكثر من كل ما يُفوتر في '
                 .'النافذة — وهي نسبة من إجمالي مقيس، فيتحرّك الحدّ مع العمل بدل أن يكون مبلغاً '
-                .'ثابتاً. والفترة المختارة في اللوحة لا تحرّك هذا: فالتجديد المستحق الأسبوع القادم '
-                .'مستحق فيه أيّاً كان الشهر المعروض.',
+                .'ثابتاً. والعقد الذي مضى تاريخ فوترته يُحتسب ويُجمع على حدة من النافذة، لأن '
+                .'تاريخاً لم يحرّكه أودو ليس مما يُفوتر خلال '.Figures::inline((string) self::DAYS)
+                .' يوماً القادمة. والفترة المختارة في اللوحة لا تحرّك هذا: فالتجديد المستحق '
+                .'الأسبوع القادم مستحق فيه أيّاً كان الشهر المعروض.',
         ];
     }
 
@@ -386,8 +429,12 @@ final class UpcomingRenewals implements Detector
 
         /** @var list<array<string, mixed>> $renewals */
         $renewals = $window['renewals'];
+        /** @var list<array<string, mixed>> $overdue */
+        $overdue = $window['overdue_renewals'];
 
-        foreach ($renewals as $renewal) {
+        // Both lists: the card's body speaks about the backlog as well, so a company that is only
+        // in the backlog is still a company this finding is about.
+        foreach ([...$renewals, ...$overdue] as $renewal) {
             $ids[(int) $renewal['company_id']] = true;
         }
 

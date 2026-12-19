@@ -11,6 +11,7 @@ use App\Domain\Analytics\Kpi\SalesMetrics;
 use App\Domain\Analytics\Support\DateRange;
 use App\Models\AccountingEntry;
 use App\Models\AccountingEntryLine;
+use App\Models\Company;
 use App\Models\Invoice;
 use App\Models\SalesOrder;
 use Carbon\CarbonImmutable;
@@ -246,6 +247,68 @@ final class FinancialAccuracyTest extends TestCase
     }
 
     #[Test]
+    public function a_two_move_transfer_settled_against_a_payable_is_not_a_collection(): void
+    {
+        $date = CarbonImmutable::parse('2026-06-20');
+        $second = Company::query()->where('odoo_id', 2)->firstOrFail();
+
+        // The owner moves 1,000 from one of their own companies to another, as Odoo books it:
+        // two moves, one per company, through an intercompany control account. The paying
+        // company credits its bank against a receivable from the sister company; the receiving
+        // company debits its bank against what it owed.
+        $this->entryWithLines('posted', $date, [
+            ['bank', 'asset_cash', '0', '1000', 'bank'],
+            ['ic', 'asset_receivable', '1000', '0'],
+        ]);
+
+        $this->entryWithLines('posted', $date, [
+            ['bank', 'asset_cash', '1000', '0', 'bank'],
+            ['ic', 'liability_payable', '0', '1000'],
+        ], $second->id);
+
+        // `fromOutside()` passed this: each leg has a counterpart that is not liquidity, so the
+        // test that existed to exclude a transfer saw an ordinary receipt. `fromCustomer()` asks
+        // for the receivable directly, and the receiving leg settles a PAYABLE, so neither leg
+        // is counted — in the combined reading or in either company's own.
+        self::assertSame('0.000', $this->finance->collections($this->combined($second))->money()->toResponseString());
+        self::assertSame('0.000', $this->finance->collections($this->onlyFor($second))->money()->toResponseString());
+    }
+
+    #[Test]
+    public function a_two_move_transfer_the_receiver_books_as_a_receivable_is_still_counted(): void
+    {
+        $date = CarbonImmutable::parse('2026-06-20');
+        $second = Company::query()->where('odoo_id', 2)->firstOrFail();
+
+        $this->entryWithLines('posted', $date, [
+            ['bank', 'asset_cash', '0', '1000', 'bank'],
+            ['ic', 'asset_receivable', '1000', '0'],
+        ]);
+
+        // The same transfer, with the receiving company's intercompany current account typed as
+        // a receivable too — the sister company is a debtor on its books. Its bank leg now does
+        // settle a receivable, so `fromCustomer()` counts it.
+        $this->entryWithLines('posted', $date, [
+            ['bank', 'asset_cash', '1000', '0', 'bank'],
+            ['ic', 'asset_receivable', '0', '1000'],
+        ], $second->id);
+
+        // This pins the DISCLOSED LIMIT, not a figure anybody wants. Read on its own books the
+        // receiving company really did receive 1,000 against a balance somebody owed it, which
+        // is why the second assertion matters as much as the first: eliminating the movement
+        // from a combined reading has to be scope-aware, and a blanket suppression that also
+        // emptied the single-company reading would be a worse answer, not a better one.
+        // Detecting the pair (a liquidity debit in one in-scope company against a liquidity
+        // credit of the same amount, currency and date in another in-scope company of the same
+        // account) and eliminating it is a product decision. Until it is taken, the honest
+        // remedy is disclosure — see `AccountingEntryLine::scopeFromCustomer()`'s known limit
+        // and the `collections` caution in `KpiDefinitions`. When elimination arrives this
+        // expectation becomes 0.000 for the combined scope and stays 1,000.000 for the company.
+        self::assertSame('1000.000', $this->finance->collections($this->combined($second))->money()->toResponseString());
+        self::assertSame('1000.000', $this->finance->collections($this->onlyFor($second))->money()->toResponseString());
+    }
+
+    #[Test]
     public function a_transfer_does_not_change_the_cash_position_either(): void
     {
         $date = CarbonImmutable::parse('2026-06-20');
@@ -425,17 +488,50 @@ final class FinancialAccuracyTest extends TestCase
     }
 
     /**
+     * The reading for a scope of several companies at once — what `?companies=all` answers for
+     * a reader who holds `reports.view_combined`.
+     */
+    private function combined(Company $second): MetricContext
+    {
+        $user = $this->userWithEverything([$this->companyId, $second->id]);
+        $this->actingAs($user);
+
+        return MetricContext::from(
+            app(CompanyContext::class)->resolve($user, [$this->companyId, $second->id]),
+            DateRange::of('2026-06-01', '2026-06-30'),
+            'KWD',
+        );
+    }
+
+    /** One company's own books, which is what a request naming no company answers. */
+    private function onlyFor(Company $company): MetricContext
+    {
+        $user = $this->userWithEverything([$company->id]);
+        $this->actingAs($user);
+
+        return MetricContext::from(
+            app(CompanyContext::class)->resolve($user, [$company->id]),
+            DateRange::of('2026-06-01', '2026-06-30'),
+            'KWD',
+        );
+    }
+
+    /**
+     * `$companyId` defaults to the company the rest of this fixture is posted in; a case about
+     * money moving BETWEEN the owner's companies has to be able to post the far leg.
+     *
      * @param  list<array{0: string, 1: string, 2: string, 3: string, 4?: string}>  $lines
      */
-    private function entryWithLines(string $state, CarbonImmutable $date, array $lines): void
+    private function entryWithLines(string $state, CarbonImmutable $date, array $lines, ?int $companyId = null): void
     {
         static $sequence = 8000;
         $sequence++;
+        $companyId ??= $this->companyId;
 
         $entry = AccountingEntry::query()->create([
             'odoo_connection_id' => $this->connectionId,
             'odoo_id' => $sequence,
-            'company_id' => $this->companyId,
+            'company_id' => $companyId,
             'name' => 'JE-'.$sequence,
             'date' => $date->toDateString(),
             'state' => $state,
@@ -450,7 +546,7 @@ final class FinancialAccuracyTest extends TestCase
             AccountingEntryLine::query()->create([
                 'odoo_connection_id' => $this->connectionId,
                 'odoo_id' => $sequence * 100 + $index,
-                'company_id' => $this->companyId,
+                'company_id' => $companyId,
                 'move_odoo_id' => $sequence,
                 'accounting_entry_id' => $entry->id,
                 'move_name' => $entry->name,

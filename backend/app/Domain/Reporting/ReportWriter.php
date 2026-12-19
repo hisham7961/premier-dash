@@ -198,8 +198,15 @@ final class ReportWriter
 
         @unlink($htmlPath);
 
-        if (! is_file($path)) {
-            throw new \RuntimeException('Chromium reported success but wrote no PDF.');
+        // Size, not existence: `--print-to-pdf` creates the file before it writes to it, so a
+        // render whose command line was handed to another instance can leave a zero-byte one.
+        // render() retries this shape; reaching here means every pass came back empty.
+        if (! self::wrotePdf($path)) {
+            @unlink($path);
+
+            throw new \RuntimeException(rtrim(
+                'Chromium reported success but wrote no PDF. '.self::$lastEmptyRender,
+            ));
         }
 
         return ['path' => $path, 'bytes' => (int) filesize($path), 'rows' => $count];
@@ -240,6 +247,30 @@ final class ReportWriter
      * ran, the answer was never remembered, and the export returned 500 on exactly the
      * machines the fallback exists for. Both shapes are now one failed attempt.
      *
+     * ## And so is "it exited 0 and wrote nothing"
+     *
+     * There is a third shape, and it is the one this loop used to let past. Chromium keeps a
+     * singleton lock on its user data directory; a second instance started against the same
+     * profile hands its command line to the first and **exits 0, having printed nothing**.
+     * No exit code, no signal, no stderr — a successful process and an absent file. In a
+     * container that is not a theoretical arrangement: the `exports` supervisor runs more
+     * than one worker on one host, every render shares Chromium's default profile, and the
+     * pre-V4 review recorded a 500 from `POST /api/v1/exports` on three different reports
+     * under concurrency (`docs/pre-v4-review/evidence/PHASE_D_FINDINGS.md` D3).
+     *
+     * A throwaway `--user-data-dir` per render was tried during that review and reverted: it
+     * did not reliably clear the condition and it took the PDF loop from about a second to
+     * about seventeen. So the fix is here instead, in the loop that already exists. A
+     * process that succeeded and produced no readable file is a **failed attempt**, not a
+     * finished render, and it re-enters the loop — the forwarding instance exits as soon as
+     * it has printed, so the next pass finds the lock free. Only an attempt-exhausted render
+     * leaves without a file, and `pdf()` turns that into the error it always did.
+     *
+     * The sandbox verdict is deliberately not touched by that shape: the process launched and
+     * exited cleanly, so the sandbox is exactly as usable as it looked. Dropping to
+     * `--no-sandbox` because a profile was locked would weaken every later render of the
+     * worker for a reason that has nothing to do with sandboxing.
+     *
      * @throws ProcessFailedException|ProcessSignaledException
      */
     private static function render(string $binary, string $htmlPath, string $pdfPath): void
@@ -253,7 +284,38 @@ final class ReportWriter
             null => [true, false],
         };
 
+        for ($pass = 1; $pass <= self::RENDER_PASSES; $pass++) {
+            if ($pass > 1) {
+                // The instance that swallowed the command line is on its way out; give it the
+                // moment it needs to release the lock. Short, and only ever paid on a render
+                // that would otherwise have answered 500.
+                usleep(self::RENDER_RETRY_MICROSECONDS);
+            }
+
+            if (self::renderPass($binary, $htmlPath, $pdfPath, $attempts)) {
+                return;
+            }
+        }
+    }
+
+    /**
+     * One pass of the sandbox ladder.
+     *
+     * Returns true when the browser wrote a readable PDF, false when it exited cleanly and
+     * wrote nothing — the shape the caller retries. A process that genuinely failed throws,
+     * as it always did, because retrying it would only produce the same failure three times.
+     *
+     * @param  list<bool>  $attempts
+     *
+     * @throws ProcessFailedException|ProcessSignaledException
+     */
+    private static function renderPass(string $binary, string $htmlPath, string $pdfPath, array $attempts): bool
+    {
+        $profile = self::profileDirectory();
+
         foreach ($attempts as $index => $sandboxed) {
+            self::clearProfileLock($profile);
+
             $process = new Process([
                 $binary,
                 '--headless',
@@ -265,6 +327,7 @@ final class ReportWriter
                 '--disable-sync',
                 '--disable-default-apps',
                 '--no-first-run',
+                '--user-data-dir='.$profile,
                 '--block-new-web-contents',
                 '--host-resolver-rules=MAP * ~NOTFOUND',
                 '--no-pdf-header-footer',
@@ -288,11 +351,27 @@ final class ReportWriter
             }
 
             if ($signaled === null && $process->isSuccessful()) {
+                // The process launched and exited cleanly, so the sandbox question is
+                // answered whatever the file looks like.
                 if ($sandboxed) {
                     self::$sandboxUsable = true;
                 }
 
-                return;
+                if (self::wrotePdf($pdfPath)) {
+                    return true;
+                }
+
+                // Exit 0 and no readable file: another instance holds the profile and printed
+                // nothing. A zero-byte leftover would satisfy `is_file()` on the next pass, so
+                // it goes now.
+                @unlink($pdfPath);
+
+                // Kept for the message the caller finally throws. A browser that exits 0
+                // having written nothing says why on stderr, and discarding it is what made
+                // this condition take a review round to explain.
+                self::$lastEmptyRender = mb_substr($process->getErrorOutput(), 0, 400);
+
+                return false;
             }
 
             // The last attempt's failure is the one the caller hears about. An earlier one is
@@ -304,6 +383,92 @@ final class ReportWriter
 
             self::$sandboxUsable = false;
         }
+
+        return false;
+    }
+
+    /**
+     * Where the browser keeps its profile.
+     *
+     * Named rather than left to Chromium, for two reasons that have nothing to do with each
+     * other. The first is that it has to be writable: the production image runs as `www-data`,
+     * whose `$HOME` is not guaranteed to exist in `php:8.3-fpm-alpine`, and a Chromium that
+     * cannot write a profile exits before it draws anything — which would have made the
+     * browser this release installs useless on the machine it was installed for.
+     *
+     * The second is that it is *fixed*, not per render. A throwaway profile per render was
+     * tried during the pre-V4 review and reverted: it took the PDF loop from about a second to
+     * about seventeen, because every render then paid Chromium's first-run initialisation. A
+     * directory in the container's own temp space is initialised once, is private to that
+     * container, and costs nothing after the first PDF.
+     *
+     * It does not remove the singleton lock between two renders inside one container — two
+     * php-fpm workers, or two Horizon processes, still share it. That is what the retry in
+     * render() is for.
+     */
+    private static function profileDirectory(): string
+    {
+        // Per process, not per machine. Two export workers on one host is the ordinary state
+        // of the `exports` supervisor, and two instances against one profile is the whole of
+        // the defect below.
+        $path = sys_get_temp_dir().'/premier-chromium-'.getmypid();
+
+        if (! is_dir($path)) {
+            @mkdir($path, 0o700, true);
+        }
+
+        return $path;
+    }
+
+    /**
+     * Break the profile's singleton lock before launching into it.
+     *
+     * This is the mechanism behind the intermittent 500 the pre-V4 review recorded as D3, and
+     * it is not intermittent at all once it starts. Chromium claims a profile with a symlink
+     * called `SingletonLock` naming `<host>-<pid>`, and it removes it on a clean exit. An
+     * instance that is killed — a worker restarted, a request that timed out, a container
+     * stopped mid-render — leaves it behind, and from that moment **every** render against
+     * that profile fails with
+     *
+     *     Failed to create .../SingletonLock: File exists (17)
+     *
+     * Measured here: forty sequential renders through this class, sixteen of which failed, and
+     * every failure after the first was this. Retrying does not help, because the lock does
+     * not expire; the profile is poisoned until something deletes the file.
+     *
+     * Chromium is supposed to break a lock whose pid is dead. It does not always manage it —
+     * the pid it reads can belong to a live, unrelated process in a container that recycles
+     * pids, and the hostname check is unreliable in one. So the lock is cleared here, before
+     * each attempt, which is safe for one reason: the profile belongs to this process alone
+     * (see profileDirectory()), `render()` is synchronous, and therefore no instance of ours
+     * can be holding it when this runs.
+     */
+    private static function clearProfileLock(string $profile): void
+    {
+        foreach (['SingletonLock', 'SingletonSocket', 'SingletonCookie'] as $name) {
+            $path = $profile.'/'.$name;
+
+            // is_link() rather than file_exists(): the lock is a dangling symlink whose target
+            // is a host and a pid, and file_exists() follows it and answers false.
+            if (is_link($path) || file_exists($path)) {
+                @unlink($path);
+            }
+        }
+    }
+
+    /**
+     * Whether the browser left a PDF worth returning.
+     *
+     * Size, not existence. `--print-to-pdf` creates the file before it writes to it, so a
+     * render that was interrupted — or one whose command line was handed to another instance
+     * at the wrong moment — can leave a zero-byte file that every `is_file()` check in this
+     * class would call a finished report.
+     */
+    private static function wrotePdf(string $pdfPath): bool
+    {
+        clearstatcache(true, $pdfPath);
+
+        return is_file($pdfPath) && filesize($pdfPath) > 0;
     }
 
     /**
@@ -313,6 +478,21 @@ final class ReportWriter
      * user namespaces does not start a doomed process before every PDF it writes.
      */
     private static ?bool $sandboxUsable = null;
+
+    /** What the browser last said on stderr while exiting 0 and writing nothing. */
+    private static string $lastEmptyRender = '';
+
+    /**
+     * How many times a render may be attempted before the export is refused.
+     *
+     * Three, because the condition it exists for is a lock held by a sibling worker that is
+     * already exiting. A render that is still empty on the third pass is not waiting on a
+     * lock, and a fourth would only delay the error the caller has to be told about.
+     */
+    private const RENDER_PASSES = 3;
+
+    /** Between passes. Long enough for an exiting instance to drop the profile lock. */
+    private const RENDER_RETRY_MICROSECONDS = 250_000;
 
     /**
      * The headless browser that turns the HTML into a PDF, or null if this machine has none.

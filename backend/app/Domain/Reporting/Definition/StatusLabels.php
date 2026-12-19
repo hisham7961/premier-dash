@@ -117,6 +117,10 @@ final class StatusLabels
             self::DOCUMENT_TYPE => [
                 'invoice' => ['en' => 'Invoice', 'ar' => 'فاتورة'],
                 'credit_note' => ['en' => 'Credit note', 'ar' => 'إشعار دائن'],
+                // Odoo's third document type on each side. A receipt used to fall through to
+                // "Invoice", which told a counter business that a row it could not have raised
+                // as an invoice was one.
+                'receipt' => ['en' => 'Receipt', 'ar' => 'إيصال'],
                 'out_invoice' => ['en' => 'Invoice', 'ar' => 'فاتورة'],
                 'out_refund' => ['en' => 'Credit note', 'ar' => 'إشعار دائن'],
             ],

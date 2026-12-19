@@ -7,6 +7,8 @@ namespace App\Domain\Tax;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Analytics\Support\DateRange;
 use App\Models\CompanyTaxSetting;
+use App\Models\FiscalPosition;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -36,6 +38,17 @@ final class TaxConsistency
     /** Tax was recorded on days before the registration the owner recorded began. */
     public const RECORDED_BEFORE_REGISTRATION = 'tax_recorded_before_registration';
 
+    /**
+     * Tax was recorded on days after the registration the owner recorded ended.
+     *
+     * The mirror image of the finding above, and it was missing: the settings have collected
+     * `registered_until` since the tax work landed, `CompanyTaxSetting::registeredOn()` was
+     * written to honour both ends of the window, and nothing called it. A company whose
+     * registration lapsed and which went on posting tax raised nothing, while one that posted
+     * tax a day before it began raised a high-severity finding.
+     */
+    public const RECORDED_AFTER_REGISTRATION_LAPSED = 'tax_recorded_after_registration_lapsed';
+
     /** The owner's registration number is not one Odoo holds on any fiscal position. */
     public const REGISTRATION_NUMBER_UNKNOWN_TO_ODOO = 'registration_number_unknown_to_odoo';
 
@@ -44,6 +57,9 @@ final class TaxConsistency
 
     /** A tax recorded at zero, which Odoo cannot tell apart from an exemption. */
     public const AMBIGUOUS_ZERO_RATE = 'zero_rate_not_yet_distinguished';
+
+    /** How many names a finding carries as an illustration. Never the count. */
+    private const EXAMPLES = 20;
 
     public function __construct(
         private readonly CompanyContext $companies,
@@ -121,8 +137,37 @@ final class TaxConsistency
             }
         }
 
+        /*
+         * The other end of the same window. `registeredOn()` is the method that knows about
+         * both ends, so it is asked rather than `registered_until` compared here: a company
+         * still registered on the last day of the period has not lapsed within it, whatever
+         * date the setting carries, and a period entirely before the end date raises nothing.
+         *
+         * Gated on REGISTERED like the opening boundary above: a company the owner has marked
+         * as not registered raises RECORDED_WHILE_NOT_REGISTERED already, and two findings about
+         * one state would be the same sentence twice.
+         */
+        if ($settings->registration_state === CompanyTaxSetting::REGISTERED
+            && $settings->registered_until !== null
+            && ! $settings->registeredOn($range->end->toDateString())) {
+            $after = $this->recordedTax($companyId, $range, after: $settings->registered_until->toDateString());
+
+            if ($after['lines'] > 0) {
+                $lapsed = $settings->registered_until->toDateString();
+
+                $out[] = $this->finding(
+                    self::RECORDED_AFTER_REGISTRATION_LAPSED, 'high', $companyId, $name,
+                    'Tax is recorded after the registration ended',
+                    'توجد ضريبة مسجَّلة بعد انتهاء التسجيل',
+                    "Odoo posted {$after['lines']} tax line(s) dated after {$lapsed}, the date the settings give for the end of {$name}'s registration. Either the date or the documents need review.",
+                    "سجَّل أودو {$after['lines']} سطراً ضريبياً بتاريخ لاحق لـ{$lapsed}، وهو تاريخ انتهاء تسجيل «{$name}» المحدَّد في الإعدادات. يحتاج التاريخ أو المستندات إلى مراجعة.",
+                    $after,
+                );
+            }
+        }
+
         if ($settings->registration_number !== null && $settings->registration_number !== '') {
-            $known = DB::table('fiscal_positions')
+            $known = FiscalPosition::query()
                 ->where('company_id', $companyId)
                 ->whereNull('removed_at')
                 ->whereNotNull('foreign_vat')
@@ -176,15 +221,30 @@ final class TaxConsistency
      *
      * @return array{lines: int, amount: string, currency: ?string}
      */
-    private function recordedTax(int $companyId, DateRange $range, ?string $before = null): array
-    {
+    private function recordedTax(
+        int $companyId,
+        DateRange $range,
+        ?string $before = null,
+        ?string $after = null,
+    ): array {
         $query = DB::table('invoice_taxes')
             ->where('company_id', $companyId)
             ->whereNull('removed_at')
             ->where('move_state', 'posted');
 
+        /*
+         * `before` and `after` are the registration boundaries, and both are asked about the
+         * whole history rather than the period: a registration that ended in March is still a
+         * registration that ended, and tax posted in April is the finding whether or not April
+         * is in the range on screen. The range bounds the ordinary count only.
+         *
+         * `after` is strict — a line dated ON the last day of registration is inside it, which
+         * is what `registeredOn()` says too.
+         */
         if ($before !== null) {
             $query->whereNotNull('invoice_date')->where('invoice_date', '<', $before);
+        } elseif ($after !== null) {
+            $query->whereNotNull('invoice_date')->where('invoice_date', '>', $after);
         } else {
             $query->whereBetween('invoice_date', [$range->start->toDateString(), $range->end->toDateString()]);
         }
@@ -197,42 +257,90 @@ final class TaxConsistency
             // A string, because this is money and no float touches it on the way out.
             'amount' => (string) ($row->amount ?? '0'),
             'currency' => DB::table('companies')->where('id', $companyId)->value('currency_code'),
+            // What was actually looked at, in both languages, beside what was found in it.
+            //
+            // Two of these checks deliberately ignore the period the reader chose — a
+            // registration that began in June is a fact about the books, not about a month —
+            // and the report they sit in is period-filtered and says so in its methodology.
+            // So a reader narrowing the review to January could not tell whether a listed
+            // finding belonged to January. Now each finding carries the range it was found in,
+            // which is the only place a reader can learn it per finding rather than per report.
+            'scanned' => self::scannedRange($range, $before, $after),
+            'scanned_ar' => self::scannedRangeAr($range, $before, $after),
         ];
     }
 
-    /** @return array{count: int, names: list<string>} */
-    private function unmappedTaxes(int $companyId): array
+    /**
+     * The range `recordedTax()` just read, as a sentence.
+     *
+     * Deliberately literal about the whole-history cases: "every mirrored document" is the
+     * claim, and a reader checking a finding against a month has to see that it is not one.
+     */
+    private static function scannedRange(DateRange $range, ?string $before, ?string $after): string
     {
-        $names = DB::table('taxes')
-            ->leftJoin('tax_category_assignments', 'tax_category_assignments.tax_id', '=', 'taxes.id')
-            ->where('taxes.company_id', $companyId)
-            ->whereNull('taxes.removed_at')
-            ->where('taxes.active', true)
-            ->whereNull('tax_category_assignments.id')
-            ->orderBy('taxes.sequence')
-            ->limit(20)
-            ->pluck('taxes.name')
-            ->all();
-
-        return ['count' => count($names), 'names' => array_map(strval(...), $names)];
+        return match (true) {
+            $before !== null => 'every mirrored document dated before '.$before.', not only this period',
+            $after !== null => 'every mirrored document dated after '.$after.', not only this period',
+            default => $range->start->toDateString().' to '.$range->end->toDateString(),
+        };
     }
 
-    /** @return array{count: int, names: list<string>} */
+    private static function scannedRangeAr(DateRange $range, ?string $before, ?string $after): string
+    {
+        return match (true) {
+            $before !== null => 'كل مستند مُرحَّل بتاريخ سابق لـ'.$before.'، لا هذه الفترة وحدها',
+            $after !== null => 'كل مستند مُرحَّل بتاريخ لاحق لـ'.$after.'، لا هذه الفترة وحدها',
+            default => 'من '.$range->start->toDateString().' إلى '.$range->end->toDateString(),
+        };
+    }
+
+    /** @return array{count: int, examples: list<string>} */
+    private function unmappedTaxes(int $companyId): array
+    {
+        return $this->uncategorised($companyId);
+    }
+
+    /** @return array{count: int, examples: list<string>} */
     private function ambiguousZeroRates(int $companyId): array
     {
-        $names = DB::table('taxes')
+        return $this->uncategorised($companyId, TaxClassification::ZERO_OR_EXEMPT);
+    }
+
+    /**
+     * Active taxes of this company with no reporting category: how many, and some of their names.
+     *
+     * The count is a `count(*)` over the predicate and the names are a separate, capped read.
+     * Both methods above used to return `count($names)` from a query already limited to twenty,
+     * so an owner with twenty-five uncategorised taxes was told there were twenty and could not
+     * size the job before starting it — while the settings screen beside the finding listed all
+     * twenty-five. `Quality\Checks\UnavailableTaxData` had the right shape one directory away;
+     * this is that shape, and the key is `examples` for the same reason: a sample is not a set.
+     *
+     * One builder for both findings, because the two predicates differed only by the
+     * classification clause and nothing stopped them drifting apart.
+     *
+     * @return array{count: int, examples: list<string>}
+     */
+    private function uncategorised(int $companyId, ?string $classification = null): array
+    {
+        $scoped = fn (): Builder => DB::table('taxes')
             ->leftJoin('tax_category_assignments', 'tax_category_assignments.tax_id', '=', 'taxes.id')
             ->where('taxes.company_id', $companyId)
             ->whereNull('taxes.removed_at')
             ->where('taxes.active', true)
-            ->where('taxes.classification', TaxClassification::ZERO_OR_EXEMPT)
-            ->whereNull('tax_category_assignments.id')
+            ->when($classification !== null, fn ($q) => $q->where('taxes.classification', $classification))
+            ->whereNull('tax_category_assignments.id');
+
+        $names = $scoped()
             ->orderBy('taxes.sequence')
-            ->limit(20)
+            ->limit(self::EXAMPLES)
             ->pluck('taxes.name')
             ->all();
 
-        return ['count' => count($names), 'names' => array_map(strval(...), $names)];
+        return [
+            'count' => $scoped()->count('taxes.id'),
+            'examples' => array_map(strval(...), $names),
+        ];
     }
 
     /**

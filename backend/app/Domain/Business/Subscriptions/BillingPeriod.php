@@ -19,9 +19,17 @@ use Brick\Math\RoundingMode;
  * so is a quarterly amount divided by three: a month is a defined part of a year. The other two
  * do not. There is no exact number of weeks in a month and no exact number of days, so "35 every
  * 2 weeks" has no exact monthly equivalent, only a convention. This class uses the mean Gregorian
- * month — 365.2425 ÷ 12 = 30.436875 days — and says so, in `isExactInMonths()`, on every figure
- * it produces. A reader who sees 75.95 for a fortnightly 35 can find out here that the number
- * rests on a calendar convention, and a reader of a yearly plan can find out that theirs does not.
+ * month — 365.2425 ÷ 12 = 30.436875 days — and `isExactInMonths()` says which of the two a cycle
+ * is.
+ *
+ * **What this class does not compute.** No money figure this platform publishes goes through
+ * `monthlyFrom()` or `annualFrom()`. `recurring_monthly` is Odoo's own monthly amount, read from
+ * the record and not derived from it (see `MetricRegistry`'s `recurring_revenue`, and
+ * `BillingPeriodNormalisationTest`, which fails if that stops being true). So the convention above
+ * is the convention this class WOULD apply, and `isExactInMonths()` travels on the period payload
+ * through `toArray()` — it is not a caveat attached to each published figure. The docblock here
+ * used to say it was disclosed "on every figure it produces", which read as a promise about the
+ * reported amounts, and the report's methodology made the same claim in the owner's own words.
  *
  * Two shapes of input arrive, because Odoo changed its mind between versions:
  *

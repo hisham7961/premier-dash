@@ -335,13 +335,22 @@ class _Body extends StatelessWidget {
                   const SizedBox(height: 6),
                   Text(projection.accuracy!.reasonText(arabic)!, style: small),
                 ],
+                // And what the error above is an error IN, where that is not one bucket. On a
+                // sparse series it is the total over a held-out window of several, and a figure
+                // of nought under a label reading only "MAE" reads as a method that is never
+                // wrong. The sentence is the server's, in both languages.
+                if (projection.accuracy?.basisText(arabic) != null) ...[
+                  const SizedBox(height: 6),
+                  Text(projection.accuracy!.basisText(arabic)!, style: small),
+                ],
                 const SizedBox(height: 10),
                 Text(projection.methodologyText(arabic) ?? '', style: small),
                 const SizedBox(height: 8),
                 Text(
-                  projection.intervalShown
-                      ? (projection.intervalText(arabic) ?? '')
-                      : strings('outlook.noBand'),
+                  // Where the server says why no band was drawn, that sentence stands in for the
+                  // generic line: on a sparse series it is the same sentence that explains the
+                  // error figures above.
+                  projection.intervalText(arabic) ?? strings('outlook.noBand'),
                   style: small,
                 ),
                 if ((projection.accuracy?.withoutPercentage ?? 0) > 0) ...[

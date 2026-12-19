@@ -203,12 +203,51 @@ final class AnomalyDetectorTest extends TestCase
         $series = $this->monthly([100, 102, 98, 101, 99, 103, 97, 500, 100, 102, 98, 101]);
         $payload = $this->detector->scan($series, Grain::MONTH)[0]->jsonSerialize();
 
-        self::assertSame(['bucket', 'direction', 'observed', 'expected', 'deviation', 'score'], array_keys($payload));
+        // `spread_basis` and `gap_share_percent` are asserted here rather than left out, which
+        // strengthens this: a reader of the payload could not tell which spread the score was
+        // divided by, and in the fallback branch that is the difference between a statistic and
+        // a restatement of the bucket count.
+        self::assertSame(
+            ['bucket', 'direction', 'observed', 'expected', 'deviation', 'score', 'spread_basis', 'gap_share_percent'],
+            array_keys($payload),
+        );
         self::assertSame('500', $payload['observed']);
         self::assertSame('100.5000', $payload['expected']);
         self::assertSame('399.5000', $payload['deviation']);
+        self::assertSame(Anomaly::MEDIAN_ABSOLUTE_DEVIATION, $payload['spread_basis']);
         // No field here says why, and none ever should: the brief forbids inferring a cause
         // from a correlation, and an unusual month is a question rather than an answer.
+    }
+
+    #[Test]
+    public function the_fallback_branch_does_not_publish_a_score_that_cannot_tell_a_flicker_from_a_tripling(): void
+    {
+        /*
+         * Where more than half the buckets are identical the median absolute deviation is zero and
+         * the spread falls back to the mean absolute deviation. With exactly one of n buckets
+         * differing by g, that mean is g/n, so the score is 0.7979 × g ÷ (g/n) = 0.7979n — 9.57 at
+         * twelve buckets, whatever g is. A one per cent flicker and a tripling scored 9.57 alike,
+         * beside a stated threshold of 3.5 and a method sentence naming the median deviation.
+         */
+        $flicker = $this->detector->scan($this->monthly([100000, 100000, 100000, 100000, 100000, 100000, 100000, 100000, 100000, 100000, 100000, 101000]), Grain::MONTH);
+        $tripling = $this->detector->scan($this->monthly([100000, 100000, 100000, 100000, 100000, 100000, 100000, 100000, 100000, 100000, 100000, 300000]), Grain::MONTH);
+
+        self::assertCount(1, $flicker);
+        self::assertCount(1, $tripling);
+
+        foreach ([$flicker[0], $tripling[0]] as $found) {
+            $payload = $found->jsonSerialize();
+
+            // The spread that was actually used is named, on the object and in the payload.
+            self::assertSame(Anomaly::MEAN_ABSOLUTE_DEVIATION, $found->spreadBasis);
+            self::assertSame(Anomaly::MEAN_ABSOLUTE_DEVIATION, $payload['spread_basis']);
+            // And the score is withheld, because in this branch it measures the bucket count.
+            self::assertNull($payload['score']);
+        }
+
+        // What is published instead does discriminate: one per cent against two hundred.
+        self::assertSame('1.00', $flicker[0]->jsonSerialize()['gap_share_percent']);
+        self::assertSame('200.00', $tripling[0]->jsonSerialize()['gap_share_percent']);
     }
 
     // ─── §15, FOR-01: nothing is not a baseline ───

@@ -25,13 +25,18 @@
  * caller says which source its figures came from, and `entry` is told rather than guessing. The
  * default, for a caller that does not say, is the registry — the vocabulary most screens draw on.
  *
- * Loaded once per page load and shared between every component that asks, and a hint under a
- * table cell must not be a request. The promise is cached rather than the result, so ten
- * components mounting together make one call each and all wait on them.
+ * Loaded once per reader, per company scope, and shared between every component that asks:
+ * a hint under a table cell must not be a request. The promise is cached rather than the
+ * result, so ten components mounting together make one call between them and all wait on it.
+ * What the cache is keyed on, and why it is not simply "once per page load", is in
+ * `loadMetricDictionary` below — the answer the server gives depends on both the reader and
+ * the companies in scope, and neither of them is constant for the life of a tab.
  */
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { analytics } from '../api/endpoints.js';
 import { forgetMetricCatalogue, metricCatalogue } from '../api/metricsCatalogue.js';
+import { useAuthStore } from '../stores/auth.js';
+import { useFilterStore } from '../stores/filters.js';
 import { registerReaderScopedReset } from '../stores/readerScoped.js';
 
 /**
@@ -73,6 +78,51 @@ const state = ref('idle'); // idle | loading | ready | error
 let inFlight = null;
 
 /*
+ * ## The cache is per reader and per company scope, and says which
+ *
+ * `GET /analytics/metrics` is answered for the companies the request names: the server builds
+ * it from `MetricRegistry::permitted()` for the reader and `BusinessProfile::forCompanies()`
+ * for the scope, so two readers get two catalogues and two scopes get two sets of relevant
+ * ids. What is held here is therefore an answer to one question, not the dictionary, and it
+ * has to be labelled with the question or it will be served for another one.
+ *
+ * Two bookkeeping variables rather than a bare `state === 'ready'` flag:
+ *
+ *  - `loadedScope` is the scope `entries` belong to. With only the flag, the first scope a tab
+ *    loaded was the only one it ever had — after a company switch the short-circuit returned
+ *    immediately and the hints went on describing the previous company's business profile,
+ *    with no request made to find out otherwise.
+ *  - `pendingScope` is the scope `inFlight` was started for, so a second asker joins the
+ *    request in flight only if it is asking the same question.
+ *
+ * And `epoch`, because a promise cannot be cancelled: signing out and switching company both
+ * supersede a request, so they bump it and a reply from an earlier generation is dropped on
+ * arrival rather than landing in a cache that has just been emptied of it.
+ */
+let loadedScope = null;
+let pendingScope = null;
+let epoch = 0;
+
+/** Stops the scope watcher, or null while nothing is watching. */
+let unwatchScope = null;
+
+/** The filter store that watcher is bound to, so a second Pinia gets a watcher of its own. */
+let watchedFilters = null;
+
+/**
+ * The companies a load is answered for, as one comparable string.
+ *
+ * Sorted and numeric, so the same selection re-chosen in another order is the same question
+ * and does not re-ask it. Written to match `api/metricsCatalogue.js`, which keys its shared
+ * promise the same way.
+ */
+function scopeKey(ids) {
+    const numeric = [...(ids ?? [])].map(Number).filter(Number.isFinite).sort((a, b) => a - b);
+
+    return numeric.length === 0 ? 'all' : numeric.join(',');
+}
+
+/*
  * This cache is a module global, not a Pinia store, so the sign-out reset that walks the
  * stores would never reach it — and what it holds is permission-filtered: a definition
  * naming the records behind a metric is a disclosure, and the next reader on this tab is not
@@ -85,26 +135,88 @@ export function resetMetricDictionary() {
     groups.value = {};
     state.value = 'idle';
     inFlight = null;
+    loadedScope = null;
+    pendingScope = null;
+    epoch += 1;
+
+    if (unwatchScope !== null) {
+        unwatchScope();
+        unwatchScope = null;
+        watchedFilters = null;
+    }
+
     forgetMetricCatalogue();
 }
 
 registerReaderScopedReset(resetMetricDictionary);
 
-export function loadMetricDictionary() {
-    if (state.value === 'ready') return Promise.resolve();
-    if (inFlight) return inFlight;
+/**
+ * Follow the scope switcher, so the dictionary moves with the question.
+ *
+ * One watcher per filter store, kept for as long as that store is the one in play. The three
+ * consumers call `useMetricDictionary()` once, in setup, so without this a company switch
+ * would leave every already-mounted hint explaining the previous company's figures until the
+ * reader navigated. `reset()` drops the watcher with the session rather than leaving it to
+ * fetch for a reader who has gone.
+ */
+function followScope() {
+    const filters = useFilterStore();
+    if (watchedFilters === filters) return;
 
+    if (unwatchScope !== null) unwatchScope();
+
+    watchedFilters = filters;
+    unwatchScope = watch(
+        () => scopeKey(filters.companies),
+        () => {
+            /*
+             * Not for a reader who has gone. Sign-out clears the switcher's selection as part
+             * of emptying this reader's stores, and that clearing is a scope change like any
+             * other: without this the last act of a session would be a request for the
+             * catalogue, sent with a token that has just been thrown away. The reset that
+             * drops this watcher runs in the same pass but not necessarily first, so the
+             * ordering cannot be relied on and is not.
+             */
+            if (!useAuthStore().isAuthenticated) return;
+
+            loadMetricDictionary();
+        },
+        // Synchronously, because nothing here renders: the switcher applies a selection and
+        // the next thing that happens is the request for that scope.
+        { flush: 'sync' },
+    );
+}
+
+export function loadMetricDictionary() {
+    followScope();
+
+    const selected = [...(useFilterStore().companies ?? [])];
+    const key = scopeKey(selected);
+
+    if (state.value === 'ready' && loadedScope === key) return Promise.resolve();
+    if (inFlight !== null && pendingScope === key) return inFlight;
+
+    const generation = ++epoch;
+    pendingScope = key;
     state.value = 'loading';
+
     // Both are permission-filtered on the server, so a reader who may not see a figure gets no
     // explanation of it either — which is the right failure: §27 counts an explanation as a
     // disclosure, and a definition naming the records behind a metric is one.
     inFlight = Promise.all([
-        // Through the shared catalogue: `stores/terminology` reads `meta.profile` off the
-        // same response, and two caches meant two requests on every cold page load.
-        metricCatalogue().catch(() => null),
+        /*
+         * Through the shared catalogue: `stores/terminology` reads `meta.profile` off the
+         * same response, and two caches meant two requests on every cold page load. The
+         * selection goes with it — only the store's own selection, which the server gave the
+         * client and intersects with the reader's grant again on arrival, so this can narrow
+         * the scope the catalogue is answered for and never widen it.
+         */
+        metricCatalogue(selected).catch(() => null),
         analytics.definitions().catch(() => null),
     ])
         .then(([registry, definitions]) => {
+            if (generation !== epoch) return;
+
             if (registry === null && definitions === null) {
                 state.value = 'error';
 
@@ -123,15 +235,19 @@ export function loadMetricDictionary() {
             entries.value = map;
             kpis.value = theirs;
             groups.value = registry?.meta?.groups ?? {};
+            loadedScope = key;
             state.value = 'ready';
         })
         .catch(() => {
+            if (generation !== epoch) return;
             // A missing dictionary is not an error worth showing: a hint disappears and the
             // figure above it is unaffected. The reader loses an explanation, not a number.
             state.value = 'error';
         })
         .finally(() => {
+            if (generation !== epoch) return;
             inFlight = null;
+            pendingScope = null;
         });
 
     return inFlight;

@@ -6,6 +6,7 @@ namespace App\Domain\Reporting\Definition;
 
 use App\Domain\Access\CompanyContext;
 use App\Domain\Analytics\Kpi\MetricContext;
+use App\Domain\Analytics\KpiDefinitions;
 use App\Domain\Analytics\KpiService;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Analytics\Support\DateRange;
@@ -54,6 +55,22 @@ final class RecordSource
         private readonly KpiService $kpis,
         private readonly EngineRows $engines,
     ) {}
+
+    /**
+     * Odoo's six move types as the three kinds a reader is shown.
+     *
+     * One mapping rather than a ternary per report: the ternaries it replaces each tested for
+     * one refund type and labelled everything else an invoice, so a receipt — mirrored, posted,
+     * and present in every tax figure — was printed in the Type column as "Invoice".
+     */
+    private static function documentType(string $moveType): string
+    {
+        return match ($moveType) {
+            'out_refund', 'in_refund' => 'credit_note',
+            'out_receipt', 'in_receipt' => 'receipt',
+            default => 'invoice',
+        };
+    }
 
     /**
      * @param  array<string, mixed>  $filters
@@ -376,11 +393,17 @@ final class RecordSource
      *
      * Neither is a zero-rated supply: a zero-rated supply carries a tax recorded at zero and
      * is in its own report.
+     *
+     * Customer-side only, and all three of Odoo's customer document types: invoices, credit
+     * notes and sales receipts. A business that sells over a counter raises `out_receipt`
+     * rather than `out_invoice`, and reading a short list as evidence that its untaxed supplies
+     * are accounted for while its whole counter trade was never examined is the one way this
+     * report can mislead. Supplier documents have their own side of the ledger.
      */
     private function untaxedSales(array $filters): array
     {
         $query = InvoiceItem::query()
-            ->whereIn('invoice_items.move_type', ['out_invoice', 'out_refund'])
+            ->whereIn('invoice_items.move_type', Invoice::CUSTOMER_TYPES)
             ->where('invoice_items.move_state', 'posted')
             ->where(fn (Builder $q) => $q
                 ->whereNull('invoice_items.tax_odoo_ids')
@@ -400,7 +423,7 @@ final class RecordSource
                 'document' => $line->document_name,
                 'date' => $line->invoice_date?->toDateString(),
                 'customer' => $line->counterparty_name,
-                'type' => $line->move_type === 'out_refund' ? 'credit_note' : 'invoice',
+                'type' => self::documentType((string) $line->move_type),
                 'product' => $line->name,
                 'currency' => $line->currency_code,
                 'net' => (string) $line->price_subtotal,
@@ -513,6 +536,11 @@ final class RecordSource
      * The subquery sums unsigned amounts on purpose. `amount_tax` is Odoo's own unsigned
      * header figure, so comparing it with a signed sum would report every credit note in the
      * period as a discrepancy of twice its tax.
+     *
+     * Every mirrored document type, both sides: invoices, credit notes and receipts, customer
+     * and supplier. The sync, the tax mappers and every tax metric cover all six, so a report
+     * whose whole purpose is to say that headers and lines agree cannot cover four of them and
+     * leave an owner reading an empty list as "they agree everywhere".
      */
     private function taxReconciliation(array $filters): array
     {
@@ -524,7 +552,7 @@ final class RecordSource
 
         $query = Invoice::query()
             ->where('invoices.state', 'posted')
-            ->whereIn('invoices.move_type', ['out_invoice', 'out_refund', 'in_invoice', 'in_refund'])
+            ->whereIn('invoices.move_type', [...Invoice::CUSTOMER_TYPES, ...Invoice::SUPPLIER_TYPES])
             ->when($filters['from'] ?? null, fn ($q, $from) => $q->where('invoices.invoice_date', '>=', $from))
             ->when($filters['to'] ?? null, fn ($q, $to) => $q->where('invoices.invoice_date', '<=', $to))
             ->leftJoinSub($lines, 'posted', 'posted.invoice_id', '=', 'invoices.id')
@@ -540,7 +568,7 @@ final class RecordSource
                 'document' => $invoice->name,
                 'date' => $invoice->invoice_date?->toDateString(),
                 'counterparty' => $invoice->partner_name,
-                'type' => in_array($invoice->move_type, ['out_refund', 'in_refund'], true) ? 'credit_note' : 'invoice',
+                'type' => self::documentType((string) $invoice->move_type),
                 'currency' => $invoice->currency_code,
                 'header_tax' => (string) $invoice->amount_tax,
                 'line_tax' => (string) $invoice->posted_tax,
@@ -650,7 +678,13 @@ final class RecordSource
                 ];
             },
             [
-                'due_date' => 'accounting_entry_lines.date_maturity',
+                // Ordered by the expression the Due column prints, not by the bare maturity
+                // date. A line posted to a receivable account without one — a manual journal
+                // entry, or a document with no payment term — is displayed with its accounting
+                // date and sorted on a NULL, which Postgres puts last in an ascending order. The
+                // oldest unpaid item on the page therefore appeared at the bottom of a list
+                // whose whole purpose is to be worked from the top.
+                'due_date' => DB::raw('coalesce(accounting_entry_lines.date_maturity, accounting_entry_lines.date)'),
                 'date' => 'accounting_entry_lines.date',
                 'customer' => 'partners.name',
                 'balance' => 'residual_as_of',
@@ -713,13 +747,93 @@ final class RecordSource
         );
     }
 
+    /**
+     * The product catalogue, with the cost of the companies in scope rather than of whichever
+     * company the sync happened to read in.
+     *
+     * `standard_price` is `company_dependent=True` in Odoo, so one mirror row cannot hold two
+     * costs: `products.standard_price` holds exactly one company's — the sync user's
+     * `allowed_company_ids[0]` — and a shared product carries no company of its own to say
+     * which. `product_company_costs` holds the per-company value where the company-dependent
+     * pass has run, and it runs only for a connection with two or more active companies,
+     * because with one company the bare column IS that company's cost.
+     *
+     * This row used to read the bare column and label it `cost`, while
+     * `InventoryMetrics::estimatedStockValue()` resolved
+     * `COALESCE(product_company_costs.standard_price, products.standard_price)` against the
+     * company whose stock it was valuing and `ProductController` resolves it against the
+     * request's scope. Two surfaces reporting a different cost for the same product, and this
+     * was the wrong one: a reader granted only the second company was served the first
+     * company's figure.
+     *
+     * Resolved the same way as `ProductController::costsFor()`, and deliberately with the same
+     * three outcomes, so the report and the product screen cannot disagree again:
+     *
+     *  - one company in scope, or several that agree: the figure, with the company named in
+     *    `cost_company`. Where several agree the company named is the first in scope, which is
+     *    the one a reader with no selector is reading as.
+     *  - several that disagree: no figure and no company. Serving one of them as "the cost" is
+     *    the defect; an average of two companies' costs is not the cost of anything.
+     *  - no company in scope at all: no figure. Reachable only with an empty grant, where every
+     *    other figure is withheld too.
+     *
+     * In SQL rather than in PHP because both readers of a record report take a *builder* —
+     * the screen pages it and the export streams every row of it without holding them — so a
+     * per-product lookup after the fact is not available to either. Both subqueries are an
+     * index seek on `(product_id, company_id)`, and the second is added only for a scope wider
+     * than one company, where alone it can tell a reader anything.
+     */
     private function products(array $filters): array
     {
+        $companyIds = $this->companies->ids();
+
         $query = Product::query()->with('brand:id,name')->where('active', true);
+
+        // Company ids come from CompanyContext, which resolved them against the reader's own
+        // grants; cast anyway, because these are interpolated rather than bound — a `values`
+        // list of placeholders leaves Postgres with no type to infer for the join below.
+        $ids = array_map(intval(...), $companyIds);
+
+        if ($ids === []) {
+            // No scope, no cost. `products.*` is named explicitly because the two selects
+            // below replace Eloquent's implicit `select *`.
+            $query->select('products.*')->selectRaw('null::numeric as scoped_cost, 1 as cost_variants');
+        } else {
+            $first = $ids[0];
+
+            $query->select('products.*')
+                ->selectRaw(
+                    'COALESCE((select pcc.standard_price from product_company_costs pcc '
+                    ."where pcc.product_id = products.id and pcc.company_id = {$first} limit 1), "
+                    .'products.standard_price) as scoped_cost',
+                );
+
+            if (count($ids) === 1) {
+                $query->selectRaw('1 as cost_variants');
+            } else {
+                // How many distinct costs the scope actually contains, resolved per company
+                // exactly as the loop in ProductController does: the per-company row where
+                // there is one, the bare column where there is not. Cast to text and
+                // coalesced so that "no cost at all" counts as its own value rather than
+                // disappearing — a product costed in one company and not in another does not
+                // have one cost.
+                $values = implode(',', array_map(static fn (int $id): string => '('.$id.')', $ids));
+
+                $query->selectRaw(
+                    "(select count(distinct coalesce(cast(coalesce(pcc.standard_price, products.standard_price) as text), '')) "
+                    ."from (values {$values}) as s(company_id) "
+                    .'left join product_company_costs pcc '
+                    .'on pcc.product_id = products.id and pcc.company_id = s.company_id) as cost_variants',
+                );
+            }
+        }
+
+        $costCompany = $ids === [] ? null : ($this->companies->companies()
+            ->firstWhere('id', $ids[0])?->name ?? (string) $ids[0]);
 
         return $this->shape(
             $query,
-            static fn (Product $p): array => [
+            fn (Product $p): array => [
                 'sku' => $p->default_code,
                 'name' => $p->name,
                 'brand' => $p->brand?->name,
@@ -727,12 +841,36 @@ final class RecordSource
                 'unit' => $p->uom_name,
                 'list_price' => (string) $p->list_price,
                 'currency' => $p->currency_code,
-                'cost' => $p->standard_price === null ? null : (string) $p->standard_price,
+                // Null is "there is no one cost here", never zero: Odoo has no empty cost, so
+                // a 0.00 would read as a product that is genuinely free.
+                'cost' => $this->agreedCost($p) === null ? null : (string) $this->agreedCost($p),
+                'cost_company' => $this->agreedCost($p) === null ? null : $costCompany,
             ],
             ['name' => 'name', 'sku' => 'default_code', 'list_price' => 'list_price'],
             'name',
             'asc',
         );
+    }
+
+    /**
+     * The one cost this row has, or null when the scope does not have one.
+     *
+     * `cost_variants` is what the query counted: more than one means the companies in scope
+     * pay different amounts for this product and no single figure is true of the scope.
+     */
+    private function agreedCost(Product $product): ?string
+    {
+        /** @var int|string|null $variants */
+        $variants = $product->getAttribute('cost_variants');
+
+        if ((int) $variants > 1) {
+            return null;
+        }
+
+        /** @var int|float|string|null $cost */
+        $cost = $product->getAttribute('scoped_cost');
+
+        return $cost === null ? null : (string) $cost;
     }
 
     private function payments(array $filters): array
@@ -875,9 +1013,20 @@ final class RecordSource
                     'product' => $lot->product_name,
                     'quantity' => (string) $lot->product_qty,
                     'expiry' => $expiry?->toDateString(),
-                    // Negative days are an expiry already passed, which is the case this
-                    // report exists for. Clamping it to zero would hide it among today's.
-                    'days_remaining' => $expiry === null ? null : (int) $today->diffInDays($expiry, false),
+                    /*
+                     * Negative days are an expiry already passed, which is the case this report
+                     * exists for. Clamping it to zero would hide it among today's — and so did
+                     * the arithmetic that used to be here: a business-timezone midnight minus a
+                     * UTC-midnight date cast is three hours short of a whole day, and an int cast
+                     * truncates toward zero, so a batch a day past its date reported 0. Both sides
+                     * go through `dayStart()`, and `floor` keeps a partial day on the negative
+                     * side from rounding back towards nought. The same count, by the same
+                     * expression, as the lot list on `InventoryController`.
+                     */
+                    'days_remaining' => $expiry === null
+                        ? null
+                        : (int) floor(BusinessTime::dayStart($today->toDateString())
+                            ->diffInDays(BusinessTime::dayStart($expiry->toDateString()), false)),
                 ];
             },
             ['expiry' => 'inventory_lots.expiration_date', 'product' => 'products.name', 'quantity' => 'inventory_lots.product_qty'],
@@ -910,12 +1059,25 @@ final class RecordSource
                 $payload = $this->kpis->finance($context);
                 $rows = [];
 
-                foreach (self::flatten($payload['data'] ?? $payload) as $label => $metric) {
+                foreach (self::flatten($payload['data'] ?? $payload) as $path => $metric) {
+                    [$figure, $figureAr] = self::financialSummaryLabel($path);
+                    [$basis, $basisAr] = self::financialSummaryBasis($path);
+
                     $rows[] = [
-                        'figure' => $label,
+                        // The row's own name, in both languages. It used to be the payload's
+                        // key path — `revenue / net_invoiced_sales` — which is English, is an
+                        // internal name, and is the only thing in a report whose every column
+                        // header is bilingual.
+                        'figure' => $figure,
+                        'figure_ar' => $figureAr,
                         'state' => $metric['state'],
                         'value' => $metric['value'] === null ? null : (string) $metric['value'],
                         'currency' => $metric['currency'] ?? null,
+                        // What kind of figure this row holds, so a reader can tell an amount
+                        // from a percentage from a subtotal of the rows above it. Without it
+                        // the column added up to something that is not a figure.
+                        'basis' => $basis,
+                        'basis_ar' => $basisAr,
                         'reason' => $metric['detail'] ?? null,
                     ];
                 }
@@ -923,6 +1085,144 @@ final class RecordSource
                 return $rows;
             },
         );
+    }
+
+    /**
+     * The groups `KpiService::finance()` publishes, named for a reader.
+     *
+     * @var array<string, array{0: string, 1: string}>
+     */
+    private const FINANCE_GROUPS = [
+        'revenue' => ['Revenue', 'الإيرادات'],
+        'profitability' => ['Profitability', 'الربحية'],
+        'cash' => ['Cash', 'النقد'],
+        'working_capital' => ['Working capital', 'رأس المال العامل'],
+        'comparison' => ['Against the previous period', 'مقارنة بالفترة السابقة'],
+    ];
+
+    /**
+     * The leaves that are not metrics of their own — ageing buckets and comparison legs.
+     *
+     * `KpiDefinitions` names every figure the finance screen computes; these are the parts a
+     * figure is broken into, and they have no definition because they are not figures anybody
+     * asks for on their own.
+     *
+     * @var array<string, array{0: string, 1: string}>
+     */
+    private const FINANCE_LEAVES = [
+        'overdue_1_30' => ['overdue 1–30 days', 'متأخر ١–٣٠ يوماً'],
+        'overdue_31_60' => ['overdue 31–60 days', 'متأخر ٣١–٦٠ يوماً'],
+        'overdue_61_90' => ['overdue 61–90 days', 'متأخر ٦١–٩٠ يوماً'],
+        'overdue_90_plus' => ['overdue more than 90 days', 'متأخر أكثر من ٩٠ يوماً'],
+        'total' => ['total', 'الإجمالي'],
+        'previous' => ['previous period', 'الفترة السابقة'],
+        'change' => ['change', 'التغيّر'],
+        'percent' => ['change, per cent', 'التغيّر بالنسبة المئوية'],
+        'points' => ['change, percentage points', 'التغيّر بالنقاط المئوية'],
+    ];
+
+    /**
+     * What a row of `financial_summary` is called, in both languages.
+     *
+     * The report's columns are all bilingual and its rows were not: `ReportColumn::text`
+     * defaults `localised: false`, and the producer poured the payload's own key path into it.
+     * An Arabic-reading owner opening this one report of fifty-four got `revenue /
+     * net_invoiced_sales` for every row of it.
+     *
+     * The name of a figure already exists in `KpiDefinitions`, in both languages, and is the
+     * same name the dashboard card carries — so the report and the screen now say the same
+     * thing about the same number. Where a leaf is part of a figure rather than a figure (an
+     * ageing bucket, a comparison leg) the part is named here and the figure it belongs to is
+     * named beside it.
+     *
+     * @return array{0: string, 1: string}
+     */
+    private static function financialSummaryLabel(string $path): array
+    {
+        $segments = explode(' / ', $path);
+        $group = array_shift($segments) ?? '';
+        [$groupEn, $groupAr] = self::FINANCE_GROUPS[$group] ?? [$group, $group];
+
+        $definitions = KpiDefinitions::all();
+        $parts = [];
+        $partsAr = [];
+
+        foreach ($segments as $segment) {
+            // `current` means two different things in this payload and has to be read in
+            // context: under the ageing buckets it is the receivable that is not yet due,
+            // and under a comparison it is this period's own figure. One entry in the leaf
+            // table would have been wrong half the time — and was, labelling
+            // `comparison / net_profit / current` as "not yet due".
+            if ($segment === 'current') {
+                $parts[] = $group === 'comparison' ? 'this period' : 'not yet due';
+                $partsAr[] = $group === 'comparison' ? 'الفترة الحالية' : 'غير مستحق بعد';
+
+                continue;
+            }
+
+            if (isset($definitions[$segment])) {
+                $parts[] = (string) $definitions[$segment]['name'];
+                $partsAr[] = (string) $definitions[$segment]['name_ar'];
+
+                continue;
+            }
+
+            [$en, $ar] = self::FINANCE_LEAVES[$segment] ?? [$segment, $segment];
+            $parts[] = $en;
+            $partsAr[] = $ar;
+        }
+
+        return [
+            $groupEn.' — '.implode(', ', $parts),
+            $groupAr.' — '.implode('، ', $partsAr),
+        ];
+    }
+
+    /**
+     * What kind of figure a row of `financial_summary` holds.
+     *
+     * Every figure in the payload — amounts, percentages, ageing buckets and their subtotal —
+     * arrives in one money column. The separate `currency` column distinguishes a percentage
+     * from an amount, and that is all it does: it says nothing about a row that repeats
+     * another row, or a row that is the sum of the rows above it. Two consequences followed,
+     * and both reach a reader who totals the column:
+     *
+     *  - `working_capital / receivables_ageing / total` is the sum of its five buckets, which
+     *    are themselves rows. Adding the column double-counts the whole ageing.
+     *  - `comparison / <figure> / current` is the same number as the figure's own row, from
+     *    the same call with the same context. Adding the column counts it twice.
+     *
+     * Nothing is dropped: a row that is not additive says so, in both languages, rather than
+     * disappearing from a report whose whole point is to list every figure including the ones
+     * that are unavailable.
+     *
+     * @return array{0: string, 1: string}
+     */
+    private static function financialSummaryBasis(string $path): array
+    {
+        $segments = explode(' / ', $path);
+        $leaf = (string) end($segments);
+
+        return match (true) {
+            // The same figure as its own row above, from the same call. Here so that the
+            // comparison block is complete, not as a second reading of the period.
+            $segments[0] === 'comparison' && $leaf === 'current' => [
+                'Repeats the figure\'s own row above — not a second amount',
+                'يكرر صف الرقم نفسه أعلاه — وليس مبلغاً ثانياً',
+            ],
+            $leaf === 'total' => [
+                'Subtotal of the rows above it — do not add it to them',
+                'مجموع فرعي للصفوف أعلاه — لا تجمعه معها',
+            ],
+            $leaf === 'percent' || str_ends_with($leaf, '_percent') => ['Percentage', 'نسبة مئوية'],
+            $leaf === 'points' => ['Percentage points', 'نقاط مئوية'],
+            $leaf === 'change' => ['Change in the amount', 'التغيّر في المبلغ'],
+            $leaf === 'previous' => [
+                'The previous period\'s amount, not this one\'s',
+                'مبلغ الفترة السابقة، لا الحالية',
+            ],
+            default => ['Amount', 'مبلغ'],
+        };
     }
 
     /**

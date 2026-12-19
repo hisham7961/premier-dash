@@ -572,16 +572,18 @@ final class SubscriptionHistoryTest extends TestCase
     }
 
     /**
-     * A renewal is counted as total churn, and the payload says how much of the churn it is.
+     * A renewal whose successor the mirror cannot see is still churn, and the payload says so.
      *
-     * Odoo moves a renewed order to `5_renewed` and writes the revenue onto a successor order;
-     * this mirror holds no link between the two, so revenue that MOVED cannot be told from
-     * revenue that LEFT. Netting it off needs the successor id mirrored first. What ships now is
-     * the count, so the reader can see the cause, and the limitation in words on both insight
-     * cards. The count is what this pins.
+     * The residue, and the only renewal case that is. Odoo moves a renewed order to `5_renewed`
+     * and writes the revenue onto a successor; where the link between the two is mirrored the
+     * bridge nets them off (see the two cases below). Where it is not — an Odoo without the
+     * field, a successor outside the companies being measured, an order not re-read since the
+     * link was added — the whole amount still leaves as churn, which is the behaviour that was
+     * there before, and `counts.renewed_unlinked` is how many are in that position. No successor
+     * order exists in this fixture, so this is exactly the unlinked arm.
      */
     #[Test]
-    public function a_contract_renewed_into_a_successor_is_counted_as_a_renewal_as_well_as_churn(): void
+    public function a_renewal_whose_successor_is_not_mirrored_is_still_counted_as_churn(): void
     {
         $renewed = $this->subscription('500.000');
         $departed = $this->subscription('200.000');
@@ -601,12 +603,87 @@ final class SubscriptionHistoryTest extends TestCase
 
         self::assertSame('700.000', $bridge['churned'], 'Both left the billing book.');
         self::assertSame(2, $bridge['counts']['churned']);
+        self::assertSame(0, $bridge['counts']['renewed'], 'nothing could be netted off: no successor is mirrored');
         self::assertSame(
             1,
-            $bridge['counts']['renewed'],
-            'One of the two is a renewal, whose revenue moved to a successor this mirror cannot '
-            .'see. Without the count nothing on the payload says so.',
+            $bridge['counts']['renewed_unlinked'],
+            'One of the two is a renewal whose successor this mirror cannot see. Without the count '
+            .'nothing on the payload says why the churn is what it is.',
         );
+        self::assertTrue($bridge['reconciles']);
+    }
+
+    /**
+     * A renewal Odoo records the link for is revenue that MOVED, and moved revenue is not churn.
+     *
+     * The predecessor stops billing and the successor starts on the same day, for the same
+     * customer, at the same amount. Before `subscription_parent_odoo_id` was mirrored the bridge
+     * could see only those two facts separately and published revenue churn 100%, customer churn
+     * 100% and net revenue retention 0% for a month in which nothing was lost at all — the
+     * maximum possible wrong value, on a card that leads the page at URGENT.
+     *
+     * The identity is asserted as well as the components: the whole point of netting a renewal
+     * off inside `expansion`/`contraction` rather than beside them is that
+     * `opening + new + expansion − contraction − churned = closing` keeps holding.
+     */
+    #[Test]
+    public function a_contract_renewed_into_a_successor_is_neither_churn_nor_new(): void
+    {
+        $renewed = $this->subscription('100.000');
+
+        $this->observe();
+        $this->ageObservations(10);
+        $opened = CarbonImmutable::parse($this->today)->subDays(10)->toDateString();
+
+        $this->renewInto($renewed, '100.000');
+        $this->observe();
+
+        $bridge = $this->bridge(DateRange::of($opened, $this->today));
+
+        self::assertSame('100.000', $bridge['opening']);
+        self::assertSame('100.000', $bridge['closing'], 'the successor carries exactly what the predecessor did');
+        self::assertSame('0.000', $bridge['churned'], 'nothing left the business');
+        self::assertSame('0.000', $bridge['new'], 'and no revenue arrived that was not already there');
+        self::assertSame('0.000', $bridge['expansion']);
+        self::assertSame('0.000', $bridge['contraction']);
+        self::assertSame(0, $bridge['counts']['churned']);
+        self::assertSame(0, $bridge['counts']['new']);
+        self::assertSame(1, $bridge['counts']['renewed']);
+        self::assertSame(0, $bridge['counts']['renewed_unlinked']);
+        self::assertSame(0, $bridge['counts']['customers_with_a_churned_contract']);
+        self::assertSame(0, $bridge['counts']['customers_lost']);
+        self::assertSame('100.00', $bridge['rates']['gross_revenue_retention']);
+        self::assertSame('100.00', $bridge['rates']['net_revenue_retention']);
+        self::assertSame('0.00', $bridge['rates']['revenue_churn']);
+        self::assertSame('0.00', $bridge['rates']['customer_churn']);
+        self::assertTrue($bridge['reconciles']);
+    }
+
+    /** A renewal signed at a higher amount is expansion of the difference, not 100% churn and new. */
+    #[Test]
+    public function a_renewal_at_a_higher_amount_is_expansion_of_the_difference_only(): void
+    {
+        $renewed = $this->subscription('100.000');
+
+        $this->observe();
+        $this->ageObservations(10);
+        $opened = CarbonImmutable::parse($this->today)->subDays(10)->toDateString();
+
+        $this->renewInto($renewed, '120.000');
+        $this->observe();
+
+        $bridge = $this->bridge(DateRange::of($opened, $this->today));
+
+        self::assertSame('100.000', $bridge['opening']);
+        self::assertSame('120.000', $bridge['closing']);
+        self::assertSame('20.000', $bridge['expansion'], 'only the difference between the two contracts is change');
+        self::assertSame('0.000', $bridge['churned']);
+        self::assertSame('0.000', $bridge['new']);
+        self::assertSame(1, $bridge['counts']['expanded']);
+        self::assertSame(1, $bridge['counts']['renewed']);
+        self::assertSame('120.00', $bridge['rates']['net_revenue_retention']);
+        self::assertSame('100.00', $bridge['rates']['gross_revenue_retention']);
+        self::assertTrue($bridge['reconciles']);
     }
 
     #[Test]
@@ -1067,6 +1144,27 @@ final class SubscriptionHistoryTest extends TestCase
             'subscription_end_date' => $end,
             'synced_at' => now(),
         ]);
+    }
+
+    /**
+     * What Odoo's renewal flow leaves behind: a successor order, and a predecessor marked renewed.
+     *
+     * The successor carries the same commercial partner — a renewal is the same customer — and
+     * names the predecessor through `subscription_parent_odoo_id`, the mirror of Odoo's own
+     * `subscription_id` ("Parent Contract"). The predecessor keeps its amount and moves to
+     * `5_renewed`, which is not a billing stage, exactly as Odoo leaves it.
+     */
+    private function renewInto(SalesOrder $predecessor, string $monthly): SalesOrder
+    {
+        $successor = $this->subscriptionFor((int) $predecessor->commercial_partner_odoo_id, $monthly);
+
+        DB::table('sales_orders')->where('id', $successor->id)
+            ->update(['subscription_parent_odoo_id' => $predecessor->odoo_id]);
+
+        DB::table('sales_orders')->where('id', $predecessor->id)
+            ->update(['subscription_state' => SubscriptionState::RENEWED]);
+
+        return $successor->refresh();
     }
 
     /**

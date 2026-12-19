@@ -180,15 +180,27 @@ informative. Both are read from Odoo's own dates, so neither needs an observatio
 
 All under `/api/v1/analytics/subscriptions`:
 
+Every one of them is behind `sales.view_subscriptions`, declared on the route prefix — before
+`group()`, which is the only ordering that enforces anything — and each route keeps its own grant on
+top. **Both gates open or the door stays shut.**
+
 | Endpoint | Permission | Answers |
 |---|---|---|
-| `GET coverage` | `sales.view` | Which periods were observed, and therefore which questions have answers. |
-| `GET renewals` | `sales.view` | What bills next, and when. |
-| `GET movement` | `sales.view` + analytics throttle | The bridge. |
-| `GET series` | `sales.view` + analytics throttle | The book's value at every observed date. |
-| `GET cohorts` | `sales.view_customers` + analytics throttle | Retention by month of first contract, and lifetime. |
+| `GET coverage` | `sales.view_subscriptions` + `sales.view` | Which periods were observed, and therefore which questions have answers. |
+| `GET renewals` | `sales.view_subscriptions` + `sales.view` | What bills next, and when. |
+| `GET movement` | `sales.view_subscriptions` + `sales.view` + analytics throttle | The bridge. |
+| `GET series` | `sales.view_subscriptions` + `sales.view` + analytics throttle | The book's value at every observed date. |
+| `GET cohorts` | `sales.view_subscriptions` + `sales.view_customers` + analytics throttle | Retention by month of first contract, and lifetime. |
 
-`cohorts` takes the stricter permission because a cohort is a group of named customers.
+`cohorts` takes the stricter inner permission because a cohort is a group of named customers.
+
+`sales.view_subscriptions` is §27's "view subscriptions" and it **refines** `sales.view` rather than
+replacing it: it was added as a narrower key over the same surface, so no role that could open these
+endpoints before loses them, and a role holding only `sales.view` can no longer reach the recurring
+book without being granted it. The table above was written before §27 and named only the inner
+grant; the detectors (`UpcomingRenewals`, `RecurringRevenueShift`, `ChurnRising`) and the
+subscription metrics moved to the narrower key at the same time, which is why §9's figures and these
+endpoints agree about who may read them.
 
 Snapshot figures — `recurring_revenue`, `active_subscriptions`, average contract value — come
 through the ordinary metric registry with `FactSource::SUBSCRIPTIONS`, and carry its snapshot

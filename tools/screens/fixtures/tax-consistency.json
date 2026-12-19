@@ -12,7 +12,9 @@
             "evidence": {
                 "lines": 0,
                 "amount": "0",
-                "currency": "KWD"
+                "currency": "KWD",
+                "scanned": "2025-12-20 to 2026-12-19",
+                "scanned_ar": "من 2025-12-20 إلى 2026-12-19"
             }
         },
         {
@@ -26,7 +28,7 @@
             "detail_ar": "لم تُسنَد فئة تقريرية إلى 1 من ضرائب «First Company». تُعرَض مبالغها ضمن «غير مصنّف» إلى أن تُختار فئة.",
             "evidence": {
                 "count": 1,
-                "names": [
+                "examples": [
                     "VAT 0% (Export)"
                 ]
             }
@@ -42,7 +44,7 @@
             "detail_ar": "1 من ضرائب «First Company» مسجَّلة بنسبة صفر تماماً. لا يميّز أودو بين التوريد بنسبة صفر والتوريد المعفى، ولا يستطيع هذا التقرير التمييز بينهما قبل اختيار الفئة.",
             "evidence": {
                 "count": 1,
-                "names": [
+                "examples": [
                     "VAT 0% (Export)"
                 ]
             }
@@ -59,7 +61,9 @@
             "evidence": {
                 "lines": 1,
                 "amount": "12.500000",
-                "currency": "AED"
+                "currency": "AED",
+                "scanned": "2025-12-20 to 2026-12-19",
+                "scanned_ar": "من 2025-12-20 إلى 2026-12-19"
             }
         },
         {
@@ -73,7 +77,7 @@
             "detail_ar": "لم تُسنَد فئة تقريرية إلى 1 من ضرائب «Second Company». تُعرَض مبالغها ضمن «غير مصنّف» إلى أن تُختار فئة.",
             "evidence": {
                 "count": 1,
-                "names": [
+                "examples": [
                     "VAT 5%"
                 ]
             }
@@ -82,8 +86,8 @@
     "meta": {
         "range": {
             "preset": "last_365_days",
-            "start": "2025-12-17",
-            "end": "2026-12-16"
+            "start": "2025-12-20",
+            "end": "2026-12-19"
         },
         "checked": [
             1,

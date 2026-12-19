@@ -441,9 +441,14 @@ final class ReorderPolicyTest extends TestCase
     public function packaging_rounds_an_order_up_to_the_multiple_and_then_up_to_the_minimum(): void
     {
         /*
-         * Up, and in that order. Rounding down would recommend less than the shortfall and leave
-         * the product short by the remainder; applying the minimum first would let the multiple
-         * round it back below the minimum it was meant to respect.
+         * Up, and in that order: rounding down would recommend less than the shortfall and leave
+         * the product short by the remainder.
+         *
+         * The reason given here used to be that "applying the minimum first would let the multiple
+         * round it back below the minimum", which cannot happen — the rounding is a ceiling and a
+         * ceiling never reduces a quantity. What this order of operations actually decides is that
+         * THE MINIMUM WINS where the two disagree, and that is the open question recorded in
+         * `a_minimum_that_is_not_a_whole_number_of_packs_answers_the_minimum` below.
          */
         $this->rule([
             'company_id' => $this->companyId, 'product_id' => $this->productId,
@@ -471,6 +476,62 @@ final class ReorderPolicyTest extends TestCase
         // Nothing to order is nothing to order, at any packaging.
         $this->assertTrue($both->packaged(BigDecimal::zero())->isZero());
         $this->assertTrue($both->packaged(BigDecimal::of('-5'))->isZero());
+    }
+
+    #[Test]
+    public function a_minimum_that_is_not_a_whole_number_of_packs_answers_the_minimum(): void
+    {
+        /*
+         * The owner's decision, pinned until they make it.
+         *
+         * Where both a minimum and a multiple are configured and the minimum is not itself a
+         * multiple of it, the answer is the minimum — a figure the packaging cannot express. A
+         * supplier shipping in tens cannot ship 25. Three things cap it: the pair of settings is
+         * the owner's own, the output is advisory (V3 §34 — the engine never raises a purchase
+         * order), and the test above has asserted this answer since it shipped. So changing it is
+         * a decision rather than a repair: taking max(quantity, minimum) first and then the
+         * ceiling would answer 30 here and 60 above, and both assertions would move together.
+         *
+         * Written down rather than left implicit so that whoever makes that decision can see what
+         * it changes, and so the remainder is a recorded property of the engine rather than a
+         * surprise in an export.
+         */
+        $pairs = [
+            // multiple, minimum, asked, answered today, a whole number of packs?
+            ['10', '25', '1', '25', false],
+            ['10', '25', '12', '25', false],
+            ['10', '30', '12', '30', true],
+            ['12', '50', '26', '50', false],
+            ['6', '20', '12', '20', false],
+        ];
+
+        foreach ($pairs as $index => [$multiple, $minimum, $asked, $answer, $whole]) {
+            $productId = $this->productFor($index);
+
+            $this->rule([
+                'company_id' => $this->companyId,
+                'product_id' => $productId,
+                'minimum_order_qty' => $minimum,
+                'order_multiple' => $multiple,
+            ]);
+
+            $packaged = $this->policyFor($productId)->packaged(BigDecimal::of($asked));
+
+            self::assertTrue(
+                $packaged->isEqualTo(BigDecimal::of($answer)),
+                "multiple {$multiple}, minimum {$minimum}, asked {$asked}: got {$packaged}",
+            );
+
+            // Never below the minimum, whichever way the open question is settled.
+            self::assertTrue($packaged->isGreaterThanOrEqualTo(BigDecimal::of($minimum)));
+
+            // And whether that answer is a whole number of packs, which is the question itself.
+            self::assertSame(
+                $whole,
+                $packaged->remainder(BigDecimal::of($multiple))->isZero(),
+                "multiple {$multiple}, minimum {$minimum}, asked {$asked}",
+            );
+        }
     }
 
     #[Test]
@@ -524,6 +585,12 @@ final class ReorderPolicyTest extends TestCase
             'created_at' => now(),
             'updated_at' => now(),
         ], $attributes));
+    }
+
+    /** A product of its own for each pair in the packaging loop, so no rule overwrites another. */
+    private function productFor(int $index): int
+    {
+        return $this->product(46000 + $index, 'Packaged '.$index, null);
     }
 
     private function product(int $odooId, string $name, ?int $brandId): int

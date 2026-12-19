@@ -146,6 +146,23 @@ class AccountingEntryLine extends Model
      * liquidity debits. Odoo posts one move per payment and one per bank-statement line, so that
      * shape is not one the mirror produces; a fixture can build it.
      *
+     * Second known limit, and the one an owner can actually reach: the counterpart is matched
+     * within one move, one company and one account, so money the owner moves between two of
+     * their OWN companies — two moves, one per company, through an intercompany control
+     * account — is judged one leg at a time. Where the receiving company types that control
+     * account as a receivable, the sister company is a debtor on its books, the bank leg does
+     * settle a receivable, and a combined reading of both companies publishes the movement as
+     * cash collected. Where it types it as a payable, which is the ordinary shape, neither leg
+     * is counted. Nothing here can tell the two apart, because the discriminator is not in the
+     * move: it is that the counterparty is another company in the same reading. Detecting the
+     * pair (a liquidity debit in one in-scope company against a liquidity credit of the same
+     * amount, currency and date in another in-scope company of the same account) and
+     * eliminating it belongs to whoever decides whether a combined reading is a consolidation;
+     * `docs/v3/DATA_ISOLATION_ARCHITECTURE.md` says today that it is not, and that no
+     * intercompany elimination is implemented. A single-company reading is unaffected and
+     * correct: from the receiving company's own books that receipt is real.
+     * `Tests\Feature\Analytics\FinancialAccuracyTest` holds both shapes.
+     *
      * The subquery names its own `removed_at` predicate because raw SQL does not carry
      * `PresentInOdooScope`: a receivable line Odoo no longer has must not qualify an inflow as
      * collected, for the same reason it no longer counts as a receivable.

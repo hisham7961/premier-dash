@@ -152,3 +152,48 @@ Stated plainly, because §10 forbids the opposite:
   probed and reported; its figures are not mirrored.
 - The owner's live connection is Odoo **19.0+e**, which is the one configuration with real
   evidence behind it.
+
+---
+
+## 8. `account.payment.state`, and what this platform does with it
+
+Added during the pre-V4 review, because `Payment::SETTLED_STATES` carried a value nothing in
+this platform recognised and no document said which series any of them belonged to.
+
+**What this platform recognises.** `StatusLabels::PAYMENT_STATUS` is the whole of the payment
+vocabulary — the values that have a label in both languages, and therefore the values any
+screen or file can render:
+
+| Value | Label |
+|---|---|
+| `draft` | Draft / مسودة |
+| `in_process` | In process / قيد المعالجة |
+| `paid` | Paid / مدفوعة |
+| `posted` | Posted / مرحّلة |
+| `cancel` | Cancelled / ملغاة |
+| `rejected` | Rejected / مرفوضة |
+
+**What counts as settled.** `Payment::SETTLED_STATES` is `posted`, `in_process`, `paid` — the
+three of the six that mean money moved. `scopeSettled()` is a `whereIn` over them, and six
+consumers share it: `ReportAvailability`, `RecordSource`, `FactSource`, `PaymentController`,
+`LargePaymentDetector` and the scope itself.
+
+`reconciled` was a fourth value and has been removed. It belongs to a pre-14 `account.payment`
+series, it has no label in the table above, and a payment arriving in it would have been
+counted as settled and then rendered as nothing. Reconciliation on this mirror is the boolean
+`is_reconciled`, not a state.
+
+**What is not established here.** This table is the platform's own vocabulary, not a
+transcription of Odoo's selection field per series. The board has no live Odoo to read
+`fields_get('account.payment')['state']['selection']` from on 17.0, 18.0 or 19.0, and §7 says
+only 19.0 has been run against at all. So:
+
+- A value Odoo 19.0 sends that is **not** in the table above arrives with no label. Nothing
+  refuses it; the status column renders the raw code.
+- The division of the three settled values between series above (`posted` on every series,
+  `in_process` from 18.0, `paid` as 19.0's settled state and as `account.move.payment_state`
+  on every series) is read from this repository's own mappers and comments. It is not a
+  verified reading of an Odoo installation, and it is recorded here as the platform's working
+  assumption rather than as a fact about Odoo.
+- `tests/Feature/Intelligence/CollectionsDefinitionTest` holds the one part that is decidable
+  from the tree: every value in `SETTLED_STATES` has a label in `PAYMENT_STATUS`.

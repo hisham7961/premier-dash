@@ -132,7 +132,18 @@ final class BrandController extends Controller
         $data = $request->validate([
             'match_type' => ['required', Rule::in(['sku_prefix', 'category', 'name_contains', 'explicit'])],
             'match_field' => ['nullable', 'string', 'max:60'],
-            'match_value' => ['required', 'string', 'max:190'],
+            // The same rule twice is one rule and a second row. Nothing refused it: the table
+            // carried no unique key — the 2026_12_25_093000 migration adds one — and this method
+            // saved whatever it was handed, so two clicks on a form left two rows in the owner's
+            // brand editor that behave as one and have to be deleted by hand. Answered here as a
+            // 422 naming the field rather than as a duplicate-key error out of the driver,
+            // because this is the path an owner actually reaches it by.
+            'match_value' => [
+                'required', 'string', 'max:190',
+                Rule::unique('product_brand_mappings', 'match_value')
+                    ->where('product_brand_id', $brand->id)
+                    ->where('match_type', $request->input('match_type')),
+            ],
             'priority' => ['sometimes', 'integer', 'min:0', 'max:999'],
         ]);
 

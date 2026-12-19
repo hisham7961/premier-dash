@@ -10,6 +10,7 @@ use App\Domain\Analytics\Kpi\CounterpartyKey;
 use App\Domain\Analytics\Kpi\PartnerIdentity;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Business\RelatedDocuments;
+use App\Domain\Money\CurrencyPrecision;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\RecordSourceResource;
 use App\Http\Support\ListQuery;
@@ -18,6 +19,7 @@ use App\Models\PurchaseOrder;
 use App\Models\PurchaseOrderItem;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
 /**
@@ -175,8 +177,34 @@ final class PurchaseOrderController extends Controller
             $purchaseOrder->odoo_connection_id === null ? null : (int) $purchaseOrder->odoo_connection_id,
         );
 
+        /*
+         * The unit each line's quantities are counted in, resolved the way the rest of the
+         * platform resolves it. The schema records a unit ON THE LINE, and its migration says
+         * why: the same product can be bought in different units. Without it a reader of this
+         * payload could not tell forty cartons from forty pieces, so a receipt two cartons short
+         * read as two pieces short.
+         *
+         * `coalesce(line, product)` and not the line alone, because Odoo leaves `uom_id` unset
+         * often enough that it is the ordinary case, and an unset unit has never been in doubt:
+         * it is the product's own. `PositionReader::lineOrProductUnit()` resolves it the same way
+         * for the figures, so the label and the arithmetic agree.
+         *
+         * The unit's OWN name, never `reference_name`: the quantity on the line is in the line's
+         * own unit with nothing converted, and labelling forty boxes with their category's
+         * reference would publish them as forty pieces — the mistake this key exists to prevent.
+         */
         $detail['items'] = $purchaseOrder->items()
-            ->orderBy('id')
+            ->leftJoin('products as unit_product', 'unit_product.id', '=', 'purchase_order_items.product_id')
+            ->leftJoin(
+                'units_of_measure as line_unit',
+                fn ($join) => $join->whereRaw('line_unit.id = coalesce(purchase_order_items.uom_id, unit_product.uom_id)'),
+            )
+            ->select([
+                'purchase_order_items.*',
+                'line_unit.name as resolved_unit',
+                DB::raw('case when purchase_order_items.uom_id is not null then \'line\' when unit_product.uom_id is not null then \'product\' end as resolved_unit_basis'),
+            ])
+            ->orderBy('purchase_order_items.id')
             ->get()
             ->map(function (PurchaseOrderItem $item) use ($canSeePricing): array {
                 $line = [
@@ -188,7 +216,16 @@ final class PurchaseOrderController extends Controller
                     'billed' => (string) $item->qty_invoiced,
                     'expected_date' => $item->date_planned?->toIso8601String(),
                     'currency' => $item->currency_code,
+                    'currency_decimals' => CurrencyPrecision::for($item->currency_code, (int) $item->odoo_connection_id),
+                    // Null only where neither the line nor its product names a unit, which is a
+                    // gap in the mirror and is reported as one rather than guessed at.
+                    'unit' => $item->resolved_unit === null ? null : (string) $item->resolved_unit,
+                    'unit_basis' => $item->resolved_unit === null ? null : (string) $item->resolved_unit_basis,
                 ];
+
+                if ($item->resolved_unit === null) {
+                    $line['unit_unavailable_reason'] = 'no_unit_recorded';
+                }
 
                 // Quantities are not pricing: knowing 40 units were ordered reveals nothing
                 // about margin, and an owner's warehouse manager needs them. The money on
@@ -242,7 +279,9 @@ final class PurchaseOrderController extends Controller
             'state' => $order->state,
             'receipt_status' => $order->receipt_status,
             'invoice_status' => $order->invoice_status,
+            // How many places this currency actually has, so a client stops hard-coding three.
             'currency' => $order->currency_code,
+            'currency_decimals' => CurrencyPrecision::for($order->currency_code, (int) $order->odoo_connection_id),
             'amount_untaxed' => (string) $order->amount_untaxed,
             'amount_tax' => (string) $order->amount_tax,
             'amount_total' => (string) $order->amount_total,

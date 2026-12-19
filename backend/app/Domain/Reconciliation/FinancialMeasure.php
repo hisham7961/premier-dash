@@ -34,6 +34,16 @@ use App\Models\SalesOrder;
  * - **Tax bases.** Sales and invoiced revenue reconcile the *untaxed* total and tax reconciles the
  *   tax, separately, so a disagreement says which of the two moved. Comparing tax-inclusive totals
  *   would hide a tax error inside a revenue figure.
+ * - **Signs.** Where a measure covers a population that contains both a document and its reversal —
+ *   customer invoices and their credit notes — it reconciles Odoo's *signed* company-currency
+ *   column, because that is the column every metric it declares aggregates. Reconciling the
+ *   unsigned magnitude instead compares 1,000 + 400 on both sides and agrees, while the figure the
+ *   owner is shown is 1,000 - 400; worse, it agrees with a mirror in which an invoice has been
+ *   inverted, which is precisely the fault a reconciliation exists to catch. A signed column is
+ *   denominated in the company's currency, so such a measure is not grouped by document currency.
+ *
+ *   §31's eight measures are unchanged by this: the measure still asks Odoo and the mirror the same
+ *   question about the same documents, over the same dates, on the same tax basis.
  *
  * ## The one thing it deliberately cannot do
  *
@@ -111,17 +121,26 @@ final class FinancialMeasure
                 'label' => 'Invoiced revenue',
                 'label_ar' => 'الإيراد المفوتر',
                 'model' => 'account.move',
-                'sum_field' => 'amount_untaxed',
+                // Signed, and therefore in the company's own currency. See the note on signs
+                // above the catalogue: every metric this measure declares reads
+                // `amount_untaxed_signed`, so that is the column reconciled. The unsigned
+                // `amount_untaxed` summed over a population that includes credit notes is a
+                // magnitude nothing on a screen states, and it agrees with a mirror whose signs
+                // are inverted.
+                'sum_field' => 'amount_untaxed_signed',
                 'source_domain' => [
                     ['move_type', 'in', Invoice::CUSTOMER_TYPES],
                     ['state', '=', 'posted'],
                 ],
                 'source_date_field' => 'invoice_date',
-                'group_by_currency' => true,
+                // False because the signed columns are denominated in the company's currency on
+                // both sides, not in each document's own. Grouping them by document currency
+                // would label a company-currency figure with a currency it is not in.
+                'group_by_currency' => false,
                 'kind' => 'flow',
                 'unit' => 'money',
                 'local_table' => 'invoices',
-                'local_column' => 'amount_untaxed',
+                'local_column' => 'amount_untaxed_signed',
                 'local_date_column' => 'invoice_date',
                 'metrics' => ['invoiced_revenue', 'invoiced_total'],
             ],
@@ -192,17 +211,25 @@ final class FinancialMeasure
                 'label' => 'Tax charged',
                 'label_ar' => 'الضريبة المحمَّلة',
                 'model' => 'account.move',
-                'sum_field' => 'amount_tax',
+                // Odoo computes all three signed totals in one pass, so `amount_tax_signed` is
+                // exactly `amount_total_signed - amount_untaxed_signed`, which is how
+                // MetricRegistry's `invoice_tax` reads it from the mirror. The mirror has no
+                // column of its own for it, so the difference is summed instead — see
+                // `local_column` below.
+                'sum_field' => 'amount_tax_signed',
                 'source_domain' => [
                     ['move_type', 'in', Invoice::CUSTOMER_TYPES],
                     ['state', '=', 'posted'],
                 ],
                 'source_date_field' => 'invoice_date',
-                'group_by_currency' => true,
+                'group_by_currency' => false,
                 'kind' => 'flow',
                 'unit' => 'money',
                 'local_table' => 'invoices',
-                'local_column' => 'amount_tax',
+                // An expression, not a bare column: FinancialReconciler::fromMirror() sums
+                // `t.<local_column>`, and the mirror carries the signed tax only as the
+                // difference of the two signed totals it does store. Both are company currency.
+                'local_column' => 'amount_total_signed - t.amount_untaxed_signed',
                 'local_date_column' => 'invoice_date',
                 'metrics' => ['tax_collected', 'invoice_tax', 'taxable_base_collected'],
             ],

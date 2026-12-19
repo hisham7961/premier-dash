@@ -44,6 +44,10 @@ const twoFactorErrors = ref({});
 const twoFactorBusy = ref(false);
 const disableOpen = ref(false);
 const disablePassword = ref('');
+// Turning the second factor off now takes the second factor, as the sign-in challenge and
+// re-authentication already do. A recovery code is accepted here too — somebody who has lost
+// the device has to be able to clear it with the codes they were given for that.
+const disableCode = ref('');
 
 async function changePassword() {
     passwordBusy.value = true;
@@ -107,9 +111,13 @@ async function regenerate() {
 async function disableTwoFactor() {
     twoFactorBusy.value = true;
     try {
-        await authApi.twoFactorDisable({ current_password: disablePassword.value });
+        await authApi.twoFactorDisable({
+            current_password: disablePassword.value,
+            code: disableCode.value,
+        });
         disableOpen.value = false;
         disablePassword.value = '';
+        disableCode.value = '';
         await auth.refresh();
         ui.toast(t('app.saved'), 'success');
     } catch (cause) {
@@ -260,6 +268,9 @@ onMounted(sessions.load);
         <UiModal :open="disableOpen" :title="t('settings.disableTwoFactor')" size="sm" @close="disableOpen = false">
             <UiField :label="t('auth.currentPassword')" :error="twoFactorErrors.current_password" required>
                 <UiInput v-model="disablePassword" type="password" autocomplete="current-password" />
+            </UiField>
+            <UiField :label="t('auth.code')" :error="twoFactorErrors.code" required>
+                <UiInput v-model="disableCode" inputmode="numeric" autocomplete="one-time-code" />
             </UiField>
             <template #footer>
                 <UiButton variant="ghost" @click="disableOpen = false">{{ t('app.cancel') }}</UiButton>

@@ -140,10 +140,11 @@ final class SubscriptionMovement
             'newly_observed' => Money::zero($currency),
         ];
 
-        $counts = ['opening' => 0, 'closing' => 0, 'new' => 0, 'newly_observed' => 0, 'expanded' => 0, 'contracted' => 0, 'churned' => 0, 'unchanged' => 0, 'renewed' => 0];
+        $counts = ['opening' => 0, 'closing' => 0, 'new' => 0, 'newly_observed' => 0, 'expanded' => 0, 'contracted' => 0, 'churned' => 0, 'unchanged' => 0, 'renewed' => 0, 'renewed_unlinked' => 0];
         $startedBefore = self::contractsStartedBefore($companies, $from);
         $unconvertible = [];
         $customers = ['opening' => [], 'closing' => [], 'churned' => []];
+        $successors = $this->successors($opening, $closing, $currency, $to);
 
         foreach (array_keys($opening + $closing) as $orderId) {
             $before = $opening[$orderId] ?? null;
@@ -183,6 +184,21 @@ final class SubscriptionMovement
             }
 
             if (! $wasBilling && $isBilling) {
+                /*
+                 * A successor whose predecessor netted off against it is not new revenue: the
+                 * money did not arrive, it moved. Its predecessor's branch below books the
+                 * difference between the two contracts as expansion or contraction, so counting
+                 * the whole of the successor here as well would double it.
+                 *
+                 * It is still in `closing`, which is accumulated above for everything billing at
+                 * the close, so `opening + new + expansion − contraction − churned = closing`
+                 * still holds: the predecessor's opening amount plus the delta is exactly the
+                 * successor's closing amount.
+                 */
+                if (in_array($orderId, $successors, true)) {
+                    continue;
+                }
+
                 $totals['new'] = $totals['new']->plus($amountAfter);
                 $counts['new']++;
 
@@ -196,27 +212,53 @@ final class SubscriptionMovement
             }
 
             if ($wasBilling && ! $isBilling) {
+                /*
+                 * Renewal is revenue that MOVED, not revenue that LEFT.
+                 *
+                 * Odoo's renewal flow does not extend the running order: it raises a successor,
+                 * writes the revenue onto that and moves the predecessor to `5_renewed`, which is
+                 * not a billing stage. Read as a departure, a month in which every contract was
+                 * renewed and nothing was lost published revenue churn 100%, customer churn 100%
+                 * and net revenue retention 0% — the maximum possible wrong value.
+                 *
+                 * `subscription_parent_odoo_id` is the link Odoo carries on the successor
+                 * (`subscription_id`, "Parent Contract"), mirrored by
+                 * `2026_12_26_090000_mirror_the_parent_contract_a_renewal_came_from`. Where it is
+                 * present and the successor is billing at the close, only the DIFFERENCE between
+                 * the two contracts is change: the pair is treated as one continuing contract.
+                 *
+                 * Where it is absent — a database without the Subscriptions app, an order
+                 * mirrored before this release and not re-read, a renewal whose successor is not
+                 * in the scope being measured — the whole amount is still booked as churn, which
+                 * is what this did for every renewal before the link existed. That residue is
+                 * counted as `renewed_unlinked` and disclosed in words by
+                 * `ChurnRising::limitations()` and `RecurringRevenueShift::limitations()`.
+                 */
+                $successorId = $successors[$orderId] ?? null;
+
+                if ($successorId !== null) {
+                    $delta = $this->inReporting($closing[$successorId], $currency, $to)->minus($amountBefore);
+
+                    if ($delta->isPositive()) {
+                        $totals['expansion'] = $totals['expansion']->plus($delta);
+                        $counts['expanded']++;
+                    } elseif ($delta->isNegative()) {
+                        $totals['contraction'] = $totals['contraction']->plus($delta->abs());
+                        $counts['contracted']++;
+                    } else {
+                        $counts['unchanged']++;
+                    }
+
+                    $counts['renewed']++;
+
+                    continue;
+                }
+
                 $totals['churned'] = $totals['churned']->plus($amountBefore);
                 $counts['churned']++;
 
-                /*
-                 * How much of that churn is a renewal rather than a departure.
-                 *
-                 * Odoo moves a renewed order to `5_renewed` and writes the revenue onto a
-                 * SUCCESSOR order, and this mirror holds no link between the two — `ModelRegistry`
-                 * governs which fields are read and the successor id is not among them. So the
-                 * bridge cannot tell revenue that MOVED from revenue that LEFT, and books the
-                 * whole of a renewed contract as churn when only the difference between the two
-                 * contracts is real change.
-                 *
-                 * The count is published so the reader can see the cause, and
-                 * `ChurnRising::limitations()` and `RecurringRevenueShift::limitations()` say it
-                 * in words. Netting it off properly needs the successor id mirrored first, and
-                 * suppressing the four rates outright — which the review proposed — removes four
-                 * headline figures and is the owner's decision, not a remediation's.
-                 */
                 if (($after['state'] ?? $before['state']) === SubscriptionState::RENEWED) {
-                    $counts['renewed']++;
+                    $counts['renewed_unlinked']++;
                 }
                 if ($before['customer'] !== null) {
                     $customers['churned'][$before['customer']] = true;
@@ -463,6 +505,88 @@ final class SubscriptionMovement
     }
 
     /**
+     * Predecessor order id → the successor order that took over its revenue, where both convert.
+     *
+     * A pair is only a renewal for the bridge's purposes when every one of these holds:
+     *
+     * - the successor names the predecessor through Odoo's own `subscription_id` ("Parent
+     *   Contract"), matched on `(connection, odoo id)` because an Odoo id names an order only
+     *   inside one database;
+     * - the predecessor was billing at the opening and is not billing at the close, and the last
+     *   state observed for it is `5_renewed` — Odoo's own word for "a successor now carries this
+     *   revenue". A predecessor that was paused or churned is not a renewal whatever links to it;
+     * - the successor is billing at the close and was NOT billing at the opening. Where both were
+     *   billing at the opening the book genuinely shrinks when the predecessor stops, and each
+     *   contract's own movement is already measured;
+     * - both amounts convert into the reporting currency. If either does not, the pair is left
+     *   unpaired and falls through to the behaviour that was there before the link existed:
+     *   churn for the predecessor, and the unconvertible successor counted and left out of the
+     *   total. Netting against an amount that is not in `closing` would break the identity the
+     *   bridge guarantees, and an identity that holds only when every rate is present is not one.
+     *
+     * Only ONE successor is taken per predecessor. Odoo's flow produces one, and taking two would
+     * credit the same opening amount twice; a second is left to be reported as new revenue, which
+     * is what an extra contract is.
+     *
+     * @param  array<int, array<string, mixed>>  $opening
+     * @param  array<int, array<string, mixed>>  $closing
+     * @return array<int, int>
+     */
+    private function successors(array $opening, array $closing, string $currency, string $to): array
+    {
+        $byKey = [];
+
+        foreach ($opening as $orderId => $observation) {
+            $byKey[(string) $observation['key']] = $orderId;
+        }
+
+        foreach ($closing as $orderId => $observation) {
+            $byKey[(string) $observation['key']] = $orderId;
+        }
+
+        $pairs = [];
+
+        foreach ($closing as $successorId => $successor) {
+            if (! $successor['billing'] || $successor['parent_key'] === null) {
+                continue;
+            }
+
+            if (($opening[$successorId]['billing'] ?? false) === true) {
+                continue;
+            }
+
+            $predecessorId = $byKey[(string) $successor['parent_key']] ?? null;
+
+            if ($predecessorId === null || isset($pairs[$predecessorId])) {
+                continue;
+            }
+
+            $before = $opening[$predecessorId] ?? null;
+
+            if ($before === null || ! $before['billing'] || ($closing[$predecessorId]['billing'] ?? false) === true) {
+                continue;
+            }
+
+            $state = $closing[$predecessorId]['state'] ?? $before['state'];
+
+            if ($state !== SubscriptionState::RENEWED) {
+                continue;
+            }
+
+            try {
+                $this->inReporting($before, $currency, $to);
+                $this->inReporting($successor, $currency, $to);
+            } catch (MissingExchangeRateException) {
+                continue;
+            }
+
+            $pairs[$predecessorId] = $successorId;
+        }
+
+        return $pairs;
+    }
+
+    /**
      * The four §17 rates, each null where its denominator is nought rather than reported as a
      * hundred per cent of nothing.
      *
@@ -539,7 +663,7 @@ final class SubscriptionMovement
      * them. See the note at `$goneFromOdoo`.
      *
      * @param  list<int>  $companies
-     * @return array<int, array{billing: bool, amount: string, currency: string, customer: ?string, company: int, plan: ?int, cycle: ?string, state: ?string, first_sighting: bool}>
+     * @return array<int, array{billing: bool, amount: string, currency: string, customer: ?string, company: int, plan: ?int, cycle: ?string, state: ?string, first_sighting: bool, key: string, parent_key: ?string}>
      */
     private function snapshot(array $companies, string $onDate): array
     {
@@ -559,6 +683,11 @@ final class SubscriptionMovement
              * mirror's naive `timestamp` columns and would move the instant the wrong way.
              */
             ->selectRaw("(so.removed_at at time zone '{$zone}')::date as removed_on")
+            // The order's own Odoo id and the id of the order it renews, so `bridge()` can pair a
+            // predecessor moved to `5_renewed` with the successor now carrying its revenue. Both
+            // come from beside the observations for the same reason `removed_on` does: a renewal
+            // link is a fact about the order, not a measurement of it, and it does not change.
+            ->selectRaw('so.odoo_id as order_odoo_id, so.subscription_parent_odoo_id')
             ->join('sales_orders as so', 'so.id', '=', 'o.sales_order_id')
             ->whereIn('o.company_id', $companies)
             ->where('o.observed_on', '<=', $onDate)
@@ -628,6 +757,12 @@ final class SubscriptionMovement
                 'plan' => $row->subscription_plan_odoo_id === null ? null : (int) $row->subscription_plan_odoo_id,
                 'cycle' => $row->billing_cycle_key === null ? null : (string) $row->billing_cycle_key,
                 'state' => $row->subscription_state === null ? null : (string) $row->subscription_state,
+                // The renewal chain, keyed the way an Odoo id has to be keyed: by account. Two
+                // connected databases number their orders from 1, so the bare id names nothing.
+                'key' => (int) $row->odoo_connection_id.CounterpartyKey::SEPARATOR.(int) $row->order_odoo_id,
+                'parent_key' => $row->subscription_parent_odoo_id === null
+                    ? null
+                    : (int) $row->odoo_connection_id.CounterpartyKey::SEPARATOR.(int) $row->subscription_parent_odoo_id,
             ];
         }
 

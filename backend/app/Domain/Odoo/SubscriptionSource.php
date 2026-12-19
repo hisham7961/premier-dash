@@ -97,6 +97,10 @@ final class SubscriptionSource
             'supports' => [
                 'subscription_state', 'plan_id', 'recurrence_id', 'recurring_monthly',
                 'next_invoice_date', 'start_date', 'end_date', 'first_contract_date',
+                // "Parent Contract": the order a renewal came from. Without it the bridge cannot
+                // net a renewal off against its successor, so an account whose probe reports this
+                // one missing is an account whose renewed contracts read as churn in full.
+                'subscription_id',
             ],
             'plan_model' => 'sale.subscription.plan',
             'line_model' => 'sale.order.line',

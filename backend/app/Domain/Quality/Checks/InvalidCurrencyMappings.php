@@ -202,7 +202,48 @@ final class InvalidCurrencyMappings extends MirrorCheck
             );
         }
 
-        if ($clean === count(self::MONEYED) && $noScale === []) {
+        /*
+         * A precision that disagrees with the one this platform ships for a currency it names.
+         * A wrong value is not a missing one: `decimal_places` is NOT NULL with a default of 2,
+         * so the test above cannot see a dinar stored at two places — which is exactly what a
+         * second Odoo account whose administrator changed it used to write over the first.
+         * The rows carry `odoo_connection_id`, so two accounts disagreeing about one code shows
+         * up here as two entries rather than as one silent winner.
+         */
+        $configured = (array) config('premier.currency_decimals', []);
+        $wrongScale = [];
+
+        foreach (DB::table('currencies')->where('is_active', true)->get(['code', 'decimal_places', 'odoo_connection_id']) as $row) {
+            $expected = $configured[mb_strtoupper((string) $row->code)] ?? null;
+
+            if ($expected !== null && (int) $row->decimal_places !== (int) $expected) {
+                $wrongScale[] = mb_strtoupper((string) $row->code).' at '.(int) $row->decimal_places
+                    .' (expected '.(int) $expected.')';
+            }
+        }
+
+        if ($wrongScale !== []) {
+            $findings[] = $this->warning(
+                Finding::MEDIUM,
+                [
+                    'en' => count($wrongScale).' active currenc'.(count($wrongScale) === 1 ? 'y records' : 'ies record')
+                        .' the wrong number of decimal places',
+                    'ar' => count($wrongScale).' عملة نشطة تسجّل عدداً خاطئاً من المنازل العشرية',
+                ],
+                [
+                    'en' => implode(', ', $wrongScale).'. Figures in them print at the recorded number '
+                        .'of places rather than the right one, so a dinar recorded at two places loses '
+                        .'its fils with nothing on screen to show it.',
+                    'ar' => implode('، ', $wrongScale).'. وتُطبع الأرقام بها بعدد المنازل المسجَّل لا '
+                        .'بالعدد الصحيح، فالدينار المسجَّل بمنزلتين يفقد فلوسه دون أن يظهر ذلك على الشاشة.',
+                ],
+                ['currencies' => $wrongScale],
+                null, null, null, null,
+                $this->mirrorWrittenAt($scope->connectionIds()),
+            );
+        }
+
+        if ($clean === count(self::MONEYED) && $noScale === [] && $wrongScale === []) {
             $findings[] = $this->clean(
                 [
                     'en' => 'Every money record in scope carries a currency this platform knows, '

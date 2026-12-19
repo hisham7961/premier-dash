@@ -58,6 +58,22 @@ final class RenewalSchedule
     /**
      * Subscriptions whose next invoice date falls inside the window, soonest first.
      *
+     * ## Two questions, answered apart
+     *
+     * The query reaches back before `from` on purpose — a `next_invoice_date` Odoo has left in the
+     * past is a fact about the mirror or about a contract nobody has invoiced, and both are worth
+     * seeing — but a date that has already passed is not something that bills in the next thirty
+     * days. Reported together, `count` and `total` said it was: an account with a few stale dates
+     * read as a much larger month of renewals than it had, the materiality floor the detector
+     * measures as a share of `total` was computed against that inflated book, and the `from` field
+     * published beside the rows contradicted them.
+     *
+     * So the window's own figures — `count`, `total`, `customers`, `renewals` — hold only what
+     * bills on or after `from`, and the backlog gets its own `overdue_count`, `overdue_total`,
+     * `overdue_customers` and `overdue_renewals`. Every row the window used to carry is still
+     * carried; each is simply under the heading it belongs to. `overdue` is kept as a synonym for
+     * `overdue_count` so a client reading the older name still reads a true number.
+     *
      * @param  list<int>  $companies
      * @return array{
      *     from: string,
@@ -70,6 +86,10 @@ final class RenewalSchedule
      *     renewals: list<array<string, mixed>>,
      *     unconvertible: list<array{currency: string, subscriptions: int}>,
      *     overdue: int,
+     *     overdue_count: int,
+     *     overdue_total: string,
+     *     overdue_customers: int,
+     *     overdue_renewals: list<array<string, mixed>>,
      * }
      */
     public function dueWithin(array $companies, int $days, string $currency, ?int $limit = null): array
@@ -89,6 +109,10 @@ final class RenewalSchedule
             'renewals' => [],
             'unconvertible' => [],
             'overdue' => 0,
+            'overdue_count' => 0,
+            'overdue_total' => Money::zero($currency)->toResponseString(),
+            'overdue_customers' => 0,
+            'overdue_renewals' => [],
         ];
 
         if ($companies === []) {
@@ -152,19 +176,17 @@ final class RenewalSchedule
         }
 
         $total = Money::zero($currency);
+        $overdueTotal = Money::zero($currency);
         $unconvertible = [];
         $customers = [];
+        $overdueCustomers = [];
         $renewals = [];
-        $overdue = 0;
+        $overdueRenewals = [];
         $todayDate = $today->toDateString();
 
         foreach ($rows as $row) {
             $due = (string) $row->next_invoice_date;
             $isOverdue = $due < $todayDate;
-
-            if ($isOverdue) {
-                $overdue++;
-            }
 
             /*
              * The counterparty identity: the account and the commercial partner.
@@ -177,7 +199,13 @@ final class RenewalSchedule
              * count did not.
              */
             if ($row->customer_odoo_id !== null) {
-                $customers[(int) $row->odoo_connection_id.CounterpartyKey::SEPARATOR.(int) $row->customer_odoo_id] = true;
+                $key = (int) $row->odoo_connection_id.CounterpartyKey::SEPARATOR.(int) $row->customer_odoo_id;
+
+                if ($isOverdue) {
+                    $overdueCustomers[$key] = true;
+                } else {
+                    $customers[$key] = true;
+                }
             }
             $amount = null;
             $converted = null;
@@ -193,14 +221,18 @@ final class RenewalSchedule
                         CarbonImmutable::parse($due),
                         (int) $row->company_id,
                     );
-                    $total = $total->plus($converted);
+                    if ($isOverdue) {
+                        $overdueTotal = $overdueTotal->plus($converted);
+                    } else {
+                        $total = $total->plus($converted);
+                    }
                 } catch (MissingExchangeRateException) {
                     $code = (string) $row->currency_code;
                     $unconvertible[$code] = ($unconvertible[$code] ?? 0) + 1;
                 }
             }
 
-            $renewals[] = [
+            $renewal = [
                 'order_id' => (int) $row->order_id,
                 'order_odoo_id' => (int) $row->order_odoo_id,
                 'order_name' => $row->order_name,
@@ -221,6 +253,12 @@ final class RenewalSchedule
                 'recurring_currency' => $row->currency_code,
                 'recurring_monthly_converted' => $converted?->toResponseString(),
             ];
+
+            if ($isOverdue) {
+                $overdueRenewals[] = $renewal;
+            } else {
+                $renewals[] = $renewal;
+            }
         }
 
         return [
@@ -233,7 +271,12 @@ final class RenewalSchedule
             'customers' => count($customers),
             'renewals' => $limit === null ? $renewals : array_slice($renewals, 0, $limit),
             'unconvertible' => self::listUnconvertible($unconvertible),
-            'overdue' => $overdue,
+            // The older name for `overdue_count`, kept so a client reading it reads a true number.
+            'overdue' => count($overdueRenewals),
+            'overdue_count' => count($overdueRenewals),
+            'overdue_total' => $overdueTotal->toResponseString(),
+            'overdue_customers' => count($overdueCustomers),
+            'overdue_renewals' => $limit === null ? $overdueRenewals : array_slice($overdueRenewals, 0, $limit),
         ];
     }
 

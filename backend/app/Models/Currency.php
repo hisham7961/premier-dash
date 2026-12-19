@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Domain\Money\CurrencyPrecision;
 use Closure;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -11,6 +12,14 @@ use Illuminate\Support\Facades\Cache;
 
 /**
  * Mirror of res.currency. decimal_places drives every rounding decision (KWD/BHD/OMR = 3).
+ *
+ * One row per (odoo_connection_id, code) since the 2026_12_25_090000 migration: the precision,
+ * rounding and active flag of a currency are what the account that published them says they
+ * are, and a single global row let the last account to sync rewrite them for the whole
+ * platform. `odoo_connection_id` is nullable, and NULL means no account claims the row — a
+ * locally seeded currency, or one mirrored before that migration on an installation with more
+ * than one account. {@see CurrencyPrecision} is how a reader picks between
+ * them; it never takes the narrowest.
  */
 class Currency extends Model
 {
@@ -70,7 +79,11 @@ class Currency extends Model
         $codes = Cache::remember(
             'currency_codes',
             now()->addMinute(),
+            // `distinct`, because the table is keyed (odoo_connection_id, code) since the
+            // 2026_12_25_090000 migration: two Odoo accounts both mirroring KWD are two rows
+            // naming one currency, and this list is a membership test, not a census.
             static fn (): array => self::query()
+                ->distinct()
                 ->orderBy('code')
                 ->pluck('code')
                 ->map(static fn (string $code): string => mb_strtoupper($code))

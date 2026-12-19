@@ -60,6 +60,10 @@ class FinanceMetrics
      * `amount_untaxed_signed` already carries Odoo's sign convention, so credit notes are
      * negative and a plain sum is the net figure. Receipts (out_receipt) are excluded —
      * whether they represent revenue depends on how the company configures them.
+     *
+     * The population is `Invoice::INVOICED_SALES_TYPES`, which is the same constant the customer
+     * directory reads, so the two figures published under the words "invoiced sales" answer one
+     * question. It used to be a literal here and `CUSTOMER_TYPES` there.
      */
     public function netInvoicedSales(MetricContext $context): Metric
     {
@@ -72,7 +76,7 @@ class FinanceMetrics
         }
 
         return $this->aggregator->sum(
-            $this->invoiceQuery($context, ['out_invoice', 'out_refund']),
+            $this->invoiceQuery($context, Invoice::INVOICED_SALES_TYPES),
             $context->includeTax ? 'amount_total_signed' : 'amount_untaxed_signed',
             'company_currency_code',
             'invoice_date',
@@ -80,7 +84,14 @@ class FinanceMetrics
         );
     }
 
-    /** Credit notes on their own, as a positive figure, so the gross-up is visible. */
+    /**
+     * Credit notes on their own, as a positive figure, so the gross-up is visible.
+     *
+     * Read on the same tax basis as netInvoicedSales(), which is published beside it on the
+     * finance revenue card. The two tiles are meant to add back to the period's gross
+     * invoicing; they only do so if both answer the reader's tax switch, and a credit note's
+     * untaxed amount is not one of §11's exemptions — the customer is credited the tax too.
+     */
     public function creditNotes(MetricContext $context): Metric
     {
         if (($guard = $this->guard($context, Permissions::FINANCE_VIEW)) !== null) {
@@ -93,7 +104,7 @@ class FinanceMetrics
 
         return $this->aggregator->sum(
             $this->invoiceQuery($context, ['out_refund']),
-            'ABS(amount_untaxed_signed)',
+            'ABS('.($context->includeTax ? 'amount_total_signed' : 'amount_untaxed_signed').')',
             'company_currency_code',
             'invoice_date',
             $context->reportingCurrency,

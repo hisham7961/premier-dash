@@ -19,7 +19,11 @@ defended, how, and what the owner has to do that the code cannot do for them.
 
 ## 2. The read-only guarantee
 
-Four independent layers. Any one of them failing still leaves three.
+Three enforced layers in the request path, each independent: any one of them failing still
+leaves two. A fourth check — asking Odoo whether the integration user may write — is an operator
+verification run by `premier:odoo-verify-readonly`, not a layer: nothing in the request path
+calls it, so it cannot stop a write, only confirm that the server agrees with the three that
+can.
 
 | Layer | Where | What it stops |
 |---|---|---|

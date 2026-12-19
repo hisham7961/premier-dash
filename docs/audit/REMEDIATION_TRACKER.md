@@ -294,7 +294,9 @@ fixed in the same commit: the company context key, and the chart-of-accounts dom
 `docs/ODOO_INTEGRATION.md`.
 
 **Regression test.** `tests/Feature/Odoo/ReadOnlyGuaranteeTest.php` — the guard refuses when
-the access check cannot be answered, and the four layers are each asserted separately.
+the access check cannot be answered; the three enforced layers are each asserted separately, as
+rules and as wiring in `OdooClient::call()`, and the fourth check is an operator verification
+outside the request path.
 
 **Verification.** `php artisan test --filter=ReadOnlyGuarantee` — passes. **Note:** this is
 verified against the mock provider. It has never run against the owner's Odoo.

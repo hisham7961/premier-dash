@@ -471,9 +471,11 @@ final class AbcEngine
         }
 
         $sums = [];
+        $rowsOf = [];
 
         foreach ($entries as $entry) {
             $summary[$entry->class]['count']++;
+            $rowsOf[$entry->class][] = $entry;
 
             $value = $entry->metric->isAvailable() ? $this->decimalOf($entry->metric) : null;
 
@@ -482,10 +484,18 @@ final class AbcEngine
             }
         }
 
-        $sample = $this->sampleMetric($entries, $definition, $context);
-
         foreach ($sums as $class => $sum) {
-            $summary[$class]['contribution'] = $this->like($sample, $sum, $context);
+            // Both the shape and the state of a class subtotal are read off that class's OWN rows.
+            // One sample drawn over the whole list would stamp the first row's caveat on every
+            // class — badging a class that holds no estimated row with a basis sentence describing
+            // a row that is not in it — and would publish a class that does hold one as clean
+            // whenever some earlier class happened to be measured. Both directions are wrong, and
+            // the second launders the caveat out of the line most likely to be read.
+            $summary[$class]['contribution'] = $this->like(
+                $this->sampleMetric($rowsOf[$class], $definition, $context),
+                $sum,
+                $context,
+            );
 
             if (AbcClass::isRanked($class)) {
                 $summary[$class]['share'] = $sum
@@ -498,16 +508,33 @@ final class AbcEngine
     }
 
     /**
-     * A measured metric off the set, used only to learn what kind of value these figures are.
+     * A measured metric off the set, used to learn what kind of value these figures are — and,
+     * where one of them is an estimate, which estimate the subtotal has to carry.
+     *
+     * The strictest measured state present wins, so a set holding one estimated row returns that
+     * row rather than the first measured one: {@see self::like()} takes both the shape and the
+     * state from what comes back, and a subtotal is only as clean as the strictest row in it.
      *
      * @param  list<AbcEntry>  $entries
      */
     private function sampleMetric(array $entries, MetricDefinition $definition, MetricContext $context): Metric
     {
+        $measured = null;
+
         foreach ($entries as $entry) {
-            if ($entry->metric->isAvailable()) {
+            if (! $entry->metric->isAvailable()) {
+                continue;
+            }
+
+            if ($entry->metric->isEstimated()) {
                 return $entry->metric;
             }
+
+            $measured ??= $entry->metric;
+        }
+
+        if ($measured !== null) {
+            return $measured;
         }
 
         return $definition->isMoney()

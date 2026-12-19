@@ -8,6 +8,7 @@ use App\Domain\Access\CompanyContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Kpi\CounterpartyKey;
 use App\Domain\Analytics\Kpi\SupplierDirectory;
+use App\Domain\Money\CurrencyPrecision;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\SupplierListRequest;
 use App\Http\Resources\RecordSourceResource;
@@ -116,6 +117,7 @@ final class SupplierController extends Controller
                     'receipt_status' => $order->receipt_status,
                     'invoice_status' => $order->invoice_status,
                     'currency' => $order->currency_code,
+                    'currency_decimals' => CurrencyPrecision::for($order->currency_code, (int) $order->odoo_connection_id),
                     'amount_total' => (string) $order->amount_total,
                     'supplier_reference' => $order->partner_ref,
                 ])->all(),
@@ -129,6 +131,7 @@ final class SupplierController extends Controller
                     'due_date' => $bill->invoice_date_due?->toDateString(),
                     'payment_state' => $bill->payment_state,
                     'currency' => $bill->currency_code,
+                    'currency_decimals' => CurrencyPrecision::for($bill->currency_code, (int) $bill->odoo_connection_id),
                     // Flipped to read as an amount owed rather than an Odoo ledger sign.
                     'amount_total' => (string) $bill->amount_total,
                     'amount_residual' => (string) $bill->amount_residual,
@@ -139,6 +142,7 @@ final class SupplierController extends Controller
                     'company_id' => $payment->company_id,
                     'date' => $payment->date?->toDateString(),
                     'currency' => $payment->currency_code,
+                    'currency_decimals' => CurrencyPrecision::for($payment->currency_code, (int) $payment->odoo_connection_id),
                     'amount' => (string) $payment->amount,
                     'memo' => $payment->memo,
                 ])->all(),

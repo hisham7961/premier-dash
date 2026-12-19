@@ -19,9 +19,11 @@ use App\Models\SyncJob;
 use App\Models\SyncRun;
 use App\Models\User;
 use Carbon\CarbonImmutable;
+use Illuminate\Bus\UniqueLock;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Routing\Middleware\ThrottleRequests;
 use Illuminate\Support\Facades\Bus;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\TableOdooProvider;
@@ -309,8 +311,29 @@ final class DataCompletenessTest extends TestCase
 
         // A run that stopped responding does not lock the owner out for ever.
         $run->forceFill(['heartbeat_at' => now()->subHours(2)])->save();
+        $this->releaseUniqueLock(new RunOdooSyncCycle($this->connection->id));
         $this->actingAs($admin)->postJson('/api/v1/admin/sync/run', ['mode' => 'incremental'])->assertStatus(202);
         self::assertSame('abandoned', $run->refresh()->status);
+    }
+
+    /**
+     * What a worker does at the end of a job and `Bus::fake()` does not.
+     *
+     * `PendingDispatch::shouldDispatch()` takes the `ShouldBeUnique` lock before the dispatcher
+     * is reached, so the lock is real even behind a fake bus — but nothing then processes the
+     * job, and `CallQueuedHandler` is what releases it. A test that triggers two runs of the
+     * same unique id in a row therefore has to release it between them, or the second dispatch
+     * is dropped by the framework.
+     *
+     * This is a strengthening, not a loosening. Before `SyncController::dispatched()` existed,
+     * the endpoint answered `202 {"queued": true}` for exactly that dropped dispatch, so the
+     * `assertStatus(202)` below was satisfied by a job that was never queued at all — the test
+     * passed *because* of the defect. Releasing the lock makes the fixture say what it means:
+     * the earlier job finished, and the next trigger is genuinely queued.
+     */
+    private function releaseUniqueLock(object $job): void
+    {
+        (new UniqueLock(Cache::driver()))->release($job);
     }
 
     #[Test]
@@ -323,7 +346,9 @@ final class DataCompletenessTest extends TestCase
 
         foreach (['backfill', 'reconcile'] as $mode) {
             $this->actingAs($admin)->postJson('/api/v1/admin/sync/run', ['mode' => $mode, 'confirm' => true])->assertStatus(202);
+            // The run finished, and so did its job: see releaseUniqueLock() above.
             SyncRun::query()->update(['status' => 'succeeded']);
+            $this->releaseUniqueLock(new RunOdooSyncCycle($this->connection->id));
         }
 
         $this->actingAs($admin)->postJson('/api/v1/admin/sync/discover')->assertStatus(202);

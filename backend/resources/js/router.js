@@ -4,12 +4,54 @@
  * Each page declares the permission it needs. The guard checks it to avoid rendering a page
  * that will only 403 — the server checks it again on every request, which is where the
  * decision actually lives.
+ *
+ * ## What a declaration has to say
+ *
+ * It has to say what the *server* requires, not a plausible subset of it. `meta.permission`
+ * therefore takes a list as readily as a single key, and `/admin/*` uses the list: the API
+ * gates that whole section on `admin.view` first and then on the specific permission for the
+ * thing being changed (routes/api.php, `Route::prefix('admin')->middleware('permission:admin.view')`),
+ * so a route declaring only the second would refuse nobody it should and admit a reader who
+ * would still meet a 403 on arrival. `admin()` below writes the pair rather than repeating the
+ * section key on fifteen rows.
+ *
+ * A requirement declared and not read is worse than none, because it reads as a gate. For four
+ * months this table declared 52 of them and `beforeEach` checked `meta.guest`,
+ * `isAuthenticated` and `mustChangePassword` — nothing else — so a reader without the
+ * permission was handed a fully drawn page that could only 403, `/exports` offering a New
+ * export form they could not submit, while two documents described the gate as if it ran.
+ * `permissionGuard` is exported so that a test can hold it to the table, and
+ * `resources/js/router.test.mjs` does.
  */
 
 import { createRouter, createWebHistory } from 'vue-router';
 import { useAuthStore } from './stores/auth.js';
 
-const routes = [
+/** The section permission the API requires before any `/admin/*` route's own. */
+const ADMIN_SECTION = 'admin.view';
+
+/** An admin route's full requirement: the section, then the thing being changed. */
+function admin(permission) {
+    return [ADMIN_SECTION, permission];
+}
+
+/**
+ * Every permission a route requires, as a list.
+ *
+ * One key or several, the guard and the tests ask the same question of every route, and a
+ * route that declares none is a route any signed-in reader may open.
+ *
+ * @param {?object} meta a route record's `meta`
+ * @returns {string[]}
+ */
+export function requirementsOf(meta) {
+    const declared = meta?.permission ?? null;
+    if (declared === null) return [];
+
+    return Array.isArray(declared) ? [...declared] : [declared];
+}
+
+export const routes = [
     { path: '/login', name: 'login', component: () => import('./pages/LoginPage.vue'), meta: { guest: true, layout: 'bare' } },
     {
         path: '/password',
@@ -143,26 +185,26 @@ const routes = [
         component: () => import('./pages/DashboardBuilderPage.vue'),
         meta: { permission: 'dashboard.view' },
     },
-    { path: '/admin/users', name: 'admin.users', component: () => import('./pages/admin/UsersPage.vue'), meta: { permission: 'admin.manage_users' } },
+    { path: '/admin/users', name: 'admin.users', component: () => import('./pages/admin/UsersPage.vue'), meta: { permission: admin('admin.manage_users') } },
     {
         path: '/admin/permissions',
         name: 'admin.permissions',
         component: () => import('./pages/admin/PermissionCenterPage.vue'),
-        meta: { permission: 'admin.manage_users' },
+        meta: { permission: admin('admin.manage_users') },
     },
-    { path: '/admin/roles', name: 'admin.roles', component: () => import('./pages/admin/RolesPage.vue'), meta: { permission: 'admin.manage_roles' } },
-    { path: '/admin/companies', name: 'admin.companies', component: () => import('./pages/admin/CompaniesPage.vue'), meta: { permission: 'admin.manage_companies' } },
-    { path: '/admin/odoo', name: 'admin.odoo', component: () => import('./pages/admin/OdooPage.vue'), meta: { permission: 'admin.manage_odoo' } },
-    { path: '/admin/sync', name: 'admin.sync', component: () => import('./pages/admin/SyncPage.vue'), meta: { permission: 'admin.view_sync_health' } },
-    { path: '/admin/brands', name: 'admin.brands', component: () => import('./pages/admin/BrandsPage.vue'), meta: { permission: 'products.manage_brands' } },
-    { path: '/admin/thresholds', name: 'admin.thresholds', component: () => import('./pages/admin/ThresholdsPage.vue'), meta: { permission: 'inventory.manage_thresholds' } },
-    { path: '/admin/tax', name: 'admin.tax', component: () => import('./pages/admin/TaxPage.vue'), meta: { permission: 'admin.manage_settings' } },
-    { path: '/admin/ai', name: 'admin.ai', component: () => import('./pages/admin/AiPage.vue'), meta: { permission: 'ai.manage' } },
+    { path: '/admin/roles', name: 'admin.roles', component: () => import('./pages/admin/RolesPage.vue'), meta: { permission: admin('admin.manage_roles') } },
+    { path: '/admin/companies', name: 'admin.companies', component: () => import('./pages/admin/CompaniesPage.vue'), meta: { permission: admin('admin.manage_companies') } },
+    { path: '/admin/odoo', name: 'admin.odoo', component: () => import('./pages/admin/OdooPage.vue'), meta: { permission: admin('admin.manage_odoo') } },
+    { path: '/admin/sync', name: 'admin.sync', component: () => import('./pages/admin/SyncPage.vue'), meta: { permission: admin('admin.view_sync_health') } },
+    { path: '/admin/brands', name: 'admin.brands', component: () => import('./pages/admin/BrandsPage.vue'), meta: { permission: admin('products.manage_brands') } },
+    { path: '/admin/thresholds', name: 'admin.thresholds', component: () => import('./pages/admin/ThresholdsPage.vue'), meta: { permission: admin('inventory.manage_thresholds') } },
+    { path: '/admin/tax', name: 'admin.tax', component: () => import('./pages/admin/TaxPage.vue'), meta: { permission: admin('admin.manage_settings') } },
+    { path: '/admin/ai', name: 'admin.ai', component: () => import('./pages/admin/AiPage.vue'), meta: { permission: admin('ai.manage') } },
     {
         path: '/admin/benchmarks',
         name: 'admin.benchmarks',
         component: () => import('./pages/admin/BenchmarksPage.vue'),
-        meta: { permission: 'ai.manage' },
+        meta: { permission: admin('ai.manage') },
     },
     /*
      * §30 and §31, beside the sync health they read from. Reading each sits behind the sync
@@ -173,21 +215,29 @@ const routes = [
         path: '/admin/data-quality',
         name: 'admin.dataQuality',
         component: () => import('./pages/admin/DataQualityPage.vue'),
-        meta: { permission: 'admin.view_sync_health' },
+        meta: { permission: admin('admin.view_sync_health') },
     },
     {
         path: '/admin/reconciliation',
         name: 'admin.reconciliation',
         component: () => import('./pages/admin/ReconciliationPage.vue'),
-        meta: { permission: 'admin.view_sync_health' },
+        meta: { permission: admin('admin.view_sync_health') },
     },
     {
         path: '/admin/accounts',
         name: 'admin.accounts',
         component: () => import('./pages/admin/AccountCategoriesPage.vue'),
-        meta: { permission: 'admin.manage_settings' },
+        meta: { permission: admin('admin.manage_settings') },
     },
-    { path: '/admin/audit', name: 'admin.audit', component: () => import('./pages/admin/AuditLogPage.vue'), meta: { permission: 'admin.view_audit_log' } },
+    { path: '/admin/audit', name: 'admin.audit', component: () => import('./pages/admin/AuditLogPage.vue'), meta: { permission: admin('admin.view_audit_log') } },
+
+    /*
+     * Where the guard sends a reader who may not open a page. Not the not-found page: a page
+     * the reader cannot see is not a page that does not exist, and `StateBlock`'s own note
+     * says a forbidden page "explains the missing permission instead of pretending the page is
+     * missing". `next` carries what they asked for, so the explanation can name it.
+     */
+    { path: '/forbidden', name: 'forbidden', component: () => import('./pages/ForbiddenPage.vue') },
 
     { path: '/:pathMatch(.*)*', name: 'not-found', component: () => import('./pages/NotFoundPage.vue') },
 ];
@@ -198,7 +248,17 @@ export const router = createRouter({
     scrollBehavior: (to, from, saved) => saved ?? { top: 0 },
 });
 
-router.beforeEach(async (to) => {
+/**
+ * The one global guard, exported so it can be held to the table it reads.
+ *
+ * Order matters and is the server's: who you are, then whether you must change your password,
+ * then what you may see. The permission check is last because it is the only one that needs a
+ * reader — the other three answer for a session rather than for a page.
+ *
+ * @param {{name: ?string, fullPath: string, meta: object}} to the navigation being attempted
+ * @returns {Promise<true|object>} true to proceed, or where to go instead
+ */
+export async function permissionGuard(to) {
     const auth = useAuthStore();
 
     if (auth.status === 'unknown') {
@@ -222,5 +282,23 @@ router.beforeEach(async (to) => {
         return { name: 'dashboard' };
     }
 
+    /*
+     * Every key the route declares, not any of them: `/admin/*` declares the section
+     * permission and the specific one, and the server requires both. `can()` answers true for
+     * the owner without consulting a list, which is the same short-circuit
+     * `User::permissionKeys()` takes on the server.
+     *
+     * This is a courtesy, not the boundary — `EnsurePermission` refuses the request whatever
+     * this returns — but a reader who may not use a page should be told so rather than handed
+     * it and left to discover its every request failing.
+     */
+    const required = requirementsOf(to.meta);
+
+    if (required.length > 0 && !required.every((permission) => auth.can(permission))) {
+        return { name: 'forbidden', query: { next: to.fullPath } };
+    }
+
     return true;
-});
+}
+
+router.beforeEach(permissionGuard);

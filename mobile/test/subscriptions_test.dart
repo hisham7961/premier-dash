@@ -88,6 +88,65 @@ class _SubscriptionClient extends http.BaseClient {
   }
 }
 
+/// A cohorts answer wide enough to need the scroll the pinned column exists for: twelve months
+/// of horizon, every one of them observed, over six cohorts. The captured fixture carries five
+/// month columns and an empty `cohorts` array, so it can neither overflow a 390 pt screen nor
+/// render the grid at all — which is why this widget went unphotographed and untested.
+class _WideCohortClient extends http.BaseClient {
+  @override
+  Future<http.StreamedResponse> send(http.BaseRequest request) async {
+    final path = request.url.path.replaceFirst('/api/v1', '');
+
+    final body = switch (path) {
+      '/auth/me' => _fixture('me'),
+      '/companies' => _fixture('companies'),
+      '/analytics/subscriptions/cohorts' => _wideCohorts(),
+      _ => {'data': <dynamic>[], 'meta': <String, dynamic>{}},
+    };
+
+    return http.StreamedResponse(
+      Stream.value(utf8.encode(jsonEncode(body))),
+      200,
+      headers: {
+        'content-type': 'application/json',
+        contractHeader.toLowerCase(): '${Env.contract}',
+      },
+      request: request,
+    );
+  }
+}
+
+Map<String, dynamic> _wideCohorts() => {
+  'data': {
+    'retention': {
+      'horizon': 12,
+      'cohorts': [
+        for (var row = 0; row < 6; row++)
+          {
+            'cohort': '2026-0${row + 1}',
+            'subscriptions': 20 + row,
+            'customers': 15 + row,
+            'periods': [
+              for (var month = 0; month <= 11; month++)
+                {
+                  'month': '2026-${month + 1}',
+                  'offset': month,
+                  'observed': true,
+                  'still_billing': 20 - month,
+                  'retention_percent': '${90 - month}.0',
+                },
+            ],
+          },
+      ],
+      'coverage': {'from': '2026-01-01', 'to': '2026-12-01', 'days_observed': 340},
+      'basis': 'Fixture.',
+      'basis_ar': 'Fixture.',
+    },
+    'lifetime': <String, dynamic>{},
+  },
+  'meta': <String, dynamic>{},
+};
+
 void main() {
   group('the answers', () {
     test('a bridge carries its coverage, its parts and the identity they prove', () {
@@ -381,6 +440,83 @@ void main() {
       expect(find.text('Completed, on average'), findsOneWidget);
       expect(find.textContaining('412.6 days'), findsOneWidget);
       expect(find.text('37 subscriptions'), findsOneWidget);
+    });
+
+    /// The cohort label stays beside its row when the months are scrolled past it.
+    ///
+    /// Every column used to sit inside the one horizontal scroll view, row headers included. On a
+    /// 390 pt screen with a twelve-month horizon the table is several screens wide, so the label
+    /// naming the row left the viewport well before the later months arrived: a retention figure
+    /// was then read without knowing whose cohort it belonged to, on the one screen the app keeps
+    /// as a grid on purpose.
+    ///
+    /// Presence alone is not the assertion — the widget was always *in the tree*, just off
+    /// screen — so the label's render box is measured against the viewport as well.
+    testWidgets('the cohort column stays in view when the months are scrolled', (tester) async {
+      SharedPreferences.setMockInitialValues({
+        'premier.server_base': 'https://fixtures.test/api/v1',
+        'premier.locale': 'en',
+      });
+
+      final wide = _WideCohortClient();
+      final wideAuth = AuthController(store: _FakeStore(), httpClient: wide);
+      await wideAuth.bootstrap(biometricRequired: false);
+
+      // A handset, which is the width this is about.
+      tester.view.physicalSize = const Size(390, 1600);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light(),
+          locale: const Locale('en'),
+          supportedLocales: const [Locale('ar'), Locale('en')],
+          localizationsDelegates: const [
+            Strings.delegate,
+            ...GlobalMaterialLocalizations.delegates,
+            GlobalWidgetsLocalizations.delegate,
+          ],
+          home: SubscriptionsScreen(auth: wideAuth, filters: FiltersController()),
+        ),
+      );
+
+      for (var i = 0; i < 12; i++) {
+        await tester.pump(const Duration(milliseconds: 120));
+      }
+
+      await tester.ensureVisible(find.text('Cohorts'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Cohorts'));
+      await tester.pumpAndSettle();
+      final label = find.text('2026-01');
+      expect(
+        label,
+        findsOneWidget,
+        reason: 'the oldest cohort is on screen before anything is scrolled',
+      );
+
+      // The grid's own scroll view, found through a month column rather than by index: the view
+      // selector above it scrolls horizontally too, and dragging that one proves nothing.
+      expect(find.text('M11'), findsOneWidget, reason: 'the twelfth month column is built');
+
+      final grid = find.ancestor(of: find.text('M11'), matching: find.byType(Scrollable)).first;
+
+      await tester.drag(grid, const Offset(-4000, 0));
+      await tester.pumpAndSettle();
+
+      // The drag has to have moved something, or the rest of this test asserts nothing.
+      expect(
+        tester.state<ScrollableState>(grid).position.pixels,
+        greaterThan(0.0),
+        reason: 'the months were actually scrolled',
+      );
+
+      expect(label, findsOneWidget, reason: 'the cohort label is still in the tree');
+
+      final box = tester.getRect(label);
+      expect(box.left, greaterThanOrEqualTo(0.0), reason: 'and still inside the viewport');
+      expect(box.right, lessThanOrEqualTo(390.0), reason: 'and still inside the viewport');
     });
 
     testWidgets('the window the reader picks is the window it asks for', (tester) async {

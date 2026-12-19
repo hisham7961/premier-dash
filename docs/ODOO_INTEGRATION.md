@@ -128,25 +128,51 @@ misconfiguration of the integration user, not a feature.
 
 `app/Domain/Sync/SyncRunner.php`. One run, one model; one checkpoint per step, not per company.
 
-### The cursor is `write_date`, and offset paging inside it can lose a record
+### The cursor names a second and the records of it already read
 
-> **Known gap, not a design.** This section used to claim a composite `(write_date, odoo_id)`
-> cursor. There is no such cursor: `sync_checkpoints.cursor_odoo_id` was dropped in
-> `2026_12_13_150000_drop_dead_sync_cursor_column` because nothing had ever read it. The
-> checkpoint stores `cursor_write_date` and the pass walks a window by **offset**.
+`SyncRunner::readScope()` walks a model by **key, not by offset**, for every model whose
+capability set carries `write_date` — which is every model in the registry but the few that do
+not expose it. `sort()` picks `write_date asc, id asc` when the field is there and `id asc`
+when it is not (`SyncRunner.php:244`), and `readScope()` keys off exactly that string
+(`:340`): a model sorted `write_date asc, id asc` resumes by key with `offset: 0`, and a model
+sorted `id asc` is the only one still walked by `LIMIT … OFFSET`.
 
-Why that matters: each JSON-2 call runs in its own transaction, so there is no consistency
-across the calls that make up one paged pass. A record updated mid-run has its `write_date`
-bumped to now, which under `write_date asc` moves it to the end of the window and shifts every
-later record down one index — so the record sitting exactly on the next page boundary is
-skipped. Because *its* own `write_date` was not touched, it also falls outside every future
-incremental window, and the only remedy is `--mode=initial --reset-mirror`.
+The key is not the pair `(write_date, id)` read off the wire, and it cannot be. Odoo
+serialises `write_date` to the second through `DEFAULT_SERVER_DATETIME_FORMAT` while it sorts
+on the microsecond behind it, and the ids inside one second stand in no order relative to
+those microseconds — so no comparison against the pair can name a position *within* a second.
+The checkpoint therefore stores the boundary **second** plus the ids of that second this walk
+has already consumed, and `after()` (`SyncRunner.php:840`) asks for the remainder:
 
-The overlapping window below mitigates records *written* during a run. It does not mitigate
-records *displaced* by them. The fix is keyset paging on the real composite key —
-`['|', ['write_date','>',$cursorDate], '&', ['write_date','=',$cursorDate], ['id','>',$cursorId]]`
-with `offset: 0` — and restoring the dropped column. Until that lands, this is the honest
-description of what the engine does.
+```
+['|', ['write_date', '>', S],
+ '&', ['write_date', '>=', S], ['id', 'not in', consumed_ids]]
+```
+
+Odoo rewrites `> S` to `>= S + 1s` with the microseconds zeroed, so the first branch is every
+later second and the second branch is the whole of `S` minus what has been read. The union is
+the unread remainder and it cannot slide under a concurrent write the way an offset can.
+
+`sync_checkpoints.cursor_odoo_id` was dropped in
+`2026_12_13_150000_drop_dead_sync_cursor_column` and is **not** wanted back: the resume is not
+a comparison against an id, so there is no id to store. The checkpoint carries
+`cursor_write_date` and the consumed-id list.
+
+> **The two bounds that remain.** Past `odoo.resume_id_limit` ids inside one second (5,000 by
+> default) the list is no longer carried and the resume degrades to `write_date >= S` with a
+> positional skip of that second's consumed prefix, which a record of `S` edited mid-walk can
+> shift. Only a bulk write of more than that many records inside one second reaches it. And a
+> model with no `write_date` is still walked by offset, so for those the displacement below is
+> real — the overlapping window is their only mitigation, and `--mode=initial --reset-mirror`
+> their only repair.
+
+Why any of this matters: each JSON-2 call runs in its own transaction, so there is no
+consistency across the calls that make up one paged pass. A record updated mid-run has its
+`write_date` bumped to now, which under `write_date asc` moves it to the end of the window and
+shifts every later record down one index — so under offset paging the record sitting exactly
+on the next page boundary is skipped, and because *its* own `write_date` was not touched it
+also falls outside every future incremental window. Keyset resume is what removes that for
+the models that can have it.
 
 ### The window overlaps
 

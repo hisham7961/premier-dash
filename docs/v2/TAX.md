@@ -65,12 +65,32 @@ their Odoo id and scoped by company.
 computed from. It carries:
 
 - **`base` and `tax_amount` in the company's own currency**, because that is the currency Odoo
-  records a taxable base in. A report that converts them says so.
+  records a taxable base in. A report that converts them says so — see *Recording currency is not
+  presentation currency* below.
 - **`sign`** — `-1` on a credit note. Every figure multiplies by it, so a period's tax is the
   net of charges and reversals rather than their gross.
 - **`move_state`** — only `posted` documents are ever read. A draft is not a tax event.
 - **`move_type`** — `out_invoice`/`out_refund`/`out_receipt` is tax collected; `in_invoice`/
   `in_refund`/`in_receipt` is tax paid.
+
+### Recording currency is not presentation currency
+
+Odoo records the taxable base and the tax in the company's own currency, and that is the currency
+a VAT or excise return is filed in. The ten **analysis** tax reports answer the reader's currency
+filter and convert into the reporting currency selected, each document at the rate for its own
+date; the four **record** reports declare `respondsToCurrency: false`, drop the currency filter
+and are therefore always in the recording currency.
+
+These are the one report family where the distinction decides whether a figure can be used, so
+every converting report says both halves in its methodology: that Odoo records in the company's
+currency, and that what is on screen has been converted into the currency the reader chose. For
+some time `tax_summary` said only the first half — "read in the company currency" — above a
+converted column, which is a correct figure under a false label; an owner reading 612.50 AED there
+could take it for a filing-ready dinar figure. `TaxReportMethodologyTest` now asserts the sentence
+for every report whose source is `FactSource::TAX_LINES` and whose `respondsToCurrency` is true,
+so a tax report cannot be added that converts and says nothing.
+
+Read a tax figure in the company's own currency before filing from it.
 
 ### What the mirror deliberately does not do
 

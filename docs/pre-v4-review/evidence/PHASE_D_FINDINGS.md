@@ -113,7 +113,83 @@ written beside it, so the next reader of that test meets the decision rather tha
 
 ## D7 — one test is not perfectly isolated
 
-**Not a defect in the application.** `DrilldownFilterTest::a_document_carrying_a_product_twice_is_
-listed_once` failed once inside a `--filter=Product` run and passes in its own file and in the full
-suite. It looks like cross-test state rather than a product fault, and it is recorded so that a
-future flake in that file is read as a known shape rather than investigated from scratch.
+**Not a defect in the application, and it no longer reproduces.** `DrilldownFilterTest::a_document_
+carrying_a_product_twice_is_listed_once` failed once inside a `--filter=Product` run and passed in
+its own file and in the full suite. It looked like cross-test state rather than a product fault.
+
+Re-derived after the remediation round: four consecutive `--filter=Product` runs on this container,
+95 tests and 11,565 assertions each, all green, with the case itself confirmed present in the
+selection on every run. The likeliest cause is one of the fixes rather than chance —
+`MoneyAggregator` was reaching past the Eloquent builder with `->getQuery()`, which skips
+`applyScopes()`, so a figure in one test could be computed without the company scope that test had
+set; a drilldown count is exactly the shape that would disturb. That is a hypothesis, not a
+measurement, and it is written as one. It is kept on this list so a future flake in that file is
+read as a known shape rather than investigated from scratch.
+
+---
+
+## D8 — what the remediation round found that no reviewer named
+
+Fifteen defects and gaps were found by the remediation clusters themselves, in code they were
+already in. Those that were corrected are listed against the finding whose fix uncovered them;
+these are the ones left standing, so that they are on a list rather than in a hand-back.
+
+**Corrected in this round, named by no finding.**
+
+- `Metric::withMeta()` passed its arguments positionally into a constructor ordered
+  `(…, meta, detailAr, basis, basisAr)`, so `basis` landed in `detailAr`, `basisAr` landed in
+  `basis` and `basisAr` was dropped. An unavailable figure lost its Arabic reason and fell back
+  to the English sentence; an estimated figure's English basis was replaced by its Arabic one.
+  Live through `MetricRegistry::costState()` and its valuation and subscription siblings, and
+  through `UnitBasis` and `InventoryMetrics`. Corrected with named arguments.
+- `InventoryPosition::fold()` kept one unit group per reading by plain assignment, so a unit
+  disagreement *inside* one term was erased before the guard could see it while the quantities
+  were added anyway — and which answer you got depended on which row Postgres returned last.
+- `MapperFieldContractTest`, written for one finding, caught three more of the same class: a
+  mapper reading a field the registry never requests, so a fallback that could never fire.
+  `InvoiceLineMapper` on `product_uom` and `product_uom_qty`, `ProductCategoryMapper` on
+  `active`. All three added to their models' optional lists.
+- The terminology store's scope watcher fired during sign-out — clearing the switcher's
+  selection *is* a scope change — so the last act of a session was a request carrying a token
+  that had just been thrown away. Guarded, the same way the metric dictionary is.
+- `ReportFile::analysis()` dropped every run option, so an exported file answered the report's
+  declared default question while the screen it came from answered the reader's. Recorded here
+  because the finding named only the controller and the delivery command.
+
+**Left standing, with the reason.**
+
+- `RecordSource::invoices()` — the Reports Centre's own Invoices list — filters `move_type` to
+  the literal `['out_invoice', 'out_refund']`, the identical omission to `untaxed_sales`, so a
+  sales receipt never appears in it either. It is a sales report rather than a tax one and
+  widening it changes what that list shows, so the architecture guard was scoped to the tax
+  section and this was left. **Worth filing.**
+- `FinancialMeasure::RECEIVABLES` and `PAYABLES` reconcile `accounting_entry_lines.amount_residual`
+  while every metric they declare is sourced from `invoices` — and `purchase_total` and
+  `purchase_cost` are declared on the payables measure. The same class of defect as the
+  section-31 finding, one table over. The new `ReconciledColumnTest` cannot see it: its rule only
+  compares a metric read off the measure's own table. **Worth filing.**
+- `ReportFile::analysis()` pages an analytical export by re-resolving the definition at a growing
+  offset, one engine query per page, so a sync writing between pages can repeat or drop a grouped
+  row — the record walk's defect, one level up. The held cursor does not reach it (those are many
+  separate aggregates, not one statement) and the only snapshot that would is the transaction
+  `BoundedRows` cannot live with. **Worth filing.**
+- `FigureCheck::normalise()` formats to six decimals, so a measurement below 5e-7 registers the
+  literal key `0` and would verify a prose zero. At or below the platform's own money precision,
+  and fixing it means changing a function both sides of the check share.
+- A report's `methodology` is printed for every reader, so a sentence there naming a
+  permission-gated column tells a reader without the permission that the column exists. One
+  instance was caught and moved onto the column's own note, which is dropped with the column.
+  **The general rule is unguarded.**
+- `POST /api/v1/ai/conversations/voice/transcribe` answers an undocumented 502. Its 409 is now
+  declared; the 502 is outside what the per-operation declarations cover and there is no shared
+  component for it. **Worth filing.**
+- `ProductController::costsFor()` serves a per-company cost as a bare figure with no currency
+  named anywhere in the payload — worth a look now that a per-company cost has a currency of its
+  own to name.
+- `bccomp_safe()` is declared at file scope in `Odoo19SyncCompatibilityTest` and used by
+  `SubscriptionMirrorTest`, so the latter cannot be run on its own: two of its cases die with
+  "undefined function". Pre-existing, and it will bite whoever next filters that file.
+- `UpcomingRenewals`' English title reads "1 subscription bill in the next 30 days" — the verb
+  does not agree at a count of one.
+- `Company::currency()` is a `belongsTo` on `currency_code → code`, now a non-unique column. It
+  has no caller anywhere in `app/`, so nothing is wrong today.

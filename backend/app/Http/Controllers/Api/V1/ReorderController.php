@@ -8,6 +8,7 @@ use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Kpi\InventoryMetrics;
 use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Analytics\Support\BusinessTime;
+use App\Domain\Analytics\Support\ProvenanceLine;
 use App\Domain\Intelligence\Reorder\Decision;
 use App\Domain\Intelligence\Reorder\DecisionLog;
 use App\Domain\Intelligence\Reorder\InventoryPosition;
@@ -26,7 +27,6 @@ use App\Http\Requests\ReorderRequest;
 use App\Models\Company;
 use App\Models\Product;
 use App\Models\ReorderDecision;
-use App\Models\SyncCheckpoint;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
 use Carbon\CarbonImmutable;
@@ -400,11 +400,11 @@ class ReorderController extends Controller
     /** When the mirrored data behind a file was last refreshed, in business time. */
     private function syncedAt(): ?string
     {
-        $last = SyncCheckpoint::query()->max('last_success_at');
-
-        return $last === null
-            ? null
-            : CarbonImmutable::parse((string) $last)->timezone(BusinessTime::zone())->format('Y-m-d H:i');
+        // Scoped to the accounts in the reader's own scope, and the OLDEST successful step of
+        // each: see `ProvenanceLine`, which implements both halves of the rule once. Read
+        // unscoped off the checkpoints, this reported the newest step of every account — so a
+        // figure drawn from an account a month behind carried another account's freshness.
+        return app(ProvenanceLine::class)->statedAt();
     }
 
     /**

@@ -327,6 +327,66 @@ final class IntermittentDemandTest extends TestCase
     }
 
     #[Test]
+    public function a_sparse_projection_does_not_publish_a_zero_error_beside_a_wide_band(): void
+    {
+        /*
+         * The two halves of the Outlook card have to be measurements of the same quantity.
+         *
+         * On 100, 0, 100, 0 … at a horizon of 2 the comparison is the total over a two-bucket
+         * window: predicted 2 × 50 against an actual 100 + 0, so the window error is exactly zero
+         * at every fold and the published RMSE is an honest 0.0000. The per-bucket residuals are
+         * +50 and −50, so a band built from those came to 1.96 × 50 = 98 — a ribbon from −48 to
+         * 148 around a projected 50, beside an error figure of nought. A zero error reads as a
+         * method that is never wrong and a band four times the width of the forecast reads as one
+         * that knows nothing; they cannot both be acted on, and the reader was given no way to
+         * choose.
+         */
+        $result = (new ForecastEngine)->project(
+            $this->series([100, 0, 100, 0, 100, 0, 100, 0, 100, 0, 100, 0]),
+            Grain::MONTH,
+            2,
+        );
+
+        self::assertTrue($result->available);
+        self::assertSame(ForecastMethod::CROSTON, $result->method);
+
+        // Either the band is consistent with the published error or no band is drawn. It is the
+        // second: the per-bucket spread measures the question the method does not answer.
+        self::assertFalse($result->intervalShown);
+
+        foreach ($result->points as $point) {
+            self::assertNull($point['lower']);
+            self::assertNull($point['upper']);
+        }
+
+        // And the reader is told why, in the place the band's own sentence would have gone,
+        // rather than left with an error of nought and no account of it.
+        $payload = $result->jsonSerialize();
+
+        self::assertStringContainsString('No band is drawn', (string) $payload['interval_basis']);
+        self::assertStringContainsString('rate rather than a schedule', (string) $payload['interval_basis']);
+        self::assertNotSame('', (string) $payload['interval_basis_ar']);
+    }
+
+    #[Test]
+    public function a_sparse_series_still_reports_no_negative_lower_bound(): void
+    {
+        // The other half of what the card used to show: a lower bound of −48 on a demand quantity.
+        // Nothing is drawn now, and the floor still holds for the projected value itself.
+        $result = (new ForecastEngine)->project(
+            $this->series([100, 0, 100, 0, 100, 0, 100, 0, 100, 0, 100, 0]),
+            Grain::MONTH,
+            2,
+            nonNegative: true,
+        );
+
+        foreach ($result->points as $point) {
+            self::assertFalse($point['value']->isNegative());
+            self::assertNull($point['lower']);
+        }
+    }
+
+    #[Test]
     public function the_window_is_widened_only_for_a_sparse_series(): void
     {
         // The one place this engine lets the scoring window part company with the horizon. On a

@@ -51,6 +51,8 @@ final class TaxReportsTest extends TestCase
 
     private int $purchaseTax;
 
+    private int $vatGroup;
+
     private User $owner;
 
     protected function setUp(): void
@@ -63,6 +65,7 @@ final class TaxReportsTest extends TestCase
         $this->connectionId = $connection->id;
 
         $group = $this->taxGroup(400, 'VAT');
+        $this->vatGroup = $group;
         $this->standardTax = $this->tax(410, 'VAT 5%', 'sale', 'rated', $group);
         $this->zeroTax = $this->tax(411, 'VAT 0% (Export)', 'sale', 'zero_or_exempt', $group);
         $this->purchaseTax = $this->tax(412, 'VAT 5% (Purchases)', 'purchase', 'rated', $group);
@@ -208,6 +211,29 @@ final class TaxReportsTest extends TestCase
         $documents = array_column($lines, 'document');
         self::assertSame(['INV-3', 'INV-3'], $documents);
         self::assertNotContains('INV-2', $documents, 'A zero-rated supply carries a tax; it is not an untaxed supply.');
+
+        /*
+         * Odoo's third customer document type. A counter business raises `out_receipt` rather
+         * than `out_invoice`, and the report was filtered to two of the three — so its whole
+         * counter trade was never examined, and a short list read as evidence that the untaxed
+         * supplies were accounted for. The receipt is mirrored, posted and in every tax figure.
+         */
+        $receipt = $this->invoice(9106, 'RCPT-1', 'out_receipt', '2026-06-18', 'Counter Sale', 904, headerTax: '0.000');
+        $this->invoiceLine($receipt, 9106, 'Counter goods', '150.000', '2026-06-18', taxes: '[]', moveType: 'out_receipt');
+
+        $withReceipt = collect($this->report('untaxed_sales')->json('data.rows'))
+            ->keyBy(static fn (array $row): string => (string) $row['product'])
+            ->all();
+
+        self::assertArrayHasKey('Counter goods', $withReceipt, 'A sales receipt is a customer document.');
+        self::assertSame('none', $withReceipt['Counter goods']['tax_state']);
+        self::assertSame('150.000', $withReceipt['Counter goods']['net']);
+
+        // And it is called what it is. The Type cell used to test for one refund type and call
+        // everything else an invoice, so a receipt was printed as "Invoice".
+        self::assertSame('receipt', $withReceipt['Counter goods']['type']);
+        self::assertSame('Receipt', StatusLabels::label(StatusLabels::DOCUMENT_TYPE, 'receipt', false));
+        self::assertSame('إيصال', StatusLabels::label(StatusLabels::DOCUMENT_TYPE, 'receipt', true));
     }
 
     #[Test]
@@ -497,6 +523,36 @@ final class TaxReportsTest extends TestCase
         $others = collect($rows)->keyBy(static fn (array $row): string => (string) $row['document']);
         self::assertSame('0.000', $others['CN-1']['difference'], 'An unsigned header against an unsigned sum: a credit note is not a discrepancy.');
         self::assertSame('0.000', $others['BILL-1']['difference']);
+    }
+
+    /**
+     * The report compares every document type the mirror holds, not four of the six.
+     *
+     * The sync reads all six move types, the tax mappers cover all six and `tax_collected`
+     * counts receipts — so a reconciliation restricted to invoices and credit notes let an
+     * owner read an empty or invoice-only list as "the headers and the lines agree everywhere"
+     * before filing a return computed from figures that include receipts.
+     */
+    #[Test]
+    public function a_receipt_whose_header_and_lines_disagree_is_reconciled_too(): void
+    {
+        $receipt = $this->invoice(9106, 'RCPT-1', 'out_receipt', '2026-06-18', 'Counter Sale', 904, headerTax: '30.000');
+        $this->taxLine($receipt, 9106, $this->standardTax, $this->vatGroup, 'VAT 5%', '400.000000', '20.000000', 'out_receipt', '2026-06-18', 1);
+
+        $rows = collect($this->report('tax_reconciliation')->json('data.rows'))
+            ->keyBy(static fn (array $row): string => (string) $row['document'])
+            ->all();
+
+        self::assertArrayHasKey('RCPT-1', $rows, 'A receipt was never compared at all.');
+        self::assertSame('30.000', $rows['RCPT-1']['header_tax']);
+        self::assertSame('20.000', $rows['RCPT-1']['line_tax']);
+        self::assertSame('10.000', $rows['RCPT-1']['difference']);
+
+        // Largest difference first, and the receipt's 10.000 now outranks INV-1's 5.000.
+        self::assertSame('RCPT-1', $this->report('tax_reconciliation')->json('data.rows.0.document'));
+
+        // Not labelled "Invoice" by a Type cell that tested only for refunds.
+        self::assertSame('receipt', $rows['RCPT-1']['type']);
     }
 
     // ------------------------------------------------------------- the review
@@ -820,8 +876,15 @@ final class TaxReportsTest extends TestCase
         ]);
     }
 
-    private function invoiceLine(int $invoiceId, int $moveOdooId, string $name, string $net, string $date, ?string $taxes): void
-    {
+    private function invoiceLine(
+        int $invoiceId,
+        int $moveOdooId,
+        string $name,
+        string $net,
+        string $date,
+        ?string $taxes,
+        string $moveType = 'out_invoice',
+    ): void {
         static $odooId = 72000;
 
         DB::table('invoice_items')->insert([
@@ -837,7 +900,7 @@ final class TaxReportsTest extends TestCase
             'price_subtotal' => $net,
             'price_total' => $net,
             'currency_code' => 'KWD',
-            'move_type' => 'out_invoice',
+            'move_type' => $moveType,
             'move_state' => 'posted',
             'invoice_date' => $date,
             'sign' => 1,

@@ -85,7 +85,7 @@ and held by `ModuleBoundaryTest`.
 | `Notifications` | Detectors, rule resolution, thresholds, quiet hours, dedupe, push transports | `Access`, `Analytics`, `Budgeting`, `Intelligence`, `Money` |
 | `Odoo` | JSON-2 client, providers, method allowlist, discovery, capability map, the SSRF guard | `Business` |
 | `Quality` | The Data Quality Center's conditions | `Analytics`, `Business`, `Money`, `Odoo`, `Reconciliation`, `Tax` |
-| `Reconciliation` | What Odoo and the mirror each make the money add up to | `Odoo`, `Sync` |
+| `Reconciliation` | What Odoo and the mirror each make the money add up to | `Money`, `Odoo`, `Sync` |
 | `Reporting` | Report definitions, record sources, PDF/XLSX/CSV exporters, export jobs | `Access`, `Analytics`, `Budgeting`, `Business`, `Intelligence`, `Money`, `Quality`, `Tax` |
 | `Support` | Redaction, figure formatting, data versioning | `Money` |
 | `Sync` | Jobs, checkpoints, cursors, mappers, error capture | `Business`, `Money`, `Odoo`, `Tax` |

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1\Auth;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Access\CredentialCheck;
 use App\Domain\Access\TwoFactor;
 use App\Http\Controllers\Controller;
 use App\Models\User;
@@ -14,7 +15,6 @@ use BaconQrCode\Renderer\RendererStyle\RendererStyle;
 use BaconQrCode\Writer;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -25,13 +25,19 @@ use Illuminate\Validation\ValidationException;
  * the authenticator mid-enrolment cannot lock an account.
  *
  * Disabling and re-enrolment both require the current password, so a borrowed signed-in
- * session cannot remove the second factor.
+ * session cannot remove the second factor. Disabling requires a code from the second factor
+ * as well: the password alone was enough until this review, which meant that an attacker who
+ * had worked the password out of the then-unthrottled `PUT /auth/password` could strip off the
+ * very thing that was supposed to stop them, with no second factor ever asked for. A password
+ * check inside a session now goes through `CredentialCheck`, so a wrong one is counted and the
+ * account locks, as it does at the sign-in screen.
  */
 class TwoFactorSetupController extends Controller
 {
     public function __construct(
         private readonly TwoFactor $twoFactor,
         private readonly AuditLogger $audit,
+        private readonly CredentialCheck $credentials,
     ) {}
 
     public function begin(Request $request): JsonResponse
@@ -112,6 +118,7 @@ class TwoFactorSetupController extends Controller
         $user = $request->user();
 
         $this->assertPassword($request, $user);
+        $this->assertSecondFactor($request, $user);
 
         $this->twoFactor->disable($user);
         $this->audit->log('auth.2fa_disabled', $user, actor: $user);
@@ -125,9 +132,69 @@ class TwoFactorSetupController extends Controller
             'current_password' => ['required', 'string'],
         ]);
 
-        if (! Hash::check($data['current_password'], $user->password)) {
+        $this->credentials->verify($user, $data['current_password'], 'two_factor_disable');
+    }
+
+    /**
+     * Turning the second factor off takes the second factor.
+     *
+     * A code from the authenticator, or a recovery code — the same two proofs the sign-in
+     * challenge accepts, and the same two `ReauthenticationController` accepts, because
+     * somebody who has lost the device has to be able to clear it with the codes they were
+     * given for exactly that. Only asked for where the account has a confirmed second factor:
+     * there is nothing to prove otherwise, and `disable()` on an account without one is the
+     * no-op it always was.
+     */
+    private function assertSecondFactor(Request $request, User $user): void
+    {
+        if (! $user->hasTwoFactorEnabled()) {
+            return;
+        }
+
+        $data = $request->validate([
+            'code' => ['nullable', 'string', 'max:16'],
+            'recovery_code' => ['nullable', 'string', 'max:32'],
+        ]);
+
+        $recovery = $data['recovery_code'] ?? null;
+        $code = $data['code'] ?? null;
+
+        if (blank($recovery) && blank($code)) {
             throw ValidationException::withMessages([
-                'current_password' => ['That password is not correct.'],
+                'code' => ['Enter the code from your authenticator app.'],
+            ]);
+        }
+
+        if (filled($recovery)) {
+            if (! $this->twoFactor->consumeRecoveryCode($user, (string) $recovery)) {
+                $this->audit->log('auth.2fa_failed', $user, actor: $user, context: [
+                    'purpose' => 'two_factor_disable',
+                    'reason' => 'recovery_code',
+                ]);
+
+                throw ValidationException::withMessages([
+                    'recovery_code' => ['That recovery code is not correct.'],
+                ]);
+            }
+
+            $this->audit->log('auth.recovery_code_used', $user, actor: $user, context: [
+                'remaining_codes' => $this->twoFactor->remainingRecoveryCodes($user),
+                'purpose' => 'two_factor_disable',
+            ]);
+
+            return;
+        }
+
+        $secret = $user->two_factor_secret;
+
+        if (! is_string($secret) || ! $this->twoFactor->verify($secret, (string) $code)) {
+            $this->audit->log('auth.2fa_failed', $user, actor: $user, context: [
+                'purpose' => 'two_factor_disable',
+                'reason' => 'totp',
+            ]);
+
+            throw ValidationException::withMessages([
+                'code' => ['That code is not correct.'],
             ]);
         }
     }

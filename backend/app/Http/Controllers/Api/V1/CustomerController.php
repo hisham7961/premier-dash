@@ -12,6 +12,7 @@ use App\Domain\Intelligence\Receivables\PaymentBehaviour;
 use App\Domain\Intelligence\Segmentation\InvalidThresholds;
 use App\Domain\Intelligence\Segmentation\RfmSegmentation;
 use App\Domain\Intelligence\Segmentation\RfmSettings;
+use App\Domain\Money\CurrencyPrecision;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\CustomerListRequest;
 use App\Http\Resources\RecordSourceResource;
@@ -149,6 +150,7 @@ final class CustomerController extends Controller
                     'state' => $order->state,
                     'invoice_status' => $order->invoice_status,
                     'currency' => $order->currency_code,
+                    'currency_decimals' => CurrencyPrecision::for($order->currency_code, (int) $order->odoo_connection_id),
                     'amount_total' => (string) $order->amount_total,
                 ])->all(),
                 'recent_invoices' => $documents['invoices']->map(fn (Invoice $invoice): array => [
@@ -161,6 +163,7 @@ final class CustomerController extends Controller
                     'due_date' => $invoice->invoice_date_due?->toDateString(),
                     'payment_state' => $invoice->payment_state,
                     'currency' => $invoice->currency_code,
+                    'currency_decimals' => CurrencyPrecision::for($invoice->currency_code, (int) $invoice->odoo_connection_id),
                     'amount_total' => (string) $invoice->amount_total,
                     'amount_residual' => (string) $invoice->amount_residual,
                 ])->all(),
@@ -170,6 +173,7 @@ final class CustomerController extends Controller
                     'company_id' => $payment->company_id,
                     'date' => $payment->date?->toDateString(),
                     'currency' => $payment->currency_code,
+                    'currency_decimals' => CurrencyPrecision::for($payment->currency_code, (int) $payment->odoo_connection_id),
                     'amount' => (string) $payment->amount,
                     'memo' => $payment->memo,
                 ])->all(),

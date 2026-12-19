@@ -256,9 +256,25 @@ final class ReorderPolicy implements JsonSerializable
     /**
      * Round an order up to the packaging, then up to the minimum.
      *
-     * Up and never down, in that order: rounding down would recommend less than the shortfall and
-     * leave the product short by the remainder, and applying the minimum first would let the
-     * multiple round it back below the minimum.
+     * Up and never down: rounding down would recommend less than the shortfall and leave the
+     * product short by the remainder.
+     *
+     * **The minimum wins where the two disagree**, and that is what this order of operations
+     * means. Where the owner has configured both a minimum and a multiple and the minimum is not
+     * itself a multiple of it — a multiple of 10 with a minimum of 25 — the answer is the minimum,
+     * 25, which is not a whole number of packs. A supplier shipping in tens cannot ship 25, so the
+     * figure is one the packaging cannot express; it is the owner's own pair of settings, the
+     * output is advisory (V3 §34: the engine never raises a purchase order), and
+     * `ReorderPolicyTest` asserts this answer deliberately. Reversing it — the minimum first and
+     * then the ceiling, giving 30 — is a decision for the owner and not a repair, so it is left
+     * as it stands until they make it.
+     *
+     * What this docblock used to say was that "applying the minimum first would let the multiple
+     * round it back below the minimum". That cannot happen: the rounding is a CEILING, which never
+     * reduces a quantity, so the stated hazard does not exist and the order of operations here is
+     * what produces the remainder rather than what prevents one. The reasoning is corrected rather
+     * than left standing, because a comment defending a behaviour with an impossibility is worse
+     * than no comment at all.
      */
     public function packaged(BigDecimal $quantity): BigDecimal
     {

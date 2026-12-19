@@ -110,7 +110,7 @@ class MoneyAggregator
             return $this->sums[$key];
         }
 
-        return $this->sums[$key] = $this->fold($grouped->get(), $reportingCurrency);
+        return $this->sums[$key] = $this->fold($grouped->get(), $reportingCurrency, withRateAge: true);
     }
 
     /**
@@ -286,7 +286,7 @@ class MoneyAggregator
      *
      * @param  iterable<object{agg_currency: string, agg_date: string, agg_amount: mixed, agg_count?: int, agg_company?: int|null}>  $rows
      */
-    public function fold(iterable $rows, string $reportingCurrency): Metric
+    public function fold(iterable $rows, string $reportingCurrency, bool $withRateAge = false): Metric
     {
         $sum = new MoneySum($reportingCurrency, $this->converter);
         $records = 0;
@@ -310,6 +310,23 @@ class MoneyAggregator
             'records' => $records,
             'currencies' => array_keys($currencies),
         ];
+
+        // How old the oldest rate behind the figure is. A rate is carried forward for up to
+        // `premier.fx_rate_tolerance_days` — 31 days — and nothing in any payload said so, so a
+        // figure converted at a four-week-old rate and one converted at the day's own rate were
+        // the same answer in every channel the owner has. Absent rather than null when nothing
+        // was converted: a single-currency figure has no rate age to report.
+        //
+        // Only on request, and `sum()` is what requests it. `sumByKey()` folds the same rows
+        // either in PHP or in the database, `KeyedFoldEquivalenceTest` compares the two payloads
+        // whole, and the database fold cannot answer this question: `currency_rate_days` stores
+        // the rate in force on each day, not the day it was published on. A key the PHP fold
+        // carried and the SQL fold did not would be the two engines disagreeing — which is the
+        // thing that table exists to prevent — so the keyed folds stay silent together until
+        // the calendar can answer it too.
+        if ($withRateAge && $sum->oldestRateAgeDays() !== null) {
+            $meta['oldest_rate_age_days'] = $sum->oldestRateAgeDays();
+        }
 
         if (! $sum->isComplete()) {
             return Metric::unavailable(

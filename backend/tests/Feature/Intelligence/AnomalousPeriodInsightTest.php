@@ -195,8 +195,18 @@ final class AnomalousPeriodInsightTest extends TestCase
         // back to the mean deviation, (800 + 400) ÷ 14 = 85.714285714286. That makes the spike
         // 0.7979 × 400 ÷ 85.714285714286 = 3.72 and the collapse 0.7979 × −800 ÷ the same
         // = −7.45. Both clear the threshold of 3.5; sorted by sign the spike came first.
+        //
+        // Those two scores order the findings and that is all they are good for here: this is the
+        // mean-deviation branch, where the score depends on the number of buckets rather than the
+        // size of the gap, so it is no longer published on the card. This assertion used to pin
+        // '-7.45' as a figure the owner reads; it now pins the stronger statement that the card
+        // withholds it and prints the gap as a share of the typical figure instead — 200.000
+        // against a typical 1,000.000 being eighty per cent down — while the ordering the test
+        // exists for is unchanged and still asserted by the bucket, severity and direction below.
         self::assertSame('2026-06-13', $insight->figures['bucket']);
-        self::assertSame('-7.45', $insight->figures['score']);
+        self::assertNull($insight->figures['score']);
+        self::assertSame('-80.00', $insight->figures['gap_share_percent']);
+        self::assertSame('the mean absolute deviation', $insight->figures['spread_basis']);
         self::assertSame(2, $insight->figures['found']);
         self::assertSame('200.000 KWD', $insight->figures['observed']);
         self::assertSame('1,000.000 KWD', $insight->figures['expected']);

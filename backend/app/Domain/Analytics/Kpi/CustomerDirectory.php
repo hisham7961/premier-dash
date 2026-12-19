@@ -988,7 +988,15 @@ class CustomerDirectory
             // Customer documents only, via the model's own definition of what that means.
             // A vendor bill carries the same partner when a company both buys from and sells
             // to one counterparty, and counting it here would net a purchase against a sale.
-            ->customerDocuments()
+            //
+            // And the same customer documents the dashboard counts: `invoicedSales()`, not
+            // `customerDocuments()`. This query used to take all three customer types while
+            // FinanceMetrics::netInvoicedSales() took two, so a business issuing sales receipts
+            // found the sum of its customer-profile invoiced figures exceeding the dashboard's
+            // net invoiced sales by the receipts, with no stated reason. Whether a receipt is
+            // revenue depends on how the company configures them, which is why neither figure
+            // claims it — see Invoice::INVOICED_SALES_TYPES.
+            ->invoicedSales()
             ->posted();
     }
 

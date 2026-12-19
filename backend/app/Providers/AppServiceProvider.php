@@ -188,8 +188,27 @@ class AppServiceProvider extends ServiceProvider
      */
     private function configureRateLimiting(): void
     {
+        /*
+         * The per-account bucket is the caller's own account where there is one. `POST
+         * /auth/reauthenticate` carries this limiter and sends no email, so every authenticated
+         * caller shared one bucket keyed on the empty string: one of them exhausted it for all
+         * of them, and a caller could also pick which bucket to spend by choosing what to send.
+         */
         RateLimiter::for('login', fn (Request $request) => [
-            Limit::perMinute(5)->by('email:'.mb_strtolower((string) $request->input('email'))),
+            Limit::perMinute(5)->by($request->user()
+                ? 'user:'.$request->user()->getAuthIdentifier()
+                : 'email:'.mb_strtolower((string) $request->input('email'))),
+            Limit::perMinute(20)->by('ip:'.$request->ip()),
+        ]);
+
+        /*
+         * Verifying the password again inside a session: changing it, re-authenticating, and
+         * turning two-factor off. Keyed on the authenticated user, because the account being
+         * guessed at is the session's own and the caller cannot choose it. `CredentialCheck`'s
+         * lockout is what actually stops a determined attempt; this is the second belt.
+         */
+        RateLimiter::for('password-verify', fn (Request $request) => [
+            Limit::perMinute(5)->by('user:'.($request->user()?->getAuthIdentifier() ?? $request->ip())),
             Limit::perMinute(20)->by('ip:'.$request->ip()),
         ]);
 

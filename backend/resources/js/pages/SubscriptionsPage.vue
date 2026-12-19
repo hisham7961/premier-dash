@@ -202,6 +202,15 @@ const rates = computed(() => {
 });
 
 const renewalRows = computed(() => renewals.data.value?.data?.renewals ?? []);
+/*
+ * The backlog, as its own list.
+ *
+ * `renewals` holds what bills on or after today and `overdue_renewals` what Odoo has left behind;
+ * the endpoint publishes them apart because they answer different questions, and the count and
+ * total beside the window describe the first alone. Rendering only the first would drop the
+ * second from the screen, so both tables are here.
+ */
+const overdueRows = computed(() => renewals.data.value?.data?.overdue_renewals ?? []);
 const renewalTotals = computed(() => renewals.data.value?.data ?? null);
 
 const renewalColumns = computed(() => [
@@ -432,9 +441,13 @@ watch(() => filters.analyticsQuery, reload, { deep: true });
                             <dt>{{ t('subscriptions.renewalsCustomers') }}</dt>
                             <dd dir="ltr">{{ renewalTotals.customers }}</dd>
                         </div>
-                        <div v-if="renewalTotals.overdue" class="rates__pair rates__pair--warn">
+                        <div v-if="renewalTotals.overdue_count" class="rates__pair rates__pair--warn">
                             <dt>{{ t('subscriptions.renewalsOverdue') }}</dt>
-                            <dd dir="ltr">{{ renewalTotals.overdue }}</dd>
+                            <dd dir="ltr">{{ renewalTotals.overdue_count }}</dd>
+                        </div>
+                        <div v-if="renewalTotals.overdue_count" class="rates__pair rates__pair--warn">
+                            <dt>{{ t('subscriptions.renewalsOverdueDue') }}</dt>
+                            <dd><MoneyText :value="renewalTotals.overdue_total" :currency="renewalTotals.currency" /></dd>
                         </div>
                     </dl>
                 </UiCard>
@@ -455,6 +468,24 @@ watch(() => filters.analyticsQuery, reload, { deep: true });
                         <span :class="{ 'overdue': row.days_until < 0 }" dir="ltr">{{ row.days_until }}</span>
                     </template>
                 </DataTable>
+
+                <!-- The backlog: dates Odoo has not moved on. Kept out of the window's count and
+                     total above, and shown here so no row leaves the screen. -->
+                <UiCard v-if="overdueRows.length" :title="t('subscriptions.renewalsOverdueTitle')" padded>
+                    <DataTable
+                        :columns="renewalColumns"
+                        :rows="overdueRows"
+                        row-key="order_id"
+                        :empty-text="t('subscriptions.noRenewals')"
+                    >
+                        <template #cell-recurring_monthly="{ row }">
+                            <MoneyText :value="row.recurring_monthly" :currency="row.recurring_currency" />
+                        </template>
+                        <template #cell-days_until="{ row }">
+                            <span class="overdue" dir="ltr">{{ row.days_until }}</span>
+                        </template>
+                    </DataTable>
+                </UiCard>
 
                 <!-- A window total that quietly left out four contracts in dirhams is a total an
                      owner would act on. The endpoint lists them; this says so. -->

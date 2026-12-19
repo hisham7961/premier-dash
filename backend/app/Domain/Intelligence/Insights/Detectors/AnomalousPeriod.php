@@ -108,7 +108,17 @@ final class AnomalousPeriod implements Detector
                 'direction' => $worst->direction,
                 'observed' => $observed,
                 'expected' => $expected,
-                'score' => (string) $worst->score->toScale(2, RoundingMode::HalfUp),
+                // Published only where it is a comparable statistic. In the mean-deviation
+                // branch the score depends on the number of buckets and not on the gap, so the
+                // share of the typical figure goes in its place; `shown()` on both clients drops
+                // a null figure, so each card carries exactly the one that means something.
+                'score' => $worst->scoreDiscriminates()
+                    ? (string) $worst->score->toScale(2, RoundingMode::HalfUp)
+                    : null,
+                'gap_share_percent' => $worst->shareOfBaseline === null
+                    ? null
+                    : (string) $worst->shareOfBaseline->toScale(2, RoundingMode::HalfUp),
+                'spread_basis' => $worst->spreadName(false),
                 'found' => $found,
             ],
             where: [
@@ -116,7 +126,7 @@ final class AnomalousPeriod implements Detector
                 'query' => ['metric' => 'revenue', 'grain' => $grain, 'bucket' => $worst->bucket],
             ],
             method: [
-                'en' => 'A modified Z-score on the median absolute deviation of revenue per '.$grain
+                'en' => 'A modified Z-score on '.$worst->spreadName(false).' of revenue per '.$grain
                     .', flagged above '.AnomalyDetector::THRESHOLD.'. Needs at least '
                     .AnomalyDetector::FLOOR.' buckets with sales. A '.$grain.' with none is scanned '
                     .'too, and reported unless nothing is what that position in the cycle usually '
@@ -127,11 +137,12 @@ final class AnomalousPeriod implements Detector
                     .'nothing: a period in which most '.Grain::noun($grain).'s record no trade has '
                     .'no typical one to compare an unusual one with. A '.$grain.' the range '
                     .'covers only in part is left out rather than read as a quiet one. '
-                    .$this->scan->seasonSentence($seasonRemoved, $grain, false, $seasonObservations),
+                    .$this->scan->seasonSentence($seasonRemoved, $grain, false, $seasonObservations)
+                    .($worst->spreadCaveat(false) === '' ? '' : ' '.$worst->spreadCaveat(false)),
                 // The Arabic takes the grain from the dictionary, not the key: the English
                 // sentence reads "per day" and this one would otherwise read "per day" too,
                 // in the middle of an Arabic clause, on the screen whose default is Arabic.
-                'ar' => 'درجة Z معدَّلة على الانحراف المطلق الوسيط للإيراد لكل '.Grain::noun($grain, 'ar')
+                'ar' => 'درجة Z معدَّلة على '.$worst->spreadName(true).' للإيراد لكل '.Grain::noun($grain, 'ar')
                     .'، تُعلَّم فوق '.AnomalyDetector::THRESHOLD.'. تحتاج '.AnomalyDetector::FLOOR
                     .' '.Grain::noun($grain, 'ar').' فيه مبيعات على الأقل. وتُفحص الفترة بلا مبيعات '
                     .'أيضاً، وتُعلَّم ما لم يكن اللاشيء هو ما يسجّله هذا الموضع من الدورة عادةً — '
@@ -141,7 +152,8 @@ final class AnomalousPeriod implements Detector
                     .'لا تجارة في أغلب '.Grain::noun($grain, 'ar').'ها لا معتاد فيها يُقاس عليه. '
                     .'والـ'.Grain::noun($grain, 'ar').' الذي تغطّيه المدة جزئياً يُستبعد بدل أن '
                     .'يُقرأ فترةً هادئة. '
-                    .$this->scan->seasonSentence($seasonRemoved, $grain, true, $seasonObservations),
+                    .$this->scan->seasonSentence($seasonRemoved, $grain, true, $seasonObservations)
+                    .($worst->spreadCaveat(true) === '' ? '' : ' '.$worst->spreadCaveat(true)),
             ],
             direction: $high ? Insight::UP : Insight::DOWN,
             companyIds: $context->companyIds,

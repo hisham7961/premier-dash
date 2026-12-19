@@ -59,7 +59,12 @@ final class ConnectionRetention
         'inventory_locations', 'warehouses',
         'product_company_costs', 'products', 'product_categories', 'partners',
         'taxes', 'tax_groups', 'fiscal_positions', 'journals', 'accounting_accounts',
-        'currency_rates', 'units_of_measure', 'subscription_plans',
+        // `currencies` beside the rates it prices: both are res.currency's, and both belong to
+        // the account that published them, since the migration that gave the table an
+        // odoo_connection_id so one account's administrator could not rewrite another's
+        // precision. A row no account claims — the column is nullable — is not this account's
+        // and is left alone by the purge's own `where odoo_connection_id = ?`.
+        'currencies', 'currency_rates', 'units_of_measure', 'subscription_plans',
         // Before `companies`, for the same reason the observations are before `sales_orders`:
         // a reconciliation line is keyed to a company and would be taken by its cascade.
         'reconciliation_checks', 'reconciliation_runs',

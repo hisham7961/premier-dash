@@ -77,7 +77,7 @@ final class LeadTimeReader
 
     /**
      * @param  array{id: ?int, odoo_id: int, name: ?string}|null  $supplier
-     * @param  array{byPair: array<string, list<int>>, bySupplier: array<int, array<int, list<int>>>, ignored: array<int, array<int, int>>}  $observations
+     * @param  array{byPair: array<string, list<int>>, bySupplier: array<int, array<int, list<int>>>, ignored: array<int, array<int, int>>, partlyReceived: array<int, array<int, int>>}  $observations
      */
     private function decide(
         int $companyId,
@@ -88,6 +88,10 @@ final class LeadTimeReader
     ): LeadTime {
         $ignored = $supplier !== null
             ? ($observations['ignored'][$companyId][$supplier['odoo_id']] ?? 0)
+            : 0;
+
+        $partly = $supplier !== null
+            ? ($observations['partlyReceived'][$companyId][$supplier['odoo_id']] ?? 0)
             : 0;
 
         if ($supplier === null) {
@@ -107,7 +111,7 @@ final class LeadTimeReader
         if (count($pair) >= self::PRODUCT_NEEDS) {
             return LeadTime::from(
                 $pair, LeadTime::MEASURED_PRODUCT, $supplier['odoo_id'], $supplier['name'],
-                $ignored, $supplier['id'],
+                $ignored, $supplier['id'], $partly,
             );
         }
 
@@ -123,7 +127,8 @@ final class LeadTimeReader
 
         if ($chosen !== []) {
             return LeadTime::from(
-                $chosen, $source, $supplier['odoo_id'], $supplier['name'], $ignored, $supplier['id'],
+                $chosen, $source, $supplier['odoo_id'], $supplier['name'], $ignored,
+                $supplier['id'], $partly,
             );
         }
 
@@ -133,13 +138,37 @@ final class LeadTimeReader
             );
         }
 
+        $name = $supplier['name'] ?? 'its supplier';
+        $nameAr = $supplier['name'] ?? 'مورِّده';
+
+        // Two different refusals, because they are two different facts and the reader acts on
+        // them differently. An order whose receipts have not completed at all is a wait that has
+        // not begun to finish; an order whose receipts HAVE completed but whose quantity has not
+        // arrived is a wait that is still running behind a backorder. The sentence says whichever
+        // of the two this is, rather than the one claim the test above cannot support.
+        if ($partly > 0) {
+            return LeadTime::unknown(
+                'This product has been ordered from '.$name.' and the goods on '
+                    .($partly === 1 ? 'that order have' : 'all '.$partly.' of those orders have')
+                    .' not yet arrived in full, so no wait has finished and none can be measured. '
+                    .'A lead time entered for it would be used instead.',
+                'طُلب هذا المنتج من '.$nameAr.' ولم تصل بضاعة '
+                    .($partly === 1 ? 'ذلك الطلب' : 'أيٍّ من طلباته الـ'.$partly)
+                    .' بالكامل بعد، فلم ينتهِ أي انتظار وتعذّر قياسه. وستُستخدَم مهلة مُدخَلة له '
+                    .'بدلاً من ذلك.',
+                $ignored,
+                $partly,
+            );
+        }
+
         return LeadTime::unknown(
-            'This product has been ordered from '.($supplier['name'] ?? 'its supplier')
-                .' and no order has been received in full, so the wait has never finished and '
-                .'cannot be measured. A lead time entered for it would be used instead.',
-            'طُلب هذا المنتج من '.($supplier['name'] ?? 'مورِّده').' ولم يُستلَم أي طلب بالكامل، '
+            'This product has been ordered from '.$name
+                .' and no receipt has completed, so the wait has never finished and cannot be '
+                .'measured. A lead time entered for it would be used instead.',
+            'طُلب هذا المنتج من '.$nameAr.' ولم يكتمل أي استلام، '
                 .'فالانتظار لم ينتهِ قط وتعذّر قياسه. وستُستخدَم مهلة مُدخَلة له بدلاً من ذلك.',
             $ignored,
+            $partly,
         );
     }
 
@@ -194,8 +223,16 @@ final class LeadTimeReader
      * An order with no completed receipt contributes nothing — the wait has not finished, and
      * reading it as finished today would measure the calendar rather than the supplier.
      *
+     * Neither does an order whose quantity has not all arrived. Odoo raises a backorder picking
+     * on every partial validation, so a part-received order ordinarily HAS a done receipt: taking
+     * completeness from the existence of one reads a ten-unit order with one unit in the warehouse
+     * as a finished two-day wait, and with three such orders publishes a two-day lead time with no
+     * deviation over three waits that are still running. The measured set is therefore the orders
+     * whose received quantity has reached the quantity ordered, and the rest are set aside and
+     * counted so the figure can say what it left out.
+     *
      * @param  list<int>  $productIds
-     * @return array{byPair: array<string, list<int>>, bySupplier: array<int, array<int, list<int>>>, ignored: array<int, array<int, int>>}
+     * @return array{byPair: array<string, list<int>>, bySupplier: array<int, array<int, list<int>>>, ignored: array<int, array<int, int>>, partlyReceived: array<int, array<int, int>>}
      */
     private function observations(array $productIds, MetricContext $context): array
     {
@@ -218,10 +255,19 @@ final class LeadTimeReader
             ->all();
 
         if ($suppliers === []) {
-            return ['byPair' => [], 'bySupplier' => [], 'ignored' => []];
+            return ['byPair' => [], 'bySupplier' => [], 'ignored' => [], 'partlyReceived' => []];
         }
 
+        // One row per order: what it asked for and what has arrived. Aggregated in a subquery
+        // rather than joined line by line, because the receipts are joined below and a line-level
+        // join would multiply the quantities by the number of receipts.
+        $lines = DB::table('purchase_order_items')
+            ->whereNull('removed_at')
+            ->groupBy('purchase_order_id')
+            ->selectRaw('purchase_order_id, SUM(product_qty) as ordered_qty, SUM(qty_received) as received_qty');
+
         $completed = DB::table('purchase_orders as h')
+            ->leftJoinSub($lines, 'lines', 'lines.purchase_order_id', '=', 'h.id')
             ->join('shipments as s', function ($join): void {
                 $join->on('s.purchase_order_odoo_id', '=', 'h.odoo_id')
                     ->on('s.company_id', '=', 'h.company_id')
@@ -237,9 +283,10 @@ final class LeadTimeReader
             ->where('s.picking_type_code', 'incoming')
             ->where('s.state', 'done')
             ->whereNotNull('s.date_done')
-            ->groupBy('h.id', 'h.company_id', 'h.partner_odoo_id', 'h.date_order')
+            ->groupBy('h.id', 'h.company_id', 'h.partner_odoo_id', 'h.date_order', 'lines.ordered_qty', 'lines.received_qty')
             ->selectRaw(
                 'h.id as order_id, h.company_id, h.partner_odoo_id as supplier, '
+                    .'lines.ordered_qty, lines.received_qty, '
                     .BusinessTime::localDate('max(s.date_done)').' - '
                     .BusinessTime::localDate('h.date_order').' as days'
             )
@@ -248,11 +295,29 @@ final class LeadTimeReader
         $byOrder = [];
         $bySupplier = [];
         $ignored = [];
+        $partly = [];
 
         foreach ($completed as $row) {
             $days = (int) $row->days;
             $supplier = (int) $row->supplier;
             $company = (int) $row->company_id;
+
+            $ordered = $row->ordered_qty === null ? null : BigDecimal::of($row->ordered_qty);
+            $received = $row->received_qty === null
+                ? BigDecimal::zero()
+                : BigDecimal::of($row->received_qty);
+
+            /*
+             * Complete when the quantity received has reached the quantity ordered. An order whose
+             * lines this mirror does not hold has no quantity to compare, and is set aside on the
+             * same ground rather than measured on an assumption: the direction that withholds a
+             * figure is the safe one, since everything downstream multiplies this by a demand rate.
+             */
+            if ($ordered === null || $ordered->isLessThanOrEqualTo(0) || $received->isLessThan($ordered)) {
+                $partly[$company][$supplier] = ($partly[$company][$supplier] ?? 0) + 1;
+
+                continue;
+            }
 
             if ($days < 0) {
                 /*
@@ -273,6 +338,7 @@ final class LeadTimeReader
             'byPair' => $this->pairs($productIds, $byOrder, $context),
             'bySupplier' => $bySupplier,
             'ignored' => $ignored,
+            'partlyReceived' => $partly,
         ];
     }
 

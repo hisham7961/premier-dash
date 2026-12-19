@@ -221,6 +221,36 @@ final class LedgerLinesTest extends TestCase
         self::assertFalse($withDrafts['meta']['posted_only']);
     }
 
+    /**
+     * The answer says which figure its rows are, and in which currency.
+     *
+     * The meta said what the list omitted — the segments outside the reader's permission — and
+     * never what it held. The rows carry each line's own posted balance in its company's
+     * currency, which is the right column for the §18 expense breakdown this drilldown opens;
+     * it is not a residual as at a date and it is not converted into whatever reporting currency
+     * the reader selected elsewhere. A reader who cannot tell which of those a column is will
+     * read it as the figure on the screen they came from, so the answer says.
+     */
+    #[Test]
+    public function the_answer_names_the_measure_and_the_currency_its_rows_carry(): void
+    {
+        $meta = $this->read([Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_EXPENSES])['meta'];
+
+        self::assertSame('posted_balance', $meta['measure']);
+        self::assertSame('company_currency', $meta['measure_currency']);
+
+        // In both languages, like every other sentence this endpoint publishes.
+        self::assertStringContainsString('company', $meta['measure_note']);
+        self::assertStringContainsString('residual', $meta['measure_note']);
+        self::assertNotSame('', trim((string) $meta['measure_note_ar']));
+
+        // And each row still carries the currency that balance is denominated in, so the note
+        // can be checked against the data rather than taken on trust.
+        $row = $this->read([Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_EXPENSES])['data'][0];
+        self::assertArrayHasKey('company_currency', $row);
+        self::assertArrayHasKey('balance', $row);
+    }
+
     // ── Filters ─────────────────────────────────────────────────────────────────────────
 
     /** The filter §18's expense breakdown needs: one account's postings. */

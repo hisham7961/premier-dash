@@ -40,7 +40,15 @@ final class TaxScreenFixtureTest extends TestCase
     {
         $this->seedPermissions();
         [, $first, $second] = $this->seedCompanies();
-        $user = $this->userWith(['finance.view', 'finance.view_tax', 'admin.manage_settings'], [$first->id, $second->id]);
+        // `reports.view_combined` because this fixture is the photograph of a screen with a tab
+        // per company, and reading two companies in one answer is what that permission is for.
+        // Without it the resolution narrows to the reader's first company — correctly, not as a
+        // defect — and the capture photographed a one-company screen while the fixture's own
+        // comment said it was photographing two.
+        $user = $this->userWith(
+            ['finance.view', 'finance.view_tax', 'admin.manage_settings', 'reports.view_combined'],
+            [$first->id, $second->id],
+        );
 
         // One tax whose line of a return the owner has decided, one left undecided, and one
         // on the second company — which is what the screen's two tabs are for.
@@ -73,8 +81,14 @@ final class TaxScreenFixtureTest extends TestCase
         ])->assertOk();
 
         $settings = $this->actingAs($user)->getJson('/api/v1/tax/settings')->assertOk()->json();
+        /*
+         * Both companies named. Asking for neither does not mean "all": a reader who may not
+         * combine companies is resolved to their first one, which is right and is why this
+         * capture had quietly become a photograph of one company's tab with the other's two
+         * findings missing from it.
+         */
         $consistency = $this->actingAs($user)
-            ->getJson('/api/v1/tax/consistency?range=last_365_days')
+            ->getJson('/api/v1/tax/consistency?range=last_365_days&companies[]='.$first->id.'&companies[]='.$second->id)
             ->assertOk()
             ->json();
 

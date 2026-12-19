@@ -8,6 +8,7 @@ use App\Domain\Access\AuditLogger;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\BusinessTime;
+use App\Domain\Analytics\Support\ProvenanceLine;
 use App\Domain\Budgeting\BudgetMeasure;
 use App\Domain\Budgeting\BudgetPlanner;
 use App\Domain\Budgeting\BudgetProgress;
@@ -24,7 +25,6 @@ use App\Http\Requests\BudgetStoreRequest;
 use App\Http\Requests\BudgetUpdateRequest;
 use App\Models\Budget;
 use App\Models\BudgetPlan;
-use App\Models\SyncCheckpoint;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -498,10 +498,9 @@ final class BudgetController extends Controller
     /** When the mirror last answered, so a figure can be read against its own freshness. */
     private function syncedAt(): ?string
     {
-        $latest = SyncCheckpoint::query()->max('last_success_at');
-
-        return $latest === null
-            ? null
-            : CarbonImmutable::parse((string) $latest)->setTimezone(BusinessTime::zone())->toIso8601String();
+        // Scoped to the accounts in the reader's own scope, and the OLDEST successful step of
+        // each: see `ProvenanceLine`. Read unscoped off the checkpoints, this reported the newest
+        // step of every account, which overstates the freshness of every figure beside it.
+        return app(ProvenanceLine::class)->iso();
     }
 }

@@ -16,6 +16,7 @@ use App\Domain\Support\Redactor;
 use App\Models\OdooConnection;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Factory as HttpFactory;
+use Illuminate\Support\Facades\Http;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use ReflectionClass;
@@ -32,6 +33,16 @@ use Tests\TestCase;
  * independent layers is that no single mistake can reach Odoo, which only holds if each works
  * on its own. The layers are the method allowlist, the model registry and the request-body
  * scan. All three live in this application.
+ *
+ * ## Tested as rules, and tested as wiring
+ *
+ * Most of the cases below call `MethodAllowlist::assertAllowed()` and `::assertBodyIsClean()`
+ * directly, which asks whether the RULE is right. That is not the same question as whether the
+ * transport asks it: for layers 1 and 3 every case was a static call, so deleting either line
+ * from `OdooClient::call()` left the whole file green while the guarantee was gone — the model
+ * registry alone would have been carrying it. `the_client_itself_*` are the two cases that go
+ * through `call()` with the HTTP layer faked and assert that nothing was sent, which is the
+ * only form of the question an owner cares about: did anything leave this machine.
  *
  * There is a fourth check, and it is an OPERATOR VERIFICATION rather than a layer: asking Odoo
  * whether the integration user may write. Nothing in the request path calls it —
@@ -185,6 +196,47 @@ final class ReadOnlyGuaranteeTest extends TestCase
         ]);
 
         $this->expectNotToPerformAssertions();
+    }
+
+    /*
+     * Layers 1 and 3 as the transport runs them, not as rules in isolation.
+     *
+     * `Http::fake()` with `assertNothingSent()` is the assertion that matters: the refusal has
+     * to happen before a socket is opened, because a request that reached Odoo and was refused
+     * there would depend on the integration user's own rights, and those are exactly what this
+     * platform does not control.
+     */
+    #[Test]
+    public function the_client_itself_refuses_a_mutating_method_and_sends_nothing(): void
+    {
+        Http::fake();
+
+        try {
+            $this->client()->call('sale.order', 'action_confirm', ['ids' => [1]]);
+            self::fail('OdooClient::call() let a mutating method through.');
+        } catch (ForbiddenOdooMethod $e) {
+            self::assertStringContainsString('action_confirm', $e->getMessage());
+        }
+
+        Http::assertNothingSent();
+    }
+
+    #[Test]
+    public function the_client_itself_refuses_a_mutating_method_smuggled_into_the_body_and_sends_nothing(): void
+    {
+        Http::fake();
+
+        try {
+            $this->client()->call('sale.order', 'search_read', [
+                'domain' => [['id', '=', 1]],
+                'context' => ['force_method' => 'action_confirm'],
+            ]);
+            self::fail('OdooClient::call() let a nested mutating call through.');
+        } catch (ForbiddenOdooMethod $e) {
+            self::assertStringContainsString('action_confirm', $e->getMessage());
+        }
+
+        Http::assertNothingSent();
     }
 
     /** The host guard: Odoo requests cannot be redirected somewhere else. */

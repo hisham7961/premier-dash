@@ -318,8 +318,25 @@ final class ExportTest extends TestCase
         // the missing key on the way past. A report of figures holds figures.
         self::assertStringNotContainsString('freshness', $contents);
         self::assertStringNotContainsString('stale', $contents);
-        self::assertStringContainsString('revenue / net_invoiced_sales', $contents);
-        self::assertStringContainsString('working_capital / receivables', $contents);
+
+        // These two assertions used to name `revenue / net_invoiced_sales` and
+        // `working_capital / receivables` — the KPI payload's own key path, which is what the
+        // row label was. That is the defect `FinancialSummaryRowsTest` now covers: an
+        // Arabic-reading owner got an internal English path for every row of a report whose
+        // column headers are all bilingual. Asserting the reader-facing name instead is
+        // strictly stronger — the old strings would pass over a label nobody can read, and
+        // these cannot.
+        self::assertStringContainsString('Revenue — Net invoiced sales', $contents);
+        self::assertStringContainsString('Working capital — Owed by customers', $contents);
+        self::assertStringNotContainsString('revenue / net_invoiced_sales', $contents);
+
+        // And the file says which rows may be added together, which is the other half: each
+        // compared figure is repeated beside its previous period, in the same money column as
+        // the amounts. (The ageing subtotal is the other non-additive row and this reader
+        // holds no receivables permission, so only `current` is produced for them —
+        // `FinancialSummaryRowsTest` covers the subtotal with a reader who does.)
+        self::assertStringContainsString('"What this row is"', $contents);
+        self::assertStringContainsString("Repeats the figure's own row above", $contents);
     }
 
     #[Test]

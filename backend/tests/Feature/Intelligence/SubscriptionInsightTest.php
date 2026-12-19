@@ -202,6 +202,58 @@ final class SubscriptionInsightTest extends TestCase
         self::assertStringContainsString('already passed', $found[0]->body['en']);
     }
 
+    /**
+     * A date Odoo has left behind is reported, and reported apart from the window.
+     *
+     * One contract bills in five days and one was due two years ago. Both are worth seeing; only
+     * one of them bills in the next thirty days. Counted together — which is what the single
+     * unbounded query did — the card read '2 subscriptions bill in the next 30 days … Worth
+     * 1,000.000 a month' over a window holding one contract worth 100.000, and the response's own
+     * `from` field contradicted the rows beside it. The materiality floor is a tenth of `total`,
+     * so it was measured against the inflated book too.
+     */
+    #[Test]
+    public function a_billing_date_long_past_is_reported_apart_from_the_window(): void
+    {
+        $this->subscription('100', nextInvoice: $this->days(5));
+        $this->subscription('900', nextInvoice: $this->days(-730));
+
+        $found = $this->renewals();
+
+        self::assertCount(1, $found, 'one renewal in the window needs no second card repeating it');
+        $card = $found[0];
+
+        self::assertSame(1, $card->figures['renewals_due'], 'one contract bills inside the window');
+        self::assertSame('100.000', $card->figures['recurring_monthly'], 'and the total is that contract alone');
+        self::assertSame(1, $card->figures['customers_renewing']);
+
+        self::assertSame(1, $card->figures['renewals_overdue']);
+        self::assertSame('900.000', $card->figures['overdue_recurring_monthly'], 'the backlog carries its own total');
+        self::assertSame(1, $card->figures['customers_overdue']);
+
+        self::assertStringContainsString('1 subscription bill in the next 30 days', $card->title['en'], 'the title names the window count alone');
+        self::assertStringContainsString('Separately, 1 subscription worth 900.000 KWD', $card->body['en']);
+    }
+
+    /** With nothing billing inside the window, the backlog is the whole of the card. */
+    #[Test]
+    public function a_window_holding_only_a_backlog_names_the_backlog(): void
+    {
+        $this->subscription('100', nextInvoice: $this->days(-400));
+        $this->subscription('200', nextInvoice: $this->days(-9));
+
+        $found = $this->renewals();
+
+        self::assertCount(1, $found);
+        $card = $found[0];
+
+        self::assertSame(0, $card->figures['renewals_due']);
+        self::assertSame('0.000', $card->figures['recurring_monthly']);
+        self::assertSame(2, $card->figures['renewals_overdue']);
+        self::assertSame('300.000', $card->figures['overdue_recurring_monthly']);
+        self::assertSame('2 subscriptions carry a billing date that has already passed', $card->title['en']);
+    }
+
     #[Test]
     public function a_scope_with_nothing_renewing_produces_no_card_at_all(): void
     {
@@ -385,6 +437,73 @@ final class SubscriptionInsightTest extends TestCase
         self::assertSame(4, $card->figures['subscriptions_opening']);
         self::assertSame(Insight::UP, $card->direction);
         self::assertStringContainsString('churn rose', $card->title['en']);
+    }
+
+    /**
+     * A month in which every contract was renewed and nothing was lost raises nothing.
+     *
+     * The pair to `SubscriptionHistoryTest::a_contract_renewed_into_a_successor_is_neither_churn_nor_new`,
+     * at the end of the chain the owner actually reads. Odoo's renewal flow moves each contract
+     * to `5_renewed` and raises a successor; with no link between the two the bridge saw five
+     * departures and five arrivals, published revenue churn 100% against an earlier window of 0%,
+     * and this detector led the home screen with it at URGENT — a hundred-point rise on a month
+     * in which the book did not move. Now the predecessor nets off against its successor and
+     * there is no churn to rise.
+     */
+    #[Test]
+    public function a_month_of_renewals_raises_no_churn_card(): void
+    {
+        $orders = $this->openingBook(5, '100');
+        $this->observe();
+        $this->ageObservations(60);
+
+        // Nothing happened in the earlier window: its churn is nought, which is what makes any
+        // churn in the later one a rise of the full amount.
+        $this->observe();
+        $this->ageObservations(30);
+
+        foreach ($orders as $order) {
+            $this->renewInto($order, '100');
+        }
+
+        $this->observe();
+
+        self::assertSame(
+            [],
+            app(ChurnRising::class)->detect($this->contextOver($this->range(-29, 0)), $this->user),
+            'revenue that moved to a successor is not revenue that left, so there is no rise to report',
+        );
+    }
+
+    /**
+     * A rise in a rate is stated in points, and a rate is stated in per cent.
+     *
+     * The title went through `Figures::percent()`, which appends a sign the phrase then repeats
+     * in words: 'Revenue churn rose 25.0% points'. That reads either as a rise of 25 points —
+     * churn going 25% to 50% — or as a relative rise of 25 per cent — 25% to 31.25% — and the
+     * card can lead the page at URGENT. The two rate PAIRS in the body are genuinely rates and
+     * keep their sign, which is why only the headline changed.
+     */
+    #[Test]
+    public function the_churn_card_states_a_rise_in_points_not_per_cent(): void
+    {
+        $this->history();
+
+        $found = app(ChurnRising::class)->detect($this->contextOver($this->range(-29, 0)), $this->user);
+
+        self::assertIsArray($found);
+        /** @var Insight $card */
+        $card = $found[0];
+
+        self::assertMatchesRegularExpression('/rose \d+\.\d points$/', $card->title['en']);
+        self::assertStringNotContainsString('%', $card->title['en'], 'points are not per cent');
+        self::assertStringNotContainsString('%', $card->title['ar'], 'nor in Arabic');
+        self::assertStringContainsString('نقطة', $card->title['ar']);
+
+        // The body states the two rates themselves, which are per cent and say so.
+        self::assertStringContainsString('%', $card->body['en']);
+        self::assertStringContainsString('20.0% to 25.0%', $card->body['en']);
+        self::assertStringContainsString('%', $card->body['ar']);
     }
 
     #[Test]
@@ -662,6 +781,28 @@ final class SubscriptionInsightTest extends TestCase
         DB::table('sales_orders')->where('id', $orders[1]->id)
             ->update(['subscription_state' => SubscriptionState::CHURNED]);
         $this->observe();
+    }
+
+    /**
+     * What Odoo's renewal flow leaves behind: a successor order for the same customer, naming the
+     * predecessor through `subscription_parent_odoo_id`, and the predecessor moved to
+     * `5_renewed`, which is not a billing stage.
+     */
+    private function renewInto(SalesOrder $predecessor, string $monthly): SalesOrder
+    {
+        $successor = $this->subscription($monthly);
+
+        DB::table('sales_orders')->where('id', $successor->id)->update([
+            // A renewal is the same customer: `subscription()` gives every contract its own.
+            'partner_odoo_id' => $predecessor->partner_odoo_id,
+            'commercial_partner_odoo_id' => $predecessor->commercial_partner_odoo_id,
+            'subscription_parent_odoo_id' => $predecessor->odoo_id,
+        ]);
+
+        DB::table('sales_orders')->where('id', $predecessor->id)
+            ->update(['subscription_state' => SubscriptionState::RENEWED]);
+
+        return $successor->refresh();
     }
 
     /** @return list<SalesOrder> */

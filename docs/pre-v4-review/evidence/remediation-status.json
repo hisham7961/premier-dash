@@ -1,14 +1,34 @@
 {
+ "INV-abc-class-subtotal-reads-clean-over-estimated-rows": {
+  "note": "Inventory and forecasting cluster. Evidence per finding in evidence/reports/stock-done.json; tests in tests/Feature/Analytics/StockValuationTest.php, tests/Feature/Api/DeliveryDateFilterTest.php, LotExpiryDaysTest.php, SalesOrderLineUnitTest.php, PurchaseOrderLineUnitTest.php, tests/Feature/Reporting/ProvenanceScopeTest.php, tests/Architecture/ProvenanceSourceTest.php and MapperFieldContractTest.php.",
+  "state": "fixed"
+ },
+ "INV-delivery-list-filters-on-utc-days": {
+  "note": "Inventory and forecasting cluster. Evidence per finding in evidence/reports/stock-done.json; tests in tests/Feature/Analytics/StockValuationTest.php, tests/Feature/Api/DeliveryDateFilterTest.php, LotExpiryDaysTest.php, SalesOrderLineUnitTest.php, PurchaseOrderLineUnitTest.php, tests/Feature/Reporting/ProvenanceScopeTest.php, tests/Architecture/ProvenanceSourceTest.php and MapperFieldContractTest.php.",
+  "state": "fixed"
+ },
+ "INV-expired-lot-reads-zero-days-remaining": {
+  "note": "Inventory and forecasting cluster. Evidence per finding in evidence/reports/stock-done.json; tests in tests/Feature/Analytics/StockValuationTest.php, tests/Feature/Api/DeliveryDateFilterTest.php, LotExpiryDaysTest.php, SalesOrderLineUnitTest.php, PurchaseOrderLineUnitTest.php, tests/Feature/Reporting/ProvenanceScopeTest.php, tests/Architecture/ProvenanceSourceTest.php and MapperFieldContractTest.php.",
+  "state": "fixed"
+ },
  "INV-expiring-lot-quantity-doubled-by-another-companys-rule": {
   "note": "The expiring-lot query no longer fans out: the window is resolved through a correlated LATERAL returning exactly one rule, stock is pre-aggregated per lot, and there is no GROUP BY left to get wrong. Precedence follows PolicyReader. Reproduced at 20.000000 for 10 units. tests/Feature/Analytics/ExpiringLotScopeTest.php, 7 cases, 6 of them red before.",
   "state": "fixed"
  },
+ "INV-partial-receipt-read-as-a-finished-wait": {
+  "note": "Inventory and forecasting cluster. Evidence per finding in evidence/reports/stock-done.json; tests in tests/Feature/Analytics/StockValuationTest.php, tests/Feature/Api/DeliveryDateFilterTest.php, LotExpiryDaysTest.php, SalesOrderLineUnitTest.php, PurchaseOrderLineUnitTest.php, tests/Feature/Reporting/ProvenanceScopeTest.php, tests/Architecture/ProvenanceSourceTest.php and MapperFieldContractTest.php.",
+  "state": "fixed"
+ },
  "INV-per-company-cost-priced-in-the-products-currency": {
-  "note": "Sync half done: `writeCompanyCosts()` writes the cost currency and the upsert backfills it. Reader half at `InventoryMetrics.php:134` outstanding \u2014 a NULL-currency row must read as uncosted, not be converted.",
-  "state": "fixed-partial"
+  "note": "The per-company cost and the currency it is denominated in now travel together, keyed on the amount, so a per-company row with an amount and no currency falls through to the currency test rather than borrowing the product selling currency; a NULL-currency row is excluded and counted, and where that is all there is the figure is withheld with no_cost_basis rather than converted. Reproduced at 269.000 where 59.000 was right. tests/Feature/Analytics/StockValuationTest.php, 3 new cases. This closes the reader half; the sync half landed earlier.",
+  "state": "fixed"
  },
  "INV-position-folds-incompatible-units-inside-one-term": {
   "note": "fold() accumulates unit groups into a set instead of overwriting, and a row speaks for a unit only where it contributes a quantity, so a disagreement inside one term reaches the guard instead of depending on row order. Pinned by a case that loops five times.",
+  "state": "fixed"
+ },
+ "INV-purchase-order-line-shows-three-quantities-with-no-unit": {
+  "note": "Both order sides now name the unit each quantity is counted in \u2014 the line unit where there is one, else the product unit, which is what an unset line unit means everywhere else here \u2014 in the unit own name and never its category reference, because nothing on the line is converted and forty boxes is not forty pieces. Null with a reason only where neither record names one. tests/Feature/Api/PurchaseOrderLineUnitTest.php and SalesOrderLineUnitTest.php, 4 cases each.",
   "state": "fixed"
  },
  "INV-quantity-on-hand-adds-kilograms-to-bottles": {
@@ -22,6 +42,10 @@
  "INV-requirements-row-contradicts-the-lead-time-code-and-its-own-reference": {
   "note": "Documentation, inventory and miscellaneous-security cluster. See `evidence/reports/docs-done.json` for the per-finding file and test.",
   "state": "fixed"
+ },
+ "INV-suggested-quantity-is-not-a-multiple-of-the-packaging": {
+  "note": "The docblock false reason is corrected \u2014 a ceiling cannot reduce a quantity, so the hazard it cited is impossible, and what the order of operations really decides is that the minimum wins \u2014 and the remainder is now a recorded property rather than a surprise: ReorderPolicyTest loops five multiple and minimum pairs and asserts the answer and whether it is a whole number of packs. The behaviour is unchanged on purpose: reversing it moves a shipped assertion, which is the owner call.",
+  "state": "fixed-partial"
  },
  "INV-turnover-mixes-two-valuation-bases": {
   "note": "Cross-connection identity cluster. See `evidence/reports/identity-done.json`.",
@@ -39,6 +63,10 @@
   "note": "Sync cluster. See `evidence/reports/sync-done.json` for the per-finding file and test.",
   "state": "fixed"
  },
+ "QA-quiet-hours-tested-only-in-the-middle-of-the-window": {
+  "note": "Access, caching and test-vacuity cluster. Evidence per finding in evidence/reports/guards-done.json. The metric dictionary now keys its request and its cache by company scope and follows a switch, so a hint stops describing the previous company business profile; the reader-crossing half was already closed and was verified by test rather than by reading. Password verification inside a session goes through one CredentialCheck that counts the attempt, locks the account before any hash is checked and writes an audit entry, now behind a throttle:password-verify limiter keyed on the session own account. Plus the router permission gate, the pinned benchmark scope, two test-vacuity gaps closed by mutation, and six smaller P3s.",
+  "state": "fixed"
+ },
  "QA-runaibenchmark-has-no-failed-handler-and-no-test": {
   "note": "AI cluster. See `evidence/reports/ai-done.json` for the per-finding file and test.",
   "state": "fixed"
@@ -50,6 +78,10 @@
  "QA-ten-of-the-twenty-four-data-quality-conditions-are-never-run": {
   "note": "Client or one half done; the named remaining half is in `evidence/reports/docs-done.json` handoffs.",
   "state": "fixed-partial"
+ },
+ "QA-two-of-the-four-odoo-read-only-layers-are-held-by-no-test": {
+  "note": "Access, caching and test-vacuity cluster. Evidence per finding in evidence/reports/guards-done.json. The metric dictionary now keys its request and its cache by company scope and follows a switch, so a hint stops describing the previous company business profile; the reader-crossing half was already closed and was verified by test rather than by reading. Password verification inside a session goes through one CredentialCheck that counts the attempt, locks the account before any hash is checked and writes an audit entry, now behind a throttle:password-verify limiter keyed on the session own account. Plus the router permission gate, the pinned benchmark scope, two test-vacuity gaps closed by mutation, and six smaller P3s.",
+  "state": "fixed"
  },
  "a-cycle-in-which-no-step-ran-reports-succeeded": {
   "note": "Sync cluster. See `evidence/reports/sync-done.json` for the per-finding file and test.",
@@ -67,6 +99,10 @@
   "note": "Web cluster. See `evidence/reports/web-done.json` for the per-finding file and test.",
   "state": "fixed"
  },
+ "a-rate-up-to-31-days-stale-is-presented-as-the-rate-for-that-date": {
+  "note": "Every money figure the aggregator folds now carries oldest_rate_age_days \u2014 absent rather than nought when nothing was converted \u2014 so a figure converted at a four-week-old rate and one converted at the day own rate are no longer the same answer, and the eleven published currency sentences name the 31-day window and say the figure is withheld when no rate falls inside it. Deliberately not carried on the keyed folds: one folds in SQL, the two payloads are compared whole by KeyedFoldEquivalenceTest, and the database cannot answer this because currency_rate_days stores the rate in force on a day and not the day it was published. Putting it on the clients is outstanding.",
+  "state": "fixed-partial"
+ },
  "a-read-request-rewrites-the-readers-default-company-scope": {
   "note": "Needs the owner. Whether a company choice follows a reader across surfaces is a product decision, not a middleware bug, and the refutation log marks it as needing authorization. `ScopeStickinessTest` pins the current behaviour so the decision shows up as a diff \u2014 and pins the measurement that refutes the verdict cost limb.",
   "state": "blocked"
@@ -77,6 +113,10 @@
  },
  "admin-ai-page-scrolls-sideways-at-phone-width": {
   "note": "Web cluster. See `evidence/reports/web-done.json` for the per-finding file and test.",
+  "state": "fixed"
+ },
+ "ageing-export-sorts-on-a-different-date-from-the-one-it-displays": {
+  "note": "Tax and accounting cluster. Evidence per finding in evidence/reports/tax-done.json; tests in tests/Feature/Analytics/InvoicedTaxBasisTest.php, InvoicedPopulationTest.php, ReceivablesAgeingTest.php, tests/Feature/Reconciliation/SignedMeasureTest.php, tests/Architecture/ReconciledColumnTest.php, TaxDocumentTypeCoverageTest.php, tests/Feature/Reporting/TaxReportsTest.php and TaxReportMethodologyTest.php, tests/Feature/Tax/TaxSettingsTest.php.",
   "state": "fixed"
  },
  "agent-budget-kind-is-declared-and-never-read": {
@@ -95,12 +135,20 @@
   "note": "Web cluster. See `evidence/reports/web-done.json` for the per-finding file and test.",
   "state": "fixed"
  },
+ "anomaly-score-is-uninformative-in-the-fallback-branch": {
+  "note": "The score is no longer published where the spread is the mean absolute deviation, because there it cannot tell a one per cent flicker from a tripling: both scored 9.57. Every finding now carries spread_basis naming the spread it was divided by and gap_share_percent in the score place, and the card names the spread actually used. tests/Unit/Intelligence/AnomalyDetectorTest.php and AnomalySpreadBasisTest.php; docs/v2/FORECASTING.md corrected.",
+  "state": "fixed"
+ },
  "any-404-is-reported-as-model-not-installed-and-the-cycle-still-succeeds": {
   "note": "Sync cluster. See `evidence/reports/sync-done.json` for the per-finding file and test.",
   "state": "fixed"
  },
  "api-error-shape-is-not-single": {
   "note": "One of six controllers corrected. The other five and the architecture test are outstanding.",
+  "state": "fixed-partial"
+ },
+ "arpa-numerator-and-denominator-span-different-populations": {
+  "note": "The convention as shipped is now pinned by measurement rather than by a reading of the SQL: RecurringRevenueQueryTest asserts that a customer whose only contract is paused is in the denominator, at recurring revenue 100.000, subscribed customers 2 and ARPA 50.000. Publishing a billing_customers companion beside it needs a new metric in the registry, and changing the ratio is what the verdict marks as the owner call; neither was done, so the mismatch is disclosed and not corrected.",
   "state": "fixed-partial"
  },
  "ask-panel-subject-leaks-across-sign-out": {
@@ -115,12 +163,20 @@
   "note": "AI cluster. See `evidence/reports/ai-done.json` for the per-finding file and test.",
   "state": "fixed"
  },
+ "benchmark-company-scope-is-not-pinned-so-the-published-figures-are-not-reproducible": {
+  "note": "Access, caching and test-vacuity cluster. Evidence per finding in evidence/reports/guards-done.json. The metric dictionary now keys its request and its cache by company scope and follows a switch, so a hint stops describing the previous company business profile; the reader-crossing half was already closed and was verified by test rather than by reading. Password verification inside a session goes through one CredentialCheck that counts the attempt, locks the account before any hash is checked and writes an audit entry, now behind a throttle:password-verify limiter keyed on the session own account. Plus the router permission gate, the pinned benchmark scope, two test-vacuity gaps closed by mutation, and six smaller P3s.",
+  "state": "fixed"
+ },
  "benchmark-publishes-cost-known-as-nought-for-a-paid-run": {
   "note": "AI cluster. See `evidence/reports/ai-done.json` for the per-finding file and test.",
   "state": "fixed"
  },
  "both-chart-components-claim-the-band-widens-with-distance": {
   "note": "Flutter cluster. See `evidence/reports/mobile-done.json`.",
+  "state": "fixed"
+ },
+ "brand-mapping-first-or-create-has-no-unique-index-behind-it": {
+  "note": "Evidence in evidence/reports/rates-done.json. The brand rule now has a unique index behind the first-or-create and the controller answers 422; the HTTP layer keeps the residual as a decimal and tests/Architecture/FinancialEngineTest now scans app/Http through its own list; and the SQL conversion keeps both roundings in integer space with no division by a power of ten, swept over 20,000 draws across the whole decimal(20,6) range against brick/math with zero disagreements where the old form disagreed on half of them at 1e11.",
   "state": "fixed"
  },
  "bridge-converts-a-contract-at-another-odoo-accounts-exchange-rate": {
@@ -143,6 +199,10 @@
   "note": "`cashPosition()` converts once at the as-of rate and the KPI dictionary now matches the specification; `BalanceTranslationBasisTest`",
   "state": "fixed"
  },
+ "catalogue-names-columns-the-run-endpoint-withholds": {
+  "note": "Deployment and documentation cluster. Evidence per finding in evidence/reports/deploy-done.json; tests in tests/Feature/HealthEndpointTest.php, tests/Architecture/DeploymentDocumentTest.php, OpenApiResponseContractTest.php, IntegrationDocTest.php, SearchIndexCoverageTest.php, tests/Feature/Reporting/CatalogueWithholdsColumnsTest.php and FinancialSummaryRowsTest.php. The scheduler healthcheck is complete: premier:heartbeat is scheduled every minute and the container check now reads it, so a scheduler whose loop has stopped while its dependencies are up no longer reports healthy. Changes under infrastructure/** could NOT be verified locally \u2014 this container has no Docker daemon \u2014 and rest on CI.",
+  "state": "fixed"
+ },
  "category-dimension-joins-product-categories-on-odoo-id-alone": {
   "note": "Category dimension joins and keys corrected; `ProductCategory` gains `ConnectionScope`; `CrossConnectionGroupIdentityTest`, `CategoryCatalogueIsolationTest`, `BudgetProgressTest`",
   "state": "fixed"
@@ -155,6 +215,10 @@
   "note": "Web cluster. See `evidence/reports/web-done.json` for the per-finding file and test.",
   "state": "fixed"
  },
+ "cfo-financial-summary-export-mixes-bases-and-leaks-payload-paths": {
+  "note": "Deployment and documentation cluster. Evidence per finding in evidence/reports/deploy-done.json; tests in tests/Feature/HealthEndpointTest.php, tests/Architecture/DeploymentDocumentTest.php, OpenApiResponseContractTest.php, IntegrationDocTest.php, SearchIndexCoverageTest.php, tests/Feature/Reporting/CatalogueWithholdsColumnsTest.php and FinancialSummaryRowsTest.php. The scheduler healthcheck is complete: premier:heartbeat is scheduled every minute and the container check now reads it, so a scheduler whose loop has stopped while its dependencies are up no longer reports healthy. Changes under infrastructure/** could NOT be verified locally \u2014 this container has no Docker daemon \u2014 and rest on CI.",
+  "state": "fixed"
+ },
  "cfo-handset-cash-flow-chart-cannot-draw-a-shortfall": {
   "note": "Flutter cluster. See `evidence/reports/mobile-done.json`.",
   "state": "fixed"
@@ -162,6 +226,10 @@
  "cfo-handset-has-no-per-card-method-disclosure": {
   "note": "Adjudicated an enhancement and a scope decision for the owner; no figure is wrong and each has a route to its derivation.",
   "state": "blocked"
+ },
+ "cfo-intercompany-transfer-counted-as-a-collection-and-grossed-up-in-working-capital": {
+  "note": "The shape of this finding changed under the collections fix and both halves are now reachable, decided by how one account is typed. Receivable on one side and payable on the other gives the working-capital gross-up: receivables 1,000 and payables 1,000 where the truth is nought, re-measured and standing. Receivable on both sides \u2014 the sister company carried as a debtor, an ordinary way to carry one \u2014 gives combined collections 1,000.000 against a truth of nought. Both are pinned in FinancialAccuracyTest and the limit is in scopeFromCustomer() docblock in the open, and every combined payload now carries intercompany_not_eliminated so the reader is told rather than left to a document. Eliminating intercompany is the product decision: a blanket suppression would empty the single-company reading too, which a test forbids.",
+  "state": "fixed-partial"
  },
  "cfo-net-invoiced-sales-turns-tax-inclusive-under-a-formula-that-says-excluding-tax": {
   "note": "Client half done; the named server or documentation half is outstanding. See `evidence/reports/web-done.json`.",
@@ -191,8 +259,16 @@
   "note": "Sync cluster. See `evidence/reports/sync-done.json` for the per-finding file and test.",
   "state": "fixed"
  },
+ "churn-card-renders-percentage-points-with-a-percent-sign": {
+  "note": "Sync and subscription cluster. Evidence per finding in evidence/reports/flows-done.json; tests in tests/Feature/Sync/SyncTriggerHonestyTest.php and SyncErrorsEndpointTest.php, tests/Feature/Intelligence/SubscriptionInsightTest.php, SubscriptionHistoryTest.php and SubscriptionDocPermissionTest.php, tests/Feature/Odoo/MultiConnectionScheduleTest.php and SubscriptionMirrorTest.php, and mobile/test for the cohort grid.",
+  "state": "fixed"
+ },
  "churn-rising-compares-a-truncated-earlier-window-and-names-the-wrong-one": {
   "note": "See docs/pre-v4-review/evidence/reports/p1-subs-done.json for the per-finding evidence; tests in tests/Feature/Intelligence/SubscriptionInsightTest.php, SubscriptionGrowthSeriesTest.php and tests/Unit/Intelligence/SeasonalBaselineTest.php.",
+  "state": "fixed"
+ },
+ "ci-credential-check-iterates-a-hardcoded-list-of-six-services": {
+  "note": "Deployment and documentation cluster. Evidence per finding in evidence/reports/deploy-done.json; tests in tests/Feature/HealthEndpointTest.php, tests/Architecture/DeploymentDocumentTest.php, OpenApiResponseContractTest.php, IntegrationDocTest.php, SearchIndexCoverageTest.php, tests/Feature/Reporting/CatalogueWithholdsColumnsTest.php and FinancialSummaryRowsTest.php. The scheduler healthcheck is complete: premier:heartbeat is scheduled every minute and the container check now reads it, so a scheduler whose loop has stopped while its dependencies are up no longer reports healthy. Changes under infrastructure/** could NOT be verified locally \u2014 this container has no Docker daemon \u2014 and rest on CI.",
   "state": "fixed"
  },
  "ci-never-validates-the-nginx-configuration-or-the-backup-scripts": {
@@ -233,6 +309,10 @@
  },
  "counterparty-identity-is-not-namespaced-by-odoo-connection": {
   "note": "Cross-connection identity cluster. See `evidence/reports/identity-done.json`.",
+  "state": "fixed"
+ },
+ "credit-notes-ignore-the-tax-basis-the-figure-beside-them-obeys": {
+  "note": "Tax and accounting cluster. Evidence per finding in evidence/reports/tax-done.json; tests in tests/Feature/Analytics/InvoicedTaxBasisTest.php, InvoicedPopulationTest.php, ReceivablesAgeingTest.php, tests/Feature/Reconciliation/SignedMeasureTest.php, tests/Architecture/ReconciledColumnTest.php, TaxDocumentTypeCoverageTest.php, tests/Feature/Reporting/TaxReportsTest.php and TaxReportMethodologyTest.php, tests/Feature/Tax/TaxSettingsTest.php.",
   "state": "fixed"
  },
  "cross-connection-partner-identity-collapses-two-customers-into-one": {
@@ -293,6 +373,10 @@
  },
  "effective-permission-matrix-reports-a-grant-the-application-refuses": {
   "note": "Authorization cluster. See `evidence/reports/authz-done.json` for the per-finding file and test.",
+  "state": "fixed"
+ },
+ "export-and-cash-flow-provenance-reads-every-account-and-reports-the-newest-step": {
+  "note": "Inventory and forecasting cluster. Evidence per finding in evidence/reports/stock-done.json; tests in tests/Feature/Analytics/StockValuationTest.php, tests/Feature/Api/DeliveryDateFilterTest.php, LotExpiryDaysTest.php, SalesOrderLineUnitTest.php, PurchaseOrderLineUnitTest.php, tests/Feature/Reporting/ProvenanceScopeTest.php, tests/Architecture/ProvenanceSourceTest.php and MapperFieldContractTest.php.",
   "state": "fixed"
  },
  "export-and-scheduled-delivery-drop-every-run-option": {
@@ -399,6 +483,10 @@
   "note": "Web cluster. See `evidence/reports/web-done.json` for the per-finding file and test.",
   "state": "fixed"
  },
+ "four-image-columns-added-in-the-first-batch-and-never-written": {
+  "note": "Access, caching and test-vacuity cluster. Evidence per finding in evidence/reports/guards-done.json. The metric dictionary now keys its request and its cache by company scope and follows a switch, so a hint stops describing the previous company business profile; the reader-crossing half was already closed and was verified by test rather than by reading. Password verification inside a session goes through one CredentialCheck that counts the attempt, locks the account before any hash is checked and writes an audit entry, now behind a throttle:password-verify limiter keyed on the session own account. Plus the router permission gate, the pinned benchmark scope, two test-vacuity gaps closed by mutation, and six smaller P3s.",
+  "state": "fixed"
+ },
  "fourth-read-only-layer-is-a-diagnostic-not-an-enforcement-layer-and-is-untested": {
   "note": "Sync cluster. See `evidence/reports/sync-done.json` for the per-finding file and test.",
   "state": "fixed"
@@ -423,12 +511,24 @@
   "note": "Documentation, inventory and miscellaneous-security cluster. See `evidence/reports/docs-done.json` for the per-finding file and test.",
   "state": "fixed"
  },
+ "integration-doc-still-describes-offset-paging-after-keyset-landed": {
+  "note": "Deployment and documentation cluster. Evidence per finding in evidence/reports/deploy-done.json; tests in tests/Feature/HealthEndpointTest.php, tests/Architecture/DeploymentDocumentTest.php, OpenApiResponseContractTest.php, IntegrationDocTest.php, SearchIndexCoverageTest.php, tests/Feature/Reporting/CatalogueWithholdsColumnsTest.php and FinancialSummaryRowsTest.php. The scheduler healthcheck is complete: premier:heartbeat is scheduled every minute and the container check now reads it, so a scheduler whose loop has stopped while its dependencies are up no longer reports healthy. Changes under infrastructure/** could NOT be verified locally \u2014 this container has no Docker daemon \u2014 and rest on CI.",
+  "state": "fixed"
+ },
+ "intermittent-accuracy-and-band-measure-different-quantities": {
+  "note": "Inventory and forecasting cluster. Evidence per finding in evidence/reports/stock-done.json; tests in tests/Feature/Analytics/StockValuationTest.php, tests/Feature/Api/DeliveryDateFilterTest.php, LotExpiryDaysTest.php, SalesOrderLineUnitTest.php, PurchaseOrderLineUnitTest.php, tests/Feature/Reporting/ProvenanceScopeTest.php, tests/Architecture/ProvenanceSourceTest.php and MapperFieldContractTest.php.",
+  "state": "fixed"
+ },
  "internal-transfer-exclusion-assumes-both-legs-are-cash-accounts": {
   "note": "Collections now counts only liquidity debits whose move carries a receivable counterpart, the ledger equivalent of a customer payment; a loan drawn down and capital injected are no longer collections. Reproduced at 71,000.000 against a hand-derived 1,000.000. tests/Feature/Analytics/CollectionsBasisTest.php, 5 cases, plus the third surface in CollectionsDefinitionTest. The published formula and caution moved with the figure and the captured dictionary was regenerated.",
   "state": "fixed"
  },
  "invented-reference-note-says-it-was-dropped-when-it-was-not": {
   "note": "AI cluster. See `evidence/reports/ai-done.json` for the per-finding file and test.",
+  "state": "fixed"
+ },
+ "isolation-gate-cache-key-tests-exercise-a-method-with-no-caller": {
+  "note": "Access, caching and test-vacuity cluster. Evidence per finding in evidence/reports/guards-done.json. The metric dictionary now keys its request and its cache by company scope and follows a switch, so a hint stops describing the previous company business profile; the reader-crossing half was already closed and was verified by test rather than by reading. Password verification inside a session goes through one CredentialCheck that counts the attempt, locks the account before any hash is checked and writes an audit entry, now behind a throttle:password-verify limiter keyed on the session own account. Plus the router permission gate, the pinned benchmark scope, two test-vacuity gaps closed by mutation, and six smaller P3s.",
   "state": "fixed"
  },
  "keyset-resume-cursor-truncated-to-the-second-loses-records-permanently": {
@@ -441,6 +541,10 @@
  },
  "lar-dashboard-company-eager-load-names-a-missing-column": {
   "note": "Authorization cluster. See `evidence/reports/authz-done.json` for the per-finding file and test.",
+  "state": "fixed"
+ },
+ "lar-list-search-columns-without-trigram-indexes": {
+  "note": "Deployment and documentation cluster. Evidence per finding in evidence/reports/deploy-done.json; tests in tests/Feature/HealthEndpointTest.php, tests/Architecture/DeploymentDocumentTest.php, OpenApiResponseContractTest.php, IntegrationDocTest.php, SearchIndexCoverageTest.php, tests/Feature/Reporting/CatalogueWithholdsColumnsTest.php and FinancialSummaryRowsTest.php. The scheduler healthcheck is complete: premier:heartbeat is scheduled every minute and the container check now reads it, so a scheduler whose loop has stopped while its dependencies are up no longer reports healthy. Changes under infrastructure/** could NOT be verified locally \u2014 this container has no Docker daemon \u2014 and rest on CI.",
   "state": "fixed"
  },
  "lar-push-notification-skips-the-company-re-authorisation": {
@@ -459,9 +563,21 @@
   "note": "Sync cluster. See `evidence/reports/sync-done.json` for the per-finding file and test.",
   "state": "fixed"
  },
+ "lar-sync-errors-negative-per-page-lifts-the-row-limit": {
+  "note": "Sync and subscription cluster. Evidence per finding in evidence/reports/flows-done.json; tests in tests/Feature/Sync/SyncTriggerHonestyTest.php and SyncErrorsEndpointTest.php, tests/Feature/Intelligence/SubscriptionInsightTest.php, SubscriptionHistoryTest.php and SubscriptionDocPermissionTest.php, tests/Feature/Odoo/MultiConnectionScheduleTest.php and SubscriptionMirrorTest.php, and mobile/test for the cohort grid.",
+  "state": "fixed"
+ },
+ "lar-sync-trigger-reports-queued-while-the-dispatch-is-dropped": {
+  "note": "Sync and subscription cluster. Evidence per finding in evidence/reports/flows-done.json; tests in tests/Feature/Sync/SyncTriggerHonestyTest.php and SyncErrorsEndpointTest.php, tests/Feature/Intelligence/SubscriptionInsightTest.php, SubscriptionHistoryTest.php and SubscriptionDocPermissionTest.php, tests/Feature/Odoo/MultiConnectionScheduleTest.php and SubscriptionMirrorTest.php, and mobile/test for the cohort grid.",
+  "state": "fixed"
+ },
  "lar-unique-sync-jobs-hold-a-redis-lock-with-no-expiry": {
   "note": "Sync cluster. See `evidence/reports/sync-done.json` for the per-finding file and test.",
   "state": "fixed"
+ },
+ "ledger-drilldown-cannot-reconcile-to-the-figures-it-backs": {
+  "note": "The ledger drilldown now names the measure its rows carry, the currency they are in and a note, and the class docblock no longer claims to be the working-capital drilldown \u2014 it is the section-18 expense breakdown and says so. Adding amount_residual_as_of and date_maturity so it can reconcile to the receivables figures is the product decision the verdict says it is, and is not done. The navigation half is a separate finding of its own.",
+  "state": "fixed-partial"
  },
  "ledger-move-state-keeps-a-cancelled-invoice-in-receivables": {
   "note": "Sync cluster. See `evidence/reports/sync-done.json` for the per-finding file and test.",
@@ -477,6 +593,10 @@
  },
  "mapper-preloads-key-the-mirror-by-odoo-id-alone-merging-two-installations": {
   "note": "Sync cluster. See `evidence/reports/sync-done.json` for the per-finding file and test.",
+  "state": "fixed"
+ },
+ "metric-dictionary-cache-outlives-reader-and-company-scope": {
+  "note": "Access, caching and test-vacuity cluster. Evidence per finding in evidence/reports/guards-done.json. The metric dictionary now keys its request and its cache by company scope and follows a switch, so a hint stops describing the previous company business profile; the reader-crossing half was already closed and was verified by test rather than by reading. Password verification inside a session goes through one CredentialCheck that counts the attempt, locks the account before any hash is checked and writes an audit entry, now behind a throttle:password-verify limiter keyed on the session own account. Plus the router permission gate, the pinned benchmark scope, two test-vacuity gaps closed by mutation, and six smaller P3s.",
   "state": "fixed"
  },
  "metric-tile-icons-render-empty-svg": {
@@ -497,6 +617,10 @@
  },
  "mob-chart-tooltip-unreadable-in-the-light-theme": {
   "note": "Flutter cluster. See `evidence/reports/mobile-done.json`.",
+  "state": "fixed"
+ },
+ "mob-cohort-grid-has-no-frozen-cohort-column": {
+  "note": "Sync and subscription cluster. Evidence per finding in evidence/reports/flows-done.json; tests in tests/Feature/Sync/SyncTriggerHonestyTest.php and SyncErrorsEndpointTest.php, tests/Feature/Intelligence/SubscriptionInsightTest.php, SubscriptionHistoryTest.php and SubscriptionDocPermissionTest.php, tests/Feature/Odoo/MultiConnectionScheduleTest.php and SubscriptionMirrorTest.php, and mobile/test for the cohort grid.",
   "state": "fixed"
  },
  "mob-dashboard-chart-period-is-a-raw-iso-range-that-reverses-in-arabic": {
@@ -551,6 +675,10 @@
   "note": "`MoneyAggregator::sum()` and `sumByKey()` now unwrap with `toBase()`; `RemovedRowsInMoneyFiguresTest`, `EloquentScopeUnwrapTest`",
   "state": "fixed"
  },
+ "money-through-a-float-in-the-http-layer-outside-the-architecture-guard": {
+  "note": "Evidence in evidence/reports/rates-done.json. The brand rule now has a unique index behind the first-or-create and the controller answers 422; the HTTP layer keeps the residual as a decimal and tests/Architecture/FinancialEngineTest now scans app/Http through its own list; and the SQL conversion keeps both roundings in integer space with no division by a power of ten, swept over 20,000 draws across the whole decimal(20,6) range against brick/math with zero disagreements where the old form disagreed on half of them at 1e11.",
+  "state": "fixed"
+ },
  "negative-projection-becomes-a-negative-demand-rate": {
   "note": "Projections for a quantity floored at nought and the crossing bucket reported; `isQuiet()` now means a measured nought and a negative rate is refused by name; `ReorderCalculatorTest`",
   "state": "fixed"
@@ -563,6 +691,14 @@
   "note": "Documentation, inventory and miscellaneous-security cluster. See `evidence/reports/docs-done.json` for the per-finding file and test.",
   "state": "fixed"
  },
+ "no-healthcheck-on-php-worker-or-scheduler-and-up-cannot-fail": {
+  "note": "Deployment and documentation cluster. Evidence per finding in evidence/reports/deploy-done.json; tests in tests/Feature/HealthEndpointTest.php, tests/Architecture/DeploymentDocumentTest.php, OpenApiResponseContractTest.php, IntegrationDocTest.php, SearchIndexCoverageTest.php, tests/Feature/Reporting/CatalogueWithholdsColumnsTest.php and FinancialSummaryRowsTest.php. The scheduler healthcheck is complete: premier:heartbeat is scheduled every minute and the container check now reads it, so a scheduler whose loop has stopped while its dependencies are up no longer reports healthy. Changes under infrastructure/** could NOT be verified locally \u2014 this container has no Docker daemon \u2014 and rest on CI.",
+  "state": "fixed"
+ },
+ "no-log-rotation-on-the-six-application-containers": {
+  "note": "Deployment and documentation cluster. Evidence per finding in evidence/reports/deploy-done.json; tests in tests/Feature/HealthEndpointTest.php, tests/Architecture/DeploymentDocumentTest.php, OpenApiResponseContractTest.php, IntegrationDocTest.php, SearchIndexCoverageTest.php, tests/Feature/Reporting/CatalogueWithholdsColumnsTest.php and FinancialSummaryRowsTest.php. The scheduler healthcheck is complete: premier:heartbeat is scheduled every minute and the container check now reads it, so a scheduler whose loop has stopped while its dependencies are up no longer reports healthy. Changes under infrastructure/** could NOT be verified locally \u2014 this container has no Docker daemon \u2014 and rest on CI.",
+  "state": "fixed"
+ },
  "notification-detectors-combine-companies-without-the-permission": {
   "note": "Cross-connection identity cluster. See `evidence/reports/identity-done.json`.",
   "state": "fixed"
@@ -571,8 +707,16 @@
   "note": "Web cluster. See `evidence/reports/web-done.json` for the per-finding file and test.",
   "state": "fixed"
  },
+ "one-global-currencies-row-lets-a-second-odoo-account-rewrite-precision-platform-wide": {
+  "note": "A currency precision now belongs to the Odoo account that published it: the table is keyed (odoo_connection_id, code) with NULLS NOT DISTINCT, the mapper writes the account, and CurrencyPrecision::for() resolves the named account first, then the unattributed row, and with no scope the WIDEST precision any account publishes rather than the narrowest. Reproduced first: two accounts syncing res.currency left one KWD row at two places. tests/Feature/Sync/CurrencyPerConnectionTest.php, 7 cases. The retention list, the reconciliation tolerance and the target picker were corrected with it.",
+  "state": "fixed"
+ },
  "only-the-first-identifying-dimension-is-tokenised": {
   "note": "AI cluster. See `evidence/reports/ai-done.json` for the per-finding file and test.",
+  "state": "fixed"
+ },
+ "openapi-misstates-success-status-and-body-for-every-operation": {
+  "note": "Deployment and documentation cluster. Evidence per finding in evidence/reports/deploy-done.json; tests in tests/Feature/HealthEndpointTest.php, tests/Architecture/DeploymentDocumentTest.php, OpenApiResponseContractTest.php, IntegrationDocTest.php, SearchIndexCoverageTest.php, tests/Feature/Reporting/CatalogueWithholdsColumnsTest.php and FinancialSummaryRowsTest.php. The scheduler healthcheck is complete: premier:heartbeat is scheduled every minute and the container check now reads it, so a scheduler whose loop has stopped while its dependencies are up no longer reports healthy. Changes under infrastructure/** could NOT be verified locally \u2014 this container has no Docker daemon \u2014 and rest on CI.",
   "state": "fixed"
  },
  "paid-turns-discarded-when-a-later-turn-fails": {
@@ -581,6 +725,14 @@
  },
  "parity-matrix-and-requirements-describe-gates-that-do-not-exist": {
   "note": "The handset half is fixed under `sidenav-offers-admin-pages-that-always-403`; the document edits remain.",
+  "state": "fixed-partial"
+ },
+ "payment-settled-states-names-a-state-odoo-does-not-have": {
+  "note": "Deployment and documentation cluster. Evidence per finding in evidence/reports/deploy-done.json; tests in tests/Feature/HealthEndpointTest.php, tests/Architecture/DeploymentDocumentTest.php, OpenApiResponseContractTest.php, IntegrationDocTest.php, SearchIndexCoverageTest.php, tests/Feature/Reporting/CatalogueWithholdsColumnsTest.php and FinancialSummaryRowsTest.php. The scheduler healthcheck is complete: premier:heartbeat is scheduled every minute and the container check now reads it, so a scheduler whose loop has stopped while its dependencies are up no longer reports healthy. Changes under infrastructure/** could NOT be verified locally \u2014 this container has no Docker daemon \u2014 and rest on CI.",
+  "state": "fixed"
+ },
+ "pdf-export-ships-permanently-unavailable-because-nothing-installs-chromium": {
+  "note": "Chromium and the Arabic fonts are now installed in the runtime image, the PDF export is wired for it, and the profile is per process with its singleton lock cleared before each attempt and the write verified by size \u2014 a 40-render probe went from 16 failures to none at about 1.25 seconds a render. NONE of the image changes could be verified here: this container has no Docker daemon, so the package resolution, the font cache and the version assertion rest on CI alone. Under a single-case --filter run the older forwarding fault still appears about one report in twenty; it reproduces identically on the byte-identical HEAD file, so it is pre-existing and D3 stays open for it.",
   "state": "fixed-partial"
  },
  "per-record-mapper-failure-is-never-written-to-sync-errors": {
@@ -593,6 +745,10 @@
  },
  "production-horizon-reverts-the-per-account-sync-lanes-and-its-guard-test-reads-the-wrong-key": {
   "note": "Sync cluster. See `evidence/reports/sync-done.json` for the per-finding file and test.",
+  "state": "fixed"
+ },
+ "profit-basis-test-claims-a-self-extending-loop-that-silently-skips": {
+  "note": "Access, caching and test-vacuity cluster. Evidence per finding in evidence/reports/guards-done.json. The metric dictionary now keys its request and its cache by company scope and follows a switch, so a hint stops describing the previous company business profile; the reader-crossing half was already closed and was verified by test rather than by reading. Password verification inside a session goes through one CredentialCheck that counts the attempt, locks the account before any hash is checked and writes an audit entry, now behind a throttle:password-verify limiter keyed on the session own account. Plus the router permission gate, the pinned benchmark scope, two test-vacuity gaps closed by mutation, and six smaller P3s.",
   "state": "fixed"
  },
  "purchase-cost-claims-the-tax-switch-and-silently-stays-net": {
@@ -611,13 +767,29 @@
   "note": "Client half done; the named server or documentation half is outstanding. See `evidence/reports/web-done.json`.",
   "state": "fixed-partial"
  },
+ "record-rows-carry-no-currency-precision-so-both-clients-hard-code-three-decimals": {
+  "note": "All six record presenters now serve currency_decimals beside every row that names a document own currency, scoped to the account that published the currency, and tests/Architecture/RecordPrecisionTest counts them per variable so the next presenter cannot forget \u2014 proved by removing one and watching it fire. The client half is outstanding: 45 call sites in the web client and 27 in the handset still pass a hard-coded 3, which prints every dirham, euro and dollar with a fils it has not got. The server change is additive, so that can land on its own.",
+  "state": "fixed-partial"
+ },
  "records-skipped-conflates-a-deliberate-filter-with-a-mapping-failure": {
   "note": "The lost signal is restored: a mapper failure reaches `sync_errors`, makes the step partial and holds the checkpoint. Splitting the two public counters needs a migration and is outstanding.",
   "state": "fixed-partial"
  },
+ "registered-until-is-collected-and-never-checked": {
+  "note": "Access, caching and test-vacuity cluster. Evidence per finding in evidence/reports/guards-done.json. The metric dictionary now keys its request and its cache by company scope and follows a switch, so a hint stops describing the previous company business profile; the reader-crossing half was already closed and was verified by test rather than by reading. Password verification inside a session goes through one CredentialCheck that counts the attempt, locks the account before any hash is checked and writes an audit entry, now behind a throttle:password-verify limiter keyed on the session own account. Plus the router permission gate, the pinned benchmark scope, two test-vacuity gaps closed by mutation, and six smaller P3s.",
+  "state": "fixed"
+ },
+ "registration-date-finding-ignores-the-selected-period": {
+  "note": "Deployment and documentation cluster. Evidence per finding in evidence/reports/deploy-done.json; tests in tests/Feature/HealthEndpointTest.php, tests/Architecture/DeploymentDocumentTest.php, OpenApiResponseContractTest.php, IntegrationDocTest.php, SearchIndexCoverageTest.php, tests/Feature/Reporting/CatalogueWithholdsColumnsTest.php and FinancialSummaryRowsTest.php. The scheduler healthcheck is complete: premier:heartbeat is scheduled every minute and the container check now reads it, so a scheduler whose loop has stopped while its dependencies are up no longer reports healthy. Changes under infrastructure/** could NOT be verified locally \u2014 this container has no Docker daemon \u2014 and rest on CI.",
+  "state": "fixed"
+ },
+ "removed-at-indexes-are-full-btrees-over-an-all-null-column": {
+  "note": "Access, caching and test-vacuity cluster. Evidence per finding in evidence/reports/guards-done.json. The metric dictionary now keys its request and its cache by company scope and follows a switch, so a hint stops describing the previous company business profile; the reader-crossing half was already closed and was verified by test rather than by reading. Password verification inside a session goes through one CredentialCheck that counts the attempt, locks the account before any hash is checked and writes an audit entry, now behind a throttle:password-verify limiter keyed on the session own account. Plus the router permission gate, the pinned benchmark scope, two test-vacuity gaps closed by mutation, and six smaller P3s.",
+  "state": "fixed"
+ },
  "renewal-into-a-successor-is-reported-as-total-churn": {
-  "note": "Limitations published and the renewal counted as a renewal as well as churn. Netting the revenue off needs the successor id mirrored, and suppressing the four rates is the owner s call.",
-  "state": "fixed-partial"
+  "note": "Odoo does carry the link and the field name was verified rather than assumed: sale_subscription names subscription_id as the parent contract, read out of the module own translation catalogues because the module is enterprise and not in the public source. It is mirrored as an OPTIONAL field, so a database without the Subscriptions app sends a byte-identical request and a wrong name degrades to a null column rather than a wrong figure. A predecessor and successor are paired only where the successor names it, the predecessor was billing at the opening and is not at the close with a last state of renewed, and the successor is billing at the close and was not at the opening; such a pair books only the difference and nothing as churn, and the successor is not counted as new. The residue is published as counts.renewed_unlinked. The bridge identity still holds and is asserted in every new case. The four rates are deliberately left alone: suppressing them is the owner decision.",
+  "state": "fixed"
  },
  "report-artefact-dropped-when-a-second-tool-is-called": {
   "note": "AI cluster. See `evidence/reports/ai-done.json` for the per-finding file and test.",
@@ -625,6 +797,10 @@
  },
  "report-export-repeats-or-drops-rows-when-a-sync-writes": {
   "note": "The record walk now runs on a held Postgres cursor declared WITH HOLD over the report query, so the whole export is one reading of the ledger as of the instant it began, and the walk itself stays outside any transaction so progress and cancellation still work. The prescribed REPEATABLE READ transaction was measured and rejected: it does not fix a writer on the same session and it would make an export uncancellable. tests/Feature/Reporting/ExportSnapshotTest.php over 501 rows, red before on a duplicated and on a dropped invoice.",
+  "state": "fixed"
+ },
+ "report-methodology-claims-a-normalisation-the-figure-never-performs": {
+  "note": "The methodology no longer claims a normalisation that never runs. BillingPeriod::monthlyFrom() converts to the mean Gregorian month and nothing in app/ calls it: every published monthly amount is sales_orders.recurring_monthly, which is what Odoo itself computed. The sentence now says so in both languages and names the real limit \u2014 a weekly or daily cycle has no exact monthly equivalent, so Odoo own figure for those rests on a calendar convention, and the billing_cycle dimension says which cycle a row is on. tests/Feature/Reporting/SubscriptionReportMethodologyTest.php beside tests/Unit/Subscriptions/BillingPeriodNormalisationTest.php, which fails if either normalisation ever gains an application caller.",
   "state": "fixed"
  },
  "reports-centre-mixes-gross-revenue-with-net-margin-with-no-label": {
@@ -635,16 +811,36 @@
   "note": "Cross-connection identity cluster. See `evidence/reports/identity-done.json`.",
   "state": "fixed"
  },
+ "requirements-credits-historical-coverage-with-the-subscription-boundary": {
+  "note": "The requirements row now names SubscriptionCoverage, which is the class that actually answers for subscriptions, and says that HistoricalCoverage deliberately skips snapshot sources and is therefore not that class. Verified against the tree: HistoricalCoverage continues on FactSource::isSnapshot, which is true for SUBSCRIPTIONS, and it has no subscription caller.",
+  "state": "fixed"
+ },
  "restore-drill-leaves-a-permanent-unencrypted-copy-of-the-financial-database": {
   "note": "Documentation, inventory and miscellaneous-security cluster. See `evidence/reports/docs-done.json` for the per-finding file and test.",
+  "state": "fixed"
+ },
+ "restore-over-live-never-clears-redis": {
+  "note": "Deployment and documentation cluster. Evidence per finding in evidence/reports/deploy-done.json; tests in tests/Feature/HealthEndpointTest.php, tests/Architecture/DeploymentDocumentTest.php, OpenApiResponseContractTest.php, IntegrationDocTest.php, SearchIndexCoverageTest.php, tests/Feature/Reporting/CatalogueWithholdsColumnsTest.php and FinancialSummaryRowsTest.php. The scheduler healthcheck is complete: premier:heartbeat is scheduled every minute and the container check now reads it, so a scheduler whose loop has stopped while its dependencies are up no longer reports healthy. Changes under infrastructure/** could NOT be verified locally \u2014 this container has no Docker daemon \u2014 and rest on CI.",
   "state": "fixed"
  },
  "restore-reports-verified-when-it-compared-nothing": {
   "note": "Documentation, inventory and miscellaneous-security cluster. See `evidence/reports/docs-done.json` for the per-finding file and test.",
   "state": "fixed"
  },
+ "rollback-names-a-git-tag-the-release-process-never-creates": {
+  "note": "Deployment and documentation cluster. Evidence per finding in evidence/reports/deploy-done.json; tests in tests/Feature/HealthEndpointTest.php, tests/Architecture/DeploymentDocumentTest.php, OpenApiResponseContractTest.php, IntegrationDocTest.php, SearchIndexCoverageTest.php, tests/Feature/Reporting/CatalogueWithholdsColumnsTest.php and FinancialSummaryRowsTest.php. The scheduler healthcheck is complete: premier:heartbeat is scheduled every minute and the container check now reads it, so a scheduler whose loop has stopped while its dependencies are up no longer reports healthy. Changes under infrastructure/** could NOT be verified locally \u2014 this container has no Docker daemon \u2014 and rest on CI.",
+  "state": "fixed"
+ },
  "rollback-runbook-command-rolls-back-the-wrong-migrations": {
   "note": "Documentation, inventory and miscellaneous-security cluster. See `evidence/reports/docs-done.json` for the per-finding file and test.",
+  "state": "fixed"
+ },
+ "router-meta-permission-is-read-by-nothing": {
+  "note": "Access, caching and test-vacuity cluster. Evidence per finding in evidence/reports/guards-done.json. The metric dictionary now keys its request and its cache by company scope and follows a switch, so a hint stops describing the previous company business profile; the reader-crossing half was already closed and was verified by test rather than by reading. Password verification inside a session goes through one CredentialCheck that counts the attempt, locks the account before any hash is checked and writes an audit entry, now behind a throttle:password-verify limiter keyed on the session own account. Plus the router permission gate, the pinned benchmark scope, two test-vacuity gaps closed by mutation, and six smaller P3s.",
+  "state": "fixed"
+ },
+ "saved-filters-table-and-model-are-entirely-dead": {
+  "note": "Access, caching and test-vacuity cluster. Evidence per finding in evidence/reports/guards-done.json. The metric dictionary now keys its request and its cache by company scope and follows a switch, so a hint stops describing the previous company business profile; the reader-crossing half was already closed and was verified by test rather than by reading. Password verification inside a session goes through one CredentialCheck that counts the attempt, locks the account before any hash is checked and writes an audit entry, now behind a throttle:password-verify limiter keyed on the session own account. Plus the router permission gate, the pinned benchmark scope, two test-vacuity gaps closed by mutation, and six smaller P3s.",
   "state": "fixed"
  },
  "scale-words-defeat-the-grounding-check": {
@@ -675,6 +871,14 @@
   "note": "Documentation, inventory and miscellaneous-security cluster. See `evidence/reports/docs-done.json` for the per-finding file and test.",
   "state": "fixed"
  },
+ "sec-in-session-password-verification-unthrottled-unaudited": {
+  "note": "Access, caching and test-vacuity cluster. Evidence per finding in evidence/reports/guards-done.json. The metric dictionary now keys its request and its cache by company scope and follows a switch, so a hint stops describing the previous company business profile; the reader-crossing half was already closed and was verified by test rather than by reading. Password verification inside a session goes through one CredentialCheck that counts the attempt, locks the account before any hash is checked and writes an audit entry, now behind a throttle:password-verify limiter keyed on the session own account. Plus the router permission gate, the pinned benchmark scope, two test-vacuity gaps closed by mutation, and six smaller P3s.",
+  "state": "fixed"
+ },
+ "sec-login-email-lookup-case-sensitive": {
+  "note": "Access, caching and test-vacuity cluster. Evidence per finding in evidence/reports/guards-done.json. The metric dictionary now keys its request and its cache by company scope and follows a switch, so a hint stops describing the previous company business profile; the reader-crossing half was already closed and was verified by test rather than by reading. Password verification inside a session goes through one CredentialCheck that counts the attempt, locks the account before any hash is checked and writes an audit entry, now behind a throttle:password-verify limiter keyed on the session own account. Plus the router permission gate, the pinned benchmark scope, two test-vacuity gaps closed by mutation, and six smaller P3s.",
+  "state": "fixed"
+ },
  "sec-owner-sign-in-identity-mutable-by-non-owner-admin": {
   "note": "Authorization cluster. See `evidence/reports/authz-done.json` for the per-finding file and test.",
   "state": "fixed"
@@ -689,6 +893,10 @@
  },
  "secret-scanning-cannot-match-a-laravel-app-key-and-exempts-the-example-env-files-from-every-rule": {
   "note": "Documentation, inventory and miscellaneous-security cluster. See `evidence/reports/docs-done.json` for the per-finding file and test.",
+  "state": "fixed"
+ },
+ "section-31-reconciliation-verifies-unsigned-columns-no-dashboard-figure-uses": {
+  "note": "The reconciliation now compares the signed company-currency columns the dashboard figures actually aggregate, in place rather than as new measures: an unsigned magnitude agrees on 1,000 + 400 while the screen says 1,000 - 400, and agrees just as happily with a mirror in which an invoice has been inverted. A signed column is in the company currency, so the measure is no longer grouped by document currency. Section 31 still names eight measures in its own order. The prescribed new-measure design was rejected with three measured reasons, recorded in evidence/reports/tax-done.json. tests/Feature/Reconciliation/SignedMeasureTest.php and tests/Architecture/ReconciledColumnTest.php, which checks the sign convention of every measure against every metric it declares.",
   "state": "fixed"
  },
  "sensitive-permission-declared-but-never-gates-anything": {
@@ -715,24 +923,52 @@
   "note": "AI cluster. See `evidence/reports/ai-done.json` for the per-finding file and test.",
   "state": "fixed"
  },
+ "sql-conversion-diverges-from-brick-math-above-the-tested-magnitude": {
+  "note": "Evidence in evidence/reports/rates-done.json. The brand rule now has a unique index behind the first-or-create and the controller answers 422; the HTTP layer keeps the residual as a decimal and tests/Architecture/FinancialEngineTest now scans app/Http through its own list; and the SQL conversion keeps both roundings in integer space with no division by a power of ten, swept over 20,000 draws across the whole decimal(20,6) range against brick/math with zero disagreements where the old form disagreed on half of them at 1e11.",
+  "state": "fixed"
+ },
  "stale-premise-that-no-second-connection-exists": {
   "note": "Cross-connection identity cluster. See `evidence/reports/identity-done.json`.",
   "state": "fixed"
  },
  "standard-price-presented-as-the-cost-with-no-company-qualifier": {
-  "note": "Client or one half done; the named remaining half is in `evidence/reports/docs-done.json` handoffs.",
-  "state": "fixed-partial"
+  "note": "Both halves now. The products report row reads COALESCE(product_company_costs.standard_price, products.standard_price) joined on the request company, the expression the stock tile already used, and carries the company beside the value as a cost_company column, so the Reports Centre and the dashboard no longer report a different cost for the same product. tests/Feature/Analytics/ProductCostCompanyScopeTest.php, 5 new report-row cases, 4 red before.",
+  "state": "fixed"
+ },
+ "stock-quant-inventory-quantity-is-mapped-but-never-requested": {
+  "note": "Inventory and forecasting cluster. Evidence per finding in evidence/reports/stock-done.json; tests in tests/Feature/Analytics/StockValuationTest.php, tests/Feature/Api/DeliveryDateFilterTest.php, LotExpiryDaysTest.php, SalesOrderLineUnitTest.php, PurchaseOrderLineUnitTest.php, tests/Feature/Reporting/ProvenanceScopeTest.php, tests/Architecture/ProvenanceSourceTest.php and MapperFieldContractTest.php.",
+  "state": "fixed"
  },
  "subscribed-customers-collapses-two-odoo-accounts-partners": {
   "note": "Cross-connection identity cluster. See `evidence/reports/identity-done.json`.",
+  "state": "fixed"
+ },
+ "subscription-intelligence-doc-permission-column-is-stale": {
+  "note": "Sync and subscription cluster. Evidence per finding in evidence/reports/flows-done.json; tests in tests/Feature/Sync/SyncTriggerHonestyTest.php and SyncErrorsEndpointTest.php, tests/Feature/Intelligence/SubscriptionInsightTest.php, SubscriptionHistoryTest.php and SubscriptionDocPermissionTest.php, tests/Feature/Odoo/MultiConnectionScheduleTest.php and SubscriptionMirrorTest.php, and mobile/test for the cohort grid.",
+  "state": "fixed"
+ },
+ "sync-fan-out-swallows-every-throwable-with-no-log-line": {
+  "note": "Sync and subscription cluster. Evidence per finding in evidence/reports/flows-done.json; tests in tests/Feature/Sync/SyncTriggerHonestyTest.php and SyncErrorsEndpointTest.php, tests/Feature/Intelligence/SubscriptionInsightTest.php, SubscriptionHistoryTest.php and SubscriptionDocPermissionTest.php, tests/Feature/Odoo/MultiConnectionScheduleTest.php and SubscriptionMirrorTest.php, and mobile/test for the cohort grid.",
   "state": "fixed"
  },
  "tax-agent-must-cite-evidence-that-nothing-produces": {
   "note": "AI cluster. See `evidence/reports/ai-done.json` for the per-finding file and test.",
   "state": "fixed"
  },
+ "tax-consistency-reports-the-example-list-length-as-the-count": {
+  "note": "Tax and accounting cluster. Evidence per finding in evidence/reports/tax-done.json; tests in tests/Feature/Analytics/InvoicedTaxBasisTest.php, InvoicedPopulationTest.php, ReceivablesAgeingTest.php, tests/Feature/Reconciliation/SignedMeasureTest.php, tests/Architecture/ReconciledColumnTest.php, TaxDocumentTypeCoverageTest.php, tests/Feature/Reporting/TaxReportsTest.php and TaxReportMethodologyTest.php, tests/Feature/Tax/TaxSettingsTest.php.",
+  "state": "fixed"
+ },
+ "tax-reconciliation-never-checks-receipts": {
+  "note": "Tax and accounting cluster. Evidence per finding in evidence/reports/tax-done.json; tests in tests/Feature/Analytics/InvoicedTaxBasisTest.php, InvoicedPopulationTest.php, ReceivablesAgeingTest.php, tests/Feature/Reconciliation/SignedMeasureTest.php, tests/Architecture/ReconciledColumnTest.php, TaxDocumentTypeCoverageTest.php, tests/Feature/Reporting/TaxReportsTest.php and TaxReportMethodologyTest.php, tests/Feature/Tax/TaxSettingsTest.php.",
+  "state": "fixed"
+ },
  "tax-screen-offers-a-control-the-tax-endpoint-answers-404-for": {
   "note": "Documentation, inventory and miscellaneous-security cluster. See `evidence/reports/docs-done.json` for the per-finding file and test.",
+  "state": "fixed"
+ },
+ "tax-summary-says-company-currency-and-converts": {
+  "note": "Tax and accounting cluster. Evidence per finding in evidence/reports/tax-done.json; tests in tests/Feature/Analytics/InvoicedTaxBasisTest.php, InvoicedPopulationTest.php, ReceivablesAgeingTest.php, tests/Feature/Reconciliation/SignedMeasureTest.php, tests/Architecture/ReconciledColumnTest.php, TaxDocumentTypeCoverageTest.php, tests/Feature/Reporting/TaxReportsTest.php and TaxReportMethodologyTest.php, tests/Feature/Tax/TaxSettingsTest.php.",
   "state": "fixed"
  },
  "text-subtle-fails-4-5-to-1-in-both-themes": {
@@ -751,6 +987,10 @@
   "note": "Cross-connection identity cluster. See `evidence/reports/identity-done.json`.",
   "state": "fixed"
  },
+ "two-figures-both-called-invoiced-count-different-document-types": {
+  "note": "Tax and accounting cluster. Evidence per finding in evidence/reports/tax-done.json; tests in tests/Feature/Analytics/InvoicedTaxBasisTest.php, InvoicedPopulationTest.php, ReceivablesAgeingTest.php, tests/Feature/Reconciliation/SignedMeasureTest.php, tests/Architecture/ReconciledColumnTest.php, TaxDocumentTypeCoverageTest.php, tests/Feature/Reporting/TaxReportsTest.php and TaxReportMethodologyTest.php, tests/Feature/Tax/TaxSettingsTest.php.",
+  "state": "fixed"
+ },
  "uiicon-reports-declared-twice": {
   "note": "Web cluster. See `evidence/reports/web-done.json` for the per-finding file and test.",
   "state": "fixed"
@@ -765,6 +1005,14 @@
  },
  "unmeasured-zero-passes-after-any-sub-half-measurement": {
   "note": "The rounding ladder now skips any form that does not keep two significant digits of the figure, so no non-zero measurement can vouch for a quoted zero. A genuinely measured zero still registers directly. tests/Unit/Ai/FigureCheckTest.php, three new cases, two red before, one guard against over-tightening.",
+  "state": "fixed"
+ },
+ "untaxed-sales-never-looks-at-receipts": {
+  "note": "Tax and accounting cluster. Evidence per finding in evidence/reports/tax-done.json; tests in tests/Feature/Analytics/InvoicedTaxBasisTest.php, InvoicedPopulationTest.php, ReceivablesAgeingTest.php, tests/Feature/Reconciliation/SignedMeasureTest.php, tests/Architecture/ReconciledColumnTest.php, TaxDocumentTypeCoverageTest.php, tests/Feature/Reporting/TaxReportsTest.php and TaxReportMethodologyTest.php, tests/Feature/Tax/TaxSettingsTest.php.",
+  "state": "fixed"
+ },
+ "upcoming-renewals-window-has-no-lower-bound": {
+  "note": "Sync and subscription cluster. Evidence per finding in evidence/reports/flows-done.json; tests in tests/Feature/Sync/SyncTriggerHonestyTest.php and SyncErrorsEndpointTest.php, tests/Feature/Intelligence/SubscriptionInsightTest.php, SubscriptionHistoryTest.php and SubscriptionDocPermissionTest.php, tests/Feature/Odoo/MultiConnectionScheduleTest.php and SubscriptionMirrorTest.php, and mobile/test for the cohort grid.",
   "state": "fixed"
  },
  "voice-duration-bound-depends-on-the-client-volunteering-it": {

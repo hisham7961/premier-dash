@@ -11,6 +11,7 @@ use App\Domain\Analytics\Kpi\PartnerIdentity;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Business\RelatedDocuments;
 use App\Domain\Business\Subscriptions\SubscriptionState;
+use App\Domain\Money\CurrencyPrecision;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\RecordSourceResource;
 use App\Http\Support\ListQuery;
@@ -19,6 +20,7 @@ use App\Models\SalesOrder;
 use App\Models\SalesOrderItem;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
 /**
@@ -193,23 +195,56 @@ final class OrderController extends Controller
         );
 
         if ($request->user()->hasPermission(Permissions::SALES_VIEW_ORDER_DETAIL)) {
+            /*
+             * The unit each quantity is counted in, resolved the way the purchase side resolves
+             * it: the line's own unit where it names one, otherwise the product's, which is what
+             * an unset line unit means everywhere else in this platform. Three quantities with
+             * no unit beside them read as pieces, and forty boxes is not forty pieces.
+             *
+             * The unit's OWN name, never its category reference: nothing on the line is
+             * converted, so labelling the quantity with the reference would publish forty boxes
+             * as forty pieces — the mistake this key exists to prevent.
+             */
             $detail['items'] = $order->items()
+                ->leftJoin('products as unit_product', 'unit_product.id', '=', 'sales_order_items.product_id')
+                ->leftJoin(
+                    'units_of_measure as line_unit',
+                    fn ($join) => $join->whereRaw('line_unit.id = coalesce(sales_order_items.uom_id, unit_product.uom_id)'),
+                )
+                ->select([
+                    'sales_order_items.*',
+                    'line_unit.name as resolved_unit',
+                    DB::raw('case when sales_order_items.uom_id is not null then \'line\' when unit_product.uom_id is not null then \'product\' end as resolved_unit_basis'),
+                ])
                 ->orderBy('sequence')
                 ->get()
-                ->map(fn (SalesOrderItem $item): array => [
-                    'id' => $item->id,
-                    'product_id' => $item->product_id,
-                    'description' => $item->name,
-                    'quantity' => (string) $item->product_uom_qty,
-                    'delivered' => (string) $item->qty_delivered,
-                    'invoiced' => (string) $item->qty_invoiced,
-                    'unit_price' => (string) $item->price_unit,
-                    'discount_percent' => (string) $item->discount,
-                    'subtotal' => (string) $item->price_subtotal,
-                    'total' => (string) $item->price_total,
-                    'currency' => $item->currency_code,
-                    'is_note' => $item->display_type !== null,
-                ])->all();
+                ->map(function (SalesOrderItem $item): array {
+                    $line = [
+                        'id' => $item->id,
+                        'product_id' => $item->product_id,
+                        'description' => $item->name,
+                        'quantity' => (string) $item->product_uom_qty,
+                        'delivered' => (string) $item->qty_delivered,
+                        'invoiced' => (string) $item->qty_invoiced,
+                        'unit_price' => (string) $item->price_unit,
+                        'discount_percent' => (string) $item->discount,
+                        'subtotal' => (string) $item->price_subtotal,
+                        'total' => (string) $item->price_total,
+                        'currency' => $item->currency_code,
+                        'currency_decimals' => CurrencyPrecision::for($item->currency_code, (int) $item->odoo_connection_id),
+                        // Null only where neither the line nor its product names a unit, which is
+                        // a gap in the mirror and is reported as one rather than guessed at.
+                        'unit' => $item->resolved_unit === null ? null : (string) $item->resolved_unit,
+                        'unit_basis' => $item->resolved_unit === null ? null : (string) $item->resolved_unit_basis,
+                        'is_note' => $item->display_type !== null,
+                    ];
+
+                    if ($item->resolved_unit === null) {
+                        $line['unit_unavailable_reason'] = 'no_unit_recorded';
+                    }
+
+                    return $line;
+                })->all();
         } else {
             $detail['items'] = null;
             $detail['items_unavailable_reason'] = 'not_permitted';
@@ -245,7 +280,9 @@ final class OrderController extends Controller
             'state' => $order->state,
             'invoice_status' => $order->invoice_status,
             'delivery_status' => $order->delivery_status,
+            // How many places this currency actually has, so a client stops hard-coding three.
             'currency' => $order->currency_code,
+            'currency_decimals' => CurrencyPrecision::for($order->currency_code, (int) $order->odoo_connection_id),
             'amount_untaxed' => (string) $order->amount_untaxed,
             'amount_tax' => (string) $order->amount_tax,
             'amount_total' => (string) $order->amount_total,

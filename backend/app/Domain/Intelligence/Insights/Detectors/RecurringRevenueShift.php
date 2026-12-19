@@ -288,15 +288,20 @@ final class RecurringRevenueShift implements Detector
                     .'الموقوف لا يُفوتر شيئاً. ويعود جديداً إن استؤنف.',
             ],
             [
-                'en' => 'A contract Odoo has renewed into a successor also leaves the book as '
-                    .'churn, in full. The mirror holds no link between a renewed order and the '
-                    .'one that replaced it, so revenue that MOVED cannot be told from revenue '
-                    .'that left, and only the difference between the two contracts is real '
-                    .'change. `counts.renewed` is how many in-scope contracts are in that state.',
-                'ar' => 'والعقد الذي جدّده أودو إلى عقد لاحق يغادر الدفتر انتهاءً بالكامل كذلك. '
-                    .'فالمرآة لا تحمل رابطاً بين الأمر المجدَّد وخلفه، فلا يُميَّز الإيراد '
-                    .'المنتقل من الإيراد المغادر، والتغيّر الحقيقي هو الفرق بينهما وحده. '
-                    .'و`counts.renewed` هو عدد العقود في هذه الحالة ضمن النطاق.',
+                'en' => 'A contract Odoo has renewed into a successor does not leave the book as '
+                    .'churn where Odoo records the link between the two: the pair is read as one '
+                    .'continuing contract and only the difference between them is reported, as '
+                    .'expansion or contraction. `counts.renewed` is how many were read that way. '
+                    .'Where the link is not recorded — a database whose Odoo does not carry the '
+                    .'field, or a successor outside the companies being measured — the whole '
+                    .'amount still leaves as churn and arrives as new; `counts.renewed_unlinked` '
+                    .'is how many.',
+                'ar' => 'والعقد الذي جدّده أودو إلى عقد لاحق لا يغادر الدفتر انتهاءً حيث يسجّل '
+                    .'أودو الرابط بينهما: فيُقرأ الزوج عقداً واحداً مستمراً ولا يُعرض إلا الفرق '
+                    .'بينهما توسّعاً أو انكماشاً. و`counts.renewed` هو عدد ما قُرئ هكذا. وحيث لا '
+                    .'يكون الرابط مسجّلاً — قاعدة لا يحمل أودو فيها الحقل، أو خلف خارج الشركات '
+                    .'المقيسة — يغادر المبلغ كاملاً انتهاءً ويصل جديداً، و'
+                    .'`counts.renewed_unlinked` هو عددها.',
             ],
             [
                 'en' => 'Contractual recurring revenue, which is not recognised revenue, invoices '

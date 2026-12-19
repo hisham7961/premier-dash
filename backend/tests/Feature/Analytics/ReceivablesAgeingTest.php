@@ -163,6 +163,50 @@ final class ReceivablesAgeingTest extends TestCase
         self::assertSame(0, (int) $rows[1][$at('days_overdue')]);
     }
 
+    /**
+     * The export is ordered by the date it prints in the Due column.
+     *
+     * A line posted to a receivable account without a maturity date — a manual journal entry, or
+     * a document with no payment term — is displayed with its accounting date, because that is
+     * the only date it has. It used to be *sorted* on the bare `date_maturity`, which is NULL,
+     * and a NULL sorts last in an ascending order in Postgres. So the oldest unpaid item on the
+     * page, 211 days overdue, appeared at the bottom of a list an accountant reads from the top
+     * for the oldest unpaid items. No figure was wrong; the order was.
+     */
+    #[Test]
+    public function the_export_orders_by_the_due_date_it_displays(): void
+    {
+        // A third open line, older than either of the fixture's, with no maturity date at all.
+        $this->entry(6005, '2025-12-01', [
+            [1, 'income', '0', '4000', null],
+            [2, 'asset_receivable', '4000', '0', null],
+        ]);
+
+        $report = app(ReportFile::class)->build(
+            ReportCatalogue::get('receivables_ageing'),
+            ['to' => '2026-06-30'],
+            $this->userWithEverything([$this->companyId]),
+        );
+
+        $rows = iterator_to_array($report['rows'], preserve_keys: false);
+        $at = static fn (string $column): int => (int) array_search($column, $report['columns'], true);
+
+        // 2025-12-01 (no maturity, so its own date), then 2026-06-10, then 2026-07-15 —
+        // oldest first, which is what the column says the list is ordered by.
+        self::assertSame(
+            ['2025-12-01', '2026-06-10', '2026-07-15'],
+            array_map(static fn (array $row): string => (string) $row[$at('due_date')], $rows),
+        );
+        self::assertSame(
+            ['JE-6005', 'JE-6002', 'JE-6001'],
+            array_column($rows, $at('document')),
+        );
+
+        // And the days overdue are counted from the date that was sorted on, so the first row
+        // really is the most overdue.
+        self::assertSame(211, (int) $rows[0][$at('days_overdue')]);
+    }
+
     #[Test]
     public function a_reconciliation_odoo_has_removed_stops_settling_the_invoice(): void
     {
