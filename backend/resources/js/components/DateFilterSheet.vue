@@ -15,7 +15,20 @@ import { useFilterStore, RANGE_PRESETS, companyGroups } from '../stores/filters.
 import { useAuthStore } from '../stores/auth.js';
 import { useI18n } from '../i18n/index.js';
 
-const props = defineProps({ open: { type: Boolean, default: false } });
+const props = defineProps({
+    open: { type: Boolean, default: false },
+    /*
+     * Which of the sheet's sections the reader came here for: `range`, the default and what
+     * the date pill means, or `companies`, what `ScopePill` means.
+     *
+     * The sheet holds four questions and the period is the first of them, so a reader who
+     * opened it to change company landed on the date presets and had to look for the company
+     * chips below them. That is most of why note 1 reads as "the company selector is missing"
+     * when it has been here all along. Nothing about the sheet's structure changes — the
+     * section asked for is scrolled to and its first control focused.
+     */
+    section: { type: String, default: 'range' }, // range | companies
+});
 /*
  * `close` only. `applied` was declared and emitted and nothing anywhere bound to it: the
  * pages watch the filter store instead, which is what actually makes the figures move.
@@ -36,6 +49,9 @@ const currency = ref(filters.currency ?? '');
 const taxBasis = ref(filters.taxBasis);
 const error = ref(null);
 
+/* The companies section, so the sheet can be opened on it rather than at the top. */
+const companySection = ref(null);
+
 watch(
     () => props.open,
     (isOpen) => {
@@ -47,8 +63,35 @@ watch(
         currency.value = filters.currency ?? '';
         taxBasis.value = filters.taxBasis;
         error.value = null;
+
+        if (props.section === 'companies') revealCompanies();
     },
 );
+
+/**
+ * Bring the companies section into view and put the keyboard on it.
+ *
+ * Scheduled on a frame rather than on `nextTick`, which is the part worth knowing: `UiModal`
+ * moves focus to the dialog panel itself one tick after it opens, so anything this does inside
+ * the same flush is immediately undone — the sheet scrolls back to the top and the reader who
+ * pressed the scope pill is left at the date presets again, which is the exact failure this
+ * whole prop exists to prevent. A frame is unambiguously after every microtask the open has
+ * queued.
+ *
+ * Focus goes to the section's first control, not to the section, because the panel scrolls and
+ * a scroll that the keyboard has not followed strands a keyboard reader at the top of a sheet
+ * whose visible part is somewhere else. `scrollIntoView` is guarded: it does not exist in
+ * every rendering environment, and a sheet that opens is worth more than a sheet that scrolls.
+ */
+function revealCompanies() {
+    requestAnimationFrame(() => {
+        const section = companySection.value;
+        if (!section) return;
+
+        section.scrollIntoView?.({ block: 'nearest' });
+        section.querySelector('button')?.focus();
+    });
+}
 
 const presets = computed(() => [...RANGE_PRESETS, 'custom'].map((key) => ({ value: key, label: t(`range.${key}`) })));
 
@@ -172,7 +215,7 @@ function apply() {
                 </UiField>
             </div>
 
-            <div v-if="auth.companies.length > 1" class="sheet__section">
+            <div v-if="auth.companies.length > 1" ref="companySection" class="sheet__section">
                 <p class="t-label sheet__legend">{{ t('filters.companies') }}</p>
 
                 <!--

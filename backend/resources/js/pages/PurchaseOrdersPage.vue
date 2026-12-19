@@ -18,10 +18,12 @@ import UiSelect from '../components/UiSelect.vue';
 import DataTable from '../components/DataTable.vue';
 import TablePager from '../components/TablePager.vue';
 import StatusChip from '../components/StatusChip.vue';
+import CompanyChip from '../components/CompanyChip.vue';
 import MoneyText from '../components/MoneyText.vue';
 import { records } from '../api/endpoints.js';
 import { useResource } from '../composables/useResource.js';
 import { useListQuery } from '../composables/useListQuery.js';
+import { useCompanyChips } from '../composables/companyChips.js';
 import { useI18n } from '../i18n/index.js';
 import { formatDate } from '../lib/format.js';
 
@@ -44,9 +46,21 @@ const { data, state, load, blocked } = useResource((signal) => {
 const rows = computed(() => data.value?.data ?? []);
 const meta = computed(() => data.value?.meta ?? null);
 
+/*
+ * Note 6's company label. One supplier commonly sells to more than one of the owner's
+ * companies, so the supplier's name on the row does not narrow the order to a company, and
+ * "who committed this money" is the question a purchase list is read to answer.
+ *
+ * Only while the scope covers more than one company — see `composables/companyChips.js`.
+ */
+const { showCompanyChips } = useCompanyChips();
+
 const columns = computed(() => [
     { key: 'number', label: t('purchases.number'), sortable: true, mono: true },
-    { key: 'supplier', label: t('purchases.supplier'), sortable: true },
+    ...(showCompanyChips.value ? [{ key: 'company', label: t('recordSource.company') }] : []),
+    // Pinned: `DataTable` takes the first non-mono, non-numeric column as its phone card's
+    // heading, and the company would otherwise take the supplier's place there.
+    { key: 'supplier', label: t('purchases.supplier'), sortable: true, primary: true },
     { key: 'date', label: t('purchases.date'), sortable: true, nowrap: true },
     { key: 'expected', label: t('purchases.expected'), sortable: true },
     { key: 'receipt', label: t('purchases.receiptStatus'), align: 'center' },
@@ -113,6 +127,9 @@ onMounted(load);
                 @retry="load"
             >
                 <template #cell-number="{ row }">{{ row.number }}</template>
+                <template #cell-company="{ row }">
+                    <CompanyChip :company-id="row.company_id" size="sm" :labelled="false" />
+                </template>
                 <template #cell-supplier="{ row }">
                     <span dir="auto">{{ row.supplier?.name ?? '—' }}</span>
                 </template>

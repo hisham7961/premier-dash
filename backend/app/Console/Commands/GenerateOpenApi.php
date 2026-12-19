@@ -365,8 +365,25 @@ final class GenerateOpenApi extends Command
             ];
         }
 
+        /*
+         * The paged record lists, matched by the end of their path — and only where the path has
+         * no parameter in it.
+         *
+         * The suffix test alone was true of `customers/{customer}/products`, which is a
+         * customer's own purchasing aggregated by product and takes none of the four parameters
+         * below: the published contract advertised paging and a sort order on an endpoint that
+         * silently ignores both, and said of `sort` that anything outside `meta.sortable` is
+         * "rejected, not silently ignored" on an endpoint with no `meta.sortable` at all. A
+         * client generated from that is written against parameters the server will not honour.
+         *
+         * Every genuine list here is a collection at the top of the API — `orders`,
+         * `invoices`, `products`, `inventory/balances` — and none of them carries a path
+         * parameter, so this excludes the nested aggregate and nothing else. A future nested
+         * list that really is paged states its own parameters rather than inheriting them from
+         * the last word of its URL.
+         */
         foreach (['orders', 'invoices', 'products', 'inventory/balances', 'inventory/lots', 'audit-log', 'notifications'] as $listPath) {
-            if (! Str::endsWith($route->uri(), $listPath)) {
+            if (! Str::endsWith($route->uri(), $listPath) || Str::contains($route->uri(), '{')) {
                 continue;
             }
 
@@ -998,6 +1015,7 @@ final class GenerateOpenApi extends Command
         'api.v1.orders.show' => 'One order. Line items need sales.view_order_detail.',
         'api.v1.customers.index' => 'Customers ranked by revenue, orders, balance or name, with a per-customer receivable where finance.view_receivables is held.',
         'api.v1.customers.show' => 'One customer by Odoo commercial partner id: profile, ageing and recent orders, invoices and payments, plus their segment and their settlement history, each carrying the rule or the caveat that produced it.',
+        'api.v1.customers.products' => 'What one customer buys: their posted invoice lines grouped by product, biggest by value first, each with the quantity taken in a unit it is honestly in, the value in the reporting currency, its share of the customer\'s spend and when it was last taken. Credit notes subtract through Odoo\'s own sign, so a product bought ten times and returned twice reads as eight; confirmed orders that have not been invoiced are not counted. `basis` is `all_time` by default and `period` to narrow it to the date range. A quantity mixing units that do not convert into each other comes back unavailable rather than summed, a value with no rate on file comes back unavailable rather than converted at parity, and lines that carry no product are counted in meta rather than folded into one.',
         'api.v1.customers.segments' => 'Recency, frequency and monetary segmentation over the configured window, which is its own and does not follow the page filter. Every answer carries the thresholds it used, the full ordered rule table, and per customer the three measurements, the band each fell into and the rule that fired, so a label can be argued with. Revenue is folded into the currency the thresholds are declared in; a customer whose revenue cannot be converted, or who has no contact record, is counted in coverage rather than scored as nothing. Nothing is stored per customer: changing a threshold re-segments on the next read.',
         'api.v1.customers.segments.thresholds' => 'Change the segmentation cut points: the window, four ascending day counts for recency, four ascending order counts for frequency, four ascending amounts for monetary value, and the currency those amounts are in. A set that does not rise is refused by field and nothing is written.',
         'api.v1.customers.payment_behaviour' => 'How long customers actually take to pay, measured from the due date to the reconciliation that closed each fully settled invoice. An open invoice is not counted as late, an invoice with no due date produces no delay, and one closed by a credit note is counted apart from the ones that were paid; each exclusion is reported with its reason. Customers below the minimum number of settled invoices carry measurements without averages and are left out of the ranking. These are recorded settlement dates, not a credit assessment.',
@@ -1012,6 +1030,7 @@ final class GenerateOpenApi extends Command
         'api.v1.inventory.balances' => 'Stock by product, warehouse and lot. Internal leaf locations only. Values need inventory.view_valuation.',
         'api.v1.inventory.lots' => 'Lots and how long each has left. Negative days mean stock already past expiry.',
         'api.v1.inventory.warehouses' => 'The warehouses that currently hold stock, for the warehouse filter. Not paginated.',
+        'api.v1.inventory.by-item' => 'Stock by item: one row per product and company, the item\'s total across every place it is held in, and the warehouses and locations beneath it with their own quantities. Internal locations only, the same definition as inventory/balances. A warehouse absent from an item is a warehouse the mirror holds no position for, which is not zero stock; meta.warehouses_in_scope says how many there are. Stock whose warehouse could not be resolved is a place with a null warehouse rather than a silent omission. Values need inventory.view_valuation and are withheld with a named reason where Odoo priced nothing or priced in several currencies.',
         'api.v1.payments.index' => 'Customer receipts and supplier payments. Settled states and external payments only unless asked otherwise; inbound needs finance.view_receivables, outbound finance.view_payables.',
         'api.v1.ledger.entry-lines' => 'Journal lines behind a financial figure, posted only by default. Rows are narrowed to the ledger segments the caller is permitted to read — expenses, income, receivables, payables, bank — so a total taken from this list totals those segments and not the whole ledger.',
         'api.v1.payments.show' => 'One payment, with the invoices it settled and how much of each, walked out of the reconciliation records.',
@@ -1064,6 +1083,7 @@ final class GenerateOpenApi extends Command
             .'connections that bound it. A read: it changes nothing and needs no re-authentication.',
         'api.v1.admin.users.destroy' => 'Deactivate an account. The record is kept so the audit trail still names who did what.',
         'api.v1.admin.users.restore' => 'Restore a deactivated account. It must set a new password.',
+        'api.v1.admin.users.password.set' => 'Set somebody else\'s password. An account need not carry an e-mail address, because the owner creates accounts by hand and hands them over, so there is no reset link and no mailbox to send one to: this is the only answer to a forgotten password. Needs a recent re-authentication, closes every session the account had open, clears its lockout, and is written to the audit trail. The owner\'s own record may only be changed by the owner.',
         'api.v1.admin.roles.index' => 'Roles and the permission catalogue they are built from.',
         'api.v1.admin.roles.store' => 'Create a role.',
         'api.v1.admin.roles.update' => 'Change a role. Removing a permission revokes its members\' sessions.',

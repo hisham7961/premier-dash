@@ -6,12 +6,12 @@ namespace App\Http\Controllers\Api\V1\Auth;
 
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\CredentialCheck;
+use App\Domain\Access\PasswordPolicy;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\ValidationException;
 use Laravel\Sanctum\PersonalAccessToken;
 
@@ -38,11 +38,16 @@ class PasswordController extends Controller
         /** @var User $user */
         $user = $request->user();
 
+        $policy = PasswordPolicy::current();
+
         $data = $request->validate([
             'current_password' => ['required', 'string'],
-            // Not ->uncompromised(): that calls an external breach API this deployment does
-            // not reach, and it passes silently when unreachable. Strength is checked here.
-            'password' => ['required', 'confirmed', Password::min(14)->letters()->mixedCase()->numbers()->symbols()],
+            // The policy, read from the one place that holds it, so this flow and the
+            // administrator's create-user flow cannot disagree about what is acceptable. The
+            // rules were written out here as `Password::min(14)->letters()->mixedCase()
+            // ->numbers()->symbols()`, and in three other files besides, which is how a policy
+            // becomes four policies. {@see PasswordPolicy} for what ships and why.
+            'password' => ['required', 'confirmed', ...$policy->rules()],
         ]);
 
         $this->credentials->verify($user, $data['current_password'], 'password_change');

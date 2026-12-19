@@ -3286,6 +3286,70 @@
                 "x-rate-limit": "api"
             }
         },
+        "/api/v1/admin/users/{user}/password": {
+            "put": {
+                "operationId": "adminUsersPasswordSet",
+                "summary": "Set somebody else's password. An account need not carry an e-mail address, because the owner creates accounts by hand and hands them over, so there is no reset link and no mailbox to send one to: this is the only answer to a forgotten password. Needs a recent re-authentication, closes every session the account had open, clears its lockout, and is written to the audit trail. The owner's own record may only be changed by the owner.",
+                "tags": [
+                    "Administration"
+                ],
+                "parameters": [
+                    {
+                        "name": "user",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "admin.view",
+                    "admin.manage_users"
+                ],
+                "description": "Requires: admin.view, admin.manage_users. The owner account holds every permission implicitly. A confirmed second factor is required, including for the owner. The password must have been confirmed within the administrative window (`premier.admin_reauth_window_minutes`). Otherwise the answer is 403 `reauth_required`, carrying `window_minutes`; confirm at POST /auth/reauthenticate and send the request again.",
+                "x-requires-two-factor": true,
+                "x-requires-recent-authentication": true,
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/v1/admin/users/{user}/permissions": {
             "get": {
                 "operationId": "adminUsersPermissions",
@@ -8293,6 +8357,64 @@
                 "x-rate-limit": "api"
             }
         },
+        "/api/v1/customers/{customer}/products": {
+            "get": {
+                "operationId": "customersProducts",
+                "summary": "What one customer buys: their posted invoice lines grouped by product, biggest by value first, each with the quantity taken in a unit it is honestly in, the value in the reporting currency, its share of the customer's spend and when it was last taken. Credit notes subtract through Odoo's own sign, so a product bought ten times and returned twice reads as eight; confirmed orders that have not been invoiced are not counted. `basis` is `all_time` by default and `period` to narrow it to the date range. A quantity mixing units that do not convert into each other comes back unavailable rather than summed, a value with no rate on file comes back unavailable rather than converted at parity, and lines that carry no product are counted in meta rather than folded into one.",
+                "tags": [
+                    "Records"
+                ],
+                "parameters": [
+                    {
+                        "name": "customer",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "sales.view_customers"
+                ],
+                "description": "Requires: sales.view_customers. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
         "/api/v1/dashboard": {
             "get": {
                 "operationId": "dashboard",
@@ -10136,6 +10258,93 @@
                                 "asc",
                                 "desc"
                             ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "inventory.view"
+                ],
+                "description": "Requires: inventory.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
+        "/api/v1/inventory/by-item": {
+            "get": {
+                "operationId": "inventoryByItem",
+                "summary": "Stock by item: one row per product and company, the item's total across every place it is held in, and the warehouses and locations beneath it with their own quantities. Internal locations only, the same definition as inventory/balances. A warehouse absent from an item is a warehouse the mirror holds no position for, which is not zero stock; meta.warehouses_in_scope says how many there are. Stock whose warehouse could not be resolved is a place with a null warehouse rather than a silent omission. Values need inventory.view_valuation and are withheld with a named reason where Odoo priced nothing or priced in several currencies.",
+                "tags": [
+                    "Records"
+                ],
+                "parameters": [
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    },
+                    {
+                        "name": "range",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "today",
+                                "yesterday",
+                                "last_7_days",
+                                "last_14_days",
+                                "last_30_days",
+                                "last_60_days",
+                                "last_90_days",
+                                "last_180_days",
+                                "last_365_days",
+                                "this_week",
+                                "last_week",
+                                "this_month",
+                                "last_month",
+                                "this_quarter",
+                                "last_quarter",
+                                "month_to_date",
+                                "this_year",
+                                "year_to_date",
+                                "last_year"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "currency",
+                        "in": "query",
+                        "required": false,
+                        "description": "Reporting currency. A figure whose rate is missing comes back unavailable, never converted at parity.",
+                        "schema": {
+                            "type": "string",
+                            "minLength": 3,
+                            "maxLength": 3
                         }
                     }
                 ],

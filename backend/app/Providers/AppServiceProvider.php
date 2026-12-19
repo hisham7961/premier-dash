@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Domain\Access\PasswordPolicy;
 use App\Domain\Ai\Answer\Answerer;
 use App\Domain\Ai\Answer\Answers;
 use App\Domain\Ai\Attachments\Attachments;
@@ -175,7 +176,12 @@ class AppServiceProvider extends ServiceProvider
             });
         }
 
-        Password::defaults(fn () => Password::min(14)->letters()->mixedCase()->numbers()->symbols());
+        // The owner's stored policy, not a copy of it. This used to be a hand-written fifth
+        // copy of rules that `PasswordPolicy` had already replaced, so `Password::default()`
+        // would have quietly enforced the fourteen-character rule the owner removed. The
+        // closure is lazy on purpose: it reads a stored setting, and boot runs long before
+        // there is a settings table to read during a fresh migration.
+        Password::defaults(fn () => PasswordPolicy::current()->rule());
 
         $this->configureRateLimiting();
     }

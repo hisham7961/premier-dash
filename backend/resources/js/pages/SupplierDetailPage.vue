@@ -24,10 +24,12 @@ import StateBlock from '../components/StateBlock.vue';
 import SegmentedTabs from '../components/SegmentedTabs.vue';
 import DataTable from '../components/DataTable.vue';
 import StatusChip from '../components/StatusChip.vue';
+import CompanyChip from '../components/CompanyChip.vue';
 import MoneyText from '../components/MoneyText.vue';
 import { moneyDecimals } from '../lib/money.js';
 import { records } from '../api/endpoints.js';
 import { useResource } from '../composables/useResource.js';
+import { useCompanyChips } from '../composables/companyChips.js';
 import { useFilterStore } from '../stores/filters.js';
 import { useI18n } from '../i18n/index.js';
 import { formatDate, formatList, formatNumber, sumDecimalStrings } from '../lib/format.js';
@@ -45,6 +47,22 @@ const { data, state, load, blocked } = useResource((signal) =>
 );
 
 const supplier = computed(() => data.value?.data ?? null);
+
+/*
+ * Note 6's company label, in the header rather than only in the facts block below it.
+ *
+ * The facts block below already names them in words, and it stays: it is the record's own
+ * statement of which of the owner's companies deal with this supplier, with the Odoo account
+ * beside them. This is the other half of the owner's request — the mark he can recognise at a
+ * glance, in the colour he chose himself — and a header is where a glance lands. A supplier is
+ * an identity rather than a document, so there can be several chips, one for each company that
+ * buys from it.
+ *
+ * Empty unless the reader's scope covers more than one company, so a reader reading one
+ * company's records is not told the same thing on every page: `composables/companyChips.js`.
+ */
+const { showCompanyChips } = useCompanyChips();
+const headerCompanies = computed(() => (showCompanyChips.value ? supplier.value?.source?.companies ?? [] : []));
 
 // V3 §21–§25's source company and source connection, as a quiet line in the facts block.
 // The rationale, and why the two names are compared on the server, is on OrderDetailPage.
@@ -162,6 +180,11 @@ watch(() => route.params.id, () => load());
                 @open-filters="filterOpen = true"
             >
                 <template #actions>
+                    <CompanyChip
+                        v-for="company in headerCompanies"
+                        :key="company.id"
+                        :company="company"
+                    />
                     <AskButton kind="supplier" :id="supplier.id" :label="supplier.name" />
                 </template>
             </PageHeader>

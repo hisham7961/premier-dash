@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Access;
 
 use App\Domain\Access\Permissions;
+use App\Domain\Access\TwoFactorPolicy;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use PHPUnit\Framework\Attributes\Test;
@@ -141,12 +142,43 @@ final class AuthorizationTest extends TestCase
         $this->actingAs($owner)->getJson('/api/v1/finance')->assertOk();
     }
 
+    /**
+     * Managing accounts does not require a second factor, because nobody is required to have
+     * one.
+     *
+     * This test asserted the opposite until note ٤: `EnsureTwoFactorConfirmed` refused these
+     * routes outright to an account without a confirmed second factor, which made enrolment
+     * compulsory for whoever administers the dashboard — the owner could not add a colleague
+     * without enrolling first, and could not un-enrol afterwards without losing the screen.
+     * The owner's recorded decision is that two-factor is optional for every user, himself
+     * included, so the refusal is now conditional on a stored setting that ships off.
+     *
+     * What still guards these routes is unchanged and is asserted elsewhere: `admin.view` plus
+     * the specific permission (the test below), and `reauth` on every act that changes
+     * somebody's access (`ReauthenticationTest`).
+     */
     #[Test]
-    public function managing_accounts_requires_a_confirmed_second_factor_even_for_the_owner(): void
+    public function managing_accounts_does_not_require_a_second_factor_by_default(): void
     {
-        // Being the owner is not enough to hand out access to other people. A stolen token on
-        // its own must not be able to create an account or change someone's permissions, so
-        // these routes additionally require that a second factor has been set up.
+        $owner = $this->userWith([], [], isOwner: true);
+
+        $this->actingAs($owner)->getJson('/api/v1/admin/users')->assertOk();
+    }
+
+    /**
+     * The requirement is gone, the capability is not: an installation that asks for a second
+     * factor on these routes still gets one.
+     *
+     * Worth pinning separately. "Optional" was implemented by making the middleware consult a
+     * setting rather than by taking the middleware off the routes, and a later change that
+     * removed it from the route groups would leave this file still passing on the test above
+     * while silently making the setting unenforceable.
+     */
+    #[Test]
+    public function the_second_factor_can_still_be_required_of_administrators(): void
+    {
+        TwoFactorPolicy::setRequiredForAdministration(true);
+
         $owner = $this->userWith([], [], isOwner: true);
 
         $this->actingAs($owner)->getJson('/api/v1/admin/users')->assertForbidden();

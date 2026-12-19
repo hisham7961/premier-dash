@@ -721,6 +721,23 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
             ->where('customer', '[0-9]+:[0-9]+')
             ->name('customers.show');
 
+        /*
+        | What one customer buys, from their own invoice lines — note ٣'s "المنتجات" tab.
+        |
+        | `sales.view_customers`, the same gate as the profile and not a finance one. The
+        | catalogue describes that permission as "Customer names, ranking and purchase history",
+        | and a customer's products are their purchase history; the profile already serves the
+        | same customer's invoiced value for the period on this permission, so asking for more
+        | here would withhold the breakdown of a total the reader has already been given.
+        |
+        | The identity constraint is the profile's, for the reason the block above gives: the id
+        | is the pair `<connectionId>:<odooId>` and `whereNumber` would refuse every real one.
+        */
+        Route::get('customers/{customer}/products', [CustomerController::class, 'products'])
+            ->middleware('permission:sales.view_customers')
+            ->where('customer', '[0-9]+:[0-9]+')
+            ->name('customers.products');
+
         // Purchasing. `purchases.view` opens the orders; the unit prices inside one are
         // behind `purchases.view_supplier_pricing`, because what a company pays its suppliers
         // reveals the margin on every product it sells.
@@ -791,6 +808,18 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
             ->middleware('permission:inventory.view')->name('inventory.warehouses');
         Route::get('inventory/lots', [InventoryController::class, 'lots'])
             ->middleware('permission:inventory.view')->name('inventory.lots');
+        /*
+        | The same stock asked the other way round: one row per item, with the warehouses and
+        | locations its stock is actually held in beneath it, and the item's total across them.
+        |
+        | `inventory/balances` is a list of quants and answers "what is on this shelf". This
+        | answers "I have this item — where is it, and how much is left in each place", which a
+        | quant list can only answer by being scrolled and added up by eye. Same permission,
+        | same company scope, same `physical()` definition of stock, so the two cannot disagree
+        | about a total; the grain is all that differs.
+        */
+        Route::get('inventory/by-item', [InventoryController::class, 'byItem'])
+            ->middleware('permission:inventory.view')->name('inventory.by-item');
 
         /*
         | Tax: what the owner has said about it, and where that disagrees with Odoo.
@@ -977,8 +1006,14 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         |
         | Everything here is gated twice: `admin.view` to reach the section at all, then the
         | specific permission for the thing being changed. Anything that touches credentials or
-        | another person's access also requires a confirmed second factor, because a stolen
-        | token on its own must not be enough to hand out access.
+        | another person's access also costs `reauth` — the password, typed again, inside a
+        | short window — because a stolen token on its own must not be enough to hand out
+        | access.
+        |
+        | The `two_factor` middleware is still declared on the same groups, but since note ٤ it
+        | enforces a requirement only where this installation has asked for one; it ships off.
+        | See `App\Domain\Access\TwoFactorPolicy` for why, and for how to put it back without
+        | touching this file.
         */
         Route::prefix('admin')->name('admin.')
             ->middleware('permission:admin.view')
@@ -1001,6 +1036,14 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                             Route::patch('{user}', [UserAdminController::class, 'update'])->whereNumber('user')->name('update');
                             Route::delete('{user}', [UserAdminController::class, 'destroy'])->whereNumber('user')->name('destroy');
                             Route::post('{id}/restore', [UserAdminController::class, 'restore'])->whereNumber('id')->name('restore');
+
+                            // Setting somebody's password for them. An account need not have an
+                            // e-mail address since the owner started creating them by hand, so
+                            // there is no reset link and no mailbox to send one to: this is the
+                            // only answer to "they forgot it". Inside `reauth` with the rest,
+                            // because it hands over an account.
+                            Route::put('{user}/password', [UserAdminController::class, 'setPassword'])
+                                ->whereNumber('user')->name('password.set');
                         });
                     });
 

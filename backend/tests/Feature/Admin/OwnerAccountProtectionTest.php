@@ -244,6 +244,12 @@ final class OwnerAccountProtectionTest extends TestCase
         return match ($field) {
             'name' => 'Owned By Somebody Else',
             'email' => 'attacker@premier-dash.test',
+            // The second sign-in identifier, added when an e-mail address became optional.
+            // Hostile in exactly the way `email` is: an administrator who could write it would
+            // decide what the owner types at the sign-in screen, and the owner would be left
+            // typing an identifier that no longer names their account. So it stays outside
+            // `OWNER_FIELDS_A_NON_OWNER_MAY_CHANGE`, which is still empty.
+            'username' => 'not-the-owner',
             'role_id' => $this->plainRole()->id,
             'is_active' => false,
             'company_ids' => [],

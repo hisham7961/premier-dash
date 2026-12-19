@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1\Admin;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Access\CompanyContext;
 use App\Domain\Odoo\CapabilityDiscovery;
 use App\Domain\Sync\CompletenessVerifier;
 use App\Domain\Sync\MapperRegistry;
@@ -446,7 +447,20 @@ final class SyncController extends Controller
             ->orderBy('id')
             ->get();
 
-        $companies = Company::query()->withoutGlobalScopes()->whereIn('id', $rows->pluck('company_id')->filter()->unique())->pluck('name', 'id');
+        /*
+         * Named within the reader's grant, not outside it. This read dropped every global
+         * scope, so the completeness table printed the names of companies in accounts the
+         * reader holds nothing in — no figures and no documents, but a list of who the owner
+         * trades as, which is not this screen's to give away. A row whose company the reader
+         * may not name keeps its row and its counts and loses only the name; the map below is
+         * already consulted with a `?? null` fallback for exactly that case.
+         *
+         * The grant rather than the selection, for the same reason `connection()` uses it.
+         */
+        $companies = Company::query()
+            ->whereIn('id', $rows->pluck('company_id')->filter()->unique())
+            ->whereIn('id', app(CompanyContext::class)->nameableCompanyIds())
+            ->pluck('name', 'id');
 
         return response()->json([
             'data' => $rows->map(fn (SyncCompletenessCheck $r): array => [
@@ -636,11 +650,44 @@ final class SyncController extends Controller
         return response()->json(['data' => ['resolved' => $count]]);
     }
 
+    /**
+     * The account this request is about, and only if the reader administers it.
+     *
+     * `connection_id` was always accepted here and was always resolved with a bare lookup, so
+     * `admin.view_sync_health` reached every connected account's synchronisation health —
+     * including accounts the reader holds no company in. That was reachable through the API
+     * from the day the parameter existed; it became reachable from the screen the day the
+     * account became a picker rather than a hardcoded 1, which is why it is closed now.
+     *
+     * The test is who ADMINISTERS the account, not what the reader currently has selected
+     * and not what the owner has chosen to show: somebody administering two accounts does not
+     * stop administering the second because they narrowed the dashboard to a company in the
+     * first, and a brand-new account that has mirrored no company yet is precisely the one
+     * whose sync health somebody needs to read. See `CompanyContext::administeredConnectionIds()`.
+     *
+     * 404, not 403: a reader who may not administer an account should not learn from the
+     * status code that it exists.
+     */
     private function connection(Request $request): OdooConnection
     {
-        return $request->filled('connection_id')
-            ? OdooConnection::query()->findOrFail($request->integer('connection_id'))
-            : OdooConnection::query()->where('is_active', true)->orderBy('id')->firstOrFail();
+        if (! $request->filled('connection_id')) {
+            /*
+             * No account named: the server's own default, the first active one, exactly as
+             * before. This branch is deliberately NOT guarded. Synchronisation health is a
+             * platform surface gated by `admin.view_sync_health` and has never been company
+             * scoped — a reader holding every administrative permission and no company at
+             * all is a real configuration here — so refusing the default would lock those
+             * readers out of a screen that was always theirs, which is a different change
+             * from the one being made.
+             */
+            return OdooConnection::query()->where('is_active', true)->orderBy('id')->firstOrFail();
+        }
+
+        $connection = OdooConnection::query()->findOrFail($request->integer('connection_id'));
+
+        abort_unless(app(CompanyContext::class)->administersConnection($connection->id), 404);
+
+        return $connection;
     }
 
     /**

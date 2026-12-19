@@ -23,11 +23,14 @@ import StatusChip from '../components/StatusChip.vue';
 import SegmentedTabs from '../components/SegmentedTabs.vue';
 import UiButton from '../components/UiButton.vue';
 import UiCard from '../components/UiCard.vue';
+import CompanyChip from '../components/CompanyChip.vue';
+import MetricNotes from '../components/MetricNotes.vue';
 import { reorder as api } from '../api/endpoints.js';
 import { useResource } from '../composables/useResource.js';
 import { useFilterStore } from '../stores/filters.js';
 import { useI18n } from '../i18n/index.js';
 import { useUiStore } from '../stores/ui.js';
+import { useCompanyChips } from '../composables/companyChips.js';
 import { formatDate } from '../lib/format.js';
 
 const { t, locale } = useI18n();
@@ -49,6 +52,20 @@ const list = useResource((signal) =>
 
 const rows = computed(() => list.data.value?.data ?? []);
 const meta = computed(() => list.data.value?.meta ?? null);
+
+/*
+ * Whether a card has to say which company it is about.
+ *
+ * Every card is keyed by `company_id` AND `product_id` and none of them named the company — so
+ * two companies short of the same item produced two cards that looked identical, and a reader
+ * recording "ordered" on one of them could not tell which business they had just ordered for.
+ *
+ * The decision comes from `useCompanyChips` rather than from these rows. Deriving it here, from
+ * the companies the current recommendations happen to mention, would make the chip appear and
+ * disappear as the risk filter changed the set — and would answer the question differently from
+ * every other screen that asks it.
+ */
+const { showCompanyChips } = useCompanyChips();
 
 /*
  * `ReorderRecommendation::RISKS`, in its order: worst first, and the refusal last rather than
@@ -150,6 +167,7 @@ watch(() => filters.currency, () => list.load());
                         <div class="card__top">
                             <StatusChip :tone="RISK_TONE[row.risk] ?? 'neutral'" :label="t(`reorder.risk.${row.risk}`, {}, row.risk)" />
                             <h3 class="card__name">{{ row.product }}</h3>
+                            <CompanyChip v-if="showCompanyChips" :company-id="row.company_id" />
                         </div>
 
                         <!-- The figure the screen is about, set alone. -->
@@ -220,6 +238,17 @@ watch(() => filters.currency, () => list.load());
                     {{ locale === 'ar' ? meta.budgets_are_not_enforced_ar : meta.budgets_are_not_enforced }}
                 </p>
                 <p class="definition">{{ t('reorder.neverOrders') }}</p>
+                <!--
+                    What "on hand" on every card above is. The engine reads the same quants the
+                    stock screens do, and the owner's note of this round was that the inventory
+                    screen's figure does not say which of three quantities it is. This card is
+                    where this screen's caveats already live, so the definitions go here rather
+                    than under each of twenty cards.
+                -->
+                <MetricNotes
+                    :metrics="['stock_quantity', 'reserved_quantity', 'available_quantity']"
+                    :summary="t('stock.whatTheseMean')"
+                />
             </UiCard>
         </template>
     </PageBody>

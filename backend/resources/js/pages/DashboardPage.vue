@@ -12,6 +12,7 @@ import { useRouter } from 'vue-router';
 import HeroPanel from '../components/HeroPanel.vue';
 import SheetSurface from '../components/SheetSurface.vue';
 import DateRangePill from '../components/DateRangePill.vue';
+import ScopePill from '../components/ScopePill.vue';
 import DateFilterSheet from '../components/DateFilterSheet.vue';
 import FreshnessLine from '../components/FreshnessLine.vue';
 import FreshnessBanners from '../components/FreshnessBanners.vue';
@@ -124,6 +125,18 @@ watch(() => filters.query, () => load(), { deep: true });
                         it the one place an "ask about this" belongs on this screen.
                     -->
                     <AskButton kind="dashboard" :label="t('nav.dashboard')" on-dark />
+                    <!--
+                        The scope sits beside the period because they are one question: these
+                        figures, over this time, for these companies. The owner's own words
+                        were that he reads numbers without knowing which company they belong
+                        to, and this row is the only place on the screen that can answer him.
+
+                        `companyLabel` below stays. It reports what the server's answer
+                        actually covered, taken from `meta.companies`, and it is the only
+                        thing on the page that can say no company is selected at all — which
+                        a control that offers a choice cannot say about itself.
+                    -->
+                    <ScopePill on-dark />
                     <DateRangePill on-dark @open="filterOpen = true" />
                 </div>
             </div>

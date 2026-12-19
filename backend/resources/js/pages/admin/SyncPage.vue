@@ -5,12 +5,22 @@
  * A step is "stale" after three times its own interval without a success — the API decides
  * that, not this page, so the mobile app and the dashboard agree on what behind means.
  * Running a sync queues a job; the button does not pretend the work finished.
+ *
+ * Every figure here belongs to ONE Odoo account. Each connected account is read on its own
+ * schedule, through its own credentials, with its own circuit breaker and its own queue
+ * lane, so there is no such thing as the platform's synchronisation health — only this
+ * account's. The API has always taken a `connection_id` and answered for the first active
+ * account when none was named, which meant that with a second account connected this page
+ * silently reported on one of them and gave the reader no way to tell which, or to look at
+ * the other. The account is now chosen here and carried on every request this page makes,
+ * and nothing on it is summed across accounts.
  */
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import PageBody from '../../components/PageBody.vue';
 import PageHeader from '../../components/PageHeader.vue';
 import UiCard from '../../components/UiCard.vue';
 import UiButton from '../../components/UiButton.vue';
+import UiSelect from '../../components/UiSelect.vue';
 import DataTable from '../../components/DataTable.vue';
 import StatusChip from '../../components/StatusChip.vue';
 import AlertBanner from '../../components/AlertBanner.vue';
@@ -26,9 +36,37 @@ const auth = useAuthStore();
 const ui = useUiStore();
 const { t, tn, locale } = useI18n();
 
-const status = useResource(() => admin.syncStatus());
-const errors = useResource(() => admin.syncErrors({ per_page: 50 }));
-const completeness = useResource(() => admin.syncCompleteness());
+/*
+ * Which account this page is reporting on. `null` means "whichever the server considers the
+ * first active one", which is what every request did before and what still happens while the
+ * account list is loading or unavailable — so the page never waits on the list to render.
+ */
+const connectionId = ref(null);
+
+/* Spread into every request, and empty when no account has been chosen, so a `connection_id`
+   of `null` is never sent as a literal. */
+const scope = () => (connectionId.value === null ? {} : { connection_id: connectionId.value });
+
+const status = useResource(() => admin.syncStatus(scope()));
+const errors = useResource(() => admin.syncErrors({ per_page: 50, ...scope() }));
+const completeness = useResource(() => admin.syncCompleteness(scope()));
+
+/*
+ * The accounts to choose between.
+ *
+ * Listing them needs `admin.manage_odoo`, which is a different permission from the
+ * `admin.view_sync_health` this page sits behind. A reader who holds the second and not the
+ * first is a reader who may watch the synchronisation but not administer the accounts, and
+ * for them the request is refused: the picker is simply not drawn, and the page reports on
+ * the account the server picks, exactly as it did before. That is a narrower page, not a
+ * broken one, so the refusal is not surfaced as an error.
+ */
+const accounts = useResource(() => admin.odooConnections());
+const accountList = computed(() => accounts.data.value?.data ?? []);
+const accountOptions = computed(() => accountList.value.map((account) => ({
+    value: String(account.id),
+    label: account.name,
+})));
 
 const payload = computed(() => status.data.value?.data ?? null);
 const meta = computed(() => status.data.value?.meta ?? null);
@@ -63,11 +101,11 @@ const RUN_TONES = {
  * page says so instead of queueing a second, interleaved run.
  */
 const CONTROL_ACTIONS = [
-    { key: 'full', confirm: 'fullConfirm', call: () => admin.runSync({ mode: 'initial', confirm: true }) },
-    { key: 'backfill', confirm: 'backfillConfirm', call: () => admin.runSync({ mode: 'backfill', confirm: true }) },
-    { key: 'reconcile', confirm: 'reconcileConfirm', call: () => admin.runSync({ mode: 'reconcile', confirm: true }) },
-    { key: 'discovery', confirm: 'discoveryConfirm', call: () => admin.refreshDiscovery() },
-    { key: 'verify', confirm: 'verifyConfirm', call: () => admin.verifySync() },
+    { key: 'full', confirm: 'fullConfirm', call: () => admin.runSync({ mode: 'initial', confirm: true, ...scope() }) },
+    { key: 'backfill', confirm: 'backfillConfirm', call: () => admin.runSync({ mode: 'backfill', confirm: true, ...scope() }) },
+    { key: 'reconcile', confirm: 'reconcileConfirm', call: () => admin.runSync({ mode: 'reconcile', confirm: true, ...scope() }) },
+    { key: 'discovery', confirm: 'discoveryConfirm', call: () => admin.refreshDiscovery(scope()) },
+    { key: 'verify', confirm: 'verifyConfirm', call: () => admin.verifySync(scope()) },
 ];
 
 async function control(action) {
@@ -162,7 +200,7 @@ const errorColumns = computed(() => [
 async function runNow() {
     running.value = true;
     try {
-        await admin.runSync({ mode: 'incremental' });
+        await admin.runSync({ mode: 'incremental', ...scope() });
         ui.toast(t('admin.sync.running'), 'success');
         await status.load();
     } catch (cause) {
@@ -177,7 +215,7 @@ async function runNow() {
 async function retryFailed() {
     running.value = true;
     try {
-        await admin.runSync({ failed_only: true });
+        await admin.runSync({ failed_only: true, ...scope() });
         ui.toast(t('admin.sync.retryQueued', { n: failedSteps.value.length }), 'success');
         await status.load();
     } catch (cause) {
@@ -193,17 +231,54 @@ async function resolveVisible() {
     const ids = errorRows.value.map((row) => row.id);
     if (!ids.length) return;
     try {
-        await admin.resolveSyncErrors({ ids });
+        await admin.resolveSyncErrors({ ids, ...scope() });
         await errors.load();
     } catch (cause) {
         ui.toast(cause.message, 'danger');
     }
 }
 
-onMounted(() => {
+/*
+ * Switching account reloads all three panels together.
+ *
+ * Separately would leave the steps table describing one account while the errors table below
+ * it described another, under a single heading — a page that is wrong in a way the reader
+ * cannot see. The poll that runs while a synchronisation is active uses the same `scope()`,
+ * so it follows the chosen account rather than drifting back to the server's default.
+ */
+function reloadAll() {
     status.load();
     errors.load();
     completeness.load();
+}
+
+function chooseAccount(value) {
+    const id = Number(value);
+    if (!Number.isInteger(id) || id === connectionId.value) return;
+
+    connectionId.value = id;
+    reloadAll();
+}
+
+onMounted(async () => {
+    const first = await status.load();
+    errors.load();
+    completeness.load();
+
+    /*
+     * Adopt the account the server just answered for, rather than guessing which one it
+     * picked. Its fallback is the first ACTIVE account by id, so an installation whose
+     * oldest account has been disabled is reporting on the second — and a picker that
+     * assumed the first would name one account over another account's figures, which is the
+     * one failure this picker exists to prevent. The server names the account in its own
+     * payload; that answer is taken as given.
+     *
+     * Listing the accounts can be refused (it needs `admin.manage_odoo`); then there is no
+     * picker and the page reports on the server's choice exactly as it did before.
+     */
+    connectionId.value = first?.data?.connection?.id ?? null;
+
+    await accounts.load();
 });
 </script>
 
@@ -211,6 +286,25 @@ onMounted(() => {
     <PageBody>
         <PageHeader :title="t('admin.sync.title')" :subtitle="staleAfter">
             <template #actions>
+                <!--
+                    Which account this page is about. Drawn only when more than one is
+                    connected: with one, every figure below is already about it and a picker
+                    with a single entry would only suggest there is a choice to make. The
+                    label is `sr-only` because the control sits beside the run buttons with no
+                    room for a visible one, and an unlabelled select is a select a screen
+                    reader announces as nothing.
+                -->
+                <template v-if="accountOptions.length > 1">
+                    <label class="sr-only" for="sync-account">{{ t('admin.sync.account') }}</label>
+                    <UiSelect
+                        id="sync-account"
+                        class="account"
+                        :model-value="connectionId === null ? '' : String(connectionId)"
+                        :options="accountOptions"
+                        :disabled="running || !!activeRun"
+                        @update:model-value="chooseAccount"
+                    />
+                </template>
                 <UiButton v-if="canRun && failedSteps.length" size="sm" :loading="running" :disabled="!!activeRun" @click="retryFailed">
                     {{ t('admin.sync.retryFailed', { n: failedSteps.length }) }}
                 </UiButton>
@@ -283,7 +377,11 @@ onMounted(() => {
                 </dl>
             </UiCard>
 
-            <UiCard :title="payload.connection?.name">
+            <!-- The account every figure on this page belongs to, said once, in words. -->
+            <UiCard
+                :title="payload.connection?.name"
+                :subtitle="accountOptions.length > 1 ? t('admin.sync.accountScope') : null"
+            >
                 <div class="chips">
                     <StatusChip :tone="STATE_TONES[payload.connection?.health_state] ?? 'neutral'" :label="payload.connection?.health_state ? t(`admin.odoo.health.${payload.connection.health_state}`, {}, payload.connection.health_state) : '—'" />
                     <StatusChip tone="neutral" :label="payload.connection?.provider === 'mock' ? t('admin.odoo.providerMock') : t('admin.odoo.providerJson2')" />
@@ -400,6 +498,8 @@ onMounted(() => {
 </template>
 
 <style scoped>
+/* Wide enough for an account name without stretching the header's action row. */
+.account { width: auto; min-width: 180px; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .hint { color: var(--text-muted, inherit); font-size: 0.85em; margin: 0; }
 .controls { display: grid; gap: 10px; margin-top: 10px; }

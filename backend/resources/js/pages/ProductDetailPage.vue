@@ -29,9 +29,11 @@ import BarList from '../components/BarList.vue';
 import TrendChart from '../components/TrendChart.vue';
 import StateBlock from '../components/StateBlock.vue';
 import StatusChip from '../components/StatusChip.vue';
+import CompanyChip from '../components/CompanyChip.vue';
 import { moneyDecimals } from '../lib/money.js';
 import { records } from '../api/endpoints.js';
 import { useResource } from '../composables/useResource.js';
+import { useCompanyChips } from '../composables/companyChips.js';
 import { useFilterStore } from '../stores/filters.js';
 import { useI18n } from '../i18n/index.js';
 import { formatBucket, formatList, formatNumber, formatDate } from '../lib/format.js';
@@ -49,6 +51,20 @@ const { data, state, load, blocked } = useResource((signal) =>
 );
 
 const product = computed(() => data.value?.data ?? null);
+
+/*
+ * Note 6's company label, in the header beside the brand and the active state.
+ *
+ * `source.companies` and not `selling_companies`: Odoo shares a product between the companies
+ * of one database, so most products are pinned to none and draw no chip here at all, and that
+ * is the honest answer — "which of my companies sell this" is a different question, derived
+ * from the order lines, and the facts block below answers it in words. A chip taken from the
+ * sellers would read as ownership of a record that has no owner.
+ *
+ * Empty unless the reader's scope covers more than one company: `composables/companyChips.js`.
+ */
+const { showCompanyChips } = useCompanyChips();
+const headerCompanies = computed(() => (showCompanyChips.value ? product.value?.source?.companies ?? [] : []));
 
 // V3 §21–§25's source company and source connection, as a quiet line in the facts block.
 // The rationale, and why the two names are compared on the server, is on OrderDetailPage.
@@ -303,6 +319,11 @@ watch(() => route.params.id, () => load());
         <template v-else>
             <PageHeader :title="product.name" :subtitle="product.sku" show-range @open-filters="filterOpen = true">
                 <template #actions>
+                    <CompanyChip
+                        v-for="company in headerCompanies"
+                        :key="company.id"
+                        :company="company"
+                    />
                     <AskButton kind="product" :id="product.id" :label="product.name" />
                     <StatusChip v-if="product.brand" tone="brand" :label="product.brand.name" />
                     <StatusChip

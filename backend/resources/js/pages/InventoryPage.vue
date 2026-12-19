@@ -5,6 +5,25 @@
  * The "no threshold set" panel is deliberate: a product with no rule is not healthy stock,
  * it is unmonitored stock, and showing it as neither low nor fine is how a stockout gets
  * missed. It is reported as its own number with a route to fix it.
+ *
+ * ## What the first tile is, and is not
+ *
+ * The owner's note of this round asked, of this screen: *"الكمية المتوفرة شو هي؟"* — a fair
+ * question, because the tile's figure is stock ON HAND, before anything reserved against an
+ * order is taken off it, added across every warehouse of every company in view. "Available" is
+ * also the word the stock list used for the figure that IS net of reservations, so one word
+ * named two figures on two screens of the same module. Three things answer it here: the tile
+ * carries a note saying in one line what it counts, the card's disclosure now publishes the
+ * registry's definitions of all three quantities rather than only the total, and the tile links
+ * to the per-item view where each item's warehouses are broken out.
+ *
+ * ## Which company each line belongs to
+ *
+ * The low-stock and unmonitored lists are keyed by product AND company, and until now printed
+ * only the product — so two companies short of the same item read as the same line twice.
+ * `CompanyChip` names the company in the colour the owner chose for it, and only when more than
+ * one appears: with a single company in view the chip would repeat the page heading on every
+ * row.
  */
 import { computed, onMounted, ref, watch } from 'vue';
 import PageBody from '../components/PageBody.vue';
@@ -20,10 +39,12 @@ import StatusChip from '../components/StatusChip.vue';
 import AlertBanner from '../components/AlertBanner.vue';
 import StateBlock from '../components/StateBlock.vue';
 import UiButton from '../components/UiButton.vue';
+import CompanyChip from '../components/CompanyChip.vue';
 import { analytics } from '../api/endpoints.js';
 import { useResource } from '../composables/useResource.js';
 import { useFilterStore } from '../stores/filters.js';
 import { useAuthStore } from '../stores/auth.js';
+import { useCompanyChips } from '../composables/companyChips.js';
 import { useI18n } from '../i18n/index.js';
 import { formatNumber, formatDate } from '../lib/format.js';
 
@@ -84,6 +105,15 @@ function expiryTone(days) {
     return 'neutral';
 }
 
+/*
+ * Whether these lists have to say which company each line belongs to.
+ *
+ * Asked once, through `useCompanyChips`, and never derived from the rows on screen: a list that
+ * happens to hold one company's products today would otherwise drop the chip and put it back
+ * tomorrow, and the same question would be answered differently here and on the stock screen.
+ */
+const { showCompanyChips } = useCompanyChips();
+
 onMounted(load);
 watch(() => filters.query, () => load(), { deep: true });
 </script>
@@ -103,13 +133,39 @@ watch(() => filters.query, () => load(), { deep: true });
             <FreshnessBanners :freshness="meta?.freshness" :demo-mode="auth.demoMode" />
 
             <MetricGrid :columns="4">
-                <MetricTile :label="t('inventory.quantity_on_hand')" :metric="payload?.position?.quantity_on_hand" kind="quantity" icon="stock" accent="brand" />
+                <MetricTile
+                    :label="t('inventory.quantity_on_hand')"
+                    :metric="payload?.position?.quantity_on_hand"
+                    kind="quantity"
+                    icon="stock"
+                    accent="brand"
+                    :note="t('inventory.onHandNote')"
+                    to="/stock"
+                />
                 <MetricTile :label="t('inventory.stock_value')" :metric="payload?.position?.stock_value" icon="inventory" accent="positive" compact />
                 <MetricTile :label="t('inventory.estimated_stock_value')" :metric="payload?.position?.estimated_stock_value" icon="estimate" accent="info" compact :note="withoutCostNote" />
                 <MetricTile :label="t('inventory.products_in_stock')" :metric="payload?.position?.products_in_stock" kind="count" icon="products" accent="brand" />
             </MetricGrid>
 
-            <MetricNotes source="kpis" :metrics="['stock_value', 'estimated_stock_value', 'stock_quantity', 'product_count']" />
+            <!--
+                `reserved_quantity` and `available_quantity` are on this list and are not on a
+                tile. They are here because the tile above says "الكمية المتوفرة" and means
+                neither of them, and a reader asking which of the three they are looking at has
+                to be able to read all three definitions in one place. `MetricNotes` drops a key
+                no dictionary carries, so these resolve through the registry the same way the
+                stock list's do.
+            -->
+            <MetricNotes
+                source="kpis"
+                :metrics="[
+                    'stock_value',
+                    'estimated_stock_value',
+                    'stock_quantity',
+                    'reserved_quantity',
+                    'available_quantity',
+                    'product_count',
+                ]"
+            />
 
             <AlertBanner
                 v-if="unconfigured && unconfigured.count > 0"
@@ -131,7 +187,10 @@ watch(() => filters.query, () => load(), { deep: true });
                         <li v-for="row in attention.low_stock" :key="`${row.product_id}-${row.company_id}`" class="row">
                             <span class="row__main">
                                 <span class="row__name" dir="auto">{{ row.name }}</span>
-                                <span class="row__meta mono">{{ row.sku }}</span>
+                                <span class="row__meta">
+                                    <span class="mono">{{ row.sku }}</span>
+                                    <CompanyChip v-if="showCompanyChips" :company-id="row.company_id" size="sm" />
+                                </span>
                             </span>
                             <span class="row__numbers">
                                 <span class="num row__qty">{{ formatNumber(row.quantity, { locale }) }}</span>
@@ -171,7 +230,10 @@ watch(() => filters.query, () => load(), { deep: true });
                     <li v-for="row in unmonitored" :key="`${row.product_id}-${row.company_id}`" class="row">
                         <span class="row__main">
                             <span class="row__name" dir="auto">{{ row.name }}</span>
-                            <span class="row__meta mono">{{ row.sku }}</span>
+                            <span class="row__meta">
+                                <span class="mono">{{ row.sku }}</span>
+                                <CompanyChip v-if="showCompanyChips" :company-id="row.company_id" size="sm" />
+                            </span>
                         </span>
                         <span class="num row__qty">{{ formatNumber(row.quantity, { locale }) }}</span>
                     </li>
@@ -233,6 +295,9 @@ watch(() => filters.query, () => load(), { deep: true });
     white-space: nowrap;
 }
 .row__meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
     color: var(--text-subtle);
     font-size: 11.5px;
 }

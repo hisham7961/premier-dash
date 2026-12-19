@@ -57,15 +57,37 @@ final class OdooConnectionController extends Controller
 
         return response()->json([
             'data' => $connections->map(fn (OdooConnection $c): array => $this->present($c) + [
+                /*
+                 * The companies this account holds, under the account.
+                 *
+                 * `withoutGlobalScopes` because this endpoint administers the connections
+                 * themselves: an owner adding a second Odoo account has not yet been granted
+                 * access to the companies it is about to discover, and a scoped read would
+                 * show the new account as holding nothing. It is safe here and only here,
+                 * because the filter on `odoo_connection_id` is unconditional, the route sits
+                 * behind `admin.manage_odoo` and a confirmed second factor, and nothing but
+                 * the name, currency, colour and the two states leaves the server — no
+                 * figures, no partners, no documents. `MultiAccountAdministrationTest`
+                 * asserts the filter holds with the two accounts' company ids colliding, and
+                 * that a reader without the permission cannot reach this list at all.
+                 *
+                 * `accent_color` is the colour the owner chose for that company, so the
+                 * screen can mark which company a row belongs to in the owner's own scheme
+                 * rather than inventing one; `is_selected` is their answer to whether the
+                 * company appears in Premier, which is a different question from Odoo's own
+                 * `is_active` and must not be collapsed into it.
+                 */
                 'companies' => Company::withoutGlobalScopes()
                     ->where('odoo_connection_id', $c->id)
                     ->orderBy('sequence')
-                    ->get(['id', 'name', 'currency_code', 'is_active'])
+                    ->get(['id', 'name', 'currency_code', 'accent_color', 'is_active', 'is_selected'])
                     ->map(fn (Company $company): array => [
                         'id' => $company->id,
                         'name' => $company->name,
                         'currency_code' => $company->currency_code,
+                        'accent_color' => $company->accent_color,
                         'is_active' => (bool) $company->is_active,
+                        'is_selected' => (bool) $company->is_selected,
                     ])->all(),
                 'initial_sync_completed_at' => $c->initial_sync_completed_at?->toIso8601String(),
                 'unresolved_errors' => SyncError::query()
@@ -290,7 +312,18 @@ final class OdooConnectionController extends Controller
     public function update(Request $request, OdooConnection $connection): JsonResponse
     {
         $data = $request->validate([
-            'name' => ['sometimes', 'string', 'max:120'],
+            /*
+             * Unique, and ignoring this row so re-saving the same name is not an error.
+             *
+             * `store()` has always required a unique name and `update()` did not, which was
+             * harmless while the screen could only ever show one account. It is not harmless
+             * now: the name is the owner's own label for an account, it is what the
+             * Integration Center lists accounts by, and it is what both destructive steps ask
+             * to be typed back — the confirmation whose whole purpose is to stop the right
+             * action being taken against the wrong account. Two accounts called the same
+             * thing would make that confirmation unable to tell them apart.
+             */
+            'name' => ['sometimes', 'string', 'max:120', Rule::unique('odoo_connections', 'name')->ignore($connection->id)],
             'base_url' => ['sometimes', 'url:https', 'max:255'],
             'database_name' => ['sometimes', 'nullable', 'string', 'max:120'],
             'hosting_type' => ['sometimes', 'nullable', Rule::in(ServerIdentity::HOSTING_TYPES)],

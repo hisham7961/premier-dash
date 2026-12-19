@@ -25,8 +25,24 @@ use Illuminate\Validation\ValidationException;
  * authentication confirmed, a short-lived challenge handle that must be exchanged for a
  * token by TwoFactorChallengeController.
  *
- * The failure response is identical for an unknown email and a wrong password, so the
- * endpoint cannot be used to enumerate which addresses have accounts.
+ * The failure response is identical for an unknown identifier and a wrong password, so the
+ * endpoint cannot be used to enumerate which accounts exist here.
+ *
+ * ## The field is still called `email`, and now carries either
+ *
+ * An account need no longer have an e-mail address — the owner creates each one by hand and a
+ * username is enough (note ٤ of `docs/feature-requests/OWNER_NOTES.md`). The request field was
+ * deliberately NOT renamed, and the value is validated as a plain string rather than as an
+ * address.
+ *
+ * Renaming it would have touched four things at once: both clients, the published
+ * `docs/openapi.json` contract, and — least obviously and most importantly — the `login` rate
+ * limiter, which buckets per account by reading `$request->input('email')`. A request arriving
+ * under a new field name would have fallen into the shared empty-string bucket, so one person
+ * signing in would have spent the limit for everybody and a caller could choose which bucket to
+ * drain by choosing what to send. That is the exact defect the limiter's own comment records
+ * having already been fixed once. One misleading field name is a smaller cost than reopening
+ * it; the clients label the box for the person reading it.
  */
 class LoginController extends Controller
 {
@@ -38,7 +54,11 @@ class LoginController extends Controller
     public function __invoke(Request $request): JsonResponse
     {
         $data = $request->validate([
-            'email' => ['required', 'email:rfc', 'max:255'],
+            // Not `email:rfc` any more. An account's sign-in identifier may be a username the
+            // owner chose, and validating the field as an address would have refused one at the
+            // form before the lookup ever ran — telling the colleague the owner just handed an
+            // account to that their own name is not a valid e-mail address.
+            'email' => ['required', 'string', 'max:255'],
             'password' => ['required', 'string', 'max:1024'],
             'device_name' => ['required', 'string', 'max:120'],
         ]);
@@ -51,15 +71,22 @@ class LoginController extends Controller
          * were wrong, and because the lookup missed, `registerFailedLogin()` below was never
          * reached either, so the attempt was not counted against the account it named.
          *
-         * Normalising here and not in the validator is deliberate: what is stored is the
-         * canonical form, so the canonical form is what the query asks for, and the address the
-         * caller typed is left alone everywhere else. The failure response is unchanged either
-         * way — see `LoginEmailNormalisationTest`, which holds the unknown-address answer
-         * byte-identical to the wrong-password one so that this cannot become a way of asking
-         * which addresses have accounts here (SEC-06).
+         * Normalising on the lookup and not in the validator is deliberate: what is stored is
+         * the canonical form, so the canonical form is what the query asks for, and the
+         * identifier the caller typed is left alone everywhere else. The failure response is
+         * unchanged either way — see `LoginEmailNormalisationTest`, which holds the
+         * unknown-address answer byte-identical to the wrong-password one so that this cannot
+         * become a way of asking which accounts exist here (SEC-06).
+         *
+         * The lower-casing itself moved into `User::findBySignInIdentifier()` when a username
+         * became a second way to sign in, so that the sign-in path and anything else resolving
+         * a typed identifier cannot drift apart on case. That method searches both identifier
+         * columns in one query, which is only safe because the two namespaces are disjoint by
+         * construction — every address contains '@' and no username may — so it can never match
+         * two different accounts and pick between them by insertion order.
          */
         /** @var User|null $user */
-        $user = User::query()->where('email', mb_strtolower($data['email']))->first();
+        $user = User::findBySignInIdentifier($data['email']);
 
         if ($user === null) {
             // Pay the same price for an address that does not exist.

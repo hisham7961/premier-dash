@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Access;
 
 use App\Models\Company;
+use App\Models\OdooConnection;
 use App\Models\User;
 use Illuminate\Support\Collection;
 
@@ -114,6 +115,89 @@ final class CompanyContext
     public function allowsConnection(int $connectionId): bool
     {
         return in_array($connectionId, $this->connectionIds(), true);
+    }
+
+    /**
+     * The Odoo accounts this reader ADMINISTERS, which is not the same question as what they
+     * may read figures from.
+     *
+     * `connectionIds()` above is derived from the current selection, and that is right for a
+     * scoped read: a figure must never be assembled from an account the reader is not looking
+     * at. It is wrong for an administrative screen that offers the account as a choice, in
+     * three ways that each lock somebody out of work they are entitled to do:
+     *
+     *  - narrowing the dashboard to one company would stop the reader administering the other
+     *    account they hold;
+     *  - `grantedIds()` applies the owner's DESELECTION, which is a statement about what
+     *    Premier should show, not about who may administer an integration;
+     *  - and an account whose companies have not been mirrored yet — a brand-new one, between
+     *    being added and its first sync — reaches no company at all, so nobody could ever open
+     *    the sync-health screen that says why its first sync has not happened.
+     *
+     * So the test is the ACCESS grant: the owner administers every connected account, which
+     * is what `is_owner` already means everywhere else, and a member of staff administers the
+     * accounts their `user_company_access` rows reach, before any presentation filter.
+     *
+     * @return list<int>
+     */
+    public function administeredConnectionIds(): array
+    {
+        if ($this->user === null) {
+            return [];
+        }
+
+        if ($this->user->is_owner) {
+            return OdooConnection::query()->pluck('id')->map(intval(...))->sort()->values()->all();
+        }
+
+        $granted = $this->user->companyAccess()->pluck('company_id');
+
+        if ($granted->isEmpty()) {
+            return [];
+        }
+
+        return Company::query()
+            ->whereIn('id', $granted)
+            ->distinct()
+            ->pluck('odoo_connection_id')
+            ->map(intval(...))
+            ->sort()
+            ->values()
+            ->all();
+    }
+
+    /**
+     * The companies this reader may be shown the NAME of on an administrative screen.
+     *
+     * Not `grantedIds()`, which applies the owner's deselection — a company deselected from
+     * Premier is still a company whose mirror is being verified, and a completeness row that
+     * loses its name because of a presentation choice is just confusing. Not the selection
+     * either, for the reason `administeredConnectionIds()` gives.
+     *
+     * The owner may be shown every name. Anyone else may be shown the names of the companies
+     * their access actually reaches, and no others: the sync-completeness table used to drop
+     * every scope for this lookup and so printed the names of companies in Odoo accounts the
+     * reader holds nothing in — no figures and no documents, but a list of who the owner
+     * trades as, which is not an operations screen's to give away.
+     *
+     * @return list<int>
+     */
+    public function nameableCompanyIds(): array
+    {
+        if ($this->isUnscoped() || $this->user?->is_owner) {
+            return Company::query()->pluck('id')->map(intval(...))->values()->all();
+        }
+
+        if ($this->user === null) {
+            return [];
+        }
+
+        return $this->user->companyAccess()->pluck('company_id')->map(intval(...))->values()->all();
+    }
+
+    public function administersConnection(int $connectionId): bool
+    {
+        return $this->isUnscoped() || in_array($connectionId, $this->administeredConnectionIds(), true);
     }
 
     /**

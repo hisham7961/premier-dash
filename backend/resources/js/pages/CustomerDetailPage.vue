@@ -25,9 +25,11 @@ import DataTable from '../components/DataTable.vue';
 import StatusChip from '../components/StatusChip.vue';
 import MoneyText from '../components/MoneyText.vue';
 import CustomerStanding from '../components/CustomerStanding.vue';
+import CustomerProductsPanel from '../components/customer/CustomerProductsPanel.vue';
 import { moneyDecimals } from '../lib/money.js';
 import { records } from '../api/endpoints.js';
 import { useResource } from '../composables/useResource.js';
+import { useAuthStore } from '../stores/auth.js';
 import { useFilterStore } from '../stores/filters.js';
 import { useTerminologyStore } from '../stores/terminology.js';
 import { useI18n } from '../i18n/index.js';
@@ -35,6 +37,7 @@ import { formatDate, formatList, formatNumber, sumDecimalStrings } from '../lib/
 import { isAvailable } from '../lib/metric.js';
 
 const route = useRoute();
+const auth = useAuthStore();
 const filters = useFilterStore();
 const { t, locale } = useI18n();
 
@@ -109,8 +112,50 @@ const tabs = computed(() => {
     if (customer.value?.payments_unavailable_reason === null) {
         list.push({ value: 'payments', label: t('customers.recentPayments') });
     }
+    /*
+     * Note ٣'s fourth tab: what this customer actually takes, across their invoices. Last,
+     * because the three before it are documents and this one is a different kind of answer.
+     *
+     * `products.title`, the catalogue's own plural, rather than a label of this tab's own: the
+     * registry renames it — retail's "Items", a services install's "Services" — and a second key
+     * reading the same word would be a second thing to rename. §15, and the reason
+     * `terminologyCoverage.test.mjs` enumerates the call sites.
+     */
+    list.push({ value: 'products', label: terminology.term('products', t('products.title')) });
     return list;
 });
+
+/*
+ * The products tab fetches, so it is mounted on the first switch to it and then kept.
+ *
+ * `v-if` alone would discard the aggregation every time the reader looked at an invoice and came
+ * back, and the aggregation is the expensive thing on this page. `v-show` alone would fetch it
+ * for a reader who never opens the tab. The pair is the same lazy-on-first-use behaviour the
+ * customer list gives its segmentation panel.
+ */
+const productsOpened = ref(false);
+watch(tab, (next) => {
+    if (next === 'products') productsOpened.value = true;
+});
+
+/*
+ * Note ٣'s first request, and the whole of it: "بدي إذا ضغطت يظهرلي الفاتورة نفسها أو الطلب".
+ *
+ * The document pages exist, with their lines, their units and their currencies, and the routes to
+ * them exist; the rows on this page were simply inert. These are the links, and they are
+ * conditional because the destination is: `/orders/:id` is behind `sales.view` and `/invoices/:id`
+ * behind `finance.view`, while this page itself opens on `sales.view_customers`. A reader who
+ * holds the customer permission and not the other two would otherwise click a row and be bounced
+ * to the forbidden screen, which reads as a broken link rather than as a permission they have not
+ * been given. Null, rather than a function returning null, because `DataTable` takes the presence
+ * of `rowTo` as the thing that makes a row look clickable at all.
+ *
+ * Payments are deliberately not linked. The owner said so in the same breath — "المدفوعات لا
+ * مشكلة" — and `PaymentDetailPage` is reached from the payments list, which is where a reader who
+ * wants one goes.
+ */
+const orderRowTo = computed(() => (auth.can('sales.view') ? (row) => `/orders/${row.id}` : null));
+const invoiceRowTo = computed(() => (auth.can('finance.view') ? (row) => `/invoices/${row.id}` : null));
 
 const orderColumns = computed(() => [
     { key: 'number', label: terminology.term('order', t('orders.number')), mono: true, primary: true },
@@ -216,6 +261,7 @@ watch(() => route.params.id, () => load());
                     :columns="orderColumns"
                     :rows="customer.recent_orders ?? []"
                     :empty-text="t('customers.noDocuments')"
+                    :row-to="orderRowTo"
                 >
                     <template #cell-date="{ row }">{{ formatDate(row.date, locale) }}</template>
                     <template #cell-state="{ row }">
@@ -231,6 +277,7 @@ watch(() => route.params.id, () => load());
                     :columns="invoiceColumns"
                     :rows="customer.recent_invoices ?? []"
                     :empty-text="t('customers.noDocuments')"
+                    :row-to="invoiceRowTo"
                 >
                     <template #cell-invoice_date="{ row }">{{ formatDate(row.invoice_date, locale) }}</template>
                     <template #cell-due_date="{ row }">{{ formatDate(row.due_date, locale) }}</template>
@@ -246,7 +293,7 @@ watch(() => route.params.id, () => load());
                 </DataTable>
 
                 <DataTable
-                    v-else
+                    v-else-if="tab === 'payments'"
                     :columns="paymentColumns"
                     :rows="customer.recent_payments ?? []"
                     :empty-text="t('customers.noDocuments')"
@@ -256,6 +303,17 @@ watch(() => route.params.id, () => load());
                         <MoneyText :value="row.amount" :currency="row.currency" :decimals="moneyDecimals(row.currency_decimals)" />
                     </template>
                 </DataTable>
+
+                <!--
+                    Kept mounted once opened, and hidden rather than destroyed, so that looking at
+                    an invoice and coming back does not re-run the aggregation. It carries no card
+                    of its own: it is this card's body while the tab is on it.
+                -->
+                <CustomerProductsPanel
+                    v-if="productsOpened"
+                    v-show="tab === 'products'"
+                    :customer-id="String(customer.id)"
+                />
             </UiCard>
 
             <DateFilterSheet :open="filterOpen" @close="filterOpen = false" />

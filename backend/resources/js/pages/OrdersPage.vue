@@ -15,10 +15,12 @@ import UiSelect from '../components/UiSelect.vue';
 import DataTable from '../components/DataTable.vue';
 import TablePager from '../components/TablePager.vue';
 import StatusChip from '../components/StatusChip.vue';
+import CompanyChip from '../components/CompanyChip.vue';
 import MoneyText from '../components/MoneyText.vue';
 import { records } from '../api/endpoints.js';
 import { useResource } from '../composables/useResource.js';
 import { useListQuery } from '../composables/useListQuery.js';
+import { useCompanyChips } from '../composables/companyChips.js';
 import { useTerminologyStore } from '../stores/terminology.js';
 import { useI18n } from '../i18n/index.js';
 import { formatDate } from '../lib/format.js';
@@ -52,9 +54,22 @@ const { data, state, load, blocked } = useResource((signal) => {
 const rows = computed(() => data.value?.data ?? []);
 const meta = computed(() => data.value?.meta ?? null);
 
+/*
+ * Note 6's company label. An order list is the screen the owner reads down fastest, and a
+ * salesperson's name beside a customer's says nothing about which of his companies booked the
+ * sale — two companies in one Odoo account share a numbering sequence, so even the reference
+ * does not answer it. Shown only while the scope covers more than one company; the rule lives
+ * in `composables/companyChips.js` so every list agrees on it.
+ */
+const { showCompanyChips } = useCompanyChips();
+
 const columns = computed(() => [
     { key: 'number', label: terminology.term('order', t('orders.number')), sortable: true, mono: true },
-    { key: 'customer', label: terminology.term('customer', t('orders.customer')), sortable: true },
+    ...(showCompanyChips.value ? [{ key: 'company', label: t('recordSource.company') }] : []),
+    // `primary` pinned: `DataTable` takes the first column that is neither mono nor numeric as
+    // the heading of the card it draws on a phone, and the company would otherwise take the
+    // customer's place there.
+    { key: 'customer', label: terminology.term('customer', t('orders.customer')), sortable: true, primary: true },
     { key: 'date', label: t('orders.date'), sortable: true, nowrap: true },
     { key: 'salesperson', label: t('orders.salesperson') },
     { key: 'state', label: t('orders.state'), sortable: true, align: 'center' },
@@ -104,6 +119,9 @@ onMounted(load);
                 @retry="load"
             >
                 <template #cell-number="{ row }">{{ row.number }}</template>
+                <template #cell-company="{ row }">
+                    <CompanyChip :company-id="row.company_id" size="sm" :labelled="false" />
+                </template>
                 <template #cell-customer="{ row }"><bdi>{{ row.customer?.name ?? '—' }}</bdi></template>
                 <template #cell-date="{ row }">{{ formatDate(row.date_order, locale) }}</template>
                 <template #cell-salesperson="{ row }">{{ row.salesperson ?? '—' }}</template>

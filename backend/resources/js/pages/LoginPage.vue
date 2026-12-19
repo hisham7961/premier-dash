@@ -111,8 +111,21 @@ async function submitTwoFactor() {
                 {{ returning ? t('auth.sessionEndedReturning') : t('auth.sessionEnded') }}
             </p>
 
-            <UiField :label="t('auth.email')" for-id="email" :error="fieldErrors.email" required>
-                <UiInput id="email" v-model="email" type="email" autocomplete="username" :invalid="Boolean(fieldErrors.email)" />
+            <!--
+                `type="text"`, not `type="email"`. An account the owner creates by hand may have
+                no address at all — his decision, so that he can make a colleague an account and
+                hand it over — and the browser's own validation on an email field refuses a bare
+                username before anything is sent, which would have made those accounts
+                unusable from this screen while the API accepted them perfectly well.
+
+                The payload key stays `email` on purpose. It is the published contract, both
+                clients send it, and the login rate limiter buckets per account from
+                `$request->input('email')` — renaming the field would have dropped every attempt
+                into one shared bucket, which is a defect that limiter has already been fixed
+                for once. The field carries either identifier; only its name is historical.
+            -->
+            <UiField :label="t('auth.signInName')" for-id="email" :error="fieldErrors.email" required>
+                <UiInput id="email" v-model="email" type="text" autocomplete="username" :invalid="Boolean(fieldErrors.email)" />
             </UiField>
 
             <UiField :label="t('auth.password')" for-id="password" :error="fieldErrors.password" required>

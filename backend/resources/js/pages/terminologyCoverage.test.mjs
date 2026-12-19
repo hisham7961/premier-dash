@@ -103,8 +103,21 @@ const SUBSTITUTED = {
         'pages/OrderDetailPage.vue': 1,
     }],
     'invoices.customer': ['customer', { 'pages/InvoicesPage.vue': 2 }],
-    'products.title': ['products', { 'pages/ProductsPage.vue': 1 }],
-    'products.name': ['product', { 'pages/ProductsPage.vue': 1, 'pages/StockPage.vue': 2 }],
+    /*
+     * The catalogue's own plural and singular, which the customer's products tab takes as well:
+     * note ٣ added a fourth tab to the customer page listing what that customer buys, and the tab
+     * is headed with the same word the catalogue is headed with. A second key reading "Products"
+     * would have been a second thing for the profile to rename, so there is not one.
+     */
+    'products.title': ['products', {
+        'pages/CustomerDetailPage.vue': 1,
+        'pages/ProductsPage.vue': 1,
+    }],
+    'products.name': ['product', {
+        'components/customer/CustomerProductsPanel.vue': 1,
+        'pages/ProductsPage.vue': 1,
+        'pages/StockPage.vue': 2,
+    }],
     'customers.name': ['customer', {
         'components/CustomerSegments.vue': 1,
         'pages/CustomersPage.vue': 1,

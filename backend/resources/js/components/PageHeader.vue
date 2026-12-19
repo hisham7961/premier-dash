@@ -1,6 +1,7 @@
 <script setup>
-/* Title, the date pill and whatever the page wants beside it. */
+/* Title, the scope and date pills, and whatever the page wants beside them. */
 import DateRangePill from './DateRangePill.vue';
+import ScopePill from './ScopePill.vue';
 
 defineProps({
     title: { type: String, required: true },
@@ -24,6 +25,19 @@ defineEmits(['open-filters']);
         </div>
         <div class="head__side">
             <slot name="actions" />
+            <!--
+                The scope pill is not behind `showRange`, and that is the point of note 1: the
+                owner asked for the company selector to be changeable "from anywhere, not only
+                on the home page", and a record list — invoices, orders, deliveries — has no
+                period to filter and therefore no `showRange`, while its rows are exactly the
+                ones whose company he cannot tell. It carries its own sheet for that reason;
+                see `ScopePill.vue`. It draws nothing at all for a reader granted one company,
+                so a single-company installation sees no change here.
+
+                Before the date pill, because it answers the first half of the question: which
+                companies these figures are for, and then over what period.
+            -->
+            <ScopePill />
             <DateRangePill v-if="showRange" @open="$emit('open-filters')" />
         </div>
     </header>

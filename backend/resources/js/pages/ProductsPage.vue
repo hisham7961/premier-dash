@@ -14,11 +14,13 @@ import UiSwitch from '../components/UiSwitch.vue';
 import DataTable from '../components/DataTable.vue';
 import TablePager from '../components/TablePager.vue';
 import StatusChip from '../components/StatusChip.vue';
+import CompanyChip from '../components/CompanyChip.vue';
 import MoneyText from '../components/MoneyText.vue';
 import { moneyDecimals } from '../lib/money.js';
 import { records } from '../api/endpoints.js';
 import { useResource } from '../composables/useResource.js';
 import { useListQuery } from '../composables/useListQuery.js';
+import { useCompanyChips } from '../composables/companyChips.js';
 import { useTerminologyStore } from '../stores/terminology.js';
 import { useI18n } from '../i18n/index.js';
 import { sharedCurrency } from '../lib/columns.js';
@@ -60,6 +62,20 @@ const inCurrency = (label) => (pageCurrency.value
  * column says so rather than printing 0.000, which reads as a real price.
  */
 const hasCost = (row) => row.cost != null && Number(row.cost) > 0;
+
+/*
+ * Note 6's company label, beside the name rather than in a column of its own — the one list
+ * where that is the right shape.
+ *
+ * Odoo shares a product between the companies of one database, so `products.company_id` is
+ * null for most of them and the row is honestly company-less: a column of its own would be a
+ * column of dashes, and the suppliers list already states the rule that a column of dashes
+ * invites the owner to ask why the screen is broken. A product that IS pinned to one company
+ * is the exception worth marking, so the chip rides in the name cell and appears only on those
+ * rows. "Which of my companies sell this" is a different question, derived from the order
+ * lines, and the product's own page answers it in words.
+ */
+const { showCompanyChips } = useCompanyChips();
 
 const columns = computed(() => {
     const list = [
@@ -116,6 +132,14 @@ onMounted(load);
                 @sort="setSort"
                 @retry="load"
             >
+                <template #cell-name="{ row }">
+                    <span class="product">
+                        <bdi>{{ row.name ?? '—' }}</bdi>
+                        <!-- `labelled` left on: unlike the other lists this chip has no column
+                             heading above it, so it has to name itself to a screen reader. -->
+                        <CompanyChip v-if="showCompanyChips && row.company_id" :company-id="row.company_id" size="sm" />
+                    </span>
+                </template>
                 <template #cell-brand="{ row }"><bdi>{{ row.brand?.name ?? '—' }}</bdi></template>
                 <template #cell-price="{ row }">
                     <MoneyText :value="row.list_price" :currency="row.currency" :decimals="moneyDecimals(row.currency_decimals)" :show-currency="!pageCurrency" />
@@ -143,6 +167,13 @@ onMounted(load);
 </template>
 
 <style scoped>
+/* The chip wraps under a long product name rather than stretching the column. */
+.product {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+}
 .no-cost {
     color: var(--text-muted);
 }

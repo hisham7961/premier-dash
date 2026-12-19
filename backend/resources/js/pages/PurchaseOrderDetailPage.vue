@@ -15,12 +15,14 @@ import PageBody from '../components/PageBody.vue';
 import PageHeader from '../components/PageHeader.vue';
 import UiCard from '../components/UiCard.vue';
 import StatusChip from '../components/StatusChip.vue';
+import CompanyChip from '../components/CompanyChip.vue';
 import MoneyText from '../components/MoneyText.vue';
 import StateBlock from '../components/StateBlock.vue';
 import DataTable from '../components/DataTable.vue';
 import { moneyDecimals } from '../lib/money.js';
 import { records } from '../api/endpoints.js';
 import { useResource } from '../composables/useResource.js';
+import { useCompanyChips } from '../composables/companyChips.js';
 import { useI18n } from '../i18n/index.js';
 import { formatDate, formatList, formatNumber } from '../lib/format.js';
 
@@ -38,6 +40,20 @@ const order = computed(() => data.value?.data ?? null);
  */
 const places = computed(() => moneyDecimals(order.value?.currency_decimals));
 const items = computed(() => order.value?.items ?? []);
+/*
+ * Note 6's company label, in the header rather than only in the facts block below it.
+ *
+ * The facts block below already names the company in words, and it stays: it is the record's
+ * own statement of where the document is filed, and it names the Odoo account beside it. This
+ * is the other half of the owner's request — the mark he can recognise at a glance, in the
+ * colour he chose himself — and a header is where a glance lands.
+ *
+ * Empty unless the reader's scope covers more than one company, so a reader reading one
+ * company's records is not told the same thing on every page: `composables/companyChips.js`.
+ */
+const { showCompanyChips } = useCompanyChips();
+const headerCompanies = computed(() => (showCompanyChips.value ? order.value?.source?.companies ?? [] : []));
+
 /*
  * V3 §22's "source company" and "source connection", read off the one `source` block the server
  * builds for every record detail. Where the account and the only company read as the same words
@@ -104,6 +120,11 @@ onMounted(load);
         <template v-else>
             <PageHeader :title="order.number" :subtitle="order.supplier?.name">
                 <template #actions>
+                    <CompanyChip
+                        v-for="company in headerCompanies"
+                        :key="company.id"
+                        :company="company"
+                    />
                     <StatusChip
                         :tone="STATE_TONES[order.state] ?? 'neutral'"
                         :label="t(`purchases.states.${order.state}`, {}, order.state)"

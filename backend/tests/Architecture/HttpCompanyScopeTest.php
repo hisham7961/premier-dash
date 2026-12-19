@@ -89,12 +89,6 @@ final class HttpCompanyScopeTest extends TestCase
                 .'per-company rows, which the global scope would narrow to the selection rather '
                 .'than the grant.',
         ],
-        'Controllers/Api/V1/Admin/SyncController.php::completeness' => [
-            'kind' => 'narrowed',
-            'why' => 'Resolves names for company ids that came out of a query already bounded by '
-                .'the connection the route authorised. It reads no row the caller has not '
-                .'already been served the id of.',
-        ],
     ];
 
     /** Call sites of either escape hatch, as `relative/path.php::method`. */

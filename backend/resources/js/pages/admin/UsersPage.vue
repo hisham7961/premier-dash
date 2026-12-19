@@ -2,13 +2,32 @@
 /*
  * Users.
  *
- * There is no "set a password" field. The server mints a one-time password, returns it once,
- * and marks the account as having to change it before it can reach anything. This screen
- * shows that password exactly once and says it cannot be retrieved — any other design ends
- * with the administrator choosing a password they then know.
+ * The owner creates every account on this screen and hands it to the person. There is no
+ * public registration and no invitation e-mail, so note ٤ of the owner's own notes asks for
+ * the friction of both to go: he types the password, says it out loud, and the account works.
+ *
+ * What that changed here:
+ *
+ * - There is a password field. This screen used to have none, because the server minted a
+ *   sixteen-character password, showed it once and forced a change at first sign-in — so the
+ *   owner read out a string he had not chosen, and the person then replaced it with one the
+ *   owner could not help them recover. The form now asks for the password the owner means to
+ *   hand over, and the server's rules for it are permissive (`meta.password_policy`).
+ * - An e-mail address is optional. A username is a sign-in identifier in its own right, so the
+ *   list shows what the person actually types rather than an address that may not exist, and
+ *   the form asks for at least one of the two.
+ * - The forced change at first sign-in is a switch, and it is off. Turning it on hands the
+ *   account to the colleague and takes it away from the owner in the same breath, which is
+ *   right for a password dictated over the telephone and wrong for the ordinary handover.
+ * - Two-factor is not required of anybody, so the badge is a statement about the account
+ *   rather than a step it has not finished, and the form says so.
+ * - "Set a password" exists, because an account with no address has no reset link: when
+ *   somebody forgets theirs, the owner is the only way back.
  *
  * The owner account is protected server-side; the controls for it are disabled here so the
- * refusal is not a surprise.
+ * refusal is not a surprise. Its الشركات cell reads "all companies" rather than the empty cell
+ * the owner photographed — his reach is implied by being the owner and is not a list anybody
+ * granted him, which the row's `implicit_companies` is how the server says so.
  */
 import { computed, onMounted, ref } from 'vue';
 import PageBody from '../../components/PageBody.vue';
@@ -33,19 +52,42 @@ import { ApiError } from '../../api/client.js';
 const ui = useUiStore();
 const { t, locale } = useI18n();
 
-const { data, state, load, blocked } = useResource(() => admin.users({ include_deactivated: 1 }));
+const { data, state, load } = useResource(() => admin.users({ include_deactivated: 1 }));
 
 const rows = computed(() => data.value?.data ?? []);
 const roles = computed(() => data.value?.meta?.roles ?? []);
 const companies = computed(() => data.value?.meta?.companies ?? []);
 
+/*
+ * The server's own password rules, so the form can state the minimum rather than let the owner
+ * discover it by being refused. The fallback of 4 is the shipped default and is only ever read
+ * on the first render, before the list has loaded.
+ */
+const passwordMinimum = computed(() => Number(data.value?.meta?.password_policy?.min_length ?? 4));
+const twoFactorRequired = computed(() => Boolean(data.value?.meta?.two_factor_required_for_admin));
+
 const open = ref(false);
 const editing = ref(null);
 const busy = ref(false);
 const errors = ref({});
-const temporaryPassword = ref(null);
+const created = ref(false);
 
-const form = ref({ name: '', email: '', role_id: '', company_ids: [] });
+// A separate, smaller dialogue: resetting a password is not editing an account, and putting the
+// field in the edit form would invite an owner to re-type a password they only meant to leave
+// alone.
+const passwordFor = ref(null);
+const newPassword = ref('');
+const passwordMustChange = ref(false);
+
+const form = ref({
+    name: '',
+    username: '',
+    email: '',
+    password: '',
+    must_change_password: false,
+    role_id: '',
+    company_ids: [],
+});
 
 const roleOptions = computed(() =>
     roles.value.map((role) => ({ value: role.id, label: locale.value === 'ar' ? role.name_ar : role.name })),
@@ -53,7 +95,9 @@ const roleOptions = computed(() =>
 
 const columns = computed(() => [
     { key: 'name', label: t('admin.users.name') },
-    { key: 'email', label: t('admin.users.email') },
+    // What the person types, which is a username as often as an address now. The address is
+    // shown underneath when the account has both and they differ.
+    { key: 'identifier', label: t('admin.users.signInName') },
     { key: 'role', label: t('admin.users.role') },
     { key: 'companies', label: t('admin.users.companies') },
     { key: 'status', label: t('admin.users.active'), align: 'center' },
@@ -63,18 +107,30 @@ const columns = computed(() => [
 function startCreate() {
     editing.value = null;
     errors.value = {};
-    temporaryPassword.value = null;
-    form.value = { name: '', email: '', role_id: roles.value[0]?.id ?? '', company_ids: companies.value.map((c) => c.id) };
+    created.value = false;
+    form.value = {
+        name: '',
+        username: '',
+        email: '',
+        password: '',
+        must_change_password: false,
+        role_id: roles.value[0]?.id ?? '',
+        company_ids: companies.value.map((c) => c.id),
+    };
     open.value = true;
 }
 
 function startEdit(user) {
     editing.value = user;
     errors.value = {};
-    temporaryPassword.value = null;
+    created.value = false;
     form.value = {
         name: user.name,
-        email: user.email,
+        username: user.username ?? '',
+        email: user.email ?? '',
+        // Not editable from the edit form: see `passwordFor` above.
+        password: '',
+        must_change_password: false,
         role_id: user.role?.id ?? '',
         company_ids: user.companies.map((c) => c.id),
     };
@@ -87,27 +143,84 @@ function toggleCompany(id) {
         : [...form.value.company_ids, id];
 }
 
+/*
+ * Both identifiers are sent as null rather than as an empty string when the owner has left
+ * them blank.
+ *
+ * The server reads a blank as "not given", but an empty string would meet the `email` rule
+ * before it ever reached that leniency, so an account created with a username and no address
+ * would be refused for an address nobody asked for. Sending null is what makes optional mean
+ * optional.
+ */
+function payload() {
+    const body = {
+        name: form.value.name,
+        username: form.value.username.trim() === '' ? null : form.value.username.trim(),
+        email: form.value.email.trim() === '' ? null : form.value.email.trim(),
+        role_id: form.value.role_id,
+        company_ids: form.value.company_ids,
+    };
+
+    if (!editing.value) {
+        body.password = form.value.password;
+        body.must_change_password = form.value.must_change_password;
+    }
+
+    return body;
+}
+
+function absorb(cause) {
+    if (cause instanceof ApiError && cause.isValidation) {
+        errors.value = Object.fromEntries(
+            Object.entries(cause.errors ?? {}).map(([key, messages]) => [key, messages[0]]),
+        );
+    } else {
+        errors.value = { _: cause.message };
+    }
+}
+
 async function submit() {
     busy.value = true;
     errors.value = {};
     try {
         if (editing.value) {
-            await admin.updateUser(editing.value.id, form.value);
+            await admin.updateUser(editing.value.id, payload());
             open.value = false;
             ui.toast(t('app.saved'), 'success');
         } else {
-            const result = await admin.createUser(form.value);
-            temporaryPassword.value = result.meta?.temporary_password ?? null;
+            await admin.createUser(payload());
+            created.value = true;
         }
         await load();
     } catch (cause) {
-        if (cause instanceof ApiError && cause.isValidation) {
-            errors.value = Object.fromEntries(
-                Object.entries(cause.errors ?? {}).map(([key, messages]) => [key, messages[0]]),
-            );
-        } else {
-            errors.value = { _: cause.message };
-        }
+        absorb(cause);
+    } finally {
+        busy.value = false;
+    }
+}
+
+function startSetPassword(user) {
+    passwordFor.value = user;
+    newPassword.value = '';
+    passwordMustChange.value = false;
+    errors.value = {};
+}
+
+async function submitPassword() {
+    busy.value = true;
+    errors.value = {};
+    try {
+        await admin.setUserPassword(passwordFor.value.id, {
+            password: newPassword.value,
+            must_change_password: passwordMustChange.value,
+        });
+        passwordFor.value = null;
+        // Not the password itself in the toast: the owner typed it and knows it, and a toast
+        // lives on screen long enough for somebody standing behind them to read.
+        ui.toast(t('admin.users.passwordSet'), 'success');
+        await load();
+    } catch (cause) {
+        absorb(cause);
     } finally {
         busy.value = false;
     }
@@ -161,11 +274,28 @@ onMounted(load);
                 :state="state"
                 @retry="load"
             >
+                <template #cell-identifier="{ row }">
+                    <bdi class="mono">{{ row.sign_in_identifier }}</bdi>
+                    <!--
+                        The address, only where it is not already the line above. An account
+                        with both signs in with the username, so repeating the address as the
+                        sign-in name would be telling the owner to read out the wrong one.
+                    -->
+                    <span v-if="row.email && row.email !== row.sign_in_identifier" class="t-body-sm muted block">
+                        <bdi>{{ row.email }}</bdi>
+                    </span>
+                </template>
                 <template #cell-role="{ row }">
                     {{ locale === 'ar' ? row.role?.name_ar : row.role?.name }}
                 </template>
                 <template #cell-companies="{ row }">
-                    <bdi>{{ formatList(row.companies.map((c) => c.name), locale) }}</bdi>
+                    <!--
+                        The owner's reach is every company and is not a list anybody granted
+                        him, so it is named rather than enumerated: an enumeration would read as
+                        stale the day Odoo turns up another company.
+                    -->
+                    <span v-if="row.implicit_companies">{{ t('admin.users.allCompanies') }}</span>
+                    <bdi v-else>{{ formatList(row.companies.map((c) => c.name), locale) }}</bdi>
                 </template>
                 <template #cell-status="{ row }">
                     <StatusChip v-if="row.is_deactivated" tone="neutral" :label="t('admin.users.remove')" />
@@ -174,24 +304,41 @@ onMounted(load);
                     <StatusChip v-if="row.two_factor_enabled" tone="brand" label="2FA" class="chip-gap" />
                 </template>
                 <template #cell-actions="{ row }">
-                    <span v-if="!row.is_owner" class="actions">
-                        <button type="button" class="link" @click.stop="startEdit(row)">{{ t('app.edit') }}</button>
+                    <span class="actions">
+                        <template v-if="!row.is_owner">
+                            <button type="button" class="link" @click.stop="startEdit(row)">{{ t('app.edit') }}</button>
+                            <button
+                                v-if="!row.is_deactivated"
+                                type="button"
+                                class="link"
+                                @click.stop="setActive(row, !row.is_active)"
+                            >
+                                {{ row.is_active ? t('admin.users.deactivate') : t('admin.users.activate') }}
+                            </button>
+                        </template>
+                        <!--
+                            Offered on the owner's row too. The server lets the owner set their
+                            own password and refuses anybody else, and the owner reaching their
+                            own is the one case this control is for on that row.
+                        -->
                         <button
                             v-if="!row.is_deactivated"
                             type="button"
                             class="link"
-                            @click.stop="setActive(row, !row.is_active)"
+                            @click.stop="startSetPassword(row)"
                         >
-                            {{ row.is_active ? t('admin.users.deactivate') : t('admin.users.activate') }}
+                            {{ t('admin.users.setPassword') }}
                         </button>
-                        <button v-if="row.is_deactivated" type="button" class="link" @click.stop="restore(row)">
-                            {{ t('admin.users.restore') }}
-                        </button>
-                        <button v-else type="button" class="link link--danger" @click.stop="remove(row)">
-                            {{ t('admin.users.remove') }}
-                        </button>
+                        <template v-if="!row.is_owner">
+                            <button v-if="row.is_deactivated" type="button" class="link" @click.stop="restore(row)">
+                                {{ t('admin.users.restore') }}
+                            </button>
+                            <button v-else type="button" class="link link--danger" @click.stop="remove(row)">
+                                {{ t('admin.users.remove') }}
+                            </button>
+                        </template>
+                        <span v-if="row.is_owner" class="t-body-sm muted">{{ t('admin.users.ownerProtected') }}</span>
                     </span>
-                    <span v-else class="t-body-sm muted">{{ t('admin.users.ownerProtected') }}</span>
                 </template>
             </DataTable>
         </UiCard>
@@ -201,14 +348,13 @@ onMounted(load);
             :title="editing ? t('app.edit') : t('admin.users.invite')"
             @close="open = false"
         >
-            <div v-if="temporaryPassword" class="created">
+            <div v-if="created" class="created">
                 <AlertBanner
-                    tone="warning"
-                    icon="!"
-                    :title="t('admin.users.oneTimePassword')"
-                    :body="t('admin.users.oneTimePasswordHint')"
+                    tone="info"
+                    icon="✓"
+                    :title="t('admin.users.created')"
+                    :body="t('admin.users.createdHint')"
                 />
-                <p class="mono created__password">{{ temporaryPassword }}</p>
                 <UiButton variant="primary" @click="open = false">{{ t('app.close') }}</UiButton>
             </div>
 
@@ -216,12 +362,51 @@ onMounted(load);
                 <UiField :label="t('admin.users.name')" :error="errors.name" required>
                     <UiInput v-model="form.name" />
                 </UiField>
-                <UiField :label="t('admin.users.email')" :error="errors.email" required>
-                    <UiInput v-model="form.email" type="email" />
+
+                <UiField
+                    :label="t('admin.users.username')"
+                    :error="errors.username"
+                    :hint="t('admin.users.usernameHint')"
+                >
+                    <!--
+                        type="text", deliberately. `type="email"` on a sign-in identifier is
+                        what makes a username unenterable: the browser refuses to submit a value
+                        with no @ in it, before anything reaches the server at all.
+                    -->
+                    <UiInput v-model="form.username" type="text" autocomplete="off" />
                 </UiField>
+
+                <UiField
+                    :label="t('admin.users.emailOptional')"
+                    :error="errors.email"
+                    :hint="t('admin.users.identifierHint')"
+                >
+                    <UiInput v-model="form.email" type="email" autocomplete="off" />
+                </UiField>
+
+                <template v-if="!editing">
+                    <UiField
+                        :label="t('admin.users.password')"
+                        :error="errors.password"
+                        :hint="`${t('admin.users.passwordHint')} ${t('admin.users.passwordMin', { n: passwordMinimum })}`"
+                        required
+                    >
+                        <UiInput v-model="form.password" type="password" autocomplete="new-password" />
+                    </UiField>
+
+                    <UiField :label="t('admin.users.mustChange')" :hint="t('admin.users.mustChangeHint')">
+                        <UiSwitch
+                            :model-value="form.must_change_password"
+                            :label="t('admin.users.mustChange')"
+                            @update:model-value="form.must_change_password = $event"
+                        />
+                    </UiField>
+                </template>
+
                 <UiField :label="t('admin.users.role')" :error="errors.role_id" required>
                     <UiSelect v-model="form.role_id" :options="roleOptions" />
                 </UiField>
+
                 <UiField :label="t('admin.users.companies')" :error="errors.company_ids" required>
                     <div class="companies">
                         <UiSwitch
@@ -233,12 +418,60 @@ onMounted(load);
                         />
                     </div>
                 </UiField>
+
+                <!--
+                    Said once, on the form that creates the account, because "will they need an
+                    authenticator?" is the question an owner asks at exactly this moment.
+                -->
+                <p class="t-body-sm muted">
+                    {{ twoFactorRequired ? t('admin.users.twoFactorRequired') : t('admin.users.twoFactorOptional') }}
+                </p>
+
                 <p v-if="errors._" class="t-body-sm error">{{ errors._ }}</p>
             </div>
 
-            <template v-if="!temporaryPassword" #footer>
+            <template v-if="!created" #footer>
                 <UiButton variant="ghost" @click="open = false">{{ t('app.cancel') }}</UiButton>
                 <UiButton variant="primary" :loading="busy" @click="submit">{{ t('app.save') }}</UiButton>
+            </template>
+        </UiModal>
+
+        <UiModal
+            :open="Boolean(passwordFor)"
+            :title="t('admin.users.setPasswordTitle', { name: passwordFor?.name ?? '' })"
+            @close="passwordFor = null"
+        >
+            <div class="form">
+                <AlertBanner
+                    tone="warning"
+                    icon="!"
+                    :title="t('admin.users.setPassword')"
+                    :body="t('admin.users.setPasswordHint')"
+                />
+
+                <UiField
+                    :label="t('admin.users.password')"
+                    :error="errors.password"
+                    :hint="t('admin.users.passwordMin', { n: passwordMinimum })"
+                    required
+                >
+                    <UiInput v-model="newPassword" type="password" autocomplete="new-password" />
+                </UiField>
+
+                <UiField :label="t('admin.users.mustChange')" :hint="t('admin.users.mustChangeHint')">
+                    <UiSwitch
+                        :model-value="passwordMustChange"
+                        :label="t('admin.users.mustChange')"
+                        @update:model-value="passwordMustChange = $event"
+                    />
+                </UiField>
+
+                <p v-if="errors._" class="t-body-sm error">{{ errors._ }}</p>
+            </div>
+
+            <template #footer>
+                <UiButton variant="ghost" @click="passwordFor = null">{{ t('app.cancel') }}</UiButton>
+                <UiButton variant="primary" :loading="busy" @click="submitPassword">{{ t('app.save') }}</UiButton>
             </template>
         </UiModal>
     </PageBody>
@@ -248,15 +481,7 @@ onMounted(load);
 .form { display: flex; flex-direction: column; gap: 14px; }
 .companies { display: flex; flex-direction: column; gap: 4px; }
 .created { display: flex; flex-direction: column; gap: 14px; align-items: flex-start; }
-.created__password {
-    font-size: 16px;
-    padding: 12px 16px;
-    background: var(--surface-sunken);
-    border-radius: var(--radius-md);
-    user-select: all;
-    word-break: break-all;
-}
-.actions { display: inline-flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+.actions { display: inline-flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; align-items: center; }
 .link {
     border: 0;
     background: transparent;
@@ -269,6 +494,7 @@ onMounted(load);
 }
 .link--danger { color: var(--danger-text); }
 .muted { color: var(--text-subtle); }
+.block { display: block; }
 .error { color: var(--danger-text); margin: 0; }
 .chip-gap { margin-inline-start: 6px; }
 </style>

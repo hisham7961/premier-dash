@@ -8,6 +8,7 @@ use App\Domain\Access\CompanyContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Kpi\CounterpartyKey;
 use App\Domain\Analytics\Kpi\CustomerDirectory;
+use App\Domain\Analytics\Kpi\CustomerProducts;
 use App\Domain\Intelligence\Receivables\PaymentBehaviour;
 use App\Domain\Intelligence\Segmentation\InvalidThresholds;
 use App\Domain\Intelligence\Segmentation\RfmSegmentation;
@@ -15,6 +16,7 @@ use App\Domain\Intelligence\Segmentation\RfmSettings;
 use App\Domain\Money\CurrencyPrecision;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\CustomerListRequest;
+use App\Http\Requests\CustomerProductsRequest;
 use App\Http\Resources\RecordSourceResource;
 use App\Http\Support\ListQuery;
 use App\Models\Currency;
@@ -49,6 +51,7 @@ final class CustomerController extends Controller
 {
     public function __construct(
         private readonly CustomerDirectory $directory,
+        private readonly CustomerProducts $products,
         private readonly RfmSegmentation $segmentation,
         private readonly PaymentBehaviour $behaviour,
         private readonly CompanyContext $companies,
@@ -214,6 +217,84 @@ final class CustomerController extends Controller
     }
 
     /**
+     * What this customer buys: their invoice lines, grouped by product.
+     *
+     * Note ٣'s second request, in the owner's own words — "بدي تضيفلي خيار المنتجات، يعني لنعرف
+     * شو المنتجات اللي بسحبها أو مهتم فيها". A separate endpoint rather than another key on
+     * `show()`, because the profile is loaded on every visit to a customer and this is loaded
+     * only when the reader opens the tab: a distributor's biggest customer has thousands of
+     * invoice lines behind this answer and nobody should pay for them to read a phone number.
+     *
+     * The 404 is the profile's own. An identity that exists only in a company the caller cannot
+     * see must answer exactly as one that does not exist, for the reason `show()` gives: the
+     * difference between 404 and 403 would otherwise be a directory of the other company's
+     * customers, and a route that answered it differently from `show()` would be that directory
+     * however carefully `show()` guarded it.
+     */
+    public function products(CustomerProductsRequest $request): JsonResponse
+    {
+        $context = $request->metricContext();
+        $identity = CounterpartyKey::tryParse((string) $request->route('customer'));
+
+        abort_if($identity === null, 404);
+        abort_if($this->directory->profile($context, $identity) === null, 404);
+
+        $basis = (string) $request->string('basis', 'all_time');
+        $result = $this->products->forCustomer(
+            $context,
+            $identity,
+            $basis,
+            min(max($request->integer('limit', CustomerProducts::DEFAULT_LIMIT), 1), CustomerProducts::MAX_LIMIT),
+        );
+
+        return response()->json([
+            'data' => $result['rows'],
+            'meta' => [
+                'currency' => $context->reportingCurrency,
+                // The reporting currency's own precision, beside the code. A record row carries its
+                // document currency's; this is for the figures stated in the reporting currency.
+                'currency_decimals' => CurrencyPrecision::for($context->reportingCurrency),
+                'range' => $context->range,
+                'company_scope' => $context->companyIds,
+                /*
+                 * Which period this answers for, named rather than assumed.
+                 *
+                 * The default is the whole trading history, because the question the owner asked
+                 * — every product this customer takes — is a fact about the customer and not
+                 * about the month the page happens to be filtered to, the same choice the
+                 * segmentation panel on this screen already makes. `basis=period` narrows it to
+                 * the selected range for a reader who wants that instead, and the clients say
+                 * which they are looking at: a list that silently followed or silently ignored
+                 * the range picker above it would be read as the other one half the time.
+                 */
+                'basis' => $basis === 'period' ? 'period' : 'all_time',
+                // Net of tax or gross, as the reader's own tax basis asked — the same switch the
+                // profile's invoiced tile answers to.
+                'tax_basis' => $context->includeTax ? 'including_tax' : 'excluding_tax',
+                // The exact decimal sum of the rows, so a reader adding up the column agrees
+                // with it. Null when there is nothing to total.
+                'total' => $result['total'],
+                // How many products there are, against however many are returned: a truncated
+                // list has to be able to say it is one. Null where the aggregation was refused,
+                // never zero — see `CustomerProducts::nothing()`.
+                'products' => $result['products'],
+                'shown' => count($result['rows']),
+                'limit' => min(max($request->integer('limit', CustomerProducts::DEFAULT_LIMIT), 1), CustomerProducts::MAX_LIMIT),
+                /*
+                 * Lines Odoo wrote with no product on them — a delivery charge typed by hand, or
+                 * a product this mirror has not got a row for yet. Stated because the list below
+                 * does not account for them, and a reader comparing it against the invoice total
+                 * would otherwise be looking for a discrepancy that is explained right here.
+                 */
+                'lines_without_product' => $result['lines_without_product'],
+                'unavailable_reason' => $result['unavailable_reason'],
+                'ceiling' => $result['ceiling'],
+                'source_note' => 'Posted customer invoices and credit notes. A credit note subtracts, through Odoo\'s own sign, so a product bought ten times and returned twice reads as eight. Confirmed orders that have not been invoiced are not counted.',
+            ],
+        ]);
+    }
+
+    /**
      * The segmentation: the distribution, the rule table, the thresholds, and who is where.
      *
      * The rules and thresholds are part of the answer, not a separate settings call, because a
@@ -262,8 +343,17 @@ final class CustomerController extends Controller
         ]);
 
         try {
+            /*
+             * Who changed the thresholds, named by whatever they actually sign in with.
+             *
+             * `->email` until note ٤: an account may now have no address at all, because the
+             * owner creates accounts by hand with a username and hands them over, so the stamp
+             * on a threshold change was null for exactly the accounts he makes most — and a
+             * settings record that cannot say who last moved it is the one thing it is for.
+             * `signInLabel()` is the address where there is one and the username otherwise.
+             */
             $settings = RfmSettings::fromArray($request->all(), RfmSettings::current())
-                ->save($request->user()?->email);
+                ->save($request->user()?->signInLabel());
         } catch (InvalidThresholds $invalid) {
             // InvalidThresholds is thrown only by this application's own threshold validation,
             // and its message is a sentence written here about the value the caller just sent

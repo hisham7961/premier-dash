@@ -137,6 +137,10 @@ export const records = {
     customer: (id, params, signal) => api.get(`/customers/${id}`, { params, signal }),
     customerSegments: (params, signal) => api.get('/customers/segments', { params, signal }),
     paymentBehaviour: (params, signal) => api.get('/customers/payment-behaviour', { params, signal }),
+    // What one customer buys, aggregated from their own invoice lines — note 3's "المنتجات"
+    // tab. Takes the analytics range like the profile beside it, and `basis`: `all_time`, the
+    // default, reads every invoice on file, and `period` narrows it to the selected range.
+    customerProducts: (id, params, signal) => api.get(`/customers/${id}/products`, { params, signal }),
     // Purchase orders carry no analytics range: a list is for recognising a document, and
     // each amount is the order's own currency as Odoo recorded it.
     purchaseOrders: (params, signal) => api.get('/purchase-orders', { params, signal }),
@@ -163,6 +167,17 @@ export const records = {
     // filter that is guaranteed to return nothing.
     warehouses: (params, signal) => api.get('/inventory/warehouses', { params, signal }),
     lots: (params, signal) => api.get('/inventory/lots', { params, signal }),
+    /*
+     * The same stock asked the other way round: one row per item, with the warehouses and
+     * locations it is held in beneath it, and the item's total across them. `balances` above
+     * answers "what is on this shelf"; this answers "where is this item and how much is left in
+     * each place", which is note 2's own wording.
+     *
+     * The whole page's breakdown arrives in this one response — the server reads it in a second
+     * aggregate over the (company, product) pairs the page returned — so opening a row on the
+     * stock screen costs no request, and opening five costs none either.
+     */
+    stockByItem: (params, signal) => api.get('/inventory/by-item', { params, signal }),
 };
 
 export const search = {
@@ -288,6 +303,11 @@ export const admin = {
     updateUser: (id, payload) => api.patch(`/admin/users/${id}`, payload),
     removeUser: (id) => api.delete(`/admin/users/${id}`),
     restoreUser: (id) => api.post(`/admin/users/${id}/restore`),
+    // Setting somebody's password for them. An account need not have an e-mail address since
+    // the owner started creating them by hand, so there is no reset link and no mailbox to
+    // send one to: this is the only answer to "they forgot it". Behind `reauth` and audited,
+    // and it closes every session the account had open.
+    setUserPassword: (id, payload) => api.put(`/admin/users/${id}/password`, payload),
     // §28's effective-permission preview: what the application will actually answer for this
     // person, key by key, with where each answer comes from. Read-only, and outside `reauth`.
     userPermissions: (id, signal) => api.get(`/admin/users/${id}/permissions`, { signal }),
@@ -308,16 +328,34 @@ export const admin = {
     // The server refuses a live test without an explicit `confirm: true`; the page asks first.
     testOdoo: (id) => api.post(`/admin/odoo/${id}/test`, { confirm: true }),
     capabilities: (id) => api.get(`/admin/odoo/${id}/capabilities`),
+    /*
+     * Every connected Odoo account, each with its companies, its own key's expiry and its own
+     * outstanding error count. This is what the Integration Center is a list of; the screen
+     * used to call `odoo(1)` and could show only the account the installer created.
+     */
+    odooConnections: () => api.get('/admin/odoo'),
+    createOdooConnection: (payload) => api.post('/admin/odoo', payload),
+    // What an account holds locally, read before it is removed — the two answers in
+    // ConnectionRetention are a decision made with the numbers in hand rather than a click.
+    odooData: (id) => api.get(`/admin/odoo/${id}/data`),
+    // Refused by the server while the account still holds anything, and the dialog shows that
+    // refusal rather than routing around it. Both safeguards are the server's: the reader's
+    // own password and the account's name typed back.
+    removeOdooConnection: (id, payload) => api.delete(`/admin/odoo/${id}`, { body: payload ?? {} }),
 
-    syncStatus: () => api.get('/admin/sync/status'),
+    // `params` carries `{ connection_id }`. Each account is synchronised on its own schedule
+    // through its own credentials, so there is no platform-wide synchronisation health — only
+    // one account's. Omitted, the server answers for the first active account, as before.
+    syncStatus: (params) => api.get('/admin/sync/status', { params }),
     syncErrors: (params) => api.get('/admin/sync/errors', { params }),
     resolveSyncErrors: (payload) => api.post('/admin/sync/errors/resolve', payload),
     runSync: (payload) => api.post('/admin/sync/run', payload),
-    // Re-read every model's field map from Odoo. Read-only.
-    refreshDiscovery: () => api.post('/admin/sync/discover', {}),
+    // Re-read every model's field map from Odoo. Read-only. `payload` carries
+    // `{ connection_id }`: a field map describes one Odoo database.
+    refreshDiscovery: (payload = {}) => api.post('/admin/sync/discover', payload),
     // Read-only comparison of Odoo with the mirror; heavy, so confirmed explicitly.
     verifySync: (payload = {}) => api.post('/admin/sync/verify', { ...payload, confirm: true }),
-    syncCompleteness: () => api.get('/admin/sync/completeness'),
+    syncCompleteness: (params) => api.get('/admin/sync/completeness', { params }),
 
     brands: () => api.get('/admin/brands'),
     createBrand: (payload) => api.post('/admin/brands', payload),

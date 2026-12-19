@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
+use App\Domain\Access\PasswordPolicy;
 use App\Domain\Access\Roles;
 use App\Models\Company;
 use App\Models\Role;
@@ -12,7 +13,6 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
-use Illuminate\Validation\Rules\Password;
 
 /**
  * Creates the owner account.
@@ -55,10 +55,11 @@ class CreateOwner extends Command
             [
                 'email' => ['required', 'email:rfc', 'max:255', 'unique:users,email'],
                 'name' => ['required', 'string', 'min:2', 'max:120'],
-                // Not ->uncompromised(): that calls an external breach API, which this
-                // deployment does not reach and which fails open when unreachable — a check
-                // that silently passes is worse than no check. Strength is enforced locally.
-                'password' => ['required', Password::min(14)->letters()->mixedCase()->numbers()->symbols()],
+                // The one stored policy, so the first account this installation ever has is
+                // held to the same rule as every account created after it. A fifth copy of
+                // `Password::min(14)->...` lived here and meant the owner could be refused, at
+                // the moment he set his own password, by a rule he had already relaxed.
+                'password' => ['required', ...PasswordPolicy::current()->rules()],
             ],
         );
 

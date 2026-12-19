@@ -184,7 +184,28 @@ final class EffectivePermissions
         // it the grouping below lazy-loads one connection per company, which under the app's
         // strict mode is a 500 — and which no feature test that creates its own companies can
         // catch, because Eloquent exempts a model it created in this process from the check.
-        $companies = $user->companies()->with('connection')->orderBy('sequence')->get();
+        /*
+         * The owner's reach is not in the pivot, and asking the pivot reported nothing.
+         *
+         * Company access for the owner is implied by `is_owner` and computed in
+         * `CompanyContext::allowedIdsFor()` — every active, selected company, including ones
+         * Odoo turns up tomorrow — so `user_company_access` is legitimately empty for that
+         * account. Reading it here meant the one screen built to answer "what can this person
+         * reach?" answered "nothing" about the person who can reach everything, which is the
+         * empty الشركات column in note ٤'s screenshot, seen from the other side.
+         *
+         * The same query as `CompanyContext`, deliberately, rather than a second idea of what
+         * the owner may see. Writing pivot rows for the owner instead would have put that reach
+         * in two places that drift apart at the next sync.
+         */
+        $companies = $user->is_owner
+            ? Company::query()
+                ->with('connection')
+                ->where('is_active', true)
+                ->where('is_selected', true)
+                ->orderBy('sequence')
+                ->get()
+            : $user->companies()->with('connection')->orderBy('sequence')->get();
 
         return [
             'companies' => $companies->map(fn (Company $company): array => [
@@ -203,6 +224,11 @@ final class EffectivePermissions
                 ])
                 ->values()
                 ->all(),
+            // Says which of the two answers above this is: a list the administrator granted,
+            // or the whole estate the owner holds by construction. A client that cannot tell
+            // them apart shows the owner an enumerated list he never chose, and will show it
+            // as stale the day a new company is discovered.
+            'implicit' => (bool) $user->is_owner,
         ];
     }
 

@@ -37,6 +37,20 @@ class AuditLogger
         'auth.2fa_failed',
         'auth.recovery_code_used',
         'admin.user_created',
+        /*
+         * The other two halves of an account's life, which were written to the audit table but
+         * not mirrored to the security channel. Creation was, so a reader of that channel saw
+         * accounts appear and never saw one re-scoped or taken away — and the question the
+         * owner asks of this trail ("did an account I did not create appear, and has anybody
+         * touched the ones I did?") needs all three to answer.
+         */
+        'admin.user_updated',
+        'admin.user_deactivated',
+        // An administrator setting somebody else's password. There is no e-mail-based reset
+        // here — an account need not have an address — so this is the only way a forgotten
+        // password is replaced, and it is indistinguishable, from the outside, from taking
+        // over the account. It belongs in the security channel for that reason alone.
+        'admin.user_password_set',
         'admin.user_suspended',
         'admin.role_changed',
         'admin.permissions_changed',
@@ -67,7 +81,11 @@ class AuditLogger
         $entry = AuditLog::create([
             'user_id' => $actor?->id,
             'actor_type' => $actor !== null ? 'user' : (app()->runningInConsole() ? 'scheduler' : 'system'),
-            'actor_label' => $actor?->email ?? (app()->runningInConsole() ? 'console' : null),
+            // `signInLabel()` rather than `email`, which is nullable since the owner began
+            // creating accounts by hand. An account with a username and no address wrote a
+            // null label here, so every administrative act it performed was recorded against a
+            // blank — the one column a reader of the audit trail scans to see who did what.
+            'actor_label' => $actor?->signInLabel() ?? (app()->runningInConsole() ? 'console' : null),
             'action' => $action,
             'subject_type' => $subject !== null ? $subject::class : null,
             'subject_id' => $subject !== null ? (string) $subject->getKey() : null,

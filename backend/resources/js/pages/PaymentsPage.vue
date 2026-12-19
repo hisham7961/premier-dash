@@ -23,10 +23,12 @@ import UiSwitch from '../components/UiSwitch.vue';
 import DataTable from '../components/DataTable.vue';
 import TablePager from '../components/TablePager.vue';
 import StatusChip from '../components/StatusChip.vue';
+import CompanyChip from '../components/CompanyChip.vue';
 import MoneyText from '../components/MoneyText.vue';
 import { records } from '../api/endpoints.js';
 import { useResource } from '../composables/useResource.js';
 import { useListQuery } from '../composables/useListQuery.js';
+import { useCompanyChips } from '../composables/companyChips.js';
 import { useAuthStore } from '../stores/auth.js';
 import { useI18n } from '../i18n/index.js';
 import { formatDate } from '../lib/format.js';
@@ -74,9 +76,21 @@ const unclassifiedNote = computed(() =>
           ),
 );
 
+/*
+ * Note 6's company label. Money received is the figure the owner checks first and the one that
+ * most needs an owner: a payment of the same amount from the same counterparty can land in
+ * either of two of his companies, and the row carried nothing that said which.
+ *
+ * Only while the scope covers more than one company — see `composables/companyChips.js`.
+ */
+const { showCompanyChips } = useCompanyChips();
+
 const columns = computed(() => [
     { key: 'number', label: t('payments.number'), sortable: true, mono: true },
-    { key: 'partner', label: t('payments.partner'), sortable: true },
+    ...(showCompanyChips.value ? [{ key: 'company', label: t('recordSource.company') }] : []),
+    // Pinned: `DataTable` reads the first non-mono, non-numeric column as the heading of its
+    // phone card, and the company would otherwise displace the counterparty there.
+    { key: 'partner', label: t('payments.partner'), sortable: true, primary: true },
     { key: 'date', label: t('payments.date'), sortable: true, nowrap: true },
     { key: 'kind', label: t('payments.kind'), align: 'center' },
     { key: 'amount', label: t('payments.amount'), sortable: true, align: 'end', numeric: true },
@@ -150,6 +164,9 @@ onMounted(load);
                 @sort="setSort"
                 @retry="load"
             >
+                <template #cell-company="{ row }">
+                    <CompanyChip :company-id="row.company_id" size="sm" :labelled="false" />
+                </template>
                 <template #cell-partner="{ row }"><bdi>{{ row.partner?.name ?? '—' }}</bdi></template>
                 <template #cell-date="{ row }">{{ formatDate(row.date, locale) }}</template>
                 <template #cell-kind="{ row }">

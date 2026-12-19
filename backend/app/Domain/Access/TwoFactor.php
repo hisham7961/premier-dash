@@ -34,14 +34,19 @@ class TwoFactor
     /**
      * The otpauth:// URI an authenticator app scans.
      *
-     * The label carries the application name and the user's email so the owner can tell
-     * which entry is which when they run more than one.
+     * The label carries the application name and the account's sign-in identifier so the owner
+     * can tell which entry is which when they run more than one.
+     *
+     * `signInLabel()` and not `email`: the address is nullable since the owner began creating
+     * accounts by hand, and an account with a username and no address would have been offered
+     * to the authenticator under an empty label — indistinguishable from every other entry in
+     * the app, and unrecoverable once scanned.
      */
     public function provisioningUri(User $user, string $secret): string
     {
         return $this->google2fa->getQRCodeUrl(
             (string) config('app.name', 'Premier Dashboard'),
-            $user->email,
+            $user->signInLabel(),
             $secret,
         );
     }

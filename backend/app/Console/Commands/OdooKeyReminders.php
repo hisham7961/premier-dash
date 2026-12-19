@@ -64,8 +64,8 @@ class OdooKeyReminders extends Command
                     $connection,
                     'odoo_key_expired',
                     'danger',
-                    'Odoo API key has expired',
-                    'انتهت صلاحية مفتاح أودو',
+                    "Odoo API key has expired — {$connection->name}",
+                    'انتهت صلاحية مفتاح أودو — '.$connection->name,
                     "Synchronisation has stopped. Generate a new API key for the integration user in Odoo and install it under Admin → Odoo connection. The key ending …{$connection->api_key_last_four} expired on {$connection->api_key_expires_at->toDateString()}.",
                     'توقفت المزامنة. أنشئ مفتاح API جديدًا لمستخدم التكامل في أودو وثبّته من الإدارة ← اتصال أودو.',
                     "expired:{$connection->api_key_expires_at->toDateString()}",
@@ -92,8 +92,8 @@ class OdooKeyReminders extends Command
                 $connection,
                 'odoo_key_expiring',
                 $threshold <= 7 ? 'danger' : 'warning',
-                "Odoo API key expires in {$days} day(s)",
-                "ينتهي مفتاح أودو خلال {$days} يوم",
+                "Odoo API key for {$connection->name} expires in {$days} day(s)",
+                "ينتهي مفتاح أودو لحساب {$connection->name} خلال {$days} يوم",
                 "The key ending …{$connection->api_key_last_four} expires on {$connection->api_key_expires_at->toDateString()}. "
                     .'Generate a replacement for the integration user in Odoo and install it before that date, or synchronisation will stop.',
                 "ينتهي المفتاح المنتهي بـ …{$connection->api_key_last_four} بتاريخ {$connection->api_key_expires_at->toDateString()}. أنشئ مفتاحًا بديلًا قبل ذلك التاريخ وإلا ستتوقف المزامنة.",
@@ -141,7 +141,11 @@ class OdooKeyReminders extends Command
                 'last_four' => $connection->api_key_last_four,
                 'expires_at' => $connection->api_key_expires_at?->toDateString(),
             ],
-            deepLink: '/admin/odoo',
+            // The account, not the screen. The Integration Center settles on the account named
+            // in `?connection=<id>`, so a reminder about one account's key opens that account
+            // rather than whichever sorts first — which, with several connected, was usually the
+            // wrong one. The id is the owner's own row id, not a credential or a host.
+            deepLink: "/admin/odoo?connection={$connection->id}",
             // A date on the calendar, not something that happened at a moment: it must not
             // be held back as "old news" or as part of a first-run backlog.
             ageExempt: true,

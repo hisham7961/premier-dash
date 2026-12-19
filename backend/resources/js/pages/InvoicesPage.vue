@@ -18,10 +18,12 @@ import UiSwitch from '../components/UiSwitch.vue';
 import DataTable from '../components/DataTable.vue';
 import TablePager from '../components/TablePager.vue';
 import StatusChip from '../components/StatusChip.vue';
+import CompanyChip from '../components/CompanyChip.vue';
 import MoneyText from '../components/MoneyText.vue';
 import { records } from '../api/endpoints.js';
 import { useResource } from '../composables/useResource.js';
 import { useListQuery } from '../composables/useListQuery.js';
+import { useCompanyChips } from '../composables/companyChips.js';
 import { useAuthStore } from '../stores/auth.js';
 import { useTerminologyStore } from '../stores/terminology.js';
 import { useI18n } from '../i18n/index.js';
@@ -53,9 +55,25 @@ const { data, state, load, blocked } = useResource((signal) => {
 const rows = computed(() => data.value?.data ?? []);
 const meta = computed(() => data.value?.meta ?? null);
 
+/*
+ * Note 6's company label, on a list that genuinely spans companies: an invoice number is
+ * unique inside one Odoo account and nothing more, so two of the owner's companies can both
+ * hold a document numbered INV/2026/0041 and the reader cannot tell the rows apart.
+ *
+ * The column is the second one, beside the number it qualifies, rather than at the far end
+ * past the money — the reader's eye is on the identifier when it asks whose row this is. It
+ * appears only when the scope covers more than one company; `composables/companyChips.js`
+ * holds that rule for every list in the client.
+ */
+const { showCompanyChips } = useCompanyChips();
+
 const columns = computed(() => [
     { key: 'number', label: t('invoices.number'), sortable: true, mono: true },
-    { key: 'customer', label: terminology.term('customer', t('invoices.customer')), sortable: true },
+    ...(showCompanyChips.value ? [{ key: 'company', label: t('recordSource.company') }] : []),
+    // Pinned, because the column above is neither mono nor numeric and `DataTable` otherwise
+    // takes the first such column as the heading of the card it draws on a phone: the company
+    // would become the card's title and the customer a line in its body.
+    { key: 'customer', label: terminology.term('customer', t('invoices.customer')), sortable: true, primary: true },
     { key: 'date', label: t('invoices.date'), sortable: true, nowrap: true },
     { key: 'due_date', label: t('invoices.dueDate'), sortable: true, nowrap: true },
     { key: 'payment_state', label: t('invoices.paymentState'), align: 'center' },
@@ -134,6 +152,9 @@ onMounted(load);
                 @sort="setSort"
                 @retry="load"
             >
+                <template #cell-company="{ row }">
+                    <CompanyChip :company-id="row.company_id" size="sm" :labelled="false" />
+                </template>
                 <template #cell-customer="{ row }"><bdi>{{ row.customer?.name ?? '—' }}</bdi></template>
                 <template #cell-date="{ row }">{{ formatDate(row.invoice_date, locale) }}</template>
                 <template #cell-due_date="{ row }">

@@ -81,6 +81,31 @@ final class OdooKeyReminderTest extends TestCase
     }
 
     #[Test]
+    public function the_reminder_says_whose_key_it_is_and_opens_that_account(): void
+    {
+        // With one connected account "Odoo API key expires in 9 day(s)" was enough, and the
+        // deep link had only one place it could go. The owner connects several accounts now,
+        // so a reminder that names neither is a reminder nobody can act on: it does not say
+        // which key to replace, and it opens whichever account sorts first.
+        //
+        // The account's name is the owner's own label for it, not a hostname and not a
+        // credential, so it is safe in a push title; the body still identifies the key by its
+        // last four characters only.
+        $this->admin();
+        $this->connection->forceFill(['name' => 'Second'])->save();
+        $this->keyExpiringIn(9);
+
+        $this->artisan('odoo:key-reminders')->assertSuccessful();
+
+        $notification = Notification::query()->sole();
+
+        self::assertStringContainsString('Second', (string) $notification->title);
+        self::assertStringContainsString('Second', (string) $notification->title_ar);
+        self::assertSame("/admin/odoo?connection={$this->connection->id}", $notification->deep_link);
+        self::assertStringNotContainsString('Second', (string) $notification->body);
+    }
+
+    #[Test]
     public function the_reminder_reaches_whoever_administers_the_connection(): void
     {
         // Not "whoever is flagged an owner": the person who installs a replacement key is

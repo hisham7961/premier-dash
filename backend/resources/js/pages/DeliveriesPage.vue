@@ -20,9 +20,11 @@ import UiSwitch from '../components/UiSwitch.vue';
 import DataTable from '../components/DataTable.vue';
 import TablePager from '../components/TablePager.vue';
 import StatusChip from '../components/StatusChip.vue';
+import CompanyChip from '../components/CompanyChip.vue';
 import { records } from '../api/endpoints.js';
 import { useResource } from '../composables/useResource.js';
 import { useListQuery } from '../composables/useListQuery.js';
+import { useCompanyChips } from '../composables/companyChips.js';
 import { useAuthStore } from '../stores/auth.js';
 import { useI18n } from '../i18n/index.js';
 import { formatDate } from '../lib/format.js';
@@ -49,9 +51,21 @@ const basisNote = computed(() => (locale.value === 'ar'
     ? meta.value?.date_basis_note_ar
     : meta.value?.date_basis_note));
 
+/*
+ * Note 6's company label. A shipment list mixes deliveries out and receipts in, and a
+ * warehouse belongs to a company: "where is this going from" has no answer on a row that does
+ * not name the company whose stock is moving.
+ *
+ * Only while the scope covers more than one company — see `composables/companyChips.js`.
+ */
+const { showCompanyChips } = useCompanyChips();
+
 const columns = computed(() => [
     { key: 'number', label: t('deliveries.number'), sortable: true, mono: true },
-    { key: 'partner', label: t('deliveries.partner'), sortable: true },
+    ...(showCompanyChips.value ? [{ key: 'company', label: t('recordSource.company') }] : []),
+    // Pinned: without it `DataTable` would make the company the heading of the card it draws
+    // on a phone, in place of the counterparty.
+    { key: 'partner', label: t('deliveries.partner'), sortable: true, primary: true },
     { key: 'kind', label: t('deliveries.kind'), align: 'center' },
     { key: 'scheduled', label: t('deliveries.scheduled'), sortable: true, nowrap: true },
     { key: 'completed', label: t('deliveries.completed'), sortable: true, nowrap: true },
@@ -144,6 +158,9 @@ onMounted(load);
                 @sort="setSort"
                 @retry="load"
             >
+                <template #cell-company="{ row }">
+                    <CompanyChip :company-id="row.company_id" size="sm" :labelled="false" />
+                </template>
                 <template #cell-partner="{ row }"><bdi>{{ row.partner?.name ?? '—' }}</bdi></template>
                 <template #cell-kind="{ row }">
                     <StatusChip tone="neutral" :label="t(`deliveries.kinds.${row.kind}`, {}, row.kind ?? '—')" />

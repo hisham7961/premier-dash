@@ -20,9 +20,11 @@ import UiInput from '../components/UiInput.vue';
 import DataTable from '../components/DataTable.vue';
 import TablePager from '../components/TablePager.vue';
 import MoneyText from '../components/MoneyText.vue';
+import CompanyChip from '../components/CompanyChip.vue';
 import { records } from '../api/endpoints.js';
 import { useResource } from '../composables/useResource.js';
 import { useListQuery } from '../composables/useListQuery.js';
+import { useCompanyChips } from '../composables/companyChips.js';
 import { useFilterStore } from '../stores/filters.js';
 import { useAuthStore } from '../stores/auth.js';
 import { useI18n } from '../i18n/index.js';
@@ -56,9 +58,26 @@ const inCurrency = (label) => (meta.value?.currency
     ? t('app.inCurrency', { label, currency: meta.value.currency })
     : label);
 
+/*
+ * Note 6's company label, on a list of identities rather than of documents.
+ *
+ * A supplier is not a row: it is `(Odoo account, commercial partner)`, and the endpoint sends
+ * `company_ids` — every one of the owner's companies that has bought from it. So this column
+ * can carry more than one chip, and that is the answer rather than a complication: "which of
+ * my companies deal with this supplier" is the question, and a single-valued column would have
+ * had to pick one of them.
+ *
+ * Only while the scope covers more than one company — see `composables/companyChips.js`.
+ */
+const { showCompanyChips } = useCompanyChips();
+
 const columns = computed(() => {
     const list = [
-        { key: 'name', label: t('suppliers.name'), sortable: true },
+        // `primary` pinned once a company column can follow it: `DataTable` otherwise takes
+        // the first non-mono, non-numeric column as the heading of its phone card, and the
+        // companies would displace the supplier's own name there.
+        { key: 'name', label: t('suppliers.name'), sortable: true, primary: true },
+        ...(showCompanyChips.value ? [{ key: 'company', label: t('recordSource.companies') }] : []),
         { key: 'city', label: t('suppliers.city') },
         { key: 'orders', label: t('suppliers.orders'), sortable: true, align: 'end', numeric: true },
         { key: 'committed', label: inCurrency(t('suppliers.committed')), sortable: true, align: 'end', numeric: true },
@@ -116,6 +135,17 @@ watch(() => filters.query, () => load(), { deep: true });
                     <span class="name" dir="auto">{{ row.name }}</span>
                     <span v-if="!row.is_company" class="name__kind">{{ t('suppliers.individual') }}</span>
                 </template>
+                <template #cell-company="{ row }">
+                    <span class="companies">
+                        <CompanyChip
+                            v-for="id in row.company_ids ?? []"
+                            :key="id"
+                            :company-id="id"
+                            size="sm"
+                            :labelled="false"
+                        />
+                    </span>
+                </template>
                 <template #cell-city="{ row }">{{ row.city ?? row.country ?? '—' }}</template>
                 <template #cell-orders="{ row }">{{ formatNumber(row.orders, { locale, decimals: 0 }) }}</template>
                 <template #cell-committed="{ row }">
@@ -151,6 +181,13 @@ watch(() => filters.query, () => load(), { deep: true });
 </template>
 
 <style scoped>
+/* Several companies in one cell wrap rather than widen it: a supplier that sells to four of
+   them would otherwise push the money columns off a narrow card. */
+.companies {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 4px;
+}
 .note {
     margin: 10px 0 0;
     font-size: 12.5px;

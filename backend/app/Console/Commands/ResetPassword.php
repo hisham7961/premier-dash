@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\Console\Commands;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Access\PasswordPolicy;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Validator;
-use Illuminate\Validation\Rules\Password;
 
 use function Laravel\Prompts\password as promptPassword;
 
@@ -29,13 +29,21 @@ final class ResetPassword extends Command
 
     public function handle(AuditLogger $audit): int
     {
-        $email = $this->option('email') ?: $this->ask('Email address');
-        $email = mb_strtolower(trim((string) $email));
+        // Either identifier. An account created from the admin screen may have a username and
+        // no address at all, and this command is the shell-side answer to a forgotten password,
+        // so looking only in `email` would have been unable to reach exactly the accounts the
+        // owner now creates most often. The option keeps its name so existing runbooks and shell
+        // history still work.
+        $identifier = $this->option('email') ?: $this->ask('Email address or username');
+        $identifier = User::normaliseIdentifier((string) $identifier);
 
-        $user = User::query()->withTrashed()->where('email', $email)->first();
+        $user = User::query()
+            ->withTrashed()
+            ->where(fn ($query) => $query->where('email', $identifier)->orWhere('username', $identifier))
+            ->first();
 
         if ($user === null) {
-            $this->error("No account found for {$email}.");
+            $this->error("No account found for {$identifier}.");
 
             return self::FAILURE;
         }
@@ -46,7 +54,7 @@ final class ResetPassword extends Command
             return self::FAILURE;
         }
 
-        $this->line("Account: <info>{$user->name}</info> <{$user->email}>".($user->is_owner ? ' (owner)' : ''));
+        $this->line("Account: <info>{$user->name}</info> <{$user->signInLabel()}>".($user->is_owner ? ' (owner)' : ''));
 
         $plain = promptPassword(label: 'New password', required: true);
         $again = promptPassword(label: 'Confirm password', required: true);
@@ -57,12 +65,14 @@ final class ResetPassword extends Command
             return self::FAILURE;
         }
 
-        // Strength is checked locally. Deliberately not ->uncompromised(): that calls an external
-        // breach API which this deployment may not reach, and which fails open when unreachable —
-        // a check that silently passes is worse than no check at all.
+        // The one stored policy, the same one the admin screen and the change-password endpoint
+        // read. The rules were written out here as a fourth copy of `Password::min(14)->...`, so
+        // an owner who had relaxed the policy could still not set the password he had just been
+        // told was acceptable — and this command is how he recovers an account that has no
+        // e-mail address to reset through. {@see PasswordPolicy} for what ships and why.
         $validator = Validator::make(
             ['password' => $plain],
-            ['password' => [Password::min(14)->letters()->mixedCase()->numbers()->symbols()]],
+            ['password' => PasswordPolicy::current()->rules()],
         );
 
         if ($validator->fails()) {

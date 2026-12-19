@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Domain\Access\Permissions;
+use App\Domain\Access\TwoFactor;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -214,6 +215,78 @@ class User extends Authenticatable
     public function hasTwoFactorEnabled(): bool
     {
         return filled($this->two_factor_secret) && $this->two_factor_confirmed_at !== null;
+    }
+
+    // ── Identity ─────────────────────────────────────────────────────────────────
+
+    /**
+     * What this account signs in with.
+     *
+     * Since the owner began creating accounts by hand, `email` is nullable and a `username`
+     * may stand in its place, so nothing may read `$user->email` and assume a value. The
+     * username is preferred when both exist: it is what the owner typed and what he will tell
+     * the person to use.
+     *
+     * Returns null only for a row that has neither, which the table's own
+     * `users_identifier_present` check will not hold — the null branch is here so that a model
+     * built in memory and not yet saved does not fatal on a label.
+     */
+    public function signInIdentifier(): ?string
+    {
+        return $this->username ?: ($this->email ?: null);
+    }
+
+    /**
+     * How this account is named in the audit trail, the security log and a TOTP entry.
+     *
+     * Never null, and never a bare database id. `AuditLogger` wrote `$actor?->email` into
+     * `actor_label` and {@see TwoFactor} put it in the `otpauth:` URI; with
+     * an account that has no address, the first would have recorded every administrative act
+     * against a blank label and the second would have offered the authenticator an entry
+     * labelled with nothing. The name is the last resort rather than the first, because two
+     * colleagues may share a name and no two accounts may share an identifier.
+     */
+    public function signInLabel(): string
+    {
+        return $this->signInIdentifier() ?? (string) $this->name;
+    }
+
+    /**
+     * Normalise a typed sign-in identifier to the form the columns hold.
+     *
+     * Both columns store lower case — `email` always has, and `username` is written that way
+     * for the same reason — so the comparison folds case here and nowhere else. A keyboard
+     * that capitalises the first letter of a name, and a password manager filling a field it
+     * has capitalised, must not produce "those credentials are wrong"; that exact failure is
+     * what `LoginEmailNormalisationTest` was written about.
+     */
+    public static function normaliseIdentifier(string $identifier): string
+    {
+        return mb_strtolower(trim($identifier));
+    }
+
+    /**
+     * Find the account a typed identifier names — an e-mail address or a username.
+     *
+     * One query over both columns, which is safe to do because the two namespaces cannot
+     * overlap: every e-mail address contains '@' and a username may not, enforced in validation
+     * and by the `users_username_is_not_an_address` check on the table. Without that guarantee
+     * this lookup could match two different accounts and sign the caller into whichever the
+     * planner returned first.
+     */
+    public static function findBySignInIdentifier(string $identifier): ?self
+    {
+        $normalised = self::normaliseIdentifier($identifier);
+
+        if ($normalised === '') {
+            return null;
+        }
+
+        return self::query()
+            ->where(fn ($query) => $query
+                ->where('email', $normalised)
+                ->orWhere('username', $normalised))
+            ->first();
     }
 
     public function effectiveReportingCurrency(): string

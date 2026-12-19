@@ -6,6 +6,17 @@
  * here — a display name, an accent colour, the order they appear in. The card says so,
  * because an administrator looking at an editable form reasonably assumes it saves to the
  * system of record.
+ *
+ * They are grouped by the Odoo account they were read from, and that grouping is not a
+ * nicety. A company is only identifiable alongside its account: two Odoo databases can hold
+ * companies with the same name and the same internal id — the test suite seeds exactly that
+ * collision, because it is the normal case rather than the odd one — so a flat list drawn
+ * from several accounts is a list in which no row can be placed. That was the owner's
+ * complaint about this screen in as many words: the accounts are separate, and the companies
+ * under them have to look it.
+ *
+ * The grouping is computed here from the `connection` block the companies endpoint already
+ * returns. No endpoint was added, and nothing is combined across accounts.
  */
 import { computed, onMounted, ref } from 'vue';
 import PageBody from '../../components/PageBody.vue';
@@ -24,10 +35,44 @@ import { useI18n } from '../../i18n/index.js';
 import { formatDateTime } from '../../lib/format.js';
 
 const ui = useUiStore();
-const { t, locale } = useI18n();
+const { t, tn, locale } = useI18n();
 
 const { data, state, load, blocked } = useResource(() => admin.companies());
 const companies = computed(() => data.value?.data ?? []);
+
+/*
+ * The companies of each account, in the order the server sent them.
+ *
+ * Keyed on the account's id and never on its name: the name is the owner's own label, two
+ * accounts can carry the same one until one is renamed, and collapsing two accounts under one
+ * heading is precisely the confusion this grouping exists to remove. A company whose account
+ * the server did not name gets its own group rather than being filed under whichever account
+ * came first — a missing account is not evidence of belonging to any particular one.
+ */
+const groups = computed(() => {
+    const byKey = new Map();
+    const ordered = [];
+
+    for (const company of companies.value) {
+        const id = typeof company.connection?.id === 'number' ? company.connection.id : null;
+        const key = id === null ? 'unassigned' : `connection:${id}`;
+
+        let group = byKey.get(key);
+
+        if (group === undefined) {
+            group = { key, id, name: company.connection?.name ?? null, companies: [] };
+            byKey.set(key, group);
+            ordered.push(group);
+        }
+
+        group.companies.push(company);
+    }
+
+    return ordered;
+});
+
+/* Only worth drawing a heading when there is more than one account to tell apart. */
+const several = computed(() => groups.value.length > 1);
 
 const drafts = ref({});
 const saving = ref(null);
@@ -68,50 +113,87 @@ onMounted(load);
     <PageBody>
         <PageHeader :title="t('admin.companies.title')" />
 
-        <AlertBanner tone="info" icon="i" :body="t('admin.companies.readOnlyNote')" />
+        <AlertBanner tone="info" icon="i" :title="t('admin.companies.title')" :body="t('admin.companies.readOnlyNote')" />
 
         <StateBlock v-if="blocked" :state="state" @retry="load" />
         <StateBlock v-else-if="state === 'loading' && !companies.length" state="loading" :rows="3" />
 
-        <UiCard v-for="company in companies" v-else :key="company.id" :title="company.display_name">
-            <template #header>
-                <p class="t-body-sm sub">
-                    {{ t('admin.companies.name') }}: {{ company.name }}
-                    <template v-if="company.legal_name"> &middot; {{ company.legal_name }}</template>
-                </p>
-            </template>
-            <template #actions>
-                <StatusChip tone="neutral" :label="company.currency_code" />
-                <StatusChip :tone="company.is_active ? 'positive' : 'neutral'" :label="company.is_active ? t('app.yes') : t('app.no')" />
-            </template>
+        <template v-else>
+            <section v-for="group in groups" :key="group.key" class="group">
+                <!--
+                    The account's heading, drawn only when there is more than one account.
+                    It is a heading rather than a column on each row so that a company can
+                    never appear above its account — and the row carries the account's name
+                    again in a chip, for the long list where a row has scrolled away from the
+                    heading it belongs under.
+                -->
+                <header v-if="several" class="group__head">
+                    <h2 class="t-h4 group__title">
+                        <bdi>{{ group.name ?? t('admin.companies.accountUnknown') }}</bdi>
+                    </h2>
+                    <p class="t-body-sm group__count">{{ tn('admin.companies.inAccount', group.companies.length) }}</p>
+                </header>
 
-            <div class="form">
-                <UiField :label="t('admin.companies.displayName')">
-                    <UiInput v-model="draftFor(company).display_name_override" :placeholder="company.name" />
-                </UiField>
-                <UiField :label="t('admin.companies.accent')">
-                    <UiInput v-model="draftFor(company).accent_color" type="color" />
-                </UiField>
-                <UiField :label="t('admin.companies.sequence')">
-                    <UiInput v-model="draftFor(company).sequence" inputmode="numeric" numeric />
-                </UiField>
-                <div class="form__submit">
-                    <UiButton variant="primary" :loading="saving === company.id" @click="save(company)">
-                        {{ t('app.save') }}
-                    </UiButton>
-                </div>
-            </div>
+                <UiCard v-for="company in group.companies" :key="company.id" :title="company.display_name">
+                    <template #header>
+                        <p class="t-body-sm sub">
+                            {{ t('admin.companies.name') }}: {{ company.name }}
+                            <template v-if="company.legal_name"> &middot; {{ company.legal_name }}</template>
+                        </p>
+                    </template>
+                    <template #actions>
+                        <StatusChip
+                            v-if="several"
+                            tone="info"
+                            :label="group.name ?? t('admin.companies.accountUnknown')"
+                        />
+                        <StatusChip tone="neutral" :label="company.currency_code" />
+                        <StatusChip :tone="company.is_active ? 'positive' : 'neutral'" :label="company.is_active ? t('app.yes') : t('app.no')" />
+                    </template>
 
-            <p class="t-body-sm meta num">
-                <span v-if="company.vat">{{ company.vat }} &middot; </span>
-                <span v-if="company.country_code">{{ company.country_code }} &middot; </span>
-                <span>{{ t('freshness.lastUpdated') }}: {{ formatDateTime(company.synced_at, locale) }}</span>
-            </p>
-        </UiCard>
+                    <div class="form">
+                        <UiField :label="t('admin.companies.displayName')">
+                            <UiInput v-model="draftFor(company).display_name_override" :placeholder="company.name" />
+                        </UiField>
+                        <UiField :label="t('admin.companies.accent')">
+                            <UiInput v-model="draftFor(company).accent_color" type="color" />
+                        </UiField>
+                        <UiField :label="t('admin.companies.sequence')">
+                            <UiInput v-model="draftFor(company).sequence" inputmode="numeric" numeric />
+                        </UiField>
+                        <div class="form__submit">
+                            <UiButton variant="primary" :loading="saving === company.id" @click="save(company)">
+                                {{ t('app.save') }}
+                            </UiButton>
+                        </div>
+                    </div>
+
+                    <p class="t-body-sm meta num">
+                        <span v-if="company.vat">{{ company.vat }} &middot; </span>
+                        <span v-if="company.country_code">{{ company.country_code }} &middot; </span>
+                        <span>{{ t('freshness.lastUpdated') }}: {{ formatDateTime(company.synced_at, locale) }}</span>
+                    </p>
+                </UiCard>
+            </section>
+        </template>
     </PageBody>
 </template>
 
 <style scoped>
+.group { display: grid; gap: 14px; }
+.group__head {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    flex-wrap: wrap;
+    /* Set apart from the cards below, so the heading reads as their parent rather than as a
+       caption on the first one. */
+    margin-top: 10px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--border);
+}
+.group__title { margin: 0; }
+.group__count { margin: 0; color: var(--text-muted); }
 .sub { margin: 2px 0 0; color: var(--text-subtle); }
 .form {
     display: grid;

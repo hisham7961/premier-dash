@@ -77,6 +77,23 @@ const sourceFacts = computed(() => {
 });
 const items = computed(() => (order.value?.items ?? []).filter((item) => !item.is_note));
 
+/*
+ * Why there are no lines, which is not always the same reason.
+ *
+ * The server tells the two apart — `items: null` with `items_unavailable_reason: 'not_permitted'`
+ * for a reader without `sales.view_order_detail`, and `items: []` for an order that genuinely has
+ * none — and this page read only the length, so every empty line table said the reader was not
+ * allowed to see it. That was already wrong and is newly reachable: note ٣ makes the rows on a
+ * customer's page open their order, so the owner now arrives here by clicking rather than only
+ * from the orders list, and a draft with nothing on it yet would have told them their own
+ * permissions were at fault.
+ *
+ * A filtered-out note line is counted as a line for this, deliberately: `items` drops Odoo's
+ * section headers and notes, and an order whose only rows are a section header has lines that
+ * this view chooses not to draw, which is not the same as an order with nothing on it.
+ */
+const linesRefused = computed(() => order.value?.items === null || order.value?.items === undefined);
+
 // Every line of one document is priced in the document's own currency, so the heading
 // carries it once instead of each cell repeating it.
 const inCurrency = (label) => (order.value?.currency
@@ -135,7 +152,13 @@ onMounted(load);
                         <MoneyText :value="row.subtotal" :currency="row.currency" :decimals="moneyDecimals(row.currency_decimals, places)" :show-currency="false" />
                     </template>
                 </DataTable>
-                <StateBlock v-else state="forbidden" :body="t('orders.detailForbidden')" :retryable="false" />
+                <StateBlock
+                    v-else-if="linesRefused"
+                    state="forbidden"
+                    :body="t('orders.detailForbidden')"
+                    :retryable="false"
+                />
+                <StateBlock v-else state="empty" :body="t('table.noResults')" :retryable="false" />
             </UiCard>
         </template>
     </PageBody>
