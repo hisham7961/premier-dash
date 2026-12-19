@@ -146,9 +146,16 @@ final class Unavailable
                 'en' => 'There were no orders in this period.',
                 'ar' => 'لا توجد طلبات في هذه الفترة.',
             ],
+            // Deliberately says nothing about *how many* periods there are. This reason answers
+            // a zero denominator wherever one turns up — a target that expects nothing yet, a
+            // ratio whose bottom is nought in one group, a budget period that has not begun —
+            // and only `Delta` is comparing two periods at all. The sentence used to assert the
+            // comparison as a fact and then let the caller's detail contradict it in the next
+            // breath: "No activity in either period. The denominator of this ratio is zero in
+            // this group." `Delta` now supplies the two-period wording as its own detail.
             self::NO_ACTIVITY => [
-                'en' => 'No activity in either period.',
-                'ar' => 'لا يوجد نشاط في أي من الفترتين.',
+                'en' => 'There is nothing here to measure against.',
+                'ar' => 'لا يوجد هنا ما يُقاس عليه.',
             ],
             self::NEW_ACTIVITY => [
                 'en' => 'New — there was nothing in the comparison period.',

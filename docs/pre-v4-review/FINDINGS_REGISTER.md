@@ -56,15 +56,15 @@ again.
 
 ## Remediation status
 
-**179 of 257 actionable findings corrected.**
+**191 of 257 actionable findings corrected.**
 
 | Severity | Actionable | Corrected | Partly | Open | Blocked | Out of scope |
 |---|---:|---:|---:|---:|---:|---:|
 | P0 | 11 | 11 | 0 | 0 | 0 | 0 |
-| P1 | 52 | 37 | 4 | 11 | 0 | 0 |
-| P2 | 94 | 54 | 8 | 29 | 2 | 1 |
+| P1 | 52 | 48 | 4 | 0 | 0 | 0 |
+| P2 | 94 | 56 | 7 | 28 | 2 | 1 |
 | P3 | 100 | 55 | 10 | 34 | 1 | 0 |
-| **Total** | **257** | **157** | **22** | **74** | **3** | **1** |
+| **Total** | **257** | **170** | **21** | **62** | **3** | **1** |
 
 ### P0 — adjudicated actionable (11)
 
@@ -86,22 +86,29 @@ again.
 
 | Finding | Verdict | Batch | State | Where it was corrected |
 |---|---|---|---|---|
+| `INV-expiring-lot-quantity-doubled-by-another-companys-rule` | CONFIRMED | `inventory` | corrected | The expiring-lot query no longer fans out: the window is resolved through a correlated LATERAL returning exactly one rule, stock is pre-aggregated per lot, and there is no GROUP BY left to get wrong. Precedence follows PolicyReader. Reproduced at 20.000000 for 10 units. tests/Feature/Analytics/ExpiringLotScopeTest.php, 7 cases, 6 of them red before. |
 | `INV-per-company-cost-priced-in-the-products-currency` | CONFIRMED | `money-rates` | partly corrected | Sync half done: `writeCompanyCosts()` writes the cost currency and the upsert backfills it. Reader half at `InventoryMetrics.php:134` outstanding — a NULL-currency row must read as uncosted, not be converted. |
 | `INV-quantity-on-hand-adds-kilograms-to-bottles` | CONFIRMED | `inventory` | corrected | `quantityOnHand()` routed through `UnitBasis`, so the tile and the BI engine decide the unit once; `StockOnHandDefinitionTest` gains three cases |
+| `INV-reorder-position-mixes-the-products-own-unit-with-the-category-reference` | OVERSTATED | `inventory` | corrected | All three readings of the position now reach UnitBasis once: one unit is reported in its own name with nothing converted, several in a category convert to the reference, and the unset line unit resolves to the product unit rather than to the factor 1. The verdict prescription was measured and rejected — it fixes the known-unit case and breaks the unset one. tests/Feature/Intelligence/InventoryPositionTest.php, including a cross-surface case against the stock tile and the BI figure. |
 | `QA-ad-hoc-exports-are-refused-to-the-reader-who-made-them` | CONFIRMED | `inventory` | corrected | Authorization cluster. See `evidence/reports/authz-done.json` for the per-finding file and test. |
 | `a-cycle-in-which-no-step-ran-reports-succeeded` | CONFIRMED | `sync-runner` | corrected | Sync cluster. See `evidence/reports/sync-done.json` for the per-finding file and test. |
+| `a-subscription-removed-from-odoo-never-leaves-the-observed-book` | CONFIRMED | `subscriptions` | corrected | SubscriptionMovement::snapshot() joins sales_orders and treats a contract as not billing from the business-local date on so.removed_at, a dated measurement reconciliation took, so recurring revenue drops it and the opening of an earlier window is not rewritten. The second path — Odoo no longer returning the optional is_subscription field — is closed in SubscriptionObserver, which dates the departure because it is the thing that looked, with the de-flagged arm believed only while some contract is still flagged so a lost field cannot be recorded as every contract ending. tests/Feature/Intelligence/SubscriptionHistoryTest.php, four new cases. |
 | `any-404-is-reported-as-model-not-installed-and-the-cycle-still-succeeds` | CONFIRMED | `subscriptions` | corrected | Sync cluster. See `evidence/reports/sync-done.json` for the per-finding file and test. |
 | `benchmark-budget-never-accrues-unreported-cost` | CONFIRMED | `ai-architecture` | corrected | AI cluster. See `evidence/reports/ai-done.json` for the per-finding file and test. |
 | `benchmark-publishes-cost-known-as-nought-for-a-paid-run` | CONFIRMED | `authz-gates` | corrected | AI cluster. See `evidence/reports/ai-done.json` for the per-finding file and test. |
 | `bridge-converts-a-contract-at-another-odoo-accounts-exchange-rate` | CONFIRMED | `money-rates` | corrected | Cross-connection identity cluster. See `evidence/reports/identity-done.json`. |
 | `cash-position-converts-a-balance-movement-by-movement` | CONFIRMED | `money-rates` | corrected | `cashPosition()` converts once at the as-of rate and the KPI dictionary now matches the specification; `BalanceTranslationBasisTest` |
+| `churn-rising-compares-a-truncated-earlier-window-and-names-the-wrong-one` | CONFIRMED | `subscriptions` | corrected | See docs/pre-v4-review/evidence/reports/p1-subs-done.json for the per-finding evidence; tests in tests/Feature/Intelligence/SubscriptionInsightTest.php, SubscriptionGrowthSeriesTest.php and tests/Unit/Intelligence/SeasonalBaselineTest.php. |
 | `cohort-coverage-merged-by-min-claims-observation-that-does-not-exist` | CONFIRMED | `subscriptions` | corrected | Cross-connection identity cluster. See `evidence/reports/identity-done.json`. |
+| `cohort-retention-can-exceed-one-hundred-percent` | CONFIRMED | `subscriptions` | corrected | See docs/pre-v4-review/evidence/reports/p1-subs-done.json for the per-finding evidence; tests in tests/Feature/Intelligence/SubscriptionInsightTest.php, SubscriptionGrowthSeriesTest.php and tests/Unit/Intelligence/SeasonalBaselineTest.php. |
+| `collections-counts-loan-drawdowns-and-capital-injections` | CONFIRMED | `accounting` | corrected | Collections now counts only liquidity debits whose move carries a receivable counterpart, the ledger equivalent of a customer payment; a loan drawn down and capital injected are no longer collections. Reproduced at 71,000.000 against a hand-derived 1,000.000. tests/Feature/Analytics/CollectionsBasisTest.php, 5 cases, plus the third surface in CollectionsDefinitionTest. The published formula and caution moved with the figure and the captured dictionary was regenerated. |
 | `customer-churn-counts-a-customer-who-is-still-paying` | CONFIRMED | `money-agg` | corrected | Cross-connection identity cluster. See `evidence/reports/identity-done.json`. |
 | `dashboard-freshness-always-reports-never-synced-because-the-container-injects-an-unsaved-connection` | CONFIRMED | `odoo-contract` | corrected | Chair applied the sync cluster handoff: `KpiService` now receives the ambient connection by contextual binding, so freshness no longer filters on a null connection id; `DashboardFreshnessTest` |
 | `export-and-scheduled-delivery-drop-every-run-option` | CONFIRMED | `tax-reports` | partly corrected | Client half done; the named server or documentation half is outstanding. See `evidence/reports/web-done.json`. |
 | `flt-001-non-json-payload-escapes-the-api-layer-and-strands-the-app-on-the-splash-screen` | OVERSTATED | `mobile` | corrected | Flutter cluster. See `evidence/reports/mobile-done.json`. |
 | `flt-004-one-apply-tap-asks-twenty-four-questions-three-quarters-of-them-unchosen` | CONFIRMED | `mobile` | corrected | Flutter cluster. See `evidence/reports/mobile-done.json`. |
 | `gross-margin-reads-positive-on-a-loss-making-period` | UNDERSTATED | `money-agg` | corrected | Negative money denominators withheld in `FinanceMetrics::grossMarginPercent()` and `QueryEngine::ratio()`; `FinancialAccuracyTest`, `NegativeRatioDenominatorTest` |
+| `growth-chart-drops-every-month-that-was-observed-and-did-not-change` | CONFIRMED | `subscriptions` | corrected | See docs/pre-v4-review/evidence/reports/p1-subs-done.json for the per-finding evidence; tests in tests/Feature/Intelligence/SubscriptionInsightTest.php, SubscriptionGrowthSeriesTest.php and tests/Unit/Intelligence/SeasonalBaselineTest.php. |
 | `lar-dashboard-company-eager-load-names-a-missing-column` | CONFIRMED | `engineering` | corrected | Authorization cluster. See `evidence/reports/authz-done.json` for the per-finding file and test. |
 | `lar-shared-dashboard-record-routes-name-another-odoo-account` | CONFIRMED | `engineering` | corrected | Authorization cluster. See `evidence/reports/authz-done.json` for the per-finding file and test. |
 | `ledger-move-state-keeps-a-cancelled-invoice-in-receivables` | CONFIRMED | `accounting` | corrected | Sync cluster. See `evidence/reports/sync-done.json` for the per-finding file and test. |
@@ -117,32 +124,26 @@ again.
 | `queued-report-exports-are-dispatched-to-a-queue-no-worker-reads` | CONFIRMED | `authz-scope` | corrected | Sync cluster. See `evidence/reports/sync-done.json` for the per-finding file and test. |
 | `renewal-into-a-successor-is-reported-as-total-churn` | OVERSTATED | `money-agg` | partly corrected | Limitations published and the renewal counted as a renewal as well as churn. Netting the revenue off needs the successor id mirrored, and suppressing the four rates is the owner s call. |
 | `report-artefact-dropped-when-a-second-tool-is-called` | CONFIRMED | `ai-architecture` | corrected | AI cluster. See `evidence/reports/ai-done.json` for the per-finding file and test. |
+| `report-export-repeats-or-drops-rows-when-a-sync-writes` | CONFIRMED | `odoo-contract` | corrected | The record walk now runs on a held Postgres cursor declared WITH HOLD over the report query, so the whole export is one reading of the ledger as of the instant it began, and the walk itself stays outside any transaction so progress and cancellation still work. The prescribed REPEATABLE READ transaction was measured and rejected: it does not fix a writer on the same session and it would make an export uncancellable. tests/Feature/Reporting/ExportSnapshotTest.php over 501 rows, red before on a duplicated and on a dropped invoice. |
 | `scale-words-defeat-the-grounding-check` | CONFIRMED | `ai-privacy` | corrected | AI cluster. See `evidence/reports/ai-done.json` for the per-finding file and test. |
 | `seasonal-offsets-read-within-cycle-trend-as-season` | CONFIRMED | `sync-runner` | corrected | Seasonal offsets measured against a centred moving average rather than the raw mean; `ForecastEngineTest` gains a no-season and a real-season case |
 | `sec-combined-export-download-reports-false-revocation` | UNDERSTATED | `authz-scope` | corrected | Authorization cluster. See `evidence/reports/authz-done.json` for the per-finding file and test. |
 | `sec-owner-sign-in-identity-mutable-by-non-owner-admin` | CONFIRMED | `ident` | corrected | Authorization cluster. See `evidence/reports/authz-done.json` for the per-finding file and test. |
 | `sec-user-restore-has-no-escalation-check-or-credential-reset` | UNDERSTATED | `authz-scope` | corrected | Authorization cluster. See `evidence/reports/authz-done.json` for the per-finding file and test. |
+| `snapshot-ratio-over-time-reports-zero-days-of-cover` | CONFIRMED | `forecasting` | corrected | The grain guard now walks componentsOf() and tests FactSource::isSnapshot, so a balance behind a rate refuses the time axis and the refusal names the component. Factored into AnalyticsQuery::refusesTimeGrain so the dashboard builder asks the same question. tests/Feature/Intelligence/SnapshotRatioGrainTest.php, 5 cases, the second enumerating the whole registry. |
 | `specialist-ceiling-is-not-enforced-over-the-tools-it-keeps` | CONFIRMED | `ai-privacy` | corrected | AI cluster. See `evidence/reports/ai-done.json` for the per-finding file and test. |
 | `standard-price-presented-as-the-cost-with-no-company-qualifier` | UNDERSTATED | `odoo-contract` | partly corrected | Client or one half done; the named remaining half is in `evidence/reports/docs-done.json` handoffs. |
 | `subscribed-customers-collapses-two-odoo-accounts-partners` | CONFIRMED | `ident` | corrected | Cross-connection identity cluster. See `evidence/reports/identity-done.json`. |
+| `three-observation-seasonal-baseline-fabricates-anomalies` | CONFIRMED | `subscriptions` | corrected | The seasonal baseline now also requires that the observations at each position agree about the offset taken off it, measured as the position own mean absolute deviation against the mean of the offsets, so positional noise can no longer become the baseline and report an ordinary period as a collapse. The card sentence states which of the two reasons applies rather than asserting the count. tests/Unit/Intelligence/SeasonalBaselineTest.php and a new AnomalousPeriodInsightTest case. |
+| `unmeasured-zero-passes-after-any-sub-half-measurement` | CONFIRMED | `tests-vacuity` | corrected | The rounding ladder now skips any form that does not keep two significant digits of the figure, so no non-zero measurement can vouch for a quoted zero. A genuinely measured zero still registers directly. tests/Unit/Ai/FigureCheckTest.php, three new cases, two red before, one guard against over-tightening. |
 | `web-coverage-tab-reads-keys-the-api-does-not-send` | CONFIRMED | `subscriptions` | corrected | Web cluster. See `evidence/reports/web-done.json` for the per-finding file and test. |
 | `weekday-share-bars-clamp-above-62-percent` | CONFIRMED | `web` | corrected | Web cluster. See `evidence/reports/web-done.json` for the per-finding file and test. |
-| `INV-expiring-lot-quantity-doubled-by-another-companys-rule` | CONFIRMED | `inventory` | open |  |
-| `INV-reorder-position-mixes-the-products-own-unit-with-the-category-reference` | OVERSTATED | `inventory` | open |  |
-| `a-subscription-removed-from-odoo-never-leaves-the-observed-book` | CONFIRMED | `subscriptions` | open |  |
-| `churn-rising-compares-a-truncated-earlier-window-and-names-the-wrong-one` | CONFIRMED | `subscriptions` | open |  |
-| `cohort-retention-can-exceed-one-hundred-percent` | CONFIRMED | `subscriptions` | open |  |
-| `collections-counts-loan-drawdowns-and-capital-injections` | CONFIRMED | `accounting` | open |  |
-| `growth-chart-drops-every-month-that-was-observed-and-did-not-change` | CONFIRMED | `subscriptions` | open |  |
-| `report-export-repeats-or-drops-rows-when-a-sync-writes` | CONFIRMED | `odoo-contract` | open |  |
-| `snapshot-ratio-over-time-reports-zero-days-of-cover` | CONFIRMED | `forecasting` | open |  |
-| `three-observation-seasonal-baseline-fabricates-anomalies` | CONFIRMED | `subscriptions` | open |  |
-| `unmeasured-zero-passes-after-any-sub-half-measurement` | CONFIRMED | `tests-vacuity` | open |  |
 
 ### P2 — adjudicated actionable (94)
 
 | Finding | Verdict | Batch | State | Where it was corrected |
 |---|---|---|---|---|
+| `INV-position-folds-incompatible-units-inside-one-term` | OVERSTATED | `inventory` | corrected | fold() accumulates unit groups into a set instead of overwriting, and a row speaks for a unit only where it contributes a quantity, so a disagreement inside one term reaches the guard instead of depending on row order. Pinned by a case that loops five times. |
 | `QA-odoo-circuit-breaker-behaviour-is-unheld-recovery-included` | CONFIRMED | `odoo-contract` | corrected | Sync cluster. See `evidence/reports/sync-done.json` for the per-finding file and test. |
 | `QA-scheduled-report-company-scope-is-enforced-but-untested` | CONFIRMED | `authz-gates` | corrected | Authorization cluster. See `evidence/reports/authz-done.json` for the per-finding file and test. |
 | `QA-ten-of-the-twenty-four-data-quality-conditions-are-never-run` | UNDERSTATED | `docs-accuracy` | partly corrected | Client or one half done; the named remaining half is in `evidence/reports/docs-done.json` handoffs. |
@@ -166,7 +167,7 @@ again.
 | `datatable-renders-forbidden-and-offline-as-generic-error` | CONFIRMED | `web` | corrected | Web cluster. See `evidence/reports/web-done.json` for the per-finding file and test. |
 | `dead-config-and-an-env-var-the-production-template-advertises-that-nothing-reads` | UNDERSTATED | `engineering` | partly corrected | Client or one half done; the named remaining half is in `evidence/reports/docs-done.json` handoffs. |
 | `documented-key-generation-command-fails-on-a-fresh-clone` | CONFIRMED | `docs-accuracy` | corrected | Documentation, inventory and miscellaneous-security cluster. See `evidence/reports/docs-done.json` for the per-finding file and test. |
-| `donut-widget-accepts-non-additive-metrics` | CONFIRMED | `tax-reports` | partly corrected | Client half done; the named server or documentation half is outstanding. See `evidence/reports/web-done.json`. |
+| `donut-widget-accepts-non-additive-metrics` | CONFIRMED | `tax-reports` | corrected | Both halves now. The web pickers gate on the same predicate, and DashboardLayout::one() refuses at save time a donut whose metric is not summed and any widget whose metric the engine refuses over time, so the saved-layout path and the API path are closed behind the pickers. tests/Feature/Dashboards/WidgetDrawabilityTest.php, 8 cases, 4 red without the guard, the other 4 controls; two of them enumerate the whole registry so a metric added later cannot reopen either hole. |
 | `effective-permission-matrix-reports-a-grant-the-application-refuses` | CONFIRMED | `authz-gates` | corrected | Authorization cluster. See `evidence/reports/authz-done.json` for the per-finding file and test. |
 | `figures-stated-and-figures-grounded-use-different-counters` | CONFIRMED | `ai-architecture` | corrected | AI cluster. See `evidence/reports/ai-done.json` for the per-finding file and test. |
 | `filter-sheet-silently-resets-tax-presentation` | CONFIRMED | `web` | corrected | Flutter cluster. See `evidence/reports/mobile-done.json`. |
@@ -210,7 +211,6 @@ again.
 | `withheld-attachment-still-names-the-customer-it-belonged-to` | CONFIRMED | `ai-privacy` | corrected | AI cluster. See `evidence/reports/ai-done.json` for the per-finding file and test. |
 | `INV-abc-class-subtotal-reads-clean-over-estimated-rows` | UNDERSTATED | `inventory` | open |  |
 | `INV-partial-receipt-read-as-a-finished-wait` | OVERSTATED | `inventory` | open |  |
-| `INV-position-folds-incompatible-units-inside-one-term` | OVERSTATED | `inventory` | open |  |
 | `QA-quiet-hours-tested-only-in-the-middle-of-the-window` | CONFIRMED | `tests-vacuity` | open |  |
 | `QA-two-of-the-four-odoo-read-only-layers-are-held-by-no-test` | OVERSTATED | `tests-vacuity` | open |  |
 | `anomaly-score-is-uninformative-in-the-fallback-branch` | CONFIRMED | `forecasting` | open |  |

@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Domain\Dashboards;
 
 use App\Domain\Analytics\Support\DateRange;
+use App\Domain\Intelligence\Aggregation;
+use App\Domain\Intelligence\AnalyticsQuery;
 use App\Domain\Intelligence\ComparisonMode;
 use App\Domain\Intelligence\DimensionRegistry;
 use App\Domain\Intelligence\Grain;
@@ -113,11 +115,16 @@ final class DashboardLayout
             return $row;
         }
 
+        $metrics = self::metrics($widget['metrics'] ?? [], $spec['metrics'], $at);
+        $grain = $spec['grain'] ? self::grain($widget['grain'] ?? null, $at) : null;
+
+        self::drawable($kind, $metrics, $grain, $at);
+
         return [
             ...$row,
-            'metrics' => self::metrics($widget['metrics'] ?? [], $spec['metrics'], $at),
+            'metrics' => $metrics,
             'dimensions' => self::dimensions($widget['dimensions'] ?? [], $spec['dimensions'], $at),
-            'grain' => $spec['grain'] ? self::grain($widget['grain'] ?? null, $at) : null,
+            'grain' => $grain,
             'compare' => self::compare($widget['compare'] ?? null, $at),
             'tax' => self::tax($widget['tax'] ?? null, $at),
             'currency' => self::currency($widget['currency'] ?? null, $at),
@@ -238,6 +245,50 @@ final class DashboardLayout
     }
 
     /** @throws InvalidWidget */
+    /**
+     * Whether the engine will actually draw this widget, asked at the moment it is saved.
+     *
+     * The builder validated every part of a widget and never whether the parts go together, so
+     * the owner could save a chart the engine refuses to run: a balance on a time axis, or a
+     * donut of a figure whose slices do not add up to its own total. Nothing wrong was ever
+     * SHOWN — the engine refuses at run time and says why — but a widget that can only ever
+     * print its own refusal is not a saved dashboard, and the owner finds out after saving it
+     * rather than while choosing it. Both web pickers already gate on these two predicates; this
+     * closes the saved-layout path and the API path behind them.
+     *
+     * @param  list<string>  $metrics
+     */
+    private static function drawable(string $kind, array $metrics, ?string $grain, string $at): void
+    {
+        if ($grain !== null) {
+            foreach ($metrics as $metric) {
+                if (($refusal = AnalyticsQuery::refusesTimeGrain($metric, $grain)) !== null) {
+                    throw new InvalidWidget("{$at}.grain", $refusal);
+                }
+            }
+        }
+
+        if ($kind !== WidgetKind::DONUT_CHART) {
+            return;
+        }
+
+        foreach ($metrics as $metric) {
+            $definition = MetricRegistry::get($metric);
+
+            if (! Aggregation::totalsBySum($definition->aggregation)) {
+                // A donut states each slice as a share of the whole, so the slices have to add
+                // up to the whole. An average, a percentage or a distinct count does not: the
+                // ring would be drawn out of figures whose sum is not a quantity of anything.
+                throw new InvalidWidget(
+                    "{$at}.metrics",
+                    "'{$definition->label}' ({$definition->labelAr}) is not a figure whose parts add up "
+                        .'to the whole, so it cannot be shown as shares of a total. Choose a figure that '
+                        .'is summed, such as a total amount or a count.',
+                );
+            }
+        }
+    }
+
     private static function grain(mixed $given, string $at): ?string
     {
         if ($given === null || $given === '') {

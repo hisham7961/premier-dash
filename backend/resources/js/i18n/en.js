@@ -722,7 +722,7 @@ export default {
             data_not_available: 'Not available',
             no_cost_basis: 'No cost data on file',
             no_orders: 'No orders in this period',
-            no_activity: 'No activity in either period',
+            no_activity: 'Nothing to measure against',
             new_activity: 'New',
             valuation_not_available: 'Odoo reports no stock valuation',
             accounts_not_classified: 'No account is classified for this figure',

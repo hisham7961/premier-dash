@@ -157,7 +157,13 @@ final class Delta implements JsonSerializable
         }
 
         $unavailablePercent = match (true) {
-            $now->isZero() && $before->isZero() => Metric::unavailable(Unavailable::NO_ACTIVITY),
+            // The reason itself no longer claims there are two periods, because most of the
+            // figures that carry it have one; the comparison wording belongs to the comparison.
+            $now->isZero() && $before->isZero() => Metric::unavailable(
+                Unavailable::NO_ACTIVITY,
+                'There was no activity in either period.',
+                detailAr: 'لا يوجد نشاط في أي من الفترتين.',
+            ),
             $before->isZero() => Metric::unavailable(Unavailable::NEW_ACTIVITY),
             $before->isNegative() => Metric::unavailable(
                 Unavailable::DATA_NOT_AVAILABLE,

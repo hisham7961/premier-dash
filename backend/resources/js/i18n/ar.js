@@ -749,7 +749,7 @@ export default {
             data_not_available: 'غير متاح',
             no_cost_basis: 'لا توجد بيانات تكلفة مسجّلة',
             no_orders: 'لا توجد طلبات في هذه الفترة',
-            no_activity: 'لا نشاط في أي من الفترتين',
+            no_activity: 'لا يوجد ما يُقاس عليه',
             new_activity: 'جديد',
             valuation_not_available: 'أودو لا يُرجع تقييماً للمخزون',
             accounts_not_classified: 'لا يوجد حساب مصنَّف لهذا الرقم',

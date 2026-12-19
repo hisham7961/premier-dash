@@ -1,10 +1,22 @@
 {
+ "INV-expiring-lot-quantity-doubled-by-another-companys-rule": {
+  "note": "The expiring-lot query no longer fans out: the window is resolved through a correlated LATERAL returning exactly one rule, stock is pre-aggregated per lot, and there is no GROUP BY left to get wrong. Precedence follows PolicyReader. Reproduced at 20.000000 for 10 units. tests/Feature/Analytics/ExpiringLotScopeTest.php, 7 cases, 6 of them red before.",
+  "state": "fixed"
+ },
  "INV-per-company-cost-priced-in-the-products-currency": {
   "note": "Sync half done: `writeCompanyCosts()` writes the cost currency and the upsert backfills it. Reader half at `InventoryMetrics.php:134` outstanding \u2014 a NULL-currency row must read as uncosted, not be converted.",
   "state": "fixed-partial"
  },
+ "INV-position-folds-incompatible-units-inside-one-term": {
+  "note": "fold() accumulates unit groups into a set instead of overwriting, and a row speaks for a unit only where it contributes a quantity, so a disagreement inside one term reaches the guard instead of depending on row order. Pinned by a case that loops five times.",
+  "state": "fixed"
+ },
  "INV-quantity-on-hand-adds-kilograms-to-bottles": {
   "note": "`quantityOnHand()` routed through `UnitBasis`, so the tile and the BI engine decide the unit once; `StockOnHandDefinitionTest` gains three cases",
+  "state": "fixed"
+ },
+ "INV-reorder-position-mixes-the-products-own-unit-with-the-category-reference": {
+  "note": "All three readings of the position now reach UnitBasis once: one unit is reported in its own name with nothing converted, several in a category convert to the reference, and the unset line unit resolves to the product unit rather than to the factor 1. The verdict prescription was measured and rejected \u2014 it fixes the known-unit case and breaks the unset one. tests/Feature/Intelligence/InventoryPositionTest.php, including a cross-surface case against the stock tile and the BI figure.",
   "state": "fixed"
  },
  "INV-requirements-row-contradicts-the-lead-time-code-and-its-own-reference": {
@@ -58,6 +70,10 @@
  "a-read-request-rewrites-the-readers-default-company-scope": {
   "note": "Needs the owner. Whether a company choice follows a reader across surfaces is a product decision, not a middleware bug, and the refutation log marks it as needing authorization. `ScopeStickinessTest` pins the current behaviour so the decision shows up as a diff \u2014 and pins the measurement that refutes the verdict cost limb.",
   "state": "blocked"
+ },
+ "a-subscription-removed-from-odoo-never-leaves-the-observed-book": {
+  "note": "SubscriptionMovement::snapshot() joins sales_orders and treats a contract as not billing from the business-local date on so.removed_at, a dated measurement reconciliation took, so recurring revenue drops it and the opening of an earlier window is not rewritten. The second path \u2014 Odoo no longer returning the optional is_subscription field \u2014 is closed in SubscriptionObserver, which dates the departure because it is the thing that looked, with the de-flagged arm believed only while some contract is still flagged so a lost field cannot be recorded as every contract ending. tests/Feature/Intelligence/SubscriptionHistoryTest.php, four new cases.",
+  "state": "fixed"
  },
  "admin-ai-page-scrolls-sideways-at-phone-width": {
   "note": "Web cluster. See `evidence/reports/web-done.json` for the per-finding file and test.",
@@ -175,12 +191,24 @@
   "note": "Sync cluster. See `evidence/reports/sync-done.json` for the per-finding file and test.",
   "state": "fixed"
  },
+ "churn-rising-compares-a-truncated-earlier-window-and-names-the-wrong-one": {
+  "note": "See docs/pre-v4-review/evidence/reports/p1-subs-done.json for the per-finding evidence; tests in tests/Feature/Intelligence/SubscriptionInsightTest.php, SubscriptionGrowthSeriesTest.php and tests/Unit/Intelligence/SeasonalBaselineTest.php.",
+  "state": "fixed"
+ },
  "ci-never-validates-the-nginx-configuration-or-the-backup-scripts": {
   "note": "Documentation, inventory and miscellaneous-security cluster. See `evidence/reports/docs-done.json` for the per-finding file and test.",
   "state": "fixed"
  },
  "cohort-coverage-merged-by-min-claims-observation-that-does-not-exist": {
   "note": "Cross-connection identity cluster. See `evidence/reports/identity-done.json`.",
+  "state": "fixed"
+ },
+ "cohort-retention-can-exceed-one-hundred-percent": {
+  "note": "See docs/pre-v4-review/evidence/reports/p1-subs-done.json for the per-finding evidence; tests in tests/Feature/Intelligence/SubscriptionInsightTest.php, SubscriptionGrowthSeriesTest.php and tests/Unit/Intelligence/SeasonalBaselineTest.php.",
+  "state": "fixed"
+ },
+ "collections-counts-loan-drawdowns-and-capital-injections": {
+  "note": "Collections now counts only liquidity debits whose move carries a receivable counterpart, the ledger equivalent of a customer payment; a loan drawn down and capital injected are no longer collections. Reproduced at 71,000.000 against a hand-derived 1,000.000. tests/Feature/Analytics/CollectionsBasisTest.php, 5 cases, plus the third surface in CollectionsDefinitionTest. The published formula and caution moved with the figure and the captured dictionary was regenerated.",
   "state": "fixed"
  },
  "company-scope-403-is-reported-as-a-model-permission-problem": {
@@ -256,8 +284,8 @@
   "state": "fixed"
  },
  "donut-widget-accepts-non-additive-metrics": {
-  "note": "Client half done; the named server or documentation half is outstanding. See `evidence/reports/web-done.json`.",
-  "state": "fixed-partial"
+  "note": "Both halves now. The web pickers gate on the same predicate, and DashboardLayout::one() refuses at save time a donut whose metric is not summed and any widget whose metric the engine refuses over time, so the saved-layout path and the API path are closed behind the pickers. tests/Feature/Dashboards/WidgetDrawabilityTest.php, 8 cases, 4 red without the guard, the other 4 controls; two of them enumerate the whole registry so a metric added later cannot reopen either hole.",
+  "state": "fixed"
  },
  "drilldown-registry-is-published-to-clients-that-do-not-read-it-and-its-document-undercounts-it": {
   "note": "Documentation, inventory and miscellaneous-security cluster. See `evidence/reports/docs-done.json` for the per-finding file and test.",
@@ -383,12 +411,20 @@
   "note": "Negative money denominators withheld in `FinanceMetrics::grossMarginPercent()` and `QueryEngine::ratio()`; `FinancialAccuracyTest`, `NegativeRatioDenominatorTest`",
   "state": "fixed"
  },
+ "growth-chart-drops-every-month-that-was-observed-and-did-not-change": {
+  "note": "See docs/pre-v4-review/evidence/reports/p1-subs-done.json for the per-finding evidence; tests in tests/Feature/Intelligence/SubscriptionInsightTest.php, SubscriptionGrowthSeriesTest.php and tests/Unit/Intelligence/SeasonalBaselineTest.php.",
+  "state": "fixed"
+ },
  "horizon-snapshot-unscheduled-and-failed-jobs-read-by-nobody": {
   "note": "Chair applied the sync cluster handoff: `horizon:snapshot` scheduled every five minutes; `QueueNameTest::the_horizon_snapshot_is_scheduled`",
   "state": "fixed"
  },
  "host-install-procedure-produces-a-production-install-with-debug-on": {
   "note": "Documentation, inventory and miscellaneous-security cluster. See `evidence/reports/docs-done.json` for the per-finding file and test.",
+  "state": "fixed"
+ },
+ "internal-transfer-exclusion-assumes-both-legs-are-cash-accounts": {
+  "note": "Collections now counts only liquidity debits whose move carries a receivable counterpart, the ledger equivalent of a customer payment; a loan drawn down and capital injected are no longer collections. Reproduced at 71,000.000 against a hand-derived 1,000.000. tests/Feature/Analytics/CollectionsBasisTest.php, 5 cases, plus the third surface in CollectionsDefinitionTest. The published formula and caution moved with the figure and the captured dictionary was regenerated.",
   "state": "fixed"
  },
  "invented-reference-note-says-it-was-dropped-when-it-was-not": {
@@ -587,6 +623,10 @@
   "note": "AI cluster. See `evidence/reports/ai-done.json` for the per-finding file and test.",
   "state": "fixed"
  },
+ "report-export-repeats-or-drops-rows-when-a-sync-writes": {
+  "note": "The record walk now runs on a held Postgres cursor declared WITH HOLD over the report query, so the whole export is one reading of the ledger as of the instant it began, and the walk itself stays outside any transaction so progress and cancellation still work. The prescribed REPEATABLE READ transaction was measured and rejected: it does not fix a writer on the same session and it would make an export uncancellable. tests/Feature/Reporting/ExportSnapshotTest.php over 501 rows, red before on a duplicated and on a dropped invoice.",
+  "state": "fixed"
+ },
  "reports-centre-mixes-gross-revenue-with-net-margin-with-no-label": {
   "note": "Flutter cluster. See `evidence/reports/mobile-done.json`.",
   "state": "fixed"
@@ -663,6 +703,10 @@
   "note": "Every part is outside the Vue client and which tax fields survive to V4 is the owner decision; the form was deliberately not stripped while the server still accepts the fields.",
   "state": "blocked"
  },
+ "snapshot-ratio-over-time-reports-zero-days-of-cover": {
+  "note": "The grain guard now walks componentsOf() and tests FactSource::isSnapshot, so a balance behind a rate refuses the time axis and the refusal names the component. Factored into AnalyticsQuery::refusesTimeGrain so the dashboard builder asks the same question. tests/Feature/Intelligence/SnapshotRatioGrainTest.php, 5 cases, the second enumerating the whole registry.",
+  "state": "fixed"
+ },
  "specialist-ceiling-is-not-enforced-over-the-tools-it-keeps": {
   "note": "AI cluster. See `evidence/reports/ai-done.json` for the per-finding file and test.",
   "state": "fixed"
@@ -699,6 +743,10 @@
   "note": "Documentation, inventory and miscellaneous-security cluster. See `evidence/reports/docs-done.json` for the per-finding file and test.",
   "state": "fixed"
  },
+ "three-observation-seasonal-baseline-fabricates-anomalies": {
+  "note": "The seasonal baseline now also requires that the observations at each position agree about the offset taken off it, measured as the position own mean absolute deviation against the mean of the offsets, so positional noise can no longer become the baseline and report an ordinary period as a collapse. The card sentence states which of the two reasons applies rather than asserting the count. tests/Unit/Intelligence/SeasonalBaselineTest.php and a new AnomalousPeriodInsightTest case.",
+  "state": "fixed"
+ },
  "two-documentation-claims-about-the-tax-switch-are-false": {
   "note": "Cross-connection identity cluster. See `evidence/reports/identity-done.json`.",
   "state": "fixed"
@@ -713,6 +761,10 @@
  },
  "unknown-tool-calls-escape-the-per-answer-call-ceiling": {
   "note": "AI cluster. See `evidence/reports/ai-done.json` for the per-finding file and test.",
+  "state": "fixed"
+ },
+ "unmeasured-zero-passes-after-any-sub-half-measurement": {
+  "note": "The rounding ladder now skips any form that does not keep two significant digits of the figure, so no non-zero measurement can vouch for a quoted zero. A genuinely measured zero still registers directly. tests/Unit/Ai/FigureCheckTest.php, three new cases, two red before, one guard against over-tightening.",
   "state": "fixed"
  },
  "voice-duration-bound-depends-on-the-client-volunteering-it": {
