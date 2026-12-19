@@ -233,8 +233,8 @@ One more is written out in full and is **a different thing** rather than a plura
 `suppliers.orders` ("Orders" / "الطلبات") heads the count of purchase orders raised *with* a
 supplier on the Suppliers page. The registry renames the sales record; putting retail's
 "عمليات البيع" over what this company bought would be wrong rather than merely plain. It is the
-one entry the coverage test excludes by name (`NOT_THE_SAME_THING`), and
-`the_label_this_file_holds_out_of_scope_is_still_rendered_at_the_default` is what keeps the
+one entry the coverage test excludes by name (`NOT_THE_SAME_THING`), and its case
+`the label this file holds out of scope is still rendered at the default` is what keeps the
 exclusion honest: it names `pages/SuppliersPage.vue` as the one call site and fails if the label
 is ever substituted there, or disappears.
 

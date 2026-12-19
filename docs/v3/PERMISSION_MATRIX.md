@@ -28,7 +28,7 @@ Those are two separate gates and both must open:
 | Gate | Decided by | Enforced in |
 |---|---|---|
 | May this reader see this *kind* of figure? | the permission catalogue below | `EnsurePermission` middleware, plus `hasPermission()` checks inside controllers |
-| May this reader see *this company's* figures? | `company_user` access rows, and the account the company belongs to | `ResolveCompanyContext` middleware and the scoped query builders |
+| May this reader see *this company's* figures? | `user_company_access` rows, and the account the company belongs to | `ResolveCompanyContext` middleware and the scoped query builders |
 
 Holding `finance.view_profit` does not let a reader see profit for a company they have no
 access to, and access to every company does not let a reader without `finance.view_profit` see
@@ -55,10 +55,10 @@ Six of the forty-four are **refinements** of a coarser key that already existed,
 `child` ↳ `parent`. They are the six §27 named that the catalogue had no key for, and holding one
 means nothing without its parent — the rule is at the end of this section.
 
-The four system roles are the columns. **Owner** is not a column: an owner holds everything by
-construction — `User::permissionKeys()` returns the whole table for an owner, and the seeder
-writes no `permission_role` rows at all for a role whose grant list is `'*'`, so a permission
-added next year cannot lock an owner out of their own business.
+Four of the five system roles are the columns. **Owner** is not a column: an owner holds
+everything by construction — `User::permissionKeys()` returns the whole table for an owner, and
+the seeder writes no `permission_role` rows at all for a role whose grant list is `'*'`, so a
+permission added next year cannot lock an owner out of their own business.
 
 ### Dashboard
 
@@ -263,7 +263,7 @@ comment:
 |---|---|
 | **manage dashboards** | `dashboard.view` opens §38's builder. A dashboard is a *layout* — widget kinds and registry identifiers — and `render` re-authorises every widget against whoever asked, which is what makes a shared dashboard shareable at all. So rearranging a screen cannot reach a figure the reader was not already allowed, and a separate permission would gate the arranging of a screen whose every figure is already gated. `NamedPermissionGateTest::arranging_a_dashboard_needs_no_key_beyond_the_module` pins the reasoning rather than only the absence. |
 | **view gross profit** and **view net profit** | Both are `finance.view_profit`. The authority that separates them already exists and is not a second profit key: net profit is gross profit less operating expenses, and `FinanceMetrics::netProfit()` reaches `operatingExpenses()`, which guards on `finance.view_expenses`. A reader holding the profit grant and not the expense grant is therefore handed a gross profit and refused a net one *today* — withheld by name, with a null value rather than a nought. A second key would duplicate that guard rather than add one, and would let the two fall out of step with the expense grant the arithmetic depends on: a hand-built set holding a hypothetical `finance.view_net_profit` and not `finance.view_expenses` would be asking for a figure whose second term it may not read. `NamedPermissionGateTest::the_profit_grant_without_the_expense_grant_is_already_gross_only` and its paired non-vacuity case hold it. |
-| **view customer financial balances** and **view receivables** | Both are `finance.view_receivables`, whose own description in §2 is "outstanding customer balances and ageing" — an outstanding customer balance *is* a receivable, read from the other end. It is the key on `GET /api/v1/customers/payment-behaviour` and on the `receivables_ageing` report definition, while a customer's name, ranking and purchase history stay on `sales.view_customers`. The pair is one authority described twice, not two. |
+| **view customer financial balances** and **view receivables** | Both are `finance.view_receivables`, whose own description in `Permissions::catalogue()` is "Outstanding customer balances and ageing" — an outstanding customer balance *is* a receivable, read from the other end. It is the key on `GET /api/v1/customers/payment-behaviour` and on the `receivables_ageing` report definition, while a customer's name, ranking and purchase history stay on `sales.view_customers`. The pair is one authority described twice, not two. |
 | **view payments** | `finance.view`, which is the key on `GET /api/v1/payments`, on `GET /api/v1/payments/{payment}`, on the `payments` report definition and on the invoices and ledger routes beside them. A payment is the settlement half of an invoice and is read by whoever reads the invoice; nothing on those routes discloses a figure the finance screen does not. This is the one row in this table that rests on a *judgement about the same figures* rather than on a structural argument, and it is the candidate to split first if an owner asks for a reader who may see what was invoiced and not what was collected. |
 | **use financial AI tools** | There is no `ai.use_financial_tools`. Every tool declares the permission of the figures it reads, through `AiTool::permission()`: `CashFlowTool` returns `finance.view`, `ScenarioTool` returns `finance.view_simulations`, `ReportTool` returns `reports.view`. `ToolRegistry` filters the definitions the model is shown by that key and re-authorises every call in `invoke()`, so "the financial AI tools" is not one authority but the finance keys themselves, reached through a second door. A key of its own would be a switch that could contradict them. |
 | **generate AI reports** | `reports.view` for the catalogue and the run, `reports.export` for the file, which are the same two keys the Reports Centre is behind — `ReportCatalogueTool` and `ReportTool` both declare `reports.view`. §27's own rule that hiding a menu is not authorisation has a converse the AI has to obey: authorising a page does not authorise a tool that reads it, and the way that is obeyed here is by the tool naming the page's key rather than by a key of its own. |
@@ -307,13 +307,13 @@ there is no role whose features would shrink by leaving it out. They stay on the
 per person, which is §27's "deny unless authorized" read as written.
 
 What an owner is weighing, then, is not whether to grant the six but whether to **withhold** one:
-a per-person `granted = false` on `finance.view_tax` takes the tax screen and the fourteen tax
-reports off a Manager who would otherwise have them, and leaves the rest of finance where it was.
-That is the finer boundary the keys exist to draw, and withholding is the simpler of the two
-directions: an override that revokes a key removes it from the stored set outright, so every gate
-refuses it, filtered set or not. The opposite direction — a refinement granted without its parent
-— is the one that needs the filter, and until this cycle it was also the one the report gate read
-differently from everything else.
+a per-person `granted = false` on `finance.view_tax` takes the tax screen, the fourteen tax
+reports and the seven tax figures off a Manager who would otherwise have them, and leaves the rest
+of finance where it was. That is the finer boundary the keys exist to draw, and withholding is the
+simpler of the two directions: an override that revokes a key removes it from the stored set
+outright, so every gate refuses it, filtered set or not. The opposite direction — a refinement
+granted without its parent — is the one that needs the filter, and until this cycle it was also
+the one the report gate read differently from everything else.
 
 ### What the narrowed keys reach, and what they do not
 
@@ -340,6 +340,20 @@ identical projection out of the Reports Centre.
 of the two is refused on the subject's key alone and opens on both, and the cash-flow statement is
 named there as the one that deliberately carries a single key rather than as an omission the test
 tolerates.
+
+Routes and report definitions are not all either key reaches. `MetricRegistry` gates the seven
+`FactSource::TAX_LINES` figures — `tax_collected`, `tax_paid`, `tax_net`, `taxable_base`,
+`taxable_base_collected`, `taxable_base_paid` and `tax_line_count` — on `finance.view_tax`, and
+`recurring_revenue`, `annual_recurring_revenue` and `active_subscriptions` on
+`sales.view_subscriptions`; `subscribed_customers` and `revenue_per_subscribed_customer` stay on
+`sales.view_customers`, because the identity of a subscriber is a fact about a customer rather
+than about the book. `SubscriptionTool` declares the narrowed key, so does `WidgetKind`'s
+`subscription_metrics` panel, and so do the three subscription detectors —
+`RecurringRevenueShift`, `ChurnRising` and `UpcomingRenewals`. Every one of those asks
+`hasPermission()` rather than reading the stored grant: `MetricRegistry::readableBy()` per metric
+and per component of a derived one, `InsightEngine` per detector, `ToolRegistry` three times over.
+So withholding one of the six can take away a figure on the dashboard and a finding in the
+insights feed as well as a screen, and none of those mechanisms needed a rule of its own to say so.
 
 ---
 
@@ -479,7 +493,7 @@ Five questions this table answers:
 
 ---
 
-Last checked against the code on 2026-12-18: 44 permissions, 11 sensitive, 11 groups, 6
+Last checked against the code on 2026-12-19: 44 permissions, 11 sensitive, 11 groups, 6
 refinements, 5 system roles, and role totals of 25 / 28 / 9 / 6 — read back out of
 `Permissions::catalogue()`, `Permissions::refinements()` and `Roles::catalogue()` rather than
 retyped. `php artisan test --filter='NamedPermissionGateTest|NarrowedGrantTest|RoleTest|PermissionTest'`

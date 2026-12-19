@@ -17,20 +17,32 @@ was run, or a test that was executed; where a verifier could not establish somet
 marked `UNVERIFIED` rather than assumed either way. Sixteen agents, 929 tool calls.
 
 **Re-checked 2026-12-18**, against the current tree rather than against the claim, and then
-extended the same day by this branch's pre-review audit. Of the ninety-nine, **seventy-two are
-closed and five are withdrawn**; twenty-two stand. The
-twenty-six that moved in this re-check are evidence of how stale a register goes if nobody
+extended the same day by this branch's pre-review audit, and **re-derived row by row against
+`456cee4`** when the effective-grant cycle landed. Of the hundred and seven, **eighty-two are
+closed and five are withdrawn; twenty are open**. The twenty-six that moved in the first re-check
+are evidence of how stale a register goes if nobody
 re-runs its own checks: both criticals had been closed by the 302-case evaluation corpus and the
 register still called them open. Each closure below carries the command or the file that settles
 it, and nothing is marked closed on the strength of an intention.
 
-**Withdrawn** is not a quieter word for closed. It is used for five rows that describe the
-verification run itself rather than the software — its baseline commit, its working tree, the
-positive result of its own sweep — and for two whose stated remaining action was already "none
-required". Each carries its reason, because a finding that is withdrawn quietly is a finding that
-comes back.
+Counting is mechanical and reproducible: the state column of the table below holds `closed`,
+`withdrawn`, or `open` — and one row reads `open (partial)`, which counts with the open, because
+most of it closed this cycle and two named parts of it did not. Anything that is not exactly
+`closed` or `withdrawn` is counted as standing, which is the direction a register should round in.
 
-Seventy of the ninety-nine came from the refutation pass. Three were filed later by V2.1 §24 as
+**Withdrawn** is not a quieter word for closed. It is used for five rows in all, and they divide
+three and two. **Three describe the verification run itself** rather than the software — its
+baseline commit (`head-does-not-match-the-brief`), its working tree (`tree-not-clean`) and the
+positive result of its own sweep (`fixed-findings-sweep-no-absent-fix`). **Two had a stated
+remaining action that already read "none required"** — `qty-returned-absent` and
+`uom-records-not-mirrored`, each withdrawn on its own evidence. Three plus two is the five the
+state column holds. This sentence counted "five rows that describe the verification run itself"
+and then "two" more, which is seven, and seven rows have never been withdrawn — the register's own
+uncounted arithmetic, in the paragraph whose whole subject is why the word is used at all, and it
+survived the `456cee4` re-derivation that recounted the totals above it. Each carries its reason,
+because a finding that is withdrawn quietly is a finding that comes back.
+
+Seventy of the hundred and seven came from the refutation pass. Three were filed later by V2.1 §24 as
 the evaluation corpus was built — `grain-two-ladders`, `classifier-ties-unplaced` and
 `prompt-names-not-minimised` — and two during the re-check, by carrying out a remaining action
 rather than by reading code: `trend-chart-not-told-its-grain` and `bucket-read-as-an-instant`
@@ -49,13 +61,33 @@ for review on the day its suites first went green: it found a cross-connection l
 figure (`payment-behaviour-joins-unscoped-by-connection`) and eight more scope defects beside it,
 every one of them fixed and held by a regression test that fails when the fix is reverted.
 
-The pass was launched against `046b0ac`. Twenty-one of the seventy are now closed: four were
-overtaken by work that landed while the pass ran, and seventeen — including the one critical
-privacy defect, both unit-of-measure findings, the duplicate change primitive, the collections
+**Eight more were filed by the cycle that ends at `456cee4`**, and they divide three ways. **Three
+the cycle created itself**, and found by reviewing its own work: two permission escapes that the
+§27 narrowing opened and that no route could have caught — a gate that runs in process reads one
+key and cannot stack two middlewares — and a gate test written in the same change as the screen it
+guards, which asserted an absence against a list row that had never been built and so passed with
+the permission it was testing removed. That last one is why the other two were looked for at all:
+a suite that goes green on a gate it is not exercising is the failure mode §54 is about, and once
+one vacuous assertion was found the question became which others were. **Three are older defects
+the same review turned up beside them** — a flag naming a key its own list was not filled behind,
+a counted Arabic label with a raw integer in it, and a screen contradicting itself about how many
+conditions ran — none of them this cycle's doing and all of them closed in it. **Two are open**:
+the client half of §27's narrowing and the permission centre's silence about refinements. Neither
+is closed by the server-side work that closed its parent row, and both are counted as standing
+rather than written up as a footnote to a closure.
+
+The pass was launched against `046b0ac`. Twenty-one of the seventy closed in response to the pass
+itself: four were overtaken by work that landed while the pass ran, and seventeen — including
+the one critical privacy defect, both unit-of-measure findings, the duplicate change primitive, the collections
 gates, both misstated performance citations, the absent runtime agents, the absent task
 classification, both report-generation findings and the absent financial audit — were fixed in
-response to it. Each says so under *Resolution*. The remaining 49 stand against the current tree
-and are the input to the rest of V2.1.
+response to it. Each says so under *Resolution*. Thirty-two more of the pass's seventy have closed
+in the cycles since, so **fifty-three of the seventy are closed and five are withdrawn; twelve
+stand** against the current tree and are the input to the rest of V2.1. Twenty-one closed plus
+thirty-two closed since, plus the five withdrawn and the twelve standing, is the seventy. This
+sentence read "the remaining 49 stand" until `456cee4`, which was the arithmetic of the day it was
+written and had not been re-derived since — the same defect the register exists to catch, in the
+register's own header.
 
 One finding below — `grain-two-ladders` — was **not** produced by that pass. It was found later,
 during V2.1 §24, by an evaluation case whose expected answer was derived from the documented
@@ -172,15 +204,23 @@ credential, a device, a paid provider) or infrastructure that does not exist in 
 | `dashboard-builder-accepts-any-connection-id` | high | CONFIRMED | MISSING | yes | closed |
 | `sync-checkpoint-null-company-ignores-connection` | medium | CONFIRMED | MISSING | yes | closed |
 | `handset-company-payload-keys-never-matched-the-api` | medium | CONFIRMED | MISSING | yes | closed |
-| `record-views-name-neither-company-nor-connection` | medium | CONFIRMED | MISSING | yes | open |
+| `record-views-name-neither-company-nor-connection` | medium | CONFIRMED | MISSING | yes | closed |
 | `no-connection-selection-in-the-global-switcher` | medium | CONFIRMED | MISSING | yes | open |
-| `handset-panel-widgets-claim-web-only-for-screens-that-exist` | low | CONFIRMED | MISMARKED | yes | open |
-| `section-27-named-permissions-with-no-counterpart` | medium | CONFIRMED | PARTIAL | yes | open |
-| `business-profile-terminology-is-served-and-read-by-nobody` | medium | CONFIRMED | MISSING | yes | open |
-| `data-quality-web-only-is-justified-against-a-rule-46-does-not-contain` | medium | CONFIRMED | MISMARKED | yes | open |
+| `handset-panel-widgets-claim-web-only-for-screens-that-exist` | low | CONFIRMED | MISMARKED | yes | closed |
+| `section-27-named-permissions-with-no-counterpart` | medium | CONFIRMED | PARTIAL | yes | closed |
+| `business-profile-terminology-is-served-and-read-by-nobody` | medium | CONFIRMED | MISSING | yes | open (partial) |
+| `data-quality-web-only-is-justified-against-a-rule-46-does-not-contain` | medium | CONFIRMED | MISMARKED | yes | closed |
 | `metric-unavailable-details-are-english-only` | low | CONFIRMED | PARTIAL | yes | open |
 | `dashboard-store-silently-ignores-shared` | low | CONFIRMED | MISMARKED | yes | open |
 | `allowed-hosts-declared-but-not-passed-to-the-containers` | high | CONFIRMED | MISSING | yes | closed |
+| `report-definition-read-the-stored-grant-past-the-refinement-rule` | high | CONFIRMED | MISMARKED | yes | closed |
+| `projection-reports-needed-a-second-key-no-refinement-could-supply` | medium | CONFIRMED | MISSING | yes | closed |
+| `customer-payments-flag-named-a-key-its-list-was-not-filled-behind` | low | CONFIRMED | MISMARKED | yes | closed |
+| `handset-navigation-absences-asserted-before-the-row-was-built` | medium | CONFIRMED | UNVERIFIED | yes | closed |
+| `flutter-plural-count-unisolated-and-ungrouped-in-arabic` | low | CONFIRMED | PARTIAL | yes | closed |
+| `quality-centre-contradicted-itself-on-how-many-conditions-ran` | medium | CONFIRMED | MISMARKED | yes | closed |
+| `neither-client-knows-the-six-narrowed-keys` | medium | CONFIRMED | PARTIAL | yes | open |
+| `permission-centre-does-not-surface-refinements` | medium | CONFIRMED | MISSING | yes | open |
 
 ## The three critical findings, in one sentence each
 
@@ -2258,6 +2298,39 @@ first claimed, and the handset has one `RecordDetailScreen` serving every kind r
 scoped so a connection the reader holds nothing in is never named, and render them on both
 clients in both languages. `REQUIREMENTS.md:59-62` marks §21–§24 met and must say what is served.
 
+*Resolution.* Closed, and wider than the remaining action asked for: eight payloads carry it, not
+six. `RecordSourceResource::forRecord()` is called at `OrderController.php:170`,
+`InvoiceController.php:176`, `PaymentController.php:186`, `ProductController.php:116`,
+`DeliveryController.php:216` and `PurchaseOrderController.php:166`, and
+`RecordSourceResource::forIdentity()` at `CustomerController.php:123` and
+`SupplierController.php:96` — an identity has no single company to name, so its companies are
+derived from the grant rather than from a column. It is on the *detail* payload and not in
+`present()`, which the list shares, with the reason written beside it: a page of fifty rows does
+not need fifty company lookups. The scoping the action asked for is in the resource itself —
+`CompanySummaryResource.php:43-51` records that `RecordSourceResource` names an account only when
+it is inside the reader's grant, and that `companies()` intersects with `grantedIds()`.
+
+Both clients render it. The web reads `source.companies` and `source.connection` through
+`recordSource.*` keys on all eight detail pages — `OrderDetailPage.vue:51-64` is the shape, and the
+connection row is drawn only when `source.connection_matches_company` is false, so the common case
+of one company in one account does not repeat itself. The handset draws the same rows from
+`recordSourceRows()` at `record_detail_screens.dart:1068-1098`, reached at :592.
+
+§25's part is `sellingCompanyRow()` at `record_detail_screens.dart:1109-1131`, fed by
+`ProductController.php:156`'s `selling_companies`, which `RecordSourceResource::sellingCompanies()`
+intersects with the grant. It keeps three answers apart that a single empty list would collapse:
+withheld (`details.soldByWithheld`), none yet (`details.soldByNone`), and the names — all three in
+both dictionaries, `strings.dart:1114-1116` in English and :3166-3168 in Arabic.
+
+The tests that fail if it comes back: `tests/Feature/Navigation/RecordSourceTest.php` on the
+server, `resources/js/pages/recordSource.test.mjs` on the web, and
+`mobile/test/record_source_test.dart` on the handset, whose five §25 cases are the ones that keep
+withheld and "none yet" apart. `docs/v3/REQUIREMENTS.md` now says what is served rather than
+only that §21–§24 are met — its §22 row names the eight surfaces, and its §25 row the derivation
+and the three states kept apart.
+That file is another writer's and is cited by section rather than by line, because it was still
+moving while this was written.
+
 ### `no-connection-selection-in-the-global-switcher`
 
 **The scope switcher chooses companies and never an Odoo connection**
@@ -2292,6 +2365,34 @@ this branch and the list was not re-read.
 *Remaining action.* Re-derive the unmapped list from `shell_screen.dart`'s destinations and
 correct both the Dart fallback and `docs/v3/FEATURE_PARITY_MATRIX.md`.
 
+*Resolution.* Closed. `WidgetKind::catalogue()` declares ten panel sources — read out of the
+registry rather than off the page: `insights`, `targets`, `finance`, `finance.expenses`,
+`analytics.forecast`, `analytics.abc`, `analytics.reorder`, `subscriptions.movement`,
+`cash-flow.statement` and `admin.data-quality` — and `_panelScreen()` at
+`dashboards_screen.dart:719-730` now maps all ten, in nine arms, because `finance` and
+`finance.expenses` share one. Five of the ten used to fall through to `_ => null` and print
+"This panel opens on the web" while the screen was on the phone the reader was holding:
+Subscriptions, Cash flow, Concentration and Reorder each landed on the handset later in this
+branch, and Data quality with the change that closed the row above. The fallback arm is kept, so
+an eleventh source still says it has no screen rather than offering a dead button.
+
+`docs/v3/FEATURE_PARITY_MATRIX.md:255-264` lists the same ten against their handset destinations,
+and :266-272 states what was wrong rather than quietly restating the list.
+
+The test that fails if it comes back is
+`backend/tests/Feature/Dashboards/PanelParityTest.php`, which is new this cycle and reads
+`_panelScreen()` out of `mobile/lib/ui/screens/dashboards_screen.dart` **as text**, comparing it
+with `WidgetKind::catalogue()` in both directions: `every_panel_source_has_a_handset_screen` for a
+source with no arm, and `the_handset_maps_nothing_the_registry_does_not_send` for an arm whose
+source the registry no longer sends. It also checks the matrix's table against the registry, so
+the page cannot drift from the code either, and
+`an_unmapped_source_still_falls_through_rather_than_throwing` keeps the `_ => null` arm. The test
+lives on the server because that is where the registry is: an eleventh panel source fails there,
+rather than being discovered by a reader who followed a panel to a web page already on their
+phone. `mobile/test/data_quality_test.dart` holds the other half by rendering all ten panels and
+asserting each offers its screen — but its list of ten is copied by hand and the fixture it
+fetches carries no `source` key, so it cannot notice a source the registry gains. It took both.
+
 ### `section-27-named-permissions-with-no-counterpart`
 
 **Six of §27's named example permissions have no key in the catalogue, and gross and net profit share one**
@@ -2315,6 +2416,41 @@ reasoned about, at `routes/api.php:165-169`, though only in a route comment.
 not every one needs a key — but a requirement marked met over a catalogue that silently omits six
 of its examples is the thing §54 forbids.
 
+*Resolution.* Closed on all three counts, and verified by reading the catalogue rather than the
+claim. `Permissions::catalogue()` now holds **44** keys, up from 38, and the six §27 named that
+had none are there: `dashboard.view_forecasts` (`Permissions.php:58`),
+`sales.view_subscriptions` (:79), `finance.view_simulations` (:145), `finance.view_tax` (:165),
+`ai.use_attachments` (:258) and `ai.use_voice` (:274). All six are declared as **refinements**
+rather than as free-standing authorities — `Permissions::refinements()` at :311-321 maps each to
+the key it refines, and `php artisan tinker` over `catalogue()` confirms six and only six keys
+return non-null from `refines()`. The reasoning is at :299-303: "may see the subscription book"
+has no meaning for a reader who may not see sales at all, so holding a refinement requires
+holding its parent, enforced once in `User::grantedPermissionKeys()` rather than at each gate.
+
+The routes are gated. `routes/api.php:232` stacks `dashboard.view_forecasts` on the group's
+`dashboard.view`; :271 declares `sales.view_subscriptions` on the prefix, before `group()`;
+:412-462 put `finance.view` and `finance.view_simulations` together on nine what-if routes;
+:768-770 put `finance.view` and `finance.view_tax` on the tax settings and consistency routes;
+and :512 and :534 stack `ai.use_attachments` and `ai.use_voice` on the AI group's `ai.use`. Each
+carries the §27 phrase it answers in the comment above it, so the gate and the requirement can be
+read together.
+
+`docs/v3/PERMISSION_MATRIX.md` §3 (:240-269) is the third part, and it does the arithmetic rather
+than asserting completeness: twenty-three of §27's thirty-one examples have a key of their own,
+two pairs share a key between them, and four capabilities have no key at all and are covered by
+the key the figures behind them already sit behind — twenty-three plus four plus four is
+thirty-one. The eight that do not have a key to themselves take six rows, each with the reading
+written out, including the one row (`view payments`) that admits it rests on a judgement about
+the same figures rather than on a structural argument and names itself as the candidate to split
+first. "manage dashboards" is no longer reasoned about only in a route comment.
+
+What this row does **not** close, and what is filed separately rather than folded in here: neither
+client knows the six keys — see `neither-client-knows-the-six-narrowed-keys` — and the permission
+centre offers a refinement as an ordinary row with no sign it needs its parent — see
+`permission-centre-does-not-surface-refinements`. Both are open. The catalogue, the routes and the
+matrix are what §27 asked for and are what this row was about; the screens are a separate claim and
+are counted as separate rows, not as a footnote to a closure.
+
 ### `business-profile-terminology-is-served-and-read-by-nobody`
 
 **Each business profile defines its own terminology, the API sends it, and no client reads it**
@@ -2326,8 +2462,10 @@ a profile defines, and says "The profile changes presentation and feature availa
 
 *Evidence.* `BusinessProfile::describe()` emits `terminology` and `terminology_ar`, which
 `AnalyticsController.php:97` attaches to every metrics response, and the per-activity tables are
-real (`ActivityRegistry.php:202-203` retail Sale/Shopper, :234-235 SaaS Subscription/Subscriber,
-and three more). A repo-wide grep for `terminology` outside `vendor` returned seven files, none of
+real (`ActivityRegistry.php:147-148` retail Sale/Shopper, :217-218 SaaS Subscription/Subscriber,
+and three more — the two citations read :202-203 and :234-235 when this was filed, and both now
+land on a different profile, which is why the rest of this entry cites `BUSINESS_PROFILES.md` by
+section). A repo-wide grep for `terminology` outside `vendor` returned seven files, none of
 them under `backend/resources/js` or `mobile/lib`, and none under `backend/app/Domain/Ai` — so it
 did not reach the model either. `docs/v3/BUSINESS_PROFILES.md` listed what is not built and did
 not list this. `REQUIREMENTS.md:48` marks §15 met.
@@ -2341,8 +2479,13 @@ cheapest kind of overclaim to make and the easiest to miss.
 the dictionary word, and the same grep now returns 29 files — eighteen under
 `backend/resources/js` and five under `mobile/lib`. `docs/v3/BUSINESS_PROFILES.md` §8 derives the
 coverage rather than asserting it: thirteen labels substituted, five left at the default with the
-plural reason written out, and twelve reached only through a key built at run time, of which the
-three search-result groups are mapped back to a term key before they become dictionary keys.
+plural reason written out, twelve reached only through a key built at run time, and one held out
+of the scan by name. Two of those twelve — the order and the product search-result groups — are
+mapped back to a term key before they become dictionary keys; the third, `search.groups.customer`,
+deliberately is not, because a heading that counts customers would take a singular registry word
+("Shopper", "Subscriber") over a plural label. The mapping is written out in full at
+`SearchBox.vue:32` as `{ order: 'orders', product: 'products' }`, and it has two entries rather
+than three for the same reason the four plural rows above it keep the default.
 `backend/resources/js/pages/terminologyCoverage.test.mjs` re-derives all three tables from the
 tree and fails when a call site loses its wrapper, and `mobile/test/terminology_test.dart` holds
 the handset half. The store is cleared on sign-out and on an expired session, and the profile is
@@ -2360,6 +2503,30 @@ report rather than counted as met. The second is the plural: Arabic needs six fo
 the registry declares one, so counted nouns and the four plural labels keep the default until a
 plural key exists. `terminologyCoverage.test.mjs` asserts the registry still has no plural
 `customers`, so the day one arrives both this entry and §8 are reopened by a failing test.
+
+*State: `open (partial)`.* This row is **partly closed**, and the state column says so rather than
+rounding it to one word. The register has no `partial` state, so it is counted with the open ones,
+which is the direction to round in: a row marked closed is a row nobody re-reads. What is closed is
+the clients reading the served terminology, re-derived this cycle and holding — the grep returns
+29 files, eighteen under `backend/resources/js` and five under `mobile/lib`, and both halves have a
+test. What remains open is exactly two things, named precisely so neither is mistaken for the other:
+
+1. **The AI layer does not apply the terminology.** `grep -rn terminology backend/app/Domain/Ai`
+   returns nothing, so a retail install whose screens say "عمليات البيع" is answered in prose that
+   says "orders". Every figure in an answer still comes from a tool and every metric label still
+   comes from the server dictionary that §29 makes the single source of truth, so this is a wording
+   difference and not a wrong number — but §15's "changes presentation" fairly covers prose the
+   assistant writes, and it is a surface, not a footnote.
+2. **Arabic plurals keep the default word.** `ActivityRegistry.php:147-148` declares retail's
+   `customer` as "Shopper" / "المتسوّق" and declares no `customers`, so every counted noun and the
+   four plural labels fall back to the dictionary. Arabic needs six forms of a noun and the registry
+   declares one; inventing the plural here would put a guess in front of an owner.
+   `terminologyCoverage.test.mjs:277` asserts `TERM_KEYS` still excludes `customers`, so the day a
+   plural key arrives this entry and `BUSINESS_PROFILES.md` §8 are both reopened by a failing test
+   rather than by somebody remembering.
+
+Neither is a gap the closed half introduced, and neither is closed by it. The row stays standing
+until both are, and the two sentences above are what has to become false for it to close.
 
 ### `data-quality-web-only-is-justified-against-a-rule-46-does-not-contain`
 
@@ -2382,6 +2549,36 @@ with no handset caveat. The refuter narrowed the filing: the web-only status its
 *Remaining action.* Give the handset a Data Quality destination, or correct the three documents
 to count it as a §46 gap. Reconciliation, by contrast, is genuinely absent from §46's list and
 needs no change.
+
+*Resolution.* Closed by the first limb rather than the second: the handset has the destination, so
+there was nothing left to count as a gap. `mobile/lib/ui/screens/data_quality_screen.dart` exists,
+and `shell_screen.dart:386-387` reaches it from the More sheet's Tools group gated on
+`admin.view_sync_health` — which is what the server gates `GET /admin/data-quality` on and what the
+web router gates the page on, so the entry is offered to exactly the readers the server would
+serve.
+
+`docs/v3/FEATURE_PARITY_MATRIX.md` now counts it correctly. :123 says thirteen web-only screens
+where it said fourteen, Data quality is no longer among the rows at :127-139, and the
+classification sentence at :141 reads "Twelve of the thirteen" with **Thresholds** as the single
+named exception — the sentence that was wrong. :172-180 states the error in its own words instead
+of quietly restating the list: §46's improve list names Data quality between Dashboard Builder and
+AI Chat, the reason given for its web-only status was a claim about the web's layout rather than
+about the screen's nature, and reading it writes nothing, starts nothing and contacts Odoo not at
+all.
+
+The two documents the original evidence also named are now consistent with the tree, and by the
+code moving rather than by the prose being edited: `docs/v3/REQUIREMENTS.md`'s §46 row now states
+that Data quality is no longer a §46 gap and names the screen and its gate, leaving inventory
+threshold editing as the only one — and one is now the right number; and
+`FINAL_OWNER_REPORT_AR.md`'s §30 row records the Data Quality Centre as implemented and tested,
+which is true on both clients. Neither is this writer's file, neither was touched, and both are
+cited by section rather than by line because both were still moving while this was written.
+
+The test that fails if it comes back is `mobile/test/data_quality_test.dart`'s
+`is a destination of its own under Tools` — and, for the gate, `is absent for a reader the server
+would refuse`, which is the assertion filed separately as
+`handset-navigation-absences-asserted-before-the-row-was-built`: it passed with the permission
+removed until this cycle, so the sentence above earns its evidence only since the scroll was added.
 
 ### `metric-unavailable-details-are-english-only`
 
@@ -2440,3 +2637,344 @@ time was that the host removal was complete, and it was not.
 comment saying why there is no longer a default to fall back on. Verified by running the CI
 step's own commands locally — `docker compose … --profile ai config --format json` and the same
 `jq` loop over all 27 non-gateway variables — which now reports nothing missing.
+
+### `report-definition-read-the-stored-grant-past-the-refinement-rule`
+
+**A report definition asked the grant as stored, so a refinement without its parent opened seven reports `hasPermission()` refuses**
+
+high · CONFIRMED · MISMARKED · fixable here: yes
+
+*Requirement.* V3 §27 (`MASTER_V3.md:506-512`) — granular permissions that deny unless
+authorised. §54 — evidence, not assertion: a gate that is reasoned about in a comment and not
+enforced in the code is the thing the section forbids.
+
+*Evidence.* Closing `section-27-named-permissions-with-no-counterpart` introduced six
+refinements, each of which requires its parent, and put that rule in one place —
+`User::grantedPermissionKeys()`. The rule is only as good as the number of gates that ask it.
+`ReportDefinition::permits()` asked `permissionKeys()`, the grant **as stored**, so a reader
+holding `finance.view_tax` without `finance.view` was served the four records-kind definitions
+gated on it — `untaxed_sales`, `tax_documents`, `tax_reconciliation` and `tax_settings_review` —
+and a reader holding `sales.view_subscriptions` without `sales.view` the three on that side, which
+is the seven the heading counts and the seven the regression test's reader, holding both keys,
+would have opened. The ten analysis-kind tax definitions and the one analysis-kind subscription
+definition were refused even then, because `permits()` asks an analysis report for at least one
+readable figure and `MetricRegistry::readableBy()` asks `hasPermission()` for each
+(`app/Domain/Intelligence/MetricRegistry.php:151`) — which is why the escape was exactly the
+records kind and not all eighteen of the two families. The narrow key, added to restrict, became
+an escape. The combination is reachable: no system role grants a child without its parent, but a
+per-person override may revoke the parent and leave the child, which is what the regression test
+builds. A route could not have caught this class. A route stacks two middlewares and does; a
+definition that reads one key in process cannot, which is why the fix belongs in the set and not
+at the gate. The same category error reached `ReportDefinition::columnsFor()`, which decides which
+columns a reader is shown inside a report they may open.
+
+*Resolution.* Closed. Every gate reads the effective set. `User::grantedPermissionKeys()`
+(`app/Models/User.php:140-155`) filters the stored grant down to keys whose parent, per
+`Permissions::refines()`, is also held, memoised with `once()` and skipped entirely for the
+owner, who holds everything by construction. `hasPermission()` at :158-161 reads it, and so do
+`ReportDefinition::permits()` (:262-273) and `columnsFor()` (:229), `Escalation::beyond()`
+(`Escalation.php:36`), `ReadScope::for()` (`Ai/Chat/ReadScope.php:72`), `UserAdminController`'s
+grantable list (:84), `LoginController`'s token abilities (:156), `KpiDefinitionController` (:26)
+and `UserResource` (:59). `grep -rn 'refines(' app/` returns `grantedPermissionKeys()` as its
+only caller, which is the point: one filtered list, computed once, rather than the rule restated
+at each gate.
+
+Three readers of `permissionKeys()` are left deliberately, each with a comment saying why —
+`QualityCache.php:109`, `KpiService.php:332` and `InsightCache.php:209`. A cache key is not a
+gate: it must vary with everything the grant could change, and narrowing it would make two
+readers with different grants share an entry. The distinction is written out at
+`User.php:125-134`, which also records the escape this row is about, so the next person to add a
+gate reads what went wrong before choosing which method to call.
+
+*The test that fails if it comes back.*
+`tests/Feature/Access/NarrowedGrantTest::a_refinement_without_its_parent_opens_no_report` (:183)
+builds a reader holding `reports.view`, `finance.view_tax` and `sales.view_subscriptions` and
+neither parent, then asserts the two halves that must stay apart: `finance.view_tax` **is** in
+`permissionKeys()` and is reported as held, and is **not** in `grantedPermissionKeys()`, and
+`hasPermission()` is false — the keys the record carries and the keys that open something are
+allowed to differ, and only the second may be asked.
+`tests/Architecture/RegisterGateConsistencyTest::no_report_is_gated_more_strictly_than_the_metrics_it_is_made_of`
+(:123) is the structural arm added with it, and the test's other two rules were changed in the
+same cycle to assert implication rather than equality, which is what a refinement makes of the
+relation between a report's gate and its metrics'.
+
+What this row does **not** cover, and what is filed separately: the administration screens
+deliberately read the grant as stored, and one of them reports it as the answer to "may this
+reader do X" — see `permission-centre-does-not-surface-refinements`, which is the same category
+error on the preview rather than on a gate, and is **open**.
+
+### `projection-reports-needed-a-second-key-no-refinement-could-supply`
+
+**Two reports project figures the reader may see onto dates that have not happened, and sat on the subject's key alone**
+
+medium · CONFIRMED · MISSING · fixable here: yes
+
+*Requirement.* V3 §27's "view forecasts" and "view simulations", which `dashboard.view_forecasts`
+and `finance.view_simulations` answer. §54 — a gate that the endpoint applies and the report does
+not is a limitation, not a design.
+
+*Evidence.* Almost every report definition needs one key, because the figures and the act of
+reading them are the same permission. §27's forecast and simulation keys broke that: they gate a
+*kind of statement* rather than a subject — `dashboard.view_forecasts` is "may be told about dates
+that have not happened" — and the figures being projected still need their own key. A route can
+stack two middlewares and does, at `routes/api.php:232` and :412-462. A definition carried one
+`permission` and could not, so `demand_forecast` sat on `sales.view` alone and `scenario_comparison`
+on `finance.view` alone: a reader refused the forecast endpoint read the same projection out of the
+Reports Centre, and no refinement could close it, because the second key refines `dashboard.view`
+and `finance.view` and not the report's own `sales.view`.
+
+*Resolution.* Closed. `ReportDefinition` gained `$alsoRequires`
+(`app/Domain/Reporting/Definition/ReportDefinition.php:114`), checked in `permits()` at :268 —
+a second key the reader must hold as well, deliberately **one** key and not a list, with the
+reason at :100-112: two is what the requirement produced, and a list invites a definition to
+accumulate gates nobody can reason about. `ReportCatalogue.php:1422` gives `demand_forecast`
+`dashboard.view_forecasts` and :1483 gives `scenario_comparison` `finance.view_simulations`. The
+value is published on the definition as `also_requires` (:300), so a client can say which key is
+missing rather than only that something is.
+
+`cash_flow_forecast` carries none, on purpose, and the reasoning is recorded rather than left as
+an omission: §35's statement walks today's balance through what is already owed, the engine
+withholds each component on its own key, and `/cash-flow` is on `finance.view` with that
+reasoning beside it. A second key there would gate an arithmetic over figures that are each
+already gated.
+
+*The test that fails if it comes back.*
+`tests/Feature/Access/NarrowedGrantTest::a_projection_report_needs_the_key_its_endpoint_needs`
+(:256) names both definitions and both keys in a table, asserts each still declares its
+`alsoRequires`, and then builds a reader holding `reports.view` and the subject key alone and
+asserts `permits()` is false — "'{id}' opens on '{subject}' alone, so the key its endpoint asks
+for gates nothing." It names `cash_flow_forecast` in its docblock as the one that deliberately
+does not, so a later reader does not add a third by symmetry.
+
+### `customer-payments-flag-named-a-key-its-list-was-not-filled-behind`
+
+**The customer profile's `payments_unavailable_reason` asked one key while the list it describes was filled behind another**
+
+low · CONFIRMED · MISMARKED · fixable here: yes
+
+*Requirement.* V3 §21 — Customer 360. §27 — a withheld figure is named as withheld, not drawn as
+absent.
+
+*Evidence.* `CustomerController`'s profile payload set `payments_unavailable_reason` from
+`finance.view_receivables`, while `CustomerDirectory::recentDocuments()` fills the `payments`
+list itself behind `finance.view` (`app/Domain/Analytics/Kpi/CustomerDirectory.php:762`). The two disagreed in **both** directions, which is what makes
+this a defect rather than a stricter gate: a reader with `finance.view` alone was handed the
+receipts together with a flag saying they had been withheld, and a reader with
+`finance.view_receivables` but not `finance.view` was handed an empty list with no reason at all
+— which reads as "this customer has no payments" rather than "these are not shown to you", and is
+the failure §27 is about. The stricter key also protected nothing: the `payments` report
+publishes every one of these rows, for every customer at once, on `finance.view`, so withholding
+one customer's receipts from a reader who can already list them was a flag and not a boundary.
+
+*Resolution.* Closed. `CustomerController.php:170-172` reads `Permissions::FINANCE_VIEW`, the
+same key the list is filled behind, with the two-directional failure written out at :158-169 so
+the next person to tighten it reads why the stricter key was wrong. One key, read from the same
+place.
+
+*The test that fails if it comes back.*
+`tests/Feature/Analytics/CustomerDirectoryTest.php` asserts the flag against the list in both
+directions — :163 and :231 for the refused reader, who gets `not_permitted` and an empty list
+together, and :185 for the permitted one, whose flag is null beside rows that are actually there.
+A flag that disagreed with its list would fail one of the two whichever way it drifted.
+
+### `handset-navigation-absences-asserted-before-the-row-was-built`
+
+**Two handset tests asserted a navigation entry was absent for an unauthorised reader, and passed with the permission removed**
+
+medium · CONFIRMED · UNVERIFIED · fixable here: yes
+
+*Requirement.* V3 §54 — evidence, not assertion. §56 — never fabricate a green result. §27 —
+hiding a menu is not authorisation, which cuts both ways: an entry offered to a reader the server
+would refuse is a 403 dressed as a feature, and the test that was supposed to catch it was the
+only thing standing between the two.
+
+*Evidence.* The More sheet is a lazily built list. An absence asserted before the sheet has been
+scrolled to where the row would be matches nothing whatever the gate says, because the row is not
+in the widget tree yet — so `findsNothing` passed on an entry with no permission on it at all,
+which is a test that cannot fail. Two tests had it. In `mobile/test/navigation_test.dart` the
+Assistant assertion sat with three others from the first group, which the sheet builds without
+scrolling; the hole was **measured**, not reasoned about — replacing each destination's permission
+with `null` in turn made Orders and Suppliers fail as they should, while Assistant stayed green.
+The handset data-quality gate test had the same hole, and it was the one that mattered: the Data
+quality destination was added this cycle, so its gate assertion was new and vacuous from the day
+it was written.
+
+*Resolution.* Closed on both, by scrolling to the row's neighbours so the place the row would
+occupy exists and its absence is a decision rather than a lazy list.
+`mobile/test/navigation_test.dart:292-299` scrolls to `Settings`, the last row of the Tools
+group, forcing every row between into the tree, then asserts `How figures work` is present — with
+`reason: 'the Tools group was not built'`, so a future regression in the scroll reports itself as
+that rather than as a mysterious absence — before asserting Assistant is not.
+`mobile/test/data_quality_test.dart:688-716` does the same for Data quality, which sits between
+`How figures work` and `Settings`: it scrolls to each neighbour in turn, asserts both are present,
+and only then asserts Data quality is not. Both were re-measured with the permission removed and
+both now fail.
+
+*The test that fails if it comes back* is the pair itself, and the thing that makes them
+non-vacuous is the positive assertion beside each negative one: `expect(inSheet('Settings'),
+findsOneWidget, reason: 'the row after Data quality is built')`. An absence asserted next to a
+presence cannot pass on an unbuilt list. The reasoning is recorded in the tests' own comments
+(`navigation_test.dart:281-291`, `data_quality_test.dart:694-699`) rather than only here, because
+the next person to add a More-sheet entry will read the test and not this register.
+
+### `flutter-plural-count-unisolated-and-ungrouped-in-arabic`
+
+**A counted label put a raw integer into an Arabic sentence, at about seventy call sites**
+
+low · CONFIRMED · PARTIAL · fixable here: yes
+
+*Requirement.* V3 §43 and §44 — Arabic is the default locale, not a translation layer.
+`docs/DESIGN_SYSTEM.md`'s house rule on bidirectional isolates, which the web client and the
+handset's `isolated()` call sites already followed.
+
+*Evidence.* `Strings.plural()` chose the Arabic shape from the integer and then interpolated the
+integer itself. Two things were wrong with that and only in Arabic. The digits run left to right
+inside a right-to-left line, so the character beside them — a minus, a percent, a bracket — is
+resolved against the sentence and not against the number, which is how a count ends up at the
+wrong end of its own label. And the count was not grouped, so a four-figure count read `1441` on
+the handset where the web client had read `1,234` all along. The fix had to be central: the
+alternative was seventy-odd call sites each remembering to format and isolate, which is the
+arrangement that produces the one that forgot.
+
+*Resolution.* Closed centrally, in one method.
+`mobile/lib/l10n/strings.dart:67-85` groups the count once with `Formats(...).count()` and wraps
+it in U+2068/U+2069 **in Arabic only** (`_isolate()`, :38), for the 73 `.plural(` call sites
+`grep -rno '\.plural(' lib/ | wc -l` finds. Three decisions are recorded at :48-64 rather than
+left to be rediscovered: the isolate is Arabic-only, because a left-to-right number in a
+left-to-right sentence needs no pinning and two invisible code points in every English count
+would reach exported text and every assertion; grouping applies to both, because four figures
+read as `1,234` in either language; and the *category* is still chosen from the integer, so
+wrapping changes which of the five Arabic shapes the sentence takes not at all. An explicit `n`
+in `args` still wins, because it is spread last, so a caller that has already formatted its own
+count keeps it.
+
+*The test that fails if it comes back.* `mobile/test/widget_test.dart`'s `Strings.plural` group
+(:23-62) pins all three properties against one key. `Arabic uses the broken plural for three to
+ten, and only there` asserts the isolates are present on 7, 103, 441, 11 and 0 and that 1441
+reads `\u20681,441\u2069`, so losing either the isolate or the grouping fails it; `English has one form
+and a plural` asserts 1441 reads `1,441 results` with **no** isolate, so adding one to English
+fails too; and `a formatted count replaces the plain one without changing the form` holds the
+explicit-`n` escape. The form assertions on 7 and 11 are what keep the isolate from changing the
+category: 7 still takes the broken plural and 11 still does not.
+
+### `quality-centre-contradicted-itself-on-how-many-conditions-ran`
+
+**The Data Quality Centre said "24 of 24 conditions evaluated" over "2 of 24 could not be evaluated"**
+
+medium · CONFIRMED · MISMARKED · fixable here: yes
+
+*Requirement.* V3 §30 — no quality percentage; publish every condition, its state, and how many
+could not be evaluated. §55 — no conflicting documents, which a screen that contradicts itself in
+two adjacent sentences is the smallest case of.
+
+*Evidence.* `QualityCenter::howThisWasMeasured()` built its unknown-coverage sentence from the
+count of unsettled **findings**, while the sentence above it counted **conditions**. They are
+different numbers on purpose: one condition can report several rows it could not settle. So a run
+in which all 24 conditions ran and one of them returned three unsettled rows printed "24 of 24
+conditions ran" directly above "3 of the 24 conditions that ran could not reach a verdict" — two
+sentences sharing a denominator and a noun and disagreeing about the figure, on the one screen in
+the product whose entire point is that it publishes what it does not know. `DataQualityTool` and
+the `DataQualityIssues` insight detector read the same report and repeated the same category
+error, so the contradiction reached an AI answer and an insight card as well as the page.
+
+*Resolution.* Closed. `QualityCenter::howThisWasMeasured()`
+(`app/Domain/Quality/QualityCenter.php:236-267`) takes `$unknownConditions` and
+`$unknownFindings` as separate parameters and publishes both — `conditions_unknown` and
+`findings_unknown` — and builds the sentence from the first, with the reason stated at :232-235:
+"the sentence this builds says 'of the conditions that ran', so it must be given the first, or an
+owner reads '3 of 24 conditions' off a screen where 24 ran and one failed." A run in which every
+condition reached a verdict says so in words rather than printing a nought.
+`DataQualityTool.php:248` and `Insights/Detectors/DataQualityIssues.php:136-138` now read
+`methodology.conditions_unknown`, each with a one-line comment distinguishing it from
+`counts.unknowns`, which counts findings. The label is "{run} of {total} conditions ran" on both
+clients — `resources/js/i18n/en.js:2543` and `ar.js:2673`, drawn at
+`DataQualityPage.vue:146`, and `mobile/lib/l10n/strings.dart:1935` — so the noun is the same word
+on both surfaces as well as in both sentences.
+
+*The test that fails if it comes back.*
+`tests/Feature/Quality/DataQualityCenterTest::the_sentence_about_unknowns_counts_conditions_and_not_the_rows_they_could_not_settle`
+(:86) runs one condition that returns three unsettled rows and asserts the split directly:
+`counts.unknowns` is 3, `findings_unknown` is 3, `conditions_unknown` is 1, `checks_run` is 1,
+the English sentence contains "1 of the 1 conditions that ran" and does **not** contain "3 of",
+and the Arabic sentence contains "تعذّر على 1 من 1". The `assertStringNotContainsString('3 of')` arm is the one
+that fails if the figure reverts to findings. `a_run_in_which_every_condition_reached_a_verdict_says_so_rather_than_counting`
+(:104) holds the zero case in both languages.
+
+### `neither-client-knows-the-six-narrowed-keys`
+
+**Four routes and two assistant controls are gated on the parent key on both clients, so a reader is offered a control the server then refuses**
+
+medium · CONFIRMED · PARTIAL · fixable here: yes
+
+*Requirement.* V3 §27 (`MASTER_V3.md:506-512`) — granular permissions that deny unless
+authorised, and §27's own rule that hiding a menu is not authorisation, whose converse is that
+offering a control the server will refuse is not a feature. §54 — report the real limitation.
+
+*Evidence.* Closing `section-27-named-permissions-with-no-counterpart` added six keys and gated
+the routes. Neither client learned them: `grep -rn 'use_attachments\|use_voice\|view_subscriptions\|view_forecasts\|view_simulations\|finance.view_tax'` over
+`backend/resources/js` and over `mobile/lib` returns **nothing**. So `router.js:35-39` gates
+`/outlook` on `dashboard.view`, :65-69 gates `/subscriptions` on `sales.view`, :88-93 gates
+`/what-if` on `finance.view`, and :159 gates `/admin/tax` on `admin.manage_settings` — while the
+server asks `dashboard.view_forecasts`, `sales.view_subscriptions`, `finance.view_simulations`
+and `finance.view_tax` on top of or instead of those. `SideNav.vue:92` repeats the tax reading in
+the rail, `mobile/lib/ui/screens/shell_screen.dart` gates the same destinations on the parent
+keys, and `AssistantPage.vue:143-148` offers the microphone on the gateway's `limits.voice.input`
+with no reading of `ai.use_voice` at all; the attachment control is the same shape. The boundary
+holds — the server refuses, and the isolation tests say so — so no figure reaches anybody who may
+not read it. What is wrong is the screen: a reader without `ai.use_voice` is shown the microphone
+and then refused by the server, and a reader without `finance.view_tax` is offered a tax page that
+404s. **`admin/PermissionCenterPage.vue` is the sharper case**, because it is the screen whose
+subject is the keys themselves.
+
+*Remaining action.* Teach both clients the six keys: `meta.permission` in `router.js` for the
+four routes, the matching entries in `SideNav.vue` and `shell_screen.dart`, and a permission
+reading beside the gateway's capability reading on the assistant's attach and microphone
+controls, so the two reasons a control is absent stay distinguishable — "your gateway has no
+transcription model" and "you may not use voice" are different sentences and the composer already
+says the first. The route gates are not the authorisation and must not be presented as if they
+were; this is about what is offered, and the test for it belongs on the client. Left **open**: the
+server-side work that closed the parent row does not close this, and marking it closed because the
+keys exist is exactly the mistake the parent row's own evidence described.
+
+### `permission-centre-does-not-surface-refinements`
+
+**The effective-permission preview reports a refinement held without its parent as effective, which is the opposite of what the application answers**
+
+medium · CONFIRMED · MISSING · fixable here: yes
+
+*Requirement.* V3 §28 — "preview effective permissions" and "identify conflicting or inherited
+grants", which the class's own docblock quotes at `EffectivePermissions.php:14-17` along with the
+sentence that says why: *"Test effective permissions."* §54 — report the real limitation.
+
+*Evidence.* This is worse than the row's first wording, which said only that a refinement is drawn
+as an ordinary row. It is drawn as an ordinary row **and given the wrong answer**.
+`EffectivePermissions.php:73` computes `$effective = $user->is_owner || ($override ?? $role)` — the
+stored grant, role then override, with no reading of `Permissions::refines()`. So an owner who
+grants `finance.view_tax` to a reader holding no `finance.view` is shown a row whose `effective`
+column reads **true**, on the one screen in the product whose purpose is to answer that question,
+while `hasPermission()` returns **false** and the reader sees no tax reports. The grant is real on
+the record and inert in effect, and the preview reports the record.
+
+Nothing publishes the dependency either: `grep -rn 'refines(' app/` returns
+`User::grantedPermissionKeys()` as its only caller, `grep -rn 'refinements()\|refines(' app/Http/`
+returns nothing at all, so the served catalogue carries no parent for any key, and
+`resources/js/pages/admin/PermissionCenterPage.vue` has no notion of one — a grep for `refine`,
+`refinement` or `parent` over the page returns nothing. The class's docblock at :34-36 says
+`EffectivePermissionTest` "checks every key against `hasPermission()`", and
+`every_row_agrees_with_the_answer_the_application_would_give` (:94) does exactly that — but it
+builds its case out of `sales.view` and `finance.view_profit`, neither of which refines anything,
+so the one combination that breaks the agreement is the one combination the test never makes.
+That is why this survived the cycle that introduced it: the guard exists and is sound, and the
+fixture is what is narrow.
+
+*Remaining action.* Two things, and the first is the one that matters: read the refinement rule in
+`EffectivePermissions` so the `effective` column answers what the application answers — the same
+correction `ReportDefinition::permits()` needed, on the screen that reports it rather than on a
+gate. Then publish the parent with the catalogue and draw the dependency in the permission centre:
+either indent the refinement under its parent, as `PERMISSION_MATRIX.md:55` already does in prose
+with `child` ↳ `parent`, or refuse the grant with a message naming the key that has to come first.
+Showing it, reporting it as effective, and letting it do nothing is the one combination that should
+be ruled out. Extend `every_row_agrees_with_the_answer_the_application_would_give` to grant a
+refinement and revoke its parent, which would fail today — that is the test this row should close
+against. Left **open**; nothing in this cycle touched it, and the row is filed against this branch's
+own change rather than against anything older.

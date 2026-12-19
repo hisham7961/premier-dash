@@ -12,8 +12,9 @@ is implemented, what proves it, and whether anything about it is still open.
 | Met, limited | Implemented; a named limitation is recorded in the last column and in the linked document. |
 | Owner | The software is in place but the remaining step needs the owner — a credential, a paid service, or a decision only they can make. Never used to disguise a software defect (§54). |
 
-Test counts quoted here were taken on 2026-12-18: 3,259 backend tests (39,842 assertions),
-218 web tests, 806 handset tests. `php artisan test`, `npm test`, `flutter test`.
+Test counts quoted here were taken on 2026-12-19, at commit `456cee4`: 3,381 backend tests
+(40,586 assertions, one skipped), 330 web tests, 999 handset tests. `php artisan test`,
+`npm test`, `flutter test`.
 
 ---
 
@@ -23,7 +24,7 @@ Test counts quoted here were taken on 2026-12-18: 3,259 backend tests (39,842 as
 |---|---|---|---|---|
 | 1 | Adaptive enterprise intelligence platform | whole repository | — | Met |
 | 2 | Build on existing work; never publish credentials or business records | `.gitignore`, `DemoDatasetGenerator` | repository holds demo data only; `sync_runs` empty; `.env` untracked | Met |
-| 3 | Finish V2.1 before V3 | `docs/v2.1/VERIFICATION_GAP_REGISTER.md` | 75 findings: 56 closed, 5 withdrawn, 14 open | Met, limited — 14 findings remain open and are listed in the register with the reason each is still open |
+| 3 | Finish V2.1 before V3 | `docs/v2.1/VERIFICATION_GAP_REGISTER.md` | the register names every finding, its verdict and its state, row by row | Met, limited — the register's own totals are being revised in this cycle and are read there rather than copied here. What this document stands behind is the sixteen open items it expands on under "What is still open", each with the reason it is still open |
 | 4 | Absolute data isolation as the first architectural priority | `app/Domain/Access/CompanyContext.php`, `ScopeSelection.php` | `tests/Feature/Access/IsolationGateTest.php` | Met |
 | 5 | Database-level isolation | every analytics query takes `company_ids`; `connection_id` on every mirrored table | `tests/Feature/Access/CompanyIsolationTest.php`, `ConnectionIsolationTest.php` | Met |
 | 6 | Universal business context engine | `app/Domain/Access/CompanyContext.php` | `tests/Architecture/LayeringTest.php` forbids a query that bypasses it | Met |
@@ -45,7 +46,7 @@ Test counts quoted here were taken on 2026-12-18: 3,259 backend tests (39,842 as
 
 | § | Requirement | Where | Proved by | State |
 |---|---|---|---|---|
-| 15 | Adaptive company business profiles | `app/Domain/Business/Profiles/`, `resources/js/stores/terminology.js`, `mobile/lib/state/terminology.dart` | `tests/Feature/Business/BusinessProfileTest.php`, `resources/js/pages/terminologyCoverage.test.mjs`, `mobile/test/terminology_test.dart` | Met on both clients — coverage derived from the tree in `docs/v3/BUSINESS_PROFILES.md` §8. Two stated exceptions: the AI layer does not apply the terminology to its prose, and Arabic plurals keep the default |
+| 15 | Adaptive company business profiles | `app/Domain/Business/Profiles/`, `resources/js/stores/terminology.js`, `mobile/lib/state/terminology.dart` | `tests/Feature/Business/BusinessProfileTest.php`, `resources/js/pages/terminologyCoverage.test.mjs`, `mobile/test/terminology_test.dart` | Met on both clients — coverage derived from the tree in `docs/v3/BUSINESS_PROFILES.md` §8, and widened in this cycle: eight further web call sites plus `customers.orders`, and `SearchBox.vue` now draws its group headings through `terminology.term(...)` over `{ order: 'orders', product: 'products' }` (`SearchBox.vue:32-33`). `search.groups.customer` is excluded on purpose, because the registry has no plural for a customer. The store is reset on sign-out and on both token-expiry paths, on both clients. Two stated exceptions remain, and neither is closed: **the AI layer does not apply the terminology** — nothing under `backend/app/Domain/Ai` reads it, so the assistant's prose says "orders" where a retail install's screens say "عمليات البيع" — and **Arabic plurals keep the default word**, because the registry names a customer in the singular only |
 | 16 | Product and trading profile | `docs/v3/TRADING_ANALYTICS.md` | `tests/Feature/Analytics/` | Met |
 | 17 | SaaS and subscription intelligence | `app/Domain/Business/Subscriptions/`, `app/Domain/Odoo/SubscriptionSource.php` | `tests/Feature/Intelligence/SubscriptionHistoryTest.php`, `RecurringRevenueQueryTest.php`, `tests/Feature/Odoo/SubscriptionMirrorTest.php` | Met, limited — recurring revenue, churn, expansion, contraction, retention and cohorts are computed from mirrored subscription state plus observations recorded from the first sync onward. Odoo does not expose a subscription's earlier history, so `HistoricalCoverage` marks every figure with the date observation began, and no figure is extrapolated backwards. See `docs/v3/SUBSCRIPTION_INTELLIGENCE.md` §4 |
 | 18 | Service and software profiles | `docs/v3/SERVICE_AND_COMMERCE.md` | `tests/Feature/Intelligence/ProfileDimensionsQueryTest.php` | Met |
@@ -60,22 +61,22 @@ Test counts quoted here were taken on 2026-12-18: 3,259 backend tests (39,842 as
 | 22 | Order 360 | `OrderController`, `OrderDetailPage.vue`, `app/Http/Resources/RecordSourceResource.php` | `tests/Feature/Logistics/`, `tests/Feature/Navigation/RecordSourceTest.php` | Met — the source company and source Odoo account are named on the order, the invoice, the payment, the product, the two identities, the purchase order and the transfer, on all three surfaces |
 | 23 | Invoice 360 | `InvoiceController`, `InvoiceDetailPage.vue` | `tests/Feature/Finance/` | Met |
 | 24 | Payment 360 | `PaymentController`, `app/Domain/Business/PaymentAllocations.php` | `tests/Feature/Finance/PaymentTest.php` | Met |
-| 25 | Product 360 and Supplier 360 | `ProductController`, `SupplierController`, `app/Http/Resources/RecordSourceResource.php` | `tests/Feature/Analytics/`, `tests/Feature/Purchasing/`, `tests/Feature/Navigation/RecordSourceTest.php` | Met — "selling companies" is derived from the order lines rather than from the company Odoo pinned the product to, which for a product shared across a database is none; withheld and "none yet" are kept apart. Drawn on both surfaces — `ProductDetailPage.vue` and `recordSourceRows` on the handset, with five cases in `mobile/test/record_source_test.dart` |
+| 25 | Product 360 and Supplier 360 | `ProductController`, `SupplierController`, `app/Http/Resources/RecordSourceResource.php` | `tests/Feature/Analytics/`, `tests/Feature/Purchasing/`, `tests/Feature/Navigation/RecordSourceTest.php` | Met — "selling companies" is derived from the order lines rather than from the company Odoo pinned the product to, which for a product shared across a database is none; withheld and "none yet" are kept apart. Drawn on both surfaces — `ProductDetailPage.vue` on the web, and on the handset by `sellingCompanyRow()` (`mobile/lib/ui/screens/record_detail_screens.dart:1109`, called at `:1099`), which is what closed the surface this cycle: the three states read `details.soldBy`, `details.soldByNone` and `details.soldByWithheld`, present in both dictionaries as three consecutive entries (`mobile/lib/l10n/strings.dart:1114-1116` English, `:3166-3168` Arabic). The source company and Odoo account rows are a separate claim, carried by `recordSourceRows` with five cases in `mobile/test/record_source_test.dart` |
 
 ## §26–§29 Expenses, permissions, metric dictionary
 
 | § | Requirement | Where | Proved by | State |
 |---|---|---|---|---|
 | 26 | Expense management and financial intelligence | `app/Domain/Business/ExpenseClassification.php`, `docs/v3/EXPENSE_CENTER.md` | `tests/Unit/Business/ExpenseClassificationTest.php`, `tests/Feature/Intelligence/ExpenseBreakdownQueryTest.php` | Met |
-| 27 | Advanced permission management | `app/Domain/Access/Permissions.php`, `EffectivePermissions.php`, `Roles.php` | `tests/Feature/Access/EffectivePermissionTest.php`, `RouteGroupPermissionTest.php`, `NamedPermissionGateTest.php`, `NarrowedGrantTest.php`, `tests/Architecture/RegisterGateConsistencyTest.php` | Met — 44 keys, six of them narrowing a parent they may not be held without. Every route group is covered, the frontend is never the boundary, and a narrowed key gates the reports, the metrics and the insight cards over the same figures rather than one of the three |
-| 28 | Permission Center user experience | `resources/js/pages/admin/PermissionCenterPage.vue` | `tests/Feature/Access/PermissionCatalogueTest.php`; screens 41–44 | Met |
+| 27 | Advanced permission management | `app/Domain/Access/Permissions.php`, `EffectivePermissions.php`, `Roles.php` | `tests/Feature/Access/EffectivePermissionTest.php`, `RouteGroupPermissionTest.php`, `NamedPermissionGateTest.php`, `NarrowedGrantTest.php`, `tests/Architecture/RegisterGateConsistencyTest.php` | Met, limited — 44 keys read from the catalogue, 11 of them sensitive, in 11 groups, with six narrowing a parent they may not be held without (`ai.use_attachments` and `ai.use_voice` under `ai.use`; `sales.view_subscriptions` under `sales.view`; `dashboard.view_forecasts` under `dashboard.view`; `finance.view_simulations` and `finance.view_tax` under `finance.view`), and five system roles — owner, manager 25, accountant 28, sales_viewer 9, inventory_viewer 6. The narrowing is now a mechanism rather than a convention: `User::grantedPermissionKeys()` filters the stored grant down to the keys whose parent is also held, it is `Permissions::refines()`'s only caller, and every gate reads it — `hasPermission()`, `ReportDefinition::permits()` and `columnsFor()`, `Escalation::beyond()`, `ReadScope::for()`, `UserAdminController`'s grantable list, `LoginController`'s token abilities, `KpiDefinitionController` and `UserResource`. `QualityCache`, `KpiService` and `InsightCache` still read `permissionKeys()` on purpose, each with a comment saying why: a cache key is not a gate. Before this, `permits()` read the stored grant, so a reader holding a narrowed key without its parent was served the records-kind definitions behind it anyway — four on `finance.view_tax` (`untaxed_sales`, `tax_documents`, `tax_reconciliation`, `tax_settings_review`) and three on `sales.view_subscriptions` (`subscription_renewals`, `subscription_movement`, `subscription_retention`). Seven is the figure for a reader holding both children and neither parent, which is the combination `NarrowedGrantTest::a_refinement_without_its_parent_opens_no_report` builds and not something one revoked key could do on its own; it is written out that way here because an earlier draft credited all seven to `finance.view_tax` alone. The eleven analysis reports behind the same two keys were already refused, because an analysis report also needs one figure its reader may see and `MetricRegistry::readableBy()` asks `hasPermission()`, which has filtered a parentless refinement all along — the escape was the records kind, where the definition's own permission is the whole gate. A report may also demand a second key through `ReportDefinition::$alsoRequires` — `demand_forecast` carries `dashboard.view_forecasts` (`ReportCatalogue.php:1422`) and `scenario_comparison` carries `finance.view_simulations` (`:1483`); `cash_flow_forecast` carries none, on purpose. Ten metric gates moved to the narrower key in `MetricRegistry` — the seven `TAX_LINES` metrics to `finance.view_tax`, and `recurring_revenue`, `annual_recurring_revenue` and `active_subscriptions` to `sales.view_subscriptions` — while `subscribed_customers` and `revenue_per_subscribed_customer` stay on `sales.view_customers`, deliberately. The three subscription insight detectors moved with them. Every route group is covered and the frontend is never the boundary. **The limitation is the screen, not the boundary:** neither client knows the six narrowed keys — see "What is still open" |
+| 28 | Permission Center user experience | `resources/js/pages/admin/PermissionCenterPage.vue` | `tests/Feature/Access/PermissionCatalogueTest.php`; screens 41–44 | Met, limited — the centre does not surface refinements: a refinement is offered to the owner as an ordinary row with no sign that it needs its parent. `PermissionCenterPage.vue` holds no reference to a refinement at all, so the one screen whose job is to explain the permission model is the one screen that does not show the six keys' shape |
 | 29 | Universal metric explanations and KPI dictionary | `app/Domain/Intelligence/MetricRegistry.php`, `docs/v2/METRIC_REGISTRY.md` | `tests/Architecture/MetricVocabularyCoverageTest.php` | Met, limited — `active_customers` is served but has no dictionary entry; `average_purchase_order_value` has no direction of improvement because the owner has not said which way is better |
 
 ## §30–§39 Quality, forecasting, decisions
 
 | § | Requirement | Where | Proved by | State |
 |---|---|---|---|---|
-| 30 | Data Quality Center | `app/Domain/Quality/` | `tests/Architecture/DataQualityCoverageTest.php`, `tests/Feature/Quality/` | Met |
+| 30 | Data Quality Center | `app/Domain/Quality/` | `tests/Architecture/DataQualityCoverageTest.php`, `tests/Feature/Quality/` | Met — and one category error corrected in this cycle: `QualityCenter::howThisWasMeasured()` counted *findings* that reached no verdict where it should have counted *conditions*, so a screen on which all twenty-four conditions ran and two findings reached no verdict read "24 of 24 conditions evaluated" over "2 of 24 could not be evaluated" — one condition can report several rows it cannot settle, which is why the findings number was free to exceed the catalogue it was printed against. It now counts distinct conditions (`QualityCenter.php:231-259`, where the two arguments are named apart so the sentence cannot be built from the wrong one), and `DataQualityTool` and the `DataQualityIssues` detector, which repeated the same error, are fixed with it. The label reads "{run} of {total} conditions ran" on both clients |
 | 31 | Odoo Reconciliation Center | `app/Domain/Reconciliation/` | `tests/Feature/Reconciliation/` | Met, limited — `ReconciliationController::show()` serves the latest run only; an earlier run cannot be reopened |
 | 32 | ABC analysis | `app/Domain/Intelligence/Abc/`, `docs/v3/ABC_ANALYSIS.md` | `tests/Feature/Intelligence/AbcAnalysisTest.php` | Met |
 | 33 | Advanced demand forecasting | `app/Domain/Intelligence/Forecast/`, `docs/v3/DEMAND_FORECASTING.md` | `tests/Feature/Intelligence/ForecastApiTest.php`, `tests/Unit/Intelligence/` backtests | Met — method selection is backtested, and a series too short to backtest is refused rather than forecast |
@@ -91,7 +92,7 @@ Test counts quoted here were taken on 2026-12-18: 3,259 backend tests (39,842 as
 | § | Requirement | Where | Proved by | State |
 |---|---|---|---|---|
 | 40 | AI Model Benchmark Center | `AiBenchmarkController`, `docs/v3/AI_MODEL_BENCHMARK.md` | `tests/Architecture/AiBenchmarkCoverageTest.php` | Owner — the harness, the 302-case corpus and the scoring are implemented and run against the mock provider; comparing real models needs paid API keys, which §58 forbids activating without authorisation |
-| 41 | AI Core V3 integration | `app/Domain/Ai/`, `docs/v2/AI_CORE.md` | 595 tests, 5,344 assertions in `tests/Feature/Ai/` | Met, limited — multi-step reasoning is a bounded tool loop, not a planner; there is no answer export and no document comparison |
+| 41 | AI Core V3 integration | `app/Domain/Ai/`, `docs/v2/AI_CORE.md` | 599 tests, 5,368 assertions in `tests/Feature/Ai/` | Met, limited — multi-step reasoning is a bounded tool loop, not a planner; there is no answer export and no document comparison |
 | 42 | AI isolation and memory security | `app/Domain/Ai/Privacy/`, `docs/v3/AI_ISOLATION.md` | `tests/Feature/Ai/ToolRegistryTest.php`, `AiMemoryIsolationTest.php` | Met — scope cannot be widened through AI, and gateway message logging is held off by `tests/Architecture/GatewayPrivacyConfigTest.php` |
 
 ## §43–§48 Experience and performance
@@ -101,7 +102,7 @@ Test counts quoted here were taken on 2026-12-18: 3,259 backend tests (39,842 as
 | 43 | Professional web and mobile design system | `docs/DESIGN_SYSTEM.md`, `resources/css/app.css`, `mobile/lib/theme/app_theme.dart` | `tools/screens/` renders 57 screens with no console error | Met |
 | 44 | Light, dark and system themes | as above | `ThemeTest` (three themes resolve and persist per reader); 57 screens rendered with no console error | Met, limited — the three themes are built and tested, but the committed shot list (`tools/screens/screens.json`) carries no theme or locale variant: `shoot.mjs` defaults to light and Arabic, so the 57 shots are one theme and one language. Dark and English were looked at during development; they are not photographed in the repository |
 | 45 | Graphics, charts and motion | `resources/js/components/TrendChart.vue`, `resources/js/lib/motion.js`, `mobile/lib/ui/widgets/metrics.dart` | `resources/js/lib/motion.test.mjs` — the scale matches the design system, the stylesheet and the canvas agree on every duration, a chart animates on arrival and not on a filter change, and `prefers-reduced-motion` is honoured; `mobile/test/trend_grain_test.dart` for the chart's buckets | Met — one scale on both surfaces; charts animate once on mount and not on a filter change; `prefers-reduced-motion` honoured |
-| 46 | Mobile experience V3 | `mobile/lib/` | 806 handset tests; `dart analyze` clean | Met, limited — credential and connection management is deliberately web-only, as §46 permits. Inventory threshold editing is also web-only, which §46 does not exempt: recorded as a gap, not a design choice |
+| 46 | Mobile experience V3 | `mobile/lib/` | 999 handset tests; `flutter analyze --no-pub` reports no issues; `dart format --set-exit-if-changed lib test` reads 146 files and changes none | Met, limited — credential and connection management is deliberately web-only, as §46 permits. **Data quality is no longer a §46 gap:** `mobile/lib/ui/screens/data_quality_screen.dart` exists and is reached from the More sheet's Tools group, gated on `admin.view_sync_health` (`mobile/lib/ui/screens/shell_screen.dart:386-387`), which closes the one web-only screen §46 named by name. Inventory threshold editing is still web-only, which §46 does not exempt: that remains recorded as a gap, not a design choice, and it is now the only one. `mobile/test/navigation_test.dart` and the handset data-quality gate test scroll before asserting absence, because both passed with the permission removed before |
 | 47 | Reports Center V3 | `app/Domain/Reporting/`, `docs/v3/REPORTS_CENTRE.md` | `tests/Feature/Reporting/` | Met |
 | 48 | Performance and reliability | `docs/v3/PERFORMANCE_RESULTS.md` | 90 cases, 25 runs each, across two Odoo connections and four companies | Met, limited — results are from this container, not production hardware, and **29 of the 90 cases are over target warm**, each named in §7 of that document with what is slow in it. Caching covers the four KPI views, the detector sweep and the mirror-quality report — three caches, each keyed by the permissions and scope that decide who may see what. Panels, analytics queries and reports still fold in PHP on each request |
 
@@ -109,8 +110,8 @@ Test counts quoted here were taken on 2026-12-18: 3,259 backend tests (39,842 as
 
 | § | Requirement | Where | Proved by | State |
 |---|---|---|---|---|
-| 49 | Mandatory isolation regression suite | `tests/Feature/Access/` (18 files), plus the proofs the matrix names in `tests/Feature/Reporting/`, `tests/Feature/Search/`, `tests/Feature/Ai/`, `tests/Feature/Notifications/`, `tests/Feature/Intelligence/`, `tests/Feature/Business/` and `resources/js/composables/` | `docs/v3/ISOLATION_TEST_MATRIX.md` — twenty of twenty properties proven, each row naming the test | Met — the last two rows closed in this branch's pre-review audit, which found them deferred to M8 and M3 after both milestones had shipped. One caveat is kept: on row 13 a browser can repaint between a scope switch and the abort that follows it, which no test on either side of the wire can reach |
-| 50 | Specialized verification | `tests/Architecture/` | 97 tests | Met, limited — verification is by tests this session wrote, so it is not independent of the implementation |
+| 49 | Mandatory isolation regression suite | `tests/Feature/Access/` (24 files), plus the proofs the matrix names in `tests/Feature/Reporting/`, `tests/Feature/Search/`, `tests/Feature/Ai/`, `tests/Feature/Notifications/`, `tests/Feature/Intelligence/`, `tests/Feature/Business/` and `resources/js/composables/` | `docs/v3/ISOLATION_TEST_MATRIX.md` — twenty of twenty properties proven, each row naming the test | Met — the last two rows closed in this branch's pre-review audit, which found them deferred to M8 and M3 after both milestones had shipped. One caveat is kept: on row 13 a browser can repaint between a scope switch and the abort that follows it, which no test on either side of the wire can reach |
+| 50 | Specialized verification | `tests/Architecture/` | 102 tests over 22 files, `php artisan test --filter='Architecture'`, 3,634 assertions | Met, limited — verification is by tests this session wrote, so it is not independent of the implementation |
 | 51 | Implementation roadmap | `docs/IMPLEMENTATION_TRACKER.md` | — | Met |
 | 52 | Migration and live data protection | `docs/v3/MIGRATION_AND_ROLLBACK.md` | no destructive migration; demo generation refuses to run over a mirror holding synced rows | Met |
 | 53 | Version compatibility test matrix | `docs/v3/ODOO_COMPATIBILITY_MATRIX.md` | `tests/Feature/Odoo/Odoo19SyncCompatibilityTest.php` | Owner — the matrix covers the editions reachable from this environment; §53 forbids connecting to the owner's other installations from here without authorisation |
@@ -129,18 +130,34 @@ Test counts quoted here were taken on 2026-12-18: 3,259 backend tests (39,842 as
 
 ## What is still open
 
-All fourteen are recorded in full, with evidence, in `docs/v2.1/VERIFICATION_GAP_REGISTER.md`,
-which now holds 81 findings: **62 closed, 5 withdrawn, 14 open.** Six of the 81 were filed by
-this branch's pre-review audit and five of those closed in the same pass; the sixth is the
-owner's to decide.
+All sixteen are recorded in full, with evidence, in `docs/v2.1/VERIFICATION_GAP_REGISTER.md`.
+**No total is copied from that register into this document.** Its rows are being re-stated in
+this cycle — a row's state changes as the work closes it — and a total transcribed here would be
+stale the moment it was written, which is how three delivery documents came to quote three
+different totals for the same register. The sixteen below are what this document has re-derived
+against the tree and stands behind; the register's own arithmetic is read there. Three of its
+open rows are deliberately not expanded here, because this document has not re-derived them:
+`no-connection-selection-in-the-global-switcher`, `metric-unavailable-details-are-english-only`
+and `dashboard-store-silently-ignores-shared`. A fourth, the terminology row, is §15's two
+remaining exceptions above and is counted there rather than twice.
 
-Eight of the fourteen are limitations named elsewhere in this document or in the report: the
+Eight of the sixteen are limitations named elsewhere in this document or in the report: the
 capped customer document history (§21); three AI shortfalls (§41 — multi-step reasoning is a
 tool loop, no answer export, no document comparison); two caching gaps (§48 — panels and reports
 still fold in PHP, and an uncached dashboard folds on each request); verification not being
 independent of implementation (§50); and the live Odoo host remaining in this repository's git
 history (§2 — the runtime half is fixed and tested, the disclosure half is the owner's call,
-below). The other six are:
+below).
+
+Two more were opened by this cycle's own work on §27, and both are interface defects rather than
+boundary defects — the server refuses correctly in each case:
+
+| Finding | What it is |
+|---|---|
+| `neither-client-knows-the-six-narrowed-keys` | `router.js`'s `meta.permission`, `SideNav.vue`, `AssistantPage.vue`, `admin/PermissionCenterPage.vue` and `mobile/lib/ui/screens/shell_screen.dart` gate `/subscriptions` on `sales.view` (`router.js:65-68`), `/outlook` on `dashboard.view` (`:35-38`), `/what-if` on `finance.view` (`:90-93`), `/admin/tax` on `admin.manage_settings` (`:159`), and the assistant's attach and microphone controls on `ai.use`. A reader without `ai.use_attachments` or `ai.use_voice` is therefore offered the control and then refused by the server. The boundary holds; the screen is worse than it should be. |
+| `permission-centre-does-not-surface-refinements` | A refinement is offered to the owner as an ordinary row with no sign that it needs its parent (§28). |
+
+The other six are:
 
 | Finding | What it is |
 |---|---|
@@ -151,13 +168,15 @@ below). The other six are:
 | `product-analysis-not-specialised` | The same, for products. |
 | `gross-profit-unit-consistency` | Gross profit mixes quantities whose units are not reconciled. |
 
-None of the six touches company isolation, connection isolation or the read-only Odoo
-guarantee. One of them, `gross-profit-unit-consistency`, **does** bear on the correctness of a
+None of the sixteen touches company isolation, connection isolation or the read-only Odoo
+guarantee — the two §27 defects above are the closest to the boundary, and in both of them the
+server refuses correctly while the screen offers what the server will refuse. One of the sixteen,
+`gross-profit-unit-consistency`, **does** bear on the correctness of a
 financial figure: if `purchase_price` is denominated in the product's stock unit rather than the
 line's, gross profit and cost of sales are wrong on any line sold in a non-default unit. That is
 stated here rather than smoothed over, because an earlier draft of this document and of the
 Arabic report both claimed no open item touched financial correctness while naming this one four
-lines later. Each of the six is a defect or a shortfall, recorded as one, and none is presented
+lines later. Each of the sixteen is a defect or a shortfall, recorded as one, and none is presented
 as an owner prerequisite — but this one needs an answer from Odoo's documentation or from the
 owner before it can be fixed rather than merely described.
 

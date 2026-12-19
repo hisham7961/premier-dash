@@ -44,9 +44,25 @@
 A report is a **named question**, not a grant. Three things happen before a row is built, in
 this order, and each of them can refuse:
 
-1. **The scope selector.** `ScopeSelection` resolves which companies this request is about. Naming
-   more than one, or `all`, needs `reports.view_combined`. A reader without it gets their own
-   company whatever they ask for.
+1. **The scope selector.** `ScopeSelection` resolves which companies this request is about.
+   Naming more than one, or `all`, needs `reports.view_combined`, and a reader without it who
+   names several is **refused** — 403, `combined_scope_forbidden` — rather than quietly narrowed
+   to the companies they may see. A report asked for two companies and built from one would be
+   labelled with both, so an error is the kinder answer. A request that names nothing lands on
+   the selection the reader last made, re-validated on the way out: the companies they chose, if
+   they may still see all of them and — where that is more than one — still hold
+   `reports.view_combined`, and otherwise the first company they may see. So a reader without the
+   permission is never on more than one company, while a reader who has it stays on the
+   combination they chose until the access or the permission goes, and then falls back to a
+   single company rather than to whichever part of the combination is still allowed. §7 asks for
+   two things here: *default* to one company, and remember the reader's previous valid selection.
+   A combination the reader chose for themselves is the second of those, not a breach of the
+   first. A queued export re-resolves the scope stored with it when it runs, so a combination
+   whose permission has since been withdrawn fails with a sentence saying so instead of arriving
+   narrowed. `ScopeSelectionTest` pins all four — the silent request that lands on one company,
+   the named combination refused, `companies=all` refused, and
+   `a_remembered_combination_stops_working_when_the_permission_is_revoked` for the fallback — and
+   `QueuedScopeTest` pins the export and the scheduled delivery.
 2. **The report's own permission.** `ReportDefinition::permits()`. A reader who does not hold it
    gets **404, not 403** — which reports exist is itself information about a business, so a report
    they may not run is one that, as far as they can tell, is not there. It is absent from the
@@ -156,8 +172,15 @@ fails now rather than the next reader noticing.
 ## 7. Formats
 
 `ExportTest::every_report_can_be_produced_in_every_format` runs all 54 reports in CSV, XLSX and
-PDF — 159 documents, 796 assertions. The PDF path needs a browser; where none is installed the
-endpoint answers `pdf_unavailable` rather than a broken file.
+PDF — three formats against `ReportCatalogue::ids()`, so 162 export requests in one test, which is
+why it sets the six-a-minute limiter aside rather than waiting on it. Each document is held to
+four things: the export completes, it has a file, the file is not empty, and it begins with its own
+format's signature — the byte-order mark a spreadsheet needs to read Arabic CSV, `PK` for a
+workbook, `%PDF` for a PDF — so a writer that quietly produced CSV under an `.xlsx` name would be
+caught. This paragraph read *159 documents* for a while, which was fifty-three reports in three
+formats: the fifty-fourth was added to the catalogue without the multiplication being redone, which
+is the way a count goes wrong in a document that is otherwise right. The PDF path needs a browser;
+where none is installed the endpoint answers `pdf_unavailable` rather than a broken file.
 
 A money cell in a file needs two things from its row: a raw numeric string, and a currency code
 under the key the column names in `currencyFrom`. A file with two currencies in one column and no
