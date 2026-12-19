@@ -56,9 +56,10 @@ without it.
 
 ## Remediation — where it stands
 
-**Final verified commit: `d1e054e6364ab8006b76459263d40c48da574794`** on
-`claude/affectionate-cray-1vk336`, with **GitHub CI 7 of 7 green** on it, the deployment job
-included — which is what answers for the image changes this container could not build.
+**Last commit that changes application code: `d1e054e6364ab8006b76459263d40c48da574794`**, with
+**GitHub CI 7 of 7 green** on it, the deployment job included — which is what answers for the
+image changes this container could not build. `c7b1389a2462fadc2d22635ff7fa11551b53026a` is
+green too; everything after `d1e054e` on `claude/affectionate-cray-1vk336` is documentation.
 
 | Severity | Actionable | Corrected | Partly | Blocked | Not corrected | Open |
 |---|---|---|---|---|---|---|
