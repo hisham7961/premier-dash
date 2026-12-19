@@ -46,6 +46,7 @@ final class QuantMapper extends BaseMapper
         }
 
         foreach (DB::table('inventory_locations')
+            ->where('odoo_connection_id', $resolver->connectionId())
             ->whereIn('odoo_id', $locationIds)
             ->get(['id', 'odoo_id', 'usage', 'warehouse_id']) as $row) {
             $this->locations[(int) $row->odoo_id] = [

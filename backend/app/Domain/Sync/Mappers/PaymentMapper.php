@@ -36,7 +36,10 @@ final class PaymentMapper extends BaseMapper
         $journalIds = $this->idsOf($records, 'journal_id');
 
         if ($journalIds !== []) {
-            foreach (DB::table('journals')->whereIn('odoo_id', $journalIds)->get(['odoo_id', 'type']) as $row) {
+            foreach (DB::table('journals')
+                ->where('odoo_connection_id', $resolver->connectionId())
+                ->whereIn('odoo_id', $journalIds)
+                ->get(['odoo_id', 'type']) as $row) {
                 $this->journalTypes[(int) $row->odoo_id] = (string) $row->type;
             }
         }

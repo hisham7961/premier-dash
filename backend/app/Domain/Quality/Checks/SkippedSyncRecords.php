@@ -34,6 +34,14 @@ final class SkippedSyncRecords extends MirrorCheck
     /** Below this many records read, a rate is not a rate. */
     private const MIN_READ = 20;
 
+    /**
+     * The job statuses whose skip counts are real: a run that read records and wrote some of
+     * them. A `failed` run wrote nothing and a `skipped` one never ran, so neither has a rate.
+     *
+     * @var list<string>
+     */
+    private const COUNTED_STATUSES = ['succeeded', 'partial'];
+
     public function key(): string
     {
         return 'skipped_sync_records';
@@ -87,7 +95,16 @@ final class SkippedSyncRecords extends MirrorCheck
 
         $steps = DB::table('sync_jobs')
             ->whereIn('odoo_connection_id', $connections)
-            ->where('status', 'completed')
+            // The statuses the engine actually writes.
+            //
+            // This read `where('status', 'completed')` and `SyncRunner::finish()` writes
+            // `succeeded`, `partial`, `failed` or `skipped` — never `completed`. So the check
+            // matched no row ever written, reported "No completed synchronisation run reports a
+            // skipped record" on every scope, and a step skipping most of its input was
+            // invisible on the quality page while reading as a compensating control from the
+            // outside. A `partial` run's skips count for the same reason a `succeeded` run's
+            // do: the records were read and not written either way.
+            ->whereIn('status', self::COUNTED_STATUSES)
             ->where(fn ($q) => $q->whereNull('company_id')->orWhereIn('company_id', $scope->companyIds))
             ->selectRaw('odoo_connection_id, step_key, sum(records_read) as read_total, sum(records_skipped) as skipped_total, max(finished_at) as last_run')
             ->groupBy('odoo_connection_id', 'step_key')
@@ -98,8 +115,8 @@ final class SkippedSyncRecords extends MirrorCheck
         if ($steps->isEmpty()) {
             return [$this->clean(
                 [
-                    'en' => 'No completed synchronisation run reports a skipped record.',
-                    'ar' => 'لا تشغيل مزامنة مكتمل يُبلّغ عن سجل متخطّى.',
+                    'en' => 'No finished synchronisation run reports a skipped record.',
+                    'ar' => 'لا تشغيل مزامنة منتهٍ يُبلّغ عن سجل متخطّى.',
                 ],
                 ['skipped_records' => 0],
                 $this->mirrorWrittenAt($connections),

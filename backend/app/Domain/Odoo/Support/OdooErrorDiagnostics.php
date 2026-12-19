@@ -169,6 +169,23 @@ final class OdooErrorDiagnostics
             return ['server_busy', self::TRANSIENT];
         }
 
+        /*
+         * Odoo's company-scope AccessError, which is not a statement about the model.
+         *
+         * `_check_company` and the `allowed_company_ids` guard raise an AccessError at HTTP 403
+         * with this wording, and OdooClient composed one fixed sentence for every 403 — "grant
+         * read access to that model, or disable the module in Administration". So an owner whose
+         * integration user lost one company in Odoo was sent to Settings → Technical → Access
+         * Rights for a problem that lives in Settings → Users → Allowed Companies, and every
+         * company-scoped read on the account fails until they find it.
+         *
+         * Checked before the type table, because the type IS `odoo.exceptions.AccessError` and
+         * would otherwise be flattened into the generic ORM-error category.
+         */
+        if ($message !== null && preg_match('/unauthorized or invalid compan|allowed_company_ids/i', $message) === 1) {
+            return ['company_scope', self::DETERMINISTIC];
+        }
+
         if ($message !== null && preg_match('/^Invalid field/i', trim($message)) === 1) {
             return ['invalid_field', self::DETERMINISTIC];
         }

@@ -222,20 +222,33 @@ final class Json2OdooProvider implements OdooProvider
     /**
      * Ask Odoo itself whether the integration user may perform an operation on a model.
      *
-     * This is the fourth and last layer of the read-only guarantee, and the only one Odoo
-     * enforces rather than this application: the other three are the method allowlist, the
-     * model registry and the request-body scan, all of which live here and could in principle
-     * be edited away. This one asks the server.
+     * This is an OPERATOR VERIFICATION, not a layer of the read-only guarantee. Nothing in the
+     * request path calls it: `premier:odoo-verify-readonly` does, and nobody is obliged to run
+     * that. The guarantee itself is three enforced layers, all of them in this application —
+     * the method allowlist, the model registry and the request-body scan — and this method is
+     * the advisory fourth check that confirms the server agrees. It was described here, and in
+     * two documents, as "the fourth and last layer ... the only one Odoo enforces", which told
+     * a reader that Odoo itself would refuse a write from this platform. It would not; the
+     * three layers mean nothing ever asks it to.
      *
-     * Three method names are tried, newest first, because Odoo renamed them in 18.0:
+     * Two method names are tried, newest first, because Odoo renamed them in 18.0:
      * `check_access_rights` and `check_access_rule` were replaced by `has_access`,
      * `check_access` and `_filtered_access`. The old name no longer exists on 19, so calling
      * it returned an error for every model and the verification command reported all 23 as
      * "not reachable" — telling the owner their integration user could not read, when in
      * fact reads worked and nothing had been verified at all.
      *
-     * `has_access` returns a boolean. `check_access` returns nothing and raises instead, so
-     * a call that comes back without an exception means "allowed".
+     * `check_access` is NOT one of the two. On 18 and 19 it is `@api.private`, so a remote
+     * call to it is refused whatever the access rights are, and the refusal arrives as the
+     * same OdooPermissionException as a real "no". That rung therefore answered `false` for
+     * write, create and unlink on every model that reached it — which
+     * `OdooVerifyReadonly` prints as the verdict "read-only" and counts towards PASSED. A
+     * false reassurance about the one thing the command exists to check.
+     *
+     * So: `null` where the question could not be put — a missing method, a private-method
+     * refusal, a refusal about companies rather than about the model, a transport failure —
+     * and a boolean only where Odoo actually answered. The command already prints `null` as
+     * "unknown" and keeps it out of its PASSED count.
      */
     public function checkAccessRights(string $model, string $operation): ?bool
     {
@@ -249,24 +262,14 @@ final class Json2OdooProvider implements OdooProvider
             if (is_bool($result)) {
                 return $result;
             }
-        } catch (OdooPermissionException) {
-            // The server answered, and the answer was no.
-            return false;
+        } catch (OdooPermissionException $e) {
+            if (! self::couldNotBeAsked($e)) {
+                // The server answered, and the answer was no.
+                return false;
+            }
         } catch (OdooException) {
             // Either the method does not exist on this version, or the server could not
-            // answer. Fall through and try the other names before giving up.
-        }
-
-        try {
-            // Returns null on success and raises AccessError otherwise, so reaching the
-            // next line at all is the affirmative answer.
-            $this->client->call($model, 'check_access', ['operation' => $operation]);
-
-            return true;
-        } catch (OdooPermissionException) {
-            return false;
-        } catch (OdooException) {
-            // Not on this version either: try the pre-18 name.
+            // answer. Fall through and try the pre-18 name before giving up.
         }
 
         try {
@@ -274,14 +277,39 @@ final class Json2OdooProvider implements OdooProvider
                 'operation' => $operation,
                 'raise_exception' => false,
             ]);
-        } catch (OdooPermissionException) {
-            return false;
+        } catch (OdooPermissionException $e) {
+            return self::couldNotBeAsked($e) ? null : false;
         } catch (OdooException) {
             // Odoo could not answer — report "unknown" rather than a reassuring false.
             return null;
         }
 
         return is_bool($result) ? $result : null;
+    }
+
+    /**
+     * Whether this refusal is Odoo declining to answer the QUESTION rather than answering it.
+     *
+     * A missing method, a private-method refusal and a refusal about which companies the user
+     * may see are all 403s and 404s that say nothing about the access rights asked for. Reading
+     * any of them as "not allowed" turns "we could not check" into "checked, and it is fine",
+     * on the one check whose whole purpose is reassurance.
+     */
+    private static function couldNotBeAsked(OdooPermissionException $e): bool
+    {
+        $category = $e->context['category'] ?? null;
+
+        if ($category === 'not_found' || $category === 'endpoint_missing' || $category === 'company_scope') {
+            return true;
+        }
+
+        if ((int) ($e->context['http_status'] ?? 0) === 404) {
+            return true;
+        }
+
+        $message = (string) ($e->context['odoo_message'] ?? $e->getMessage());
+
+        return preg_match('/private method|cannot be called remotely|is not a valid|no attribute/i', $message) === 1;
     }
 
     /**
@@ -405,8 +433,18 @@ final class Json2OdooProvider implements OdooProvider
 
         if (! empty($options['company_ids'])) {
             $ids = array_values(array_map('intval', $options['company_ids']));
+            // `allowed_company_ids[0]` is what drives a company-dependent field on Odoo 17-19:
+            // `Environment.company` returns the FIRST of allowed_company_ids, and that is the
+            // company `standard_price` and the account configuration resolve in. The comment
+            // here used to name `company_id` as the mechanism, which is why
+            // `SyncRunner::companyOdooIds()` orders the list and reads the dependent fields one
+            // company at a time; both are saying the same thing, and this was the one saying it
+            // wrong. Acting on it — sending `company_id` alone for a single-company read —
+            // would resolve every company-dependent value in the integration user's own default
+            // company with nothing to say so.
             $context['allowed_company_ids'] = $ids;
-            // company_id drives which company a company-dependent field resolves in.
+            // Sent as well, because Odoo reads it for record defaults and for view resolution,
+            // and some addons still consult it. It does not decide the context company.
             $context['company_id'] = $ids[0];
         }
 

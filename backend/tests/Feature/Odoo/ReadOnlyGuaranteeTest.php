@@ -26,9 +26,20 @@ use Tests\TestCase;
  *
  * This is the promise the owner was given, and it is the one failure that could not be undone
  * from inside this platform: a wrongly posted journal entry or a cancelled order in live
- * accounting data is somebody's afternoon at best. So it is guarded in four independent places,
- * and each is tested separately here — the point of four layers is that no single mistake can
- * reach Odoo, which only holds if each layer works on its own.
+ * accounting data is somebody's afternoon at best.
+ *
+ * It is guarded by THREE enforced layers, and each is tested separately here — the point of
+ * independent layers is that no single mistake can reach Odoo, which only holds if each works
+ * on its own. The layers are the method allowlist, the model registry and the request-body
+ * scan. All three live in this application.
+ *
+ * There is a fourth check, and it is an OPERATOR VERIFICATION rather than a layer: asking Odoo
+ * whether the integration user may write. Nothing in the request path calls it —
+ * `premier:odoo-verify-readonly` does, and nobody is obliged to run it — so it cannot stop a
+ * write; it can only confirm that the server agrees with the three above. This docblock used to
+ * say four layers each tested here, which told a reader that Odoo itself would refuse a write
+ * from this platform. It would not; the three layers mean nothing ever asks it to. A
+ * write-capable API key would be caught by that command and by nothing else.
  */
 final class ReadOnlyGuaranteeTest extends TestCase
 {
@@ -100,9 +111,15 @@ final class ReadOnlyGuaranteeTest extends TestCase
         self::assertSame([
             'search', 'search_read', 'search_count', 'read', 'read_group', 'fields_get',
             'name_search', 'web_search_read', 'web_read_group', 'search_fetch',
-            // Odoo renamed the access-check methods in 18.0. All three names are listed so
-            // one codebase answers on 17, 18 and 19; none of them writes.
-            'has_access', 'check_access', 'check_access_rights',
+            // Odoo renamed the access-check methods in 18.0. Two names are listed so one
+            // codebase answers on 17, 18 and 19; neither of them writes.
+            //
+            // `check_access` was a third, and it is gone. This assertion is stricter for it:
+            // the method is `@api.private` on 18 and 19, so a remote call could never succeed,
+            // and its refusal was indistinguishable from a real "no" — which made the
+            // read-only verification report "read-only" for an API key it had never managed to
+            // ask about. Removing it from the allowlist is what stops that rung existing.
+            'has_access', 'check_access_rights',
             'get_views', 'has_group',
         ], MethodAllowlist::READ_ONLY);
 

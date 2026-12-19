@@ -142,6 +142,17 @@ Schedule::command('premier:prune-notifications')
     ->onOneServer()
     ->description('Delete delivered notifications past their retention window');
 
+/*
+ * Horizon's Metrics page is built from snapshots, and nothing was taking them: the queue-throughput
+ * and job-runtime graphs an operator reads during an incident were empty for ever. `horizon:status`
+ * and queue depth do not need snapshots, which is why no runbook step noticed.
+ */
+Schedule::command('horizon:snapshot')
+    ->everyFiveMinutes()
+    ->name('horizon-snapshot')
+    ->onOneServer()
+    ->description('Record queue throughput and runtime for Horizon\'s Metrics page');
+
 Schedule::command('auth:clear-resets')->daily()->onOneServer();
 Schedule::command('sanctum:prune-expired --hours=24')->daily()->onOneServer();
 Schedule::command('queue:prune-failed --hours=336')->daily()->onOneServer();

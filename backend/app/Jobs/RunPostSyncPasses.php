@@ -42,6 +42,20 @@ class RunPostSyncPasses implements ShouldBeUnique, ShouldQueue
         return "post-sync:{$this->connectionId}".($this->syncRunId !== null ? ":run-{$this->syncRunId}" : '');
     }
 
+    /**
+     * Hold the lock no longer than the job may run, so a crashed worker cannot block forever.
+     *
+     * Without this, `Illuminate\Bus\UniqueLock::acquire()` resolves the duration to 0 and
+     * `RedisLock::acquire()` takes its `setnx` branch, which writes the key with NO EXPIRY. A
+     * worker killed without running `failed()` — OOM, container eviction, `kill -9` during a
+     * deploy — then leaves that connection's lock in Redis for good, and every later run of
+     * this job for that account is silently dropped until somebody flushes the key by hand.
+     */
+    public function uniqueFor(): int
+    {
+        return 900;
+    }
+
     public function handle(): void
     {
         $connection = OdooConnection::find($this->connectionId);
@@ -65,8 +79,21 @@ class RunPostSyncPasses implements ShouldBeUnique, ShouldQueue
         if ($run !== null) {
             $run->refresh();
             $run->forceFill([
+                // The status is read from `steps_done` as well as `steps_failed`, because a
+                // step that never ran increments NEITHER counter.
+                //
+                // `SyncOdooStep` returns early, without touching either, when the account has
+                // no free concurrency slot and when the connection has been deactivated
+                // mid-flight. A cycle in which every step took one of those paths therefore
+                // arrived here with steps_failed = 0 and steps_done = 0 and was reported
+                // `succeeded` — a green cycle in which not one record was read, above figures
+                // the Integration Center then presents as freshly confirmed.
+                //
+                // Nothing ran is a failure. Some of it ran is partial. Only a cycle whose every
+                // step ran and none of them failed is a success.
                 'status' => match (true) {
-                    $run->steps_failed === 0 => 'succeeded',
+                    $run->steps_total > 0 && $run->steps_done === 0 => 'failed',
+                    $run->steps_failed === 0 && $run->steps_done >= $run->steps_total => 'succeeded',
                     $run->steps_failed >= $run->steps_total => 'failed',
                     default => 'partial',
                 },

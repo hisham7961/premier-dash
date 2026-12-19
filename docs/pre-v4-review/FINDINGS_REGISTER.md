@@ -56,15 +56,15 @@ again.
 
 ## Remediation status
 
-**12 of 257 actionable findings corrected.**
+**33 of 257 actionable findings corrected.**
 
 | Severity | Actionable | Corrected | Partly | Open | Blocked | Out of scope |
 |---|---:|---:|---:|---:|---:|---:|
-| P0 | 11 | 3 | 0 | 8 | 0 | 0 |
-| P1 | 52 | 6 | 0 | 46 | 0 | 0 |
-| P2 | 94 | 2 | 1 | 91 | 0 | 0 |
-| P3 | 100 | 0 | 0 | 100 | 0 | 0 |
-| **Total** | **257** | **11** | **1** | **245** | **0** | **0** |
+| P0 | 11 | 5 | 0 | 6 | 0 | 0 |
+| P1 | 52 | 14 | 1 | 37 | 0 | 0 |
+| P2 | 94 | 8 | 1 | 85 | 0 | 0 |
+| P3 | 100 | 3 | 1 | 96 | 0 | 0 |
+| **Total** | **257** | **30** | **3** | **224** | **0** | **0** |
 
 ### P0 — adjudicated actionable (11)
 
@@ -72,12 +72,12 @@ again.
 |---|---|---|---|---|
 | `budget-subject-picker-names-and-stores-another-accounts-categories` | UNDERSTATED | `authz-gates` | corrected | Category dimension joins and keys corrected; `ProductCategory` gains `ConnectionScope`; `CrossConnectionGroupIdentityTest`, `CategoryCatalogueIsolationTest`, `BudgetProgressTest` |
 | `category-dimension-joins-product-categories-on-odoo-id-alone` | CONFIRMED | `ident` | corrected | Category dimension joins and keys corrected; `ProductCategory` gains `ConnectionScope`; `CrossConnectionGroupIdentityTest`, `CategoryCatalogueIsolationTest`, `BudgetProgressTest` |
+| `keyset-resume-cursor-truncated-to-the-second-loses-records-permanently` | CONFIRMED | `sync-runner` | corrected | Sync cluster. See `evidence/reports/sync-done.json` for the per-finding file and test. |
+| `mapper-preloads-key-the-mirror-by-odoo-id-alone-merging-two-installations` | CONFIRMED | `inventory` | corrected | Sync cluster. See `evidence/reports/sync-done.json` for the per-finding file and test. |
 | `money-figures-count-rows-odoo-no-longer-has` | CONFIRMED | `money-agg` | corrected | `MoneyAggregator::sum()` and `sumByKey()` now unwrap with `toBase()`; `RemovedRowsInMoneyFiguresTest`, `EloquentScopeUnwrapTest` |
 | `counterparty-dimension-is-not-an-identity-so-partner-names-leave-unmasked` | CONFIRMED | `ident` | open |  |
 | `counterparty-identity-is-not-namespaced-by-odoo-connection` | CONFIRMED | `ident` | open |  |
 | `cross-connection-partner-identity-collapses-two-customers-into-one` | CONFIRMED | `ident` | open |  |
-| `keyset-resume-cursor-truncated-to-the-second-loses-records-permanently` | CONFIRMED | `sync-runner` | open |  |
-| `mapper-preloads-key-the-mirror-by-odoo-id-alone-merging-two-installations` | CONFIRMED | `inventory` | open |  |
 | `only-the-first-identifying-dimension-is-tokenised` | CONFIRMED | `ai-privacy` | open |  |
 | `sec-bi-dimension-parameter-bypasses-sales-view-customers` | UNDERSTATED | `inventory` | open |  |
 | `specialist-ceiling-lets-a-confidential-attachment-reach-an-internal-only-provider` | CONFIRMED | `ai-privacy` | open |  |
@@ -86,19 +86,25 @@ again.
 
 | Finding | Verdict | Batch | State | Where it was corrected |
 |---|---|---|---|---|
+| `INV-per-company-cost-priced-in-the-products-currency` | CONFIRMED | `money-rates` | partly corrected | Sync half done: `writeCompanyCosts()` writes the cost currency and the upsert backfills it. Reader half at `InventoryMetrics.php:134` outstanding — a NULL-currency row must read as uncosted, not be converted. |
 | `INV-quantity-on-hand-adds-kilograms-to-bottles` | CONFIRMED | `inventory` | corrected | `quantityOnHand()` routed through `UnitBasis`, so the tile and the BI engine decide the unit once; `StockOnHandDefinitionTest` gains three cases |
+| `a-cycle-in-which-no-step-ran-reports-succeeded` | CONFIRMED | `sync-runner` | corrected | Sync cluster. See `evidence/reports/sync-done.json` for the per-finding file and test. |
+| `any-404-is-reported-as-model-not-installed-and-the-cycle-still-succeeds` | CONFIRMED | `subscriptions` | corrected | Sync cluster. See `evidence/reports/sync-done.json` for the per-finding file and test. |
 | `cash-position-converts-a-balance-movement-by-movement` | CONFIRMED | `money-rates` | corrected | `cashPosition()` converts once at the as-of rate and the KPI dictionary now matches the specification; `BalanceTranslationBasisTest` |
+| `dashboard-freshness-always-reports-never-synced-because-the-container-injects-an-unsaved-connection` | CONFIRMED | `odoo-contract` | corrected | Chair applied the sync cluster handoff: `KpiService` now receives the ambient connection by contextual binding, so freshness no longer filters on a null connection id; `DashboardFreshnessTest` |
 | `gross-margin-reads-positive-on-a-loss-making-period` | UNDERSTATED | `money-agg` | corrected | Negative money denominators withheld in `FinanceMetrics::grossMarginPercent()` and `QueryEngine::ratio()`; `FinancialAccuracyTest`, `NegativeRatioDenominatorTest` |
+| `ledger-move-state-keeps-a-cancelled-invoice-in-receivables` | CONFIRMED | `accounting` | corrected | Sync cluster. See `evidence/reports/sync-done.json` for the per-finding file and test. |
 | `negative-projection-becomes-a-negative-demand-rate` | CONFIRMED | `money-rates` | corrected | Projections for a quantity floored at nought and the crossing bucket reported; `isQuiet()` now means a measured nought and a negative rate is refused by name; `ReorderCalculatorTest` |
+| `per-record-mapper-failure-is-never-written-to-sync-errors` | CONFIRMED | `sync-runner` | corrected | Sync cluster. See `evidence/reports/sync-done.json` for the per-finding file and test. |
 | `product-category-budget-measures-nothing-because-the-key-is-the-local-id` | CONFIRMED | `ident` | corrected | Category dimension joins and keys corrected; `ProductCategory` gains `ConnectionScope`; `CrossConnectionGroupIdentityTest`, `CategoryCatalogueIsolationTest`, `BudgetProgressTest` |
+| `production-horizon-reverts-the-per-account-sync-lanes-and-its-guard-test-reads-the-wrong-key` | CONFIRMED | `sync-runner` | corrected | Sync cluster. See `evidence/reports/sync-done.json` for the per-finding file and test. |
+| `queue-retry-after-is-shorter-than-every-job-timeout` | CONFIRMED | `sync-runner` | corrected | Sync cluster. See `evidence/reports/sync-done.json` for the per-finding file and test. |
+| `queued-report-exports-are-dispatched-to-a-queue-no-worker-reads` | CONFIRMED | `authz-scope` | corrected | Sync cluster. See `evidence/reports/sync-done.json` for the per-finding file and test. |
 | `seasonal-offsets-read-within-cycle-trend-as-season` | CONFIRMED | `sync-runner` | corrected | Seasonal offsets measured against a centred moving average rather than the raw mean; `ForecastEngineTest` gains a no-season and a real-season case |
 | `INV-expiring-lot-quantity-doubled-by-another-companys-rule` | CONFIRMED | `inventory` | open |  |
-| `INV-per-company-cost-priced-in-the-products-currency` | CONFIRMED | `money-rates` | open |  |
 | `INV-reorder-position-mixes-the-products-own-unit-with-the-category-reference` | OVERSTATED | `inventory` | open |  |
 | `QA-ad-hoc-exports-are-refused-to-the-reader-who-made-them` | CONFIRMED | `inventory` | open |  |
-| `a-cycle-in-which-no-step-ran-reports-succeeded` | CONFIRMED | `sync-runner` | open |  |
 | `a-subscription-removed-from-odoo-never-leaves-the-observed-book` | CONFIRMED | `subscriptions` | open |  |
-| `any-404-is-reported-as-model-not-installed-and-the-cycle-still-succeeds` | CONFIRMED | `subscriptions` | open |  |
 | `benchmark-budget-never-accrues-unreported-cost` | CONFIRMED | `ai-architecture` | open |  |
 | `benchmark-publishes-cost-known-as-nought-for-a-paid-run` | CONFIRMED | `authz-gates` | open |  |
 | `bridge-converts-a-contract-at-another-odoo-accounts-exchange-rate` | CONFIRMED | `money-rates` | open |  |
@@ -107,22 +113,16 @@ again.
 | `cohort-retention-can-exceed-one-hundred-percent` | CONFIRMED | `subscriptions` | open |  |
 | `collections-counts-loan-drawdowns-and-capital-injections` | CONFIRMED | `accounting` | open |  |
 | `customer-churn-counts-a-customer-who-is-still-paying` | CONFIRMED | `money-agg` | open |  |
-| `dashboard-freshness-always-reports-never-synced-because-the-container-injects-an-unsaved-connection` | CONFIRMED | `odoo-contract` | open |  |
 | `export-and-scheduled-delivery-drop-every-run-option` | CONFIRMED | `tax-reports` | open |  |
 | `flt-001-non-json-payload-escapes-the-api-layer-and-strands-the-app-on-the-splash-screen` | OVERSTATED | `mobile` | open |  |
 | `flt-004-one-apply-tap-asks-twenty-four-questions-three-quarters-of-them-unchosen` | CONFIRMED | `mobile` | open |  |
 | `growth-chart-drops-every-month-that-was-observed-and-did-not-change` | CONFIRMED | `subscriptions` | open |  |
 | `lar-dashboard-company-eager-load-names-a-missing-column` | CONFIRMED | `engineering` | open |  |
 | `lar-shared-dashboard-record-routes-name-another-odoo-account` | CONFIRMED | `engineering` | open |  |
-| `ledger-move-state-keeps-a-cancelled-invoice-in-receivables` | CONFIRMED | `accounting` | open |  |
 | `missing-rate-check-is-blind-to-the-reporting-currency-leg` | CONFIRMED | `money-rates` | open |  |
 | `notification-detectors-combine-companies-without-the-permission` | CONFIRMED | `authz-scope` | open |  |
 | `paid-turns-discarded-when-a-later-turn-fails` | CONFIRMED | `ai-architecture` | open |  |
-| `per-record-mapper-failure-is-never-written-to-sync-errors` | CONFIRMED | `sync-runner` | open |  |
-| `production-horizon-reverts-the-per-account-sync-lanes-and-its-guard-test-reads-the-wrong-key` | CONFIRMED | `sync-runner` | open |  |
 | `purchase-cost-claims-the-tax-switch-and-silently-stays-net` | CONFIRMED | `tax-reports` | open |  |
-| `queue-retry-after-is-shorter-than-every-job-timeout` | CONFIRMED | `sync-runner` | open |  |
-| `queued-report-exports-are-dispatched-to-a-queue-no-worker-reads` | CONFIRMED | `authz-scope` | open |  |
 | `renewal-into-a-successor-is-reported-as-total-churn` | OVERSTATED | `money-agg` | open |  |
 | `report-artefact-dropped-when-a-second-tool-is-called` | CONFIRMED | `ai-architecture` | open |  |
 | `report-export-repeats-or-drops-rows-when-a-sync-writes` | CONFIRMED | `odoo-contract` | open |  |
@@ -143,13 +143,18 @@ again.
 
 | Finding | Verdict | Batch | State | Where it was corrected |
 |---|---|---|---|---|
+| `QA-odoo-circuit-breaker-behaviour-is-unheld-recovery-included` | CONFIRMED | `odoo-contract` | corrected | Sync cluster. See `evidence/reports/sync-done.json` for the per-finding file and test. |
 | `cfo-receivables-payables-ageing-formulas-describe-the-rejected-implementation` | CONFIRMED | `accounting` | corrected | The three working-capital `formula` strings now name the residual in both languages; `KpiDefinitionTest` gains a wording test and a dictionary-against-specification drift guard |
+| `check-access-fallback-rung-cannot-answer-on-odoo-18-or-19-and-returns-a-definitive-no` | CONFIRMED | `odoo-contract` | corrected | Sync cluster. See `evidence/reports/sync-done.json` for the per-finding file and test. |
+| `company-scope-403-is-reported-as-a-model-permission-problem` | CONFIRMED | `odoo-contract` | corrected | Sync cluster. See `evidence/reports/sync-done.json` for the per-finding file and test. |
+| `fourth-read-only-layer-is-a-diagnostic-not-an-enforcement-layer-and-is-untested` | CONFIRMED | `engineering` | corrected | Sync cluster. See `evidence/reports/sync-done.json` for the per-finding file and test. |
+| `lar-sync-chain-truncates-silently-when-a-step-lock-is-held` | CONFIRMED | `sync-runner` | corrected | Sync cluster. See `evidence/reports/sync-done.json` for the per-finding file and test. |
+| `lar-unique-sync-jobs-hold-a-redis-lock-with-no-expiry` | CONFIRMED | `odoo-contract` | corrected | Sync cluster. See `evidence/reports/sync-done.json` for the per-finding file and test. |
 | `mape-near-zero-floor-collapses-when-the-median-actual-is-zero` | CONFIRMED | `ident` | corrected | The MAPE floor is a share of the median of the NON-ZERO actuals, so a quiet series cannot disarm it; `ForecastIntervalTest` |
 | `monetary-balances-translated-at-each-entrys-own-rate-not-the-as-of-rate` | OVERSTATED | `money-rates` | partly corrected | Cash position corrected under its sibling. Receivables, payables and ageing deliberately left on the per-entry rate: that is the basis their own published formula states, and changing it is the owner s decision, not a defect fix. `BalanceTranslationBasisTest` pins the flow figures as unchanged. |
 | `INV-abc-class-subtotal-reads-clean-over-estimated-rows` | UNDERSTATED | `inventory` | open |  |
 | `INV-partial-receipt-read-as-a-finished-wait` | OVERSTATED | `inventory` | open |  |
 | `INV-position-folds-incompatible-units-inside-one-term` | OVERSTATED | `inventory` | open |  |
-| `QA-odoo-circuit-breaker-behaviour-is-unheld-recovery-included` | CONFIRMED | `odoo-contract` | open |  |
 | `QA-quiet-hours-tested-only-in-the-middle-of-the-window` | CONFIRMED | `tests-vacuity` | open |  |
 | `QA-scheduled-report-company-scope-is-enforced-but-untested` | CONFIRMED | `authz-gates` | open |  |
 | `QA-ten-of-the-twenty-four-data-quality-conditions-are-never-run` | UNDERSTATED | `docs-accuracy` | open |  |
@@ -167,8 +172,6 @@ again.
 | `cfo-intercompany-transfer-counted-as-a-collection-and-grossed-up-in-working-capital` | OVERSTATED | `money-agg` | open |  |
 | `cfo-net-invoiced-sales-turns-tax-inclusive-under-a-formula-that-says-excluding-tax` | CONFIRMED | `tax-reports` | open |  |
 | `cfo-no-test-binds-a-card-to-its-method-sentence` | CONFIRMED | `web` | open |  |
-| `check-access-fallback-rung-cannot-answer-on-odoo-18-or-19-and-returns-a-definitive-no` | CONFIRMED | `odoo-contract` | open |  |
-| `company-scope-403-is-reported-as-a-model-permission-problem` | CONFIRMED | `odoo-contract` | open |  |
 | `control-centre-cannot-read-or-order-the-fallback-chain` | CONFIRMED | `authz-gates` | open |  |
 | `converter-will-not-price-a-pair-from-the-reciprocal-series` | OVERSTATED | `money-rates` | open |  |
 | `credit-notes-ignore-the-tax-basis-the-figure-beside-them-obeys` | CONFIRMED | `accounting` | open |  |
@@ -188,16 +191,13 @@ again.
 | `flt-008-the-company-scope-outlives-a-sign-out` | CONFIRMED | `authz-gates` | open |  |
 | `flt-012-notification-rows-are-not-tappable-and-only-page-one-is-fetched` | UNDERSTATED | `web` | open |  |
 | `form-control-boundaries-below-3-to-1` | CONFIRMED | `authz-gates` | open |  |
-| `fourth-read-only-layer-is-a-diagnostic-not-an-enforcement-layer-and-is-untested` | CONFIRMED | `engineering` | open |  |
 | `frontend-ci-job-is-named-for-the-dashboard-and-renders-no-component` | CONFIRMED | `authz-gates` | open |  |
 | `host-install-procedure-produces-a-production-install-with-debug-on` | OVERSTATED | `docs-accuracy` | open |  |
 | `integration-doc-still-describes-offset-paging-after-keyset-landed` | CONFIRMED | `sync-runner` | open |  |
 | `intermittent-accuracy-and-band-measure-different-quantities` | CONFIRMED | `forecasting` | open |  |
 | `lar-list-search-columns-without-trigram-indexes` | CONFIRMED | `accounting` | open |  |
 | `lar-saved-analysis-routes-do-not-check-the-row-kind` | UNDERSTATED | `engineering` | open |  |
-| `lar-sync-chain-truncates-silently-when-a-step-lock-is-held` | CONFIRMED | `sync-runner` | open |  |
 | `lar-sync-trigger-reports-queued-while-the-dispatch-is-dropped` | CONFIRMED | `sync-runner` | open |  |
-| `lar-unique-sync-jobs-hold-a-redis-lock-with-no-expiry` | CONFIRMED | `odoo-contract` | open |  |
 | `maintenance-mode-command-in-the-update-procedure-cannot-work` | CONFIRMED | `docs-accuracy` | open |  |
 | `metric-dictionary-cache-outlives-reader-and-company-scope` | OVERSTATED | `authz-scope` | open |  |
 | `metric-tile-icons-render-empty-svg` | CONFIRMED | `web` | open |  |
@@ -242,6 +242,10 @@ again.
 
 | Finding | Verdict | Batch | State | Where it was corrected |
 |---|---|---|---|---|
+| `an-unreadable-settlement-date-is-silently-dated-today` | CONFIRMED | `accounting` | corrected | Sync cluster. See `evidence/reports/sync-done.json` for the per-finding file and test. |
+| `context-company-id-comment-is-wrong-for-odoo-19` | CONFIRMED | `docs-accuracy` | corrected | Sync cluster. See `evidence/reports/sync-done.json` for the per-finding file and test. |
+| `horizon-snapshot-unscheduled-and-failed-jobs-read-by-nobody` | OVERSTATED | `tax-reports` | corrected | Chair applied the sync cluster handoff: `horizon:snapshot` scheduled every five minutes; `QueueNameTest::the_horizon_snapshot_is_scheduled` |
+| `records-skipped-conflates-a-deliberate-filter-with-a-mapping-failure` | OVERSTATED | `money-rates` | partly corrected | The lost signal is restored: a mapper failure reaches `sync_errors`, makes the step partial and holds the checkpoint. Splitting the two public counters needs a migration and is outstanding. |
 | `INV-delivery-list-filters-on-utc-days` | CONFIRMED | `inventory` | open |  |
 | `INV-expired-lot-reads-zero-days-remaining` | CONFIRMED | `inventory` | open |  |
 | `INV-purchase-order-line-shows-three-quantities-with-no-unit` | CONFIRMED | `inventory` | open |  |
@@ -256,7 +260,6 @@ again.
 | `admin-ai-page-scrolls-sideways-at-phone-width` | OVERSTATED | `authz-gates` | open |  |
 | `ageing-export-sorts-on-a-different-date-from-the-one-it-displays` | CONFIRMED | `accounting` | open |  |
 | `agent-budget-kind-is-declared-and-never-read` | CONFIRMED | `ai-architecture` | open |  |
-| `an-unreadable-settlement-date-is-silently-dated-today` | CONFIRMED | `accounting` | open |  |
 | `analytics-metrics-fetched-twice-per-page-load` | CONFIRMED | `engineering` | open |  |
 | `api-error-shape-is-not-single` | CONFIRMED | `ai-architecture` | open |  |
 | `arpa-numerator-and-denominator-span-different-populations` | OVERSTATED | `subscriptions` | open |  |
@@ -273,7 +276,6 @@ again.
 | `churn-card-renders-percentage-points-with-a-percent-sign` | CONFIRMED | `subscriptions` | open |  |
 | `ci-credential-check-iterates-a-hardcoded-list-of-six-services` | CONFIRMED | `money-rates` | open |  |
 | `ci-never-validates-the-nginx-configuration-or-the-backup-scripts` | CONFIRMED | `docs-accuracy` | open |  |
-| `context-company-id-comment-is-wrong-for-odoo-19` | CONFIRMED | `docs-accuracy` | open |  |
 | `danger-button-label-3-76-to-1` | CONFIRMED | `authz-gates` | open |  |
 | `dark-theme-links-below-4-5-to-1` | CONFIRMED | `subscriptions` | open |  |
 | `dashboards-page-overflows-from-the-estimate-badge` | CONFIRMED | `web` | open |  |
@@ -293,7 +295,6 @@ again.
 | `flt-018-a-ranking-panels-view-preference-persists-across-a-sign-out` | CONFIRMED | `authz-gates` | open |  |
 | `forecast-tool-tells-the-model-five-methods-when-there-are-eight` | CONFIRMED | `ai-architecture` | open |  |
 | `four-image-columns-added-in-the-first-batch-and-never-written` | CONFIRMED | `ident` | open |  |
-| `horizon-snapshot-unscheduled-and-failed-jobs-read-by-nobody` | OVERSTATED | `tax-reports` | open |  |
 | `invented-reference-note-says-it-was-dropped-when-it-was-not` | CONFIRMED | `ai-privacy` | open |  |
 | `isolation-gate-cache-key-tests-exercise-a-method-with-no-caller` | OVERSTATED | `tests-vacuity` | open |  |
 | `language-switch-does-not-persist` | CONFIRMED | `engineering` | open |  |
@@ -314,7 +315,6 @@ again.
 | `profit-basis-test-claims-a-self-extending-loop-that-silently-skips` | CONFIRMED | `tests-vacuity` | open |  |
 | `ranking-bars-mirror-while-progress-bars-do-not` | CONFIRMED | `web` | open |  |
 | `record-rows-carry-no-currency-precision-so-both-clients-hard-code-three-decimals` | OVERSTATED | `money-rates` | open |  |
-| `records-skipped-conflates-a-deliberate-filter-with-a-mapping-failure` | OVERSTATED | `money-rates` | open |  |
 | `registered-until-is-collected-and-never-checked` | CONFIRMED | `authz-scope` | open |  |
 | `registration-date-finding-ignores-the-selected-period` | CONFIRMED | `docs-accuracy` | open |  |
 | `removed-at-indexes-are-full-btrees-over-an-all-null-column` | CONFIRMED | `authz-scope` | open |  |

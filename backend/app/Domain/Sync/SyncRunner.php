@@ -32,11 +32,16 @@ use Illuminate\Support\Str;
  *
  * Three things together make this safe to re-run and hard to lose a record to:
  *
- * 1. **A composite sort — (write_date, odoo_id).** Odoo write_dates collide to the second
- *    constantly; a batch import writes a hundred records in the same second. Paging by
- *    offset over a sort on write_date alone has no defined order within a second, so a page
- *    boundary that lands inside one skips and repeats records at the whim of the database.
- *    Sorting on both gives a stable total order for the offsets to walk.
+ * 1. **A composite sort — (write_date, odoo_id) — resumed by exclusion, not by comparison.**
+ *    Odoo write_dates collide to the second constantly; a batch import writes a hundred
+ *    records in the same second. Paging by offset over a sort on write_date alone has no
+ *    defined order within a second, so a page boundary that lands inside one skips and
+ *    repeats records at the whim of the database. Sorting on both gives a stable total order.
+ *
+ *    But the cursor cannot be read off that pair, because the write_date on the wire is
+ *    truncated to the second while Odoo sorts on the microsecond behind it, and the ids inside
+ *    one second are in no order relative to those microseconds. So the resume names the
+ *    boundary second and the records of it already read, and asks for the rest — see after().
  *
  * 2. **An overlapping window.** An incremental run starts a margin before the last
  *    checkpoint, and the checkpoint is the time the previous run *started*. Together those
@@ -69,6 +74,23 @@ final class SyncRunner
     /** A page limit stopped the read while Odoo still had records to give. */
     private bool $truncated = false;
 
+    /**
+     * Records the mapper THREW on, as against records it declined.
+     *
+     * Two very different conditions used to share `recordsSkipped` alone: a line with no
+     * product on a step that stores product lines is a deliberate decline, while a currency
+     * Odoo served as `false` is a record the mapper tried to write and could not. The second
+     * has to reach `sync_errors`, hold the checkpoint and stop the step reporting success; the
+     * first must do none of those.
+     */
+    private int $recordsFailed = 0;
+
+    /**
+     * The earliest `write_date` among the records the mapper threw on, so the checkpoint can
+     * be held at the last successfully written key rather than advanced past the failure.
+     */
+    private ?string $failedFrom = null;
+
     /** @var list<int> a bounded sample of Odoo ids the mapper could not place */
     private array $skippedSample = [];
 
@@ -76,6 +98,12 @@ final class SyncRunner
 
     /** Above this many skipped ids only the count grows; the sample is for investigation. */
     private const SKIPPED_SAMPLE = 25;
+
+    /**
+     * How many ids of one Odoo second a resume domain will carry before it gives up and falls
+     * back to the positional form. See after(). Overridable as `odoo.resume_id_limit`.
+     */
+    private const RESUME_ID_LIMIT = 5000;
 
     /**
      * Where in the step the run is, so a failure names it: `discovery` (asking Odoo for the
@@ -128,6 +156,8 @@ final class SyncRunner
         $this->skippedSample = [];
         $this->recordsRead = $this->recordsWritten = $this->recordsSkipped = $this->apiCalls = 0;
         $this->recordsRemoved = $this->recordsRestored = 0;
+        $this->recordsFailed = 0;
+        $this->failedFrom = null;
         $this->stage = 'start';
         $startedAt = microtime(true);
 
@@ -162,6 +192,17 @@ final class SyncRunner
                 // A page limit is a smoke test, never an import. The job says so, and the
                 // checkpoint above neither moved its cursor nor claimed completeness.
                 $this->finish($job, 'partial', $startedAt, "Stopped after {$pageLimit} page(s) by the page limit; Odoo had more records. This read is NOT complete.", $window);
+            } elseif ($this->recordsFailed > 0) {
+                // Records Odoo gave us and the mapper could not write. Each one is a row in
+                // `sync_errors`; the step is NOT a success, and advanceCheckpoint() above held
+                // the cursor at the earliest of them so the next window reaches back over it.
+                $this->finish(
+                    $job,
+                    'partial',
+                    $startedAt,
+                    "{$this->recordsFailed} record(s) were read and could not be mapped; see the recorded errors for this step. This read is NOT complete.",
+                    $window,
+                );
             } else {
                 $this->finish($job, 'succeeded', $startedAt, null, $window);
             }
@@ -290,6 +331,12 @@ final class SyncRunner
         // and every record behind it slides one place forward, straight past the next
         // offset. Asking instead for "the records after this exact key" cannot slide,
         // whatever anybody else is doing to the data meanwhile.
+        //
+        // What the key cannot be is `(write_date, id)` read off the wire. Odoo serialises
+        // write_date to the second while it sorts on the microsecond behind it, and the ids
+        // inside one second are in no order relative to those microseconds — so no comparison
+        // against the pair can name a position within a second. after() names the second and
+        // the records of it already read instead; cursorOf() builds that.
         $keyset = $order === 'write_date asc, id asc';
         $cursor = null;
         $offset = 0;
@@ -301,7 +348,7 @@ final class SyncRunner
                 $model,
                 $cursor === null ? $domain : array_merge(self::after($cursor), $domain),
                 $fields,
-                $keyset ? 0 : $offset,
+                $keyset ? ($cursor === null ? 0 : self::resumeOffset($cursor)) : $offset,
                 $pageSize,
                 [
                     'company_ids' => $companyIds,
@@ -338,7 +385,7 @@ final class SyncRunner
             $this->reportProgress();
 
             if ($keyset) {
-                $cursor = self::cursorOf($page->records);
+                $cursor = self::cursorOf($page->records, $cursor);
 
                 if ($cursor === null) {
                     // The last record of the page has no key to resume from. Stopping here
@@ -518,6 +565,14 @@ final class SyncRunner
                 continue;
             }
 
+            // The currency the amount about to be read is denominated in. Odoo resolves
+            // `standard_price` in the context company's own currency, so a per-company cost row
+            // is only interpretable beside the currency of the company whose context read it.
+            $companyCurrency = Company::query()
+                ->where('odoo_connection_id', $this->connection->id)
+                ->where('odoo_id', $companyOdooId)
+                ->value('currency_code');
+
             $offset = 0;
 
             while (true) {
@@ -539,7 +594,7 @@ final class SyncRunner
                     break;
                 }
 
-                $this->writeCompanyCosts($page->records, $resolver, $companyId);
+                $this->writeCompanyCosts($page->records, $resolver, $companyId, is_string($companyCurrency) ? $companyCurrency : null);
 
                 $offset = $page->nextOffset();
 
@@ -553,7 +608,7 @@ final class SyncRunner
     /**
      * @param  list<array<string, mixed>>  $records
      */
-    private function writeCompanyCosts(array $records, ReferenceResolver $resolver, int $companyId): void
+    private function writeCompanyCosts(array $records, ReferenceResolver $resolver, int $companyId, ?string $companyCurrency): void
     {
         $resolver->preload('products', array_map(
             static fn (array $record): ?int => isset($record['id']) ? (int) $record['id'] : null,
@@ -577,6 +632,13 @@ final class SyncRunner
                 'product_id' => $productId,
                 'company_id' => $companyId,
                 'standard_price' => OdooValue::nullableDecimal($record['standard_price'] ?? null),
+                // Written, and in the update list below, because a row without it cannot be
+                // valued: `InventoryMetrics` used to read the amount from here and the currency
+                // from `products.currency_code`, which is the SELLING currency of the product
+                // and is set by the first company in the context. On a two-company,
+                // two-currency estate that priced the second company's cost in the first
+                // company's currency and then converted it again.
+                'currency_code' => $companyCurrency,
                 'synced_at' => $now,
                 'created_at' => $now,
                 'updated_at' => $now,
@@ -587,7 +649,7 @@ final class SyncRunner
             DB::table('product_company_costs')->upsert(
                 $chunk,
                 ['product_id', 'company_id'],
-                ['standard_price', 'synced_at', 'updated_at'],
+                ['standard_price', 'currency_code', 'synced_at', 'updated_at'],
             );
         }
 
@@ -607,8 +669,27 @@ final class SyncRunner
             try {
                 $row = $mapper->map($record, $this->connection, $resolver);
             } catch (\Throwable $e) {
+                // A record the mapper THREW on, which is a different fact from one it
+                // declined. It used to be counted as skipped and logged and nothing else: the
+                // only writer of `sync_errors` is recordError(), the catch blocks around the
+                // whole step were the only callers, and so the one data-quality check that
+                // reads that table saw nothing. The run reported `succeeded` with the record
+                // missing from every figure, and the checkpoint moved past it.
                 $this->recordsSkipped++;
+                $this->recordsFailed++;
                 $this->noteSkipped($record);
+                $this->noteFailedFrom($record);
+
+                if ($this->job !== null) {
+                    $this->recordError(
+                        $this->job,
+                        $mapper->model(),
+                        'mapping',
+                        $e,
+                        is_int($record['id'] ?? null) ? $record['id'] : null,
+                    );
+                }
+
                 Log::channel(config('odoo.log_channel', 'stack'))->warning('sync.map_failed', [
                     'model' => $mapper->model(),
                     'odoo_id' => $record['id'] ?? null,
@@ -666,6 +747,30 @@ final class SyncRunner
     }
 
     /**
+     * Remember the earliest point the checkpoint may advance to.
+     *
+     * The walk is in `write_date` order, so the first record the mapper throws on is the
+     * earliest; a later page cannot lower it. A record with no usable write_date pins the
+     * cursor where it already was, which is the safe reading of "we do not know".
+     *
+     * @param  array<string, mixed>  $record
+     */
+    private function noteFailedFrom(array $record): void
+    {
+        $writeDate = $record['write_date'] ?? null;
+
+        if (! is_string($writeDate) || $writeDate === '') {
+            $this->failedFrom ??= '';
+
+            return;
+        }
+
+        if ($this->failedFrom === null || ($this->failedFrom !== '' && $writeDate < $this->failedFrom)) {
+            $this->failedFrom = $writeDate;
+        }
+    }
+
+    /**
      * Publish the running counters on the job row, once per page, so the control centre can
      * show which model is being read and how far it has got while it is still running.
      */
@@ -710,32 +815,69 @@ final class SyncRunner
     }
 
     /**
-     * The domain for "everything after this record", in Odoo's prefix notation.
+     * The domain for "everything this walk has not read yet", in Odoo's prefix notation.
      *
-     * `write_date > W OR (write_date = W AND id > I)`, which is the pair the sort orders by.
-     * Odoo writes that as `|`, then the first branch, then `&` and the second.
+     * The cursor cannot name a position *inside* a second, so it names the second and the
+     * records of it already consumed:
      *
-     * @param  array{write_date:string, id:int}  $cursor
+     *   `write_date > S OR (write_date >= S AND id NOT IN consumed)`
+     *
+     * Odoo rewrites `> S` to `>= S + 1s` with the microseconds zeroed, so the first branch is
+     * "every later second" and the second branch is "the whole of S, minus what we have". The
+     * union is exactly the unread remainder, and it cannot slide under a concurrent write the
+     * way an offset can.
+     *
+     * Past `resume_id_limit` ids in one second the list is no longer carried and the resume
+     * degrades to `write_date >= S` with resumeOffset() skipping that second's consumed
+     * prefix. That form is positional, so a record of S edited mid-walk can shift it; the
+     * trade is deliberate, because a domain carrying tens of thousands of ids is its own
+     * failure. Only a bulk write of more than `resume_id_limit` records inside one second
+     * reaches it.
+     *
+     * @param  array{second:string, consumed:int, ids:list<int>}  $cursor
      * @return list<mixed>
      */
     private static function after(array $cursor): array
     {
+        if (self::resumeOffset($cursor) > 0) {
+            return [['write_date', '>=', $cursor['second']]];
+        }
+
         return [
             '|',
-            ['write_date', '>', $cursor['write_date']],
+            ['write_date', '>', $cursor['second']],
             '&',
-            ['write_date', '=', $cursor['write_date']],
-            ['id', '>', $cursor['id']],
+            ['write_date', '>=', $cursor['second']],
+            ['id', 'not in', $cursor['ids']],
         ];
     }
 
     /**
-     * The key of the last record on a page, or null if it has not got one.
+     * How many records of the boundary second the re-read has to skip, which is none unless
+     * the cursor had to give up carrying that second's ids.
+     *
+     * @param  array{second:string, consumed:int, ids:list<int>}  $cursor
+     */
+    private static function resumeOffset(array $cursor): int
+    {
+        return $cursor['ids'] === [] ? $cursor['consumed'] : 0;
+    }
+
+    /**
+     * Where to resume after this page: the second the page ended in, and the records of that
+     * second this walk has now consumed.
+     *
+     * Odoo serialises `write_date` through DEFAULT_SERVER_DATETIME_FORMAT, so the value on the
+     * wire is already truncated to the second; it never identifies a record within one. The
+     * ids do, and they carry over from the previous cursor while the boundary second is the
+     * same one — so a second spanning many pages accumulates, and a second that is left behind
+     * is forgotten.
      *
      * @param  list<array<string, mixed>>  $records
-     * @return array{write_date:string, id:int}|null
+     * @param  array{second:string, consumed:int, ids:list<int>}|null  $previous
+     * @return array{second:string, consumed:int, ids:list<int>}|null
      */
-    private static function cursorOf(array $records): ?array
+    private static function cursorOf(array $records, ?array $previous): ?array
     {
         $last = $records[array_key_last($records)] ?? null;
 
@@ -743,14 +885,41 @@ final class SyncRunner
             return null;
         }
 
-        $writeDate = $last['write_date'] ?? null;
-        $id = $last['id'] ?? null;
+        $second = $last['write_date'] ?? null;
 
-        if (! is_string($writeDate) || $writeDate === '' || ! is_int($id)) {
+        if (! is_string($second) || $second === '' || ! is_int($last['id'] ?? null)) {
             return null;
         }
 
-        return ['write_date' => $writeDate, 'id' => $id];
+        $carry = $previous !== null && $previous['second'] === $second;
+        $seen = $carry ? array_fill_keys($previous['ids'], true) : [];
+        // Carried forward when the list was already dropped, so the count keeps growing even
+        // though the ids no longer do.
+        $dropped = $carry && $previous['ids'] === [] && $previous['consumed'] > 0;
+        $consumed = $carry ? $previous['consumed'] : 0;
+
+        foreach ($records as $record) {
+            if (($record['write_date'] ?? null) !== $second || ! is_int($record['id'] ?? null)) {
+                continue;
+            }
+
+            if (! $dropped && isset($seen[$record['id']])) {
+                continue;
+            }
+
+            $consumed++;
+            $seen[$record['id']] = true;
+        }
+
+        $limit = max(1, (int) config('odoo.resume_id_limit', self::RESUME_ID_LIMIT));
+
+        return [
+            'second' => $second,
+            'consumed' => $consumed,
+            // Dropped wholesale rather than truncated: a partial list would exclude some of
+            // the second's consumed records and not others, which is neither form's contract.
+            'ids' => $dropped || count($seen) > $limit ? [] : array_map(intval(...), array_keys($seen)),
+        ];
     }
 
     /**
@@ -794,6 +963,35 @@ final class SyncRunner
         }
 
         $full = in_array($mode, ['initial', 'backfill', 'reconcile'], true);
+
+        if ($this->recordsFailed > 0) {
+            // Records were read and could not be written. Advancing the cursor past them
+            // would put them behind every future incremental window, so nothing would re-read
+            // them until somebody ran a full pass by hand — which is how one malformed record
+            // used to drop out of revenue for good.
+            //
+            // The cursor goes to the earliest failing record's own write_date instead: the
+            // step keeps the ground it covered and the next window reaches back over the
+            // failure. The failure is also counted against the step, which is what makes
+            // RunOdooSyncCycle::isDue() back a deterministic failure off to the capability TTL
+            // rather than re-reading the growing window every cadence interval.
+            $held = $this->failedFrom !== null && $this->failedFrom !== ''
+                ? CarbonImmutable::parse($this->failedFrom)
+                : $checkpoint->cursor_write_date;
+
+            $checkpoint->forceFill([
+                'cursor_write_date' => $held,
+                'last_attempt_at' => CarbonImmutable::now(),
+                'consecutive_failures' => $checkpoint->consecutive_failures + 1,
+                'last_failure_kind' => OdooErrorDiagnostics::DETERMINISTIC,
+                'last_error_code' => 'mapping',
+                'total_records' => $checkpoint->total_records + $this->recordsWritten,
+                // No completeness is claimed for a pass that knows it dropped records, so the
+                // alert engine keeps saying the mirror is not confirmed complete.
+            ])->save();
+
+            return;
+        }
 
         $checkpoint->forceFill([
             // Advance to when this run STARTED, not to now.
@@ -932,12 +1130,16 @@ final class SyncRunner
         ])->save();
     }
 
-    private function recordError(SyncJob $job, string $model, string $code, \Throwable $e): void
+    private function recordError(SyncJob $job, string $model, string $code, \Throwable $e, ?int $odooId = null): void
     {
         SyncError::create([
             'sync_job_id' => $job->id,
             'odoo_connection_id' => $this->connection->id,
             'model' => $model,
+            // Which record, when the failure was about one. The column has existed since
+            // migration 2026_01_01_000900 and nothing wrote it, so every mapper failure was
+            // recorded — once recorded at all — without saying which record it was about.
+            'odoo_id' => $odooId,
             'severity' => $code === 'permission' || $code === 'auth' ? 'critical' : 'error',
             'error_code' => mb_substr($code, 0, 48),
             'message' => Redactor::string($e->getMessage()),

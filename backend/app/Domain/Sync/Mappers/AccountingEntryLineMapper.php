@@ -56,6 +56,7 @@ final class AccountingEntryLineMapper extends BaseMapper
 
         if ($accountIds !== []) {
             foreach (DB::table('accounting_accounts')
+                ->where('odoo_connection_id', $resolver->connectionId())
                 ->whereIn('odoo_id', $accountIds)
                 ->get(['id', 'odoo_id', 'code', 'account_type', 'internal_group']) as $row) {
                 $this->accounts[(int) $row->odoo_id] = [
@@ -70,7 +71,10 @@ final class AccountingEntryLineMapper extends BaseMapper
         $journalIds = $this->idsOf($records, 'journal_id');
 
         if ($journalIds !== []) {
-            foreach (DB::table('journals')->whereIn('odoo_id', $journalIds)->get(['id', 'odoo_id', 'type']) as $row) {
+            foreach (DB::table('journals')
+                ->where('odoo_connection_id', $resolver->connectionId())
+                ->whereIn('odoo_id', $journalIds)
+                ->get(['id', 'odoo_id', 'type']) as $row) {
                 $this->journals[(int) $row->odoo_id] = ['id' => (int) $row->id, 'type' => $row->type];
             }
         }
@@ -78,11 +82,17 @@ final class AccountingEntryLineMapper extends BaseMapper
         $moveIds = $this->idsOf($records, 'move_id');
 
         if ($moveIds !== []) {
-            foreach (DB::table('invoices')->whereIn('odoo_id', $moveIds)->get(['id', 'odoo_id']) as $row) {
+            foreach (DB::table('invoices')
+                ->where('odoo_connection_id', $resolver->connectionId())
+                ->whereIn('odoo_id', $moveIds)
+                ->get(['id', 'odoo_id']) as $row) {
                 $this->invoices[(int) $row->odoo_id] = (int) $row->id;
             }
 
-            foreach (DB::table('accounting_entries')->whereIn('odoo_id', $moveIds)->get(['id', 'odoo_id']) as $row) {
+            foreach (DB::table('accounting_entries')
+                ->where('odoo_connection_id', $resolver->connectionId())
+                ->whereIn('odoo_id', $moveIds)
+                ->get(['id', 'odoo_id']) as $row) {
                 $this->entries[(int) $row->odoo_id] = (int) $row->id;
             }
         }

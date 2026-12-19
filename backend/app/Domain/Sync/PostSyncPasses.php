@@ -333,17 +333,37 @@ final class PostSyncPasses
                AND (i.order_date IS DISTINCT FROM o.date_order)
         SQL, [$connectionId]);
 
+        // `company_id`, `sign` and `invoice_id` are repaired here too, and the guard names
+        // every column the statement sets.
+        //
+        // It did not. The guard was `invoice_date IS DISTINCT FROM … OR move_state IS DISTINCT
+        // FROM …`, so a line whose `invoice_id` pointed at ANOTHER ACCOUNT's invoice that
+        // happened to share a date and a state was never visited at all; and `company_id` and
+        // `sign` were absent from the SET list, so even a visited row kept the wrong company
+        // stamp and the wrong credit-note direction for good. Lines written while the mapper
+        // preloads keyed the mirror on `odoo_id` alone are exactly the rows in that state, and
+        // nothing short of a mirror reset would have corrected them.
+        //
+        // A guard that covers the whole SET list repairs them and still writes nothing when
+        // there is nothing to repair, which is what makes running it every cycle affordable.
         $fixed += DB::update(<<<'SQL'
             UPDATE invoice_items AS i
                SET invoice_date = v.invoice_date,
                    move_state = v.state,
                    move_type = v.move_type,
+                   company_id = v.company_id,
+                   sign = CASE WHEN v.move_type IN ('out_refund', 'in_refund') THEN -1 ELSE 1 END,
                    invoice_id = v.id
               FROM invoices AS v
              WHERE v.odoo_connection_id = i.odoo_connection_id
                AND v.odoo_id = i.move_odoo_id
                AND i.odoo_connection_id = ?
-               AND (i.invoice_date IS DISTINCT FROM v.invoice_date OR i.move_state IS DISTINCT FROM v.state)
+               AND (i.invoice_date IS DISTINCT FROM v.invoice_date
+                    OR i.move_state IS DISTINCT FROM v.state
+                    OR i.move_type IS DISTINCT FROM v.move_type
+                    OR i.company_id IS DISTINCT FROM v.company_id
+                    OR i.invoice_id IS DISTINCT FROM v.id
+                    OR i.sign IS DISTINCT FROM CASE WHEN v.move_type IN ('out_refund', 'in_refund') THEN -1 ELSE 1 END)
         SQL, [$connectionId]);
 
         // An order belongs to the customer that gets invoiced, not to the contact that
@@ -372,6 +392,38 @@ final class PostSyncPasses
                AND l.odoo_connection_id = ?
                AND l.invoice_id IS NULL
         SQL, [$connectionId]);
+
+        /*
+         * ...and their copy of the move's state, from whichever table mirrors the move.
+         *
+         * `accounting_entry_lines.move_state` is a denormalised copy of the header's state,
+         * written once by AccountingEntryLineMapper from `parent_state` and, until this
+         * statement, repaired by nothing. Odoo does not touch a line when the move it belongs
+         * to is cancelled or reset to draft — the state lives on the header — so the lines kept
+         * saying `posted` until something else happened to re-read them.
+         *
+         * What the owner saw: a cancellation in Odoo left the receivable, its ageing bucket and
+         * ledger revenue including the voided document, while net invoiced sales beside them on
+         * the same screen excluded it. Two headline numbers disagreeing by the cancelled amount,
+         * and a receivables figure money gets chased against.
+         *
+         * The sibling copy on `invoice_items` has been repaired above since it was written; this
+         * is the same repair for the ledger. Both predicates carry `odoo_connection_id`: two
+         * installations number their moves independently, so a join on `odoo_id` alone would
+         * take the other account's state.
+         */
+        foreach (['accounting_entries', 'invoices'] as $header) {
+            $fixed += DB::update(<<<SQL
+                UPDATE accounting_entry_lines AS l
+                   SET move_state = h.state
+                  FROM {$header} AS h
+                 WHERE h.odoo_connection_id = l.odoo_connection_id
+                   AND h.odoo_id = l.move_odoo_id
+                   AND h.company_id = l.company_id
+                   AND l.odoo_connection_id = ?
+                   AND l.move_state IS DISTINCT FROM h.state
+            SQL, [$connectionId]);
+        }
 
         // ...and their account classification if the chart of accounts synced later.
         $fixed += DB::update(<<<'SQL'

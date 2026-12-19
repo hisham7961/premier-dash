@@ -190,17 +190,73 @@ final class OdooClient
         }
 
         if ($status === 403) {
+            // The sentence follows the diagnosis, not the status.
+            //
+            // One fixed sentence was composed for every 403 — "grant read access to that model"
+            // — and Odoo raises a 403 for a refusal about the COMPANY as readily as for one
+            // about the model. One company removed from the integration user after the mirror
+            // was populated makes every company-scoped read fail, and the owner was sent to
+            // Administration → Access Rights for something that lives in Settings → Users →
+            // Allowed Companies.
+            $diagnosis = OdooErrorDiagnostics::diagnose($model, $method, $status, $response->body());
+
             throw new OdooPermissionException(
-                "The Odoo integration user is not allowed to read {$model} (403). "
-                .'Grant read access to that model, or disable the module in Administration.',
-                OdooErrorDiagnostics::diagnose($model, $method, $status, $response->body()),
+                $diagnosis['category'] === 'company_scope'
+                    ? "Odoo refused this read because of which COMPANIES the integration user may see, not because of {$model} (403). "
+                        .'In Odoo, open Settings → Users & Companies → Users, select the integration user, and make sure every '
+                        .'company this platform mirrors is in its Allowed Companies.'
+                    : "The Odoo integration user is not allowed to read {$model} (403). "
+                        .'Grant read access to that model, or disable the module in Administration.',
+                $diagnosis,
             );
         }
 
         if ($status === 404) {
+            /*
+             * A 404 is read off the BODY, not off the status alone.
+             *
+             * Odoo's JSON-2 dispatcher serialises the exception into the body. A 404 whose
+             * body IS that JSON is Odoo saying something — the dispatcher has no such model,
+             * or the record asked for is gone. A 404 whose body is an HTML error page is a
+             * proxy, a mistyped base URL, a rejected `X-Odoo-Database` header or a reverse
+             * proxy with no route: Odoo itself never got to answer.
+             *
+             * All three used to arrive here as `category: not_found`, which
+             * CapabilityDiscovery stores as "this model is not installed on the Odoo
+             * database". So one wrong character in a URL presented the owner with an Odoo that
+             * has no accounting, no stock, no sales and no subscriptions, every step reporting
+             * `skipped` rather than failed, and `SubscriptionSource::assess()` reporting a
+             * question that was never asked as a definite ABSENT.
+             *
+             * `diagnose()` already reads the body: a non-JSON body carries no
+             * `odoo_exception` and is classified transient.
+             */
+            $diagnosis = OdooErrorDiagnostics::diagnose($model, $method, $status, $response->body());
+
+            if ($diagnosis['odoo_exception'] === null) {
+                throw new OdooUnavailableException(
+                    "Odoo did not answer at the address configured for this connection (404 on {$model}.{$method}). "
+                    .'Check the server URL and the database name in Administration → Odoo connection. '
+                    .'This says nothing about whether the model is installed.',
+                    [...$diagnosis, 'category' => 'endpoint_missing', 'retry' => OdooErrorDiagnostics::TRANSIENT],
+                );
+            }
+
+            if ($diagnosis['odoo_exception'] === 'odoo.exceptions.MissingError') {
+                // A record that is gone, which says nothing about the model. Marking the
+                // capability unavailable for it would disable the whole feature because one
+                // row was deleted between a read and a follow-up.
+                throw new OdooRequestException(
+                    self::summarise($diagnosis),
+                    'record_missing',
+                    [...$diagnosis, 'category' => 'record_missing'],
+                );
+            }
+
+            // Odoo's own dispatcher, in its own words, has no such model.
             throw new OdooPermissionException(
                 "Odoo has no endpoint for {$model}.{$method} (404). The model may not be installed.",
-                [...OdooErrorDiagnostics::diagnose($model, $method, $status, $response->body()), 'category' => 'not_found'],
+                [...$diagnosis, 'category' => 'not_found'],
             );
         }
 

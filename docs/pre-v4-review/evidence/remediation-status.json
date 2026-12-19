@@ -1,6 +1,26 @@
 {
+ "INV-per-company-cost-priced-in-the-products-currency": {
+  "note": "Sync half done: `writeCompanyCosts()` writes the cost currency and the upsert backfills it. Reader half at `InventoryMetrics.php:134` outstanding \u2014 a NULL-currency row must read as uncosted, not be converted.",
+  "state": "fixed-partial"
+ },
  "INV-quantity-on-hand-adds-kilograms-to-bottles": {
   "note": "`quantityOnHand()` routed through `UnitBasis`, so the tile and the BI engine decide the unit once; `StockOnHandDefinitionTest` gains three cases",
+  "state": "fixed"
+ },
+ "QA-odoo-circuit-breaker-behaviour-is-unheld-recovery-included": {
+  "note": "Sync cluster. See `evidence/reports/sync-done.json` for the per-finding file and test.",
+  "state": "fixed"
+ },
+ "a-cycle-in-which-no-step-ran-reports-succeeded": {
+  "note": "Sync cluster. See `evidence/reports/sync-done.json` for the per-finding file and test.",
+  "state": "fixed"
+ },
+ "an-unreadable-settlement-date-is-silently-dated-today": {
+  "note": "Sync cluster. See `evidence/reports/sync-done.json` for the per-finding file and test.",
+  "state": "fixed"
+ },
+ "any-404-is-reported-as-model-not-installed-and-the-cycle-still-succeeds": {
+  "note": "Sync cluster. See `evidence/reports/sync-done.json` for the per-finding file and test.",
   "state": "fixed"
  },
  "budget-subject-picker-names-and-stores-another-accounts-categories": {
@@ -19,12 +39,56 @@
   "note": "The three working-capital `formula` strings now name the residual in both languages; `KpiDefinitionTest` gains a wording test and a dictionary-against-specification drift guard",
   "state": "fixed"
  },
+ "check-access-fallback-rung-cannot-answer-on-odoo-18-or-19-and-returns-a-definitive-no": {
+  "note": "Sync cluster. See `evidence/reports/sync-done.json` for the per-finding file and test.",
+  "state": "fixed"
+ },
+ "company-scope-403-is-reported-as-a-model-permission-problem": {
+  "note": "Sync cluster. See `evidence/reports/sync-done.json` for the per-finding file and test.",
+  "state": "fixed"
+ },
+ "context-company-id-comment-is-wrong-for-odoo-19": {
+  "note": "Sync cluster. See `evidence/reports/sync-done.json` for the per-finding file and test.",
+  "state": "fixed"
+ },
+ "dashboard-freshness-always-reports-never-synced-because-the-container-injects-an-unsaved-connection": {
+  "note": "Chair applied the sync cluster handoff: `KpiService` now receives the ambient connection by contextual binding, so freshness no longer filters on a null connection id; `DashboardFreshnessTest`",
+  "state": "fixed"
+ },
+ "fourth-read-only-layer-is-a-diagnostic-not-an-enforcement-layer-and-is-untested": {
+  "note": "Sync cluster. See `evidence/reports/sync-done.json` for the per-finding file and test.",
+  "state": "fixed"
+ },
  "gross-margin-reads-positive-on-a-loss-making-period": {
   "note": "Negative money denominators withheld in `FinanceMetrics::grossMarginPercent()` and `QueryEngine::ratio()`; `FinancialAccuracyTest`, `NegativeRatioDenominatorTest`",
   "state": "fixed"
  },
+ "horizon-snapshot-unscheduled-and-failed-jobs-read-by-nobody": {
+  "note": "Chair applied the sync cluster handoff: `horizon:snapshot` scheduled every five minutes; `QueueNameTest::the_horizon_snapshot_is_scheduled`",
+  "state": "fixed"
+ },
+ "keyset-resume-cursor-truncated-to-the-second-loses-records-permanently": {
+  "note": "Sync cluster. See `evidence/reports/sync-done.json` for the per-finding file and test.",
+  "state": "fixed"
+ },
+ "lar-sync-chain-truncates-silently-when-a-step-lock-is-held": {
+  "note": "Sync cluster. See `evidence/reports/sync-done.json` for the per-finding file and test.",
+  "state": "fixed"
+ },
+ "lar-unique-sync-jobs-hold-a-redis-lock-with-no-expiry": {
+  "note": "Sync cluster. See `evidence/reports/sync-done.json` for the per-finding file and test.",
+  "state": "fixed"
+ },
+ "ledger-move-state-keeps-a-cancelled-invoice-in-receivables": {
+  "note": "Sync cluster. See `evidence/reports/sync-done.json` for the per-finding file and test.",
+  "state": "fixed"
+ },
  "mape-near-zero-floor-collapses-when-the-median-actual-is-zero": {
   "note": "The MAPE floor is a share of the median of the NON-ZERO actuals, so a quiet series cannot disarm it; `ForecastIntervalTest`",
+  "state": "fixed"
+ },
+ "mapper-preloads-key-the-mirror-by-odoo-id-alone-merging-two-installations": {
+  "note": "Sync cluster. See `evidence/reports/sync-done.json` for the per-finding file and test.",
   "state": "fixed"
  },
  "monetary-balances-translated-at-each-entrys-own-rate-not-the-as-of-rate": {
@@ -39,9 +103,29 @@
   "note": "Projections for a quantity floored at nought and the crossing bucket reported; `isQuiet()` now means a measured nought and a negative rate is refused by name; `ReorderCalculatorTest`",
   "state": "fixed"
  },
+ "per-record-mapper-failure-is-never-written-to-sync-errors": {
+  "note": "Sync cluster. See `evidence/reports/sync-done.json` for the per-finding file and test.",
+  "state": "fixed"
+ },
  "product-category-budget-measures-nothing-because-the-key-is-the-local-id": {
   "note": "Category dimension joins and keys corrected; `ProductCategory` gains `ConnectionScope`; `CrossConnectionGroupIdentityTest`, `CategoryCatalogueIsolationTest`, `BudgetProgressTest`",
   "state": "fixed"
+ },
+ "production-horizon-reverts-the-per-account-sync-lanes-and-its-guard-test-reads-the-wrong-key": {
+  "note": "Sync cluster. See `evidence/reports/sync-done.json` for the per-finding file and test.",
+  "state": "fixed"
+ },
+ "queue-retry-after-is-shorter-than-every-job-timeout": {
+  "note": "Sync cluster. See `evidence/reports/sync-done.json` for the per-finding file and test.",
+  "state": "fixed"
+ },
+ "queued-report-exports-are-dispatched-to-a-queue-no-worker-reads": {
+  "note": "Sync cluster. See `evidence/reports/sync-done.json` for the per-finding file and test.",
+  "state": "fixed"
+ },
+ "records-skipped-conflates-a-deliberate-filter-with-a-mapping-failure": {
+  "note": "The lost signal is restored: a mapper failure reaches `sync_errors`, makes the step partial and holds the checkpoint. Splitting the two public counters needs a migration and is outstanding.",
+  "state": "fixed-partial"
  },
  "seasonal-offsets-read-within-cycle-trend-as-season": {
   "note": "Seasonal offsets measured against a centred moving average rather than the raw mean; `ForecastEngineTest` gains a no-season and a real-season case",

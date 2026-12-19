@@ -39,6 +39,7 @@ final class PurchaseOrderLineMapper extends BaseMapper
         }
 
         foreach (DB::table('purchase_orders')
+            ->where('odoo_connection_id', $resolver->connectionId())
             ->whereIn('odoo_id', $orderIds)
             ->get(['id', 'odoo_id', 'date_order', 'currency_code', 'company_id']) as $row) {
             $this->orders[(int) $row->odoo_id] = [

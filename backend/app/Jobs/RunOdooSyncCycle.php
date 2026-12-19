@@ -14,7 +14,9 @@ use App\Models\SyncRun;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
+use Illuminate\Queue\Events\UniqueJobSkipped;
 use Illuminate\Support\Facades\Bus;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Log;
 
 /**
@@ -31,6 +33,9 @@ class RunOdooSyncCycle implements ShouldBeUnique, ShouldQueue
     public int $tries = 1;
 
     public int $timeout = 300;
+
+    /** Container key marking that this process is already watching for dropped links. */
+    private const WATCH_FLAG = 'sync.dropped-chain-link-watch';
 
     /**
      * @param  list<string>|null  $stepKeys  null = every step, in dependency order
@@ -94,8 +99,72 @@ class RunOdooSyncCycle implements ShouldBeUnique, ShouldQueue
         return 1800;
     }
 
+    /**
+     * Turn a silently dropped chain link into a loud failure.
+     *
+     * `Bus::chain()` hands each link to the `dispatch()` helper, and
+     * `PendingDispatch::shouldDispatch()` drops a `ShouldBeUnique` job — together with the
+     * `$chained` remainder it is carrying — when the unique lock cannot be acquired. Nothing is
+     * thrown, so the chain's own `catch()` never fires: the cycle's tail simply does not run.
+     * PostSyncPasses' location tree, brand assignment and denormalised dates are not rebuilt,
+     * and for an owner-triggered run the SyncRun sits at `running` with nothing queued, so
+     * `SyncController::busy()` answers 409 `sync_in_progress` to every further sync, discover or
+     * verify until the 45-minute sweep.
+     *
+     * Every link after the first is dispatched by the worker that has just finished the link
+     * before it — `CallQueuedHandler` dispatches the next link after `handle()` returns, in the
+     * same process — so registering here and at the top of `SyncOdooStep::handle()` puts a
+     * listener in every process that can drop one.
+     *
+     * The flag lives on the container rather than in a static, so a test that rebuilds the
+     * application gets the listener registered again rather than skipped.
+     */
+    public static function watchForDroppedChainLinks(): void
+    {
+        if (app()->bound(self::WATCH_FLAG)) {
+            return;
+        }
+
+        app()->instance(self::WATCH_FLAG, true);
+
+        Event::listen(UniqueJobSkipped::class, static function (UniqueJobSkipped $event): void {
+            $job = $event->job;
+
+            if (! is_object($job)) {
+                return;
+            }
+
+            $uniqueId = method_exists($job, 'uniqueId') ? (string) $job->uniqueId() : null;
+            $runId = property_exists($job, 'syncRunId') ? $job->syncRunId : null;
+
+            Log::channel('odoo')->error('sync.chain_link_dropped', [
+                'job' => $job::class,
+                'unique_id' => $uniqueId,
+                'sync_run_id' => $runId,
+                'reason' => 'A unique lock for this job was already held, so it and the rest of '
+                    .'its chain were dropped without being queued.',
+            ]);
+
+            if (! is_int($runId)) {
+                return;
+            }
+
+            SyncRun::query()
+                ->whereKey($runId)
+                ->whereIn('status', SyncRun::ACTIVE)
+                ->update([
+                    'status' => 'failed',
+                    'current_step' => null,
+                    'finished_at' => now(),
+                    'heartbeat_at' => now(),
+                ]);
+        });
+    }
+
     public function handle(): void
     {
+        self::watchForDroppedChainLinks();
+
         $connection = OdooConnection::find($this->connectionId);
 
         $run = $this->syncRunId !== null ? SyncRun::find($this->syncRunId) : null;
@@ -191,7 +260,14 @@ class RunOdooSyncCycle implements ShouldBeUnique, ShouldQueue
      * Steps whose most recent run did not succeed, in dependency order.
      *
      * A step counts as failed if its checkpoint records consecutive failures, or if its latest
-     * job ended `failed` or `partial`. A step that has never run is not a failed step.
+     * job ended `failed`, `partial` or `skipped`. A step that has never run is not a failed
+     * step.
+     *
+     * `skipped` is in that list because it is the status a step gets when its model's
+     * capability says unavailable, and a capability row can say that for reasons that have
+     * nothing to do with the module: a 404 from a proxy or a mistyped URL used to mark every
+     * registered model absent. A step that read nothing is something the owner's "retry failed"
+     * must be able to reach, or the only way back from a misconfiguration is a full re-import.
      *
      * @param  list<string>  $keys
      * @return list<string>
@@ -211,7 +287,7 @@ class RunOdooSyncCycle implements ShouldBeUnique, ShouldQueue
                 ->selectRaw('max(id)')
                 ->where('odoo_connection_id', $connection->id)
                 ->groupBy('step_key'))
-            ->whereIn('status', ['failed', 'partial'])
+            ->whereIn('status', ['failed', 'partial', 'skipped'])
             ->pluck('step_key')
             ->all();
 

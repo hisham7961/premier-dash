@@ -27,6 +27,20 @@ final class ReferenceResolver
     ) {}
 
     /**
+     * The connection every lookup here is scoped to.
+     *
+     * Exposed because a mapper that cannot use `resolve()` — it needs several columns of the
+     * parent row, not only its local id — still has to scope its own statement to the same
+     * account, and taking the id from the resolver it was handed is the one way to be sure it
+     * is the same one. `tests/Architecture/MapperScopeTest.php` holds every such statement to
+     * it.
+     */
+    public function connectionId(): int
+    {
+        return $this->connectionId;
+    }
+
+    /**
      * Warm the cache for a set of Odoo ids in one query.
      *
      * @param  list<int|null>  $odooIds

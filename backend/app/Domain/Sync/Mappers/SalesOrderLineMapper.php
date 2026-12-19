@@ -42,6 +42,7 @@ final class SalesOrderLineMapper extends BaseMapper
         }
 
         $rows = DB::table('sales_orders')
+            ->where('odoo_connection_id', $resolver->connectionId())
             ->whereIn('odoo_id', $orderOdooIds)
             ->get(['id', 'odoo_id', 'date_order', 'currency_code']);
 

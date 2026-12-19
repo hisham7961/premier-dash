@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use App\Domain\Sync\SyncLane;
+use Laravel\Horizon\ProvisioningPlan;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
@@ -49,11 +50,60 @@ final class SyncLaneTest extends TestCase
     #[Test]
     public function the_sync_supervisor_has_a_process_for_every_lane(): void
     {
+        // Asserted on the MERGED plan, not on `horizon.defaults`.
+        //
+        // Horizon merges `environments.<env>` over `defaults` supervisor by supervisor
+        // (ProvisioningPlan::applyDefaultOptions), so the defaults block is not what any
+        // deployment runs. This test read `horizon.defaults.supervisor-sync.maxProcesses` and
+        // was green on 4 while every environment block set the same key to 1 — four lanes, one
+        // process, and three accounts whose jobs sat in Redis reporting `queued` for ever.
+        //
+        // `ProvisioningPlan::get('master')->parsed` is what Horizon provisions, which is the
+        // only thing worth asserting on.
+        $plan = ProvisioningPlan::get('master');
+        $checked = [];
+
+        foreach ($plan->parsed as $environment => $supervisors) {
+            if (! isset($supervisors['supervisor-sync'])) {
+                continue;
+            }
+
+            $checked[] = $environment;
+
+            self::assertGreaterThanOrEqual(
+                count(SyncLane::LANES),
+                (int) $supervisors['supervisor-sync']->maxProcesses,
+                "[{$environment}] provisions supervisor-sync with fewer processes than there are "
+                .'lanes; lanes without processes to work them are still accounts waiting behind '
+                .'accounts, and Horizon reports neither a failure nor a stall',
+            );
+        }
+
+        self::assertContains('production', $checked, 'the merged plan declares no production environment');
         self::assertGreaterThanOrEqual(
             count(SyncLane::LANES),
             (int) config('horizon.defaults.supervisor-sync.maxProcesses'),
-            'lanes without processes to work them are still accounts waiting behind accounts',
+            'and the defaults an unnamed environment falls back to',
         );
+    }
+
+    #[Test]
+    public function every_environment_that_names_the_sync_supervisor_reads_every_lane(): void
+    {
+        // The other half of the merge: an environment block that narrowed `queue` would strand
+        // the lanes it dropped just as completely as too few processes does.
+        foreach (ProvisioningPlan::get('master')->parsed as $environment => $supervisors) {
+            if (! isset($supervisors['supervisor-sync'])) {
+                continue;
+            }
+
+            // SupervisorOptions keeps the queue list as one comma-joined string.
+            $queues = array_map(trim(...), explode(',', implode(',', (array) $supervisors['supervisor-sync']->queue)));
+
+            foreach (SyncLane::LANES as $lane) {
+                self::assertContains($lane, $queues, "[{$environment}] does not read lane [{$lane}]");
+            }
+        }
     }
 
     #[Test]

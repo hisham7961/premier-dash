@@ -68,7 +68,25 @@ return [
             'driver' => 'redis',
             'connection' => env('REDIS_QUEUE_CONNECTION', 'default'),
             'queue' => env('REDIS_QUEUE', 'default'),
-            'retry_after' => (int) env('REDIS_QUEUE_RETRY_AFTER', 90),
+            /*
+             * Longer than any job may run, which is the whole contract of this setting.
+             *
+             * `retry_after` is how long Redis keeps a job reserved before handing the same
+             * payload out again. At 90 seconds it expired under every sync job: the sync
+             * supervisor's timeout is 1860 and `SyncOdooStep` and `VerifySyncCompleteness`
+             * declare 1800, so any step that ran longer than a minute and a half — every step
+             * of an initial import, most of a nightly reconcile — was re-delivered while it was
+             * still running, came back with its attempt count incremented, and with `tries: 1`
+             * was dropped as max-attempts-exceeded. Through the chain's catch callback that
+             * marked the SyncRun `failed` and abandoned the rest of the cycle, while the work
+             * itself completed. The owner saw failures that had not happened.
+             *
+             * 2000 is above the longest supervisor timeout (1860) with margin for the worker's
+             * own shutdown. `Tests\Architecture\QueueTimeoutTest` holds it above every
+             * supervisor timeout and every job's `$timeout`, so a job that grows past it fails
+             * the suite rather than the mirror.
+             */
+            'retry_after' => (int) env('REDIS_QUEUE_RETRY_AFTER', 2000),
             'block_for' => null,
             'after_commit' => false,
         ],

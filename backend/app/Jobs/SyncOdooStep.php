@@ -54,6 +54,10 @@ class SyncOdooStep implements ShouldBeUnique, ShouldQueue
 
     public function handle(): void
     {
+        // This process is about to dispatch the next link of the chain, once handle() returns.
+        // See RunOdooSyncCycle::watchForDroppedChainLinks().
+        RunOdooSyncCycle::watchForDroppedChainLinks();
+
         if (MapperRegistry::step($this->stepKey) === null) {
             Log::channel('odoo')->warning('sync.unknown_step', ['step' => $this->stepKey]);
 

@@ -32,11 +32,16 @@ final class MethodAllowlist
         'web_read_group',
         'search_fetch',
         // Odoo 18 replaced check_access_rights/check_access_rule with has_access,
-        // check_access and _filtered_access. All three names stay listed: has_access is
-        // what this codebase calls, check_access is the fallback, and check_access_rights
-        // is kept only so a pre-18 database still answers. None of them writes.
+        // check_access and _filtered_access. Two names stay listed: has_access is what this
+        // codebase calls, and check_access_rights is kept only so a pre-18 database still
+        // answers. Neither writes.
+        //
+        // `check_access` is deliberately NOT listed. On 18 and 19 it is `@api.private`, so a
+        // remote call to it is refused whatever the access rights are — and the refusal looked
+        // exactly like a real "no", which made the read-only verification report "read-only"
+        // for a key it had never managed to ask about. A name that cannot be called remotely
+        // does not belong on a remote allowlist.
         'has_access',
-        'check_access',
         'check_access_rights',
         'get_views',
         'has_group',

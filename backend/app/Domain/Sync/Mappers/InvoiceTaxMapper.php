@@ -67,6 +67,7 @@ final class InvoiceTaxMapper extends BaseMapper
         }
 
         foreach (DB::table('invoices')
+            ->where('odoo_connection_id', $resolver->connectionId())
             ->whereIn('odoo_id', $moveIds)
             ->get(['id', 'odoo_id', 'move_type', 'state', 'invoice_date', 'currency_code', 'company_id', 'company_currency_code']) as $row) {
             $this->invoices[(int) $row->odoo_id] = [

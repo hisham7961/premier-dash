@@ -294,23 +294,42 @@ return [
         ],
     ],
 
+    /*
+     * Per-environment overrides, MERGED OVER `defaults` supervisor by supervisor.
+     *
+     * Every one of these blocks used to set `supervisor-sync` to `maxProcesses: 1`, which
+     * silently undid the lane-per-account plan above everywhere it is actually deployed: four
+     * lanes, one process, and by Horizon's auto-scaling arithmetic three of the four lanes get
+     * no process at all while the fourth is busy. The account on one of those lanes reports
+     * `queued` in the Integration Center, its mirror stops moving, and nothing is reported as
+     * failed — which `SyncLane`'s own docblock calls the worst of the three outcomes.
+     *
+     * `Tests\Architecture\SyncLaneTest` asserted on `horizon.defaults`, which the merge
+     * replaces, so it was green against a plan no deployment used. It now reads the merged
+     * `ProvisioningPlan`, which is what Horizon provisions.
+     *
+     * A supervisor named here must therefore carry at least `count(SyncLane::LANES)`
+     * processes, or not be named here at all so that the defaults apply.
+     */
     'environments' => [
         'production' => [
-            'supervisor-sync' => ['maxProcesses' => 1],
+            'supervisor-sync' => ['maxProcesses' => 4],
             'supervisor-notifications' => ['maxProcesses' => 4, 'balanceMaxShift' => 1, 'balanceCooldown' => 3],
             'supervisor-exports' => ['maxProcesses' => 2, 'balanceMaxShift' => 1, 'balanceCooldown' => 5],
             'supervisor-default' => ['maxProcesses' => 3, 'balanceMaxShift' => 1, 'balanceCooldown' => 3],
         ],
 
         'staging' => [
-            'supervisor-sync' => ['maxProcesses' => 1],
+            'supervisor-sync' => ['maxProcesses' => 4],
             'supervisor-notifications' => ['maxProcesses' => 2],
             'supervisor-exports' => ['maxProcesses' => 1],
             'supervisor-default' => ['maxProcesses' => 2],
         ],
 
         'local' => [
-            'supervisor-sync' => ['maxProcesses' => 1],
+            // Four here too: a developer with two connections configured would otherwise meet
+            // the production defect on their own machine and have nothing to see.
+            'supervisor-sync' => ['maxProcesses' => 4],
             'supervisor-notifications' => ['maxProcesses' => 1],
             'supervisor-exports' => ['maxProcesses' => 1],
             'supervisor-default' => ['maxProcesses' => 1],

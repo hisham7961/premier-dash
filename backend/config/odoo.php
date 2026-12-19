@@ -122,6 +122,13 @@ return [
     'backfill_years' => (int) env('SYNC_BACKFILL_YEARS', 3),
     'overlap_minutes' => (int) env('SYNC_OVERLAP_MINUTES', 10),
 
+    // How many ids of the boundary second the keyset cursor will carry before it falls back to a
+    // positional resume. The cursor resumes by excluding the ids of that second it has already
+    // read, which cannot slide under a concurrent write the way an offset can; past this many
+    // records written inside one second the exclusion list would make the request unreasonable,
+    // and the positional form is accepted instead. See SyncRunner::after().
+    'resume_id_limit' => (int) env('SYNC_RESUME_ID_LIMIT', 5000),
+
     // A model is 'stale' once its checkpoint age exceeds interval × this factor.
     'staleness_factor' => 3,
 
