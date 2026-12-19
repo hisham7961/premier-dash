@@ -61,10 +61,10 @@ again.
 | Severity | Actionable | Corrected | Partly | Open | Blocked | Out of scope |
 |---|---:|---:|---:|---:|---:|---:|
 | P0 | 11 | 11 | 0 | 0 | 0 | 0 |
-| P1 | 52 | 48 | 4 | 0 | 0 | 0 |
+| P1 | 52 | 49 | 3 | 0 | 0 | 0 |
 | P2 | 94 | 56 | 7 | 28 | 2 | 1 |
 | P3 | 100 | 55 | 10 | 34 | 1 | 0 |
-| **Total** | **257** | **170** | **21** | **62** | **3** | **1** |
+| **Total** | **257** | **171** | **20** | **62** | **3** | **1** |
 
 ### P0 — adjudicated actionable (11)
 
@@ -104,7 +104,7 @@ again.
 | `collections-counts-loan-drawdowns-and-capital-injections` | CONFIRMED | `accounting` | corrected | Collections now counts only liquidity debits whose move carries a receivable counterpart, the ledger equivalent of a customer payment; a loan drawn down and capital injected are no longer collections. Reproduced at 71,000.000 against a hand-derived 1,000.000. tests/Feature/Analytics/CollectionsBasisTest.php, 5 cases, plus the third surface in CollectionsDefinitionTest. The published formula and caution moved with the figure and the captured dictionary was regenerated. |
 | `customer-churn-counts-a-customer-who-is-still-paying` | CONFIRMED | `money-agg` | corrected | Cross-connection identity cluster. See `evidence/reports/identity-done.json`. |
 | `dashboard-freshness-always-reports-never-synced-because-the-container-injects-an-unsaved-connection` | CONFIRMED | `odoo-contract` | corrected | Chair applied the sync cluster handoff: `KpiService` now receives the ambient connection by contextual binding, so freshness no longer filters on a null connection id; `DashboardFreshnessTest` |
-| `export-and-scheduled-delivery-drop-every-run-option` | CONFIRMED | `tax-reports` | partly corrected | Client half done; the named server or documentation half is outstanding. See `evidence/reports/web-done.json`. |
+| `export-and-scheduled-delivery-drop-every-run-option` | CONFIRMED | `tax-reports` | corrected | Both halves now. The client half was done by the web cluster; the server half is in place: ExportController and ReportRunRequest share one list of run options so the two endpoints cannot drift, the options are recorded in the audit row, DeliverScheduledReports carries the setup the owner actually saved (paging excluded), and ReportFile::analysis applies dimensions, grain, sort and direction through ReportExecutor own gate rather than a second copy of it. tests/Feature/Reporting/ExportMatchesTheScreenTest.php, 4 cases, 3 red without the fix and the fourth a control that a dimension the report does not declare is still dropped. |
 | `flt-001-non-json-payload-escapes-the-api-layer-and-strands-the-app-on-the-splash-screen` | OVERSTATED | `mobile` | corrected | Flutter cluster. See `evidence/reports/mobile-done.json`. |
 | `flt-004-one-apply-tap-asks-twenty-four-questions-three-quarters-of-them-unchosen` | CONFIRMED | `mobile` | corrected | Flutter cluster. See `evidence/reports/mobile-done.json`. |
 | `gross-margin-reads-positive-on-a-loss-making-period` | UNDERSTATED | `money-agg` | corrected | Negative money denominators withheld in `FinanceMetrics::grossMarginPercent()` and `QueryEngine::ratio()`; `FinancialAccuracyTest`, `NegativeRatioDenominatorTest` |

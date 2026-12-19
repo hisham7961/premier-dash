@@ -458,10 +458,14 @@ final class ReportExecutor
     /**
      * The dimensions this run is grouped by.
      *
+     * Public so the export file can group by exactly what the screen grouped by. A second
+     * copy of this gate in `ReportFile` is how an export comes to honour a dimension the
+     * report does not declare, or to drop one it does.
+     *
      * @param  array<string, mixed>  $options
      * @return list<string>
      */
-    private function chosenDimensions(ReportDefinition $report, array $options): array
+    public function chosenDimensions(ReportDefinition $report, array $options): array
     {
         $asked = $options['dimensions'] ?? null;
 
@@ -501,7 +505,7 @@ final class ReportExecutor
      *
      * @param  array<string, mixed>  $options
      */
-    private function chosenGrain(ReportDefinition $report, array $options): ?string
+    public function chosenGrain(ReportDefinition $report, array $options): ?string
     {
         $asked = $options['grain'] ?? null;
 

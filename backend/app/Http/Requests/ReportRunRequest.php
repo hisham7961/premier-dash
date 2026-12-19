@@ -26,6 +26,24 @@ class ReportRunRequest extends AnalyticsRequest
             ...parent::rules(),
             'page' => ['sometimes', 'integer', 'min:1'],
             'per_page' => ['sometimes', 'integer', 'min:1', 'max:'.ReportExecutor::MAX_PER_PAGE],
+            ...self::optionRules(),
+        ];
+    }
+
+    /**
+     * How a report is to be run, as distinct from which days and which currency.
+     *
+     * One list, because two endpoints run the same reports and an export that validated its
+     * own shorter list silently dropped every one of these: the file then answered the
+     * report's declared default question while the screen it was exported from answered the
+     * reader's. Paging is not here — a file is not paged — and neither is the range, the
+     * currency or the company set, which the export resolves its own way.
+     *
+     * @return array<string, mixed>
+     */
+    public static function optionRules(): array
+    {
+        return [
             'sort' => ['sometimes', 'nullable', 'string', 'max:64'],
             'direction' => ['sometimes', Rule::in(['asc', 'desc'])],
             'grain' => ['sometimes', 'nullable', Rule::in(Grain::all())],
@@ -38,6 +56,12 @@ class ReportRunRequest extends AnalyticsRequest
             'warehouse_id' => ['sometimes', 'nullable', 'integer'],
             'kind' => ['sometimes', 'nullable', Rule::in(['outgoing', 'incoming', 'internal'])],
         ];
+    }
+
+    /** The option names themselves, for a caller that carries them rather than validates them. */
+    public static function optionNames(): array
+    {
+        return ['sort', 'direction', 'grain', 'tax', 'dimensions', 'warehouse_id', 'kind'];
     }
 
     /**

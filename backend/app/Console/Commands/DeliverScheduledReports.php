@@ -195,6 +195,14 @@ class DeliverScheduledReports extends Command
             'from' => $range->start->toDateString(),
             'to' => $range->end->toDateString(),
             'companies' => $companies->ids(),
+            /*
+             * The setup the owner actually saved. A schedule stores a whole report definition —
+             * its grouping, its bucket size, its sort, its tax basis, its warehouse — and this
+             * command passed only the days and the companies, so every delivered file answered
+             * the report's declared default question instead of the saved one. Paging is
+             * dropped: a delivered file is the whole report, not its first page.
+             */
+            ...array_diff_key($definition->options, array_flip(['page', 'per_page'])),
         ];
 
         $export = $runner->run($user, $definition->report, $schedule->format, $filters, [

@@ -296,8 +296,8 @@
   "state": "fixed"
  },
  "export-and-scheduled-delivery-drop-every-run-option": {
-  "note": "Client half done; the named server or documentation half is outstanding. See `evidence/reports/web-done.json`.",
-  "state": "fixed-partial"
+  "note": "Both halves now. The client half was done by the web cluster; the server half is in place: ExportController and ReportRunRequest share one list of run options so the two endpoints cannot drift, the options are recorded in the audit row, DeliverScheduledReports carries the setup the owner actually saved (paging excluded), and ReportFile::analysis applies dimensions, grain, sort and direction through ReportExecutor own gate rather than a second copy of it. tests/Feature/Reporting/ExportMatchesTheScreenTest.php, 4 cases, 3 red without the fix and the fourth a control that a dimension the report does not declare is still dropped.",
+  "state": "fixed"
  },
  "figures-stated-and-figures-grounded-use-different-counters": {
   "note": "AI cluster. See `evidence/reports/ai-done.json` for the per-finding file and test.",

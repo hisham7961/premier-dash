@@ -299,7 +299,22 @@ final class ReportFile
         $page = AnalyticsQuery::MAX_LIMIT;
         $ceiling = max(1, (int) config('premier.exports.max_rows', 100000));
 
-        $definition = $definition->with(['limit' => min($page, $ceiling)]);
+        /*
+         * The reader's own run options, applied the way `ReportExecutor::runAnalysis()` applies
+         * them, through the same gate. Without this the file answered a different question from
+         * the screen it was exported from: the grouping, the bucket size, the sort and its
+         * direction were all dropped, so a report grouped by warehouse and bucketed by month
+         * came out as the report's declared default. They are gated rather than trusted — a
+         * dimension the report does not declare as optional is dropped here exactly as it is
+         * there, because an export is not a wider API than the screen.
+         */
+        $definition = $definition->with(array_filter([
+            'dimensions' => $this->executor->chosenDimensions($report, $filters),
+            'grain' => $this->executor->chosenGrain($report, $filters),
+            'sort' => $filters['sort'] ?? null,
+            'direction' => $filters['direction'] ?? null,
+            'limit' => min($page, $ceiling),
+        ], static fn (mixed $v): bool => $v !== null && $v !== '' && $v !== []));
 
         $resolved = $definition->resolve($user, $context);
         $effective = $resolved['definition'];

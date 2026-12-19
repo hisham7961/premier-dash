@@ -16,6 +16,7 @@ use App\Domain\Reporting\ReportMeta;
 use App\Domain\Reporting\ReportRunner;
 use App\Domain\Reporting\ReportWriter;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\ReportRunRequest;
 use App\Http\Support\RequestedRange;
 use App\Models\Company;
 use App\Models\Currency;
@@ -115,6 +116,15 @@ final class ExportController extends Controller
             // other two exist so a client can insist, and so the queued path is reachable in
             // a test without a five-year range.
             'mode' => ['sometimes', Rule::in(['auto', 'sync', 'async'])],
+            /*
+             * How the report is to be run, borrowed whole from the run endpoint so the two
+             * cannot drift. An export validated only its five own keys and silently dropped
+             * everything else the client sent, so the file answered the report's declared
+             * default question while the screen it was exported from answered the reader's:
+             * a different tax basis, a different grouping, a different bucket size, a
+             * different sort, and no warehouse or movement-kind filter at all.
+             */
+            ...ReportRunRequest::optionRules(),
         ]);
 
         $report = ReportCatalogue::get($data['report']);
@@ -142,7 +152,10 @@ final class ExportController extends Controller
             // Recorded so the audit row says which companies the file actually covered, not
             // just which report was run.
             'companies' => $this->companies->ids(),
-        ], static fn ($value): bool => $value !== null);
+            // The run options, carried into the audit row as well as into the runner, so the
+            // record says which question the file answered and not only which report it was.
+            ...array_intersect_key($data, array_flip(ReportRunRequest::optionNames())),
+        ], static fn ($value): bool => $value !== null && $value !== '' && $value !== []);
 
         if ($data['format'] === 'pdf' && ReportWriter::browser() === null) {
             // A capability this server has not got, not a report that went wrong. Saying so
