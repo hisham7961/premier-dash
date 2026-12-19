@@ -43,7 +43,7 @@ class RunReportExport implements ShouldQueue
 
     public function __construct(public readonly int $exportId)
     {
-        $this->onQueue((string) config('premier.exports.queue', 'reports'));
+        $this->onQueue((string) config('premier.exports.queue', 'exports'));
 
         // Above the runner's own budget, so the limit that fires is the one that can write an
         // explanation into the row rather than the one that kills the process.

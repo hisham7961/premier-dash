@@ -83,8 +83,14 @@ final class AdHocExportTest extends TestCase
             $this->line($order, $product, $net);
         }
 
+        // `sales.view_customers` because every export below is a ranking BY customer, and a
+        // grouping by customer is now authorised in `AnalyticsQuery::fromArray` as the figure
+        // beside it always was. It was not here before because nothing checked it: a reader
+        // holding `sales.view` alone could take the customer book out as a CSV. The fixture
+        // states what this reader must hold rather than relying on nobody asking.
         $this->user = $this->userWith(
-            [Permissions::DASHBOARD_VIEW, Permissions::REPORTS_EXPORT, Permissions::SALES_VIEW],
+            [Permissions::DASHBOARD_VIEW, Permissions::REPORTS_EXPORT, Permissions::SALES_VIEW,
+                Permissions::SALES_VIEW_CUSTOMERS],
             [$this->companyId],
         );
         $this->contextFor($this->user, [$this->companyId]);
@@ -328,7 +334,14 @@ final class AdHocExportTest extends TestCase
     #[Test]
     public function looking_at_a_ranking_is_not_permission_to_carry_it_out_of_the_building(): void
     {
-        $reader = $this->userWith([Permissions::DASHBOARD_VIEW, Permissions::SALES_VIEW], [$this->companyId]);
+        // Holding the customer book, and not the export grant. Without the first the refusal
+        // below would be about the grouping rather than about carrying the file out, and this
+        // test would pass while proving nothing — which is what it did the moment
+        // `AnalyticsQuery` began authorising the grouping.
+        $reader = $this->userWith(
+            [Permissions::DASHBOARD_VIEW, Permissions::SALES_VIEW, Permissions::SALES_VIEW_CUSTOMERS],
+            [$this->companyId],
+        );
         $this->contextFor($reader, [$this->companyId]);
 
         $this->actingAs($reader)

@@ -89,6 +89,14 @@ final class EffectivePermissionTest extends TestCase
     /**
      * The invariant. If this fails, the matrix is telling an administrator something the
      * application will not do, which is worse than showing them nothing.
+     *
+     * The fixture below now holds four REFINEMENTS without their parents. That is the
+     * strengthening, and it is the whole of the vacuity: `finance.view_profit` and
+     * `sales.view` are ordinary keys whose stored value and effective value can never differ,
+     * so this loop ran over rows where it could not fail while the one state it exists to
+     * catch — `grantedPermissionKeys()` dropping a refinement whose parent is absent — was
+     * never built. With these four in place the loop fails on four rows against the old
+     * `EffectivePermissions`, which is what it was written to do.
      */
     #[Test]
     public function every_row_agrees_with_the_answer_the_application_would_give(): void
@@ -97,6 +105,13 @@ final class EffectivePermissionTest extends TestCase
 
         $this->override($user, Permissions::SALES_VIEW, false);
         $this->override($user, Permissions::FINANCE_VIEW_PROFIT, true);
+
+        // Each of these refines a key this reader does not hold: `sales.view` is revoked
+        // above, and `finance.view` and `ai.use` were never granted.
+        $this->override($user, Permissions::SALES_VIEW_SUBSCRIPTIONS, true);
+        $this->override($user, Permissions::FINANCE_VIEW_TAX, true);
+        $this->override($user, Permissions::FINANCE_VIEW_SIMULATIONS, true);
+        $this->override($user, Permissions::AI_USE_ATTACHMENTS, true);
 
         $fresh = User::query()->with(['role.permissions', 'permissionOverrides'])->find($user->id);
 
@@ -107,6 +122,55 @@ final class EffectivePermissionTest extends TestCase
                 $row['key'].' is reported as '.var_export($row['effective'], true)
                     .' but the application answers '.var_export($fresh->hasPermission($row['key']), true),
             );
+        }
+    }
+
+    /**
+     * A refinement granted without its parent: reported as granted, reported as ineffective,
+     * and told which key would make it work.
+     *
+     * A bare `effective: false` would be correct and useless — the administrator ticked the
+     * box and the screen shows it off, with nothing saying why or what to do next.
+     */
+    #[Test]
+    public function a_refinement_held_without_its_parent_is_reported_as_granted_and_inert(): void
+    {
+        $user = $this->roleUser([Permissions::DASHBOARD_VIEW], [$this->companyId]);
+        $this->override($user, Permissions::FINANCE_VIEW_TAX, true);
+
+        $fresh = $user->fresh(['role.permissions', 'permissionOverrides']);
+
+        $row = collect(EffectivePermissions::for($fresh))
+            ->firstWhere('key', Permissions::FINANCE_VIEW_TAX);
+
+        self::assertSame('granted', $row['override'], 'the administrator did tick it');
+        self::assertFalse($row['effective'], 'and the application answers false');
+        self::assertFalse($fresh->hasPermission(Permissions::FINANCE_VIEW_TAX));
+        self::assertSame(
+            Permissions::FINANCE_VIEW,
+            $row['inert'],
+            'the screen must be able to say which key is missing',
+        );
+
+        // Grant the parent and the same key becomes live, with nothing else changed.
+        $this->override($fresh, Permissions::FINANCE_VIEW, true);
+        $live = $fresh->fresh(['role.permissions', 'permissionOverrides']);
+
+        $after = collect(EffectivePermissions::for($live))->firstWhere('key', Permissions::FINANCE_VIEW_TAX);
+
+        self::assertTrue($after['effective']);
+        self::assertNull($after['inert']);
+    }
+
+    /** Every ordinary row carries `inert` as null rather than omitting the key. */
+    #[Test]
+    public function an_ordinary_row_is_not_marked_inert(): void
+    {
+        $user = $this->roleUser([Permissions::DASHBOARD_VIEW, Permissions::FINANCE_VIEW], [$this->companyId]);
+
+        foreach (EffectivePermissions::for($user->fresh(['role.permissions', 'permissionOverrides'])) as $row) {
+            self::assertArrayHasKey('inert', $row);
+            self::assertNull($row['inert'], $row['key'].' is marked inert and nothing was granted without its parent');
         }
     }
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Intelligence;
 
+use App\Domain\Access\DimensionPermissions;
 use App\Domain\Analytics\Support\DateRange;
 use App\Models\User;
 use JsonSerializable;
@@ -153,6 +154,26 @@ final class AnalyticsQuery implements JsonSerializable
                 throw new InvalidAnalyticsQuery('dimensions', $definition->unavailable['en']);
             }
 
+            /*
+             * A grouping can disclose more than the figure it cuts.
+             *
+             * Until this check existed, authorisation here was a property of the metric alone:
+             * a reader holding `sales.view` and not `sales.view_customers` asked for revenue by
+             * customer and received the ranked book, names and all, while the customer screen
+             * answered them 403. {@see DimensionPermissions} for why the table lives where it
+             * does and what every dimension is classified as.
+             *
+             * 403 and not 422: the question is well formed and is not theirs to ask, which is
+             * the distinction `InvalidAnalyticsQuery` carries its own status for.
+             */
+            if (! DimensionPermissions::permitted($dimension, $user)) {
+                throw new InvalidAnalyticsQuery(
+                    'dimensions',
+                    "Your role does not open the grouping '{$dimension}'.",
+                    403,
+                );
+            }
+
             foreach ($definitions as $metric) {
                 if (! $metric->supportsDimension($dimension)) {
                     $elsewhere = array_keys($definition->expressions);
@@ -198,7 +219,7 @@ final class AnalyticsQuery implements JsonSerializable
             }
         }
 
-        $filters = self::validateFilters($input['filters'] ?? [], $definitions);
+        $filters = self::validateFilters($input['filters'] ?? [], $definitions, $user);
 
         $tax = (string) ($input['tax'] ?? TaxPresentation::EXCLUDING);
 
@@ -370,7 +391,7 @@ final class AnalyticsQuery implements JsonSerializable
      * @param  array<string, MetricDefinition>  $definitions
      * @return array<string, list<scalar>>
      */
-    private static function validateFilters($filters, array $definitions): array
+    private static function validateFilters($filters, array $definitions, User $user): array
     {
         if ($filters === null || $filters === []) {
             return [];
@@ -393,6 +414,21 @@ final class AnalyticsQuery implements JsonSerializable
 
             if ($definition->unavailable !== null) {
                 throw new InvalidAnalyticsQuery('filters', $definition->unavailable['en']);
+            }
+
+            /*
+             * The same gate as the `dimensions` loop, and it is not a belt-and-braces copy of
+             * it. A filter on a gated dimension is the identical disclosure arrived at by
+             * halving: `filters: {"customer": [900]}` with no customer grouping asks "is this
+             * the customer who bought that", and enough of those questions rebuild the book
+             * from answers that never name a customer in the result at all.
+             */
+            if (! DimensionPermissions::permitted($dimension, $user)) {
+                throw new InvalidAnalyticsQuery(
+                    'filters',
+                    "Your role does not open the grouping '{$dimension}'.",
+                    403,
+                );
             }
 
             foreach ($definitions as $metric) {

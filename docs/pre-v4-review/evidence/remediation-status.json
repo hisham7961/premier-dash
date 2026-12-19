@@ -7,12 +7,20 @@
   "note": "`quantityOnHand()` routed through `UnitBasis`, so the tile and the BI engine decide the unit once; `StockOnHandDefinitionTest` gains three cases",
   "state": "fixed"
  },
+ "QA-ad-hoc-exports-are-refused-to-the-reader-who-made-them": {
+  "note": "Authorization cluster. See `evidence/reports/authz-done.json` for the per-finding file and test.",
+  "state": "fixed"
+ },
  "QA-odoo-circuit-breaker-behaviour-is-unheld-recovery-included": {
   "note": "Sync cluster. See `evidence/reports/sync-done.json` for the per-finding file and test.",
   "state": "fixed"
  },
  "QA-runaibenchmark-has-no-failed-handler-and-no-test": {
   "note": "AI cluster. See `evidence/reports/ai-done.json` for the per-finding file and test.",
+  "state": "fixed"
+ },
+ "QA-scheduled-report-company-scope-is-enforced-but-untested": {
+  "note": "Authorization cluster. See `evidence/reports/authz-done.json` for the per-finding file and test.",
   "state": "fixed"
  },
  "a-cycle-in-which-no-step-ran-reports-succeeded": {
@@ -26,6 +34,10 @@
  "a-negative-ageing-bucket-renders-as-an-empty-bar-beside-a-negative-figure": {
   "note": "Web cluster. See `evidence/reports/web-done.json` for the per-finding file and test.",
   "state": "fixed"
+ },
+ "a-read-request-rewrites-the-readers-default-company-scope": {
+  "note": "Needs the owner. Whether a company choice follows a reader across surfaces is a product decision, not a middleware bug, and the refutation log marks it as needing authorization. `ScopeStickinessTest` pins the current behaviour so the decision shows up as a diff \u2014 and pins the measurement that refutes the verdict cost limb.",
+  "state": "blocked"
  },
  "admin-ai-page-scrolls-sideways-at-phone-width": {
   "note": "Web cluster. See `evidence/reports/web-done.json` for the per-finding file and test.",
@@ -167,6 +179,10 @@
   "note": "Client half done; the named server or documentation half is outstanding. See `evidence/reports/web-done.json`.",
   "state": "fixed-partial"
  },
+ "effective-permission-matrix-reports-a-grant-the-application-refuses": {
+  "note": "Authorization cluster. See `evidence/reports/authz-done.json` for the per-finding file and test.",
+  "state": "fixed"
+ },
  "export-and-scheduled-delivery-drop-every-run-option": {
   "note": "Client half done; the named server or documentation half is outstanding. See `evidence/reports/web-done.json`.",
   "state": "fixed-partial"
@@ -223,6 +239,22 @@
   "note": "Web cluster. See `evidence/reports/web-done.json` for the per-finding file and test.",
   "state": "fixed"
  },
+ "lar-dashboard-company-eager-load-names-a-missing-column": {
+  "note": "Authorization cluster. See `evidence/reports/authz-done.json` for the per-finding file and test.",
+  "state": "fixed"
+ },
+ "lar-push-notification-skips-the-company-re-authorisation": {
+  "note": "Authorization cluster. See `evidence/reports/authz-done.json` for the per-finding file and test.",
+  "state": "fixed"
+ },
+ "lar-saved-analysis-routes-do-not-check-the-row-kind": {
+  "note": "Authorization cluster. See `evidence/reports/authz-done.json` for the per-finding file and test.",
+  "state": "fixed"
+ },
+ "lar-shared-dashboard-record-routes-name-another-odoo-account": {
+  "note": "Authorization cluster. See `evidence/reports/authz-done.json` for the per-finding file and test.",
+  "state": "fixed"
+ },
  "lar-sync-chain-truncates-silently-when-a-step-lock-is-held": {
   "note": "Sync cluster. See `evidence/reports/sync-done.json` for the per-finding file and test.",
   "state": "fixed"
@@ -266,6 +298,10 @@
  "neutral-chip-uses-fill-token-as-ink": {
   "note": "Web cluster. See `evidence/reports/web-done.json` for the per-finding file and test.",
   "state": "fixed"
+ },
+ "notification-detectors-combine-companies-without-the-permission": {
+  "note": "The `CompanyContext::resolveDefaultFor()` half ships here; the four detectors that call it were corrected by the identity cluster and ship with it.",
+  "state": "fixed-partial"
  },
  "num-class-reverses-arabic-sentences": {
   "note": "Web cluster. See `evidence/reports/web-done.json` for the per-finding file and test.",
@@ -323,9 +359,29 @@
   "note": "Seasonal offsets measured against a centred moving average rather than the raw mean; `ForecastEngineTest` gains a no-season and a real-season case",
   "state": "fixed"
  },
+ "sec-bi-dimension-parameter-bypasses-sales-view-customers": {
+  "note": "Authorization cluster. See `evidence/reports/authz-done.json` for the per-finding file and test.",
+  "state": "fixed"
+ },
+ "sec-combined-export-download-reports-false-revocation": {
+  "note": "Authorization cluster. See `evidence/reports/authz-done.json` for the per-finding file and test.",
+  "state": "fixed"
+ },
+ "sec-owner-sign-in-identity-mutable-by-non-owner-admin": {
+  "note": "Authorization cluster. See `evidence/reports/authz-done.json` for the per-finding file and test.",
+  "state": "fixed"
+ },
  "sec-security-md-claims-no-v-html-but-one-exists": {
   "note": "Client half done; the named server or documentation half is outstanding. See `evidence/reports/web-done.json`.",
   "state": "fixed-partial"
+ },
+ "sec-user-restore-has-no-escalation-check-or-credential-reset": {
+  "note": "Authorization cluster. See `evidence/reports/authz-done.json` for the per-finding file and test.",
+  "state": "fixed"
+ },
+ "sensitive-permission-declared-but-never-gates-anything": {
+  "note": "Authorization cluster. See `evidence/reports/authz-done.json` for the per-finding file and test.",
+  "state": "fixed"
  },
  "six-company-tax-settings-are-write-only": {
   "note": "Every part is outside the Vue client and which tax fields survive to V4 is the owner decision; the form was deliberately not stripped while the server still accepts the fields.",

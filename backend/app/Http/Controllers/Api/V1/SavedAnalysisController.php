@@ -36,12 +36,25 @@ class SavedAnalysisController extends Controller
     public function index(Request $request): JsonResponse
     {
         $user = $request->user();
-        $kind = (string) $request->input('kind', SavedAnalysis::KIND_ANALYSIS);
 
-        abort_unless(in_array($kind, SavedAnalysis::KINDS, true), 422);
-
+        /*
+         * The kind is this controller's, not the caller's.
+         *
+         * One table holds two kinds of row behind two route groups and two permissions:
+         * analyses under `dashboard.view`, declared reports under `reports.view`. This method
+         * took the kind from the request, so `GET /saved-analyses?kind=report` answered a
+         * holder of `dashboard.view` with every shared saved REPORT — name, description,
+         * author and the whole stored definition — in one request, in bulk, while
+         * `GET /reports/saved/{id}` answered that same reader 404 for any one of them. An
+         * author's description is free business text and a stored definition carries filter
+         * values naming partners and products, so this is not structural metadata.
+         *
+         * `SavedReportController::index()` lists the other kind and filters it by what the
+         * reader may actually run. Nothing needs the parameter, so it is gone rather than
+         * validated: an ignored parameter would let a client believe it still worked.
+         */
         $rows = SavedAnalysis::query()
-            ->where('kind', $kind)
+            ->where('kind', SavedAnalysis::KIND_ANALYSIS)
             ->where(fn ($q) => $q->where('user_id', $user->id)->orWhere('shared', true))
             ->with('user:id,name')
             ->orderByDesc('updated_at')
@@ -50,7 +63,7 @@ class SavedAnalysisController extends Controller
 
         return response()->json([
             'data' => $rows->map(fn (SavedAnalysis $row): array => $this->present($row, $user->id))->all(),
-            'meta' => ['kind' => $kind, 'total' => $rows->count()],
+            'meta' => ['kind' => SavedAnalysis::KIND_ANALYSIS, 'total' => $rows->count()],
         ]);
     }
 
@@ -82,7 +95,7 @@ class SavedAnalysisController extends Controller
 
     public function show(Request $request, SavedAnalysis $savedAnalysis): JsonResponse
     {
-        abort_unless($savedAnalysis->isVisibleTo($request->user()), 404);
+        $this->assertVisible($savedAnalysis, $request);
 
         return response()->json(['data' => $this->present($savedAnalysis->load('user:id,name'), $request->user()->id)]);
     }
@@ -90,7 +103,7 @@ class SavedAnalysisController extends Controller
     /** Only the author may change it. */
     public function update(SavedAnalysisRequest $request, SavedAnalysis $savedAnalysis): JsonResponse
     {
-        abort_unless($savedAnalysis->isVisibleTo($request->user()), 404);
+        $this->assertVisible($savedAnalysis, $request);
         abort_unless($savedAnalysis->isOwnedBy($request->user()), 403, 'Only the person who saved this can change it.');
 
         $definition = $request->definition();
@@ -109,7 +122,7 @@ class SavedAnalysisController extends Controller
 
     public function destroy(Request $request, SavedAnalysis $savedAnalysis): JsonResponse
     {
-        abort_unless($savedAnalysis->isVisibleTo($request->user()), 404);
+        $this->assertVisible($savedAnalysis, $request);
         abort_unless($savedAnalysis->isOwnedBy($request->user()), 403, 'Only the person who saved this can delete it.');
 
         $savedAnalysis->delete();
@@ -128,7 +141,7 @@ class SavedAnalysisController extends Controller
     {
         $user = $request->user();
 
-        abort_unless($savedAnalysis->isVisibleTo($user), 404);
+        $this->assertVisible($savedAnalysis, $request);
 
         $resolved = AnalysisDefinition::fromStored($savedAnalysis)->resolve(
             $user,
@@ -178,6 +191,26 @@ class SavedAnalysisController extends Controller
             'data' => $result,
             'meta' => [...$result->meta, 'saved_analysis' => $this->present($savedAnalysis, $user->id)],
         ]);
+    }
+
+    /**
+     * Whether this row is an ANALYSIS this reader may open — the mirror of
+     * {@see SavedReportController::assertVisible()}.
+     *
+     * `isVisibleTo()` answers "yours, or shared" and says nothing about the kind, and the
+     * kind is half the authorisation here: one table, two route groups, two permissions. A
+     * saved REPORT addressed through `/saved-analyses/{id}` was therefore answered to a
+     * holder of `dashboard.view`, while `/reports/saved/{id}` answered them 404 for the same
+     * row. The report side has had this guard since it was written; this side did not, so
+     * the symmetry was only ever one way.
+     *
+     * 404 rather than 403, as on the report side: a reader who may not open the row is not
+     * told that it exists.
+     */
+    private function assertVisible(SavedAnalysis $row, Request $request): void
+    {
+        abort_unless($row->kind === SavedAnalysis::KIND_ANALYSIS, 404);
+        abort_unless($row->isVisibleTo($request->user()), 404);
     }
 
     /**

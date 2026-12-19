@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Reporting\Definition;
 
+use App\Domain\Access\DimensionPermissions;
 use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Intelligence\AnalysisDefinition;
 use App\Domain\Intelligence\FactSource;
@@ -87,7 +88,32 @@ final class ReportDefinition implements JsonSerializable
         public readonly array $fixedFilters = [],
         public readonly array $columns = [],
         public readonly array $requires = [],
-        public readonly ?string $sensitivePermission = null,
+        /*
+         * A HINT, not a gate, and now named like one.
+         *
+         * It was `$sensitivePermission`, a name that states an enforcement it has never
+         * performed: nothing reads it to refuse anything. `permits()` does not consult it,
+         * `columnsFor()` does not consult it, and `metricsFor()` does not consult it. The one
+         * reader is `ExportController::index()`, which publishes it as the boolean
+         * `includes_sensitive_columns` so the Reports Centre can warn that a file will have
+         * fewer columns than the screen promised.
+         *
+         * Enforcement lives where it belongs and already works: a record report's sensitive
+         * columns each declare their own permission and are filtered out by `columnsFor()`,
+         * and an analysis report's figures are filtered by `metricsFor()` through the metric
+         * registry. So no figure is exposed today, and the cost was the next report to declare
+         * this field and rely on it, plus an auditor reading the catalogue and reasonably
+         * concluding that the four reports carrying it are gated on those keys.
+         *
+         * `ReportPermissionFieldsAreEnforcedTest` holds the rule: a permission-shaped property
+         * on this class is either read by `permits()`, `columnsFor()` or `metricsFor()`, or it
+         * is named so a reader can see it is informational.
+         *
+         * The published JSON key is deliberately still `sensitive_permission`: it is part of
+         * the contract `tools/screens/fixtures/reports.json` was captured against, and
+         * renaming a key is a change to the API rather than to this class's honesty.
+         */
+        public readonly ?string $sensitiveHint = null,
         public readonly ?string $sort = null,
         public readonly string $direction = 'desc',
         public readonly string $visualisation = 'table',
@@ -269,6 +295,24 @@ final class ReportDefinition implements JsonSerializable
             return false;
         }
 
+        /*
+         * And the groupings, now that a grouping is authorised as well as a figure.
+         *
+         * A figure the reader may not see is dropped from the question — a report is a
+         * declaration rather than a choice they made, and the rest of it is still worth
+         * answering. A grouping cannot be dropped the same way: `sales_by_customer` without
+         * the customer column is one undifferentiated row under a promising name. So the
+         * report is not offered at all, which also keeps the catalogue honest: without this,
+         * `ReportCatalogue::permitted()` listed four customer reports to a reader holding
+         * `reports.view` and `sales.view`, and `AnalyticsQuery` then refused every one of
+         * them — a download button that 403s is worse than a report that is not there.
+         */
+        foreach ($this->dimensions as $dimension) {
+            if (! DimensionPermissions::permitted($dimension, $user)) {
+                return false;
+            }
+        }
+
         return ! $this->isAnalysis() || $this->metricsFor($user) !== [];
     }
 
@@ -296,7 +340,7 @@ final class ReportDefinition implements JsonSerializable
             'filters' => $this->filters,
             'columns' => $this->columns,
             'permission' => $this->permission,
-            'sensitive_permission' => $this->sensitivePermission,
+            'sensitive_permission' => $this->sensitiveHint,
             'also_requires' => $this->alsoRequires,
             'sort' => $this->sort,
             'direction' => $this->direction,

@@ -154,7 +154,13 @@ return [
         // 202 and letting the client poll. Long enough to cover a worker that is idle and
         // picks the job up at once, short enough not to be a timeout of its own.
         'inline_wait_seconds' => (int) env('EXPORT_INLINE_WAIT_SECONDS', 3),
-        'queue' => env('EXPORT_QUEUE', 'reports'),
+        // The queue a worker actually reads. `config/horizon.php` provisions `exports`; this
+        // default said `reports`, a queue no supervisor there has ever listed, so every export
+        // that took the asynchronous path was accepted with 202 'queued' and then neither ran
+        // nor failed — no log line, nothing in `failed_jobs`, and the row deleted 48 hours
+        // later by `premier:prune-exports`. `tests/Architecture/QueueNameTest` now checks every
+        // job's queue against the provisioning plan, so the two cannot drift apart again.
+        'queue' => env('EXPORT_QUEUE', 'exports'),
     ],
 
     /*

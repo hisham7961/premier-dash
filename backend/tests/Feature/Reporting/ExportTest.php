@@ -349,6 +349,10 @@ final class ExportTest extends TestCase
                 // separate question of whether splitting the key removed a family from a role.
                 Permissions::FINANCE_VIEW_TAX,
                 Permissions::SALES_VIEW_SUBSCRIPTIONS,
+                // A grouping is authorised as well as a figure since `AnalyticsQuery` began
+                // checking `DimensionPermissions`, and several declared reports are rankings
+                // by customer. Part of "every grant the catalogue asks for".
+                Permissions::SALES_VIEW_CUSTOMERS,
                 // The two projection reports ask for a second key beside their figures'
                 // (`ReportDefinition::$alsoRequires`), because a statement about dates that have
                 // not happened is a different permission from the figures being projected. The
@@ -386,7 +390,13 @@ final class ExportTest extends TestCase
                     continue;
                 }
 
-                $response->assertCreated();
+                // Named, because a bare "expected 201, got 500" over sixty requests does not
+                // say which of the sixty, and the one that breaks is never the first.
+                self::assertSame(
+                    201,
+                    $response->status(),
+                    "{$report}.{$format}: ".mb_substr((string) $response->getContent(), 0, 300),
+                );
 
                 $export = ReportExport::query()->findOrFail($response->json('data.id'));
 

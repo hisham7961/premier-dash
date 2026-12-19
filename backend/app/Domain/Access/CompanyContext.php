@@ -117,6 +117,40 @@ final class CompanyContext
     }
 
     /**
+     * The scope a BACKGROUND reader gets when nobody chose — V3 §7's single-company default.
+     *
+     * `resolve($user)` with no ids means "every company this user may see". That is the right
+     * answer to the question `CompanyContext` asks, which is only ever "which of these may
+     * they see"; it is the wrong answer to "which is this job about", and nothing in the
+     * signature says so. Four notification detectors called it that way and therefore always
+     * ran against a combined scope — for a reader holding two companies, including two in
+     * different Odoo accounts, with the reader never having asked to combine anything and
+     * `reports.view_combined` never consulted. The same reader asking the same question on
+     * screen gets a 403.
+     *
+     * So the composition has a name. `ScopeSelection::resolve($user, null)` is where §7 and §8
+     * live — the remembered choice if it is still authorised and still permitted, and one
+     * company otherwise — and this hands its answer straight to the intersection. A job that
+     * means "whatever this person is looking at" calls this; a job that means "these
+     * companies" passes them to `resolve()` and says so.
+     *
+     * It cannot throw: `ScopeSelection::resolve($user, null)` asks for nothing, so there is no
+     * combined request to refuse, and a reader who may not combine is narrowed rather than
+     * skipped. A caller that genuinely needs the whole grant asks `ScopeSelection` itself with
+     * `wantsAll` and handles {@see CombinedScopeNotPermitted}, as the request path does.
+     */
+    public function resolveDefaultFor(?User $user, ?ScopeSelection $selection = null): self
+    {
+        if ($user === null) {
+            return $this->resolve(null, []);
+        }
+
+        $selection ??= app(ScopeSelection::class);
+
+        return $this->resolve($user, $selection->resolve($user, null));
+    }
+
+    /**
      * Whether this scope spans more than one company.
      *
      * Combined figures are a reporting feature with a permission of its own (V3 §8), not the

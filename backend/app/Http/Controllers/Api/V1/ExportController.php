@@ -30,6 +30,21 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 final class ExportController extends Controller
 {
+    /**
+     * The ad-hoc views that are not engine questions, and what their own route demands.
+     *
+     * Keyed by the `view` each surface records on the export row. The values are the figure
+     * permissions on that surface's export route — `reports.export` is on all four and is
+     * checked separately in {@see self::stillReadsItsOwnFigures()}.
+     *
+     * @var array<string, list<string>>
+     */
+    private const AD_HOC_VIEW_PERMISSIONS = [
+        'what_if_scenarios' => [Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_SIMULATIONS],
+        'budget_variance' => [Permissions::TARGETS_VIEW],
+        'reorder' => [Permissions::INVENTORY_VIEW],
+    ];
+
     public function __construct(
         private readonly CompanyContext $companies,
         private readonly AuditLogger $audit,
@@ -58,9 +73,11 @@ final class ExportController extends Controller
                 'available' => $check['available'],
                 'unavailable_reason' => $check['reason'],
                 'unavailable_reason_ar' => $check['reason_ar'],
-                'includes_sensitive_columns' => $report->sensitivePermission === null
+                // A hint for the screen, not a gate: see ReportDefinition::$sensitiveHint.
+                // The columns and the figures are each filtered by their own permission.
+                'includes_sensitive_columns' => $report->sensitiveHint === null
                     ? null
-                    : $user->hasPermission($report->sensitivePermission),
+                    : $user->hasPermission($report->sensitiveHint),
             ];
         }
 
@@ -287,9 +304,15 @@ final class ExportController extends Controller
         if (($reason = $this->noLongerPermitted($export, $request->user())) !== null) {
             return response()->json([
                 'error' => $reason,
-                'message' => $reason === 'company_revoked'
-                    ? 'This file covers a company you no longer have access to.'
-                    : 'Your role no longer includes the figures in this report.',
+                // Three reasons, three sentences. They used to be two, and the combined case
+                // was told the first one — that a company had been taken away from them, when
+                // every company was still theirs and only the permission to see them in one
+                // figure had gone.
+                'message' => match ($reason) {
+                    'company_revoked' => 'This file covers a company you no longer have access to.',
+                    'combined_not_permitted' => 'This file covers several companies at once, and your role no longer includes combined reporting.',
+                    default => 'Your role no longer includes the figures in this report.',
+                },
             ], 403);
         }
 
@@ -353,8 +376,37 @@ final class ExportController extends Controller
     {
         $covered = array_map(intval(...), (array) ($export->filters['companies'] ?? []));
 
-        if (array_diff($covered, $this->companies->ids()) !== []) {
+        /*
+         * Against the GRANT, not against the scope of the request that happens to be asking.
+         *
+         * This compared `$covered` with `$this->companies->ids()`, which is the resolved scope
+         * of the current request: since V3 §7 a request that names no company is answered for
+         * ONE of them. No download URL carries a `companies` parameter — neither client sends
+         * one, and the token is the authorisation — so every export covering more than one
+         * company reported `company_revoked` the moment it was downloaded, and said so in
+         * those words: "This file covers a company you no longer have access to", when nothing
+         * had been revoked at all. Worse than a broken download: it teaches the owner to
+         * disbelieve a revocation message that one day will be true.
+         *
+         * The question a file asks is an entitlement question — may this reader still see
+         * these companies — and `grantedIds()` is the only thing that answers it. The
+         * narrowing the request does is about what a *figure* covers and has no bearing on a
+         * file that was written with its own scope recorded on it.
+         */
+        if (array_diff($covered, $this->companies->grantedIds()) !== []) {
             return 'company_revoked';
+        }
+
+        /*
+         * The grant alone is not the whole question for a file spanning several companies:
+         * combining them is §8's own permission, and a reader who has lost it must not keep
+         * downloading a combined file they could no longer ask for. Its own reason, so a
+         * genuine revocation and a permission that has gone are not one message — the first
+         * says a company left their access, the second says the companies are still theirs and
+         * putting them in one figure is not.
+         */
+        if (count($covered) > 1 && ! $user->hasPermission(Permissions::REPORTS_VIEW_COMBINED)) {
+            return 'combined_not_permitted';
         }
 
         if ($export->report_key === ReportRunner::AD_HOC) {
@@ -392,7 +444,25 @@ final class ExportController extends Controller
         $query = $export->filters['query'] ?? null;
 
         if (! is_array($query)) {
-            return false;
+            /*
+             * Not every self-assembled view is an engine question.
+             *
+             * `/analytics/query/export` records the query on the row, so its figures can be
+             * re-checked one metric at a time. The other three callers of
+             * `ReportRunner::runView()` — the what-if comparison, the budget variance and the
+             * reorder list — record what they are (`view`) and the companies they covered, and
+             * no `query`, because the figures they publish are not registry metrics. Falling
+             * through to `false` therefore refused those three files permanently, to the
+             * reader who had just made them, holding every permission there is: the response
+             * handed over a download URL and the download route answered 403 for the whole 48
+             * hours of the row's life.
+             *
+             * So a view with no query is judged on the permissions its own route checked at
+             * the door — which is the same question, asked the way that surface asks it. An
+             * unknown view still fails closed: a file whose contents cannot be described
+             * cannot be authorised.
+             */
+            return $this->stillReadsItsOwnView($export, $user);
         }
 
         $asked = array_values(array_filter(
@@ -401,6 +471,31 @@ final class ExportController extends Controller
         ));
 
         return $asked !== [] && MetricRegistry::readableBy($user, $asked) === $asked;
+    }
+
+    /**
+     * Whether this reader still holds what the originating surface asked for at the door.
+     *
+     * The table is the permissions on each surface's own export route in `routes/api.php`,
+     * written here because the row records the surface and not the gate. `RouteExportGateTest`
+     * checks the two against each other, so a route whose middleware changes cannot leave this
+     * table saying something the application no longer believes.
+     */
+    private function stillReadsItsOwnView(ReportExport $export, User $user): bool
+    {
+        $view = $export->filters['view'] ?? null;
+
+        if (! is_string($view) || ! array_key_exists($view, self::AD_HOC_VIEW_PERMISSIONS)) {
+            return false;
+        }
+
+        foreach (self::AD_HOC_VIEW_PERMISSIONS[$view] as $permission) {
+            if (! $user->hasPermission($permission)) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /**

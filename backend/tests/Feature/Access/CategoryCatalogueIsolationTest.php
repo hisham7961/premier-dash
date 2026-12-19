@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Access;
 
+use App\Domain\Access\CompanyContext;
 use App\Models\ProductCategory;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
@@ -63,7 +64,7 @@ final class CategoryCatalogueIsolationTest extends TestCase
         self::assertNotContains(
             'All / Beta Spare Parts',
             $labels,
-            "The catalogue named a category from an Odoo account the reader holds no company in.",
+            'The catalogue named a category from an Odoo account the reader holds no company in.',
         );
 
         self::assertNotContains(
@@ -91,7 +92,7 @@ final class CategoryCatalogueIsolationTest extends TestCase
 
         $reader = $this->userWithEverything([$alphaFirst->id]);
         Sanctum::actingAs($reader);
-        app(\App\Domain\Access\CompanyContext::class)->resolve($reader, [$alphaFirst->id]);
+        app(CompanyContext::class)->resolve($reader, [$alphaFirst->id]);
 
         // The model is the boundary, so every caller inherits it: the row exists, and this reader
         // cannot see it.

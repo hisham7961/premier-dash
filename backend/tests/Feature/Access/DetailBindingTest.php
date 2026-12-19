@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace Tests\Feature\Access;
 
 use App\Domain\Access\Permissions;
+use App\Models\Company;
 use App\Models\Invoice;
 use App\Models\Partner;
 use App\Models\Product;
 use App\Models\PurchaseOrder;
 use App\Models\SalesOrder;
+use App\Models\Tax;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -42,6 +44,8 @@ final class DetailBindingTest extends TestCase
     private int $companyId;
 
     private int $otherCompanyId;
+
+    private int $thirdCompanyId;
 
     /** @var array<string, int> */
     private array $ids = [];
@@ -90,6 +94,17 @@ final class DetailBindingTest extends TestCase
         $this->ids['product'] = Product::query()->create([
             'odoo_connection_id' => $this->connectionId, 'odoo_id' => 8300, 'company_id' => $this->companyId,
             'name' => 'Nitrile gloves', 'default_code' => 'GLV-1', 'product_type' => 'consu', 'is_storable' => true, 'active' => true,
+        ])->id;
+
+        // A third company, on a second Odoo account, that nobody in this file is granted.
+        $this->thirdCompanyId = Company::query()->create([
+            'odoo_connection_id' => $this->connectionId,
+            'odoo_id' => 3,
+            'name' => 'Third Company',
+            'currency_code' => 'KWD',
+            'country_code' => 'KW',
+            'is_active' => true,
+            'sequence' => 3,
         ])->id;
 
         $this->ids['purchase-order'] = PurchaseOrder::query()->create([
@@ -179,6 +194,55 @@ final class DetailBindingTest extends TestCase
             ->assertOk();
     }
 
+    /**
+     * A configuration control the screen offers, for a company that is granted but not selected.
+     *
+     * Not a record endpoint: a *setting*. The tax screen lists every tax of every company the
+     * reader was granted, and offers a category control beside each row. `assignCategory()` took
+     * a route-model-bound `Tax`, and the binding resolves through the global company scope, which
+     * is the **selection** — one company — while the screen that drew the row and the
+     * `abort_unless($this->companies->isGranted(...))` on the next line both read the **grant**.
+     * So the control was offered for every granted company and answered 404 for all but the
+     * selected one, with the guard behind the binding never reached.
+     *
+     * `updateSettings()` on the line above takes an id for exactly this reason and was already
+     * right. Both halves are asserted, because taking the id without keeping the grant check
+     * would turn a 404 into a hole.
+     */
+    #[Test]
+    public function a_configuration_endpoint_reaches_a_granted_company_that_is_not_selected(): void
+    {
+        $granted = $this->taxFor($this->companyId, 9100, 'KW VAT 5%');
+        $alsoGranted = $this->taxFor($this->otherCompanyId, 9200, 'AE VAT 5%');
+        $notGranted = $this->taxFor($this->thirdCompanyId, 9300, 'Another account\'s VAT');
+
+        // Granted both, with the selector on the first — which is what a reader who has not
+        // touched the company switcher is in.
+        $reader = $this->userWith(
+            [Permissions::FINANCE_VIEW, Permissions::FINANCE_VIEW_TAX, Permissions::ADMIN_MANAGE_SETTINGS],
+            [$this->companyId, $this->otherCompanyId],
+        );
+
+        $this->actingAs($reader)
+            ->putJson('/api/v1/tax/taxes/'.$granted.'/category', ['category' => 'standard'])
+            ->assertOk();
+
+        $this->app['auth']->forgetGuards();
+
+        // The second company is granted and not selected. This is the half that failed.
+        $this->actingAs($reader)
+            ->putJson('/api/v1/tax/taxes/'.$alsoGranted.'/category', ['category' => 'standard'])
+            ->assertOk();
+
+        $this->app['auth']->forgetGuards();
+
+        // And a company the reader was never granted stays a 404, so the fix did not widen the
+        // boundary — it moved it from the binding to the check that was written for it.
+        $this->actingAs($reader)
+            ->putJson('/api/v1/tax/taxes/'.$notGranted.'/category', ['category' => 'standard'])
+            ->assertNotFound();
+    }
+
     #[Test]
     public function an_unauthenticated_caller_is_still_refused_before_anything_is_looked_up(): void
     {
@@ -190,5 +254,21 @@ final class DetailBindingTest extends TestCase
     protected function userWith(array $permissions, array $companyIds = [], bool $isOwner = false): User
     {
         return parent::userWith($permissions, $companyIds, $isOwner);
+    }
+
+    /** One tax Odoo recorded at a real percentage, so `standard` is a candidate for it. */
+    private function taxFor(int $companyId, int $odooId, string $name): int
+    {
+        return Tax::query()->create([
+            'odoo_connection_id' => $this->connectionId,
+            'odoo_id' => $odooId,
+            'company_id' => $companyId,
+            'name' => $name,
+            'type_tax_use' => 'sale',
+            'amount_type' => 'percent',
+            'amount' => '5.0000',
+            'active' => true,
+            'classification' => 'rated',
+        ])->id;
     }
 }

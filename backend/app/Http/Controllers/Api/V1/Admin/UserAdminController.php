@@ -30,6 +30,41 @@ use Illuminate\Validation\Rule;
  */
 final class UserAdminController extends Controller
 {
+    /**
+     * Changes to the owner record that NOBODY may make here, the owner included.
+     *
+     * Role, active state and company access are the three that can lock the platform out of
+     * itself, and recovering from any of them needs a shell on the host.
+     *
+     * @var list<string>
+     */
+    private const OWNER_FIELDS_NOBODY_MAY_CHANGE = ['role_id', 'is_active', 'company_ids'];
+
+    /**
+     * Changes to the owner record that a NON-OWNER administrator may make. Deliberately none.
+     *
+     * This list is empty and is still written down, because the shape is the point. The guard
+     * here used to enumerate the three keys above and allow everything else, so every field
+     * added to the validated set since defaulted to writable on the owner's own record:
+     *
+     * - `email` — the owner's stored sign-in address became whatever the administrator chose,
+     *   and the owner could no longer sign in with the address they know.
+     * - `force_password_change` — set the flag, and the purge at the end of `update()` took
+     *   every one of the owner's tokens with it.
+     * - `name`, `locale`, `timezone`, `reporting_currency` — the owner's own profile, edited
+     *   by somebody else.
+     *
+     * Reproduced over HTTP against an administrator holding only `admin.view` and
+     * `admin.manage_users`: 200 on each. Inverted, a field added to `update()`'s rules
+     * tomorrow is refused on the owner record until somebody puts it in this list on purpose.
+     *
+     * There is nothing an administrator legitimately needs here: every one of those fields is
+     * the owner's own, and the owner changes them from their own profile.
+     *
+     * @var list<string>
+     */
+    private const OWNER_FIELDS_A_NON_OWNER_MAY_CHANGE = [];
+
     public function __construct(private readonly AuditLogger $audit) {}
 
     public function index(Request $request): JsonResponse
@@ -176,10 +211,12 @@ final class UserAdminController extends Controller
             'force_password_change' => ['sometimes', 'boolean'],
         ]);
 
-        // The owner account keeps its own keys. Letting an administrator demote, deactivate or
-        // re-scope it is how a platform locks everyone out of itself.
+        // The owner account keeps its own keys, whoever is asking — the owner included.
+        // Letting anybody demote, deactivate or re-scope it is how a platform locks everyone
+        // out of itself, and an owner can do that to themselves by accident as readily as an
+        // administrator can on purpose.
         if ($user->is_owner) {
-            foreach (['role_id', 'is_active', 'company_ids'] as $protected) {
+            foreach (self::OWNER_FIELDS_NOBODY_MAY_CHANGE as $protected) {
                 if (array_key_exists($protected, $data)) {
                     return response()->json([
                         'error' => 'owner_account_protected',
@@ -187,6 +224,10 @@ final class UserAdminController extends Controller
                     ], 422);
                 }
             }
+        }
+
+        if ($refused = $this->refuseNonOwnerEditingOwner($request->user(), $user, $data)) {
+            return $refused;
         }
 
         if ($refused = $this->wouldEscalate($request->user(), $data, $user)) {
@@ -221,9 +262,21 @@ final class UserAdminController extends Controller
 
         $this->audit->logChange('admin.user_updated', $user, $before);
 
-        // Anything that narrows what this person may see takes effect on their next request,
-        // not whenever their current token happens to expire.
-        if ($this->accessWasNarrowed($data) || ($data['force_password_change'] ?? false)) {
+        /*
+         * Anything that narrows what this person may see takes effect on their next request,
+         * not whenever their current token happens to expire.
+         *
+         * `force_password_change` used to be in this condition and is not any more, which is
+         * a deliberate decoupling rather than a relaxation. `RequirePasswordChange` already
+         * refuses every route but the password change itself while the flag is set, so the
+         * flag by itself stops the account reaching any data — deleting the tokens on top of
+         * it added no protection and took away the one session from which the person could
+         * actually complete the change. What it did add was a weapon: setting the flag signed
+         * the account out everywhere, and on the owner's record that meant an administrator
+         * could lock the owner out with one field. Deactivating an account is the act that
+         * means "stop now", and `destroy()` still takes the tokens.
+         */
+        if ($this->accessWasNarrowed($data)) {
             $user->tokens()->delete();
             $this->audit->log('admin.user_tokens_revoked', $user, context: ['reason' => 'access_changed']);
         }
@@ -260,17 +313,114 @@ final class UserAdminController extends Controller
         ]);
     }
 
-    public function restore(int $id): JsonResponse
+    /**
+     * Bring a deactivated account back — which is a grant, and is now treated as one.
+     *
+     * Restoring is not an administrative tidy-up: the account comes back holding every
+     * permission and every company it held when it was deactivated, and it comes back with the
+     * password it had. So it ran none of the three checks `store()` and `update()` run, and an
+     * administrator who could not grant themselves profit figures could instead resurrect a
+     * dormant account that already held them. Worse, if an owner account had ever been
+     * deactivated, a non-owner administrator could bring it back under a password they may
+     * well have set themselves.
+     *
+     * Three things are therefore true here that were not:
+     *
+     * 1. The authority gauntlet runs. The actor must hold every permission the restored
+     *    account holds, and must be able to hand out its role — the same two questions
+     *    `wouldEscalate()` asks when that authority is handed out one key at a time.
+     * 2. An owner account is restored by the owner and nobody else.
+     * 3. The credential does not survive. The old password stops authenticating and a
+     *    one-time one is issued, shown once, exactly as a new account's is — so a reset is
+     *    what actually happens rather than what `must_change_password` advises. Every token
+     *    the account held before it was deactivated goes too; `destroy()` deletes them, and
+     *    this makes certain of it rather than assuming.
+     */
+    public function restore(Request $request, int $id): JsonResponse
     {
-        $user = User::onlyTrashed()->findOrFail($id);
-        $user->restore();
-        $user->is_active = true;
-        $user->must_change_password = true;
-        $user->save();
+        $user = User::onlyTrashed()->with(['role', 'permissionOverrides'])->findOrFail($id);
+        $actor = $request->user();
 
-        $this->audit->log('admin.user_restored', $user);
+        if ($user->is_owner && ! (bool) $actor?->is_owner) {
+            return response()->json([
+                'error' => 'owner_account_protected',
+                'message' => 'Only the owner can restore the owner account.',
+            ], 403);
+        }
 
-        return response()->json(['data' => $this->present($user->fresh(['role', 'companies', 'permissionOverrides']))]);
+        // Role first, then the overrides, which is the order `wouldEscalate()` asks them in:
+        // the account's effective grant includes everything its role carries, so asking about
+        // the keys first would answer "permission_not_held" for what is really a role the
+        // actor cannot hand out, and name one arbitrary key out of a dozen.
+        if ($actor !== null && $user->role !== null
+            && ($refused = Escalation::beyondRole($actor, $user->role)) !== null) {
+            return response()->json([
+                'error' => 'role_beyond_your_own',
+                'message' => 'This account holds a role that holds more than you do. Ask the owner.',
+                'permission' => $refused,
+            ], 403);
+        }
+
+        if ($actor !== null && ($refused = Escalation::beyond($actor, $user->grantedPermissionKeys())) !== null) {
+            return response()->json([
+                'error' => 'permission_not_held',
+                'message' => 'This account holds a permission you do not, so you cannot bring it back. Ask the owner.',
+                'permission' => $refused,
+            ], 403);
+        }
+
+        $temporaryPassword = Str::password(16);
+
+        DB::transaction(function () use ($user, $temporaryPassword): void {
+            $user->restore();
+            $user->is_active = true;
+            $user->must_change_password = true;
+            $user->password = Hash::make($temporaryPassword);
+            $user->save();
+
+            $user->tokens()->delete();
+        });
+
+        $this->audit->log('admin.user_restored', $user, context: ['credential' => 'reissued']);
+
+        return response()->json([
+            'data' => $this->present($user->fresh(['role', 'companies', 'permissionOverrides'])),
+            'meta' => [
+                'temporary_password' => $temporaryPassword,
+                'note' => 'Shown once. The password the account had before it was deactivated no longer works, and this one must be changed at first sign-in.',
+            ],
+        ]);
+    }
+
+    /**
+     * The owner record, edited by somebody who is not the owner: refuse anything not allowed.
+     *
+     * Allow-list, not deny-list. {@see self::OWNER_FIELDS_A_NON_OWNER_MAY_CHANGE} for what
+     * the deny-list cost and why this one is empty. The refusal names the fields it refused,
+     * so an administrator is told which control to leave alone rather than being told "no".
+     *
+     * @param  array<string, mixed>  $data
+     */
+    private function refuseNonOwnerEditingOwner(?User $actor, User $subject, array $data): ?JsonResponse
+    {
+        if (! $subject->is_owner || (bool) $actor?->is_owner) {
+            return null;
+        }
+
+        $refused = array_values(array_diff(
+            array_keys($data),
+            self::OWNER_FIELDS_A_NON_OWNER_MAY_CHANGE,
+        ));
+
+        if ($refused === []) {
+            return null;
+        }
+
+        return response()->json([
+            'error' => 'owner_account_protected',
+            'message' => 'Only the owner can change the owner account.',
+            'fields' => $refused,
+        ], 422);
     }
 
     /**

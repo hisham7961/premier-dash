@@ -105,8 +105,12 @@ final class TaxPresentationNoteTest extends TestCase
             'synced_at' => now(),
         ]);
 
+        // The reports read here group by customer, and a grouping by customer is now
+        // authorised in `AnalyticsQuery::fromArray` as the figure beside it always was. The
+        // fixture holds the permission rather than relying on nothing asking for it.
         $this->user = $this->userWith(
-            [Permissions::REPORTS_EXPORT, Permissions::SALES_VIEW, Permissions::FINANCE_VIEW],
+            [Permissions::REPORTS_EXPORT, Permissions::SALES_VIEW, Permissions::FINANCE_VIEW,
+                Permissions::SALES_VIEW_CUSTOMERS],
             [$first->id],
         );
         $this->contextFor($this->user, [$first->id]);

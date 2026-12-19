@@ -31,9 +31,13 @@ use App\Models\User;
  * The owner is reported as holding everything from their account rather than from a role,
  * because that is what `is_owner` means everywhere else in the codebase.
  *
- * Nothing here decides anything. `User::permissionKeys()` is the authority, and this reads the
- * same three inputs to explain its answer; a divergence between the two would be a bug in this
- * class, which is why `EffectivePermissionTest` checks every key against `hasPermission()`.
+ * Nothing here decides anything. `User::grantedPermissionKeys()` is the authority — the stored
+ * grant with every refinement whose parent is absent filtered out — and `effective` is read
+ * from it rather than recomputed from the three stored inputs, which is what made the preview
+ * disagree with the application. A divergence between the two is a bug in this class, and
+ * `EffectivePermissionTest` checks every key against `hasPermission()` with a fixture that
+ * actually holds a refinement without its parent; before, it did not build that state, so the
+ * loop that was written to catch exactly this ran over rows where it could not fail.
  */
 final class EffectivePermissions
 {
@@ -66,11 +70,40 @@ final class EffectivePermissions
 
         $rows = [];
 
+        /*
+         * The set every gate reads, which is NOT the set the three inputs add up to.
+         *
+         * `User::grantedPermissionKeys()` drops a refinement whose parent is not held —
+         * `finance.view_tax` without `finance.view`, `sales.view_subscriptions` without
+         * `sales.view` — and that filtered set is what `hasPermission()`, every route
+         * middleware, every metric and every report definition consult. This class computed
+         * `effective` from the stored inputs alone, so for a reader holding a refinement and
+         * not its parent the §28 preview showed a tick where the application answers false:
+         * an administrator opening the one screen built to answer "can they see the margin?"
+         * read yes, the delegation looked done, and it was not. The preview over-reported and
+         * never under-reported, so nothing was opened that should have been closed — the harm
+         * is a wrong answer on an admin screen, which is the whole purpose of the screen.
+         *
+         * `from_role` and `override` stay the stored inputs, because those are what an
+         * administrator ticks and unticks. `effective` is now what the application will
+         * answer, and `inert` says why it differs.
+         */
+        $granted = array_flip($user->grantedPermissionKeys());
+
         foreach ($catalogue as $key => [$group, $label, $labelAr, $sensitive, $description, $descriptionAr]) {
             $role = isset($fromRole[$key]);
             $override = $overrides[$key] ?? null;
 
-            $effective = $user->is_owner || ($override ?? $role);
+            $stored = $user->is_owner || ($override ?? $role);
+            $effective = $user->is_owner || isset($granted[$key]);
+
+            /*
+             * Granted, and doing nothing. A fourth state beside `conflict`, so the screen can
+             * say "granted, but needs finance.view" rather than flipping the tick off with no
+             * explanation — the administrator's next act is to grant the parent, and a bare
+             * `false` does not tell them that.
+             */
+            $inert = $stored && ! $effective ? Permissions::refines($key) : null;
 
             $rows[] = [
                 'key' => $key,
@@ -83,6 +116,10 @@ final class EffectivePermissions
                 'from_role' => $role,
                 'override' => $override === null ? null : ($override ? 'granted' : 'revoked'),
                 'effective' => $effective,
+                // The key this one refines, when the grant is stored and the parent is not
+                // held, so the grant answers false. Null whenever `effective` agrees with the
+                // stored inputs, which is every ordinary row.
+                'inert' => $inert,
                 'source' => match (true) {
                     $user->is_owner => self::FROM_OWNER,
                     $override !== null => self::FROM_OVERRIDE,

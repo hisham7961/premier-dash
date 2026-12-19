@@ -76,7 +76,7 @@ class DashboardBuilderController extends Controller
                     ->where('shared', true)
                     ->where(fn ($scope) => $scope->whereNull('company_id')->orWhereIn('company_id', $companies))
                     ->where(fn ($scope) => $scope->whereNull('odoo_connection_id')->orWhereIn('odoo_connection_id', $connections))))
-            ->with(['user:id,name', 'company:id,name,display_name', 'connection:id,name'])
+            ->with(['user:id,name', 'company:id,name,display_name_override', 'connection:id,name'])
             ->orderByDesc('is_default')
             ->orderByDesc('updated_at')
             ->limit(100)
@@ -176,9 +176,9 @@ class DashboardBuilderController extends Controller
     public function show(Request $request, Dashboard $dashboard): JsonResponse
     {
         $user = $request->user();
-        abort_unless($dashboard->isVisibleTo($user), 404);
+        abort_unless($this->visible($dashboard, $user), 404);
 
-        $dashboard->loadMissing(['user:id,name', 'company:id,name,display_name', 'connection:id,name']);
+        $dashboard->loadMissing(['user:id,name', 'company:id,name,display_name_override', 'connection:id,name']);
 
         return response()->json([
             'data' => [
@@ -309,7 +309,7 @@ class DashboardBuilderController extends Controller
     public function duplicate(Request $request, Dashboard $dashboard): JsonResponse
     {
         $user = $request->user();
-        abort_unless($dashboard->isVisibleTo($user), 404);
+        abort_unless($this->visible($dashboard, $user), 404);
 
         $copy = Dashboard::create([
             'user_id' => $user->id,
@@ -318,7 +318,10 @@ class DashboardBuilderController extends Controller
             // The company and the connection travel with the layout and are still only filters:
             // the copy answers within the new owner's scope, which may well be a smaller one.
             'company_id' => $this->company($dashboard->company_id),
-            'odoo_connection_id' => $dashboard->odoo_connection_id,
+            // Through `connection()` for the same reason the company beside it goes through
+            // `company()`: a copy must not be the way an id the copier holds nothing in gets
+            // written into a row of their own, which is what storing it verbatim did.
+            'odoo_connection_id' => $this->connection($dashboard->odoo_connection_id),
             'widgets' => $dashboard->layout(),
             'layout_version' => $dashboard->layout_version,
             'template' => $dashboard->template,
@@ -380,7 +383,7 @@ class DashboardBuilderController extends Controller
     public function render(AnalyticsRequest $request, Dashboard $dashboard): JsonResponse
     {
         $user = $request->user();
-        abort_unless($dashboard->isVisibleTo($user), 404);
+        abort_unless($this->visible($dashboard, $user), 404);
 
         $widgets = $this->renderer->render(
             $dashboard,
@@ -405,6 +408,45 @@ class DashboardBuilderController extends Controller
                     + ($states[DashboardRenderer::NO_COMPANY] ?? 0),
             ],
         ]);
+    }
+
+    /**
+     * Whether this reader may open this row — the row-level question, asked once.
+     *
+     * `Dashboard::isVisibleTo()` asks only "yours, or shared", and that was the whole read
+     * check on `show()`, `render()` and `duplicate()` while `index()` applied two more
+     * predicates when it built the list. The gap was not about figures — the renderer re-asks
+     * every widget — it was about the row: `summary()` returns `company.name` and
+     * `connection.name`, so a dashboard shared by somebody in another part of the business
+     * named the owner-given name of a company and of an Odoo account this reader holds nothing
+     * in, reachable by changing one small integer in a URL. `duplicate()` went further and
+     * wrote the foreign `odoo_connection_id` into a row of the copier's own.
+     *
+     * So the record routes now ask exactly what the list asks. It stays a 404 rather than a
+     * 403: a reader who may not open the row is not told whether it exists.
+     *
+     * The predicate reads the GRANT (`grantedIds()`), not the request's current selection, so
+     * switching company does not make a colleague's shared dashboard disappear. Narrowing to
+     * the selection is the renderer's job, and `DashboardRenderer::NO_COMPANY` is still how a
+     * dashboard pinned to a company outside the reader's *current* scope refuses.
+     */
+    private function visible(Dashboard $dashboard, User $user): bool
+    {
+        if ($dashboard->isOwnedBy($user)) {
+            return true;
+        }
+
+        if (! $dashboard->shared) {
+            return false;
+        }
+
+        $company = $dashboard->company_id === null
+            || in_array((int) $dashboard->company_id, $this->companies->grantedIds(), true);
+
+        $connection = $dashboard->odoo_connection_id === null
+            || in_array((int) $dashboard->odoo_connection_id, $this->grantedConnectionIds(), true);
+
+        return $company && $connection;
     }
 
     /**

@@ -194,16 +194,21 @@ final class DashboardBuilderTest extends TestCase
         self::assertSame(2, $response->json('meta.refused'));
     }
 
-    /** A dashboard's company is a filter. It narrows against the reader's scope and never widens it. */
+    /**
+     * A dashboard's company is a filter. It narrows against the reader's scope and never widens it.
+     *
+     * On the reader's **own** dashboard, which is what a withdrawn grant leaves behind: the row is
+     * still theirs to open, and every widget on it refuses for want of a company rather than
+     * answering about one they no longer hold.
+     */
     #[Test]
     public function a_dashboard_about_a_company_the_reader_does_not_hold_shows_them_nothing(): void
     {
-        $author = $this->userWithEverything([$this->first, $this->second]);
         $reader = $this->userWith([Permissions::DASHBOARD_VIEW, Permissions::SALES_VIEW], [$this->first]);
 
-        $dashboard = $this->dashboardFor($author->id, [
+        $dashboard = $this->dashboardFor($reader->id, [
             ['id' => 'w1', 'kind' => WidgetKind::KPI, 'metrics' => ['revenue']],
-        ], ['shared' => true, 'company_id' => $this->second]);
+        ], ['company_id' => $this->second]);
 
         $widgets = $this->actingAs($reader)
             ->getJson('/api/v1/dashboards/'.$dashboard->id.'/render')
@@ -212,6 +217,37 @@ final class DashboardBuilderTest extends TestCase
 
         self::assertSame(DashboardRenderer::NO_COMPANY, $widgets[0]['state']);
         self::assertArrayNotHasKey('rows', $widgets[0]);
+    }
+
+    /**
+     * Somebody else's shared dashboard about a company the reader does not hold is not theirs to
+     * open at all.
+     *
+     * The stronger half of the same rule, and the one that was missing: `index()` has always
+     * hidden such a row, while `show`, `render` and `duplicate` answered 200 and named the other
+     * account's company back to the reader — and `duplicate` wrote the foreign connection id onto
+     * the copy. Refusing as not-found rather than as forbidden is deliberate: a 403 would confirm
+     * that the dashboard, and therefore the company, exists.
+     */
+    #[Test]
+    public function a_shared_dashboard_about_a_company_the_reader_does_not_hold_is_not_theirs_to_open(): void
+    {
+        $author = $this->userWithEverything([$this->first, $this->second]);
+        $reader = $this->userWith([Permissions::DASHBOARD_VIEW, Permissions::SALES_VIEW], [$this->first]);
+
+        $dashboard = $this->dashboardFor($author->id, [
+            ['id' => 'w1', 'kind' => WidgetKind::KPI, 'metrics' => ['revenue']],
+        ], ['shared' => true, 'company_id' => $this->second]);
+
+        $this->actingAs($reader)->getJson('/api/v1/dashboards/'.$dashboard->id)->assertNotFound();
+        $this->actingAs($reader)->getJson('/api/v1/dashboards/'.$dashboard->id.'/render')->assertNotFound();
+        $this->actingAs($reader)->postJson('/api/v1/dashboards/'.$dashboard->id.'/duplicate')->assertNotFound();
+
+        // And it was never in the list, which is the predicate the three above now share.
+        self::assertSame(
+            [],
+            $this->actingAs($reader)->getJson('/api/v1/dashboards')->assertOk()->json('data'),
+        );
     }
 
     #[Test]

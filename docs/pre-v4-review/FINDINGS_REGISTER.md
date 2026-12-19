@@ -56,15 +56,15 @@ again.
 
 ## Remediation status
 
-**92 of 257 actionable findings corrected.**
+**105 of 257 actionable findings corrected.**
 
 | Severity | Actionable | Corrected | Partly | Open | Blocked | Out of scope |
 |---|---:|---:|---:|---:|---:|---:|
-| P0 | 11 | 8 | 0 | 3 | 0 | 0 |
-| P1 | 52 | 22 | 2 | 28 | 0 | 0 |
-| P2 | 94 | 27 | 6 | 60 | 1 | 0 |
-| P3 | 100 | 22 | 5 | 73 | 0 | 0 |
-| **Total** | **257** | **79** | **13** | **164** | **1** | **0** |
+| P0 | 11 | 9 | 0 | 2 | 0 | 0 |
+| P1 | 52 | 28 | 3 | 21 | 0 | 0 |
+| P2 | 94 | 30 | 6 | 56 | 2 | 0 |
+| P3 | 100 | 24 | 5 | 71 | 0 | 0 |
+| **Total** | **257** | **91** | **14** | **150** | **2** | **0** |
 
 ### P0 — adjudicated actionable (11)
 
@@ -77,10 +77,10 @@ again.
 | `mapper-preloads-key-the-mirror-by-odoo-id-alone-merging-two-installations` | CONFIRMED | `inventory` | corrected | Sync cluster. See `evidence/reports/sync-done.json` for the per-finding file and test. |
 | `money-figures-count-rows-odoo-no-longer-has` | CONFIRMED | `money-agg` | corrected | `MoneyAggregator::sum()` and `sumByKey()` now unwrap with `toBase()`; `RemovedRowsInMoneyFiguresTest`, `EloquentScopeUnwrapTest` |
 | `only-the-first-identifying-dimension-is-tokenised` | CONFIRMED | `ai-privacy` | corrected | AI cluster. See `evidence/reports/ai-done.json` for the per-finding file and test. |
+| `sec-bi-dimension-parameter-bypasses-sales-view-customers` | UNDERSTATED | `inventory` | corrected | Authorization cluster. See `evidence/reports/authz-done.json` for the per-finding file and test. |
 | `specialist-ceiling-lets-a-confidential-attachment-reach-an-internal-only-provider` | CONFIRMED | `ai-privacy` | corrected | AI cluster. See `evidence/reports/ai-done.json` for the per-finding file and test. |
 | `counterparty-identity-is-not-namespaced-by-odoo-connection` | CONFIRMED | `ident` | open |  |
 | `cross-connection-partner-identity-collapses-two-customers-into-one` | CONFIRMED | `ident` | open |  |
-| `sec-bi-dimension-parameter-bypasses-sales-view-customers` | UNDERSTATED | `inventory` | open |  |
 
 ### P1 — adjudicated actionable (52)
 
@@ -88,6 +88,7 @@ again.
 |---|---|---|---|---|
 | `INV-per-company-cost-priced-in-the-products-currency` | CONFIRMED | `money-rates` | partly corrected | Sync half done: `writeCompanyCosts()` writes the cost currency and the upsert backfills it. Reader half at `InventoryMetrics.php:134` outstanding — a NULL-currency row must read as uncosted, not be converted. |
 | `INV-quantity-on-hand-adds-kilograms-to-bottles` | CONFIRMED | `inventory` | corrected | `quantityOnHand()` routed through `UnitBasis`, so the tile and the BI engine decide the unit once; `StockOnHandDefinitionTest` gains three cases |
+| `QA-ad-hoc-exports-are-refused-to-the-reader-who-made-them` | CONFIRMED | `inventory` | corrected | Authorization cluster. See `evidence/reports/authz-done.json` for the per-finding file and test. |
 | `a-cycle-in-which-no-step-ran-reports-succeeded` | CONFIRMED | `sync-runner` | corrected | Sync cluster. See `evidence/reports/sync-done.json` for the per-finding file and test. |
 | `any-404-is-reported-as-model-not-installed-and-the-cycle-still-succeeds` | CONFIRMED | `subscriptions` | corrected | Sync cluster. See `evidence/reports/sync-done.json` for the per-finding file and test. |
 | `benchmark-budget-never-accrues-unreported-cost` | CONFIRMED | `ai-architecture` | corrected | AI cluster. See `evidence/reports/ai-done.json` for the per-finding file and test. |
@@ -96,8 +97,11 @@ again.
 | `dashboard-freshness-always-reports-never-synced-because-the-container-injects-an-unsaved-connection` | CONFIRMED | `odoo-contract` | corrected | Chair applied the sync cluster handoff: `KpiService` now receives the ambient connection by contextual binding, so freshness no longer filters on a null connection id; `DashboardFreshnessTest` |
 | `export-and-scheduled-delivery-drop-every-run-option` | CONFIRMED | `tax-reports` | partly corrected | Client half done; the named server or documentation half is outstanding. See `evidence/reports/web-done.json`. |
 | `gross-margin-reads-positive-on-a-loss-making-period` | UNDERSTATED | `money-agg` | corrected | Negative money denominators withheld in `FinanceMetrics::grossMarginPercent()` and `QueryEngine::ratio()`; `FinancialAccuracyTest`, `NegativeRatioDenominatorTest` |
+| `lar-dashboard-company-eager-load-names-a-missing-column` | CONFIRMED | `engineering` | corrected | Authorization cluster. See `evidence/reports/authz-done.json` for the per-finding file and test. |
+| `lar-shared-dashboard-record-routes-name-another-odoo-account` | CONFIRMED | `engineering` | corrected | Authorization cluster. See `evidence/reports/authz-done.json` for the per-finding file and test. |
 | `ledger-move-state-keeps-a-cancelled-invoice-in-receivables` | CONFIRMED | `accounting` | corrected | Sync cluster. See `evidence/reports/sync-done.json` for the per-finding file and test. |
 | `negative-projection-becomes-a-negative-demand-rate` | CONFIRMED | `money-rates` | corrected | Projections for a quantity floored at nought and the crossing bucket reported; `isQuiet()` now means a measured nought and a negative rate is refused by name; `ReorderCalculatorTest` |
+| `notification-detectors-combine-companies-without-the-permission` | CONFIRMED | `authz-scope` | partly corrected | The `CompanyContext::resolveDefaultFor()` half ships here; the four detectors that call it were corrected by the identity cluster and ship with it. |
 | `paid-turns-discarded-when-a-later-turn-fails` | CONFIRMED | `ai-architecture` | corrected | AI cluster. See `evidence/reports/ai-done.json` for the per-finding file and test. |
 | `per-record-mapper-failure-is-never-written-to-sync-errors` | CONFIRMED | `sync-runner` | corrected | Sync cluster. See `evidence/reports/sync-done.json` for the per-finding file and test. |
 | `product-category-budget-measures-nothing-because-the-key-is-the-local-id` | CONFIRMED | `ident` | corrected | Category dimension joins and keys corrected; `ProductCategory` gains `ConnectionScope`; `CrossConnectionGroupIdentityTest`, `CategoryCatalogueIsolationTest`, `BudgetProgressTest` |
@@ -107,12 +111,14 @@ again.
 | `report-artefact-dropped-when-a-second-tool-is-called` | CONFIRMED | `ai-architecture` | corrected | AI cluster. See `evidence/reports/ai-done.json` for the per-finding file and test. |
 | `scale-words-defeat-the-grounding-check` | CONFIRMED | `ai-privacy` | corrected | AI cluster. See `evidence/reports/ai-done.json` for the per-finding file and test. |
 | `seasonal-offsets-read-within-cycle-trend-as-season` | CONFIRMED | `sync-runner` | corrected | Seasonal offsets measured against a centred moving average rather than the raw mean; `ForecastEngineTest` gains a no-season and a real-season case |
+| `sec-combined-export-download-reports-false-revocation` | UNDERSTATED | `authz-scope` | corrected | Authorization cluster. See `evidence/reports/authz-done.json` for the per-finding file and test. |
+| `sec-owner-sign-in-identity-mutable-by-non-owner-admin` | CONFIRMED | `ident` | corrected | Authorization cluster. See `evidence/reports/authz-done.json` for the per-finding file and test. |
+| `sec-user-restore-has-no-escalation-check-or-credential-reset` | UNDERSTATED | `authz-scope` | corrected | Authorization cluster. See `evidence/reports/authz-done.json` for the per-finding file and test. |
 | `specialist-ceiling-is-not-enforced-over-the-tools-it-keeps` | CONFIRMED | `ai-privacy` | corrected | AI cluster. See `evidence/reports/ai-done.json` for the per-finding file and test. |
 | `web-coverage-tab-reads-keys-the-api-does-not-send` | CONFIRMED | `subscriptions` | corrected | Web cluster. See `evidence/reports/web-done.json` for the per-finding file and test. |
 | `weekday-share-bars-clamp-above-62-percent` | CONFIRMED | `web` | corrected | Web cluster. See `evidence/reports/web-done.json` for the per-finding file and test. |
 | `INV-expiring-lot-quantity-doubled-by-another-companys-rule` | CONFIRMED | `inventory` | open |  |
 | `INV-reorder-position-mixes-the-products-own-unit-with-the-category-reference` | OVERSTATED | `inventory` | open |  |
-| `QA-ad-hoc-exports-are-refused-to-the-reader-who-made-them` | CONFIRMED | `inventory` | open |  |
 | `a-subscription-removed-from-odoo-never-leaves-the-observed-book` | CONFIRMED | `subscriptions` | open |  |
 | `bridge-converts-a-contract-at-another-odoo-accounts-exchange-rate` | CONFIRMED | `money-rates` | open |  |
 | `churn-rising-compares-a-truncated-earlier-window-and-names-the-wrong-one` | CONFIRMED | `subscriptions` | open |  |
@@ -123,16 +129,10 @@ again.
 | `flt-001-non-json-payload-escapes-the-api-layer-and-strands-the-app-on-the-splash-screen` | OVERSTATED | `mobile` | open |  |
 | `flt-004-one-apply-tap-asks-twenty-four-questions-three-quarters-of-them-unchosen` | CONFIRMED | `mobile` | open |  |
 | `growth-chart-drops-every-month-that-was-observed-and-did-not-change` | CONFIRMED | `subscriptions` | open |  |
-| `lar-dashboard-company-eager-load-names-a-missing-column` | CONFIRMED | `engineering` | open |  |
-| `lar-shared-dashboard-record-routes-name-another-odoo-account` | CONFIRMED | `engineering` | open |  |
 | `missing-rate-check-is-blind-to-the-reporting-currency-leg` | CONFIRMED | `money-rates` | open |  |
-| `notification-detectors-combine-companies-without-the-permission` | CONFIRMED | `authz-scope` | open |  |
 | `purchase-cost-claims-the-tax-switch-and-silently-stays-net` | CONFIRMED | `tax-reports` | open |  |
 | `renewal-into-a-successor-is-reported-as-total-churn` | OVERSTATED | `money-agg` | open |  |
 | `report-export-repeats-or-drops-rows-when-a-sync-writes` | CONFIRMED | `odoo-contract` | open |  |
-| `sec-combined-export-download-reports-false-revocation` | UNDERSTATED | `authz-scope` | open |  |
-| `sec-owner-sign-in-identity-mutable-by-non-owner-admin` | CONFIRMED | `ident` | open |  |
-| `sec-user-restore-has-no-escalation-check-or-credential-reset` | UNDERSTATED | `authz-scope` | open |  |
 | `snapshot-ratio-over-time-reports-zero-days-of-cover` | CONFIRMED | `forecasting` | open |  |
 | `standard-price-presented-as-the-cost-with-no-company-qualifier` | UNDERSTATED | `odoo-contract` | open |  |
 | `subscribed-customers-collapses-two-odoo-accounts-partners` | CONFIRMED | `ident` | open |  |
@@ -144,6 +144,8 @@ again.
 | Finding | Verdict | Batch | State | Where it was corrected |
 |---|---|---|---|---|
 | `QA-odoo-circuit-breaker-behaviour-is-unheld-recovery-included` | CONFIRMED | `odoo-contract` | corrected | Sync cluster. See `evidence/reports/sync-done.json` for the per-finding file and test. |
+| `QA-scheduled-report-company-scope-is-enforced-but-untested` | CONFIRMED | `authz-gates` | corrected | Authorization cluster. See `evidence/reports/authz-done.json` for the per-finding file and test. |
+| `a-read-request-rewrites-the-readers-default-company-scope` | CONFIRMED | `authz-gates` | externally blocked | Needs the owner. Whether a company choice follows a reader across surfaces is a product decision, not a middleware bug, and the refutation log marks it as needing authorization. `ScopeStickinessTest` pins the current behaviour so the decision shows up as a diff — and pins the measurement that refutes the verdict cost limb. |
 | `ai-tool-directs-the-model-to-misdescribe-cohort-membership` | CONFIRMED | `subscriptions` | corrected | AI cluster. See `evidence/reports/ai-done.json` for the per-finding file and test. |
 | `ask-panel-subject-leaks-across-sign-out` | OVERSTATED | `authz-gates` | corrected | Web cluster. See `evidence/reports/web-done.json` for the per-finding file and test. |
 | `cash-flow-chart-and-bucket-table-vanish-together-when-the-chain-breaks` | CONFIRMED | `forecasting` | corrected | Web cluster. See `evidence/reports/web-done.json` for the per-finding file and test. |
@@ -158,12 +160,14 @@ again.
 | `dashboard-presents-empty-scope-as-all-companies` | CONFIRMED | `authz-gates` | corrected | Web cluster. See `evidence/reports/web-done.json` for the per-finding file and test. |
 | `datatable-renders-forbidden-and-offline-as-generic-error` | CONFIRMED | `web` | corrected | Web cluster. See `evidence/reports/web-done.json` for the per-finding file and test. |
 | `donut-widget-accepts-non-additive-metrics` | CONFIRMED | `tax-reports` | partly corrected | Client half done; the named server or documentation half is outstanding. See `evidence/reports/web-done.json`. |
+| `effective-permission-matrix-reports-a-grant-the-application-refuses` | CONFIRMED | `authz-gates` | corrected | Authorization cluster. See `evidence/reports/authz-done.json` for the per-finding file and test. |
 | `figures-stated-and-figures-grounded-use-different-counters` | CONFIRMED | `ai-architecture` | corrected | AI cluster. See `evidence/reports/ai-done.json` for the per-finding file and test. |
 | `filter-store-survives-sign-out-and-is-never-validated` | CONFIRMED | `authz-gates` | corrected | Web cluster. See `evidence/reports/web-done.json` for the per-finding file and test. |
 | `financial-reasoning-measure-measures-nothing-of-its-own` | CONFIRMED | `ai-architecture` | corrected | AI cluster. See `evidence/reports/ai-done.json` for the per-finding file and test. |
 | `form-control-boundaries-below-3-to-1` | CONFIRMED | `authz-gates` | corrected | Web cluster. See `evidence/reports/web-done.json` for the per-finding file and test. |
 | `fourth-read-only-layer-is-a-diagnostic-not-an-enforcement-layer-and-is-untested` | CONFIRMED | `engineering` | corrected | Sync cluster. See `evidence/reports/sync-done.json` for the per-finding file and test. |
 | `frontend-ci-job-is-named-for-the-dashboard-and-renders-no-component` | CONFIRMED | `authz-gates` | partly corrected | Client half done; the named server or documentation half is outstanding. See `evidence/reports/web-done.json`. |
+| `lar-saved-analysis-routes-do-not-check-the-row-kind` | UNDERSTATED | `engineering` | corrected | Authorization cluster. See `evidence/reports/authz-done.json` for the per-finding file and test. |
 | `lar-sync-chain-truncates-silently-when-a-step-lock-is-held` | CONFIRMED | `sync-runner` | corrected | Sync cluster. See `evidence/reports/sync-done.json` for the per-finding file and test. |
 | `lar-unique-sync-jobs-hold-a-redis-lock-with-no-expiry` | CONFIRMED | `odoo-contract` | corrected | Sync cluster. See `evidence/reports/sync-done.json` for the per-finding file and test. |
 | `mape-near-zero-floor-collapses-when-the-median-actual-is-zero` | CONFIRMED | `ident` | corrected | The MAPE floor is a share of the median of the NON-ZERO actuals, so a quiet series cannot disarm it; `ForecastIntervalTest` |
@@ -181,11 +185,9 @@ again.
 | `INV-partial-receipt-read-as-a-finished-wait` | OVERSTATED | `inventory` | open |  |
 | `INV-position-folds-incompatible-units-inside-one-term` | OVERSTATED | `inventory` | open |  |
 | `QA-quiet-hours-tested-only-in-the-middle-of-the-window` | CONFIRMED | `tests-vacuity` | open |  |
-| `QA-scheduled-report-company-scope-is-enforced-but-untested` | CONFIRMED | `authz-gates` | open |  |
 | `QA-ten-of-the-twenty-four-data-quality-conditions-are-never-run` | UNDERSTATED | `docs-accuracy` | open |  |
 | `QA-two-of-the-four-odoo-read-only-layers-are-held-by-no-test` | OVERSTATED | `tests-vacuity` | open |  |
 | `a-first-sighting-is-counted-as-new-recurring-revenue` | CONFIRMED | `subscriptions` | open |  |
-| `a-read-request-rewrites-the-readers-default-company-scope` | CONFIRMED | `authz-gates` | open |  |
 | `anomaly-score-is-uninformative-in-the-fallback-branch` | CONFIRMED | `forecasting` | open |  |
 | `benchmark-company-scope-is-not-pinned-so-the-published-figures-are-not-reproducible` | CONFIRMED | `authz-gates` | open |  |
 | `cash-flow-scenario-does-nothing-on-the-confirmed-basis` | CONFIRMED | `forecasting` | open |  |
@@ -195,7 +197,6 @@ again.
 | `credit-notes-ignore-the-tax-basis-the-figure-beside-them-obeys` | CONFIRMED | `accounting` | open |  |
 | `dead-config-and-an-env-var-the-production-template-advertises-that-nothing-reads` | UNDERSTATED | `engineering` | open |  |
 | `documented-key-generation-command-fails-on-a-fresh-clone` | CONFIRMED | `docs-accuracy` | open |  |
-| `effective-permission-matrix-reports-a-grant-the-application-refuses` | CONFIRMED | `authz-gates` | open |  |
 | `export-and-cash-flow-provenance-reads-every-account-and-reports-the-newest-step` | CONFIRMED | `inventory` | open |  |
 | `filter-sheet-silently-resets-tax-presentation` | CONFIRMED | `web` | open |  |
 | `flt-007-the-assistant-collapses-every-failure-into-one-generic-sentence` | CONFIRMED | `ident` | open |  |
@@ -205,7 +206,6 @@ again.
 | `integration-doc-still-describes-offset-paging-after-keyset-landed` | CONFIRMED | `sync-runner` | open |  |
 | `intermittent-accuracy-and-band-measure-different-quantities` | CONFIRMED | `forecasting` | open |  |
 | `lar-list-search-columns-without-trigram-indexes` | CONFIRMED | `accounting` | open |  |
-| `lar-saved-analysis-routes-do-not-check-the-row-kind` | UNDERSTATED | `engineering` | open |  |
 | `lar-sync-trigger-reports-queued-while-the-dispatch-is-dropped` | CONFIRMED | `sync-runner` | open |  |
 | `maintenance-mode-command-in-the-update-procedure-cannot-work` | CONFIRMED | `docs-accuracy` | open |  |
 | `metric-dictionary-cache-outlives-reader-and-company-scope` | OVERSTATED | `authz-scope` | open |  |
@@ -263,9 +263,11 @@ again.
 | `horizon-snapshot-unscheduled-and-failed-jobs-read-by-nobody` | OVERSTATED | `tax-reports` | corrected | Chair applied the sync cluster handoff: `horizon:snapshot` scheduled every five minutes; `QueueNameTest::the_horizon_snapshot_is_scheduled` |
 | `invented-reference-note-says-it-was-dropped-when-it-was-not` | CONFIRMED | `ai-privacy` | corrected | AI cluster. See `evidence/reports/ai-done.json` for the per-finding file and test. |
 | `language-switch-does-not-persist` | CONFIRMED | `engineering` | corrected | Web cluster. See `evidence/reports/web-done.json` for the per-finding file and test. |
+| `lar-push-notification-skips-the-company-re-authorisation` | OVERSTATED | `engineering` | corrected | Authorization cluster. See `evidence/reports/authz-done.json` for the per-finding file and test. |
 | `ranking-bars-mirror-while-progress-bars-do-not` | CONFIRMED | `web` | partly corrected | Client half done; the named server or documentation half is outstanding. See `evidence/reports/web-done.json`. |
 | `records-skipped-conflates-a-deliberate-filter-with-a-mapping-failure` | OVERSTATED | `money-rates` | partly corrected | The lost signal is restored: a mapper failure reaches `sync_errors`, makes the step partial and holds the checkpoint. Splitting the two public counters needs a migration and is outstanding. |
 | `sec-security-md-claims-no-v-html-but-one-exists` | CONFIRMED | `authz-scope` | partly corrected | Client half done; the named server or documentation half is outstanding. See `evidence/reports/web-done.json`. |
+| `sensitive-permission-declared-but-never-gates-anything` | CONFIRMED | `authz-scope` | corrected | Authorization cluster. See `evidence/reports/authz-done.json` for the per-finding file and test. |
 | `tax-agent-must-cite-evidence-that-nothing-produces` | CONFIRMED | `tax-reports` | corrected | AI cluster. See `evidence/reports/ai-done.json` for the per-finding file and test. |
 | `uiicon-reports-declared-twice` | CONFIRMED | `web` | corrected | Web cluster. See `evidence/reports/web-done.json` for the per-finding file and test. |
 | `unknown-tool-calls-escape-the-per-answer-call-ceiling` | CONFIRMED | `ai-privacy` | corrected | AI cluster. See `evidence/reports/ai-done.json` for the per-finding file and test. |
@@ -303,7 +305,6 @@ again.
 | `flt-018-a-ranking-panels-view-preference-persists-across-a-sign-out` | CONFIRMED | `authz-gates` | open |  |
 | `four-image-columns-added-in-the-first-batch-and-never-written` | CONFIRMED | `ident` | open |  |
 | `isolation-gate-cache-key-tests-exercise-a-method-with-no-caller` | OVERSTATED | `tests-vacuity` | open |  |
-| `lar-push-notification-skips-the-company-re-authorisation` | OVERSTATED | `engineering` | open |  |
 | `lar-sync-errors-negative-per-page-lifts-the-row-limit` | OVERSTATED | `sync-runner` | open |  |
 | `ledger-drilldown-cannot-reconcile-to-the-figures-it-backs` | OVERSTATED | `accounting` | open |  |
 | `mob-budgets-of-plan-negative-percent-paints-backwards` | CONFIRMED | `mobile` | open |  |
@@ -330,7 +331,6 @@ again.
 | `sec-ci-does-not-audit-dart-dependencies` | CONFIRMED | `authz-scope` | open |  |
 | `sec-login-email-lookup-case-sensitive` | CONFIRMED | `authz-scope` | open |  |
 | `secret-scanning-cannot-match-a-laravel-app-key-and-exempts-the-example-env-files-from-every-rule` | OVERSTATED | `docs-accuracy` | open |  |
-| `sensitive-permission-declared-but-never-gates-anything` | CONFIRMED | `authz-scope` | open |  |
 | `sql-conversion-diverges-from-brick-math-above-the-tested-magnitude` | OVERSTATED | `money-agg` | open |  |
 | `stale-premise-that-no-second-connection-exists` | CONFIRMED | `accounting` | open |  |
 | `stock-quant-inventory-quantity-is-mapped-but-never-requested` | CONFIRMED | `inventory` | open |  |

@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Reporting;
 
+use App\Domain\Access\Permissions;
+use App\Domain\Access\ScopeSelection;
 use App\Models\Notification;
+use App\Models\OdooConnection;
 use App\Models\Product;
 use App\Models\ReportExport;
 use App\Models\ReportSchedule;
@@ -32,6 +35,10 @@ final class ScheduledReportTest extends TestCase
 
     private int $companyId;
 
+    private int $secondCompanyId;
+
+    private OdooConnection $connection;
+
     private User $owner;
 
     protected function setUp(): void
@@ -40,8 +47,10 @@ final class ScheduledReportTest extends TestCase
 
         Storage::fake('local');
         $this->seedPermissions();
-        [$connection, $first] = $this->seedCompanies();
+        [$connection, $first, $second] = $this->seedCompanies();
         $this->companyId = $first->id;
+        $this->secondCompanyId = $second->id;
+        $this->connection = $connection;
 
         $product = Product::query()->create([
             'odoo_connection_id' => $connection->id, 'odoo_id' => 801, 'company_id' => null,
@@ -260,6 +269,135 @@ final class ScheduledReportTest extends TestCase
             'name' => 'Weekly with no day', 'report' => 'sales_by_product',
             'format' => 'csv', 'cadence' => 'weekly', 'hour' => 7,
         ])->assertStatus(422);
+    }
+
+    // ------------------------------------------------------- the company scope of a delivery
+
+    /**
+     * A second company with trade of its own, so a file covering one and a file covering two
+     * are told apart by their figures and not only by a list of ids.
+     */
+    private function tradeInSecondCompany(): void
+    {
+        $product = Product::query()->create([
+            'odoo_connection_id' => $this->connection->id, 'odoo_id' => 802, 'company_id' => null,
+            'name' => 'Date Syrup 500ml', 'default_code' => 'SYR-500', 'product_type' => 'consu',
+            'is_storable' => true, 'uom_name' => 'Units',
+            'list_price' => '9.000', 'standard_price' => '4.000', 'currency_code' => 'KWD',
+            'active' => true, 'synced_at' => now(),
+        ]);
+
+        $order = SalesOrder::query()->create([
+            'odoo_connection_id' => $this->connection->id, 'odoo_id' => 8002,
+            'company_id' => $this->secondCompanyId,
+            'name' => 'SO/8002', 'partner_odoo_id' => 902, 'commercial_partner_odoo_id' => 902,
+            'partner_name' => 'Other Customer', 'date_order' => CarbonImmutable::now()->subDays(3),
+            'state' => 'sale', 'invoice_status' => 'to invoice', 'delivery_status' => 'full',
+            'currency_code' => 'AED', 'company_currency_code' => 'AED',
+            'amount_untaxed' => '700.000', 'amount_tax' => '0', 'amount_total' => '700.000',
+            'salesperson_name' => 'Rami', 'synced_at' => now(),
+        ]);
+
+        SalesOrderItem::query()->create([
+            'odoo_connection_id' => $this->connection->id, 'odoo_id' => 80020,
+            'sales_order_id' => $order->id, 'order_odoo_id' => $order->odoo_id,
+            'company_id' => $this->secondCompanyId,
+            'product_id' => $product->id, 'product_odoo_id' => $product->odoo_id, 'name' => $product->name,
+            'product_uom_qty' => '100', 'qty_delivered' => '100', 'qty_invoiced' => '0',
+            'price_unit' => '7.000', 'discount' => '0', 'price_subtotal' => '700.000',
+            'price_total' => '700.000', 'price_tax' => '0', 'purchase_price' => '4.000',
+            'currency_code' => 'AED', 'sequence' => 10, 'order_date' => $order->date_order, 'synced_at' => now(),
+        ]);
+    }
+
+    /**
+     * A reader granted both companies and not allowed to combine them is delivered ONE.
+     *
+     * `DeliverScheduledReports` resolves the scope in two steps — `ScopeSelection::resolve()`
+     * for §7's single-company default and §8's combined permission, then `CompanyContext` for
+     * the intersection — and the second step alone would deliver every company the reader may
+     * see. Nothing in this file could tell the two apart: the only fixture that reached the
+     * job seeded one company and a reader holding every permission, so the branch that
+     * distinguishes them was unreachable from the suite and a future edit to that one line
+     * would reinstate a documented past defect with everything green.
+     *
+     * The permissions are named rather than taken from `userWithEverything()` precisely
+     * because `reports.view_combined` is the subject.
+     */
+    #[Test]
+    public function a_reader_without_the_combined_permission_is_delivered_one_company(): void
+    {
+        $this->tradeInSecondCompany();
+
+        $reader = $this->userWith([
+            Permissions::REPORTS_VIEW,
+            Permissions::REPORTS_EXPORT,
+            Permissions::SALES_VIEW,
+            Permissions::PRODUCTS_VIEW,
+        ], [$this->companyId, $this->secondCompanyId]);
+
+        self::assertFalse($reader->hasPermission(Permissions::REPORTS_VIEW_COMBINED));
+
+        $schedule = $this->schedule(['user_id' => $reader->id]);
+
+        $this->artisan('premier:deliver-scheduled-reports')->assertSuccessful();
+
+        $schedule->refresh();
+        self::assertSame('delivered', $schedule->last_status);
+
+        $export = ReportExport::query()->findOrFail($schedule->last_export_id);
+
+        self::assertSame(
+            [$this->companyId],
+            array_map(intval(...), (array) $export->filters['companies']),
+            'a reader who cannot combine companies was posted a file covering several',
+        );
+
+        $file = (string) Storage::disk('local')->get((string) $export->file_path);
+
+        self::assertStringContainsString('Olive Oil 1L', $file);
+        self::assertStringNotContainsString(
+            'Date Syrup 500ml',
+            $file,
+            'the second company\'s trade is in a file its reader could not ask for on screen',
+        );
+    }
+
+    /**
+     * The control, so the narrowing above cannot be mistaken for a blanket refusal: the same
+     * two companies, a reader who holds the grant, and a remembered two-company selection.
+     */
+    #[Test]
+    public function a_reader_who_may_combine_is_delivered_the_selection_they_remembered(): void
+    {
+        $this->tradeInSecondCompany();
+
+        $reader = $this->userWith([
+            Permissions::REPORTS_VIEW,
+            Permissions::REPORTS_EXPORT,
+            Permissions::SALES_VIEW,
+            Permissions::PRODUCTS_VIEW,
+            Permissions::REPORTS_VIEW_COMBINED,
+        ], [$this->companyId, $this->secondCompanyId]);
+
+        app(ScopeSelection::class)
+            ->remember($reader, [$this->companyId, $this->secondCompanyId]);
+
+        $schedule = $this->schedule(['user_id' => $reader->id]);
+
+        $this->artisan('premier:deliver-scheduled-reports')->assertSuccessful();
+
+        $export = ReportExport::query()->findOrFail($schedule->refresh()->last_export_id);
+
+        self::assertSame(
+            [$this->companyId, $this->secondCompanyId],
+            array_map(intval(...), (array) $export->filters['companies']),
+        );
+
+        $file = (string) Storage::disk('local')->get((string) $export->file_path);
+
+        self::assertStringContainsString('Olive Oil 1L', $file);
+        self::assertStringContainsString('Date Syrup 500ml', $file);
     }
 
     #[Test]

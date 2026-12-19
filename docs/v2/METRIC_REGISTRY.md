@@ -118,7 +118,7 @@ Can be cut by: `company`, `connection`, `revenue_category`, `account`
 | `customer_count` — Distinct customers | عدد العملاء | count | `non_additive` | order_date | `none` | `sales.view_customers` |
 | `revenue_per_customer` — Revenue per customer (orders) | الإيراد لكل عميل (حسب أوامر البيع) | money | `ratio` | order_date | `net` | `sales.view_customers` |
 
-**`customer_count`** · How many different customers bought, keyed on the Odoo commercial partner so a delivery contact is not counted as a separate buyer.
+**`customer_count`** · How many different customers bought, keyed on the Odoo commercial partner so a delivery contact is not counted as a separate buyer, and on the Odoo account so two accounts' partners of the same id are two customers.
 
 **`revenue_per_customer`** · Net revenue divided by the number of distinct customers.
 
@@ -216,11 +216,11 @@ Recomputed as `operating_expenses` ÷ `invoiced_revenue` × 100.
 
 **`inventory_value`** · The value Odoo records against stock held in internal locations, where it records one at all. A snapshot, never added across dates.
 
-**`inventory_turnover`** · Cost of sales over the period divided by the value of stock on hand now. Deliberately not the accounting ratio, which divides by AVERAGE stock over the period: this mirror holds one current snapshot of stock and no history of it, so the only honest denominator is the stock there is. Reads high for a period whose stock was run down, and low for one that ended overstocked.
+**`inventory_turnover`** · Cost of sales over the period divided by the value of stock on hand now. Deliberately not the accounting ratio, which divides by AVERAGE stock over the period: this mirror holds one current snapshot of stock and no history of it, so the only honest denominator is the stock there is. Reads high for a period whose stock was run down, and low for one that ended overstocked. The two halves are read on DIFFERENT cost bases: the numerator is the cost stamped on each sales line when it was invoiced, and the denominator is Odoo's current stock valuation. While a product's cost basis is stable the two agree and the ratio is comparable over time; after a revaluation or a standard-price change they do not, and a movement in the ratio can be a movement in the cost basis rather than in the stock.
 
 Recomputed as `cost_of_sales` ÷ `inventory_value`.
 
-**`stock_cover_days`** · How long the stock on hand would last if it kept going out at the rate this period consumed it: stock value times the days in the period, divided by the period's cost of sales. A rate, not a forecast — it assumes the next days look like the ones measured, and says nothing about seasonality or what is already on order.
+**`stock_cover_days`** · How long the stock on hand would last if it kept going out at the rate this period consumed it: stock value times the days in the period, divided by the period's cost of sales. A rate, not a forecast — it assumes the next days look like the ones measured, and says nothing about seasonality or what is already on order. The two halves are read on DIFFERENT cost bases: the numerator is the cost stamped on each sales line when it was invoiced, and the denominator is Odoo's current stock valuation. While a product's cost basis is stable the two agree and the ratio is comparable over time; after a revaluation or a standard-price change they do not, and a movement in the ratio can be a movement in the cost basis rather than in the stock.
 
 Recomputed as `inventory_value` ÷ `cost_of_sales` × days_in_range.
 
@@ -334,7 +334,7 @@ Recomputed as `gross_profit` ÷ `revenue_with_cost` × 100.
 
 **`purchase_cost`** · Value of confirmed purchase order lines, before tax. What the business agreed to pay suppliers in this period — not what was received, invoiced or paid.
 
-Follows the tax switch: including tax becomes ``, tax alone becomes ``.
+Follows the tax switch: including tax becomes `purchase_cost_incl_tax`, and there is no tax-alone figure for it, so asking for tax alone answers with the net figure.
 
 **`purchase_cost_incl_tax`** · Value of confirmed purchase order lines including the tax Odoo recorded on them.
 
@@ -358,7 +358,7 @@ Recomputed as `purchase_cost` ÷ `purchase_qty_ordered`.
 
 **`purchase_total`** · Value of confirmed purchase orders before tax, read from the order rather than summed from its lines.
 
-**`supplier_count`** · How many different suppliers were ordered from, keyed on the Odoo commercial partner so a supplier's branch is not counted as a separate supplier.
+**`supplier_count`** · How many different suppliers were ordered from, keyed on the Odoo commercial partner so a supplier's branch is not counted as a separate supplier, and on the Odoo account so two accounts' partners of the same id are two suppliers.
 
 **`average_purchase_order_value`** · Purchase order value divided by the number of purchase orders.
 
