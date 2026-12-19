@@ -172,14 +172,49 @@ $busiest = static function (string $sql): ?int {
     return $row === null ? null : (int) ((array) $row)['id'];
 };
 
-$customerId = $busiest(<<<'SQL'
-    select partner_id as id
-    from invoices
-    where partner_id is not null and removed_at is null
-    group by partner_id
-    order by count(*) desc, partner_id
-    limit 1
-    SQL);
+/**
+ * The counterparty identity with the most of something, as the record route spells it.
+ *
+ * A customer or supplier is not addressed by a row id and never was: the surface folds a
+ * business's branches into one counterparty, so the route takes the identity. Since the
+ * cross-connection fix that identity is the pair `(odoo_connection_id, commercial partner)`,
+ * rendered `"<connectionId>:<odooId>"` — two Odoo accounts both number their partners from 1,
+ * so the bare number does not say which business it means and the route refuses it.
+ *
+ * This harness used to pass `invoices.partner_id`, a local primary key, which the route could
+ * never have resolved. It reported the two profile cases as EMPTY rather than as a failure,
+ * which is why nobody noticed: a benchmark that measures a 404 is measuring nothing.
+ */
+$busiestIdentity = static function (string $table): ?string {
+    // Resolved through the partner mirror rather than off the document, because
+    // `purchase.order` carries no commercial-partner column of its own — which is the whole
+    // reason `PartnerIdentity::contacts()` exists. Joining the mirror on the pair gets the
+    // commercial parent for either table, and joining on the pair rather than on `odoo_id`
+    // alone is the same correctness this benchmark now exists to measure.
+    $row = DB::selectOne(<<<SQL
+        select d.odoo_connection_id,
+               coalesce(p.commercial_partner_odoo_id, p.odoo_id) as identity
+        from {$table} d
+        join partners p
+          on p.odoo_connection_id = d.odoo_connection_id
+         and p.odoo_id = d.partner_odoo_id
+        where d.partner_odoo_id is not null
+          and d.removed_at is null
+        group by d.odoo_connection_id, coalesce(p.commercial_partner_odoo_id, p.odoo_id)
+        order by count(*) desc, d.odoo_connection_id, identity
+        limit 1
+        SQL);
+
+    if ($row === null) {
+        return null;
+    }
+
+    $row = (array) $row;
+
+    return $row['odoo_connection_id'].':'.$row['identity'];
+};
+
+$customerId = $busiestIdentity('invoices');
 
 $invoiceId = $busiest(<<<'SQL'
     select i.invoice_id as id
@@ -206,14 +241,7 @@ $productId = $busiest(<<<'SQL'
     limit 1
     SQL);
 
-$supplierId = $busiest(<<<'SQL'
-    select p.partner_id as id
-    from purchase_orders p
-    where p.partner_id is not null and p.removed_at is null
-    group by p.partner_id
-    order by count(*) desc, p.partner_id
-    limit 1
-    SQL);
+$supplierId = $busiestIdentity('purchase_orders');
 
 $purchaseId = $busiest(<<<'SQL'
     select purchase_order_id as id

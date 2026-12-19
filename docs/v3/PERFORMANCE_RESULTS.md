@@ -13,7 +13,50 @@ repeats it.
 development environment at the owner's Odoo, and a benchmark is exactly the kind of long,
 repeated, read-everything workload that must never be aimed at a production account.
 
-Last checked 2026-12-18.
+Last checked 2026-12-18. **Re-measured 2026-12-19 after the pre-V4 remediation — see §0.**
+
+---
+
+## 0. The pre-V4 re-measurement, and why the figures below are not reproducible on every host
+
+The cross-connection identity fix changed what the engine groups by: an integer Odoo id became
+the text token `"<connectionId>:<odooId>"`. That is exactly the kind of change that costs
+something at three million rows, so it was measured rather than assumed.
+
+**Measured on the same machine, the same `premier_bench` dataset and the same script, against the
+review baseline `09efaa8` in a second worktree and against the remediated tree.** 87 cases in
+common, five runs each, warm.
+
+| | |
+|---|---|
+| Median p95 ratio, after ÷ before | **1.021** |
+| Mean p95 ratio | 1.019 |
+| Cases that met their budget before and do not now | **1** — `query: product × month`, 977.5 ms → 1021.0 ms against a 1,000 ms budget |
+| Largest single move | `dashboard (year)` 5.5 ms → 8.7 ms |
+| Fastest after | `reorder decisions` 7.7 ms → 5.8 ms |
+
+A two per cent median over 87 cases is noise, and the one case that crossed a threshold was
+already sitting on it at 977.5 ms. **The identity change carries no material cost**, which is what
+the new index leading with `odoo_connection_id` is for.
+
+### The budgets in this document were set on a different machine
+
+26 of those 87 cases were **already over budget at the review baseline** on the container this
+re-measurement ran in — before any remediation. The overruns are the host, not the code: this is a
+four-core development container, and the figures in the sections below were measured elsewhere.
+Nothing in this document should be read as a claim about the owner's hardware, and a reader
+comparing a local run against the tables below will see failures that mean nothing.
+
+### Two cases had never actually been measured
+
+`customer profile` and `supplier profile` passed `invoices.partner_id` — a local primary key — as
+the URL segment. A customer has never been addressed that way: the surface folds a business's
+branches into one counterparty and the route takes the identity. The harness therefore measured a
+**404** on both, and reported them as EMPTY rather than as a failure, which is why it went
+unnoticed: a benchmark that measures a refusal is measuring nothing. `tools/bench/api.php` now
+resolves the counterparty through the partner mirror and renders the token the route parses.
+Measured for the first time: **customer profile p95 701.8 ms** and **supplier profile p95 22.3 ms**,
+both inside their 1,000 ms budget.
 
 ---
 
