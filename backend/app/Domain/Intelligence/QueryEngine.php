@@ -1073,6 +1073,23 @@ final class QueryEngine
             return Metric::unavailable(Unavailable::NO_ACTIVITY, 'The denominator of this ratio is zero in this group.');
         }
 
+        /*
+         * The same negative-base case as `FinanceMetrics::grossMarginPercent()`, one layer out.
+         *
+         * Twenty-two metrics in the registry are ratios and several divide by a signed money
+         * figure. A month of reversals makes that figure negative, the two signs cancel, and the
+         * engine publishes a plausible percentage with state `ok` — `expense_to_revenue` read
+         * −23.81 over an invoiced revenue of −2,100.000. Only money denominators are guarded: a
+         * count or a quantity can legitimately be negative without the quotient losing its
+         * meaning.
+         */
+        if ($bottom->isNegative() && $this->denominatorIsMoney($definition)) {
+            return Metric::unavailable(
+                Unavailable::DATA_NOT_AVAILABLE,
+                'The denominator of this ratio is negative in this group, so the percentage would not mean what it appears to mean.',
+            );
+        }
+
         $scale = $definition->ratio['scale'] ?? 1;
 
         if ($scale === MetricDefinition::SCALE_DAYS) {
@@ -1099,6 +1116,19 @@ final class QueryEngine
         }
 
         return $result;
+    }
+
+    /**
+     * Whether the metric this ratio divides by is money.
+     *
+     * Read from the registry rather than from the computed value, because an unavailable or an
+     * integer-shaped money figure would otherwise answer the wrong way.
+     */
+    private function denominatorIsMoney(MetricDefinition $definition): bool
+    {
+        $denominator = MetricRegistry::all()[$definition->ratio['denominator'] ?? ''] ?? null;
+
+        return $denominator?->valueType === ValueType::MONEY;
     }
 
     private function decimalOf(Metric $metric): ?BigDecimal

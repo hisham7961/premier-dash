@@ -56,15 +56,15 @@ again.
 
 ## Remediation status
 
-**4 of 257 actionable findings corrected.**
+**7 of 257 actionable findings corrected.**
 
 | Severity | Actionable | Corrected | Partly | Open | Blocked | Out of scope |
 |---|---:|---:|---:|---:|---:|---:|
 | P0 | 11 | 3 | 0 | 8 | 0 | 0 |
-| P1 | 52 | 1 | 0 | 51 | 0 | 0 |
-| P2 | 94 | 0 | 0 | 94 | 0 | 0 |
+| P1 | 52 | 3 | 0 | 49 | 0 | 0 |
+| P2 | 94 | 0 | 1 | 93 | 0 | 0 |
 | P3 | 100 | 0 | 0 | 100 | 0 | 0 |
-| **Total** | **257** | **4** | **0** | **253** | **0** | **0** |
+| **Total** | **257** | **6** | **1** | **250** | **0** | **0** |
 
 ### P0 — adjudicated actionable (11)
 
@@ -86,6 +86,8 @@ again.
 
 | Finding | Verdict | Batch | State | Where it was corrected |
 |---|---|---|---|---|
+| `cash-position-converts-a-balance-movement-by-movement` | CONFIRMED | `money-rates` | corrected | `cashPosition()` converts once at the as-of rate and the KPI dictionary now matches the specification; `BalanceTranslationBasisTest` |
+| `gross-margin-reads-positive-on-a-loss-making-period` | UNDERSTATED | `money-agg` | corrected | Negative money denominators withheld in `FinanceMetrics::grossMarginPercent()` and `QueryEngine::ratio()`; `FinancialAccuracyTest`, `NegativeRatioDenominatorTest` |
 | `product-category-budget-measures-nothing-because-the-key-is-the-local-id` | CONFIRMED | `ident` | corrected | Category dimension joins and keys corrected; `ProductCategory` gains `ConnectionScope`; `CrossConnectionGroupIdentityTest`, `CategoryCatalogueIsolationTest`, `BudgetProgressTest` |
 | `INV-expiring-lot-quantity-doubled-by-another-companys-rule` | CONFIRMED | `inventory` | open |  |
 | `INV-per-company-cost-priced-in-the-products-currency` | CONFIRMED | `money-rates` | open |  |
@@ -98,7 +100,6 @@ again.
 | `benchmark-budget-never-accrues-unreported-cost` | CONFIRMED | `ai-architecture` | open |  |
 | `benchmark-publishes-cost-known-as-nought-for-a-paid-run` | CONFIRMED | `authz-gates` | open |  |
 | `bridge-converts-a-contract-at-another-odoo-accounts-exchange-rate` | CONFIRMED | `money-rates` | open |  |
-| `cash-position-converts-a-balance-movement-by-movement` | CONFIRMED | `money-rates` | open |  |
 | `churn-rising-compares-a-truncated-earlier-window-and-names-the-wrong-one` | CONFIRMED | `subscriptions` | open |  |
 | `cohort-coverage-merged-by-min-claims-observation-that-does-not-exist` | CONFIRMED | `subscriptions` | open |  |
 | `cohort-retention-can-exceed-one-hundred-percent` | CONFIRMED | `subscriptions` | open |  |
@@ -108,7 +109,6 @@ again.
 | `export-and-scheduled-delivery-drop-every-run-option` | CONFIRMED | `tax-reports` | open |  |
 | `flt-001-non-json-payload-escapes-the-api-layer-and-strands-the-app-on-the-splash-screen` | OVERSTATED | `mobile` | open |  |
 | `flt-004-one-apply-tap-asks-twenty-four-questions-three-quarters-of-them-unchosen` | CONFIRMED | `mobile` | open |  |
-| `gross-margin-reads-positive-on-a-loss-making-period` | UNDERSTATED | `money-agg` | open |  |
 | `growth-chart-drops-every-month-that-was-observed-and-did-not-change` | CONFIRMED | `subscriptions` | open |  |
 | `lar-dashboard-company-eager-load-names-a-missing-column` | CONFIRMED | `engineering` | open |  |
 | `lar-shared-dashboard-record-routes-name-another-odoo-account` | CONFIRMED | `engineering` | open |  |
@@ -143,6 +143,7 @@ again.
 
 | Finding | Verdict | Batch | State | Where it was corrected |
 |---|---|---|---|---|
+| `monetary-balances-translated-at-each-entrys-own-rate-not-the-as-of-rate` | OVERSTATED | `money-rates` | partly corrected | Cash position corrected under its sibling. Receivables, payables and ageing deliberately left on the per-entry rate: that is the basis their own published formula states, and changing it is the owner s decision, not a defect fix. `BalanceTranslationBasisTest` pins the flow figures as unchanged. |
 | `INV-abc-class-subtotal-reads-clean-over-estimated-rows` | UNDERSTATED | `inventory` | open |  |
 | `INV-partial-receipt-read-as-a-finished-wait` | OVERSTATED | `inventory` | open |  |
 | `INV-position-folds-incompatible-units-inside-one-term` | OVERSTATED | `inventory` | open |  |
@@ -208,7 +209,6 @@ again.
 | `mob-nav-labels-clip-at-1-5x-and-the-test-that-claims-otherwise-is-vacuous` | CONFIRMED | `mobile` | open |  |
 | `mock-benchmark-run-is-presented-as-a-models-performance` | CONFIRMED | `authz-scope` | open |  |
 | `module-boundary-table-is-incomplete-violated-and-guarded-over-a-missing-directory` | CONFIRMED | `odoo-contract` | open |  |
-| `monetary-balances-translated-at-each-entrys-own-rate-not-the-as-of-rate` | OVERSTATED | `money-rates` | open |  |
 | `neutral-chip-uses-fill-token-as-ink` | CONFIRMED | `web` | open |  |
 | `no-healthcheck-on-php-worker-or-scheduler-and-up-cannot-fail` | CONFIRMED | `docs-accuracy` | open |  |
 | `no-log-rotation-on-the-six-application-containers` | CONFIRMED | `docs-accuracy` | open |  |

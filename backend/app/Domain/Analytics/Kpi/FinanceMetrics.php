@@ -233,6 +233,23 @@ class FinanceMetrics
             return Metric::unavailable(Unavailable::NO_ACTIVITY, 'No revenue in this period.');
         }
 
+        /*
+         * A negative base, withheld rather than divided.
+         *
+         * A month dominated by reversals debits the income accounts, so net revenue is negative.
+         * Dividing a negative gross profit by it cancels the signs and publishes a healthy-looking
+         * percentage: revenue −2,100.000 and gross −2,900.000 read as a margin of 138.10%, with
+         * state `ok`. Not clamped to zero and not taken as an absolute value — both of those put a
+         * number where there is none. `Delta` withholds a percentage over a negative baseline for
+         * the same reason and in the same words.
+         */
+        if (! $revenueMoney->isPositive()) {
+            return Metric::unavailable(
+                Unavailable::DATA_NOT_AVAILABLE,
+                'Net revenue is negative in this period, so a margin percentage would not mean what it appears to mean.',
+            );
+        }
+
         $percent = $grossMoney->amount
             ->dividedBy($revenueMoney->amount, 6, RoundingMode::HalfUp)
             ->multipliedBy(100)
@@ -405,6 +422,25 @@ class FinanceMetrics
      *
      * Labelled that way deliberately throughout the interface: this is the ledger balance,
      * not a bank statement balance, and the two differ whenever something is unreconciled.
+     *
+     * ## Converted once, at the closing rate
+     *
+     * The conversion date is the as-of date, not each movement's own date, and that is what
+     * `docs/KPI_DEFINITIONS.md` specifies for this figure. The distinction is not academic. A
+     * balance is a *stock*: what is in the account at one moment. Translating it movement by
+     * movement prices each deposit and withdrawal at the rate of its own day and then adds the
+     * results, which for an account whose money went in at one rate and out at another produces a
+     * figure that is not the balance at any date. The fixture that found it: 1,000 SAR in on 31 May
+     * at 12.0 and 1,000 SAR out on 1 June at 12.5, reported in SAR — an account that is empty,
+     * reported as −500.00.
+     *
+     * The *flow* figures beside it — `ledgerRevenue`, `costOfSales`, `collections`,
+     * `netInvoicedSales` — stay on each entry's own date, because a flow genuinely is the sum of
+     * things that happened on different days at different rates. `receivablesAsOf`,
+     * `payablesAsOf` and the ageing buckets also stay on the per-entry date: that is a balance too,
+     * but it is the basis their own published formula states, and changing what a receivable means
+     * is the owner's decision rather than a defect to be corrected here. Only this figure
+     * contradicted its own specification.
      */
     public function cashPosition(MetricContext $context, ?CarbonImmutable $asOf = null): Metric
     {
@@ -422,7 +458,7 @@ class FinanceMetrics
             $this->ledgerAsOfQuery($context, $asOf)->liquidity(),
             'debit - credit',
             'company_currency_code',
-            'date',
+            $this->quoteDate($asOf).'::date',
             $context->reportingCurrency,
         );
     }

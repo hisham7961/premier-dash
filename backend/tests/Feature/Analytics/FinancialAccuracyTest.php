@@ -313,6 +313,47 @@ final class FinancialAccuracyTest extends TestCase
      * Revenue 12,000 / COGS 4,500 / opex 1,200, each balanced by a contra line, plus one
      * order and the invoice raised against it.
      */
+    #[Test]
+    public function a_margin_is_withheld_when_revenue_is_negative(): void
+    {
+        // July, so the June ledger built in setUp is not in the way. A month dominated by
+        // reversals debits the income accounts, which is how net revenue goes negative in a real
+        // book: credit notes against an earlier month's invoices.
+        $date = CarbonImmutable::parse('2026-07-15');
+
+        $this->entryWithLines('posted', $date, [
+            ['income', 'income', '2100', '0'],
+            ['asset', 'asset_receivable', '0', '2100'],
+        ]);
+        $this->entryWithLines('posted', $date, [
+            ['cogs', 'expense_direct_cost', '800', '0'],
+            ['asset', 'asset_current', '0', '800'],
+        ]);
+
+        $user = $this->userWithEverything([$this->companyId]);
+        $this->actingAs($user);
+
+        $july = MetricContext::from(
+            app(CompanyContext::class)->resolve($user, [$this->companyId]),
+            DateRange::of('2026-07-01', '2026-07-31'),
+            'KWD',
+        );
+
+        self::assertSame('-2100.000', $this->finance->ledgerRevenue($july)->money()?->toResponseString());
+        self::assertSame('-2900.000', $this->finance->grossProfit($july)->money()?->toResponseString());
+
+        $margin = $this->finance->grossMarginPercent($july);
+
+        self::assertSame('unavailable', $margin->jsonSerialize()['state']);
+        self::assertStringContainsString('negative', (string) $margin->detail);
+
+        // Named explicitly, so that a later "fix" that clamps to zero or takes the absolute value
+        // cannot pass this test. 138.10 is what the unguarded division returned: two negatives
+        // cancelling into a healthy-looking margin, published with state ok.
+        self::assertNotSame('138.10', $margin->decimal());
+        self::assertNull($margin->money());
+    }
+
     private function buildLedger(): void
     {
         $date = CarbonImmutable::parse('2026-06-15');

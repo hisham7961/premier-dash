@@ -294,8 +294,12 @@ final class KpiDefinitions
                 'formula_ar' => 'رصيد تلك الحسابات حتى التاريخ المحدد.',
                 'date_basis' => 'Accounting date.',
                 'date_basis_ar' => 'التاريخ المحاسبي.',
-                'currency' => 'Company currency, converted at the rate for each entry\'s date.',
-                'currency_ar' => 'عملة الشركة، محوَّلة بسعر الصرف في تاريخ كل قيد.',
+                // A balance is what is in the account at one moment, so it is priced once at that
+                // moment's rate — which is what the specification has always said. The dictionary
+                // used to say "the rate for each entry's date" and the code followed the
+                // dictionary, which reported an account that is empty as −500.00.
+                'currency' => 'Company currency, converted once at the rate for the selected date.',
+                'currency_ar' => 'عملة الشركة، محوَّلة مرة واحدة بسعر الصرف في التاريخ المحدد.',
                 'unavailable_when' => 'No exchange rate is recorded.',
                 'unavailable_when_ar' => 'لا يوجد سعر صرف مسجَّل.',
                 'permission' => Permissions::FINANCE_VIEW_BANK_BALANCES,
