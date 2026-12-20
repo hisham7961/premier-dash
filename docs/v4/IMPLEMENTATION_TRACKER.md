@@ -36,7 +36,7 @@ A row is added when a commit is pushed, never in advance of one.
 
 | SHA | What it carries | Executed before it |
 |---|---|---|
-| `__M1A_SHA__` | M1a: the legal identity foundation, the shared approval primitive, eleven permissions, five migrations, nine routes, 109 new tests, and six of §34's fifteen documents | backend 4,379 passed / 2 skipped / 0 failed; web 503 passed and built; Flutter 1,338 passed; `pint --test` passed; `premier:openapi --check`, `premier:metrics-doc --check` and `premier:ai-corpus --check` all up to date |
+| `55a8567` | M1a: the legal identity foundation, the shared approval primitive, eleven permissions, five migrations, nine routes, 109 new tests, and six of §34's fifteen documents | backend 4,379 passed / 2 skipped / 0 failed; web 503 passed and built; Flutter 1,338 passed; `pint --test` passed; `premier:openapi --check`, `premier:metrics-doc --check` and `premier:ai-corpus --check` all up to date |
 | `59c594a` | The V4 specification at `docs/specifications/MASTER_V4.md`, redacted; the Flutter V3 closeout (reauthentication sheet, mobile user administration, user creation and editing) | `pint --test` passed; web 503 passed; `npm run build` green; `flutter test` 1,338 passed |
 | `6818316` | V3 baseline merged into `main` | the V3 release gate |
 
