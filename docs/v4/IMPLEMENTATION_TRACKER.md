@@ -2567,7 +2567,7 @@ acting on evidence — `ObligationRegistry::markCompliant()` is the only path, a
 conditions with reasons; copy a statutory date onto anything that can then disagree with the
 obligation; or print a figure's `value` without reading its `state`.
 
-The traps that will cost the most time are in `docs/v4/RESUME_HERE.md`, which now lists thirty. The
+The traps that will cost the most time are in `docs/v4/RESUME_HERE.md`, which now lists thirty-one. The
 newest is what the journal view paid for: **a model query in a test runs under a closed company
 scope until something resolves a context**, so an Eloquent `count()` or `delete()` in a test's
 arrange step silently touches nothing and the test then passes for the wrong reason. Use the query
@@ -3007,13 +3007,13 @@ pin the property rather than the sentence — and strengthened while it was open
 | Suite | Result |
 |---|---|
 | `vendor/bin/pint --test` | passed |
-| `php artisan test` (whole backend suite) | **5,076 passed, 2 skipped, 0 failed** — 52,536 assertions, 949.32s |
+| `php artisan test` (whole backend suite) | **5,087 passed, 2 skipped, 0 failed** — 52,554 assertions, 1307.99s, including the pinning below |
 | `npm test` | **504 passed, 0 failed** |
 | `npm run build` | built |
 | `flutter test` | **+1354 ~1, all passed** (no Dart changed; run for the record) |
 | `premier:openapi --check` / `premier:metrics-doc --check` / `premier:ai-corpus --check` | all exit 0 |
 
-Backend 5,056 → 5,076: twenty new tests, none removed, none weakened. Rendered and **looked at** on
+Backend 5,056 → 5,087: thirty-one new tests, none removed, none weakened — twenty for the authorisation and eleven for the pinning that followed it. Rendered and **looked at** on
 the Odoo administration screen in English, Arabic and dark, with no console errors — which also
 fixed a screenshot-harness gap that had nothing to do with this change: `**/api/v1/admin/odoo/*`
 does not match a bare `odoo`, so the page asked the real server, was answered 401 and was logged
@@ -3021,11 +3021,23 @@ out. **This screen could not be photographed at all** until a fixture row for th
 
 #### What P2 still owes
 
-- **IP pinning on the Odoo path.** The Legal fetcher pins the resolved address —
-  `SourceFetcher.php:96-102`, `'curl' => $this->pin($url)` — and the Odoo client does not. The
-  address is checked and then the socket resolves the name again, which is the DNS-rebinding
-  window the report asks about. It is a difference between two fetchers in one codebase, not a
-  missing feature, and it is the next thing here.
+- ~~**IP pinning on the Odoo path.**~~ **Closed.** `HostGuard::assertSafe()` now returns the
+  addresses it judged and `OdooClient` pins the request to them with `CURLOPT_RESOLVE`, the way
+  the Legal fetcher always has. Without it the guard resolved the name, judged the answer and then
+  handed the **name** to Guzzle, which resolved it again — and a record that changed between those
+  two lookups reached the address the check would have refused. `HostResolver`'s docblock states
+  that principle in as many words; this path had not followed it.
+
+  Two things fell out of closing it, and both matter more than the fix. **A spread would have
+  pinned nothing**: `CURLOPT_*` are integer constants and `[...$a, ...$b]` renumbers integer keys,
+  so the option becomes `0` silently — the entry goes under `curl`, as Guzzle takes it and as the
+  Legal fetcher writes it, and a test forbids the spread by name. And **the guard's address path
+  was untestable**, which was found by removing the whole return value and watching the suite stay
+  green: every host in this suite is a `.test` name with no A record, so the ranges could be
+  driven with a literal in the host position and what a *name* resolves to could not be driven at
+  all. `HostGuard` now takes a resolver, for the reason `HostResolver` exists for the Legal
+  fetcher, and the rebind itself is driven — one answer judged, a different answer after, the pin
+  still naming the first.
 - **The creation flow still writes no approval row.** The screen can now write one in a second
   step, which unblocks the owner, but the guided flow the report enumerates would do it as part of
   adding the account.

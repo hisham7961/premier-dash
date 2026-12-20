@@ -102,11 +102,22 @@ final class HostGuard
 
     /**
      * @param  list<string>  $allowedHosts  exact hosts or '*.suffix' patterns
+     * @param  (\Closure(string): list<string>)|null  $resolver  how a host name is looked up
+     *
+     * The resolver exists for the reason `HostResolver` gives for the Legal fetcher's: *a test
+     * cannot resolve a host it invented*. Every name in this suite is a `.test` name with no A
+     * record, so a guard that only ever looked a host up inline could be tested against the
+     * address ranges — `HostGuardIpRangeTest` does that by putting a literal in the host position
+     * — and never against what a *name* resolves to, which is where the rebinding protection
+     * lives. Removing the whole return value from this class used to break nothing.
+     *
+     * Null is the production path and `fromConfig()` never passes one.
      */
     public function __construct(
         private readonly array $allowedHosts,
         private readonly array $allowedPorts = [443],
         private readonly bool $resolveDns = true,
+        private readonly ?\Closure $resolver = null,
     ) {}
 
     /**
@@ -137,9 +148,24 @@ final class HostGuard
     }
 
     /**
+     * Judge a URL, and hand back the addresses the judgement was made against.
+     *
+     * The return is what closes the rebinding window. A guard that resolves a host, judges the
+     * answer and then hands the **name** to an HTTP client has judged one answer and fetched
+     * another: a record that changes between the two lookups passes the check and reaches the
+     * address the check would have refused. `HostResolver`'s docblock says this in as many words
+     * about the Legal fetcher, which pins; this path did not, and that difference was the whole
+     * of the gap.
+     *
+     * An empty list means there is nothing to pin and nothing is lost by it: either DNS checking
+     * is off, or the host is a literal address, in which case the name the client resolves is the
+     * address this method judged.
+     *
+     * @return list<string> the addresses judged public, for the caller to pin its request to
+     *
      * @throws UnsafeOdooHostException
      */
-    public function assertSafe(string $url): void
+    public function assertSafe(string $url): array
     {
         $parts = parse_url($url);
 
@@ -180,9 +206,11 @@ final class HostGuard
             );
         }
 
-        if ($this->resolveDns) {
-            $this->assertResolvesPublicly($host);
+        if (! $this->resolveDns) {
+            return [];
         }
+
+        return $this->assertResolvesPublicly($host);
     }
 
     private function hostIsAllowed(string $host): bool
@@ -210,51 +238,123 @@ final class HostGuard
         return false;
     }
 
-    private function assertResolvesPublicly(string $host): void
+    /**
+     * @return list<string> every address judged public for this host
+     */
+    private function assertResolvesPublicly(string $host): array
     {
-        // A literal IP in the host position is checked directly.
+        // A literal IP in the host position is checked directly. Nothing is returned to pin: the
+        // name the client will resolve is already the address this judged.
         if (filter_var($host, FILTER_VALIDATE_IP)) {
             $this->assertIpIsPublic($host, $host);
 
-            return;
+            return [];
         }
 
-        $records = @dns_get_record($host, DNS_A | DNS_AAAA) ?: [];
+        $answer = $this->lookUp($host);
 
-        if ($records === []) {
-            // Fall back to the system resolver; a host we cannot resolve is refused rather
-            // than optimistically allowed.
-            $ip = gethostbyname($host);
+        // A host we cannot resolve is refused rather than optimistically allowed.
+        if (! $answer['resolved']) {
+            throw new UnsafeOdooHostException("Odoo host '{$host}' did not resolve.");
+        }
 
-            if ($ip === $host) {
-                throw new UnsafeOdooHostException("Odoo host '{$host}' did not resolve.");
-            }
+        $judged = [];
 
+        foreach ($answer['addresses'] as $ip) {
             $this->assertIpIsPublic($ip, $host);
-
-            return;
-        }
-
-        $checked = 0;
-
-        foreach ($records as $record) {
-            $ip = $record['ip'] ?? $record['ipv6'] ?? null;
-
-            if ($ip !== null) {
-                $checked++;
-                $this->assertIpIsPublic($ip, $host);
-            }
+            $judged[] = trim($ip, '[]');
         }
 
         // An answer with no address in it is not an answer. `dns_get_record` returns CNAME and
         // other record types alongside, and a host whose whole answer carried no `ip` or `ipv6`
         // key used to pass this method having examined nothing at all — the same shape of
         // vacuous pass as a scanner that scans no files.
-        if ($checked === 0) {
+        if ($judged === []) {
             throw new UnsafeOdooHostException(
                 "Odoo host '{$host}' resolved, but to no address this guard could examine."
             );
         }
+
+        return $judged;
+    }
+
+    /**
+     * What a host name answers with, and whether it answered at all.
+     *
+     * The two are different and the caller refuses them differently: a name that resolves to
+     * nothing is refused as unresolvable, a name whose whole answer carried no address is refused
+     * as unexaminable. Collapsing them would lose the second, which was itself a fix.
+     *
+     * @return array{resolved: bool, addresses: list<string>}
+     */
+    private function lookUp(string $host): array
+    {
+        if ($this->resolver !== null) {
+            $addresses = array_values(array_filter(
+                ($this->resolver)($host),
+                static fn (string $address): bool => trim($address) !== '',
+            ));
+
+            return ['resolved' => $addresses !== [], 'addresses' => $addresses];
+        }
+
+        $records = @dns_get_record($host, DNS_A | DNS_AAAA) ?: [];
+
+        if ($records === []) {
+            // Fall back to the system resolver.
+            $ip = gethostbyname($host);
+
+            return $ip === $host
+                ? ['resolved' => false, 'addresses' => []]
+                : ['resolved' => true, 'addresses' => [$ip]];
+        }
+
+        $addresses = [];
+
+        foreach ($records as $record) {
+            $ip = $record['ip'] ?? $record['ipv6'] ?? null;
+
+            if ($ip !== null) {
+                $addresses[] = (string) $ip;
+            }
+        }
+
+        // Records came back. Whether any of them carried an address is the caller's question.
+        return ['resolved' => true, 'addresses' => $addresses];
+    }
+
+    /**
+     * The `CURLOPT_RESOLVE` entry that pins a request to the addresses this guard judged.
+     *
+     * Handed the result of {@see self::assertSafe()} rather than resolving again, because a
+     * second lookup is a second answer and the point of pinning is that the request reaches the
+     * one that was examined.
+     *
+     * @param  list<string>  $addresses  as `assertSafe()` returned them
+     * @return array<int, list<string>> cURL options, empty where there is nothing to pin
+     */
+    public static function pinnedTo(string $url, array $addresses): array
+    {
+        if ($addresses === []) {
+            return [];
+        }
+
+        $parts = parse_url($url);
+        $host = isset($parts['host']) ? trim(strtolower($parts['host']), '[]') : '';
+
+        if ($host === '') {
+            return [];
+        }
+
+        $port = $parts['port'] ?? 443;
+
+        // cURL wants an IPv6 address bracketed in this list, and bare IPv4.
+        $pinned = array_map(
+            static fn (string $address): string => str_contains($address, ':') ? '['.$address.']' : $address,
+            $addresses,
+        );
+
+        return [CURLOPT_RESOLVE => [$host.':'.$port.':'.implode(',', $pinned)]];
     }
 
     private function assertIpIsPublic(string $ip, string $host): void

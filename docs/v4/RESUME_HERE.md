@@ -28,8 +28,9 @@ Read this file first. It is short on purpose. The long version is
   saying how many rows of the entry it is not allowed to show. **P1 is closed.** **P2's blocking half
   is built**: an owner can authorise an Odoo host from a screen rather than a server environment
   variable, and approve it for the account — the two things that blocked them. The guard's five
-  clauses are untouched; authorising answers the name and nothing else. What P2 still owes is IP
-  pinning on the Odoo path, which the Legal fetcher already does, and the handset's two screens.
+  clauses are untouched; authorising answers the name and nothing else. **The rebinding window is
+  closed too**: the guard returns the addresses it judged and the client pins to them. What P2
+  still owes is the handset's two screens and the guided flow's remaining steps.
 - **Not merged, not deployed.** Both need the owner's explicit word.
 - **The repository is PUBLIC.** No secrets, no customer data, no production figures.
 - **Odoo is read-only.** V4 writes nothing to Odoo, ever.
@@ -414,7 +415,7 @@ field to that payload, decide explicitly which side of the line it is on — not
   carries the same three-valued answer in `changed`. Keep both apart from `false`: "never read" and
   "unchanged" are different answers, and the database now refuses the collapse.
 
-## Thirty traps this codebase has already caught
+## Thirty-one traps this codebase has already caught
 
 Worth knowing before you write the next test, because each one lets a suite pass while the code is
 broken:
@@ -650,6 +651,20 @@ asserting that a cache was empty when nothing had been looked at. **In a test's 
 steps, go through `DB::table(...)`**, which has no global scopes, and keep Eloquent for the code
 under test. Where a delete is meant to remove a known number of rows, assert the number it removed.
 
+**31. Array unpacking renumbers integer keys, so spreading cURL options pins nothing.** `CURLOPT_*`
+are integers. `[...['allow_redirects' => false], ...[CURLOPT_RESOLVE => [...]]]` keeps the string
+key and turns `10203` into `0` — a Guzzle option nobody reads, set without an error, with every
+test still green. The entry belongs under `'curl' => [...]`, which is where Guzzle takes cURL
+options and where `SourceFetcher` already writes the same one. `php -r` it if you are ever unsure;
+it takes ten seconds and the alternative is a security control that silently does nothing.
+
+And the larger lesson from the same change: **a control nothing can drive is a control nothing
+protects**. `HostGuard`'s whole return value could be deleted without a single test failing,
+because every host in this suite is a `.test` name with no A record and the address path could
+only be driven by putting a literal in the host position. If a security check depends on a lookup,
+inject the lookup — `HostResolver` says exactly this about the Legal fetcher, and the Odoo guard
+had to learn it separately.
+
 ## Rules that are not negotiable
 
 Taken from the owner's handoff. These are not preferences.
@@ -691,7 +706,7 @@ cd backend && php artisan premier:openapi --check && php artisan premier:metrics
 ```
 
 Baselines to beat, not to match: see the newest row of §2 in `IMPLEMENTATION_TRACKER.md`, which
-records what was executed before each commit. (Backend: 5,076 at §13's P2 host authorisation; 5,056 at P1's journal items; 5,048 at its line detail; 5,034 at its data half; 5,018 at M3b step 4; 4,971 at step 3; 4,927 at step 2; 4,906 at step 1; 4,879 at M3a; 4,820 at M2c; 4,776 at
+records what was executed before each commit. (Backend: 5,087 at §13's P2 host authorisation and pinning; 5,056 at P1's journal items; 5,048 at its line detail; 5,034 at its data half; 5,018 at M3b step 4; 4,971 at step 3; 4,927 at step 2; 4,906 at step 1; 4,879 at M3a; 4,820 at M2c; 4,776 at
 M2b; 4,696 at M2a; 4,544 at M1d; 4,535 at M1c; 4,482 at M1b; 4,379 at M1a. Web 503 and Flutter 1,338
 were flat from M1a until P1: web 504 since step 5a, Flutter 1,354 since the journal items.)
 
