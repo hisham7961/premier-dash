@@ -14,6 +14,7 @@ import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
 import '../widgets/primitives.dart';
 import 'odoo_accounts_screen.dart';
+import 'users_screen.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key, required this.auth, required this.settings});
@@ -150,17 +151,39 @@ class _SettingsScreenState extends State<SettingsScreen> {
             // same question one level out, about which Odoo accounts this server reads. The
             // navigation sheet in `shell_screen.dart` should carry it too; that file belongs to
             // another cluster and the exact entry is in F4's handoffs.
-            if (_canAdministerOdoo(user)) ...[
+            if (_canAdministerOdoo(user) || canAdministerUsers(user)) ...[
               SectionCard(
                 title: strings('settings.administration'),
-                child: ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(strings('settings.odooAccounts')),
-                  subtitle: Text(strings('settings.odooAccountsBody')),
-                  trailing: const Icon(Icons.hub_outlined, size: 18),
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(builder: (_) => OdooAccountsScreen(auth: widget.auth)),
-                  ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Note ٤: creating a colleague's account from the phone. Gated on both
+                    // keys the routes nest — `admin.view` then `admin.manage_users` — so a
+                    // role holding only the second is not offered a screen that answers 403
+                    // the moment it opens.
+                    if (canAdministerUsers(user))
+                      ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(strings('settings.users')),
+                        subtitle: Text(strings('settings.usersBody')),
+                        trailing: const Icon(Icons.group_outlined, size: 18),
+                        onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(builder: (_) => UsersScreen(auth: widget.auth)),
+                        ),
+                      ),
+                    if (_canAdministerOdoo(user))
+                      ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(strings('settings.odooAccounts')),
+                        subtitle: Text(strings('settings.odooAccountsBody')),
+                        trailing: const Icon(Icons.hub_outlined, size: 18),
+                        onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => OdooAccountsScreen(auth: widget.auth),
+                          ),
+                        ),
+                      ),
+                  ],
                 ),
               ),
               const SizedBox(height: 14),

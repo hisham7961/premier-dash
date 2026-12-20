@@ -120,11 +120,11 @@ worse than none.
 
 ## 4. Web-only, and why
 
-§46 permits sensitive administration to stay on the web. These thirteen screens are web-only:
+§46 permits sensitive administration to stay on the web. **Twelve** screens are web-only; the
+thirteenth, Users, moved to the handset in V4 and is recorded under it.
 
 | Screen | Permission | Why web-only |
 |---|---|---|
-| Users | `admin.manage_users` | Creating and disabling people's access. |
 | Permission centre | `admin.manage_users` | Granting and denying per person, per company. |
 | Roles | `admin.manage_roles` | Editing what a role carries. |
 | Companies | `admin.manage_companies` | Which companies exist and who may reach them. |
@@ -138,7 +138,41 @@ worse than none.
 | Audit log | `admin.view_audit_log` | Sensitive by its own permission's definition. |
 | Thresholds | `inventory.manage_thresholds` | **Operational, not administrative** — see below. |
 
-Twelve of the thirteen are administration in the sense §46 means, and are intentionally
+### Users reached the handset in V4
+
+The row that used to head this table said "Creating and disabling people's access", which was
+true of what the screen does and silent about why the phone could not do it. The real reason
+was one layer down and is worth recording, because it was a gap rather than a decision:
+
+> every act under `/admin/users` that changes access sits behind `reauth` — the password typed
+> again inside a short window — and **the Flutter app had no way to ask for a password again**.
+> A 403 `reauth_required` surfaced as a bare refusal with nothing to do about it, so the honest
+> thing was to ship no screen rather than one whose buttons all answered 403.
+
+V4 added `ReauthSheet`: `ApiClient` turns that 403 into a password prompt, with the second
+factor where the account has one and a recovery code as the alternative, and re-sends the one
+request that provoked it — once — only after the server confirms. The routes keep their gate;
+nothing was relaxed to reach the screen. `mobile/test/reauth_test.dart` pins that down,
+including that a dismissed prompt leaves the act undone and that a window which will not open
+is reported rather than looped on.
+
+With the mechanism in place, **Users, the create form and Set password are now on both
+surfaces**, which closes the note ٤ item the V3 report listed as unfinished:
+
+| Screen | Permission | Web | Handset |
+|---|---|---|---|
+| Users (list, search, switched-off accounts, restore) | `admin.view` + `admin.manage_users` | yes | **yes (V4)** |
+| New account (username or e-mail, chosen password) | `admin.view` + `admin.manage_users` | yes | **yes (V4)** |
+| Edit account (name, identifiers, role, companies, active) | `admin.view` + `admin.manage_users` | yes | **yes (V4)** |
+| Set password for somebody | `admin.view` + `admin.manage_users` | yes | **yes (V4)** |
+| Permission centre (per-permission overrides) | `admin.manage_users` | yes | no — a wide grid of toggles; the handset shows the overrides a row carries and does not edit them |
+
+**Odoo connections stays web-only, and now for one reason rather than two.** The second reason
+was the missing mechanism, which no longer holds. The first stands on its own and is the one
+§46 names: a handset in a pocket is not where a live ERP's API key is first installed. The
+screen reads; it does not write.
+
+Eleven of the twelve are administration in the sense §46 means, and are intentionally
 web-only: each is a sit-down task on a wide screen, several are destructive, and one of them
 holds a live ERP's credentials. **None of the twelve is named in §46's improve list** — which is
 the test this section failed for one release, and the reason the sentence now says so. §46's

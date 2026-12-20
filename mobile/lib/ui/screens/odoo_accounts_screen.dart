@@ -23,9 +23,13 @@
 /// ## What it does and does not do
 ///
 /// It reads. Nothing on it adds, renames, enables, disables, re-keys or removes an account, and
-/// that is a decision rather than a gap — see [OdooAdminRepository] for the two reasons, which
-/// are that every such act sits behind `reauth` and this app has no re-authentication flow, and
-/// that a handset should not be the thing that first sends a credential to a third party. Odoo
+/// that is a decision rather than a gap — see [OdooAdminRepository] for the reason, which is
+/// that a handset should not be the thing that first sends a credential to a third party.
+///
+/// That used to be one of two reasons; the other was that this app had no re-authentication
+/// flow, so the buttons could not have worked. V4 added the flow (`ReauthSheet`), and user
+/// administration on the handset now uses it. This screen stays read-only on the first reason
+/// alone, as a parity exception recorded in `docs/v3/FEATURE_PARITY_MATRIX.md`. Odoo
 /// itself is read-only platform-wide and nothing here changes that: not one request this screen
 /// makes causes an outbound call to the owner's server. The only reads that do — `test` and the
 /// capability probe — are deliberately not offered.
