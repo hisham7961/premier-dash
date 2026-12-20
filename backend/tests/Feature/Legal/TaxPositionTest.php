@@ -1,0 +1,452 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature\Legal;
+
+use App\Domain\Analytics\Support\Metric;
+use App\Domain\Analytics\Support\Unavailable;
+use App\Domain\Legal\Rules\RuleOutcome;
+use App\Domain\Legal\Tax\TaxPosition;
+use App\Models\Jurisdiction;
+use App\Models\LegalEntity;
+use App\Models\LegalRuleVersion;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use PHPUnit\Framework\Attributes\Test;
+use Tests\Support\BuildsAnApprovedRule;
+use Tests\TestCase;
+
+/**
+ * What one legal entity's tax position was — V4 §10 and §12, and the half of M4's acceptance this
+ * engine owns: *recorded versus estimated tax separated, unknowns visible, approved rule versions
+ * reproducible.*
+ *
+ * Every test here is a way of asking whether one of three separations still holds.
+ *
+ * **A fact is not an interpretation.** Tax Odoo posted is a record; tax a rule works out is an
+ * estimate; and neither may ever be printed in the other's place. Where no approved rule states a
+ * rate there is no estimate — and the platform does not quietly fall back to the rate the
+ * business has been charging, which would be the recorded figure wearing an estimate's name.
+ *
+ * **A difference needs two sides.** Where either is missing the gap is unavailable: not the one
+ * side on its own, which would report the whole of the recorded tax as a discrepancy, and not
+ * nought, which would report an agreement nobody tested.
+ *
+ * **A guess is not an answer.** A jurisdiction usually states several rates. Choosing between them
+ * for a given sale needs each rule's applicability evaluated against what was actually sold, and
+ * until that exists the position says it cannot estimate rather than picking one. A guessed tax
+ * liability is the most dangerous figure this product could print.
+ */
+final class TaxPositionTest extends TestCase
+{
+    use BuildsAnApprovedRule, RefreshDatabase;
+
+    private const FROM = '2026-01-01';
+
+    private const TO = '2026-03-31';
+
+    private int $companyId;
+
+    private Jurisdiction $jurisdiction;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->seedPermissions();
+        [$connection, $company] = $this->seedCompanies();
+        $this->companyId = (int) $company->id;
+
+        $this->jurisdiction = Jurisdiction::query()->create([
+            'code' => 'AE',
+            'level' => 'country',
+            'country_code' => 'AE',
+            'name' => 'United Arab Emirates',
+            'name_ar' => 'الإمارات العربية المتحدة',
+            'coverage_status' => Jurisdiction::COVERAGE_UNKNOWN,
+        ]);
+
+        self::assertNotNull($connection);
+    }
+
+    // ── A fact is a fact ──────────────────────────────────────────────────────────────
+
+    #[Test]
+    public function the_tax_recorded_is_what_odoo_posted_and_nothing_else(): void
+    {
+        $entity = $this->entity();
+        $this->link($entity, 'verified');
+
+        $this->taxLine('out_invoice', base: '1000.000', tax: '50.000');
+        $this->taxLine('out_invoice', base: '2000.000', tax: '100.000');
+        $this->taxLine('in_invoice', base: '400.000', tax: '20.000');
+
+        $figures = $this->position($entity)['figures'];
+
+        self::assertSame(Metric::OK, $figures['tax_collected']->state);
+        self::assertSame('150.000', $figures['tax_collected']->money()?->toResponseString());
+        self::assertSame('20.000', $figures['tax_paid']->money()?->toResponseString());
+        self::assertSame('3000.000', $figures['taxable_base']->money()?->toResponseString());
+    }
+
+    /**
+     * A credit note reduces what was collected rather than adding to it. The sign column carries
+     * the direction, and reading the amounts without it turns a refund into a sale.
+     */
+    #[Test]
+    public function a_credit_note_reduces_the_tax_collected(): void
+    {
+        $entity = $this->entity();
+        $this->link($entity, 'verified');
+
+        $this->taxLine('out_invoice', base: '1000.000', tax: '50.000');
+        $this->taxLine('out_refund', base: '200.000', tax: '10.000', sign: -1);
+
+        self::assertSame('40.000', $this->position($entity)['figures']['tax_collected']->money()?->toResponseString());
+    }
+
+    #[Test]
+    public function a_draft_or_removed_row_is_not_a_recorded_tax(): void
+    {
+        $entity = $this->entity();
+        $this->link($entity, 'verified');
+
+        $this->taxLine('out_invoice', base: '1000.000', tax: '50.000');
+        $this->taxLine('out_invoice', base: '9999.000', tax: '999.000', state: 'draft');
+        $this->taxLine('out_invoice', base: '8888.000', tax: '888.000', removed: true);
+
+        self::assertSame('50.000', $this->position($entity)['figures']['tax_collected']->money()?->toResponseString());
+    }
+
+    /**
+     * A proposed link is somebody saying a company probably belongs to this entity. Attributing
+     * tax on a probably is how a figure ends up as evidence in the wrong file — so it is excluded,
+     * and the count of what was excluded travels with the answer rather than being swallowed.
+     */
+    #[Test]
+    public function a_company_linked_but_not_verified_is_excluded_and_counted(): void
+    {
+        $entity = $this->entity();
+        $this->link($entity, 'proposed');
+
+        $this->taxLine('out_invoice', base: '1000.000', tax: '50.000');
+
+        $position = $this->position($entity);
+
+        self::assertSame(Metric::UNAVAILABLE, $position['figures']['tax_collected']->state);
+        self::assertSame(Unavailable::NO_COMPANY_IN_SCOPE, $position['figures']['tax_collected']->reason);
+        self::assertSame(0, $position['basis']['companies_counted']);
+        self::assertSame(1, $position['basis']['companies_excluded_unverified']);
+    }
+
+    // ── An interpretation is an interpretation ────────────────────────────────────────
+
+    #[Test]
+    public function one_approved_rate_gives_an_estimate_that_names_the_version_it_came_from(): void
+    {
+        $entity = $this->entity();
+        $this->link($entity, 'verified');
+        $this->taxLine('out_invoice', base: '1000.000', tax: '50.000');
+
+        $version = $this->rateRule('5');
+        $figures = $this->position($entity)['figures'];
+
+        // An estimate, never `ok`: it is this platform's arithmetic, not Odoo's record.
+        self::assertSame(Metric::ESTIMATED, $figures['tax_estimated']->state);
+        self::assertSame('50.000000', $figures['tax_estimated']->decimal());
+
+        // And reproducible: §33 asks for calculations reproducible from approved rule versions,
+        // which a figure that does not name its version cannot be.
+        self::assertSame((int) $version->id, $figures['tax_estimated']->meta['rule_version_id']);
+        self::assertSame('5', $figures['tax_estimated']->meta['rate']);
+    }
+
+    #[Test]
+    public function with_no_approved_rate_there_is_no_estimate_and_the_record_stands_alone(): void
+    {
+        $entity = $this->entity();
+        $this->link($entity, 'verified');
+        $this->taxLine('out_invoice', base: '1000.000', tax: '50.000');
+
+        $figures = $this->position($entity)['figures'];
+
+        self::assertSame(Metric::UNAVAILABLE, $figures['tax_estimated']->state);
+        self::assertSame(Unavailable::NO_RATE_RULE_IN_FORCE, $figures['tax_estimated']->reason);
+
+        // The recorded figure is untouched by the absence, and is not relabelled as an estimate.
+        self::assertSame(Metric::OK, $figures['tax_collected']->state);
+        self::assertSame('50.000', $figures['tax_collected']->money()?->toResponseString());
+    }
+
+    /**
+     * The guess this engine refuses to make. Standard, reduced and zero all apply to the
+     * jurisdiction; which one a given sale falls under is not decidable from these records yet.
+     */
+    #[Test]
+    public function several_approved_rates_give_no_estimate_rather_than_a_chosen_one(): void
+    {
+        $entity = $this->entity();
+        $this->link($entity, 'verified');
+        $this->taxLine('out_invoice', base: '1000.000', tax: '50.000');
+
+        // Both before the pack version is published: publishing closes its content, and a rule
+        // added afterwards is refused — which is the registry protecting what a reviewer approved.
+        $this->rateRule('5', key: 'vat.standard', publish: false);
+        $this->rateRule('0', key: 'vat.zero');
+
+        $estimated = $this->position($entity)['figures']['tax_estimated'];
+
+        self::assertSame(Metric::UNAVAILABLE, $estimated->state);
+        self::assertSame(Unavailable::NO_RATE_RULE_IN_FORCE, $estimated->reason);
+        self::assertStringContainsString('More than one approved rate', (string) $estimated->detail);
+        self::assertNotSame('', trim((string) $estimated->detailAr));
+    }
+
+    #[Test]
+    public function a_rule_version_that_is_not_active_states_no_rate(): void
+    {
+        $entity = $this->entity();
+        $this->link($entity, 'verified');
+        $this->taxLine('out_invoice', base: '1000.000', tax: '50.000');
+
+        $this->rateRule('5', activate: false);
+
+        self::assertSame(
+            Unavailable::NO_RATE_RULE_IN_FORCE,
+            $this->position($entity)['figures']['tax_estimated']->reason,
+            'a version nobody activated may not decide a figure',
+        );
+    }
+
+    #[Test]
+    public function a_rule_that_takes_effect_after_the_period_states_no_rate_for_it(): void
+    {
+        $entity = $this->entity();
+        $this->link($entity, 'verified');
+        $this->taxLine('out_invoice', base: '1000.000', tax: '50.000');
+
+        $this->rateRule('5', effectiveFrom: '2026-07-01');
+
+        self::assertSame(
+            Unavailable::NO_RATE_RULE_IN_FORCE,
+            $this->position($entity)['figures']['tax_estimated']->reason,
+        );
+    }
+
+    /**
+     * A rate stated in days or in a count is a real rule about something this figure is not.
+     * Applying it to money would be nonsense computed confidently.
+     */
+    #[Test]
+    public function a_rate_that_is_not_a_percentage_is_not_applied_to_money(): void
+    {
+        $entity = $this->entity();
+        $this->link($entity, 'verified');
+        $this->taxLine('out_invoice', base: '1000.000', tax: '50.000');
+
+        $this->rateRule('5', unit: 'days');
+
+        self::assertSame(
+            Unavailable::NO_RATE_RULE_IN_FORCE,
+            $this->position($entity)['figures']['tax_estimated']->reason,
+        );
+    }
+
+    // ── A difference needs two sides ──────────────────────────────────────────────────
+
+    #[Test]
+    public function the_difference_is_the_estimate_less_what_was_recorded(): void
+    {
+        $entity = $this->entity();
+        $this->link($entity, 'verified');
+
+        // 1,000 at 5% should have been 50; 30 was posted.
+        $this->taxLine('out_invoice', base: '1000.000', tax: '30.000');
+        $this->rateRule('5');
+
+        $difference = $this->position($entity)['figures']['estimate_difference'];
+
+        self::assertSame('20.000000', $difference->decimal());
+
+        // An estimate less a fact is an estimate. Labelling it `ok` would launder one into the
+        // other, which is the single thing this engine exists to prevent.
+        self::assertSame(Metric::ESTIMATED, $difference->state);
+    }
+
+    #[Test]
+    public function with_no_estimate_the_difference_is_unavailable_and_not_the_whole_record(): void
+    {
+        $entity = $this->entity();
+        $this->link($entity, 'verified');
+        $this->taxLine('out_invoice', base: '1000.000', tax: '50.000');
+
+        $difference = $this->position($entity)['figures']['estimate_difference'];
+
+        self::assertSame(Metric::UNAVAILABLE, $difference->state);
+        self::assertSame(Unavailable::NOTHING_TO_COMPARE, $difference->reason);
+
+        // Neither the recorded tax reported as a discrepancy, nor a nought reporting agreement.
+        self::assertNull($difference->decimal());
+    }
+
+    #[Test]
+    public function the_net_needs_both_sides_too(): void
+    {
+        $entity = $this->entity();
+        $this->link($entity, 'verified');
+
+        $this->taxLine('out_invoice', base: '1000.000', tax: '50.000');
+        $this->taxLine('in_invoice', base: '400.000', tax: '20.000');
+
+        self::assertSame('30.000', $this->position($entity)['figures']['tax_net']->decimal());
+    }
+
+    // ── Currency ──────────────────────────────────────────────────────────────────────
+
+    /**
+     * An entity files in the currency of its jurisdiction, not in whichever currency its Odoo
+     * company happens to keep books in. Where it states none and its companies disagree, the
+     * figures are refused rather than added.
+     */
+    #[Test]
+    public function an_entity_with_no_currency_and_companies_that_disagree_adds_nothing(): void
+    {
+        [, , $second] = $this->seedCompanies();
+
+        $entity = $this->entity(currency: null);
+        $this->link($entity, 'verified');
+        $this->link($entity, 'verified', companyId: (int) $second->id);
+
+        DB::table('companies')->where('id', $second->id)->update(['currency_code' => 'AED']);
+        DB::table('companies')->where('id', $this->companyId)->update(['currency_code' => 'KWD']);
+
+        $collected = $this->position($entity)['figures']['tax_collected'];
+
+        self::assertSame(Metric::UNAVAILABLE, $collected->state);
+        self::assertSame(Unavailable::MISSING_EXCHANGE_RATE, $collected->reason);
+        self::assertNotSame('', trim((string) $collected->detailAr));
+    }
+
+    // ── Fixtures ──────────────────────────────────────────────────────────────────────
+
+    /** @return array<string, mixed> */
+    private function position(LegalEntity $entity): array
+    {
+        return (new TaxPosition)->for($entity, self::FROM, self::TO);
+    }
+
+    private function entity(?string $currency = 'KWD'): LegalEntity
+    {
+        /** @var LegalEntity $entity */
+        $entity = LegalEntity::query()->withoutLegalEntityScope()->create([
+            'name' => 'Tax Position Fixture FZ-LLC',
+            'country_code' => 'AE',
+            'jurisdiction_id' => $this->jurisdiction->id,
+            'functional_currency' => $currency,
+        ]);
+
+        return $entity;
+    }
+
+    private function link(LegalEntity $entity, string $state, ?int $companyId = null): void
+    {
+        $companyId ??= $this->companyId;
+
+        DB::table('legal_entity_companies')->insert([
+            'legal_entity_id' => $entity->id,
+            'company_id' => $companyId,
+            'odoo_connection_id' => DB::table('companies')->where('id', $companyId)->value('odoo_connection_id'),
+            'link_state' => $state,
+            'verified_by' => $state === 'verified' ? $this->userWithEverything()->id : null,
+            'verified_at' => $state === 'verified' ? now() : null,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+    }
+
+    private function taxLine(
+        string $moveType,
+        string $base,
+        string $tax,
+        string $state = 'posted',
+        int $sign = 1,
+        bool $removed = false,
+        ?int $companyId = null,
+    ): void {
+        static $odooId = 500_000;
+        $odooId++;
+
+        $companyId ??= $this->companyId;
+        $connection = DB::table('companies')->where('id', $companyId)->value('odoo_connection_id');
+
+        $invoiceId = DB::table('invoices')->insertGetId([
+            'odoo_connection_id' => $connection,
+            'odoo_id' => $odooId,
+            'company_id' => $companyId,
+            'name' => 'INV-'.$odooId,
+            'move_type' => $moveType,
+            'state' => $state,
+            'payment_state' => 'not_paid',
+            'invoice_date' => '2026-02-15',
+            'date' => '2026-02-15',
+            'currency_code' => 'KWD',
+            'amount_untaxed' => $base,
+            'amount_tax' => $tax,
+            'amount_total' => bcadd($base, $tax, 3),
+            'amount_residual' => '0',
+            'company_currency_code' => 'KWD',
+            'synced_at' => now(),
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        DB::table('invoice_taxes')->insert([
+            'odoo_connection_id' => $connection,
+            'odoo_id' => $odooId,
+            'invoice_id' => $invoiceId,
+            'move_odoo_id' => $odooId,
+            'company_id' => $companyId,
+            'name' => 'VAT 5%',
+            'base_amount_company' => $base,
+            'tax_amount_company' => $tax,
+            'tax_amount' => $tax,
+            'currency_code' => 'KWD',
+            'company_currency_code' => 'KWD',
+            'move_type' => $moveType,
+            'move_state' => $state,
+            'invoice_date' => '2026-02-15',
+            'sign' => $sign,
+            'removed_at' => $removed ? now() : null,
+            'synced_at' => now(),
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+    }
+
+    /**
+     * An approved rate, built the only way the database will accept one: recorded, reviewed,
+     * cited, requested and decided by a second person. The schema refuses an active version with
+     * no approval behind it, which is V4 §29 doing its job — and which is why this goes through
+     * the registries rather than writing the row.
+     */
+    private function rateRule(
+        string $rate,
+        string $key = 'vat.standard',
+        string $unit = 'percent',
+        bool $activate = true,
+        string $effectiveFrom = '2026-01-01',
+        bool $publish = true,
+    ): LegalRuleVersion {
+        return $this->approvedRule(
+            $this->jurisdiction,
+            RuleOutcome::RATE,
+            ['rate' => $rate, 'unit' => $unit],
+            key: $key,
+            packCode: 'AE.vat',
+            effectiveFrom: $effectiveFrom,
+            activate: $activate,
+            publish: $publish,
+        );
+    }
+}

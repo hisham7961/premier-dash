@@ -686,6 +686,10 @@ const Map<String, String> _en = {
   'metric.reason.measured_in_points': 'Change shown in percentage points',
   'metric.reason.no_legal_coverage': 'No compliance pack covers this scope — compliance is unknown, not complete',
   'metric.reason.no_obligations_on_record': 'No obligations worked out for this scope yet',
+  'metric.reason.no_rate_rule_in_force':
+      'No approved rule states a rate for this tax over this period, so nothing is estimated.',
+  'metric.reason.nothing_to_compare':
+      'One side of this comparison is not available, so the difference is not a figure.',
   'metric.reason.not_yet_measured': 'Not measured yet — left empty rather than shown as zero',
   'metric.reason.recurring_amount_not_recorded':
       'This Odoo database keeps the subscriptions but records no monthly amount against them.',
@@ -3108,6 +3112,10 @@ const Map<String, String> _ar = {
   'metric.reason.measured_in_points': 'التغيّر معروض بنقاط مئوية',
   'metric.reason.no_legal_coverage': 'لا توجد حزمة امتثال تغطي هذا النطاق — الامتثال غير معروف وليس مكتملاً',
   'metric.reason.no_obligations_on_record': 'لم تُستخرج التزامات لهذا النطاق بعد',
+  'metric.reason.no_rate_rule_in_force':
+      'لا توجد قاعدة معتمدة تنصّ على نسبة لهذه الضريبة في هذه الفترة، فلا يُقدَّر شيء.',
+  'metric.reason.nothing_to_compare':
+      'أحد طرفي هذه المقارنة غير متاح، فالفرق ليس رقماً.',
   'metric.reason.not_yet_measured': 'لا يُحتسب بعد — يُترك فارغاً بدل عرضه صفراً',
   'metric.reason.recurring_amount_not_recorded':
       'تحتفظ قاعدة بيانات أودو هذه بالاشتراكات لكنها لا تسجّل مبلغاً شهرياً مقابلها.',

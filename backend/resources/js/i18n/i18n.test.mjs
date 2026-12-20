@@ -154,6 +154,8 @@ test('every unavailable reason the server can send has a sentence in both langua
         'no_legal_coverage',
         'no_obligations_on_record',
         'not_yet_measured',
+        'no_rate_rule_in_force',
+        'nothing_to_compare',
         'recurring_amount_not_recorded',
         'units_do_not_convert',
     ];

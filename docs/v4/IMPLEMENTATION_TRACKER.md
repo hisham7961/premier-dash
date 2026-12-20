@@ -106,8 +106,8 @@ stamp.
 | M0 — preflight and V3 completion gate | **done** | §3 above; `docs/v4/ARCHITECTURE_AND_REUSE.md`; the specification saved and redacted |
 | M1 — shared foundation and legal identity | **done** | identity, the shared approval primitive, the versioned source registry, the Country Builder's administration and the scope guard, all green (§5). The only thing §7 still records is the task half of the workflow primitive, which belongs with M3's obligation tasks |
 | M2 — legal knowledge, Country Builder, research | **done** | M2a: the pack and rule tables, the declarative DSL, the three-valued engine and the outcome contract, with every guard in §7 of `docs/v4/RULE_ENGINE_AND_SOURCE_VERSIONING.md` asserted against Postgres. M2b: both registries, 24 routes across three permission tiers, coverage derived from the packs and held to two writers by `CoverageIsDerivedTest`, and simulation on the wire. M2c: `SourceFetcher` as the only way anything may reach a source URL, two separate authorisations, hand-followed redirects, address checks over v4 and v6, and `legal_source_checks` with a three-valued `changed` the database enforces. §8's semantic diff is **not** built and is recorded in §9 rather than counted here |
-| M3 — obligations, Control Tower, legal navigation | **in progress — M3a, M3b steps 1 and 2 done** | M3a: `legal_obligations` and `legal_obligation_evidence` with thirteen CHECKs, a two-column foreign key and the evidence trigger; `FactEvidence` turning recorded facts into evidence a rule may read, with a named reason for every gap; `ObligationPeriod`; `ObligationRegistry` as the only writer; `ObligationEngine`; and the daily `premier:evaluate-obligations`, proven idempotent rather than asserted to be. M3b step 1: a filing requirement names the `due_date` rule that dates it (`dated_by`), one regex for a rule key across the pure class and the registry, `DeadlineResolver` evaluating that rule rather than reading its outcome, six anchors resolved and three refused by name, the offset order fixed and tested, no weekend or holiday shift, the zone inherited down the jurisdiction chain, and `legal_obligations_due_date_names_its_rule` making "no date without a rule behind it" a database invariant. Steps 2 to 5 remain: the HTTP surface, tasks, the Control Tower's figures and §35's navigation shell. §12 is the work order |
-| M4 — tax, audit, readiness, filings | not started | |
+| M3 — obligations, Control Tower, legal navigation | **done** | M3a: `legal_obligations` and `legal_obligation_evidence` with thirteen CHECKs, a two-column foreign key and the evidence trigger; `FactEvidence` turning recorded facts into evidence a rule may read, with a named reason for every gap; `ObligationPeriod`; `ObligationRegistry` as the only writer; `ObligationEngine`; and the daily `premier:evaluate-obligations`, proven idempotent rather than asserted to be. M3b step 1: a filing requirement names the `due_date` rule that dates it (`dated_by`), one regex for a rule key across the pure class and the registry, `DeadlineResolver` evaluating that rule rather than reading its outcome, six anchors resolved and three refused by name, the offset order fixed and tested, no weekend or holiday shift, the zone inherited down the jurisdiction chain, and `legal_obligations_due_date_names_its_rule` making "no date without a rule behind it" a database invariant. Steps 2 to 5c are all done: the obligation surface, §7's task half, §4's Control Tower as twenty-three derived figures, §35's navigation shell on the web with §3's tax navigation migrated into it, and the handset's half of both. What M3 does **not** carry is §8's semantic diff, recorded in §9 |
+| M4 — tax, audit, readiness, filings | **in progress** | §12 is the work order |
 | M5 — governance, cross-border, industries, product compliance | not started | |
 | M6 — risk, expansion, simulator, additional modules | not started | |
 | M7 — documents, advisors, correspondence | not started | |
@@ -1182,6 +1182,91 @@ route names permanently rather than emptying, and a new test,
 `the_migrated_tax_routes_keep_their_own_gate`, pins the exact middleware on each so the migration
 cannot quietly become a widening.
 
+## 5b. What M4 has built so far
+
+### M4a — the tax position: a fact, an interpretation, and the gap between them
+
+§33's acceptance for M4 turns on one sentence: *"independently verified calculations, recorded
+versus estimated tax separated, unknowns visible, approved rule versions reproducible."* M4a is
+the engine that makes the second and fourth of those true, and it is built around what must **not**
+happen between the two halves.
+
+| Figure | Where it comes from | What it is |
+|---|---|---|
+| `tax_collected` | `invoice_taxes` on customer documents | a fact Odoo posted |
+| `tax_paid` | `invoice_taxes` on supplier documents | a fact Odoo posted |
+| `tax_net` | collected less paid | arithmetic on two facts |
+| `taxable_base` | the base those taxes were charged on | a fact |
+| `tax_estimated` | an approved rule version's rate applied to that base | an **interpretation** |
+| `estimate_difference` | the estimate less what was recorded | no more certain than the estimate |
+
+**Nothing is stored.** A tax position computed last night and read this morning is a figure about
+a mirror that has moved, and the first time it disagrees with the ledger the owner has two numbers
+and no way to tell which is the business. Derived per request, as the Control Tower is.
+
+**The separations, each with a test and each with a negative check that bites:**
+
+- **No estimate without an approved rule.** Where none states a rate the estimate is unavailable
+  and the recorded tax stands alone. The platform does **not** fall back to the rate the business
+  has been charging — that is the recorded figure wearing an estimate's name — nor to a standard
+  rate for the country, which §11 forbids in as many words.
+- **No estimate where several rates apply.** A jurisdiction usually states standard, reduced and
+  zero. Choosing between them for a given sale needs each rule's applicability evaluated against
+  what was actually sold, which is M4b. Picking the first, the highest or the most common would
+  each be a guess, and **a guessed tax liability is the most dangerous figure this product could
+  print.** The detail says which case it is in.
+- **A difference needs two sides.** Where either is missing the gap is unavailable: not the one
+  side on its own, which would report the whole of the recorded tax as a discrepancy, and not
+  nought, which would report an agreement nobody tested.
+- **An estimate stays an estimate.** The difference between an estimate and a fact is returned
+  `estimated`, not `ok`. Labelling it `ok` would launder one into the other, which is the single
+  thing this engine exists to prevent.
+- **Reproducible.** Every estimate carries the rule version id, the rule key and the rate it was
+  computed from, because a figure that does not name its version cannot be reproduced from it.
+- **Only verified companies.** A proposed link is somebody saying a company *probably* belongs to
+  this entity, and attributing tax on a probably is how a figure becomes evidence in the wrong
+  file. Excluded, and the count of what was excluded travels with the answer.
+- **Currencies are not added blind.** The entity's own functional currency where it declares one,
+  because a legal entity files in the currency of its jurisdiction and not in whichever currency
+  its Odoo company keeps books in. Where it declares none and its companies disagree, the figures
+  are refused rather than summed.
+
+### What M4a changed outside itself, and why each was right
+
+**`RulesInForce`.** The walk from a jurisdiction to the approved rule versions that speak on a
+date was two private methods inside `ObligationEngine`, and the tax engine needed the same answer.
+A second copy of *which rules apply* is the worst thing in this codebase to have two of: the copies
+drift, one starts admitting a version the other refuses, and the symptom is two screens disagreeing
+about what the business owes with nothing in either to say why. Extracted, and both engines read
+it. The kinds stay the caller's, because what counts as a rule that can decide something depends on
+the question.
+
+**`tests/Support/BuildsAnApprovedRule`.** Four test files had independently built an approved rule;
+a fifth copy is how copies start disagreeing about what "approved" means. The ceremony is
+unavoidable and is the point — **the database refuses the shortcut**. Writing `status = 'active'`
+through the model is rejected by `country_pack_versions_active_is_approved`, which is §29 doing its
+job, so a fixture must record, review, cite, request, and have a *second* person decide. A test
+that could fabricate an approved rule would be testing a state the product cannot reach.
+
+**Two new `Unavailable` reasons**, `no_rate_rule_in_force` and `nothing_to_compare`, carried into
+both web dictionaries, the web's own iteration list, and both handset tables — five hand-written
+lists, as the guard requires.
+
+**Two architecture declarations, made in the order the tests demand.** `Legal` may now import
+`Money`, declared in `ARCHITECTURE.md` §2 first and in `ModuleBoundaryTest` second, *so the table
+stays a description of the tree*. And `Domain/Legal/Tax` joins the financial engine's list, which
+is the same move the rule's own comments record for budgets and for reconciliation: the rule
+follows the work into the room it moved to. The narrower path and not `Domain/Legal`, because the
+rest of that module holds dates and rules and should stay outside the exemption.
+
+### What M4a does not do
+
+- **It does not decide which rate a given sale falls under.** That needs each rate rule's
+  applicability expression evaluated against the goods, and it is M4b's first piece.
+- **It has no HTTP surface and no screen.** M4b, as M3a → M3b went.
+- **It reads only `invoice_taxes`.** Withholding, payroll, customs and the rest of §10's list are
+  not in the mirror in a form this can read, and nothing here pretends otherwise.
+
 ## 6. Tests — what was run, and what it said
 
 Everything in this section was executed on this container. Nothing in it is inferred.
@@ -1688,6 +1773,45 @@ also isolates the figure, so the sign cannot travel to the far end of an Arabic 
 dark — through `test/screen_shots.dart`, which is deliberately not a `*_test.dart` file: it asserts
 nothing and writes pictures, because a rendering that differs by a pixel between machines is not a
 defect.
+
+### New, written for M4a (the tax position)
+
+Executed, in this order, on a database nothing else was touching:
+
+| Suite | Result |
+|---|---|
+| `vendor/bin/pint --test` | passed |
+| `php artisan test` (whole backend suite) | **5,101 passed, 2 skipped, 0 failed** — 52,702 assertions, 774.87s |
+| `npm test` | **504 passed, 0 failed** |
+| `flutter test` | **+1371 ~1, all passed** |
+| `premier:openapi --check` / `premier:metrics-doc --check` / `premier:ai-corpus --check` | all exit 0 |
+
+Backend 5,087 → 5,101. Fourteen new tests, none removed, none weakened. No route and no screen
+changed, so `docs/openapi.json` did not move; the two new `Unavailable` reasons are why the web and
+handset suites were re-run.
+
+| Test | What it holds |
+|---|---|
+| `TaxPositionTest` (14, new) | The recorded tax is `invoice_taxes` and nothing else; a credit note reduces what was collected; a draft or a removed row is not a recorded tax; **a company linked but not verified is excluded and the exclusion is counted**; one approved rate gives an estimate that names the version it came from; **with no approved rate there is no estimate and the record stands alone**; **several approved rates give no estimate rather than a chosen one**; a rule version that is not active states no rate; a rule that takes effect after the period states no rate for it; a rate that is not a percentage is not applied to money; the difference is the estimate less the record; **with no estimate the difference is unavailable and not the whole record**; the net needs both sides too; and an entity with no declared currency whose companies disagree adds nothing |
+
+**Five negative checks, five caught:** falling back to the rate the business has been charged when
+no rule states one; picking the first of several approved rates; defaulting the difference to the
+recorded figure where there is nothing to compare it with; returning the difference `ok` rather
+than `estimated`; and counting a proposed company link as a verified one.
+
+**The fixture had to be built the long way, and that is the finding.** Three attempts to write an
+approved rule directly were each refused by the schema — `kind`/`is_sandbox` are not the columns
+(`level`/`test_only` are), and `country_pack_versions_active_is_approved` rejects an active version
+nobody approved. A fourth, recording every rule before publishing the pack version, was refused by
+`pack_version_is_already_published`. The trait now drives the real registries end to end — record,
+review, cite, request, and a **second** person decides — because a test that can fabricate an
+approved rule is testing a state the product cannot reach.
+
+**Two architecture tests failed and both were right.** `ModuleBoundaryTest` and
+`FinancialEngineTest` rejected `Domain/Legal/Tax` for importing `Money` and for aggregating it
+outside the engine's list. Fixed in the order those tests exist to enforce: `ARCHITECTURE.md` §2
+first, the test second, so the table stays a description of the tree rather than a record of what
+the tests were made to accept.
 
 ### New, written for §13's P1's journal items
 

@@ -82,7 +82,10 @@ final class ModuleBoundaryTest extends TestCase
         // accepted on an approval, and §2 forbids a legal-only workflow engine beside the shared
         // one — so `SourceRegistry` consumes `ApprovalGate`, and `Approvals` knows nothing about
         // legal sources.
-        'Legal' => ['Access', 'Approvals'],
+        // `Money` arrived with M4's tax position, which is the first thing in this module to
+        // hold an amount rather than a date or a rule: a tax collected is money, and adding
+        // it across companies is `MoneySum`'s job and must not be a second one here.
+        'Legal' => ['Access', 'Approvals', 'Money'],
         'Money' => [],
         'Navigation' => ['Access'],
         'Notifications' => ['Access', 'Analytics', 'Budgeting', 'Intelligence', 'Money'],

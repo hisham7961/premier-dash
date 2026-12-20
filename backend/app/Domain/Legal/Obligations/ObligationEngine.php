@@ -7,6 +7,7 @@ namespace App\Domain\Legal\Obligations;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Legal\Rules\RuleEvaluator;
 use App\Domain\Legal\Rules\RuleOutcome;
+use App\Domain\Legal\Rules\RulesInForce;
 use App\Models\CountryPack;
 use App\Models\CountryPackVersion;
 use App\Models\Jurisdiction;
@@ -361,68 +362,29 @@ final class ObligationEngine
     /**
      * The real packs of a jurisdiction whose active version speaks on a date.
      *
-     * A pack's version must be `active` *and* in force: activation says the curators stand behind it,
-     * the dates say when it applies. A version activated today that takes effect next quarter says
-     * nothing about this quarter.
+     * Delegated to {@see RulesInForce}, which is the one walk from a jurisdiction to the rules
+     * that may decide something. It was private here until the tax engine needed the same answer;
+     * a second copy of "which rules apply" is the worst thing in this codebase to have two of,
+     * because the copies drift and the symptom is two screens disagreeing about what the business
+     * owes with nothing in either to say why.
      *
      * @return list<array{0: CountryPack, 1: CountryPackVersion}>
      */
     private function packVersionsFor(int $jurisdictionId, string $date): array
     {
-        $packs = CountryPack::query()
-            ->real()
-            ->where('jurisdiction_id', $jurisdictionId)
-            ->get();
-
-        $found = [];
-
-        foreach ($packs as $pack) {
-            $version = $pack->versions()
-                ->where('status', CountryPackVersion::ACTIVE)
-                ->whereNotNull('effective_from')
-                ->whereDate('effective_from', '<=', $date)
-                ->where(fn ($q) => $q->whereNull('effective_to')->orWhereDate('effective_to', '>=', $date))
-                ->orderByDesc('effective_from')
-                ->first();
-
-            if ($version instanceof CountryPackVersion) {
-                $found[] = [$pack, $version];
-            }
-        }
-
-        return $found;
+        return (new RulesInForce)->packVersionsFor($jurisdictionId, $date);
     }
 
     /**
      * The rule versions in this pack version that can owe something, in force on a date.
      *
-     * Only `active` versions, which `inForceOn` narrows further by date. A superseded version is
-     * readable — a filed obligation still names the version it was decided under — but it no longer
-     * decides anything new.
+     * The kinds are this engine's: an obligation is owed by a filing requirement or a
+     * registration threshold, and a rate is not an obligation.
      *
      * @return list<array{0: LegalRule, 1: LegalRuleVersion}>
      */
     private function ruleVersionsIn(CountryPackVersion $packVersion, string $date): array
     {
-        $versions = LegalRuleVersion::query()
-            ->where('country_pack_version_id', $packVersion->id)
-            ->where('status', LegalRuleVersion::ACTIVE)
-            ->inForceOn($date)
-            ->with(['rule'])
-            ->get();
-
-        $found = [];
-
-        foreach ($versions as $version) {
-            $rule = $version->rule;
-
-            if (! $rule instanceof LegalRule || ! in_array($rule->kind, self::OBLIGATION_KINDS, true)) {
-                continue;
-            }
-
-            $found[] = [$rule, $version];
-        }
-
-        return $found;
+        return (new RulesInForce)->ruleVersionsIn($packVersion, $date, self::OBLIGATION_KINDS);
     }
 }

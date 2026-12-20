@@ -147,6 +147,31 @@ final class Unavailable
     public const NOT_YET_MEASURED = 'not_yet_measured';
 
     /**
+     * No approved rule version states a rate for this tax over this period.
+     *
+     * §33 requires M4's calculations to be reproducible from approved rule versions, which means
+     * an estimate exists only where such a version does. Where none is in force the platform has
+     * no basis for an estimate and says so — it does **not** fall back to the rate the business
+     * happens to have been charging, which would be the recorded figure wearing an estimate's
+     * name, nor to a standard rate for the country, which §11 forbids in as many words.
+     *
+     * Distinct from {@see self::NO_LEGAL_COVERAGE}: that one says no pack covers the jurisdiction
+     * at all. This one says a pack covers it and states no rate for this tax — which is a
+     * different piece of work for whoever curates it.
+     */
+    public const NO_RATE_RULE_IN_FORCE = 'no_rate_rule_in_force';
+
+    /**
+     * A difference between two figures, where one of them is not a figure.
+     *
+     * The gap between recorded and estimated tax is the point of a tax position, and it exists
+     * only when both sides do. Where one is unavailable the difference is unavailable too: it is
+     * never the other side on its own, which would silently report the whole of the recorded tax
+     * as a discrepancy, and never zero, which would report agreement that was never tested.
+     */
+    public const NOTHING_TO_COMPARE = 'nothing_to_compare';
+
+    /**
      * Wording shown to the owner. Deliberately plain: it says what is missing and, where
      * there is one, what would fix it.
      *
@@ -263,6 +288,14 @@ final class Unavailable
             self::NOT_YET_MEASURED => [
                 'en' => 'This figure is not measured yet. It is left empty rather than shown as a zero, which would read as a measurement.',
                 'ar' => 'لا يُحتسب هذا الرقم بعد. يُترك فارغاً بدل عرضه صفراً، لأن الصفر يُقرأ على أنه قياس.',
+            ],
+            self::NO_RATE_RULE_IN_FORCE => [
+                'en' => 'No approved rule states a rate for this tax over this period, so nothing is estimated. The tax actually recorded is shown on its own.',
+                'ar' => 'لا توجد قاعدة معتمدة تنصّ على نسبة لهذه الضريبة في هذه الفترة، فلا يُقدَّر شيء. وتُعرض الضريبة المسجَّلة فعلاً وحدها.',
+            ],
+            self::NOTHING_TO_COMPARE => [
+                'en' => 'One side of this comparison is not available, so the difference is not a figure. It is left empty rather than reported as the other side or as nought.',
+                'ar' => 'أحد طرفي هذه المقارنة غير متاح، فالفرق ليس رقماً. ويُترك فارغاً بدل عرضه بقيمة الطرف الآخر أو صفراً.',
             ],
             default => [
                 'en' => 'This figure is not available.',
