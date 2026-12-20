@@ -7,8 +7,8 @@ Read this file first. It is short on purpose. The long version is
 
 - **Branch:** `claude/intelligent-wright-6fygyy`. Never work on `main`.
 - **Baseline:** `6818316`. The V3 release, merged at the owner's instruction.
-- **Latest verified SHA:** the newest row of §2 in `IMPLEMENTATION_TRACKER.md`, which also says what
-  was executed before it. As of M2c that is the fetcher and change monitoring commit.
+- **Latest verified SHA:** `166aa5e` — M2c, pushed, all four suites green. §2 of
+  `IMPLEMENTATION_TRACKER.md` says what was executed before it.
 - **Milestone:** **M1 and M2 are done — M2a, M2b and M2c.** Identity, the shared approval primitive,
   the versioned source registry, the Country Builder's administration, the scope guard, the country
   packs, the declarative rule DSL, the three-valued engine, both pack registries, fifty-six routes,
