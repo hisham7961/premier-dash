@@ -65,6 +65,12 @@ final class JurisdictionRetention
         'legal_entity_establishments',
         'legal_entity_registrations',
         'legal_obligations',
+
+        // A task is a record of somebody's work, not of the law, and its jurisdiction is copied from
+        // whatever it is about. It is counted here rather than among the authorisations because
+        // nulling it loses only a filter, where nulling an approval's rewrites a decision. It is
+        // still counted: an owner removing a country should be told that work is open against it.
+        'tasks',
     ];
 
     /**

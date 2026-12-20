@@ -187,6 +187,11 @@ final class JurisdictionRetentionTest extends TestCase
             'legal_obligations.jurisdiction_id -> jurisdictions' => 'RESTRICT',
             'legal_sources.authority_id -> legal_authorities' => 'SET NULL',
             'legal_sources.jurisdiction_id -> jurisdictions' => 'SET NULL',
+
+            // A task's jurisdiction is a filter, copied from its subject, so detaching it loses a
+            // column on a board rather than a fact about the law. The subject still knows, and the
+            // guard still counts the task, so an owner is told before it comes to this.
+            'tasks.jurisdiction_id -> jurisdictions' => 'SET NULL',
         ], $rules);
     }
 

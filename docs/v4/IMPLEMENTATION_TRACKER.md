@@ -17,7 +17,7 @@ are the owner's own (§33 of that file), M0 through M10.
 | Branch | `claude/intelligent-wright-6fygyy` |
 | Baseline (verified) | `6818316` — `main` as merged at the owner's instruction |
 | Latest verified SHA on this branch | §2's newest row, which also says what was executed before it |
-| Current milestone | **M1 done; M2 done; M3a done; M3b steps 1 and 2 done** — the obligation schema, the fact→evidence bridge, the applicability engine with its scheduled idempotent run, deadlines derived from reviewed `due_date` rules, and the four routes that read and write obligations. **M3b steps 3 to 5 are next**: the task half of the workflow primitive, the Control Tower's figures, and §35's navigation shell with §3's tax migration |
+| Current milestone | **M1 done; M2 done; M3a done; M3b steps 1 to 3 done** — the obligation schema, the fact→evidence bridge, the applicability engine with its scheduled idempotent run, deadlines derived from reviewed `due_date` rules, the four routes that read and write obligations, and the task half of §7's workflow primitive. **M3b steps 4 and 5 are next**: the Control Tower's figures, and §35's navigation shell with §3's tax migration |
 | Repository visibility | PUBLIC, and must stay public |
 | Merged to `main` | no, and must not be without the owner's word |
 | Deployed | no, and must not be without the owner's word |
@@ -994,6 +994,77 @@ because a status could not move would lose it.
 because a jurisdiction with no compliance pack contributes nothing to it. §4's rule, on the screen
 rather than only in the tracker.
 
+### Who is doing something about it — M3b step 3, §7
+
+§7 asks for approvals *and* tasks. M1a built the approval half and this file has carried the other
+half as an open debt in §7 ever since, deliberately: a task table built before anything opened a task
+would have been a guess about what a task needs. The obligations are now real, so it arrives.
+
+**A task has no statutory date, and that is the design.** `tasks` has `target_on` — the team's own
+target — and no `due_on`, `due_at` or `deadline`. The statutory date belongs to the obligation, which
+derived it from a reviewed `due_date` rule and recorded the rule version it came from (step 1).
+Copying it onto the task would create two dates that can disagree, and they would: when an authority
+moves a deadline the nightly run re-dates the obligation, and a copy on the task keeps the old date
+until somebody notices. Then somebody files late against a screen that says they are early.
+`Task::statutoryDueOn()` reads it through the subject instead, every time.
+
+**A null date is not an answer on its own.** Reading the date through the subject has a failure mode
+the stored column would not have had: `LegalEntityScope` fails closed for a caller with no resolved
+reader, so a queue worker sees `subject_type` and `subject_id` on the row and no subject behind them,
+and a naive `statutoryDueOn()` would answer null — indistinguishable from "no deadline". That is §4's
+missing-figure rule in miniature, and reading it as "nothing to miss" is exactly the false clean bill
+the specification forbids. `Task::deadlineAbsence()` names which of four things a null means, and
+`the_subject_is_out_of_this_callers_reach` is one of them. `targetMissesTheDeadline()` says in its own
+docblock that a `false` means "not shown to miss", never "meets the deadline".
+
+**One live task per subject per kind, guaranteed by the database.** The caller that will open most of
+these is a nightly scan, and a scan that opened a second "file the return" task every night would
+bury the first under a week of duplicates. `TaskBoard::openFor()` checks before inserting, but a
+check is only as good as what the checking query can see — and `TaskScope` fails closed for exactly
+the caller a scheduled run is. So the guarantee is a partial unique index,
+`tasks_one_live_per_subject_and_kind`, partial on the live states so that settling a task frees the
+subject for next quarter's work, and partial on a stated subject so two unrelated general tasks do
+not collide. Both halves of that predicate are pinned by a test that reads `pg_indexes`, because
+neither is visible from the behaviour of a single insert and a later migration rebuilding the index
+without them would pass every other test in the file.
+
+**`openFor()` lifts `TaskScope` for its idempotency lookup, and the lift is provably safe.** A task's
+scope is *derived* from its subject by `TaskBoard::scopeOf()` and never passed in by a caller, so
+every live task on a subject carries that subject's own scope: a caller holding the subject is by
+construction entitled to its tasks. There is no boundary between a subject and its own tasks to
+cross. `TaskBoardTest::the_scope_is_taken_from_the_subject_and_not_from_the_caller` holds the premise
+the lift rests on, and `::the_nightly_run_opens_one_task_even_though_it_can_see_none` is the case it
+exists for — without the lift the second night collides with the index and the job dies on an
+exception instead of finding yesterday's task.
+
+**Attribution is never guessed.** `assign()` takes the assigner as a required argument rather than a
+nullable one defaulting to the assignee. The first draft defaulted it, which would have recorded
+somebody as having assigned work to themselves whenever a caller passed nobody — a scheduled run,
+most likely. A false attribution is worse than a missing one, and self-assignment is real and is
+written as `assign($task, $user, $user)` by a caller that means it.
+
+**Done and cancelled are the end.** Nothing moves out of them. §9 asks that the history of what was
+decided under the rules of the day survive a change in the law, and that holds only if the record of
+the work survives too. New work is a new task, which is also how `Approval` treats a decided row.
+
+**Thirteen CHECK constraints, and `TaskBoard` is the only writer.** Several of them describe states
+that are only reachable together — done implies a moment and a person, blocked implies a reason, an
+assignment implies an assigner and a time — so code that set one half and forgot the other would meet
+PostgreSQL rather than a validation message. One writer means those pairings are written once, and
+the last group of tests reaches past it with raw inserts to watch the database refuse them anyway.
+
+**`TaskScope` mirrors `ApprovalScope` exactly**, including the three branches by `scope_kind` and the
+CHECKs that make the nullable scope columns safe. One claim was not copied: `ApprovalScope`'s docblock
+says an unconditional `whereIn('company_id', [])` would match *everything*, and this query builder
+renders it `0 = 1`, so it matches nothing. A negative check that removed the condition left the whole
+suite passing. `TaskScope`'s docblock says what actually holds the closed default — `scope_kind` and
+the CHECK behind it — and why the condition still earns its place.
+
+**`tasks` is counted by the jurisdiction retention guard**, in `RECORD_TABLES` rather than among the
+authorisations: nulling a task's jurisdiction loses a filter, where nulling an approval's rewrites a
+decision. `JurisdictionRetentionTest` caught the new foreign key the moment it existed and refused to
+pass until both its table and its delete rule were named, which is what that test is for.
+
 ## 6. Tests — what was run, and what it said
 
 Everything in this section was executed on this container. Nothing in it is inferred.
@@ -1363,12 +1434,67 @@ provenance instead. Corrected to mirror the constraint.
 controller answers 201; `OpenApiResponseContractTest` reads the literal statuses out of the
 controller method and named the mismatch. Declared, regenerated, green.
 
+### New, written for M3b step 3 (the task half of the workflow primitive)
+
+`tests/Feature/Legal/TaskBoardTest.php` — **44 tests, 158 assertions**, all passing. Grouped as the
+file is:
+
+- **Six on the statutory date not being here**, which is the point of the step. That the columns do
+  not exist; that the date is read through the subject; that **moving the obligation's deadline moves
+  what the task reports, with nothing touching the task**; that a target past the deadline is reported
+  rather than refused; that a target on or before it is not a miss; and that a subject with no date
+  says `the_subject_states_no_date` rather than reading as today.
+- **Two on the absence naming itself** — out of reach distinguished from undated, and a subjectless
+  task distinguished from both.
+- **Seven on opening a task**: idempotent per subject and kind; a second kind is a second task; a
+  settled task does not stand in the way of fresh work; the nightly run opens one task though it can
+  see none; unknown kind, blank title and an unscoped subject each refused by name.
+- **One on the scope being taken from the subject and not the caller**, which is the premise both the
+  lift and the derived jurisdiction rest on.
+- **Three on who can see a task**: invisible to a reader of another legal entity; nothing at all for a
+  reader entitled to no entity; and the fail-closed default proved directly — an unresolved context
+  sees zero, and a deliberate `runUnscoped` sees everything.
+- **Eleven on assignment, state and progress**, including that finishing records the person, the
+  moment and a hundred per cent; that moving out of blocked clears the reason; and that progress on a
+  live task is capped below complete.
+- **Fourteen on what the database refuses on its own**, reaching past `TaskBoard` with raw inserts:
+  all thirteen CHECK constraints by name, the partial unique index refusing a duplicate live task, the
+  index letting a settled task be followed by a new one, and the index's predicate pinned from
+  `pg_indexes`.
+
+`tests/Feature/Legal/JurisdictionRetentionTest.php` gained one pinned delete rule
+(`tasks.jurisdiction_id -> jurisdictions` → `SET NULL`) and `tasks` in the table list its first
+assertion compares against `information_schema`.
+
+**Twelve negative checks, eleven correct and one inconclusive.** Each break made a specific test fail:
+the statutory date frozen at open time (5 failed); out-of-reach reported as simply undated; a
+subjectless task not distinguished; the idempotency lookup left scoped; the scope not derived from the
+subject (27 failed); an unknown subject defaulting to `global`; a blank title not refused; done not
+reaching 100%; live progress not capped; a stale blocked reason kept; settled tasks reopenable; done
+without a person not refused; the unique index dropped; and the index rebuilt without its predicate.
+
+**The inconclusive one is recorded as inconclusive.** Removing the `$entityIds !== []` condition from
+`TaskScope` left all 43 tests passing at the time. That is not a gap in the tests — it is because this
+query builder compiles `whereIn('legal_entity_id', [])` to `0 = 1`, so the branch matches nothing
+either way, which `DB::table('tasks')->whereIn('legal_entity_id', [])->toRawSql()` confirms directly.
+The condition is defensive rather than load-bearing, and `TaskScope`'s docblock now says so instead of
+repeating `ApprovalScope`'s claim that the unconditional form would match everything.
+
+**One real gap the negative checks found, since closed.** The first run of "idempotency lookup left
+scoped" left all 43 tests passing, because every test resolved a reader who could see the task and so
+never exercised the scheduled-run path the lift exists for.
+`the_nightly_run_opens_one_task_even_though_it_can_see_none` was written for it; with that test in
+place the same break fails, as it should.
+
 ## 7. What M1 still owes
 
-- **The task half of the workflow primitive.** The approval half is built (§5). Assignment, due
-  date and progress are not, and belong with M3's obligation tasks rather than a second table beside
-  `approvals`.
-That is the only thing. The two items this section carried through M1a–M1c are closed in M1d, and
+- ~~**The task half of the workflow primitive.**~~ **Closed in M3b step 3.** `tasks`, `Task`,
+  `TaskScope` and `TaskBoard`, with assignment, state, progress and the team's own target — and
+  deliberately no statutory date, which is read through the subject instead. The reasoning is in §5.
+  It has **no production caller yet**: the obligation surface and the Control Tower are where tasks
+  get opened, and that is recorded as a limitation in §9 rather than claimed as done.
+
+Nothing else. The two items this section carried through M1a–M1c are closed in M1d, and
 both were carried wrongly:
 
 - The scope guard is built, as `LegalEntityScopeOptOutTest` rather than `LegalHttpScopeTest` — the
@@ -1617,6 +1743,28 @@ Added by M2a:
   version and its provenance stands in place of one. An API stricter than the constraint it protects
   is a bug that looks like caution.
 
+### M3b step 3 — the task half of the workflow primitive (§7)
+
+- **A task stores no statutory date.** Two dates that can disagree will, and the statutory one loses
+  when the nightly run re-dates the obligation and the copy on the task does not move. Read through
+  the subject, every time.
+- **A null date names its reason.** Reading through a scoped relation can answer null because the
+  caller cannot reach the subject, which is not the same as no deadline. Four named absences, so a
+  screen cannot print "on schedule" over a gap.
+- **The no-duplicate guarantee is a partial unique index, not a lock-and-check.** The scan that opens
+  most tasks is the one the scope hides everything from, so the guarantee has to live where no scope
+  applies. Partial on the live states, or the platform stops working in its second quarter.
+- **`openFor()` lifts the scope for one lookup, and the lift is provable rather than argued.** A
+  task's scope is derived from its subject, so holding the subject entails holding its tasks. A test
+  holds the premise.
+- **The assigner is a required argument.** A nullable one defaulting to the assignee would record a
+  false attribution for every caller that passed nobody. Self-assignment is written explicitly.
+- **Settled is terminal.** New work is a new task; §9's history of what was decided under the rules of
+  the day needs the record of the work to survive too.
+- **`TaskBoard` is the only writer**, because several CHECKs describe states only reachable in pairs.
+- **A task's jurisdiction is derived from its subject too**, so the one piece of denormalisation here
+  cannot disagree with the thing it was copied from.
+
 ## 9. Known limitations
 
 - The Legal & Compliance Center has **no user interface yet**, on either Web or Flutter. M1 is the
@@ -1827,6 +1975,34 @@ Added by M2a:
    is also no way to mark a piece of evidence as entered in error, so a mistake stays on the record
    with no correction beside it.
 
+### M3b step 3 — the task half of the workflow primitive (§7)
+
+1. **Nothing in production opens a task yet.** `TaskBoard` is complete and tested and has no caller
+   outside its own tests. The obligation surface is where a person takes responsibility for a duty and
+   the Control Tower is where the board is read, so the caller arrives with step 4. Until it does,
+   this is a foundation rather than a feature, and it is not claimed as one. `DeadClassTest` passes
+   because the tests reference the class, which is worth knowing rather than relying on.
+2. **Tasks have no HTTP surface.** No routes, no language keys, no OpenAPI entries. Everything above
+   is reachable only from PHP.
+3. **`scopeOf()` knows one kind of subject.** An obligation is legal-entity scoped; anything else is
+   refused by name rather than defaulted to `global`, which is the safe direction but means the four
+   other task kinds the enum declares — `source_review`, `rule_review`, `registration_renewal`,
+   `general` — cannot actually be opened against anything yet. Each needs its scope rule written when
+   its caller arrives.
+4. **A target date is not validated against anything but its own shape.** A target in the past is
+   accepted, and so is one years away. `targetMissesTheDeadline()` reports the one comparison that
+   matters and no screen reads it yet.
+5. **Progress is a claim about work, not about compliance**, and nothing downstream reads it. A task
+   at 99% says nothing about whether the obligation is met; only `ObligationRegistry::markCompliant()`
+   can say that, and it requires evidence.
+6. **No notifications, no escalation, no reminders.** §7's workflow is assignment and progress; the
+   nudging it implies is not built and is not scheduled here.
+7. **`LegalEntityScopeOptOutTest` does not cover `TaskScope` lifts.** It scans for `runUnscoped` and
+   `withoutLegalEntityScope`, so the `withoutGlobalScope(TaskScope::class)` in `TaskBoard::openFor()`
+   is outside its allowlist — as any `ApprovalScope` lift would be. The lift is argued in §5 and held
+   by a test, but it is not held by the architecture guard, and widening that guard to cover the two
+   model-level scopes is worth doing when a second lift appears.
+
 ## 10. Outstanding owner decisions
 
 Recorded here so that development does not stop on them, as the addendum directs.
@@ -1852,11 +2028,10 @@ Both remain open and must stay in this file until they are met.
 
 ## 12. Exact next implementation step
 
-**M3b, steps 3 to 5.** Steps 1 and 2 are done and pushed. Deadlines come from a reviewed `due_date`
-rule that a filing requirement names in its own outcome, with `legal_obligations_due_date_names_its_rule`
-making "no date without a rule behind it" a database invariant. Four routes now read and write
-obligations, with the three-valued applicability surviving the presenter and the absence of a deadline
-presented as a named reason rather than a blank.
+**M3b, steps 4 and 5.** Steps 1 to 3 are done and pushed. Deadlines come from a reviewed `due_date`
+rule that a filing requirement names in its own outcome. Four routes read and write obligations. The
+task half of §7's workflow primitive exists, with no statutory date of its own and no production
+caller yet.
 
 §35 is binding on the navigation and should be read before the first line of UI: **one legal
 main-menu entry, one unified workspace, several internal modules.** Not a second tax area beside the
@@ -1864,20 +2039,24 @@ existing one, and not a legal item per module.
 
 In the order they unblock each other:
 
-1. **The task half of the workflow primitive**, which M1's §7 still owes: assignment, due date,
-   progress. It was deliberately not built speculatively in M1 and the obligation tasks are its only
-   caller, so it arrives here. Two things to get right. A task's due date should be **derived from**
-   its obligation's `due_on` rather than entered beside it, or the two drift and the statutory one
-   loses. And assignment belongs here rather than on the obligation surface — §9's obligation is a
-   fact about the law, and who is doing something about it is a fact about the work.
-2. **The Control Tower's figures (§4).** Every count, score and denominator reads
-   `LegalEntity::live()` and the obligation statuses. The rule that governs the whole screen is
-   §4's: **"No coverage means unknown, not 100% compliance."** A jurisdiction with no pack
-   contributes unknown, never a clean bill; an obligation whose applicability is unknown is counted
-   as unknown rather than excluded from the denominator. `CoverageIsDerivedTest` already holds the
-   coverage half of this and will want extending to the compliance half. The obligation list's
-   `coverage_note` is the sentence this screen needs too.
-3. **The navigation shell and §3's tax migration.** `LegalBoundaryTest::OUTSIDE_THE_CENTRE` names
+1. **The Control Tower's figures (§4), and the task surface that belongs with them.** Every count,
+   score and denominator reads `LegalEntity::live()` and the obligation statuses. The rule that
+   governs the whole screen is §4's: **"No coverage means unknown, not 100% compliance."** A
+   jurisdiction with no pack contributes unknown, never a clean bill; an obligation whose
+   applicability is unknown is counted as unknown rather than excluded from the denominator.
+   `CoverageIsDerivedTest` already holds the coverage half of this and will want extending to the
+   compliance half. The obligation list's `coverage_note` is the sentence this screen needs too.
+
+   This step is also where `TaskBoard` gets its first caller, which §9 records as a limitation until
+   it does. Three things to get right. Opening a task belongs on the **obligation** — a person taking
+   responsibility for a named duty — rather than on a task-creation route that takes a subject id,
+   because `scopeOf()` only knows how to scope a task whose subject it can resolve. Reading the board
+   belongs on its own route, because the question "what is everyone working on" is not a question
+   about one obligation. And a presenter must call `Task::deadlineAbsence()` rather than printing
+   `statutoryDueOn()` alone: a null there can mean the caller could not reach the subject, and
+   printing that as "no deadline" is the false clean bill §4 forbids.
+
+2. **The navigation shell and §3's tax migration.** `LegalBoundaryTest::OUTSIDE_THE_CENTRE` names
    four tax routes with the reason each is still outside the centre, and that list is the work order:
    a route inside the centre plus a compatibility redirect from the old one, keeping `finance.view_tax`
    so no existing reader silently loses the tax screen. **When that list is empty, §3's migration is
@@ -1886,13 +2065,16 @@ In the order they unblock each other:
    on both handsets.
 
 What the rest of M3b must not do: present an AI reading as a verified legal fact; show a jurisdiction
-with no pack as compliant; or let an obligation's status be set to `compliant` by anything but a
-person acting on evidence — `ObligationRegistry::markCompliant()` is the only path, and it states its
-three conditions with reasons.
+with no pack as compliant; let an obligation's status be set to `compliant` by anything but a person
+acting on evidence — `ObligationRegistry::markCompliant()` is the only path, and it states its three
+conditions with reasons; or copy a statutory date onto anything that can then disagree with the
+obligation.
 
-The traps that will cost the most time are in `docs/v4/RESUME_HERE.md`, which now lists eighteen. The
-three newest are what M3b has paid for so far: a rule key is a **dotted** identifier, so a single-word
-`dated_by` is refused on shape before anything looks for it; a refusal helper that calls `self::fail()`
-inside its own `try` can never fail; and an API guard stricter than the database constraint it
-protects is a bug that reads as caution — `markCompliant()` required a rule version that a manual
-obligation does not have.
+The traps that will cost the most time are in `docs/v4/RESUME_HERE.md`, which now lists twenty-one.
+The three newest are what step 3 paid for: a scope context that nobody resolved is scoped to
+*nothing* rather than unscoped, so a bare `Model::query()->count()` in a test answers zero and an
+assertion about rows can pass for the wrong reason; a relation read through a scoped model answers
+null for a caller who cannot reach it, which is not the same as absent and must not be presented as
+such; and a negative check that leaves the suite green can mean the condition is defensive rather than
+that the tests are weak — `whereIn($column, [])` compiles to `0 = 1` here, so prove which it is
+before recording either.

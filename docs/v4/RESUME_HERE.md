@@ -7,32 +7,34 @@ Read this file first. It is short on purpose. The long version is
 
 - **Branch:** `claude/intelligent-wright-6fygyy`. Never work on `main`.
 - **Baseline:** `6818316`. The V3 release, merged at the owner's instruction.
-- **Latest verified SHA:** see §2 of `IMPLEMENTATION_TRACKER.md`, newest row — M3b step 2, pushed,
+- **Latest verified SHA:** see §2 of `IMPLEMENTATION_TRACKER.md`, newest row — M3b step 3, pushed,
   all four suites green. §2 of `IMPLEMENTATION_TRACKER.md` says what was executed before it.
-- **Milestone:** **M1, M2, M3a and M3b's first two steps are done.** Identity, the shared approval primitive, the versioned
-  source registry, the Country Builder's administration, the scope guard, the country packs, the
-  declarative rule DSL, the three-valued engine, both pack registries, fifty-six routes, coverage
-  derived from the packs, simulation on the wire, the read-only fetcher with its change monitoring,
-  and now **obligations**: what an entity owes, derived from the rules in force and the facts on
-  record, evaluated daily and idempotently. **M3b — deadlines, the obligation HTTP surface, tasks,
-  the Control Tower's figures and §35's navigation entry — is next.**
+- **Milestone:** **M1, M2, M3a and M3b's first three steps are done.** Identity, the shared approval
+  primitive, the versioned source registry, the Country Builder's administration, the scope guard, the
+  country packs, the declarative rule DSL, the three-valued engine, both pack registries, sixty
+  routes, coverage derived from the packs, simulation on the wire, the read-only fetcher with its
+  change monitoring, **obligations** (what an entity owes, derived from the rules in force and the
+  facts on record, evaluated daily and idempotently, each deadline traced to the reviewed rule that
+  states it), and **the task half of §7's workflow primitive** — which stores no statutory date of its
+  own and has no production caller yet. **M3b's remaining two steps — the Control Tower's figures and
+  §35's navigation entry — are next.**
 - **Not merged, not deployed.** Both need the owner's explicit word.
 - **The repository is PUBLIC.** No secrets, no customer data, no production figures.
 - **Odoo is read-only.** V4 writes nothing to Odoo, ever.
 
 ## What is already built — do not build it again
 
-All of M1, all of M2, M3a and M3b's first two steps: the identity foundation, the shared approval primitive, the versioned
+All of M1, all of M2, M3a and M3b's first three steps: the identity foundation, the shared approval primitive, the versioned
 source registry, the Country Builder's administration, the scope opt-out guard, the country packs
 with the rule engine that reads them, the two registries that write the packs, the HTTP surface over
 them, coverage derived from what the packs actually hold, the read-only fetcher with the change
 monitoring that schedules it, the obligations an entity owes with the engine that derives them, the
-deadlines those obligations carry (each traced to the reviewed rule that states it), and the four
-routes a reader meets them through.
-Twenty tables, twenty models, a fail-closed scope for each one that needs it, a request-scoped
-context, a middleware, eight service classes, a gate, four rule classes, three fetch classes, six
-obligation classes, two jobs, two scheduled commands, sixty API routes, eleven permissions. The
-shape of it:
+deadlines those obligations carry (each traced to the reviewed rule that states it), the four
+routes a reader meets them through, and the task half of §7's workflow primitive.
+Twenty-one tables, twenty-one models, a fail-closed scope for each one that needs it, a
+request-scoped context, a middleware, nine service classes, a gate, four rule classes, three fetch
+classes, six obligation classes, two jobs, two scheduled commands, sixty API routes, eleven
+permissions. The shape of it:
 
 ```
 legal_entities            the canonical legal identity — NOT a companies row
@@ -69,6 +71,12 @@ legal_obligations             what ONE entity owes, in ONE jurisdiction, for ONE
 
 approvals                 the shared approval record — payload digest, dual control, expiry, single use
   └─ approval_events             every transition, refusals included
+
+tasks                     who is doing something about it — the OTHER half of §7's primitive
+                          NO due_on, due_at or deadline. The statutory date belongs to the subject
+                          and is read through it; `target_on` is the team's own target, which is a
+                          different claim. One live task per (subject, kind), held by a PARTIAL
+                          unique index — partial on the live states so settling frees the subject
 ```
 
 The rule engine is four classes under `app/Domain/Legal/Rules/`: `RuleExpression` (the closed grammar
@@ -115,29 +123,32 @@ authorisation that can no longer say which jurisdiction it was granted for — a
 
 ## The exact next step
 
-**M3b, steps 3 to 5 — tasks, the Control Tower's figures, and §35's navigation entry.** The engine
-derives what every entity owes, dates it from a reviewed rule, and four routes let a reader see and
-answer it. What is left is the work *around* an obligation and the screen it all appears on.
+**M3b, steps 4 and 5 — the Control Tower's figures and §35's navigation entry.** The engine derives
+what every entity owes, dates it from a reviewed rule, four routes let a reader see and answer it, and
+the task half of §7's primitive is built. What is left is the screen it all appears on.
 
 Read §35 of the specification before the first line of UI. It is binding on the navigation: **one
 legal main-menu entry, one unified workspace, several internal modules.** Not a second tax area
 beside the existing one, and not a legal item per module. Read the `premier-ui-excellence` skill
 before drawing a screen.
 
-Three things, in the order they unblock each other:
+Two things, in the order they unblock each other:
 
-1. **The task half of the workflow primitive** (M1's §7 still owes it): assignment, due date,
-   progress. Obligation tasks are its only caller, which is why it was not built speculatively.
-   Derive a task's due date from its obligation's `due_on` rather than letting one be typed beside
-   it, or the two drift and the statutory date loses. Assignment belongs here and not on the
-   obligation: §9's obligation is a fact about the law, and who is acting on it is a fact about the
-   work.
-2. **The Control Tower's figures (§4).** The rule that governs the whole screen: **"No coverage means
-   unknown, not 100% compliance."** A jurisdiction with no pack contributes unknown; an obligation
-   whose applicability is unknown is counted as unknown, not excluded from the denominator.
-   `CoverageIsDerivedTest` holds the coverage half and wants extending to the compliance half. The
-   obligation list's `coverage_note` is the sentence this screen needs as well.
-3. **§3's tax migration and the navigation shell.** `LegalBoundaryTest::OUTSIDE_THE_CENTRE` names
+1. **The Control Tower's figures (§4), and `TaskBoard`'s first caller.** The rule that governs the
+   whole screen: **"No coverage means unknown, not 100% compliance."** A jurisdiction with no pack
+   contributes unknown; an obligation whose applicability is unknown is counted as unknown, not
+   excluded from the denominator. `CoverageIsDerivedTest` holds the coverage half and wants extending
+   to the compliance half. The obligation list's `coverage_note` is the sentence this screen needs as
+   well.
+
+   `TaskBoard` is complete, tested and **called by nothing outside its tests** — §9 of the tracker
+   records that as a limitation and this step is where it closes. Open a task from the **obligation**
+   rather than from a generic route taking a subject id, because `TaskBoard::scopeOf()` can only scope
+   a task whose subject it resolves, and today that means an obligation and nothing else. Read the
+   board on its own route. And whatever presents a task **must call `Task::deadlineAbsence()`**, not
+   `statutoryDueOn()` alone: a null there can mean the caller could not reach the subject, and
+   printing that as "no deadline" is precisely the false clean bill §4 forbids.
+2. **§3's tax migration and the navigation shell.** `LegalBoundaryTest::OUTSIDE_THE_CENTRE` names
    four tax routes with the reason each is still outside the centre, and **that list is the work
    order**: a route inside the centre plus a compatibility redirect from the old one, keeping
    `finance.view_tax` so no existing reader silently loses the tax screen. When the list is empty,
@@ -364,7 +375,7 @@ field to that payload, decide explicitly which side of the line it is on — not
   carries the same three-valued answer in `changed`. Keep both apart from `false`: "never read" and
   "unchanged" are different answers, and the database now refuses the collapse.
 
-## Eighteen traps this codebase has already caught
+## Twenty-one traps this codebase has already caught
 
 Worth knowing before you write the next test, because each one lets a suite pass while the code is
 broken:
@@ -487,6 +498,37 @@ error. Write out both paths instead.
     code looked more careful than the schema while being wrong. When you add a check in PHP that a
     CHECK constraint already makes, read the constraint and match it rather than guessing at it.
 
+**19. A scope context nobody resolved is scoped to *nothing*, not unscoped.** `CompanyContext::$unscoped`
+starts `false`, so `isUnscoped()` is false in a fresh test and in any queue worker, and
+`TaskScope`/`ApprovalScope` therefore filter everything but the global rows. The consequence in tests
+is worse than the consequence in production: a bare `Model::query()->count()` answers **zero**, so an
+assertion like "no duplicate was created" passes whatever the writer actually did. Count past the
+scope deliberately (`withoutGlobalScope(TaskScope::class)`) when the question is "how many rows exist",
+and resolve a real reader when the question is "what can this reader see". `TaskBoardTest::taskCount()`
+exists for the first and says why. Being unscoped is something a caller *asks* for, with
+`runUnscoped`, and the asking is the audit trail.
+
+**20. A relation read through a scoped model answers null for a caller who cannot reach it — which is
+not the same as absent.** `Task::statutoryDueOn()` reads the date through `subject`, and
+`LegalEntityScope` fails closed, so a queue worker gets null for a task whose obligation falls due next
+week. Presented as "no deadline" that is a false clean bill. The fix is not to lift the scope but to
+name the absence: `Task::deadlineAbsence()` returns one of four reasons and
+`the_subject_is_out_of_this_callers_reach` is one of them. Anywhere a derived value can be absent for
+*two different reasons*, say which — §4 forbids a missing figure shown as a settled one, and a date is
+a figure.
+
+**21. A negative check that leaves the suite green has two possible meanings, and you have to find out
+which.** Removing the `$entityIds !== []` condition from `TaskScope` broke nothing — not because the
+tests are weak but because this query builder compiles `whereIn($column, [])` to `0 = 1`, so the branch
+matches nothing either way. One command settles it:
+`DB::table('tasks')->whereIn('legal_entity_id', [])->toRawSql()`. Do that before recording either
+"tested" or "gap", and when it turns out the code was defensive rather than load-bearing, fix the
+docblock that claimed otherwise — `ApprovalScope`'s still says the unconditional form would match
+*everything*, which is wrong. The same run also found a genuine gap the other way: the first
+"idempotency lookup left scoped" check passed because every test had resolved a reader who could see
+the task, so the scheduled-run path the lift exists for was never exercised. One check, two different
+lessons; neither visible without looking.
+
 ## Rules that are not negotiable
 
 Taken from the owner's handoff. These are not preferences.
@@ -528,7 +570,7 @@ cd backend && php artisan premier:openapi --check && php artisan premier:metrics
 ```
 
 Baselines to beat, not to match: see the newest row of §2 in `IMPLEMENTATION_TRACKER.md`, which
-records what was executed before each commit. (Backend: 4,927 at M3b step 2; 4,906 at step 1; 4,879 at M3a; 4,820 at M2c; 4,776 at
+records what was executed before each commit. (Backend: 4,971 at M3b step 3; 4,927 at step 2; 4,906 at step 1; 4,879 at M3a; 4,820 at M2c; 4,776 at
 M2b; 4,696 at M2a; 4,544 at M1d; 4,535 at M1c; 4,482 at M1b; 4,379 at M1a. Web 503 and Flutter 1,338
 have been flat since M1a.)
 
