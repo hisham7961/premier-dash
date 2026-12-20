@@ -32,6 +32,13 @@ the journal-items view, which is now built too — **P1 is closed**. P2's blocki
 the owner can authorise an Odoo host from inside the product, on a screen, and approve it for the
 account, which are the two things that blocked them. What P2 still owes is in §13.
 
+The owner's data-integrity report is written and committed:
+`docs/v4/DATA_INTEGRITY_REPORT_AR.md`, in Arabic, answering the nine questions their report
+enumerated in that order — root cause, affected modules, whether historical quantities were
+inflated, whether any financial figure was affected, what was corrected, how production data can
+be repaired safely, what still needs authorised live verification, the regression results, and the
+commit identifiers. It is not one of §34's fifteen V4 documents; it belongs to §13's P1.
+
 Documents that exist so far, of §34's fifteen: `docs/specifications/MASTER_V4.md`,
 `docs/IMPLEMENTATION_TRACKER.md` (its §10 is V4's), `docs/v4/REQUIREMENT_COMPLETION_MATRIX.md`
 (generated — 878 sub-capabilities across all 35 owner sections), `docs/v4/ARCHITECTURE_AND_REUSE.md`,
