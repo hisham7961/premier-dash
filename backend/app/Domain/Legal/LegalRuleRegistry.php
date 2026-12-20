@@ -52,8 +52,14 @@ use Illuminate\Support\Facades\DB;
  */
 final class LegalRuleRegistry
 {
-    /** A rule key is cited by obligations and filings, so it is a readable dotted identifier or nothing. */
-    private const KEY_SHAPE = '/^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*){1,5}$/';
+    /**
+     * A rule key is cited by obligations and filings, so it is a readable dotted identifier.
+     *
+     * Defined by {@see RuleOutcome::KEY_SHAPE}, which also validates a filing requirement's
+     * `dated_by` field — one identifier, one shape. Two regexes for it would eventually
+     * disagree, with the registry accepting a key the outcome then refuses.
+     */
+    private const KEY_SHAPE = RuleOutcome::KEY_SHAPE;
 
     public function __construct(private readonly ApprovalGate $approvals) {}
 
@@ -240,6 +246,14 @@ final class LegalRuleRegistry
         }
 
         $problems = array_merge($problems, RuleOutcome::problemsWith((string) $rule->kind, $outcome));
+
+        // `RuleOutcome` checks the shape of a `dated_by` key; only the database knows whether it names
+        // anything. A filing requirement pointing at a rule that does not exist, or at one of the
+        // wrong kind, is a deadline that silently never appears — the worst failure mode available
+        // here, because nothing is displayed and nothing is wrong on screen.
+        if (is_array($outcome) && isset($outcome['dated_by']) && is_string($outcome['dated_by'])) {
+            $problems = array_merge($problems, $this->problemsWithDatingRule($rule, $outcome['dated_by']));
+        }
 
         foreach (['effective_from', 'effective_to'] as $field) {
             $value = $attributes[$field] ?? null;
@@ -679,6 +693,39 @@ final class LegalRuleRegistry
     private function textOrNull(mixed $value): ?string
     {
         return is_string($value) && trim($value) !== '' ? trim($value) : null;
+    }
+
+    /**
+     * Whether a filing requirement's `dated_by` names a rule that can actually date it.
+     *
+     * Same pack, because a deadline belongs to the regime that imposes the filing: a pack for one
+     * country dating another country's return is not a link a reviewer would approve. Kind
+     * `due_date`, because that is the only kind whose outcome states an anchor and an offset.
+     *
+     * @return list<string>
+     */
+    private function problemsWithDatingRule(LegalRule $rule, string $key): array
+    {
+        if ($rule->kind !== RuleOutcome::FILING_REQUIREMENT) {
+            // Unreachable through `RuleOutcome`, which only allows the field on a filing requirement.
+            // Kept so a later kind gaining the field does not inherit the check by accident.
+            return ['dated_by_is_not_for_this_kind:'.$rule->kind];
+        }
+
+        $dating = LegalRule::query()
+            ->where('country_pack_id', $rule->country_pack_id)
+            ->where('key', $key)
+            ->first();
+
+        if (! $dating instanceof LegalRule) {
+            return ['dating_rule_not_in_this_pack:'.$key];
+        }
+
+        if ($dating->kind !== RuleOutcome::DUE_DATE) {
+            return ['dating_rule_is_not_a_due_date_rule:'.$key];
+        }
+
+        return [];
     }
 
     private function isDate(string $value): bool

@@ -87,7 +87,7 @@ final readonly class ObligationPeriod
                 $day->startOfYear(),
                 $day->endOfYear(),
             ),
-            'fiscal_year' => self::fiscalYear($day, $entity),
+            'fiscal_year' => self::financialYearOf($day, $entity),
             'rolling_12_months', 'since_inception', 'per_transaction' => self::once(),
             default => null,
         };
@@ -131,7 +131,15 @@ final readonly class ObligationPeriod
      * a choice, not a standard — jurisdictions differ — so it is written down here and nowhere else,
      * and the period's own start and end carry the fact of the matter.
      */
-    private static function fiscalYear(CarbonImmutable $day, LegalEntity $entity): ?self
+    /**
+     * The entity's own financial year containing this date, or null where none is recorded.
+     *
+     * Public because a `financial_year_end` deadline anchor needs the same window this places around
+     * a `fiscal_year` obligation, and two implementations of "when does this company's year end"
+     * would eventually disagree — with a filing deadline hanging off whichever one the caller
+     * happened to use.
+     */
+    public static function financialYearOf(CarbonImmutable $day, LegalEntity $entity): ?self
     {
         $fact = LegalEntityFact::query()
             ->where('legal_entity_id', $entity->id)

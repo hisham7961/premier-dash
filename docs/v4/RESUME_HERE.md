@@ -7,9 +7,9 @@ Read this file first. It is short on purpose. The long version is
 
 - **Branch:** `claude/intelligent-wright-6fygyy`. Never work on `main`.
 - **Baseline:** `6818316`. The V3 release, merged at the owner's instruction.
-- **Latest verified SHA:** `e7f9018` — M3a, pushed, all four suites green (backend 4,879 passed / 2
-  skipped / 0 failed). §2 of `IMPLEMENTATION_TRACKER.md` says what was executed before it.
-- **Milestone:** **M1, M2 and M3a are done.** Identity, the shared approval primitive, the versioned
+- **Latest verified SHA:** see §2 of `IMPLEMENTATION_TRACKER.md`, newest row — M3b step 1, pushed,
+  all four suites green (backend 4,906 passed / 2 skipped / 0 failed). §2 of `IMPLEMENTATION_TRACKER.md` says what was executed before it.
+- **Milestone:** **M1, M2, M3a and M3b's first step are done.** Identity, the shared approval primitive, the versioned
   source registry, the Country Builder's administration, the scope guard, the country packs, the
   declarative rule DSL, the three-valued engine, both pack registries, fifty-six routes, coverage
   derived from the packs, simulation on the wire, the read-only fetcher with its change monitoring,
@@ -22,13 +22,14 @@ Read this file first. It is short on purpose. The long version is
 
 ## What is already built — do not build it again
 
-All of M1, all of M2 and M3a: the identity foundation, the shared approval primitive, the versioned
+All of M1, all of M2, M3a and M3b's first step: the identity foundation, the shared approval primitive, the versioned
 source registry, the Country Builder's administration, the scope opt-out guard, the country packs
 with the rule engine that reads them, the two registries that write the packs, the HTTP surface over
 them, coverage derived from what the packs actually hold, the read-only fetcher with the change
-monitoring that schedules it, and the obligations an entity owes with the engine that derives them.
+monitoring that schedules it, the obligations an entity owes with the engine that derives them, and the
+deadlines those obligations carry, each one traced to the reviewed rule that states it.
 Twenty tables, twenty models, a fail-closed scope for each one that needs it, a request-scoped
-context, a middleware, eight service classes, a gate, four rule classes, three fetch classes, four
+context, a middleware, eight service classes, a gate, four rule classes, three fetch classes, six
 obligation classes, two jobs, two scheduled commands, fifty-six API routes, eleven permissions. The
 shape of it:
 
@@ -113,46 +114,65 @@ authorisation that can no longer say which jurisdiction it was granted for — a
 
 ## The exact next step
 
-**M3b — deadlines, the obligation surface, tasks, the Control Tower's figures, and §35's navigation
-entry.** M3a is done: the engine derives what every entity owes, daily and idempotently. Two facts
-are the work order. **No obligation has a deadline** — a filing requirement states a form and a
-frequency, never a date, and nothing yet links the `due_date` rule that states one. **No obligation
-can be seen** — fifty-six `api.v1.legal.*` routes exist and not one of them reads an obligation.
+**M3b, steps 2 to 5 — the obligation surface, tasks, the Control Tower's figures, and §35's
+navigation entry.** M3a derives what every entity owes, daily and idempotently, and M3b's first step
+now dates it: a filing requirement names the `due_date` rule that dates it and the resolver evaluates
+that rule rather than reading its outcome. One fact is the remaining work order. **No obligation can
+be seen** — fifty-six `api.v1.legal.*` routes exist and not one of them reads an obligation.
 
 Read §35 of the specification before the first line of UI. It is binding on the navigation: **one
 legal main-menu entry, one unified workspace, several internal modules.** Not a second tax area
 beside the existing one, and not a legal item per module.
 
-Five things, in the order they unblock each other:
+Four things, in the order they unblock each other:
 
-1. **Deadlines, from a reviewed `due_date` rule and nothing else.** The arithmetic is already
-   available — `RuleOutcome`'s `due_date` carries `anchor`, `offset_days`, `offset_months`,
-   `day_of_month`, `month_of_year`, `recurs`. The hard part is **which** `due_date` rule dates which
-   filing requirement. `RuleInputs` and `RuleOutcome` both have closed key lists, so this is a
-   reviewed change to one of them or a new table — **not** a naming convention inferred at runtime,
-   because a mis-linked deadline is a statutory date presented as fact. The obligation's `due_basis`
-   must name the version the date came from; `due_timezone` comes from the jurisdiction; and §9's ban
-   on adjusting a deadline by "a generic holiday assumption" means a weekend shift needs its own
-   reviewed rule, not a calendar library.
-2. **The obligation HTTP surface**, under `legal.view` and scoped like every other legal route: a
+1. **The obligation HTTP surface**, under `legal.view` and scoped like every other legal route: a
    list with filters, one obligation with its evidence and its applicability trace, evidence
    recording under a write permission, closure with its reason. The three-valued applicability has to
-   survive the presenter — `unknown` appears as unknown, not as a dash and not as absent.
-3. **The task half of the workflow primitive** (M1's §7 still owes it): assignment, due date,
-   progress. Obligation tasks are its only caller, which is why it was not built speculatively.
-4. **The Control Tower's figures (§4).** The rule that governs the whole screen: **"No coverage means
+   survive the presenter — `unknown` appears as unknown, not as a dash and not as absent. So does the
+   absence of a deadline: `applicability_reason['deadline']` names why a filing has no date, and
+   dropping it leaves a blank the reader fills in themselves.
+2. **The task half of the workflow primitive** (M1's §7 still owes it): assignment, due date,
+   progress. Obligation tasks are its only caller, which is why it was not built speculatively. Take
+   the task's due date from the obligation's `due_on` rather than letting one be typed beside it, or
+   the two drift and the statutory date loses.
+3. **The Control Tower's figures (§4).** The rule that governs the whole screen: **"No coverage means
    unknown, not 100% compliance."** A jurisdiction with no pack contributes unknown; an obligation
    whose applicability is unknown is counted as unknown, not excluded from the denominator.
-5. **§3's tax migration.** `LegalBoundaryTest::OUTSIDE_THE_CENTRE` names four tax routes with the
+4. **§3's tax migration.** `LegalBoundaryTest::OUTSIDE_THE_CENTRE` names four tax routes with the
    reason each is still outside the centre, and **that list is the work order**: a route inside the
    centre plus a compatibility redirect from the old one, keeping `finance.view_tax` so no existing
    reader silently loses the tax screen. When the list is empty, §3's migration is done.
 
-**What M3b must not do**, from §§2, 7, 9 and 29: invent a deadline where no reviewed rule states one;
-present an AI reading as a verified legal fact; show a jurisdiction with no pack as compliant; let
-anything but a person acting on evidence set a status to `compliant` — the trigger refuses it, but the
-API should refuse it first and say why; file, submit or send anything to an authority; or build a
-legal-only workflow engine beside the shared one.
+**What the rest of M3b must not do**, from §§2, 7, 9 and 29: present an AI reading as a verified legal
+fact; show a jurisdiction with no pack as compliant; let anything but a person acting on evidence set
+a status to `compliant` — the trigger refuses it, but the API should refuse it first and say why;
+file, submit or send anything to an authority; or build a legal-only workflow engine beside the
+shared one.
+
+### What M3b's deadlines settled, so you do not re-litigate them
+
+- **A filing names the rule that dates it.** `dated_by`, an optional field on the filing
+  requirement's reviewed outcome, holding the key of a `due_date` rule in the same pack. Do not
+  replace this with a runtime naming convention: a mis-linked deadline renders as a confident
+  statutory date and nothing on screen looks wrong.
+- **The rule is pinned, the version is not.** The engine takes whichever version of the named rule is
+  active and in force on the day it runs. Pinning the version would force a new approval of every
+  filing requirement each time an authority moved a date.
+- **A rule key is a *dotted* identifier**, defined once in `RuleOutcome::KEY_SHAPE` and used by
+  `LegalRuleRegistry`. A single word is refused on shape before anything looks for it. Do not add a
+  second copy of that regex.
+- **The dating rule is evaluated, not read.** Only `yes` yields a date; `no` and `unknown` are
+  recorded as the reason there is none.
+- **Six anchors resolve, three do not.** `event_date`, `notice_date` and `invoice_date` need a record
+  of an event no table holds, and are refused by name. A test pins that division.
+- **The offset order is month, day, months, days** — fixed and tested. Months clamp rather than roll
+  over.
+- **No weekend or holiday shift, ever, and `due_basis` says so.** A jurisdiction that moves a deadline
+  off a non-working day states that in its own reviewed rule.
+- **No zone in the chain means no date**, never UTC.
+- **`due_rule_version_id` is a foreign key with a CHECK behind it.** A date that names no rule version
+  is refused by PostgreSQL, not merely by the code.
 
 ### What M3a settled, so you do not re-litigate it
 
@@ -330,7 +350,7 @@ field to that payload, decide explicitly which side of the line it is on — not
   carries the same three-valued answer in `changed`. Keep both apart from `false`: "never read" and
   "unchanged" are different answers, and the database now refuses the collapse.
 
-## Fifteen traps this codebase has already caught
+## Seventeen traps this codebase has already caught
 
 Worth knowing before you write the next test, because each one lets a suite pass while the code is
 broken:
@@ -432,6 +452,19 @@ error. Write out both paths instead.
     either. Read the formatter's diff when it touches a file you did not expect, and name a test in
     backticks rather than with `{@see}`.
 
+16. **A refusal helper that calls `self::fail()` inside its own `try` can never fail.** PHPUnit's
+    failure is a `Throwable`, so a `catch (\Throwable $e)` catches it, and the usual next line —
+    asserting that `$e->getMessage()` contains the constraint's name — is satisfied by the fail
+    message itself, which names the constraint. Both of `DeadlineResolverTest`'s database-refusal
+    tests passed with the constraint dropped. Record the message, roll back in a `finally`, and raise
+    the failure *after* the catch. The same shape is worth checking anywhere a test asserts that
+    something was rejected.
+
+17. **Editing a migration proves nothing about a test run.** `RefreshDatabase` reuses the schema it
+    already migrated, so commenting out a constraint and re-running the suite is not a negative check
+    — it is a no-op that reads as a passing guard. To prove a test rests on a database constraint,
+    drop the constraint inside the test's own transaction, where `RefreshDatabase` will roll it back.
+
 ## Rules that are not negotiable
 
 Taken from the owner's handoff. These are not preferences.
@@ -473,7 +506,7 @@ cd backend && php artisan premier:openapi --check && php artisan premier:metrics
 ```
 
 Baselines to beat, not to match: see the newest row of §2 in `IMPLEMENTATION_TRACKER.md`, which
-records what was executed before each commit. (Backend: 4,879 at M3a; 4,820 at M2c; 4,776 at
+records what was executed before each commit. (Backend: 4,906 at M3b step 1; 4,879 at M3a; 4,820 at M2c; 4,776 at
 M2b; 4,696 at M2a; 4,544 at M1d; 4,535 at M1c; 4,482 at M1b; 4,379 at M1a. Web 503 and Flutter 1,338
 have been flat since M1a.)
 

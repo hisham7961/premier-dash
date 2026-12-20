@@ -73,6 +73,7 @@ final class ObligationEngine
     public function __construct(
         private readonly ObligationRegistry $registry,
         private readonly LegalEntityContext $context,
+        private readonly DeadlineResolver $deadlines,
     ) {}
 
     /**
@@ -116,11 +117,26 @@ final class ObligationEngine
         // so each later read of one goes through the scope as normal.
         $this->context->runUnscoped(function () use ($entity, $jurisdictionIds, $date, $asOf, &$summary): void {
             foreach ($jurisdictionIds as $jurisdictionId) {
+                $jurisdiction = Jurisdiction::query()->find($jurisdictionId);
+
+                if (! $jurisdiction instanceof Jurisdiction) {
+                    // The id came from this entity's own establishments and registrations a moment
+                    // ago, so this means a jurisdiction was deleted mid-scan. Declined rather than
+                    // skipped silently, because the obligations it governs are about to look settled.
+                    $summary['declined'][] = [
+                        'rule' => '',
+                        'jurisdiction_id' => $jurisdictionId,
+                        'reason' => 'the_jurisdiction_is_no_longer_on_record',
+                    ];
+
+                    continue;
+                }
+
                 foreach ($this->packVersionsFor($jurisdictionId, $date) as [$pack, $packVersion]) {
                     foreach ($this->ruleVersionsIn($packVersion, $date) as [$rule, $version]) {
                         $summary['considered']++;
 
-                        $this->consider($entity, $jurisdictionId, $pack, $rule, $version, $asOf, $summary);
+                        $this->consider($entity, $jurisdiction, $pack, $rule, $version, $asOf, $summary);
                     }
                 }
             }
@@ -136,13 +152,14 @@ final class ObligationEngine
      */
     private function consider(
         LegalEntity $entity,
-        int $jurisdictionId,
+        Jurisdiction $jurisdiction,
         CountryPack $pack,
         LegalRule $rule,
         LegalRuleVersion $version,
         CarbonImmutable $asOf,
         array &$summary,
     ): void {
+        $jurisdictionId = (int) $jurisdiction->id;
         $key = $pack->topic.':'.$rule->key;
 
         if (mb_strlen($key) > self::KEY_LIMIT) {
@@ -192,6 +209,13 @@ final class ObligationEngine
 
         $recurrence = ObligationPeriod::recurrenceFor($frequency);
 
+        // Only a filing requirement has a deadline. A record-keeping duty runs for a span rather than
+        // falling due on a day, and a registration threshold is crossed rather than met by a date —
+        // giving either one a `due_on` would put a date on screen that no rule ever stated.
+        $deadline = $rule->kind === RuleOutcome::FILING_REQUIREMENT
+            ? $this->deadlines->resolve($entity, $jurisdiction, $rule, $outcome, $period, $asOf)
+            : Deadline::none('this_kind_of_obligation_does_not_fall_due_on_a_date');
+
         [$obligation, $problems, $what] = $this->registry->deriveOrRefresh(
             [
                 'legal_entity_id' => $entity->id,
@@ -212,9 +236,14 @@ final class ObligationEngine
                     'refused' => $verdict->refused,
                     'unused' => $verdict->unused,
                     'gaps' => $gaps,
+                    // Why there is no deadline, where there is none. An empty date with no reason
+                    // reads as something nobody got round to; §9 asks for the absence to be as
+                    // explainable as the date would have been.
+                    'deadline' => $deadline->absent,
                 ],
                 'determined_rule_version_id' => $version->id,
                 'compliance_status' => $this->statusFor($verdict->answer),
+                ...$deadline->columns(),
             ],
             [
                 'topic' => $pack->topic,

@@ -32,6 +32,16 @@ namespace App\Domain\Legal\Rules;
  */
 final class RuleOutcome
 {
+    /**
+     * The shape of a rule key, wherever one is written.
+     *
+     * A readable dotted identifier: `vat.return`, `vat.return.due`. Lives here rather than in
+     * `LegalRuleRegistry` because a `dated_by` field holds one and this class validates it, and two
+     * regexes for one identifier would eventually disagree about which keys are legal — with the
+     * registry accepting a key the outcome then refuses, or the reverse.
+     */
+    public const KEY_SHAPE = '/^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*){1,5}$/';
+
     /** The rule kinds, matching `legal_rules_kind_known` in the migration. */
     public const APPLICABILITY = 'applicability';
 
@@ -141,6 +151,19 @@ final class RuleOutcome
             'frequency' => ['period', true],
             'channel' => ['text', false],
             'first_period_after_registration' => ['boolean', false],
+            // The `due_date` rule in this pack that dates this filing, by its key. Optional: most
+            // filing requirements in a pack that has not reached its deadlines yet state none, and a
+            // filing with no dating rule is an obligation with no deadline — which is honest.
+            //
+            // Named here rather than inferred, because the alternative is a convention like
+            // "<key>_due" matched at runtime, and the first pack that names a rule `vat_return_due`
+            // meaning something else dates every VAT return in the system wrongly. A reviewer
+            // approving this filing requirement approves the link with it.
+            //
+            // The *rule* is named, not a version of it. A deadline moves without the filing
+            // requirement changing, so the engine takes whichever version of the named rule is active
+            // and in force on the day it runs, and records that version on the obligation.
+            'dated_by' => ['rule_key', false],
         ],
 
         self::RECORD_KEEPING => [
@@ -218,6 +241,10 @@ final class RuleOutcome
             // the month" is an anchor with an offset, not a day number, and saying it as `31` is how
             // a February deadline becomes a date that does not exist.
             'day' => is_int($value) && $value >= 1 && $value <= 28 ? [] : $wrong,
+            // Shape only. Whether the key names a rule that exists, in this pack, of kind
+            // `due_date`, is a question about other rows, and `LegalRuleRegistry` asks it — this
+            // class is pure so that a pack importer can validate an outcome with no database.
+            'rule_key' => is_string($value) && mb_strlen($value) <= 96 && preg_match(self::KEY_SHAPE, $value) === 1 ? [] : $wrong,
             default => ['unknown_field_type:'.$field],
         };
     }

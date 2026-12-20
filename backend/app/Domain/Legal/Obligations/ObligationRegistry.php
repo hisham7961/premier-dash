@@ -68,6 +68,7 @@ final class ObligationRegistry
         'due_on',
         'due_timezone',
         'due_basis',
+        'due_rule_version_id',
     ];
 
     /**
