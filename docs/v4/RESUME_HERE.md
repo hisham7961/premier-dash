@@ -7,9 +7,9 @@ Read this file first. It is short on purpose. The long version is
 
 - **Branch:** `claude/intelligent-wright-6fygyy`. Never work on `main`.
 - **Baseline:** `6818316`. The V3 release, merged at the owner's instruction.
-- **Latest verified SHA:** see §2 of `IMPLEMENTATION_TRACKER.md`, newest row — M3b step 1, pushed,
-  all four suites green (backend 4,906 passed / 2 skipped / 0 failed). §2 of `IMPLEMENTATION_TRACKER.md` says what was executed before it.
-- **Milestone:** **M1, M2, M3a and M3b's first step are done.** Identity, the shared approval primitive, the versioned
+- **Latest verified SHA:** see §2 of `IMPLEMENTATION_TRACKER.md`, newest row — M3b step 2, pushed,
+  all four suites green. §2 of `IMPLEMENTATION_TRACKER.md` says what was executed before it.
+- **Milestone:** **M1, M2, M3a and M3b's first two steps are done.** Identity, the shared approval primitive, the versioned
   source registry, the Country Builder's administration, the scope guard, the country packs, the
   declarative rule DSL, the three-valued engine, both pack registries, fifty-six routes, coverage
   derived from the packs, simulation on the wire, the read-only fetcher with its change monitoring,
@@ -22,15 +22,16 @@ Read this file first. It is short on purpose. The long version is
 
 ## What is already built — do not build it again
 
-All of M1, all of M2, M3a and M3b's first step: the identity foundation, the shared approval primitive, the versioned
+All of M1, all of M2, M3a and M3b's first two steps: the identity foundation, the shared approval primitive, the versioned
 source registry, the Country Builder's administration, the scope opt-out guard, the country packs
 with the rule engine that reads them, the two registries that write the packs, the HTTP surface over
 them, coverage derived from what the packs actually hold, the read-only fetcher with the change
-monitoring that schedules it, the obligations an entity owes with the engine that derives them, and the
-deadlines those obligations carry, each one traced to the reviewed rule that states it.
+monitoring that schedules it, the obligations an entity owes with the engine that derives them, the
+deadlines those obligations carry (each traced to the reviewed rule that states it), and the four
+routes a reader meets them through.
 Twenty tables, twenty models, a fail-closed scope for each one that needs it, a request-scoped
 context, a middleware, eight service classes, a gate, four rule classes, three fetch classes, six
-obligation classes, two jobs, two scheduled commands, fifty-six API routes, eleven permissions. The
+obligation classes, two jobs, two scheduled commands, sixty API routes, eleven permissions. The
 shape of it:
 
 ```
@@ -114,41 +115,54 @@ authorisation that can no longer say which jurisdiction it was granted for — a
 
 ## The exact next step
 
-**M3b, steps 2 to 5 — the obligation surface, tasks, the Control Tower's figures, and §35's
-navigation entry.** M3a derives what every entity owes, daily and idempotently, and M3b's first step
-now dates it: a filing requirement names the `due_date` rule that dates it and the resolver evaluates
-that rule rather than reading its outcome. One fact is the remaining work order. **No obligation can
-be seen** — fifty-six `api.v1.legal.*` routes exist and not one of them reads an obligation.
+**M3b, steps 3 to 5 — tasks, the Control Tower's figures, and §35's navigation entry.** The engine
+derives what every entity owes, dates it from a reviewed rule, and four routes let a reader see and
+answer it. What is left is the work *around* an obligation and the screen it all appears on.
 
 Read §35 of the specification before the first line of UI. It is binding on the navigation: **one
 legal main-menu entry, one unified workspace, several internal modules.** Not a second tax area
-beside the existing one, and not a legal item per module.
+beside the existing one, and not a legal item per module. Read the `premier-ui-excellence` skill
+before drawing a screen.
 
-Four things, in the order they unblock each other:
+Three things, in the order they unblock each other:
 
-1. **The obligation HTTP surface**, under `legal.view` and scoped like every other legal route: a
-   list with filters, one obligation with its evidence and its applicability trace, evidence
-   recording under a write permission, closure with its reason. The three-valued applicability has to
-   survive the presenter — `unknown` appears as unknown, not as a dash and not as absent. So does the
-   absence of a deadline: `applicability_reason['deadline']` names why a filing has no date, and
-   dropping it leaves a blank the reader fills in themselves.
-2. **The task half of the workflow primitive** (M1's §7 still owes it): assignment, due date,
-   progress. Obligation tasks are its only caller, which is why it was not built speculatively. Take
-   the task's due date from the obligation's `due_on` rather than letting one be typed beside it, or
-   the two drift and the statutory date loses.
-3. **The Control Tower's figures (§4).** The rule that governs the whole screen: **"No coverage means
+1. **The task half of the workflow primitive** (M1's §7 still owes it): assignment, due date,
+   progress. Obligation tasks are its only caller, which is why it was not built speculatively.
+   Derive a task's due date from its obligation's `due_on` rather than letting one be typed beside
+   it, or the two drift and the statutory date loses. Assignment belongs here and not on the
+   obligation: §9's obligation is a fact about the law, and who is acting on it is a fact about the
+   work.
+2. **The Control Tower's figures (§4).** The rule that governs the whole screen: **"No coverage means
    unknown, not 100% compliance."** A jurisdiction with no pack contributes unknown; an obligation
    whose applicability is unknown is counted as unknown, not excluded from the denominator.
-4. **§3's tax migration.** `LegalBoundaryTest::OUTSIDE_THE_CENTRE` names four tax routes with the
-   reason each is still outside the centre, and **that list is the work order**: a route inside the
-   centre plus a compatibility redirect from the old one, keeping `finance.view_tax` so no existing
-   reader silently loses the tax screen. When the list is empty, §3's migration is done.
+   `CoverageIsDerivedTest` holds the coverage half and wants extending to the compliance half. The
+   obligation list's `coverage_note` is the sentence this screen needs as well.
+3. **§3's tax migration and the navigation shell.** `LegalBoundaryTest::OUTSIDE_THE_CENTRE` names
+   four tax routes with the reason each is still outside the centre, and **that list is the work
+   order**: a route inside the centre plus a compatibility redirect from the old one, keeping
+   `finance.view_tax` so no existing reader silently loses the tax screen. When the list is empty,
+   §3's migration is done. §35 requires Arabic RTL and English LTR, light and dark, on web and on
+   both handsets — all four, not three.
 
 **What the rest of M3b must not do**, from §§2, 7, 9 and 29: present an AI reading as a verified legal
 fact; show a jurisdiction with no pack as compliant; let anything but a person acting on evidence set
-a status to `compliant` — the trigger refuses it, but the API should refuse it first and say why;
-file, submit or send anything to an authority; or build a legal-only workflow engine beside the
-shared one.
+a status to `compliant` — `ObligationRegistry::markCompliant()` is the only path and it states its
+three conditions with reasons; file, submit or send anything to an authority; or build a legal-only
+workflow engine beside the shared one.
+
+### What M3b's surface settled, so you do not re-litigate it
+
+- **The scope is the model's; a refusal is a 404.** No controller filters by entity. `show`,
+  `recordEvidence` and `close` cannot distinguish "gone" from "not yours", which §29 requires.
+- **Three axes, three fields, never a dash.** `applicability`, `compliance_status` and
+  `lifecycle_state` are always a word. Flattening `unknown` to an empty cell is the conversion §9
+  forbids, made where no engine test would see it.
+- **`no_due_date_because` is a field.** The reason a filing has no date travels beside the empty date.
+- **`overdue` is computed on read, never stored.** The calendar turns over; the row does not change.
+- **No endpoint sets a status alone.** Evidence and the move to compliant are one request.
+- **`markCompliant()` mirrors the CHECK, not more.** A manual obligation has no rule version and its
+  provenance stands in place of one — requiring a version made the API stricter than the database and
+  left every hand-recorded obligation permanently non-compliant.
 
 ### What M3b's deadlines settled, so you do not re-litigate them
 
@@ -350,7 +364,7 @@ field to that payload, decide explicitly which side of the line it is on — not
   carries the same three-valued answer in `changed`. Keep both apart from `false`: "never read" and
   "unchanged" are different answers, and the database now refuses the collapse.
 
-## Seventeen traps this codebase has already caught
+## Eighteen traps this codebase has already caught
 
 Worth knowing before you write the next test, because each one lets a suite pass while the code is
 broken:
@@ -465,6 +479,14 @@ error. Write out both paths instead.
     — it is a no-op that reads as a passing guard. To prove a test rests on a database constraint,
     drop the constraint inside the test's own transaction, where `RefreshDatabase` will roll it back.
 
+18. **An API guard stricter than the database constraint it protects is a bug that reads as
+    caution.** `ObligationRegistry::markCompliant()` required `determined_rule_version_id`, which a
+    manual obligation does not have by definition —
+    `legal_obligations_compliant_rests_on_a_rule` accepts a manual origin and its stated provenance
+    instead. The effect was that a hand-recorded obligation could never be marked compliant, and the
+    code looked more careful than the schema while being wrong. When you add a check in PHP that a
+    CHECK constraint already makes, read the constraint and match it rather than guessing at it.
+
 ## Rules that are not negotiable
 
 Taken from the owner's handoff. These are not preferences.
@@ -506,7 +528,7 @@ cd backend && php artisan premier:openapi --check && php artisan premier:metrics
 ```
 
 Baselines to beat, not to match: see the newest row of §2 in `IMPLEMENTATION_TRACKER.md`, which
-records what was executed before each commit. (Backend: 4,906 at M3b step 1; 4,879 at M3a; 4,820 at M2c; 4,776 at
+records what was executed before each commit. (Backend: 4,927 at M3b step 2; 4,906 at step 1; 4,879 at M3a; 4,820 at M2c; 4,776 at
 M2b; 4,696 at M2a; 4,544 at M1d; 4,535 at M1c; 4,482 at M1b; 4,379 at M1a. Web 503 and Flutter 1,338
 have been flat since M1a.)
 

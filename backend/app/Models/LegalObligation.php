@@ -144,6 +144,17 @@ class LegalObligation extends Model
         return $this->belongsTo(LegalRuleVersion::class, 'determined_rule_version_id');
     }
 
+    /**
+     * The rule version the deadline came from, which is not the one that decided applicability.
+     *
+     * One rule says this entity must file; another says when. They are separately reviewed and
+     * separately superseded, so they are separate columns and separate relations.
+     */
+    public function dueByVersion(): BelongsTo
+    {
+        return $this->belongsTo(LegalRuleVersion::class, 'due_rule_version_id');
+    }
+
     public function evidence(): HasMany
     {
         return $this->hasMany(LegalObligationEvidence::class);

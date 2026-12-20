@@ -45,6 +45,7 @@ use App\Http\Controllers\Api\V1\LedgerController;
 use App\Http\Controllers\Api\V1\Legal\CountryPackController;
 use App\Http\Controllers\Api\V1\Legal\JurisdictionController;
 use App\Http\Controllers\Api\V1\Legal\LegalEntityController;
+use App\Http\Controllers\Api\V1\Legal\LegalObligationController;
 use App\Http\Controllers\Api\V1\Legal\LegalRuleController;
 use App\Http\Controllers\Api\V1\Legal\LegalSourceController;
 use App\Http\Controllers\Api\V1\NotificationController;
@@ -1290,6 +1291,35 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                                     ->whereNumber('rule')->whereNumber('version')->name('versions.activate');
                             });
                         });
+                    });
+                });
+
+                /*
+                 * §9's obligations: what each entity owes, why, and what has been done about it.
+                 *
+                 * Scoped by `LegalEntityScope` on the model rather than by a clause here, so an
+                 * obligation belonging to an entity this reader does not reach was never in the
+                 * query — `show` answers 404 for one outside the scope, like the directory does.
+                 *
+                 *   `legal.view`                 read the list and one obligation with its evidence
+                 *                                and the trace behind its applicability.
+                 *   `legal.manage_obligations`   record evidence, mark one compliant on the strength
+                 *                                of it, and close one with its reason.
+                 *
+                 * There is deliberately no route that sets a status on its own. §9's "compliant
+                 * requires evidence" holds only if the two move together, and a status endpoint
+                 * beside an evidence endpoint is two writes that can disagree.
+                 */
+                Route::prefix('obligations')->name('obligations.')->group(function (): void {
+                    Route::get('/', [LegalObligationController::class, 'index'])->name('index');
+                    Route::get('{obligation}', [LegalObligationController::class, 'show'])
+                        ->whereNumber('obligation')->name('show');
+
+                    Route::middleware('permission:legal.manage_obligations')->group(function (): void {
+                        Route::post('{obligation}/evidence', [LegalObligationController::class, 'recordEvidence'])
+                            ->whereNumber('obligation')->name('evidence.store');
+                        Route::post('{obligation}/close', [LegalObligationController::class, 'close'])
+                            ->whereNumber('obligation')->name('close');
                     });
                 });
 

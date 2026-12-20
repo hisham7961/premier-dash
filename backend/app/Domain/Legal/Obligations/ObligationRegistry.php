@@ -155,6 +155,57 @@ final class ObligationRegistry
      *
      * @return array{0: LegalObligation|null, 1: list<string>}
      */
+    /**
+     * Mark an obligation compliant, which only a person acting on evidence may do.
+     *
+     * §9: compliance "requires evidence and applicable approved rule coverage; pending approval is
+     * not proof of fulfillment." Three things have to hold, and each is checked here with a reason
+     * rather than left to the database trigger — a 500 from plpgsql tells the caller that something
+     * is wrong and nothing about what:
+     *
+     * - the obligation must actually apply. An `unknown` applicability compliant would be a clean
+     *   bill on a duty nobody has established exists;
+     * - it must rest on a rule version, which `legal_obligations_compliant_rests_on_a_rule` also
+     *   requires;
+     * - at least one piece of evidence must exist, which the trigger requires too.
+     *
+     * The engine never calls this. Nothing derived is ever compliant.
+     *
+     * @return array{0: bool, 1: list<string>}
+     */
+    public function markCompliant(LegalObligation $obligation, ?User $by = null): array
+    {
+        if ($obligation->compliance_status === LegalObligation::COMPLIANT) {
+            return [false, ['already_compliant']];
+        }
+
+        if ($obligation->applicability !== 'yes') {
+            // Including `no`: an obligation that does not apply is not met, it is absent, and
+            // `not_applicable` is the status that says so.
+            return [false, ['compliance_needs_an_applicable_duty:'.(string) $obligation->applicability]];
+        }
+
+        // `legal_obligations_compliant_rests_on_a_rule` accepts either a rule version or a manual
+        // origin, whose provenance stands in its place — and a manual obligation has no rule version
+        // by definition. Requiring one here would have left every hand-recorded obligation
+        // permanently non-compliant, with the API stricter than the database it is protecting.
+        if ($obligation->determined_rule_version_id === null && $obligation->origin !== LegalObligation::MANUAL) {
+            return [false, ['compliance_rests_on_a_rule_version_or_a_stated_provenance']];
+        }
+
+        if ($obligation->evidence()->count() === 0) {
+            return [false, ['compliance_needs_evidence']];
+        }
+
+        $obligation->forceFill([
+            'compliance_status' => LegalObligation::COMPLIANT,
+            'owner_id' => $obligation->owner_id ?? $by?->id,
+        ]);
+        $obligation->save();
+
+        return [true, []];
+    }
+
     public function close(LegalObligation $obligation, string $reason, ?User $by = null): array
     {
         $reason = trim($reason);

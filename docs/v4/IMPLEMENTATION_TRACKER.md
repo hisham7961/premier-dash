@@ -17,7 +17,7 @@ are the owner's own (§33 of that file), M0 through M10.
 | Branch | `claude/intelligent-wright-6fygyy` |
 | Baseline (verified) | `6818316` — `main` as merged at the owner's instruction |
 | Latest verified SHA on this branch | §2's newest row, which also says what was executed before it |
-| Current milestone | **M1 done; M2 done; M3a done; M3b step 1 done** — the obligation schema, the fact→evidence bridge, the applicability engine with its scheduled idempotent run, and deadlines derived from reviewed `due_date` rules. **M3b steps 2 to 5 are next**: the obligation HTTP surface, the task half of the workflow primitive, the Control Tower's figures, and §35's navigation shell with §3's tax migration |
+| Current milestone | **M1 done; M2 done; M3a done; M3b steps 1 and 2 done** — the obligation schema, the fact→evidence bridge, the applicability engine with its scheduled idempotent run, deadlines derived from reviewed `due_date` rules, and the four routes that read and write obligations. **M3b steps 3 to 5 are next**: the task half of the workflow primitive, the Control Tower's figures, and §35's navigation shell with §3's tax migration |
 | Repository visibility | PUBLIC, and must stay public |
 | Merged to `main` | no, and must not be without the owner's word |
 | Deployed | no, and must not be without the owner's word |
@@ -79,7 +79,7 @@ stamp.
 | M0 — preflight and V3 completion gate | **done** | §3 above; `docs/v4/ARCHITECTURE_AND_REUSE.md`; the specification saved and redacted |
 | M1 — shared foundation and legal identity | **done** | identity, the shared approval primitive, the versioned source registry, the Country Builder's administration and the scope guard, all green (§5). The only thing §7 still records is the task half of the workflow primitive, which belongs with M3's obligation tasks |
 | M2 — legal knowledge, Country Builder, research | **done** | M2a: the pack and rule tables, the declarative DSL, the three-valued engine and the outcome contract, with every guard in §7 of `docs/v4/RULE_ENGINE_AND_SOURCE_VERSIONING.md` asserted against Postgres. M2b: both registries, 24 routes across three permission tiers, coverage derived from the packs and held to two writers by `CoverageIsDerivedTest`, and simulation on the wire. M2c: `SourceFetcher` as the only way anything may reach a source URL, two separate authorisations, hand-followed redirects, address checks over v4 and v6, and `legal_source_checks` with a three-valued `changed` the database enforces. §8's semantic diff is **not** built and is recorded in §9 rather than counted here |
-| M3 — obligations, Control Tower, legal navigation | **in progress — M3a and M3b step 1 done** | M3a: `legal_obligations` and `legal_obligation_evidence` with thirteen CHECKs, a two-column foreign key and the evidence trigger; `FactEvidence` turning recorded facts into evidence a rule may read, with a named reason for every gap; `ObligationPeriod`; `ObligationRegistry` as the only writer; `ObligationEngine`; and the daily `premier:evaluate-obligations`, proven idempotent rather than asserted to be. M3b step 1: a filing requirement names the `due_date` rule that dates it (`dated_by`), one regex for a rule key across the pure class and the registry, `DeadlineResolver` evaluating that rule rather than reading its outcome, six anchors resolved and three refused by name, the offset order fixed and tested, no weekend or holiday shift, the zone inherited down the jurisdiction chain, and `legal_obligations_due_date_names_its_rule` making "no date without a rule behind it" a database invariant. Steps 2 to 5 remain: the HTTP surface, tasks, the Control Tower's figures and §35's navigation shell. §12 is the work order |
+| M3 — obligations, Control Tower, legal navigation | **in progress — M3a, M3b steps 1 and 2 done** | M3a: `legal_obligations` and `legal_obligation_evidence` with thirteen CHECKs, a two-column foreign key and the evidence trigger; `FactEvidence` turning recorded facts into evidence a rule may read, with a named reason for every gap; `ObligationPeriod`; `ObligationRegistry` as the only writer; `ObligationEngine`; and the daily `premier:evaluate-obligations`, proven idempotent rather than asserted to be. M3b step 1: a filing requirement names the `due_date` rule that dates it (`dated_by`), one regex for a rule key across the pure class and the registry, `DeadlineResolver` evaluating that rule rather than reading its outcome, six anchors resolved and three refused by name, the offset order fixed and tested, no weekend or holiday shift, the zone inherited down the jurisdiction chain, and `legal_obligations_due_date_names_its_rule` making "no date without a rule behind it" a database invariant. Steps 2 to 5 remain: the HTTP surface, tasks, the Control Tower's figures and §35's navigation shell. §12 is the work order |
 | M4 — tax, audit, readiness, filings | not started | |
 | M5 — governance, cross-border, industries, product compliance | not started | |
 | M6 — risk, expansion, simulator, additional modules | not started | |
@@ -951,6 +951,48 @@ Only a filing requirement gets a deadline. A record-keeping duty runs for a span
 threshold is crossed rather than met by a date; giving either a `due_on` would put a date on screen
 that no rule stated.
 
+### The obligation surface — M3b step 2, §9
+
+M3a wrote obligations nobody could see; fifty-six legal routes existed and not one read one. Four
+routes now do, and the work was less about the queries than about what a presenter can quietly
+destroy on the way to a screen.
+
+**Four routes, two permission tiers.** `GET legal/obligations` and `GET legal/obligations/{id}` cost
+`legal.view`; `POST .../evidence` and `POST .../close` cost `legal.manage_obligations`. No route sets
+a status on its own — §9's "compliant requires evidence" holds only if the two move in one request,
+and a status endpoint beside an evidence endpoint is two writes that can disagree.
+
+**Scoped by the model, not by a clause.** `LegalEntityScope` is on `LegalObligation`, so another
+reader's obligation was never in the query. `show`, `recordEvidence` and `close` therefore answer 404
+rather than 403 for one outside the scope, which is what §29 asks for: a refusal that distinguishes
+"exists but not yours" is itself a disclosure.
+
+**Three axes presented as three.** `applicability`, `compliance_status` and `lifecycle_state` are
+always present, always a word, never null and never a dash. This is where §9's ban on "implicit
+conversion of unknown to not applicable" is easiest to break and hardest to notice: `unknown`
+rendered as an empty cell is indistinguishable from `not_applicable` rendered as one, and no test of
+the engine would see it. A negative check renders `unknown` as `-` and the suite fails.
+
+**The absence of a deadline is presented, not left blank.** `no_due_date_because` carries the reason
+from `applicability_reason['deadline']` beside the empty date. A blank with no reason reads as
+something nobody got round to rather than as a rule that states no date.
+
+**`overdue` is computed, never stored.** An obligation becomes overdue by the calendar turning over,
+not by anything happening to the row, so a stored column would be wrong every day until something
+rewrote it. The filter reads `due_on` against today and excludes `FILED_STATES`; the presenter's
+`is_overdue` does the same for one row.
+
+**`ObligationRegistry::markCompliant()` is the only path to compliance,** and it states §9's three
+conditions with a reason rather than leaving them to the trigger — a 500 from plpgsql tells a caller
+that something is wrong and nothing about what. The duty must apply, it must rest on a rule version
+*or* a manual origin whose provenance stands in its place, and evidence must exist. Where the status
+move is refused the evidence is still kept: it records something that happened, and discarding it
+because a status could not move would lose it.
+
+**The list says what it is.** `coverage_note` on every response: an empty list is not a clean bill,
+because a jurisdiction with no compliance pack contributes nothing to it. §4's rule, on the screen
+rather than only in the tracker.
+
 ## 6. Tests — what was run, and what it said
 
 Everything in this section was executed on this container. Nothing in it is inferred.
@@ -1290,6 +1332,36 @@ with the constraint dropped.** The helper now records the message and raises the
 catch. `ObligationEngineTest::refused()`, written for M3a, returns the message instead of failing
 inside the `try` and never had the fault — checked rather than assumed.
 
+### New, written for M3b step 2 (the obligation surface)
+
+| Suite | Result |
+|---|---|
+| `tests/Feature/Legal/LegalObligationApiTest.php` — 21 tests | **21 passed, 122 assertions** |
+| `tests/Architecture/OpenApiResponseContractTest.php` — re-run | **7 passed**, after it caught the evidence route answering 201 where the document declared 200 |
+| `tests/Architecture` and `tests/Feature/Legal` together | **807 passed, 10,400 assertions** |
+| The full backend suite, run alone | **4,927 passed, 2 skipped, 0 failed (51,798 assertions, 970.85s)** — up from 4,906 at step 1 |
+
+**Six negative checks, each failing the right test:**
+
+| Guard broken | Result |
+|---|---|
+| An `unknown` applicability rendered as `-` | **1 failed** |
+| The deadline's absence reason dropped from the presenter | **1 failed** |
+| The entity scope lifted on the list | **1 failed** |
+| `markCompliant` no longer requiring evidence | **1 failed** |
+| Closing also setting a compliant status | **1 failed** |
+| A write reaching an obligation outside the reader's scope | **1 failed** |
+
+**One defect the tests found, and it was in the new code.** `markCompliant()` required
+`determined_rule_version_id`, which a manual obligation does not have by definition — so a
+hand-recorded obligation could never be marked compliant, and the API was stricter than
+`legal_obligations_compliant_rests_on_a_rule`, which accepts a manual origin and its stated
+provenance instead. Corrected to mirror the constraint.
+
+**The contract test earned its keep.** `premier:openapi` derived 200 for the evidence route while the
+controller answers 201; `OpenApiResponseContractTest` reads the literal statuses out of the
+controller method and named the mismatch. Declared, regenerated, green.
+
 ## 7. What M1 still owes
 
 - **The task half of the workflow primitive.** The approval half is built (§5). Assignment, due
@@ -1521,6 +1593,29 @@ Added by M2a:
   `ON DELETE RESTRICT`, and a CHECK refusing a date without it. `due_basis` remains the human half.
 - **Only filing requirements fall due.** A retention span and a crossed threshold are not deadlines.
 
+### M3b step 2 — the obligation surface (§9)
+
+- **No route sets a status by itself.** Evidence and the move to compliant travel in one request.
+  Two endpoints would be two writes that can disagree, and the one that gets forgotten is the
+  evidence.
+- **The scope is the model's, so a refusal is a 404.** No controller filters by entity; the scope
+  means the row was never in the query, and `show` cannot distinguish "gone" from "not yours" — which
+  is the point.
+- **Three axes, three fields, no derivation and no dash.** A presenter that flattens `unknown` to an
+  empty cell has made the conversion §9 forbids, in the one place no engine test would see it.
+- **`overdue` is computed on read.** A stored flag would be wrong from the moment the clock passed
+  midnight until something rewrote it, and the thing that would rewrite it is a nightly job — so the
+  flag would be correct for twenty-three hours a day at best.
+- **The absence of a deadline is a field, not a blank.** `no_due_date_because` is presented beside the
+  empty date.
+- **The API states §9's compliance conditions before the trigger does.** The database refuses a
+  compliant obligation with no evidence, but as a 500. `markCompliant()` refuses it with a reason.
+- **Evidence survives a refused status move.** It is a record of something that happened; the caller
+  is told which half succeeded.
+- **`markCompliant()` mirrors the CHECK rather than exceeding it.** A manual obligation has no rule
+  version and its provenance stands in place of one. An API stricter than the constraint it protects
+  is a bug that looks like caution.
+
 ## 9. Known limitations
 
 - The Legal & Compliance Center has **no user interface yet**, on either Web or Flutter. M1 is the
@@ -1711,6 +1806,26 @@ Added by M2a:
    does refresh it, so the window is one day — but a correction published today does not retro-date
    obligations until tomorrow's run, and nothing yet re-dates them on demand.
 
+### M3b step 2's limitations (the obligation surface)
+
+1. **No route derives obligations on demand.** The nightly `premier:evaluate-obligations` is the only
+   thing that writes derived obligations, so a newly onboarded entity shows none until the next run.
+   Deliberate for now — an on-demand evaluation endpoint is a write that costs real time and wants its
+   own rate limit — but it means the first day of an entity's life looks empty rather than pending.
+2. **A superseded dating rule leaves its dates until the next nightly run.** The surface shows what
+   was last derived; nothing re-dates an obligation on request.
+3. **No assignment route.** `owner_id` is presented and set as a side effect of recording evidence or
+   closing, but there is no endpoint that assigns an obligation to a person. That belongs with the
+   task half of the workflow primitive, which is the next step.
+4. **No pagination cursor, only page numbers.** Fine at the scale obligations reach per entity; a
+   tenant with tens of thousands would want a cursor.
+5. **Filters are exact matches, not ranges or sets.** One status, one topic, one jurisdiction at a
+   time, plus a due-date window. The Control Tower may want several statuses at once, which is a
+   query-shape change rather than a new concept.
+6. **Evidence cannot be withdrawn.** There is no delete, which is right for an audit trail, but there
+   is also no way to mark a piece of evidence as entered in error, so a mistake stays on the record
+   with no correction beside it.
+
 ## 10. Outstanding owner decisions
 
 Recorded here so that development does not stop on them, as the addendum directs.
@@ -1736,11 +1851,11 @@ Both remain open and must stay in this file until they are met.
 
 ## 12. Exact next implementation step
 
-**M3b, steps 2 to 5.** Step 1 — deadlines — is done and pushed: a filing requirement names the
-`due_date` rule that dates it in its own reviewed outcome (`dated_by`), the resolver evaluates that
-rule against the entity's facts and only a `yes` yields a date, six of the nine anchors resolve and
-three are refused by name, and `legal_obligations_due_date_names_its_rule` makes "no date without a
-rule behind it" a database invariant rather than a convention.
+**M3b, steps 3 to 5.** Steps 1 and 2 are done and pushed. Deadlines come from a reviewed `due_date`
+rule that a filing requirement names in its own outcome, with `legal_obligations_due_date_names_its_rule`
+making "no date without a rule behind it" a database invariant. Four routes now read and write
+obligations, with the three-valued applicability surviving the presenter and the absence of a deadline
+presented as a named reason rather than a blank.
 
 §35 is binding on the navigation and should be read before the first line of UI: **one legal
 main-menu entry, one unified workspace, several internal modules.** Not a second tax area beside the
@@ -1748,38 +1863,35 @@ existing one, and not a legal item per module.
 
 In the order they unblock each other:
 
-1. **The obligation HTTP surface**, under `legal.view`, scoped as every other legal route is: a list
-   with the Control Tower's filters, one obligation with its evidence and its applicability trace,
-   evidence recording under a write permission, and closure with its reason. The three-valued
-   applicability has to survive the presenter — an obligation whose applicability is `unknown`
-   appears as unknown, and a status of `unknown` is not rendered as a dash. The deadline's absence
-   travels too: `applicability_reason['deadline']` holds a named reason for every filing with no
-   date, and a blank cell where that reason exists is the presenter throwing away the one thing that
-   explains the gap. `OpenApiResponseContractTest` will want every status code these declare, and
-   `GenerateOpenApi::DESCRIPTIONS` an entry each.
-2. **The task half of the workflow primitive**, which M1's §7 still owes: assignment, due date,
+1. **The task half of the workflow primitive**, which M1's §7 still owes: assignment, due date,
    progress. It was deliberately not built speculatively in M1 and the obligation tasks are its only
-   caller, so it arrives here. A task's own due date should come from its obligation's `due_on`
-   rather than be entered beside it, or the two drift and the statutory one loses.
-3. **The Control Tower's figures (§4).** Every count, score and denominator reads
+   caller, so it arrives here. Two things to get right. A task's due date should be **derived from**
+   its obligation's `due_on` rather than entered beside it, or the two drift and the statutory one
+   loses. And assignment belongs here rather than on the obligation surface — §9's obligation is a
+   fact about the law, and who is doing something about it is a fact about the work.
+2. **The Control Tower's figures (§4).** Every count, score and denominator reads
    `LegalEntity::live()` and the obligation statuses. The rule that governs the whole screen is
    §4's: **"No coverage means unknown, not 100% compliance."** A jurisdiction with no pack
    contributes unknown, never a clean bill; an obligation whose applicability is unknown is counted
    as unknown rather than excluded from the denominator. `CoverageIsDerivedTest` already holds the
-   coverage half of this and will want extending to the compliance half.
-4. **The navigation shell and §3's tax migration.** `LegalBoundaryTest::OUTSIDE_THE_CENTRE` names
+   coverage half of this and will want extending to the compliance half. The obligation list's
+   `coverage_note` is the sentence this screen needs too.
+3. **The navigation shell and §3's tax migration.** `LegalBoundaryTest::OUTSIDE_THE_CENTRE` names
    four tax routes with the reason each is still outside the centre, and that list is the work order:
    a route inside the centre plus a compatibility redirect from the old one, keeping `finance.view_tax`
    so no existing reader silently loses the tax screen. **When that list is empty, §3's migration is
-   done.**
+   done.** This is also the first V4 work with a screen, so read `premier-ui-excellence` before
+   drawing one, and remember that §35 requires Arabic RTL and English LTR, light and dark, on web and
+   on both handsets.
 
 What the rest of M3b must not do: present an AI reading as a verified legal fact; show a jurisdiction
 with no pack as compliant; or let an obligation's status be set to `compliant` by anything but a
-person acting on evidence — the trigger will refuse it, but the API should refuse it first and say
-why.
+person acting on evidence — `ObligationRegistry::markCompliant()` is the only path, and it states its
+three conditions with reasons.
 
-The traps that will cost the most time are in `docs/v4/RESUME_HERE.md`, which now lists seventeen.
-The two newest are what M3b's first step paid for: a rule key is a **dotted** identifier, so a
-single-word `dated_by` is refused on shape before anything looks for it; and a refusal helper that
-calls `self::fail()` inside its own `try` can never fail, because the catch swallows PHPUnit's
-exception and then asserts that its message — which names the constraint — names the constraint.
+The traps that will cost the most time are in `docs/v4/RESUME_HERE.md`, which now lists eighteen. The
+three newest are what M3b has paid for so far: a rule key is a **dotted** identifier, so a single-word
+`dated_by` is refused on shape before anything looks for it; a refusal helper that calls `self::fail()`
+inside its own `try` can never fail; and an API guard stricter than the database constraint it
+protects is a bug that reads as caution — `markCompliant()` required a rule version that a manual
+obligation does not have.

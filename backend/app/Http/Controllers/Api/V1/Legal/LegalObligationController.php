@@ -1,0 +1,399 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers\Api\V1\Legal;
+
+use App\Domain\Access\AuditLogger;
+use App\Domain\Legal\Obligations\ObligationRegistry;
+use App\Http\Controllers\Controller;
+use App\Models\LegalObligation;
+use App\Models\LegalObligationEvidence;
+use App\Models\LegalRuleVersion;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+
+/**
+ * §9's obligations, as far as a reader can see them.
+ *
+ * Reading costs `legal.view` and is scoped like every other read of entity data: `LegalEntityScope`
+ * is on the model, so an obligation belonging to an entity this reader does not reach is not
+ * filtered out of the list — it was never in the query. `show()` therefore answers 404 rather than
+ * 403 for one outside the scope, which is the same answer the directory gives and says nothing about
+ * whether it exists.
+ *
+ * Writing costs `legal.manage_obligations` — "create, assign, progress and close an obligation and
+ * its tasks, and record the evidence that closes one", in that permission's own words.
+ *
+ * ## What this endpoint will not do
+ *
+ * **It will not set a status to `compliant`.** §9: compliance "requires evidence and applicable
+ * approved rule coverage; pending approval is not proof of fulfillment". The database refuses a
+ * `compliant` obligation with no evidence row, but a 500 from a trigger is a poor way to learn that,
+ * so {@see recordEvidence()} is the only route to compliance and it says what it needs.
+ *
+ * **It will not hide what is unknown.** An applicability of `unknown` is presented as `unknown` with
+ * its reasons, not as a dash and not by omission from the list. §9 forbids "implicit conversion of
+ * unknown to not applicable", and a presenter that renders both as an empty cell has made that
+ * conversion on the way to the screen, where no test of the engine would see it.
+ *
+ * **It will not present a deadline it does not have as simply blank.** Every filing with no date
+ * carries a named reason in `applicability_reason['deadline']`, and that reason is presented beside
+ * the empty date. A blank with no reason reads as something nobody got round to.
+ */
+class LegalObligationController extends Controller
+{
+    public function __construct(
+        private readonly ObligationRegistry $registry,
+        private readonly AuditLogger $audit,
+    ) {}
+
+    /**
+     * What the entities this reader reaches owe, newest deadline first.
+     *
+     * Paged, unlike the jurisdiction and entity lists: one entity in three jurisdictions with four
+     * topics each produces obligations by the hundred once the packs are filled, and the Control
+     * Tower reads this list rather than a summary table.
+     */
+    public function index(Request $request): JsonResponse
+    {
+        $query = LegalObligation::query()
+            ->with([
+                'jurisdiction:id,code,level,name,name_ar,country_code,timezone',
+                'legalEntity:id,name,name_ar,country_code',
+                'rule:id,key,kind,title,title_ar',
+                'owner:id,name',
+            ])
+            ->withCount('evidence');
+
+        foreach (['legal_entity_id', 'jurisdiction_id'] as $parameter) {
+            if ($request->filled($parameter)) {
+                $query->where($parameter, (int) $request->input($parameter));
+            }
+        }
+
+        foreach (['topic', 'compliance_status', 'lifecycle_state', 'applicability', 'recurrence'] as $parameter) {
+            if ($request->filled($parameter)) {
+                $query->where($parameter, (string) $request->input($parameter));
+            }
+        }
+
+        if ($request->filled('due_before')) {
+            $query->dueBy((string) $request->input('due_before'));
+        }
+
+        if ($request->filled('due_after')) {
+            $query->whereNotNull('due_on')->whereDate('due_on', '>=', (string) $request->input('due_after'));
+        }
+
+        // Past its date and not yet filed. Deliberately not a stored column: an obligation becomes
+        // overdue by the calendar turning over, not by anything happening to the row, so a column
+        // would be wrong every day until something rewrote it.
+        if ($request->boolean('overdue')) {
+            $query->whereNotNull('due_on')
+                ->whereDate('due_on', '<', now()->toDateString())
+                ->whereNotIn('lifecycle_state', LegalObligation::FILED_STATES);
+        }
+
+        // §9's distinction, as a filter rather than a count: the obligations nobody can yet answer.
+        if ($request->boolean('undecided')) {
+            $query->whereIn('compliance_status', LegalObligation::STATUSES_WITHOUT_AN_ANSWER);
+        }
+
+        $rows = $query
+            ->orderByRaw('due_on is null, due_on asc')
+            ->orderBy('id')
+            ->paginate(min(200, max(1, (int) $request->integer('per_page', 50))));
+
+        return response()->json([
+            'data' => collect($rows->items())
+                ->map(fn (LegalObligation $o): array => $this->present($o))
+                ->all(),
+            'meta' => [
+                'total' => $rows->total(),
+                'per_page' => $rows->perPage(),
+                'current_page' => $rows->currentPage(),
+                'last_page' => $rows->lastPage(),
+                'statuses' => LegalObligation::STATUSES,
+                'statuses_without_an_answer' => LegalObligation::STATUSES_WITHOUT_AN_ANSWER,
+                'lifecycle_states' => LegalObligation::LIFECYCLE_STATES,
+                'filed_states' => LegalObligation::FILED_STATES,
+                'recurrences' => LegalObligation::RECURRENCES,
+                'evidence_kinds' => LegalObligationEvidence::KINDS,
+                // Said on the list itself, because a list of obligations reads as the list of what
+                // is owed. It is the list of what *this platform has rules for*, which is not the
+                // same thing, and §4 forbids reading the gap as compliance.
+                'coverage_note' => __('legal.obligation_list_is_what_is_known'),
+            ],
+        ]);
+    }
+
+    /** One obligation, with its evidence and the trace behind its applicability. */
+    public function show(int $obligation): JsonResponse
+    {
+        $row = LegalObligation::query()
+            ->with([
+                'jurisdiction:id,code,level,name,name_ar,country_code,timezone',
+                'legalEntity:id,name,name_ar,country_code',
+                'rule:id,key,kind,title,title_ar',
+                'determinedByVersion:id,legal_rule_id,version_label,status,effective_from,effective_to',
+                'dueByVersion:id,legal_rule_id,version_label,status,effective_from,effective_to',
+                'owner:id,name',
+                'recorder:id,name',
+                'evidence' => fn ($q) => $q->with(['recorder:id,name', 'sourceVersion:id,legal_source_id,version_label,status'])
+                    ->orderByDesc('occurred_on')
+                    ->orderByDesc('id'),
+            ])
+            ->whereKey($obligation)
+            ->first();
+
+        if (! $row instanceof LegalObligation) {
+            return response()->json(['message' => __('legal.obligation_not_found')], 404);
+        }
+
+        return response()->json([
+            'data' => $this->present($row) + [
+                'applicability_reason' => $row->applicability_reason ?? [],
+                'unread_inputs' => $row->unreadInputs(),
+                'determined_by_version' => $this->presentVersion($row->determinedByVersion),
+                'due_by_version' => $this->presentVersion($row->dueByVersion),
+                'manual_provenance' => $row->manual_provenance,
+                'closure_reason' => $row->closure_reason,
+                'recorded_by' => $row->recorder?->name,
+                'evidence' => $row->evidence
+                    ->map(fn (LegalObligationEvidence $e): array => [
+                        'id' => (int) $e->id,
+                        'kind' => $e->kind,
+                        'reference' => $e->reference,
+                        'description' => $e->description,
+                        'occurred_on' => $e->occurred_on?->toDateString(),
+                        'recorded_at' => $e->recorded_at?->toJSON(),
+                        'recorded_by' => $e->recorder?->name,
+                        'source_version' => $e->sourceVersion === null ? null : [
+                            'id' => (int) $e->sourceVersion->id,
+                            'version_label' => $e->sourceVersion->version_label,
+                            'status' => $e->sourceVersion->status,
+                        ],
+                        // Whether this evidence comes from outside this platform. A receipt from an
+                        // authority and a note somebody typed are both evidence; §9's "pending
+                        // approval is not proof of fulfillment" is about the difference.
+                        'is_independent' => $e->isIndependent(),
+                    ])
+                    ->values()
+                    ->all(),
+            ],
+            'meta' => [
+                'evidence_kinds' => LegalObligationEvidence::KINDS,
+                // The trace is the rule's own reasoning, not a conclusion about the entity. Said here
+                // so a client does not present a `missing` input as a fact about the company.
+                'trace_note' => __('legal.obligation_trace_explains_the_rule'),
+            ],
+        ]);
+    }
+
+    /**
+     * Record evidence against an obligation, and move it to compliant where the caller asks.
+     *
+     * The only route to `compliant`. §9: compliance "requires evidence", and the status moving in
+     * the same request as the evidence that justifies it is what keeps the two from drifting — a
+     * separate status endpoint would let one be set and the other forgotten, and the trigger would
+     * then refuse the write with a 500 rather than a reason.
+     */
+    public function recordEvidence(Request $request, int $obligation): JsonResponse
+    {
+        $row = LegalObligation::query()->whereKey($obligation)->first();
+
+        if (! $row instanceof LegalObligation) {
+            return response()->json(['message' => __('legal.obligation_not_found')], 404);
+        }
+
+        $validated = $request->validate([
+            'kind' => ['required', 'string', 'in:'.implode(',', LegalObligationEvidence::KINDS)],
+            'reference' => ['required', 'string', 'max:255'],
+            'description' => ['nullable', 'string', 'max:5000'],
+            'legal_source_version_id' => ['nullable', 'integer'],
+            'occurred_on' => ['nullable', 'date'],
+            'mark_compliant' => ['sometimes', 'boolean'],
+        ]);
+
+        [$evidence, $problems] = $this->registry->recordEvidence($row, $validated, $request->user());
+
+        if ($problems !== [] || ! $evidence instanceof LegalObligationEvidence) {
+            return response()->json([
+                'message' => __('legal.obligation_evidence_rejected'),
+                'problems' => $problems,
+            ], 422);
+        }
+
+        $marked = false;
+
+        if (($validated['mark_compliant'] ?? false) === true) {
+            [$marked, $statusProblems] = $this->registry->markCompliant($row, $request->user());
+
+            if ($statusProblems !== []) {
+                // The evidence stands — it is a record of something that happened, and refusing to
+                // keep it because the status could not move would lose it. The caller is told which
+                // half succeeded.
+                return response()->json([
+                    'message' => __('legal.obligation_recorded_but_status_unchanged'),
+                    'problems' => $statusProblems,
+                    'data' => $this->present($row->fresh() ?? $row),
+                ], 422);
+            }
+        }
+
+        $this->audit->log('legal.obligation_evidence_recorded', $row, [], [
+            'evidence_id' => (int) $evidence->id,
+            'kind' => $evidence->kind,
+            'marked_compliant' => $marked,
+        ]);
+
+        return response()->json([
+            'data' => $this->present($row->fresh() ?? $row),
+            'evidence_id' => (int) $evidence->id,
+        ], 201);
+    }
+
+    /**
+     * Close an obligation, with the reason the database insists on.
+     *
+     * Closing says the work has stopped, not that the duty was met. {@see ObligationRegistry::close()}
+     * never touches the status for that reason, and a closed obligation that was never answered still
+     * reads `unknown` — which is the truth about it.
+     */
+    public function close(Request $request, int $obligation): JsonResponse
+    {
+        $row = LegalObligation::query()->whereKey($obligation)->first();
+
+        if (! $row instanceof LegalObligation) {
+            return response()->json(['message' => __('legal.obligation_not_found')], 404);
+        }
+
+        $validated = $request->validate([
+            'reason' => ['required', 'string', 'min:3', 'max:2000'],
+        ]);
+
+        [$closed, $problems] = $this->registry->close($row, $validated['reason'], $request->user());
+
+        if ($problems !== [] || ! $closed instanceof LegalObligation) {
+            return response()->json([
+                'message' => __('legal.obligation_closure_rejected'),
+                'problems' => $problems,
+            ], 422);
+        }
+
+        $this->audit->log('legal.obligation_closed', $closed, [], [
+            'compliance_status' => $closed->compliance_status,
+        ]);
+
+        return response()->json([
+            'data' => $this->present($closed),
+            // Said on the response, because "closed" on a screen reads as "done".
+            'note' => __('legal.obligation_closure_is_not_compliance'),
+        ]);
+    }
+
+    /**
+     * One obligation as a client sees it.
+     *
+     * `applicability` and `compliance_status` are always present and always a word. Neither is ever
+     * null, blank or a dash: §9's three-valued applicability only survives to the screen if the
+     * presenter refuses to flatten it, and `unknown` flattened to an empty cell is indistinguishable
+     * from `not_applicable` flattened to one.
+     *
+     * @return array<string, mixed>
+     */
+    private function present(LegalObligation $obligation): array
+    {
+        /** @var array<string, mixed> $reason */
+        $reason = $obligation->applicability_reason ?? [];
+
+        return [
+            'id' => (int) $obligation->id,
+            'legal_entity_id' => (int) $obligation->legal_entity_id,
+            'legal_entity' => $obligation->legalEntity?->name,
+            'jurisdiction_id' => (int) $obligation->jurisdiction_id,
+            'jurisdiction' => $obligation->jurisdiction?->code,
+            'jurisdiction_name' => $obligation->jurisdiction?->name,
+            'obligation_key' => $obligation->obligation_key,
+            'topic' => $obligation->topic,
+            'rule' => $obligation->rule?->key,
+            'rule_title' => $obligation->rule?->title,
+            'rule_kind' => $obligation->rule?->kind,
+            'origin' => $obligation->origin,
+
+            'recurrence' => $obligation->recurrence,
+            'period_key' => $obligation->period_key,
+            'period_start' => $obligation->period_start?->toDateString(),
+            'period_end' => $obligation->period_end?->toDateString(),
+
+            // Three axes, presented as three. Nothing here is derived from anything else here.
+            'applicability' => $obligation->applicability,
+            'compliance_status' => $obligation->compliance_status,
+            'lifecycle_state' => $obligation->lifecycle_state,
+
+            'applies' => $obligation->appliesTo(),
+            'is_unknown' => $obligation->isUnknown(),
+            'was_filed' => $obligation->wasFiled(),
+            'is_breach' => $obligation->isBreach(),
+
+            'due_on' => $obligation->due_on?->toDateString(),
+            'due_timezone' => $obligation->due_timezone,
+            'due_basis' => $obligation->due_basis,
+            'due_rule_version_id' => $obligation->due_rule_version_id === null
+                ? null
+                : (int) $obligation->due_rule_version_id,
+            // Why there is no date, where there is none. Presented beside the empty date rather than
+            // buried in the trace, because the absence is the thing a reader has to act on.
+            'no_due_date_because' => $obligation->due_on === null
+                ? (is_string($reason['deadline'] ?? null) ? $reason['deadline'] : null)
+                : null,
+            'is_overdue' => $this->isOverdue($obligation),
+
+            'determined_at' => $obligation->determined_at?->toJSON(),
+            'determined_rule_version_id' => $obligation->determined_rule_version_id === null
+                ? null
+                : (int) $obligation->determined_rule_version_id,
+            'owner' => $obligation->owner?->name,
+            'owner_id' => $obligation->owner_id === null ? null : (int) $obligation->owner_id,
+            'evidence_count' => (int) ($obligation->evidence_count ?? $obligation->evidence()->count()),
+            'updated_at' => $obligation->updated_at?->toJSON(),
+        ];
+    }
+
+    /**
+     * Past its date and not yet filed.
+     *
+     * Computed on read, because an obligation becomes overdue by the calendar turning over rather
+     * than by anything happening to the row.
+     */
+    private function isOverdue(LegalObligation $obligation): bool
+    {
+        if ($obligation->due_on === null || $obligation->wasFiled()) {
+            return false;
+        }
+
+        return $obligation->due_on->toDateString() < now()->toDateString();
+    }
+
+    /**
+     * A rule version, named rather than inlined.
+     *
+     * @return array<string, mixed>|null
+     */
+    private function presentVersion(?LegalRuleVersion $version): ?array
+    {
+        if (! $version instanceof LegalRuleVersion) {
+            return null;
+        }
+
+        return [
+            'id' => (int) $version->id,
+            'legal_rule_id' => (int) $version->legal_rule_id,
+            'version_label' => $version->version_label,
+            'status' => $version->status,
+            'effective_from' => $version->effective_from?->toDateString(),
+            'effective_to' => $version->effective_to?->toDateString(),
+        ];
+    }
+}

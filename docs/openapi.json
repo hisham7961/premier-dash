@@ -11888,6 +11888,235 @@
                 "x-rate-limit": "api"
             }
         },
+        "/api/v1/legal/obligations": {
+            "get": {
+                "operationId": "legalObligationsIndex",
+                "summary": "What the rules on record say these entities owe: one row per duty, per period, per jurisdiction, keyed so a nightly re-derivation updates it rather than duplicating it. Three independent axes travel with every row — applicability (what the law says: yes, no or unknown), compliance status (what is true of the work) and lifecycle state (how far the work has got) — and none is derived from another, because unknown applicability has no corresponding status but \"we do not know\". Filterable by entity, jurisdiction, topic, any of the three axes, recurrence, a due-date window, overdue, and undecided. An empty list is not a clean bill: a jurisdiction with no compliance pack contributes nothing here, and §4 forbids reading that silence as compliance.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view"
+                ],
+                "description": "Requires: legal.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
+        "/api/v1/legal/obligations/{obligation}": {
+            "get": {
+                "operationId": "legalObligationsShow",
+                "summary": "One obligation with everything behind it: the rule and the exact rule version that decided it applies, the separate version that dated it, the period, the deadline with its timezone and the sentence explaining how it was derived, every piece of evidence recorded against it with whether that evidence came from outside this platform, and the full applicability trace — which branches the rule took, which inputs it could not read, and which recorded facts did not answer it. Where there is no deadline there is a named reason instead of a blank. The trace explains the rule's reasoning and is not a conclusion about the company: an input listed as missing means nobody recorded it, not that it is zero.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "obligation",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view"
+                ],
+                "description": "Requires: legal.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
+        "/api/v1/legal/obligations/{obligation}/close": {
+            "post": {
+                "operationId": "legalObligationsClose",
+                "summary": "Close an obligation with the reason the database insists on. Closing records that the work has stopped, not that the duty was met — the compliance status is deliberately untouched, so an obligation closed without an answer still reads unknown, which is the truth about it. A closed obligation is frozen against later nightly runs, so the history of what was decided under the rules of the day survives a change in the law.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "obligation",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.manage_obligations"
+                ],
+                "description": "Requires: legal.view, legal.manage_obligations. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/legal/obligations/{obligation}/evidence": {
+            "post": {
+                "operationId": "legalObligationsEvidenceStore",
+                "summary": "Record evidence against an obligation — a filing receipt, a document, a transaction, an attestation, an external reference or the source version a duty rests on — and, where `mark_compliant` is set, move the obligation to compliant on the strength of it. This is the only route to a compliant status, because §9 requires compliance to rest on evidence and a separate status endpoint would let the two drift. Marking is refused, with the reason, unless the duty actually applies, rests on an approved rule version, and now has evidence. The evidence is kept even where the status move is refused: it is a record of something that happened.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "obligation",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.manage_obligations"
+                ],
+                "description": "Requires: legal.view, legal.manage_obligations. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/v1/legal/packs": {
             "get": {
                 "operationId": "legalPacksIndex",

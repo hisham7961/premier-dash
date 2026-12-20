@@ -158,4 +158,19 @@ return [
     'source_change_acknowledgement_is_not_acceptance' => 'Recorded as read. The text that differed '
         .'has not been accepted and is not in force: that needs a version, an approval and '
         .'re-authentication.',
+
+    'obligation_not_found' => 'No such obligation, or none this reader may see.',
+    'obligation_list_is_what_is_known' => 'This is what the rules on record say these entities owe — not everything they owe. A '
+        .'jurisdiction with no compliance pack contributes nothing to this list, and an empty list '
+        .'is not a clean bill. Where an obligation reads unknown, the rule applies but something '
+        .'it needs has not been recorded.',
+    'obligation_trace_explains_the_rule' => 'The trace is how the rule reasoned, not a conclusion about this company. An input listed '
+        .'as missing means nobody has recorded it, which is different from it being zero or absent '
+        .'in fact.',
+    'obligation_evidence_rejected' => 'That evidence cannot be recorded.',
+    'obligation_recorded_but_status_unchanged' => 'The evidence was recorded. The obligation was not marked compliant, for the reason given.',
+    'obligation_closure_rejected' => 'This obligation cannot be closed.',
+    'obligation_closure_is_not_compliance' => 'Closed records that the work has stopped, not that the duty was met. The compliance '
+        .'status is unchanged: an obligation closed without an answer still reads unknown, which '
+        .'is the truth about it.',
 ];
