@@ -12,6 +12,8 @@ use App\Domain\Money\CurrencyConverter;
 use App\Domain\Money\MoneySum;
 use App\Models\Invoice;
 use App\Models\LegalEntity;
+use App\Models\LegalRule;
+use App\Models\LegalRuleVersion;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
 use Carbon\CarbonImmutable;
@@ -56,12 +58,23 @@ use Illuminate\Support\Facades\DB;
  *
  * ## Which rate, where there are several
  *
- * A jurisdiction usually states more than one — standard, reduced, zero. Choosing between them
- * for a given sale needs the rule's own applicability expression evaluated against what was sold,
- * which is M4b's work. Until then: exactly one approved rate rule in force gives an estimate, and
- * anything else gives an unavailable figure whose detail says which case it is. **Picking the
- * first, the highest, or the most common would each be a guess**, and a guessed tax liability is
- * the single most dangerous number this product could print.
+ * A jurisdiction usually states more than one — standard, reduced, zero. Which one a given sale
+ * falls under is decided by {@see RateDecision}, which evaluates each rate rule's own approved
+ * applicability expression against what the mirror records about the goods. **Nothing here picks
+ * the first, the highest, or the most common**: a guessed tax liability is the single most
+ * dangerous number this product could print, so sales no rule covers, sales several disagreeing
+ * rules cover, and sales a rule could not answer are each left out of the estimate and published
+ * as base it does not cover.
+ *
+ * ## Two bases, from two sources, and they are not the same figure
+ *
+ * `taxable_base` is read from `invoice_taxes`: the base Odoo's own tax rows were computed on,
+ * which exists only where a tax applied. `sales_base` is read from the sale lines themselves and
+ * covers the sale whether a tax was charged on it or not. The estimate is built on the second,
+ * because a line that should have borne the standard rate and bore nothing is exactly the
+ * discrepancy this engine exists to surface and it has no `invoice_taxes` row at all. §11 asks
+ * for recorded tax to be reconciled "separately from modeled statutory liability", and a reader
+ * comparing the two is owed the knowledge that a difference can come from either side.
  */
 final class TaxPosition
 {
@@ -83,6 +96,7 @@ final class TaxPosition
 
     public function __construct(
         private readonly RulesInForce $rules = new RulesInForce,
+        private readonly RateDecision $decision = new RateDecision,
     ) {}
 
     /**
@@ -98,8 +112,10 @@ final class TaxPosition
         $paid = $this->recorded($companies, $from, $to, Invoice::SUPPLIER_TYPES, $currency);
         $base = $this->recordedBase($companies, $from, $to, Invoice::CUSTOMER_TYPES, $currency);
 
-        $rate = $this->rateInForce($entity, $to);
-        $estimated = $this->estimate($base, $rate, $currency);
+        $rates = $this->ratesInForce($entity, $to);
+        $decision = $this->decision->over($companies, $from, $to, $rates['versions'], $currency);
+        $classified = $this->classified($decision, $currency);
+        $estimated = $this->estimate($classified, $rates, $decision, $currency);
 
         return [
             'entity' => [
@@ -114,18 +130,38 @@ final class TaxPosition
                 'tax_paid' => $paid,
                 'tax_net' => $this->net($collected, $paid, $currency),
                 'taxable_base' => $base,
+                'sales_base' => $classified['total'],
+                'base_at_a_decided_rate' => $classified['covered'],
+                'base_without_a_decided_rate' => $classified['uncovered'],
                 'tax_estimated' => $estimated,
-                'estimate_difference' => $this->difference($estimated, $collected, $currency),
+                'estimate_difference' => $this->difference($estimated, $collected, $classified, $currency),
             ],
             // What the figures were computed over, so a reader can tell a complete answer from a
             // narrow one. §4's control tower publishes its denominator for the same reason.
             'basis' => [
                 'companies_counted' => count($companies),
                 'companies_excluded_unverified' => $proposed,
-                'rate_rule_version_id' => $rate['version_id'],
-                'rate_rule_key' => $rate['key'],
-                'rate' => $rate['rate'],
+                // Every percentage rate in force, whether or not it decided anything. §33 asks an
+                // approved rule version's calculations to be reproducible, and a reader checking
+                // this period needs to know which rules were asked, not only which answered.
+                'rates_in_force' => array_map(
+                    static fn (array $rate): array => [
+                        'rule_key' => $rate['key'],
+                        'rule_version_id' => $rate['version_id'],
+                        'rate' => $rate['rate'],
+                    ],
+                    $rates['rates'],
+                ),
+                'sale_attributes_read' => $decision['attributes_read'],
+                'sale_shapes' => $decision['signatures'],
+                'sale_shapes_decided' => $classified['decided'],
+                'sale_shapes_undecided' => $classified['undecided'],
+                'undecided_by_reason' => $classified['by_reason'],
             ],
+            // The group-by-group answer, which is what makes the estimate checkable: each distinct
+            // shape of sale, what the rules said about it, and the gaps behind any that were not
+            // settled.
+            'classification' => $classified['groups'],
         ];
     }
 
@@ -300,26 +336,37 @@ final class TaxPosition
     }
 
     /**
-     * The one approved rate in force for this entity's jurisdiction, or why there is not one.
+     * Every approved percentage rate in force for this entity's jurisdiction, or why there is none.
      *
-     * @return array{version_id: ?int, key: ?string, rate: ?string, problem: ?string, problem_ar: ?string}
+     * The rule versions go to {@see RateDecision}, which asks each of them about each shape of
+     * sale; the flattened list travels in the basis so a reader can see which rules were asked.
+     * A jurisdiction that states none is a different answer from one whose rates could not be
+     * matched to the goods, and the two are not merged.
+     *
+     * @return array{
+     *     versions: list<array{0: LegalRule, 1: LegalRuleVersion}>,
+     *     rates: list<array{key: string, version_id: int, rate: string}>,
+     *     problem: ?string,
+     *     problem_ar: ?string,
+     * }
      */
-    private function rateInForce(LegalEntity $entity, string $on): array
+    private function ratesInForce(LegalEntity $entity, string $on): array
     {
-        $none = ['version_id' => null, 'key' => null, 'rate' => null];
-
         $jurisdiction = $entity->jurisdiction_id;
 
         if ($jurisdiction === null) {
-            return $none + [
+            return [
+                'versions' => [],
+                'rates' => [],
                 'problem' => 'This legal entity names no jurisdiction, so no rule applies to it.',
                 'problem_ar' => 'لا يحدّد هذا الكيان القانوني ولاية قضائية، فلا تنطبق عليه قاعدة.',
             ];
         }
 
-        $found = [];
+        $versions = $this->rules->forJurisdiction((int) $jurisdiction, $on, self::RATE_KINDS);
+        $rates = [];
 
-        foreach ($this->rules->forJurisdiction((int) $jurisdiction, $on, self::RATE_KINDS) as [$rule, $version]) {
+        foreach ($versions as [$rule, $version]) {
             $outcome = (array) ($version->outcome ?? []);
 
             // A percentage and nothing else. A rate stated in days or in a count is a real rule
@@ -329,81 +376,225 @@ final class TaxPosition
                 continue;
             }
 
-            $found[] = [$rule->key, $version, (string) $outcome['rate']];
-        }
-
-        if ($found === []) {
-            return $none + [
-                'problem' => 'No approved rule states a percentage rate for this jurisdiction over this period.',
-                'problem_ar' => 'لا توجد قاعدة معتمدة تنصّ على نسبة مئوية لهذه الولاية القضائية في هذه الفترة.',
+            $rates[] = [
+                'key' => (string) $rule->key,
+                'version_id' => (int) $version->id,
+                'rate' => (string) $outcome['rate'],
             ];
         }
-
-        if (count($found) > 1) {
-            // Standard, reduced, zero. Choosing between them needs each rule's own applicability
-            // evaluated against what was actually sold, which is M4b. Picking one here would be a
-            // guess, and a guessed tax liability is the most dangerous figure this product has.
-            $keys = implode(', ', array_map(static fn (array $row): string => (string) $row[0], $found));
-
-            return $none + [
-                'problem' => 'More than one approved rate applies to this jurisdiction ('.$keys.'), and which one a given sale falls under is not yet decided from the records.',
-                'problem_ar' => 'تنطبق أكثر من نسبة معتمدة على هذه الولاية القضائية، ولم يُحدَّد بعد من السجلات أيُّها تخضع له كل عملية بيع.',
-            ];
-        }
-
-        [$key, $version, $rate] = $found[0];
 
         return [
-            'version_id' => (int) $version->id,
-            'key' => (string) $key,
-            'rate' => $rate,
-            'problem' => null,
-            'problem_ar' => null,
+            'versions' => $versions,
+            'rates' => $rates,
+            'problem' => $rates === []
+                ? 'No approved rule states a percentage rate for this jurisdiction over this period.'
+                : null,
+            'problem_ar' => $rates === []
+                ? 'لا توجد قاعدة معتمدة تنصّ على نسبة مئوية لهذه الولاية القضائية في هذه الفترة.'
+                : null,
         ];
     }
 
     /**
-     * Base × rate, where an approved rule states the rate and nothing else does.
+     * The sale base split into what a rate was settled on and what was not.
      *
-     * Reported as an **estimate**, never as a measurement, and carrying the rule version it came
-     * from: §33 requires an approved rule version's calculations to be reproducible, and a figure
-     * that does not name the version it was computed under cannot be.
+     * A group counts as covered only when a rate was decided **and** its base is a recorded
+     * figure: a group whose currencies could not be summed has no base to apply a rate to, and
+     * treating it as covered would put a rate on nothing and call the result tax.
      *
-     * @param  array{version_id: ?int, key: ?string, rate: ?string, problem: ?string, problem_ar: ?string}  $rate
+     * The uncovered total is itself a figure that must not be guessed. Where any uncovered
+     * group's base is unavailable, the uncovered total is unavailable too — reporting only the
+     * part that could be summed would understate exactly the quantity a reader is checking.
+     *
+     * @param  array{groups: list<array<string, mixed>>, attributes_read: list<string>, signatures: int, problem: ?string, problem_ar: ?string}  $decision
+     * @return array{
+     *     total: Metric, covered: Metric, uncovered: Metric,
+     *     decided: int, undecided: int, by_reason: array<string, int>,
+     *     groups: list<array<string, mixed>>, covered_rates: list<array<string, mixed>>,
+     * }
      */
-    private function estimate(Metric $base, array $rate, ?string $currency): Metric
+    private function classified(array $decision, ?string $currency): array
     {
-        if ($rate['rate'] === null) {
+        $total = BigDecimal::zero();
+        $covered = BigDecimal::zero();
+        $uncovered = BigDecimal::zero();
+        $decided = 0;
+        $undecided = 0;
+        $byReason = [];
+        $groups = [];
+        $coveredRates = [];
+        $totalWhole = true;
+        $uncoveredWhole = true;
+
+        foreach ($decision['groups'] as $group) {
+            /** @var Metric $base */
+            $base = $group['base'];
+            $isCovered = $group['state'] === RateDecision::DECIDED && self::isRecorded($base);
+
+            if ($base->isAvailable()) {
+                $total = $total->plus(BigDecimal::of($base->decimal()));
+            } else {
+                $totalWhole = false;
+            }
+
+            if ($isCovered) {
+                $decided++;
+                $covered = $covered->plus(BigDecimal::of($base->decimal()));
+                $coveredRates[] = [
+                    'rule_key' => $group['rule_key'],
+                    'rule_version_id' => $group['rule_version_id'],
+                    'rate' => $group['rate'],
+                    'base' => (string) $base->decimal(),
+                    'lines' => $group['lines'],
+                ];
+            } else {
+                $undecided++;
+                $reason = $group['state'] === RateDecision::DECIDED
+                    ? Unavailable::MISSING_EXCHANGE_RATE
+                    : (string) $group['state'];
+                $byReason[$reason] = ($byReason[$reason] ?? 0) + 1;
+
+                if ($base->isAvailable()) {
+                    $uncovered = $uncovered->plus(BigDecimal::of($base->decimal()));
+                } else {
+                    $uncoveredWhole = false;
+                }
+            }
+
+            $groups[] = [
+                'attributes' => $group['attributes'],
+                'lines' => $group['lines'],
+                'base' => $base,
+                'state' => $group['state'],
+                'rule_key' => $group['rule_key'],
+                'rule_version_id' => $group['rule_version_id'],
+                'rate' => $group['rate'],
+                'agreed_with' => $group['agreed_with'],
+                'gaps' => $group['gaps'],
+                'reason' => $group['reason'],
+                'reason_ar' => $group['reason_ar'],
+            ];
+        }
+
+        $refusal = static fn (string $what, string $whatAr): Metric => Metric::unavailable(
+            Unavailable::MISSING_EXCHANGE_RATE,
+            $what,
+            [],
+            $whatAr,
+        );
+
+        return [
+            'total' => $currency === null || ! $totalWhole
+                ? $refusal(
+                    'Part of this period\'s sales could not be stated in one currency, so the sales base cannot be totalled.',
+                    'تعذّر بيان جزء من مبيعات هذه الفترة بعملة واحدة، فلا يمكن جمع وعاء المبيعات.',
+                )
+                : Metric::ok($total, ['currency' => (string) $currency]),
+            'covered' => $currency === null
+                ? $refusal(
+                    'These figures cannot be stated in one currency.',
+                    'لا يمكن بيان هذه الأرقام بعملة واحدة.',
+                )
+                : Metric::ok($covered, ['currency' => $currency, 'shapes' => $decided]),
+            'uncovered' => $currency === null || ! $uncoveredWhole
+                ? $refusal(
+                    'Part of the sales no rate was settled on could not be stated in one currency, so how much is not covered cannot be totalled either.',
+                    'تعذّر بيان جزء من المبيعات التي لم تُحدَّد لها نسبة بعملة واحدة، فلا يمكن كذلك جمع ما هو غير مغطّى.',
+                )
+                : Metric::ok($uncovered, ['currency' => $currency, 'shapes' => $undecided]),
+            'decided' => $decided,
+            'undecided' => $undecided,
+            'by_reason' => $byReason,
+            'groups' => $groups,
+            'covered_rates' => $coveredRates,
+        ];
+    }
+
+    /**
+     * Each decided group's base at its own rule's rate, added up.
+     *
+     * Reported as an **estimate**, never as a measurement, and carrying every rule version it was
+     * computed from: §33 requires an approved rule version's calculations to be reproducible, and
+     * a figure that does not name the versions behind it cannot be.
+     *
+     * Where some of the period's sales were settled and some were not, the estimate covers the
+     * settled part and **says so in its own basis**. The alternative — withholding the figure
+     * entirely because one shape of sale could not be placed — would leave an owner with nothing
+     * where the answer is "this much, over this much of the business", which is §4's discipline
+     * about publishing a denominator applied to a figure rather than to a score.
+     *
+     * @param  array{total: Metric, covered: Metric, uncovered: Metric, decided: int, undecided: int, by_reason: array<string, int>, groups: list<array<string, mixed>>, covered_rates: list<array<string, mixed>>}  $classified
+     * @param  array{versions: list<mixed>, rates: list<array{key: string, version_id: int, rate: string}>, problem: ?string, problem_ar: ?string}  $rates
+     * @param  array{groups: list<array<string, mixed>>, attributes_read: list<string>, signatures: int, problem: ?string, problem_ar: ?string}  $decision
+     */
+    private function estimate(array $classified, array $rates, array $decision, ?string $currency): Metric
+    {
+        if ($rates['rates'] === []) {
             return Metric::unavailable(
                 Unavailable::NO_RATE_RULE_IN_FORCE,
-                $rate['problem'],
+                $rates['problem'],
                 [],
-                $rate['problem_ar'],
+                $rates['problem_ar'],
             );
         }
 
-        if (! self::isRecorded($base) || $currency === null) {
+        if ($decision['problem'] !== null) {
             return Metric::unavailable(
-                Unavailable::NOTHING_TO_COMPARE,
-                'An estimate is the recorded base at the approved rate, and the base is not available.',
+                Unavailable::RATE_NOT_SETTLED,
+                $decision['problem'],
                 [],
-                'التقدير هو الوعاء المسجَّل بالنسبة المعتمدة، والوعاء غير متاح.',
+                $decision['problem_ar'],
             );
         }
 
-        $amount = BigDecimal::of($base->decimal())
-            ->multipliedBy(BigDecimal::of($rate['rate']))
-            ->dividedBy(100, 6, RoundingMode::HalfUp);
+        if ($currency === null) {
+            return Metric::unavailable(
+                Unavailable::MISSING_EXCHANGE_RATE,
+                'An estimate is the sales base at the approved rate, and these figures cannot be stated in one currency.',
+                [],
+                'التقدير هو وعاء المبيعات بالنسبة المعتمدة، ولا يمكن بيان هذه الأرقام بعملة واحدة.',
+            );
+        }
+
+        if ($classified['covered_rates'] === []) {
+            return Metric::unavailable(
+                Unavailable::RATE_NOT_SETTLED,
+                $decision['signatures'] === 0
+                    ? 'There are no posted sales in this period for a rate to apply to.'
+                    : 'No approved rate could be settled on any of this period\'s sales, so there is nothing to estimate from.',
+                ['shapes' => $decision['signatures'], 'by_reason' => $classified['by_reason']],
+                $decision['signatures'] === 0
+                    ? 'لا توجد مبيعات مرحَّلة في هذه الفترة لتنطبق عليها نسبة.'
+                    : 'تعذّر تحديد نسبة معتمدة لأي من مبيعات هذه الفترة، فلا شيء يُبنى عليه التقدير.',
+            );
+        }
+
+        $amount = BigDecimal::zero();
+
+        foreach ($classified['covered_rates'] as $row) {
+            $amount = $amount->plus(
+                BigDecimal::of((string) $row['base'])
+                    ->multipliedBy(BigDecimal::of((string) $row['rate']))
+                    ->dividedBy(100, 6, RoundingMode::HalfUp)
+            );
+        }
+
+        $whole = $classified['undecided'] === 0;
 
         return Metric::estimated(
             $amount,
-            'The recorded base at the '.$rate['rate'].'% rule approved for this jurisdiction ('.$rate['key'].').',
+            $whole
+                ? 'Each of this period\'s sales at the rate the rule approved for it, over all '.$decision['signatures'].' shapes of sale in the period.'
+                : 'Each of this period\'s sales at the rate the rule approved for it, over '.$classified['decided'].' of the '.$decision['signatures'].' shapes of sale in the period. No rate was settled on the rest.',
             [
-                'rule_version_id' => $rate['version_id'],
-                'rule_key' => $rate['key'],
-                'rate' => $rate['rate'],
+                'rates' => $classified['covered_rates'],
+                'shapes_covered' => $classified['decided'],
+                'shapes_in_period' => $decision['signatures'],
+                'covers_the_whole_period' => $whole,
             ],
-            'الوعاء المسجَّل بنسبة '.$rate['rate'].'% حسب القاعدة المعتمدة لهذه الولاية القضائية.',
+            $whole
+                ? 'كل مبيعات هذه الفترة بالنسبة التي اعتمدتها القاعدة لها، على جميع أشكال البيع في الفترة وعددها '.$decision['signatures'].'.'
+                : 'كل مبيعات هذه الفترة بالنسبة التي اعتمدتها القاعدة لها، على '.$classified['decided'].' من أصل '.$decision['signatures'].' من أشكال البيع في الفترة. ولم تُحدَّد نسبة لما تبقّى.',
         );
     }
 
@@ -413,8 +604,17 @@ final class TaxPosition
      * A difference between two figures exists only when both do — never the one side on its own,
      * which would report the whole of the recorded tax as a discrepancy, and never nought, which
      * would report an agreement nobody tested.
+     *
+     * **And only where the estimate covers the whole period.** An estimate over three of five
+     * shapes of sale, set against tax recorded on all five, produces a difference whose size is
+     * mostly the two shapes nobody placed — a figure that looks like under-collection and is
+     * arithmetic about coverage. Gated on the *count* of unsettled shapes rather than on their
+     * value, because an unsettled shape whose base nets to nought through a credit note is still
+     * a shape no rate was settled on.
+     *
+     * @param  array{total: Metric, covered: Metric, uncovered: Metric, decided: int, undecided: int, by_reason: array<string, int>, groups: list<array<string, mixed>>, covered_rates: list<array<string, mixed>>}  $classified
      */
-    private function difference(Metric $estimated, Metric $collected, ?string $currency): Metric
+    private function difference(Metric $estimated, Metric $collected, array $classified, ?string $currency): Metric
     {
         if (! $estimated->isAvailable() || ! self::isRecorded($collected) || $currency === null) {
             return Metric::unavailable(
@@ -425,13 +625,22 @@ final class TaxPosition
             );
         }
 
+        if ($classified['undecided'] > 0) {
+            return Metric::unavailable(
+                Unavailable::RATE_NOT_SETTLED,
+                'No rate was settled on '.$classified['undecided'].' of this period\'s '.($classified['decided'] + $classified['undecided']).' shapes of sale, so the estimate covers less of the business than the recorded tax does and the two cannot be set against each other.',
+                ['shapes_undecided' => $classified['undecided'], 'by_reason' => $classified['by_reason']],
+                'لم تُحدَّد نسبة لـ'.$classified['undecided'].' من أصل '.($classified['decided'] + $classified['undecided']).' من أشكال البيع في هذه الفترة، فالتقدير يغطّي من النشاط أقل مما تغطّيه الضريبة المسجَّلة، ولا يمكن مقابلة أحدهما بالآخر.',
+            );
+        }
+
         // An estimate less a fact is an estimate: the result can be no more certain than the
         // least certain of its parts, and labelling it `ok` would launder one into the other.
         return Metric::estimated(
             BigDecimal::of($estimated->decimal())->minus(BigDecimal::of($collected->decimal())),
-            'An estimate less the tax actually recorded. No more certain than the estimate it is derived from.',
+            'An estimate less the tax actually recorded. No more certain than the estimate it is derived from, and a difference can come from either side: the estimate is built on the sale lines and the record on Odoo\'s own tax rows.',
             ['currency' => $currency],
-            'تقدير ناقص الضريبة المسجَّلة فعلاً. وليس أوثق من التقدير المشتق منه.',
+            'تقدير ناقص الضريبة المسجَّلة فعلاً. وليس أوثق من التقدير المشتق منه، وقد ينشأ الفرق من أي من الطرفين: التقدير مبني على سطور البيع والمسجَّل على صفوف الضريبة في أودو نفسها.',
         );
     }
 }

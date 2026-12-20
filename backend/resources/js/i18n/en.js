@@ -794,6 +794,7 @@ export default {
             not_yet_measured: 'Not measured yet — left empty rather than shown as zero',
             no_rate_rule_in_force: 'No approved rule states a rate for this tax over this period, so nothing is estimated. The tax actually recorded is shown on its own.',
             nothing_to_compare: 'One side of this comparison is not available, so the difference is not a figure. It is left empty rather than reported as the other side or as nought.',
+            rate_not_settled: 'Which approved rate these sales fall under was not settled from the records, so nothing is estimated for them. No rate is chosen on their behalf.',
             recurring_amount_not_recorded: 'This Odoo database keeps the subscriptions but records no monthly amount against them.',
             units_do_not_convert: 'Units of measure that do not convert into one another',
         },

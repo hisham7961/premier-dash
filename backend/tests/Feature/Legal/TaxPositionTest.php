@@ -6,7 +6,10 @@ namespace Tests\Feature\Legal;
 
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
+use App\Domain\Legal\Rules\RuleInputs;
 use App\Domain\Legal\Rules\RuleOutcome;
+use App\Domain\Legal\Tax\RateDecision;
+use App\Domain\Legal\Tax\SaleAttribute;
 use App\Domain\Legal\Tax\TaxPosition;
 use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
@@ -15,6 +18,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\BuildsAnApprovedRule;
+use Tests\Support\BuildsASale;
 use Tests\TestCase;
 
 /**
@@ -40,13 +44,15 @@ use Tests\TestCase;
  */
 final class TaxPositionTest extends TestCase
 {
-    use BuildsAnApprovedRule, RefreshDatabase;
+    use BuildsAnApprovedRule, BuildsASale, RefreshDatabase;
 
     private const FROM = '2026-01-01';
 
     private const TO = '2026-03-31';
 
     private int $companyId;
+
+    private int $connectionId;
 
     private Jurisdiction $jurisdiction;
 
@@ -57,6 +63,7 @@ final class TaxPositionTest extends TestCase
         $this->seedPermissions();
         [$connection, $company] = $this->seedCompanies();
         $this->companyId = (int) $company->id;
+        $this->connectionId = (int) $connection->id;
 
         $this->jurisdiction = Jurisdiction::query()->create([
             'code' => 'AE',
@@ -67,7 +74,6 @@ final class TaxPositionTest extends TestCase
             'coverage_status' => Jurisdiction::COVERAGE_UNKNOWN,
         ]);
 
-        self::assertNotNull($connection);
     }
 
     // ── A fact is a fact ──────────────────────────────────────────────────────────────
@@ -157,9 +163,24 @@ final class TaxPositionTest extends TestCase
         self::assertSame('50.000000', $figures['tax_estimated']->decimal());
 
         // And reproducible: §33 asks for calculations reproducible from approved rule versions,
-        // which a figure that does not name its version cannot be.
-        self::assertSame((int) $version->id, $figures['tax_estimated']->meta['rule_version_id']);
-        self::assertSame('5', $figures['tax_estimated']->meta['rate']);
+        // which a figure that does not name its version cannot be. One entry per shape of sale,
+        // each naming the version that decided it and the base it was applied to.
+        self::assertSame(
+            [[
+                'rule_key' => 'vat.standard',
+                'rule_version_id' => (int) $version->id,
+                'rate' => '5',
+                'base' => '1000.000',
+                'lines' => 1,
+            ]],
+            $figures['tax_estimated']->meta['rates'],
+        );
+
+        // The estimate covers the whole period, so it says so rather than leaving a reader to
+        // work out whether anything was left out.
+        self::assertTrue($figures['tax_estimated']->meta['covers_the_whole_period']);
+        self::assertSame('1000.000', $figures['base_at_a_decided_rate']->decimal());
+        self::assertSame('0', $figures['base_without_a_decided_rate']->decimal());
     }
 
     #[Test]
@@ -195,12 +216,89 @@ final class TaxPositionTest extends TestCase
         $this->rateRule('5', key: 'vat.standard', publish: false);
         $this->rateRule('0', key: 'vat.zero');
 
-        $estimated = $this->position($entity)['figures']['tax_estimated'];
+        $position = $this->position($entity);
+        $estimated = $position['figures']['tax_estimated'];
 
         self::assertSame(Metric::UNAVAILABLE, $estimated->state);
-        self::assertSame(Unavailable::NO_RATE_RULE_IN_FORCE, $estimated->reason);
-        self::assertStringContainsString('More than one approved rate', (string) $estimated->detail);
+
+        // `rate_not_settled`, not `no_rate_rule_in_force`: rates are in force and the question is
+        // which of them these goods fall under. The two stay apart because one is a gap in the
+        // pack and the other a gap between the pack and the goods.
+        self::assertSame(Unavailable::RATE_NOT_SETTLED, $estimated->reason);
         self::assertNotSame('', trim((string) $estimated->detailAr));
+
+        // And the group says which rules overlapped, because the remedy is the curator's: narrow
+        // the broader rule to exclude what the other covers.
+        $group = $position['classification'][0];
+        self::assertSame(RateDecision::SEVERAL_RATES_APPLY, $group['state']);
+        self::assertStringContainsString('vat.standard (5%)', (string) $group['reason']);
+        self::assertStringContainsString('vat.zero (0%)', (string) $group['reason']);
+        self::assertNotSame('', trim((string) $group['reason_ar']));
+
+        // Both rules are still named as in force, because §33 asks a reader checking this period
+        // to be able to see which rules were asked and not only which answered.
+        self::assertSame(
+            ['vat.standard', 'vat.zero'],
+            array_map(static fn (array $r): string => $r['rule_key'], $position['basis']['rates_in_force']),
+        );
+    }
+
+    #[Test]
+    public function a_period_only_partly_settled_estimates_the_settled_part_and_refuses_the_difference(): void
+    {
+        $entity = $this->entity();
+        $this->link($entity, 'verified');
+
+        $food = $this->aProduct($this->connectionId, category: 'All / Food');
+        $unclassified = $this->aProduct($this->connectionId, category: null);
+
+        $this->taxLine('out_invoice', base: '1000.000', tax: '50.000', on: ['product' => $food]);
+        $this->taxLine('out_invoice', base: '400.000', tax: '20.000', on: ['product' => $unclassified]);
+
+        $this->approvedRule(
+            $this->jurisdiction,
+            RuleOutcome::RATE,
+            ['rate' => '5', 'unit' => 'percent'],
+            key: 'vat.reduced',
+            packCode: 'AE.vat',
+            expression: ['compare' => ['input' => 'where', 'op' => '=', 'value' => 'All / Food']],
+            inputs: ['where' => [
+                'type' => RuleInputs::STRING,
+                'source' => RuleInputs::FROM_SALE,
+                'sale_key' => SaleAttribute::PRODUCT_CATEGORY,
+            ]],
+        );
+
+        $position = $this->position($entity);
+        $figures = $position['figures'];
+
+        // The estimate covers the shape it could place, and says in its own basis how much of the
+        // period that is — §4's discipline about publishing a denominator, applied to a figure.
+        self::assertSame(Metric::ESTIMATED, $figures['tax_estimated']->state);
+        self::assertSame('50.000000', $figures['tax_estimated']->decimal());
+        self::assertFalse($figures['tax_estimated']->meta['covers_the_whole_period']);
+        self::assertSame(1, $figures['tax_estimated']->meta['shapes_covered']);
+        self::assertSame(2, $figures['tax_estimated']->meta['shapes_in_period']);
+
+        // Both halves of the base are published. A figure absent from a dashboard reads as zero,
+        // and the part no rate was settled on is the part a reader most needs named.
+        self::assertSame('1400.000', $figures['sales_base']->decimal());
+        self::assertSame('1000.000', $figures['base_at_a_decided_rate']->decimal());
+        self::assertSame('400.000', $figures['base_without_a_decided_rate']->decimal());
+
+        // And no difference. An estimate over one shape of sale, set against tax recorded on two,
+        // produces a gap that is mostly the shape nobody placed: a figure that would read as
+        // under-collection and is arithmetic about coverage.
+        self::assertSame(Metric::UNAVAILABLE, $figures['estimate_difference']->state);
+        self::assertSame(Unavailable::RATE_NOT_SETTLED, $figures['estimate_difference']->reason);
+        self::assertStringContainsString('1 of this period\'s 2 shapes of sale', (string) $figures['estimate_difference']->detail);
+        self::assertNotSame('', trim((string) $figures['estimate_difference']->detailAr));
+
+        self::assertSame(
+            [RateDecision::NOT_SETTLED => 1],
+            $position['basis']['undecided_by_reason'],
+        );
+        self::assertSame(['product_category'], $position['basis']['sale_attributes_read']);
     }
 
     #[Test]
@@ -365,6 +463,15 @@ final class TaxPositionTest extends TestCase
         ]);
     }
 
+    /**
+     * One posted document with a tax row and a commercial line, as a real invoice has both.
+     *
+     * Delegates to {@see BuildsASale}: the recorded figures are read from `invoice_taxes` and the
+     * estimate from the line, so a fixture writing only one of the two can make a test pass for
+     * the wrong reason — a difference of nought because there was nothing on either side.
+     *
+     * @param  array{product?: ?int, customer?: ?int, fiscal_position?: ?int}  $on
+     */
     private function taxLine(
         string $moveType,
         string $base,
@@ -373,55 +480,21 @@ final class TaxPositionTest extends TestCase
         int $sign = 1,
         bool $removed = false,
         ?int $companyId = null,
+        array $on = [],
     ): void {
-        static $odooId = 500_000;
-        $odooId++;
-
         $companyId ??= $this->companyId;
-        $connection = DB::table('companies')->where('id', $companyId)->value('odoo_connection_id');
 
-        $invoiceId = DB::table('invoices')->insertGetId([
-            'odoo_connection_id' => $connection,
-            'odoo_id' => $odooId,
-            'company_id' => $companyId,
-            'name' => 'INV-'.$odooId,
-            'move_type' => $moveType,
-            'state' => $state,
-            'payment_state' => 'not_paid',
-            'invoice_date' => '2026-02-15',
-            'date' => '2026-02-15',
-            'currency_code' => 'KWD',
-            'amount_untaxed' => $base,
-            'amount_tax' => $tax,
-            'amount_total' => bcadd($base, $tax, 3),
-            'amount_residual' => '0',
-            'company_currency_code' => 'KWD',
-            'synced_at' => now(),
-            'created_at' => now(),
-            'updated_at' => now(),
-        ]);
-
-        DB::table('invoice_taxes')->insert([
-            'odoo_connection_id' => $connection,
-            'odoo_id' => $odooId,
-            'invoice_id' => $invoiceId,
-            'move_odoo_id' => $odooId,
-            'company_id' => $companyId,
-            'name' => 'VAT 5%',
-            'base_amount_company' => $base,
-            'tax_amount_company' => $tax,
-            'tax_amount' => $tax,
-            'currency_code' => 'KWD',
-            'company_currency_code' => 'KWD',
-            'move_type' => $moveType,
-            'move_state' => $state,
-            'invoice_date' => '2026-02-15',
-            'sign' => $sign,
-            'removed_at' => $removed ? now() : null,
-            'synced_at' => now(),
-            'created_at' => now(),
-            'updated_at' => now(),
-        ]);
+        $this->aSale(
+            connectionId: (int) DB::table('companies')->where('id', $companyId)->value('odoo_connection_id'),
+            companyId: $companyId,
+            moveType: $moveType,
+            base: $base,
+            tax: $tax,
+            state: $state,
+            sign: $sign,
+            removed: $removed,
+            on: $on,
+        );
     }
 
     /**

@@ -10,6 +10,7 @@ use App\Domain\Legal\Rules\RuleEvaluator;
 use App\Domain\Legal\Rules\RuleExpression;
 use App\Domain\Legal\Rules\RuleInputs;
 use App\Domain\Legal\Rules\RuleOutcome;
+use App\Domain\Legal\Tax\SaleAttribute;
 use App\Http\Controllers\Controller;
 use App\Models\CountryPack;
 use App\Models\CountryPackVersion;
@@ -506,6 +507,10 @@ class LegalRuleController extends Controller
                 'input_types' => RuleInputs::TYPES,
                 'ordered_input_types' => array_values(array_filter(RuleInputs::TYPES, RuleInputs::isOrdered(...))),
                 'input_sources' => RuleInputs::SOURCES,
+                // What a rule of source `sale` may ask about the goods. Derived from the
+                // catalogue, so an attribute added there reaches the curator's editor without
+                // a second list to keep in step.
+                'sale_attributes' => SaleAttribute::catalogue(),
                 'kinds' => RuleOutcome::KINDS,
                 'outcome_fields' => array_combine(
                     RuleOutcome::KINDS,

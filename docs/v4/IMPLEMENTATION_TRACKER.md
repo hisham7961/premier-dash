@@ -17,7 +17,7 @@ are the owner's own (§33 of that file), M0 through M10.
 | Branch | `claude/intelligent-wright-6fygyy` |
 | Baseline (verified) | `6818316` — `main` as merged at the owner's instruction |
 | Latest verified SHA on this branch | §2's newest row, which also says what was executed before it |
-| Current milestone | **M1 done; M2 done; M3 done; M4a done** — the obligation schema, the fact→evidence bridge, the applicability engine with its scheduled idempotent run, deadlines derived from reviewed `due_date` rules, the four routes that read and write obligations, the task half of §7's workflow primitive, §4's Control Tower as twenty-three derived figures with the task surface, §35's navigation shell on the web with §3's tax navigation migrated into it, and **the handset's half of both** — one entry in its menu behind `legal.view`, and §4's Control Tower drawn in all four corners. **M4a** is the tax position: what the ledger recorded against what an approved rule version says it should be, the gap between them labelled an estimate and never a fact, and no estimate at all where no rule states a rate or where several do. **Not a V4 milestone, and ahead of them:** §13's P1, the owner-reported invoice-line and quantity defect — **closed** — the data, the line detail and the journal items are all built and verified; and §13's P2, whose blocking half — authorising a host from inside the product, on both screens and on the handset, with the resolved address pinned so a record that changes between the check and the request cannot be reached — is built and verified too; what it still owes is the guided setup flow, as §13 says |
+| Current milestone | **M1 done; M2 done; M3 done; M4a and M4b done** — the obligation schema, the fact→evidence bridge, the applicability engine with its scheduled idempotent run, deadlines derived from reviewed `due_date` rules, the four routes that read and write obligations, the task half of §7's workflow primitive, §4's Control Tower as twenty-three derived figures with the task surface, §35's navigation shell on the web with §3's tax navigation migrated into it, and **the handset's half of both** — one entry in its menu behind `legal.view`, and §4's Control Tower drawn in all four corners. **M4a** is the tax position: what the ledger recorded against what an approved rule version says it should be, with the gap between them labelled an estimate and never a fact. **M4b** is which rate a given sale falls under — decided by evaluating each rate rule's own approved applicability against what the mirror records about the goods, through a fourth rule-input source and a closed catalogue of what this platform can honestly say about a sale. No rule covering the goods, several that disagree, and a rule that could not be answered are three separate answers, and **none of them is ever closed by choosing a rate.** **Not a V4 milestone, and ahead of them:** §13's P1, the owner-reported invoice-line and quantity defect — **closed** — the data, the line detail and the journal items are all built and verified; and §13's P2, whose blocking half — authorising a host from inside the product, on both screens and on the handset, with the resolved address pinned so a record that changes between the check and the request cannot be reached — is built and verified too; what it still owes is the guided setup flow, as §13 says |
 | Repository visibility | PUBLIC, and must stay public |
 | Merged to `main` | no, and must not be without the owner's word |
 | Deployed | no, and must not be without the owner's word |
@@ -108,7 +108,7 @@ stamp.
 | M1 — shared foundation and legal identity | **done** | identity, the shared approval primitive, the versioned source registry, the Country Builder's administration and the scope guard, all green (§5). The only thing §7 still records is the task half of the workflow primitive, which belongs with M3's obligation tasks |
 | M2 — legal knowledge, Country Builder, research | **done** | M2a: the pack and rule tables, the declarative DSL, the three-valued engine and the outcome contract, with every guard in §7 of `docs/v4/RULE_ENGINE_AND_SOURCE_VERSIONING.md` asserted against Postgres. M2b: both registries, 24 routes across three permission tiers, coverage derived from the packs and held to two writers by `CoverageIsDerivedTest`, and simulation on the wire. M2c: `SourceFetcher` as the only way anything may reach a source URL, two separate authorisations, hand-followed redirects, address checks over v4 and v6, and `legal_source_checks` with a three-valued `changed` the database enforces. §8's semantic diff is **not** built and is recorded in §9 rather than counted here |
 | M3 — obligations, Control Tower, legal navigation | **done** | M3a: `legal_obligations` and `legal_obligation_evidence` with thirteen CHECKs, a two-column foreign key and the evidence trigger; `FactEvidence` turning recorded facts into evidence a rule may read, with a named reason for every gap; `ObligationPeriod`; `ObligationRegistry` as the only writer; `ObligationEngine`; and the daily `premier:evaluate-obligations`, proven idempotent rather than asserted to be. M3b step 1: a filing requirement names the `due_date` rule that dates it (`dated_by`), one regex for a rule key across the pure class and the registry, `DeadlineResolver` evaluating that rule rather than reading its outcome, six anchors resolved and three refused by name, the offset order fixed and tested, no weekend or holiday shift, the zone inherited down the jurisdiction chain, and `legal_obligations_due_date_names_its_rule` making "no date without a rule behind it" a database invariant. Steps 2 to 5c are all done: the obligation surface, §7's task half, §4's Control Tower as twenty-three derived figures, §35's navigation shell on the web with §3's tax navigation migrated into it, and the handset's half of both. What M3 does **not** carry is §8's semantic diff, recorded in §9 |
-| M4 — tax, audit, readiness, filings | **in progress** | §12 is the work order. **M4a done**: `TaxPosition`, recorded tax from `invoice_taxes` against an estimate from an approved rule version, the gap between them returned `estimated` and never `ok`, no estimate where no rule states a rate and none where several do, every estimate naming the rule version and rate it came from, only verified company links counted and the exclusions carried with the answer, nothing stored. `RulesInForce` extracted so one answer to *which rules are in force* serves both engines (§5b). **M4b owes** the rate decision itself — each rate rule's applicability evaluated against the goods — and the HTTP surface and screens |
+| M4 — tax, audit, readiness, filings | **in progress** | §12 is the work order. **M4a done**: `TaxPosition`, recorded tax from `invoice_taxes` against an estimate from an approved rule version, the gap between them returned `estimated` and never `ok`, no estimate where no rule states a rate and none where several do, every estimate naming the rule version and rate it came from, only verified company links counted and the exclusions carried with the answer, nothing stored. `RulesInForce` extracted so one answer to *which rules are in force* serves both engines (§5b). **M4b done**: the rate decision itself — a fourth rule-input source (`sale`) with a closed catalogue of what the mirror can tell a rule about the goods, each rate rule's own approved applicability evaluated against each distinct shape of sale, and the three ways not to decide (no rule, several that disagree, a rule that could not be answered) kept apart and never resolved by picking one. **M4c owes** the HTTP surface and the screens |
 | M5 — governance, cross-border, industries, product compliance | not started | |
 | M6 — risk, expansion, simulator, additional modules | not started | |
 | M7 — documents, advisors, correspondence | not started | |
@@ -1211,11 +1211,13 @@ and no way to tell which is the business. Derived per request, as the Control To
   and the recorded tax stands alone. The platform does **not** fall back to the rate the business
   has been charging — that is the recorded figure wearing an estimate's name — nor to a standard
   rate for the country, which §11 forbids in as many words.
-- **No estimate where several rates apply.** A jurisdiction usually states standard, reduced and
-  zero. Choosing between them for a given sale needs each rule's applicability evaluated against
-  what was actually sold, which is M4b. Picking the first, the highest or the most common would
-  each be a guess, and **a guessed tax liability is the most dangerous figure this product could
-  print.** The detail says which case it is in.
+- **No estimate from a rate nobody matched to the goods.** A jurisdiction usually states standard,
+  reduced and zero, and choosing between them needs each rule's applicability evaluated against
+  what was actually sold — which M4a could not do and M4b does, below. Picking the first, the
+  highest or the most common would each be a guess, and **a guessed tax liability is the most
+  dangerous figure this product could print.** M4a refused to estimate wherever more than one rate
+  was in force; M4b replaced that refusal with the decision, and kept the refusal for the cases the
+  rules themselves do not settle.
 - **A difference needs two sides.** Where either is missing the gap is unavailable: not the one
   side on its own, which would report the whole of the recorded tax as a discrepancy, and not
   nought, which would report an agreement nobody tested.
@@ -1263,10 +1265,146 @@ rest of that module holds dates and rules and should stay outside the exemption.
 ### What M4a does not do
 
 - **It does not decide which rate a given sale falls under.** That needs each rate rule's
-  applicability expression evaluated against the goods, and it is M4b's first piece.
-- **It has no HTTP surface and no screen.** M4b, as M3a → M3b went.
+  applicability expression evaluated against the goods, and it is M4b's work, below.
+- **It has no HTTP surface and no screen.** M4c, as M3a → M3b went.
 - **It reads only `invoice_taxes`.** Withholding, payroll, customs and the rest of §10's list are
   not in the mirror in a form this can read, and nothing here pretends otherwise.
+
+### M4b — which rate a sale falls under, decided by the rules and not by this platform
+
+M4a could estimate tax only where **exactly one** approved rate was in force, because a
+jurisdiction states standard, reduced and zero, and choosing between them would have been a guess.
+This decides between them the only way that is not one: by evaluating each rate rule's **own**
+approved applicability expression against what the mirror records about the sale.
+
+**The rule DSL could not ask about a sale, and that was the real work.** `RuleInputs` declared
+three places an input's evidence can come from — a recorded entity fact, a derived figure, or
+whatever the caller passed in — and a sale is none of them. The tempting shortcut was to fill
+`supplied` inputs from the mirror, which works and is wrong: §7's trace exists so that *nobody
+supplied it* and *Odoo records no category for this product* read as the different findings they
+are, with different remedies. So `sale` is a **fourth source**, with a `sale_key` validated against
+a closed catalogue exactly as `fact_key` is validated against `LegalFactKey`.
+
+| What a rate rule may ask | Type | Read from |
+|---|---|---|
+| `product_category` | string | `product_categories.complete_name`, the full path, so a pack can match a subtree |
+| `product_kind` | string | `products.product_type`, normalised to goods / service / combination |
+| `product_reference` | string | `products.default_code` |
+| `customer_country` | country code | `partners.country_code`, via the invoice's own partner |
+| `supply_country` | country code | `companies.country_code` — the place of supply |
+| `customer_is_a_business` | boolean | `partners.is_company` |
+| `customer_has_a_tax_number` | boolean | whether `partners.vat` holds anything |
+| `fiscal_position` | string | `fiscal_positions.name`, via the invoice |
+
+**What is deliberately not in it, and why each would have been worse than the gap it fills.** The
+tax actually charged on the line and its rate: a rate rule reading those estimates the tax from the
+tax, which is the recorded figure wearing an estimate's name, and the estimate would then agree
+with the record always and the agreement would mean nothing. The line's price: that is the base a
+rate applies *to*, not evidence about which rate applies. Anything read out of free text: the
+product's name is what the customer was told and was editable per invoice; the category is what
+somebody classified the product as, and §7 forbids the assumed classification that word-matching a
+name would be. `fiscal_position` **is** in the catalogue, with a caution written into it — it is
+the business's own mapping of which regime a customer falls under, so a pack deciding a statutory
+rate from it is deferring to that mapping, and the reviewer approving such a rule is approving the
+deferral.
+
+**Normalisation lives beside the catalogue.** Odoo's `product.template.type` says `consu` and has
+said `product`; a Postgres boolean arrives as `0` on some drivers and `false` on others. A pack is
+written against the catalogue's words, not against whichever Odoo version filled the mirror — and a
+value Odoo serves that the catalogue does not name is **not guessed at**: the rule answers
+`unknown` and the gap says the platform does not recognise it, which is the sentence a curator
+needs the week a new Odoo release adds a product type.
+
+#### Three ways not to decide, and all three are kept apart
+
+- **No rule said yes.** The pack states rates and none of them covers these goods.
+- **Several said yes and disagreed.** Not resolved by precedence, by order, or by taking the
+  highest. A pack whose standard rate and reduced rate both match the same goods is a pack with a
+  defect, and the remedy is the curator's: narrow the standard rate to exclude what the reduced
+  rate covers. Resolving it here would be this platform deciding tax law by the order rows came
+  back in. **Several that agree are not ambiguous** — a pack zero-rating exports in one rule and
+  medicines in another gives two yeses on exported medicine and the figure is nought either way —
+  so that case decides and names every rule that agreed.
+- **A rule could not answer.** §9: unknown is never converted to not-applicable. The goods are
+  unsettled and the gap travels with them, named per rule and per input, with the three causes kept
+  apart because they have three different remedies — record the attribute in Odoo, supply the
+  input, or fix the evidence that was refused.
+
+#### The unit of decision is a shape of sale, not a line
+
+Two lines that look the same to every rule in the pack get the same answer, so they are asked once.
+The group key is built from **exactly the attributes the pack's rules read** — derived from
+`RuleExpression::inputsRead`, so an input a rule declares and never references does not widen it
+either — which keeps the number of questions proportional to the pack's complexity rather than to
+the number of invoices. It also makes the answer publishable: *these 412 lines all look alike to
+the rules, and here is why none of them could be placed* is a sentence a curator can act on, where
+412 identical traces is not. Past **2,000** distinct shapes the answer is refused with a reason
+rather than run, because a request that takes four minutes and a figure nobody waits for are the
+same outcome and only one of them says so.
+
+#### Two bases, from two sources, and they are not the same figure
+
+`taxable_base` is read from `invoice_taxes`: the base Odoo's own tax rows were computed on, which
+exists **only where a tax applied**. The estimate is built on `sales_base`, read from the sale
+lines themselves, which covers the sale whether a tax was charged on it or not — because a line
+that should have borne the standard rate and bore nothing is exactly the discrepancy this engine
+exists to surface and it has no `invoice_taxes` row at all. The lines are narrowed by
+`display_type` as §13's P1 established: Odoo posts the cost of goods sold onto the invoice carrying
+the revenue line's product, so without that narrowing the same goods would be classified and taxed
+a second time.
+
+#### What the position publishes now
+
+`sales_base`, `base_at_a_decided_rate` and `base_without_a_decided_rate` are three figures and not
+one with two derivable parts, because a figure absent from a dashboard reads as nought and the part
+no rate was settled on is the part a reader most needs named. The basis carries every rate in force
+whether or not it decided anything, the attributes the rules read, how many shapes of sale the
+period held, how many were settled, and a count of the unsettled ones by reason. The full
+group-by-group answer travels under `classification`, which is what makes the estimate checkable.
+
+**An estimate over part of a period is published and says so.** Withholding it because one shape of
+sale could not be placed would leave an owner with nothing where the answer is *this much, over
+this much of the business* — §4's discipline about publishing a denominator, applied to a figure
+rather than to a score. **The difference is a different matter and is withheld.** An estimate over
+three of five shapes, set against tax recorded on all five, produces a gap that is mostly the two
+shapes nobody placed: a figure that reads as under-collection and is arithmetic about coverage.
+Gated on the *count* of unsettled shapes and not on their value, because an unsettled shape whose
+base nets to nought through a credit note is still a shape no rate was settled on.
+
+### What M4b changed outside itself
+
+**`RuleInputs` gained a source and `FactEvidence` gained a branch for it.** A `sale` input reaching
+the obligation engine now reports `this_question_is_not_asked_of_a_sale` rather than falling
+through to the fact reader and reporting a missing fact key: an obligation is owed by an entity
+over a period, there is no sale to read, and picking one would decide an entity's obligation from
+whichever line the query happened to return.
+
+**The grammar endpoint publishes the catalogue.** `GET legal/rules/grammar` already derives the
+operators, types and outcome fields from the classes that declare them; `sale_attributes` joins
+them, so an attribute added to the catalogue reaches the curator's editor without a second list to
+keep in step.
+
+**`tests/Support/BuildsASale`**, for the same reason `BuildsAnApprovedRule` exists. The decision
+reads a sale through six left joins — the line, its invoice, that invoice's partner and fiscal
+position, the line's product and that product's category — and a fixture that writes only the line
+proves nothing about the joins. `BuildsAnApprovedRule` also gained an `inputs` parameter, because a
+rule that asks a question has to declare it.
+
+**One new `Unavailable` reason**, `rate_not_settled`, in all five hand-written lists. Distinct from
+`no_rate_rule_in_force`, which says there is no rate to apply at all: keeping them apart is what
+tells a reader whether the gap is in the pack or in the match between the pack and the goods.
+
+### What M4b does not do
+
+- **It has no HTTP surface and no screen.** M4c, as M3a → M3b went.
+- **It decides a rate per shape of sale, not per tax.** A jurisdiction levying two taxes on one
+  sale — VAT and a municipal levy — would need each rate rule to name which tax it states, and the
+  outcome contract has no field for that. Recorded in §9 rather than guessed at.
+- **It cannot express "any of ours is in this list".** `RuleExpression`'s `in` compares one held
+  value against a list of literals, which is a limit of the expression language `FactEvidence`
+  already records and which a sale attribute inherits.
+- **It reads only customer documents.** Tax paid is still summed from `invoice_taxes` and is not
+  classified, because a recoverable input tax is a different question from which rate a sale bore.
 
 ## 6. Tests — what was run, and what it said
 
@@ -1813,6 +1951,57 @@ approved rule is testing a state the product cannot reach.
 outside the engine's list. Fixed in the order those tests exist to enforce: `ARCHITECTURE.md` §2
 first, the test second, so the table stays a description of the tree rather than a record of what
 the tests were made to accept.
+
+### New, written for M4b (the rate decision)
+
+Executed, in this order, on a database nothing else was touching:
+
+| Suite | Result |
+|---|---|
+| `vendor/bin/pint --test` | passed |
+| `php artisan test` (whole backend suite) | **5,131 passed, 2 skipped, 0 failed** — 53,038 assertions, 814.71s |
+| `npm test` | **504 passed, 0 failed** |
+| `flutter test` | **+1371 ~1, all passed** |
+| `premier:openapi --check` / `premier:metrics-doc --check` / `premier:ai-corpus --check` | all exit 0 |
+
+Backend 5,101 → 5,131. Thirty new tests, none removed, none weakened. No route and no screen
+changed, so `docs/openapi.json` did not move — the grammar endpoint's envelope already covered the
+vocabulary it gained. The one new `Unavailable` reason is why the web and handset suites were
+re-run.
+
+| Test | What it holds |
+|---|---|
+| `RateDecisionTest` (17, new) | **A rule answers and the engine does not** — the category a product is in picks one of two rates; the customer's country zero-rates an export; **several rates that disagree settle nothing and the reason names the overlap with both rates**, while the base is still reported because a sale nobody could place is still a sale; **several that agree do settle** and name every rule that agreed; and a pack covering none of the goods is a different answer from a rule that could not be asked. **Unknown is not no** — a product nobody classified leaves the rate *unsettled* with the gap naming the attribute and the input, a line with no product at all the same, **an Odoo product type this platform does not name is a gap and not a guess**, and one unanswerable rule does not stop another from settling the rate. **The grouping is derived from the question** — three products in three categories from two countries with two references are *one* shape of sale to a rule that asks about nothing; a rule cannot declare an attribute its expression never reads, which is why the two lists cannot diverge; and more shapes than the platform will classify is refused with a reason rather than run. **And the mirror's own traps** — a cost-of-sale posting carrying the same product is not classified as a second sale, a draft and a removed line are not sales and a credit note reduces the base, **a sale that bore no tax at all is still classified**, and a tax number recorded against a customer is read as recorded rather than as valid |
+| `SaleAttributeCoverageTest` (7, new) | The catalogue from the other side: every declared attribute **is read by the query that classifies a sale**, answers a type the normaliser has a branch for, says which column answers it, and is a readable identifier; the product-kind vocabulary and the Odoo map are one list; and a rule that reads no sale attribute is recognised as one |
+| `RuleInputsTest` (+5, amended) | The fourth source, validated when a rule is written: a `sale` input must name a declared attribute, one naming none is refused, **an attribute that does not answer the declared type is refused** (a category path compared with `>`), a `sale_key` on another source is refused as a `fact_key` on a derived input is, and a well-formed one is accepted |
+| `TaxPositionTest` (+1, amended) | A period only partly settled **estimates the settled part and refuses the difference**: the estimate says how much of the period it covers, all three bases are published, and the gap is withheld with the count of unsettled shapes and the reason for each |
+
+**Eight negative checks, eight caught:**
+
+| Removed | What failed |
+|---|---|
+| the commercial-line narrowing in `salesBy` | the cost-of-sale posting is classified as a second sale |
+| `oneRateAmong`'s agreement test — pick the first | several disagreeing rates settle on one |
+| the `NOT_SETTLED` branch — fold unknown into not-applicable | a product nobody classified reads as not covered |
+| the difference's gate on unsettled shapes | an estimate over one shape is set against tax recorded on two |
+| the unrecognised-product-type gap — guess it as goods | a type Odoo invented is silently taxed as goods |
+| deriving the grouping from what the rules read | one shape of sale becomes twelve |
+| the `sale_key` catalogue check in `RuleInputs` | a rule stores an attribute nothing can answer |
+| the signature cap | a period with more shapes than the platform will classify runs anyway |
+
+**Three refusals from the platform's own guards while this was built, and each was right.**
+`RuleInputs` and the rule registry refused a declaration the expression never reads
+(`declared_but_never_read`), which turned a test asserting that such a declaration does not widen
+the grouping into a test asserting it cannot be stored at all — a stronger property and the reason
+the two lists cannot diverge. `PHPUnit\Framework\TestCase::groups()` is final, which caught a test
+helper named over it. And `TaxPositionTest`'s existing fixture wrote `invoice_taxes` and no line, so
+the estimate — now built on the sale lines — had nothing to work from; the fixture now writes both
+sides, which is what a real invoice has, and `BuildsASale` exists so no later test writes one half.
+
+**The cap was made drivable rather than described.** `RateDecision` takes its signature limit in the
+constructor, for the reason `HostGuard` takes a resolver: the only other way to reach the refusal is
+to write two thousand distinct products, which proves the same thing a hundred times more slowly,
+and a guard nothing exercises is a guard nobody has seen work.
 
 ### New, written for §13's P1's journal items
 

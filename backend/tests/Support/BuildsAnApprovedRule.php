@@ -51,6 +51,7 @@ trait BuildsAnApprovedRule
      *
      * @param  array<string, mixed>  $outcome
      * @param  array<string, mixed>  $expression
+     * @param  array<string, mixed>  $inputs
      */
     private function approvedRule(
         Jurisdiction $jurisdiction,
@@ -61,6 +62,13 @@ trait BuildsAnApprovedRule
         string $topic = 'value_added_tax',
         string $effectiveFrom = '2026-01-01',
         array $expression = ['always' => true],
+        /*
+         * The inputs the expression reads, declared as the rule stores them. Empty for a rule
+         * that asks nothing — `['always' => true]` — and required for any that does, because
+         * the registry validates an expression against its declarations and refuses one that
+         * references an input nobody declared.
+         */
+        array $inputs = [],
         bool $activate = true,
         /*
          * Publishing closes the pack version's content: the registry refuses a rule added to one
@@ -119,7 +127,7 @@ trait BuildsAnApprovedRule
         [$version, $problems] = $rules->recordVersion($rule, $packVersion, [
             'version_label' => '2026.01.'.$sequence,
             'expression' => $expression,
-            'inputs' => [],
+            'inputs' => $inputs,
             'outcome' => $outcome,
             'effective_from' => $effectiveFrom,
         ], $this->ruleCurator());

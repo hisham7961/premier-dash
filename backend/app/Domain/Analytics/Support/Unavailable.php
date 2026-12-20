@@ -172,6 +172,22 @@ final class Unavailable
     public const NOTHING_TO_COMPARE = 'nothing_to_compare';
 
     /**
+     * Rates are in force, and which one these goods fall under was not settled from the records.
+     *
+     * A jurisdiction states several — standard, reduced, zero — and each is a rule with its own
+     * approved applicability. This says the rules were asked and the question did not resolve:
+     * none covered the goods, or several covered them and disagreed, or one could not be answered
+     * from what Odoo records about them. Which of the three it was travels in the detail, because
+     * each has a different remedy and only one of them is the curator's.
+     *
+     * Distinct from {@see self::NO_RATE_RULE_IN_FORCE}, which says there is no rate to apply at
+     * all. Keeping them apart is what tells a reader whether the gap is in the pack or in the
+     * match between the pack and the goods — and **neither is ever closed by picking a rate**,
+     * which is the whole reason this reason exists rather than a default.
+     */
+    public const RATE_NOT_SETTLED = 'rate_not_settled';
+
+    /**
      * Wording shown to the owner. Deliberately plain: it says what is missing and, where
      * there is one, what would fix it.
      *
@@ -296,6 +312,10 @@ final class Unavailable
             self::NOTHING_TO_COMPARE => [
                 'en' => 'One side of this comparison is not available, so the difference is not a figure. It is left empty rather than reported as the other side or as nought.',
                 'ar' => 'أحد طرفي هذه المقارنة غير متاح، فالفرق ليس رقماً. ويُترك فارغاً بدل عرضه بقيمة الطرف الآخر أو صفراً.',
+            ],
+            self::RATE_NOT_SETTLED => [
+                'en' => 'Which approved rate these sales fall under was not settled from the records, so nothing is estimated for them. No rate is chosen on their behalf.',
+                'ar' => 'لم تُحدَّد من السجلات النسبة المعتمدة التي تخضع لها هذه المبيعات، فلا يُقدَّر لها شيء. ولا تُختار عنها نسبة.',
             ],
             default => [
                 'en' => 'This figure is not available.',

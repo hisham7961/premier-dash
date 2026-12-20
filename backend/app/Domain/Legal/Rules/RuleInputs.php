@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Rules;
 
 use App\Domain\Legal\LegalFactKey;
+use App\Domain\Legal\Tax\SaleAttribute;
 use Brick\Math\BigDecimal;
 use Brick\Math\Exception\MathException;
 
@@ -25,13 +26,16 @@ use Brick\Math\Exception\MathException;
  *
  * ## An input declares where its evidence comes from
  *
- * A rule asks about a company, and the answer comes from one of three places. `fact` reads a dated
- * row in `legal_entity_facts` under a declared `LegalFactKey`. `derived` is computed from recorded
- * figures — turnover over a rolling twelve months, say — by whatever M4's engine supplies, with its
- * own provenance. `supplied` is given by the caller, which is what a simulator does.
+ * A rule asks about a company or about one of its sales, and the answer comes from one of four
+ * places. `fact` reads a dated row in `legal_entity_facts` under a declared `LegalFactKey`.
+ * `derived` is computed from recorded figures — turnover over a rolling twelve months, say — by
+ * whatever M4's engine supplies, with its own provenance. `supplied` is given by the caller, which
+ * is what a simulator does. `sale` is a property of the sale being taxed, read off the mirror
+ * under a declared `SaleAttribute`, which is how a rate rule asks what was sold.
  *
  * The source matters to §7's trace: "missing inputs" reads very differently depending on whether
- * nobody recorded the fact, nobody computed the figure, or nobody passed it in.
+ * nobody recorded the fact, nobody computed the figure, nobody passed it in, or Odoo holds nothing
+ * under that attribute for these goods.
  *
  * ## Why a declared input is not the same as a `LegalFactKey`
  *
@@ -75,8 +79,19 @@ final class RuleInputs
 
     public const FROM_SUPPLIED = 'supplied';
 
+    /**
+     * A property of the sale being taxed, read off the mirror under a declared
+     * {@see SaleAttribute}.
+     *
+     * Separate from `supplied` because the trace has to tell them apart. A rate rule reading
+     * "nobody supplied it" and one reading "Odoo records no category for this product" are
+     * different findings with different remedies, and folding the second into the first leaves a
+     * curator with a pack that answers `unknown` and no way to see why.
+     */
+    public const FROM_SALE = 'sale';
+
     /** @var list<string> */
-    public const SOURCES = [self::FROM_FACT, self::FROM_DERIVED, self::FROM_SUPPLIED];
+    public const SOURCES = [self::FROM_FACT, self::FROM_DERIVED, self::FROM_SUPPLIED, self::FROM_SALE];
 
     /** An input name is referenced from the expression, so it is a readable identifier or nothing. */
     private const NAME_SHAPE = '/^[a-z][a-z0-9_]{1,62}$/';
@@ -132,7 +147,7 @@ final class RuleInputs
         }
 
         $problems = [];
-        $known = ['type', 'source', 'unit', 'fact_key', 'period', 'values', 'label', 'label_ar'];
+        $known = ['type', 'source', 'unit', 'fact_key', 'sale_key', 'period', 'values', 'label', 'label_ar'];
 
         if (array_diff(array_keys($spec), $known) !== []) {
             $problems[] = 'unknown_keys:'.$name;
@@ -162,6 +177,23 @@ final class RuleInputs
             }
         } elseif (array_key_exists('fact_key', $spec)) {
             $problems[] = 'fact_key_without_a_fact_source:'.$name;
+        }
+
+        if ($source === self::FROM_SALE) {
+            $key = $spec['sale_key'] ?? null;
+
+            if (! is_string($key) || ! SaleAttribute::exists($key)) {
+                // An attribute nobody declared can never be read off a sale, so the rule would
+                // answer `unknown` for ever with nothing to say why. Refused when it is written.
+                $problems[] = 'unknown_sale_key:'.$name;
+            } elseif (! SaleAttribute::answersType($key, $type)) {
+                // One attribute answers one type. A `decimal` input declaring `product_category`
+                // would compare a category path with `>`, and a typed DSL exists to refuse that
+                // at authoring time rather than to discover it in a trace.
+                $problems[] = 'sale_key_does_not_answer_this_type:'.$name;
+            }
+        } elseif (array_key_exists('sale_key', $spec)) {
+            $problems[] = 'sale_key_without_a_sale_source:'.$name;
         }
 
         // §7's "explicit ... units". A decimal with no unit is a number whose meaning depends on who

@@ -6,6 +6,7 @@ namespace Tests\Feature\Legal;
 
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Rules\RuleInputs;
+use App\Domain\Legal\Tax\SaleAttribute;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
@@ -152,6 +153,77 @@ final class RuleInputsTest extends TestCase
                 'type' => RuleInputs::INTEGER,
                 'source' => RuleInputs::FROM_DERIVED,
                 'fact_key' => LegalFactKey::EMPLOYEE_COUNT,
+            ]]),
+        );
+    }
+
+    #[Test]
+    public function a_sale_input_must_name_an_attribute_the_platform_declares(): void
+    {
+        // An attribute nobody declared can never be read off a sale, so the rule would answer
+        // `unknown` for ever with nothing to say why. Refused when the rule is written.
+        self::assertContains(
+            'unknown_sale_key:goods',
+            RuleInputs::problemsWith(['goods' => [
+                'type' => RuleInputs::STRING,
+                'source' => RuleInputs::FROM_SALE,
+                'sale_key' => 'whatever_the_product_is_called',
+            ]]),
+        );
+    }
+
+    #[Test]
+    public function a_sale_input_with_no_attribute_at_all_is_refused(): void
+    {
+        self::assertContains(
+            'unknown_sale_key:goods',
+            RuleInputs::problemsWith(['goods' => [
+                'type' => RuleInputs::STRING,
+                'source' => RuleInputs::FROM_SALE,
+            ]]),
+        );
+    }
+
+    #[Test]
+    public function a_sale_attribute_that_does_not_answer_the_declared_type_is_refused(): void
+    {
+        // A category path compared with `>` is the comparison a typed DSL exists to refuse, and
+        // refusing it at authoring time is the whole point of declaring the type.
+        self::assertContains(
+            'sale_key_does_not_answer_this_type:goods',
+            RuleInputs::problemsWith(['goods' => [
+                'type' => RuleInputs::DECIMAL,
+                'source' => RuleInputs::FROM_SALE,
+                'unit' => 'percent',
+                'sale_key' => SaleAttribute::PRODUCT_CATEGORY,
+            ]]),
+        );
+    }
+
+    #[Test]
+    public function a_sale_key_on_an_input_that_is_not_from_a_sale_is_refused(): void
+    {
+        // The same reason a fact key is refused on a derived input: it would read as provenance
+        // the input does not have.
+        self::assertContains(
+            'sale_key_without_a_sale_source:goods',
+            RuleInputs::problemsWith(['goods' => [
+                'type' => RuleInputs::STRING,
+                'source' => RuleInputs::FROM_SUPPLIED,
+                'sale_key' => SaleAttribute::PRODUCT_CATEGORY,
+            ]]),
+        );
+    }
+
+    #[Test]
+    public function a_sale_input_naming_a_declared_attribute_of_the_right_type_is_accepted(): void
+    {
+        self::assertSame(
+            [],
+            RuleInputs::problemsWith(['goods' => [
+                'type' => RuleInputs::STRING,
+                'source' => RuleInputs::FROM_SALE,
+                'sale_key' => SaleAttribute::PRODUCT_CATEGORY,
             ]]),
         );
     }

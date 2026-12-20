@@ -215,6 +215,16 @@ final class FactEvidence
                 continue;
             }
 
+            if ($source === RuleInputs::FROM_SALE) {
+                // A sale attribute is a property of one invoice line, and an obligation is owed by
+                // an entity over a period. There is no sale to read here, and picking one would
+                // decide an entity's obligation from whichever line the query happened to return.
+                // {@see \App\Domain\Legal\Tax\SaleEvidence} answers these, per line group.
+                $gaps[$name] = 'this_question_is_not_asked_of_a_sale';
+
+                continue;
+            }
+
             if ($source === RuleInputs::FROM_DERIVED) {
                 // M4's financial engine computes these - turnover over a rolling twelve months and
                 // the like. Until it does, the honest answer is that nothing computed it, and a rule
