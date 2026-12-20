@@ -1650,6 +1650,47 @@ five. The two §4 notes render in the reader's own language, which required a se
 server composes those sentences per request locale, so a single frozen fixture would have shown
 Arabic prose on the English screen.
 
+### New, written for §13's P1's journal items
+
+Executed, in this order, on a database nothing else was touching:
+
+| Suite | Result |
+|---|---|
+| `vendor/bin/pint --test` | passed |
+| `php artisan test` (whole backend suite) | **5,056 passed, 2 skipped, 0 failed** — 52,429 assertions, 943.10s |
+| `npm test` | **504 passed, 0 failed** |
+| `npm run build` | built |
+| `flutter test` | **+1354 ~1, all passed** |
+| `premier:openapi --check` / `premier:metrics-doc --check` / `premier:ai-corpus --check` | all exit 0 |
+
+Backend 5,048 → 5,056 and Flutter 1,348 → 1,354. Fourteen new tests, none removed, none weakened.
+
+| Test | What it holds |
+|---|---|
+| `InvoiceLedgerItemsTest` (8, new) | The walk and the disclosure. The journal items served as a block apart from `items`; **the tax line withheld from the most privileged account on the system**, and the stock-valuation leg with it, so three of five rows reach a reader; the balance of what is shown being 450 on a 5-leg entry and declared as such; a receivables-only reader seeing one leg; a reader holding no segment refused **by name**, with nothing in the answer reading as "this invoice has no journal"; the walk proven to start from `move_odoo_id` with every fixture row's `invoice_id` left null; another Odoo account numbering its moves from one not reaching this entry; and an unsynchronised journal saying so |
+| `invoice_line_detail_test.dart` (+6) | The handset card. Drawn apart from the lines, with the account code beside each posting; the count sentence and *"does not balance and is not meant to"*; the side named in words beside each figure, because a narrow screen has no column headings to read a position against; and **the server's own refusal rendered rather than a wording of the client's**, in English and in Arabic |
+
+**Five more negative checks, five caught:**
+
+| Removed | Result |
+|---|---|
+| `LedgerDisclosure::narrow()`, so every reader sees the whole entry | 4 failed |
+| `partial`, so the list stops saying how much of itself is missing | 1 failed |
+| the `move_odoo_id` walk, replaced by the `invoice_id` cache | 5 failed |
+| the handset rendering the server's refusal, replaced by its own wording | failed |
+| the handset's partiality banner | failed |
+
+**What this round's own failures taught, recorded as trap 30.** Two queries written in a test's
+arrange step ran under a closed company scope and touched nothing: `CompanyContext::$unscoped`
+defaults to false, so until a context is resolved `CompanyScope` compiles to `1 = 0`. The `delete()`
+removed no rows and the test failed loudly, which was luck — the `count()` beside it would have
+**passed**, asserting a cache was empty when nothing had been looked at. Both go through
+`DB::table()` now, and the delete asserts how many rows it removed.
+
+And the fixture taught something the design had not anticipated: the stock-valuation leg of a cost
+posting is a current asset, so it is withheld for the same reason the tax is. Two of five legs, not
+one — which made the case for reporting the count stronger, not weaker.
+
 ### New, written for §13's P1's presentation half (what a line says)
 
 Executed, in this order, on a database nothing else was touching:
@@ -2434,6 +2475,16 @@ Recorded here so that development does not stop on them, as the addendum directs
    the finance pair and not the admin pair can call the API and cannot open the screen it feeds.
    Resolving it means deciding which of the two is the intended audience for tax settings, which is
    the owner's call and not a technical one. Recorded rather than guessed.
+4. **Who may read a tax or an inventory account in the ledger.** `LedgerDisclosure` discloses five
+   account shapes — expense, income, receivable, payable, liquidity — each behind its own finance
+   permission. **Two legs of an ordinary invoice are in none of them**: the tax, which posts to a
+   liability, and the valuation half of the cost of a sale, which posts to a current asset. So the
+   journal items of an invoice read three of five rows to the most privileged account on the system,
+   and the rows shown do not balance. The list says so rather than hiding it, in a count and a
+   sentence on both surfaces. Closing the gap means deciding who may read those accounts and adding
+   segments for them — a permission decision, not a technical one. **Nothing has been widened**, and
+   no segment was invented to make the figures look tidy. Raised by §13's P1; recorded rather than
+   guessed.
 
 ## 11. Release conditions carried forward from V3
 
@@ -2447,41 +2498,48 @@ Both remain open and must stay in this file until they are met.
 
 ## 12. Exact next implementation step
 
-**§13's P1's last piece: a journal-items view, apart from the lines.** *"Do not mix accounting
-entries with commercial product lines."* The data half and the line detail are done, verified and
-committed; this is what the report asks for that the screens still do not show.
+**§13's P2, owner-managed authorization of Odoo hosts.** P1 is closed: the data, the line detail and
+the journal items are all built, verified and committed, and what it still owes is recorded in §9 and
+§10 rather than left implicit.
 
-`accounting_entry_lines` already holds every line of every move, written by the ledger step with an
-empty domain, so this is a read behind a permission and not a new mirror. It is what makes the
-correction legible: an owner who wondered where the six lines went can see them, in the place where
-they belong.
+The owner cannot add an Odoo account without editing an environment variable, and the report says in
+as many words that they must not have to. The design, established by reading the source:
 
-Four things established by reading the source, so they are not rediscovered:
+There are **two** notions of an allowed host and only one of them has an interface. `HostGuard`
+reads `config('odoo.allowed_hosts')` from `ODOO_ALLOWED_HOSTS` and nothing in the product writes it.
+`HostApprovals` is per-connection, database-backed, has `approveHost`/`revokeHost` routes behind
+`admin.manage_odoo`, a section in `OdooPage.vue`, sixteen tests in `HostApprovalTest`, and a
+migration that grandfathers pre-existing connections with `state = 'grandfathered'`. The fix is a
+second, database-backed source for the **first** of those, **unioned with** the environment variable
+so that existing deployments keep working, reusing the approval pattern that already exists rather
+than building a second one beside it.
 
-- `Invoice::ledgerLines()` exists — but **do not use it**. `RelatedDocuments` deliberately does not:
-  its comment calls `invoice_id` *"a cache"* that is empty *"during a partial sync, which is
-  precisely when the cache is empty and the raw fact is not"*, and walks `move_odoo_id` instead.
-  Follow that.
-- `LedgerController` and `LedgerDisclosure` already exist, with segments gated per permission. The
-  view belongs there rather than in a new controller — and note that four places in the repository
-  describe `LedgerDisclosure` as covering five permissions while `segments()` returns six.
-- `AccountingEntryLine` carries scopes for everything this needs: `posted`, `income`, `expense`,
-  `receivable`, `payable`, `liquidity`, `cogs`, `fromCustomer`, `asOf`.
-- `AccountingEntry` has no HTTP endpoint at all; `accounting_entry_lines` reaches a screen today
-  only through the `receivables_ageing` report, behind `finance.view_receivables`.
+**Never by disabling the allowlist or weakening SSRF protection**, which the report forbids
+explicitly. Owner or admin permission plus password reconfirmation; HTTPS only; hostname
+normalisation; DNS and resolved-IP validation; rebinding and redirect protection; a persistent audit
+trail; immediate revocation; strict connection and company isolation. A private or internal endpoint
+needs an explicitly approved policy, and an arbitrary user-supplied URL is never authorised
+automatically.
 
-Then **P2**, the owner-managed Odoo host authorization, whose constraints are in §13 — above all
-that the allowlist is extended with a secure administrative workflow and is never disabled, and that
-no working connection is disturbed. The design is already established: `HostGuard` reads
-`config('odoo.allowed_hosts')` from the environment and has no interface, while `HostApprovals` is
-already a per-connection database-backed approval with `approveHost`/`revokeHost` routes and a
-section in `OdooPage.vue`. The fix is a second, database-backed source for the first of those,
-**unioned with** the environment variable so existing deployments keep working, reusing the approval
-pattern that exists rather than building a second one. Still unexamined: how the allowlist is cached,
-how the database name is validated and whether it may be omitted for a JSON-2 connection, the
-creation flow in `OdooPage.vue`, and whether the guard runs before a connection row exists.
+**One verified gap to close with it.** The Legal fetcher pins the resolved IP —
+`SourceFetcher.php:96-102` passes `'curl' => $this->pin($url)` with the comment *"Pinned to the
+address judged safe"* — and **the Odoo path does not**. That is the actual DNS-rebinding exposure
+the report asks about, and it is a difference between two fetchers in the same codebase rather than
+a missing feature.
 
-**V4 resumes after both**, at M3b step 5b/5c: the Flutter half of §35's navigation and the Control
+Then the guided flow the report enumerates: name and URL, authorise the host, detect version and
+capabilities, decide whether a database name is required, credentials, connectivity, read-only
+verification, company discovery, company selection, activation. **For an Odoo 19 JSON-2 connection
+an omitted database name must stay supported** — the previously resolved mandatory-database-header
+defect must not come back.
+
+Still unexamined and worth looking at first: how the allowlist is cached, how the database name is
+validated, and whether `HostGuard` runs before a connection row exists.
+
+**Do not modify or disturb a working connection.** Existing credentials, company mappings,
+synchronisation history and financial data are preserved; Odoo stays read-only; nothing is reset.
+
+**V4 resumes after P2**, at M3b step 5b/5c: the Flutter half of §35's navigation and the Control
 Tower screen on both handsets. §35 requires Arabic RTL and English LTR, light and dark, on web and
 on both handsets — four renderings of every surface. The web half is done and its decisions are in
 §8; the mobile half should follow the same three rules, which are what step 5a cost the most to
@@ -2497,20 +2555,19 @@ acting on evidence — `ObligationRegistry::markCompliant()` is the only path, a
 conditions with reasons; copy a statutory date onto anything that can then disagree with the
 obligation; or print a figure's `value` without reading its `state`.
 
-The traps that will cost the most time are in `docs/v4/RESUME_HERE.md`, which now lists twenty-nine.
-The newest are what P1 paid for: a scope method that adds an `or` is auto-wrapped by Eloquent, so a
-test asserting the grouping passes whether or not you wrote it — assert it on the raw-builder path,
-where nothing protects you; and `display_type` is NOT NULL in Odoo from 16.0 but nullable on
-`sale.order.line`, so `whereNull` is right for one table and wrong for the other. Before those,
-step 5a's: `Brick\Math\RoundingMode` is an **enum** in this version, so `RoundingMode::HalfUp`,
-never `HALF_UP`; permissions are asked with `$user->hasPermission($key)` and **never** with
-Laravel's `can()`, which registers no ability by that name and so answers false for everybody; a
-negative check written against text that is not in the file leaves the suite green and proves
-nothing; `UiCard` puts its slot inside `card__body`, so a `display: grid` class on the component
-lays out one child and nothing else; concatenating translated fragments around a figure renders
+The traps that will cost the most time are in `docs/v4/RESUME_HERE.md`, which now lists thirty. The
+newest is what the journal view paid for: **a model query in a test runs under a closed company
+scope until something resolves a context**, so an Eloquent `count()` or `delete()` in a test's
+arrange step silently touches nothing and the test then passes for the wrong reason. Use the query
+builder there. Before it, P1's two: a scope that adds an `or` is auto-wrapped by Eloquent, so assert
+the grouping on the raw-builder path where nothing protects you; and `display_type` is NOT NULL on
+`account.move.line` from Odoo 16.0 but nullable on `sale.order.line`. Before those, step 5a's:
+`Brick\Math\RoundingMode` is an **enum**, so `RoundingMode::HalfUp`, never `HALF_UP`; permissions
+are asked with `$user->hasPermission($key)` and **never** with Laravel's `can()`; a negative check
+written against text that is not in the file leaves the suite green and proves nothing; `UiCard`
+puts its slot inside `card__body`; concatenating translated fragments around a figure renders
 correctly in English and in the wrong order in Arabic; and `pkill -f "artisan test"` leaves the
-PHPUnit child alive, so the next suite deadlocks against a process you believe you killed and
-reports it as a regression in whatever you last touched.
+PHPUnit child alive, so the next suite deadlocks against a process you believe you killed.
 
 ## 13. Owner-reported production corrections — the priority queue
 
@@ -2792,6 +2849,40 @@ dark, English dark, and a 414px phone — with no console errors in any. The pho
 line, which is what the design standard asks of a table on a handset. One thing the pictures caught
 that review had not: Odoo names most taxes after their own rate, so `VAT 5%` was rendering as
 `VAT 5% · 5%`.
+
+#### The journal items, beside the lines and never among them
+
+*"Do not mix accounting entries with commercial product lines."* `items` now holds only what Odoo
+counts as a line of the document; `ledger_items` is where the rest of the move went, in a card of
+its own on the web and a section of its own on the handset. It is what makes the correction legible
+rather than a disappearance: an owner who watched four rows leave an invoice can see where they are.
+
+Built as `RelatedDocuments::ledgerItemsOf()`, beside `reversalsOf`, `settlementsOf` and
+`sourceDocumentsOf` — the three blocks the same controller method already serves — rather than as a
+new route. It walks `move_odoo_id` and **not** the `invoice_id` foreign key, for the reason
+`settlementsOf()` records at length: that key is a cache `PostSyncPasses` backfills, and the moment
+somebody asks this question is most likely mid-sync, which is precisely when the cache is empty and
+the raw fact is not. A test asserts the whole fixture leaves it null.
+
+**The part that needed more thought than the walk.** `LedgerDisclosure` is an allowlist. It narrows
+the ledger to five account shapes — expense, income, receivable, payable, liquidity — and **two of
+the five legs of an ordinary invoice are none of them**: the tax posts to a liability, and the
+valuation half of the cost of the sale posts to a current asset. Both are withheld from every
+reader, including one holding all six finance permissions. That is not a fault in the map, which is
+written against Odoo's own portable classification rather than against account codes, and nobody has
+yet decided who may read a tax or an inventory account. It is a fault only if the list does not say
+so — because a journal entry whose rows do not sum to zero is not a journal entry, and a reader who
+adds these up and finds they do not balance has been told something false by omission.
+
+So the answer carries `lines_in_entry` against `lines_shown`, declares `balance_shown` to be the
+balance **of what is shown**, and sets `partial`. Both surfaces draw that as a warning in words. A
+count of rows is not their content; being unable to say how much is missing is what would make this
+list dangerous. **Who may read tax accounts is an owner decision** and is recorded in §10 — until it
+is answered, this reports the gap rather than inventing a permission to close it.
+
+A refusal and an empty entry are kept apart, in both languages, and the clients print **the
+server's own sentence** rather than one of their own: a second wording is free to drift from the
+rule it describes.
 
 #### Known limitations, stated rather than closed
 

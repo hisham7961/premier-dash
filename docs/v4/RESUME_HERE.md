@@ -24,7 +24,9 @@ Read this file first. It is short on purpose. The long version is
   reconciled. Fixed at the mirror, at every reader, and watched by a new Data Quality condition; each
   protection shown to fail when removed. The invoice line now carries all ten things the report asks
   of it — reference, unit, the price after the discount and the tax among them — on the web and on
-  the handset. What P1 still owes is a journal-items view. Then P2, Odoo host authorization.
+  the handset, and the ledger's own record of the invoice sits beside them in a card of its own,
+  saying how many rows of the entry it is not allowed to show. **P1 is closed.** Next is P2, Odoo
+  host authorization.
 - **Not merged, not deployed.** Both need the owner's explicit word.
 - **The repository is PUBLIC.** No secrets, no customer data, no production figures.
 - **Odoo is read-only.** V4 writes nothing to Odoo, ever.
@@ -409,7 +411,7 @@ field to that payload, decide explicitly which side of the line it is on — not
   carries the same three-valued answer in `changed`. Keep both apart from `false`: "never read" and
   "unchanged" are different answers, and the database now refuses the collapse.
 
-## Twenty-nine traps this codebase has already caught
+## Thirty traps this codebase has already caught
 
 Worth knowing before you write the next test, because each one lets a suite pass while the code is
 broken:
@@ -634,6 +636,17 @@ column existed, and Odoo answers `false` for it before 16.0, which `OdooValue::s
 null. The rule that follows: **null means "nobody recorded it", never "an ordinary line"**, and a
 check that treats the two alike reports a clean bill where it should report an unknown.
 
+**30. A model query in a test's arrange step runs under a closed company scope and touches
+nothing.** `CompanyContext::$unscoped` defaults to false, so until something resolves a context —
+`actingAs` with a resolved user, or `runUnscoped()` — `CompanyScope` compiles to `1 = 0` and every
+Eloquent read and write is scoped to nothing. In a test that means
+`AccountingEntryLine::query()->where(...)->delete()` deletes zero rows and reports success, and
+`->count()` returns zero whatever the table holds. Both were written in this session: the delete
+left the fixture intact and the test failed loudly, which was lucky — the count would have passed,
+asserting that a cache was empty when nothing had been looked at. **In a test's arrange and assert
+steps, go through `DB::table(...)`**, which has no global scopes, and keep Eloquent for the code
+under test. Where a delete is meant to remove a known number of rows, assert the number it removed.
+
 ## Rules that are not negotiable
 
 Taken from the owner's handoff. These are not preferences.
@@ -675,9 +688,9 @@ cd backend && php artisan premier:openapi --check && php artisan premier:metrics
 ```
 
 Baselines to beat, not to match: see the newest row of §2 in `IMPLEMENTATION_TRACKER.md`, which
-records what was executed before each commit. (Backend: 5,048 at §13's P1 line detail; 5,034 at its data half; 5,018 at M3b step 4; 4,971 at step 3; 4,927 at step 2; 4,906 at step 1; 4,879 at M3a; 4,820 at M2c; 4,776 at
+records what was executed before each commit. (Backend: 5,056 at §13's P1 journal items; 5,048 at its line detail; 5,034 at its data half; 5,018 at M3b step 4; 4,971 at step 3; 4,927 at step 2; 4,906 at step 1; 4,879 at M3a; 4,820 at M2c; 4,776 at
 M2b; 4,696 at M2a; 4,544 at M1d; 4,535 at M1c; 4,482 at M1b; 4,379 at M1a. Web 503 and Flutter 1,338
-were flat from M1a until P1: web 504 since step 5a, Flutter 1,348 since the invoice line.)
+were flat from M1a until P1: web 504 since step 5a, Flutter 1,354 since the journal items.)
 
 The obligation tests need no network and no pack data: `ObligationEngineTest` builds the whole chain
 — jurisdiction, pack, pack version, rule, rule version, approvals, an accepted source text — because

@@ -289,6 +289,19 @@ final class InvoiceController extends Controller
         // matched on whole document names within this company and account.
         $detail['source_documents'] = RelatedDocuments::sourceDocumentsOf($invoice, $request->user());
 
+        /*
+         * The ledger's own record of this invoice, apart from the invoice's lines and never mixed
+         * into them. `items` above holds only what Odoo counts as a line of the document; this is
+         * where the rest of the move went, which is what the owner's report asks for and what
+         * makes the correction legible rather than a disappearance.
+         *
+         * It says how much of itself a reader is not being shown. An invoice's tax line posts to a
+         * liability account, which belongs to no segment `LedgerDisclosure` discloses, so it is
+         * withheld from everyone — and a list of journal items that quietly does not balance would
+         * be its own small lie.
+         */
+        $detail['ledger_items'] = RelatedDocuments::ledgerItemsOf($invoice, $request->user());
+
         return response()->json(['data' => $detail]);
     }
 

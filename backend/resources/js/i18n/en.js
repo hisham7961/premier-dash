@@ -2836,6 +2836,17 @@ export default {
         },
     },
 
+    ledger: {
+        items: 'Journal items',
+        note: 'The ledger\'s own record of this invoice. These are accounting entries, not lines of the document, and the two are never added together.',
+        account: 'Account',
+        label: 'Entry',
+        debit: 'Debit',
+        credit: 'Credit',
+        partial: '{shown} of the {total} lines of this entry are shown. Parts of the ledger this account may not read are left out, so what is below does not balance and is not meant to.',
+        balanceShown: 'Balance of what is shown',
+        inCompanyCurrency: 'In the company\'s own currency',
+    },
     reconciliation: {
         title: 'Source reconciliation',
         subtitle: 'The same figure asked of Odoo and of the mirror, side by side. Neither is adjusted to meet the other.',

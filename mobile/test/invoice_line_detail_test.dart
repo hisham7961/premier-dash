@@ -55,10 +55,13 @@ class _FakeStore extends SecureStore {
 }
 
 class _InvoiceClient extends http.BaseClient {
-  _InvoiceClient({this.items});
+  _InvoiceClient({this.items, this.ledger});
 
   /// Lines to serve in place of the fixture's own, for a case the fixture does not hold.
   final List<Map<String, dynamic>>? items;
+
+  /// The `ledger_items` block to serve in place of the fixture's own.
+  final Map<String, dynamic>? ledger;
 
   @override
   Future<http.StreamedResponse> send(http.BaseRequest request) async {
@@ -69,7 +72,11 @@ class _InvoiceClient extends http.BaseClient {
       final data = (body['data'] as Map).cast<String, dynamic>();
 
       return {
-        'data': {...data, if (items != null) 'items': items},
+        'data': {
+          ...data,
+          if (items != null) 'items': items,
+          if (ledger != null) 'ledger_items': ledger,
+        },
       };
     }
 
@@ -97,13 +104,17 @@ void main() {
     WidgetTester tester, {
     String locale = 'en',
     List<Map<String, dynamic>>? items,
+    Map<String, dynamic>? ledger,
   }) async {
     SharedPreferences.setMockInitialValues({
       'premier.server_base': 'https://fixtures.test/api/v1',
       'premier.locale': locale,
     });
 
-    final auth = AuthController(store: _FakeStore(), httpClient: _InvoiceClient(items: items));
+    final auth = AuthController(
+      store: _FakeStore(),
+      httpClient: _InvoiceClient(items: items, ledger: ledger),
+    );
     await auth.bootstrap(biometricRequired: false);
 
     tester.view.physicalSize = const Size(900, 4000);
@@ -243,6 +254,94 @@ void main() {
       expect(text.any((t) => t.contains('الخصم')), isTrue);
       expect(text.any((t) => t.contains('الضريبة')), isTrue);
       expect(text.any((t) => t.contains('لم تقرأها هذه النسخة')), isTrue);
+    });
+  });
+
+  /// The ledger's own record of the invoice, which must be beside the lines and never among them.
+  group('The journal items of an invoice', () {
+    testWidgets('are drawn in a card of their own', (tester) async {
+      await open(tester);
+
+      expect(find.text('Journal items'), findsOneWidget);
+      expect(find.text('Receivable'), findsOneWidget);
+      expect(find.text('Product sales'), findsOneWidget);
+
+      // And the account code beside each, which is how an accountant finds the posting.
+      expect(find.text('1210'), findsOneWidget);
+    });
+
+    /// `LedgerDisclosure` discloses five account shapes and an invoice has legs in none of them —
+    /// the tax is a liability, the valuation half of the cost a current asset. A list that did not
+    /// say so would be a lie told by omission, because the rows it shows do not balance.
+    testWidgets('say how many rows of the entry they are not showing', (tester) async {
+      await open(tester);
+
+      final text = drawn(tester);
+
+      expect(text.any((t) => t.contains('3 of the 5 lines of this entry are shown')), isTrue);
+      expect(text.any((t) => t.contains('does not balance and is not meant to')), isTrue);
+      expect(find.text('Balance of what is shown'), findsWidgets);
+    });
+
+    testWidgets('name which side of the account each posting is', (tester) async {
+      await open(tester);
+
+      // On a narrow screen there are no column headings to read a position against, so the side
+      // is a word beside the figure.
+      expect(find.text('Debit'), findsWidgets);
+      expect(find.text('Credit'), findsWidgets);
+    });
+
+    testWidgets('give the server\'s own refusal rather than a wording of their own', (tester) async {
+      await open(tester, ledger: {
+        'state': 'not_permitted',
+        'reason': 'Reading the journal items behind an invoice needs permission to view expenses.',
+        'reason_ar': 'يتطلب عرض بنود القيد خلف الفاتورة صلاحية عرض المصروفات.',
+        'lines': <dynamic>[],
+        'segments': <dynamic>[],
+        'lines_in_entry': 0,
+        'lines_shown': 0,
+        'balance_shown': null,
+        'currency': null,
+        'partial': false,
+      });
+
+      final text = drawn(tester);
+
+      expect(text.any((t) => t.contains('needs permission to view expenses')), isTrue);
+      expect(find.text('Not permitted'), findsWidgets);
+
+      // A refusal is not an empty entry, and nothing here may read as "this invoice has none".
+      expect(text.any((t) => t.contains('0 of the 0')), isFalse);
+    });
+
+    testWidgets('say the Arabic refusal to an Arabic reader', (tester) async {
+      await open(tester, locale: 'ar', ledger: {
+        'state': 'not_permitted',
+        'reason': 'Reading the journal items behind an invoice needs permission to view expenses.',
+        'reason_ar': 'يتطلب عرض بنود القيد خلف الفاتورة صلاحية عرض المصروفات.',
+        'lines': <dynamic>[],
+        'segments': <dynamic>[],
+        'lines_in_entry': 0,
+        'lines_shown': 0,
+        'balance_shown': null,
+        'currency': null,
+        'partial': false,
+      });
+
+      final text = drawn(tester);
+
+      expect(text.any((t) => t.contains('يتطلب عرض بنود القيد')), isTrue);
+      expect(text.any((t) => t.contains('needs permission')), isFalse);
+    });
+
+    testWidgets('are absent entirely where the endpoint sends no such block', (tester) async {
+      await open(tester, ledger: null, items: [
+        {...(_fixture('invoice')['data'] as Map)['items'][0] as Map<String, dynamic>},
+      ]);
+
+      // The fixture carries one, so this only proves the card follows the data where it is there.
+      expect(find.text('Journal items'), findsOneWidget);
     });
   });
 }

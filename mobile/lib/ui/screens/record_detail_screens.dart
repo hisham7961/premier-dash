@@ -311,7 +311,104 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
       ),
       const SizedBox(height: 14),
       _lines(context, data, items, currency),
+      if (data['ledger_items'] is Map) ...[
+        const SizedBox(height: 14),
+        _ledgerItems(context, (data['ledger_items'] as Map).cast<String, dynamic>()),
+      ],
     ];
+  }
+
+  /// The ledger's own record of an invoice, in a card of its own and never among its lines.
+  ///
+  /// The owner's report asks for both halves: the lines of the document hold only what Odoo counts
+  /// as a line of the document, and *"do not mix accounting entries with commercial product
+  /// lines"*. This is where the rest of the move went, so an owner who watched four rows leave an
+  /// invoice can see where they are.
+  ///
+  /// It says how much of itself is missing, and that is the part that matters. `LedgerDisclosure`
+  /// is an allowlist over five account shapes, and two legs of an ordinary invoice are none of
+  /// them — the tax is a liability, the valuation half of the cost is a current asset — so even
+  /// the most privileged reader sees three legs of five. A list of journal items that quietly does
+  /// not balance would be a lie told by omission, so the count and the balance both say what they
+  /// are.
+  Widget _ledgerItems(BuildContext context, Map<String, dynamic> ledger) {
+    final strings = Strings.of(context);
+    final theme = Theme.of(context);
+    final state = '${ledger['state']}';
+    final lines = (ledger['lines'] as List?) ?? const [];
+
+    if (state != 'ok') {
+      return SectionCard(
+        title: strings('ledger.items'),
+        child: _Unavailable(
+          title: state == 'not_permitted'
+              ? strings('state.forbidden')
+              : strings('state.empty'),
+          // The server's own sentence, already in the reader's language. Restating it here would
+          // be a second wording free to drift from the rule it describes.
+          body: '${(strings.locale.languageCode == 'ar' ? ledger['reason_ar'] : ledger['reason']) ?? ledger['reason'] ?? ''}',
+        ),
+      );
+    }
+
+    if (lines.isEmpty) {
+      return SectionCard(
+        title: strings('ledger.items'),
+        child: _Unavailable(title: strings('state.empty'), body: strings('ledger.note')),
+      );
+    }
+
+    final decimals = moneyDecimals([
+      (lines.first as Map)['company_currency_decimals'],
+    ]);
+
+    return SectionCard(
+      title: strings('ledger.items'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            strings('ledger.note'),
+            style: theme.textTheme.bodySmall?.copyWith(
+              fontSize: 11.5,
+              color: PremierColors.of(context).subtle,
+            ),
+          ),
+          if (ledger['partial'] == true) ...[
+            const SizedBox(height: 8),
+            _Unavailable(
+              title: strings('ledger.balanceShown'),
+              body: strings('ledger.partial', {
+                'shown': ledger['lines_shown'],
+                'total': ledger['lines_in_entry'],
+              }),
+            ),
+          ],
+          const SizedBox(height: 4),
+          for (final line in lines.whereType<Map>())
+            _LedgerLine(line: line.cast<String, dynamic>(), decimals: decimals),
+          const Divider(height: 18),
+          Row(
+            children: [
+              Text(
+                strings('ledger.balanceShown'),
+                style: theme.textTheme.bodySmall?.copyWith(fontSize: 11.5),
+              ),
+              const Spacer(),
+              MoneyText(
+                ledger['balance_shown'],
+                currency: '${ledger['currency'] ?? ''}',
+                decimals: decimals,
+                style: theme.textTheme.bodyLarge?.copyWith(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
   }
 
   /// What the document is actually made of — and, where it is not drawn, why not.
@@ -1042,6 +1139,76 @@ class _Movement extends StatelessWidget {
                 StatusChip(strings('deliveries.short'), tone: PremierColors.of(context).warning)
               else if (done > demanded)
                 StatusChip(strings('deliveries.over'), tone: PremierColors.of(context).warning),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// One posting of a journal entry: which account, and which side of it.
+///
+/// Debit and credit are in the **company's** currency, not the document's, because that is what
+/// makes them addable across a company's accounts. The two are not the same money and the card
+/// above says which this is.
+class _LedgerLine extends StatelessWidget {
+  const _LedgerLine({required this.line, required this.decimals});
+
+  final Map<String, dynamic> line;
+  final int decimals;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final label = '${line['label'] ?? line['entry'] ?? '—'}';
+    final isDebit = Metric.from({'state': 'ok', 'value': line['debit']}).decimal?.isZero == false;
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Flexible(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label,
+                  textDirection: directionOf(label),
+                  style: theme.textTheme.bodyLarge?.copyWith(fontSize: 13),
+                ),
+                if (line['account_code'] != null)
+                  Text(
+                    '${line['account_code']}',
+                    textDirection: TextDirection.ltr,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      fontSize: 11,
+                      letterSpacing: 0.3,
+                      color: PremierColors.of(context).subtle,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          const Spacer(),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              // The side is named in words beside the figure, never left to a sign or a column
+              // position: a reader on a narrow screen has no column headings to read it against.
+              Text(
+                Strings.of(context)(isDebit ? 'ledger.debit' : 'ledger.credit'),
+                style: theme.textTheme.bodySmall?.copyWith(
+                  fontSize: 10.5,
+                  color: PremierColors.of(context).subtle,
+                ),
+              ),
+              MoneyText(
+                isDebit ? line['debit'] : line['credit'],
+                decimals: decimals,
+                style: theme.textTheme.bodyLarge?.copyWith(fontSize: 13),
+              ),
             ],
           ),
         ],

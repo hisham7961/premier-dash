@@ -109,6 +109,20 @@ const columns = computed(() => [
  */
 const RATE_ABSENT = ['fixed', 'group', 'not_recorded'];
 
+/*
+ * The ledger's own record of this invoice, in its own card, below the lines and never among them.
+ * `items` holds what Odoo counts as a line of the document; this is where the rest of the move
+ * went, which is what makes the correction legible rather than a disappearance.
+ */
+const ledger = computed(() => invoice.value?.ledger_items ?? null);
+
+const ledgerColumns = computed(() => [
+    { key: 'label', label: t('ledger.label'), primary: true, prose: true },
+    { key: 'account_code', label: t('ledger.account'), mono: true },
+    { key: 'debit', label: t('ledger.debit'), align: 'end', numeric: true },
+    { key: 'credit', label: t('ledger.credit'), align: 'end', numeric: true },
+]);
+
 const taxLabel = (tax) => {
     const name = tax.name ?? t('invoices.taxByOdooId', { id: tax.odoo_id });
     const rate = RATE_ABSENT.includes(tax.rate) ? t(`status.tax_rate.${tax.rate}`) : tax.rate;
@@ -199,6 +213,54 @@ onMounted(load);
                 </DataTable>
                 <StateBlock v-else state="empty" :body="t('table.noResults')" :retryable="false" />
             </UiCard>
+
+            <UiCard v-if="ledger" :title="t('ledger.items')" padded="false">
+                <div class="ledger__head">
+                    <p class="ledger__note">{{ t('ledger.note') }}</p>
+
+                    <!-- The server's own refusal, in the reader's own language. Restating it here
+                         would be a second sentence that can drift from the rule it describes. -->
+                    <AlertBanner
+                        v-if="ledger.state !== 'ok'"
+                        tone="info"
+                        icon="i"
+                        :title="t('ledger.items')"
+                        :body="locale === 'ar' ? (ledger.reason_ar ?? ledger.reason) : ledger.reason"
+                    />
+                    <AlertBanner
+                        v-else-if="ledger.partial"
+                        tone="warning"
+                        icon="!"
+                        :title="t('ledger.balanceShown')"
+                        :body="t('ledger.partial', { shown: ledger.lines_shown, total: ledger.lines_in_entry })"
+                    />
+                </div>
+
+                <DataTable
+                    v-if="ledger.state === 'ok' && ledger.lines.length"
+                    :columns="ledgerColumns"
+                    :rows="ledger.lines"
+                    :empty-text="t('table.noResults')"
+                >
+                    <template #cell-label="{ row }"><bdi>{{ row.label || row.entry || '\u2014' }}</bdi></template>
+                    <template #cell-debit="{ row }">
+                        <MoneyText :value="row.debit" :currency="row.company_currency" :decimals="moneyDecimals(row.company_currency_decimals, places)" :show-currency="false" />
+                    </template>
+                    <template #cell-credit="{ row }">
+                        <MoneyText :value="row.credit" :currency="row.company_currency" :decimals="moneyDecimals(row.company_currency_decimals, places)" :show-currency="false" />
+                    </template>
+                </DataTable>
+
+                <dl v-if="ledger.state === 'ok' && ledger.lines.length" class="facts facts--spaced ledger__foot">
+                    <div>
+                        <dt>{{ t('ledger.balanceShown') }}</dt>
+                        <dd class="facts__strong">
+                            <MoneyText :value="ledger.balance_shown" :currency="ledger.currency" :decimals="companyPlaces" />
+                        </dd>
+                    </div>
+                    <div><dt>{{ t('ledger.inCompanyCurrency') }}</dt><dd>{{ ledger.currency }}</dd></div>
+                </dl>
+            </UiCard>
         </template>
     </PageBody>
 </template>
@@ -238,4 +300,12 @@ onMounted(load);
 .line__unit--missing,
 .line__missing { color: var(--text-subtle); }
 .line__taxes--unread { font-style: italic; }
+
+.ledger__head { padding: 14px 16px 0; }
+.ledger__note {
+    margin: 0 0 10px;
+    font-size: 12.5px;
+    color: var(--text-muted);
+}
+.ledger__foot { padding: 14px 16px; border-block-start: 1px solid var(--border); }
 </style>
