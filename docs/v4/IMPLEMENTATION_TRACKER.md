@@ -16,7 +16,7 @@ are the owner's own (§33 of that file), M0 through M10.
 |---|---|
 | Branch | `claude/intelligent-wright-6fygyy` |
 | Baseline (verified) | `6818316` — `main` as merged at the owner's instruction |
-| Latest verified SHA on this branch | see §2, newest row |
+| Latest verified SHA on this branch | `b70cfd5` — M1c, and §2's newest row says what was executed before it |
 | Current milestone | **M1 — shared foundation and legal identity** |
 | Repository visibility | PUBLIC, and must stay public |
 | Merged to `main` | no, and must not be without the owner's word |
@@ -36,6 +36,7 @@ A row is added when a commit is pushed, never in advance of one.
 
 | SHA | What it carries | Executed before it |
 |---|---|---|
+| `b70cfd5` | M1c: the Country Builder's administration — `JurisdictionRegistry`, `JurisdictionRetention`, `PublicUrl`, `LegalServiceProvider`, eight routes, eight language keys in both languages, the duplicate-registration check behind `legal_entities_registration_unique`, and 53 new tests; plus three defects they caught (§6), one of them a 500 on `GET jurisdictions/{id}` for every jurisdiction with a parent | backend 4,535 passed / 2 skipped / 0 failed (48,125 assertions, 495s); web 503 passed and built; Flutter 1,338 passed; `pint --test` passed; `premier:openapi --check`, `premier:metrics-doc --check` and `premier:ai-corpus --check` all up to date |
 | `71f557f` | M1b: the versioned source registry — two tables with two plpgsql triggers and twenty CHECK constraints, `SourceDigest`, `SourceRegistry`, twelve routes across three permission tiers, four new language keys in both languages, and 103 new tests; plus one narrow widening of `Redactor::array()` and two defects it and the architecture tests caught (§6) | backend 4,482 passed / 2 skipped / 0 failed (47,726 assertions, 652s); web 503 passed and built; Flutter 1,338 passed; `pint --test` passed; `premier:openapi --check`, `premier:metrics-doc --check` and `premier:ai-corpus --check` all up to date |
 | `55a8567` | M1a: the legal identity foundation, the shared approval primitive, eleven permissions, five migrations, nine routes, 109 new tests, and six of §34's fifteen documents | backend 4,379 passed / 2 skipped / 0 failed; web 503 passed and built; Flutter 1,338 passed; `pint --test` passed; `premier:openapi --check`, `premier:metrics-doc --check` and `premier:ai-corpus --check` all up to date |
 | `59c594a` | The V4 specification at `docs/specifications/MASTER_V4.md`, redacted; the Flutter V3 closeout (reauthentication sheet, mobile user administration, user creation and editing) | `pint --test` passed; web 503 passed; `npm run build` green; `flutter test` 1,338 passed |

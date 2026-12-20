@@ -7,6 +7,7 @@ Read this file first. It is short on purpose. The long version is
 
 - **Branch:** `claude/intelligent-wright-6fygyy`. Never work on `main`.
 - **Baseline:** `6818316`. The V3 release, merged at the owner's instruction.
+- **Latest verified SHA:** `b70cfd5` — M1c, pushed, all four suites green.
 - **Milestone:** M1 — shared foundation and legal identity. Identity, the shared approval primitive,
   the versioned source registry and the Country Builder's administration are **done and green**; two
   named gaps remain.
