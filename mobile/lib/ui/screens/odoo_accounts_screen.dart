@@ -269,6 +269,8 @@ class _OdooAccountsScreenState extends State<OdooAccountsScreen> {
           const SizedBox(height: 14),
           _AccountFacts(account: selected),
           const SizedBox(height: 14),
+          _HostCard(account: selected),
+          const SizedBox(height: 14),
           _KeyCard(account: selected),
           const SizedBox(height: 14),
           _HealthCard(account: selected),
@@ -514,6 +516,81 @@ class _AccountFacts extends StatelessWidget {
 }
 
 /// This account's own key: when it expires, and nothing else.
+/// Whether this account's own host has been approved for it.
+///
+/// Read-only, like everything on this screen, and for the reason `OdooAdminRepository`'s docblock
+/// gives at length: source and credential administration is a written parity exception, and the
+/// screen that decides a destination belongs at a desk. What belongs on a phone is the answer to
+/// *what is connected and why is it not reading*, and this is half of that answer.
+///
+/// Both host questions must say yes before an account reads anything — may this installation
+/// reach the host at all, and may this account use it — so an owner looking at an account that is
+/// connected, keyed and reading nothing deserves to be told which of the two said no, rather than
+/// being left to conclude the synchronisation is broken.
+///
+/// Three states and not two. Approved **by nobody** is the grandfathered row, written when
+/// approval records were introduced from the host the connection was already using; drawing it as
+/// approved would turn a record of what was already happening into a decision somebody made.
+class _HostCard extends StatelessWidget {
+  const _HostCard({required this.account});
+
+  final OdooAccount account;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final colors = PremierColors.of(context);
+    final host = account.host;
+
+    final tone = !host.approved
+        ? colors.warning
+        : host.approvedByAPerson
+        ? colors.positive
+        : colors.warning;
+
+    final label = !host.approved
+        ? strings('odoo.host.notApproved')
+        : host.approvedByAPerson
+        ? strings('odoo.host.approved')
+        : strings('odoo.host.grandfathered');
+
+    return SectionCard(
+      title: strings('odoo.host.title'),
+      trailing: StatusChip(label, tone: tone),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _Fact(
+            label: strings('odoo.host.host'),
+            value: host.host ?? '—',
+          ),
+          const SizedBox(height: 8),
+          // The server's own sentence, in the reader's own language. A wording of this app's own
+          // would be a second sentence free to drift from the rule it describes.
+          Text(
+            Localizations.localeOf(context).languageCode == 'ar' ? host.messageAr : host.message,
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted),
+          ),
+          const SizedBox(height: 8),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              UprightIcon(Icons.lock_outline_rounded, size: 16, color: colors.muted),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  strings('odoo.host.webOnly'),
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _KeyCard extends StatelessWidget {
   const _KeyCard({required this.account});
 

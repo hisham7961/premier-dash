@@ -173,6 +173,7 @@ class OdooAccount {
     required this.unresolvedErrors,
     this.provider,
     this.databaseName,
+    required this.host,
     this.initialSyncCompletedAt,
     this.readOnlyVerifiedAt,
   });
@@ -213,6 +214,9 @@ class OdooAccount {
   /// the screen says rather than implying the opposite.
   final String? readOnlyVerifiedAt;
 
+  /// Whether this account's own host has been approved for it. See [OdooHostApproval].
+  final OdooHostApproval host;
+
   factory OdooAccount.from(Map<String, dynamic> map) => OdooAccount(
     id: idOf(map['id']),
     name: '${map['name'] ?? ''}',
@@ -230,6 +234,7 @@ class OdooAccount {
     unresolvedErrors: (map['unresolved_errors'] as num?)?.toInt() ?? 0,
     initialSyncCompletedAt: map['initial_sync_completed_at'] as String?,
     readOnlyVerifiedAt: map['read_only_verified_at'] as String?,
+    host: OdooHostApproval.from(mapOf(map['host'])),
   );
 
   /// Every account `GET /admin/odoo` returned, in the server's order, which is by id.
@@ -238,6 +243,57 @@ class OdooAccount {
           .whereType<Map>()
           .map((row) => OdooAccount.from(row.cast<String, dynamic>()))
           .toList();
+}
+
+/// Whether the host this account's base URL names has been approved for it.
+///
+/// The server has sent this block since V3 and nothing ever read it. It is read-only here and
+/// deliberately so: changing it sits behind `reauth` with every other act that decides a
+/// destination, and source and credential administration is a written parity exception — see the
+/// docblock on `OdooAdminRepository` and `docs/v3/FEATURE_PARITY_MATRIX.md`.
+///
+/// Showing it is a different matter, and is why this exists. Both host questions must say yes
+/// before an account reads anything, so an owner looking at a phone and seeing an account that
+/// is connected, keyed and still reading nothing deserves to be told which of the two said no —
+/// rather than being left to conclude the synchronisation is broken.
+///
+/// Three states, not two. `approved` with `approvedByAPerson` false is the grandfathered case:
+/// a row written when approval records were introduced, from the host the connection was already
+/// using, which **nobody approved**. Drawing that as approved would turn a record of what was
+/// already happening into a decision somebody made.
+class OdooHostApproval {
+  const OdooHostApproval({
+    required this.host,
+    required this.approved,
+    required this.approvedByAPerson,
+    required this.message,
+    required this.messageAr,
+    this.approvedAt,
+  });
+
+  /// The host the base URL names, or null where it names none this mirror could read.
+  final String? host;
+
+  final bool approved;
+
+  /// False on a grandfathered row, which is approved in the table and by nobody in person.
+  final bool approvedByAPerson;
+
+  /// The server's own sentence, in both languages. Printed rather than restated: a second
+  /// wording here would be free to drift from the rule it describes.
+  final String message;
+  final String messageAr;
+
+  final String? approvedAt;
+
+  factory OdooHostApproval.from(Map<String, dynamic> map) => OdooHostApproval(
+    host: map['host'] as String?,
+    approved: map['approved'] == true,
+    approvedByAPerson: map['approved_by_a_person'] == true,
+    message: '${map['message'] ?? ''}',
+    messageAr: '${map['message_ar'] ?? ''}',
+    approvedAt: map['approved_at'] as String?,
+  );
 }
 
 /// What one account's key is about to do, from that account's own block.

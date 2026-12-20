@@ -72,6 +72,16 @@ Map<String, dynamic> _accountsPayload() => {
         'expired': false,
       },
       'read_only_verified_at': '2026-12-01T09:30:00+00:00',
+      'host': {
+        'host': 'books.example.test',
+        'approved': true,
+        'state': 'approved',
+        'approved_by_a_person': true,
+        'approved_at': '2026-11-02T07:00:00+00:00',
+        'note': null,
+        'message': 'Approved.',
+        'message_ar': 'تمت الموافقة.',
+      },
       'health': {
         'state': 'healthy',
         'checked_at': '2026-12-19T06:00:00+00:00',
@@ -103,6 +113,18 @@ Map<String, dynamic> _accountsPayload() => {
     {
       'id': 12,
       'name': 'الدفاتر الثانية',
+      // Grandfathered: a row written when approval records were introduced, from the host the
+      // connection was already using. Approved in the table and by nobody in person.
+      'host': {
+        'host': 'second.example.test',
+        'approved': true,
+        'state': 'grandfathered',
+        'approved_by_a_person': false,
+        'approved_at': null,
+        'note': null,
+        'message': 'This host was recorded when approval records were introduced, from the host the connection was already using. Nobody has approved it.',
+        'message_ar': 'سُجّل هذا المضيف عند استحداث سجلات الموافقة، نقلًا عن المضيف الذي كان الاتصال يستخدمه بالفعل. ولم يوافق عليه أحد.',
+      },
       'base_url': 'https://second.example.test',
       'database_name': null,
       'provider': 'fixtures',
@@ -474,6 +496,81 @@ void main() {
 
       expect(account.companies.single.isActive, isTrue);
       expect(account.companies.single.isSelected, isTrue);
+    });
+  });
+
+  /// Both host questions must say yes before an account reads anything, so an owner looking at
+  /// an account that is connected, keyed and reading nothing deserves to be told which of the two
+  /// said no — rather than being left to conclude the synchronisation is broken. The server has
+  /// sent this block since V3 and nothing ever read it.
+  group('the approved host', () {
+    test('an account carries its own host and whether a person approved it', () {
+      final accounts = _accounts();
+
+      expect(accounts.first.host.host, 'books.example.test');
+      expect(accounts.first.host.approved, isTrue);
+      expect(accounts.first.host.approvedByAPerson, isTrue);
+    });
+
+    /// The state that must not read as the other two. A grandfathered row records what was
+    /// already happening; drawing it as approved would turn that into a decision somebody made.
+    test('a grandfathered row is approved in the table and by nobody in person', () {
+      final second = _accounts().last;
+
+      expect(second.host.approved, isTrue);
+      expect(second.host.approvedByAPerson, isFalse);
+      expect(second.host.approvedAt, isNull);
+    });
+
+    test('an account whose payload carries no host block reads as unapproved', () {
+      // Not as approved. A key this app cannot find is not a key that is fine.
+      final account = OdooAccount.from({'id': 1, 'name': 'A'});
+
+      expect(account.host.approved, isFalse);
+      expect(account.host.approvedByAPerson, isFalse);
+      expect(account.host.host, isNull);
+    });
+
+    testWidgets('the chosen account says whether its host was approved, and by whom', (
+      tester,
+    ) async {
+      final client = _Client();
+      final auth = await _session(client);
+
+      await _pump(tester, OdooAccountsScreen(auth: auth));
+
+      expect(find.text('books.example.test'), findsOneWidget);
+      expect(find.text('معتمد'), findsOneWidget);
+
+      // And the server's own sentence, in the reader's own language.
+      expect(find.textContaining('تمت الموافقة'), findsWidgets);
+    });
+
+    testWidgets('a grandfathered host is not drawn as approved', (tester) async {
+      final client = _Client();
+      final auth = await _session(client);
+
+      await _pump(tester, OdooAccountsScreen(auth: auth, requestedAccountId: 12));
+
+      expect(find.text('لم يعتمده أحد'), findsOneWidget);
+      expect(find.text('معتمد'), findsNothing);
+      expect(find.textContaining('ولم يوافق عليه أحد'), findsWidgets);
+    });
+
+    /// Read-only, and saying so. Changing it sits behind re-authentication with every other act
+    /// that decides a destination, and source administration is a written parity exception —
+    /// so the screen points at the web rather than offering a button that would be refused.
+    testWidgets('the screen offers no way to approve and says where it is done', (tester) async {
+      final client = _Client();
+      final auth = await _session(client);
+
+      await _pump(tester, OdooAccountsScreen(auth: auth));
+
+      expect(find.textContaining('من الويب'), findsWidgets);
+
+      final source = File('lib/ui/screens/odoo_accounts_screen.dart').readAsStringSync();
+      expect(source.contains('host-approval'), isFalse,
+          reason: 'this screen must not write a host approval');
     });
   });
 

@@ -3049,8 +3049,21 @@ out. **This screen could not be photographed at all** until a fixture row for th
 - **The creation flow still writes no approval row.** The screen can now write one in a second
   step, which unblocks the owner, but the guided flow the report enumerates would do it as part of
   adding the account.
-- **The handset has neither screen.** Web and mobile parity is owed, and `odoo_admin.dart` already
-  parses the connection payload that carries the approval state.
+- ~~**The handset has neither screen.**~~ **Answered, and not by building them.** Reading
+  `OdooAdminRepository`'s docblock settled it: source and credential administration is a
+  **written parity exception**, recorded in `docs/v3/FEATURE_PARITY_MATRIX.md` and permitted by
+  V4's own specification, because the screen that installs a third party's credential belongs at
+  a desk. Shipping authorise and approve buttons on a handset would have broken a deliberate
+  decision, not closed a gap.
+
+  What the handset was missing is the **answer**, not the buttons. Both host questions must say
+  yes before an account reads anything, so an owner looking at an account that is connected,
+  keyed and reading nothing deserves to be told which of the two said no rather than concluding
+  the synchronisation is broken. The account card now carries its host and its approval state,
+  read-only, with the server's own sentence in the reader's own language and a line saying where
+  approving is done. **Three states and not two**: a grandfathered row is approved in the table
+  and by nobody in person, and drawing it as approved would turn a record of what was already
+  happening into a decision somebody made. A test asserts the screen writes no approval.
 - **Version and capability detection, company discovery and selection** are steps of the report's
   guided flow that exist as separate endpoints and are not yet one guided sequence.
 - **A comment on the handset states something false** about `ConnectionRetention::holdsData()` —
