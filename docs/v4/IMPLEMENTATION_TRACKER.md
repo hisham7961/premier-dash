@@ -17,10 +17,13 @@ are the owner's own (§33 of that file), M0 through M10.
 | Branch | `claude/intelligent-wright-6fygyy` |
 | Baseline (verified) | `6818316` — `main` as merged at the owner's instruction |
 | Latest verified SHA on this branch | §2's newest row, which also says what was executed before it |
-| Current milestone | **M1 done; M2 done; M3a done; M3b steps 1 to 4 done** — the obligation schema, the fact→evidence bridge, the applicability engine with its scheduled idempotent run, deadlines derived from reviewed `due_date` rules, the four routes that read and write obligations, the task half of §7's workflow primitive, and §4's Control Tower as twenty-three derived figures with the task surface that reads and writes the board. **M3b step 5 is next**: §35's navigation shell with §3's tax migration, which is the first V4 work with a screen |
+| Current milestone | **M1 done; M2 done; M3a done; M3b steps 1 to 5a done** — the obligation schema, the fact→evidence bridge, the applicability engine with its scheduled idempotent run, deadlines derived from reviewed `due_date` rules, the four routes that read and write obligations, the task half of §7's workflow primitive, §4's Control Tower as twenty-three derived figures with the task surface, and §35's navigation shell on the web with §3's tax navigation migrated into it. **Next is not a V4 milestone**: two owner-reported production corrections registered in §13 come first, data integrity ahead of Odoo host authorization, as §12 says |
 | Repository visibility | PUBLIC, and must stay public |
 | Merged to `main` | no, and must not be without the owner's word |
 | Deployed | no, and must not be without the owner's word |
+
+**Two owner-reported production issues are registered in §13 and are ahead of the remaining
+V4 milestones.** Neither has been investigated yet; §13 records what was reported, not findings.
 
 Documents that exist so far, of §34's fifteen: `docs/specifications/MASTER_V4.md`,
 `docs/IMPLEMENTATION_TRACKER.md` (its §10 is V4's), `docs/v4/REQUIREMENT_COMPLETION_MATRIX.md`
@@ -1118,6 +1121,46 @@ not a question about one obligation. The presenter always emits **both** `statut
 `deadline_absence`: a null date can mean the caller could not reach the subject, and printing that as
 "no deadline" is the same false clean bill in a smaller frame.
 
+### One entry in the main menu — M3b step 5a, §35 and §3
+
+This is the first V4 work with a screen. §35 is binding and it says one thing plainly: **one legal
+main-menu entry, one unified workspace, several internal modules.** Not a legal item per module, and
+not a second tax area beside the existing one.
+
+`resources/js/lib/legalModules.js` is that reading made into a single source of truth. It is a plain
+module, not part of any component, because three things have to agree about what the centre contains
+— the sidebar, the strip of modules inside the centre, and the test that counts them — and three
+copies of a list drift. It declares two modules today: the overview at `/legal`, gated by
+`legal.view`, and tax at `/legal/tax`, gated by `admin.view` **and** `admin.manage_settings`, which
+is what the existing tax settings page already required and is not widened here.
+
+`components/LegalModuleNav.vue` draws that list as the centre's internal navigation. Each module is a
+`<RouterLink>`, not a button in a tab strip, because a module of the centre has a URL and a reader
+must be able to send one to a colleague. It filters by `auth.can()` and hides itself entirely when
+one module survives the filter, so a reader entitled only to the overview sees a workspace rather
+than a strip with one pill in it.
+
+`pages/legal/ControlTowerPage.vue` is the centre's landing view and the first reader of §4's figures.
+Its shape is a judgement, and the judgement is this: a figure's `state` decides where on the screen
+it can appear at all. The compliance score leads alone because it is the one figure the page exists
+to answer. Four figures that **need a person** — breaches, overdue, approvals waiting, source changes
+to review — are grouped under that heading. Eight that describe **what is owed** follow, then two for
+work in progress and two for scope. The six §4 requires but nothing can yet measure are not tiles:
+they are a `<dl>` of label and reason, because a tile shaped like the others, holding no number, reads
+as a number that failed to load. Each of the twenty-three is rendered through its `state` and never
+through `value` alone.
+
+§3's migration is **navigation only, and deliberately so.** The four tax API routes keep their paths
+and their own gates. §3 asks to "reuse existing tax routes and services" and in the same paragraph
+forbids "duplicated tax/compliance modules elsewhere" — and a second URL reaching the same controller
+method is exactly such a duplicate, needing either a second gate over one dataset or a widened one.
+What moves is what §3 names: navigation and deep links. `/admin/tax` is now a redirect to
+`/legal/tax`, the sidebar's admin group no longer offers tax, and `Compliance` is a group of one
+entry pointing at the centre. `LegalBoundaryTest::OUTSIDE_THE_CENTRE` therefore keeps those four
+route names permanently rather than emptying, and a new test,
+`the_migrated_tax_routes_keep_their_own_gate`, pins the exact middleware on each so the migration
+cannot quietly become a widening.
+
 ## 6. Tests — what was run, and what it said
 
 Everything in this section was executed on this container. Nothing in it is inferred.
@@ -1568,6 +1611,37 @@ nothing changes nothing and the suite passes for the most boring possible reason
 real lines, all three failed the right test. Recorded here because a green negative check is the one
 result that is indistinguishable from a weak test until you check which it is.
 
+### New, written for M3b step 5a (the navigation shell)
+
+Executed: `npm test` — **504 passed, 0 failed** (503 before; the web suite gains one test and several
+existing assertions).
+
+| Test | What it holds |
+|---|---|
+| `LegalBoundaryTest::the_migrated_tax_routes_keep_their_own_gate` | The four tax routes still carry exactly `permission:finance.view` + `permission:finance.view_tax` (reads) and `permission:admin.manage_settings` (writes). Negative checks: re-gating them behind `legal.view`, and removing the gate entirely — **each failed this test** |
+| `layout.test.mjs::the tax settings screen is reachable` | Rewritten for the migration: tax lives at `/legal/tax`, `/admin/tax` redirects there, exactly **one** sidebar entry points into the centre, no navigation item points at `/admin/tax`, and each module's declared permissions match what its route requires |
+| `router.test.mjs::every redirect lands on a route that exists and declares its own requirement` | **New.** A redirect may not point at a missing route, nor at one with no permission of its own — which is how a compatibility redirect becomes an authorization hole |
+| `router.test.mjs::every admin route sits under the admin section` | Widened to exclude redirect rows, which carry no `meta` |
+| `i18n` parity (`en` vs `ar`) | The whole `legal` block, including the three score sentences, exists in both languages with no blank value |
+
+Two defects this round's own tests caught, both before any commit:
+
+1. **Two destinations for one subject.** The new sidebar entry went in before the old `/admin/tax`
+   item came out, so for one revision the menu offered tax in two places — precisely what §35
+   forbids. `layout.test.mjs`'s "exactly one" assertion failed and named it.
+2. **A sentence with a figure in it was forced left-to-right.** The score's explanatory lines were
+   built by concatenating translated fragments around `.num` spans in template order, which in Arabic
+   puts the fragments in the wrong order on screen. The fix was whole-sentence keys with
+   `{counted}` / `{total}` / `{n}` placeholders, `isolateFigures()` to wrap each figure in
+   U+2066/U+2069, and `.figures` (tabular only) rather than `.num` (tabular plus a direction
+   override, which is for a bare figure and wrong inside a sentence).
+
+**Rendered and looked at**, per the `premier-ui-excellence` gate, at `/legal`: Arabic light, English
+light, Arabic dark, English dark, and a phone viewport in Arabic. No console errors in any of the
+five. The two §4 notes render in the reader's own language, which required a second fixture: the
+server composes those sentences per request locale, so a single frozen fixture would have shown
+Arabic prose on the English screen.
+
 ## 7. What M1 still owes
 
 - ~~**The task half of the workflow primitive.**~~ **Closed in M3b step 3.** `tasks`, `Task`,
@@ -1890,6 +1964,33 @@ Added by M2a:
   deadline" is a false clean bill at the scale of a single row, and the only way a client can
   distinguish them is if the server says which.
 
+### M3b step 5a — the navigation shell (§35, §3)
+
+- **§3 migrates navigation, not API routes.** The four tax endpoints stay where they are, on their
+  own gates. Reasons, in order of weight: §3 says reuse the existing tax routes and services in the
+  same breath as it forbids duplicated tax modules, and a second path to one controller method is a
+  duplicate; a route inside the centre gated by `legal.view` would hand tax figures to every legal
+  reader, and one gated by `finance.view_tax` would put a finance permission inside the centre's
+  gate, which `every_route_in_the_centre_is_gated_by_legal_view` exists to prevent. So
+  `OUTSIDE_THE_CENTRE` is not a list to empty; it is a list of four routes with a standing reason,
+  and the reason is now stated in the file and pinned by a test. The comment that previously called
+  it a work order was wrong and has been corrected.
+- **The module list is data, not markup.** Three things must agree on what the centre contains. A
+  list in a module that all three import cannot disagree with itself.
+- **A module is a link, not a tab.** Deep links are a §35 requirement; a tab strip of buttons has no
+  URLs to link to.
+- **`/admin/tax` redirects rather than 404s.** An owner with the old URL bookmarked, or an old mobile
+  build deep-linking into it, lands on the screen rather than on an error. The redirect declares no
+  permission of its own — the destination does — and a new test refuses any redirect whose
+  destination has none.
+- **Unmeasurable figures are a list, not tiles.** Six of §4's twenty-three cannot be measured yet. A
+  tile with no number in it reads as a failure to load; a labelled line with a sentence beside it
+  reads as what it is. This is the honest-unavailability rule applied to layout rather than to a
+  payload.
+- **Whole sentences are translated, not fragments.** Any sentence containing a figure is one key with
+  placeholders. Concatenating translated fragments around a number works in English and silently
+  reorders in Arabic, which is a correctness bug in a bidirectional product, not a cosmetic one.
+
 ## 9. Known limitations
 
 - The Legal & Compliance Center has **no user interface yet**, on either Web or Flutter. M1 is the
@@ -2164,6 +2265,28 @@ Added by M2a:
    screen gets designed. Progress likewise feeds nothing downstream; only
    `ObligationRegistry::markCompliant()` can say a duty is met, and it requires evidence.
 
+### M3b step 5a's limitations (the navigation shell)
+
+1. **Every unmeasured row repeats the same opening clause.** `Unavailable::describe()` prefixes a
+   generic sentence ("this figure is not counted yet…") before the specific reason, so the six rows
+   in the "not measured yet" list each begin the same way. The prefix is right in a payload read by
+   one client and repetitive in a list of six. It was left alone because `describe()` is shared with
+   every other screen that reports an unavailable figure, and changing it to suit this layout would
+   change those. The section's own explanatory note was removed instead, since it said what each row
+   already says.
+2. **The centre has one real module and one migrated one.** `/legal` and `/legal/tax` are what exists.
+   The remaining modules §35 names arrive with the milestones that can fill them honestly; until then
+   the strip shows two pills, and for a reader without the tax permissions, none at all.
+3. **The Flutter half of §35 is not built.** Step 5a is web only. The mobile navigation entry and the
+   Control Tower screen are step 5b/5c, and until they land the parity §35 requires is not met. No
+   Dart changed in this step.
+4. **The tax page and the tax read API disagree about who may read tax.** The page requires
+   `admin.view` + `admin.manage_settings`; the read API requires `finance.view` + `finance.view_tax`.
+   This predates V4 and was not introduced or widened here — the migration carried each gate across
+   unchanged — but a reader holding the finance pair and not the admin pair can call the API and
+   cannot open the screen. It is recorded in §10 as an owner decision rather than resolved by
+   guesswork, because either direction changes who sees tax settings.
+
 ## 10. Outstanding owner decisions
 
 Recorded here so that development does not stop on them, as the addendum directs.
@@ -2176,6 +2299,12 @@ Recorded here so that development does not stop on them, as the addendum directs
    re-authentication by the authorizing owner, an audit trail, a notification to the account's own
    address, and a delay or second approver so a single compromised owner session cannot take an
    account over. No insecure administrative bypass of MFA will be built, whatever the convenience.
+3. **Who may read tax settings.** The tax *page* requires `admin.view` + `admin.manage_settings`;
+   the tax *read API* requires `finance.view` + `finance.view_tax`. Both predate V4 and the
+   navigation migration carried each across unchanged, so nothing was widened — but a reader holding
+   the finance pair and not the admin pair can call the API and cannot open the screen it feeds.
+   Resolving it means deciding which of the two is the intended audience for tax settings, which is
+   the owner's call and not a technical one. Recorded rather than guessed.
 
 ## 11. Release conditions carried forward from V3
 
@@ -2189,27 +2318,44 @@ Both remain open and must stay in this file until they are met.
 
 ## 12. Exact next implementation step
 
-**M3b, step 5 — the navigation shell and §3's tax migration.** Steps 1 to 4 are done and pushed.
-Deadlines come from a reviewed `due_date` rule. Four routes read and write obligations. §7's task
-primitive has a production caller and an HTTP surface. §4's Control Tower answers twenty-three
-figures, each carrying its own state and denominator, and stores none of them.
+**P1 in §13 — the invoice-line and quantity-accuracy investigation.** Not a V4 milestone. The owner
+reported two production issues during V4 and directed that both be registered and executed at the
+next safe checkpoint without abandoning work in flight. M3b step 5a was that work in flight; it is
+finished and committed, so this is that checkpoint.
 
-§35 is binding on the navigation and should be read before the first line of UI: **one legal
-main-menu entry, one unified workspace, several internal modules.** Not a second tax area beside the
-existing one, and not a legal item per module.
+The order is the owner's: data integrity first, because V4's legal and tax intelligence reads the
+same commercial records, and host authorization second.
 
-`LegalBoundaryTest::OUTSIDE_THE_CENTRE` names four tax routes with the reason each is still outside
-the centre, and **that list is the work order**: for each, a route inside the centre plus a
-compatibility redirect from the old one, keeping `finance.view_tax` so no existing reader silently
-loses the tax screen. **When that list is empty, §3's migration is done.**
+**Start with evidence, not with a fix.** The first deliverable is a reproducible failing case built
+from synthetic fixtures that reproduces the reported shape — three lines for one product, two
+positive and one negative, one positive cancelled exactly by the negative, monetary subtotals
+correct, quantity counted three times. Then trace where it first goes wrong: the Odoo adapter, the
+sync, the mapper, the schema, the aggregation engine, the API, or only the presentation layer. §13's
+hypothesis list is the owner's and exists to be refuted; confirming one without evidence would be
+exactly the fabrication the handoff forbids.
 
-This is the first V4 work with a screen, so read the `premier-ui-excellence` skill before drawing
-one. §35 requires Arabic RTL and English LTR, light and dark, on web and on both handsets — four
-renderings of every surface, not one with a direction flag. The Control Tower's figures are the
-screen's content and they are already shaped for it: every figure answers `state`, and a reader that
-prints `value` without branching on `state` will print an empty string where this platform means
-"not measured". `Metric` is the contract; §6's `coverage_note` and `score_note` are the two sentences
-§4 requires on the screen itself, and both are already in `lang/{en,ar}/legal.php`.
+**What cannot be assumed:** that the defect is in aggregation at all — it may be presentation only;
+that an `account.move.line` carrying a `product_id` is a product sale; that a negative line is a
+return; that the suspected commercial quantities are what the invoice means. Each needs the
+authoritative Odoo records, and this container has no live connection, so anything that genuinely
+requires one is an owner-gated verification step and is recorded as such rather than guessed.
+
+**What must not be committed:** the customer, the invoice number, the host, the database name, the
+prices or the quantities from the report. The repository is public. Fixtures are synthetic.
+
+Then **P2**, the owner-managed Odoo host authorization, whose constraints are in §13 — above all
+that the allowlist is extended with a secure administrative workflow and is never disabled, and that
+no working connection is disturbed.
+
+**V4 resumes after both**, at M3b step 5b/5c: the Flutter half of §35's navigation and the Control
+Tower screen on both handsets. §35 requires Arabic RTL and English LTR, light and dark, on web and
+on both handsets — four renderings of every surface. The web half is done and its decisions are in
+§8; the mobile half should follow the same three rules, which are what step 5a cost the most to
+learn: a figure's `state` decides where it may appear, a sentence containing a figure is one
+translated key with placeholders and never concatenated fragments, and the list of modules is data
+that the navigation and its tests both read.
+
+After that, M4 to M10 per specification §33, and the eight documents of §34 that do not yet exist.
 
 What the rest of M3b must not do: present an AI reading as a verified legal fact; show a jurisdiction
 with no pack as compliant; let an obligation's status be set to `compliant` by anything but a person
@@ -2217,10 +2363,180 @@ acting on evidence — `ObligationRegistry::markCompliant()` is the only path, a
 conditions with reasons; copy a statutory date onto anything that can then disagree with the
 obligation; or print a figure's `value` without reading its `state`.
 
-The traps that will cost the most time are in `docs/v4/RESUME_HERE.md`, which now lists twenty-four.
-The three newest are what step 4 paid for: `Brick\Math\RoundingMode` is an **enum** in this version,
-so `RoundingMode::HalfUp`, never `HALF_UP`; permissions are asked with `$user->hasPermission($key)`
-and **never** with Laravel's `can()`, which registers no ability by that name and so answers false for
-everybody — a check written that way looks like working authorization and is a figure withheld from
-the readers entitled to it; and a negative check written against text that is not in the file leaves
-the suite green and proves nothing, so read the line you mean to break before you record its result.
+The traps that will cost the most time are in `docs/v4/RESUME_HERE.md`, which now lists twenty-seven.
+The newest are what steps 4 and 5a paid for: `Brick\Math\RoundingMode` is an **enum** in this
+version, so `RoundingMode::HalfUp`, never `HALF_UP`; permissions are asked with
+`$user->hasPermission($key)` and **never** with Laravel's `can()`, which registers no ability by that
+name and so answers false for everybody; a negative check written against text that is not in the
+file leaves the suite green and proves nothing; `UiCard` puts its slot inside `card__body`, so a
+`display: grid` class on the component lays out one child and nothing else; concatenating
+translated fragments around a figure renders correctly in English and in the wrong order in Arabic;
+and `pkill -f "artisan test"` leaves the PHPUnit child alive, so the next suite deadlocks against a
+process you believe you killed and reports it as a regression in whatever you last touched.
+
+## 13. Owner-reported production corrections — the priority queue
+
+Two issues were reported by the owner during V4 and are registered here, as instructed, as priority
+production-related corrections. They are ahead of the remaining V4 milestones in §12 and behind the
+checkpoint that was already in flight when they arrived, because the instruction was to register them
+and execute them "at the next safe checkpoint without abandoning existing work".
+
+**Nothing in this section is a finding.** Neither issue has been investigated yet. What is recorded
+is what the owner reported and what will be looked at — the hypotheses are the owner's own and are
+written down so the investigation can refute them, not so it can confirm them.
+
+**A note on what this file may contain.** The reports named a production Odoo host, a database name,
+a customer, an invoice number, and the quantities and prices on its lines. **None of those appear
+here or anywhere else in this repository, and none may.** The repository is public. The shape of the
+defect is recorded; the owner's commercial data is not. Fixtures written for either task will be
+synthetic.
+
+### P1 — Invoice lines and quantity accuracy (data integrity)
+
+**Priority: first.** The owner's reason is recorded because it also sets the order: V4's legal, tax
+and compliance intelligence is derived from the same commercial and financial records, so a quantity
+that is wrong underneath it makes every figure above it wrong in a way no legal rule can catch.
+
+**Reported.** An invoice renders six lines for two products — three lines per product. Per product,
+two lines are positive and one is negative, and one of the positives is cancelled exactly by the
+negative. The monetary subtotals therefore reconcile and the invoice total is right. **Quantities do
+not**: a naive sum over the displayed lines counts each product's quantity three times.
+
+**What that means, stated carefully.** The symptom is at minimum a presentation defect — accounting
+rows are being shown on a commercial invoice view. Whether it is *also* an aggregation defect, i.e.
+whether the analytics engine sums the same rows and inflates product quantities everywhere, is the
+first thing to establish and is **not yet known**.
+
+**The owner's hypotheses**, to be tested and individually refuted or confirmed with evidence:
+importing `line_ids` where `invoice_line_ids` was meant; treating COGS entries, stock valuation
+adjustments, tax lines, receivable/payable lines, payment-term lines, rounding lines or down-payment
+lines as commercial product lines; repeated or retried imports creating duplicates; Odoo record ids
+not scoped per connection; a SQL join multiplying rows; sale-order, invoice and inventory quantities
+added together as if independent; sign misinterpretation; discount or subtotal arithmetic; failure to
+distinguish refunds, credit notes and cancellations.
+
+**What the investigation must produce before any code changes:** a reproducible failing case built
+from synthetic fixtures, and evidence of which stage first goes wrong — adapter, sync, mapper,
+schema, aggregation, API, or presentation. The owner's instruction is explicit that these are
+hypotheses and that evidence comes first.
+
+**Constraints that bind the fix**, from the report:
+- Classification must be version-aware and must use `invoice_line_ids` and `line_ids` separately,
+  with `display_type`, `move_type` and account classification. **Not every `account.move.line` with a
+  `product_id` is a product sale**, and **nothing may be classified by the sign of its price alone.**
+- Accounting records required for financial reporting are to be **preserved**, not deleted, merely
+  because they must not appear in commercial quantities. The separation is a *view* concern as much
+  as a *data* one: a journal-items view for authorized readers, never mixed into the commercial lines.
+- Deduplication may **never** key on product name, SKU, quantity or unit price. Identity comes from
+  the source record, scoped to its connection.
+- The quantity vocabulary must stay distinct — ordered, invoiced, delivered, returned, refunded, net
+  of each, purchased, received, on hand, reserved, available. **A financial refund is not a physical
+  return.** UoM and packaging conversions apply; company, connection, warehouse and currency
+  boundaries hold.
+- A UI filter that hides the rows while the analytics engine still sums them is **not** a fix.
+- Historical repair, if any is needed, is dry-run first, scoped, idempotent, reversible, audited, and
+  **not executed against production without the owner's explicit authorization**. Odoo is read-only
+  and is not written to under any circumstance.
+- The integrity checks that come out of this belong in the existing Data Quality Center, not in a new
+  monitoring system beside it.
+- Regression tests must derive their expected figures independently, and each must be shown to fail
+  when its protection is removed.
+
+### P2 — Owner-managed authorization of Odoo hosts
+
+**Priority: second.**
+
+**Reported.** Adding a new Odoo account fails with a message saying the host is not in the configured
+allowlist and must be added to `ODOO_ALLOWED_HOSTS` before connecting. There is no interface anywhere
+in the product for managing that list, so the owner cannot add an account without editing server
+environment variables — which, for a hosted installation, they cannot do at all.
+
+**To establish first:** whether the allowlist having no administrative interface is intentional
+(SSRF protection deliberately held at the environment level), an incomplete workflow, a configuration
+problem on this installation, or a regression. Also: how the connection URL is validated, where the
+allowlist is read and whether it is cached, and how the database name is handled — **the entered
+database name is not to be assumed correct.**
+
+**What the code actually says — read, not assumed.** This much was established by reading the source
+during the step 5a checkpoint and is the only part of this section that is a finding rather than a
+report. It is recorded now because it changes P2 from an open investigation into a known gap.
+
+There are **two** host checks, by design, and they answer different questions:
+
+1. `App\Domain\Odoo\Support\HostGuard` — *may this server reach this address at all?* HTTPS only,
+   allowed ports, the host against an allowlist, and every resolved v4 and v6 address judged against
+   a written range table, re-resolved at request time so DNS rebinding is refused. Its allowlist
+   comes from `HostGuard::fromConfig()` reading `config('odoo.allowed_hosts')`, which is
+   `ODOO_ALLOWED_HOSTS` split on commas and **nothing else**. The message the owner saw is this
+   class's, verbatim.
+2. `App\Domain\Odoo\HostApprovals` — *was this host approved for **this account**?* Database-backed,
+   per connection, with approve, revoke, a `grandfathered` state that says nobody approved it, an
+   audit trail, a bilingual description, two routes under the Odoo connection, and a check that runs
+   on **every request** rather than at save time so a revocation takes effect immediately.
+
+So the per-account half of this is **already built**, from V3 §12. The deployment half has no
+interface at all, and its own docblock states the intent plainly: *"the owner still has to permit the
+host at the deployment level, and then say which account may use it. Two keys for one door."*
+
+**That answers the first question P2 asks.** The absence is not a regression and not a configuration
+error on this installation: it is a deliberate design that assumed whoever adds an Odoo account can
+also edit server environment variables. For a hosted installation the owner cannot, so the second key
+exists and the first is unreachable — which makes the feature unreachable. That is the incomplete
+workflow.
+
+**It also shapes the fix, and narrows it.** The work is to give key one a second, owner-managed
+source — authorized hosts recorded in the database at the deployment level, **unioned with**
+`ODOO_ALLOWED_HOSTS` and never replacing it, so existing deployments are unaffected. `HostGuard`'s
+scheme, port, DNS and address checks are untouched and keep running on every request; nothing about
+SSRF protection is relaxed, and the per-account approval stays exactly where it is, so authorizing a
+host still does not grant any account the use of it. Two keys, both now turnable from inside the
+product. The new one needs the permission restriction, password reconfirmation, audit log and
+revocation §13 requires above; the existing `approveHost` / `revokeHost` pair is the model for all
+of it and should be reused rather than parallelled.
+
+**Still open, and not yet looked at:** whether the allowlist is cached anywhere that would delay a
+change taking effect; how `database` is validated and whether an omitted one is handled correctly for
+JSON-2; what the connection-creation flow in `OdooPage.vue` does today; and whether the guard is
+reached at all before a connection row exists, which decides whether a host can be authorized during
+the guided flow or must be authorized before it starts.
+
+**What the fix must be.** An owner must be able to add and manage multiple independent Odoo accounts
+from within Premier Dash, without touching environment variables, Docker configuration or server
+files. It **extends the existing Odoo Accounts section**; it is not a separate system beside it.
+Environment-based authorized hosts must keep working exactly as they do now.
+
+**What the fix must not be**, verbatim from the report: *"Do not solve this problem by disabling the
+allowlist or removing SSRF protection."* And: *"Never automatically authorize arbitrary
+user-provided URLs."* Private and internal self-hosted endpoints require an explicitly approved
+security policy, not a checkbox.
+
+**Security requirements** to be met by the new authorization path: restricted to owner/admin
+permissions; password reconfirmation on the sensitive changes, reusing the existing mechanism and
+never bypassing it; HTTPS required; hostname normalization; DNS and resolved-IP validation; DNS
+rebinding protection; redirect destination validation; no reach into private networks or internal
+services; persistent audit log; immediate revocation; strict connection and company isolation
+preserved.
+
+**The guided flow** the report asks for: name and URL → validate and authorize the host → detect
+version and capabilities → decide whether a database name is required → credentials → connectivity
+test → verify read-only access → discover companies → owner selects which are authorized → activate
+and sync. For Odoo 19 JSON-2 connections an omitted database name must be supported where
+appropriate, **without reintroducing the mandatory-database-header defect that was already fixed.**
+
+**Preservation**, which outranks the feature: working connections are not modified or disrupted;
+credentials, company mappings, sync history, business records and financial data are preserved; Odoo
+stays strictly read-only; no connection is reset and no production data is deleted.
+
+**Verification** must cover new Odoo Online domains, custom domains, rejection of unauthorized hosts,
+rejection of unauthorized administrators, SSRF, DNS rebinding, redirect validation, revocation,
+environment-allowlist compatibility, multiple independent connections, cross-connection isolation,
+optional database names, and both the web and mobile flows, with configuration surviving a restart.
+External endpoints are mocked. **No live connection may be claimed as verified without an actual
+authorized verification**, which this container cannot perform and which is therefore an owner-gated
+step, recorded in §11 alongside the other two.
+
+### What is not yet true of either
+
+Neither has been investigated. No root cause is known for P1. No design exists for P2. No code has
+been written for either. The deployment instructions each will need are owed when the corrections
+exist, not before.

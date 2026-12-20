@@ -44,7 +44,12 @@
             "admin.view_audit_log",
             "admin.manage_settings",
             "ai.use",
-            "ai.manage"
+            "ai.manage",
+            "legal.view",
+            "legal.view_financial_exposure",
+            "legal.manage_entities",
+            "legal.manage_jurisdictions",
+            "legal.manage_obligations"
         ],
         "preferences": {
             "locale": "ar",

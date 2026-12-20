@@ -284,6 +284,7 @@ const routes = {
   },
   // One pattern, not two: a trailing `*` matches the bare path as well as a query, and a
   // second exact entry registered after it would quietly win over a `fixtures` swap.
+  '**/api/v1/legal/control-tower*': () => fixture('legal-control-tower.json'),
   '**/api/v1/analytics/forecast*': () => fixture('analytics-forecast.json'),
   '**/api/v1/saved-analyses': () => fixture('saved-analyses.json'),
   '**/api/v1/saved-analyses?*': () => fixture('saved-analyses.json'),

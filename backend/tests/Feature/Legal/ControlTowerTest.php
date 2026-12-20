@@ -476,6 +476,31 @@ final class ControlTowerTest extends TestCase
             ->assertForbidden();
     }
 
+    #[Test]
+    public function a_figure_that_carries_a_list_of_ids_says_the_list_is_capped(): void
+    {
+        // The count is exact and the list beside it is not. A client holding fifty ids under a
+        // count of four hundred should not have to infer the cap by comparing the two — and for
+        // one release it had to, because `breaches()` published the cap and `overdue()` did not.
+        $this->scopeWith($this->entityIn($this->jurisdiction('AE', covered: true)));
+
+        $figures = $this->figures();
+        $carryIds = [];
+
+        foreach ($figures as $name => $metric) {
+            if (array_key_exists('obligation_ids', $metric->meta)) {
+                $carryIds[] = $name;
+                self::assertSame(
+                    ControlTower::LINK_LIMIT,
+                    $metric->meta['ids_are_capped_at'] ?? null,
+                    "{$name} hands back a list of ids without saying what caps it",
+                );
+            }
+        }
+
+        self::assertNotSame([], $carryIds, 'no figure carries a list of ids — this guard is vacuous');
+    }
+
     // -----------------------------------------------------------------------------------
     // Fixture
     // -----------------------------------------------------------------------------------

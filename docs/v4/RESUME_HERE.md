@@ -7,7 +7,7 @@ Read this file first. It is short on purpose. The long version is
 
 - **Branch:** `claude/intelligent-wright-6fygyy`. Never work on `main`.
 - **Baseline:** `6818316`. The V3 release, merged at the owner's instruction.
-- **Latest verified SHA:** see §2 of `IMPLEMENTATION_TRACKER.md`, newest row — M3b step 4, pushed,
+- **Latest verified SHA:** see §2 of `IMPLEMENTATION_TRACKER.md`, newest row — M3b step 5a, pushed,
   all four suites green. §2 of `IMPLEMENTATION_TRACKER.md` says what was executed before it.
 - **Milestone:** **M1, M2, M3a and M3b's first four steps are done.** Identity, the shared approval
   primitive, the versioned source registry, the Country Builder's administration, the scope guard, the
@@ -17,22 +17,26 @@ Read this file first. It is short on purpose. The long version is
   facts on record, evaluated daily and idempotently, each deadline traced to the reviewed rule that
   states it), **§7's workflow primitive** with a production caller and an HTTP surface, and **§4's
   Control Tower** — twenty-three figures, each carrying its own state and denominator, not one of them
-  stored anywhere. **M3b's last step — §35's navigation entry and §3's tax migration — is next, and is
-  the first V4 work with a screen.**
+  stored anywhere. and **§35's navigation shell on the web** with §3's tax navigation
+  migrated into it. **Next is not a V4 milestone**: two owner-reported production corrections, §13
+  of the tracker, data integrity first.
 - **Not merged, not deployed.** Both need the owner's explicit word.
 - **The repository is PUBLIC.** No secrets, no customer data, no production figures.
 - **Odoo is read-only.** V4 writes nothing to Odoo, ever.
 
 ## What is already built — do not build it again
 
-All of M1, all of M2, M3a and M3b's first four steps: the identity foundation, the shared approval primitive, the versioned
+All of M1, all of M2, M3a and M3b's first five steps (step 5a, the web half): the identity foundation, the shared approval primitive, the versioned
 source registry, the Country Builder's administration, the scope opt-out guard, the country packs
 with the rule engine that reads them, the two registries that write the packs, the HTTP surface over
 them, coverage derived from what the packs actually hold, the read-only fetcher with the change
 monitoring that schedules it, the obligations an entity owes with the engine that derives them, the
 deadlines those obligations carry (each traced to the reviewed rule that states it), the four
 routes a reader meets them through, §7's workflow primitive with its caller and its surface, and
-§4's Control Tower — twenty-three figures, none of them stored.
+§4's Control Tower — twenty-three figures, none of them stored — and §35's navigation shell on the
+web: one Compliance entry in the main menu, the centre's own module strip driven by
+`resources/js/lib/legalModules.js`, the Control Tower page, and `/admin/tax` redirecting to
+`/legal/tax`.
 Twenty-one tables, twenty-one models, a fail-closed scope for each one that needs it, a
 request-scoped context, a middleware, ten service classes, a gate, four rule classes, three fetch
 classes, six obligation classes, two jobs, two scheduled commands, sixty-five API routes, eleven
@@ -125,28 +129,60 @@ authorisation that can no longer say which jurisdiction it was granted for — a
 
 ## The exact next step
 
-**M3b, step 5 — §35's navigation entry and §3's tax migration.** Everything behind the screen is
-built: the engine derives what every entity owes, dates it from a reviewed rule, four routes let a
-reader see and answer it, §7's tasks have a caller and a surface, and §4's Control Tower answers
-twenty-three figures. What is left is the screen it all appears on, and the tax area moving into it.
+**Not a V4 milestone. §13 of `IMPLEMENTATION_TRACKER.md` — the two production issues the owner
+reported during V4.** Read §13 before anything else; it records what was reported and explicitly
+records that nothing has been investigated. The order is the owner's:
 
-Read §35 of the specification before the first line of UI. It is binding on the navigation: **one
-legal main-menu entry, one unified workspace, several internal modules.** Not a second tax area
-beside the existing one, and not a legal item per module. Read the `premier-ui-excellence` skill
-before drawing a screen.
+**P1, first — invoice lines and quantity accuracy.** An invoice renders three lines per product, two
+positive and one negative, one positive cancelled exactly by the negative; money reconciles,
+quantities are counted three times. Produce a reproducible failing case from **synthetic** fixtures
+before touching any code, then find the first stage that goes wrong — adapter, sync, mapper, schema,
+aggregation, API, or presentation only. §13 lists the owner's hypotheses; they exist to be refuted.
+Do not assume the defect reaches the analytics engine until you have shown that it does. Do not
+assume an `account.move.line` with a `product_id` is a sale, or that a negative line is a return.
 
-**`LegalBoundaryTest::OUTSIDE_THE_CENTRE` names four tax routes with the reason each is still outside
-the centre, and that list is the work order**: for each, a route inside the centre plus a
-compatibility redirect from the old one, keeping `finance.view_tax` so no existing reader silently
-loses the tax screen. When the list is empty, §3's migration is done.
+**P2, second — owner-managed authorization of Odoo hosts.** Adding an account fails on an allowlist
+that has no administrative interface. **Read §13's "What the code actually says" before starting**:
+the investigation's first question is already answered. There are two host checks by design —
+`HostGuard` (may this server reach this address at all: HTTPS, port, allowlist, resolved address,
+re-resolved per request) and `HostApprovals` (was this host approved for *this account*: database,
+per connection, approve/revoke/audit, checked on every request). **The second is already built**,
+from V3 §12, with routes and a page. The first reads `ODOO_ALLOWED_HOSTS` and nothing else, and has
+no interface — deliberately, as its own docblock says: "two keys for one door", with the first
+assumed to be a deployment decision. On a hosted installation the owner cannot turn that key, so the
+door never opens.
 
-§35 requires Arabic RTL and English LTR, light and dark, on web and on both handsets — all four
-renderings, not three. The Control Tower's figures are the screen's content and are already shaped
-for it: **every figure answers `state`, and a renderer that prints `value` without branching on
-`state` will print an empty string where this platform means "not measured".** `Metric` is the
-contract. The two sentences §4 requires on the screen itself —
-`legal.tower_no_coverage_is_not_compliance` and `legal.tower_score_publishes_its_denominator` — are
-already in `lang/{en,ar}/legal.php` and come back in the route's `meta`.
+The fix is a second, database-backed source for key one, **unioned with** the environment variable
+and never replacing it, with the permission restriction, password reconfirmation, audit and
+revocation that `approveHost` / `revokeHost` already demonstrate — reuse that pattern, do not build
+a second one beside it. **Never disable the allowlist or weaken SSRF protection to make this work**,
+and never auto-authorize a user-supplied URL. Constraints in full are in §13.
+
+**Nothing from the owner's reports may be committed** — not the customer, the invoice number, the
+Odoo host, the database name, the prices or the quantities. The repository is public and fixtures
+are synthetic. This container has no live Odoo connection, so anything needing one is an
+owner-gated verification and is recorded as such, never guessed.
+
+**V4 resumes after both, at M3b step 5b/5c:** the Flutter half of §35 — the navigation entry and the
+Control Tower screen on both handsets. The web half is done; its decisions are in §8 of the tracker
+and its three expensive lessons are traps 25 and 26 below plus the `state` rule. §35 requires Arabic
+RTL and English LTR, light and dark, on web and on both handsets — all four renderings, not three.
+
+**§3's migration is done and is navigation only.** The four tax API routes keep their paths and
+their own gates permanently: §3 says reuse them and in the same paragraph forbids duplicated tax
+modules, and a second URL onto one controller method is such a duplicate.
+`LegalBoundaryTest::OUTSIDE_THE_CENTRE` is therefore **not a list to empty** — an earlier comment in
+that file said it was, and that was wrong. It is four routes with a standing reason, and
+`the_migrated_tax_routes_keep_their_own_gate` pins their exact middleware so the migration cannot
+become a widening.
+
+The Control Tower's figures are the screen's content and are already shaped for it: **every figure
+answers `state`, and a renderer that prints `value` without branching on `state` will print an empty
+string where this platform means "not measured".** `Metric` is the contract. The two sentences §4
+requires on the screen itself — `legal.tower_no_coverage_is_not_compliance` and
+`legal.tower_score_publishes_its_denominator` — are in `lang/{en,ar}/legal.php` and come back in the
+route's `meta`, composed per request locale, which is why a frozen screenshot fixture needs one file
+per language.
 
 **What the rest of M3b must not do**, from §§2, 7, 9 and 29: present an AI reading as a verified legal
 fact; show a jurisdiction with no pack as compliant; let anything but a person acting on evidence set
@@ -368,7 +404,7 @@ field to that payload, decide explicitly which side of the line it is on — not
   carries the same three-valued answer in `changed`. Keep both apart from `false`: "never read" and
   "unchanged" are different answers, and the database now refuses the collapse.
 
-## Twenty-four traps this codebase has already caught
+## Twenty-seven traps this codebase has already caught
 
 Worth knowing before you write the next test, because each one lets a suite pass while the code is
 broken:
@@ -546,6 +582,34 @@ indistinguishable from "the code is defensive" and from "the tests are weak". **
 to break, from the file, immediately before you break it** — and if a break comes back green, confirm
 the file actually changed before you record a single word about what it means.
 
+**25. `UiCard` puts your slot inside `card__body`, so a layout class on the component lays out one
+child.** A `class` written on `<UiCard>` lands on its outer `<section>`; the slot content sits one
+level deeper. `display: grid` on that section therefore has exactly one child — the body — and
+arranges nothing. The symptom is a two-column card that renders as one column with two-thirds of the
+hero empty, which reads as a CSS bug anywhere but where it is. Put the layout on a wrapper `<div>`
+inside the slot.
+
+**26. Concatenating translated fragments around a figure renders correctly in English and in the
+wrong order in Arabic.** A template that writes `{{ t('a') }}` `<span class="num">{{ n }}</span>`
+`{{ t('b') }}` lays the fragments out in source order, which is the reading order in LTR and not in
+RTL. The fix is one key per sentence with placeholders — `{counted}`, `{total}`, `{n}` — rendered
+through `isolateFigures()`, which wraps each figure in U+2066/U+2069 so the bidi algorithm cannot
+reorder across it. And the two classes are not interchangeable: **`.num` is for a bare figure** —
+tabular plus `direction: ltr; unicode-bidi: isolate` — and **`.figures` is for a sentence that
+contains one**, tabular only. Using `.num` on a sentence forces the whole sentence left-to-right.
+There are no `--space-*`, `--focus`, `--brand` or `--text-<size>` CSS tokens in this codebase either;
+spacing is literal px. Read `resources/css/app.css` before inventing a token name.
+
+**27. `pkill -f "artisan test"` does not stop the test run.** `php artisan test` is a thin wrapper
+that execs PHPUnit as a child; killing the parent by that pattern leaves
+`vendor/phpunit/phpunit/phpunit` alive, still holding its connections to `premier_dashboard_test`.
+The next suite you start then deadlocks against a process you believe you killed, and the failures it
+reports are `QueryException` and `DeadlockException` on `DROP TABLE … CASCADE` — which look like a
+regression in whatever you most recently touched and are not. It cost two runs here, nine minutes and
+ten minutes, before `pgrep -af phpunit` showed the orphan. **Check `pgrep -af "phpunit|artisan"` and
+see it empty before starting another suite**, and remember that `php artisan serve`, if you started
+one for screenshots, is also still holding a connection.
+
 ## Rules that are not negotiable
 
 Taken from the owner's handoff. These are not preferences.
@@ -620,8 +684,12 @@ Neither blocks development. Both must stay in the tracker until they are met.
 2. The performance benchmark, repeated on the original benchmark hardware. This container is not
    that hardware.
 
-## Two decisions still owed by the owner
+## Three decisions still owed by the owner
 
 1. The cross-Odoo consolidation methodology and its authorization policy.
 2. Account recovery for a colleague who loses both their phone and their recovery codes. The
    design constraints are in the tracker, §10. No insecure MFA bypass will be built.
+3. Who may read tax settings. The page wants `admin.view` + `admin.manage_settings`, the read API
+   wants `finance.view` + `finance.view_tax`. Both predate V4 and the navigation migration carried
+   each across unchanged; choosing between them decides who sees tax settings and is not a technical
+   call.

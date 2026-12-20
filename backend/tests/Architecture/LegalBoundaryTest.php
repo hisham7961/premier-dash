@@ -36,13 +36,24 @@ final class LegalBoundaryTest extends TestCase
     private const OUTSIDE_THE_CENTRE = [
         // §3: "Reuse existing tax routes and services. Make the center the canonical destination
         // for tax-compliance workflows and reports; migrate navigation/deep links with
-        // compatibility redirects rather than removing existing tax functionality." All four keep
-        // `finance.view_tax`, and §3's migration — a route inside the centre plus a compatibility
-        // redirect from here — is M3's work. Re-gating them behind `legal.view` now would be a
-        // silent revocation for every reader who already holds the tax screen, which is the one
-        // thing §3 says not to do while consolidating.
+        // compatibility redirects rather than removing existing tax functionality."
         //
-        // This list is the M3 work order. When it is empty, §3's tax migration is done.
+        // An earlier version of this comment called the four names below an M3 work order, to be
+        // emptied by giving each a twin inside `api/v1/legal/`. That misread §3, and M3b step 5
+        // corrected it. §3 says *reuse* these routes, and in the same paragraph forbids
+        // "duplicated tax/compliance modules elsewhere" — two paths to one controller method is
+        // exactly such a duplicate, and it would need either a second gate on the same data or a
+        // widened one. What §3 asks to migrate is the "navigation/deep links": the main menu has
+        // one legal entry, the tax screen is reached as a module inside the centre, and the old
+        // client path redirects there. That migration happens in the Vue and Flutter routers,
+        // where deep links actually live, so the tests that hold it are in the web suite —
+        // `resources/js/lib/layout.test.mjs` ("the tax settings screen is reachable") and
+        // `resources/js/router.test.mjs` — not here.
+        //
+        // So these four stay here permanently, and `the_migrated_tax_routes_keep_their_own_gate`
+        // below pins what matters about them: they keep the permissions they had before V4.
+        // Re-gating them behind `legal.view` would silently revoke the tax screen from every
+        // reader who holds it today, which is the one thing §3 says not to do while consolidating.
         'api.v1.tax.consistency',
         'api.v1.tax.settings',
         'api.v1.tax.settings.update',
@@ -122,6 +133,56 @@ final class LegalBoundaryTest extends TestCase
             .'there.
 Remove it: an exemption nobody can reach excuses nothing and hides the ones '
             .'that matter.',
+        );
+    }
+
+    /**
+     * The four tax routes §3 migrates keep the gate they had before V4.
+     *
+     * §3 consolidates where a reader *goes*, not what a reader *may see*. The migration is a
+     * navigation change, and a navigation change that quietly alters authorization is a
+     * permission change wearing a menu's clothes. Pinned as exact middleware rather than as
+     * "contains `finance.view_tax`", because the failure that matters runs in both directions: a
+     * gate removed widens the audience for a screen that discloses which jurisdictions the
+     * business is registered in, and a gate added takes the tax screen away from a reader who
+     * holds it today — which §3 names as the one thing not to do while consolidating.
+     */
+    #[Test]
+    public function the_migrated_tax_routes_keep_their_own_gate(): void
+    {
+        $expected = [
+            'api.v1.tax.settings' => ['permission:finance.view', 'permission:finance.view_tax'],
+            'api.v1.tax.consistency' => ['permission:finance.view', 'permission:finance.view_tax'],
+            'api.v1.tax.settings.update' => ['permission:admin.manage_settings'],
+            'api.v1.tax.category.assign' => ['permission:admin.manage_settings'],
+        ];
+
+        $actual = [];
+
+        foreach (Route::getRoutes() as $route) {
+            $name = (string) $route->getName();
+
+            if (! array_key_exists($name, $expected)) {
+                continue;
+            }
+
+            $actual[$name] = array_values(array_filter(
+                $route->gatherMiddleware(),
+                static fn ($m): bool => is_string($m) && str_starts_with($m, 'permission:'),
+            ));
+        }
+
+        ksort($actual);
+        $want = $expected;
+        ksort($want);
+
+        self::assertSame(
+            $want,
+            $actual,
+            "A tax route §3 migrates has changed its permissions.\n"
+            ."§3 moves where the tax screen is *reached from*; it does not change who may read it.\n"
+            .'If a gate genuinely needs to change, that is a permission decision for the owner, not '
+            .'a side effect of consolidating a menu.',
         );
     }
 

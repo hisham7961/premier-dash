@@ -62,7 +62,10 @@ use Carbon\CarbonImmutable;
 final readonly class ControlTower
 {
     /** How many ids a figure will name, so a link list cannot become a data export. */
-    private const LINK_LIMIT = 50;
+    // Public because its value is published: every figure carrying a list of ids also carries
+    // `ids_are_capped_at`, so a reader never has to infer the cap by comparing a short list
+    // against a long count. A constant whose value goes out on the wire is part of the contract.
+    public const LINK_LIMIT = 50;
 
     /** A deadline this many days out or nearer is "due soon" rather than merely upcoming. */
     public const DUE_SOON_DAYS = 30;
@@ -350,6 +353,10 @@ final readonly class ControlTower
             'as_of' => $today,
             'obligation_ids' => $query->clone()->orderBy('due_on')->limit(self::LINK_LIMIT)
                 ->pluck('id')->map(static fn ($id): int => (int) $id)->all(),
+            // Published beside every id list, as `breaches()` does. The count above is exact and
+            // the list beside it is not, and a client holding fifty ids under a count of four
+            // hundred should not have to infer the cap by comparing the two.
+            'ids_are_capped_at' => self::LINK_LIMIT,
         ]);
     }
 

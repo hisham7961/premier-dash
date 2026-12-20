@@ -388,6 +388,29 @@ export const tax = {
 };
 
 /*
+ * The Legal & Compliance Center — V4 §3's single destination.
+ *
+ * `tax` above is deliberately *not* folded in here. §3 says to reuse the existing tax routes
+ * and forbids "duplicated tax/compliance modules elsewhere"; a second client path to the same
+ * four endpoints would be that duplicate, and the tax screen reached from inside the center
+ * calls exactly what it called from the administration section. What §3 migrates is where a
+ * reader goes, not which endpoint answers.
+ *
+ * Every figure the control tower returns is a Metric — `{ state, value, reason, detail,
+ * detail_ar, basis, meta }` — and `lib/metric.js` is the only correct way to read one. A
+ * renderer that prints `value` without branching on `state` prints an empty string where this
+ * platform means "not measured", and §4 forbids exactly that: no coverage means unknown, never
+ * a clean bill.
+ */
+export const legal = {
+    controlTower: (params, signal) => api.get('/legal/control-tower', { params, signal }),
+    tasks: (params) => api.get('/legal/tasks', { params }),
+    updateTask: (task, payload) => api.patch(`/legal/tasks/${task}`, payload),
+    assignTask: (task, payload) => api.post(`/legal/tasks/${task}/assignment`, payload),
+    openTask: (obligation, payload) => api.post(`/legal/obligations/${obligation}/tasks`, payload),
+};
+
+/*
  * V3's predictive and decision surfaces, and the two centres that watch the mirror itself.
  *
  * Grouped by the question each answers rather than by the controller behind it, because that is

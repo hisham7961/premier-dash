@@ -74,6 +74,12 @@ const PATHS = {
     audit: ['M9 3.6h6v3H9z', 'M7 5.1H6a2 2 0 0 0-2 2V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.1a2 2 0 0 0-2-2h-1', 'M9 12h6', 'M9 16h4'],
 
     tax: ['M7 3h10v18l-2.5-1.8L12 21l-2.5-1.8L7 21z', 'M9.8 8.4l4.4 5.2', 'M9.9 8.5h.01', 'M14.1 13.5h.01'],
+    /*
+     * Legal & Compliance: a balance. A gavel is the other obvious mark and at 18px it is a
+     * hammer; the beam and two pans stay legible at navigation size, which is the only size
+     * this is ever drawn at.
+     */
+    legal: ['M12 4.2v15.3', 'M8.4 19.5h7.2', 'M4.5 7.4h15', 'M12 4.2a1.2 1.2 0 1 0 0 .01', 'M4.5 7.4L2.4 13h4.2z', 'M19.5 7.4L17.4 13h4.2z'],
     percent: ['M5.5 18.5L18.5 5.5', 'M7.8 10.1a2.3 2.3 0 1 0 0-4.6 2.3 2.3 0 0 0 0 4.6z', 'M16.2 18.5a2.3 2.3 0 1 0 0-4.6 2.3 2.3 0 0 0 0 4.6z'],
     profit: ['M3.5 7.2a2 2 0 0 1 2-2h11.5v3.6', 'M3.5 7.2V17a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2H5.5', 'M16.8 13.5h.01'],
     collections: ['M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z', 'M12 7.8v8.4', 'M8.6 12.8L12 16.2l3.4-3.4'],
