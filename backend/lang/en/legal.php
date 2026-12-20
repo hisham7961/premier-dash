@@ -43,4 +43,22 @@ return [
         .'sets, Arabic diacritics and quotation marks — and nothing else. Two texts that say the '
         .'same thing in different words are still reported as different, because deciding they are '
         .'equivalent is a reading and a reading needs a person.',
+    'jurisdiction_registry_is_not_coverage' => 'A jurisdiction in this registry is a place this '
+        .'platform knows the name of, not a place whose law it holds. Coverage is tracked per '
+        .'jurisdiction and starts at unknown; only a sourced, reviewed and approved compliance pack '
+        .'moves it, and until one does there is no legal content behind this row at all.',
+    'jurisdiction_not_found' => 'That jurisdiction does not exist.',
+    'jurisdiction_rejected' => 'The jurisdiction was not saved.',
+    'jurisdiction_is_in_use' => 'This jurisdiction cannot be removed while other records name it. '
+        .'Removing it would quietly detach every one of them: child jurisdictions would become '
+        .'top-level, authorities and their registrations would lose the body that issued them, and '
+        .'any approval granted for this jurisdiction would stop saying which jurisdiction it was '
+        .'granted for. Reassign or remove those records first.',
+    'jurisdiction_coverage_is_not_set_by_hand' => 'Coverage cannot be typed in. It says how much of '
+        .'this jurisdiction\'s law is actually held, sourced and reviewed, so only a published '
+        .'compliance pack moves it.',
+    'authority_not_found' => 'That authority does not exist in this jurisdiction.',
+    'authority_rejected' => 'The authority was not saved.',
+    'authority_is_in_use' => 'This authority cannot be removed while registrations or legal sources '
+        .'name it. Each of them would be left with no issuing body at all. Reassign them first.',
 ];

@@ -262,11 +262,11 @@ they hold it themselves.
 
 ## 8. Route gating
 
-Twenty-one routes, all under `api/v1/legal/`:
+Twenty-nine routes, all under `api/v1/legal/`:
 
 | Routes | Gate |
 |---|---|
-| all twenty-one | `permission:legal.view` |
+| all twenty-nine | `permission:legal.view` |
 | `POST entities`, `PATCH entities/{entity}`, `POST entities/{entity}/facts` | `+ permission:legal.manage_entities` |
 | `POST entities/{entity}/companies`, `PATCH .../companies/{link}`, `DELETE .../companies/{link}` | `+ permission:legal.manage_entities` `+ reauth` |
 | `GET sources`, `GET sources/{source}`, `POST sources/normalise` | nothing further — a published law, and a function over a string the caller already holds |
@@ -274,6 +274,9 @@ Twenty-one routes, all under `api/v1/legal/`:
 | `POST sources/{source}/review`, `POST .../versions/{v}/acceptance`, `POST .../versions/{v}/reject` | `+ permission:legal.approve_rules` |
 | `POST .../versions/{v}/accept`, `POST .../versions/{v}/withdraw` | `+ permission:legal.approve_rules` `+ reauth` |
 | `PUT sources/{source}/fetch-permission` | `+ permission:legal.manage_settings` `+ reauth` |
+| `GET jurisdictions`, `GET jurisdictions/{jurisdiction}` | nothing further — public legal knowledge about a country |
+| `POST jurisdictions`, `PATCH jurisdictions/{j}`, `DELETE jurisdictions/{j}` | `+ permission:legal.manage_jurisdictions` |
+| `POST jurisdictions/{j}/authorities`, `PATCH .../authorities/{a}`, `DELETE .../authorities/{a}` | `+ permission:legal.manage_jurisdictions` |
 
 **Why the link routes ask for the password again.** Linking a legal entity to a company decides
 which readers can see that entity's facts. That is an access change, and access changes in this
@@ -287,6 +290,18 @@ authorized", and the separation is the whole control: describing where a law is 
 (`legal.manage_settings`) are three different authorities. A person who may do the first is not
 thereby a person who may do the third. `fetch_allowed` is additionally unreachable from any create
 or update payload, so the only way to set it is the route that costs a password.
+
+**Why no jurisdiction route asks for the password.** Re-authentication here guards two things: an
+access change, and an act whose consequence leaves the building. A jurisdiction is neither — it names
+a place, grants nobody anything, and §29 says in as many words that a "jurisdiction filter is not an
+authorization grant". Adding `reauth` to it would train a curator to re-enter their password for
+routine data entry, which is how a password prompt stops being read. The acts that *are* guarded are
+the ones that put a text or a rule in force, and they are the source routes above.
+
+What protects a jurisdiction instead is that the destructive direction is refused rather than
+confirmed: `JurisdictionRetention` counts every dependent and answers 409 with the counts, as a model
+`deleting` event so that a console script meets the same guard. And `coverage_status` — the one field
+whose value a reader would act on — is unreachable from any payload at all.
 
 Putting a text in force and taking it out of force are the two acts behind `reauth`, because every
 statutory figure downstream is computed from them. **A caution for anyone writing a test here:**

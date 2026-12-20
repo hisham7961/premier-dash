@@ -7,8 +7,8 @@ Read this file first. It is short on purpose. The long version is
 
 - **Branch:** `claude/intelligent-wright-6fygyy`. Never work on `main`.
 - **Baseline:** `6818316`. The V3 release, merged at the owner's instruction.
-- **Milestone:** M1 — shared foundation and legal identity. Identity, the shared approval primitive
-  and the versioned source registry are **done and green**; jurisdiction administration and three
+- **Milestone:** M1 — shared foundation and legal identity. Identity, the shared approval primitive,
+  the versioned source registry and the Country Builder's administration are **done and green**; two
   named gaps remain.
 - **Not merged, not deployed.** Both need the owner's explicit word.
 - **The repository is PUBLIC.** No secrets, no customer data, no production figures.
@@ -16,10 +16,10 @@ Read this file first. It is short on purpose. The long version is
 
 ## What is already built — do not build it again
 
-M1's identity foundation, the shared approval primitive **and** the versioned source registry.
-Twelve tables, twelve models, a fail-closed scope for each one that needs it, a request-scoped
-context, a middleware, two service classes, a gate, twenty-one API routes, eleven permissions, and
-211 tests that pass. The shape of it:
+M1's identity foundation, the shared approval primitive, the versioned source registry **and** the
+Country Builder's administration. Twelve tables, twelve models, a fail-closed scope for each one that
+needs it, a request-scoped context, a middleware, four service classes, a gate, twenty-nine API
+routes, eleven permissions, and 264 tests that pass. The shape of it:
 
 ```
 legal_entities            the canonical legal identity — NOT a companies row
@@ -33,6 +33,8 @@ legal_sources                 where law comes from — kind, host, fetch permiss
                               legal clock kept apart from the system clock
 
 jurisdictions / legal_authorities   public legal knowledge — deliberately NOT company-scoped
+                              curated by eight routes; `coverage_status` unwritable through them,
+                              and nothing a source, registration or approval names can be removed
 user_legal_entity_access            direct grants, only for entities no company reaches
 
 approvals                 the shared approval record — payload digest, dual control, expiry, single use
@@ -59,34 +61,62 @@ own message, because what is lost is specific: the legal entity survives, but it
 account's books does not. **If you add a table carrying `odoo_connection_id`, name it in one of
 those four lists or the architecture test fails the build.**
 
+`JurisdictionRetention` is the same idea for the other direction, added in M1c: every table keyed by
+`jurisdictions.id` or `legal_authorities.id`, in four named lists, compared against
+`information_schema` by `JurisdictionRetentionTest`. **If you add a column referencing either, name
+its table in one of those lists or the build fails.** The one it exists for is quiet:
+`approvals.jurisdiction_id` is ON DELETE SET NULL, so an unguarded delete leaves a record of an
+authorisation that can no longer say which jurisdiction it was granted for — and nothing errors.
+
 ## The exact next step
 
-Build the **jurisdiction and authority administration API** — the Country Builder's own CRUD, at
-`legal.manage_jurisdictions`. `jurisdictions` and `legal_authorities` have existed since M1a and
-nothing can curate them, so every source registered today leaves `jurisdiction_id` and
-`authority_id` null. §6 of the specification is the scope. Four things it must get right:
+Build **`LegalHttpScopeTest`** — the legal twin of `tests/Architecture/HttpCompanyScopeTest.php`.
+That test holds an ALLOWED list of every place in `app/` that deliberately steps outside the company
+scope and fails in **both** directions: an unlisted opt-out fails, and so does a listed one that no
+longer exists. Do the same for `withoutLegalEntityScope()`.
 
-- A jurisdiction cannot be its own ancestor, and a child's country must match its parent's.
-- **`coverage_status` is not settable here.** A country present in the table is not a country that
-  is supported; only a published, sourced pack may move that field, and that is M2's.
-- Removing a jurisdiction or authority that a source or a registration names is refused with a
-  reason, never cascaded.
-- It closes a named gap: two entities claiming one registration number in one country are refused by
-  `legal_entities_registration_unique` and surface as a 500, because there is no service-level
-  check behind the index.
+Six call sites today. Build the list from `grep -rn 'withoutLegalEntityScope' app/` and count **call
+sites, not matches** — a seventh hit, `app/Models/Concerns/LegalEntityScoped.php:16`, is the trait's
+own docblock naming the method:
 
-Then, in order:
+| Where | Why it is deliberate |
+|---|---|
+| `LegalEntityDirectory::problemsWith()` (121) | The duplicate-registration check. The unique index it mirrors is unscoped, and the conflicting entity is usually one the reader cannot see — the case the check exists for |
+| `LegalEntityDirectory::create()` (176) | The entity does not exist yet |
+| `LegalEntityDirectory` — live-link lookup (248) | "Does this company already hold a live link?" must include a link to an entity this reader cannot see, or §5's "do not duplicate a real company" holds only for entities they happen to reach |
+| `LegalEntityDirectory` — the link write (262) | The link *creates* the grant; reading through it to write it is circular |
+| `LegalEntityDirectory` — the fact write (381) | `isGranted()` authorised the entity one step earlier |
+| `LegalEntityContext::grantedIds()` (220) | It computes the scope |
 
-1. `LegalHttpScopeTest` — the legal twin of `HttpCompanyScopeTest`, with an ALLOWED list of every
-   deliberate `withoutLegalEntityScope()` opt-out, so an accidental one fails the build.
-2. The route-level gate on sensitive fact values: `LegalFactKey::isSensitive()` and
-   `LegalEntityFact::maskedValue()` exist, and nothing yet requires
-   `legal.view_sensitive_parties` before a sensitive value is returned.
+Then: **the route-level gate on sensitive fact values.** `LegalFactKey::isSensitive()` marks six keys
+and `LegalEntityFact::maskedValue()` masks them, but no route requires
+`legal.view_sensitive_parties` before a sensitive value is returned — the permission exists and the
+enforcement does not. `LegalEntityApiTest` already builds the two readers needed (`$plain`,
+`$trusted`); what it proves today is that the *model* masks, not that the *endpoint* does.
 
 That finishes M1. **Then M2 may start** — and `legal_sources` / `legal_source_versions` are already
 there for it, which is what M2 needs: a country pack with no sourced text behind it is exactly the
 fabrication §1 forbids. §8 of the specification (not §9 — an earlier revision of this file cited the
 wrong section) lists what a source version carries, and every item of it is a column already.
+
+### What M1c left for M2 to build, deliberately
+
+- **The registry is empty.** Not one jurisdiction row exists, in any environment, and there is no
+  seeder. That is correct and should stay correct until M2: a seeder written now would be this
+  platform asserting facts about countries nobody has researched. M1c built the thing that lets M2
+  fill it honestly, plus the refusals that stop a half-filled row becoming a fabricated deadline — a
+  fiscal year start is both halves or neither, a timezone exists or the row is refused.
+- **`coverage_status` is unwritable through the API**, by design, and naming it is a 422 with its own
+  message rather than a silent drop. M2's published pack is the only thing that may move it. Do not
+  add a route that sets it by hand, however convenient a backfill would be.
+- **`jurisdictions.name_ar` is nullable in the schema and required by the registry.** Safe only while
+  no row predates the registry. If M2 adds an import or a seeder, backfill before making it NOT NULL.
+- **A jurisdiction's `currency_code` is checked for shape, never membership in `currencies`.** §6 names
+  Syria and Iraq as research targets and a membership rule would make them unrecordable. That is only
+  safe while the field stays a label: when a statutory amount is computed in a jurisdiction's
+  currency, check membership **there**, with `Currency::codeRules()`. `ModuleBoundaryTest` and
+  `JurisdictionApiTest::the_legal_http_layer_never_turns_a_jurisdiction_currency_into_a_money_figure`
+  hold the boundary meanwhile.
 
 ### What M1b left for M2 to build, deliberately
 
@@ -100,7 +130,7 @@ wrong section) lists what a source version carries, and every item of it is a co
 - `hasMeaningfullyChanged()` returns **`null`** where nothing is in force. Keep that apart from
   `false`: "never read" and "unchanged" are different answers.
 
-## Three traps this codebase has already caught, twice
+## Five traps this codebase has already caught
 
 Worth knowing before you write the next test, because each one lets a suite pass while the code is
 broken:
@@ -116,6 +146,15 @@ broken:
    not disable it, and give each relation at least one fixture that actually populates it.
 3. **`forceFill` with a value a row already holds sends no UPDATE.** A trigger or constraint test
    written that way asserts nothing. Make the patch a real change.
+4. **A partial eager load that omits a column a *walk* needs 500s on the second hop.** Distinct from
+   trap 2: the column exists on the table, it just was not selected. `JurisdictionController::show()`
+   loaded `parent:id,code,...` and then walked `lineage()` up the chain; reading the grandparent needs
+   `parent_id` on that partial model, and Laravel raises `MissingAttributeException`. Every M1b fixture
+   was one level deep, so nothing caught it until a test built three. **If a relation is walked rather
+   than read, select its own foreign key**, and give the test a hierarchy deeper than two.
+5. **A `static` cache in a test survives `RefreshDatabase`.** PHPUnit keeps one process for the class
+   while the tables are emptied between tests, so a cached fixture user outlives its own row and every
+   `created_by` after the first test is a foreign key to nothing. Use an instance property.
 
 And one of plumbing: `RefreshDatabase` wraps each test in a transaction, and PostgreSQL aborts the
 whole transaction at the first refused statement, so a test checking several refusals gets
@@ -162,10 +201,10 @@ cd mobile && flutter test
 cd backend && php artisan premier:openapi --check && php artisan premier:metrics-doc --check && php artisan premier:ai-corpus --check
 ```
 
-Baselines to beat, not to match, as verified at the M1b commit: **backend 4,482 passed / 2 skipped
-/ 0 failed (47,726 assertions, 652s); web 503 passed and built; Flutter 1,338 passed.**
-`pint --test` passed and all three `--check` commands reported their documents up to date. (At M1a
-the backend figure was 4,379.)
+Baselines to beat, not to match, as verified at the M1c commit: **backend 4,535 passed / 2 skipped
+/ 0 failed (48,125 assertions, 495s); web 503 passed and built; Flutter 1,338 passed.**
+`pint --test` passed and all three `--check` commands reported their documents up to date. (At M1b
+the backend figure was 4,482; at M1a, 4,379.)
 
 **Never run two test processes against `premier_dashboard_test` at once.** `RefreshDatabase` issues
 `DROP TABLE … CASCADE`, and a second process — a `--filter` run, or a subagent with a shell —

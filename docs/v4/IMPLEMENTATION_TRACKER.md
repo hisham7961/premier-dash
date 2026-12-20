@@ -69,7 +69,7 @@ stamp.
 | Milestone | State | Note |
 |---|---|---|
 | M0 — preflight and V3 completion gate | **done** | §3 above; `docs/v4/ARCHITECTURE_AND_REUSE.md`; the specification saved and redacted |
-| M1 — shared foundation and legal identity | **in progress** | identity, the shared approval primitive and the versioned source registry are done and green (§5); jurisdiction administration and three named gaps remain (§7, §9) |
+| M1 — shared foundation and legal identity | **in progress** | identity, the shared approval primitive, the versioned source registry and the Country Builder's administration are done and green (§5); two gaps remain (§7) |
 | M2 — legal knowledge, Country Builder, research | not started | |
 | M3 — obligations, Control Tower, legal navigation | not started | |
 | M4 — tax, audit, readiness, filings | not started | |
@@ -407,6 +407,56 @@ Thirteen tests in `tests/Feature/Support/RedactorTest.php` hold both halves of t
 never survives (including one hiding under a digest's name, and a digest under an unlisted key), and
 a named checksum always does.
 
+### The Country Builder's administration — M1c, §6
+
+`jurisdictions` and `legal_authorities` had existed since M1a with nothing able to curate them, so
+every source registered in M1b had to leave `jurisdiction_id` and `authority_id` null. Eight routes
+close that: five on the registry, three on the authorities beneath one.
+
+`JurisdictionRegistry` holds what a row has to satisfy before M3 can compute a deadline from it:
+
+- **A tree that is a tree.** A child's country must match its parent's, a jurisdiction may not be its
+  own ancestor at *any* depth, and `economic_bloc` is the one level exempt from the country check,
+  because a bloc's children are sovereign states with codes of their own. The one-step cycle is also
+  refused by `jurisdictions_not_own_parent` in the database; the multi-step one cannot be, because a
+  CHECK constraint compares columns of one row and that cycle lives across three.
+- **A fiscal calendar a date can be derived from.** Month and day are both null or both set — half of
+  one would make M3 guess the other half, and a guessed due date is §1's fabricated deadline. The
+  29th of February is refused along with the 31st of April: a fiscal year start has to arrive every
+  year, and the 29th arrives in one year of four.
+- **A timezone that exists.** A deadline is computed in it. An invented zone moves every due date in
+  the jurisdiction by hours, silently.
+- **Both names.** A jurisdiction with no Arabic name renders as English inside an Arabic sentence,
+  which is the one place a reader cannot tell a missing translation from a deliberate one.
+
+**`coverage_status` cannot be written through this API at all**, and a payload naming it is refused
+with a message of its own rather than dropped by the validator. §4's "No coverage means unknown, not
+100% compliance" is only true while the field that says what is known is moved by the thing that
+knows — a sourced, approved pack in M2 — and not by whoever typed the country's name in. The list
+endpoint carries the sentence as `meta.coverage_note`, and every row carries `has_coverage`
+alongside `coverage_status`, because three of the nine states mean a figure can be trusted and
+"not unknown" is not the question a reader is asking.
+
+**Nothing is deleted out from under a dependent.** `JurisdictionRetention` counts what points at a
+row and refuses while anything does, as a model `deleting` event registered in the new
+`LegalServiceProvider` — the same shape `OdooServiceProvider` uses for `ConnectionRetention`, so a
+console script or a queued job meets the same guard an endpoint does. The 409 carries the counts,
+because "this is in use" is not an answer an owner can act on and "one child jurisdiction, one
+authority and two registrations" is. The dependent that matters most is the quietest:
+`approvals.jurisdiction_id` is ON DELETE SET NULL, so an unguarded delete would leave a record of an
+authorisation that can no longer say which jurisdiction it was granted for — §4 requires exactly
+that specificity and §30 forbids rewriting the record of a decision, and nothing would have errored.
+
+Two smaller pieces came with it. `PublicUrl` carries the "is this a URL this platform would follow"
+rule that `SourceRegistry` had kept private — no credentials in the authority, no bare IP, no host
+without a dot, http(s) only — so an authority's website is held to the same standard as a source's,
+from one place. And `LegalEntityDirectory::problemsWith()` now reports a registration number already
+claimed in that country, closing the 500 behind `legal_entities_registration_unique`. That query is
+**unscoped on purpose**, because the index is: the conflicting entity is often one the reader cannot
+see, which is precisely the case the 500 was hiding. The problem key names no entity and the message
+says nothing about which one — that a number is claimed is what an owner needs; who holds it is a
+company fact §29 does not let a validation message leak.
+
 ## 6. Tests — what was run, and what it said
 
 Everything in this section was executed on this container. Nothing in it is inferred.
@@ -459,6 +509,28 @@ a test that checks several refusals in a row gets `SQLSTATE[25P02]` for every on
 `SourceRegistryTest::refused()` wraps each attempt in a nested transaction — a savepoint — and rolls
 back to it, so each refusal can be read on its own.
 
+### New, written for M1c (the Country Builder's administration)
+
+| Suite | Result |
+|---|---|
+| `tests/Feature/Legal/JurisdictionRegistryTest.php` — 24 tests | **24 passed, 200 assertions** |
+| `tests/Feature/Legal/JurisdictionApiTest.php` — 21 tests | **21 passed, ~163 assertions** |
+| `tests/Feature/Legal/JurisdictionRetentionTest.php` — 5 tests | **5 passed, 14 assertions** |
+| `tests/Feature/Legal/LegalEntityIsolationTest.php` — 3 further tests on the duplicate-registration check | **26 passed in total** |
+
+53 further cases, every one of them executed.
+
+**Three findings, each from a test that failed first:**
+
+| Found by | What was actually wrong |
+|---|---|
+| `JurisdictionApiTest` | **`GET jurisdictions/{id}` returned 500 for every jurisdiction that has a parent.** `show()` eager-loaded `parent:id,code,level,name,name_ar,country_code` and then called `lineage()`, which walks `->parent` up the chain. The first step lands on that partial model, and reading the next step needs `parent_id`, which was not selected — so Laravel raised `MissingAttributeException`. The M1b fixtures had no hierarchy, so nothing caught it until a test built a three-deep one. Fixed by selecting `parent_id` in both eager loads |
+| `CurrencyMembershipTest` (an existing guard) | The controller wrote `'size:3'` for `currency_code`, and MCC-10's rule is that any request taking a currency must check it **exists** in the mirror's `currencies` table, not just that it is three letters. The rule is right and was not weakened. The controller's rule was a duplicate of one `JurisdictionRegistry` already owns, and is now a length bound alone, with the registry stating the shape — the same division this controller already used for `code` and `level`. Why the registry checks shape and not membership is a decision, recorded in §8 |
+| `JurisdictionRegistryTest` | A `static` cache for the fixture user survived between tests while `RefreshDatabase` emptied the table, so every `created_by` after the first test was a foreign key to a row that no longer existed. An instance property is per-test |
+
+The first is the kind that reaches production: a 500 on the single most-used read of a new feature,
+invisible to a suite whose fixtures were all one level deep.
+
 ### Existing, re-run to prove nothing regressed
 
 | Command | Result |
@@ -510,11 +582,13 @@ it searched. The list was replaced with the four real names and a test was added
 - **The task half of the workflow primitive.** The approval half is built (§5). Assignment, due
   date and progress are not, and belong with M3's obligation tasks rather than a second table beside
   `approvals`.
-- **Jurisdiction and authority administration.** The tables exist; the API to curate them does not.
-  This also closes the missing 422 behind `legal_entities_registration_unique`, which a constraint
-  currently reports as a 500.
 - **`LegalHttpScopeTest`** — the legal twin of `HttpCompanyScopeTest`: an ALLOWED list enumerating
-  every deliberate `withoutLegalEntityScope` opt-out, so an accidental one fails the build.
+  every deliberate `withoutLegalEntityScope` opt-out, so an accidental one fails the build. There are
+  six call sites today — five in `LegalEntityDirectory`, one in `LegalEntityContext` — of which M1c
+  added the duplicate-registration query, the one that most needs writing down as deliberate. §12
+  lists all six with their reasons.
+- **The route-level gate on sensitive fact values.** `LegalFactKey::isSensitive()` and
+  `LegalEntityFact::maskedValue()` exist; nothing yet requires `legal.view_sensitive_parties`.
 
 ## 8. Architectural decisions, with their reasons
 
@@ -528,6 +602,13 @@ it searched. The list was replaced with the four real names and a test was added
 | Link routes sit behind re-authentication | Linking decides who can see an entity's facts. That is an access change, and access changes ask for the password |
 | Out-of-scope ids answer 404 | A 403 confirms existence |
 | Cross-Odoo consolidation is designed for but **disabled** | The owner's addendum: no automatic consolidation across independent connections until the methodology is approved. Nothing in M1 consolidates anything |
+| `coverage_status` is unwritable through the jurisdiction API, and naming it is a refusal rather than a silent drop | A client that sent it has misunderstood what the field is. Dropping it leaves the misunderstanding in place, and the next screen shows a compliance figure for a country nobody has researched |
+| `has_coverage` is presented beside `coverage_status`, not instead of it | Three of the nine states mean a figure can be trusted. "Not unknown" is not the question, and a client computing the distinction itself will eventually compute it differently from the server |
+| A jurisdiction's `currency_code` is checked for shape, never for membership in `currencies` | MCC-10's rule is right for a currency that *labels a money figure*: an invented code falls back to two decimals and renders a dinar wrongly. A country's statutory currency is a different thing — a fact about that country, true whether or not this installation has ever synchronised it. §6 names Syria and Iraq as research targets, and a membership rule would make them unrecordable. The exemption is only safe while the field stays a label: `ModuleBoundaryTest` forbids `app/Domain/Legal` from importing the Money module at all, and `JurisdictionApiTest::the_legal_http_layer_never_turns_a_jurisdiction_currency_into_a_money_figure` says the same of the Legal controllers. When a statutory amount is computed in a jurisdiction's currency, membership must be checked **there** |
+| No `reauth` on any jurisdiction route | Re-authentication here guards an access change or an act whose consequence leaves the building. A jurisdiction is neither: it names a place and grants nobody anything, and §29 says in as many words that a "jurisdiction filter is not an authorization grant". The acts that *are* guarded are the ones that put a text or a rule in force |
+| Removal is refused by a model event, not only by the controller | A controller guard holds for one caller. `JurisdictionRetention`'s `deleting` hook holds for a console script, a queued job and a tinker session too — the same shape `ConnectionRetention` already uses |
+| An authority is addressed as `{jurisdiction}/authorities/{authority}` and a mismatch is a 404 | The pair is the identity. A 403 would confirm that the authority exists somewhere else, and an unscoped lookup would let a curator edit another country's registrar through a URL they guessed |
+| The duplicate-registration query is unscoped, and its message names nobody | The index it mirrors is unscoped. The conflicting entity is often one the reader cannot see — precisely the case the 500 was hiding. That a government-issued number is already claimed is what an owner needs to resolve a duplicate; which entity holds it is a company fact §29 keeps out of a validation message |
 | A version's immutability is a database trigger, not a service rule | A service rule is bypassed by the next caller; §30's "no silent retroactive rewriting" has to survive a migration script and a console command too |
 | `pg_trigger_depth() = 0` on the undeletable trigger | Separates editing history in place (refused) from retiring a source registered by mistake (the cascade from `legal_sources`, permitted). Without it, an accepted version would make its own source undeletable |
 | Both digests computed inside the registry, never accepted from the caller | A checksum somebody else calculated is a claim about a checksum, and the approval is bound to it |
@@ -549,10 +630,22 @@ widening of what the audit trail may record, not of what any reader may see.
   that exists in the table is not a country that is supported.**
 - `legal_entity_registrations.filing_period_days` is nullable on purpose: where the filing period
   has not been researched it is null, not a guessed number.
-- **`legal_entities_registration_unique` has no service-level check.** Two entities claiming one
-  registration number in one country are refused by the partial unique index, which surfaces as a
-  500 rather than a 422 with a reason the owner can act on. The index is the control; the message is
-  missing. It belongs with the jurisdiction administration API in M1's remainder.
+- **The jurisdiction registry has no seed data and no seeder.** Not one row exists, in any
+  environment. M1c built the API to curate it; filling it is M2's researched, sourced work, and a
+  seeder written before then would be this platform asserting facts about countries nobody has
+  checked. `jurisdictions.name_ar` is nullable in the schema and **required** by the registry, which
+  is safe only while no row predates the registry — if a seeder or an import is ever added, the
+  column needs a backfill before it can be made NOT NULL.
+- **A jurisdiction's lineage is walked, not queried.** `Jurisdiction::lineage()` lazy-loads one
+  ancestor per level, capped at twelve. §6's registry is country, level, sub-level, zone deep, so
+  that is three or four queries on the deepest read this platform has. If a country is ever modelled
+  more deeply than that, the walk wants a recursive CTE.
+- **Deleting a jurisdiction still cascades to its authorities**, by `ON DELETE CASCADE`, and an
+  Eloquent event cannot see a cascade. The hole is closed one level up instead: a jurisdiction
+  holding even one authority is refused outright, so the cascade is unreachable through any Eloquent
+  path. `JurisdictionRetentionTest::nothing_cascades_into_a_jurisdiction_so_its_guard_always_fires`
+  is what keeps the rest of it true, and pins every delete rule the refusal was written against. A
+  raw `DELETE` in psql bypasses all of it, which no application code does.
 - **A sensitive fact's value is not yet gated at the route.** `LegalFactKey::isSensitive()` and
   `LegalEntityFact::maskedValue()` exist and six keys are marked sensitive, but nothing yet requires
   `legal.view_sensitive_parties` before a sensitive value is returned. The permission exists; the
@@ -620,25 +713,40 @@ Both remain open and must stay in this file until they are met.
 
 ## 12. Exact next implementation step
 
-**The jurisdiction and authority administration API** — the Country Builder's own CRUD, at
-`legal.manage_jurisdictions`. The tables (`jurisdictions`, `legal_authorities`) have existed since
-M1a and nothing can curate them, so every source registered today has to leave `jurisdiction_id` and
-`authority_id` null. §6 of the specification is the scope: country, state, emirate, free zone and
-municipality with a self-referencing parent, fiscal year start, the authorities that issue
-registrations, and `coverage_status` which must stay at `unknown` until M2 puts a sourced, approved
-pack behind it. Build it so that:
+**`LegalHttpScopeTest`** — the legal twin of `tests/Architecture/HttpCompanyScopeTest.php`. That test
+holds an ALLOWED list naming every place in `app/` that deliberately steps outside the company scope,
+and fails on any opt-out that is not on it, in **both** directions: an unlisted opt-out fails, and so
+does a listed one that no longer exists. Build the same for `withoutLegalEntityScope()`.
 
-- A jurisdiction cannot be its own ancestor, and a child's country must match its parent's.
-- `coverage_status` is not settable by this API. §6 and §8 both insist that a country which exists
-  in the table is not a country that is supported, and the only thing that may move that field is a
-  published pack.
-- Removing a jurisdiction or authority that a source or an entity's registration names is refused
-  with a reason, not cascaded.
-- This also closes the missing 422 behind `legal_entities_registration_unique` (§9 above), which
-  today surfaces as a 500.
+There are **six call sites** today, each needing its reason written beside it. (A seventh grep hit,
+`app/Models/Concerns/LegalEntityScoped.php:16`, is the trait's own docblock naming the method — not an
+opt-out. Count call sites, not matches.)
 
-Then, in order: `LegalHttpScopeTest`; the route-level gate on sensitive fact values. That finishes
-M1 and M2 can start.
+| Where | Why it is deliberate |
+|---|---|
+| `LegalEntityDirectory::problemsWith()` — the duplicate-registration query (M1c, line 121) | The partial unique index it mirrors is unscoped. The conflicting entity is usually one the reader cannot see, which is the case this check exists for |
+| `LegalEntityDirectory::create()` (176) | The entity does not exist yet, so no scope can contain it |
+| `LegalEntityDirectory` — the live-link lookup before linking a company (248) | It answers "does this company already hold a live link?", and the answer must include a link to an entity this reader cannot see, or §5's "do not duplicate a real company" would hold only for entities the reader happens to reach |
+| `LegalEntityDirectory` — the link write (262) | The link is what *creates* the grant; reading through the grant to write it is circular |
+| `LegalEntityDirectory` — the fact write (381) | The entity was authorised by `isGranted()` one step earlier; the scope subquery would re-derive the same answer at the cost of making the insert depend on request state |
+| `LegalEntityContext::grantedIds()` (220) | It is the thing that computes the scope |
+
+Write the list from `grep -rn 'withoutLegalEntityScope' app/`, not from this table, and fail the build
+on a count mismatch rather than trusting either.
+
+**Then, and this finishes M1: the route-level gate on sensitive fact values.** `LegalFactKey::isSensitive()`
+marks six keys and `LegalEntityFact::maskedValue()` masks them, but no route requires
+`legal.view_sensitive_parties` before a sensitive value is returned, so the permission exists and the
+enforcement does not. `LegalEntityApiTest` already has the two readers needed to prove it
+(`$plain` and `$trusted`); what it asserts today is that the *model* masks, not that the *endpoint*
+does. After that, M2 can start.
+
+**What M1c leaves for M2, deliberately.** The registry is empty — not one jurisdiction row exists, in
+any environment, and there is no seeder. That is correct: filling it is M2's researched, sourced,
+approved work, and a seeder written now would be this platform asserting facts about countries nobody
+has checked. What M1c built is the thing that lets M2 fill it honestly, and the refusals that keep a
+half-filled row from becoming a fabricated deadline: a fiscal year start is both halves or neither, a
+timezone exists or the row is refused, and `coverage_status` stays at `unknown` until a pack moves it.
 
 M1b's work, for the record of what is *not* still owed: `legal_sources` and `legal_source_versions`
 are built, immutable and content-digested, so a rule can always name the version of the text it came
@@ -648,5 +756,9 @@ URL, document identifier, article or section, the permitted original text or an 
 original language, translation and interpretation kept **separately** from the text, publication
 date, effective-from and effective-to, jurisdiction, applicability, verification and confidence,
 retrieval time, checksum and reviewer. Every one of those is a column, and §5 above says how.
+
+M1c's: the eight jurisdiction and authority routes are built, `coverage_status` is unwritable through
+them, and nothing that a source, a registration or an approval names can be deleted out from under
+it.
 
 `docs/v4/RESUME_HERE.md` says the same thing in fewer words, and is the file to read first.

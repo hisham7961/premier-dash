@@ -19,9 +19,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * `legal_entity_registrations`, both of which are scoped. §29 again: "Jurisdiction filter is not an
  * authorization grant."
  *
- * `JurisdictionIsPublicKnowledgeTest` holds the boundary from the other side: it asserts this table
- * has no column naming a company, a connection or a legal entity, so that the exemption cannot be
- * quietly widened by adding one.
+ * `LegalBoundaryTest::the_public_knowledge_tables_hold_nothing_private` holds the boundary from the
+ * other side: it asserts this table has no column naming a company, a connection or a user, so that
+ * the exemption cannot be quietly widened by adding one.
  */
 class Jurisdiction extends Model
 {
@@ -75,9 +75,11 @@ class Jurisdiction extends Model
      *
      * Walked rather than recursive-CTE'd because the registry is shallow by construction — country,
      * level, sub-level, zone is four — and a bounded loop is readable where a CTE is not. The bound
-     * is explicit: `jurisdictions_not_own_parent` stops the one-step cycle in the database, and
-     * this stops a longer one from hanging a request while `JurisdictionTest` proves no cycle
-     * exists.
+     * is explicit, and it is a backstop rather than the control: `jurisdictions_not_own_parent`
+     * stops the one-step cycle in the database, `JurisdictionRegistry::parentProblems()` refuses a
+     * longer one before it can be written, and `JurisdictionRegistryTest` holds both. The `$seen`
+     * guard here is what keeps a cycle that arrived some other way from hanging a request instead
+     * of answering one.
      *
      * @return list<self>
      */

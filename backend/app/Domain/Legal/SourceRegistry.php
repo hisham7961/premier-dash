@@ -41,6 +41,9 @@ use Illuminate\Support\Facades\DB;
  *
  * ## Nothing here fetches anything
  *
+ * `PublicUrl` decides what counts as a URL at all, and is shared with the authority registry so
+ * the two cannot disagree about it.
+ *
  * M1 registers sources; it does not read them. The fetch mechanism §8 describes — allowlisted,
  * read-only, with SSRF, redirect, size and TLS controls — is M2's, and `fetch_allowed` is the one
  * place it will ask for permission. {@see self::allowFetch()} is how that flag is set, and it is
@@ -108,7 +111,7 @@ final class SourceRegistry
             $problems[] = 'missing:url';
         }
 
-        if ($url !== null && trim((string) $url) !== '' && $this->hostOf((string) $url) === null) {
+        if ($url !== null && trim((string) $url) !== '' && PublicUrl::hostOf((string) $url) === null) {
             $problems[] = 'not_a_url:url';
         }
 
@@ -151,7 +154,7 @@ final class SourceRegistry
             'name' => trim((string) $attributes['name']),
             'name_ar' => isset($attributes['name_ar']) ? trim((string) $attributes['name_ar']) ?: null : null,
             'url' => $url,
-            'fetch_host' => $url === null ? null : $this->hostOf($url),
+            'fetch_host' => $url === null ? null : PublicUrl::hostOf($url),
             // Never from the request. §8 asks for a separate authorisation, and a caller that could
             // set this while registering would have given itself the fetch permission in the same
             // breath as the claim that a law exists.
@@ -196,7 +199,7 @@ final class SourceRegistry
         if (array_key_exists('url', $attributes)) {
             $url = trim((string) $attributes['url']) ?: null;
             $changes['url'] = $url;
-            $changes['fetch_host'] = $url === null ? null : $this->hostOf($url);
+            $changes['fetch_host'] = $url === null ? null : PublicUrl::hostOf($url);
 
             // A moved URL is a new place to read, and the permission to read the old one does not
             // carry. §8's allowlist means a host, not a source, so changing the host withdraws it.
@@ -691,38 +694,5 @@ final class SourceRegistry
         }
 
         return $current->normalised_digest !== SourceDigest::normalised($retrievedText);
-    }
-
-    /**
-     * The host a URL names, or null where the string is not a URL this platform would ever fetch.
-     *
-     * Deliberately strict. Only http and https; a host with a dot in it; no credentials in the
-     * authority, because `https://user:pass@real.host@evil.host/` is read differently by different
-     * parsers and §8 asks for SSRF and redirect controls. M2's fetcher will have more checks than
-     * this; none of them is a reason for the registry to accept a string nobody could follow.
-     */
-    private function hostOf(string $url): ?string
-    {
-        $parts = parse_url(trim($url));
-
-        if ($parts === false || ! isset($parts['scheme'], $parts['host'])) {
-            return null;
-        }
-
-        if (! in_array(mb_strtolower($parts['scheme']), ['http', 'https'], true)) {
-            return null;
-        }
-
-        if (isset($parts['user']) || isset($parts['pass'])) {
-            return null;
-        }
-
-        $host = mb_strtolower($parts['host']);
-
-        if (! str_contains($host, '.') || filter_var($host, FILTER_VALIDATE_IP) !== false) {
-            return null;
-        }
-
-        return $host;
     }
 }

@@ -42,6 +42,7 @@ use App\Http\Controllers\Api\V1\InventoryController;
 use App\Http\Controllers\Api\V1\InvoiceController;
 use App\Http\Controllers\Api\V1\KpiDefinitionController;
 use App\Http\Controllers\Api\V1\LedgerController;
+use App\Http\Controllers\Api\V1\Legal\JurisdictionController;
 use App\Http\Controllers\Api\V1\Legal\LegalEntityController;
 use App\Http\Controllers\Api\V1\Legal\LegalSourceController;
 use App\Http\Controllers\Api\V1\NotificationController;
@@ -1082,6 +1083,42 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                 |                                fetch mechanism". Describing where a law lives is
                 |                                not a decision to go there.
                 */
+                /*
+                 * §6's Country Builder, as far as M1 takes it.
+                 *
+                 * Reading is public legal knowledge, so `legal.view` is enough. Changing a
+                 * jurisdiction or an authority costs `legal.manage_jurisdictions` — that permission's
+                 * own description is "the Country Builder: jurisdictions, authorities, entity forms,
+                 * tax types and draft rule packs. Public legal knowledge, no company facts."
+                 *
+                 * No `reauth` on any of them, deliberately. Re-authentication in this codebase guards
+                 * two things: an access change, and an act whose consequence leaves the building. A
+                 * jurisdiction is neither — it names a place, grants nobody anything, and §29 says in
+                 * as many words that a "jurisdiction filter is not an authorization grant". The acts
+                 * that *are* guarded are the ones that put a text or a rule in force, and they live
+                 * under `sources` and, from M2, under the packs.
+                 */
+                Route::prefix('jurisdictions')->name('jurisdictions.')->group(function (): void {
+                    Route::get('/', [JurisdictionController::class, 'index'])->name('index');
+                    Route::get('{jurisdiction}', [JurisdictionController::class, 'show'])
+                        ->whereNumber('jurisdiction')->name('show');
+
+                    Route::middleware('permission:legal.manage_jurisdictions')->group(function (): void {
+                        Route::post('/', [JurisdictionController::class, 'store'])->name('store');
+                        Route::patch('{jurisdiction}', [JurisdictionController::class, 'update'])
+                            ->whereNumber('jurisdiction')->name('update');
+                        Route::delete('{jurisdiction}', [JurisdictionController::class, 'destroy'])
+                            ->whereNumber('jurisdiction')->name('destroy');
+
+                        Route::post('{jurisdiction}/authorities', [JurisdictionController::class, 'storeAuthority'])
+                            ->whereNumber('jurisdiction')->name('authorities.store');
+                        Route::patch('{jurisdiction}/authorities/{authority}', [JurisdictionController::class, 'updateAuthority'])
+                            ->whereNumber('jurisdiction')->whereNumber('authority')->name('authorities.update');
+                        Route::delete('{jurisdiction}/authorities/{authority}', [JurisdictionController::class, 'destroyAuthority'])
+                            ->whereNumber('jurisdiction')->whereNumber('authority')->name('authorities.destroy');
+                    });
+                });
+
                 Route::prefix('sources')->name('sources.')->group(function (): void {
                     Route::get('/', [LegalSourceController::class, 'index'])->name('index');
                     Route::get('{source}', [LegalSourceController::class, 'show'])

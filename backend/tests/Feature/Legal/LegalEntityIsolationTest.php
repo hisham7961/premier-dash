@@ -6,6 +6,7 @@ namespace Tests\Feature\Legal;
 
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\LegalEntityContext;
+use App\Domain\Legal\LegalEntityDirectory;
 use App\Domain\Legal\LegalFactKey;
 use App\Models\Company;
 use App\Models\LegalEntity;
@@ -447,6 +448,93 @@ final class LegalEntityIsolationTest extends TestCase
             'kind' => LegalEntity::KIND_PLANNED,
             'registration_number' => 'WY-2027-000123',
         ]);
+    }
+
+    #[Test]
+    public function a_registration_number_already_held_in_that_country_is_reported_rather_than_crashed(): void
+    {
+        $this->seedPermissions();
+
+        LegalEntity::query()->withoutLegalEntityScope()->create([
+            'name' => 'The Entity That Already Holds It',
+            'country_code' => 'AE',
+            'kind' => LegalEntity::KIND_REGISTERED,
+            'registration_number' => 'CN-1234567',
+        ]);
+
+        $directory = app(LegalEntityDirectory::class);
+
+        // `legal_entities_registration_unique` would refuse this insert, and a unique-index violation
+        // reaches the owner as a 500 carrying a constraint name. §30 asks for identity conflicts to be
+        // *detected*; this is the detection, reported as a sentence they can act on.
+        $this->assertContains('already_registered_in_that_country:registration_number', $directory->problemsWith([
+            'name' => 'A Second Entity Claiming The Same Number',
+            'country_code' => 'ae',
+            'kind' => LegalEntity::KIND_REGISTERED,
+            'registration_number' => ' CN-1234567 ',
+        ]), 'the comparison must survive case and surrounding space, because the index does');
+
+        // The same number in another country is not a conflict: a registration number is issued by a
+        // jurisdiction and means nothing outside it, which is why the index is on the pair.
+        $this->assertSame([], $directory->problemsWith([
+            'name' => 'A Kuwaiti Entity That Happens To Share A Number',
+            'country_code' => 'KW',
+            'kind' => LegalEntity::KIND_REGISTERED,
+            'registration_number' => 'CN-1234567',
+        ]));
+    }
+
+    #[Test]
+    public function the_duplicate_check_sees_an_entity_this_reader_cannot(): void
+    {
+        $this->seedPermissions();
+        [, $first] = $this->seedCompanies();
+
+        // The holder is linked to a company this reader does not reach, so the legal-entity scope
+        // hides it. That is the case a 500 would have hidden too — and the one that matters, because
+        // an owner resolving a duplicate needs to know the number is taken even when they cannot see
+        // by whom.
+        $hidden = $this->entityLinkedTo($first, 'Hidden Holder');
+        $hidden->forceFill(['country_code' => 'AE', 'registration_number' => 'CN-7654321'])->save();
+
+        $stranger = $this->userWith([], [], false);
+        $this->resolveFor($stranger, []);
+
+        $this->assertSame(0, LegalEntity::query()->count(), 'the scope really is hiding it');
+
+        $problems = app(LegalEntityDirectory::class)->problemsWith([
+            'name' => 'Another Claimant',
+            'country_code' => 'AE',
+            'kind' => LegalEntity::KIND_REGISTERED,
+            'registration_number' => 'CN-7654321',
+        ]);
+
+        $this->assertContains('already_registered_in_that_country:registration_number', $problems);
+
+        // And it says only that the number is claimed. A registration number is a public identifier;
+        // which entity in this installation holds it is a company fact, and §29 does not let a reader
+        // learn one through a validation message.
+        $this->assertSame(['already_registered_in_that_country:registration_number'], $problems);
+        $this->assertStringNotContainsString('Hidden Holder', implode(' ', $problems));
+    }
+
+    #[Test]
+    public function an_entity_is_not_its_own_duplicate(): void
+    {
+        $this->seedPermissions();
+
+        $entity = LegalEntity::query()->withoutLegalEntityScope()->create([
+            'name' => 'An Entity Being Edited',
+            'country_code' => 'AE',
+            'kind' => LegalEntity::KIND_REGISTERED,
+            'registration_number' => 'CN-1111111',
+        ]);
+
+        // Editing anything else about a registered entity must not report its own number as taken.
+        $this->assertSame([], app(LegalEntityDirectory::class)->problemsWith(
+            ['name' => 'Renamed, Same Registration'],
+            $entity,
+        ));
     }
 
     #[Test]

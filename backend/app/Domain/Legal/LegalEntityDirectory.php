@@ -103,6 +103,32 @@ final class LegalEntityDirectory
             }
         }
 
+        // §30: "detect identity conflicts". `legal_entities_registration_unique` already refuses two
+        // registered entities sharing a registration number in one country, and a unique-index
+        // violation reaches the owner as a 500 with a constraint name in it. Reported here so the
+        // answer is a sentence instead.
+        //
+        // The query is **unscoped on purpose**, because the index is: the conflicting entity is
+        // often one this reader cannot see, and that is precisely the case a 500 would have hidden.
+        // The problem key names no entity and the message says nothing about which one — only that
+        // this number is already claimed. A registration number is a government-issued public
+        // identifier, and that this installation already holds it is what the owner needs in order
+        // to resolve a genuine duplicate; who holds it is not.
+        $registration = $attributes['registration_number'] ?? $existing?->registration_number ?? null;
+
+        if ($registration !== null && trim((string) $registration) !== '' && $country !== '') {
+            $taken = LegalEntity::query()
+                ->withoutLegalEntityScope()
+                ->where('country_code', '=', mb_strtoupper(trim($country)))
+                ->where('registration_number', '=', trim((string) $registration))
+                ->when($existing !== null, fn ($q) => $q->whereKeyNot($existing?->id))
+                ->exists();
+
+            if ($taken) {
+                $problems[] = 'already_registered_in_that_country:registration_number';
+            }
+        }
+
         // The two halves of dissolution. The database holds this as well; both say so because a
         // constraint violation is not a message anybody can act on.
         $dissolved = $status === 'dissolved';

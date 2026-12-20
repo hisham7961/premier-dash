@@ -64,7 +64,7 @@ for no gain.
 |---|---|
 | `parent_id` | self FK; a free zone's parent is an emirate, an emirate's parent is a country |
 | `code` | unique, 48 |
-| `level` | `country` \| `state` \| `province` \| `emirate` \| `free_zone` \| `municipality` \| `other` |
+| `level` | eleven, closed: `country` \| `federal` \| `state` \| `province` \| `emirate` \| `governorate` \| `region` \| `free_zone` \| `municipality` \| `local` \| `economic_bloc`. `country` and `federal` are **not** synonyms — a US federal obligation and a Wyoming obligation are siblings beneath `US`, not one beneath the other. There is no `other`: a level nobody can name is a level no rule can be written against |
 | `country_code` | ISO-3166 alpha-2 |
 | `name`, `name_ar` | both required; the centre is bilingual from the schema up |
 | `currency_code`, `timezone` | |
@@ -76,10 +76,30 @@ CHECK constraints: `jurisdictions_level_known`, `jurisdictions_coverage_known`,
 `jurisdictions_fiscal_month_real` (1–12), `jurisdictions_fiscal_day_real` (1–31),
 `jurisdictions_not_own_parent`.
 
+Four rules of §6 cannot be constraints, because a CHECK compares columns of one row. `JurisdictionRegistry`
+(M1c) holds them, and `JurisdictionRegistryTest` holds it to them:
+
+- **A cycle longer than one step.** `jurisdictions_not_own_parent` stops `parent_id = id`; a loop
+  across three rows lives across three rows. Left in, every ancestor walk either loops or stops at an
+  arbitrary depth.
+- **A child's country matches its parent's**, except beneath `economic_bloc`, whose children are
+  sovereign states with codes of their own — the one level exempt, and the reason the exemption exists.
+- **A fiscal year start is both halves or neither.** `fiscal_day_real` permits the 31st of April and
+  the 29th of February; both are refused, because a fiscal year start has to arrive *every* year.
+- **`coverage_status` is unwritable through the API.** The column defaults to `unknown` and the CHECK
+  lists nine values; nothing in the database says who may move it. Only a published, sourced pack may,
+  and until M2 exists nothing may at all.
+
 #### `legal_authorities` — `2026_12_30_091000`
 
 The bodies that issue registrations. `unique (jurisdiction_id, code)`. `kind` is checked against a
 closed list (`tax`, `registrar`, `regulator`, `customs`, `labour`, `municipal`, `court`, `other`).
+
+The uniqueness is **per jurisdiction and not global**, deliberately: two countries may each have a body
+they call `MOF`, and refusing the second would be this platform deciding what another government may
+name its ministry. `jurisdiction_id` is `ON DELETE CASCADE` — the one cascade in the registry — which
+is why `JurisdictionRetention` refuses to remove a jurisdiction that holds any authority at all: the
+cascade would delete those rows without the `LegalAuthority` `deleting` guard ever running.
 
 #### `legal_sources` — `2026_12_30_095000`
 
