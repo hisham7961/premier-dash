@@ -7,7 +7,7 @@ Read this file first. It is short on purpose. The long version is
 
 - **Branch:** `claude/intelligent-wright-6fygyy`. Never work on `main`.
 - **Baseline:** `6818316`. The V3 release, merged at the owner's instruction.
-- **Latest verified SHA:** see §2 of the tracker; the newest row is the one to trust.
+- **Latest verified SHA:** `06a0056` — M2a, pushed, all four suites green.
 - **Milestone:** **M1 is done, and so is M2a.** Identity, the shared approval primitive, the versioned
   source registry, the Country Builder's administration, the scope guard, and now the country packs,
   the declarative rule DSL and the three-valued engine. **M2b — the registry service, the HTTP
