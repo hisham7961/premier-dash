@@ -43,6 +43,7 @@ import 'package:premier_dashboard/ui/screens/analytics_screens.dart';
 import 'package:premier_dashboard/ui/screens/exports_screen.dart';
 import 'package:premier_dashboard/ui/screens/list_screens.dart';
 import 'package:premier_dashboard/ui/screens/logistics_screens.dart';
+import 'package:premier_dashboard/ui/screens/legal/control_tower_screen.dart';
 import 'package:premier_dashboard/ui/screens/login_screen.dart';
 import 'package:premier_dashboard/ui/screens/lock_screen.dart';
 import 'package:premier_dashboard/ui/screens/notifications_screen.dart';
@@ -150,6 +151,10 @@ String? _fixtureFor(String path, [String locale = 'en']) {
     // The catalogue of what can be asked about is composed per language: the action
     // labels and the word for the record are the reader's own.
     '/ai/capabilities': language == 'ar' ? 'ai-capabilities-ar' : 'ai-capabilities',
+    // §4's figures. Composed per language for the same reason the AI catalogue is: the server
+    // writes the reason a figure is unavailable in the reader's own language, and one frozen
+    // answer would show Arabic prose under English chrome.
+    '/legal/control-tower': language == 'ar' ? 'legal-control-tower' : 'legal-control-tower-en',
     '/ai/conversations/ask': 'ai-ask-$language',
     '/ai/conversations/voice/transcribe': 'ai-transcript-$language',
   };
@@ -1008,6 +1013,20 @@ void main() {
         tester,
         'exports',
         ExportsScreen(auth: auth, filters: filters),
+        locale: theme.locale,
+        brightness: theme.brightness,
+      );
+    });
+
+    /// §4's Control Tower, in all four corners. The score on this fixture is unavailable, which
+    /// is the state that matters most to look at: an owner on a tenant with no published pack
+    /// must see the platform claiming nothing, in the largest type on the screen, and whether
+    /// that reads as a statement or as a gap is not a thing any assertion can settle.
+    testWidgets('legal control tower ($suffix)', (tester) async {
+      await shoot(
+        tester,
+        'legal-control-tower',
+        ControlTowerScreen(auth: auth, filters: filters),
         locale: theme.locale,
         brightness: theme.brightness,
       );

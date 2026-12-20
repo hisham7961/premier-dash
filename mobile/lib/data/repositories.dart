@@ -1321,6 +1321,29 @@ class BrandsRepository {
 /// nothing in. The window, the currency and the tax basis are NOT sent: a condition is a fact
 /// about the mirror rather than about a period, and sending a range the endpoint ignores would
 /// put a filter on screen that changes nothing.
+/// The Legal & Compliance Center — V4 §3 and §4.
+///
+/// Only the company selection is sent, and that is not an omission. §4's figures are as-at-now by
+/// definition: an obligation is overdue today or it is not. Passing the shared filter's period,
+/// currency or tax basis would imply a period these figures do not have, and a reader who saw the
+/// range pill above them would reasonably take the score for a score over that range.
+class LegalRepository {
+  LegalRepository(this._api);
+
+  final ApiClient _api;
+
+  /// §4's Control Tower: every figure, each in its own envelope with its own state.
+  ///
+  /// Nothing here is stored on the server — the figures are derived per request — so there is no
+  /// "as at" to choose and the response carries the one it was computed at.
+  Future<Map<String, dynamic>> controlTower({List<int> companies = const []}) => _api.get(
+    '/legal/control-tower',
+    query: {
+      if (companies.isNotEmpty) 'companies': (companies.toList()..sort()),
+    },
+  );
+}
+
 class QualityRepository {
   QualityRepository(this._api);
 

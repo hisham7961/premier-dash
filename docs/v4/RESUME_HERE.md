@@ -708,7 +708,7 @@ cd backend && php artisan premier:openapi --check && php artisan premier:metrics
 Baselines to beat, not to match: see the newest row of §2 in `IMPLEMENTATION_TRACKER.md`, which
 records what was executed before each commit. (Backend: 5,087 at §13's P2 host authorisation and pinning; 5,056 at P1's journal items; 5,048 at its line detail; 5,034 at its data half; 5,018 at M3b step 4; 4,971 at step 3; 4,927 at step 2; 4,906 at step 1; 4,879 at M3a; 4,820 at M2c; 4,776 at
 M2b; 4,696 at M2a; 4,544 at M1d; 4,535 at M1c; 4,482 at M1b; 4,379 at M1a. Web 503 and Flutter 1,338
-were flat from M1a until P1: web 504 since step 5a, Flutter 1,354 since the journal items.)
+were flat from M1a until P1: web 504 since step 5a, Flutter 1,371 since M3b's handset half.)
 
 The obligation tests need no network and no pack data: `ObligationEngineTest` builds the whole chain
 — jurisdiction, pack, pack version, rule, rule version, approvals, an accepted source text — because

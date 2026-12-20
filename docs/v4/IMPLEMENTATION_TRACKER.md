@@ -17,7 +17,7 @@ are the owner's own (§33 of that file), M0 through M10.
 | Branch | `claude/intelligent-wright-6fygyy` |
 | Baseline (verified) | `6818316` — `main` as merged at the owner's instruction |
 | Latest verified SHA on this branch | §2's newest row, which also says what was executed before it |
-| Current milestone | **M1 done; M2 done; M3a done; M3b steps 1 to 5a done** — the obligation schema, the fact→evidence bridge, the applicability engine with its scheduled idempotent run, deadlines derived from reviewed `due_date` rules, the four routes that read and write obligations, the task half of §7's workflow primitive, §4's Control Tower as twenty-three derived figures with the task surface, and §35's navigation shell on the web with §3's tax navigation migrated into it. **Not a V4 milestone, and ahead of them:** §13's P1, the owner-reported invoice-line and quantity defect — **closed** — the data, the line detail and the journal items are all built and verified; and §13's P2, whose blocking half (authorising a host from inside the product, on both screens) is built and verified too, with IP pinning and handset parity still owed, as §12 says |
+| Current milestone | **M1 done; M2 done; M3a done; M3b done** — the obligation schema, the fact→evidence bridge, the applicability engine with its scheduled idempotent run, deadlines derived from reviewed `due_date` rules, the four routes that read and write obligations, the task half of §7's workflow primitive, §4's Control Tower as twenty-three derived figures with the task surface, §35's navigation shell on the web with §3's tax navigation migrated into it, and **the handset's half of both** — one entry in its menu behind `legal.view`, and §4's Control Tower drawn in all four corners. **Not a V4 milestone, and ahead of them:** §13's P1, the owner-reported invoice-line and quantity defect — **closed** — the data, the line detail and the journal items are all built and verified; and §13's P2, whose blocking half (authorising a host from inside the product, on both screens) is built and verified too, with IP pinning and handset parity still owed, as §12 says |
 | Repository visibility | PUBLIC, and must stay public |
 | Merged to `main` | no, and must not be without the owner's word |
 | Deployed | no, and must not be without the owner's word |
@@ -1662,6 +1662,32 @@ five. The two §4 notes render in the reader's own language, which required a se
 server composes those sentences per request locale, so a single frozen fixture would have shown
 Arabic prose on the English screen.
 
+### New, written for M3b steps 5b and 5c (the handset's navigation and Control Tower)
+
+Executed: `flutter test` — **+1371 ~1, all passed** (1,360 before); `dart analyze` clean. No
+backend or web file changed, so neither suite was re-run and neither number moved.
+
+| Test | What it holds |
+|---|---|
+| `legal_control_tower_test.dart` (10, new) | §4's rule, from both sides. An uncovered tenant reads **Unknown** and **no percentage of any size** stands where the score is; a measured score carries its denominator and both exclusions; an estimate carries the basis the server gave it; the four groups are drawn; **the six unmeasured figures are named rather than dropped or zeroed**; an uncovered jurisdiction is named and said to be excluded; a tenant with no legal entity gets a different screen rather than an empty score; the request carries no period, currency or tax basis; and the whole of it in Arabic, including that the denominator is one sentence with its figures isolated |
+| `navigation_test.dart` (+1, amended) | The centre is one entry in the menu, reachable, and **absent without `legal.view`** |
+
+**Four negative checks, four caught:** printing the score without its state deciding first,
+dropping the six unmeasured figures, removing the no-entity branch, and leaving the denominator's
+figures unisolated for the bidirectional pass.
+
+**One guard caught a real mistake before any test did.** `money_precision_test.dart` forbids a
+widget stating how many decimals a currency has, and the score was being formatted by hand with
+`decimals: 2`. A percentage is not money and its precision is a presentation choice — the guard
+allows a literal where the call says `percent: true`, which is the house widget's way of drawing
+one. Hand-formatting was the wrong thing for a second reason it did not have to catch: `MoneyText`
+also isolates the figure, so the sign cannot travel to the far end of an Arabic line.
+
+**Rendered and looked at** in all four corners — Arabic light, Arabic dark, English light, English
+dark — through `test/screen_shots.dart`, which is deliberately not a `*_test.dart` file: it asserts
+nothing and writes pictures, because a rendering that differs by a pixel between machines is not a
+defect.
+
 ### New, written for §13's P1's journal items
 
 Executed, in this order, on a database nothing else was touching:
@@ -2559,15 +2585,19 @@ validated, and whether `HostGuard` runs before a connection row exists.
 **Do not modify or disturb a working connection.** Existing credentials, company mappings,
 synchronisation history and financial data are preserved; Odoo stays read-only; nothing is reset.
 
-**V4 resumes after P2**, at M3b step 5b/5c: the Flutter half of §35's navigation and the Control
-Tower screen on both handsets. §35 requires Arabic RTL and English LTR, light and dark, on web and
-on both handsets — four renderings of every surface. The web half is done and its decisions are in
-§8; the mobile half should follow the same three rules, which are what step 5a cost the most to
-learn: a figure's `state` decides where it may appear, a sentence containing a figure is one
-translated key with placeholders and never concatenated fragments, and the list of modules is data
-that the navigation and its tests both read.
+**M3b is closed.** Its handset half followed the three rules step 5a paid to learn, and each of
+them earned its place again: a figure's `state` decides where it may appear — four negative checks
+hold it — a sentence containing a figure is one translated key with placeholders, and the figure
+list is data both clients read in the same order. One rule did not transfer and was learned here
+instead: a percentage is not money, and the handset has a guard that says so.
 
-After that, M4 to M10 per specification §33, and the eight documents of §34 that do not yet exist.
+**Next is M4 to M10 per specification §33**, and the eight documents of §34 that do not yet exist.
+
+M3b's one open question for the handset: it draws no module strip, because one module is reachable
+from a phone and a strip of one tab makes the centre look fuller than it is. When a second module
+arrives on the handset, the strip arrives with it, and the module list should become data there as
+`lib/legalModules.js` is on the web — the web's test holds its tabs to the router's own permission
+table, and the handset will want the same.
 
 What the rest of M3b must not do: present an AI reading as a verified legal fact; show a jurisdiction
 with no pack as compliant; let an obligation's status be set to `compliant` by anything but a person

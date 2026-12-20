@@ -20,6 +20,7 @@ import 'customers_screen.dart';
 import 'dashboard_screen.dart';
 import 'dashboards_screen.dart';
 import 'data_quality_screen.dart';
+import 'legal/control_tower_screen.dart';
 import 'definitions_screen.dart';
 import 'explorer_screen.dart';
 import 'insights_screen.dart';
@@ -360,6 +361,29 @@ class _ShellScreenState extends State<ShellScreen> {
             'nav.deliveries',
             'inventory.view',
             () => DeliveriesScreen(auth: widget.auth),
+          ),
+        ],
+      ),
+      (
+        /*
+         * §3's single main-navigation entry for the Legal & Compliance Center, in the position
+         * the web's side navigation puts it: after the records, before the tools. One entry and
+         * not several, because §3 asks for one place an owner goes to find out what the business
+         * owes and who is doing something about it, and forbids the same subject being reachable
+         * from two menu items.
+         *
+         * One module is reachable from a handset today — the Control Tower. The web draws a tab
+         * strip above the centre and hides it below two modules; there is nothing here for such a
+         * strip to draw, so there is none, rather than a strip of one tab that makes the centre
+         * look like it has more in it than it does.
+         */
+        'nav.groupCompliance',
+        [
+          (
+            Icons.balance_rounded,
+            'nav.legal',
+            'legal.view',
+            () => ControlTowerScreen(auth: widget.auth, filters: widget.filters),
           ),
         ],
       ),
