@@ -1,0 +1,317 @@
+<?php
+
+declare(strict_types=1);
+
+return [
+    /*
+    |--------------------------------------------------------------------------
+    | Business presentation
+    |--------------------------------------------------------------------------
+    | Everything is stored in UTC. The business timezone is used for day/period
+    | boundaries in every report, so "today" means today in Kuwait, not in UTC.
+    */
+    'app_name' => env('PREMIER_APP_NAME', 'Premier Dashboard'),
+
+    'business_timezone' => env('APP_BUSINESS_TIMEZONE', 'Asia/Kuwait'),
+
+    /*
+    | The day the working week begins. Kuwait's starts on Saturday, so a weekly figure that
+    | began on Monday would split the weekend across two buckets. Used for every weekly
+    | aggregation, in PHP and in SQL alike, so the two cannot disagree.
+    */
+    'week_starts_on' => env('APP_WEEK_STARTS_ON', 'saturday'),
+
+    'default_reporting_currency' => env('PREMIER_DEFAULT_REPORTING_CURRENCY', 'KWD'),
+
+    /*
+    |--------------------------------------------------------------------------
+    | KPI build lock
+    |--------------------------------------------------------------------------
+    |
+    | Every client polls on the same interval, so every cached dashboard view expires for
+    | all of them at once. One request computes the view and the rest wait for it rather
+    | than each repeating some fifty queries. The lock lasts longer than the slowest view
+    | takes to build; the wait is the longest a request will hold off before answering by
+    | itself, so a stuck builder slows nobody down past it.
+    |
+    */
+
+    'kpi_build_lock_seconds' => (int) env('PREMIER_KPI_BUILD_LOCK_SECONDS', 30),
+
+    'kpi_build_wait_seconds' => (int) env('PREMIER_KPI_BUILD_WAIT_SECONDS', 5),
+
+    /*
+    |--------------------------------------------------------------------------
+    | API contract
+    |--------------------------------------------------------------------------
+    |
+    | A single integer that a shipped mobile build and this backend agree on. Bump
+    | `contract` only for a change an existing client cannot survive — a field removed or
+    | renamed, a type changed, an envelope reshaped. Adding a field is not a bump.
+    |
+    | Raise `oldest_supported_client` only when a build older than it would now be served
+    | something it would misread. Every build between the two is served normally.
+    |
+    | The matching constant in the app is `Env.contract` (mobile/lib/core/env.dart).
+    */
+    'api' => [
+        'contract' => 1,
+        'oldest_supported_client' => 1,
+    ],
+
+    'supported_locales' => array_values(array_filter(array_map(
+        'trim',
+        explode(',', (string) env('APP_SUPPORTED_LOCALES', 'ar,en'))
+    ))),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Demo mode
+    |--------------------------------------------------------------------------
+    | A deliberate application mode, not a fallback. When on, every API response
+    | carries meta.demo = true and the UI shows a permanent, non-dismissible
+    | "Demo data" badge. Demo records live in the same tables but are produced
+    | only by the demo seeder against a connection whose provider is 'mock'.
+    */
+    'demo_mode' => env('PREMIER_DEMO_MODE', true),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Money
+    |--------------------------------------------------------------------------
+    | Per-currency decimal places. Odoo is authoritative once currencies sync;
+    | this is the fallback for currencies we have not seen yet.
+    */
+    'currency_decimals' => [
+        'KWD' => 3, 'BHD' => 3, 'OMR' => 3, 'JOD' => 3, 'TND' => 3, 'LYD' => 3,
+        'JPY' => 0, 'KRW' => 0, 'VND' => 0, 'CLP' => 0, 'ISK' => 0,
+    ],
+    'default_currency_decimals' => 2,
+
+    // How far back a conversion may look for a rate before the KPI is reported
+    // unavailable. We never fall back to a rate of 1.
+    'fx_rate_tolerance_days' => 31,
+
+    /*
+    |--------------------------------------------------------------------------
+    | Expensive sweeps
+    |--------------------------------------------------------------------------
+    | Two answers in this platform are whole-history sweeps rather than queries:
+    | the seventeen insight detectors and the twenty-four mirror checks. Each is
+    | cached by the class every caller goes through, and each takes a lock before
+    | rebuilding so that an expiry met by a dozen readers at once produces one
+    | sweep rather than a dozen. Measured cold on the V3 §48 benchmark at about
+    | sixteen and four seconds; see docs/v3/PERFORMANCE_RESULTS.md.
+    |
+    | `lock_seconds` must outlast the slowest sweep, so a holder still working is
+    | not overtaken; it is also how long a holder that died blocks others.
+    | `wait_seconds` is how long a reader waits for that holder before giving up
+    | and doing the work itself — a request never fails because of the lock.
+    */
+    'insight_build_lock_seconds' => 60,
+    'insight_build_wait_seconds' => 8,
+    'quality_build_lock_seconds' => 60,
+    'quality_build_wait_seconds' => 8,
+
+    /*
+    |--------------------------------------------------------------------------
+    | Security
+    |--------------------------------------------------------------------------
+    */
+    'login' => [
+        'max_attempts' => (int) env('LOGIN_MAX_ATTEMPTS', 5),
+        'lockout_minutes' => (int) env('LOGIN_LOCKOUT_MINUTES', 15),
+    ],
+    'token_ttl_minutes' => (int) env('SANCTUM_TOKEN_TTL_MINUTES', 10080),
+    'admin_reauth_window_minutes' => (int) env('ADMIN_REAUTH_WINDOW_MINUTES', 15),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Exports
+    |--------------------------------------------------------------------------
+    */
+    'exports' => [
+        // Left empty on purpose: ReportWriter::browser() looks for Chromium or Chrome
+        // where this machine actually keeps it. Set CHROMIUM_BINARY to pin an exact path,
+        // and the search is skipped — a pinned path that is not there is an error, not a
+        // hint to go looking somewhere else.
+        'chromium_binary' => env('CHROMIUM_BINARY'),
+        'disk' => env('EXPORT_DISK', 'local'),
+        'retention_hours' => (int) env('EXPORT_RETENTION_HOURS', 48),
+        'max_rows' => (int) env('EXPORT_MAX_ROWS', 100000),
+        // A range longer than this goes to the queue instead of being built inside the
+        // request. Ninety-three days is a quarter: the ordinary export, which finishes in
+        // under a second and should not make the reader wait for a worker to pick it up.
+        // Five years of invoice lines is not that, and a web request is the wrong place to
+        // find out. Replaces a `sync_threshold_rows` setting that said exports above 2,000
+        // rows were queued; nothing read it and nothing was queued.
+        'inline_days' => (int) env('EXPORT_INLINE_DAYS', 93),
+        // How long a queued export may run before it is stopped and says so. Below the
+        // worker's own timeout on purpose, so the limit that fires is the one that can
+        // explain itself in the export history.
+        'budget_seconds' => (int) env('EXPORT_BUDGET_SECONDS', 600),
+        // How long the request that asked for a queued export waits for it before answering
+        // 202 and letting the client poll. Long enough to cover a worker that is idle and
+        // picks the job up at once, short enough not to be a timeout of its own.
+        'inline_wait_seconds' => (int) env('EXPORT_INLINE_WAIT_SECONDS', 3),
+        // The queue a worker actually reads. `config/horizon.php` provisions `exports`; this
+        // default said `reports`, a queue no supervisor there has ever listed, so every export
+        // that took the asynchronous path was accepted with 202 'queued' and then neither ran
+        // nor failed — no log line, nothing in `failed_jobs`, and the row deleted 48 hours
+        // later by `premier:prune-exports`. `tests/Architecture/QueueNameTest` now checks every
+        // job's queue against the provisioning plan, so the two cannot drift apart again.
+        'queue' => env('EXPORT_QUEUE', 'exports'),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Analytics
+    |--------------------------------------------------------------------------
+    */
+    'analytics' => [
+        // How many rows the currency-converting path may fold in PHP before the engine
+        // refuses the question instead. Null keeps AnalyticsQuery::MAX_FOLD_ROWS, which was
+        // measured on one machine and says so; raise it on faster hardware, lower it if a
+        // slow answer is worse here than no answer. This is not the number of rows a result
+        // may have — that is AnalyticsQuery::MAX_GROUPS and it is part of the API contract.
+        'max_fold_rows' => env('PREMIER_ANALYTICS_MAX_FOLD_ROWS') === null
+            ? null
+            : (int) env('PREMIER_ANALYTICS_MAX_FOLD_ROWS'),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Notifications
+    |--------------------------------------------------------------------------
+    */
+    'notifications' => [
+        // null: nothing is sent, the in-app record is the whole delivery (the default, and
+        // what runs until the owner creates a Firebase project). log: write what would have
+        // been sent, for development. fcm: Firebase Cloud Messaging, which also carries iOS
+        // through an APNs key uploaded to the Firebase console.
+        'push_driver' => env('PUSH_DRIVER', 'null'),
+        'fcm_enabled' => env('FCM_ENABLED', false),
+        'fcm_project_id' => env('FCM_PROJECT_ID'),
+        'fcm_service_account_path' => env('FCM_SERVICE_ACCOUNT_PATH'),
+        // During an initial or backfill sync, event notifications are suppressed
+        // so the owner is not buried under thousands of historical alerts.
+        'suppress_during_initial_sync' => true,
+        // Events older than this are never notified about, even on first sight.
+        'max_event_age_hours' => 48,
+        // How long a delivered notification is kept. It holds a figure and often a
+        // counterparty's name, so it is not an audit record to keep for ever — the audit log
+        // is. Read notifications go at this age; unread ones are given four times as long,
+        // because an owner back from leave should still find what happened while they were
+        // away. Zero keeps everything.
+        'retention_days' => (int) env('NOTIFICATION_RETENTION_DAYS', 90),
+        // The most rows one detector reads in a pass. A ten-minute window normally holds a
+        // handful, so this only applies after an outage or a bulk re-sync — and a pass that
+        // reaches it says so in its result and in the log, because the window moves on
+        // whether or not everything in it was read.
+        'detector_row_limit' => (int) env('PREMIER_DETECTOR_ROW_LIMIT', 200),
+        'default_quiet_hours' => ['start' => '22:00', 'end' => '07:00'],
+        // How much notice to give on an expiring lot when no threshold rule covers it.
+        // Matches the schema default on inventory_thresholds.expiry_warning_days, so a
+        // product with a rule and one without are judged by the same number until the
+        // owner changes one of them.
+        'expiry_fallback_days' => (int) env('PREMIER_EXPIRY_FALLBACK_DAYS', 30),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | AI Core
+    |--------------------------------------------------------------------------
+    |
+    | Only the parts that belong to the machine rather than to the owner's choices.
+    | Which providers are approved, which models are enabled and what the budget is
+    | all live in the database behind `ai.manage`, because they are decisions and not
+    | configuration.
+    */
+    'ai' => [
+        /*
+         * How long one answer may take, end to end, before the loop stops asking for more.
+         *
+         * The loop was bounded by turns and by tool calls but not by the clock: six turns at a
+         * sixty-second read timeout is three hundred and sixty seconds of gateway time alone,
+         * against nginx's `fastcgi_read_timeout 120s`. The reader got a 504 and the application
+         * never learned that anything had gone wrong, so the money was spent, the turn was
+         * recorded, and nobody was told (AIA-01).
+         *
+         * Ninety seconds, deliberately under nginx's hundred and twenty, so the answer that
+         * comes back is this application's own sentence about running out of time rather than
+         * a gateway error page. A turn is never *started* unless its read timeout fits inside
+         * what is left.
+         */
+        'answer_deadline_seconds' => (int) env('AI_ANSWER_DEADLINE_SECONDS', 90),
+
+        /*
+         * The circuit breaker: when to stop asking a gateway that has stopped answering.
+         *
+         * Timeouts bound one call and nothing bounded the tenth. Four consecutive health
+         * failures — unreachable, timeout, gateway error, provider outage — pause calls for a
+         * minute, and the first call after that minute is a trial: if it fails too, the pause
+         * returns at once (GW-03). A rate limit is not counted; it is a healthy gateway
+         * saying "not so fast", and `retry-after` already says how long to wait.
+         */
+        'breaker' => [
+            'enabled' => (bool) env('AI_BREAKER_ENABLED', true),
+            'failures' => (int) env('AI_BREAKER_FAILURES', 4),
+            'cooldown_seconds' => (int) env('AI_BREAKER_COOLDOWN_SECONDS', 60),
+            'window_seconds' => (int) env('AI_BREAKER_WINDOW_SECONDS', 120),
+        ],
+
+        'attachments' => [
+            // Private disk. Nothing uploaded here is ever served from a public path:
+            // the only way back out is the download route, behind the reader's own
+            // ownership check.
+            'disk' => env('AI_ATTACHMENT_DISK', 'local'),
+            'max_bytes' => (int) env('AI_ATTACHMENT_MAX_BYTES', 10 * 1024 * 1024),
+            'max_per_conversation' => (int) env('AI_ATTACHMENT_MAX_PER_CONVERSATION', 20),
+            'max_per_question' => (int) env('AI_ATTACHMENT_MAX_PER_QUESTION', 4),
+            // Kept in the database so the reader can see what was read out of their file.
+            'max_text_characters' => (int) env('AI_ATTACHMENT_MAX_TEXT_CHARACTERS', 200000),
+            // Handed to a model, per file, per answer — much smaller, and when it bites
+            // the answer says so rather than quietly reading the first page only.
+            'max_model_characters' => (int) env('AI_ATTACHMENT_MAX_MODEL_CHARACTERS', 12000),
+            'max_rows' => (int) env('AI_ATTACHMENT_MAX_ROWS', 5000),
+            'max_columns' => (int) env('AI_ATTACHMENT_MAX_COLUMNS', 64),
+            'max_pages' => (int) env('AI_ATTACHMENT_MAX_PAGES', 200),
+
+            // A PDF stream is zlib data, and zlib compresses a run of identical bytes at
+            // better than a thousand to one. Without a ceiling, a ten-megabyte upload can
+            // inflate to ten gigabytes and take the worker with it (DOC-01).
+            'max_inflated_stream_bytes' => (int) env(
+                'AI_ATTACHMENT_MAX_INFLATED_STREAM_BYTES',
+                32 * 1024 * 1024,
+            ),
+        ],
+
+        'voice' => [
+            // Spoken questions go to Premier's own gateway rather than to the browser's or
+            // the handset's recogniser, because those ship the audio to a third party the
+            // outbound policy never approved. Answers are read aloud on the device, where
+            // nothing leaves it at all.
+            //
+            // Nothing is retained: the recording is streamed from the request's temporary
+            // file and never written to a disk of ours.
+            'max_bytes' => (int) env('AI_VOICE_MAX_BYTES', 25 * 1024 * 1024),
+            // A spoken business question is seconds long. The ceiling exists so a phone left
+            // recording in a pocket cannot turn into a paid transcription of a meeting.
+            'max_seconds' => (int) env('AI_VOICE_MAX_SECONDS', 120),
+        ],
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Dashboard defaults
+    |--------------------------------------------------------------------------
+    */
+    'dashboard' => [
+        'default_range' => 'last_30_days',
+        'default_widgets' => [
+            'kpi_grid', 'main_chart', 'sales_by_company', 'latest_orders',
+            'top_products', 'top_customers', 'target_progress',
+            'outstanding_invoices', 'low_stock',
+        ],
+    ],
+];

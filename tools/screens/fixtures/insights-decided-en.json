@@ -1,0 +1,872 @@
+{
+    "data": [
+        {
+            "kind": "revenue_shift",
+            "subject": null,
+            "severity": "urgent",
+            "direction": "down",
+            "title": "Revenue is down 27.5%",
+            "body": "This period: \u20661,279,311.696 KWD\u2069. The period before: \u20661,763,659.882 KWD\u2069.",
+            "method": "Revenue for 2026-11-19 to 2026-12-18, against the preceding period of the same length. Reported when the change is at least 10%.",
+            "action": "Open sales over time for both periods and look at which customers and products moved, before reading a cause into the change.",
+            "figures": {
+                "current": "1,279,311.696 KWD",
+                "previous": "1,763,659.882 KWD",
+                "change_percent": "27.5%"
+            },
+            "where": {
+                "route": "/statistics",
+                "query": {
+                    "metric": "revenue",
+                    "compare": "previous_period"
+                }
+            },
+            "report": {
+                "id": "sales_over_time",
+                "label": "Sales over time",
+                "query": []
+            },
+            "limitations": [
+                "Measured on confirmed sales orders rather than invoices, so a change here need not have reached the ledger yet.",
+                "Compared against the preceding period of the same length, which is not a seasonal comparison: a period that is always quieter reads as a fall."
+            ],
+            "period": {
+                "start": "2026-11-19",
+                "end": "2026-12-18"
+            },
+            "companies": [
+                {
+                    "id": 1,
+                    "name": "Premier Care Medical Supplies"
+                }
+            ],
+            "connections": [
+                {
+                    "id": 1,
+                    "name": "Primary"
+                }
+            ],
+            "fingerprint": "d7e510752fea321847120954156e90e35e0de15626cda94ea4a520cc3d34d8bd",
+            "decision": {
+                "state": "saved",
+                "note": "Compare against the same window last year once the backfill reaches it.",
+                "follow_up_on": null,
+                "decided_at": "2026-12-18T00:53:18+00:00"
+            }
+        },
+        {
+            "kind": "forecast_cash_shortage",
+            "subject": null,
+            "severity": "urgent",
+            "direction": "down",
+            "title": "Cash is forecast to run short by 2026-12-12",
+            "body": "The balance today is 2,837,600.755 KWD. The lowest point forecast is -4,666,567.605 KWD on 2026-12-12. 14 periods fall below nothing.",
+            "method": "Today's cash position walked forward through 90 days of open receivables and payables, each moved to the date it is expected to settle on from that customer's own measured payment behaviour. Recurring costs and planning assumptions are not in this figure. A bucket is reported only where the balance falls below nothing, not at it.",
+            "action": "Open the cash-flow screen, then work the receivables due before 2026-12-12 and whatever outflow can be moved past it.",
+            "figures": {
+                "opening": "2,837,600.755 KWD",
+                "lowest_balance": "-4,666,567.605 KWD",
+                "lowest_on": "2026-12-12",
+                "first_shortfall": "2026-12-12",
+                "shortfall_closing": "-4,666,567.605 KWD",
+                "buckets_below_nothing": 14,
+                "basis": "expected",
+                "scenario": "base",
+                "chain": "records_only",
+                "horizon_days": 90
+            },
+            "where": {
+                "route": "/finance",
+                "query": {
+                    "view": "cash_flow",
+                    "days": 90,
+                    "basis": "expected",
+                    "scenario": "base"
+                }
+            },
+            "report": {
+                "id": "receivables_ageing",
+                "label": "Receivables ageing",
+                "query": []
+            },
+            "limitations": [
+                "A forecast of records, not of trading: nothing you have yet to invoice is in it, and neither is anything you have yet to order.",
+                "Settlement dates come from how each customer has paid before. A customer who changes habit changes the date, and nobody has promised anything.",
+                "Recurring costs and planning assumptions are outside this figure, so the real low point can be lower than the one above."
+            ],
+            "period": {
+                "start": "2026-12-18",
+                "end": "2027-03-17"
+            },
+            "companies": [
+                {
+                    "id": 1,
+                    "name": "Premier Care Medical Supplies"
+                }
+            ],
+            "connections": [
+                {
+                    "id": 1,
+                    "name": "Primary"
+                }
+            ],
+            "fingerprint": "376c9ab7daab7447f8bed864659dc04c8cbad15df5ee87ac1077fd74a63b6a0e",
+            "decision": {
+                "state": "follow_up",
+                "note": "Ask the bank about the overdraft limit before the February dip.",
+                "follow_up_on": "2027-01-12",
+                "decided_at": "2026-12-18T00:53:18+00:00"
+            }
+        },
+        {
+            "kind": "excess_inventory",
+            "subject": "56",
+            "severity": "notable",
+            "direction": "up",
+            "title": "Medora Collagen Sachet Adult has 2801 days of stock",
+            "body": "2739.000 Kilograms free, against 32 days \u2014 4 times the 8-day window an order has to cover. At the measured demand rate.",
+            "method": "Free stock \u2014 on hand less what is already promised to customers \u2014 divided by the demand rate measured over the trailing history, against the maximum coverage set for the product where there is one and otherwise 4 times the window an order has to cover, which is the measured supplier wait plus the review interval. The 25 products with the most units on hand are examined. A product whose demand could not be measured at all is not reported: an unread history is not too much stock. Nor is a cover in days reported where no maximum coverage is set and no supplier wait has ever been measured, because then there is nothing to exceed.",
+            "action": "Read the lots and their expiry dates before ordering any more of it, and check nothing is held for a contract: stock put aside for one customer looks exactly like stock nobody wants here.",
+            "figures": {
+                "product": "Medora Collagen Sachet Adult",
+                "free": "2739.000",
+                "unit": "Kilograms",
+                "cover_days": 2801,
+                "cover_basis": "measured",
+                "ceiling_days": 32,
+                "ceiling_basis": "supply_window",
+                "demand_per_day": "0.977",
+                "beyond_forecast": true
+            },
+            "where": {
+                "route": "/stock",
+                "query": {
+                    "product": "56"
+                }
+            },
+            "report": {
+                "id": "inventory_balances",
+                "label": "Stock on hand",
+                "query": []
+            },
+            "limitations": [
+                "The products with the most units on hand are examined, which is not the same as the most capital tied up: a thousand cheap items outrank a dozen expensive ones here.",
+                "The cover assumes demand continues at the rate measured, so a seasonal product reads as excess out of season.",
+                "A snapshot of stock as the mirror last read it, and stock held for a contract is not told apart from stock nobody wants.",
+                "No maximum coverage is set for this product, so the ceiling is derived from the supply window rather than stated by the business.",
+                "The cover runs past the months the forecast projects, beyond which the last projected rate is carried forward, so most of this figure is extrapolation rather than forecast."
+            ],
+            "period": {
+                "start": "2026-11-19",
+                "end": "2026-12-18"
+            },
+            "companies": [
+                {
+                    "id": 1,
+                    "name": "Premier Care Medical Supplies"
+                }
+            ],
+            "connections": [
+                {
+                    "id": 1,
+                    "name": "Primary"
+                }
+            ],
+            "fingerprint": "61cd41e5cded40464d00cf797e54c5c2c9070b4d62b0149d4d57f7f2741fba33",
+            "decision": {
+                "state": "saved",
+                "note": null,
+                "follow_up_on": null,
+                "decided_at": "2026-12-18T00:53:18+00:00"
+            }
+        },
+        {
+            "kind": "excess_inventory",
+            "subject": "73",
+            "severity": "notable",
+            "direction": "up",
+            "title": "Orion Nebuliser 250ml has 2652 days of stock",
+            "body": "3855.000 Hours free, against 56 days \u2014 4 times the 14-day window an order has to cover. At the measured demand rate.",
+            "method": "Free stock \u2014 on hand less what is already promised to customers \u2014 divided by the demand rate measured over the trailing history, against the maximum coverage set for the product where there is one and otherwise 4 times the window an order has to cover, which is the measured supplier wait plus the review interval. The 25 products with the most units on hand are examined. A product whose demand could not be measured at all is not reported: an unread history is not too much stock. Nor is a cover in days reported where no maximum coverage is set and no supplier wait has ever been measured, because then there is nothing to exceed.",
+            "action": "Read the lots and their expiry dates before ordering any more of it, and check nothing is held for a contract: stock put aside for one customer looks exactly like stock nobody wants here.",
+            "figures": {
+                "product": "Orion Nebuliser 250ml",
+                "free": "3855.000",
+                "unit": "Hours",
+                "cover_days": 2652,
+                "cover_basis": "measured",
+                "ceiling_days": 56,
+                "ceiling_basis": "supply_window",
+                "demand_per_day": "1.452",
+                "beyond_forecast": true
+            },
+            "where": {
+                "route": "/stock",
+                "query": {
+                    "product": "73"
+                }
+            },
+            "report": {
+                "id": "inventory_balances",
+                "label": "Stock on hand",
+                "query": []
+            },
+            "limitations": [
+                "The products with the most units on hand are examined, which is not the same as the most capital tied up: a thousand cheap items outrank a dozen expensive ones here.",
+                "The cover assumes demand continues at the rate measured, so a seasonal product reads as excess out of season.",
+                "A snapshot of stock as the mirror last read it, and stock held for a contract is not told apart from stock nobody wants.",
+                "No maximum coverage is set for this product, so the ceiling is derived from the supply window rather than stated by the business.",
+                "The cover runs past the months the forecast projects, beyond which the last projected rate is carried forward, so most of this figure is extrapolation rather than forecast."
+            ],
+            "period": {
+                "start": "2026-11-19",
+                "end": "2026-12-18"
+            },
+            "companies": [
+                {
+                    "id": 1,
+                    "name": "Premier Care Medical Supplies"
+                }
+            ],
+            "connections": [
+                {
+                    "id": 1,
+                    "name": "Primary"
+                }
+            ],
+            "fingerprint": "9f16561ff0fefc1724cff78dce3867471446d308a4dfb20b64a4f4f6180519dc",
+            "decision": null
+        },
+        {
+            "kind": "excess_inventory",
+            "subject": "76",
+            "severity": "notable",
+            "direction": "up",
+            "title": "Vitalis Vitamin D3 500ml has 1941 days of stock",
+            "body": "2823.000 Kilograms free, against 56 days \u2014 4 times the 14-day window an order has to cover. At the measured demand rate.",
+            "method": "Free stock \u2014 on hand less what is already promised to customers \u2014 divided by the demand rate measured over the trailing history, against the maximum coverage set for the product where there is one and otherwise 4 times the window an order has to cover, which is the measured supplier wait plus the review interval. The 25 products with the most units on hand are examined. A product whose demand could not be measured at all is not reported: an unread history is not too much stock. Nor is a cover in days reported where no maximum coverage is set and no supplier wait has ever been measured, because then there is nothing to exceed.",
+            "action": "Read the lots and their expiry dates before ordering any more of it, and check nothing is held for a contract: stock put aside for one customer looks exactly like stock nobody wants here.",
+            "figures": {
+                "product": "Vitalis Vitamin D3 500ml",
+                "free": "2823.000",
+                "unit": "Kilograms",
+                "cover_days": 1941,
+                "cover_basis": "measured",
+                "ceiling_days": 56,
+                "ceiling_basis": "supply_window",
+                "demand_per_day": "1.452",
+                "beyond_forecast": true
+            },
+            "where": {
+                "route": "/stock",
+                "query": {
+                    "product": "76"
+                }
+            },
+            "report": {
+                "id": "inventory_balances",
+                "label": "Stock on hand",
+                "query": []
+            },
+            "limitations": [
+                "The products with the most units on hand are examined, which is not the same as the most capital tied up: a thousand cheap items outrank a dozen expensive ones here.",
+                "The cover assumes demand continues at the rate measured, so a seasonal product reads as excess out of season.",
+                "A snapshot of stock as the mirror last read it, and stock held for a contract is not told apart from stock nobody wants.",
+                "No maximum coverage is set for this product, so the ceiling is derived from the supply window rather than stated by the business.",
+                "The cover runs past the months the forecast projects, beyond which the last projected rate is carried forward, so most of this figure is extrapolation rather than forecast."
+            ],
+            "period": {
+                "start": "2026-11-19",
+                "end": "2026-12-18"
+            },
+            "companies": [
+                {
+                    "id": 1,
+                    "name": "Premier Care Medical Supplies"
+                }
+            ],
+            "connections": [
+                {
+                    "id": 1,
+                    "name": "Primary"
+                }
+            ],
+            "fingerprint": "0ad990ea0c538a06bfaad117967299f27f71f8dbf38c56144a49f6ab9ceea66f",
+            "decision": null
+        },
+        {
+            "kind": "excess_inventory",
+            "subject": "45",
+            "severity": "notable",
+            "direction": "up",
+            "title": "NordMed Iron Tonic 250ml has 498 days of stock",
+            "body": "2403.000 Units free, against 84 days \u2014 4 times the 21-day window an order has to cover. At the measured demand rate.",
+            "method": "Free stock \u2014 on hand less what is already promised to customers \u2014 divided by the demand rate measured over the trailing history, against the maximum coverage set for the product where there is one and otherwise 4 times the window an order has to cover, which is the measured supplier wait plus the review interval. The 25 products with the most units on hand are examined. A product whose demand could not be measured at all is not reported: an unread history is not too much stock. Nor is a cover in days reported where no maximum coverage is set and no supplier wait has ever been measured, because then there is nothing to exceed.",
+            "action": "Read the lots and their expiry dates before ordering any more of it, and check nothing is held for a contract: stock put aside for one customer looks exactly like stock nobody wants here.",
+            "figures": {
+                "product": "NordMed Iron Tonic 250ml",
+                "free": "2403.000",
+                "unit": "Units",
+                "cover_days": 498,
+                "cover_basis": "measured",
+                "ceiling_days": 84,
+                "ceiling_basis": "supply_window",
+                "demand_per_day": "4.801",
+                "beyond_forecast": true
+            },
+            "where": {
+                "route": "/stock",
+                "query": {
+                    "product": "45"
+                }
+            },
+            "report": {
+                "id": "inventory_balances",
+                "label": "Stock on hand",
+                "query": []
+            },
+            "limitations": [
+                "The products with the most units on hand are examined, which is not the same as the most capital tied up: a thousand cheap items outrank a dozen expensive ones here.",
+                "The cover assumes demand continues at the rate measured, so a seasonal product reads as excess out of season.",
+                "A snapshot of stock as the mirror last read it, and stock held for a contract is not told apart from stock nobody wants.",
+                "No maximum coverage is set for this product, so the ceiling is derived from the supply window rather than stated by the business.",
+                "The cover runs past the months the forecast projects, beyond which the last projected rate is carried forward, so most of this figure is extrapolation rather than forecast."
+            ],
+            "period": {
+                "start": "2026-11-19",
+                "end": "2026-12-18"
+            },
+            "companies": [
+                {
+                    "id": 1,
+                    "name": "Premier Care Medical Supplies"
+                }
+            ],
+            "connections": [
+                {
+                    "id": 1,
+                    "name": "Primary"
+                }
+            ],
+            "fingerprint": "8d84c4c07b002bc20e273fc605a3b590c47456fc197b8387e597aba7d35ff2db",
+            "decision": null
+        },
+        {
+            "kind": "excess_inventory",
+            "subject": "7",
+            "severity": "notable",
+            "direction": "up",
+            "title": "NordMed Zinc Complex 500ml has 322 days of stock",
+            "body": "2138.000 Units free, against 84 days \u2014 4 times the 21-day window an order has to cover. At the measured demand rate.",
+            "method": "Free stock \u2014 on hand less what is already promised to customers \u2014 divided by the demand rate measured over the trailing history, against the maximum coverage set for the product where there is one and otherwise 4 times the window an order has to cover, which is the measured supplier wait plus the review interval. The 25 products with the most units on hand are examined. A product whose demand could not be measured at all is not reported: an unread history is not too much stock. Nor is a cover in days reported where no maximum coverage is set and no supplier wait has ever been measured, because then there is nothing to exceed.",
+            "action": "Read the lots and their expiry dates before ordering any more of it, and check nothing is held for a contract: stock put aside for one customer looks exactly like stock nobody wants here.",
+            "figures": {
+                "product": "NordMed Zinc Complex 500ml",
+                "free": "2138.000",
+                "unit": "Units",
+                "cover_days": 322,
+                "cover_basis": "measured",
+                "ceiling_days": 84,
+                "ceiling_basis": "supply_window",
+                "demand_per_day": "6.564",
+                "beyond_forecast": true
+            },
+            "where": {
+                "route": "/stock",
+                "query": {
+                    "product": "7"
+                }
+            },
+            "report": {
+                "id": "inventory_balances",
+                "label": "Stock on hand",
+                "query": []
+            },
+            "limitations": [
+                "The products with the most units on hand are examined, which is not the same as the most capital tied up: a thousand cheap items outrank a dozen expensive ones here.",
+                "The cover assumes demand continues at the rate measured, so a seasonal product reads as excess out of season.",
+                "A snapshot of stock as the mirror last read it, and stock held for a contract is not told apart from stock nobody wants.",
+                "No maximum coverage is set for this product, so the ceiling is derived from the supply window rather than stated by the business.",
+                "The cover runs past the months the forecast projects, beyond which the last projected rate is carried forward, so most of this figure is extrapolation rather than forecast."
+            ],
+            "period": {
+                "start": "2026-11-19",
+                "end": "2026-12-18"
+            },
+            "companies": [
+                {
+                    "id": 1,
+                    "name": "Premier Care Medical Supplies"
+                }
+            ],
+            "connections": [
+                {
+                    "id": 1,
+                    "name": "Primary"
+                }
+            ],
+            "fingerprint": "7c7ba5d3d56628f1375602b81fb106ec50888b639165901133db0508878e193e",
+            "decision": null
+        },
+        {
+            "kind": "budget_variance",
+            "subject": "gross_profit/company/1",
+            "severity": "notable",
+            "direction": "down",
+            "title": "Premier Care Medical Supplies: Gross profit (orders) is at 21.7% of budget",
+            "body": "Earned 212,449.360 KWD of 980,000.000 KWD, with 18 of 31 days of the period gone.",
+            "method": "The budget set for 2026-12-01 to 2026-12-31, against the same figure measured by the engine the screens use, in KWD. Reported past the half-way point of the period, against an even pace. 2 budget periods crossed a threshold in this range.",
+            "action": "Open the budget and compare the pace with the same period last year before moving the plan: an uneven period is not the same as a missed one.",
+            "figures": {
+                "budget": "980,000.000 KWD",
+                "actual": "212,449.360 KWD",
+                "variance": "-767,550.640 KWD",
+                "remaining": "767,550.640 KWD",
+                "achievement_percent": "21.7%",
+                "measure": "gross_profit",
+                "scope": "company",
+                "member_key": "1",
+                "period_type": "month",
+                "days_elapsed": 18,
+                "days_total": 31,
+                "budgets_found": 2
+            },
+            "where": {
+                "route": "/targets",
+                "query": {
+                    "measure": "gross_profit",
+                    "scope": "company",
+                    "member_key": "1",
+                    "fiscal_year": 2026
+                }
+            },
+            "report": null,
+            "limitations": [
+                "A budget is this platform's own management plan. It is never written to Odoo and is never an accounting figure.",
+                "Measured over the whole budget period, which may run past the dates you are looking at.",
+                "Pace is a straight line across the period, not a forecast of trading: a business whose work arrives at the end of a month is behind it all month."
+            ],
+            "period": {
+                "start": "2026-12-01",
+                "end": "2026-12-31"
+            },
+            "companies": [
+                {
+                    "id": 1,
+                    "name": "Premier Care Medical Supplies"
+                }
+            ],
+            "connections": [
+                {
+                    "id": 1,
+                    "name": "Primary"
+                }
+            ],
+            "fingerprint": "cb0ecbc209c4d0d3f68d4c38cba8df00c54122cb1e65b0658c015c9ef469430c",
+            "decision": null
+        },
+        {
+            "kind": "budget_variance",
+            "subject": "revenue/company/1",
+            "severity": "notable",
+            "direction": "down",
+            "title": "Premier Care Medical Supplies: Revenue (orders) is at 45.8% of budget",
+            "body": "Earned 572,027.291 KWD of 1,250,000.000 KWD, with 18 of 31 days of the period gone.",
+            "method": "The budget set for 2026-12-01 to 2026-12-31, against the same figure measured by the engine the screens use, in KWD. Reported past the half-way point of the period, against an even pace. 2 budget periods crossed a threshold in this range.",
+            "action": "Open the budget and compare the pace with the same period last year before moving the plan: an uneven period is not the same as a missed one.",
+            "figures": {
+                "budget": "1,250,000.000 KWD",
+                "actual": "572,027.291 KWD",
+                "variance": "-677,972.709 KWD",
+                "remaining": "677,972.709 KWD",
+                "achievement_percent": "45.8%",
+                "measure": "revenue",
+                "scope": "company",
+                "member_key": "1",
+                "period_type": "month",
+                "days_elapsed": 18,
+                "days_total": 31,
+                "budgets_found": 2
+            },
+            "where": {
+                "route": "/targets",
+                "query": {
+                    "measure": "revenue",
+                    "scope": "company",
+                    "member_key": "1",
+                    "fiscal_year": 2026
+                }
+            },
+            "report": null,
+            "limitations": [
+                "A budget is this platform's own management plan. It is never written to Odoo and is never an accounting figure.",
+                "Measured over the whole budget period, which may run past the dates you are looking at.",
+                "Pace is a straight line across the period, not a forecast of trading: a business whose work arrives at the end of a month is behind it all month."
+            ],
+            "period": {
+                "start": "2026-12-01",
+                "end": "2026-12-31"
+            },
+            "companies": [
+                {
+                    "id": 1,
+                    "name": "Premier Care Medical Supplies"
+                }
+            ],
+            "connections": [
+                {
+                    "id": 1,
+                    "name": "Primary"
+                }
+            ],
+            "fingerprint": "7d80f7f94d28efc886e3ca7253d6c21caab8c71424575c629a7c697930d08df4",
+            "decision": null
+        },
+        {
+            "kind": "anomalous_period",
+            "subject": "2026-11-19 00:00:00",
+            "severity": "notable",
+            "direction": "up",
+            "title": "Unusually high revenue on 2026-11-19",
+            "body": "\u2066309,633.184 KWD\u2069 against a typical \u206645,831.783 KWD\u2069 for this period. 9 such days were found.",
+            "method": "A modified Z-score on the median absolute deviation of revenue per day, flagged above 3.5. Needs at least 8 buckets with sales. A day with none is scanned too, and reported unless nothing is what that position in the cycle usually records \u2014 the median of the figures at that position, which cannot be read until the period holds more than one cycle. The mirror cannot tell a closed day from one with no trade, and the rest of the cycle is the only thing in the series that can. No finding is reported against a typical figure of nothing: a period in which most days record no trade has no typical one to compare an unusual one with. A day the range covers only in part is left out rather than read as a quiet one. Seasonality was removed first: each day is compared with the same position in the cycle, which needs at least 3 observations per position.",
+            "action": "Open that day on the statistics screen and read the orders it holds before treating the figure as an error: unusual is not wrong.",
+            "figures": {
+                "bucket": "2026-11-19",
+                "direction": "unusually_high",
+                "observed": "309,633.184 KWD",
+                "expected": "45,831.783 KWD",
+                "score": "31.64",
+                "found": 9
+            },
+            "where": {
+                "route": "/statistics",
+                "query": {
+                    "metric": "revenue",
+                    "grain": "day",
+                    "bucket": "2026-11-19 00:00:00"
+                }
+            },
+            "report": {
+                "id": "sales_over_time",
+                "label": "Sales over time",
+                "query": {
+                    "grain": "day"
+                }
+            },
+            "limitations": [
+                "Flagged against the median of this series, so a short or irregular series makes a weaker claim than a long steady one.",
+                "The mirror cannot tell a closed day from one with no trade, so a holiday can read as an unusually low period.",
+                "Measured on confirmed sales orders rather than invoices."
+            ],
+            "period": {
+                "start": "2026-11-19",
+                "end": "2026-12-18"
+            },
+            "companies": [
+                {
+                    "id": 1,
+                    "name": "Premier Care Medical Supplies"
+                }
+            ],
+            "connections": [
+                {
+                    "id": 1,
+                    "name": "Primary"
+                }
+            ],
+            "fingerprint": "2e205ed46b41177943387c8d42ada5cd63aa8165fc23e76155af1901b4e4bc16",
+            "decision": null
+        },
+        {
+            "kind": "customer_inactivity",
+            "subject": "1038",
+            "severity": "notable",
+            "direction": "down",
+            "title": "Orion Pharmacy has not ordered in 75 days",
+            "body": "Their last order was 2026-10-04. Across 17 orders they have averaged one every 21 days.",
+            "method": "Confirmed sales orders up to 2026-12-18, grouped to the commercial partner. A customer is reported when the days since their last order are at least 3 times their own average gap between orders, and at least 14 days. The average gap is the span from first order to last divided by the gaps it contains, so at least three orders are needed: two orders are one interval, which is not a rhythm. Measured to the end of the period being read rather than to today, so a finding about a closed period does not move every morning.",
+            "action": "Open the customer and read their recent documents before treating the account as lost: an order in draft, or one placed through another company in the group, looks identical to silence here.",
+            "figures": {
+                "customer": "Orion Pharmacy",
+                "last_order": "2026-10-04",
+                "first_order": "2025-11-04",
+                "orders": 17,
+                "days_since": 75,
+                "average_gap_days": 21,
+                "gaps_missed": 3.6
+            },
+            "where": {
+                "route": "/customers",
+                "query": {
+                    "customer": "1038"
+                }
+            },
+            "report": {
+                "id": "sales_by_customer",
+                "label": "Sales by customer",
+                "query": []
+            },
+            "limitations": [
+                "An order is the signal, not an invoice: a customer still being billed for past orders reads as inactive here, which is the question asked.",
+                "The average gap is an average. A customer who orders in bursts has a short one and reads as overdue between bursts.",
+                "A seasonal buyer reads as inactive out of season: nothing in the order history says which months are their season.",
+                "Contacts are merged to the commercial partner, so an order placed by a branch counts for its parent, and only in companies this reader may see."
+            ],
+            "period": {
+                "start": "2026-11-19",
+                "end": "2026-12-18"
+            },
+            "companies": [
+                {
+                    "id": 1,
+                    "name": "Premier Care Medical Supplies"
+                }
+            ],
+            "connections": [
+                {
+                    "id": 1,
+                    "name": "Primary"
+                }
+            ],
+            "fingerprint": "48878463b04d5222b80bf85b91081ac71cab260aa5b1dbfb9c516f86bda4d67c",
+            "decision": null
+        },
+        {
+            "kind": "customer_inactivity",
+            "subject": "1044",
+            "severity": "notable",
+            "direction": "down",
+            "title": "\u0645\u0631\u064a\u0645 \u0627\u0644\u0633\u0627\u0644\u0645 has not ordered in 78 days",
+            "body": "Their last order was 2026-10-01. Across 16 orders they have averaged one every 24 days.",
+            "method": "Confirmed sales orders up to 2026-12-18, grouped to the commercial partner. A customer is reported when the days since their last order are at least 3 times their own average gap between orders, and at least 14 days. The average gap is the span from first order to last divided by the gaps it contains, so at least three orders are needed: two orders are one interval, which is not a rhythm. Measured to the end of the period being read rather than to today, so a finding about a closed period does not move every morning.",
+            "action": "Open the customer and read their recent documents before treating the account as lost: an order in draft, or one placed through another company in the group, looks identical to silence here.",
+            "figures": {
+                "customer": "\u0645\u0631\u064a\u0645 \u0627\u0644\u0633\u0627\u0644\u0645",
+                "last_order": "2026-10-01",
+                "first_order": "2025-10-02",
+                "orders": 16,
+                "days_since": 78,
+                "average_gap_days": 24,
+                "gaps_missed": 3.2
+            },
+            "where": {
+                "route": "/customers",
+                "query": {
+                    "customer": "1044"
+                }
+            },
+            "report": {
+                "id": "sales_by_customer",
+                "label": "Sales by customer",
+                "query": []
+            },
+            "limitations": [
+                "An order is the signal, not an invoice: a customer still being billed for past orders reads as inactive here, which is the question asked.",
+                "The average gap is an average. A customer who orders in bursts has a short one and reads as overdue between bursts.",
+                "A seasonal buyer reads as inactive out of season: nothing in the order history says which months are their season.",
+                "Contacts are merged to the commercial partner, so an order placed by a branch counts for its parent, and only in companies this reader may see."
+            ],
+            "period": {
+                "start": "2026-11-19",
+                "end": "2026-12-18"
+            },
+            "companies": [
+                {
+                    "id": 1,
+                    "name": "Premier Care Medical Supplies"
+                }
+            ],
+            "connections": [
+                {
+                    "id": 1,
+                    "name": "Primary"
+                }
+            ],
+            "fingerprint": "55d9faa030c6b9f6cefb6d9fd8270162c1b727ff04cb6e016b2d42bd6aa44f06",
+            "decision": null
+        },
+        {
+            "kind": "customer_inactivity",
+            "subject": "1013",
+            "severity": "notable",
+            "direction": "down",
+            "title": "Medora Medical Centre has not ordered in 83 days",
+            "body": "Their last order was 2026-09-26. Across 14 orders they have averaged one every 27 days.",
+            "method": "Confirmed sales orders up to 2026-12-18, grouped to the commercial partner. A customer is reported when the days since their last order are at least 3 times their own average gap between orders, and at least 14 days. The average gap is the span from first order to last divided by the gaps it contains, so at least three orders are needed: two orders are one interval, which is not a rhythm. Measured to the end of the period being read rather than to today, so a finding about a closed period does not move every morning.",
+            "action": "Open the customer and read their recent documents before treating the account as lost: an order in draft, or one placed through another company in the group, looks identical to silence here.",
+            "figures": {
+                "customer": "Medora Medical Centre",
+                "last_order": "2026-09-26",
+                "first_order": "2025-10-05",
+                "orders": 14,
+                "days_since": 83,
+                "average_gap_days": 27,
+                "gaps_missed": 3
+            },
+            "where": {
+                "route": "/customers",
+                "query": {
+                    "customer": "1013"
+                }
+            },
+            "report": {
+                "id": "sales_by_customer",
+                "label": "Sales by customer",
+                "query": []
+            },
+            "limitations": [
+                "An order is the signal, not an invoice: a customer still being billed for past orders reads as inactive here, which is the question asked.",
+                "The average gap is an average. A customer who orders in bursts has a short one and reads as overdue between bursts.",
+                "A seasonal buyer reads as inactive out of season: nothing in the order history says which months are their season.",
+                "Contacts are merged to the commercial partner, so an order placed by a branch counts for its parent, and only in companies this reader may see."
+            ],
+            "period": {
+                "start": "2026-11-19",
+                "end": "2026-12-18"
+            },
+            "companies": [
+                {
+                    "id": 1,
+                    "name": "Premier Care Medical Supplies"
+                }
+            ],
+            "connections": [
+                {
+                    "id": 1,
+                    "name": "Primary"
+                }
+            ],
+            "fingerprint": "f0927fd6f6979ccba1267bf2cc56216be66a01f70e619d1903c98083c34049d6",
+            "decision": null
+        },
+        {
+            "kind": "customer_inactivity",
+            "subject": "1039",
+            "severity": "notable",
+            "direction": "down",
+            "title": "\u0645\u0631\u064a\u0645 \u0627\u0644\u0639\u0646\u0632\u064a has not ordered in 70 days",
+            "body": "Their last order was 2026-10-09. Across 16 orders they have averaged one every 23 days.",
+            "method": "Confirmed sales orders up to 2026-12-18, grouped to the commercial partner. A customer is reported when the days since their last order are at least 3 times their own average gap between orders, and at least 14 days. The average gap is the span from first order to last divided by the gaps it contains, so at least three orders are needed: two orders are one interval, which is not a rhythm. Measured to the end of the period being read rather than to today, so a finding about a closed period does not move every morning.",
+            "action": "Open the customer and read their recent documents before treating the account as lost: an order in draft, or one placed through another company in the group, looks identical to silence here.",
+            "figures": {
+                "customer": "\u0645\u0631\u064a\u0645 \u0627\u0644\u0639\u0646\u0632\u064a",
+                "last_order": "2026-10-09",
+                "first_order": "2025-10-24",
+                "orders": 16,
+                "days_since": 70,
+                "average_gap_days": 23,
+                "gaps_missed": 3
+            },
+            "where": {
+                "route": "/customers",
+                "query": {
+                    "customer": "1039"
+                }
+            },
+            "report": {
+                "id": "sales_by_customer",
+                "label": "Sales by customer",
+                "query": []
+            },
+            "limitations": [
+                "An order is the signal, not an invoice: a customer still being billed for past orders reads as inactive here, which is the question asked.",
+                "The average gap is an average. A customer who orders in bursts has a short one and reads as overdue between bursts.",
+                "A seasonal buyer reads as inactive out of season: nothing in the order history says which months are their season.",
+                "Contacts are merged to the commercial partner, so an order placed by a branch counts for its parent, and only in companies this reader may see."
+            ],
+            "period": {
+                "start": "2026-11-19",
+                "end": "2026-12-18"
+            },
+            "companies": [
+                {
+                    "id": 1,
+                    "name": "Premier Care Medical Supplies"
+                }
+            ],
+            "connections": [
+                {
+                    "id": 1,
+                    "name": "Primary"
+                }
+            ],
+            "fingerprint": "5c2f156d6cd13fcbe3ce2d8373dec55f9632e9aa5e5e07f33cfbff927de53fff",
+            "decision": null
+        }
+    ],
+    "meta": {
+        "companies": [
+            1
+        ],
+        "currency": "KWD",
+        "range": {
+            "preset": "last_30_days",
+            "start": "2026-11-19",
+            "end": "2026-12-18",
+            "days": 30,
+            "granularity": "day"
+        },
+        "ran": [
+            "stale_data",
+            "revenue_shift",
+            "margin_compression",
+            "receivables_growth",
+            "customer_concentration",
+            "anomalous_period",
+            "budget_variance",
+            "forecast_cash_shortage",
+            "unusual_expense",
+            "supplier_price_increase",
+            "customer_inactivity",
+            "inventory_shortage",
+            "excess_inventory",
+            "upcoming_renewals",
+            "recurring_revenue_shift",
+            "churn_rising",
+            "data_quality_issues"
+        ],
+        "withheld": [],
+        "unavailable": {
+            "unusual_expense": {
+                "reason": "too_little_history",
+                "said": {
+                    "en": "Not enough history: 8 day buckets with costs posted are needed and 1 are available.",
+                    "ar": "\u0627\u0644\u062a\u0627\u0631\u064a\u062e \u063a\u064a\u0631 \u0643\u0627\u0641\u064d: \u0627\u0644\u0645\u0637\u0644\u0648\u0628 8 \u064a\u0648\u0645 \u0641\u064a\u0647 \u0645\u0635\u0631\u0648\u0641\u0627\u062a \u0645\u0631\u062d\u064e\u0651\u0644\u0629 \u0648\u0627\u0644\u0645\u062a\u0627\u062d 1."
+                },
+                "needs": 8,
+                "has": 1
+            },
+            "recurring_revenue_shift": {
+                "reason": "no_observed_history",
+                "said": {
+                    "en": "No subscription value has been recorded yet. It is observed from each synchronisation onwards and never reconstructed from the past, so this becomes answerable once there is a record to measure over.",
+                    "ar": "\u0644\u0645 \u064a\u064f\u0633\u062c\u064e\u0651\u0644 \u0642\u064a\u0645\u0629 \u0627\u0644\u0627\u0634\u062a\u0631\u0627\u0643\u0627\u062a \u0628\u0639\u062f. \u0641\u0647\u0648 \u064a\u064f\u0644\u0627\u062d\u064e\u0638 \u0645\u0646 \u0643\u0644 \u0645\u0632\u0627\u0645\u0646\u0629 \u0641\u0635\u0627\u0639\u062f\u0627\u064b \u0648\u0644\u0627 \u064a\u064f\u0639\u0627\u062f \u0628\u0646\u0627\u0624\u0647 \u0645\u0646 \u0627\u0644\u0645\u0627\u0636\u064a\u060c \u0641\u064a\u0635\u064a\u0631 \u0647\u0630\u0627 \u0642\u0627\u0628\u0644\u0627\u064b \u0644\u0644\u0625\u062c\u0627\u0628\u0629 \u0645\u062a\u0649 \u0648\u064f\u062c\u062f \u0633\u062c\u0644\u0651 \u064a\u064f\u0642\u0627\u0633 \u0639\u0644\u064a\u0647."
+                },
+                "needs": null,
+                "has": null
+            },
+            "churn_rising": {
+                "reason": "no_observed_history",
+                "said": {
+                    "en": "No subscription value has been recorded yet. It is observed from each synchronisation onwards and never reconstructed from the past, so this becomes answerable once there is a record to measure over.",
+                    "ar": "\u0644\u0645 \u064a\u064f\u0633\u062c\u064e\u0651\u0644 \u0642\u064a\u0645\u0629 \u0627\u0644\u0627\u0634\u062a\u0631\u0627\u0643\u0627\u062a \u0628\u0639\u062f. \u0641\u0647\u0648 \u064a\u064f\u0644\u0627\u062d\u064e\u0638 \u0645\u0646 \u0643\u0644 \u0645\u0632\u0627\u0645\u0646\u0629 \u0641\u0635\u0627\u0639\u062f\u0627\u064b \u0648\u0644\u0627 \u064a\u064f\u0639\u0627\u062f \u0628\u0646\u0627\u0624\u0647 \u0645\u0646 \u0627\u0644\u0645\u0627\u0636\u064a\u060c \u0641\u064a\u0635\u064a\u0631 \u0647\u0630\u0627 \u0642\u0627\u0628\u0644\u0627\u064b \u0644\u0644\u0625\u062c\u0627\u0628\u0629 \u0645\u062a\u0649 \u0648\u064f\u062c\u062f \u0633\u062c\u0644\u0651 \u064a\u064f\u0642\u0627\u0633 \u0639\u0644\u064a\u0647."
+                },
+                "needs": null,
+                "has": null
+            }
+        },
+        "counts": {
+            "urgent": 2,
+            "notable": 12,
+            "informational": 0
+        },
+        "dismissed": 1,
+        "found": {
+            "urgent": 3,
+            "notable": 12,
+            "informational": 0
+        },
+        "state": "ok"
+    }
+}

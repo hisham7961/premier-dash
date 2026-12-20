@@ -1,0 +1,385 @@
+/// Budgets — الموازنات. V3 §37 on the handset.
+///
+/// Two columns of one row: what you planned, against what the ledger recorded. The screen's
+/// only real job is keeping the two from being read as the same kind of number, so:
+///
+///  - The plan is labelled as the owner's own, never as an accounting figure, and the
+///    server's standing sentence about that is printed, not tucked away.
+///  - "Expected by today" is straight-line — what share of the period has passed — and is
+///    badged as the estimate it is, beside the plan rather than in place of it.
+///  - A year shows how many of its periods carry a plan at all, because a year with one month
+///    budgeted is being compared against one month.
+///  - Over and under are not good and bad. A figure you SPEND against is favourable when it
+///    is under; one you EARN against is favourable when it is over. The server decides which,
+///    and the screen prints the word as well as the colour.
+library;
+
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/formats.dart';
+import '../../l10n/strings.dart';
+import '../../models/budgets.dart';
+import '../../state/app_state.dart';
+import '../../theme/app_theme.dart';
+import '../widgets/metrics.dart';
+import '../widgets/motion.dart';
+import '../widgets/primitives.dart';
+import '../widgets/states.dart';
+import 'filter_sheet.dart';
+
+class BudgetsScreen extends StatefulWidget {
+  const BudgetsScreen({super.key, required this.auth, required this.filters});
+
+  final AuthController auth;
+  final FiltersController filters;
+
+  @override
+  State<BudgetsScreen> createState() => _BudgetsScreenState();
+}
+
+class _BudgetsScreenState extends State<BudgetsScreen> {
+  final _view = GlobalKey<AsyncViewState<BudgetBook>>();
+
+  @override
+  void initState() {
+    super.initState();
+    widget.filters.addListener(_reload);
+  }
+
+  @override
+  void dispose() {
+    widget.filters.removeListener(_reload);
+    super.dispose();
+  }
+
+  void _reload() => _view.currentState?.refresh();
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(strings('budgets.title')),
+        actions: [FilterButton(filters: widget.filters)],
+      ),
+      body: AsyncView<BudgetBook>(
+        key: _view,
+        load: () => widget.auth.targets.budgets(widget.filters.analyticsQuery),
+        builder: (context, book, state) => _Body(book: book),
+      ),
+    );
+  }
+}
+
+class _Body extends StatelessWidget {
+  const _Body({required this.book});
+
+  final BudgetBook book;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final arabic = strings.isArabic;
+    final colors = PremierColors.of(context);
+    final theme = Theme.of(context);
+    final formats = Formats(Localizations.localeOf(context).languageCode);
+    final small = theme.textTheme.bodySmall?.copyWith(color: colors.muted);
+
+    if (book.rows.isEmpty) {
+      return StateBlock(
+        state: LoadState.empty,
+        title: strings('budgets.emptyTitle'),
+        body: strings('budgets.emptyBody'),
+      );
+    }
+
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+      children: [
+        Text(strings('budgets.subtitle'), style: small),
+
+        // The sentence that keeps a plan from being read as a record. First, not last.
+        for (final warning in book.warnings)
+          if (warning.text(arabic) case final String sentence) ...[
+            const SizedBox(height: 10),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                UprightIcon(Icons.info_outline_rounded, size: 15, color: colors.subtle),
+                const SizedBox(width: 6),
+                Expanded(child: Text(sentence, style: small)),
+              ],
+            ),
+          ],
+
+        const SizedBox(height: 14),
+        for (final (index, row) in book.rows.indexed)
+          PanelReveal(
+            index: index,
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: 14),
+              child: _Budget(row: row),
+            ),
+          ),
+
+        if (book.syncedAt != null) ...[
+          const SizedBox(height: 4),
+          Text(strings('budgets.synced', {'at': formats.dateTime(book.syncedAt!)}), style: small),
+        ],
+      ],
+    );
+  }
+}
+
+class _Budget extends StatelessWidget {
+  const _Budget({required this.row});
+
+  final BudgetRow row;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final arabic = strings.isArabic;
+    final colors = PremierColors.of(context);
+    final theme = Theme.of(context);
+
+    return SectionCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(row.subject.measureText(arabic), style: theme.textTheme.titleSmall),
+          const SizedBox(height: 2),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  row.subject.subjectLabel,
+                  style: theme.textTheme.bodySmall?.copyWith(color: colors.muted),
+                ),
+              ),
+              Text(
+                strings.or('budgets.periodType.${row.subject.periodType}', row.subject.periodType),
+                style: theme.textTheme.bodySmall?.copyWith(color: colors.muted),
+              ),
+            ],
+          ),
+
+          for (final period in row.periods) ...[
+            const SizedBox(height: 12),
+            _Period(period: period),
+          ],
+
+          if (row.year case final BudgetYear year) ...[
+            const SizedBox(height: 14),
+            Divider(height: 1, color: colors.subtle.withValues(alpha: 0.25)),
+            const SizedBox(height: 12),
+            _Year(year: year),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// One period, read as a plan and a measurement side by side.
+class _Period extends StatelessWidget {
+  const _Period({required this.period});
+
+  final BudgetPeriod period;
+
+  /// Not a `const` map: a budget status tone answers to the theme.
+  static Map<String, Color> _tonesOf(BuildContext context) {
+    final colors = PremierColors.of(context);
+
+    return {
+      'met': colors.positive,
+      'on_track': colors.positive,
+      'at_risk': colors.warning,
+      'over': colors.negative,
+    };
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final arabic = strings.isArabic;
+    final colors = PremierColors.of(context);
+    final theme = Theme.of(context);
+    final formats = Formats(Localizations.localeOf(context).languageCode);
+    final small = theme.textTheme.bodySmall?.copyWith(color: colors.muted);
+    final achievement = double.tryParse('${period.achievementPercent?.raw ?? ''}') ?? 0;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                // First-strong, not left-to-right: see targets_screen.dart.
+                '${isolated(formats.date(period.window.start ?? ''))}'
+                ' – '
+                '${isolated(formats.date(period.window.end ?? ''))}',
+                style: small,
+              ),
+            ),
+            StatusChip(
+              strings.or('budgets.status.${period.status}', period.status),
+              tone: _tonesOf(context)[period.status] ?? colors.muted,
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+
+        MetricGrid(
+          children: [
+            MetricTile(label: strings('budgets.planned'), metric: period.budget, dense: true),
+            MetricTile(label: strings('budgets.actual'), metric: period.actual, dense: true),
+            MetricTile(label: strings('budgets.variance'), metric: period.variance, dense: true),
+            if (period.expectedToDate != null)
+              MetricTile(
+                label: strings('budgets.expectedToDate'),
+                metric: period.expectedToDate!,
+                dense: true,
+              ),
+          ],
+        ),
+
+        const SizedBox(height: 10),
+        ProgressBar(
+          percent: achievement,
+          tone: _tonesOf(context)[period.status] ?? PremierColors.of(context).brand,
+        ),
+        const SizedBox(height: 6),
+        Row(
+          children: [
+            if (period.achievementPercent?.isAvailable == true)
+              Expanded(
+                child: FigureFade(
+                  value: period.achievementPercent!.raw,
+                  child: Text(
+                    strings('budgets.ofPlan', {'percent': period.achievementPercent!.raw ?? ''}),
+                    style: small,
+                  ),
+                ),
+              )
+            else
+              const Spacer(),
+            // Over and under are not good and bad: the direction of the measure decides, and
+            // the word is printed beside the colour so a printed export carries it too.
+            Text(
+              strings(period.favourable ? 'budgets.favourable' : 'budgets.unfavourable'),
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: period.favourable
+                    ? PremierColors.of(context).positive
+                    : PremierColors.of(context).negative,
+              ),
+            ),
+          ],
+        ),
+
+        if (!period.window.isComplete && period.window.daysTotal > 0) ...[
+          const SizedBox(height: 4),
+          Text(
+            strings('budgets.daysElapsed', {
+              'elapsed': period.window.daysElapsed,
+              'total': period.window.daysTotal,
+            }),
+            style: small,
+          ),
+        ] else if (period.window.isComplete) ...[
+          const SizedBox(height: 4),
+          Text(strings('budgets.periodComplete'), style: small),
+        ],
+
+        // The measurement's own caveat — a gross profit computed over the costed lines says so
+        // here, where the figure is, rather than in a definitions page.
+        if (period.actual.basisIn(arabic) case final String basis) ...[
+          const SizedBox(height: 6),
+          Text(basis, style: theme.textTheme.bodySmall?.copyWith(color: colors.subtle)),
+        ],
+        if (period.expectedToDate?.basisIn(arabic) case final String basis) ...[
+          const SizedBox(height: 4),
+          Text(basis, style: theme.textTheme.bodySmall?.copyWith(color: colors.subtle)),
+        ],
+
+        if (period.note case final String note) ...[
+          const SizedBox(height: 6),
+          Text(note, style: small),
+        ],
+      ],
+    );
+  }
+}
+
+/// The year behind the periods, and the honest caveat about how much of it is budgeted.
+class _Year extends StatelessWidget {
+  const _Year({required this.year});
+
+  final BudgetYear year;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final arabic = strings.isArabic;
+    final colors = PremierColors.of(context);
+    final theme = Theme.of(context);
+    final small = theme.textTheme.bodySmall?.copyWith(color: colors.muted);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          strings('budgets.yearTitle', {'year': year.fiscalYear}),
+          style: theme.textTheme.titleSmall,
+        ),
+        const SizedBox(height: 2),
+        Text(
+          strings('budgets.yearSubtitle', {
+            'periods': year.periodsBudgeted,
+            'elapsed': year.daysElapsed,
+            'total': year.daysTotal,
+          }),
+          style: small,
+        ),
+        const SizedBox(height: 10),
+
+        MetricGrid(
+          children: [
+            if (year.budget != null)
+              MetricTile(label: strings('budgets.yearPlanned'), metric: year.budget!, dense: true),
+            if (year.actualToDate != null)
+              MetricTile(
+                label: strings('budgets.yearActual'),
+                metric: year.actualToDate!,
+                dense: true,
+              ),
+            if (year.forecast != null)
+              MetricTile(
+                label: strings('budgets.yearForecast'),
+                metric: year.forecast!,
+                dense: true,
+              ),
+            if (year.forecastVariance != null)
+              MetricTile(
+                label: strings('budgets.yearForecastVariance'),
+                metric: year.forecastVariance!,
+                dense: true,
+              ),
+          ],
+        ),
+
+        // Why 644% of plan is not a triumph: one month's plan against a year of trading.
+        if (year.periodsBudgeted > 0) ...[
+          const SizedBox(height: 8),
+          Text(strings('budgets.yearPartial'), style: small),
+        ],
+        if (year.forecast?.basisIn(arabic) case final String basis) ...[
+          const SizedBox(height: 6),
+          Text(basis, style: theme.textTheme.bodySmall?.copyWith(color: colors.subtle)),
+        ],
+      ],
+    );
+  }
+}

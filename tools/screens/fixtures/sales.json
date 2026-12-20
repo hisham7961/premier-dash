@@ -1,0 +1,655 @@
+{
+    "data": {
+        "totals": {
+            "excluding_tax": {
+                "state": "ok",
+                "value": "655821.422",
+                "currency": "KWD",
+                "decimals": 3,
+                "meta": {
+                    "records": 41,
+                    "currencies": [
+                        "AED",
+                        "KWD",
+                        "SAR",
+                        "USD"
+                    ]
+                }
+            },
+            "including_tax": {
+                "state": "ok",
+                "value": "688612.504",
+                "currency": "KWD",
+                "decimals": 3,
+                "meta": {
+                    "records": 41,
+                    "currencies": [
+                        "AED",
+                        "KWD",
+                        "SAR",
+                        "USD"
+                    ]
+                }
+            },
+            "tax": {
+                "state": "ok",
+                "value": "32791.082",
+                "currency": "KWD",
+                "decimals": 3,
+                "meta": {
+                    "records": 41,
+                    "currencies": [
+                        "AED",
+                        "KWD",
+                        "SAR",
+                        "USD"
+                    ]
+                }
+            },
+            "order_count": {
+                "state": "ok",
+                "value": 41
+            },
+            "average_order_value": {
+                "state": "ok",
+                "value": "15995.644",
+                "currency": "KWD",
+                "decimals": 3,
+                "meta": {
+                    "order_count": 41
+                }
+            },
+            "open_quotations": {
+                "state": "ok",
+                "value": "6176.041",
+                "currency": "KWD",
+                "decimals": 3,
+                "meta": {
+                    "records": 1,
+                    "currencies": [
+                        "KWD"
+                    ]
+                }
+            },
+            "units_sold": {
+                "state": "ok",
+                "value": "3199.000000",
+                "meta": {
+                    "unit": "units"
+                }
+            }
+        },
+        "comparison": {
+            "confirmed_orders": {
+                "current": {
+                    "state": "ok",
+                    "value": "655821.422",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "meta": {
+                        "records": 41,
+                        "currencies": [
+                            "AED",
+                            "KWD",
+                            "SAR",
+                            "USD"
+                        ]
+                    }
+                },
+                "previous": {
+                    "state": "ok",
+                    "value": "603660.770",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "meta": {
+                        "records": 44,
+                        "currencies": [
+                            "AED",
+                            "USD",
+                            "KWD",
+                            "SAR",
+                            "OMR"
+                        ]
+                    }
+                },
+                "change": {
+                    "state": "ok",
+                    "value": "52160.651",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "percent": {
+                    "state": "ok",
+                    "value": "8.64",
+                    "meta": {
+                        "unit": "percent",
+                        "direction": "up"
+                    }
+                }
+            }
+        },
+        "trend": {
+            "points": [
+                {
+                    "bucket": "2026-11-14 00:00:00",
+                    "value": "57182.706",
+                    "count": 3,
+                    "state": "ok"
+                },
+                {
+                    "bucket": "2026-11-15 00:00:00",
+                    "value": "14654.305",
+                    "count": 1,
+                    "state": "ok"
+                },
+                {
+                    "bucket": "2026-11-16 00:00:00",
+                    "value": "49398.166",
+                    "count": 2,
+                    "state": "ok"
+                },
+                {
+                    "bucket": "2026-11-17 00:00:00",
+                    "value": "25586.532",
+                    "count": 1,
+                    "state": "ok"
+                },
+                {
+                    "bucket": "2026-11-18 00:00:00",
+                    "value": "5581.260",
+                    "count": 1,
+                    "state": "ok"
+                },
+                {
+                    "bucket": "2026-11-19 00:00:00",
+                    "value": "9838.704",
+                    "count": 1,
+                    "state": "ok"
+                },
+                {
+                    "bucket": "2026-11-20 00:00:00",
+                    "value": "28375.042",
+                    "count": 1,
+                    "state": "ok"
+                },
+                {
+                    "bucket": "2026-11-21 00:00:00",
+                    "value": "0.000",
+                    "count": 0,
+                    "state": "ok"
+                },
+                {
+                    "bucket": "2026-11-22 00:00:00",
+                    "value": "15080.789",
+                    "count": 2,
+                    "state": "ok"
+                },
+                {
+                    "bucket": "2026-11-23 00:00:00",
+                    "value": "13176.489",
+                    "count": 2,
+                    "state": "ok"
+                },
+                {
+                    "bucket": "2026-11-24 00:00:00",
+                    "value": "0.000",
+                    "count": 0,
+                    "state": "ok"
+                },
+                {
+                    "bucket": "2026-11-25 00:00:00",
+                    "value": "21196.323",
+                    "count": 2,
+                    "state": "ok"
+                },
+                {
+                    "bucket": "2026-11-26 00:00:00",
+                    "value": "22166.561",
+                    "count": 1,
+                    "state": "ok"
+                },
+                {
+                    "bucket": "2026-11-27 00:00:00",
+                    "value": "0.000",
+                    "count": 0,
+                    "state": "ok"
+                },
+                {
+                    "bucket": "2026-11-28 00:00:00",
+                    "value": "0.000",
+                    "count": 0,
+                    "state": "ok"
+                },
+                {
+                    "bucket": "2026-11-29 00:00:00",
+                    "value": "0.000",
+                    "count": 0,
+                    "state": "ok"
+                },
+                {
+                    "bucket": "2026-11-30 00:00:00",
+                    "value": "0.000",
+                    "count": 0,
+                    "state": "ok"
+                },
+                {
+                    "bucket": "2026-12-01 00:00:00",
+                    "value": "16617.139",
+                    "count": 1,
+                    "state": "ok"
+                },
+                {
+                    "bucket": "2026-12-02 00:00:00",
+                    "value": "2141.625",
+                    "count": 1,
+                    "state": "ok"
+                },
+                {
+                    "bucket": "2026-12-03 00:00:00",
+                    "value": "0.000",
+                    "count": 0,
+                    "state": "ok"
+                },
+                {
+                    "bucket": "2026-12-04 00:00:00",
+                    "value": "52059.749",
+                    "count": 2,
+                    "state": "ok"
+                },
+                {
+                    "bucket": "2026-12-05 00:00:00",
+                    "value": "66425.480",
+                    "count": 3,
+                    "state": "ok"
+                },
+                {
+                    "bucket": "2026-12-06 00:00:00",
+                    "value": "0.000",
+                    "count": 0,
+                    "state": "ok"
+                },
+                {
+                    "bucket": "2026-12-07 00:00:00",
+                    "value": "17359.861",
+                    "count": 2,
+                    "state": "ok"
+                },
+                {
+                    "bucket": "2026-12-08 00:00:00",
+                    "value": "52149.918",
+                    "count": 5,
+                    "state": "ok"
+                },
+                {
+                    "bucket": "2026-12-09 00:00:00",
+                    "value": "74900.679",
+                    "count": 4,
+                    "state": "ok"
+                },
+                {
+                    "bucket": "2026-12-10 00:00:00",
+                    "value": "30854.680",
+                    "count": 2,
+                    "state": "ok"
+                },
+                {
+                    "bucket": "2026-12-11 00:00:00",
+                    "value": "0.000",
+                    "count": 0,
+                    "state": "ok"
+                },
+                {
+                    "bucket": "2026-12-12 00:00:00",
+                    "value": "0.000",
+                    "count": 0,
+                    "state": "ok"
+                },
+                {
+                    "bucket": "2026-12-13 00:00:00",
+                    "value": "81075.414",
+                    "count": 4,
+                    "state": "ok"
+                }
+            ],
+            "total": {
+                "state": "ok",
+                "value": "655821.422",
+                "currency": "KWD",
+                "decimals": 3,
+                "meta": {
+                    "records": 41,
+                    "currencies": [
+                        "KWD",
+                        "AED",
+                        "SAR",
+                        "USD"
+                    ]
+                }
+            },
+            "granularity": "day"
+        },
+        "by_salesperson": [
+            {
+                "key": "Salesperson 2",
+                "label": "Salesperson 2",
+                "value": "173691.233",
+                "count": 8,
+                "state": "ok"
+            },
+            {
+                "key": "Salesperson 4",
+                "label": "Salesperson 4",
+                "value": "147778.637",
+                "count": 7,
+                "state": "ok"
+            },
+            {
+                "key": "Salesperson 1",
+                "label": "Salesperson 1",
+                "value": "124958.267",
+                "count": 6,
+                "state": "ok"
+            },
+            {
+                "key": "Salesperson 5",
+                "label": "Salesperson 5",
+                "value": "114755.799",
+                "count": 11,
+                "state": "ok"
+            },
+            {
+                "key": "Salesperson 3",
+                "label": "Salesperson 3",
+                "value": "94637.485",
+                "count": 9,
+                "state": "ok"
+            }
+        ],
+        "by_company": [
+            {
+                "key": "1",
+                "label": "Premier Care Medical Supplies",
+                "value": "347692.672",
+                "count": 27,
+                "state": "ok"
+            },
+            {
+                "key": "2",
+                "label": "Premier Vital Trading FZ",
+                "value": "308128.750",
+                "count": 14,
+                "state": "ok"
+            }
+        ],
+        "top_customers": [
+            {
+                "partner_odoo_id": 1004,
+                "name": "Zenith Polyclinic",
+                "value": "78682.647",
+                "orders": 3,
+                "state": "ok"
+            },
+            {
+                "partner_odoo_id": 1078,
+                "name": "AlNahda Trading Co.",
+                "value": "61815.249",
+                "orders": 3,
+                "state": "ok"
+            },
+            {
+                "partner_odoo_id": 1072,
+                "name": "NordMed Hospital",
+                "value": "36712.570",
+                "orders": 1,
+                "state": "ok"
+            },
+            {
+                "partner_odoo_id": 1030,
+                "name": "Delta Care Pharmacy",
+                "value": "33629.315",
+                "orders": 2,
+                "state": "ok"
+            },
+            {
+                "partner_odoo_id": 1012,
+                "name": "Khaleej Trading Co.",
+                "value": "33303.917",
+                "orders": 1,
+                "state": "ok"
+            },
+            {
+                "partner_odoo_id": 1087,
+                "name": "Crescent Distribution",
+                "value": "28375.042",
+                "orders": 1,
+                "state": "ok"
+            },
+            {
+                "partner_odoo_id": 1043,
+                "name": "نورة العنزي",
+                "value": "28343.930",
+                "orders": 1,
+                "state": "ok"
+            },
+            {
+                "partner_odoo_id": 1018,
+                "name": "فهد الرشيد",
+                "value": "27887.360",
+                "orders": 2,
+                "state": "ok"
+            },
+            {
+                "partner_odoo_id": 1044,
+                "name": "Orion Pharmacy",
+                "value": "27473.516",
+                "orders": 1,
+                "state": "ok"
+            },
+            {
+                "partner_odoo_id": 1034,
+                "name": "Pearl Bay Polyclinic",
+                "value": "27252.870",
+                "orders": 1,
+                "state": "ok"
+            }
+        ],
+        "top_products": [
+            {
+                "key": "5742",
+                "name": "Orion Saline Spray Medium",
+                "sku": "ORN-0182",
+                "value": "50998.856",
+                "quantity": "129.000000",
+                "state": "ok",
+                "kind": "product"
+            },
+            {
+                "key": "5802",
+                "name": "Zenith Nitrile Glove Medium",
+                "sku": "ZNT-0171",
+                "value": "33627.262",
+                "quantity": "108.000000",
+                "state": "ok",
+                "kind": "product"
+            },
+            {
+                "key": "5738",
+                "name": "NordMed Pulse Oximeter Medium",
+                "sku": "NRD-0125",
+                "value": "30851.423",
+                "quantity": "94.000000",
+                "state": "ok",
+                "kind": "product"
+            },
+            {
+                "key": "5752",
+                "name": "Crescent Hand Sanitiser Paediatric",
+                "sku": "CRS-0133",
+                "value": "28997.498",
+                "quantity": "92.000000",
+                "state": "ok",
+                "kind": "product"
+            },
+            {
+                "key": "5783",
+                "name": "Vitalis Multivitamin Large",
+                "sku": "VTL-0107",
+                "value": "28924.913",
+                "quantity": "110.000000",
+                "state": "ok",
+                "kind": "product"
+            },
+            {
+                "key": "5791",
+                "name": "Medora Gauze Roll Paediatric",
+                "sku": "MDR-0152",
+                "value": "25281.652",
+                "quantity": "93.000000",
+                "state": "ok",
+                "kind": "product"
+            },
+            {
+                "key": "5776",
+                "name": "Orion Collagen Sachet Adult",
+                "sku": "ORN-0183",
+                "value": "24574.325",
+                "quantity": "65.000000",
+                "state": "ok",
+                "kind": "product"
+            },
+            {
+                "key": "5794",
+                "name": "Vitalis Surgical Mask 100ct",
+                "sku": "VTL-0102",
+                "value": "22578.717",
+                "quantity": "66.000000",
+                "state": "ok",
+                "kind": "product"
+            },
+            {
+                "key": "5796",
+                "name": "Vitalis BP Monitor 50ct",
+                "sku": "VTL-0112",
+                "value": "21502.499",
+                "quantity": "94.000000",
+                "state": "ok",
+                "kind": "product"
+            },
+            {
+                "key": "5750",
+                "name": "NordMed Pulse Oximeter 50ct",
+                "sku": "NRD-0116",
+                "value": "20374.416",
+                "quantity": "71.000000",
+                "state": "ok",
+                "kind": "product"
+            }
+        ],
+        "top_brands": [
+            {
+                "key": "6",
+                "name": "ORN",
+                "sku": null,
+                "value": "157862.399",
+                "quantity": "587.000000",
+                "state": "ok",
+                "kind": "brand"
+            },
+            {
+                "key": "1",
+                "name": "MDR",
+                "sku": null,
+                "value": "125257.105",
+                "quantity": "555.000000",
+                "state": "ok",
+                "kind": "brand"
+            },
+            {
+                "key": "2",
+                "name": "NRD",
+                "sku": null,
+                "value": "111424.399",
+                "quantity": "522.000000",
+                "state": "ok",
+                "kind": "brand"
+            },
+            {
+                "key": "3",
+                "name": "VTL",
+                "sku": null,
+                "value": "106830.821",
+                "quantity": "555.000000",
+                "state": "ok",
+                "kind": "brand"
+            },
+            {
+                "key": "5",
+                "name": "ZNT",
+                "sku": null,
+                "value": "87343.529",
+                "quantity": "565.000000",
+                "state": "ok",
+                "kind": "brand"
+            },
+            {
+                "key": "4",
+                "name": "CRS",
+                "sku": null,
+                "value": "67103.168",
+                "quantity": "415.000000",
+                "state": "ok",
+                "kind": "brand"
+            }
+        ],
+        "meta": {
+            "range": {
+                "preset": "last_30_days",
+                "start": "2026-11-14",
+                "end": "2026-12-13",
+                "days": 30,
+                "granularity": "day"
+            },
+            "companies": [
+                1,
+                2
+            ],
+            "reporting_currency": "KWD",
+            "tax_basis": "excluding_tax",
+            "freshness": {
+                "state": "stale",
+                "data_as_of": "2026-12-13T18:26:04+00:00",
+                "age_seconds": 2845,
+                "next_sync_in_seconds": 0,
+                "demo": true,
+                "stale_models": [
+                    "warehouses",
+                    "locations",
+                    "lots",
+                    "sales_orders",
+                    "sales_order_lines",
+                    "purchase_orders",
+                    "purchase_order_lines",
+                    "invoices",
+                    "accounting_entries",
+                    "ledger_lines",
+                    "invoice_items",
+                    "payments",
+                    "companies",
+                    "currencies",
+                    "currency_rates",
+                    "accounts",
+                    "journals",
+                    "partners",
+                    "product_categories",
+                    "products",
+                    "reconciliations",
+                    "shipments",
+                    "stock_moves",
+                    "quants"
+                ],
+                "failing_models": []
+            },
+            "generated_at": "2026-12-13T19:13:29+00:00"
+        }
+    }
+}

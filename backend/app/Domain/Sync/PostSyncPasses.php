@@ -1,0 +1,489 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Sync;
+
+use App\Domain\Money\RateCalendar;
+use App\Models\OdooConnection;
+use App\Models\ProductBrand;
+use App\Models\ProductBrandMapping;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+
+/**
+ * Work that can only be done once a whole model has landed.
+ *
+ * These passes are cheap, idempotent and run after each sync cycle.
+ */
+final class PostSyncPasses
+{
+    public function __construct(
+        private readonly OdooConnection $connection,
+    ) {}
+
+    public function runAll(): array
+    {
+        return [
+            'location_tree' => $this->recomputeLocationTree(),
+            'brands' => $this->assignBrands(),
+            'denormalised_dates' => $this->refreshDenormalisedDates(),
+            'rate_calendar' => $this->rebuildRateCalendar(),
+            'uom_tree_factors' => $this->normaliseUnitTree(),
+            'uom_reference_names' => $this->nameUnitReferences(),
+            'relinked_references' => $this->relinkReferences(),
+            'subscription_observations' => $this->observeSubscriptions(),
+        ];
+    }
+
+    /**
+     * Record what each subscription is worth today — V3 §17.
+     *
+     * The only pass here that *adds* a measurement rather than deriving one from rows already
+     * present, and it is here for the same reason as the others: it can only be done once
+     * `sales_orders` has landed. Odoo keeps no history of a subscription's amount, so a comparison
+     * over time is possible only because this ran yesterday. See `SubscriptionObserver` for what
+     * is recorded, and `SubscriptionCoverage` for how a reader is told which periods it covers.
+     *
+     * @return array{observed: bool, observed_on: ?string, subscriptions: int, written: int, reason: ?string}
+     */
+    public function observeSubscriptions(): array
+    {
+        return (new SubscriptionObserver($this->connection))->observe();
+    }
+
+    /**
+     * Give every unit of measure the name of its category's reference unit.
+     *
+     * Two quantities can be added only inside one unit category, and the sum is expressed in
+     * that category's reference unit — the one Odoo types `reference`, whose factor is 1. The analytics engine needs
+     * that unit's *name* to say what a converted total is counted in, and reaching it in SQL
+     * means a self-join on every quantity query. Odoo changes it about as often as it changes
+     * the definition of a kilogram, so it is derived once per sync and stored.
+     *
+     * A category with no reference unit — which should not happen, and does if a sync was
+     * interrupted mid-model — leaves the name null, and the engine then reports a mixed-unit
+     * total as unconvertible rather than inventing a label for it.
+     */
+    public function nameUnitReferences(): int
+    {
+        return DB::update(<<<'SQL'
+            update units_of_measure as u
+               set reference_name = r.name
+              from units_of_measure as r
+             where r.odoo_connection_id = u.odoo_connection_id
+               and coalesce(r.unit_group, 'category:' || r.category_odoo_id)
+                 = coalesce(u.unit_group, 'category:' || u.category_odoo_id)
+               and (
+                    -- Up to 18.0: the category's reference unit.
+                    (r.reference_uom_odoo_id is null and (r.uom_type = 'reference' or r.factor = 1))
+                    -- 19.0: the root of the unit tree, once it is of size one.
+                 or (r.reference_uom_odoo_id is not null and r.odoo_id = r.reference_uom_odoo_id and r.factor_inv = 1)
+               )
+               and u.odoo_connection_id = ?
+               and coalesce(u.unit_group, 'category:' || u.category_odoo_id) is not null
+               and (u.reference_name is distinct from r.name)
+        SQL, [$this->connection->id]);
+    }
+
+    /**
+     * Express every Odoo 19 unit in its root unit.
+     *
+     * Odoo 19's `factor` is a unit's size relative to "factor one", and the root of a unit
+     * tree is of size one in every standard database (its `relative_factor` defaults to 1).
+     * Where an owner has given a root some other size, the mapper's figure is in an abstract
+     * unit nobody can name; dividing by the root's own factor puts it back in the root unit,
+     * which is what a converted total is then labelled with. A root of size one is unchanged.
+     */
+    public function normaliseUnitTree(): int
+    {
+        return DB::update(<<<'SQL'
+            update units_of_measure as u
+               set factor_inv = u.absolute_factor / r.absolute_factor
+              from units_of_measure as r
+             where r.odoo_connection_id = u.odoo_connection_id
+               and r.odoo_id = u.reference_uom_odoo_id
+               and u.odoo_connection_id = ?
+               and u.absolute_factor > 0
+               and r.absolute_factor > 0
+               and u.factor_inv is distinct from round(u.absolute_factor / r.absolute_factor, 12)
+        SQL, [$this->connection->id]);
+    }
+
+    /**
+     * Fill local links that were left empty because their target had not synced yet.
+     *
+     * A line is mirrored with Odoo's id for its partner, product or unit alongside the local
+     * link. When the target model failed to synchronise — as `res.partner` and `uom.uom` did
+     * against Odoo 19 — the link is written as null and Odoo's id is kept. Once a retry
+     * brings the target in, this joins the two back up. It only ever fills a null: a link
+     * that is already set is never changed, and nothing is guessed — a row whose target is
+     * still missing stays null.
+     */
+    public function relinkReferences(): int
+    {
+        $pairs = [
+            // [table, local link, Odoo id column, target table]
+            ['sales_orders', 'partner_id', 'partner_odoo_id', 'partners'],
+            ['purchase_orders', 'partner_id', 'partner_odoo_id', 'partners'],
+            ['invoices', 'partner_id', 'partner_odoo_id', 'partners'],
+            ['invoices', 'fiscal_position_id', 'fiscal_position_odoo_id', 'fiscal_positions'],
+            ['payments', 'partner_id', 'partner_odoo_id', 'partners'],
+            ['shipments', 'partner_id', 'partner_odoo_id', 'partners'],
+            ['accounting_entry_lines', 'partner_id', 'partner_odoo_id', 'partners'],
+            ['sales_order_items', 'product_id', 'product_odoo_id', 'products'],
+            ['sales_order_items', 'uom_id', 'uom_odoo_id', 'units_of_measure'],
+            ['purchase_order_items', 'product_id', 'product_odoo_id', 'products'],
+            ['purchase_order_items', 'uom_id', 'uom_odoo_id', 'units_of_measure'],
+            ['invoice_items', 'product_id', 'product_odoo_id', 'products'],
+            ['invoice_items', 'uom_id', 'uom_odoo_id', 'units_of_measure'],
+            ['inventory_movements', 'product_id', 'product_odoo_id', 'products'],
+            ['inventory_movements', 'uom_id', 'uom_odoo_id', 'units_of_measure'],
+            ['inventory_balances', 'product_id', 'product_odoo_id', 'products'],
+            ['inventory_lots', 'product_id', 'product_odoo_id', 'products'],
+            ['products', 'uom_id', 'uom_odoo_id', 'units_of_measure'],
+            ['invoice_taxes', 'tax_id', 'tax_odoo_id', 'taxes'],
+            ['invoice_taxes', 'tax_group_id', 'tax_group_odoo_id', 'tax_groups'],
+            ['taxes', 'tax_group_id', 'tax_group_odoo_id', 'tax_groups'],
+        ];
+
+        $filled = 0;
+
+        foreach ($pairs as [$table, $local, $odoo, $target]) {
+            if (! Schema::hasColumn($table, $local) || ! Schema::hasColumn($table, $odoo)) {
+                continue;
+            }
+
+            // Every name here is this class's own literal, never input.
+            $filled += DB::update(<<<SQL
+                UPDATE {$table} AS t
+                   SET {$local} = r.id
+                  FROM {$target} AS r
+                 WHERE r.odoo_connection_id = t.odoo_connection_id
+                   AND r.odoo_id = t.{$odoo}
+                   AND t.odoo_connection_id = ?
+                   AND t.{$local} IS NULL
+                   AND t.{$odoo} IS NOT NULL
+            SQL, [$this->connection->id]);
+        }
+
+        return $filled;
+    }
+
+    /**
+     * Re-derive the day-by-day exchange rate calendar the SQL conversion path joins against.
+     *
+     * A sync that brings in one new rate row changes which rate applies on every later day,
+     * so the calendar is rebuilt rather than appended to. Until it is rebuilt it reports
+     * itself stale and the engine converts in PHP instead — slower, same figures — so this
+     * pass is an optimisation being restored, never a correctness step. A failure is
+     * therefore not allowed to fail the cycle: it leaves the slow path in place.
+     *
+     * Returns the number of calendar rows built, or -1 when the rebuild itself failed.
+     */
+    public function rebuildRateCalendar(): int
+    {
+        $calendar = RateCalendar::make();
+
+        if ($calendar->isFresh()) {
+            return 0;
+        }
+
+        try {
+            return $calendar->rebuild()['rows'];
+        } catch (\Throwable $e) {
+            report($e);
+
+            return -1;
+        }
+    }
+
+    /**
+     * Mark which locations are leaves.
+     *
+     * A location is a leaf when no other active location names it as parent. Only leaf
+     * internal locations are summed for physical stock — summing a parent 'view' location
+     * together with its children double counts every unit beneath it.
+     */
+    public function recomputeLocationTree(): int
+    {
+        $connectionId = $this->connection->id;
+
+        // Everything is a leaf until proven otherwise.
+        DB::table('inventory_locations')
+            ->where('odoo_connection_id', $connectionId)
+            ->update(['is_leaf' => true]);
+
+        $updated = DB::update(<<<'SQL'
+            UPDATE inventory_locations AS l
+               SET is_leaf = false
+             WHERE l.odoo_connection_id = ?
+               AND EXISTS (
+                   SELECT 1
+                     FROM inventory_locations AS c
+                    WHERE c.odoo_connection_id = l.odoo_connection_id
+                      AND c.parent_odoo_id = l.odoo_id
+                      AND c.active = true
+               )
+        SQL, [$connectionId]);
+
+        // A 'view' location is never physical stock, whether or not it has children.
+        DB::table('inventory_locations')
+            ->where('odoo_connection_id', $connectionId)
+            ->where('usage', 'view')
+            ->update(['is_leaf' => false]);
+
+        // Keep the denormalised usage on quants in step with the location tree.
+        DB::update(<<<'SQL'
+            UPDATE inventory_balances AS b
+               SET location_usage = l.usage,
+                   inventory_location_id = l.id
+              FROM inventory_locations AS l
+             WHERE l.odoo_connection_id = b.odoo_connection_id
+               AND l.odoo_id = b.location_odoo_id
+               AND b.odoo_connection_id = ?
+               AND (b.location_usage IS DISTINCT FROM l.usage OR b.inventory_location_id IS NULL)
+        SQL, [$connectionId]);
+
+        return $updated;
+    }
+
+    /**
+     * Assign products to locally-defined brands.
+     *
+     * Odoo has no first-class brand field, so brands live here and are matched by rule.
+     * Rules are evaluated in ascending priority; the first match wins. A product whose
+     * brand was set by hand (brand_locked) is never overwritten by a rule.
+     *
+     * Nothing here is ever written back to Odoo.
+     */
+    public function assignBrands(): int
+    {
+        $rules = ProductBrandMapping::query()
+            ->where('is_active', true)
+            ->orderBy('priority')
+            ->get();
+
+        if ($rules->isEmpty()) {
+            return 0;
+        }
+
+        $assigned = 0;
+
+        foreach ($rules as $rule) {
+            $query = DB::table('products')
+                ->where('odoo_connection_id', $this->connection->id)
+                ->where('brand_locked', false)
+                ->whereNull('product_brand_id');
+
+            $value = $rule->match_value;
+
+            $query = match ($rule->match_type) {
+                'sku_prefix' => $query->where('default_code', 'like', $value.'%'),
+                'name_contains' => $query->where('name', 'ilike', '%'.$value.'%'),
+                'category' => $query->where('category_odoo_id', (int) $value),
+                'odoo_field' => $query->where($rule->match_field ?: 'default_code', 'ilike', '%'.$value.'%'),
+                default => null,
+            };
+
+            if ($query === null) {
+                continue;
+            }
+
+            $assigned += $query->update([
+                'product_brand_id' => $rule->product_brand_id,
+                'updated_at' => now(),
+            ]);
+        }
+
+        // Propagate the product's brand onto transaction lines so brand reports do not
+        // need a join on every aggregate.
+        foreach (['sales_order_items', 'invoice_items', 'purchase_order_items'] as $table) {
+            DB::update(<<<SQL
+                UPDATE {$table} AS i
+                   SET product_brand_id = p.product_brand_id
+                  FROM products AS p
+                 WHERE p.id = i.product_id
+                   AND i.odoo_connection_id = ?
+                   AND i.product_brand_id IS DISTINCT FROM p.product_brand_id
+            SQL, [$this->connection->id]);
+        }
+
+        return $assigned;
+    }
+
+    /**
+     * Repair denormalised values that depend on a parent synced in a later pass.
+     *
+     * A line can arrive before its order on a busy database. Rather than fail the row, the
+     * mapper writes what it has and this pass fills in the rest.
+     */
+    public function refreshDenormalisedDates(): int
+    {
+        $connectionId = $this->connection->id;
+
+        $fixed = DB::update(<<<'SQL'
+            UPDATE sales_order_items AS i
+               SET order_date = o.date_order,
+                   sales_order_id = o.id
+              FROM sales_orders AS o
+             WHERE o.odoo_connection_id = i.odoo_connection_id
+               AND o.odoo_id = i.order_odoo_id
+               AND i.odoo_connection_id = ?
+               AND (i.order_date IS DISTINCT FROM o.date_order)
+        SQL, [$connectionId]);
+
+        // `company_id`, `sign` and `invoice_id` are repaired here too, and the guard names
+        // every column the statement sets.
+        //
+        // It did not. The guard was `invoice_date IS DISTINCT FROM … OR move_state IS DISTINCT
+        // FROM …`, so a line whose `invoice_id` pointed at ANOTHER ACCOUNT's invoice that
+        // happened to share a date and a state was never visited at all; and `company_id` and
+        // `sign` were absent from the SET list, so even a visited row kept the wrong company
+        // stamp and the wrong credit-note direction for good. Lines written while the mapper
+        // preloads keyed the mirror on `odoo_id` alone are exactly the rows in that state, and
+        // nothing short of a mirror reset would have corrected them.
+        //
+        // A guard that covers the whole SET list repairs them and still writes nothing when
+        // there is nothing to repair, which is what makes running it every cycle affordable.
+        $fixed += DB::update(<<<'SQL'
+            UPDATE invoice_items AS i
+               SET invoice_date = v.invoice_date,
+                   move_state = v.state,
+                   move_type = v.move_type,
+                   company_id = v.company_id,
+                   sign = CASE WHEN v.move_type IN ('out_refund', 'in_refund') THEN -1 ELSE 1 END,
+                   invoice_id = v.id
+              FROM invoices AS v
+             WHERE v.odoo_connection_id = i.odoo_connection_id
+               AND v.odoo_id = i.move_odoo_id
+               AND i.odoo_connection_id = ?
+               AND (i.invoice_date IS DISTINCT FROM v.invoice_date
+                    OR i.move_state IS DISTINCT FROM v.state
+                    OR i.move_type IS DISTINCT FROM v.move_type
+                    OR i.company_id IS DISTINCT FROM v.company_id
+                    OR i.invoice_id IS DISTINCT FROM v.id
+                    OR i.sign IS DISTINCT FROM CASE WHEN v.move_type IN ('out_refund', 'in_refund') THEN -1 ELSE 1 END)
+        SQL, [$connectionId]);
+
+        // An order belongs to the customer that gets invoiced, not to the contact that
+        // placed it. SalesOrderMapper reads that from the partner mirror, which leaves two
+        // gaps for this pass to close: an order read before its contact was mirrored, and
+        // every order already in the mirror from before the mapper drew the distinction —
+        // Odoo will not touch those again, so nothing else would ever go back for them.
+        $fixed += DB::update(<<<'SQL'
+            UPDATE sales_orders AS o
+               SET commercial_partner_odoo_id = p.commercial_partner_odoo_id
+              FROM partners AS p
+             WHERE p.odoo_connection_id = o.odoo_connection_id
+               AND p.odoo_id = o.partner_odoo_id
+               AND o.odoo_connection_id = ?
+               AND p.commercial_partner_odoo_id IS NOT NULL
+               AND o.commercial_partner_odoo_id IS DISTINCT FROM p.commercial_partner_odoo_id
+        SQL, [$connectionId]);
+
+        // Ledger lines gain their invoice link once the document has landed.
+        $fixed += DB::update(<<<'SQL'
+            UPDATE accounting_entry_lines AS l
+               SET invoice_id = v.id
+              FROM invoices AS v
+             WHERE v.odoo_connection_id = l.odoo_connection_id
+               AND v.odoo_id = l.move_odoo_id
+               AND l.odoo_connection_id = ?
+               AND l.invoice_id IS NULL
+        SQL, [$connectionId]);
+
+        /*
+         * ...and their copy of the move's state, from whichever table mirrors the move.
+         *
+         * `accounting_entry_lines.move_state` is a denormalised copy of the header's state,
+         * written once by AccountingEntryLineMapper from `parent_state` and, until this
+         * statement, repaired by nothing. Odoo does not touch a line when the move it belongs
+         * to is cancelled or reset to draft — the state lives on the header — so the lines kept
+         * saying `posted` until something else happened to re-read them.
+         *
+         * What the owner saw: a cancellation in Odoo left the receivable, its ageing bucket and
+         * ledger revenue including the voided document, while net invoiced sales beside them on
+         * the same screen excluded it. Two headline numbers disagreeing by the cancelled amount,
+         * and a receivables figure money gets chased against.
+         *
+         * The sibling copy on `invoice_items` has been repaired above since it was written; this
+         * is the same repair for the ledger. Both predicates carry `odoo_connection_id`: two
+         * installations number their moves independently, so a join on `odoo_id` alone would
+         * take the other account's state.
+         */
+        foreach (['accounting_entries', 'invoices'] as $header) {
+            $fixed += DB::update(<<<SQL
+                UPDATE accounting_entry_lines AS l
+                   SET move_state = h.state
+                  FROM {$header} AS h
+                 WHERE h.odoo_connection_id = l.odoo_connection_id
+                   AND h.odoo_id = l.move_odoo_id
+                   AND h.company_id = l.company_id
+                   AND l.odoo_connection_id = ?
+                   AND l.move_state IS DISTINCT FROM h.state
+            SQL, [$connectionId]);
+        }
+
+        // ...and their account classification if the chart of accounts synced later.
+        $fixed += DB::update(<<<'SQL'
+            UPDATE accounting_entry_lines AS l
+               SET accounting_account_id = a.id,
+                   account_code = a.code,
+                   account_type = a.account_type,
+                   internal_group = a.internal_group
+              FROM accounting_accounts AS a
+             WHERE a.odoo_connection_id = l.odoo_connection_id
+               AND a.odoo_id = l.account_odoo_id
+               AND l.odoo_connection_id = ?
+               AND (l.internal_group IS NULL OR l.accounting_account_id IS NULL)
+        SQL, [$connectionId]);
+
+        return $fixed;
+    }
+
+    /**
+     * Seed the default brand rules from SKU prefixes the catalogue actually uses.
+     * Only ever creates what is missing; never renames or deletes the owner's own brands.
+     */
+    public static function seedBrandsFromSkuPrefixes(OdooConnection $connection): int
+    {
+        $prefixes = DB::table('products')
+            ->where('odoo_connection_id', $connection->id)
+            ->whereNotNull('default_code')
+            ->selectRaw("split_part(default_code, '-', 1) AS prefix, count(*) AS n")
+            ->groupBy('prefix')
+            ->havingRaw('count(*) >= 3')
+            ->orderByDesc('n')
+            ->limit(40)
+            ->pluck('prefix');
+
+        $created = 0;
+
+        foreach ($prefixes as $prefix) {
+            if (! is_string($prefix) || strlen($prefix) < 2 || strlen($prefix) > 12) {
+                continue;
+            }
+
+            $brand = ProductBrand::firstOrCreate(
+                ['slug' => strtolower($prefix)],
+                ['name' => $prefix, 'is_active' => true],
+            );
+
+            if ($brand->wasRecentlyCreated) {
+                $created++;
+            }
+
+            ProductBrandMapping::firstOrCreate(
+                [
+                    'product_brand_id' => $brand->id,
+                    'match_type' => 'sku_prefix',
+                    'match_value' => $prefix.'-',
+                ],
+                ['priority' => 100, 'is_active' => true],
+            );
+        }
+
+        return $created;
+    }
+}

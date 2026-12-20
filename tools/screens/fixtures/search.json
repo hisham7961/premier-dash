@@ -1,0 +1,54 @@
+{
+  "data": {
+    "groups": [
+      {
+        "type": "order",
+        "route": "/orders",
+        "total": 3,
+        "results": [
+          { "id": 31701, "title": "SO/2026/0418", "subtitle": "Al-Manar Trading", "date": "2026-06-11", "status": "sale", "company_id": 1 },
+          { "id": 31688, "title": "SO/2026/0404", "subtitle": "Al-Manar Trading, Salmiya", "date": "2026-06-04", "status": "done", "company_id": 1 },
+          { "id": 31640, "title": "SO/2026/0362", "subtitle": "Al-Manar Trading", "date": "2026-05-21", "status": "sale", "company_id": 2 }
+        ]
+      },
+      {
+        "type": "invoice",
+        "route": "/invoices",
+        "total": 2,
+        "results": [
+          { "id": 59869, "title": "INV/2026/0591", "subtitle": "Al-Manar Trading", "date": "2026-06-12", "status": "not_paid", "company_id": 1 },
+          { "id": 59801, "title": "INV/2026/0540", "subtitle": "Al-Manar Trading", "date": "2026-05-29", "status": "partial", "company_id": 1 }
+        ]
+      },
+      {
+        "type": "customer",
+        "route": "/customers",
+        "total": 2,
+        "results": [
+          { "id": 1004, "title": "Al-Manar Trading", "subtitle": "Kuwait City", "date": null, "status": "company", "company_id": 1 },
+          { "id": 1004, "title": "Al-Manar Trading, Salmiya branch", "subtitle": "Salmiya", "date": null, "status": "contact", "company_id": 1 }
+        ]
+      },
+      {
+        "type": "product",
+        "route": "/products",
+        "total": 7,
+        "results": [
+          { "id": 5764, "title": "Almond oil, 500 ml", "subtitle": "ALM-500", "date": null, "status": "storable", "company_id": null },
+          { "id": 5765, "title": "Almond oil, 1 L", "subtitle": "ALM-1000", "date": null, "status": "storable", "company_id": null },
+          { "id": 5802, "title": "Almond milk cleanser", "subtitle": "ALM-CLN", "date": null, "status": "storable", "company_id": null }
+        ]
+      }
+    ]
+  },
+  "meta": {
+    "query": "al-man",
+    "company_scope": [1, 2],
+    "searched": ["order", "invoice", "customer", "product"],
+    "skipped": [
+      { "type": "supplier", "reason": "not_permitted" },
+      { "type": "purchase_order", "reason": "not_permitted" }
+    ],
+    "per_group": 5
+  }
+}

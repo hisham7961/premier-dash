@@ -1,0 +1,31 @@
+{
+  "fixed": [
+    "credit-notes-ignore-the-tax-basis-the-figure-beside-them-obeys",
+    "section-31-reconciliation-verifies-unsigned-columns-no-dashboard-figure-uses",
+    "tax-reconciliation-never-checks-receipts",
+    "tax-summary-says-company-currency-and-converts",
+    "untaxed-sales-never-looks-at-receipts",
+    "ageing-export-sorts-on-a-different-date-from-the-one-it-displays",
+    "tax-consistency-reports-the-example-list-length-as-the-count",
+    "two-figures-both-called-invoiced-count-different-document-types"
+  ],
+  "partial": [
+    "ledger-drilldown-cannot-reconcile-to-the-figures-it-backs"
+  ],
+  "blocked": [],
+  "handoffs": [
+    {
+      "file": "backend/app/Domain/Analytics/KpiDefinitions.php",
+      "change": "In the 'credit_notes' entry (around line 113) the formula still says the figure is untaxed, which is no longer true: creditNotes() now follows the reader's tax switch, like net_invoiced_sales beside it. Replace\n  'formula' => 'The untaxed value of credit notes raised in the period, stated as a positive figure.',\nwith\n  'formula' => 'The value of credit notes raised in the period, stated as a positive figure, on the tax basis the reader has selected — the same basis as net invoiced sales beside it, so the two add back to the period\\'s gross invoicing.',\nand replace\n  'formula_ar' => 'القيمة غير الخاضعة للضريبة لإشعارات الدائن الصادرة في الفترة، معروضة كرقم موجب.',\nwith\n  'formula_ar' => 'قيمة إشعارات الدائن الصادرة في الفترة، معروضة كرقم موجب، على أساس الضريبة الذي اختاره القارئ — وهو نفس أساس صافي المبيعات المفوترة بجانبها، فيجتمعان على إجمالي فوترة الفترة.',\nNothing else in that entry changes; the existing caution about double counting stays."
+    },
+    {
+      "file": "docs/v3/DATA_QUALITY_CENTER.md",
+      "change": "The eight-measure table (around lines 219-227) still names the unsigned columns for the two measures that now reconcile the signed ones. Replace\n  | `invoiced_revenue` | `account.move` | `amount_untaxed` | flow, per month |\nwith\n  | `invoiced_revenue` | `account.move` | `amount_untaxed_signed` | flow, per month, company currency |\nand replace\n  | `taxes` | `account.move` | `amount_tax` | flow, per month |\nwith\n  | `taxes` | `account.move` | `amount_tax_signed` | flow, per month, company currency |\nand add a fifth bullet under 'Like for like' after the 'Currencies' one:\n  - **Signs.** A measure covering a population that holds both a document and its reversal reconciles Odoo's signed company-currency column, because that is the column every metric it declares aggregates. The unsigned magnitude agrees on 1,000 + 400 while the figure on screen is 1,000 - 400, and it agrees with a mirror in which an invoice has been inverted. A signed column is in the company's own currency, so such a measure is not grouped by document currency.\nThe count of measures is unchanged: still eight, in §31's order."
+    },
+    {
+      "file": "backend/app/Domain/Reconciliation/FinancialReconciler.php",
+      "change": "Not needed for anything I changed, and nothing is broken without it; this is the half of the section-31 verdict I could not reach because I do not own this file. fromOdoo() guards only on modelIsAvailable($measure['model']). Where CapabilityDiscovery reports a measure's sum_field absent on the instance, the measure should be written as source_unavailable rather than compared against a read_group that answers nothing. Suggested shape, immediately after the existing model guard at the top of fromOdoo():\n        if (! $this->provider->modelIsAvailable($measure['model'])) {\n            return null;\n        }\n+\n+        // A measure that names a field the instance does not serve must say so rather than\n+        // agree on what read_group leaves out of its answer.\n+        if (! $this->provider->fieldIsAvailable($measure['model'], $measure['sum_field'])) {\n+            return null;\n+        }\nThis needs a fieldIsAvailable() (or equivalent CapabilityDiscovery lookup) on OdooProvider, which I also do not own. Both signed fields are standard stored fields on account.move in Odoo 17-19, so the current behaviour is sound on any supported instance."
+    }
+  ],
+  "tests": "DB_DATABASE=premier_v8 php artisan test tests/Feature/Analytics tests/Feature/Reporting tests/Feature/Reconciliation tests/Feature/Tax tests/Feature/Finance -> 475 passed (4484 assertions). tests/Feature/Ai tests/Feature/Quality tests/Feature/Money tests/Unit -> 1251 passed, 2 skipped (7850 assertions). Full backend suite -> 4073 passed, 2 skipped, 6 failed (43920 assertions); all six failures are other clusters' in-flight work, named in the report, and none is in a file or test I touched. tests/Architecture -> 185 passed, 3 failed (ModuleBoundaryTest on a new untracked Reporting/ProvenanceLine.php, InsightVocabularyCoverageTest on overdue_recurring_monthly). vendor/bin/pint on every PHP file changed -> passed. npm test -> 446 passed, 0 failed. npm run build -> 879 modules, built. dart format lib/l10n/strings.dart -> 0 changed. flutter test test/strings_parity_test.dart test/terminology_test.dart -> 29 passed. premier:openapi --check, premier:metrics-doc --check, premier:ai-corpus --check -> all three up to date, nothing to regenerate."
+}

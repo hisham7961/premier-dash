@@ -1,0 +1,151 @@
+{
+    "data": {
+        "id": 1,
+        "name": "The whole business",
+        "name_ar": "العمل كلّه",
+        "owner": "Demo Owner",
+        "mine": true,
+        "shared": false,
+        "is_default": true,
+        "template": "executive",
+        "company": null,
+        "connection": null,
+        "widget_count": 7,
+        "layout_version": 1,
+        "updated_at": "2026-12-18T02:25:28+00:00",
+        "widgets": [
+            {
+                "id": "w1",
+                "tax": null,
+                "kind": "kpi",
+                "sort": null,
+                "grain": null,
+                "limit": 10,
+                "range": null,
+                "title": null,
+                "width": 1,
+                "height": 1,
+                "compare": "same_period_last_year",
+                "metrics": [
+                    "revenue"
+                ],
+                "currency": null,
+                "title_ar": null,
+                "direction": "desc",
+                "dimensions": []
+            },
+            {
+                "id": "w2",
+                "tax": null,
+                "kind": "kpi",
+                "sort": null,
+                "grain": null,
+                "limit": 10,
+                "range": null,
+                "title": null,
+                "width": 1,
+                "height": 1,
+                "compare": "same_period_last_year",
+                "metrics": [
+                    "gross_profit"
+                ],
+                "currency": null,
+                "title_ar": null,
+                "direction": "desc",
+                "dimensions": []
+            },
+            {
+                "id": "w3",
+                "tax": null,
+                "kind": "kpi",
+                "sort": null,
+                "grain": null,
+                "limit": 10,
+                "range": null,
+                "title": null,
+                "width": 1,
+                "height": 1,
+                "compare": "previous_period",
+                "metrics": [
+                    "collections"
+                ],
+                "currency": null,
+                "title_ar": null,
+                "direction": "desc",
+                "dimensions": []
+            },
+            {
+                "id": "w4",
+                "tax": null,
+                "kind": "kpi",
+                "sort": null,
+                "grain": null,
+                "limit": 10,
+                "range": null,
+                "title": null,
+                "width": 1,
+                "height": 1,
+                "compare": "previous_period",
+                "metrics": [
+                    "outstanding_balance"
+                ],
+                "currency": null,
+                "title_ar": null,
+                "direction": "desc",
+                "dimensions": []
+            },
+            {
+                "id": "w5",
+                "tax": null,
+                "kind": "line_chart",
+                "sort": null,
+                "grain": "month",
+                "limit": 10,
+                "range": null,
+                "title": null,
+                "width": 2,
+                "height": 2,
+                "compare": "none",
+                "metrics": [
+                    "revenue",
+                    "gross_profit"
+                ],
+                "currency": null,
+                "title_ar": null,
+                "direction": "desc",
+                "dimensions": []
+            },
+            {
+                "id": "w6",
+                "kind": "insights",
+                "range": null,
+                "title": null,
+                "width": 2,
+                "height": 1,
+                "title_ar": null
+            },
+            {
+                "id": "w7",
+                "tax": null,
+                "kind": "ranking",
+                "sort": "revenue",
+                "grain": null,
+                "limit": 8,
+                "range": null,
+                "title": null,
+                "width": 2,
+                "height": 2,
+                "compare": "none",
+                "metrics": [
+                    "revenue"
+                ],
+                "currency": null,
+                "title_ar": null,
+                "direction": "desc",
+                "dimensions": [
+                    "customer"
+                ]
+            }
+        ]
+    }
+}

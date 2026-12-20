@@ -1,0 +1,194 @@
+{
+ "fixed": [
+  "chair-composer-json-declares-no-ext-bcmath",
+  "missing-rate-check-is-blind-to-the-reporting-currency-leg",
+  "standard-price-presented-as-the-cost-with-no-company-qualifier",
+  "QA-ten-of-the-twenty-four-data-quality-conditions-are-never-run",
+  "converter-will-not-price-a-pair-from-the-reciprocal-series",
+  "dead-config-and-an-env-var-the-production-template-advertises-that-nothing-reads",
+  "documented-key-generation-command-fails-on-a-fresh-clone",
+  "host-install-procedure-produces-a-production-install-with-debug-on",
+  "module-boundary-table-is-incomplete-violated-and-guarded-over-a-missing-directory",
+  "rollback-runbook-command-rolls-back-the-wrong-migrations",
+  "sec-hostguard-accepts-ipv4-mapped-ipv6-addresses",
+  "tax-screen-offers-a-control-the-tax-endpoint-answers-404-for",
+  "INV-requirements-row-contradicts-the-lead-time-code-and-its-own-reference",
+  "QA-companyscoped-claims-an-architecture-test-that-does-not-exist",
+  "ci-never-validates-the-nginx-configuration-or-the-backup-scripts",
+  "documented-rollback-reverts-one-migration-not-the-release",
+  "drilldown-registry-is-published-to-clients-that-do-not-read-it-and-its-document-undercounts-it",
+  "nginx-healthcheck-probes-the-port-that-only-redirects",
+  "restore-drill-leaves-a-permanent-unencrypted-copy-of-the-financial-database",
+  "restore-reports-verified-when-it-compared-nothing",
+  "sec-ci-does-not-audit-dart-dependencies",
+  "secret-scanning-cannot-match-a-laravel-app-key-and-exempts-the-example-env-files-from-every-rule",
+  "the-published-queries-column-is-the-warm-count-presented-beside-the-cold-timings",
+  "worker-and-scheduler-start-before-the-migration-completes"
+ ],
+ "partial": [
+  "standard-price-presented-as-the-cost-with-no-company-qualifier",
+  "QA-ten-of-the-twenty-four-data-quality-conditions-are-never-run",
+  "dead-config-and-an-env-var-the-production-template-advertises-that-nothing-reads"
+ ],
+ "blocked": [
+  {
+   "id": "lar-dashboard-company-eager-load-names-a-missing-column",
+   "reason": "owned by the authorization cluster"
+  },
+  {
+   "id": "lar-shared-dashboard-record-routes-name-another-odoo-account",
+   "reason": "owned by the authorization cluster"
+  },
+  {
+   "id": "a-subscription-removed-from-odoo-never-leaves-the-observed-book",
+   "reason": "owned by the identity cluster"
+  },
+  {
+   "id": "cohort-retention-can-exceed-one-hundred-percent",
+   "reason": "owned by the identity cluster"
+  },
+  {
+   "id": "growth-chart-drops-every-month-that-was-observed-and-did-not-change",
+   "reason": "owned by the identity cluster"
+  },
+  {
+   "id": "three-observation-seasonal-baseline-fabricates-anomalies",
+   "reason": "owned by the identity cluster"
+  },
+  {
+   "id": "report-methodology-claims-a-normalisation-the-figure-never-performs",
+   "reason": "owned by the identity cluster"
+  },
+  {
+   "id": "upcoming-renewals-window-has-no-lower-bound",
+   "reason": "owned by the identity cluster"
+  },
+  {
+   "id": "arpa-numerator-and-denominator-span-different-populations",
+   "reason": "owned by the identity cluster"
+  },
+  {
+   "id": "churn-card-renders-percentage-points-with-a-percent-sign",
+   "reason": "owned by the identity cluster"
+  },
+  {
+   "id": "requirements-credits-historical-coverage-with-the-subscription-boundary",
+   "reason": "owned by the identity cluster"
+  },
+  {
+   "id": "benchmark-company-scope-is-not-pinned-so-the-published-figures-are-not-reproducible",
+   "reason": "owned by the AI cluster"
+  },
+  {
+   "id": "maintenance-mode-command-in-the-update-procedure-cannot-work",
+   "reason": "NOT REPRODUCIBLE \u2014 the verdict is wrong. `DownCommand::prerenderView()` runs `RegisterErrorViewPaths` before resolving, which pushes the framework's own Exceptions/views onto the `errors` namespace, so `errors::503` resolves. Ran the documented command: it exits 0 and writes a 6,606-byte prerendered page into storage/framework/down. The refuter's proposed test (`view()->exists('errors::503')` is false) asserts a true but irrelevant fact. Pinned instead by RunbookCommandTest::the_documented_maintenance_mode_view_resolves, which registers the paths the way the command does."
+  },
+  {
+   "id": "INV-reorder-position-mixes-the-products-own-unit-with-the-category-reference",
+   "reason": "not reached \u2014 ran out of room after the P1s and the owned-file work; app/Domain/Intelligence/Reorder/ is in no cluster's named file list"
+  },
+  {
+   "id": "INV-abc-class-subtotal-reads-clean-over-estimated-rows",
+   "reason": "not reached"
+  },
+  {
+   "id": "INV-partial-receipt-read-as-a-finished-wait",
+   "reason": "not reached"
+  },
+  {
+   "id": "INV-position-folds-incompatible-units-inside-one-term",
+   "reason": "not reached"
+  },
+  {
+   "id": "INV-delivery-list-filters-on-utc-days",
+   "reason": "not reached; DeliveryController is not in my file list"
+  },
+  {
+   "id": "INV-purchase-order-line-shows-three-quantities-with-no-unit",
+   "reason": "not reached; PurchaseOrderController is not in my file list"
+  },
+  {
+   "id": "INV-suggested-quantity-is-not-a-multiple-of-the-packaging",
+   "reason": "not reached; needs the owner's decision on whether packaging or minimum wins"
+  },
+  {
+   "id": "stock-quant-inventory-quantity-is-mapped-but-never-requested",
+   "reason": "not reached; app/Domain/Odoo/ModelRegistry.php is not in my file list (only HostGuard.php is)"
+  },
+  {
+   "id": "lar-list-search-columns-without-trigram-indexes",
+   "reason": "not reached; needs a new migration under backend/database/migrations, which is not in my file list"
+  },
+  {
+   "id": "one-global-currencies-row-lets-a-second-odoo-account-rewrite-precision-platform-wide",
+   "reason": "not reached; needs a migration and CurrencyMapper under app/Domain/Sync, which the sync cluster owns"
+  },
+  {
+   "id": "removed-at-indexes-are-full-btrees-over-an-all-null-column",
+   "reason": "not reached; needs a new migration"
+  },
+  {
+   "id": "sql-conversion-diverges-from-brick-math-above-the-tested-magnitude",
+   "reason": "not reached; needs a new migration replacing premier_convert_money"
+  },
+  {
+   "id": "sec-in-session-password-verification-unthrottled-unaudited",
+   "reason": "not reached; LoginController / password-verification paths are not in my file list"
+  },
+  {
+   "id": "sec-login-email-lookup-case-sensitive",
+   "reason": "not reached; LoginController is not in my file list"
+  },
+  {
+   "id": "tax-reconciliation-never-checks-receipts",
+   "reason": "not reached; app/Domain/Reporting/Definition/RecordSource.php is not in my file list"
+  },
+  {
+   "id": "untaxed-sales-never-looks-at-receipts",
+   "reason": "not reached; RecordSource.php is not in my file list"
+  },
+  {
+   "id": "tax-summary-says-company-currency-and-converts",
+   "reason": "not reached; app/Domain/Reporting/Definition/ReportCatalogue.php is not in my file list"
+  },
+  {
+   "id": "registration-date-finding-ignores-the-selected-period",
+   "reason": "not reached; ReportCatalogue.php and app/Domain/Tax/TaxConsistency.php are not in my file list"
+  },
+  {
+   "id": "registered-until-is-collected-and-never-checked",
+   "reason": "not reached; app/Domain/Tax/TaxConsistency.php is not in my file list"
+  },
+  {
+   "id": "record-rows-carry-no-currency-precision-so-both-clients-hard-code-three-decimals",
+   "reason": "not reached; needs InvoiceController and the other record presenters plus both clients"
+  },
+  {
+   "id": "money-through-a-float-in-the-http-layer-outside-the-architecture-guard",
+   "reason": "not reached; InvoiceController.php is not in my file list"
+  },
+  {
+   "id": "saved-filters-table-and-model-are-entirely-dead",
+   "reason": "not reached; needs app/Models and a new migration"
+  },
+  {
+   "id": "sync-fan-out-swallows-every-throwable-with-no-log-line",
+   "reason": "not reached; routes/console.php is not in my file list"
+  }
+ ],
+ "handoffs": [
+  {
+   "file": "backend/app/Domain/Reporting/Definition/RecordSource.php",
+   "change": "Line ~730, the products report row: replace the bare `products.standard_price` read labelled `cost` with `COALESCE(product_company_costs.standard_price, products.standard_price)` joined on the request's company, the expression InventoryMetrics.php:111 already uses, and carry the company id beside the value. This is the other half of standard-price-presented-as-the-cost-with-no-company-qualifier; the ProductController half is done and tests/Feature/Analytics/ProductCostCompanyScopeTest.php can be extended with a report-row case once this lands."
+  },
+  {
+   "file": "backend/config/premier.php",
+   "change": "Delete the whole `'dashboard' => [...]` block (the `default_range` and `default_widgets` keys, around lines 303-311). `grep -rn \"premier.dashboard\" backend/app backend/routes backend/resources backend/config backend/database` returns nothing, and none of the nine widget names is a WidgetKind. Not done here because another agent has the file modified."
+  },
+  {
+   "file": "backend/.env.example",
+   "change": "Delete the three inert names: `APP_TIMEZONE` (line 10 \u2014 config/app.php:68 hardcodes 'UTC'), `SYNC_INTERVAL_ANALYTICS` (line 76 \u2014 config/odoo.php:103-117 reads SALES, SALES_LINES, ACCOUNTING, INVENTORY and MASTER only) and `VITE_APP_NAME` (line 119 \u2014 there is no `import.meta.env` anywhere under resources/js). Once they are gone, widen the new CI step 'Every variable the production template declares is one something reads' in .github/workflows/ci.yml to scan backend/.env.example as well as infrastructure/.env.prod.example; it is scoped to the production template today because these three would fail it."
+  }
+ ],
+ "tests": "FULL BACKEND SUITE: DB_DATABASE=premier_v19 php artisan test -> 3,891 passed, 6 failed, 2 skipped (42,526 assertions). One of the six was mine and is fixed (my own new ProductController::costsFor was unlisted in the HttpCompanyScopeTest allowlist I had just written; HttpCompanyScopeTest is 3/3 green now). The other five are on other agents' in-flight files and I believe are not mine: Feature/Dashboards/DashboardBuilderTest (DashboardBuilder* is explicitly outside my files); Feature/Odoo/ReadOnlyGuaranteeTest::no_exception_message_is_kept_without_passing_through_the_redactor, whose failure message names app/Jobs/RunAiBenchmark.php:86 and app/Domain/Odoo/Providers/Json2OdooProvider.php:310 (AI and sync clusters); Architecture/InsightVocabularyCoverageTest x2 (app/Domain/Intelligence/Insights/Detectors/* modified by another agent); Architecture/ScreenFixtureDriftTest (app/Domain/Intelligence/MetricRegistry.php modified by another agent). TARGETED SUITES over every file I changed, all green: tests/Feature/Quality 50; tests/Architecture/DataQualityCoverageTest 9; tests/Unit/Odoo/HostGuardIpRangeTest 164; tests/Architecture/RunbookCommandTest 10; tests/Architecture/PlatformRequirementsTest 2; tests/Architecture/ModuleBoundaryTest 36; tests/Architecture/HttpCompanyScopeTest 3; tests/Architecture/DrilldownRegistryTest 9; tests/Architecture/ReorderDocumentConsistencyTest 2; tests/Architecture/LayeringTest 5; tests/Feature/Analytics/ProductCostCompanyScopeTest 7; tests/Feature/Access/DetailBindingTest 12; tests/Feature/Money 81 passed/2 skipped (the 2 skips are the corpus's base-override cases the SQL path cannot be asked, by design); tests/Unit/Money/CurrencyConverterTest 15. SHELL: scripts/tests/backup-restore.test.sh 14 checks, all passed (6 fail on the pre-fix restore.sh). WEB: npm test 429 passed, 0 failed. STYLE: vendor/bin/pint --test passed. GENERATED ARTEFACTS: premier:openapi --check, premier:metrics-doc --check and premier:ai-corpus --check all report up to date, so no regeneration was needed; I ran none of them without --check. OUT-OF-BAND: nginx -t on infrastructure/nginx/premier.conf (nginx 1.27 syntax verified under 1.24 with the http2 directive commented out), the healthcheck probed end to end with wget (ok/exit 0 after, exit 4 before), shellcheck clean over scripts/** and infrastructure/*.sh, gitleaks v8.30.0 clean over the tree and catching both new canaries, and the Dart audit step run against mobile/ (19 packages, 0 advisories, and it exits 1 on a synthesised advisory)."
+}

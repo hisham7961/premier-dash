@@ -1,0 +1,307 @@
+{
+    "data": [
+        {
+            "id": "1:1123",
+            "name": "AlNahda Logistics",
+            "is_company": true,
+            "email": "alnahda.logistics@example.invalid",
+            "phone": null,
+            "city": "Dammam",
+            "country": "Saudi Arabia",
+            "company_ids": [
+                2
+            ],
+            "committed": {
+                "state": "ok",
+                "value": "149406.812",
+                "currency": "KWD",
+                "decimals": 3,
+                "meta": {
+                    "records": 1,
+                    "currencies": [
+                        "AED"
+                    ]
+                }
+            },
+            "orders": 1,
+            "first_order_at": "2026-12-13T00:00:00+00:00",
+            "last_order_at": "2026-12-13T00:00:00+00:00",
+            "open_payable": {
+                "state": "ok",
+                "value": "412751.947",
+                "currency": "KWD",
+                "decimals": 3,
+                "meta": {
+                    "records": 6,
+                    "currencies": [
+                        "AED"
+                    ]
+                }
+            }
+        },
+        {
+            "id": "1:1060",
+            "name": "Zenith Logistics",
+            "is_company": true,
+            "email": "zenith.logistics@example.invalid",
+            "phone": "+965 3746 8005",
+            "city": "Kuwait City",
+            "country": "Kuwait",
+            "company_ids": [
+                1
+            ],
+            "committed": {
+                "state": "ok",
+                "value": "114265.441",
+                "currency": "KWD",
+                "decimals": 3,
+                "meta": {
+                    "records": 1,
+                    "currencies": [
+                        "EUR"
+                    ]
+                }
+            },
+            "orders": 1,
+            "first_order_at": "2026-12-06T00:00:00+00:00",
+            "last_order_at": "2026-12-06T00:00:00+00:00",
+            "open_payable": {
+                "state": "ok",
+                "value": "205089.179",
+                "currency": "KWD",
+                "decimals": 3,
+                "meta": {
+                    "records": 12,
+                    "currencies": [
+                        "AED",
+                        "EUR",
+                        "KWD",
+                        "USD"
+                    ]
+                }
+            }
+        },
+        {
+            "id": "1:1121",
+            "name": "Vitalis Labs",
+            "is_company": true,
+            "email": null,
+            "phone": "+966 6676 6002",
+            "city": "Jeddah",
+            "country": "Saudi Arabia",
+            "company_ids": [
+                2
+            ],
+            "committed": {
+                "state": "ok",
+                "value": "56527.456",
+                "currency": "KWD",
+                "decimals": 3,
+                "meta": {
+                    "records": 1,
+                    "currencies": [
+                        "AED"
+                    ]
+                }
+            },
+            "orders": 1,
+            "first_order_at": "2026-12-06T00:00:00+00:00",
+            "last_order_at": "2026-12-06T00:00:00+00:00",
+            "open_payable": {
+                "state": "ok",
+                "value": "622429.421",
+                "currency": "KWD",
+                "decimals": 3,
+                "meta": {
+                    "records": 7,
+                    "currencies": [
+                        "AED",
+                        "USD"
+                    ]
+                }
+            }
+        },
+        {
+            "id": "1:1120",
+            "name": "NordMed Supplies",
+            "is_company": true,
+            "email": "nordmed.supplies@example.invalid",
+            "phone": "+971 6851 4182",
+            "city": "Ajman",
+            "country": "United Arab Emirates",
+            "company_ids": [
+                2
+            ],
+            "committed": {
+                "state": "ok",
+                "value": "52650.498",
+                "currency": "KWD",
+                "decimals": 3,
+                "meta": {
+                    "records": 1,
+                    "currencies": [
+                        "EUR"
+                    ]
+                }
+            },
+            "orders": 1,
+            "first_order_at": "2026-11-17T00:00:00+00:00",
+            "last_order_at": "2026-11-17T00:00:00+00:00",
+            "open_payable": {
+                "state": "ok",
+                "value": "199894.408",
+                "currency": "KWD",
+                "decimals": 3,
+                "meta": {
+                    "records": 4,
+                    "currencies": [
+                        "AED",
+                        "USD"
+                    ]
+                }
+            }
+        },
+        {
+            "id": "1:1064",
+            "name": "AlNahda Labs",
+            "is_company": true,
+            "email": "alnahda.labs@example.invalid",
+            "phone": "+965 7976 2538",
+            "city": "Farwaniya",
+            "country": "Kuwait",
+            "company_ids": [
+                1
+            ],
+            "committed": {
+                "state": "ok",
+                "value": "39794.126",
+                "currency": "KWD",
+                "decimals": 3,
+                "meta": {
+                    "records": 1,
+                    "currencies": [
+                        "AED"
+                    ]
+                }
+            },
+            "orders": 1,
+            "first_order_at": "2026-12-11T00:00:00+00:00",
+            "last_order_at": "2026-12-11T00:00:00+00:00",
+            "open_payable": {
+                "state": "ok",
+                "value": "167172.177",
+                "currency": "KWD",
+                "decimals": 3,
+                "meta": {
+                    "records": 4,
+                    "currencies": [
+                        "AED",
+                        "KWD"
+                    ]
+                }
+            }
+        },
+        {
+            "id": "1:1112",
+            "name": "AlNahda Labs",
+            "is_company": true,
+            "email": "alnahda.labs@example.invalid",
+            "phone": "+965 9989 5228",
+            "city": "Farwaniya",
+            "country": "Kuwait",
+            "company_ids": [
+                2
+            ],
+            "committed": {
+                "state": "ok",
+                "value": "28058.378",
+                "currency": "KWD",
+                "decimals": 3,
+                "meta": {
+                    "records": 1,
+                    "currencies": [
+                        "AED"
+                    ]
+                }
+            },
+            "orders": 1,
+            "first_order_at": "2026-11-28T00:00:00+00:00",
+            "last_order_at": "2026-11-28T00:00:00+00:00",
+            "open_payable": {
+                "state": "ok",
+                "value": "614199.627",
+                "currency": "KWD",
+                "decimals": 3,
+                "meta": {
+                    "records": 4,
+                    "currencies": [
+                        "AED"
+                    ]
+                }
+            }
+        },
+        {
+            "id": "1:1062",
+            "name": "NordMed Labs",
+            "is_company": true,
+            "email": "nordmed.labs@example.invalid",
+            "phone": "+971 4002 9334",
+            "city": "Ajman",
+            "country": "United Arab Emirates",
+            "company_ids": [
+                1
+            ],
+            "committed": {
+                "state": "ok",
+                "value": "81.309",
+                "currency": "KWD",
+                "decimals": 3,
+                "meta": {
+                    "records": 1,
+                    "currencies": [
+                        "AED"
+                    ]
+                }
+            },
+            "orders": 1,
+            "first_order_at": "2026-12-03T00:00:00+00:00",
+            "last_order_at": "2026-12-03T00:00:00+00:00",
+            "open_payable": {
+                "state": "ok",
+                "value": "176358.361",
+                "currency": "KWD",
+                "decimals": 3,
+                "meta": {
+                    "records": 7,
+                    "currencies": [
+                        "AED",
+                        "KWD",
+                        "USD"
+                    ]
+                }
+            }
+        }
+    ],
+    "meta": {
+        "total": 7,
+        "per_page": 15,
+        "current_page": 1,
+        "last_page": 1,
+        "sort": "committed",
+        "direction": "desc",
+        "currency": "KWD",
+        "range": {
+            "preset": "last_30_days",
+            "start": "2026-11-14",
+            "end": "2026-12-13",
+            "days": 30,
+            "granularity": "day"
+        },
+        "company_scope": [
+            1,
+            2
+        ],
+        "scope_note": "Suppliers with confirmed purchase orders inside the selected period. Widen the date range to see dormant ones.",
+        "committed_note": "Committed is the value of confirmed purchase orders, not money spent."
+    }
+}

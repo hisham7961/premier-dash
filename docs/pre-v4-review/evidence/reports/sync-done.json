@@ -1,0 +1,108 @@
+{
+ "fixed": [
+  "keyset-resume-cursor-truncated-to-the-second-loses-records-permanently",
+  "mapper-preloads-key-the-mirror-by-odoo-id-alone-merging-two-installations",
+  "a-cycle-in-which-no-step-ran-reports-succeeded",
+  "any-404-is-reported-as-model-not-installed-and-the-cycle-still-succeeds",
+  "ledger-move-state-keeps-a-cancelled-invoice-in-receivables",
+  "per-record-mapper-failure-is-never-written-to-sync-errors",
+  "production-horizon-reverts-the-per-account-sync-lanes-and-its-guard-test-reads-the-wrong-key",
+  "queue-retry-after-is-shorter-than-every-job-timeout",
+  "queued-report-exports-are-dispatched-to-a-queue-no-worker-reads",
+  "QA-odoo-circuit-breaker-behaviour-is-unheld-recovery-included",
+  "check-access-fallback-rung-cannot-answer-on-odoo-18-or-19-and-returns-a-definitive-no",
+  "company-scope-403-is-reported-as-a-model-permission-problem",
+  "fourth-read-only-layer-is-a-diagnostic-not-an-enforcement-layer-and-is-untested",
+  "lar-sync-chain-truncates-silently-when-a-step-lock-is-held",
+  "lar-unique-sync-jobs-hold-a-redis-lock-with-no-expiry",
+  "an-unreadable-settlement-date-is-silently-dated-today",
+  "context-company-id-comment-is-wrong-for-odoo-19"
+ ],
+ "partial": [
+  "INV-per-company-cost-priced-in-the-products-currency",
+  "records-skipped-conflates-a-deliberate-filter-with-a-mapping-failure",
+  "dashboard-freshness-always-reports-never-synced-because-the-container-injects-an-unsaved-connection",
+  "horizon-snapshot-unscheduled-and-failed-jobs-read-by-nobody"
+ ],
+ "blocked": [
+  {
+   "id": "report-export-repeats-or-drops-rows-when-a-sync-writes",
+   "reason": "app/Domain/Reporting/ReportFile.php is not a file this cluster owns. Handoff supplied."
+  },
+  {
+   "id": "export-and-cash-flow-provenance-reads-every-account-and-reports-the-newest-step",
+   "reason": "All ten copies are in app/Domain/Quality, app/Domain/Reporting, app/Domain/Ai, app/Http/Controllers and app/Console — none owned by this cluster. Handoff supplied with the exact site list."
+  },
+  {
+   "id": "integration-doc-still-describes-offset-paging-after-keyset-landed",
+   "reason": "docs/ODOO_INTEGRATION.md is not owned. Replacement prose supplied verbatim in the handoff; the code it describes is now correct."
+  },
+  {
+   "id": "intermittent-accuracy-and-band-measure-different-quantities",
+   "reason": "app/Domain/Intelligence/Forecast/ForecastEngine.php — explicitly excluded from this cluster."
+  },
+  {
+   "id": "no-healthcheck-on-php-worker-or-scheduler-and-up-cannot-fail",
+   "reason": "Needs app/Providers (a DiagnosingHealth listener), docs/RUNBOOK.md and non-sync-lane keys of infrastructure/docker-compose.prod.yml. Not owned."
+  },
+  {
+   "id": "section-31-reconciliation-verifies-unsigned-columns-no-dashboard-figure-uses",
+   "reason": "app/Domain/Reconciliation/FinancialMeasure.php — not owned."
+  },
+  {
+   "id": "mob-cohort-grid-has-no-frozen-cohort-column",
+   "reason": "mobile/** — explicitly excluded from this cluster."
+  },
+  {
+   "id": "restore-over-live-never-clears-redis",
+   "reason": "docs/RUNBOOK.md — not owned. One-line handoff supplied."
+  }
+ ],
+ "handoffs": [
+  {
+   "file": "backend/app/Providers/OdooServiceProvider.php",
+   "change": "In register(), after the $ambient closure is defined and before the ProviderFactory bind, add:  $this->app->when(\\App\\Domain\\Analytics\\KpiService::class)->needs(\\App\\Models\\OdooConnection::class)->give($ambient);  — OdooConnection::class is deliberately unbound, so Laravel's reflection resolver builds a fresh UNSAVED OdooConnection for KpiService's typed constructor argument (KpiService.php:45); Freshness::forSteps() then filters where('odoo_connection_id', null) and the provenance line on /dashboard, /sales, /finance and /inventory reads never_synced on 100% of requests. A contextual binding leaves route-model binding untouched. VERIFIED by execution: with this binding the fixture reports 'fresh' and 'failing' correctly. backend/tests/Feature/Sync/DashboardFreshnessTest.php is in the tree and red until this lands (its third case, the genuine never_synced, passes today and must keep passing)."
+  },
+  {
+   "file": "backend/routes/console.php",
+   "change": "Add:  Schedule::command('horizon:snapshot')->everyFiveMinutes()->onOneServer();  — without it Horizon's Metrics page is empty graphs for ever. backend/tests/Architecture/QueueNameTest.php::the_horizon_snapshot_is_scheduled is in the tree and red until this lands."
+  },
+  {
+   "file": "backend/config/odoo.php",
+   "change": "Beside 'overlap_minutes' add:  'resume_id_limit' => (int) env('SYNC_RESUME_ID_LIMIT', 5000),  — SyncRunner::after() reads config('odoo.resume_id_limit', self::RESUME_ID_LIMIT) and works without the key (the fallback equals the intended default), but the project's own ConfigKeyExistsTest principle is that a setting the code reads should be one the configuration defines."
+  },
+  {
+   "file": "backend/app/Domain/Analytics/Kpi/InventoryMetrics.php",
+   "change": "Line ~134: change  products.currency_code as agg_currency  to  COALESCE(product_company_costs.currency_code, products.currency_code) as agg_currency . The sync half is done: SyncRunner::writeCompanyCosts() now writes product_company_costs.currency_code from the company whose context read the cost, and the column is in the upsert's update list so a re-sync backfills it. Until a re-sync has run, a per-company cost row with a NULL currency must be treated as UNCOSTED — excluded from the valued set and counted in products_without_currency — not attributed the product's selling currency."
+  },
+  {
+   "file": "backend/app/Domain/Reporting/ReportFile.php",
+   "change": "Line ~125: $query->lazy(500) walks the result set with offset-based paging, each page a separate statement under READ COMMITTED, so a concurrent sync insert/delete/sort-key change shifts the offsets between pages and the file repeats or omits a row. Give the walk one snapshot (a REPEATABLE READ transaction around the generator's consumption) rather than switching to lazyById(), because lazyById() would override $shape['default_sort'] with the key column and change the row order of every export."
+  },
+  {
+   "file": "backend/app/Domain/Analytics/Support/Freshness.php and ten call sites",
+   "change": "Fold Freshness::overall(...)->dataAsOf over the connections in CompanyContext, reduced with min(), and delete the hand-maintained copies that read SyncCheckpoint max('last_success_at') unscoped: app/Domain/Ai/Tools/Definitions/SyncStatusTool.php:108, app/Domain/Quality/MirrorCheck.php:191, app/Domain/Quality/Checks/StaleRecords.php:199, app/Domain/Reporting/ReportMeta.php:58, app/Http/Controllers/Api/V1/AnalyticsController.php:346, WhatIfController.php:366, CashFlowController.php:236, BudgetController.php:501, ReorderController.php:403, app/Console/Commands/DeliverScheduledReports.php:279. Each gets both parts of the rule wrong: unscoped across connections, and newest step instead of oldest."
+  },
+  {
+   "file": "docs/ODOO_INTEGRATION.md, lines 129-148",
+   "change": "Replace the 'Known gap, not a design' block and the paragraphs under it. The engine does NOT page by offset and the keyset domain the block prescribes is not the fix. Suggested replacement: '### The cursor is the boundary second plus the records of it already read\\n\\nA model that exposes `write_date` is read in `write_date asc, id asc` order and resumed by EXCLUSION, not by comparison: `['|', ['write_date','>',$second], '&', ['write_date','>=',$second], ['id','not in',$consumedIds]]` with `offset: 0`. A model with no `write_date` is read whole by offset paging, because it has no window to walk.\\n\\nThe cursor cannot be `(write_date, id)` read off the wire. Odoo stores `write_date` with microsecond precision and ORDER BY sorts on those microseconds, but `fields_temporal.py` serialises through DEFAULT_SERVER_DATETIME_FORMAT, so the value on the wire is truncated to the second; and the ids inside one second are in no order relative to the microseconds. Resuming on `write_date > W OR (write_date = W AND id > I)`, or on `write_date >= W AND id > I`, therefore loses every record of the boundary second whose id sorts below the cursor''s. Naming the second and excluding the ids already read cannot lose one. Past `odoo.resume_id_limit` ids in one second the resume degrades to `write_date >= $second` with an offset over that second''s consumed prefix.' The docblock of migration 2026_12_13_150000_drop_dead_sync_cursor_column wants the same correction."
+  },
+  {
+   "file": "docs/ODOO_INTEGRATION.md:304-307 and docs/v3/ODOO_COMPATIBILITY_MATRIX.md:88,110",
+   "change": "(a) Say THREE enforced layers (method allowlist, model registry, request-body scan) plus one ADVISORY operator verification (premier:odoo-verify-readonly asking Odoo), not 'four layers, the fourth the only one Odoo enforces'. Nothing in the request path calls checkAccessRights(); the code docblocks and tests/Feature/Odoo/ReadOnlyGuaranteeTest.php have been corrected to say so. (b) Remove `check_access` from the listed access-check methods: it is @api.private on Odoo 18 and 19, so a remote call could never succeed, and it has been removed from MethodAllowlist::READ_ONLY and from the chain."
+  },
+  {
+   "file": "docs/RUNBOOK.md",
+   "change": "§4, between the restore and `compose up -d --no-build`, add:  compose run --rm php php artisan cache:clear && compose run --rm php php artisan queue:clear redis  . And correct RUNBOOK.md:77 to say what /up actually proves (that PHP booted), not that the platform is healthy."
+  },
+  {
+   "file": "backend/database/migrations (new) + backend/app/Models/SyncJob.php",
+   "change": "Optional, for records-skipped-conflates: add `records_declined` and `records_failed` integer columns to sync_jobs and have SyncRunner publish them (the engine already tracks $recordsFailed separately from $recordsSkipped and uses it for the status and for sync_errors; only the two public counters are still shared). SkippedSyncRecords would then read the declined rate and MapperFailures the failures. Not done here because the migration directory and app/Models are outside this cluster, and the sibling P1's fix already restored the missing signal."
+  },
+  {
+   "file": "backend/app/Jobs/RunAiBenchmark.php:86 (AI cluster) — observation, not a request",
+   "change": "tests/Feature/Odoo/ReadOnlyGuaranteeTest::no_exception_message_is_kept_without_passing_through_the_redactor is red on this line. The code IS wrapped in Redactor::string(...), but the guard is a line scanner and the call now spans three lines. Either put Redactor::string( and $e->getMessage() on one line, or add the @redaction-exempt marker with a reason. Not touched here: it is not this cluster's file and the guard is correct to be line-based."
+  }
+ ],
+ "tests": "From backend/, DB_DATABASE=premier_v8 php artisan test. (1) tests/Feature/Sync + tests/Feature/Odoo + tests/Architecture: 480 passed, 7 failed, 16996 assertions. Of the 7, three are mine and red pending a handoff (DashboardFreshnessTest x2 -> OdooServiceProvider; QueueNameTest::the_horizon_snapshot_is_scheduled -> routes/console.php); four belong to other clusters' in-flight edits (ReadOnlyGuaranteeTest redactor line-scanner on app/Jobs/RunAiBenchmark.php, InsightVocabularyCoverageTest x2 on a new customers_lost figure, ScreenFixtureDriftTest on a changed MetricRegistry). (2) Whole backend suite: 3552 passed, 47 failed, 1 skipped, 40927 assertions, 573s. To prove none of the 44 failures outside my areas are mine, I restored all 24 of my app/ and config/ files from HEAD, ran the eight affected suites (Admin, Money, Navigation, Reporting, Dashboards, Intelligence/Rfm, ScreenFixtureDrift, InsightVocabulary) and got 19 failed / 300 passed, then restored my changes and got the identical 19 failed / 300 passed. (3) vendor/bin/pint --test over every file touched: passed. (4) premier:openapi --check and premier:ai-corpus --check: up to date. premier:metrics-doc --check is out of step because another agent is mid-edit in MetricRegistry.php; not regenerated, since that would bake their unfinished registry into the document."
+}

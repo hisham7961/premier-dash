@@ -1,0 +1,9 @@
+# Copy to key.properties (which .gitignore excludes) and fill in. Never commit the real file.
+# docs/RELEASE.md section 3 has the keytool command that makes the keystore.
+#
+# storeFile is resolved relative to mobile/android/, so ../premier-release.jks is the keystore
+# the documented keytool command writes into mobile/.
+storeFile=../premier-release.jks
+storePassword=
+keyAlias=premier
+keyPassword=

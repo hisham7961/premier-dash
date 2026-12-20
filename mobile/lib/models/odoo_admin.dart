@@ -1,0 +1,381 @@
+/// The connected Odoo accounts, as the Integration Center reads them.
+///
+/// Note 5, in the owner's words: "I connect more than one account, and the other accounts have
+/// companies in them, so the thing has to be organised."
+///
+/// The server was always a multi-account system — `OdooConnection hasMany Company`,
+/// `ConnectionScope` isolating each account's rows, and a full set of routes under
+/// `/admin/odoo/{connection}`. Both clients were the part that was not. The web screen
+/// addressed connection `1` by a constant and could not see a second account at all; this
+/// handset had no Odoo administration screen whatsoever, so there was nowhere on the phone
+/// that so much as named an account. This file is the first thing on the handset that knows
+/// there is more than one.
+///
+/// ## Why the parsing and the choosing live here rather than in the screen
+///
+/// Three decisions sit in front of a list of accounts — which one is being read, what each
+/// one's own key is about to do, and whether an account could be removed at all — and every
+/// one of them is a decision about several accounts at once, which is the kind of thing that
+/// goes wrong quietly. Written inline in a widget tree they could only be tested by a test
+/// that builds a screen and then reads a string back off it. As plain functions over plain
+/// data they are tested for what they answer, which is what `test/odoo_accounts_test.dart`
+/// does.
+///
+/// They are the deliberate twins of `backend/resources/js/components/odoo/connections.js`:
+/// [resolveAccountSelection] is `resolveSelection`, [keyUrgency] is `keyTone`,
+/// [keysNeedingAttention] is its namesake and [accountLooksEmpty] is `looksEmpty`. The same
+/// answers, so a reader who learns one client has not learned a different product.
+///
+/// ## The API key is not in this file
+///
+/// `present()` on the server publishes an `api_key` block holding `installed`, `last_four`,
+/// the two dates, `days_remaining` and `expired`. The key itself is encrypted, hidden from
+/// serialisation and decrypted only inside `OdooClient` — it never leaves the server, and
+/// nothing here could reach it. [OdooKeyState] goes one step further and does not read
+/// `last_four` either. The four characters are not the key and the web screen prints them,
+/// which is right at a desk where a key is installed and replaced; no key can be installed or
+/// replaced from this handset, so on a phone they would be a fragment of a credential on a
+/// screen that travels in a pocket and gets photographed, bought nothing. A field that is
+/// never parsed cannot be rendered by a later edit to a widget, which is a stronger promise
+/// than remembering not to draw it.
+library;
+
+import 'json.dart';
+import 'records.dart' show Company;
+
+/// How urgent one account's API key is.
+///
+/// Odoo caps an API key's life at three months, so every connected account stops synchronising
+/// every quarter unless somebody replaces its key. With one account that was a single date on a
+/// screen nobody had built yet. With several it is several dates, and each one belongs to a
+/// named account: the urgency is computed from that account's own block and never from a
+/// platform-wide "the key".
+enum KeyUrgency {
+  /// Installed, and with more than a fortnight to run.
+  fine,
+
+  /// Installed and inside a fortnight, or not installed at all — a half-finished account.
+  soon,
+
+  /// Installed and past its expiry. This account has stopped reading.
+  expired,
+
+  /// Installed, and the server recorded no expiry date for it.
+  ///
+  /// Not [fine]. An account whose key has no recorded expiry cannot be scheduled for a
+  /// reminder at all, so saying it is fine would be a claim the data does not support — and
+  /// "missing data is never presented as zero" applies to a date as much as to a figure.
+  unknown,
+}
+
+/// One account's key, as far as any client is ever told about it.
+class OdooKeyState {
+  const OdooKeyState({
+    required this.installed,
+    required this.expired,
+    this.expiresAt,
+    this.daysRemaining,
+  });
+
+  final bool installed;
+  final bool expired;
+
+  /// ISO-8601, as the server sent it. Null when no expiry was recorded.
+  final String? expiresAt;
+
+  /// Null means "not recorded", which is not the same as nought days.
+  final int? daysRemaining;
+
+  factory OdooKeyState.from(Map<String, dynamic> map) => OdooKeyState(
+    installed: map['installed'] == true,
+    expired: map['expired'] == true,
+    expiresAt: map['expires_at'] as String?,
+    daysRemaining: (map['days_remaining'] as num?)?.toInt(),
+  );
+}
+
+/// What the last health check said about this account, and whether its breaker is open.
+class OdooAccountHealth {
+  const OdooAccountHealth({
+    this.state,
+    this.checkedAt,
+    this.circuitState,
+    this.consecutiveFailures = 0,
+    this.lastError,
+  });
+
+  /// The server's own word — `healthy`, `degraded`, `failing`, `unknown`. Null where the
+  /// account has never been checked, which the screen says in words rather than calling it
+  /// healthy.
+  final String? state;
+
+  final String? checkedAt;
+  final String? circuitState;
+  final int consecutiveFailures;
+
+  /// The last failure, already through `Redactor::string` on the server — which is why it can
+  /// be drawn at all. It is the owner's own diagnostic and the one thing on the card that says
+  /// why an account stopped reading.
+  final String? lastError;
+
+  factory OdooAccountHealth.from(Map<String, dynamic> map) => OdooAccountHealth(
+    state: map['state'] as String?,
+    checkedAt: map['checked_at'] as String?,
+    circuitState: map['circuit_state'] as String?,
+    consecutiveFailures: (map['consecutive_failures'] as num?)?.toInt() ?? 0,
+    lastError: map['last_error'] as String?,
+  );
+}
+
+/// One company under an account, with the two states only this endpoint publishes.
+///
+/// The [company] itself is an ordinary [Company], so a label can be drawn by handing
+/// `CompanyChip` the company rather than an id. Resolving an id against the reader's grant is
+/// what that widget does for a list row, and it is exactly wrong here: this endpoint reads the
+/// companies unscoped because an owner who has just added a second account has not been granted
+/// its companies yet, so an id-resolving chip would draw nothing for them and the newest
+/// account would look empty on the one screen whose job is to show what it holds.
+///
+/// The two flags are not on [Company] because no other endpoint sends them: everywhere else an
+/// unselected company simply never appears. They are kept apart rather than collapsed into one
+/// "shown" boolean because they answer different questions and the server is careful to keep
+/// them separate — [isActive] is Odoo's own answer about the company, [isSelected] is the
+/// owner's answer about whether it appears in Premier at all. A company can be live in Odoo and
+/// deliberately out of this dashboard, and reading that as "inactive" would blame Odoo for the
+/// owner's own choice.
+///
+/// Absent reads as active and selected, which is what every other endpoint's silence means.
+class AccountCompany {
+  const AccountCompany({required this.company, required this.isActive, required this.isSelected});
+
+  final Company company;
+  final bool isActive;
+  final bool isSelected;
+
+  factory AccountCompany.from(Map<String, dynamic> map) => AccountCompany(
+    company: Company.from(map),
+    isActive: map['is_active'] != false,
+    isSelected: map['is_selected'] != false,
+  );
+}
+
+/// One connected Odoo account and the companies it holds.
+class OdooAccount {
+  const OdooAccount({
+    required this.id,
+    required this.name,
+    required this.baseUrl,
+    required this.isActive,
+    required this.isDemo,
+    required this.key,
+    required this.health,
+    required this.companies,
+    required this.unresolvedErrors,
+    this.provider,
+    this.databaseName,
+    this.initialSyncCompletedAt,
+    this.readOnlyVerifiedAt,
+  });
+
+  final int id;
+
+  /// The owner's own label for the account. Unique on the server since note 5, because it is
+  /// what both destructive steps require to be typed back and two accounts called the same
+  /// thing could not be told apart.
+  final String name;
+
+  final String baseUrl;
+  final String? databaseName;
+  final String? provider;
+
+  /// Reading on fixtures rather than from the owner's own server. Said on the card, because a
+  /// figure that came from fixtures is not a figure about the business.
+  final bool isDemo;
+
+  /// Whether this account is read at all. A disabled account keeps every mirrored row and
+  /// stops contacting Odoo — which is the only way an account can be retired, see
+  /// [accountLooksEmpty].
+  final bool isActive;
+
+  final OdooKeyState key;
+  final OdooAccountHealth health;
+
+  /// This account's companies, in the owner's own `sequence`. See [AccountCompany].
+  final List<AccountCompany> companies;
+
+  /// Synchronisation errors on this account nobody has resolved.
+  final int unresolvedErrors;
+
+  /// When the first full read finished, or null when it never has.
+  final String? initialSyncCompletedAt;
+
+  /// When Odoo last confirmed the integration user cannot write. Null is "never asked", which
+  /// the screen says rather than implying the opposite.
+  final String? readOnlyVerifiedAt;
+
+  factory OdooAccount.from(Map<String, dynamic> map) => OdooAccount(
+    id: idOf(map['id']),
+    name: '${map['name'] ?? ''}',
+    baseUrl: '${map['base_url'] ?? ''}',
+    databaseName: map['database_name'] as String?,
+    provider: map['provider'] as String?,
+    isDemo: map['is_demo'] == true,
+    isActive: map['is_active'] == true,
+    key: OdooKeyState.from(mapOf(map['api_key'])),
+    health: OdooAccountHealth.from(mapOf(map['health'])),
+    companies: listOf(map['companies'])
+        .whereType<Map>()
+        .map((row) => AccountCompany.from(row.cast<String, dynamic>()))
+        .toList(),
+    unresolvedErrors: (map['unresolved_errors'] as num?)?.toInt() ?? 0,
+    initialSyncCompletedAt: map['initial_sync_completed_at'] as String?,
+    readOnlyVerifiedAt: map['read_only_verified_at'] as String?,
+  );
+
+  /// Every account `GET /admin/odoo` returned, in the server's order, which is by id.
+  static List<OdooAccount> listFrom(Map<String, dynamic> body) =>
+      listOf(body['data'])
+          .whereType<Map>()
+          .map((row) => OdooAccount.from(row.cast<String, dynamic>()))
+          .toList();
+}
+
+/// What one account's key is about to do, from that account's own block.
+KeyUrgency keyUrgency(OdooKeyState key) {
+  if (!key.installed) return KeyUrgency.soon;
+  if (key.expired) return KeyUrgency.expired;
+  if (key.daysRemaining == null) return KeyUrgency.unknown;
+
+  return key.daysRemaining! <= 14 ? KeyUrgency.soon : KeyUrgency.fine;
+}
+
+/// Which account the screen should be reading.
+///
+/// The order matters, and each step is there for a particular way of arriving here:
+///
+///  1. An account asked for by whatever opened the screen wins. That is how the key-expiry
+///     reminder has to behave: the notification is about one account's key and must land on
+///     that account, not on whichever one sorts first. The web reads it from `?connection=`;
+///     here it is the screen's own argument, and `OdooKeyReminders` deep-links with the id.
+///  2. Otherwise the account already being read stays selected, so a pull-to-refresh does not
+///     move the screen out from under the reader.
+///  3. Otherwise the first in the server's order, which is by id — the oldest account, the one
+///     installed before this platform could hold a second.
+///
+/// A requested id naming no account the reader can see falls through rather than selecting
+/// nothing: a stale link from an old reminder should still show a usable screen.
+int? resolveAccountSelection(List<OdooAccount> accounts, {int? requestedId, int? currentId}) {
+  bool has(int? id) => id != null && accounts.any((account) => account.id == id);
+
+  if (has(requestedId)) return requestedId;
+  if (has(currentId)) return currentId;
+
+  return accounts.isEmpty ? null : accounts.first.id;
+}
+
+/// The account with [id], or null when the list does not hold it.
+///
+/// Every request this screen makes is addressed to the account this returns, and the screen
+/// makes none at all while it returns null. There is no fallback to "the first one" here on
+/// purpose: a request addressed to an account other than the one named on the card above it
+/// would report one account's health under another account's name, which is the whole class
+/// of defect note 5 is about.
+OdooAccount? accountById(List<OdooAccount> accounts, int? id) {
+  if (id == null) return null;
+  for (final account in accounts) {
+    if (account.id == id) return account;
+  }
+  return null;
+}
+
+/// The accounts whose key needs attention, nearest deadline first.
+///
+/// For the single notice at the top of the screen. It names the accounts rather than counting
+/// them: "two accounts need a new key" sends the reader hunting down a list, which with several
+/// accounts connected is the complaint this screen exists to answer.
+///
+/// An account holding no key at all is left out — it is a half-finished setup, which its own
+/// card already says, and a reminder about a key that was never installed is noise. Expired
+/// first, because an account that has already stopped reading outranks one that is close.
+List<OdooAccount> keysNeedingAttention(List<OdooAccount> accounts) {
+  final attention = [
+    for (final account in accounts)
+      if (account.key.installed &&
+          (account.key.expired ||
+              (account.key.daysRemaining != null && account.key.daysRemaining! <= 30)))
+        account,
+  ];
+
+  attention.sort((a, b) {
+    // An expired key has no days left to compare and must come first. `days_remaining` is
+    // null for an account whose expiry was never recorded, which is not a deadline either;
+    // it sorts after the real ones rather than being read as nought days.
+    final left = a.key.expired ? -1 : (a.key.daysRemaining ?? 1 << 30);
+    final right = b.key.expired ? -1 : (b.key.daysRemaining ?? 1 << 30);
+    return left.compareTo(right);
+  });
+
+  return attention;
+}
+
+/// Whether this account holds nothing, as far as the list can tell.
+///
+/// The server is the authority and this never decides instead of it: a `deleting` listener on
+/// `OdooConnection` refuses while the account still holds anything, because every foreign key
+/// to `odoo_connections` cascades and one `delete()` would take the whole mirror — and the
+/// owner's own targets, inventory thresholds, notification rules and per-company staff access
+/// — with it.
+///
+/// This is only what the card says about that guard before anybody asks the server. Nothing on
+/// this handset attempts a removal at all: see the screen's own note on why.
+bool accountLooksEmpty(OdooAccount account) =>
+    account.companies.isEmpty && account.initialSyncCompletedAt == null;
+
+/// What one account holds locally, as `GET /admin/odoo/{id}/data` reports it.
+///
+/// Read to state the delete guard in the account's own numbers rather than in the abstract:
+/// "this account holds 14,732 mirrored rows and 6 settings of yours" is a reason a reader can
+/// act on, where "it cannot be removed" is a wall.
+class AccountDataInventory {
+  const AccountDataInventory({
+    required this.mirrorTotal,
+    required this.connectionRecordsTotal,
+    required this.localConfigurationTotal,
+    required this.localConfigurationKinds,
+  });
+
+  /// Rows mirrored out of Odoo. Re-readable, in principle, by a fresh synchronisation.
+  final int mirrorTotal;
+
+  /// Rows that record something about the account itself rather than about the business — the
+  /// host approvals. Counted because `ConnectionRetention::holdsData()` counts them, and this
+  /// card must not say an account holds nothing that the server's guard would refuse to remove.
+  final int connectionRecordsTotal;
+
+  /// Rows that are the owner's own work and are not in Odoo at all — targets, thresholds,
+  /// notification rules, per-company staff access. None of it can be re-read from anywhere.
+  final int localConfigurationTotal;
+
+  /// Which kinds those are, by table, so the sentence can name them.
+  final List<String> localConfigurationKinds;
+
+  factory AccountDataInventory.from(Map<String, dynamic> body) {
+    final data = mapOf(body['data']);
+    final local = mapOf(data['local_configuration']);
+
+    return AccountDataInventory(
+      mirrorTotal: (data['mirror_total'] as num?)?.toInt() ?? 0,
+      connectionRecordsTotal: (data['connection_records_total'] as num?)?.toInt() ?? 0,
+      localConfigurationTotal: (data['local_configuration_total'] as num?)?.toInt() ?? 0,
+      localConfigurationKinds: local.keys.toList(),
+    );
+  }
+
+  /// Whether the server's own guard would refuse to remove this account.
+  ///
+  /// The same three counts `ConnectionRetention::holdsData()` reads. Narrowing it to the
+  /// mirror would have the card say "this account holds nothing" about an account the server
+  /// then refuses to remove, which is worse than saying nothing.
+  bool get holdsAnything =>
+      mirrorTotal > 0 || connectionRecordsTotal > 0 || localConfigurationTotal > 0;
+}

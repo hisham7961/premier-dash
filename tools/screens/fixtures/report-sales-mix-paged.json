@@ -1,0 +1,1930 @@
+{
+    "data": {
+        "columns": [
+            {
+                "id": "bucket",
+                "label": "Monthly",
+                "label_ar": "\u0634\u0647\u0631\u064a",
+                "type": "period",
+                "sortable": false,
+                "sort": null
+            },
+            {
+                "id": "category",
+                "label": "Product category",
+                "label_ar": "\u0641\u0626\u0629 \u0627\u0644\u0645\u0646\u062a\u062c",
+                "type": "dimension",
+                "sortable": false,
+                "sort": null
+            },
+            {
+                "id": "revenue",
+                "label": "Revenue (orders)",
+                "label_ar": "\u0627\u0644\u0625\u064a\u0631\u0627\u062f (\u062d\u0633\u0628 \u0623\u0648\u0627\u0645\u0631 \u0627\u0644\u0628\u064a\u0639)",
+                "type": "money",
+                "unit": null,
+                "aggregation": "additive",
+                "sortable": true,
+                "sort": "revenue"
+            },
+            {
+                "id": "qty_ordered",
+                "label": "Ordered quantity",
+                "label_ar": "\u0627\u0644\u0643\u0645\u064a\u0629 \u0627\u0644\u0645\u0637\u0644\u0648\u0628\u0629",
+                "type": "quantity",
+                "unit": "uom",
+                "aggregation": "additive",
+                "sortable": true,
+                "sort": "qty_ordered"
+            },
+            {
+                "id": "gross_profit",
+                "label": "Gross profit (orders)",
+                "label_ar": "\u0625\u062c\u0645\u0627\u0644\u064a \u0627\u0644\u0631\u0628\u062d (\u062d\u0633\u0628 \u0623\u0648\u0627\u0645\u0631 \u0627\u0644\u0628\u064a\u0639)",
+                "type": "money",
+                "unit": null,
+                "aggregation": "additive",
+                "sortable": true,
+                "sort": "gross_profit"
+            }
+        ],
+        "rows": [
+            {
+                "metrics": {
+                    "revenue": {
+                        "state": "ok",
+                        "value": "829028.498",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "meta": {
+                            "records": 34,
+                            "currencies": [
+                                "AED",
+                                "KWD",
+                                "SAR",
+                                "USD"
+                            ]
+                        }
+                    },
+                    "qty_ordered": {
+                        "state": "ok",
+                        "value": "2880.000000000000000000",
+                        "meta": {
+                            "units": [
+                                "Units"
+                            ],
+                            "converted_from": [
+                                "Box of 24",
+                                "Dozens",
+                                "Units"
+                            ],
+                            "converted_to": "Units"
+                        }
+                    },
+                    "gross_profit": {
+                        "state": "estimated",
+                        "value": "353953.403",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "basis": "Computed over the 26 of 34 lines (76%) that carry a cost recorded at the time of sale. The remaining 8 are excluded rather than treated as costless.",
+                        "basis_ar": "\u0645\u062d\u0633\u0648\u0628 \u0639\u0644\u0649 26 \u0645\u0646 34 \u0628\u0646\u062f\u0627\u064b (76%) \u062a\u062d\u0645\u0644 \u062a\u0643\u0644\u0641\u0629 \u0645\u0633\u062c\u0651\u0644\u0629 \u0648\u0642\u062a \u0627\u0644\u0628\u064a\u0639. \u0627\u0644\u0628\u0646\u0648\u062f \u0627\u0644\u06408 \u0627\u0644\u0628\u0627\u0642\u064a\u0629 \u0645\u0633\u062a\u0628\u0639\u064e\u062f\u0629 \u0648\u0644\u0645 \u062a\u064f\u0639\u0627\u0645\u0644 \u0639\u0644\u0649 \u0623\u0646\u0647\u0627 \u0628\u0644\u0627 \u062a\u0643\u0644\u0641\u0629.",
+                        "meta": {
+                            "records": 29,
+                            "currencies": [
+                                "AED",
+                                "KWD",
+                                "SAR",
+                                "USD"
+                            ],
+                            "lines_with_cost": 26,
+                            "lines_without_cost": 8,
+                            "cost_coverage_percent": 76
+                        }
+                    }
+                },
+                "bucket": "2026-07-01 00:00:00",
+                "keys": {
+                    "category": 11
+                },
+                "labels": {
+                    "category": "Consumables"
+                }
+            },
+            {
+                "metrics": {
+                    "revenue": {
+                        "state": "ok",
+                        "value": "709393.404",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "meta": {
+                            "records": 56,
+                            "currencies": [
+                                "AED",
+                                "KWD",
+                                "SAR",
+                                "USD"
+                            ]
+                        }
+                    },
+                    "qty_ordered": {
+                        "state": "ok",
+                        "value": "3569.000000000000000000",
+                        "meta": {
+                            "units": [
+                                "Units"
+                            ],
+                            "converted_from": [
+                                "Box of 24",
+                                "Dozens",
+                                "Units"
+                            ],
+                            "converted_to": "Units"
+                        }
+                    },
+                    "gross_profit": {
+                        "state": "estimated",
+                        "value": "301190.565",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "basis": "Computed over the 44 of 56 lines (79%) that carry a cost recorded at the time of sale. The remaining 12 are excluded rather than treated as costless.",
+                        "basis_ar": "\u0645\u062d\u0633\u0648\u0628 \u0639\u0644\u0649 44 \u0645\u0646 56 \u0628\u0646\u062f\u0627\u064b (79%) \u062a\u062d\u0645\u0644 \u062a\u0643\u0644\u0641\u0629 \u0645\u0633\u062c\u0651\u0644\u0629 \u0648\u0642\u062a \u0627\u0644\u0628\u064a\u0639. \u0627\u0644\u0628\u0646\u0648\u062f \u0627\u0644\u064012 \u0627\u0644\u0628\u0627\u0642\u064a\u0629 \u0645\u0633\u062a\u0628\u0639\u064e\u062f\u0629 \u0648\u0644\u0645 \u062a\u064f\u0639\u0627\u0645\u0644 \u0639\u0644\u0649 \u0623\u0646\u0647\u0627 \u0628\u0644\u0627 \u062a\u0643\u0644\u0641\u0629.",
+                        "meta": {
+                            "records": 51,
+                            "currencies": [
+                                "AED",
+                                "KWD",
+                                "SAR",
+                                "USD"
+                            ],
+                            "lines_with_cost": 44,
+                            "lines_without_cost": 12,
+                            "cost_coverage_percent": 79
+                        }
+                    }
+                },
+                "bucket": "2026-09-01 00:00:00",
+                "keys": {
+                    "category": 11
+                },
+                "labels": {
+                    "category": "Consumables"
+                }
+            },
+            {
+                "metrics": {
+                    "revenue": {
+                        "state": "ok",
+                        "value": "646374.313",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "meta": {
+                            "records": 45,
+                            "currencies": [
+                                "AED",
+                                "KWD",
+                                "SAR",
+                                "USD"
+                            ]
+                        }
+                    },
+                    "qty_ordered": {
+                        "state": "ok",
+                        "value": "3353.000000000000000000",
+                        "meta": {
+                            "units": [
+                                "Units"
+                            ],
+                            "converted_from": [
+                                "Box of 24",
+                                "Dozens",
+                                "Units"
+                            ],
+                            "converted_to": "Units"
+                        }
+                    },
+                    "gross_profit": {
+                        "state": "estimated",
+                        "value": "252480.779",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "basis": "Computed over the 39 of 45 lines (87%) that carry a cost recorded at the time of sale. The remaining 6 are excluded rather than treated as costless.",
+                        "basis_ar": "\u0645\u062d\u0633\u0648\u0628 \u0639\u0644\u0649 39 \u0645\u0646 45 \u0628\u0646\u062f\u0627\u064b (87%) \u062a\u062d\u0645\u0644 \u062a\u0643\u0644\u0641\u0629 \u0645\u0633\u062c\u0651\u0644\u0629 \u0648\u0642\u062a \u0627\u0644\u0628\u064a\u0639. \u0627\u0644\u0628\u0646\u0648\u062f \u0627\u0644\u06406 \u0627\u0644\u0628\u0627\u0642\u064a\u0629 \u0645\u0633\u062a\u0628\u0639\u064e\u062f\u0629 \u0648\u0644\u0645 \u062a\u064f\u0639\u0627\u0645\u0644 \u0639\u0644\u0649 \u0623\u0646\u0647\u0627 \u0628\u0644\u0627 \u062a\u0643\u0644\u0641\u0629.",
+                        "meta": {
+                            "records": 43,
+                            "currencies": [
+                                "AED",
+                                "KWD",
+                                "SAR",
+                                "USD"
+                            ],
+                            "lines_with_cost": 39,
+                            "lines_without_cost": 6,
+                            "cost_coverage_percent": 87
+                        }
+                    }
+                },
+                "bucket": "2026-08-01 00:00:00",
+                "keys": {
+                    "category": 11
+                },
+                "labels": {
+                    "category": "Consumables"
+                }
+            },
+            {
+                "metrics": {
+                    "revenue": {
+                        "state": "ok",
+                        "value": "619160.942",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "meta": {
+                            "records": 37,
+                            "currencies": [
+                                "AED",
+                                "KWD",
+                                "SAR",
+                                "USD"
+                            ]
+                        }
+                    },
+                    "qty_ordered": {
+                        "state": "ok",
+                        "value": "2208.000000000000000000",
+                        "meta": {
+                            "units": [
+                                "Units"
+                            ],
+                            "converted_from": [
+                                "Box of 24",
+                                "Dozens",
+                                "Units"
+                            ],
+                            "converted_to": "Units"
+                        }
+                    },
+                    "gross_profit": {
+                        "state": "estimated",
+                        "value": "215535.398",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "basis": "Computed over the 33 of 37 lines (89%) that carry a cost recorded at the time of sale. The remaining 4 are excluded rather than treated as costless.",
+                        "basis_ar": "\u0645\u062d\u0633\u0648\u0628 \u0639\u0644\u0649 33 \u0645\u0646 37 \u0628\u0646\u062f\u0627\u064b (89%) \u062a\u062d\u0645\u0644 \u062a\u0643\u0644\u0641\u0629 \u0645\u0633\u062c\u0651\u0644\u0629 \u0648\u0642\u062a \u0627\u0644\u0628\u064a\u0639. \u0627\u0644\u0628\u0646\u0648\u062f \u0627\u0644\u06404 \u0627\u0644\u0628\u0627\u0642\u064a\u0629 \u0645\u0633\u062a\u0628\u0639\u064e\u062f\u0629 \u0648\u0644\u0645 \u062a\u064f\u0639\u0627\u0645\u0644 \u0639\u0644\u0649 \u0623\u0646\u0647\u0627 \u0628\u0644\u0627 \u062a\u0643\u0644\u0641\u0629.",
+                        "meta": {
+                            "records": 36,
+                            "currencies": [
+                                "AED",
+                                "KWD",
+                                "SAR",
+                                "USD"
+                            ],
+                            "lines_with_cost": 33,
+                            "lines_without_cost": 4,
+                            "cost_coverage_percent": 89
+                        }
+                    }
+                },
+                "bucket": "2026-11-01 00:00:00",
+                "keys": {
+                    "category": 10
+                },
+                "labels": {
+                    "category": "Diagnostics"
+                }
+            },
+            {
+                "metrics": {
+                    "revenue": {
+                        "state": "ok",
+                        "value": "573304.625",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "meta": {
+                            "records": 45,
+                            "currencies": [
+                                "AED",
+                                "KWD",
+                                "SAR",
+                                "USD"
+                            ]
+                        }
+                    },
+                    "qty_ordered": {
+                        "state": "ok",
+                        "value": "1946.000000000000000000",
+                        "meta": {
+                            "units": [
+                                "Units"
+                            ],
+                            "converted_from": [
+                                "Box of 24",
+                                "Dozens",
+                                "Units"
+                            ],
+                            "converted_to": "Units"
+                        }
+                    },
+                    "gross_profit": {
+                        "state": "estimated",
+                        "value": "222343.005",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "basis": "Computed over the 43 of 45 lines (96%) that carry a cost recorded at the time of sale. The remaining 2 are excluded rather than treated as costless.",
+                        "basis_ar": "\u0645\u062d\u0633\u0648\u0628 \u0639\u0644\u0649 43 \u0645\u0646 45 \u0628\u0646\u062f\u0627\u064b (96%) \u062a\u062d\u0645\u0644 \u062a\u0643\u0644\u0641\u0629 \u0645\u0633\u062c\u0651\u0644\u0629 \u0648\u0642\u062a \u0627\u0644\u0628\u064a\u0639. \u0627\u0644\u0628\u0646\u0648\u062f \u0627\u0644\u06402 \u0627\u0644\u0628\u0627\u0642\u064a\u0629 \u0645\u0633\u062a\u0628\u0639\u064e\u062f\u0629 \u0648\u0644\u0645 \u062a\u064f\u0639\u0627\u0645\u0644 \u0639\u0644\u0649 \u0623\u0646\u0647\u0627 \u0628\u0644\u0627 \u062a\u0643\u0644\u0641\u0629.",
+                        "meta": {
+                            "records": 45,
+                            "currencies": [
+                                "AED",
+                                "KWD",
+                                "SAR",
+                                "USD"
+                            ],
+                            "lines_with_cost": 43,
+                            "lines_without_cost": 2,
+                            "cost_coverage_percent": 96
+                        }
+                    }
+                },
+                "bucket": "2026-11-01 00:00:00",
+                "keys": {
+                    "category": 11
+                },
+                "labels": {
+                    "category": "Consumables"
+                }
+            },
+            {
+                "metrics": {
+                    "revenue": {
+                        "state": "ok",
+                        "value": "518845.568",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "meta": {
+                            "records": 41,
+                            "currencies": [
+                                "KWD",
+                                "SAR",
+                                "USD"
+                            ]
+                        }
+                    },
+                    "qty_ordered": {
+                        "state": "ok",
+                        "value": "2184.000000000000000000",
+                        "meta": {
+                            "units": [
+                                "Units"
+                            ],
+                            "converted_from": [
+                                "Box of 24",
+                                "Dozens",
+                                "Units"
+                            ],
+                            "converted_to": "Units"
+                        }
+                    },
+                    "gross_profit": {
+                        "state": "estimated",
+                        "value": "127837.750",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "basis": "Computed over the 38 of 41 lines (93%) that carry a cost recorded at the time of sale. The remaining 3 are excluded rather than treated as costless.",
+                        "basis_ar": "\u0645\u062d\u0633\u0648\u0628 \u0639\u0644\u0649 38 \u0645\u0646 41 \u0628\u0646\u062f\u0627\u064b (93%) \u062a\u062d\u0645\u0644 \u062a\u0643\u0644\u0641\u0629 \u0645\u0633\u062c\u0651\u0644\u0629 \u0648\u0642\u062a \u0627\u0644\u0628\u064a\u0639. \u0627\u0644\u0628\u0646\u0648\u062f \u0627\u0644\u06403 \u0627\u0644\u0628\u0627\u0642\u064a\u0629 \u0645\u0633\u062a\u0628\u0639\u064e\u062f\u0629 \u0648\u0644\u0645 \u062a\u064f\u0639\u0627\u0645\u0644 \u0639\u0644\u0649 \u0623\u0646\u0647\u0627 \u0628\u0644\u0627 \u062a\u0643\u0644\u0641\u0629.",
+                        "meta": {
+                            "records": 41,
+                            "currencies": [
+                                "KWD",
+                                "SAR",
+                                "USD"
+                            ],
+                            "lines_with_cost": 38,
+                            "lines_without_cost": 3,
+                            "cost_coverage_percent": 93
+                        }
+                    }
+                },
+                "bucket": "2026-09-01 00:00:00",
+                "keys": {
+                    "category": 10
+                },
+                "labels": {
+                    "category": "Diagnostics"
+                }
+            },
+            {
+                "metrics": {
+                    "revenue": {
+                        "state": "ok",
+                        "value": "501426.429",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "meta": {
+                            "records": 34,
+                            "currencies": [
+                                "AED",
+                                "KWD",
+                                "SAR",
+                                "USD"
+                            ]
+                        }
+                    },
+                    "qty_ordered": {
+                        "state": "ok",
+                        "value": "2092.000000000000000000",
+                        "meta": {
+                            "units": [
+                                "Units"
+                            ],
+                            "converted_from": [
+                                "Box of 24",
+                                "Units"
+                            ],
+                            "converted_to": "Units"
+                        }
+                    },
+                    "gross_profit": {
+                        "state": "estimated",
+                        "value": "94960.173",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "basis": "Computed over the 26 of 34 lines (76%) that carry a cost recorded at the time of sale. The remaining 8 are excluded rather than treated as costless.",
+                        "basis_ar": "\u0645\u062d\u0633\u0648\u0628 \u0639\u0644\u0649 26 \u0645\u0646 34 \u0628\u0646\u062f\u0627\u064b (76%) \u062a\u062d\u0645\u0644 \u062a\u0643\u0644\u0641\u0629 \u0645\u0633\u062c\u0651\u0644\u0629 \u0648\u0642\u062a \u0627\u0644\u0628\u064a\u0639. \u0627\u0644\u0628\u0646\u0648\u062f \u0627\u0644\u06408 \u0627\u0644\u0628\u0627\u0642\u064a\u0629 \u0645\u0633\u062a\u0628\u0639\u064e\u062f\u0629 \u0648\u0644\u0645 \u062a\u064f\u0639\u0627\u0645\u0644 \u0639\u0644\u0649 \u0623\u0646\u0647\u0627 \u0628\u0644\u0627 \u062a\u0643\u0644\u0641\u0629.",
+                        "meta": {
+                            "records": 30,
+                            "currencies": [
+                                "AED",
+                                "KWD",
+                                "SAR",
+                                "USD"
+                            ],
+                            "lines_with_cost": 26,
+                            "lines_without_cost": 8,
+                            "cost_coverage_percent": 76
+                        }
+                    }
+                },
+                "bucket": "2026-10-01 00:00:00",
+                "keys": {
+                    "category": 11
+                },
+                "labels": {
+                    "category": "Consumables"
+                }
+            },
+            {
+                "metrics": {
+                    "revenue": {
+                        "state": "ok",
+                        "value": "417073.967",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "meta": {
+                            "records": 38,
+                            "currencies": [
+                                "AED",
+                                "KWD",
+                                "SAR",
+                                "USD"
+                            ]
+                        }
+                    },
+                    "qty_ordered": {
+                        "state": "ok",
+                        "value": "3015.000000000000000000",
+                        "meta": {
+                            "units": [
+                                "Units"
+                            ],
+                            "converted_from": [
+                                "Box of 24",
+                                "Dozens",
+                                "Units"
+                            ],
+                            "converted_to": "Units"
+                        }
+                    },
+                    "gross_profit": {
+                        "state": "estimated",
+                        "value": "147202.235",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "basis": "Computed over the 37 of 38 lines (97%) that carry a cost recorded at the time of sale. The remaining 1 are excluded rather than treated as costless.",
+                        "basis_ar": "\u0645\u062d\u0633\u0648\u0628 \u0639\u0644\u0649 37 \u0645\u0646 38 \u0628\u0646\u062f\u0627\u064b (97%) \u062a\u062d\u0645\u0644 \u062a\u0643\u0644\u0641\u0629 \u0645\u0633\u062c\u0651\u0644\u0629 \u0648\u0642\u062a \u0627\u0644\u0628\u064a\u0639. \u0627\u0644\u0628\u0646\u0648\u062f \u0627\u0644\u06401 \u0627\u0644\u0628\u0627\u0642\u064a\u0629 \u0645\u0633\u062a\u0628\u0639\u064e\u062f\u0629 \u0648\u0644\u0645 \u062a\u064f\u0639\u0627\u0645\u0644 \u0639\u0644\u0649 \u0623\u0646\u0647\u0627 \u0628\u0644\u0627 \u062a\u0643\u0644\u0641\u0629.",
+                        "meta": {
+                            "records": 37,
+                            "currencies": [
+                                "AED",
+                                "KWD",
+                                "SAR",
+                                "USD"
+                            ],
+                            "lines_with_cost": 37,
+                            "lines_without_cost": 1,
+                            "cost_coverage_percent": 97
+                        }
+                    }
+                },
+                "bucket": "2026-08-01 00:00:00",
+                "keys": {
+                    "category": 10
+                },
+                "labels": {
+                    "category": "Diagnostics"
+                }
+            },
+            {
+                "metrics": {
+                    "revenue": {
+                        "state": "ok",
+                        "value": "334470.804",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "meta": {
+                            "records": 38,
+                            "currencies": [
+                                "AED",
+                                "KWD",
+                                "SAR",
+                                "USD"
+                            ]
+                        }
+                    },
+                    "qty_ordered": {
+                        "state": "ok",
+                        "value": "1515.000000000000000000",
+                        "meta": {
+                            "units": [
+                                "Units"
+                            ],
+                            "converted_from": [
+                                "Dozens",
+                                "Units"
+                            ],
+                            "converted_to": "Units"
+                        }
+                    },
+                    "gross_profit": {
+                        "state": "estimated",
+                        "value": "112205.069",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "basis": "Computed over the 36 of 38 lines (95%) that carry a cost recorded at the time of sale. The remaining 2 are excluded rather than treated as costless.",
+                        "basis_ar": "\u0645\u062d\u0633\u0648\u0628 \u0639\u0644\u0649 36 \u0645\u0646 38 \u0628\u0646\u062f\u0627\u064b (95%) \u062a\u062d\u0645\u0644 \u062a\u0643\u0644\u0641\u0629 \u0645\u0633\u062c\u0651\u0644\u0629 \u0648\u0642\u062a \u0627\u0644\u0628\u064a\u0639. \u0627\u0644\u0628\u0646\u0648\u062f \u0627\u0644\u06402 \u0627\u0644\u0628\u0627\u0642\u064a\u0629 \u0645\u0633\u062a\u0628\u0639\u064e\u062f\u0629 \u0648\u0644\u0645 \u062a\u064f\u0639\u0627\u0645\u0644 \u0639\u0644\u0649 \u0623\u0646\u0647\u0627 \u0628\u0644\u0627 \u062a\u0643\u0644\u0641\u0629.",
+                        "meta": {
+                            "records": 37,
+                            "currencies": [
+                                "AED",
+                                "KWD",
+                                "SAR",
+                                "USD"
+                            ],
+                            "lines_with_cost": 36,
+                            "lines_without_cost": 2,
+                            "cost_coverage_percent": 95
+                        }
+                    }
+                },
+                "bucket": "2026-07-01 00:00:00",
+                "keys": {
+                    "category": 10
+                },
+                "labels": {
+                    "category": "Diagnostics"
+                }
+            },
+            {
+                "metrics": {
+                    "revenue": {
+                        "state": "ok",
+                        "value": "327445.100",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "meta": {
+                            "records": 30,
+                            "currencies": [
+                                "AED",
+                                "KWD",
+                                "SAR",
+                                "USD"
+                            ]
+                        }
+                    },
+                    "qty_ordered": {
+                        "state": "ok",
+                        "value": "1641.000000000000000000",
+                        "meta": {
+                            "units": [
+                                "Units"
+                            ],
+                            "converted_from": [
+                                "Box of 24",
+                                "Dozens",
+                                "Units"
+                            ],
+                            "converted_to": "Units"
+                        }
+                    },
+                    "gross_profit": {
+                        "state": "estimated",
+                        "value": "124453.846",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "basis": "Computed over the 25 of 30 lines (83%) that carry a cost recorded at the time of sale. The remaining 5 are excluded rather than treated as costless.",
+                        "basis_ar": "\u0645\u062d\u0633\u0648\u0628 \u0639\u0644\u0649 25 \u0645\u0646 30 \u0628\u0646\u062f\u0627\u064b (83%) \u062a\u062d\u0645\u0644 \u062a\u0643\u0644\u0641\u0629 \u0645\u0633\u062c\u0651\u0644\u0629 \u0648\u0642\u062a \u0627\u0644\u0628\u064a\u0639. \u0627\u0644\u0628\u0646\u0648\u062f \u0627\u0644\u06405 \u0627\u0644\u0628\u0627\u0642\u064a\u0629 \u0645\u0633\u062a\u0628\u0639\u064e\u062f\u0629 \u0648\u0644\u0645 \u062a\u064f\u0639\u0627\u0645\u0644 \u0639\u0644\u0649 \u0623\u0646\u0647\u0627 \u0628\u0644\u0627 \u062a\u0643\u0644\u0641\u0629.",
+                        "meta": {
+                            "records": 29,
+                            "currencies": [
+                                "AED",
+                                "KWD",
+                                "SAR",
+                                "USD"
+                            ],
+                            "lines_with_cost": 25,
+                            "lines_without_cost": 5,
+                            "cost_coverage_percent": 83
+                        }
+                    }
+                },
+                "bucket": "2026-06-01 00:00:00",
+                "keys": {
+                    "category": 11
+                },
+                "labels": {
+                    "category": "Consumables"
+                }
+            },
+            {
+                "metrics": {
+                    "revenue": {
+                        "state": "ok",
+                        "value": "309892.550",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "meta": {
+                            "records": 30,
+                            "currencies": [
+                                "AED",
+                                "KWD",
+                                "SAR",
+                                "USD"
+                            ]
+                        }
+                    },
+                    "qty_ordered": {
+                        "state": "ok",
+                        "value": "1339.000000000000000000",
+                        "meta": {
+                            "units": [
+                                "Units"
+                            ],
+                            "converted_from": [
+                                "Box of 24",
+                                "Dozens",
+                                "Units"
+                            ],
+                            "converted_to": "Units"
+                        }
+                    },
+                    "gross_profit": {
+                        "state": "estimated",
+                        "value": "125287.499",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "basis": "Computed over the 21 of 30 lines (70%) that carry a cost recorded at the time of sale. The remaining 9 are excluded rather than treated as costless.",
+                        "basis_ar": "\u0645\u062d\u0633\u0648\u0628 \u0639\u0644\u0649 21 \u0645\u0646 30 \u0628\u0646\u062f\u0627\u064b (70%) \u062a\u062d\u0645\u0644 \u062a\u0643\u0644\u0641\u0629 \u0645\u0633\u062c\u0651\u0644\u0629 \u0648\u0642\u062a \u0627\u0644\u0628\u064a\u0639. \u0627\u0644\u0628\u0646\u0648\u062f \u0627\u0644\u06409 \u0627\u0644\u0628\u0627\u0642\u064a\u0629 \u0645\u0633\u062a\u0628\u0639\u064e\u062f\u0629 \u0648\u0644\u0645 \u062a\u064f\u0639\u0627\u0645\u0644 \u0639\u0644\u0649 \u0623\u0646\u0647\u0627 \u0628\u0644\u0627 \u062a\u0643\u0644\u0641\u0629.",
+                        "meta": {
+                            "records": 27,
+                            "currencies": [
+                                "KWD",
+                                "SAR",
+                                "USD"
+                            ],
+                            "lines_with_cost": 21,
+                            "lines_without_cost": 9,
+                            "cost_coverage_percent": 70
+                        }
+                    }
+                },
+                "bucket": "2026-10-01 00:00:00",
+                "keys": {
+                    "category": 13
+                },
+                "labels": {
+                    "category": "Devices"
+                }
+            },
+            {
+                "metrics": {
+                    "revenue": {
+                        "state": "ok",
+                        "value": "290623.839",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "meta": {
+                            "records": 24,
+                            "currencies": [
+                                "AED",
+                                "KWD",
+                                "SAR"
+                            ]
+                        }
+                    },
+                    "qty_ordered": {
+                        "state": "ok",
+                        "value": "947.000000000000000000",
+                        "meta": {
+                            "units": [
+                                "Units"
+                            ],
+                            "converted_from": [
+                                "Box of 24",
+                                "Dozens",
+                                "Units"
+                            ],
+                            "converted_to": "Units"
+                        }
+                    },
+                    "gross_profit": {
+                        "state": "estimated",
+                        "value": "111757.273",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "basis": "Computed over the 21 of 24 lines (88%) that carry a cost recorded at the time of sale. The remaining 3 are excluded rather than treated as costless.",
+                        "basis_ar": "\u0645\u062d\u0633\u0648\u0628 \u0639\u0644\u0649 21 \u0645\u0646 24 \u0628\u0646\u062f\u0627\u064b (88%) \u062a\u062d\u0645\u0644 \u062a\u0643\u0644\u0641\u0629 \u0645\u0633\u062c\u0651\u0644\u0629 \u0648\u0642\u062a \u0627\u0644\u0628\u064a\u0639. \u0627\u0644\u0628\u0646\u0648\u062f \u0627\u0644\u06403 \u0627\u0644\u0628\u0627\u0642\u064a\u0629 \u0645\u0633\u062a\u0628\u0639\u064e\u062f\u0629 \u0648\u0644\u0645 \u062a\u064f\u0639\u0627\u0645\u0644 \u0639\u0644\u0649 \u0623\u0646\u0647\u0627 \u0628\u0644\u0627 \u062a\u0643\u0644\u0641\u0629.",
+                        "meta": {
+                            "records": 21,
+                            "currencies": [
+                                "KWD",
+                                "SAR"
+                            ],
+                            "lines_with_cost": 21,
+                            "lines_without_cost": 3,
+                            "cost_coverage_percent": 88
+                        }
+                    }
+                },
+                "bucket": "2026-12-01 00:00:00",
+                "keys": {
+                    "category": 11
+                },
+                "labels": {
+                    "category": "Consumables"
+                }
+            },
+            {
+                "metrics": {
+                    "revenue": {
+                        "state": "ok",
+                        "value": "278899.785",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "meta": {
+                            "records": 29,
+                            "currencies": [
+                                "KWD",
+                                "SAR",
+                                "USD"
+                            ]
+                        }
+                    },
+                    "qty_ordered": {
+                        "state": "ok",
+                        "value": "1065.000000000000000000",
+                        "meta": {
+                            "units": [
+                                "Units"
+                            ],
+                            "converted_from": [
+                                "Dozens",
+                                "Units"
+                            ],
+                            "converted_to": "Units"
+                        }
+                    },
+                    "gross_profit": {
+                        "state": "ok",
+                        "value": "100631.636",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "meta": {
+                            "records": 29,
+                            "currencies": [
+                                "KWD",
+                                "SAR",
+                                "USD"
+                            ],
+                            "lines_with_cost": 29,
+                            "lines_without_cost": 0
+                        }
+                    }
+                },
+                "bucket": "2026-06-01 00:00:00",
+                "keys": {
+                    "category": 10
+                },
+                "labels": {
+                    "category": "Diagnostics"
+                }
+            },
+            {
+                "metrics": {
+                    "revenue": {
+                        "state": "ok",
+                        "value": "259852.774",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "meta": {
+                            "records": 19,
+                            "currencies": [
+                                "AED",
+                                "KWD",
+                                "SAR",
+                                "USD"
+                            ]
+                        }
+                    },
+                    "qty_ordered": {
+                        "state": "ok",
+                        "value": "1514.000000000000000000",
+                        "meta": {
+                            "units": [
+                                "Units"
+                            ],
+                            "converted_from": [
+                                "Box of 24",
+                                "Dozens",
+                                "Units"
+                            ],
+                            "converted_to": "Units"
+                        }
+                    },
+                    "gross_profit": {
+                        "state": "ok",
+                        "value": "56036.680",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "meta": {
+                            "records": 19,
+                            "currencies": [
+                                "AED",
+                                "KWD",
+                                "SAR",
+                                "USD"
+                            ],
+                            "lines_with_cost": 19,
+                            "lines_without_cost": 0
+                        }
+                    }
+                },
+                "bucket": "2026-11-01 00:00:00",
+                "keys": {
+                    "category": 14
+                },
+                "labels": {
+                    "category": "Diagnostics / Rapid Tests"
+                }
+            },
+            {
+                "metrics": {
+                    "revenue": {
+                        "state": "ok",
+                        "value": "222632.402",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "meta": {
+                            "records": 25,
+                            "currencies": [
+                                "AED",
+                                "KWD",
+                                "SAR",
+                                "USD"
+                            ]
+                        }
+                    },
+                    "qty_ordered": {
+                        "state": "ok",
+                        "value": "2464.000000000000000000",
+                        "meta": {
+                            "units": [
+                                "Units"
+                            ],
+                            "converted_from": [
+                                "Box of 24",
+                                "Dozens",
+                                "Units"
+                            ],
+                            "converted_to": "Units"
+                        }
+                    },
+                    "gross_profit": {
+                        "state": "ok",
+                        "value": "104179.652",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "meta": {
+                            "records": 25,
+                            "currencies": [
+                                "AED",
+                                "KWD",
+                                "SAR",
+                                "USD"
+                            ],
+                            "lines_with_cost": 25,
+                            "lines_without_cost": 0
+                        }
+                    }
+                },
+                "bucket": "2026-07-01 00:00:00",
+                "keys": {
+                    "category": 13
+                },
+                "labels": {
+                    "category": "Devices"
+                }
+            },
+            {
+                "metrics": {
+                    "revenue": {
+                        "state": "ok",
+                        "value": "198781.727",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "meta": {
+                            "records": 15,
+                            "currencies": [
+                                "AED",
+                                "KWD",
+                                "SAR"
+                            ]
+                        }
+                    },
+                    "qty_ordered": {
+                        "state": "ok",
+                        "value": "770.000000000000000000",
+                        "meta": {
+                            "units": [
+                                "Units"
+                            ],
+                            "converted_from": [
+                                "Box of 24",
+                                "Units"
+                            ],
+                            "converted_to": "Units"
+                        }
+                    },
+                    "gross_profit": {
+                        "state": "ok",
+                        "value": "94120.983",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "meta": {
+                            "records": 15,
+                            "currencies": [
+                                "AED",
+                                "KWD",
+                                "SAR"
+                            ],
+                            "lines_with_cost": 15,
+                            "lines_without_cost": 0
+                        }
+                    }
+                },
+                "bucket": "2026-06-01 00:00:00",
+                "keys": {
+                    "category": 13
+                },
+                "labels": {
+                    "category": "Devices"
+                }
+            },
+            {
+                "metrics": {
+                    "revenue": {
+                        "state": "ok",
+                        "value": "197177.533",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "meta": {
+                            "records": 37,
+                            "currencies": [
+                                "AED",
+                                "KWD",
+                                "SAR",
+                                "USD"
+                            ]
+                        }
+                    },
+                    "qty_ordered": {
+                        "state": "ok",
+                        "value": "1255.000000000000000000",
+                        "meta": {
+                            "units": [
+                                "Units"
+                            ],
+                            "converted_from": [
+                                "Box of 24",
+                                "Dozens",
+                                "Units"
+                            ],
+                            "converted_to": "Units"
+                        }
+                    },
+                    "gross_profit": {
+                        "state": "estimated",
+                        "value": "68381.694",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "basis": "Computed over the 36 of 37 lines (97%) that carry a cost recorded at the time of sale. The remaining 1 are excluded rather than treated as costless.",
+                        "basis_ar": "\u0645\u062d\u0633\u0648\u0628 \u0639\u0644\u0649 36 \u0645\u0646 37 \u0628\u0646\u062f\u0627\u064b (97%) \u062a\u062d\u0645\u0644 \u062a\u0643\u0644\u0641\u0629 \u0645\u0633\u062c\u0651\u0644\u0629 \u0648\u0642\u062a \u0627\u0644\u0628\u064a\u0639. \u0627\u0644\u0628\u0646\u0648\u062f \u0627\u0644\u06401 \u0627\u0644\u0628\u0627\u0642\u064a\u0629 \u0645\u0633\u062a\u0628\u0639\u064e\u062f\u0629 \u0648\u0644\u0645 \u062a\u064f\u0639\u0627\u0645\u0644 \u0639\u0644\u0649 \u0623\u0646\u0647\u0627 \u0628\u0644\u0627 \u062a\u0643\u0644\u0641\u0629.",
+                        "meta": {
+                            "records": 37,
+                            "currencies": [
+                                "AED",
+                                "KWD",
+                                "SAR",
+                                "USD"
+                            ],
+                            "lines_with_cost": 36,
+                            "lines_without_cost": 1,
+                            "cost_coverage_percent": 97
+                        }
+                    }
+                },
+                "bucket": "2026-10-01 00:00:00",
+                "keys": {
+                    "category": 10
+                },
+                "labels": {
+                    "category": "Diagnostics"
+                }
+            },
+            {
+                "metrics": {
+                    "revenue": {
+                        "state": "ok",
+                        "value": "188030.334",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "meta": {
+                            "records": 25,
+                            "currencies": [
+                                "KWD",
+                                "SAR",
+                                "USD"
+                            ]
+                        }
+                    },
+                    "qty_ordered": {
+                        "state": "ok",
+                        "value": "1580.000000000000000000",
+                        "meta": {
+                            "units": [
+                                "Units"
+                            ],
+                            "converted_from": [
+                                "Box of 24",
+                                "Dozens",
+                                "Units"
+                            ],
+                            "converted_to": "Units"
+                        }
+                    },
+                    "gross_profit": {
+                        "state": "estimated",
+                        "value": "81232.820",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "basis": "Computed over the 24 of 25 lines (96%) that carry a cost recorded at the time of sale. The remaining 1 are excluded rather than treated as costless.",
+                        "basis_ar": "\u0645\u062d\u0633\u0648\u0628 \u0639\u0644\u0649 24 \u0645\u0646 25 \u0628\u0646\u062f\u0627\u064b (96%) \u062a\u062d\u0645\u0644 \u062a\u0643\u0644\u0641\u0629 \u0645\u0633\u062c\u0651\u0644\u0629 \u0648\u0642\u062a \u0627\u0644\u0628\u064a\u0639. \u0627\u0644\u0628\u0646\u0648\u062f \u0627\u0644\u06401 \u0627\u0644\u0628\u0627\u0642\u064a\u0629 \u0645\u0633\u062a\u0628\u0639\u064e\u062f\u0629 \u0648\u0644\u0645 \u062a\u064f\u0639\u0627\u0645\u0644 \u0639\u0644\u0649 \u0623\u0646\u0647\u0627 \u0628\u0644\u0627 \u062a\u0643\u0644\u0641\u0629.",
+                        "meta": {
+                            "records": 25,
+                            "currencies": [
+                                "KWD",
+                                "SAR",
+                                "USD"
+                            ],
+                            "lines_with_cost": 24,
+                            "lines_without_cost": 1,
+                            "cost_coverage_percent": 96
+                        }
+                    }
+                },
+                "bucket": "2026-11-01 00:00:00",
+                "keys": {
+                    "category": 13
+                },
+                "labels": {
+                    "category": "Devices"
+                }
+            },
+            {
+                "metrics": {
+                    "revenue": {
+                        "state": "ok",
+                        "value": "174904.102",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "meta": {
+                            "records": 38,
+                            "currencies": [
+                                "AED",
+                                "KWD",
+                                "SAR",
+                                "USD"
+                            ]
+                        }
+                    },
+                    "qty_ordered": {
+                        "state": "ok",
+                        "value": "806",
+                        "meta": {
+                            "units": [
+                                "Kilograms"
+                            ]
+                        }
+                    },
+                    "gross_profit": {
+                        "state": "estimated",
+                        "value": "67711.518",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "basis": "Computed over the 37 of 38 lines (97%) that carry a cost recorded at the time of sale. The remaining 1 are excluded rather than treated as costless.",
+                        "basis_ar": "\u0645\u062d\u0633\u0648\u0628 \u0639\u0644\u0649 37 \u0645\u0646 38 \u0628\u0646\u062f\u0627\u064b (97%) \u062a\u062d\u0645\u0644 \u062a\u0643\u0644\u0641\u0629 \u0645\u0633\u062c\u0651\u0644\u0629 \u0648\u0642\u062a \u0627\u0644\u0628\u064a\u0639. \u0627\u0644\u0628\u0646\u0648\u062f \u0627\u0644\u06401 \u0627\u0644\u0628\u0627\u0642\u064a\u0629 \u0645\u0633\u062a\u0628\u0639\u064e\u062f\u0629 \u0648\u0644\u0645 \u062a\u064f\u0639\u0627\u0645\u0644 \u0639\u0644\u0649 \u0623\u0646\u0647\u0627 \u0628\u0644\u0627 \u062a\u0643\u0644\u0641\u0629.",
+                        "meta": {
+                            "records": 38,
+                            "currencies": [
+                                "AED",
+                                "KWD",
+                                "SAR",
+                                "USD"
+                            ],
+                            "lines_with_cost": 37,
+                            "lines_without_cost": 1,
+                            "cost_coverage_percent": 97
+                        }
+                    }
+                },
+                "bucket": "2026-09-01 00:00:00",
+                "keys": {
+                    "category": 15
+                },
+                "labels": {
+                    "category": "Nutrition / Supplements"
+                }
+            },
+            {
+                "metrics": {
+                    "revenue": {
+                        "state": "ok",
+                        "value": "174010.733",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "meta": {
+                            "records": 36,
+                            "currencies": [
+                                "AED",
+                                "KWD",
+                                "SAR",
+                                "USD"
+                            ]
+                        }
+                    },
+                    "qty_ordered": {
+                        "state": "ok",
+                        "value": "733",
+                        "meta": {
+                            "units": [
+                                "Kilograms"
+                            ]
+                        }
+                    },
+                    "gross_profit": {
+                        "state": "estimated",
+                        "value": "71047.663",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "basis": "Computed over the 35 of 36 lines (97%) that carry a cost recorded at the time of sale. The remaining 1 are excluded rather than treated as costless.",
+                        "basis_ar": "\u0645\u062d\u0633\u0648\u0628 \u0639\u0644\u0649 35 \u0645\u0646 36 \u0628\u0646\u062f\u0627\u064b (97%) \u062a\u062d\u0645\u0644 \u062a\u0643\u0644\u0641\u0629 \u0645\u0633\u062c\u0651\u0644\u0629 \u0648\u0642\u062a \u0627\u0644\u0628\u064a\u0639. \u0627\u0644\u0628\u0646\u0648\u062f \u0627\u0644\u06401 \u0627\u0644\u0628\u0627\u0642\u064a\u0629 \u0645\u0633\u062a\u0628\u0639\u064e\u062f\u0629 \u0648\u0644\u0645 \u062a\u064f\u0639\u0627\u0645\u0644 \u0639\u0644\u0649 \u0623\u0646\u0647\u0627 \u0628\u0644\u0627 \u062a\u0643\u0644\u0641\u0629.",
+                        "meta": {
+                            "records": 36,
+                            "currencies": [
+                                "AED",
+                                "KWD",
+                                "SAR",
+                                "USD"
+                            ],
+                            "lines_with_cost": 35,
+                            "lines_without_cost": 1,
+                            "cost_coverage_percent": 97
+                        }
+                    }
+                },
+                "bucket": "2026-11-01 00:00:00",
+                "keys": {
+                    "category": 15
+                },
+                "labels": {
+                    "category": "Nutrition / Supplements"
+                }
+            },
+            {
+                "metrics": {
+                    "revenue": {
+                        "state": "ok",
+                        "value": "158321.328",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "meta": {
+                            "records": 36,
+                            "currencies": [
+                                "AED",
+                                "KWD",
+                                "SAR",
+                                "USD"
+                            ]
+                        }
+                    },
+                    "qty_ordered": {
+                        "state": "ok",
+                        "value": "682",
+                        "meta": {
+                            "units": [
+                                "Kilograms"
+                            ]
+                        }
+                    },
+                    "gross_profit": {
+                        "state": "ok",
+                        "value": "70103.175",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "meta": {
+                            "records": 36,
+                            "currencies": [
+                                "AED",
+                                "KWD",
+                                "SAR",
+                                "USD"
+                            ],
+                            "lines_with_cost": 36,
+                            "lines_without_cost": 0
+                        }
+                    }
+                },
+                "bucket": "2026-10-01 00:00:00",
+                "keys": {
+                    "category": 15
+                },
+                "labels": {
+                    "category": "Nutrition / Supplements"
+                }
+            },
+            {
+                "metrics": {
+                    "revenue": {
+                        "state": "ok",
+                        "value": "140382.330",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "meta": {
+                            "records": 32,
+                            "currencies": [
+                                "AED",
+                                "KWD",
+                                "USD"
+                            ]
+                        }
+                    },
+                    "qty_ordered": {
+                        "state": "ok",
+                        "value": "640",
+                        "meta": {
+                            "units": [
+                                "Kilograms"
+                            ]
+                        }
+                    },
+                    "gross_profit": {
+                        "state": "estimated",
+                        "value": "40082.201",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "basis": "Computed over the 31 of 32 lines (97%) that carry a cost recorded at the time of sale. The remaining 1 are excluded rather than treated as costless.",
+                        "basis_ar": "\u0645\u062d\u0633\u0648\u0628 \u0639\u0644\u0649 31 \u0645\u0646 32 \u0628\u0646\u062f\u0627\u064b (97%) \u062a\u062d\u0645\u0644 \u062a\u0643\u0644\u0641\u0629 \u0645\u0633\u062c\u0651\u0644\u0629 \u0648\u0642\u062a \u0627\u0644\u0628\u064a\u0639. \u0627\u0644\u0628\u0646\u0648\u062f \u0627\u0644\u06401 \u0627\u0644\u0628\u0627\u0642\u064a\u0629 \u0645\u0633\u062a\u0628\u0639\u064e\u062f\u0629 \u0648\u0644\u0645 \u062a\u064f\u0639\u0627\u0645\u0644 \u0639\u0644\u0649 \u0623\u0646\u0647\u0627 \u0628\u0644\u0627 \u062a\u0643\u0644\u0641\u0629.",
+                        "meta": {
+                            "records": 32,
+                            "currencies": [
+                                "AED",
+                                "KWD",
+                                "USD"
+                            ],
+                            "lines_with_cost": 31,
+                            "lines_without_cost": 1,
+                            "cost_coverage_percent": 97
+                        }
+                    }
+                },
+                "bucket": "2026-08-01 00:00:00",
+                "keys": {
+                    "category": 15
+                },
+                "labels": {
+                    "category": "Nutrition / Supplements"
+                }
+            },
+            {
+                "metrics": {
+                    "revenue": {
+                        "state": "ok",
+                        "value": "137617.325",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "meta": {
+                            "records": 34,
+                            "currencies": [
+                                "AED",
+                                "KWD",
+                                "SAR",
+                                "USD"
+                            ]
+                        }
+                    },
+                    "qty_ordered": {
+                        "state": "ok",
+                        "value": "1166.000000000000000000",
+                        "meta": {
+                            "units": [
+                                "Units"
+                            ],
+                            "converted_from": [
+                                "Dozens",
+                                "Units"
+                            ],
+                            "converted_to": "Units"
+                        }
+                    },
+                    "gross_profit": {
+                        "state": "estimated",
+                        "value": "56723.270",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "basis": "Computed over the 29 of 34 lines (85%) that carry a cost recorded at the time of sale. The remaining 5 are excluded rather than treated as costless.",
+                        "basis_ar": "\u0645\u062d\u0633\u0648\u0628 \u0639\u0644\u0649 29 \u0645\u0646 34 \u0628\u0646\u062f\u0627\u064b (85%) \u062a\u062d\u0645\u0644 \u062a\u0643\u0644\u0641\u0629 \u0645\u0633\u062c\u0651\u0644\u0629 \u0648\u0642\u062a \u0627\u0644\u0628\u064a\u0639. \u0627\u0644\u0628\u0646\u0648\u062f \u0627\u0644\u06405 \u0627\u0644\u0628\u0627\u0642\u064a\u0629 \u0645\u0633\u062a\u0628\u0639\u064e\u062f\u0629 \u0648\u0644\u0645 \u062a\u064f\u0639\u0627\u0645\u0644 \u0639\u0644\u0649 \u0623\u0646\u0647\u0627 \u0628\u0644\u0627 \u062a\u0643\u0644\u0641\u0629.",
+                        "meta": {
+                            "records": 31,
+                            "currencies": [
+                                "AED",
+                                "KWD",
+                                "SAR",
+                                "USD"
+                            ],
+                            "lines_with_cost": 29,
+                            "lines_without_cost": 5,
+                            "cost_coverage_percent": 85
+                        }
+                    }
+                },
+                "bucket": "2026-09-01 00:00:00",
+                "keys": {
+                    "category": 13
+                },
+                "labels": {
+                    "category": "Devices"
+                }
+            },
+            {
+                "metrics": {
+                    "revenue": {
+                        "state": "ok",
+                        "value": "136010.580",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "meta": {
+                            "records": 31,
+                            "currencies": [
+                                "AED",
+                                "KWD",
+                                "SAR",
+                                "USD"
+                            ]
+                        }
+                    },
+                    "qty_ordered": {
+                        "state": "ok",
+                        "value": "671",
+                        "meta": {
+                            "units": [
+                                "Kilograms"
+                            ]
+                        }
+                    },
+                    "gross_profit": {
+                        "state": "ok",
+                        "value": "54811.038",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "meta": {
+                            "records": 31,
+                            "currencies": [
+                                "AED",
+                                "KWD",
+                                "SAR",
+                                "USD"
+                            ],
+                            "lines_with_cost": 31,
+                            "lines_without_cost": 0
+                        }
+                    }
+                },
+                "bucket": "2026-07-01 00:00:00",
+                "keys": {
+                    "category": 15
+                },
+                "labels": {
+                    "category": "Nutrition / Supplements"
+                }
+            },
+            {
+                "metrics": {
+                    "revenue": {
+                        "state": "ok",
+                        "value": "135848.928",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "meta": {
+                            "records": 18,
+                            "currencies": [
+                                "AED",
+                                "KWD",
+                                "SAR",
+                                "USD"
+                            ]
+                        }
+                    },
+                    "qty_ordered": {
+                        "state": "ok",
+                        "value": "506.000000000000000000",
+                        "meta": {
+                            "units": [
+                                "Units"
+                            ],
+                            "converted_from": [
+                                "Dozens",
+                                "Units"
+                            ],
+                            "converted_to": "Units"
+                        }
+                    },
+                    "gross_profit": {
+                        "state": "ok",
+                        "value": "53932.352",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "meta": {
+                            "records": 18,
+                            "currencies": [
+                                "AED",
+                                "KWD",
+                                "SAR",
+                                "USD"
+                            ],
+                            "lines_with_cost": 18,
+                            "lines_without_cost": 0
+                        }
+                    }
+                },
+                "bucket": "2026-10-01 00:00:00",
+                "keys": {
+                    "category": 14
+                },
+                "labels": {
+                    "category": "Diagnostics / Rapid Tests"
+                }
+            }
+        ],
+        "totals": {
+            "revenue": {
+                "state": "ok",
+                "value": "9716720.589",
+                "currency": "KWD",
+                "decimals": 3,
+                "meta": {
+                    "records": 1089,
+                    "currencies": [
+                        "AED",
+                        "KWD",
+                        "SAR",
+                        "USD"
+                    ]
+                }
+            },
+            "qty_ordered": {
+                "state": "unavailable",
+                "value": null,
+                "reason": "units_do_not_convert",
+                "detail": "These quantities are recorded in units that cannot be converted into one another, so they are not added together. Box of 24, Dozens, Hours, Kilograms, Units",
+                "detail_ar": "\u0647\u0630\u0647 \u0627\u0644\u0643\u0645\u064a\u0627\u062a \u0645\u0633\u062c\u064e\u0651\u0644\u0629 \u0628\u0648\u062d\u062f\u0627\u062a \u0642\u064a\u0627\u0633 \u0644\u0627 \u064a\u0645\u0643\u0646 \u062a\u062d\u0648\u064a\u0644 \u0628\u0639\u0636\u0647\u0627 \u0625\u0644\u0649 \u0628\u0639\u0636\u060c \u0644\u0630\u0644\u0643 \u0644\u0627 \u062a\u064f\u062c\u0645\u0639 \u0645\u0639\u0627\u064b.",
+                "meta": {
+                    "units": [
+                        "Box of 24",
+                        "Dozens",
+                        "Hours",
+                        "Kilograms",
+                        "Units"
+                    ],
+                    "unit_categories": 3
+                }
+            },
+            "gross_profit": {
+                "state": "estimated",
+                "value": "3562375.043",
+                "currency": "KWD",
+                "decimals": 3,
+                "basis": "Computed over the 993 of 1089 lines (91%) that carry a cost recorded at the time of sale. The remaining 96 are excluded rather than treated as costless.",
+                "basis_ar": "\u0645\u062d\u0633\u0648\u0628 \u0639\u0644\u0649 993 \u0645\u0646 1089 \u0628\u0646\u062f\u0627\u064b (91%) \u062a\u062d\u0645\u0644 \u062a\u0643\u0644\u0641\u0629 \u0645\u0633\u062c\u0651\u0644\u0629 \u0648\u0642\u062a \u0627\u0644\u0628\u064a\u0639. \u0627\u0644\u0628\u0646\u0648\u062f \u0627\u0644\u064096 \u0627\u0644\u0628\u0627\u0642\u064a\u0629 \u0645\u0633\u062a\u0628\u0639\u064e\u062f\u0629 \u0648\u0644\u0645 \u062a\u064f\u0639\u0627\u0645\u0644 \u0639\u0644\u0649 \u0623\u0646\u0647\u0627 \u0628\u0644\u0627 \u062a\u0643\u0644\u0641\u0629.",
+                "meta": {
+                    "records": 1087,
+                    "currencies": [
+                        "AED",
+                        "KWD",
+                        "SAR",
+                        "USD"
+                    ],
+                    "lines_with_cost": 993,
+                    "lines_without_cost": 96,
+                    "cost_coverage_percent": 91
+                }
+            }
+        },
+        "metrics": [
+            "revenue",
+            "qty_ordered",
+            "gross_profit"
+        ],
+        "total_groups": 49
+    },
+    "meta": {
+        "companies": [
+            1
+        ],
+        "range": {
+            "preset": "custom",
+            "start": "2026-06-01",
+            "end": "2026-12-18",
+            "days": 201,
+            "granularity": "week"
+        },
+        "currency": "KWD",
+        "currency_decimals": 3,
+        "tax": "excluding",
+        "grain": "month",
+        "dimensions": [
+            "category"
+        ],
+        "sources": {
+            "sales_lines": {
+                "en": "Lines of confirmed sales orders (state Sale or Done), excluding section and note rows, measured on the order date.",
+                "ar": "\u0628\u0646\u0648\u062f \u0637\u0644\u0628\u0627\u062a \u0627\u0644\u0628\u064a\u0639 \u0627\u0644\u0645\u0624\u0643\u062f\u0629 (\u062d\u0627\u0644\u0629 \u00ab\u0645\u0624\u0643\u062f\u00bb \u0623\u0648 \u00ab\u0645\u0646\u062a\u0647\u064d\u00bb)\u060c \u0628\u0627\u0633\u062a\u062b\u0646\u0627\u0621 \u0635\u0641\u0648\u0641 \u0627\u0644\u0623\u0642\u0633\u0627\u0645 \u0648\u0627\u0644\u0645\u0644\u0627\u062d\u0638\u0627\u062a\u060c \u0648\u0645\u0642\u0627\u0633\u0629 \u0639\u0644\u0649 \u062a\u0627\u0631\u064a\u062e \u0627\u0644\u0637\u0644\u0628."
+            }
+        },
+        "definitions": [
+            {
+                "id": "revenue",
+                "label": "Revenue (orders)",
+                "label_ar": "\u0627\u0644\u0625\u064a\u0631\u0627\u062f (\u062d\u0633\u0628 \u0623\u0648\u0627\u0645\u0631 \u0627\u0644\u0628\u064a\u0639)",
+                "description": "The value of confirmed order lines, net of tax, converted to the reporting currency at each order's own date. An operational measure, not accounting revenue: the quantity is the one ordered, and an order confirmed this month may be shipped and invoiced in the next. `invoiced_total` is the invoiced figure, and the two must never be added \u2014 see docs/KPI_DEFINITIONS.md and docs/v2/PROFIT.md.",
+                "description_ar": "\u0642\u064a\u0645\u0629 \u0628\u0646\u0648\u062f \u0627\u0644\u0637\u0644\u0628\u0627\u062a \u0627\u0644\u0645\u0624\u0643\u062f\u0629 \u0628\u062f\u0648\u0646 \u0627\u0644\u0636\u0631\u064a\u0628\u0629\u060c \u0645\u062d\u0648\u064e\u0651\u0644\u0629 \u0625\u0644\u0649 \u0639\u0645\u0644\u0629 \u0627\u0644\u062a\u0642\u0627\u0631\u064a\u0631 \u0628\u0633\u0639\u0631 \u0627\u0644\u0635\u0631\u0641 \u0641\u064a \u062a\u0627\u0631\u064a\u062e \u0643\u0644 \u0637\u0644\u0628. \u0648\u0647\u0648 \u0645\u0642\u064a\u0627\u0633 \u062a\u0634\u063a\u064a\u0644\u064a \u0644\u0627 \u0625\u064a\u0631\u0627\u062f \u0645\u062d\u0627\u0633\u0628\u064a: \u0627\u0644\u0643\u0645\u064a\u0629 \u0647\u064a \u0627\u0644\u0645\u0637\u0644\u0648\u0628\u0629\u060c \u0648\u0642\u062f \u064a\u064f\u0634\u062d\u064e\u0646 \u0637\u0644\u0628 \u0645\u0624\u0643\u0651\u062f \u0647\u0630\u0627 \u0627\u0644\u0634\u0647\u0631 \u0648\u064a\u064f\u0641\u0648\u062a\u0631 \u0641\u064a \u0627\u0644\u0634\u0647\u0631 \u0627\u0644\u062a\u0627\u0644\u064a. \u0648\u0645\u0624\u0634\u0631 invoiced_total \u0647\u0648 \u0627\u0644\u0631\u0642\u0645 \u0627\u0644\u0645\u0641\u0648\u062a\u0631\u060c \u0648\u0644\u0627 \u064a\u062c\u0648\u0632 \u062c\u0645\u0639 \u0627\u0644\u0627\u062b\u0646\u064a\u0646 \u0623\u0628\u062f\u0627\u064b \u2014 \u0627\u0646\u0638\u0631 docs/KPI_DEFINITIONS.md \u0648 docs/v2/PROFIT.md.",
+                "group": "sales",
+                "source": "sales_lines",
+                "source_description": "Lines of confirmed sales orders (state Sale or Done), excluding section and note rows, measured on the order date.",
+                "source_description_ar": "\u0628\u0646\u0648\u062f \u0637\u0644\u0628\u0627\u062a \u0627\u0644\u0628\u064a\u0639 \u0627\u0644\u0645\u0624\u0643\u062f\u0629 (\u062d\u0627\u0644\u0629 \u00ab\u0645\u0624\u0643\u062f\u00bb \u0623\u0648 \u00ab\u0645\u0646\u062a\u0647\u064d\u00bb)\u060c \u0628\u0627\u0633\u062a\u062b\u0646\u0627\u0621 \u0635\u0641\u0648\u0641 \u0627\u0644\u0623\u0642\u0633\u0627\u0645 \u0648\u0627\u0644\u0645\u0644\u0627\u062d\u0638\u0627\u062a\u060c \u0648\u0645\u0642\u0627\u0633\u0629 \u0639\u0644\u0649 \u062a\u0627\u0631\u064a\u062e \u0627\u0644\u0637\u0644\u0628.",
+                "value_type": "money",
+                "aggregation": "additive",
+                "unit": null,
+                "currency_behaviour": "converted_at_transaction_date",
+                "tax_basis": "net",
+                "responds_to_tax_switch": true,
+                "date_basis": "order_date",
+                "permission": "sales.view",
+                "nullable_measure": false,
+                "dimensions": [
+                    "company",
+                    "connection",
+                    "product",
+                    "brand",
+                    "category",
+                    "product_type",
+                    "customer",
+                    "salesperson",
+                    "sales_team",
+                    "country",
+                    "city",
+                    "currency",
+                    "invoice_status",
+                    "delivery_status",
+                    "order_status"
+                ],
+                "sortable": true,
+                "higher_is_better": true,
+                "drilldown": "orders",
+                "derivation": null,
+                "derivation_ar": null,
+                "totals_by_sum": true
+            },
+            {
+                "id": "qty_ordered",
+                "label": "Ordered quantity",
+                "label_ar": "\u0627\u0644\u0643\u0645\u064a\u0629 \u0627\u0644\u0645\u0637\u0644\u0648\u0628\u0629",
+                "description": "Quantity ordered on confirmed order lines, in each line's own unit of measure.",
+                "description_ar": "\u0627\u0644\u0643\u0645\u064a\u0629 \u0627\u0644\u0645\u0637\u0644\u0648\u0628\u0629 \u0641\u064a \u0628\u0646\u0648\u062f \u0627\u0644\u0637\u0644\u0628\u0627\u062a \u0627\u0644\u0645\u0624\u0643\u062f\u0629\u060c \u0628\u0648\u062d\u062f\u0629 \u0627\u0644\u0642\u064a\u0627\u0633 \u0627\u0644\u062e\u0627\u0635\u0629 \u0628\u0643\u0644 \u0628\u0646\u062f.",
+                "group": "quantity",
+                "source": "sales_lines",
+                "source_description": "Lines of confirmed sales orders (state Sale or Done), excluding section and note rows, measured on the order date.",
+                "source_description_ar": "\u0628\u0646\u0648\u062f \u0637\u0644\u0628\u0627\u062a \u0627\u0644\u0628\u064a\u0639 \u0627\u0644\u0645\u0624\u0643\u062f\u0629 (\u062d\u0627\u0644\u0629 \u00ab\u0645\u0624\u0643\u062f\u00bb \u0623\u0648 \u00ab\u0645\u0646\u062a\u0647\u064d\u00bb)\u060c \u0628\u0627\u0633\u062a\u062b\u0646\u0627\u0621 \u0635\u0641\u0648\u0641 \u0627\u0644\u0623\u0642\u0633\u0627\u0645 \u0648\u0627\u0644\u0645\u0644\u0627\u062d\u0638\u0627\u062a\u060c \u0648\u0645\u0642\u0627\u0633\u0629 \u0639\u0644\u0649 \u062a\u0627\u0631\u064a\u062e \u0627\u0644\u0637\u0644\u0628.",
+                "value_type": "quantity",
+                "aggregation": "additive",
+                "unit": "uom",
+                "currency_behaviour": "not_applicable",
+                "tax_basis": "none",
+                "responds_to_tax_switch": false,
+                "date_basis": "order_date",
+                "permission": "sales.view",
+                "nullable_measure": false,
+                "dimensions": [
+                    "company",
+                    "connection",
+                    "product",
+                    "brand",
+                    "category",
+                    "product_type",
+                    "customer",
+                    "salesperson",
+                    "sales_team",
+                    "country",
+                    "city",
+                    "currency",
+                    "invoice_status",
+                    "delivery_status",
+                    "order_status"
+                ],
+                "sortable": true,
+                "higher_is_better": true,
+                "drilldown": "orders",
+                "derivation": null,
+                "derivation_ar": null,
+                "totals_by_sum": true
+            },
+            {
+                "id": "gross_profit",
+                "label": "Gross profit (orders)",
+                "label_ar": "\u0625\u062c\u0645\u0627\u0644\u064a \u0627\u0644\u0631\u0628\u062d (\u062d\u0633\u0628 \u0623\u0648\u0627\u0645\u0631 \u0627\u0644\u0628\u064a\u0639)",
+                "description": "Net revenue less the cost carried on the sales line itself \u2014 Odoo's `purchase_price`, which it writes when the line is created. Measured on the quantity **ordered** on a confirmed order, not the quantity delivered or invoiced, so an order confirmed in one month and shipped in the next lands here in the month it was confirmed. Lines with no cost are excluded and counted, never treated as costless. Whether that cost is still the one recorded at the time of sale is a property of the Odoo instance, not of this application: Odoo lets a user edit the field and recomputes it when the line changes, and nothing here can tell a line that was never touched from one that was. See docs/v2/PROFIT.md.",
+                "description_ar": "\u0635\u0627\u0641\u064a \u0627\u0644\u0625\u064a\u0631\u0627\u062f \u0646\u0627\u0642\u0635 \u0627\u0644\u062a\u0643\u0644\u0641\u0629 \u0627\u0644\u0645\u062d\u0645\u0648\u0644\u0629 \u0639\u0644\u0649 \u0628\u0646\u062f \u0627\u0644\u0628\u064a\u0639 \u0646\u0641\u0633\u0647 \u2014 \u062d\u0642\u0644 purchase_price \u0627\u0644\u0630\u064a \u064a\u0643\u062a\u0628\u0647 \u0623\u0648\u062f\u0648 \u0639\u0646\u062f \u0625\u0646\u0634\u0627\u0621 \u0627\u0644\u0628\u0646\u062f. \u0648\u064a\u064f\u0642\u0627\u0633 \u0639\u0644\u0649 \u0627\u0644\u0643\u0645\u064a\u0629 \u0627\u0644\u0645\u0637\u0644\u0648\u0628\u0629 \u0641\u064a \u0623\u0645\u0631 \u0628\u064a\u0639 \u0645\u0624\u0643\u0651\u062f\u060c \u0644\u0627 \u0639\u0644\u0649 \u0627\u0644\u0643\u0645\u064a\u0629 \u0627\u0644\u0645\u064f\u0633\u0644\u0651\u0645\u0629 \u0623\u0648 \u0627\u0644\u0645\u064f\u0641\u0648\u062a\u0631\u0629\u060c \u0641\u0623\u0645\u0631 \u064a\u064f\u0624\u0643\u064e\u0651\u062f \u0641\u064a \u0634\u0647\u0631 \u0648\u064a\u064f\u0634\u062d\u064e\u0646 \u0641\u064a \u0627\u0644\u062a\u0627\u0644\u064a \u064a\u064f\u062d\u0633\u064e\u0628 \u0647\u0646\u0627 \u0641\u064a \u0634\u0647\u0631 \u062a\u0623\u0643\u064a\u062f\u0647. \u062a\u064f\u0633\u062a\u0628\u0639\u064e\u062f \u0627\u0644\u0628\u0646\u0648\u062f \u0627\u0644\u062a\u064a \u0628\u0644\u0627 \u062a\u0643\u0644\u0641\u0629 \u0648\u062a\u064f\u062d\u0635\u0649\u060c \u0648\u0644\u0627 \u062a\u064f\u0639\u0627\u0645\u064e\u0644 \u0623\u0628\u062f\u0627\u064b \u0643\u0623\u0646\u0647\u0627 \u0628\u0644\u0627 \u062a\u0643\u0644\u0641\u0629. \u0623\u0645\u0627 \u0643\u0648\u0646 \u062a\u0644\u0643 \u0627\u0644\u062a\u0643\u0644\u0641\u0629 \u0645\u0627 \u062a\u0632\u0627\u0644 \u0647\u064a \u0627\u0644\u0645\u0633\u062c\u064e\u0651\u0644\u0629 \u0648\u0642\u062a \u0627\u0644\u0628\u064a\u0639 \u0641\u0630\u0644\u0643 \u0634\u0623\u0646 \u0646\u0633\u062e\u0629 \u0623\u0648\u062f\u0648 \u0644\u0627 \u0634\u0623\u0646 \u0647\u0630\u0647 \u0627\u0644\u0645\u0646\u0635\u0629: \u0623\u0648\u062f\u0648 \u064a\u062a\u064a\u062d \u062a\u0639\u062f\u064a\u0644 \u0627\u0644\u062d\u0642\u0644 \u0648\u064a\u0639\u064a\u062f \u062d\u0633\u0627\u0628\u0647 \u0639\u0646\u062f \u062a\u063a\u064a\u064f\u0651\u0631 \u0627\u0644\u0628\u0646\u062f\u060c \u0648\u0644\u0627 \u0634\u064a\u0621 \u0647\u0646\u0627 \u064a\u0645\u064a\u0651\u0632 \u0628\u0646\u062f\u0627\u064b \u0644\u0645 \u064a\u064f\u0645\u064e\u0633 \u0645\u0646 \u0628\u0646\u062f\u064d \u0645\u064f\u0633\u064e\u0651. \u0627\u0646\u0638\u0631 docs/v2/PROFIT.md.",
+                "group": "profit",
+                "source": "sales_lines",
+                "source_description": "Lines of confirmed sales orders (state Sale or Done), excluding section and note rows, measured on the order date.",
+                "source_description_ar": "\u0628\u0646\u0648\u062f \u0637\u0644\u0628\u0627\u062a \u0627\u0644\u0628\u064a\u0639 \u0627\u0644\u0645\u0624\u0643\u062f\u0629 (\u062d\u0627\u0644\u0629 \u00ab\u0645\u0624\u0643\u062f\u00bb \u0623\u0648 \u00ab\u0645\u0646\u062a\u0647\u064d\u00bb)\u060c \u0628\u0627\u0633\u062a\u062b\u0646\u0627\u0621 \u0635\u0641\u0648\u0641 \u0627\u0644\u0623\u0642\u0633\u0627\u0645 \u0648\u0627\u0644\u0645\u0644\u0627\u062d\u0638\u0627\u062a\u060c \u0648\u0645\u0642\u0627\u0633\u0629 \u0639\u0644\u0649 \u062a\u0627\u0631\u064a\u062e \u0627\u0644\u0637\u0644\u0628.",
+                "value_type": "money",
+                "aggregation": "additive",
+                "unit": null,
+                "currency_behaviour": "converted_at_transaction_date",
+                "tax_basis": "net",
+                "responds_to_tax_switch": false,
+                "date_basis": "order_date",
+                "permission": "finance.view_profit",
+                "nullable_measure": false,
+                "dimensions": [
+                    "company",
+                    "connection",
+                    "product",
+                    "brand",
+                    "category",
+                    "product_type",
+                    "customer",
+                    "salesperson",
+                    "sales_team",
+                    "country",
+                    "city",
+                    "currency",
+                    "invoice_status",
+                    "delivery_status",
+                    "order_status"
+                ],
+                "sortable": true,
+                "higher_is_better": true,
+                "drilldown": "orders",
+                "derivation": null,
+                "derivation_ar": null,
+                "totals_by_sum": true
+            }
+        ],
+        "report": "sales_mix_over_time",
+        "label": "Sales mix over time",
+        "label_ar": "\u062a\u0631\u0643\u064a\u0628\u0629 \u0627\u0644\u0645\u0628\u064a\u0639\u0627\u062a \u0639\u0628\u0631 \u0627\u0644\u0632\u0645\u0646",
+        "kind": "analysis",
+        "category": "sales",
+        "available": true,
+        "unavailable_reason": null,
+        "unavailable_reason_ar": null,
+        "missing_requirements": [],
+        "date_basis": "order_date",
+        "methodology": "The one report grouped by a period and by a grouping at the same time, which is what makes a mix visible: a category that is growing while the total holds flat is a change this shows and a flat ranking cannot. Each bar is a period and each segment of it a category, so the segments add up to the period's revenue \u2014 which is only true of a figure that may be added, and revenue, quantity and gross profit are the three here that may. Where there are more categories than a readable chart carries, the smallest are added together into one remainder rather than dropped, and the table keeps every one of them. A period in which a category sold nothing has no segment, which is not the same as a segment of nought.",
+        "methodology_ar": "\u0627\u0644\u062a\u0642\u0631\u064a\u0631 \u0627\u0644\u0648\u062d\u064a\u062f \u0627\u0644\u0645\u062c\u0645\u064e\u0651\u0639 \u062d\u0633\u0628 \u0641\u062a\u0631\u0629 \u0648\u062d\u0633\u0628 \u062a\u062c\u0645\u064a\u0639 \u0641\u064a \u0622\u0646\u064d \u0648\u0627\u062d\u062f\u060c \u0648\u0647\u0630\u0627 \u0645\u0627 \u064a\u064f\u0638\u0647\u0631 \u0627\u0644\u062a\u0631\u0643\u064a\u0628\u0629: \u0641\u0627\u0644\u062a\u0635\u0646\u064a\u0641 \u0627\u0644\u0630\u064a \u064a\u0646\u0645\u0648 \u0628\u064a\u0646\u0645\u0627 \u064a\u0628\u0642\u0649 \u0627\u0644\u0625\u062c\u0645\u0627\u0644\u064a \u062b\u0627\u0628\u062a\u064b\u0627 \u062a\u063a\u064a\u064f\u0651\u0631\u064c \u064a\u064f\u0638\u0647\u0631\u0647 \u0647\u0630\u0627 \u0627\u0644\u062a\u0642\u0631\u064a\u0631 \u0648\u0644\u0627 \u064a\u064f\u0638\u0647\u0631\u0647 \u062a\u0631\u062a\u064a\u0628\u064c \u062b\u0627\u0628\u062a. \u0643\u0644 \u0639\u0645\u0648\u062f \u0641\u062a\u0631\u0629\u060c \u0648\u0643\u0644 \u062c\u0632\u0621 \u0645\u0646\u0647 \u062a\u0635\u0646\u064a\u0641\u060c \u0641\u062a\u062a\u062c\u0645\u064e\u0651\u0639 \u0627\u0644\u0623\u062c\u0632\u0627\u0621 \u0644\u062a\u0633\u0627\u0648\u064a \u0625\u064a\u0631\u0627\u062f \u0627\u0644\u0641\u062a\u0631\u0629 \u2014 \u0648\u0647\u0630\u0627 \u0635\u062d\u064a\u062d \u0641\u0642\u0637 \u0644\u0631\u0642\u0645 \u064a\u0642\u0628\u0644 \u0627\u0644\u062c\u0645\u0639\u060c \u0648\u0627\u0644\u0625\u064a\u0631\u0627\u062f \u0648\u0627\u0644\u0643\u0645\u064a\u0629 \u0648\u0645\u062c\u0645\u0644 \u0627\u0644\u0631\u0628\u062d \u0647\u064a \u0627\u0644\u062b\u0644\u0627\u062b\u0629 \u0627\u0644\u062a\u064a \u062a\u0642\u0628\u0644\u0647 \u0647\u0646\u0627. \u0648\u062d\u064a\u0646 \u062a\u0632\u064a\u062f \u0627\u0644\u062a\u0635\u0646\u064a\u0641\u0627\u062a \u0639\u0645\u0651\u0627 \u064a\u062d\u062a\u0645\u0644\u0647 \u0631\u0633\u0645 \u0645\u0642\u0631\u0648\u0621\u060c \u062a\u064f\u062c\u0645\u064e\u0639 \u0623\u0635\u063a\u0631\u0647\u0627 \u0641\u064a \u0628\u0646\u062f\u064d \u0648\u0627\u062d\u062f \u0644\u0644\u0628\u0627\u0642\u064a \u0628\u062f\u0644 \u0625\u0633\u0642\u0627\u0637\u0647\u0627\u060c \u0648\u064a\u062d\u062a\u0641\u0638 \u0627\u0644\u062c\u062f\u0648\u0644 \u0628\u0647\u0627 \u062c\u0645\u064a\u0639\u064b\u0627. \u0648\u0627\u0644\u0641\u062a\u0631\u0629 \u0627\u0644\u062a\u064a \u0644\u0645 \u064a\u064f\u0628\u064e\u0639 \u0641\u064a\u0647\u0627 \u062a\u0635\u0646\u064a\u0641\u064c \u0634\u064a\u0626\u064b\u0627 \u0644\u0627 \u062c\u0632\u0621 \u0644\u0647\u0627\u060c \u0648\u0647\u0630\u0627 \u063a\u064a\u0631 \u0627\u0644\u062c\u0632\u0621 \u0627\u0644\u0630\u064a \u0642\u064a\u0645\u062a\u0647 \u0635\u0641\u0631.",
+        "formats": [
+            "csv",
+            "xlsx",
+            "pdf"
+        ],
+        "drilldown": null,
+        "generated_at": "2026-12-18T04:46:02+00:00",
+        "total": 49,
+        "current_page": 1,
+        "per_page": 25,
+        "last_page": 2,
+        "definition": {
+            "metrics": [
+                "revenue",
+                "qty_ordered",
+                "gross_profit"
+            ],
+            "dimensions": [
+                "category"
+            ],
+            "grain": "month",
+            "tax": "excluding",
+            "sort": "revenue",
+            "direction": "desc",
+            "limit": 25,
+            "filters": {},
+            "range": "custom",
+            "start": "2026-06-01",
+            "end": "2026-12-18",
+            "currency": null,
+            "companies": [],
+            "compare": "none",
+            "compare_start": null,
+            "compare_end": null,
+            "visualisation": "bar"
+        },
+        "sort": "revenue",
+        "direction": "desc",
+        "engine": {
+            "companies": [
+                1
+            ],
+            "range": {
+                "preset": "custom",
+                "start": "2026-06-01",
+                "end": "2026-12-18",
+                "days": 201,
+                "granularity": "week"
+            },
+            "currency": "KWD",
+            "currency_decimals": 3,
+            "tax": "excluding",
+            "grain": "month",
+            "dimensions": [
+                "category"
+            ],
+            "sources": {
+                "sales_lines": {
+                    "en": "Lines of confirmed sales orders (state Sale or Done), excluding section and note rows, measured on the order date.",
+                    "ar": "\u0628\u0646\u0648\u062f \u0637\u0644\u0628\u0627\u062a \u0627\u0644\u0628\u064a\u0639 \u0627\u0644\u0645\u0624\u0643\u062f\u0629 (\u062d\u0627\u0644\u0629 \u00ab\u0645\u0624\u0643\u062f\u00bb \u0623\u0648 \u00ab\u0645\u0646\u062a\u0647\u064d\u00bb)\u060c \u0628\u0627\u0633\u062a\u062b\u0646\u0627\u0621 \u0635\u0641\u0648\u0641 \u0627\u0644\u0623\u0642\u0633\u0627\u0645 \u0648\u0627\u0644\u0645\u0644\u0627\u062d\u0638\u0627\u062a\u060c \u0648\u0645\u0642\u0627\u0633\u0629 \u0639\u0644\u0649 \u062a\u0627\u0631\u064a\u062e \u0627\u0644\u0637\u0644\u0628."
+                }
+            },
+            "definitions": [
+                {
+                    "id": "revenue",
+                    "label": "Revenue (orders)",
+                    "label_ar": "\u0627\u0644\u0625\u064a\u0631\u0627\u062f (\u062d\u0633\u0628 \u0623\u0648\u0627\u0645\u0631 \u0627\u0644\u0628\u064a\u0639)",
+                    "description": "The value of confirmed order lines, net of tax, converted to the reporting currency at each order's own date. An operational measure, not accounting revenue: the quantity is the one ordered, and an order confirmed this month may be shipped and invoiced in the next. `invoiced_total` is the invoiced figure, and the two must never be added \u2014 see docs/KPI_DEFINITIONS.md and docs/v2/PROFIT.md.",
+                    "description_ar": "\u0642\u064a\u0645\u0629 \u0628\u0646\u0648\u062f \u0627\u0644\u0637\u0644\u0628\u0627\u062a \u0627\u0644\u0645\u0624\u0643\u062f\u0629 \u0628\u062f\u0648\u0646 \u0627\u0644\u0636\u0631\u064a\u0628\u0629\u060c \u0645\u062d\u0648\u064e\u0651\u0644\u0629 \u0625\u0644\u0649 \u0639\u0645\u0644\u0629 \u0627\u0644\u062a\u0642\u0627\u0631\u064a\u0631 \u0628\u0633\u0639\u0631 \u0627\u0644\u0635\u0631\u0641 \u0641\u064a \u062a\u0627\u0631\u064a\u062e \u0643\u0644 \u0637\u0644\u0628. \u0648\u0647\u0648 \u0645\u0642\u064a\u0627\u0633 \u062a\u0634\u063a\u064a\u0644\u064a \u0644\u0627 \u0625\u064a\u0631\u0627\u062f \u0645\u062d\u0627\u0633\u0628\u064a: \u0627\u0644\u0643\u0645\u064a\u0629 \u0647\u064a \u0627\u0644\u0645\u0637\u0644\u0648\u0628\u0629\u060c \u0648\u0642\u062f \u064a\u064f\u0634\u062d\u064e\u0646 \u0637\u0644\u0628 \u0645\u0624\u0643\u0651\u062f \u0647\u0630\u0627 \u0627\u0644\u0634\u0647\u0631 \u0648\u064a\u064f\u0641\u0648\u062a\u0631 \u0641\u064a \u0627\u0644\u0634\u0647\u0631 \u0627\u0644\u062a\u0627\u0644\u064a. \u0648\u0645\u0624\u0634\u0631 invoiced_total \u0647\u0648 \u0627\u0644\u0631\u0642\u0645 \u0627\u0644\u0645\u0641\u0648\u062a\u0631\u060c \u0648\u0644\u0627 \u064a\u062c\u0648\u0632 \u062c\u0645\u0639 \u0627\u0644\u0627\u062b\u0646\u064a\u0646 \u0623\u0628\u062f\u0627\u064b \u2014 \u0627\u0646\u0638\u0631 docs/KPI_DEFINITIONS.md \u0648 docs/v2/PROFIT.md.",
+                    "group": "sales",
+                    "source": "sales_lines",
+                    "source_description": "Lines of confirmed sales orders (state Sale or Done), excluding section and note rows, measured on the order date.",
+                    "source_description_ar": "\u0628\u0646\u0648\u062f \u0637\u0644\u0628\u0627\u062a \u0627\u0644\u0628\u064a\u0639 \u0627\u0644\u0645\u0624\u0643\u062f\u0629 (\u062d\u0627\u0644\u0629 \u00ab\u0645\u0624\u0643\u062f\u00bb \u0623\u0648 \u00ab\u0645\u0646\u062a\u0647\u064d\u00bb)\u060c \u0628\u0627\u0633\u062a\u062b\u0646\u0627\u0621 \u0635\u0641\u0648\u0641 \u0627\u0644\u0623\u0642\u0633\u0627\u0645 \u0648\u0627\u0644\u0645\u0644\u0627\u062d\u0638\u0627\u062a\u060c \u0648\u0645\u0642\u0627\u0633\u0629 \u0639\u0644\u0649 \u062a\u0627\u0631\u064a\u062e \u0627\u0644\u0637\u0644\u0628.",
+                    "value_type": "money",
+                    "aggregation": "additive",
+                    "unit": null,
+                    "currency_behaviour": "converted_at_transaction_date",
+                    "tax_basis": "net",
+                    "responds_to_tax_switch": true,
+                    "date_basis": "order_date",
+                    "permission": "sales.view",
+                    "nullable_measure": false,
+                    "dimensions": [
+                        "company",
+                        "connection",
+                        "product",
+                        "brand",
+                        "category",
+                        "product_type",
+                        "customer",
+                        "salesperson",
+                        "sales_team",
+                        "country",
+                        "city",
+                        "currency",
+                        "invoice_status",
+                        "delivery_status",
+                        "order_status"
+                    ],
+                    "sortable": true,
+                    "higher_is_better": true,
+                    "drilldown": "orders",
+                    "derivation": null,
+                    "derivation_ar": null,
+                    "totals_by_sum": true
+                },
+                {
+                    "id": "qty_ordered",
+                    "label": "Ordered quantity",
+                    "label_ar": "\u0627\u0644\u0643\u0645\u064a\u0629 \u0627\u0644\u0645\u0637\u0644\u0648\u0628\u0629",
+                    "description": "Quantity ordered on confirmed order lines, in each line's own unit of measure.",
+                    "description_ar": "\u0627\u0644\u0643\u0645\u064a\u0629 \u0627\u0644\u0645\u0637\u0644\u0648\u0628\u0629 \u0641\u064a \u0628\u0646\u0648\u062f \u0627\u0644\u0637\u0644\u0628\u0627\u062a \u0627\u0644\u0645\u0624\u0643\u062f\u0629\u060c \u0628\u0648\u062d\u062f\u0629 \u0627\u0644\u0642\u064a\u0627\u0633 \u0627\u0644\u062e\u0627\u0635\u0629 \u0628\u0643\u0644 \u0628\u0646\u062f.",
+                    "group": "quantity",
+                    "source": "sales_lines",
+                    "source_description": "Lines of confirmed sales orders (state Sale or Done), excluding section and note rows, measured on the order date.",
+                    "source_description_ar": "\u0628\u0646\u0648\u062f \u0637\u0644\u0628\u0627\u062a \u0627\u0644\u0628\u064a\u0639 \u0627\u0644\u0645\u0624\u0643\u062f\u0629 (\u062d\u0627\u0644\u0629 \u00ab\u0645\u0624\u0643\u062f\u00bb \u0623\u0648 \u00ab\u0645\u0646\u062a\u0647\u064d\u00bb)\u060c \u0628\u0627\u0633\u062a\u062b\u0646\u0627\u0621 \u0635\u0641\u0648\u0641 \u0627\u0644\u0623\u0642\u0633\u0627\u0645 \u0648\u0627\u0644\u0645\u0644\u0627\u062d\u0638\u0627\u062a\u060c \u0648\u0645\u0642\u0627\u0633\u0629 \u0639\u0644\u0649 \u062a\u0627\u0631\u064a\u062e \u0627\u0644\u0637\u0644\u0628.",
+                    "value_type": "quantity",
+                    "aggregation": "additive",
+                    "unit": "uom",
+                    "currency_behaviour": "not_applicable",
+                    "tax_basis": "none",
+                    "responds_to_tax_switch": false,
+                    "date_basis": "order_date",
+                    "permission": "sales.view",
+                    "nullable_measure": false,
+                    "dimensions": [
+                        "company",
+                        "connection",
+                        "product",
+                        "brand",
+                        "category",
+                        "product_type",
+                        "customer",
+                        "salesperson",
+                        "sales_team",
+                        "country",
+                        "city",
+                        "currency",
+                        "invoice_status",
+                        "delivery_status",
+                        "order_status"
+                    ],
+                    "sortable": true,
+                    "higher_is_better": true,
+                    "drilldown": "orders",
+                    "derivation": null,
+                    "derivation_ar": null,
+                    "totals_by_sum": true
+                },
+                {
+                    "id": "gross_profit",
+                    "label": "Gross profit (orders)",
+                    "label_ar": "\u0625\u062c\u0645\u0627\u0644\u064a \u0627\u0644\u0631\u0628\u062d (\u062d\u0633\u0628 \u0623\u0648\u0627\u0645\u0631 \u0627\u0644\u0628\u064a\u0639)",
+                    "description": "Net revenue less the cost carried on the sales line itself \u2014 Odoo's `purchase_price`, which it writes when the line is created. Measured on the quantity **ordered** on a confirmed order, not the quantity delivered or invoiced, so an order confirmed in one month and shipped in the next lands here in the month it was confirmed. Lines with no cost are excluded and counted, never treated as costless. Whether that cost is still the one recorded at the time of sale is a property of the Odoo instance, not of this application: Odoo lets a user edit the field and recomputes it when the line changes, and nothing here can tell a line that was never touched from one that was. See docs/v2/PROFIT.md.",
+                    "description_ar": "\u0635\u0627\u0641\u064a \u0627\u0644\u0625\u064a\u0631\u0627\u062f \u0646\u0627\u0642\u0635 \u0627\u0644\u062a\u0643\u0644\u0641\u0629 \u0627\u0644\u0645\u062d\u0645\u0648\u0644\u0629 \u0639\u0644\u0649 \u0628\u0646\u062f \u0627\u0644\u0628\u064a\u0639 \u0646\u0641\u0633\u0647 \u2014 \u062d\u0642\u0644 purchase_price \u0627\u0644\u0630\u064a \u064a\u0643\u062a\u0628\u0647 \u0623\u0648\u062f\u0648 \u0639\u0646\u062f \u0625\u0646\u0634\u0627\u0621 \u0627\u0644\u0628\u0646\u062f. \u0648\u064a\u064f\u0642\u0627\u0633 \u0639\u0644\u0649 \u0627\u0644\u0643\u0645\u064a\u0629 \u0627\u0644\u0645\u0637\u0644\u0648\u0628\u0629 \u0641\u064a \u0623\u0645\u0631 \u0628\u064a\u0639 \u0645\u0624\u0643\u0651\u062f\u060c \u0644\u0627 \u0639\u0644\u0649 \u0627\u0644\u0643\u0645\u064a\u0629 \u0627\u0644\u0645\u064f\u0633\u0644\u0651\u0645\u0629 \u0623\u0648 \u0627\u0644\u0645\u064f\u0641\u0648\u062a\u0631\u0629\u060c \u0641\u0623\u0645\u0631 \u064a\u064f\u0624\u0643\u064e\u0651\u062f \u0641\u064a \u0634\u0647\u0631 \u0648\u064a\u064f\u0634\u062d\u064e\u0646 \u0641\u064a \u0627\u0644\u062a\u0627\u0644\u064a \u064a\u064f\u062d\u0633\u064e\u0628 \u0647\u0646\u0627 \u0641\u064a \u0634\u0647\u0631 \u062a\u0623\u0643\u064a\u062f\u0647. \u062a\u064f\u0633\u062a\u0628\u0639\u064e\u062f \u0627\u0644\u0628\u0646\u0648\u062f \u0627\u0644\u062a\u064a \u0628\u0644\u0627 \u062a\u0643\u0644\u0641\u0629 \u0648\u062a\u064f\u062d\u0635\u0649\u060c \u0648\u0644\u0627 \u062a\u064f\u0639\u0627\u0645\u064e\u0644 \u0623\u0628\u062f\u0627\u064b \u0643\u0623\u0646\u0647\u0627 \u0628\u0644\u0627 \u062a\u0643\u0644\u0641\u0629. \u0623\u0645\u0627 \u0643\u0648\u0646 \u062a\u0644\u0643 \u0627\u0644\u062a\u0643\u0644\u0641\u0629 \u0645\u0627 \u062a\u0632\u0627\u0644 \u0647\u064a \u0627\u0644\u0645\u0633\u062c\u064e\u0651\u0644\u0629 \u0648\u0642\u062a \u0627\u0644\u0628\u064a\u0639 \u0641\u0630\u0644\u0643 \u0634\u0623\u0646 \u0646\u0633\u062e\u0629 \u0623\u0648\u062f\u0648 \u0644\u0627 \u0634\u0623\u0646 \u0647\u0630\u0647 \u0627\u0644\u0645\u0646\u0635\u0629: \u0623\u0648\u062f\u0648 \u064a\u062a\u064a\u062d \u062a\u0639\u062f\u064a\u0644 \u0627\u0644\u062d\u0642\u0644 \u0648\u064a\u0639\u064a\u062f \u062d\u0633\u0627\u0628\u0647 \u0639\u0646\u062f \u062a\u063a\u064a\u064f\u0651\u0631 \u0627\u0644\u0628\u0646\u062f\u060c \u0648\u0644\u0627 \u0634\u064a\u0621 \u0647\u0646\u0627 \u064a\u0645\u064a\u0651\u0632 \u0628\u0646\u062f\u0627\u064b \u0644\u0645 \u064a\u064f\u0645\u064e\u0633 \u0645\u0646 \u0628\u0646\u062f\u064d \u0645\u064f\u0633\u064e\u0651. \u0627\u0646\u0638\u0631 docs/v2/PROFIT.md.",
+                    "group": "profit",
+                    "source": "sales_lines",
+                    "source_description": "Lines of confirmed sales orders (state Sale or Done), excluding section and note rows, measured on the order date.",
+                    "source_description_ar": "\u0628\u0646\u0648\u062f \u0637\u0644\u0628\u0627\u062a \u0627\u0644\u0628\u064a\u0639 \u0627\u0644\u0645\u0624\u0643\u062f\u0629 (\u062d\u0627\u0644\u0629 \u00ab\u0645\u0624\u0643\u062f\u00bb \u0623\u0648 \u00ab\u0645\u0646\u062a\u0647\u064d\u00bb)\u060c \u0628\u0627\u0633\u062a\u062b\u0646\u0627\u0621 \u0635\u0641\u0648\u0641 \u0627\u0644\u0623\u0642\u0633\u0627\u0645 \u0648\u0627\u0644\u0645\u0644\u0627\u062d\u0638\u0627\u062a\u060c \u0648\u0645\u0642\u0627\u0633\u0629 \u0639\u0644\u0649 \u062a\u0627\u0631\u064a\u062e \u0627\u0644\u0637\u0644\u0628.",
+                    "value_type": "money",
+                    "aggregation": "additive",
+                    "unit": null,
+                    "currency_behaviour": "converted_at_transaction_date",
+                    "tax_basis": "net",
+                    "responds_to_tax_switch": false,
+                    "date_basis": "order_date",
+                    "permission": "finance.view_profit",
+                    "nullable_measure": false,
+                    "dimensions": [
+                        "company",
+                        "connection",
+                        "product",
+                        "brand",
+                        "category",
+                        "product_type",
+                        "customer",
+                        "salesperson",
+                        "sales_team",
+                        "country",
+                        "city",
+                        "currency",
+                        "invoice_status",
+                        "delivery_status",
+                        "order_status"
+                    ],
+                    "sortable": true,
+                    "higher_is_better": true,
+                    "drilldown": "orders",
+                    "derivation": null,
+                    "derivation_ar": null,
+                    "totals_by_sum": true
+                }
+            ]
+        }
+    }
+}

@@ -1,0 +1,159 @@
+{
+  "data": {
+    "from": "2026-12-18",
+    "to": "2027-01-17",
+    "days": 30,
+    "currency": "KWD",
+    "total": "9710.000",
+    "count": 7,
+    "customers": 7,
+    "renewals": [
+      {
+        "order_id": 9001,
+        "order_odoo_id": 4001,
+        "order_name": "SUB/2026/0001",
+        "company_id": 1,
+        "customer_odoo_id": 701,
+        "customer_name": "Gulf Pharma Trading",
+        "due_on": "2026-12-19",
+        "days_until": 1,
+        "overdue": false,
+        "plan_name": "Clinic Essentials — monthly",
+        "billing_cycle_key": "month",
+        "subscription_state": "3_progress",
+        "ends_on": null,
+        "recurring_monthly": "1450.000",
+        "recurring_currency": "KWD",
+        "recurring_monthly_converted": "1450.000"
+      },
+      {
+        "order_id": 9002,
+        "order_odoo_id": 4002,
+        "order_name": "SUB/2026/0002",
+        "company_id": 1,
+        "customer_odoo_id": 702,
+        "customer_name": "Al Salam Medical Centre",
+        "due_on": "2026-12-22",
+        "days_until": 4,
+        "overdue": false,
+        "plan_name": "Clinic Essentials — monthly",
+        "billing_cycle_key": "month",
+        "subscription_state": "3_progress",
+        "ends_on": null,
+        "recurring_monthly": "980.000",
+        "recurring_currency": "KWD",
+        "recurring_monthly_converted": "980.000"
+      },
+      {
+        "order_id": 9003,
+        "order_odoo_id": 4003,
+        "order_name": "SUB/2026/0003",
+        "company_id": 1,
+        "customer_odoo_id": 703,
+        "customer_name": "Nawaf Polyclinic",
+        "due_on": "2026-12-28",
+        "days_until": 10,
+        "overdue": false,
+        "plan_name": "Dispensary Plus — quarterly",
+        "billing_cycle_key": "quarter",
+        "subscription_state": "3_progress",
+        "ends_on": null,
+        "recurring_monthly": "2300.000",
+        "recurring_currency": "KWD",
+        "recurring_monthly_converted": "2300.000"
+      },
+      {
+        "order_id": 9004,
+        "order_odoo_id": 4004,
+        "order_name": "SUB/2026/0004",
+        "company_id": 1,
+        "customer_odoo_id": 704,
+        "customer_name": "Bayan Health Group",
+        "due_on": "2027-01-04",
+        "days_until": 17,
+        "overdue": false,
+        "plan_name": "Dispensary Plus — quarterly",
+        "billing_cycle_key": "quarter",
+        "subscription_state": "3_progress",
+        "ends_on": null,
+        "recurring_monthly": "3100.000",
+        "recurring_currency": "KWD",
+        "recurring_monthly_converted": "3100.000"
+      },
+      {
+        "order_id": 9005,
+        "order_odoo_id": 4005,
+        "order_name": "SUB/2026/0005",
+        "company_id": 1,
+        "customer_odoo_id": 705,
+        "customer_name": "Jahra Family Pharmacy",
+        "due_on": "2027-01-09",
+        "days_until": 22,
+        "overdue": false,
+        "plan_name": "Clinic Essentials — monthly",
+        "billing_cycle_key": "month",
+        "subscription_state": "3_progress",
+        "ends_on": null,
+        "recurring_monthly": "760.000",
+        "recurring_currency": "KWD",
+        "recurring_monthly_converted": "760.000"
+      },
+      {
+        "order_id": 9006,
+        "order_odoo_id": 4006,
+        "order_name": "SUB/2026/0006",
+        "company_id": 1,
+        "customer_odoo_id": 706,
+        "customer_name": "Sharq Wellness",
+        "due_on": "2027-01-15",
+        "days_until": 28,
+        "overdue": false,
+        "plan_name": "Enterprise — annual",
+        "billing_cycle_key": "year",
+        "subscription_state": "3_progress",
+        "ends_on": null,
+        "recurring_monthly": "5400.000",
+        "recurring_currency": "AED",
+        "recurring_monthly_converted": null
+      },
+      {
+        "order_id": 9007,
+        "order_odoo_id": 4007,
+        "order_name": "SUB/2026/0007",
+        "company_id": 1,
+        "customer_odoo_id": 707,
+        "customer_name": "Fintas Day Surgery",
+        "due_on": "2026-12-11",
+        "days_until": -7,
+        "overdue": true,
+        "plan_name": "Clinic Essentials — monthly",
+        "billing_cycle_key": "month",
+        "subscription_state": "3_progress",
+        "ends_on": null,
+        "recurring_monthly": "1120.000",
+        "recurring_currency": "KWD",
+        "recurring_monthly_converted": "1120.000"
+      }
+    ],
+    "unconvertible": [
+      {
+        "currency": "AED",
+        "subscriptions": 1
+      }
+    ],
+    "overdue": 1
+  },
+  "meta": {
+    "company_scope": [
+      1
+    ],
+    "max_days": 365,
+    "states": {
+      "billing": [
+        "3_progress"
+      ]
+    },
+    "note": "A billing date is the date Odoo expects to invoice on, not a promise that the contract will be renewed. The amount is each contract's monthly figure, which is not what the next invoice will come to unless it bills monthly.",
+    "note_ar": "تاريخ الفوترة هو التاريخ الذي يتوقّع أودو أن يُصدر فيه الفاتورة، لا وعداً بتجديد العقد. والمبلغ هو الرقم الشهري لكل عقد، وليس ما ستبلغه الفاتورة القادمة إلا إن كان يُفوتر شهرياً."
+  }
+}

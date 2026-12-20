@@ -1,0 +1,592 @@
+{
+    "data": {
+        "headline": {
+            "confirmed_orders": {
+                "current": {
+                    "state": "ok",
+                    "value": "18681429.420",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "meta": {
+                        "records": 568,
+                        "currencies": [
+                            "KWD",
+                            "SAR",
+                            "AED",
+                            "USD"
+                        ]
+                    }
+                },
+                "previous": {
+                    "state": "ok",
+                    "value": "3834436.308",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "meta": {
+                        "records": 118,
+                        "currencies": [
+                            "USD",
+                            "KWD",
+                            "SAR",
+                            "AED"
+                        ]
+                    }
+                },
+                "change": {
+                    "state": "ok",
+                    "value": "14846993.112",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "percent": {
+                    "state": "ok",
+                    "value": "387.20"
+                },
+                "points": {
+                    "state": "unavailable",
+                    "value": null,
+                    "reason": "measured_in_points",
+                    "detail": "This figure is a percentage, so its change is shown in percentage points.",
+                    "detail_ar": "\u0647\u0630\u0627 \u0627\u0644\u0631\u0642\u0645 \u0646\u0633\u0628\u0629 \u0645\u0626\u0648\u064a\u0629\u060c \u0644\u0630\u0644\u0643 \u064a\u064f\u0639\u0631\u0636 \u062a\u063a\u064a\u0651\u0631\u0647 \u0628\u0646\u0642\u0627\u0637 \u0645\u0626\u0648\u064a\u0629."
+                },
+                "direction": "up",
+                "favourable": true
+            },
+            "order_count": {
+                "current": {
+                    "state": "ok",
+                    "value": 568
+                },
+                "previous": {
+                    "state": "ok",
+                    "value": 118
+                },
+                "change": {
+                    "state": "ok",
+                    "value": 450
+                },
+                "percent": {
+                    "state": "ok",
+                    "value": "381.36"
+                },
+                "points": {
+                    "state": "unavailable",
+                    "value": null,
+                    "reason": "measured_in_points",
+                    "detail": "This figure is a percentage, so its change is shown in percentage points.",
+                    "detail_ar": "\u0647\u0630\u0627 \u0627\u0644\u0631\u0642\u0645 \u0646\u0633\u0628\u0629 \u0645\u0626\u0648\u064a\u0629\u060c \u0644\u0630\u0644\u0643 \u064a\u064f\u0639\u0631\u0636 \u062a\u063a\u064a\u0651\u0631\u0647 \u0628\u0646\u0642\u0627\u0637 \u0645\u0626\u0648\u064a\u0629."
+                },
+                "direction": "up",
+                "favourable": true
+            },
+            "average_order_value": {
+                "current": {
+                    "state": "ok",
+                    "value": "32889.841",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "meta": {
+                        "order_count": 568
+                    }
+                },
+                "previous": {
+                    "state": "ok",
+                    "value": "32495.223",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "meta": {
+                        "order_count": 118
+                    }
+                },
+                "change": {
+                    "state": "ok",
+                    "value": "394.618",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "percent": {
+                    "state": "ok",
+                    "value": "1.21"
+                },
+                "points": {
+                    "state": "unavailable",
+                    "value": null,
+                    "reason": "measured_in_points",
+                    "detail": "This figure is a percentage, so its change is shown in percentage points.",
+                    "detail_ar": "\u0647\u0630\u0627 \u0627\u0644\u0631\u0642\u0645 \u0646\u0633\u0628\u0629 \u0645\u0626\u0648\u064a\u0629\u060c \u0644\u0630\u0644\u0643 \u064a\u064f\u0639\u0631\u0636 \u062a\u063a\u064a\u0651\u0631\u0647 \u0628\u0646\u0642\u0627\u0637 \u0645\u0626\u0648\u064a\u0629."
+                },
+                "direction": "up",
+                "favourable": true
+            },
+            "net_invoiced_sales": {
+                "current": {
+                    "state": "ok",
+                    "value": "14695551.533",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "meta": {
+                        "records": 435,
+                        "currencies": [
+                            "KWD"
+                        ]
+                    }
+                },
+                "previous": {
+                    "state": "ok",
+                    "value": "2604824.893",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "meta": {
+                        "records": 83,
+                        "currencies": [
+                            "KWD"
+                        ]
+                    }
+                },
+                "change": {
+                    "state": "ok",
+                    "value": "12090726.641",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "percent": {
+                    "state": "ok",
+                    "value": "464.17"
+                },
+                "points": {
+                    "state": "unavailable",
+                    "value": null,
+                    "reason": "measured_in_points",
+                    "detail": "This figure is a percentage, so its change is shown in percentage points.",
+                    "detail_ar": "\u0647\u0630\u0627 \u0627\u0644\u0631\u0642\u0645 \u0646\u0633\u0628\u0629 \u0645\u0626\u0648\u064a\u0629\u060c \u0644\u0630\u0644\u0643 \u064a\u064f\u0639\u0631\u0636 \u062a\u063a\u064a\u0651\u0631\u0647 \u0628\u0646\u0642\u0627\u0637 \u0645\u0626\u0648\u064a\u0629."
+                },
+                "direction": "up",
+                "favourable": true
+            },
+            "gross_profit": {
+                "current": {
+                    "state": "ok",
+                    "value": "12192726.293",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "meta": {
+                        "revenue": "14695551.533",
+                        "cost_of_sales": "2502825.241"
+                    }
+                },
+                "previous": {
+                    "state": "ok",
+                    "value": "2116671.819",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "meta": {
+                        "revenue": "2604824.893",
+                        "cost_of_sales": "488153.074"
+                    }
+                },
+                "change": {
+                    "state": "ok",
+                    "value": "10076054.474",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "percent": {
+                    "state": "ok",
+                    "value": "476.03"
+                },
+                "points": {
+                    "state": "unavailable",
+                    "value": null,
+                    "reason": "measured_in_points",
+                    "detail": "This figure is a percentage, so its change is shown in percentage points.",
+                    "detail_ar": "\u0647\u0630\u0627 \u0627\u0644\u0631\u0642\u0645 \u0646\u0633\u0628\u0629 \u0645\u0626\u0648\u064a\u0629\u060c \u0644\u0630\u0644\u0643 \u064a\u064f\u0639\u0631\u0636 \u062a\u063a\u064a\u0651\u0631\u0647 \u0628\u0646\u0642\u0627\u0637 \u0645\u0626\u0648\u064a\u0629."
+                },
+                "direction": "up",
+                "favourable": true
+            },
+            "net_profit": {
+                "current": {
+                    "state": "ok",
+                    "value": "11675931.293",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "meta": {
+                        "gross_profit": "12192726.293",
+                        "operating_expenses": "516795.000"
+                    }
+                },
+                "previous": {
+                    "state": "ok",
+                    "value": "2039714.819",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "meta": {
+                        "gross_profit": "2116671.819",
+                        "operating_expenses": "76957.000"
+                    }
+                },
+                "change": {
+                    "state": "ok",
+                    "value": "9636216.474",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "percent": {
+                    "state": "ok",
+                    "value": "472.43"
+                },
+                "points": {
+                    "state": "unavailable",
+                    "value": null,
+                    "reason": "measured_in_points",
+                    "detail": "This figure is a percentage, so its change is shown in percentage points.",
+                    "detail_ar": "\u0647\u0630\u0627 \u0627\u0644\u0631\u0642\u0645 \u0646\u0633\u0628\u0629 \u0645\u0626\u0648\u064a\u0629\u060c \u0644\u0630\u0644\u0643 \u064a\u064f\u0639\u0631\u0636 \u062a\u063a\u064a\u0651\u0631\u0647 \u0628\u0646\u0642\u0627\u0637 \u0645\u0626\u0648\u064a\u0629."
+                },
+                "direction": "up",
+                "favourable": true
+            },
+            "collections": {
+                "current": {
+                    "state": "ok",
+                    "value": "10686059.559",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "meta": {
+                        "records": 313,
+                        "currencies": [
+                            "KWD"
+                        ]
+                    }
+                },
+                "previous": {
+                    "state": "ok",
+                    "value": "496318.258",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "meta": {
+                        "records": 28,
+                        "currencies": [
+                            "KWD"
+                        ]
+                    }
+                },
+                "change": {
+                    "state": "ok",
+                    "value": "10189741.301",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "percent": {
+                    "state": "ok",
+                    "value": "2053.07"
+                },
+                "points": {
+                    "state": "unavailable",
+                    "value": null,
+                    "reason": "measured_in_points",
+                    "detail": "This figure is a percentage, so its change is shown in percentage points.",
+                    "detail_ar": "\u0647\u0630\u0627 \u0627\u0644\u0631\u0642\u0645 \u0646\u0633\u0628\u0629 \u0645\u0626\u0648\u064a\u0629\u060c \u0644\u0630\u0644\u0643 \u064a\u064f\u0639\u0631\u0636 \u062a\u063a\u064a\u0651\u0631\u0647 \u0628\u0646\u0642\u0627\u0637 \u0645\u0626\u0648\u064a\u0629."
+                },
+                "direction": "up",
+                "favourable": true
+            },
+            "active_customers": {
+                "current": {
+                    "state": "ok",
+                    "value": 54
+                },
+                "previous": {
+                    "state": "ok",
+                    "value": 47
+                },
+                "change": {
+                    "state": "ok",
+                    "value": 7
+                },
+                "percent": {
+                    "state": "ok",
+                    "value": "14.89"
+                },
+                "points": {
+                    "state": "unavailable",
+                    "value": null,
+                    "reason": "measured_in_points",
+                    "detail": "This figure is a percentage, so its change is shown in percentage points.",
+                    "detail_ar": "\u0647\u0630\u0627 \u0627\u0644\u0631\u0642\u0645 \u0646\u0633\u0628\u0629 \u0645\u0626\u0648\u064a\u0629\u060c \u0644\u0630\u0644\u0643 \u064a\u064f\u0639\u0631\u0636 \u062a\u063a\u064a\u0651\u0631\u0647 \u0628\u0646\u0642\u0627\u0637 \u0645\u0626\u0648\u064a\u0629."
+                },
+                "direction": "up",
+                "favourable": true
+            }
+        },
+        "position": {
+            "receivables": {
+                "state": "ok",
+                "value": "6117998.609",
+                "currency": "KWD",
+                "decimals": 3,
+                "meta": {
+                    "records": 859,
+                    "currencies": [
+                        "KWD"
+                    ]
+                }
+            },
+            "payables": {
+                "state": "ok",
+                "value": "3503961.988",
+                "currency": "KWD",
+                "decimals": 3,
+                "meta": {
+                    "records": 134,
+                    "currencies": [
+                        "KWD"
+                    ]
+                }
+            },
+            "cash": {
+                "state": "ok",
+                "value": "2837600.755",
+                "currency": "KWD",
+                "decimals": 3,
+                "meta": {
+                    "records": 476,
+                    "currencies": [
+                        "KWD"
+                    ]
+                }
+            },
+            "stock_value": {
+                "state": "ok",
+                "value": "12653586.833",
+                "currency": "KWD",
+                "decimals": 3,
+                "meta": {
+                    "records": 107,
+                    "currencies": [
+                        "KWD"
+                    ]
+                }
+            }
+        },
+        "margin": {
+            "gross_margin_percent": {
+                "state": "ok",
+                "value": "82.97",
+                "meta": {
+                    "unit": "percent"
+                }
+            }
+        },
+        "customers": {
+            "new": {
+                "state": "ok",
+                "value": 7
+            },
+            "returning": {
+                "state": "ok",
+                "value": 47
+            },
+            "total": {
+                "state": "ok",
+                "value": 54
+            }
+        },
+        "trend": {
+            "points": [
+                {
+                    "bucket": "2025-12-01 00:00:00",
+                    "value": "1474776.414",
+                    "count": 24,
+                    "state": "ok"
+                },
+                {
+                    "bucket": "2026-01-01 00:00:00",
+                    "value": "1167689.696",
+                    "count": 47,
+                    "state": "ok"
+                },
+                {
+                    "bucket": "2026-02-01 00:00:00",
+                    "value": "1158810.167",
+                    "count": 32,
+                    "state": "ok"
+                },
+                {
+                    "bucket": "2026-03-01 00:00:00",
+                    "value": "1699669.805",
+                    "count": 46,
+                    "state": "ok"
+                },
+                {
+                    "bucket": "2026-04-01 00:00:00",
+                    "value": "1354262.481",
+                    "count": 45,
+                    "state": "ok"
+                },
+                {
+                    "bucket": "2026-05-01 00:00:00",
+                    "value": "2109500.269",
+                    "count": 49,
+                    "state": "ok"
+                },
+                {
+                    "bucket": "2026-06-01 00:00:00",
+                    "value": "972403.825",
+                    "count": 40,
+                    "state": "ok"
+                },
+                {
+                    "bucket": "2026-07-01 00:00:00",
+                    "value": "1680924.279",
+                    "count": 51,
+                    "state": "ok"
+                },
+                {
+                    "bucket": "2026-08-01 00:00:00",
+                    "value": "1431943.457",
+                    "count": 48,
+                    "state": "ok"
+                },
+                {
+                    "bucket": "2026-09-01 00:00:00",
+                    "value": "1729319.390",
+                    "count": 54,
+                    "state": "ok"
+                },
+                {
+                    "bucket": "2026-10-01 00:00:00",
+                    "value": "1398307.339",
+                    "count": 52,
+                    "state": "ok"
+                },
+                {
+                    "bucket": "2026-11-01 00:00:00",
+                    "value": "1931795.009",
+                    "count": 55,
+                    "state": "ok"
+                },
+                {
+                    "bucket": "2026-12-01 00:00:00",
+                    "value": "572027.291",
+                    "count": 25,
+                    "state": "ok"
+                }
+            ],
+            "total": {
+                "state": "ok",
+                "value": "18681429.420",
+                "currency": "KWD",
+                "decimals": 3,
+                "meta": {
+                    "records": 568,
+                    "currencies": [
+                        "AED",
+                        "KWD",
+                        "SAR",
+                        "USD"
+                    ]
+                }
+            },
+            "granularity": "month"
+        },
+        "target": {
+            "target": {
+                "state": "unavailable",
+                "value": null,
+                "reason": "no_target_set",
+                "detail": "No target has been set for this period.",
+                "detail_ar": "\u0644\u0645 \u064a\u062a\u0645 \u062a\u062d\u062f\u064a\u062f \u0647\u062f\u0641 \u0644\u0647\u0630\u0647 \u0627\u0644\u0641\u062a\u0631\u0629."
+            },
+            "achieved": {
+                "state": "unavailable",
+                "value": null,
+                "reason": "no_target_set",
+                "detail": "No target has been set for this period.",
+                "detail_ar": "\u0644\u0645 \u064a\u062a\u0645 \u062a\u062d\u062f\u064a\u062f \u0647\u062f\u0641 \u0644\u0647\u0630\u0647 \u0627\u0644\u0641\u062a\u0631\u0629."
+            },
+            "remaining": {
+                "state": "unavailable",
+                "value": null,
+                "reason": "no_target_set",
+                "detail": "No target has been set for this period.",
+                "detail_ar": "\u0644\u0645 \u064a\u062a\u0645 \u062a\u062d\u062f\u064a\u062f \u0647\u062f\u0641 \u0644\u0647\u0630\u0647 \u0627\u0644\u0641\u062a\u0631\u0629."
+            },
+            "percent": {
+                "state": "unavailable",
+                "value": null,
+                "reason": "no_target_set",
+                "detail": "No target has been set for this period.",
+                "detail_ar": "\u0644\u0645 \u064a\u062a\u0645 \u062a\u062d\u062f\u064a\u062f \u0647\u062f\u0641 \u0644\u0647\u0630\u0647 \u0627\u0644\u0641\u062a\u0631\u0629."
+            },
+            "period": {
+                "type": "month",
+                "start": "2026-12-01",
+                "end": "2026-12-31"
+            },
+            "pace": {
+                "state": "unavailable",
+                "value": null,
+                "reason": "no_target_set",
+                "detail": "No target has been set for this period.",
+                "detail_ar": "\u0644\u0645 \u064a\u062a\u0645 \u062a\u062d\u062f\u064a\u062f \u0647\u062f\u0641 \u0644\u0647\u0630\u0647 \u0627\u0644\u0641\u062a\u0631\u0629."
+            },
+            "metric_key": null
+        },
+        "meta": {
+            "range": {
+                "preset": "last_365_days",
+                "start": "2025-12-19",
+                "end": "2026-12-18",
+                "days": 365,
+                "granularity": "month"
+            },
+            "companies": [
+                1
+            ],
+            "reporting_currency": "KWD",
+            "tax_basis": "excluding_tax",
+            "freshness": {
+                "state": "never_synced",
+                "data_as_of": null,
+                "age_seconds": null,
+                "next_sync_in_seconds": null,
+                "demo": true,
+                "stale_models": [],
+                "failing_models": [],
+                "never_synced_models": [
+                    "companies",
+                    "currencies",
+                    "currency_rates",
+                    "accounts",
+                    "journals",
+                    "tax_groups",
+                    "taxes",
+                    "fiscal_positions",
+                    "partners",
+                    "units_of_measure",
+                    "product_categories",
+                    "products",
+                    "subscription_plans",
+                    "warehouses",
+                    "locations",
+                    "lots",
+                    "sales_orders",
+                    "sales_order_lines",
+                    "purchase_orders",
+                    "purchase_order_lines",
+                    "invoices",
+                    "accounting_entries",
+                    "ledger_lines",
+                    "invoice_items",
+                    "invoice_taxes",
+                    "payments",
+                    "reconciliations",
+                    "shipments",
+                    "stock_moves",
+                    "quants"
+                ]
+            },
+            "generated_at": "2026-12-18T11:59:50+00:00"
+        }
+    }
+}

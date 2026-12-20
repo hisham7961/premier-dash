@@ -1,0 +1,213 @@
+{
+    "data": [
+        {
+            "model": "account.account",
+            "available": true,
+            "readable": true,
+            "missing_fields": [
+                "company_ids"
+            ],
+            "notes": null,
+            "probed_at": "2026-12-13T18:26:04+00:00"
+        },
+        {
+            "model": "account.journal",
+            "available": true,
+            "readable": true,
+            "missing_fields": [],
+            "notes": null,
+            "probed_at": "2026-12-13T18:26:04+00:00"
+        },
+        {
+            "model": "account.move",
+            "available": true,
+            "readable": true,
+            "missing_fields": [],
+            "notes": null,
+            "probed_at": "2026-12-13T18:26:04+00:00"
+        },
+        {
+            "model": "account.move.line",
+            "available": true,
+            "readable": true,
+            "missing_fields": [],
+            "notes": null,
+            "probed_at": "2026-12-13T18:26:04+00:00"
+        },
+        {
+            "model": "account.partial.reconcile",
+            "available": true,
+            "readable": true,
+            "missing_fields": [],
+            "notes": null,
+            "probed_at": "2026-12-13T18:26:04+00:00"
+        },
+        {
+            "model": "account.payment",
+            "available": true,
+            "readable": true,
+            "missing_fields": [],
+            "notes": null,
+            "probed_at": "2026-12-13T18:26:04+00:00"
+        },
+        {
+            "model": "ir.module.module",
+            "available": false,
+            "readable": false,
+            "missing_fields": [
+                "id",
+                "name"
+            ],
+            "notes": "Model not available or not readable.",
+            "probed_at": "2026-12-13T18:26:04+00:00"
+        },
+        {
+            "model": "product.category",
+            "available": true,
+            "readable": true,
+            "missing_fields": [],
+            "notes": null,
+            "probed_at": "2026-12-13T18:26:04+00:00"
+        },
+        {
+            "model": "product.product",
+            "available": true,
+            "readable": true,
+            "missing_fields": [
+                "product_template_attribute_value_ids"
+            ],
+            "notes": null,
+            "probed_at": "2026-12-13T18:26:04+00:00"
+        },
+        {
+            "model": "product.template",
+            "available": true,
+            "readable": true,
+            "missing_fields": [],
+            "notes": null,
+            "probed_at": "2026-12-13T18:26:04+00:00"
+        },
+        {
+            "model": "purchase.order",
+            "available": true,
+            "readable": true,
+            "missing_fields": [],
+            "notes": null,
+            "probed_at": "2026-12-13T18:26:04+00:00"
+        },
+        {
+            "model": "purchase.order.line",
+            "available": true,
+            "readable": true,
+            "missing_fields": [],
+            "notes": null,
+            "probed_at": "2026-12-13T18:26:04+00:00"
+        },
+        {
+            "model": "res.company",
+            "available": true,
+            "readable": true,
+            "missing_fields": [
+                "logo"
+            ],
+            "notes": null,
+            "probed_at": "2026-12-13T18:26:04+00:00"
+        },
+        {
+            "model": "res.currency",
+            "available": true,
+            "readable": true,
+            "missing_fields": [],
+            "notes": null,
+            "probed_at": "2026-12-13T18:26:04+00:00"
+        },
+        {
+            "model": "res.currency.rate",
+            "available": true,
+            "readable": true,
+            "missing_fields": [],
+            "notes": null,
+            "probed_at": "2026-12-13T18:26:04+00:00"
+        },
+        {
+            "model": "res.partner",
+            "available": true,
+            "readable": true,
+            "missing_fields": [],
+            "notes": null,
+            "probed_at": "2026-12-13T18:26:04+00:00"
+        },
+        {
+            "model": "sale.order",
+            "available": true,
+            "readable": true,
+            "missing_fields": [
+                "partner_invoice_id"
+            ],
+            "notes": null,
+            "probed_at": "2026-12-13T18:26:04+00:00"
+        },
+        {
+            "model": "sale.order.line",
+            "available": true,
+            "readable": true,
+            "missing_fields": [
+                "margin"
+            ],
+            "notes": null,
+            "probed_at": "2026-12-13T18:26:04+00:00"
+        },
+        {
+            "model": "stock.location",
+            "available": true,
+            "readable": true,
+            "missing_fields": [],
+            "notes": null,
+            "probed_at": "2026-12-13T18:26:04+00:00"
+        },
+        {
+            "model": "stock.lot",
+            "available": true,
+            "readable": true,
+            "missing_fields": [],
+            "notes": null,
+            "probed_at": "2026-12-13T18:26:04+00:00"
+        },
+        {
+            "model": "stock.move",
+            "available": true,
+            "readable": true,
+            "missing_fields": [],
+            "notes": null,
+            "probed_at": "2026-12-13T18:26:04+00:00"
+        },
+        {
+            "model": "stock.picking",
+            "available": true,
+            "readable": true,
+            "missing_fields": [],
+            "notes": null,
+            "probed_at": "2026-12-13T18:26:04+00:00"
+        },
+        {
+            "model": "stock.quant",
+            "available": true,
+            "readable": true,
+            "missing_fields": [],
+            "notes": null,
+            "probed_at": "2026-12-13T18:26:04+00:00"
+        },
+        {
+            "model": "stock.warehouse",
+            "available": true,
+            "readable": true,
+            "missing_fields": [],
+            "notes": null,
+            "probed_at": "2026-12-13T18:26:04+00:00"
+        }
+    ],
+    "meta": {
+        "probed": 24,
+        "incomplete": 6
+    }
+}

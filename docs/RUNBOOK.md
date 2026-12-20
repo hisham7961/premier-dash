@@ -1,0 +1,233 @@
+# Runbook — rolling a deployment back
+
+> **Nothing in this document has been executed against a real host.** The compose file it
+> describes is rendered and built in CI (the `deployment` job in `.github/workflows/ci.yml`)
+> and has never been started on a server from this repository. Rehearse the rollback on a
+> staging machine before you need it on the owner's, and rehearse it in the same quarter you
+> rehearse the restore.
+
+DEPLOYMENT.md §5 covers updating and rolling back the **host install**. This file covers the
+**Docker Compose** deployment, which is the recommended one and until now had no written
+rollback at all — and covers the part that has to be true *before* a deployment for a
+rollback to be possible afterwards.
+
+---
+
+## 1. The one thing that has to be right before you deploy
+
+A rollback returns to an image. If that image is gone, there is nothing to return to.
+
+Each release is tagged with its own `APP_VERSION`, which is the tag of both images
+(`premier-dashboard:<version>` and `premier-dashboard-web:<version>`). **Never reuse a
+version number.** Rebuilding over a tag that is already deployed replaces the bytes the tag
+points at: the tag still resolves, the rollback still appears to work, and what comes back up
+is the release you were trying to leave. The compose file has no `:latest` default for exactly
+this reason — `docker compose config` refuses to render without `APP_VERSION`, rather than
+quietly tagging two different releases the same.
+
+Before every deployment:
+
+```bash
+cd /var/www/premier
+grep '^APP_VERSION=' .env.prod          # write this down; it is the rollback target
+docker image ls premier-dashboard       # the current version must still be listed
+BACKUP_PUBLIC_KEY=age1... scripts/backup.sh
+
+# The release's commit, named two ways so neither has to be remembered.
+#
+# The tag is for a human reading this file at 2am: §2 and §4 both say
+# `git checkout <previous-tag>`, and until this review nothing in the repository created one
+# — `git tag | wc -l` answered 0 — so the first command of the rollback could not be run as
+# written. Annotated rather than lightweight so it carries who tagged it and when.
+git tag -a "v$(grep '^APP_VERSION=' .env.prod | cut -d= -f2-)" \
+         -m "$(grep '^APP_VERSION=' .env.prod | cut -d= -f2-)"
+git push origin "v$(grep '^APP_VERSION=' .env.prod | cut -d= -f2-)"
+
+# GIT_SHA is for the images. Exported into the build, it becomes
+# org.opencontainers.image.revision on both of them, so an image can say which commit it is
+# even on a host with no checkout and no shell history. Without it the build still succeeds
+# and the label is empty, which is the state every image before this release is in.
+export GIT_SHA="$(git rev-parse HEAD)"
+```
+
+Then build and start as DEPLOYMENT.md §4 describes, in the same shell, so `GIT_SHA` reaches
+`docker compose build`.
+
+The backup matters because a rollback across a destructive migration is not a rollback; it is
+a restore. See §4.
+
+---
+
+## 2. Rolling back
+
+Two things move together and both have to go back: the **code** (the repository checkout,
+which is where the compose file and the nginx configuration come from) and the **images**
+(which carry the application, the vendor tree and the compiled dashboard). Since the compiled
+dashboard travels in the image rather than in a named volume, rolling the images back rolls
+the front end back with them — which is the behaviour a rollback has to have and did not have
+while the assets lived in a volume.
+
+```bash
+cd /var/www/premier
+
+# 1. The code, including infrastructure/docker-compose.prod.yml and the nginx configuration.
+git fetch origin
+git checkout <previous-tag>
+
+# 2. The version, so compose resolves both images to the release you are returning to.
+sed -i 's/^APP_VERSION=.*/APP_VERSION=<previous-version>/' .env.prod
+
+# 3. Up, without a build. --no-build is the point: the images for this version already exist
+#    on the host and rebuilding them from a checkout is a different artefact.
+docker compose -f infrastructure/docker-compose.prod.yml --env-file .env.prod up -d --no-build
+
+docker compose -f infrastructure/docker-compose.prod.yml --env-file .env.prod ps
+docker compose -f infrastructure/docker-compose.prod.yml --env-file .env.prod logs -f php
+```
+
+Compose recreates the containers whose image reference changed and leaves Postgres and Redis
+alone. The worker is stopped with SIGTERM and a 60-second grace period, so Horizon finishes
+the job in hand rather than abandoning a half-written sync window.
+
+Then check, in this order:
+
+| Check | What it tells you |
+|---|---|
+| `GET /up` returns 200 | php-fpm is serving **and** this server can reach Postgres and Redis. It does not test Odoo, the model gateway or Horizon — all three are allowed to be down while the dashboard is up and honest about them, so none of them turns `/up` red. Before this review it proved only that PHP had parsed: it answered 200 with the database unreachable. |
+| `docker compose … ps` shows every container `healthy` | the three application roles now report on themselves. `worker` runs `horizon:status`, which goes red on a paused or wedged Horizon — the failure `restart: unless-stopped` cannot see, because it acts on exit. `scheduler`'s check proves its dependencies are reachable and *not* that the per-minute loop is still turning. |
+| The dashboard loads and figures appear | the queue is running and the mirror is readable |
+| The browser's network tab shows `/build/` assets with the old hashes | the front end came back too, which is the thing the named volume used to prevent |
+| Admin → Sync shows a run completing | the worker survived the restart |
+
+### If the previous image is not on the host
+
+It was pruned, or the host was rebuilt. Rebuild it from the commit it was built from — and if
+you still have the image, it will tell you which commit that was:
+
+```bash
+# From the artefact, offline. Both images carry it; they are built together from one commit.
+docker image inspect premier-dashboard:<previous-version> \
+  -f '{{ index .Config.Labels "org.opencontainers.image.revision" }}'
+
+# Otherwise from the tag §1 pushed for that release.
+git checkout "v<previous-version>"     # or the revision above
+export GIT_SHA="$(git rev-parse HEAD)"
+docker compose -f infrastructure/docker-compose.prod.yml --env-file .env.prod build php nginx
+```
+
+An image built before this release carries an empty revision label. For those the tag §1
+pushes is the only mapping, and for releases older than this one there is none at all — read
+the deployment log or the `APP_VERSION` history and accept that it is an inference.
+
+A rebuild from the same commit is the same release but not the same bytes — the base images
+and the package registries have moved on. It is a fair recovery and a poor substitute for
+having kept the image. Keep at least the last two versions of both images on the host, and
+prune by name and version rather than with `docker image prune -a`.
+
+---
+
+## 3. What a rollback does not undo
+
+**Migrations.** The `migrate` service runs `php artisan migrate --force` once per `up`, and
+php, worker and scheduler each wait on it with `service_completed_successfully`. (It used to
+run inside the `php` container's entrypoint, where the other two roles had no way to wait for
+it; this sentence described that arrangement and is corrected here because a reader deciding
+whether a rollback is survivable needs to know which container to look in.) Going back to an older image does not run anything in reverse: the schema stays where
+the newer release left it. An additive migration — a new table, a new nullable column — is
+harmless to an older codebase, which simply does not read it. A migration that dropped or
+renamed something the older code still reads is not survivable this way, and the only correct
+answer is §4.
+
+Check before you decide:
+
+```bash
+docker compose -f infrastructure/docker-compose.prod.yml --env-file .env.prod \
+  exec php php artisan migrate:status | tail -20
+```
+
+**Data written by the newer release.** Exports, notifications, sync windows and anything the
+owner did while the newer release was up stay as they are. That is usually what you want.
+
+**The model gateway.** `litellm` and `litellm-db` are behind the `ai` profile and are not
+touched by the command in §2, which is deliberate: the gateway is pinned by digest and has its
+own lifecycle. The dashboard is required to work with the gateway stopped, so a rollback never
+has to wait for it.
+
+---
+
+## 4. When a rollback is really a restore
+
+If the release you are leaving ran a destructive migration, stop. Restore the backup you took
+in §1 instead, and accept the loss of everything written since it:
+
+```bash
+cd /var/www/premier
+git checkout <previous-tag>
+sed -i 's/^APP_VERSION=.*/APP_VERSION=<previous-version>/' .env.prod
+
+# Only the database has to be up for the restore; leave the application down so nothing
+# writes to the database while it is being replaced.
+compose() { docker compose -f infrastructure/docker-compose.prod.yml --env-file .env.prod "$@"; }
+compose stop php worker scheduler
+compose up -d --no-build postgres redis
+
+# First into the scratch copy, which is what restore.sh does with no target. Read the last
+# line: it verifies against the manifest, names the tables that differ, or says that nothing
+# was compared. The scratch copy is dropped again when it finishes.
+BACKUP_IDENTITY=premier-backup.key \
+  scripts/restore.sh infrastructure/backups/premier-<stamp>.sql.gz.age
+
+# Then, deliberately, over the live one. Both the target *and* the variable are required —
+# restore.sh only recognises "restore over live" when the second argument is the live
+# database's own name, which is DB_DATABASE from .env.prod.
+PREMIER_RESTORE_OVER_LIVE=yes-i-mean-it BACKUP_IDENTITY=premier-backup.key \
+  scripts/restore.sh infrastructure/backups/premier-<stamp>.sql.gz.age "$(grep '^DB_DATABASE=' .env.prod | cut -d= -f2-)"
+
+# Redis was deliberately left running through all of that, and it is now holding state about a
+# database that no longer exists. Two residuals, and neither self-heals quickly enough to be
+# ignored: jobs enqueued before the restore are popped afterwards against rolled-back ids, and
+# on the sync lanes `tries: 1` means they fail rather than retry; and a held
+# ConnectionConcurrency slot (TTL 1800s) can suppress the first post-restore sync for up to
+# half an hour.
+#
+# Not FLUSHALL: that would also discard Horizon's own metrics and supervisor records, which is
+# how you lose the ability to see whether the worker came back.
+compose run --rm php php artisan cache:clear
+# Every lane, by name. `queue:clear redis` on its own clears the `default` lane and nothing
+# else, and the jobs that matter here are on the sync lanes — config/horizon.php supervises
+# sync, sync-2, sync-3, sync-4, notifications, exports and default.
+for lane in sync sync-2 sync-3 sync-4 notifications exports default; do
+  compose run --rm php php artisan queue:clear redis --queue="$lane" --force
+done
+
+compose up -d --no-build
+```
+
+The analytics cache needs no clearing of its own — `KpiService::remember()` holds a figure for
+at most 60 seconds — but `cache:clear` is cheap and covers every other cached answer.
+
+`restore.sh` checks the identity and the checksum before it drops anything, so a wrong key
+cannot destroy the database you were protecting and then fail to refill it. DEPLOYMENT.md §6
+lists its exit codes — 0 verified, 2 usage or a refused over-live restore, 4 checksum mismatch,
+5 row counts differ, 6 wrong key, 7 restored but nothing compared — and what each one means;
+read them there rather than guessing from the output.
+
+**The scratch restore has three outcomes, not two.** Exit 7 means the archive loaded and the row
+counts were never checked, because the manifest was not beside it. Do not promote a backup over
+the live database on a 7: fetch the `.manifest` and `.sha256` from the backup destination and run
+the scratch restore again first.
+
+---
+
+## 5. Two failure modes that look like a bad release
+
+Before rolling anything back, rule these out. Both are faster to fix than a rollback and
+neither is the release's fault.
+
+| Symptom | Not a rollback |
+|---|---|
+| Every endpoint answers 500 immediately after the deployment | A stale config cache. `docker compose … exec php php artisan config:clear && … config:cache`, then restart php. |
+| The dashboard loads but the JavaScript is from the previous release | Before this cycle, the assets lived in a named volume that Docker filled only while it was empty, so this was the normal state of every deployment after the first. If it happens now, check that `nginx` has no volume mounted over `/var/www/html/public` and that both images carry the same `APP_VERSION`. |
+
+For anything else — the sync failing, a missing exchange rate, a 401 with the right password —
+DEPLOYMENT.md §8 is the list.

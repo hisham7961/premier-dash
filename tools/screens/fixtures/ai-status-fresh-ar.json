@@ -1,0 +1,38 @@
+{
+    "data": {
+        "gateway": {
+            "configured": false,
+            "enabled": false,
+            "connection_checked": false,
+            "checked_at": null,
+            "generation_verified": false,
+            "generated_at": null,
+            "address": "",
+            "key": "",
+            "on_loopback": false,
+            "on_private_network": false,
+            "why_not_ready": "لم يُضبط عنوان البوابة."
+        },
+        "privacy": {
+            "mode": "protected",
+            "protected": true,
+            "hosted_ceiling": "internal",
+            "explained": "الوضع المحمي: المزوّد الخارجي لا يتلقّى أكثر من أرقام الشركة نفسها، دون تسمية أحد، وتُستبدل الأسماء بمراجع قبل الإرسال."
+        },
+        "providers": [],
+        "models": [],
+        "profiles": [],
+        "budgets": [],
+        "ready": false,
+        "blockers": [
+            "لم يُضبط عنوان البوابة.",
+            "لم يُضَف أي مزوّد.",
+            "لا نموذج مُعرَّف.",
+            "لا ملف توجيه مُفعَّل."
+        ]
+    },
+    "meta": {
+        "scope": "manage",
+        "locale": "ar"
+    }
+}

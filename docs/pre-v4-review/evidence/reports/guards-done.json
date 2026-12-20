@@ -1,0 +1,62 @@
+{
+  "fixed": [
+    "metric-dictionary-cache-outlives-reader-and-company-scope",
+    "router-meta-permission-is-read-by-nothing",
+    "sec-in-session-password-verification-unthrottled-unaudited",
+    "benchmark-company-scope-is-not-pinned-so-the-published-figures-are-not-reproducible",
+    "QA-quiet-hours-tested-only-in-the-middle-of-the-window",
+    "QA-two-of-the-four-odoo-read-only-layers-are-held-by-no-test",
+    "four-image-columns-added-in-the-first-batch-and-never-written",
+    "isolation-gate-cache-key-tests-exercise-a-method-with-no-caller",
+    "profit-basis-test-claims-a-self-extending-loop-that-silently-skips",
+    "registered-until-is-collected-and-never-checked",
+    "removed-at-indexes-are-full-btrees-over-an-all-null-column",
+    "saved-filters-table-and-model-are-entirely-dead",
+    "sec-login-email-lookup-case-sensitive"
+  ],
+  "partial": [],
+  "blocked": [],
+  "handoffs": [
+    {
+      "file": "backend/resources/js/pages/SettingsPage.vue",
+      "urgency": "REQUIRED IN THE SAME COMMIT as my TwoFactorSetupController change, or the owner cannot turn two-factor off from the web at all (the server now answers 422 naming `code`, and the dialog has no field for it).",
+      "change": "Three edits, no new i18n keys (auth.code and auth.twoFactorHint exist in en.js and ar.js already).\n\n1) After `const disablePassword = ref('');` (line 46) add:\n    const disableCode = ref('');\n\n2) In `disableTwoFactor()` replace\n        await authApi.twoFactorDisable({ current_password: disablePassword.value });\n        disableOpen.value = false;\n        disablePassword.value = '';\n   with\n        await authApi.twoFactorDisable({\n            current_password: disablePassword.value,\n            code: disableCode.value,\n        });\n        disableOpen.value = false;\n        disablePassword.value = '';\n        disableCode.value = '';\n\n3) In the disable modal, after the current-password UiField, add:\n            <UiField :label=\"t('auth.code')\" :error=\"twoFactorErrors.code\" :hint=\"t('auth.twoFactorHint')\" required>\n                <UiInput v-model=\"disableCode\" inputmode=\"numeric\" autocomplete=\"one-time-code\" />\n            </UiField>\n   (if UiField takes no `hint` prop, drop that attribute.)\n\nThe server also accepts `recovery_code` instead of `code`, for somebody who has lost the device; offering it in the dialog is worth doing but is not required for the flow to work."
+    },
+    {
+      "file": "backend/app/Providers/AppServiceProvider.php",
+      "urgency": "Wanted, not required: the lockout I added already stops the grinding. This is the second belt the verdict asks for.",
+      "change": "In configureRateLimiting(), after the 'two-factor' limiter, add:\n\n        /*\n         * Verifying the password again inside a session: changing it, re-authenticating, and\n         * turning two-factor off. Keyed on the authenticated user, because the account being\n         * guessed at is the session's own and the caller cannot choose it.\n         */\n        RateLimiter::for('password-verify', fn (Request $request) => [\n            Limit::perMinute(5)->by('user:'.($request->user()?->getAuthIdentifier() ?? $request->ip())),\n            Limit::perMinute(20)->by('ip:'.$request->ip()),\n        ]);\n\nAnd change the 'login' limiter's per-account bucket so an authenticated caller cannot choose it:\n\n        RateLimiter::for('login', fn (Request $request) => [\n            Limit::perMinute(5)->by($request->user()\n                ? 'user:'.$request->user()->getAuthIdentifier()\n                : 'email:'.mb_strtolower((string) $request->input('email'))),\n            Limit::perMinute(20)->by('ip:'.$request->ip()),\n        ]);\n\nReason: POST /auth/reauthenticate carries throttle:login but no email, so its per-account bucket is `email:` (empty) — shared by every unauthenticated caller and choosable by any authenticated one that sends an email field. Measured by the refuter: email A and email B got two separate 5/min buckets on the same session."
+    },
+    {
+      "file": "backend/routes/api.php",
+      "urgency": "Goes with the AppServiceProvider handoff above; harmless and inert without it.",
+      "change": "Line 105, PUT password:\n        Route::put('password', [PasswordController::class, 'update'])\n            ->middleware('throttle:password-verify')\n            ->name('password.update');\n\nLine 119, two-factor disable:\n                Route::delete('/', [TwoFactorSetupController::class, 'disable'])\n                    ->middleware('throttle:password-verify')\n                    ->name('disable');\n\nAlso worth adding to 'recovery-codes' and 'begin', which take the same current_password."
+    },
+    {
+      "file": "backend/app/Domain/Odoo/OdooClient.php",
+      "urgency": "Comment only. Coordinate with the engineering cluster's layer-4 docblock fix — same subject, adjacent lines.",
+      "change": "Name what holds layers 1 and 3, as the layer 2 comment already does.\n\nLine 68, replace\n        // Layer 1 — method allowlist. Nothing below this line runs for a mutating method.\n   with\n        // Layer 1 — method allowlist. Nothing below this line runs for a mutating method. That\n        // this line is here, and not only that the allowlist is right, is asserted by\n        // ReadOnlyGuaranteeTest::the_client_itself_refuses_a_mutating_method_and_sends_nothing;\n        // until it existed, deleting this line left the whole suite green.\n\nLine 75, replace\n        // Layer 3 — body scan.\n   with\n        // Layer 3 — body scan. Held in the transport, not only as a rule, by\n        // ReadOnlyGuaranteeTest::the_client_itself_refuses_a_mutating_method_smuggled_into_the_body_and_sends_nothing."
+    },
+    {
+      "file": "docs/audit/REMEDIATION_TRACKER.md",
+      "urgency": "Still false after my change. The engineering cluster's layer-4 finding names the same sentence.",
+      "change": "Line 296, replace\n        the access check cannot be answered, and the four layers are each asserted separately.\n   with\n        the access check cannot be answered; the three enforced layers are each asserted\n        separately, as rules and as wiring in `OdooClient::call()`, and the fourth check is an\n        operator verification outside the request path."
+    },
+    {
+      "file": "SECURITY.md",
+      "urgency": "Still false. Same subject as the engineering cluster's layer-4 finding.",
+      "change": "Line 21, replace\n        Four independent layers. Any one of them failing still leaves three.\n   with\n        Three enforced layers in the request path, each independent: any one of them failing\n        still leaves two. A fourth check — asking Odoo whether the integration user may write —\n        is an operator verification run by `premier:odoo-verify-readonly`, not a layer: nothing\n        in the request path calls it, so it cannot stop a write, only confirm that the server\n        agrees with the three that can."
+    },
+    {
+      "file": "tools/screens/fixtures/tax-consistency.json",
+      "urgency": "Already failing before I finished; NOT caused by my change. Reported for completeness.",
+      "change": "Re-capture (CAPTURE_SCREEN_FIXTURES=1). TaxConsistency's evidence now carries `scanned` and `scanned_ar`, added by the tax-reports cluster. My own addition (RECORDED_AFTER_REGISTRATION_LAPSED) reuses recordedTax()'s existing evidence shape and adds no key."
+    },
+    {
+      "file": "docs/v3/PERFORMANCE_RESULTS.md",
+      "urgency": "Informational. Needs the owner's machine, not mine.",
+      "change": "Every row in the published table was measured at whatever company scope the previous run left in user_preferences, not at the four companies over two connections the heading claims. The harness now pins and records the scope per case, so the table should be re-measured on the machine it was published from before it is used as a V4 baseline. I did not re-measure it: my container is not that machine and a figure measured here would be worse than no figure."
+    }
+  ],
+  "tests": "backend PHP, DB_DATABASE=premier_v11: full suite 4093 passed, 2 skipped, 7 failed (684s) — none of the 7 mine; 5 of them had been fixed by other clusters by the time I re-ran them, and the 2 that remain are ConnectionRetentionTest::the_table_list_covers_every_table_keyed_by_a_connection (missing `currencies`, from another cluster's currencies.odoo_connection_id migration) and TaxScreenFixtureTest (stale fixture, `scanned`/`scanned_ar` from the tax-reports cluster). Areas I touched, all green: tests/Feature/Auth + tests/Feature/Access + tests/Architecture + tests/Unit/Notifications = 539 passed (7224 assertions); my new and changed files together = 124 passed (324 assertions). Web: npm test 446 passed, 0 failed (was 429 before my 17 new cases); npm run build green. tools/bench/scope-selfcheck.sh: 7 cases, same scope in both orders (fails on the pre-fix harness: `ledger: entry lines` measured [1] forwards and [20000001] reversed). vendor/bin/pint --test passed on every PHP file I changed. shellcheck clean on the new script. premier:openapi --check, premier:metrics-doc --check and premier:ai-corpus --check all up to date — nothing to regenerate."
+}

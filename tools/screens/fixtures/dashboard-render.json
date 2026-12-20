@@ -1,0 +1,1521 @@
+{
+    "data": {
+        "id": 1,
+        "name": "The whole business",
+        "name_ar": "العمل كلّه",
+        "owner": "Demo Owner",
+        "mine": true,
+        "shared": false,
+        "is_default": true,
+        "template": "executive",
+        "company": null,
+        "connection": null,
+        "widget_count": 7,
+        "layout_version": 1,
+        "updated_at": "2026-12-18T02:25:28+00:00",
+        "widgets": [
+            {
+                "id": "w1",
+                "kind": "kpi",
+                "title": null,
+                "title_ar": null,
+                "width": 1,
+                "height": 1,
+                "state": "ok",
+                "rows": [
+                    {
+                        "keys": [],
+                        "labels": [],
+                        "bucket": null,
+                        "metrics": {
+                            "revenue": {
+                                "current": {
+                                    "state": "ok",
+                                    "value": "4459687.011",
+                                    "currency": "KWD",
+                                    "decimals": 3,
+                                    "meta": {
+                                        "records": 542,
+                                        "currencies": [
+                                            "AED",
+                                            "KWD",
+                                            "SAR",
+                                            "USD"
+                                        ]
+                                    }
+                                },
+                                "comparison": {
+                                    "state": "ok",
+                                    "value": "3834436.308",
+                                    "currency": "KWD",
+                                    "decimals": 3,
+                                    "meta": {
+                                        "records": 442,
+                                        "currencies": [
+                                            "AED",
+                                            "KWD",
+                                            "SAR",
+                                            "USD"
+                                        ]
+                                    }
+                                },
+                                "absolute": {
+                                    "state": "ok",
+                                    "value": "625250.703",
+                                    "currency": "KWD",
+                                    "decimals": 3
+                                },
+                                "percent": {
+                                    "state": "ok",
+                                    "value": "16.31"
+                                },
+                                "points": {
+                                    "state": "unavailable",
+                                    "value": null,
+                                    "reason": "measured_in_points",
+                                    "detail": "This figure is a percentage, so its change is shown in percentage points.",
+                                    "detail_ar": "هذا الرقم نسبة مئوية، لذلك يُعرض تغيّره بنقاط مئوية."
+                                },
+                                "direction": "up",
+                                "favourable": true,
+                                "share_of_change": "100.0"
+                            }
+                        },
+                        "present_in": "both"
+                    }
+                ],
+                "totals": {
+                    "revenue": {
+                        "current": {
+                            "state": "ok",
+                            "value": "4459687.011",
+                            "currency": "KWD",
+                            "decimals": 3,
+                            "meta": {
+                                "records": 542,
+                                "currencies": [
+                                    "AED",
+                                    "KWD",
+                                    "SAR",
+                                    "USD"
+                                ]
+                            }
+                        },
+                        "comparison": {
+                            "state": "ok",
+                            "value": "3834436.308",
+                            "currency": "KWD",
+                            "decimals": 3,
+                            "meta": {
+                                "records": 442,
+                                "currencies": [
+                                    "AED",
+                                    "KWD",
+                                    "SAR",
+                                    "USD"
+                                ]
+                            }
+                        },
+                        "absolute": {
+                            "state": "ok",
+                            "value": "625250.703",
+                            "currency": "KWD",
+                            "decimals": 3
+                        },
+                        "percent": {
+                            "state": "ok",
+                            "value": "16.31"
+                        },
+                        "points": {
+                            "state": "unavailable",
+                            "value": null,
+                            "reason": "measured_in_points",
+                            "detail": "This figure is a percentage, so its change is shown in percentage points.",
+                            "detail_ar": "هذا الرقم نسبة مئوية، لذلك يُعرض تغيّره بنقاط مئوية."
+                        },
+                        "direction": "up",
+                        "favourable": true
+                    }
+                },
+                "metrics": [
+                    "revenue"
+                ],
+                "total_groups": 1,
+                "meta": {
+                    "companies": [
+                        1
+                    ],
+                    "range": {
+                        "preset": "last_90_days",
+                        "start": "2026-09-20",
+                        "end": "2026-12-18",
+                        "days": 90,
+                        "granularity": "week"
+                    },
+                    "currency": "KWD",
+                    "currency_decimals": 3,
+                    "tax": "excluding",
+                    "grain": null,
+                    "dimensions": [],
+                    "sources": {
+                        "sales_lines": {
+                            "en": "Lines of confirmed sales orders (state Sale or Done), excluding section and note rows, measured on the order date.",
+                            "ar": "بنود طلبات البيع المؤكدة (حالة «مؤكد» أو «منتهٍ»)، باستثناء صفوف الأقسام والملاحظات، ومقاسة على تاريخ الطلب."
+                        }
+                    },
+                    "definitions": [
+                        {
+                            "id": "revenue",
+                            "label": "Revenue (orders)",
+                            "label_ar": "الإيراد (حسب أوامر البيع)",
+                            "description": "The value of confirmed order lines, net of tax, converted to the reporting currency at each order's own date. An operational measure, not accounting revenue: the quantity is the one ordered, and an order confirmed this month may be shipped and invoiced in the next. `invoiced_total` is the invoiced figure, and the two must never be added — see docs/KPI_DEFINITIONS.md and docs/v2/PROFIT.md.",
+                            "description_ar": "قيمة بنود الطلبات المؤكدة بدون الضريبة، محوَّلة إلى عملة التقارير بسعر الصرف في تاريخ كل طلب. وهو مقياس تشغيلي لا إيراد محاسبي: الكمية هي المطلوبة، وقد يُشحَن طلب مؤكّد هذا الشهر ويُفوتر في الشهر التالي. ومؤشر invoiced_total هو الرقم المفوتر، ولا يجوز جمع الاثنين أبداً — انظر docs/KPI_DEFINITIONS.md و docs/v2/PROFIT.md.",
+                            "group": "sales",
+                            "source": "sales_lines",
+                            "source_description": "Lines of confirmed sales orders (state Sale or Done), excluding section and note rows, measured on the order date.",
+                            "source_description_ar": "بنود طلبات البيع المؤكدة (حالة «مؤكد» أو «منتهٍ»)، باستثناء صفوف الأقسام والملاحظات، ومقاسة على تاريخ الطلب.",
+                            "value_type": "money",
+                            "aggregation": "additive",
+                            "unit": null,
+                            "currency_behaviour": "converted_at_transaction_date",
+                            "tax_basis": "net",
+                            "responds_to_tax_switch": true,
+                            "date_basis": "order_date",
+                            "permission": "sales.view",
+                            "nullable_measure": false,
+                            "dimensions": [
+                                "company",
+                                "product",
+                                "brand",
+                                "category",
+                                "product_type",
+                                "customer",
+                                "salesperson",
+                                "sales_team",
+                                "country",
+                                "city",
+                                "currency",
+                                "invoice_status",
+                                "delivery_status",
+                                "order_status"
+                            ],
+                            "sortable": true,
+                            "higher_is_better": true,
+                            "drilldown": "orders",
+                            "derivation": null,
+                            "derivation_ar": null,
+                            "totals_by_sum": true
+                        }
+                    ],
+                    "comparison": {
+                        "mode": "same_period_last_year",
+                        "mode_label": {
+                            "en": "Same period last year",
+                            "ar": "الفترة نفسها من العام الماضي"
+                        },
+                        "current_range": {
+                            "preset": "last_90_days",
+                            "start": "2026-09-20",
+                            "end": "2026-12-18",
+                            "days": 90,
+                            "granularity": "week"
+                        },
+                        "comparison_range": {
+                            "preset": "same_period_last_year",
+                            "start": "2025-09-20",
+                            "end": "2025-12-18",
+                            "days": 90,
+                            "granularity": "week"
+                        },
+                        "comparable_length": true,
+                        "current_days": 90,
+                        "comparison_days": 90
+                    }
+                },
+                "range": {
+                    "start": "2026-09-20",
+                    "end": "2026-12-18"
+                }
+            },
+            {
+                "id": "w2",
+                "kind": "kpi",
+                "title": null,
+                "title_ar": null,
+                "width": 1,
+                "height": 1,
+                "state": "ok",
+                "rows": [
+                    {
+                        "keys": [],
+                        "labels": [],
+                        "bucket": null,
+                        "metrics": {
+                            "gross_profit": {
+                                "current": {
+                                    "state": "estimated",
+                                    "value": "1552023.847",
+                                    "currency": "KWD",
+                                    "decimals": 3,
+                                    "basis": "Computed over the 488 of 542 lines (90%) that carry a cost recorded at the time of sale. The remaining 54 are excluded rather than treated as costless.",
+                                    "basis_ar": "محسوب على 488 من 542 بنداً (90%) تحمل تكلفة مسجّلة وقت البيع. البنود الـ54 الباقية مستبعَدة ولم تُعامل على أنها بلا تكلفة.",
+                                    "meta": {
+                                        "records": 542,
+                                        "currencies": [
+                                            "AED",
+                                            "KWD",
+                                            "SAR",
+                                            "USD"
+                                        ],
+                                        "lines_with_cost": 488,
+                                        "lines_without_cost": 54,
+                                        "cost_coverage_percent": 90
+                                    }
+                                },
+                                "comparison": {
+                                    "state": "estimated",
+                                    "value": "1364062.841",
+                                    "currency": "KWD",
+                                    "decimals": 3,
+                                    "basis": "Computed over the 404 of 442 lines (91%) that carry a cost recorded at the time of sale. The remaining 38 are excluded rather than treated as costless.",
+                                    "basis_ar": "محسوب على 404 من 442 بنداً (91%) تحمل تكلفة مسجّلة وقت البيع. البنود الـ38 الباقية مستبعَدة ولم تُعامل على أنها بلا تكلفة.",
+                                    "meta": {
+                                        "records": 441,
+                                        "currencies": [
+                                            "AED",
+                                            "KWD",
+                                            "SAR",
+                                            "USD"
+                                        ],
+                                        "lines_with_cost": 404,
+                                        "lines_without_cost": 38,
+                                        "cost_coverage_percent": 91
+                                    }
+                                },
+                                "absolute": {
+                                    "state": "ok",
+                                    "value": "187961.006",
+                                    "currency": "KWD",
+                                    "decimals": 3
+                                },
+                                "percent": {
+                                    "state": "ok",
+                                    "value": "13.78"
+                                },
+                                "points": {
+                                    "state": "unavailable",
+                                    "value": null,
+                                    "reason": "measured_in_points",
+                                    "detail": "This figure is a percentage, so its change is shown in percentage points.",
+                                    "detail_ar": "هذا الرقم نسبة مئوية، لذلك يُعرض تغيّره بنقاط مئوية."
+                                },
+                                "direction": "up",
+                                "favourable": true,
+                                "share_of_change": "100.0"
+                            }
+                        },
+                        "present_in": "both"
+                    }
+                ],
+                "totals": {
+                    "gross_profit": {
+                        "current": {
+                            "state": "estimated",
+                            "value": "1552023.847",
+                            "currency": "KWD",
+                            "decimals": 3,
+                            "basis": "Computed over the 488 of 542 lines (90%) that carry a cost recorded at the time of sale. The remaining 54 are excluded rather than treated as costless.",
+                            "basis_ar": "محسوب على 488 من 542 بنداً (90%) تحمل تكلفة مسجّلة وقت البيع. البنود الـ54 الباقية مستبعَدة ولم تُعامل على أنها بلا تكلفة.",
+                            "meta": {
+                                "records": 542,
+                                "currencies": [
+                                    "AED",
+                                    "KWD",
+                                    "SAR",
+                                    "USD"
+                                ],
+                                "lines_with_cost": 488,
+                                "lines_without_cost": 54,
+                                "cost_coverage_percent": 90
+                            }
+                        },
+                        "comparison": {
+                            "state": "estimated",
+                            "value": "1364062.841",
+                            "currency": "KWD",
+                            "decimals": 3,
+                            "basis": "Computed over the 404 of 442 lines (91%) that carry a cost recorded at the time of sale. The remaining 38 are excluded rather than treated as costless.",
+                            "basis_ar": "محسوب على 404 من 442 بنداً (91%) تحمل تكلفة مسجّلة وقت البيع. البنود الـ38 الباقية مستبعَدة ولم تُعامل على أنها بلا تكلفة.",
+                            "meta": {
+                                "records": 441,
+                                "currencies": [
+                                    "AED",
+                                    "KWD",
+                                    "SAR",
+                                    "USD"
+                                ],
+                                "lines_with_cost": 404,
+                                "lines_without_cost": 38,
+                                "cost_coverage_percent": 91
+                            }
+                        },
+                        "absolute": {
+                            "state": "ok",
+                            "value": "187961.006",
+                            "currency": "KWD",
+                            "decimals": 3
+                        },
+                        "percent": {
+                            "state": "ok",
+                            "value": "13.78"
+                        },
+                        "points": {
+                            "state": "unavailable",
+                            "value": null,
+                            "reason": "measured_in_points",
+                            "detail": "This figure is a percentage, so its change is shown in percentage points.",
+                            "detail_ar": "هذا الرقم نسبة مئوية، لذلك يُعرض تغيّره بنقاط مئوية."
+                        },
+                        "direction": "up",
+                        "favourable": true
+                    }
+                },
+                "metrics": [
+                    "gross_profit"
+                ],
+                "total_groups": 1,
+                "meta": {
+                    "companies": [
+                        1
+                    ],
+                    "range": {
+                        "preset": "last_90_days",
+                        "start": "2026-09-20",
+                        "end": "2026-12-18",
+                        "days": 90,
+                        "granularity": "week"
+                    },
+                    "currency": "KWD",
+                    "currency_decimals": 3,
+                    "tax": "excluding",
+                    "grain": null,
+                    "dimensions": [],
+                    "sources": {
+                        "sales_lines": {
+                            "en": "Lines of confirmed sales orders (state Sale or Done), excluding section and note rows, measured on the order date.",
+                            "ar": "بنود طلبات البيع المؤكدة (حالة «مؤكد» أو «منتهٍ»)، باستثناء صفوف الأقسام والملاحظات، ومقاسة على تاريخ الطلب."
+                        }
+                    },
+                    "definitions": [
+                        {
+                            "id": "gross_profit",
+                            "label": "Gross profit (orders)",
+                            "label_ar": "إجمالي الربح (حسب أوامر البيع)",
+                            "description": "Net revenue less the cost carried on the sales line itself — Odoo's `purchase_price`, which it writes when the line is created. Measured on the quantity **ordered** on a confirmed order, not the quantity delivered or invoiced, so an order confirmed in one month and shipped in the next lands here in the month it was confirmed. Lines with no cost are excluded and counted, never treated as costless. Whether that cost is still the one recorded at the time of sale is a property of the Odoo instance, not of this application: Odoo lets a user edit the field and recomputes it when the line changes, and nothing here can tell a line that was never touched from one that was. See docs/v2/PROFIT.md.",
+                            "description_ar": "صافي الإيراد ناقص التكلفة المحمولة على بند البيع نفسه — حقل purchase_price الذي يكتبه أودو عند إنشاء البند. ويُقاس على الكمية المطلوبة في أمر بيع مؤكّد، لا على الكمية المُسلّمة أو المُفوترة، فأمر يُؤكَّد في شهر ويُشحَن في التالي يُحسَب هنا في شهر تأكيده. تُستبعَد البنود التي بلا تكلفة وتُحصى، ولا تُعامَل أبداً كأنها بلا تكلفة. أما كون تلك التكلفة ما تزال هي المسجَّلة وقت البيع فذلك شأن نسخة أودو لا شأن هذه المنصة: أودو يتيح تعديل الحقل ويعيد حسابه عند تغيُّر البند، ولا شيء هنا يميّز بنداً لم يُمَس من بندٍ مُسَّ. انظر docs/v2/PROFIT.md.",
+                            "group": "profit",
+                            "source": "sales_lines",
+                            "source_description": "Lines of confirmed sales orders (state Sale or Done), excluding section and note rows, measured on the order date.",
+                            "source_description_ar": "بنود طلبات البيع المؤكدة (حالة «مؤكد» أو «منتهٍ»)، باستثناء صفوف الأقسام والملاحظات، ومقاسة على تاريخ الطلب.",
+                            "value_type": "money",
+                            "aggregation": "additive",
+                            "unit": null,
+                            "currency_behaviour": "converted_at_transaction_date",
+                            "tax_basis": "net",
+                            "responds_to_tax_switch": false,
+                            "date_basis": "order_date",
+                            "permission": "finance.view_profit",
+                            "nullable_measure": false,
+                            "dimensions": [
+                                "company",
+                                "product",
+                                "brand",
+                                "category",
+                                "product_type",
+                                "customer",
+                                "salesperson",
+                                "sales_team",
+                                "country",
+                                "city",
+                                "currency",
+                                "invoice_status",
+                                "delivery_status",
+                                "order_status"
+                            ],
+                            "sortable": true,
+                            "higher_is_better": true,
+                            "drilldown": "orders",
+                            "derivation": null,
+                            "derivation_ar": null,
+                            "totals_by_sum": true
+                        }
+                    ],
+                    "comparison": {
+                        "mode": "same_period_last_year",
+                        "mode_label": {
+                            "en": "Same period last year",
+                            "ar": "الفترة نفسها من العام الماضي"
+                        },
+                        "current_range": {
+                            "preset": "last_90_days",
+                            "start": "2026-09-20",
+                            "end": "2026-12-18",
+                            "days": 90,
+                            "granularity": "week"
+                        },
+                        "comparison_range": {
+                            "preset": "same_period_last_year",
+                            "start": "2025-09-20",
+                            "end": "2025-12-18",
+                            "days": 90,
+                            "granularity": "week"
+                        },
+                        "comparable_length": true,
+                        "current_days": 90,
+                        "comparison_days": 90
+                    }
+                },
+                "range": {
+                    "start": "2026-09-20",
+                    "end": "2026-12-18"
+                }
+            },
+            {
+                "id": "w3",
+                "kind": "kpi",
+                "title": null,
+                "title_ar": null,
+                "width": 1,
+                "height": 1,
+                "state": "ok",
+                "rows": [
+                    {
+                        "keys": [],
+                        "labels": [],
+                        "bucket": null,
+                        "metrics": {
+                            "collections": {
+                                "current": {
+                                    "state": "ok",
+                                    "value": "2346164.784",
+                                    "currency": "KWD",
+                                    "decimals": 3,
+                                    "meta": {
+                                        "records": 84,
+                                        "currencies": [
+                                            "AED",
+                                            "KWD",
+                                            "SAR",
+                                            "USD"
+                                        ]
+                                    }
+                                },
+                                "comparison": {
+                                    "state": "ok",
+                                    "value": "3177442.366",
+                                    "currency": "KWD",
+                                    "decimals": 3,
+                                    "meta": {
+                                        "records": 91,
+                                        "currencies": [
+                                            "AED",
+                                            "KWD",
+                                            "SAR",
+                                            "USD"
+                                        ]
+                                    }
+                                },
+                                "absolute": {
+                                    "state": "ok",
+                                    "value": "-831277.582",
+                                    "currency": "KWD",
+                                    "decimals": 3
+                                },
+                                "percent": {
+                                    "state": "ok",
+                                    "value": "-26.16"
+                                },
+                                "points": {
+                                    "state": "unavailable",
+                                    "value": null,
+                                    "reason": "measured_in_points",
+                                    "detail": "This figure is a percentage, so its change is shown in percentage points.",
+                                    "detail_ar": "هذا الرقم نسبة مئوية، لذلك يُعرض تغيّره بنقاط مئوية."
+                                },
+                                "direction": "down",
+                                "favourable": false,
+                                "share_of_change": "100.0"
+                            }
+                        },
+                        "present_in": "both"
+                    }
+                ],
+                "totals": {
+                    "collections": {
+                        "current": {
+                            "state": "ok",
+                            "value": "2346164.784",
+                            "currency": "KWD",
+                            "decimals": 3,
+                            "meta": {
+                                "records": 84,
+                                "currencies": [
+                                    "AED",
+                                    "KWD",
+                                    "SAR",
+                                    "USD"
+                                ]
+                            }
+                        },
+                        "comparison": {
+                            "state": "ok",
+                            "value": "3177442.366",
+                            "currency": "KWD",
+                            "decimals": 3,
+                            "meta": {
+                                "records": 91,
+                                "currencies": [
+                                    "AED",
+                                    "KWD",
+                                    "SAR",
+                                    "USD"
+                                ]
+                            }
+                        },
+                        "absolute": {
+                            "state": "ok",
+                            "value": "-831277.582",
+                            "currency": "KWD",
+                            "decimals": 3
+                        },
+                        "percent": {
+                            "state": "ok",
+                            "value": "-26.16"
+                        },
+                        "points": {
+                            "state": "unavailable",
+                            "value": null,
+                            "reason": "measured_in_points",
+                            "detail": "This figure is a percentage, so its change is shown in percentage points.",
+                            "detail_ar": "هذا الرقم نسبة مئوية، لذلك يُعرض تغيّره بنقاط مئوية."
+                        },
+                        "direction": "down",
+                        "favourable": false
+                    }
+                },
+                "metrics": [
+                    "collections"
+                ],
+                "total_groups": 1,
+                "meta": {
+                    "companies": [
+                        1
+                    ],
+                    "range": {
+                        "preset": "last_90_days",
+                        "start": "2026-09-20",
+                        "end": "2026-12-18",
+                        "days": 90,
+                        "granularity": "week"
+                    },
+                    "currency": "KWD",
+                    "currency_decimals": 3,
+                    "tax": "excluding",
+                    "grain": null,
+                    "dimensions": [],
+                    "sources": {
+                        "payments": {
+                            "en": "Settled inbound customer payments, excluding internal transfers, measured on the payment date.",
+                            "ar": "مدفوعات العملاء الواردة المسوّاة، باستثناء التحويلات الداخلية، مقاسة على تاريخ الدفع."
+                        }
+                    },
+                    "definitions": [
+                        {
+                            "id": "collections",
+                            "label": "Collected payments",
+                            "label_ar": "المدفوعات المحصَّلة",
+                            "description": "Settled inbound customer payments from the payment register, excluding the business's own internal transfers between its accounts. The dashboard answers the same question from the ledger instead, under \"Cash collected (books)\", so a receipt posted straight into a bank journal is counted there and not here, and an unposted payment neither.",
+                            "description_ar": "مدفوعات العملاء الواردة المسوّاة من سجل المدفوعات، باستثناء التحويلات الداخلية للمنشأة بين حساباتها. وتُجيب لوحة المعلومات عن السؤال نفسه من دفتر الأستاذ تحت «المبالغ المحصلة (حسب الدفاتر)»، فيُحتسب هناك الإيصال المقيَّد مباشرة في دفتر البنك ولا يُحتسب هنا، ولا تُحتسب الدفعة غير المرحَّلة في أيٍّ منهما.",
+                            "group": "finance",
+                            "source": "payments",
+                            "source_description": "Settled inbound customer payments, excluding internal transfers, measured on the payment date.",
+                            "source_description_ar": "مدفوعات العملاء الواردة المسوّاة، باستثناء التحويلات الداخلية، مقاسة على تاريخ الدفع.",
+                            "value_type": "money",
+                            "aggregation": "additive",
+                            "unit": null,
+                            "currency_behaviour": "converted_at_transaction_date",
+                            "tax_basis": "gross",
+                            "responds_to_tax_switch": false,
+                            "date_basis": "payment_date",
+                            "permission": "finance.view",
+                            "nullable_measure": false,
+                            "dimensions": [
+                                "company",
+                                "customer",
+                                "currency",
+                                "payment_journal"
+                            ],
+                            "sortable": true,
+                            "higher_is_better": true,
+                            "drilldown": "payments",
+                            "derivation": null,
+                            "derivation_ar": null,
+                            "totals_by_sum": true
+                        }
+                    ],
+                    "comparison": {
+                        "mode": "previous_period",
+                        "mode_label": {
+                            "en": "Previous period",
+                            "ar": "الفترة السابقة"
+                        },
+                        "current_range": {
+                            "preset": "last_90_days",
+                            "start": "2026-09-20",
+                            "end": "2026-12-18",
+                            "days": 90,
+                            "granularity": "week"
+                        },
+                        "comparison_range": {
+                            "preset": "previous",
+                            "start": "2026-06-22",
+                            "end": "2026-09-19",
+                            "days": 90,
+                            "granularity": "week"
+                        },
+                        "comparable_length": true,
+                        "current_days": 90,
+                        "comparison_days": 90
+                    }
+                },
+                "range": {
+                    "start": "2026-09-20",
+                    "end": "2026-12-18"
+                }
+            },
+            {
+                "id": "w4",
+                "kind": "kpi",
+                "title": null,
+                "title_ar": null,
+                "width": 1,
+                "height": 1,
+                "state": "ok",
+                "rows": [
+                    {
+                        "keys": [],
+                        "labels": [],
+                        "bucket": null,
+                        "metrics": {
+                            "outstanding_balance": {
+                                "current": {
+                                    "state": "ok",
+                                    "value": "2124255.619",
+                                    "currency": "KWD",
+                                    "decimals": 3
+                                },
+                                "comparison": {
+                                    "state": "ok",
+                                    "value": "1022057.115",
+                                    "currency": "KWD",
+                                    "decimals": 3
+                                },
+                                "absolute": {
+                                    "state": "ok",
+                                    "value": "1102198.505",
+                                    "currency": "KWD",
+                                    "decimals": 3
+                                },
+                                "percent": {
+                                    "state": "ok",
+                                    "value": "107.84"
+                                },
+                                "points": {
+                                    "state": "unavailable",
+                                    "value": null,
+                                    "reason": "measured_in_points",
+                                    "detail": "This figure is a percentage, so its change is shown in percentage points.",
+                                    "detail_ar": "هذا الرقم نسبة مئوية، لذلك يُعرض تغيّره بنقاط مئوية."
+                                },
+                                "direction": "up",
+                                "favourable": false,
+                                "share_of_change": null
+                            }
+                        },
+                        "present_in": "both"
+                    }
+                ],
+                "totals": {
+                    "outstanding_balance": {
+                        "current": {
+                            "state": "ok",
+                            "value": "2124255.619",
+                            "currency": "KWD",
+                            "decimals": 3
+                        },
+                        "comparison": {
+                            "state": "ok",
+                            "value": "1022057.115",
+                            "currency": "KWD",
+                            "decimals": 3
+                        },
+                        "absolute": {
+                            "state": "ok",
+                            "value": "1102198.505",
+                            "currency": "KWD",
+                            "decimals": 3
+                        },
+                        "percent": {
+                            "state": "ok",
+                            "value": "107.84"
+                        },
+                        "points": {
+                            "state": "unavailable",
+                            "value": null,
+                            "reason": "measured_in_points",
+                            "detail": "This figure is a percentage, so its change is shown in percentage points.",
+                            "detail_ar": "هذا الرقم نسبة مئوية، لذلك يُعرض تغيّره بنقاط مئوية."
+                        },
+                        "direction": "up",
+                        "favourable": false
+                    }
+                },
+                "metrics": [
+                    "outstanding_balance"
+                ],
+                "total_groups": 1,
+                "meta": {
+                    "companies": [
+                        1
+                    ],
+                    "range": {
+                        "preset": "last_90_days",
+                        "start": "2026-09-20",
+                        "end": "2026-12-18",
+                        "days": 90,
+                        "granularity": "week"
+                    },
+                    "currency": "KWD",
+                    "currency_decimals": 3,
+                    "tax": "excluding",
+                    "grain": null,
+                    "dimensions": [],
+                    "sources": {
+                        "invoices": {
+                            "en": "Posted customer invoices and credit notes, measured on the invoice date.",
+                            "ar": "فواتير العملاء وإشعارات الدائن المرحَّلة، مقاسة على تاريخ الفاتورة."
+                        }
+                    },
+                    "definitions": [
+                        {
+                            "id": "outstanding_balance",
+                            "label": "Outstanding balance",
+                            "label_ar": "الرصيد المستحق",
+                            "description": "What remains unpaid on posted customer documents as they stand now. A balance, not a flow: it is never added across dates.",
+                            "description_ar": "ما تبقى غير مسدَّد على مستندات العملاء المرحَّلة بوضعها الحالي. وهو رصيد لا تدفق، فلا يُجمع أبداً عبر التواريخ.",
+                            "group": "finance",
+                            "source": "invoices",
+                            "source_description": "Posted customer invoices and credit notes, measured on the invoice date.",
+                            "source_description_ar": "فواتير العملاء وإشعارات الدائن المرحَّلة، مقاسة على تاريخ الفاتورة.",
+                            "value_type": "money",
+                            "aggregation": "semi_additive",
+                            "unit": null,
+                            "currency_behaviour": "converted_at_transaction_date",
+                            "tax_basis": "gross",
+                            "responds_to_tax_switch": false,
+                            "date_basis": "invoice_date",
+                            "permission": "finance.view_receivables",
+                            "nullable_measure": false,
+                            "dimensions": [
+                                "company",
+                                "customer",
+                                "country",
+                                "currency",
+                                "payment_status",
+                                "document_type"
+                            ],
+                            "sortable": true,
+                            "higher_is_better": false,
+                            "drilldown": "invoices",
+                            "derivation": null,
+                            "derivation_ar": null,
+                            "totals_by_sum": false
+                        }
+                    ],
+                    "comparison": {
+                        "mode": "previous_period",
+                        "mode_label": {
+                            "en": "Previous period",
+                            "ar": "الفترة السابقة"
+                        },
+                        "current_range": {
+                            "preset": "last_90_days",
+                            "start": "2026-09-20",
+                            "end": "2026-12-18",
+                            "days": 90,
+                            "granularity": "week"
+                        },
+                        "comparison_range": {
+                            "preset": "previous",
+                            "start": "2026-06-22",
+                            "end": "2026-09-19",
+                            "days": 90,
+                            "granularity": "week"
+                        },
+                        "comparable_length": true,
+                        "current_days": 90,
+                        "comparison_days": 90
+                    }
+                },
+                "range": {
+                    "start": "2026-09-20",
+                    "end": "2026-12-18"
+                }
+            },
+            {
+                "id": "w5",
+                "kind": "line_chart",
+                "title": null,
+                "title_ar": null,
+                "width": 2,
+                "height": 2,
+                "state": "ok",
+                "rows": [
+                    {
+                        "metrics": {
+                            "revenue": {
+                                "state": "ok",
+                                "value": "572027.291",
+                                "currency": "KWD",
+                                "decimals": 3,
+                                "meta": {
+                                    "records": 92,
+                                    "currencies": [
+                                        "AED",
+                                        "KWD",
+                                        "SAR"
+                                    ]
+                                }
+                            },
+                            "gross_profit": {
+                                "state": "estimated",
+                                "value": "212449.360",
+                                "currency": "KWD",
+                                "decimals": 3,
+                                "basis": "Computed over the 83 of 92 lines (90%) that carry a cost recorded at the time of sale. The remaining 9 are excluded rather than treated as costless.",
+                                "basis_ar": "محسوب على 83 من 92 بنداً (90%) تحمل تكلفة مسجّلة وقت البيع. البنود الـ9 الباقية مستبعَدة ولم تُعامل على أنها بلا تكلفة.",
+                                "meta": {
+                                    "records": 92,
+                                    "currencies": [
+                                        "AED",
+                                        "KWD",
+                                        "SAR"
+                                    ],
+                                    "lines_with_cost": 83,
+                                    "lines_without_cost": 9,
+                                    "cost_coverage_percent": 90
+                                }
+                            }
+                        },
+                        "bucket": "2026-12-01 00:00:00"
+                    },
+                    {
+                        "metrics": {
+                            "revenue": {
+                                "state": "ok",
+                                "value": "1931795.009",
+                                "currency": "KWD",
+                                "decimals": 3,
+                                "meta": {
+                                    "records": 189,
+                                    "currencies": [
+                                        "AED",
+                                        "KWD",
+                                        "SAR",
+                                        "USD"
+                                    ]
+                                }
+                            },
+                            "gross_profit": {
+                                "state": "estimated",
+                                "value": "687267.428",
+                                "currency": "KWD",
+                                "decimals": 3,
+                                "basis": "Computed over the 179 of 189 lines (95%) that carry a cost recorded at the time of sale. The remaining 10 are excluded rather than treated as costless.",
+                                "basis_ar": "محسوب على 179 من 189 بنداً (95%) تحمل تكلفة مسجّلة وقت البيع. البنود الـ10 الباقية مستبعَدة ولم تُعامل على أنها بلا تكلفة.",
+                                "meta": {
+                                    "records": 189,
+                                    "currencies": [
+                                        "AED",
+                                        "KWD",
+                                        "SAR",
+                                        "USD"
+                                    ],
+                                    "lines_with_cost": 179,
+                                    "lines_without_cost": 10,
+                                    "cost_coverage_percent": 95
+                                }
+                            }
+                        },
+                        "bucket": "2026-11-01 00:00:00"
+                    },
+                    {
+                        "metrics": {
+                            "revenue": {
+                                "state": "ok",
+                                "value": "1398307.339",
+                                "currency": "KWD",
+                                "decimals": 3,
+                                "meta": {
+                                    "records": 171,
+                                    "currencies": [
+                                        "AED",
+                                        "KWD",
+                                        "SAR",
+                                        "USD"
+                                    ]
+                                }
+                            },
+                            "gross_profit": {
+                                "state": "estimated",
+                                "value": "438592.083",
+                                "currency": "KWD",
+                                "decimals": 3,
+                                "basis": "Computed over the 149 of 171 lines (87%) that carry a cost recorded at the time of sale. The remaining 22 are excluded rather than treated as costless.",
+                                "basis_ar": "محسوب على 149 من 171 بنداً (87%) تحمل تكلفة مسجّلة وقت البيع. البنود الـ22 الباقية مستبعَدة ولم تُعامل على أنها بلا تكلفة.",
+                                "meta": {
+                                    "records": 171,
+                                    "currencies": [
+                                        "AED",
+                                        "KWD",
+                                        "SAR",
+                                        "USD"
+                                    ],
+                                    "lines_with_cost": 149,
+                                    "lines_without_cost": 22,
+                                    "cost_coverage_percent": 87
+                                }
+                            }
+                        },
+                        "bucket": "2026-10-01 00:00:00"
+                    },
+                    {
+                        "metrics": {
+                            "revenue": {
+                                "state": "ok",
+                                "value": "557557.373",
+                                "currency": "KWD",
+                                "decimals": 3,
+                                "meta": {
+                                    "records": 90,
+                                    "currencies": [
+                                        "AED",
+                                        "KWD",
+                                        "SAR",
+                                        "USD"
+                                    ]
+                                }
+                            },
+                            "gross_profit": {
+                                "state": "estimated",
+                                "value": "213714.976",
+                                "currency": "KWD",
+                                "decimals": 3,
+                                "basis": "Computed over the 77 of 90 lines (86%) that carry a cost recorded at the time of sale. The remaining 13 are excluded rather than treated as costless.",
+                                "basis_ar": "محسوب على 77 من 90 بنداً (86%) تحمل تكلفة مسجّلة وقت البيع. البنود الـ13 الباقية مستبعَدة ولم تُعامل على أنها بلا تكلفة.",
+                                "meta": {
+                                    "records": 90,
+                                    "currencies": [
+                                        "AED",
+                                        "KWD",
+                                        "SAR",
+                                        "USD"
+                                    ],
+                                    "lines_with_cost": 77,
+                                    "lines_without_cost": 13,
+                                    "cost_coverage_percent": 86
+                                }
+                            }
+                        },
+                        "bucket": "2026-09-01 00:00:00"
+                    }
+                ],
+                "totals": {
+                    "revenue": {
+                        "state": "ok",
+                        "value": "4459687.011",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "meta": {
+                            "records": 542,
+                            "currencies": [
+                                "AED",
+                                "KWD",
+                                "SAR",
+                                "USD"
+                            ]
+                        }
+                    },
+                    "gross_profit": {
+                        "state": "estimated",
+                        "value": "1552023.847",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "basis": "Computed over the 488 of 542 lines (90%) that carry a cost recorded at the time of sale. The remaining 54 are excluded rather than treated as costless.",
+                        "basis_ar": "محسوب على 488 من 542 بنداً (90%) تحمل تكلفة مسجّلة وقت البيع. البنود الـ54 الباقية مستبعَدة ولم تُعامل على أنها بلا تكلفة.",
+                        "meta": {
+                            "records": 542,
+                            "currencies": [
+                                "AED",
+                                "KWD",
+                                "SAR",
+                                "USD"
+                            ],
+                            "lines_with_cost": 488,
+                            "lines_without_cost": 54,
+                            "cost_coverage_percent": 90
+                        }
+                    }
+                },
+                "metrics": [
+                    "revenue",
+                    "gross_profit"
+                ],
+                "total_groups": 4,
+                "meta": {
+                    "companies": [
+                        1
+                    ],
+                    "range": {
+                        "preset": "last_90_days",
+                        "start": "2026-09-20",
+                        "end": "2026-12-18",
+                        "days": 90,
+                        "granularity": "week"
+                    },
+                    "currency": "KWD",
+                    "currency_decimals": 3,
+                    "tax": "excluding",
+                    "grain": "month",
+                    "dimensions": [],
+                    "sources": {
+                        "sales_lines": {
+                            "en": "Lines of confirmed sales orders (state Sale or Done), excluding section and note rows, measured on the order date.",
+                            "ar": "بنود طلبات البيع المؤكدة (حالة «مؤكد» أو «منتهٍ»)، باستثناء صفوف الأقسام والملاحظات، ومقاسة على تاريخ الطلب."
+                        }
+                    },
+                    "definitions": [
+                        {
+                            "id": "revenue",
+                            "label": "Revenue (orders)",
+                            "label_ar": "الإيراد (حسب أوامر البيع)",
+                            "description": "The value of confirmed order lines, net of tax, converted to the reporting currency at each order's own date. An operational measure, not accounting revenue: the quantity is the one ordered, and an order confirmed this month may be shipped and invoiced in the next. `invoiced_total` is the invoiced figure, and the two must never be added — see docs/KPI_DEFINITIONS.md and docs/v2/PROFIT.md.",
+                            "description_ar": "قيمة بنود الطلبات المؤكدة بدون الضريبة، محوَّلة إلى عملة التقارير بسعر الصرف في تاريخ كل طلب. وهو مقياس تشغيلي لا إيراد محاسبي: الكمية هي المطلوبة، وقد يُشحَن طلب مؤكّد هذا الشهر ويُفوتر في الشهر التالي. ومؤشر invoiced_total هو الرقم المفوتر، ولا يجوز جمع الاثنين أبداً — انظر docs/KPI_DEFINITIONS.md و docs/v2/PROFIT.md.",
+                            "group": "sales",
+                            "source": "sales_lines",
+                            "source_description": "Lines of confirmed sales orders (state Sale or Done), excluding section and note rows, measured on the order date.",
+                            "source_description_ar": "بنود طلبات البيع المؤكدة (حالة «مؤكد» أو «منتهٍ»)، باستثناء صفوف الأقسام والملاحظات، ومقاسة على تاريخ الطلب.",
+                            "value_type": "money",
+                            "aggregation": "additive",
+                            "unit": null,
+                            "currency_behaviour": "converted_at_transaction_date",
+                            "tax_basis": "net",
+                            "responds_to_tax_switch": true,
+                            "date_basis": "order_date",
+                            "permission": "sales.view",
+                            "nullable_measure": false,
+                            "dimensions": [
+                                "company",
+                                "product",
+                                "brand",
+                                "category",
+                                "product_type",
+                                "customer",
+                                "salesperson",
+                                "sales_team",
+                                "country",
+                                "city",
+                                "currency",
+                                "invoice_status",
+                                "delivery_status",
+                                "order_status"
+                            ],
+                            "sortable": true,
+                            "higher_is_better": true,
+                            "drilldown": "orders",
+                            "derivation": null,
+                            "derivation_ar": null,
+                            "totals_by_sum": true
+                        },
+                        {
+                            "id": "gross_profit",
+                            "label": "Gross profit (orders)",
+                            "label_ar": "إجمالي الربح (حسب أوامر البيع)",
+                            "description": "Net revenue less the cost carried on the sales line itself — Odoo's `purchase_price`, which it writes when the line is created. Measured on the quantity **ordered** on a confirmed order, not the quantity delivered or invoiced, so an order confirmed in one month and shipped in the next lands here in the month it was confirmed. Lines with no cost are excluded and counted, never treated as costless. Whether that cost is still the one recorded at the time of sale is a property of the Odoo instance, not of this application: Odoo lets a user edit the field and recomputes it when the line changes, and nothing here can tell a line that was never touched from one that was. See docs/v2/PROFIT.md.",
+                            "description_ar": "صافي الإيراد ناقص التكلفة المحمولة على بند البيع نفسه — حقل purchase_price الذي يكتبه أودو عند إنشاء البند. ويُقاس على الكمية المطلوبة في أمر بيع مؤكّد، لا على الكمية المُسلّمة أو المُفوترة، فأمر يُؤكَّد في شهر ويُشحَن في التالي يُحسَب هنا في شهر تأكيده. تُستبعَد البنود التي بلا تكلفة وتُحصى، ولا تُعامَل أبداً كأنها بلا تكلفة. أما كون تلك التكلفة ما تزال هي المسجَّلة وقت البيع فذلك شأن نسخة أودو لا شأن هذه المنصة: أودو يتيح تعديل الحقل ويعيد حسابه عند تغيُّر البند، ولا شيء هنا يميّز بنداً لم يُمَس من بندٍ مُسَّ. انظر docs/v2/PROFIT.md.",
+                            "group": "profit",
+                            "source": "sales_lines",
+                            "source_description": "Lines of confirmed sales orders (state Sale or Done), excluding section and note rows, measured on the order date.",
+                            "source_description_ar": "بنود طلبات البيع المؤكدة (حالة «مؤكد» أو «منتهٍ»)، باستثناء صفوف الأقسام والملاحظات، ومقاسة على تاريخ الطلب.",
+                            "value_type": "money",
+                            "aggregation": "additive",
+                            "unit": null,
+                            "currency_behaviour": "converted_at_transaction_date",
+                            "tax_basis": "net",
+                            "responds_to_tax_switch": false,
+                            "date_basis": "order_date",
+                            "permission": "finance.view_profit",
+                            "nullable_measure": false,
+                            "dimensions": [
+                                "company",
+                                "product",
+                                "brand",
+                                "category",
+                                "product_type",
+                                "customer",
+                                "salesperson",
+                                "sales_team",
+                                "country",
+                                "city",
+                                "currency",
+                                "invoice_status",
+                                "delivery_status",
+                                "order_status"
+                            ],
+                            "sortable": true,
+                            "higher_is_better": true,
+                            "drilldown": "orders",
+                            "derivation": null,
+                            "derivation_ar": null,
+                            "totals_by_sum": true
+                        }
+                    ]
+                },
+                "range": {
+                    "start": "2026-09-20",
+                    "end": "2026-12-18"
+                }
+            },
+            {
+                "id": "w6",
+                "kind": "insights",
+                "title": null,
+                "title_ar": null,
+                "width": 2,
+                "height": 1,
+                "state": "panel",
+                "source": "insights",
+                "range": {
+                    "start": "2026-09-20",
+                    "end": "2026-12-18"
+                }
+            },
+            {
+                "id": "w7",
+                "kind": "ranking",
+                "title": null,
+                "title_ar": null,
+                "width": 2,
+                "height": 2,
+                "state": "ok",
+                "rows": [
+                    {
+                        "metrics": {
+                            "revenue": {
+                                "state": "ok",
+                                "value": "299899.681",
+                                "currency": "KWD",
+                                "decimals": 3,
+                                "meta": {
+                                    "records": 6,
+                                    "currencies": [
+                                        "KWD"
+                                    ]
+                                }
+                            }
+                        },
+                        "keys": {
+                            "customer": 1027
+                        },
+                        "labels": {
+                            "customer": "دانة القحطاني"
+                        }
+                    },
+                    {
+                        "metrics": {
+                            "revenue": {
+                                "state": "ok",
+                                "value": "293431.283",
+                                "currency": "KWD",
+                                "decimals": 3,
+                                "meta": {
+                                    "records": 20,
+                                    "currencies": [
+                                        "KWD",
+                                        "USD"
+                                    ]
+                                }
+                            }
+                        },
+                        "keys": {
+                            "customer": 1001
+                        },
+                        "labels": {
+                            "customer": "Sawa Wellness"
+                        }
+                    },
+                    {
+                        "metrics": {
+                            "revenue": {
+                                "state": "ok",
+                                "value": "275313.430",
+                                "currency": "KWD",
+                                "decimals": 3,
+                                "meta": {
+                                    "records": 13,
+                                    "currencies": [
+                                        "AED",
+                                        "KWD",
+                                        "SAR"
+                                    ]
+                                }
+                            }
+                        },
+                        "keys": {
+                            "customer": 1041
+                        },
+                        "labels": {
+                            "customer": "Pearl Bay Polyclinic"
+                        }
+                    },
+                    {
+                        "metrics": {
+                            "revenue": {
+                                "state": "ok",
+                                "value": "245220.745",
+                                "currency": "KWD",
+                                "decimals": 3,
+                                "meta": {
+                                    "records": 35,
+                                    "currencies": [
+                                        "KWD",
+                                        "SAR"
+                                    ]
+                                }
+                            }
+                        },
+                        "keys": {
+                            "customer": 1022
+                        },
+                        "labels": {
+                            "customer": "سلطان الدوسري"
+                        }
+                    },
+                    {
+                        "metrics": {
+                            "revenue": {
+                                "state": "ok",
+                                "value": "228021.782",
+                                "currency": "KWD",
+                                "decimals": 3,
+                                "meta": {
+                                    "records": 13,
+                                    "currencies": [
+                                        "AED",
+                                        "KWD"
+                                    ]
+                                }
+                            }
+                        },
+                        "keys": {
+                            "customer": 1002
+                        },
+                        "labels": {
+                            "customer": "Gulfline Hospital"
+                        }
+                    },
+                    {
+                        "metrics": {
+                            "revenue": {
+                                "state": "ok",
+                                "value": "216588.648",
+                                "currency": "KWD",
+                                "decimals": 3,
+                                "meta": {
+                                    "records": 16,
+                                    "currencies": [
+                                        "KWD",
+                                        "SAR"
+                                    ]
+                                }
+                            }
+                        },
+                        "keys": {
+                            "customer": 1037
+                        },
+                        "labels": {
+                            "customer": "Delta Care Pharmacy"
+                        }
+                    },
+                    {
+                        "metrics": {
+                            "revenue": {
+                                "state": "ok",
+                                "value": "215974.107",
+                                "currency": "KWD",
+                                "decimals": 3,
+                                "meta": {
+                                    "records": 8,
+                                    "currencies": [
+                                        "KWD",
+                                        "USD"
+                                    ]
+                                }
+                            }
+                        },
+                        "keys": {
+                            "customer": 1028
+                        },
+                        "labels": {
+                            "customer": "Vitalis Distribution"
+                        }
+                    },
+                    {
+                        "metrics": {
+                            "revenue": {
+                                "state": "ok",
+                                "value": "211661.930",
+                                "currency": "KWD",
+                                "decimals": 3,
+                                "meta": {
+                                    "records": 17,
+                                    "currencies": [
+                                        "AED",
+                                        "KWD"
+                                    ]
+                                }
+                            }
+                        },
+                        "keys": {
+                            "customer": 1012
+                        },
+                        "labels": {
+                            "customer": "Sawa Pharmacy"
+                        }
+                    }
+                ],
+                "totals": {
+                    "revenue": {
+                        "state": "ok",
+                        "value": "4459687.011",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "meta": {
+                            "records": 542,
+                            "currencies": [
+                                "AED",
+                                "KWD",
+                                "SAR",
+                                "USD"
+                            ]
+                        }
+                    }
+                },
+                "metrics": [
+                    "revenue"
+                ],
+                "total_groups": 54,
+                "meta": {
+                    "companies": [
+                        1
+                    ],
+                    "range": {
+                        "preset": "last_90_days",
+                        "start": "2026-09-20",
+                        "end": "2026-12-18",
+                        "days": 90,
+                        "granularity": "week"
+                    },
+                    "currency": "KWD",
+                    "currency_decimals": 3,
+                    "tax": "excluding",
+                    "grain": null,
+                    "dimensions": [
+                        "customer"
+                    ],
+                    "sources": {
+                        "sales_lines": {
+                            "en": "Lines of confirmed sales orders (state Sale or Done), excluding section and note rows, measured on the order date.",
+                            "ar": "بنود طلبات البيع المؤكدة (حالة «مؤكد» أو «منتهٍ»)، باستثناء صفوف الأقسام والملاحظات، ومقاسة على تاريخ الطلب."
+                        }
+                    },
+                    "definitions": [
+                        {
+                            "id": "revenue",
+                            "label": "Revenue (orders)",
+                            "label_ar": "الإيراد (حسب أوامر البيع)",
+                            "description": "The value of confirmed order lines, net of tax, converted to the reporting currency at each order's own date. An operational measure, not accounting revenue: the quantity is the one ordered, and an order confirmed this month may be shipped and invoiced in the next. `invoiced_total` is the invoiced figure, and the two must never be added — see docs/KPI_DEFINITIONS.md and docs/v2/PROFIT.md.",
+                            "description_ar": "قيمة بنود الطلبات المؤكدة بدون الضريبة، محوَّلة إلى عملة التقارير بسعر الصرف في تاريخ كل طلب. وهو مقياس تشغيلي لا إيراد محاسبي: الكمية هي المطلوبة، وقد يُشحَن طلب مؤكّد هذا الشهر ويُفوتر في الشهر التالي. ومؤشر invoiced_total هو الرقم المفوتر، ولا يجوز جمع الاثنين أبداً — انظر docs/KPI_DEFINITIONS.md و docs/v2/PROFIT.md.",
+                            "group": "sales",
+                            "source": "sales_lines",
+                            "source_description": "Lines of confirmed sales orders (state Sale or Done), excluding section and note rows, measured on the order date.",
+                            "source_description_ar": "بنود طلبات البيع المؤكدة (حالة «مؤكد» أو «منتهٍ»)، باستثناء صفوف الأقسام والملاحظات، ومقاسة على تاريخ الطلب.",
+                            "value_type": "money",
+                            "aggregation": "additive",
+                            "unit": null,
+                            "currency_behaviour": "converted_at_transaction_date",
+                            "tax_basis": "net",
+                            "responds_to_tax_switch": true,
+                            "date_basis": "order_date",
+                            "permission": "sales.view",
+                            "nullable_measure": false,
+                            "dimensions": [
+                                "company",
+                                "product",
+                                "brand",
+                                "category",
+                                "product_type",
+                                "customer",
+                                "salesperson",
+                                "sales_team",
+                                "country",
+                                "city",
+                                "currency",
+                                "invoice_status",
+                                "delivery_status",
+                                "order_status"
+                            ],
+                            "sortable": true,
+                            "higher_is_better": true,
+                            "drilldown": "orders",
+                            "derivation": null,
+                            "derivation_ar": null,
+                            "totals_by_sum": true
+                        }
+                    ]
+                },
+                "range": {
+                    "start": "2026-09-20",
+                    "end": "2026-12-18"
+                }
+            }
+        ]
+    },
+    "meta": {
+        "range": {
+            "preset": "last_90_days",
+            "start": "2026-09-20",
+            "end": "2026-12-18",
+            "days": 90,
+            "granularity": "week"
+        },
+        "companies": [
+            1
+        ],
+        "states": {
+            "ok": 6,
+            "panel": 1
+        },
+        "refused": 0
+    }
+}

@@ -1,0 +1,163 @@
+{
+  "agent": "intercompany",
+  "database": "premier_v15",
+  "branch": "claude/affectionate-cray-1vk336",
+  "decision": {
+    "id": "cfo-intercompany-transfer-counted-as-a-collection-and-grossed-up-in-working-capital",
+    "priority": "P2",
+    "verdict": "OVERSTATED",
+    "status_before": "fixed-partial",
+    "status_after": "fixed",
+    "option_implemented": "scope-aware elimination (the board's recommendation, the heaviest of the five)",
+    "summary": "A transfer between two of the owner's own companies, booked as two moves through an intercompany control account, is now detected and eliminated from the figures that double-counted it — collections, receivables, payables and the ledger-backed ageing — in a reading that combines several companies, and in no other reading. The cash position is deliberately left alone.",
+    "files_changed": [
+      {
+        "path": "backend/app/Domain/Analytics/Kpi/IntercompanyTransfers.php",
+        "state": "new",
+        "what": "The detector. Matches a liquidity debit in one in-scope company against a liquidity credit of the same amount, the same company-currency and the same accounting date in another in-scope company of the SAME Odoo connection, pairs them one-to-one, and returns (a) the liquidity legs, for the flow figures, and (b) the receivable/payable lines of the two matched moves, for the working-capital figures. Memoised per (scope, window) because one finance view asks five times. Returns empty without a query when fewer than two companies are in scope — that is the scope-awareness, and it is structural rather than a flag."
+      },
+      {
+        "path": "backend/app/Domain/Analytics/Kpi/FinanceMetrics.php",
+        "state": "modified",
+        "what": "Takes IntercompanyTransfers in the constructor (auto-wired; every call site resolves through the container). collections() excludes the matched liquidity legs over the reading's own period. ledgerWithResidualAsOfQuery() — used by receivablesAsOf(), payablesAsOf() and receivablesAgeing() and by nothing else — excludes the matched counterpart lines over the whole ledger up to the as-of date, so the ageing total cannot disagree with the headline receivable. cashPosition() is untouched, with the reason written on it. Four docblocks record the decision, its date and the figure that moved."
+      },
+      {
+        "path": "backend/app/Models/AccountingEntryLine.php",
+        "state": "modified",
+        "what": "Docblock only. scopeFromCustomer()'s 'second known limit' paragraph described the intercompany gap as standing and pointed at a document that says no elimination exists. It now says where the pair is detected instead, why it cannot be detected in this scope (the discriminator is not in the move — it is that the counterparty is another company in the same reading), that the owner took the decision, and that a single-company reading is still counted and still correct."
+      }
+    ],
+    "matching_window": {
+      "chosen": "the same accounting date (IntercompanyTransfers::MATCH_WINDOW_DAYS = 0)",
+      "why": [
+        "Odoo posts both halves with the transfer's accounting date and the mirror copies `date` off the line without deriving it, so nothing between Odoo and the query moves a leg.",
+        "The only transfer the product's own fixture generator writes (DemoDatasetGenerator, 'the classic double-count trap') puts both legs on one date, and grep over app/, database/ and the mappers turns up no shape where the mirror dates a pair apart. I looked for the evidence the brief said would justify widening and did not find it.",
+        "A false positive deletes money from a published figure. Widening to a day either side triples the candidate pool per leg, and the shape it starts pairing is a genuine supplier payment in one company against a genuine customer receipt of the identical amount and currency in another — a real collection, quietly dropped. A missed elimination leaves a figure that is disclosed as not eliminated; a wrong elimination leaves a figure nobody can explain."
+      ],
+      "how_to_widen": "The pairing is written for any window, not for zero: MATCH_WINDOW_DAYS is the only thing to change, and `legs_dated_a_day_apart_are_not_matched` is the test that records the window moving deliberately.",
+      "never_matched_on": [
+        "amount alone across currencies — the compared amounts are company-currency amounts and company_currency_code must agree",
+        "across Odoo connections — two unrelated businesses' transfers are not a pair, and crossing that line would be a hole in connection isolation as well"
+      ]
+    },
+    "test_whose_expectation_moved": {
+      "file": "backend/tests/Feature/Analytics/FinancialAccuracyTest.php",
+      "case_before": "a_two_move_transfer_the_receiver_books_as_a_receivable_is_still_counted",
+      "case_after": "a_two_move_transfer_the_receiver_books_as_a_receivable_leaves_the_combined_reading_only",
+      "asserted_before": "collections 1,000.000 for the combined scope AND 1,000.000 for the receiving company alone",
+      "asserts_now": "collections 0.000 for the combined scope AND 1,000.000 for the receiving company alone",
+      "why_a_decision_not_a_loosening": "The case pinned a disclosed limit, not a figure anybody wanted, and its own comment said what must happen when elimination arrives. Both halves were kept: the single-company expectation is unchanged at 1,000.000, which is what forbids the blanket suppression — on its own books the receiving company really did receive 1,000 against a balance somebody owed it. The comment now names the decision, its date, and the old answer."
+    },
+    "test_kept_passing": {
+      "file": "backend/tests/Feature/Analytics/FinancialAccuracyTest.php",
+      "case": "a_two_move_transfer_settled_against_a_payable_is_not_a_collection",
+      "state": "unchanged and passing — both its assertions were already 0.000 and still are; the elimination cannot make a figure that was already right wrong."
+    },
+    "new_tests": {
+      "file": "backend/tests/Feature/Analytics/IntercompanyEliminationTest.php",
+      "cases": [
+        "the_working_capital_gross_up_is_eliminated_from_a_combined_reading — receivables 0.000 and payables 0.000 where both read 1,000.000 before, the 2,000 gross-up gone",
+        "each_company_still_reads_its_own_side_of_the_transfer — the payer's receivable and the receiver's payable are both still 1,000.000 on their own books",
+        "the_ageing_agrees_with_the_receivable_it_is_a_breakdown_of — every bucket and the total are 0.000 combined and 1,000.000 for the company alone, so the table cannot add to 1,000 under a total of nothing",
+        "the_cash_position_is_left_alone_because_it_was_already_right — combined 0.000, payer -1,000.000, receiver 1,000.000",
+        "a_customer_receipt_in_one_company_is_not_eliminated_by_a_supplier_payment_in_another — pins the FALSE POSITIVE out loud: that shape is indistinguishable from a transfer in the ledger and IS eliminated from the combined reading, while the receipt stays a collection on its own books",
+        "two_unrelated_businesses_transfers_are_not_a_pair — a second Odoo connection, colliding ids, collections still 1,000.000",
+        "an_equal_number_in_another_currency_is_not_a_pair — the AED leg reaches the figure, which is then withheld for a missing rate rather than converted (asserted on reason missing_exchange_rate, so the proof is that the leg got there, not that it vanished)",
+        "legs_dated_a_day_apart_are_not_matched — the window decision, pinned",
+        "one_transfer_is_eliminated_once_however_many_legs_look_like_it — one payment out against three receipts in: collections 2,000.000, not 0.000, which is what one-to-one pairing buys over a bare 'has a counterpart' test",
+        "a_transfer_inside_one_company_is_not_touched_by_the_pair_rule — bank-to-cash in one company: collections 0.000 and cash position 0.000, both sides of the intra-company transfer still counted in cash"
+      ]
+    },
+    "neighbours_checked": [
+      "collections — eliminated (both legs). The paying leg was already outside it: collections filters debit > 0.",
+      "receivablesAsOf / payablesAsOf — eliminated (the control-account side), from one place so the two cannot diverge.",
+      "receivablesAgeing — eliminated through the same query builder, so the buckets and the total move with the headline figure.",
+      "cashPosition — deliberately NOT eliminated and right because of it: the money did leave one bank and arrive in another, the combined position nets the two legs itself, and each company's own balance is a fact about a real account. Eliminating there would put the cash figure at odds with the bank statement it is read against.",
+      "KpiService::finance() 'cash' and 'working_capital' blocks — read the four figures above, so they inherit the elimination with no change.",
+      "Insights\\Detectors\\Receivables — reads FinanceMetrics::receivablesAsOf(), inherits it.",
+      "Notifications\\Detectors\\DailySummaryDetector — reads FinanceMetrics::collections(), inherits it.",
+      "CashFlowEngine — reads cashPosition() only; unaffected by design.",
+      "MetricRegistry 'collections' (BI) and Reporting's collections_over_time — a different question over the payment register (FactSource::PAYMENTS), and the registry description already says so in both languages. Odoo's is_internal_transfer covers a company's own journals, not two companies, so the register has the same gap; out of scope for this decision and named below under what-no-finding-names.",
+      "FinancialMeasure / FinancialReconciler — reconcile the mirror against Odoo by reading the local table directly, not through FinanceMetrics, so nothing there changed."
+    ],
+    "commands_run": [
+      "psql -U premier -h 127.0.0.1 -d postgres -c 'CREATE DATABASE premier_v15' (already existed) ; DB_DATABASE=premier_v15 php artisan migrate --force",
+      "DB_DATABASE=premier_v15 php artisan test tests/Feature/Analytics — 213 passed (1,559 assertions)",
+      "DB_DATABASE=premier_v15 php artisan test tests/Feature/Reconciliation tests/Feature/Finance tests/Feature/Intelligence tests/Feature/Dashboards tests/Architecture — 1,355 passed (14,580 assertions)",
+      "DB_DATABASE=premier_v15 php artisan test tests/Feature/Reporting — 191 passed (2,801 assertions)",
+      "DB_DATABASE=premier_v15 php artisan test (whole backend suite) — 4,190 passed, 2 skipped, 0 failed (45,709 assertions), 446.5s",
+      "vendor/bin/pint on all five files, and --test over app/Domain/Analytics, app/Models and tests/Feature/Analytics — passed",
+      "php artisan premier:metrics-doc --check — matches the registries ; php artisan premier:ai-corpus --check — matches the fixture, 303 cases, version 427babef7d698111 ; php artisan premier:openapi --check — REPORTS OUT OF DATE, and not by me (see below)"
+    ],
+    "generated_artefacts": "I regenerated nothing. metrics-doc and ai-corpus both check clean. openapi --check fails, and the cause is other agents' work in this tree right now — git status shows routes/api.php, GenerateOpenApi.php, TaxController.php, ResolveCompanyContext.php and ReportDefinition.php modified by hands that are not mine. My change adds no route, no operation and no response field, so the chair should regenerate openapi.json once the route and controller edits have landed rather than attribute the drift here.",
+    "could_not_do": [
+      "KpiDefinitions.php is not mine, so the published `collections` caution still promises the old behaviour — it says a transfer between two companies 'is only excluded where the receiving company books it against a payable' and that 'no intercompany elimination is performed on a reading that combines several companies'. Both sentences are now false. The exact replacement, English and Arabic, is under handoffs and should land in the same commit as the code: a caution that understates what the engine does is a smaller harm than one that overstates it, but it is still wrong.",
+      "KpiService.php is not mine. meta.intercompany_not_eliminated stays TRUE for a combined scope and that is deliberate rather than an oversight — a cash transfer is eliminated, a consolidation is not, and intercompany invoicing between the companies is still counted on both sides. CombinedScopeDisclosureTest therefore keeps passing untouched. But the comment above the key now says 'nothing is eliminated', which is false, and a reader told only 'not eliminated' cannot tell that the transfer went. A comment fix and an optional sibling key are under handoffs.",
+      "docs/KPI_DEFINITIONS.md is not mine. Its 'Combined (multi-company) reporting' section states that 'intercompany elimination rules are not configured' and that intercompany transactions 'are not silently eliminated'. Replacement text under handoffs.",
+      "Reporting\\Definition\\RecordSource::receivablesAgeing() is not mine. It is the drilldown LIST behind the ageing report, reads the ledger directly, and now lists a control-account line that the combined dashboard figure eliminates. Its own docblock says 'three things here have to agree with FinanceMetrics::receivablesAgeing()'; there is now a fourth and it does not. The minimal honest fix is a methodology sentence on the report definition; exact text under handoffs. Making the list itself scope-aware needs a MetricContext the record source does not have, which is a larger change than a decision implementation should smuggle in."
+    ],
+    "existing_tests_changed": [
+      {
+        "file": "backend/tests/Feature/Analytics/FinancialAccuracyTest.php",
+        "change": "one case renamed and one of its two expectations moved from 1000.000 to 0.000, with a comment naming the decision, who took it and what it used to assert",
+        "why_a_decision": "the shipped comment on that very assertion said this expectation becomes 0.000 for the combined scope and stays 1,000.000 for the company when elimination arrives; both halves were honoured and the single-company half is what proves the fix is not a blanket suppression"
+      }
+    ],
+    "found_that_no_finding_names": [
+      "The mirror holds no link between a company and its res.partner — `companies` has no partner_odoo_id and `res.company.partner_id` is not in ModelRegistry's field list. That absence is why this elimination has to be a heuristic over structure: the one fact that would settle whether a receipt came from a sister company is which partner it came from. If that field is ever mirrored, IntercompanyTransfers should demand partner corroboration as well and the heuristic becomes near-exact. It is a one-field sync change with a large payoff and nothing in the review names it.",
+      "The false positive is reachable and is now pinned as a test rather than left to be discovered: company A pays a supplier 1,000 on the same day company B collects 1,000 from a customer, same currency, same connection, and the ledger cannot tell that from a transfer. The combined reading loses a real collection. It was the strongest argument for the tightest possible window and is the reason I did not widen it.",
+      "Payment::scopeExternal() reads Odoo's is_internal_transfer, which marks a transfer between one company's OWN journals. A transfer between two companies is not flagged by it, so the payment-register `collections` metric in MetricRegistry has the same double-count in a combined reading, by the same mechanism, on a different table. No finding names it. It is not corrected here because the registry's own description tells the reader it answers a different question from a different source, and because the payments path belongs to the BI engine rather than to this decision.",
+      "ReportCatalogue's collections_over_time methodology says 'Transfers between the business's own accounts are excluded' — true of the payment register's internal-transfer flag and now also true of the dashboard figure, but for two different reasons and over two different populations."
+    ]
+  },
+  "handoffs": [
+    {
+      "priority": "required — land in the same commit as the code",
+      "file": "backend/app/Domain/Analytics/KpiDefinitions.php",
+      "line": 267,
+      "key": "collections.caution",
+      "old_text": "Read from the ledger rather than from payment records, so a receipt entered straight into a bank journal is counted and an unposted payment is not. Only money that reduces what a customer owes is counted: a transfer between your own bank accounts, a loan drawn down and capital you put in are all money arriving in the bank and none of them is a collection. One exception is worth knowing: a transfer between two of your own companies is only excluded where the receiving company books it against a payable — where that company carries the sister company as a debtor, its side of the transfer is counted here. No intercompany elimination is performed on a reading that combines several companies.",
+      "new_text": "Read from the ledger rather than from payment records, so a receipt entered straight into a bank journal is counted and an unposted payment is not. Only money that reduces what a customer owes is counted: a transfer between your own bank accounts, a loan drawn down and capital you put in are all money arriving in the bank and none of them is a collection. When you read several of your own companies together, a transfer between two of them is found and removed from this figure as well — money leaving one company's bank matched by the same amount, in the same currency, on the same accounting date, arriving in another company's bank in the same Odoo account. Each company read on its own still counts its own receipt, because on its own books the money did arrive against a balance owed to it. What is matched is the shape of the entries, so a transfer whose two halves differ — a bank charge taken off, two different dates, two currencies — is not found; and nothing else between your companies is eliminated, so a combined reading is still a management report and not a consolidation."
+    },
+    {
+      "priority": "required — the Arabic half of the same caution",
+      "file": "backend/app/Domain/Analytics/KpiDefinitions.php",
+      "line": 268,
+      "key": "collections.caution_ar",
+      "old_text": "تُقرأ من دفتر الأستاذ لا من سجلات المدفوعات، فيُحتسب الإيصال المقيَّد مباشرة في دفتر البنك، ولا تُحتسب الدفعة غير المرحَّلة. ولا يُحتسب إلا ما يخفّض ما على العميل: فالتحويل بين حساباتكم المصرفية، والقرض المسحوب، ورأس المال الذي تضخّونه، كلها أموال واردة إلى البنك وليس أيٌّ منها تحصيلاً. ويجدر العلم باستثناء واحد: التحويل بين شركتين من شركاتكم لا يُستبعد إلا إذا قيّدته الشركة المستلمة في جانب الدائنين — فإن كانت تحمل الشركة الشقيقة كمَدين، احتُسب جانبها من التحويل هنا. ولا يُجرى أي استبعاد للمعاملات البينية في القراءة التي تجمع عدة شركات.",
+      "new_text": "تُقرأ من دفتر الأستاذ لا من سجلات المدفوعات، فيُحتسب الإيصال المقيَّد مباشرة في دفتر البنك، ولا تُحتسب الدفعة غير المرحَّلة. ولا يُحتسب إلا ما يخفّض ما على العميل: فالتحويل بين حساباتكم المصرفية، والقرض المسحوب، ورأس المال الذي تضخّونه، كلها أموال واردة إلى البنك وليس أيٌّ منها تحصيلاً. وعند قراءة عدة شركات من شركاتكم معاً، يُكتشف التحويل بين شركتين منها ويُستبعد من هذا الرقم أيضاً: مبلغ يخرج من بنك شركة ويقابله المبلغ نفسه، بالعملة نفسها، وفي التاريخ المحاسبي نفسه، وارداً إلى بنك شركة أخرى ضمن حساب أودو ذاته. أما الشركة المقروءة وحدها فيبقى إيصالها محتسباً، لأن المال في دفاترها هي قد وصل فعلاً مقابل رصيد مستحق لها. والمطابقة تجري على شكل القيود، فالتحويل الذي يختلف جانباه — باقتطاع رسوم بنكية، أو بتاريخين مختلفين، أو بعملتين — لا يُكتشف؛ ولا يُستبعد سوى ذلك مما يجري بين شركاتكم، فالقراءة المجمَّعة تبقى تقريراً إدارياً لا قوائم مالية موحَّدة."
+    },
+    {
+      "priority": "recommended — the comment is now false",
+      "file": "backend/app/Domain/Analytics/KpiService.php",
+      "lines": "280-289",
+      "old_text": "            /*\n             * Several companies in one reading is management aggregation, not consolidation:\n             * a transfer between two of the owner's own companies is counted on both sides and\n             * nothing is eliminated. `docs/v3/DATA_ISOLATION_ARCHITECTURE.md` has said so since\n             * V3 and no payload said it, so an owner reading receivables grossed up by their own\n             * transfer was told only in a document. False rather than absent for one company,\n             * so a client can tell \"nothing to eliminate\" from \"this payload predates the\n             * disclosure\".\n             */\n            'intercompany_not_eliminated' => count($context->companyIds) > 1,",
+      "new_text": "            /*\n             * Several companies in one reading is management aggregation, not consolidation.\n             * `docs/v3/DATA_ISOLATION_ARCHITECTURE.md` has said so since V3 and no payload said\n             * it, so an owner reading receivables grossed up by their own transfer was told only\n             * in a document. False rather than absent for one company, so a client can tell\n             * \"nothing to eliminate\" from \"this payload predates the disclosure\".\n             *\n             * Still true after the owner's decision of 2026-12-19, and deliberately so. What\n             * that decision eliminates is one movement — a cash transfer between two companies\n             * in the reading, matched leg to leg by `IntercompanyTransfers` — not intercompany\n             * trading: an invoice one company raises on another, a management fee and stock sold\n             * between them are all still counted on both sides. The key beneath it is what says\n             * the transfer went, because a reader told only \"not eliminated\" would not know.\n             */\n            'intercompany_not_eliminated' => count($context->companyIds) > 1,\n            // Cash transfers between the companies in scope, matched and removed from\n            // collections, receivables, payables and the ageing. See `IntercompanyTransfers`.\n            'intercompany_transfers_eliminated' => count($context->companyIds) > 1,",
+      "note": "CombinedScopeDisclosureTest keeps passing unchanged either way — it asserts only that intercompany_not_eliminated is true for two companies and false for one. The new key is additive; meta is not enumerated in docs/openapi.json, so it needs no regeneration. If the chair prefers to add no key, take the comment half alone: the false sentence is the part that must not ship."
+    },
+    {
+      "priority": "recommended — the specification now contradicts the engine",
+      "file": "docs/KPI_DEFINITIONS.md",
+      "section": "## Combined (multi-company) reporting",
+      "old_text": "Because intercompany elimination rules are not configured, combined outputs are labelled\n**\"Aggregated management report\"** and explicitly **not** consolidated financial statements.\nWhere a reliable intercompany partner mapping exists, intercompany transactions are\nidentified and shown as a separate, subtractable line so the owner can see the gross-up —\nthey are not silently eliminated.",
+      "new_text": "Combined outputs are labelled **\"Aggregated management report\"** and are explicitly **not**\nconsolidated financial statements. Every combined payload carries\n`intercompany_not_eliminated: true` so the reading says so itself.\n\nOne kind of intercompany movement **is** eliminated, by the owner's decision of 2026-12-19: a\ncash transfer between two of the companies in the reading — a liquidity debit in one matched by\na liquidity credit of the same amount, currency and accounting date in another company of the\nsame Odoo connection. Both legs leave `collections`, and the control-account lines they were\nposted against leave `receivables`, `payables` and every ageing bucket, so the figures are no\nlonger grossed up by money the group owes itself. `cash_position` is deliberately untouched:\nthe money genuinely moved between two real bank accounts. A single company's own reading is\nnever eliminated from — on its own books the receipt is real — which is why the rule is defined\nover the companies in scope. See `App\\Domain\\Analytics\\Kpi\\IntercompanyTransfers`.\n\nNothing else is eliminated. Intercompany invoicing, management fees and stock sold between the\ncompanies are still counted on both sides, as is a transfer whose two legs differ in amount,\ncurrency or date."
+    },
+    {
+      "priority": "recommended — a list and the figure it breaks down now disagree in a combined scope",
+      "file": "backend/app/Domain/Reporting/Definition/ReportCatalogue.php",
+      "lines": "381-382",
+      "report": "receivables_ageing",
+      "old_text": "                methodology: \"The balance is each line's residual as at the end of the period, and days overdue are counted from that date — not from today. A report about March describes March.\",\n                methodologyAr: 'الرصيد هو المتبقي على كل بند حتى نهاية الفترة، وأيام التأخر تُحسب من ذلك التاريخ لا من اليوم. فتقرير مارس يصف مارس.',",
+      "new_text": "                methodology: \"The balance is each line's residual as at the end of the period, and days overdue are counted from that date — not from today. A report about March describes March. Every open receivable line is listed, including an intercompany control account: over several companies at once the dashboard's receivable figure eliminates a detected transfer between two of them and this list does not, so the two can differ by that amount.\",\n                methodologyAr: 'الرصيد هو المتبقي على كل بند حتى نهاية الفترة، وأيام التأخر تُحسب من ذلك التاريخ لا من اليوم. فتقرير مارس يصف مارس. وتُدرَج كل بنود الذمم المفتوحة، ومنها حساب المعاملات البينية: فعند قراءة عدة شركات معاً يستبعد رقم الذمم في لوحة المعلومات التحويل المكتشف بين شركتين منها بينما لا تستبعده هذه القائمة، فقد يختلف الاثنان بذلك المبلغ.',",
+      "note": "This is the honest minimum and it discloses rather than corrects. The fuller answer is to give RecordSource::receivablesAgeing() the same elimination, which needs a MetricContext it does not currently have — worth a follow-up, not worth smuggling into a decision implementation. RecordSource::receivablesAgeing()'s docblock ('Three things here have to agree with FinanceMetrics::receivablesAgeing()') should gain the fourth either way."
+    }
+  ],
+  "suite_results": {
+    "tests/Feature/Analytics": "213 passed, 1559 assertions",
+    "tests/Feature/Reconciliation + Finance + Intelligence + Dashboards + Architecture": "1355 passed, 14580 assertions",
+    "tests/Feature/Reporting": "191 passed, 2801 assertions",
+    "whole backend suite": "4190 passed, 2 skipped, 0 failed, 45709 assertions, 446.5s",
+    "pint": "passed on every file changed, and on app/Domain/Analytics, app/Models and tests/Feature/Analytics",
+    "note": "An earlier whole-suite run reported five Chromium PDF failures in tests/Feature/Reporting (dbus socket missing, 'Chromium reported success but wrote no PDF') and a later one sixteen 'relation permissions does not exist' errors. The first was resource contention with other agents' headless Chromium; the second was my own fault for running a single test file against premier_v15 while the full suite was running on it. tests/Feature/Reporting passes alone (191) and the clean whole-suite run above has no failures at all."
+  }
+}

@@ -1,0 +1,641 @@
+{
+    "data": [
+        {
+            "product_id": 17,
+            "company_id": 1,
+            "product": "NordMed Electrolyte Mix 500ml",
+            "risk": "adequate",
+            "actionable": false,
+            "unit": "Units",
+            "on_hand": "141.000",
+            "free": "130.000",
+            "incoming": "0.000",
+            "next_incoming_date": null,
+            "inventory_position": "130.000",
+            "demand_per_day": "1.076",
+            "cover_days": 14,
+            "target_days": 14,
+            "expected_demand_over_cover": "15.057",
+            "safety_stock": null,
+            "safety_basis": "unmeasurable",
+            "reorder_point": "15.057",
+            "order_up_to": "15.057",
+            "suggested_quantity": "0.000",
+            "quantity_before_packaging": "0.000",
+            "depletion_date": "2027-04-15",
+            "recommended_order_date": "2027-04-01",
+            "estimated_cost": null,
+            "cost_currency": null,
+            "cost_basis_date": null,
+            "lead_time": {
+                "measured": true,
+                "days": "14.00",
+                "median_days": null,
+                "deviation_days": null,
+                "shortest_days": null,
+                "longest_days": null,
+                "observations": 0,
+                "ignored_out_of_order": 0,
+                "source": "configured",
+                "supplier_id": 65,
+                "supplier_odoo_id": 1054,
+                "supplier": "Crescent Manufacturing",
+                "basis": "This lead time was entered, not measured. Nothing in the purchase history contradicts it and nothing confirms it.",
+                "basis_ar": "\u0647\u0630\u0647 \u0627\u0644\u0645\u0647\u0644\u0629 \u0645\u064f\u062f\u062e\u064e\u0644\u0629 \u0644\u0627 \u0645\u0642\u0627\u0633\u0629. \u0644\u0627 \u0634\u064a\u0621 \u0641\u064a \u062a\u0627\u0631\u064a\u062e \u0627\u0644\u0645\u0634\u062a\u0631\u064a\u0627\u062a \u064a\u0646\u0627\u0642\u0636\u0647\u0627 \u0648\u0644\u0627 \u0634\u064a\u0621 \u064a\u0624\u0643\u0651\u062f\u0647\u0627."
+            },
+            "demand": {
+                "available": true,
+                "method": "exponential_smoothing",
+                "per_day": "1.0755",
+                "bucket_days": 31,
+                "buckets_projected": 6,
+                "projected_to": "2027-05-31",
+                "bucket_error": null,
+                "error_span_buckets": 1
+            },
+            "policy": {
+                "product_id": 17,
+                "company_id": 1,
+                "service_level": "0.9500",
+                "service_level_label": "95%",
+                "safety_stock_method": "measured",
+                "safety_stock_days": null,
+                "min_coverage_days": null,
+                "max_coverage_days": null,
+                "review_days": 0,
+                "lead_time_days": "14.00",
+                "minimum_order_qty": "0.000",
+                "order_multiple": null,
+                "entirely_default": false,
+                "sources": {
+                    "service_level": {
+                        "level": "default",
+                        "rule_id": null
+                    },
+                    "safety_stock_method": {
+                        "level": "default",
+                        "rule_id": null
+                    },
+                    "safety_stock_days": {
+                        "level": "default",
+                        "rule_id": null
+                    },
+                    "min_coverage_days": {
+                        "level": "default",
+                        "rule_id": null
+                    },
+                    "max_coverage_days": {
+                        "level": "default",
+                        "rule_id": null
+                    },
+                    "review_days": {
+                        "level": "default",
+                        "rule_id": null
+                    },
+                    "lead_time_days": {
+                        "level": "supplier",
+                        "rule_id": 5
+                    },
+                    "minimum_order_qty": {
+                        "level": "default",
+                        "rule_id": null
+                    },
+                    "order_multiple": {
+                        "level": "default",
+                        "rule_id": null
+                    }
+                },
+                "explanation": "Configured: entered lead time 14 days (set for this supplier). Defaulted, not chosen: service level 95%; safety stock method measured; review continuous.",
+                "explanation_ar": "\u0645\u0636\u0628\u0648\u0637: entered lead time 14 days (set for this supplier). \u0627\u0641\u062a\u0631\u0627\u0636\u064a \u0644\u0645 \u064a\u064f\u062e\u062a\u064e\u0631: service level 95%\u061b safety stock method measured\u061b review continuous."
+            },
+            "reason": null,
+            "reason_ar": null,
+            "warnings": [
+                {
+                    "en": "The wait is the figure entered for this product rather than one measured from its deliveries, so the cover below rests on what the supplier was expected to do.",
+                    "ar": "\u0627\u0644\u0627\u0646\u062a\u0638\u0627\u0631 \u0647\u0648 \u0627\u0644\u0631\u0642\u0645 \u0627\u0644\u0645\u064f\u062f\u062e\u064e\u0644 \u0644\u0647\u0630\u0627 \u0627\u0644\u0645\u0646\u062a\u062c \u0644\u0627 \u0631\u0642\u0645 \u0645\u0642\u0627\u0633 \u0645\u0646 \u062a\u0633\u0644\u064a\u0645\u0627\u062a\u0647\u060c \u0641\u0627\u0644\u062a\u063a\u0637\u064a\u0629 \u0623\u062f\u0646\u0627\u0647 \u062a\u0642\u0648\u0645 \u0639\u0644\u0649 \u0645\u0627 \u0643\u0627\u0646 \u0645\u062a\u0648\u0642\u064e\u0651\u0639\u0627\u064b \u0645\u0646 \u0627\u0644\u0645\u0648\u0631\u0650\u0651\u062f."
+                },
+                {
+                    "en": "No safety stock could be measured: this forecast published no error figure, which takes more held-out windows than this history allows. The reorder point covers the demand expected over the wait and nothing beyond it, so it is a floor rather than a target.",
+                    "ar": "\u062a\u0639\u0630\u0651\u0631 \u0642\u064a\u0627\u0633 \u0645\u062e\u0632\u0648\u0646 \u0623\u0645\u0627\u0646: \u0644\u0645 \u064a\u0646\u0634\u0631 \u0647\u0630\u0627 \u0627\u0644\u062a\u0648\u0642\u0651\u0639 \u0631\u0642\u0645 \u062e\u0637\u0623\u060c \u0648\u0630\u0644\u0643 \u064a\u062d\u062a\u0627\u062c \u0646\u0648\u0627\u0641\u0630 \u0645\u062d\u062c\u0648\u0632\u0629 \u0623\u0643\u062b\u0631 \u0645\u0645\u0627 \u064a\u0633\u0645\u062d \u0628\u0647 \u0647\u0630\u0627 \u0627\u0644\u062a\u0627\u0631\u064a\u062e. \u0641\u0646\u0642\u0637\u0629 \u0625\u0639\u0627\u062f\u0629 \u0627\u0644\u0637\u0644\u0628 \u062a\u063a\u0637\u0651\u064a \u0627\u0644\u0637\u0644\u0628 \u0627\u0644\u0645\u062a\u0648\u0642\u064e\u0651\u0639 \u062e\u0644\u0627\u0644 \u0627\u0644\u0627\u0646\u062a\u0638\u0627\u0631 \u0644\u0627 \u0623\u0643\u062b\u0631\u060c \u0641\u0647\u064a \u062d\u062f\u064c\u0651 \u0623\u062f\u0646\u0649 \u0644\u0627 \u0647\u062f\u0641."
+                }
+            ],
+            "explanation": "Demand is projected at 1.076 a day by exponential_smoothing. The wait is 14.0 days, so 14 days have to be covered: 15.057 units. No safety stock could be measured, so the point below covers the expected demand and nothing beyond it. That puts the reorder point at 15.057 against a position of 130.000. The position is above the point, so nothing needs ordering today.",
+            "explanation_ar": "\u0627\u0644\u0637\u0644\u0628 \u0645\u062a\u0648\u0642\u064e\u0651\u0639 \u0628\u0645\u0639\u062f\u0651\u0644 1.076 \u064a\u0648\u0645\u064a\u0627\u064b \u0628\u0637\u0631\u064a\u0642\u0629 exponential_smoothing. \u0648\u0627\u0644\u0627\u0646\u062a\u0638\u0627\u0631 14.0 \u064a\u0648\u0645\u0627\u064b\u060c \u0641\u0627\u0644\u0645\u0637\u0644\u0648\u0628 \u062a\u063a\u0637\u064a\u0629 14 \u064a\u0648\u0645\u0627\u064b: 15.057 \u0648\u062d\u062f\u0629. \u0648\u062a\u0639\u0630\u0651\u0631 \u0642\u064a\u0627\u0633 \u0645\u062e\u0632\u0648\u0646 \u0623\u0645\u0627\u0646\u060c \u0641\u0627\u0644\u0646\u0642\u0637\u0629 \u0623\u062f\u0646\u0627\u0647 \u062a\u063a\u0637\u064a \u0627\u0644\u0637\u0644\u0628 \u0627\u0644\u0645\u062a\u0648\u0642\u064e\u0651\u0639 \u0641\u0642\u0637. \u0648\u0628\u0630\u0644\u0643 \u062a\u0643\u0648\u0646 \u0646\u0642\u0637\u0629 \u0625\u0639\u0627\u062f\u0629 \u0627\u0644\u0637\u0644\u0628 15.057 \u0645\u0642\u0627\u0628\u0644 \u0645\u0631\u0643\u0632 \u0642\u062f\u0631\u0647 130.000. \u0648\u0627\u0644\u0645\u0631\u0643\u0632 \u0623\u0639\u0644\u0649 \u0645\u0646 \u0627\u0644\u0646\u0642\u0637\u0629\u060c \u0641\u0644\u0627 \u062d\u0627\u062c\u0629 \u0644\u0637\u0644\u0628 \u0627\u0644\u064a\u0648\u0645.",
+            "decision": null,
+            "decision_moved": null
+        },
+        {
+            "product_id": 59,
+            "company_id": 1,
+            "product": "Vitalis Electrolyte Mix 60 Caps",
+            "risk": "not_assessable",
+            "actionable": false,
+            "unit": "Units",
+            "on_hand": "78.000",
+            "free": "27.000",
+            "incoming": "234.000",
+            "next_incoming_date": "2026-04-01",
+            "inventory_position": "261.000",
+            "demand_per_day": null,
+            "cover_days": 0,
+            "target_days": 0,
+            "expected_demand_over_cover": null,
+            "safety_stock": null,
+            "safety_basis": "unmeasurable",
+            "reorder_point": null,
+            "order_up_to": null,
+            "suggested_quantity": null,
+            "quantity_before_packaging": null,
+            "depletion_date": null,
+            "recommended_order_date": null,
+            "estimated_cost": null,
+            "cost_currency": null,
+            "cost_basis_date": null,
+            "lead_time": {
+                "measured": true,
+                "days": "15.00",
+                "median_days": null,
+                "deviation_days": null,
+                "shortest_days": null,
+                "longest_days": null,
+                "observations": 0,
+                "ignored_out_of_order": 0,
+                "source": "configured",
+                "supplier_id": 96,
+                "supplier_odoo_id": 1065,
+                "supplier": "Delta Care Imports",
+                "basis": "This lead time was entered, not measured. Nothing in the purchase history contradicts it and nothing confirms it.",
+                "basis_ar": "\u0647\u0630\u0647 \u0627\u0644\u0645\u0647\u0644\u0629 \u0645\u064f\u062f\u062e\u064e\u0644\u0629 \u0644\u0627 \u0645\u0642\u0627\u0633\u0629. \u0644\u0627 \u0634\u064a\u0621 \u0641\u064a \u062a\u0627\u0631\u064a\u062e \u0627\u0644\u0645\u0634\u062a\u0631\u064a\u0627\u062a \u064a\u0646\u0627\u0642\u0636\u0647\u0627 \u0648\u0644\u0627 \u0634\u064a\u0621 \u064a\u0624\u0643\u0651\u062f\u0647\u0627."
+            },
+            "demand": {
+                "available": false,
+                "reason": "These 2 buckets have no measured figure (2026-04-01, 2026-08-01), and the run of consecutive buckets that ends this history is 3 buckets long, where 4 are needed. A bucket the engine could not measure is not a bucket the business did not trade, and a method fitted across a hole reads the distance between its neighbours as shorter than it is. A coarser grain may close the holes, and a figure this mirror can measure in every bucket would not have them.",
+                "reason_ar": "\u0644\u0627 \u064a\u0648\u062c\u062f \u0631\u0642\u0645 \u0645\u0642\u0627\u0633 \u0644\u0640 2 \u0641\u062a\u0631\u0629 (\u20662026-04-01, 2026-08-01\u2069)\u060c \u0648\u0623\u0637\u0648\u0644 \u0633\u0644\u0633\u0644\u0629 \u0641\u062a\u0631\u0627\u062a \u0645\u062a\u062a\u0627\u0644\u064a\u0629 \u062a\u064f\u0646\u0647\u064a \u0647\u0630\u0627 \u0627\u0644\u062a\u0627\u0631\u064a\u062e \u0637\u0648\u0644\u0647\u0627 3 \u0648\u0627\u0644\u0645\u0637\u0644\u0648\u0628 4. \u0627\u0644\u0641\u062a\u0631\u0629 \u0627\u0644\u062a\u064a \u062a\u0639\u0630\u0651\u0631 \u0642\u064a\u0627\u0633\u0647\u0627 \u0644\u064a\u0633\u062a \u0641\u062a\u0631\u0629 \u0644\u0645 \u064a\u062a\u0627\u062c\u0631 \u0641\u064a\u0647\u0627 \u0627\u0644\u0646\u0634\u0627\u0637\u060c \u0648\u0627\u0644\u0637\u0631\u064a\u0642\u0629 \u0627\u0644\u0645\u0631\u0643\u064e\u0651\u0628\u0629 \u0639\u0628\u0631 \u0641\u062c\u0648\u0629 \u062a\u0642\u0631\u0623 \u0627\u0644\u0645\u0633\u0627\u0641\u0629 \u0628\u064a\u0646 \u062c\u0627\u0631\u064e\u064a\u0647\u0627 \u0623\u0642\u0635\u0631 \u0645\u0645\u0627 \u0647\u064a. \u0642\u062f \u064a\u063a\u0644\u0642 \u062a\u0641\u0635\u064a\u0644\u064c \u0623\u062e\u0634\u0646 \u0647\u0630\u0647 \u0627\u0644\u0641\u062c\u0648\u0627\u062a\u060c \u0648\u0645\u0624\u0634\u0631\u064c \u064a\u0645\u0643\u0646 \u0642\u064a\u0627\u0633\u0647 \u0641\u064a \u0643\u0644 \u0641\u062a\u0631\u0629 \u0644\u0627 \u0641\u062c\u0648\u0627\u062a \u0641\u064a\u0647."
+            },
+            "policy": {
+                "product_id": 59,
+                "company_id": 1,
+                "service_level": "0.9500",
+                "service_level_label": "95%",
+                "safety_stock_method": "measured",
+                "safety_stock_days": null,
+                "min_coverage_days": null,
+                "max_coverage_days": null,
+                "review_days": 0,
+                "lead_time_days": "15.00",
+                "minimum_order_qty": "0.000",
+                "order_multiple": null,
+                "entirely_default": false,
+                "sources": {
+                    "service_level": {
+                        "level": "default",
+                        "rule_id": null
+                    },
+                    "safety_stock_method": {
+                        "level": "default",
+                        "rule_id": null
+                    },
+                    "safety_stock_days": {
+                        "level": "default",
+                        "rule_id": null
+                    },
+                    "min_coverage_days": {
+                        "level": "default",
+                        "rule_id": null
+                    },
+                    "max_coverage_days": {
+                        "level": "default",
+                        "rule_id": null
+                    },
+                    "review_days": {
+                        "level": "default",
+                        "rule_id": null
+                    },
+                    "lead_time_days": {
+                        "level": "supplier",
+                        "rule_id": 11
+                    },
+                    "minimum_order_qty": {
+                        "level": "default",
+                        "rule_id": null
+                    },
+                    "order_multiple": {
+                        "level": "default",
+                        "rule_id": null
+                    }
+                },
+                "explanation": "Configured: entered lead time 15 days (set for this supplier). Defaulted, not chosen: service level 95%; safety stock method measured; review continuous.",
+                "explanation_ar": "\u0645\u0636\u0628\u0648\u0637: entered lead time 15 days (set for this supplier). \u0627\u0641\u062a\u0631\u0627\u0636\u064a \u0644\u0645 \u064a\u064f\u062e\u062a\u064e\u0631: service level 95%\u061b safety stock method measured\u061b review continuous."
+            },
+            "reason": "These 2 buckets have no measured figure (2026-04-01, 2026-08-01), and the run of consecutive buckets that ends this history is 3 buckets long, where 4 are needed. A bucket the engine could not measure is not a bucket the business did not trade, and a method fitted across a hole reads the distance between its neighbours as shorter than it is. A coarser grain may close the holes, and a figure this mirror can measure in every bucket would not have them.",
+            "reason_ar": "\u0644\u0627 \u064a\u0648\u062c\u062f \u0631\u0642\u0645 \u0645\u0642\u0627\u0633 \u0644\u0640 2 \u0641\u062a\u0631\u0629 (\u20662026-04-01, 2026-08-01\u2069)\u060c \u0648\u0623\u0637\u0648\u0644 \u0633\u0644\u0633\u0644\u0629 \u0641\u062a\u0631\u0627\u062a \u0645\u062a\u062a\u0627\u0644\u064a\u0629 \u062a\u064f\u0646\u0647\u064a \u0647\u0630\u0627 \u0627\u0644\u062a\u0627\u0631\u064a\u062e \u0637\u0648\u0644\u0647\u0627 3 \u0648\u0627\u0644\u0645\u0637\u0644\u0648\u0628 4. \u0627\u0644\u0641\u062a\u0631\u0629 \u0627\u0644\u062a\u064a \u062a\u0639\u0630\u0651\u0631 \u0642\u064a\u0627\u0633\u0647\u0627 \u0644\u064a\u0633\u062a \u0641\u062a\u0631\u0629 \u0644\u0645 \u064a\u062a\u0627\u062c\u0631 \u0641\u064a\u0647\u0627 \u0627\u0644\u0646\u0634\u0627\u0637\u060c \u0648\u0627\u0644\u0637\u0631\u064a\u0642\u0629 \u0627\u0644\u0645\u0631\u0643\u064e\u0651\u0628\u0629 \u0639\u0628\u0631 \u0641\u062c\u0648\u0629 \u062a\u0642\u0631\u0623 \u0627\u0644\u0645\u0633\u0627\u0641\u0629 \u0628\u064a\u0646 \u062c\u0627\u0631\u064e\u064a\u0647\u0627 \u0623\u0642\u0635\u0631 \u0645\u0645\u0627 \u0647\u064a. \u0642\u062f \u064a\u063a\u0644\u0642 \u062a\u0641\u0635\u064a\u0644\u064c \u0623\u062e\u0634\u0646 \u0647\u0630\u0647 \u0627\u0644\u0641\u062c\u0648\u0627\u062a\u060c \u0648\u0645\u0624\u0634\u0631\u064c \u064a\u0645\u0643\u0646 \u0642\u064a\u0627\u0633\u0647 \u0641\u064a \u0643\u0644 \u0641\u062a\u0631\u0629 \u0644\u0627 \u0641\u062c\u0648\u0627\u062a \u0641\u064a\u0647.",
+            "warnings": [
+                {
+                    "en": "The wait is the figure entered for this product rather than one measured from its deliveries, so the cover below rests on what the supplier was expected to do.",
+                    "ar": "\u0627\u0644\u0627\u0646\u062a\u0638\u0627\u0631 \u0647\u0648 \u0627\u0644\u0631\u0642\u0645 \u0627\u0644\u0645\u064f\u062f\u062e\u064e\u0644 \u0644\u0647\u0630\u0627 \u0627\u0644\u0645\u0646\u062a\u062c \u0644\u0627 \u0631\u0642\u0645 \u0645\u0642\u0627\u0633 \u0645\u0646 \u062a\u0633\u0644\u064a\u0645\u0627\u062a\u0647\u060c \u0641\u0627\u0644\u062a\u063a\u0637\u064a\u0629 \u0623\u062f\u0646\u0627\u0647 \u062a\u0642\u0648\u0645 \u0639\u0644\u0649 \u0645\u0627 \u0643\u0627\u0646 \u0645\u062a\u0648\u0642\u064e\u0651\u0639\u0627\u064b \u0645\u0646 \u0627\u0644\u0645\u0648\u0631\u0650\u0651\u062f."
+                },
+                {
+                    "en": "More stock is reserved than any open order accounts for, by 25.000 units. Something this mirror cannot see is holding it, so the position here is optimistic by that much.",
+                    "ar": "\u0627\u0644\u0645\u062d\u062c\u0648\u0632 \u0645\u0646 \u0627\u0644\u0645\u062e\u0632\u0648\u0646 \u064a\u0641\u0648\u0642 \u0645\u0627 \u062a\u0641\u0633\u0651\u0631\u0647 \u0627\u0644\u0637\u0644\u0628\u0627\u062a \u0627\u0644\u0645\u0641\u062a\u0648\u062d\u0629 \u0628\u0645\u0642\u062f\u0627\u0631 25.000 \u0648\u062d\u062f\u0629. \u0641\u0634\u064a\u0621 \u0644\u0627 \u062a\u0631\u0627\u0647 \u0647\u0630\u0647 \u0627\u0644\u0646\u0633\u062e\u0629 \u064a\u062d\u062a\u062c\u0632\u0647\u060c \u0648\u0627\u0644\u0645\u0631\u0643\u0632 \u0647\u0646\u0627 \u0645\u062a\u0641\u0627\u0626\u0644 \u0628\u0647\u0630\u0627 \u0627\u0644\u0642\u062f\u0631."
+                }
+            ],
+            "explanation": "No order can be sized for this product: These 2 buckets have no measured figure (2026-04-01, 2026-08-01), and the run of consecutive buckets that ends this history is 3 buckets long, where 4 are needed. A bucket the engine could not measure is not a bucket the business did not trade, and a method fitted across a hole reads the distance between its neighbours as shorter than it is. A coarser grain may close the holes, and a figure this mirror can measure in every bucket would not have them.",
+            "explanation_ar": "\u0644\u0627 \u064a\u0645\u0643\u0646 \u062a\u062d\u062f\u064a\u062f \u062d\u062c\u0645 \u0637\u0644\u0628 \u0644\u0647\u0630\u0627 \u0627\u0644\u0645\u0646\u062a\u062c: \u0644\u0627 \u064a\u0648\u062c\u062f \u0631\u0642\u0645 \u0645\u0642\u0627\u0633 \u0644\u0640 2 \u0641\u062a\u0631\u0629 (\u20662026-04-01, 2026-08-01\u2069)\u060c \u0648\u0623\u0637\u0648\u0644 \u0633\u0644\u0633\u0644\u0629 \u0641\u062a\u0631\u0627\u062a \u0645\u062a\u062a\u0627\u0644\u064a\u0629 \u062a\u064f\u0646\u0647\u064a \u0647\u0630\u0627 \u0627\u0644\u062a\u0627\u0631\u064a\u062e \u0637\u0648\u0644\u0647\u0627 3 \u0648\u0627\u0644\u0645\u0637\u0644\u0648\u0628 4. \u0627\u0644\u0641\u062a\u0631\u0629 \u0627\u0644\u062a\u064a \u062a\u0639\u0630\u0651\u0631 \u0642\u064a\u0627\u0633\u0647\u0627 \u0644\u064a\u0633\u062a \u0641\u062a\u0631\u0629 \u0644\u0645 \u064a\u062a\u0627\u062c\u0631 \u0641\u064a\u0647\u0627 \u0627\u0644\u0646\u0634\u0627\u0637\u060c \u0648\u0627\u0644\u0637\u0631\u064a\u0642\u0629 \u0627\u0644\u0645\u0631\u0643\u064e\u0651\u0628\u0629 \u0639\u0628\u0631 \u0641\u062c\u0648\u0629 \u062a\u0642\u0631\u0623 \u0627\u0644\u0645\u0633\u0627\u0641\u0629 \u0628\u064a\u0646 \u062c\u0627\u0631\u064e\u064a\u0647\u0627 \u0623\u0642\u0635\u0631 \u0645\u0645\u0627 \u0647\u064a. \u0642\u062f \u064a\u063a\u0644\u0642 \u062a\u0641\u0635\u064a\u0644\u064c \u0623\u062e\u0634\u0646 \u0647\u0630\u0647 \u0627\u0644\u0641\u062c\u0648\u0627\u062a\u060c \u0648\u0645\u0624\u0634\u0631\u064c \u064a\u0645\u0643\u0646 \u0642\u064a\u0627\u0633\u0647 \u0641\u064a \u0643\u0644 \u0641\u062a\u0631\u0629 \u0644\u0627 \u0641\u062c\u0648\u0627\u062a \u0641\u064a\u0647.",
+            "decision": null,
+            "decision_moved": null
+        },
+        {
+            "product_id": 43,
+            "company_id": 1,
+            "product": "Vitalis Gauze Roll 500ml",
+            "risk": "not_assessable",
+            "actionable": false,
+            "unit": "Kilograms",
+            "on_hand": "149.000",
+            "free": "70.000",
+            "incoming": "88.000",
+            "next_incoming_date": "2027-01-11",
+            "inventory_position": "158.000",
+            "demand_per_day": null,
+            "cover_days": 0,
+            "target_days": 0,
+            "expected_demand_over_cover": null,
+            "safety_stock": null,
+            "safety_basis": "unmeasurable",
+            "reorder_point": null,
+            "order_up_to": null,
+            "suggested_quantity": null,
+            "quantity_before_packaging": null,
+            "depletion_date": null,
+            "recommended_order_date": null,
+            "estimated_cost": null,
+            "cost_currency": null,
+            "cost_basis_date": null,
+            "lead_time": {
+                "measured": true,
+                "days": "21.00",
+                "median_days": null,
+                "deviation_days": null,
+                "shortest_days": null,
+                "longest_days": null,
+                "observations": 0,
+                "ignored_out_of_order": 0,
+                "source": "configured",
+                "supplier_id": 95,
+                "supplier_odoo_id": 1061,
+                "supplier": "Khaleej Labs",
+                "basis": "This lead time was entered, not measured. Nothing in the purchase history contradicts it and nothing confirms it.",
+                "basis_ar": "\u0647\u0630\u0647 \u0627\u0644\u0645\u0647\u0644\u0629 \u0645\u064f\u062f\u062e\u064e\u0644\u0629 \u0644\u0627 \u0645\u0642\u0627\u0633\u0629. \u0644\u0627 \u0634\u064a\u0621 \u0641\u064a \u062a\u0627\u0631\u064a\u062e \u0627\u0644\u0645\u0634\u062a\u0631\u064a\u0627\u062a \u064a\u0646\u0627\u0642\u0636\u0647\u0627 \u0648\u0644\u0627 \u0634\u064a\u0621 \u064a\u0624\u0643\u0651\u062f\u0647\u0627."
+            },
+            "demand": {
+                "available": false,
+                "reason": "These 2 buckets have no measured figure (2026-01-01, 2026-06-01). A method fitted across a hole reads the distance between its neighbours as shorter than it is, so the fit moves onto the run of consecutive buckets that ends this history \u2014 but that run is only 5 buckets long against 12 measured in this period, which is too short to fit and test Last value repeated, Moving average, Exponential smoothing, Straight-line trend over 6 buckets. A history projected without the method its own length supports reads its strongest bucket as an ordinary one, so this question is refused rather than answered from the tail. Narrow the period to a continuous run, or choose a coarser grain that closes the holes.",
+                "reason_ar": "\u0644\u0627 \u064a\u0648\u062c\u062f \u0631\u0642\u0645 \u0645\u0642\u0627\u0633 \u0644\u0640 2 \u0641\u062a\u0631\u0629 (\u20662026-01-01, 2026-06-01\u2069). \u0627\u0644\u0637\u0631\u064a\u0642\u0629 \u0627\u0644\u0645\u0631\u0643\u064e\u0651\u0628\u0629 \u0639\u0628\u0631 \u0641\u062c\u0648\u0629 \u062a\u0642\u0631\u0623 \u0627\u0644\u0645\u0633\u0627\u0641\u0629 \u0628\u064a\u0646 \u062c\u0627\u0631\u064e\u064a\u0647\u0627 \u0623\u0642\u0635\u0631 \u0645\u0645\u0627 \u0647\u064a\u060c \u0641\u064a\u0646\u062a\u0642\u0644 \u0627\u0644\u062a\u0631\u0643\u064a\u0628 \u0625\u0644\u0649 \u0633\u0644\u0633\u0644\u0629 \u0627\u0644\u0641\u062a\u0631\u0627\u062a \u0627\u0644\u0645\u062a\u062a\u0627\u0644\u064a\u0629 \u0627\u0644\u062a\u064a \u062a\u064f\u0646\u0647\u064a \u0647\u0630\u0627 \u0627\u0644\u062a\u0627\u0631\u064a\u062e \u2014 \u063a\u064a\u0631 \u0623\u0646 \u0637\u0648\u0644\u0647\u0627 5 \u0641\u0642\u0637 \u0645\u0642\u0627\u0628\u0644 12 \u0641\u062a\u0631\u0629 \u0645\u0642\u0627\u0633\u0629 \u0641\u064a \u0647\u0630\u0647 \u0627\u0644\u0645\u062f\u0629\u060c \u0648\u0647\u0648 \u0623\u0642\u0635\u0631 \u0645\u0646 \u0623\u0646 \u062a\u064f\u0631\u0643\u064e\u0651\u0628 \u0639\u0644\u064a\u0647 \u0648\u062a\u064f\u062e\u062a\u0628\u0631 \u0639\u0644\u0649 \u0645\u062f\u0649 6 \u0641\u062a\u0631\u0629: \u062a\u0643\u0631\u0627\u0631 \u0622\u062e\u0631 \u0642\u064a\u0645\u0629\u060c \u0627\u0644\u0645\u062a\u0648\u0633\u0637 \u0627\u0644\u0645\u062a\u062d\u0631\u0643\u060c \u0627\u0644\u062a\u0646\u0639\u064a\u0645 \u0627\u0644\u0623\u0633\u0651\u064a\u060c \u0627\u0644\u0627\u062a\u062c\u0627\u0647 \u0627\u0644\u062e\u0637\u064a. \u0648\u0627\u0644\u062a\u0627\u0631\u064a\u062e \u0627\u0644\u0645\u064f\u0633\u0642\u064e\u0637 \u062f\u0648\u0646 \u0627\u0644\u0637\u0631\u064a\u0642\u0629 \u0627\u0644\u062a\u064a \u064a\u062f\u0639\u0645\u0647\u0627 \u0637\u0648\u0644\u0647 \u064a\u0642\u0631\u0623 \u0623\u0642\u0648\u0649 \u0641\u062a\u0631\u0627\u062a\u0647 \u0641\u062a\u0631\u0629\u064b \u0639\u0627\u062f\u064a\u0629\u060c \u0644\u0630\u0644\u0643 \u064a\u064f\u0631\u0641\u0636 \u0647\u0630\u0627 \u0627\u0644\u0633\u0624\u0627\u0644 \u0628\u062f\u0644 \u0627\u0644\u0625\u062c\u0627\u0628\u0629 \u0639\u0646\u0647 \u0645\u0646 \u0627\u0644\u0630\u064a\u0644. \u0636\u064a\u0651\u0642 \u0627\u0644\u0645\u062f\u0629 \u0625\u0644\u0649 \u0633\u0644\u0633\u0644\u0629 \u0645\u062a\u0635\u0644\u0629\u060c \u0623\u0648 \u0627\u062e\u062a\u0631 \u062a\u0641\u0635\u064a\u0644\u0627\u064b \u0623\u062e\u0634\u0646 \u064a\u063a\u0644\u0642 \u0627\u0644\u0641\u062c\u0648\u0627\u062a."
+            },
+            "policy": {
+                "product_id": 43,
+                "company_id": 1,
+                "service_level": "0.9500",
+                "service_level_label": "95%",
+                "safety_stock_method": "measured",
+                "safety_stock_days": null,
+                "min_coverage_days": null,
+                "max_coverage_days": null,
+                "review_days": 0,
+                "lead_time_days": "21.00",
+                "minimum_order_qty": "0.000",
+                "order_multiple": null,
+                "entirely_default": false,
+                "sources": {
+                    "service_level": {
+                        "level": "default",
+                        "rule_id": null
+                    },
+                    "safety_stock_method": {
+                        "level": "default",
+                        "rule_id": null
+                    },
+                    "safety_stock_days": {
+                        "level": "default",
+                        "rule_id": null
+                    },
+                    "min_coverage_days": {
+                        "level": "default",
+                        "rule_id": null
+                    },
+                    "max_coverage_days": {
+                        "level": "default",
+                        "rule_id": null
+                    },
+                    "review_days": {
+                        "level": "default",
+                        "rule_id": null
+                    },
+                    "lead_time_days": {
+                        "level": "supplier",
+                        "rule_id": 10
+                    },
+                    "minimum_order_qty": {
+                        "level": "default",
+                        "rule_id": null
+                    },
+                    "order_multiple": {
+                        "level": "default",
+                        "rule_id": null
+                    }
+                },
+                "explanation": "Configured: entered lead time 21 days (set for this supplier). Defaulted, not chosen: service level 95%; safety stock method measured; review continuous.",
+                "explanation_ar": "\u0645\u0636\u0628\u0648\u0637: entered lead time 21 days (set for this supplier). \u0627\u0641\u062a\u0631\u0627\u0636\u064a \u0644\u0645 \u064a\u064f\u062e\u062a\u064e\u0631: service level 95%\u061b safety stock method measured\u061b review continuous."
+            },
+            "reason": "These 2 buckets have no measured figure (2026-01-01, 2026-06-01). A method fitted across a hole reads the distance between its neighbours as shorter than it is, so the fit moves onto the run of consecutive buckets that ends this history \u2014 but that run is only 5 buckets long against 12 measured in this period, which is too short to fit and test Last value repeated, Moving average, Exponential smoothing, Straight-line trend over 6 buckets. A history projected without the method its own length supports reads its strongest bucket as an ordinary one, so this question is refused rather than answered from the tail. Narrow the period to a continuous run, or choose a coarser grain that closes the holes.",
+            "reason_ar": "\u0644\u0627 \u064a\u0648\u062c\u062f \u0631\u0642\u0645 \u0645\u0642\u0627\u0633 \u0644\u0640 2 \u0641\u062a\u0631\u0629 (\u20662026-01-01, 2026-06-01\u2069). \u0627\u0644\u0637\u0631\u064a\u0642\u0629 \u0627\u0644\u0645\u0631\u0643\u064e\u0651\u0628\u0629 \u0639\u0628\u0631 \u0641\u062c\u0648\u0629 \u062a\u0642\u0631\u0623 \u0627\u0644\u0645\u0633\u0627\u0641\u0629 \u0628\u064a\u0646 \u062c\u0627\u0631\u064e\u064a\u0647\u0627 \u0623\u0642\u0635\u0631 \u0645\u0645\u0627 \u0647\u064a\u060c \u0641\u064a\u0646\u062a\u0642\u0644 \u0627\u0644\u062a\u0631\u0643\u064a\u0628 \u0625\u0644\u0649 \u0633\u0644\u0633\u0644\u0629 \u0627\u0644\u0641\u062a\u0631\u0627\u062a \u0627\u0644\u0645\u062a\u062a\u0627\u0644\u064a\u0629 \u0627\u0644\u062a\u064a \u062a\u064f\u0646\u0647\u064a \u0647\u0630\u0627 \u0627\u0644\u062a\u0627\u0631\u064a\u062e \u2014 \u063a\u064a\u0631 \u0623\u0646 \u0637\u0648\u0644\u0647\u0627 5 \u0641\u0642\u0637 \u0645\u0642\u0627\u0628\u0644 12 \u0641\u062a\u0631\u0629 \u0645\u0642\u0627\u0633\u0629 \u0641\u064a \u0647\u0630\u0647 \u0627\u0644\u0645\u062f\u0629\u060c \u0648\u0647\u0648 \u0623\u0642\u0635\u0631 \u0645\u0646 \u0623\u0646 \u062a\u064f\u0631\u0643\u064e\u0651\u0628 \u0639\u0644\u064a\u0647 \u0648\u062a\u064f\u062e\u062a\u0628\u0631 \u0639\u0644\u0649 \u0645\u062f\u0649 6 \u0641\u062a\u0631\u0629: \u062a\u0643\u0631\u0627\u0631 \u0622\u062e\u0631 \u0642\u064a\u0645\u0629\u060c \u0627\u0644\u0645\u062a\u0648\u0633\u0637 \u0627\u0644\u0645\u062a\u062d\u0631\u0643\u060c \u0627\u0644\u062a\u0646\u0639\u064a\u0645 \u0627\u0644\u0623\u0633\u0651\u064a\u060c \u0627\u0644\u0627\u062a\u062c\u0627\u0647 \u0627\u0644\u062e\u0637\u064a. \u0648\u0627\u0644\u062a\u0627\u0631\u064a\u062e \u0627\u0644\u0645\u064f\u0633\u0642\u064e\u0637 \u062f\u0648\u0646 \u0627\u0644\u0637\u0631\u064a\u0642\u0629 \u0627\u0644\u062a\u064a \u064a\u062f\u0639\u0645\u0647\u0627 \u0637\u0648\u0644\u0647 \u064a\u0642\u0631\u0623 \u0623\u0642\u0648\u0649 \u0641\u062a\u0631\u0627\u062a\u0647 \u0641\u062a\u0631\u0629\u064b \u0639\u0627\u062f\u064a\u0629\u060c \u0644\u0630\u0644\u0643 \u064a\u064f\u0631\u0641\u0636 \u0647\u0630\u0627 \u0627\u0644\u0633\u0624\u0627\u0644 \u0628\u062f\u0644 \u0627\u0644\u0625\u062c\u0627\u0628\u0629 \u0639\u0646\u0647 \u0645\u0646 \u0627\u0644\u0630\u064a\u0644. \u0636\u064a\u0651\u0642 \u0627\u0644\u0645\u062f\u0629 \u0625\u0644\u0649 \u0633\u0644\u0633\u0644\u0629 \u0645\u062a\u0635\u0644\u0629\u060c \u0623\u0648 \u0627\u062e\u062a\u0631 \u062a\u0641\u0635\u064a\u0644\u0627\u064b \u0623\u062e\u0634\u0646 \u064a\u063a\u0644\u0642 \u0627\u0644\u0641\u062c\u0648\u0627\u062a.",
+            "warnings": [
+                {
+                    "en": "The wait is the figure entered for this product rather than one measured from its deliveries, so the cover below rests on what the supplier was expected to do.",
+                    "ar": "\u0627\u0644\u0627\u0646\u062a\u0638\u0627\u0631 \u0647\u0648 \u0627\u0644\u0631\u0642\u0645 \u0627\u0644\u0645\u064f\u062f\u062e\u064e\u0644 \u0644\u0647\u0630\u0627 \u0627\u0644\u0645\u0646\u062a\u062c \u0644\u0627 \u0631\u0642\u0645 \u0645\u0642\u0627\u0633 \u0645\u0646 \u062a\u0633\u0644\u064a\u0645\u0627\u062a\u0647\u060c \u0641\u0627\u0644\u062a\u063a\u0637\u064a\u0629 \u0623\u062f\u0646\u0627\u0647 \u062a\u0642\u0648\u0645 \u0639\u0644\u0649 \u0645\u0627 \u0643\u0627\u0646 \u0645\u062a\u0648\u0642\u064e\u0651\u0639\u0627\u064b \u0645\u0646 \u0627\u0644\u0645\u0648\u0631\u0650\u0651\u062f."
+                }
+            ],
+            "explanation": "No order can be sized for this product: These 2 buckets have no measured figure (2026-01-01, 2026-06-01). A method fitted across a hole reads the distance between its neighbours as shorter than it is, so the fit moves onto the run of consecutive buckets that ends this history \u2014 but that run is only 5 buckets long against 12 measured in this period, which is too short to fit and test Last value repeated, Moving average, Exponential smoothing, Straight-line trend over 6 buckets. A history projected without the method its own length supports reads its strongest bucket as an ordinary one, so this question is refused rather than answered from the tail. Narrow the period to a continuous run, or choose a coarser grain that closes the holes.",
+            "explanation_ar": "\u0644\u0627 \u064a\u0645\u0643\u0646 \u062a\u062d\u062f\u064a\u062f \u062d\u062c\u0645 \u0637\u0644\u0628 \u0644\u0647\u0630\u0627 \u0627\u0644\u0645\u0646\u062a\u062c: \u0644\u0627 \u064a\u0648\u062c\u062f \u0631\u0642\u0645 \u0645\u0642\u0627\u0633 \u0644\u0640 2 \u0641\u062a\u0631\u0629 (\u20662026-01-01, 2026-06-01\u2069). \u0627\u0644\u0637\u0631\u064a\u0642\u0629 \u0627\u0644\u0645\u0631\u0643\u064e\u0651\u0628\u0629 \u0639\u0628\u0631 \u0641\u062c\u0648\u0629 \u062a\u0642\u0631\u0623 \u0627\u0644\u0645\u0633\u0627\u0641\u0629 \u0628\u064a\u0646 \u062c\u0627\u0631\u064e\u064a\u0647\u0627 \u0623\u0642\u0635\u0631 \u0645\u0645\u0627 \u0647\u064a\u060c \u0641\u064a\u0646\u062a\u0642\u0644 \u0627\u0644\u062a\u0631\u0643\u064a\u0628 \u0625\u0644\u0649 \u0633\u0644\u0633\u0644\u0629 \u0627\u0644\u0641\u062a\u0631\u0627\u062a \u0627\u0644\u0645\u062a\u062a\u0627\u0644\u064a\u0629 \u0627\u0644\u062a\u064a \u062a\u064f\u0646\u0647\u064a \u0647\u0630\u0627 \u0627\u0644\u062a\u0627\u0631\u064a\u062e \u2014 \u063a\u064a\u0631 \u0623\u0646 \u0637\u0648\u0644\u0647\u0627 5 \u0641\u0642\u0637 \u0645\u0642\u0627\u0628\u0644 12 \u0641\u062a\u0631\u0629 \u0645\u0642\u0627\u0633\u0629 \u0641\u064a \u0647\u0630\u0647 \u0627\u0644\u0645\u062f\u0629\u060c \u0648\u0647\u0648 \u0623\u0642\u0635\u0631 \u0645\u0646 \u0623\u0646 \u062a\u064f\u0631\u0643\u064e\u0651\u0628 \u0639\u0644\u064a\u0647 \u0648\u062a\u064f\u062e\u062a\u0628\u0631 \u0639\u0644\u0649 \u0645\u062f\u0649 6 \u0641\u062a\u0631\u0629: \u062a\u0643\u0631\u0627\u0631 \u0622\u062e\u0631 \u0642\u064a\u0645\u0629\u060c \u0627\u0644\u0645\u062a\u0648\u0633\u0637 \u0627\u0644\u0645\u062a\u062d\u0631\u0643\u060c \u0627\u0644\u062a\u0646\u0639\u064a\u0645 \u0627\u0644\u0623\u0633\u0651\u064a\u060c \u0627\u0644\u0627\u062a\u062c\u0627\u0647 \u0627\u0644\u062e\u0637\u064a. \u0648\u0627\u0644\u062a\u0627\u0631\u064a\u062e \u0627\u0644\u0645\u064f\u0633\u0642\u064e\u0637 \u062f\u0648\u0646 \u0627\u0644\u0637\u0631\u064a\u0642\u0629 \u0627\u0644\u062a\u064a \u064a\u062f\u0639\u0645\u0647\u0627 \u0637\u0648\u0644\u0647 \u064a\u0642\u0631\u0623 \u0623\u0642\u0648\u0649 \u0641\u062a\u0631\u0627\u062a\u0647 \u0641\u062a\u0631\u0629\u064b \u0639\u0627\u062f\u064a\u0629\u060c \u0644\u0630\u0644\u0643 \u064a\u064f\u0631\u0641\u0636 \u0647\u0630\u0627 \u0627\u0644\u0633\u0624\u0627\u0644 \u0628\u062f\u0644 \u0627\u0644\u0625\u062c\u0627\u0628\u0629 \u0639\u0646\u0647 \u0645\u0646 \u0627\u0644\u0630\u064a\u0644. \u0636\u064a\u0651\u0642 \u0627\u0644\u0645\u062f\u0629 \u0625\u0644\u0649 \u0633\u0644\u0633\u0644\u0629 \u0645\u062a\u0635\u0644\u0629\u060c \u0623\u0648 \u0627\u062e\u062a\u0631 \u062a\u0641\u0635\u064a\u0644\u0627\u064b \u0623\u062e\u0634\u0646 \u064a\u063a\u0644\u0642 \u0627\u0644\u0641\u062c\u0648\u0627\u062a.",
+            "decision": null,
+            "decision_moved": null
+        },
+        {
+            "product_id": 60,
+            "company_id": 1,
+            "product": "Vitalis Pulse Oximeter 250ml",
+            "risk": "not_assessable",
+            "actionable": false,
+            "unit": "Kilograms",
+            "on_hand": "20.000",
+            "free": "-5.000",
+            "incoming": "266.000",
+            "next_incoming_date": "2025-11-30",
+            "inventory_position": "261.000",
+            "demand_per_day": null,
+            "cover_days": 0,
+            "target_days": 0,
+            "expected_demand_over_cover": null,
+            "safety_stock": null,
+            "safety_basis": "unmeasurable",
+            "reorder_point": null,
+            "order_up_to": null,
+            "suggested_quantity": null,
+            "quantity_before_packaging": null,
+            "depletion_date": null,
+            "recommended_order_date": null,
+            "estimated_cost": null,
+            "cost_currency": null,
+            "cost_basis_date": null,
+            "lead_time": {
+                "measured": true,
+                "days": "14.00",
+                "median_days": null,
+                "deviation_days": null,
+                "shortest_days": null,
+                "longest_days": null,
+                "observations": 0,
+                "ignored_out_of_order": 0,
+                "source": "configured",
+                "supplier_id": 94,
+                "supplier_odoo_id": 1060,
+                "supplier": "AlNahda Labs",
+                "basis": "This lead time was entered, not measured. Nothing in the purchase history contradicts it and nothing confirms it.",
+                "basis_ar": "\u0647\u0630\u0647 \u0627\u0644\u0645\u0647\u0644\u0629 \u0645\u064f\u062f\u062e\u064e\u0644\u0629 \u0644\u0627 \u0645\u0642\u0627\u0633\u0629. \u0644\u0627 \u0634\u064a\u0621 \u0641\u064a \u062a\u0627\u0631\u064a\u062e \u0627\u0644\u0645\u0634\u062a\u0631\u064a\u0627\u062a \u064a\u0646\u0627\u0642\u0636\u0647\u0627 \u0648\u0644\u0627 \u0634\u064a\u0621 \u064a\u0624\u0643\u0651\u062f\u0647\u0627."
+            },
+            "demand": {
+                "available": false,
+                "reason": "These 3 buckets have no measured figure (2025-11-01, 2026-01-01, 2026-05-01). A method fitted across a hole reads the distance between its neighbours as shorter than it is, so the fit moves onto the run of consecutive buckets that ends this history \u2014 but that run is only 6 buckets long against 11 measured in this period, which is too short to fit and test Last value repeated, Moving average, Exponential smoothing, Straight-line trend over 6 buckets. A history projected without the method its own length supports reads its strongest bucket as an ordinary one, so this question is refused rather than answered from the tail. Narrow the period to a continuous run, or choose a coarser grain that closes the holes.",
+                "reason_ar": "\u0644\u0627 \u064a\u0648\u062c\u062f \u0631\u0642\u0645 \u0645\u0642\u0627\u0633 \u0644\u0640 3 \u0641\u062a\u0631\u0629 (\u20662025-11-01, 2026-01-01, 2026-05-01\u2069). \u0627\u0644\u0637\u0631\u064a\u0642\u0629 \u0627\u0644\u0645\u0631\u0643\u064e\u0651\u0628\u0629 \u0639\u0628\u0631 \u0641\u062c\u0648\u0629 \u062a\u0642\u0631\u0623 \u0627\u0644\u0645\u0633\u0627\u0641\u0629 \u0628\u064a\u0646 \u062c\u0627\u0631\u064e\u064a\u0647\u0627 \u0623\u0642\u0635\u0631 \u0645\u0645\u0627 \u0647\u064a\u060c \u0641\u064a\u0646\u062a\u0642\u0644 \u0627\u0644\u062a\u0631\u0643\u064a\u0628 \u0625\u0644\u0649 \u0633\u0644\u0633\u0644\u0629 \u0627\u0644\u0641\u062a\u0631\u0627\u062a \u0627\u0644\u0645\u062a\u062a\u0627\u0644\u064a\u0629 \u0627\u0644\u062a\u064a \u062a\u064f\u0646\u0647\u064a \u0647\u0630\u0627 \u0627\u0644\u062a\u0627\u0631\u064a\u062e \u2014 \u063a\u064a\u0631 \u0623\u0646 \u0637\u0648\u0644\u0647\u0627 6 \u0641\u0642\u0637 \u0645\u0642\u0627\u0628\u0644 11 \u0641\u062a\u0631\u0629 \u0645\u0642\u0627\u0633\u0629 \u0641\u064a \u0647\u0630\u0647 \u0627\u0644\u0645\u062f\u0629\u060c \u0648\u0647\u0648 \u0623\u0642\u0635\u0631 \u0645\u0646 \u0623\u0646 \u062a\u064f\u0631\u0643\u064e\u0651\u0628 \u0639\u0644\u064a\u0647 \u0648\u062a\u064f\u062e\u062a\u0628\u0631 \u0639\u0644\u0649 \u0645\u062f\u0649 6 \u0641\u062a\u0631\u0629: \u062a\u0643\u0631\u0627\u0631 \u0622\u062e\u0631 \u0642\u064a\u0645\u0629\u060c \u0627\u0644\u0645\u062a\u0648\u0633\u0637 \u0627\u0644\u0645\u062a\u062d\u0631\u0643\u060c \u0627\u0644\u062a\u0646\u0639\u064a\u0645 \u0627\u0644\u0623\u0633\u0651\u064a\u060c \u0627\u0644\u0627\u062a\u062c\u0627\u0647 \u0627\u0644\u062e\u0637\u064a. \u0648\u0627\u0644\u062a\u0627\u0631\u064a\u062e \u0627\u0644\u0645\u064f\u0633\u0642\u064e\u0637 \u062f\u0648\u0646 \u0627\u0644\u0637\u0631\u064a\u0642\u0629 \u0627\u0644\u062a\u064a \u064a\u062f\u0639\u0645\u0647\u0627 \u0637\u0648\u0644\u0647 \u064a\u0642\u0631\u0623 \u0623\u0642\u0648\u0649 \u0641\u062a\u0631\u0627\u062a\u0647 \u0641\u062a\u0631\u0629\u064b \u0639\u0627\u062f\u064a\u0629\u060c \u0644\u0630\u0644\u0643 \u064a\u064f\u0631\u0641\u0636 \u0647\u0630\u0627 \u0627\u0644\u0633\u0624\u0627\u0644 \u0628\u062f\u0644 \u0627\u0644\u0625\u062c\u0627\u0628\u0629 \u0639\u0646\u0647 \u0645\u0646 \u0627\u0644\u0630\u064a\u0644. \u0636\u064a\u0651\u0642 \u0627\u0644\u0645\u062f\u0629 \u0625\u0644\u0649 \u0633\u0644\u0633\u0644\u0629 \u0645\u062a\u0635\u0644\u0629\u060c \u0623\u0648 \u0627\u062e\u062a\u0631 \u062a\u0641\u0635\u064a\u0644\u0627\u064b \u0623\u062e\u0634\u0646 \u064a\u063a\u0644\u0642 \u0627\u0644\u0641\u062c\u0648\u0627\u062a."
+            },
+            "policy": {
+                "product_id": 60,
+                "company_id": 1,
+                "service_level": "0.9500",
+                "service_level_label": "95%",
+                "safety_stock_method": "measured",
+                "safety_stock_days": null,
+                "min_coverage_days": null,
+                "max_coverage_days": null,
+                "review_days": 0,
+                "lead_time_days": "14.00",
+                "minimum_order_qty": "0.000",
+                "order_multiple": null,
+                "entirely_default": false,
+                "sources": {
+                    "service_level": {
+                        "level": "default",
+                        "rule_id": null
+                    },
+                    "safety_stock_method": {
+                        "level": "default",
+                        "rule_id": null
+                    },
+                    "safety_stock_days": {
+                        "level": "default",
+                        "rule_id": null
+                    },
+                    "min_coverage_days": {
+                        "level": "default",
+                        "rule_id": null
+                    },
+                    "max_coverage_days": {
+                        "level": "default",
+                        "rule_id": null
+                    },
+                    "review_days": {
+                        "level": "default",
+                        "rule_id": null
+                    },
+                    "lead_time_days": {
+                        "level": "supplier",
+                        "rule_id": 9
+                    },
+                    "minimum_order_qty": {
+                        "level": "default",
+                        "rule_id": null
+                    },
+                    "order_multiple": {
+                        "level": "default",
+                        "rule_id": null
+                    }
+                },
+                "explanation": "Configured: entered lead time 14 days (set for this supplier). Defaulted, not chosen: service level 95%; safety stock method measured; review continuous.",
+                "explanation_ar": "\u0645\u0636\u0628\u0648\u0637: entered lead time 14 days (set for this supplier). \u0627\u0641\u062a\u0631\u0627\u0636\u064a \u0644\u0645 \u064a\u064f\u062e\u062a\u064e\u0631: service level 95%\u061b safety stock method measured\u061b review continuous."
+            },
+            "reason": "These 3 buckets have no measured figure (2025-11-01, 2026-01-01, 2026-05-01). A method fitted across a hole reads the distance between its neighbours as shorter than it is, so the fit moves onto the run of consecutive buckets that ends this history \u2014 but that run is only 6 buckets long against 11 measured in this period, which is too short to fit and test Last value repeated, Moving average, Exponential smoothing, Straight-line trend over 6 buckets. A history projected without the method its own length supports reads its strongest bucket as an ordinary one, so this question is refused rather than answered from the tail. Narrow the period to a continuous run, or choose a coarser grain that closes the holes.",
+            "reason_ar": "\u0644\u0627 \u064a\u0648\u062c\u062f \u0631\u0642\u0645 \u0645\u0642\u0627\u0633 \u0644\u0640 3 \u0641\u062a\u0631\u0629 (\u20662025-11-01, 2026-01-01, 2026-05-01\u2069). \u0627\u0644\u0637\u0631\u064a\u0642\u0629 \u0627\u0644\u0645\u0631\u0643\u064e\u0651\u0628\u0629 \u0639\u0628\u0631 \u0641\u062c\u0648\u0629 \u062a\u0642\u0631\u0623 \u0627\u0644\u0645\u0633\u0627\u0641\u0629 \u0628\u064a\u0646 \u062c\u0627\u0631\u064e\u064a\u0647\u0627 \u0623\u0642\u0635\u0631 \u0645\u0645\u0627 \u0647\u064a\u060c \u0641\u064a\u0646\u062a\u0642\u0644 \u0627\u0644\u062a\u0631\u0643\u064a\u0628 \u0625\u0644\u0649 \u0633\u0644\u0633\u0644\u0629 \u0627\u0644\u0641\u062a\u0631\u0627\u062a \u0627\u0644\u0645\u062a\u062a\u0627\u0644\u064a\u0629 \u0627\u0644\u062a\u064a \u062a\u064f\u0646\u0647\u064a \u0647\u0630\u0627 \u0627\u0644\u062a\u0627\u0631\u064a\u062e \u2014 \u063a\u064a\u0631 \u0623\u0646 \u0637\u0648\u0644\u0647\u0627 6 \u0641\u0642\u0637 \u0645\u0642\u0627\u0628\u0644 11 \u0641\u062a\u0631\u0629 \u0645\u0642\u0627\u0633\u0629 \u0641\u064a \u0647\u0630\u0647 \u0627\u0644\u0645\u062f\u0629\u060c \u0648\u0647\u0648 \u0623\u0642\u0635\u0631 \u0645\u0646 \u0623\u0646 \u062a\u064f\u0631\u0643\u064e\u0651\u0628 \u0639\u0644\u064a\u0647 \u0648\u062a\u064f\u062e\u062a\u0628\u0631 \u0639\u0644\u0649 \u0645\u062f\u0649 6 \u0641\u062a\u0631\u0629: \u062a\u0643\u0631\u0627\u0631 \u0622\u062e\u0631 \u0642\u064a\u0645\u0629\u060c \u0627\u0644\u0645\u062a\u0648\u0633\u0637 \u0627\u0644\u0645\u062a\u062d\u0631\u0643\u060c \u0627\u0644\u062a\u0646\u0639\u064a\u0645 \u0627\u0644\u0623\u0633\u0651\u064a\u060c \u0627\u0644\u0627\u062a\u062c\u0627\u0647 \u0627\u0644\u062e\u0637\u064a. \u0648\u0627\u0644\u062a\u0627\u0631\u064a\u062e \u0627\u0644\u0645\u064f\u0633\u0642\u064e\u0637 \u062f\u0648\u0646 \u0627\u0644\u0637\u0631\u064a\u0642\u0629 \u0627\u0644\u062a\u064a \u064a\u062f\u0639\u0645\u0647\u0627 \u0637\u0648\u0644\u0647 \u064a\u0642\u0631\u0623 \u0623\u0642\u0648\u0649 \u0641\u062a\u0631\u0627\u062a\u0647 \u0641\u062a\u0631\u0629\u064b \u0639\u0627\u062f\u064a\u0629\u060c \u0644\u0630\u0644\u0643 \u064a\u064f\u0631\u0641\u0636 \u0647\u0630\u0627 \u0627\u0644\u0633\u0624\u0627\u0644 \u0628\u062f\u0644 \u0627\u0644\u0625\u062c\u0627\u0628\u0629 \u0639\u0646\u0647 \u0645\u0646 \u0627\u0644\u0630\u064a\u0644. \u0636\u064a\u0651\u0642 \u0627\u0644\u0645\u062f\u0629 \u0625\u0644\u0649 \u0633\u0644\u0633\u0644\u0629 \u0645\u062a\u0635\u0644\u0629\u060c \u0623\u0648 \u0627\u062e\u062a\u0631 \u062a\u0641\u0635\u064a\u0644\u0627\u064b \u0623\u062e\u0634\u0646 \u064a\u063a\u0644\u0642 \u0627\u0644\u0641\u062c\u0648\u0627\u062a.",
+            "warnings": [
+                {
+                    "en": "The wait is the figure entered for this product rather than one measured from its deliveries, so the cover below rests on what the supplier was expected to do.",
+                    "ar": "\u0627\u0644\u0627\u0646\u062a\u0638\u0627\u0631 \u0647\u0648 \u0627\u0644\u0631\u0642\u0645 \u0627\u0644\u0645\u064f\u062f\u062e\u064e\u0644 \u0644\u0647\u0630\u0627 \u0627\u0644\u0645\u0646\u062a\u062c \u0644\u0627 \u0631\u0642\u0645 \u0645\u0642\u0627\u0633 \u0645\u0646 \u062a\u0633\u0644\u064a\u0645\u0627\u062a\u0647\u060c \u0641\u0627\u0644\u062a\u063a\u0637\u064a\u0629 \u0623\u062f\u0646\u0627\u0647 \u062a\u0642\u0648\u0645 \u0639\u0644\u0649 \u0645\u0627 \u0643\u0627\u0646 \u0645\u062a\u0648\u0642\u064e\u0651\u0639\u0627\u064b \u0645\u0646 \u0627\u0644\u0645\u0648\u0631\u0650\u0651\u062f."
+                }
+            ],
+            "explanation": "No order can be sized for this product: These 3 buckets have no measured figure (2025-11-01, 2026-01-01, 2026-05-01). A method fitted across a hole reads the distance between its neighbours as shorter than it is, so the fit moves onto the run of consecutive buckets that ends this history \u2014 but that run is only 6 buckets long against 11 measured in this period, which is too short to fit and test Last value repeated, Moving average, Exponential smoothing, Straight-line trend over 6 buckets. A history projected without the method its own length supports reads its strongest bucket as an ordinary one, so this question is refused rather than answered from the tail. Narrow the period to a continuous run, or choose a coarser grain that closes the holes.",
+            "explanation_ar": "\u0644\u0627 \u064a\u0645\u0643\u0646 \u062a\u062d\u062f\u064a\u062f \u062d\u062c\u0645 \u0637\u0644\u0628 \u0644\u0647\u0630\u0627 \u0627\u0644\u0645\u0646\u062a\u062c: \u0644\u0627 \u064a\u0648\u062c\u062f \u0631\u0642\u0645 \u0645\u0642\u0627\u0633 \u0644\u0640 3 \u0641\u062a\u0631\u0629 (\u20662025-11-01, 2026-01-01, 2026-05-01\u2069). \u0627\u0644\u0637\u0631\u064a\u0642\u0629 \u0627\u0644\u0645\u0631\u0643\u064e\u0651\u0628\u0629 \u0639\u0628\u0631 \u0641\u062c\u0648\u0629 \u062a\u0642\u0631\u0623 \u0627\u0644\u0645\u0633\u0627\u0641\u0629 \u0628\u064a\u0646 \u062c\u0627\u0631\u064e\u064a\u0647\u0627 \u0623\u0642\u0635\u0631 \u0645\u0645\u0627 \u0647\u064a\u060c \u0641\u064a\u0646\u062a\u0642\u0644 \u0627\u0644\u062a\u0631\u0643\u064a\u0628 \u0625\u0644\u0649 \u0633\u0644\u0633\u0644\u0629 \u0627\u0644\u0641\u062a\u0631\u0627\u062a \u0627\u0644\u0645\u062a\u062a\u0627\u0644\u064a\u0629 \u0627\u0644\u062a\u064a \u062a\u064f\u0646\u0647\u064a \u0647\u0630\u0627 \u0627\u0644\u062a\u0627\u0631\u064a\u062e \u2014 \u063a\u064a\u0631 \u0623\u0646 \u0637\u0648\u0644\u0647\u0627 6 \u0641\u0642\u0637 \u0645\u0642\u0627\u0628\u0644 11 \u0641\u062a\u0631\u0629 \u0645\u0642\u0627\u0633\u0629 \u0641\u064a \u0647\u0630\u0647 \u0627\u0644\u0645\u062f\u0629\u060c \u0648\u0647\u0648 \u0623\u0642\u0635\u0631 \u0645\u0646 \u0623\u0646 \u062a\u064f\u0631\u0643\u064e\u0651\u0628 \u0639\u0644\u064a\u0647 \u0648\u062a\u064f\u062e\u062a\u0628\u0631 \u0639\u0644\u0649 \u0645\u062f\u0649 6 \u0641\u062a\u0631\u0629: \u062a\u0643\u0631\u0627\u0631 \u0622\u062e\u0631 \u0642\u064a\u0645\u0629\u060c \u0627\u0644\u0645\u062a\u0648\u0633\u0637 \u0627\u0644\u0645\u062a\u062d\u0631\u0643\u060c \u0627\u0644\u062a\u0646\u0639\u064a\u0645 \u0627\u0644\u0623\u0633\u0651\u064a\u060c \u0627\u0644\u0627\u062a\u062c\u0627\u0647 \u0627\u0644\u062e\u0637\u064a. \u0648\u0627\u0644\u062a\u0627\u0631\u064a\u062e \u0627\u0644\u0645\u064f\u0633\u0642\u064e\u0637 \u062f\u0648\u0646 \u0627\u0644\u0637\u0631\u064a\u0642\u0629 \u0627\u0644\u062a\u064a \u064a\u062f\u0639\u0645\u0647\u0627 \u0637\u0648\u0644\u0647 \u064a\u0642\u0631\u0623 \u0623\u0642\u0648\u0649 \u0641\u062a\u0631\u0627\u062a\u0647 \u0641\u062a\u0631\u0629\u064b \u0639\u0627\u062f\u064a\u0629\u060c \u0644\u0630\u0644\u0643 \u064a\u064f\u0631\u0641\u0636 \u0647\u0630\u0627 \u0627\u0644\u0633\u0624\u0627\u0644 \u0628\u062f\u0644 \u0627\u0644\u0625\u062c\u0627\u0628\u0629 \u0639\u0646\u0647 \u0645\u0646 \u0627\u0644\u0630\u064a\u0644. \u0636\u064a\u0651\u0642 \u0627\u0644\u0645\u062f\u0629 \u0625\u0644\u0649 \u0633\u0644\u0633\u0644\u0629 \u0645\u062a\u0635\u0644\u0629\u060c \u0623\u0648 \u0627\u062e\u062a\u0631 \u062a\u0641\u0635\u064a\u0644\u0627\u064b \u0623\u062e\u0634\u0646 \u064a\u063a\u0644\u0642 \u0627\u0644\u0641\u062c\u0648\u0627\u062a.",
+            "decision": null,
+            "decision_moved": null
+        },
+        {
+            "product_id": 20,
+            "company_id": 1,
+            "product": "Zenith Saline Spray Paediatric",
+            "risk": "not_assessable",
+            "actionable": false,
+            "unit": "Units",
+            "on_hand": "334.000",
+            "free": "180.000",
+            "incoming": "91.000",
+            "next_incoming_date": "2026-09-22",
+            "inventory_position": "271.000",
+            "demand_per_day": null,
+            "cover_days": 0,
+            "target_days": 0,
+            "expected_demand_over_cover": null,
+            "safety_stock": null,
+            "safety_basis": "unmeasurable",
+            "reorder_point": null,
+            "order_up_to": null,
+            "suggested_quantity": null,
+            "quantity_before_packaging": null,
+            "depletion_date": null,
+            "recommended_order_date": null,
+            "estimated_cost": null,
+            "cost_currency": null,
+            "cost_basis_date": null,
+            "lead_time": {
+                "measured": true,
+                "days": "14.00",
+                "median_days": null,
+                "deviation_days": null,
+                "shortest_days": null,
+                "longest_days": null,
+                "observations": 0,
+                "ignored_out_of_order": 0,
+                "source": "configured",
+                "supplier_id": 36,
+                "supplier_odoo_id": 1063,
+                "supplier": "Orion Labs",
+                "basis": "This lead time was entered, not measured. Nothing in the purchase history contradicts it and nothing confirms it.",
+                "basis_ar": "\u0647\u0630\u0647 \u0627\u0644\u0645\u0647\u0644\u0629 \u0645\u064f\u062f\u062e\u064e\u0644\u0629 \u0644\u0627 \u0645\u0642\u0627\u0633\u0629. \u0644\u0627 \u0634\u064a\u0621 \u0641\u064a \u062a\u0627\u0631\u064a\u062e \u0627\u0644\u0645\u0634\u062a\u0631\u064a\u0627\u062a \u064a\u0646\u0627\u0642\u0636\u0647\u0627 \u0648\u0644\u0627 \u0634\u064a\u0621 \u064a\u0624\u0643\u0651\u062f\u0647\u0627."
+            },
+            "demand": {
+                "available": false,
+                "reason": "These 2 buckets have no measured figure (2025-11-01, 2026-06-01). A method fitted across a hole reads the distance between its neighbours as shorter than it is, so the fit moves onto the run of consecutive buckets that ends this history \u2014 but that run is only 5 buckets long against 12 measured in this period, which is too short to fit and test Last value repeated, Moving average, Exponential smoothing, Straight-line trend over 6 buckets. A history projected without the method its own length supports reads its strongest bucket as an ordinary one, so this question is refused rather than answered from the tail. Narrow the period to a continuous run, or choose a coarser grain that closes the holes.",
+                "reason_ar": "\u0644\u0627 \u064a\u0648\u062c\u062f \u0631\u0642\u0645 \u0645\u0642\u0627\u0633 \u0644\u0640 2 \u0641\u062a\u0631\u0629 (\u20662025-11-01, 2026-06-01\u2069). \u0627\u0644\u0637\u0631\u064a\u0642\u0629 \u0627\u0644\u0645\u0631\u0643\u064e\u0651\u0628\u0629 \u0639\u0628\u0631 \u0641\u062c\u0648\u0629 \u062a\u0642\u0631\u0623 \u0627\u0644\u0645\u0633\u0627\u0641\u0629 \u0628\u064a\u0646 \u062c\u0627\u0631\u064e\u064a\u0647\u0627 \u0623\u0642\u0635\u0631 \u0645\u0645\u0627 \u0647\u064a\u060c \u0641\u064a\u0646\u062a\u0642\u0644 \u0627\u0644\u062a\u0631\u0643\u064a\u0628 \u0625\u0644\u0649 \u0633\u0644\u0633\u0644\u0629 \u0627\u0644\u0641\u062a\u0631\u0627\u062a \u0627\u0644\u0645\u062a\u062a\u0627\u0644\u064a\u0629 \u0627\u0644\u062a\u064a \u062a\u064f\u0646\u0647\u064a \u0647\u0630\u0627 \u0627\u0644\u062a\u0627\u0631\u064a\u062e \u2014 \u063a\u064a\u0631 \u0623\u0646 \u0637\u0648\u0644\u0647\u0627 5 \u0641\u0642\u0637 \u0645\u0642\u0627\u0628\u0644 12 \u0641\u062a\u0631\u0629 \u0645\u0642\u0627\u0633\u0629 \u0641\u064a \u0647\u0630\u0647 \u0627\u0644\u0645\u062f\u0629\u060c \u0648\u0647\u0648 \u0623\u0642\u0635\u0631 \u0645\u0646 \u0623\u0646 \u062a\u064f\u0631\u0643\u064e\u0651\u0628 \u0639\u0644\u064a\u0647 \u0648\u062a\u064f\u062e\u062a\u0628\u0631 \u0639\u0644\u0649 \u0645\u062f\u0649 6 \u0641\u062a\u0631\u0629: \u062a\u0643\u0631\u0627\u0631 \u0622\u062e\u0631 \u0642\u064a\u0645\u0629\u060c \u0627\u0644\u0645\u062a\u0648\u0633\u0637 \u0627\u0644\u0645\u062a\u062d\u0631\u0643\u060c \u0627\u0644\u062a\u0646\u0639\u064a\u0645 \u0627\u0644\u0623\u0633\u0651\u064a\u060c \u0627\u0644\u0627\u062a\u062c\u0627\u0647 \u0627\u0644\u062e\u0637\u064a. \u0648\u0627\u0644\u062a\u0627\u0631\u064a\u062e \u0627\u0644\u0645\u064f\u0633\u0642\u064e\u0637 \u062f\u0648\u0646 \u0627\u0644\u0637\u0631\u064a\u0642\u0629 \u0627\u0644\u062a\u064a \u064a\u062f\u0639\u0645\u0647\u0627 \u0637\u0648\u0644\u0647 \u064a\u0642\u0631\u0623 \u0623\u0642\u0648\u0649 \u0641\u062a\u0631\u0627\u062a\u0647 \u0641\u062a\u0631\u0629\u064b \u0639\u0627\u062f\u064a\u0629\u060c \u0644\u0630\u0644\u0643 \u064a\u064f\u0631\u0641\u0636 \u0647\u0630\u0627 \u0627\u0644\u0633\u0624\u0627\u0644 \u0628\u062f\u0644 \u0627\u0644\u0625\u062c\u0627\u0628\u0629 \u0639\u0646\u0647 \u0645\u0646 \u0627\u0644\u0630\u064a\u0644. \u0636\u064a\u0651\u0642 \u0627\u0644\u0645\u062f\u0629 \u0625\u0644\u0649 \u0633\u0644\u0633\u0644\u0629 \u0645\u062a\u0635\u0644\u0629\u060c \u0623\u0648 \u0627\u062e\u062a\u0631 \u062a\u0641\u0635\u064a\u0644\u0627\u064b \u0623\u062e\u0634\u0646 \u064a\u063a\u0644\u0642 \u0627\u0644\u0641\u062c\u0648\u0627\u062a."
+            },
+            "policy": {
+                "product_id": 20,
+                "company_id": 1,
+                "service_level": "0.9500",
+                "service_level_label": "95%",
+                "safety_stock_method": "measured",
+                "safety_stock_days": null,
+                "min_coverage_days": null,
+                "max_coverage_days": null,
+                "review_days": 0,
+                "lead_time_days": "14.00",
+                "minimum_order_qty": "0.000",
+                "order_multiple": null,
+                "entirely_default": false,
+                "sources": {
+                    "service_level": {
+                        "level": "default",
+                        "rule_id": null
+                    },
+                    "safety_stock_method": {
+                        "level": "default",
+                        "rule_id": null
+                    },
+                    "safety_stock_days": {
+                        "level": "default",
+                        "rule_id": null
+                    },
+                    "min_coverage_days": {
+                        "level": "default",
+                        "rule_id": null
+                    },
+                    "max_coverage_days": {
+                        "level": "default",
+                        "rule_id": null
+                    },
+                    "review_days": {
+                        "level": "default",
+                        "rule_id": null
+                    },
+                    "lead_time_days": {
+                        "level": "supplier",
+                        "rule_id": 4
+                    },
+                    "minimum_order_qty": {
+                        "level": "default",
+                        "rule_id": null
+                    },
+                    "order_multiple": {
+                        "level": "default",
+                        "rule_id": null
+                    }
+                },
+                "explanation": "Configured: entered lead time 14 days (set for this supplier). Defaulted, not chosen: service level 95%; safety stock method measured; review continuous.",
+                "explanation_ar": "\u0645\u0636\u0628\u0648\u0637: entered lead time 14 days (set for this supplier). \u0627\u0641\u062a\u0631\u0627\u0636\u064a \u0644\u0645 \u064a\u064f\u062e\u062a\u064e\u0631: service level 95%\u061b safety stock method measured\u061b review continuous."
+            },
+            "reason": "These 2 buckets have no measured figure (2025-11-01, 2026-06-01). A method fitted across a hole reads the distance between its neighbours as shorter than it is, so the fit moves onto the run of consecutive buckets that ends this history \u2014 but that run is only 5 buckets long against 12 measured in this period, which is too short to fit and test Last value repeated, Moving average, Exponential smoothing, Straight-line trend over 6 buckets. A history projected without the method its own length supports reads its strongest bucket as an ordinary one, so this question is refused rather than answered from the tail. Narrow the period to a continuous run, or choose a coarser grain that closes the holes.",
+            "reason_ar": "\u0644\u0627 \u064a\u0648\u062c\u062f \u0631\u0642\u0645 \u0645\u0642\u0627\u0633 \u0644\u0640 2 \u0641\u062a\u0631\u0629 (\u20662025-11-01, 2026-06-01\u2069). \u0627\u0644\u0637\u0631\u064a\u0642\u0629 \u0627\u0644\u0645\u0631\u0643\u064e\u0651\u0628\u0629 \u0639\u0628\u0631 \u0641\u062c\u0648\u0629 \u062a\u0642\u0631\u0623 \u0627\u0644\u0645\u0633\u0627\u0641\u0629 \u0628\u064a\u0646 \u062c\u0627\u0631\u064e\u064a\u0647\u0627 \u0623\u0642\u0635\u0631 \u0645\u0645\u0627 \u0647\u064a\u060c \u0641\u064a\u0646\u062a\u0642\u0644 \u0627\u0644\u062a\u0631\u0643\u064a\u0628 \u0625\u0644\u0649 \u0633\u0644\u0633\u0644\u0629 \u0627\u0644\u0641\u062a\u0631\u0627\u062a \u0627\u0644\u0645\u062a\u062a\u0627\u0644\u064a\u0629 \u0627\u0644\u062a\u064a \u062a\u064f\u0646\u0647\u064a \u0647\u0630\u0627 \u0627\u0644\u062a\u0627\u0631\u064a\u062e \u2014 \u063a\u064a\u0631 \u0623\u0646 \u0637\u0648\u0644\u0647\u0627 5 \u0641\u0642\u0637 \u0645\u0642\u0627\u0628\u0644 12 \u0641\u062a\u0631\u0629 \u0645\u0642\u0627\u0633\u0629 \u0641\u064a \u0647\u0630\u0647 \u0627\u0644\u0645\u062f\u0629\u060c \u0648\u0647\u0648 \u0623\u0642\u0635\u0631 \u0645\u0646 \u0623\u0646 \u062a\u064f\u0631\u0643\u064e\u0651\u0628 \u0639\u0644\u064a\u0647 \u0648\u062a\u064f\u062e\u062a\u0628\u0631 \u0639\u0644\u0649 \u0645\u062f\u0649 6 \u0641\u062a\u0631\u0629: \u062a\u0643\u0631\u0627\u0631 \u0622\u062e\u0631 \u0642\u064a\u0645\u0629\u060c \u0627\u0644\u0645\u062a\u0648\u0633\u0637 \u0627\u0644\u0645\u062a\u062d\u0631\u0643\u060c \u0627\u0644\u062a\u0646\u0639\u064a\u0645 \u0627\u0644\u0623\u0633\u0651\u064a\u060c \u0627\u0644\u0627\u062a\u062c\u0627\u0647 \u0627\u0644\u062e\u0637\u064a. \u0648\u0627\u0644\u062a\u0627\u0631\u064a\u062e \u0627\u0644\u0645\u064f\u0633\u0642\u064e\u0637 \u062f\u0648\u0646 \u0627\u0644\u0637\u0631\u064a\u0642\u0629 \u0627\u0644\u062a\u064a \u064a\u062f\u0639\u0645\u0647\u0627 \u0637\u0648\u0644\u0647 \u064a\u0642\u0631\u0623 \u0623\u0642\u0648\u0649 \u0641\u062a\u0631\u0627\u062a\u0647 \u0641\u062a\u0631\u0629\u064b \u0639\u0627\u062f\u064a\u0629\u060c \u0644\u0630\u0644\u0643 \u064a\u064f\u0631\u0641\u0636 \u0647\u0630\u0627 \u0627\u0644\u0633\u0624\u0627\u0644 \u0628\u062f\u0644 \u0627\u0644\u0625\u062c\u0627\u0628\u0629 \u0639\u0646\u0647 \u0645\u0646 \u0627\u0644\u0630\u064a\u0644. \u0636\u064a\u0651\u0642 \u0627\u0644\u0645\u062f\u0629 \u0625\u0644\u0649 \u0633\u0644\u0633\u0644\u0629 \u0645\u062a\u0635\u0644\u0629\u060c \u0623\u0648 \u0627\u062e\u062a\u0631 \u062a\u0641\u0635\u064a\u0644\u0627\u064b \u0623\u062e\u0634\u0646 \u064a\u063a\u0644\u0642 \u0627\u0644\u0641\u062c\u0648\u0627\u062a.",
+            "warnings": [
+                {
+                    "en": "The wait is the figure entered for this product rather than one measured from its deliveries, so the cover below rests on what the supplier was expected to do.",
+                    "ar": "\u0627\u0644\u0627\u0646\u062a\u0638\u0627\u0631 \u0647\u0648 \u0627\u0644\u0631\u0642\u0645 \u0627\u0644\u0645\u064f\u062f\u062e\u064e\u0644 \u0644\u0647\u0630\u0627 \u0627\u0644\u0645\u0646\u062a\u062c \u0644\u0627 \u0631\u0642\u0645 \u0645\u0642\u0627\u0633 \u0645\u0646 \u062a\u0633\u0644\u064a\u0645\u0627\u062a\u0647\u060c \u0641\u0627\u0644\u062a\u063a\u0637\u064a\u0629 \u0623\u062f\u0646\u0627\u0647 \u062a\u0642\u0648\u0645 \u0639\u0644\u0649 \u0645\u0627 \u0643\u0627\u0646 \u0645\u062a\u0648\u0642\u064e\u0651\u0639\u0627\u064b \u0645\u0646 \u0627\u0644\u0645\u0648\u0631\u0650\u0651\u062f."
+                }
+            ],
+            "explanation": "No order can be sized for this product: These 2 buckets have no measured figure (2025-11-01, 2026-06-01). A method fitted across a hole reads the distance between its neighbours as shorter than it is, so the fit moves onto the run of consecutive buckets that ends this history \u2014 but that run is only 5 buckets long against 12 measured in this period, which is too short to fit and test Last value repeated, Moving average, Exponential smoothing, Straight-line trend over 6 buckets. A history projected without the method its own length supports reads its strongest bucket as an ordinary one, so this question is refused rather than answered from the tail. Narrow the period to a continuous run, or choose a coarser grain that closes the holes.",
+            "explanation_ar": "\u0644\u0627 \u064a\u0645\u0643\u0646 \u062a\u062d\u062f\u064a\u062f \u062d\u062c\u0645 \u0637\u0644\u0628 \u0644\u0647\u0630\u0627 \u0627\u0644\u0645\u0646\u062a\u062c: \u0644\u0627 \u064a\u0648\u062c\u062f \u0631\u0642\u0645 \u0645\u0642\u0627\u0633 \u0644\u0640 2 \u0641\u062a\u0631\u0629 (\u20662025-11-01, 2026-06-01\u2069). \u0627\u0644\u0637\u0631\u064a\u0642\u0629 \u0627\u0644\u0645\u0631\u0643\u064e\u0651\u0628\u0629 \u0639\u0628\u0631 \u0641\u062c\u0648\u0629 \u062a\u0642\u0631\u0623 \u0627\u0644\u0645\u0633\u0627\u0641\u0629 \u0628\u064a\u0646 \u062c\u0627\u0631\u064e\u064a\u0647\u0627 \u0623\u0642\u0635\u0631 \u0645\u0645\u0627 \u0647\u064a\u060c \u0641\u064a\u0646\u062a\u0642\u0644 \u0627\u0644\u062a\u0631\u0643\u064a\u0628 \u0625\u0644\u0649 \u0633\u0644\u0633\u0644\u0629 \u0627\u0644\u0641\u062a\u0631\u0627\u062a \u0627\u0644\u0645\u062a\u062a\u0627\u0644\u064a\u0629 \u0627\u0644\u062a\u064a \u062a\u064f\u0646\u0647\u064a \u0647\u0630\u0627 \u0627\u0644\u062a\u0627\u0631\u064a\u062e \u2014 \u063a\u064a\u0631 \u0623\u0646 \u0637\u0648\u0644\u0647\u0627 5 \u0641\u0642\u0637 \u0645\u0642\u0627\u0628\u0644 12 \u0641\u062a\u0631\u0629 \u0645\u0642\u0627\u0633\u0629 \u0641\u064a \u0647\u0630\u0647 \u0627\u0644\u0645\u062f\u0629\u060c \u0648\u0647\u0648 \u0623\u0642\u0635\u0631 \u0645\u0646 \u0623\u0646 \u062a\u064f\u0631\u0643\u064e\u0651\u0628 \u0639\u0644\u064a\u0647 \u0648\u062a\u064f\u062e\u062a\u0628\u0631 \u0639\u0644\u0649 \u0645\u062f\u0649 6 \u0641\u062a\u0631\u0629: \u062a\u0643\u0631\u0627\u0631 \u0622\u062e\u0631 \u0642\u064a\u0645\u0629\u060c \u0627\u0644\u0645\u062a\u0648\u0633\u0637 \u0627\u0644\u0645\u062a\u062d\u0631\u0643\u060c \u0627\u0644\u062a\u0646\u0639\u064a\u0645 \u0627\u0644\u0623\u0633\u0651\u064a\u060c \u0627\u0644\u0627\u062a\u062c\u0627\u0647 \u0627\u0644\u062e\u0637\u064a. \u0648\u0627\u0644\u062a\u0627\u0631\u064a\u062e \u0627\u0644\u0645\u064f\u0633\u0642\u064e\u0637 \u062f\u0648\u0646 \u0627\u0644\u0637\u0631\u064a\u0642\u0629 \u0627\u0644\u062a\u064a \u064a\u062f\u0639\u0645\u0647\u0627 \u0637\u0648\u0644\u0647 \u064a\u0642\u0631\u0623 \u0623\u0642\u0648\u0649 \u0641\u062a\u0631\u0627\u062a\u0647 \u0641\u062a\u0631\u0629\u064b \u0639\u0627\u062f\u064a\u0629\u060c \u0644\u0630\u0644\u0643 \u064a\u064f\u0631\u0641\u0636 \u0647\u0630\u0627 \u0627\u0644\u0633\u0624\u0627\u0644 \u0628\u062f\u0644 \u0627\u0644\u0625\u062c\u0627\u0628\u0629 \u0639\u0646\u0647 \u0645\u0646 \u0627\u0644\u0630\u064a\u0644. \u0636\u064a\u0651\u0642 \u0627\u0644\u0645\u062f\u0629 \u0625\u0644\u0649 \u0633\u0644\u0633\u0644\u0629 \u0645\u062a\u0635\u0644\u0629\u060c \u0623\u0648 \u0627\u062e\u062a\u0631 \u062a\u0641\u0635\u064a\u0644\u0627\u064b \u0623\u062e\u0634\u0646 \u064a\u063a\u0644\u0642 \u0627\u0644\u0641\u062c\u0648\u0627\u062a.",
+            "decision": null,
+            "decision_moved": null
+        }
+    ],
+    "meta": {
+        "grouped_by": "none",
+        "companies": [
+            1
+        ],
+        "products_asked": 5,
+        "products_from": "low_stock_list",
+        "recommendations": 5,
+        "actionable": 0,
+        "by_risk": {
+            "out_of_stock": 0,
+            "critical": 0,
+            "at_risk": 0,
+            "adequate": 1,
+            "not_assessable": 4
+        },
+        "estimated_cost": [],
+        "company_budgets": [],
+        "budgets_are_not_enforced": "A budget is reported beside the cost, not applied to it: no recommendation is withheld to fit one, and no remaining figure is computed across currencies.",
+        "budgets_are_not_enforced_ar": "\u062a\u064f\u0639\u0631\u0636 \u0627\u0644\u0645\u064a\u0632\u0627\u0646\u064a\u0629 \u0628\u062c\u0627\u0646\u0628 \u0627\u0644\u062a\u0643\u0644\u0641\u0629 \u0644\u0627 \u062a\u064f\u0637\u0628\u064e\u0651\u0642 \u0639\u0644\u064a\u0647\u0627: \u0644\u0627 \u062a\u064f\u062d\u062c\u0628 \u062a\u0648\u0635\u064a\u0629 \u0644\u062a\u0646\u0627\u0633\u0628\u0647\u0627\u060c \u0648\u0644\u0627 \u064a\u064f\u062d\u0633\u0628 \u0645\u062a\u0628\u0642\u064d\u0651 \u0639\u0628\u0631 \u0639\u0645\u0644\u0627\u062a \u0645\u062e\u062a\u0644\u0641\u0629.",
+        "position": {
+            "definition": "Position is stock on hand, less every unit promised to a customer on a confirmed order and not yet delivered, plus every unit ordered from a supplier on a confirmed order and not yet received. Reserved stock is counted once, as part of the promise it is held against, so Odoo's available quantity \u2014 which has already taken the reservation off \u2014 is shown beside this figure and not used in it.",
+            "definition_ar": "\u0627\u0644\u0645\u0631\u0643\u0632 \u0647\u0648 \u0627\u0644\u0645\u062e\u0632\u0648\u0646 \u0627\u0644\u0645\u062a\u0648\u0641\u0631\u060c \u0646\u0627\u0642\u0635 \u0643\u0644 \u0648\u062d\u062f\u0629 \u0645\u0648\u0639\u0648\u062f\u0629 \u0644\u0639\u0645\u064a\u0644 \u0639\u0644\u0649 \u0637\u0644\u0628 \u0645\u0624\u0643\u064e\u0651\u062f \u0648\u0644\u0645 \u062a\u064f\u0633\u0644\u064e\u0651\u0645 \u0628\u0639\u062f\u060c \u0632\u0627\u0626\u062f \u0643\u0644 \u0648\u062d\u062f\u0629 \u0645\u0637\u0644\u0648\u0628\u0629 \u0645\u0646 \u0645\u0648\u0631\u0650\u0651\u062f \u0639\u0644\u0649 \u0637\u0644\u0628 \u0645\u0624\u0643\u064e\u0651\u062f \u0648\u0644\u0645 \u062a\u064f\u0633\u062a\u0644\u064e\u0645 \u0628\u0639\u062f. \u0648\u0627\u0644\u0645\u062e\u0632\u0648\u0646 \u0627\u0644\u0645\u062d\u062c\u0648\u0632 \u064a\u064f\u062d\u062a\u0633\u0628 \u0645\u0631\u0629 \u0648\u0627\u062d\u062f\u0629\u060c \u0628\u0648\u0635\u0641\u0647 \u062c\u0632\u0621\u0627\u064b \u0645\u0646 \u0627\u0644\u0648\u0639\u062f \u0627\u0644\u0645\u062d\u062c\u0648\u0632 \u0644\u0647\u060c \u0648\u0644\u0630\u0644\u0643 \u062a\u064f\u0639\u0631\u0636 \u0643\u0645\u064a\u0629 \u0623\u0648\u062f\u0648 \u0627\u0644\u0645\u062a\u0627\u062d\u0629 \u2014 \u0627\u0644\u062a\u064a \u062e\u0635\u0645\u062a \u0627\u0644\u062d\u062c\u0632 \u0623\u0635\u0644\u0627\u064b \u2014 \u0628\u062c\u0627\u0646\u0628 \u0647\u0630\u0627 \u0627\u0644\u0631\u0642\u0645 \u0644\u0627 \u062f\u0627\u062e\u0644\u0647."
+        },
+        "history_months": 24,
+        "horizon": 6,
+        "max_products": 100,
+        "never_creates_purchase_orders": "These are recommendations. Nothing here writes to Odoo or raises a purchase order.",
+        "never_creates_purchase_orders_ar": "\u0647\u0630\u0647 \u062a\u0648\u0635\u064a\u0627\u062a. \u0648\u0644\u0627 \u0634\u064a\u0621 \u0647\u0646\u0627 \u064a\u0643\u062a\u0628 \u0641\u064a \u0623\u0648\u062f\u0648 \u0623\u0648 \u064a\u0646\u0634\u0626 \u0637\u0644\u0628 \u0634\u0631\u0627\u0621.",
+        "risks": [
+            "out_of_stock",
+            "critical",
+            "at_risk",
+            "adequate",
+            "not_assessable"
+        ],
+        "decision_statuses": [
+            "approved",
+            "rejected",
+            "ordered",
+            "cleared"
+        ],
+        "can_decide": true
+    }
+}

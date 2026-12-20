@@ -1,0 +1,138 @@
+/*
+ * The API client's refusal handling, with `fetch` and `sessionStorage` stubbed.
+ *
+ * The case that matters here is SEC-03's re-authentication window: an administrative request
+ * comes back 403 `reauth_required`, the shell raises a password prompt, and the request must
+ * then be sent again by itself. A client that treated that refusal as a sign-out, or that
+ * retried for ever, would each be worse than not having the window at all.
+ */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+
+const store = new Map();
+globalThis.window = {};
+globalThis.sessionStorage = {
+    getItem: (key) => (store.has(key) ? store.get(key) : null),
+    setItem: (key, value) => store.set(key, String(value)),
+    removeItem: (key) => store.delete(key),
+};
+
+const client = await import('./client.js');
+const { api, ApiError, setReauthHandler, setUnauthenticatedHandler, setToken, getToken } = client;
+
+function respond(status, payload) {
+    return {
+        ok: status >= 200 && status < 300,
+        status,
+        text: async () => (payload === undefined ? '' : JSON.stringify(payload)),
+    };
+}
+
+/** Queue a scripted sequence of responses and record what was asked for. */
+function scriptFetch(responses) {
+    const calls = [];
+    globalThis.fetch = async (url, options) => {
+        calls.push({ url, method: options.method, body: options.body });
+        const next = responses.shift();
+        if (!next) throw new Error('fetch called more times than the script allows');
+        return next;
+    };
+    return calls;
+}
+
+test.beforeEach(() => {
+    store.clear();
+    setToken('token-abc');
+    setUnauthenticatedHandler(() => {});
+    setReauthHandler(async () => false);
+});
+
+test('a reauth refusal is not a sign-out', async () => {
+    scriptFetch([respond(403, { error: 'reauth_required', window_minutes: 15 })]);
+
+    await assert.rejects(
+        () => api.patch('/admin/users/1', { name: 'Renamed' }),
+        (error) => {
+            assert.ok(error instanceof ApiError);
+            assert.equal(error.needsReauth, true);
+            assert.equal(error.isUnauthenticated, false);
+            return true;
+        },
+    );
+
+    assert.equal(getToken(), 'token-abc', 'the token was thrown away over a password prompt');
+});
+
+test('confirming the password sends the original request again, unchanged', async () => {
+    const calls = scriptFetch([
+        respond(403, { error: 'reauth_required', window_minutes: 15 }),
+        respond(200, { data: { id: 1, name: 'Renamed' } }),
+    ]);
+
+    let promptedWith = null;
+    setReauthHandler(async (error) => {
+        promptedWith = error.payload.window_minutes;
+        return true;
+    });
+
+    const result = await api.patch('/admin/users/1', { name: 'Renamed' });
+
+    assert.deepEqual(result, { data: { id: 1, name: 'Renamed' } });
+    assert.equal(promptedWith, 15, 'the prompt was not told how long the window lasts');
+    assert.equal(calls.length, 2);
+    assert.equal(calls[0].method, 'PATCH');
+    assert.equal(calls[1].method, 'PATCH');
+    assert.equal(calls[0].url, calls[1].url);
+    assert.equal(calls[1].body, JSON.stringify({ name: 'Renamed' }), 'the retry lost the body');
+});
+
+test('cancelling the prompt lets the original request fail', async () => {
+    const calls = scriptFetch([respond(403, { error: 'reauth_required', window_minutes: 15 })]);
+    setReauthHandler(async () => false);
+
+    await assert.rejects(() => api.post('/admin/users', { name: 'New' }), ApiError);
+    assert.equal(calls.length, 1, 'a cancelled prompt still sent the request again');
+});
+
+test('a second refusal is reported rather than retried for ever', async () => {
+    const calls = scriptFetch([
+        respond(403, { error: 'reauth_required', window_minutes: 15 }),
+        respond(403, { error: 'reauth_required', window_minutes: 15 }),
+    ]);
+
+    let prompts = 0;
+    setReauthHandler(async () => {
+        prompts += 1;
+        return true;
+    });
+
+    await assert.rejects(() => api.delete('/admin/users/2'), ApiError);
+    assert.equal(calls.length, 2, 'the client kept retrying');
+    assert.equal(prompts, 1, 'the reader was asked for a password more than once');
+});
+
+test('an ordinary 403 does not raise the password prompt', async () => {
+    scriptFetch([respond(403, { error: 'forbidden', message: 'You do not have permission to do this.' })]);
+
+    let prompts = 0;
+    setReauthHandler(async () => {
+        prompts += 1;
+        return true;
+    });
+
+    await assert.rejects(() => api.get('/finance'), (error) => error.needsReauth === false);
+    assert.equal(prompts, 0);
+});
+
+test('a 401 clears the token and calls the sign-out handler', async () => {
+    scriptFetch([respond(401, { error: 'unauthenticated' })]);
+
+    let signedOut = 0;
+    setUnauthenticatedHandler(() => {
+        signedOut += 1;
+    });
+
+    await assert.rejects(() => api.get('/dashboard'), ApiError);
+    assert.equal(getToken(), null);
+    assert.equal(signedOut, 1);
+});

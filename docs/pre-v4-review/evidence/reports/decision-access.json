@@ -1,0 +1,160 @@
+{
+  "agent": "access",
+  "branch": "claude/affectionate-cray-1vk336",
+  "database": "premier_v17",
+  "decisions": [
+    {
+      "id": "a-read-request-rewrites-the-readers-default-company-scope",
+      "decision": "A company selection is stored only by a request that means to store one.",
+      "mechanism_chosen": "A dedicated switch endpoint: PUT /api/v1/companies/selection (api.v1.companies.selection.update), CompanySelectionController + CompanySelectionRequest. Chosen over a deliberate header because the defect is a read with a side effect, and a header would have left the write on the GET; and because on the web there is no single request at switch time (Apply makes every mounted page refetch), so a header would have had to be smeared across whichever request happened to go first.",
+      "server": {
+        "backend/app/Http/Middleware/ResolveCompanyContext.php": "The remember() call is gone; the middleware resolves and answers and never writes. The removed condition was `$user !== null && $requested !== null && $requested !== [] && ! $this->context->isEmpty()`. The replacement comment records the decision, its date, what the old behaviour was, and keeps the correction of the finding's cost limb so nobody re-adds the pointless comparison guard.",
+        "backend/app/Http/Controllers/Api/V1/CompanySelectionController.php": "NEW. The only writer of scope.companies. Stores the scope CompanyContext resolved (the middleware has already run on this request, reads `companies` from the JSON body exactly as from a query string, refuses a combination without reports.view_combined with 403, and intersects with the grant). An explicit empty list calls ScopeSelection::forget(), which had no caller before. A list resolving to no company at all is 422 rather than stored. Answers with where a silent request will land from now on.",
+        "backend/app/Http/Requests/CompanySelectionRequest.php": "NEW. `companies` is present+array (not required: Laravel counts [] as absent, and [] is a meaningful answer); `companies.*` integer min:1. `all` is refused by shape, because `all` is a report shape rather than a place to be and has never been stored.",
+        "backend/routes/api.php": "The route, next to companies.index, with the reasoning for having no permission middleware.",
+        "backend/app/Domain/Access/ScopeSelection.php": "Comment only. remember()'s docblock claimed the selection is stored as given rather than as resolved; its only caller has always passed the resolved scope, so the widening case the sentence promises does not arise. Said in the docblock instead of left to be discovered."
+      },
+      "clients": {
+        "backend/resources/js/api/endpoints.js": "analytics.chooseCompanies(companies) -> api.put('/companies/selection', { companies }).",
+        "backend/resources/js/stores/filters.js": "New action chooseCompanies(ids): sets locally, then PUTs, swallowing a refusal. setCompanies stays the local-only setter for confineToGranted and the tests — a correction is not a choice.",
+        "backend/resources/js/components/DateFilterSheet.vue": "apply() calls filters.chooseCompanies(companies.value) instead of filters.setCompanies(...). This is where a reader actually switches on the web.",
+        "mobile/lib/data/repositories.dart": "AnalyticsRepository.chooseCompanies(Set<int>) -> PUT /companies/selection with the ids sorted.",
+        "mobile/lib/state/app_state.dart": "FiltersController.onCompaniesChosen callback, fired by apply(), setCompanies() and toggleCompany() and only when the set actually changed; deliberately not by reset() (a sign-out) or setAvailable() (the grant arriving). A callback rather than a repository because the controller is handed to the filter sheet and twenty-four widgets and has never known how to make a request.",
+        "mobile/lib/ui/screens/shell_screen.dart": "Installs that callback in initState and clears it in dispose; the shell holds the API client, as it already does for canCombine. Fire and forget, failure swallowed: the local selection is already applied and every read carries it, so a failure costs stickiness and nothing else."
+      },
+      "test_whose_expectation_moved": {
+        "file": "backend/tests/Feature/Access/ScopeStickinessTest.php",
+        "used_to_assert": "`an_explicit_choice_is_remembered`: one GET of /analytics/metrics?companies=<second> left {\"company_ids\":[second]} in user_preferences. `changing_the_choice_is_still_written`: a second GET naming a different company replaced it. `re_asserting_the_same_choice_does_not_write_again`: five repeated READS produced no writes.",
+        "now_asserts": "A read naming a company is answered for it (meta.company_scope) and stores nothing; the switch endpoint stores it; a change through the endpoint is written; five repeated switches to the same company still produce no writes (the measurement moved to where remember() is now reached from). `a_silent_request_never_writes_the_selection` is kept unchanged — it is the half that had to stay true — and so is the docblock paragraph correcting the finding's cost limb, verbatim in substance and expanded to say why nobody should add the guard.",
+        "new_cases": [
+          "a_read_naming_another_company_does_not_relocate_the_readers_other_surfaces — the refuter's own reproduction, step for step: choose company A, open an order in it, let another surface read company B, and the byte-identical record GET still answers 200 and the silent list still returns A's order. This is the decision.",
+          "choosing_no_company_clears_the_stored_selection",
+          "a_selection_the_reader_may_not_see_is_refused (422)",
+          "combining_companies_needs_the_permission_for_it (403, and 200 with the permission)",
+          "the_switch_endpoint_refuses_all_as_a_selection (422)",
+          "the_switch_endpoint_requires_the_selection_to_be_named (422)"
+        ]
+      },
+      "other_existing_tests_changed": [
+        {
+          "file": "backend/tests/Feature/Access/ScopeSelectionTest.php",
+          "cases": ["the_choice_is_remembered_for_the_next_silent_request", "a_remembered_company_the_user_may_no_longer_see_falls_back", "a_remembered_combination_stops_working_when_the_permission_is_revoked"],
+          "change": "Each made its choice with a GET naming a company; each now makes it with PUT /api/v1/companies/selection.",
+          "why_a_decision_and_not_a_loosening": "What these three are about is ScopeSelection::remembered(), which is unchanged — a stored choice is honoured, rechecked against the grant and rechecked against reports.view_combined. Only the act that makes the choice moved. Two of them would now pass with nothing stored at all, because a reader with no stored selection also lands on their first company, so switching the act is what keeps them testing anything; that is written into the file's docblock."
+        }
+      ],
+      "new_tests": [
+        "backend/tests/Feature/Access/ScopeStickinessTest.php (rewritten, 12 cases)",
+        "backend/resources/js/stores/companySelection.test.mjs (NEW, 7 cases) — fetch stubbed, so the store action and the real api/client.js are exercised: one PUT per switch, the empty list sent as a choice, a 403 that does not reject, setCompanies/toggleCompany/confineToGranted sending nothing, a scoped read staying a GET, and the sheet wired to chooseCompanies.",
+        "mobile/test/company_selection_test.dart (NEW, 8 cases) — Apply sends once and only when the company set changed, clearing is a choice, the set handed over is a copy, reset() and setAvailable() send nothing, a controller with no hook does not crash, and the repository call is one PUT to /companies/selection with the ids sorted."
+      ]
+    },
+    {
+      "id": "D4 — counterparty discloses customer names to a tax reader",
+      "decision": "Gate `counterparty` on sales.view_customers, without letting the tax reports break or quietly lose the column.",
+      "mechanism_chosen": "The platform's existing withholding, applied to a declared grouping: the column is dropped from the question and from the header, named in the answer with Unavailable::NOT_PERMITTED (already translated in all five dictionaries, so nothing new to translate), and the report still runs. A reader holding both permissions sees exactly what they saw before.",
+      "files": {
+        "backend/app/Domain/Access/DimensionPermissions.php": "`'counterparty' => Permissions::SALES_VIEW_CUSTOMERS` (was `null`), with the old classification and its reasoning preserved in the comment and the owner's decision recorded. New private const WITHHELD_FROM_REPORTS = ['counterparty'] plus withheldFromReports() and withholdable(): the separate and much shorter answer to what becomes of a report that DECLARES a gated grouping. The default for a new gated dimension is absence from that list, which is refusal.",
+        "backend/app/Domain/Reporting/Definition/ReportDefinition.php": "permits() no longer refuses over a grouping that is withheld rather than refused (customer still refuses the report, which is right). New dimensionsFor(), optionalDimensionsFor() and withheldDimensionsFor(). definition() builds the engine question from dimensionsFor($user), as it already did for metricsFor($user). toArray() publishes the filtered dimensions, the filtered optional dimensions and withheld_dimensions, for the same reason it already filtered columns and metrics: the catalogue must name what the run endpoint will actually return.",
+        "backend/app/Domain/Reporting/ReportExecutor.php": "chosenDimensions() takes the reader and filters withheld groupings out of both the declared fallback and the optional-swap allowlist — without this the withholding would be undone by this very method and the grouping would reach AnalyticsQuery and 403 the whole report. meta() takes the reader and publishes withheld_dimensions. The unavailable() envelope's columns are built from dimensionsFor/metricsFor.",
+        "backend/app/Domain/Reporting/ReportFile.php": "One call site: chosenDimensions($report, $filters, $user), so an export is not a wider API than the screen."
+      },
+      "test_whose_expectation_moved": {
+        "file": "backend/tests/Feature/Intelligence/DimensionPermissionTest.php",
+        "used_to_assert": "Nothing named counterparty. It was classified `null`, so the table-driven cases passed over it in silence — which is the silence the classification table exists to end. The register's expectation for it was the `null` entry itself.",
+        "now_asserts": "A named case, the_counterparty_grouping_is_gated_on_customer_visibility, asserting the permission, that it is in gated(), and that withholdable() is exactly ['counterparty'] — with a comment saying the owner took the decision on 2026-12-19 and that the old classification was `null`, deliberately open, and why.",
+        "also_changed": "every_gated_dimension_is_refused_to_a_reader_who_lacks_its_permission now chooses a figure per dimension (new helper aMetricCutBy()) instead of using `revenue` for all of them, and asserts the reader can read that figure so a 403 can only be about the grouping. Not a loosening: `revenue` was fine while `customer` was the only gated dimension, but `counterparty` is readable from the tax sources alone, so the ACCEPTING half of the loop would have thrown 422 for asking a sales figure to be cut by a tax grouping — a correct refusal about something else, which is the one thing that loop must not measure."
+      },
+      "new_test": {
+        "file": "backend/tests/Feature/Access/CounterpartyVisibilityTest.php",
+        "cases": 10,
+        "both_halves": "Withheld for the narrower reader: the grouping and the filter are 403 through /analytics/query; tax_by_customer and tax_by_supplier are still offered by ReportCatalogue::permitted() and still answer 200 with the figures a return is filed from (50.000 collected, 1000.000 base, 25.000 paid), the counterparty column absent from data.columns and meta.dimensions, meta.withheld_dimensions naming it in both languages with reason not_permitted and permission sales.view_customers, and no customer or supplier name anywhere in the response body. The optional swap on tax_by_fiscal_position and zero_rated_sales is not offered and a request naming it anyway is answered with the report's own grouping rather than refused. The CSV export is accepted, completes, carries the figures and carries neither the name nor the column header. Present for a reader holding sales.view_customers: the column, the name and the figure, with withheld_dimensions empty."
+      }
+    }
+  ],
+  "could_not_do": [
+    {
+      "what": "Render meta.withheld_dimensions on either client.",
+      "why": "The reason is in the answer, in both languages, under a code every dictionary already translates — but nothing displays it yet. The Reports Centre page on the web and the handset's reports screen are not files this brief gives me. Handed off below with the exact key and the existing translation call. Until it is applied, a narrower reader sees the tax report run with one fewer column and no sentence on the screen explaining it."
+    },
+    {
+      "what": "Apply the ReportCatalogue.php change that would also gate the counterparty COLUMN on the three tax record reports.",
+      "why": "ReportCatalogue.php is explicitly not mine. It is handed off below — but read the note: I do not recommend applying it without the owner, and the reason is in `findings_nobody_named`."
+    }
+  ],
+  "handoffs": [
+    {
+      "file": "backend/resources/js/pages/ReportsPage.vue",
+      "what": "Render the withheld column, so the stated reason reaches the reader.",
+      "detail": "meta.withheld_dimensions is a list of {id, label, label_ar, reason, permission}. Beside the report's methodology line, for each entry, print the dimension's label in the reader's language and t(`metric.reason.${entry.reason}`) — the key already exists in en.js and ar.js (UnavailableReasonCoverageTest enumerates it). Empty for every reader who holds sales.view_customers, so nothing changes for the owner.",
+      "verified": "The payload key is covered by tests/Feature/Access/CounterpartyVisibilityTest; the rendering is not, because no component of mine draws it."
+    },
+    {
+      "file": "mobile/lib/ui/screens/reports_screen.dart",
+      "what": "The same, on the handset.",
+      "detail": "Read meta.withheld_dimensions and print the label plus strings('metric.reason.not_permitted') — both handset tables already carry that key (UnavailableReasonCoverageTest asserts it appears twice in strings.dart).",
+      "verified": "no"
+    },
+    {
+      "file": "tools/bench/api.php",
+      "what": "Three comment blocks now describe a behaviour that no longer exists. The pinning itself is still right and should stay.",
+      "detail": "Line ~49: `ResolveCompanyContext` treats a read that names companies as a choice and stores it, so until` -> `ResolveCompanyContext used to treat a read that names companies as a choice and store it — the owner ended that on 2026-12-19, and PUT /api/v1/companies/selection is now the only writer — so until`. Line ~520: `A case that names no `companies` is answered for the reader's *stored* selection, which the `scope:` cases above rewrite as they run` -> `A case that names no `companies` is answered for the reader's *stored* selection, which the `scope:` cases above used to rewrite as they ran`. Line ~621: `ResolveCompanyContext` stores a selection whenever a request names companies, so the `scope:` cases leave one behind.` -> `ResolveCompanyContext no longer stores a selection, and nothing in this harness calls the switch endpoint, so the `scope:` cases leave nothing behind. Clearing it anyway is what keeps the run independent of whatever a person or an earlier branch left in the row.` The `companies=all` sentences stay true: `all` is still never stored.",
+      "verified": "comment-only; no behaviour depends on it"
+    },
+    {
+      "file": "docs/v3/DATA_ISOLATION_ARCHITECTURE.md",
+      "what": "Say what 'last chosen' means now, beside the resolution table at line ~141.",
+      "detail": "After the paragraph at line ~148 ('A remembered selection is re-validated on every use...'), add: 'A selection is stored only by `PUT /api/v1/companies/selection`, which is the act of choosing. A read that names companies is answered for exactly those companies and changes nothing the reader will meet on their next request, so a second tab, a deep link or a background poll cannot relocate their other surfaces. The owner took that decision on 2026-12-19.'",
+      "verified": "doc only"
+    },
+    {
+      "file": "docs/pre-v4-review/FINDINGS_REGISTER.md (line 155), docs/pre-v4-review/REFUTATION_LOG.md (the verdict's closing line 'Needs the owner's authorization before it can be settled here'), docs/pre-v4-review/evidence/PHASE_D_FINDINGS.md (the D4 section), docs/pre-v4-review/FINAL_REPORT_AR.md (line 112)",
+      "what": "Both findings still read as awaiting the owner.",
+      "detail": "Register line 155, replace the status cell `externally blocked` with `corrected` and the note with: 'The owner decided on 2026-12-19: a company selection is stored only by a request that means to store one. `ResolveCompanyContext` no longer writes it; `PUT /api/v1/companies/selection` does. `ScopeStickinessTest` holds the new answer and still holds the measurement that refutes the verdict cost limb.' REFUTATION_LOG: replace the closing line with 'Settled by the owner on 2026-12-19; see ScopeStickinessTest and CounterpartyVisibilityTest.' PHASE_D D4: replace 'Open by decision, not by omission.' with 'Closed by the owner on 2026-12-19.' and add that the column is withheld with a reason rather than removed. FINAL_REPORT_AR.md line 112, Arabic cell: 'قرّر المالك في ٢٠٢٦-١٢-١٩: لا يُخزَّن اختيار الشركة إلا بطلب يقصد تخزينه. الوسيط لم يعد يكتبه، و`PUT /api/v1/companies/selection` هو الكاتب الوحيد.'",
+      "verified": "doc only"
+    },
+    {
+      "file": "backend/app/Domain/Reporting/Definition/ReportCatalogue.php",
+      "what": "OPTIONAL, and a separate owner decision rather than part of this one: gate the counterparty COLUMN on the three tax record reports.",
+      "detail": "Line 974 (tax_documents) and line 1008 (tax_reconciliation): `ReportColumn::text('counterparty', 'Customer or supplier', 'العميل أو المورّد', sortable: true),` -> `new ReportColumn('counterparty', 'Customer or supplier', 'العميل أو المورّد', 'text', Permissions::SALES_VIEW_CUSTOMERS, sortable: true),`. Line 946 (untaxed_sales): `ReportColumn::text('customer', 'Customer', 'العميل', sortable: true),` -> `new ReportColumn('customer', 'Customer', 'العميل', 'text', Permissions::SALES_VIEW_CUSTOMERS, sortable: true),`. `Permissions` is already imported at line 7, the constructor's positional order is (id, label, labelAr, type, permission), and `columnsFor()` already drops such a column from the header and from the rows while the report still runs — the same mechanism inventory_balances' valuation column uses. Lines 271, 357 and 386 are sales-side record reports and should NOT be touched.",
+      "verified": "no — I did not apply it, because ReportCatalogue.php is another agent's active file in this tree. The mechanism is proven by the valuation column; the exact edit is unapplied. See findings_nobody_named for why I recommend against it."
+    },
+    {
+      "file": "backend/app/Domain/Reporting/Definition/ReportCatalogue.php",
+      "what": "OPTIONAL, and my recommendation is against it: a methodology sentence naming the withheld column.",
+      "detail": "If the chair wants one, for tax_by_customer and tax_by_supplier: 'A reader whose role does not open customer visibility is answered without the counterparty column, and the answer says so; the figures are unchanged.' Arabic: 'القارئ الذي لا يفتح دوره رؤية العملاء يُجاب دون عمود الطرف المقابل، والجواب يصرّح بذلك؛ والأرقام لا تتغيّر.' I did not ask for it to be applied because a methodology string is one text shown to every reader: the owner, who holds both permissions, would be told about a restriction that never applies to them, and meta.withheld_dimensions already says it per reader and only to the reader it applies to."
+    }
+  ],
+  "commands": [
+    {"cmd": "DB_DATABASE=premier_v17 php artisan test tests/Feature/Access tests/Feature/Auth tests/Feature/Tax tests/Feature/Reporting tests/Feature/Intelligence tests/Architecture", "result": "1813 passed, 0 failed (18992 assertions)"},
+    {"cmd": "DB_DATABASE=premier_v17 php artisan test (whole backend suite)", "result": "4189 passed, 2 skipped, 1 failed (45015 assertions). The one failure is ExportTest::every_report_can_be_produced_in_every_format, PHASE_D's D3: 'Chromium reported success but wrote no PDF'. Pre-existing and not mine — a DIFFERENT report fails each run (sales_over_time.pdf, then connection_overview.pdf), the reader in that test holds sales.view_customers so the counterparty gate is a no-op for it, and the file passes alone: 19 passed, 927 assertions."},
+    {"cmd": "vendor/bin/pint (every PHP file changed)", "result": "passed; it reordered imports in two test files"},
+    {"cmd": "npm test", "result": "457 tests, 457 pass, 0 fail"},
+    {"cmd": "npm run build", "result": "built in 3.56s"},
+    {"cmd": "flutter test (under the mutex)", "result": "1157 tests, 4 failed — all four in mobile/test/kpi_labels_test.dart, which is another agent's in-flight metric-hint work (git status shows it modified alongside lib/ui/widgets/metric_hint.dart). mobile/test/company_selection_test.dart 8/8, and filter_sheet_test, filters_reload_test and session_scope_test — the three that exercise FiltersController — all green."},
+    {"cmd": "dart format lib test", "result": "160 files, 0 changed"},
+    {"cmd": "php artisan premier:openapi / premier:metrics-doc / premier:ai-corpus, then each with --check", "result": "regenerated and all three --check green: 189 paths / 245 operations, 93 metrics / 37 dimensions, 303 corpus cases. The route is new, so openapi.json had to move; METRIC_REGISTRY.md also picked up another agent's new billing_customers metric, because regeneration reads the live registry."}
+  ],
+  "findings_nobody_named": [
+    {
+      "what": "Gating the counterparty DIMENSION does not close the same names on the tax record reports — and that is probably right.",
+      "detail": "tax_documents and tax_reconciliation each carry a `counterparty` text column with no permission, and untaxed_sales carries a `customer` one, so a finance.view_tax reader can still read every counterparty name a row at a time. I expected to hand that over as the other half of D4. It is not, and the reason is GET /api/v1/invoices: it needs finance.view alone and publishes `customer.name` from `partner_name`. A document register naming its own counterparty is the platform's shipped and deliberate position, and sales.view_customers is documented as 'Customer names, ranking and purchase history' — the ranking is what this decision closed, through the engine, the reports, the exports and the AI tools alike. Closing the registers too would be consistent only if /api/v1/invoices, /orders, /payments and /deliveries were closed with them, which is a much larger decision and the owner's, not the board's. The exact edit is in the handoffs if they want it."
+    },
+    {
+      "what": "ScopeSelection::remember()'s docblock promised something the system does not do.",
+      "detail": "'Stored as given rather than as resolved: a user whose access is widened later should find the company they chose, not the intersection that applied the day they chose it.' The method does store what it is given, but its only caller has always passed CompanyContext's resolved ids, so the widening case never arises. I kept the behaviour — changing what is stored is not this decision — and wrote the discrepancy into the docblock instead of leaving it to be rediscovered."
+    },
+    {
+      "what": "Clearing the company selection had no way to reach the server at all.",
+      "detail": "ScopeSelection::forget() existed and had no caller. Under the old behaviour a reader who moved the web switcher back to 'All companies' sent no `companies` parameter, so nothing was stored and nothing was cleared: the previous company stayed in the row and every silent request kept landing on it. The switch endpoint treats an explicit empty list as the choice it is and calls forget(), which is covered by ScopeStickinessTest::choosing_no_company_clears_the_stored_selection."
+    },
+    {
+      "what": "An optional dimension a reader may not see was already a 403 waiting to happen, before this decision.",
+      "detail": "ReportDefinition::permits() loops the DECLARED dimensions only, and jsonSerialize() published optional_dimensions unfiltered. Nothing gated a chip: a reader could swap in an optional grouping their role does not open and get 403 from the engine — the same 'download button that 403s' the customer-report fix was written for, one control along. With counterparty open there was no dimension this could happen with, so it was unreachable rather than fixed. optionalDimensionsFor() closes it for every gated dimension, not only this one."
+    },
+    {
+      "what": "Files I changed that this brief did not list, declared rather than buried.",
+      "detail": "ReportDefinition.php, ReportExecutor.php, ReportFile.php and GenerateOpenApi.php. D4 cannot be implemented without them: gating counterparty alone makes ReportCatalogue::permitted() drop tax_by_customer and tax_by_supplier from a tax reader's catalogue and 404 them, which is exactly what the owner said must not happen, and a new route makes premier:openapi FAIL rather than warn until its DESCRIPTIONS entry exists. Handing them over instead would have left the decision unimplemented, the new tests unable to pass and the suite red. Every edit is listed above; each is additive and local, and I used targeted replacements rather than whole-file writes so a concurrent edit elsewhere in the same file survives. ReportCatalogue.php, which the brief names, I did not touch."
+    }
+  ]
+}

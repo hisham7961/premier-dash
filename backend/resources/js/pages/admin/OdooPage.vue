@@ -1,0 +1,641 @@
+<script setup>
+/*
+ * The Integration Center: every Odoo account that has been connected.
+ *
+ * Four things this screen is careful about:
+ *
+ *  1. The API key is write-only. It is posted once, encrypted server-side, and only its last
+ *     four characters ever come back. There is no "show key" and there never will be.
+ *  2. Installing or removing a key asks for the administrator's own password, so a stolen
+ *     session is not enough to hand the platform a new credential.
+ *  3. Switching to the live connection requires acknowledging that demo figures are replaced
+ *     by real ones — the two must never silently mix.
+ *  4. Everything this platform does with Odoo is a read. The page says so, and the capability
+ *     probe shows which models were actually readable when it was last checked.
+ *
+ * And a fifth, because of what this screen used to get wrong. It was built around a single
+ * hardcoded connection id — the one the installer creates — on the assumption that there is
+ * one Odoo account per deployment. That was never true of the server: `odoo_connections` has
+ * always been a list, each account has its own credentials, health, circuit breaker and
+ * queue lane, and `companies` hangs off the account that was read to discover them. What the
+ * assumption did was make a second account invisible: it could be created through the API and
+ * then never seen, tested, re-keyed or disabled from the screen again.
+ *
+ * So the screen is a list of accounts with one of them being administered, and EVERY call
+ * carries that account's id — settings, name, enabling, key, provider, test, capabilities,
+ * inventory, removal. No figure on this screen is combined across accounts: two Odoo
+ * databases are two sets of books, and combining them is an accounting decision rather than a
+ * layout one. Which account is being administered is also kept in the address bar, so the
+ * key-expiry reminder can link to the account whose key is expiring rather than to whichever
+ * one happens to sort first.
+ */
+import { computed, onMounted, ref, watch } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+import PageBody from '../../components/PageBody.vue';
+import PageHeader from '../../components/PageHeader.vue';
+import UiCard from '../../components/UiCard.vue';
+import UiButton from '../../components/UiButton.vue';
+import UiModal from '../../components/UiModal.vue';
+import UiField from '../../components/UiField.vue';
+import UiInput from '../../components/UiInput.vue';
+import UiSwitch from '../../components/UiSwitch.vue';
+import StatusChip from '../../components/StatusChip.vue';
+import AlertBanner from '../../components/AlertBanner.vue';
+import StateBlock from '../../components/StateBlock.vue';
+import ConnectionList from '../../components/odoo/ConnectionList.vue';
+import ConnectionCompanies from '../../components/odoo/ConnectionCompanies.vue';
+import AddConnectionDialog from '../../components/odoo/AddConnectionDialog.vue';
+import RemoveConnectionDialog from '../../components/odoo/RemoveConnectionDialog.vue';
+import { keyTone, keysNeedingAttention, parseConnectionId, resolveSelection } from '../../components/odoo/connections.js';
+import { admin } from '../../api/endpoints.js';
+import { useResource } from '../../composables/useResource.js';
+import { useUiStore } from '../../stores/ui.js';
+import { useI18n } from '../../i18n/index.js';
+import { formatDate, formatList } from '../../lib/format.js';
+import { ApiError } from '../../api/client.js';
+import { isolateFigures } from '../../components/figureText.js';
+
+const ui = useUiStore();
+const route = useRoute();
+const router = useRouter();
+const { t, tn, locale } = useI18n();
+
+const { data, state, load, blocked } = useResource(() => admin.odooConnections());
+const capabilities = useResource(() => admin.capabilities(selectedId.value));
+
+const accounts = computed(() => data.value?.data ?? []);
+
+/*
+ * Which account the rest of the screen is about, held as an id rather than as the account
+ * object: every save reloads the list, and a stored object would leave the screen editing a
+ * stale copy of the account it had in hand when the page last rendered.
+ */
+const selectedId = ref(null);
+
+const connection = computed(() => accounts.value.find((account) => account.id === selectedId.value) ?? null);
+const key = computed(() => connection.value?.api_key ?? null);
+const health = computed(() => connection.value?.health ?? null);
+const companies = computed(() => connection.value?.companies ?? []);
+
+/* Worth saying only when there is more than one: with one account every figure on the page
+   is already about it, and a heading naming it is noise. */
+const several = computed(() => accounts.value.length > 1);
+
+const expiring = computed(() => keysNeedingAttention(accounts.value));
+const expiringNote = computed(() => formatList(
+    expiring.value.map((entry) => (entry.expired
+        ? t('admin.odoo.keyExpiredFor', { name: entry.name })
+        : tn('admin.odoo.keyExpiringFor', entry.days_remaining, { name: entry.name, days: entry.days_remaining }))),
+    locale.value,
+));
+
+const settings = ref({ base_url: '', database_name: '', timeout_seconds: 60, page_size: 200 });
+const settingsBusy = ref(false);
+const settingsErrors = ref({});
+
+/* The owner's own label for the account, kept as its own draft beside its own Save: it is
+   not a transport setting, and it is what every destructive confirmation asks to be typed
+   back, so saving it by accident with a half-typed URL would be the wrong kind of cheap. */
+const nameDraft = ref('');
+const nameBusy = ref(false);
+const nameError = ref('');
+
+const keyOpen = ref(false);
+const keyForm = ref({ api_key: '', expires_at: '', current_password: '' });
+const keyBusy = ref(false);
+const keyErrors = ref({});
+
+const clearOpen = ref(false);
+const clearPassword = ref('');
+
+const providerOpen = ref(false);
+const providerAck = ref(false);
+const addOpen = ref(false);
+const removeOpen = ref(false);
+const busy = ref(false);
+
+const HEALTH_TONES = { healthy: 'positive', degraded: 'warning', failing: 'danger', unknown: 'neutral' };
+
+/* Odoo 19 caps an API key's life at three months; offering a later date would only produce
+   a rejection, so the picker stops there. */
+const maxExpiry = computed(() => {
+    const date = new Date();
+    date.setMonth(date.getMonth() + 3);
+    return date.toISOString().slice(0, 10);
+});
+
+/*
+ * Settle on an account after every load.
+ *
+ * `resolveSelection` prefers an account named in the address bar, then the one already being
+ * administered, then the first. So reloading the list after a save keeps the reader where
+ * they were, and a reminder's deep link lands on the account whose key it is about.
+ */
+function settleSelection() {
+    const next = resolveSelection(accounts.value, parseConnectionId(route.query.connection), selectedId.value);
+
+    if (next !== selectedId.value) {
+        selectedId.value = next;
+    }
+}
+
+function select(id) {
+    if (id === selectedId.value) return;
+    selectedId.value = id;
+    // `replace`, not `push`: moving between accounts on one screen is not a journey the back
+    // button should have to walk back through one account at a time.
+    router.replace({ query: { ...route.query, connection: String(id) } });
+}
+
+/*
+ * Re-seed both drafts whenever the administered account changes. A half-typed URL left over
+ * from the previous account is a URL about a different Odoo database, and saving it would
+ * point this account at that one.
+ */
+function syncDrafts() {
+    settingsErrors.value = {};
+    nameError.value = '';
+
+    settings.value = connection.value === null
+        ? { base_url: '', database_name: '', timeout_seconds: 60, page_size: 200 }
+        : {
+            base_url: connection.value.base_url ?? '',
+            database_name: connection.value.database_name ?? '',
+            timeout_seconds: connection.value.transport?.timeout_seconds ?? 60,
+            page_size: connection.value.transport?.page_size ?? 200,
+        };
+
+    nameDraft.value = connection.value?.name ?? '';
+}
+
+watch(selectedId, (id) => {
+    syncDrafts();
+
+    // Capabilities are read per account: which models are readable is a property of that
+    // account's integration user, and showing the previous account's answer under this
+    // account's name would be a claim about a database nobody asked about.
+    capabilities.data.value = null;
+    if (id !== null) capabilities.load();
+});
+
+function errorsFrom(cause) {
+    if (cause instanceof ApiError && cause.errors) {
+        return Object.fromEntries(Object.entries(cause.errors).map(([k, messages]) => [k, messages[0]]));
+    }
+    return { _: cause.message };
+}
+
+async function saveSettings() {
+    settingsBusy.value = true;
+    settingsErrors.value = {};
+    try {
+        await admin.updateOdoo(selectedId.value, {
+            base_url: settings.value.base_url,
+            database_name: settings.value.database_name || null,
+            timeout_seconds: Number(settings.value.timeout_seconds),
+            page_size: Number(settings.value.page_size),
+        });
+        ui.toast(t('app.saved'), 'success');
+        await load();
+        syncDrafts();
+    } catch (cause) {
+        settingsErrors.value = errorsFrom(cause);
+    } finally {
+        settingsBusy.value = false;
+    }
+}
+
+async function saveName() {
+    const name = nameDraft.value.trim();
+    if (name === '' || name === connection.value?.name) return;
+
+    nameBusy.value = true;
+    nameError.value = '';
+    try {
+        await admin.updateOdoo(selectedId.value, { name });
+        ui.toast(t('app.saved'), 'success');
+        await load();
+        syncDrafts();
+    } catch (cause) {
+        // The server refuses a name another account already uses, because the destructive
+        // confirmations identify an account by the name typed back and two accounts called
+        // the same thing would make that confirmation meaningless.
+        nameError.value = (cause instanceof ApiError ? cause.fieldError('name') : null) ?? cause.message;
+    } finally {
+        nameBusy.value = false;
+    }
+}
+
+async function setActive(isActive) {
+    busy.value = true;
+    try {
+        await admin.updateOdoo(selectedId.value, { is_active: isActive });
+        ui.toast(t('app.saved'), 'success');
+    } catch (cause) {
+        ui.toast(cause.message, 'danger');
+    } finally {
+        // Reloaded either way: the switch shows the server's answer, not the click, so a
+        // refused change cannot leave the control claiming an account is reading when it is
+        // not.
+        await load();
+        busy.value = false;
+    }
+}
+
+async function installKey() {
+    keyBusy.value = true;
+    keyErrors.value = {};
+    try {
+        await admin.installKey(selectedId.value, keyForm.value);
+        // The plaintext never stays in memory longer than the request needs it.
+        keyForm.value = { api_key: '', expires_at: '', current_password: '' };
+        keyOpen.value = false;
+        ui.toast(t('app.saved'), 'success');
+        await load();
+    } catch (cause) {
+        keyErrors.value = errorsFrom(cause);
+    } finally {
+        keyBusy.value = false;
+    }
+}
+
+async function clearKey() {
+    busy.value = true;
+    try {
+        await admin.clearKey(selectedId.value, { current_password: clearPassword.value });
+        clearPassword.value = '';
+        clearOpen.value = false;
+        await load();
+    } catch (cause) {
+        ui.toast(cause.message, 'danger');
+    } finally {
+        busy.value = false;
+    }
+}
+
+async function switchProvider(provider) {
+    busy.value = true;
+    try {
+        await admin.switchProvider(selectedId.value, {
+            provider,
+            ...(provider === 'json2' ? { acknowledge_demo_data_replaced: true } : {}),
+        });
+        providerOpen.value = false;
+        providerAck.value = false;
+        ui.toast(t('app.saved'), 'success');
+        await load();
+    } catch (cause) {
+        ui.toast(cause.message, 'danger');
+    } finally {
+        busy.value = false;
+    }
+}
+
+async function testConnection() {
+    // The account is named in the question. With several connected, "test the connection" is
+    // not a question anybody can answer.
+    if (!window.confirm(t('admin.odoo.testConfirmFor', { name: connection.value?.name ?? '' }))) return;
+    busy.value = true;
+    try {
+        const result = await admin.testOdoo(selectedId.value);
+        ui.toast(result.meta?.warning ?? result.meta?.result?.message ?? t('app.saved'), result.meta?.warning ? 'warning' : 'success');
+        await load();
+    } catch (cause) {
+        ui.toast(cause.message, 'danger');
+        await load();
+    } finally {
+        busy.value = false;
+    }
+}
+
+async function onAdded(id) {
+    addOpen.value = false;
+    await load();
+    // Administer the account that was just added: its remaining setup steps all belong to it,
+    // and leaving the screen on the previous account is how a key gets installed on the
+    // wrong one.
+    if (id !== null) select(id);
+    syncDrafts();
+    ui.toast(t('admin.odoo.accountAdded'), 'success');
+}
+
+async function onRemoved() {
+    removeOpen.value = false;
+    selectedId.value = null;
+    await load();
+    settleSelection();
+    syncDrafts();
+    ui.toast(t('admin.odoo.accountRemoved'), 'success');
+}
+
+/* A reminder's deep link can name an account while the reader is already on this screen. */
+watch(() => route.query.connection, () => settleSelection());
+
+onMounted(async () => {
+    await load();
+    settleSelection();
+    syncDrafts();
+    if (selectedId.value !== null) capabilities.load();
+});
+</script>
+
+<template>
+    <PageBody>
+        <PageHeader
+            :title="t('admin.odoo.title')"
+            :subtitle="several ? tn('admin.odoo.accountCount', accounts.length) : null"
+        />
+
+        <AlertBanner tone="info" icon="i" :title="t('admin.odoo.title')" :body="t('admin.odoo.readOnlyNote')" />
+
+        <StateBlock v-if="blocked" :state="state" @retry="load" />
+        <StateBlock v-else-if="state === 'loading' && accounts.length === 0" state="loading" :rows="4" />
+
+        <template v-else>
+            <!--
+                One banner for every account whose key needs attention, naming the accounts.
+                A count on its own — "two keys expiring" — would send the reader hunting down
+                the list, which with several accounts connected is the very complaint this
+                screen exists to answer.
+            -->
+            <AlertBanner
+                v-if="expiring.length > 0"
+                :tone="expiring.some((entry) => entry.expired) ? 'danger' : 'warning'"
+                icon="!"
+                :title="t('admin.odoo.keysAttentionTitle')"
+                :body="isolateFigures(expiringNote)"
+            />
+
+            <UiCard :title="t('admin.odoo.accounts')" :subtitle="t('admin.odoo.accountsHint')">
+                <ConnectionList
+                    :accounts="accounts"
+                    :selected-id="selectedId"
+                    :busy="busy"
+                    @select="select"
+                    @add="addOpen = true"
+                />
+            </UiCard>
+
+            <StateBlock
+                v-if="accounts.length === 0"
+                state="empty"
+                :title="t('admin.odoo.noAccounts')"
+                :body="t('admin.odoo.noAccountsBody')"
+            />
+
+            <template v-else-if="connection">
+                <UiCard :title="connection.name" :subtitle="several ? t('admin.odoo.administering') : null">
+                    <template #actions>
+                        <StatusChip
+                            :tone="connection.is_demo ? 'warning' : 'positive'"
+                            :label="connection.is_demo ? t('admin.odoo.providerMock') : t('admin.odoo.providerJson2')"
+                        />
+                        <StatusChip
+                            :tone="HEALTH_TONES[health?.state] ?? 'neutral'"
+                            :label="health?.state ? t(`admin.odoo.health.${health.state}`, {}, health.state) : '—'"
+                        />
+                        <StatusChip
+                            v-if="connection.read_only_verified_at"
+                            tone="positive"
+                            :label="t('admin.odoo.readOnlyVerified')"
+                        />
+                    </template>
+
+                    <AlertBanner
+                        v-if="connection.is_demo"
+                        tone="warning"
+                        icon="D"
+                        :title="t('freshness.demo')"
+                        :body="t('admin.odoo.notAuthorised')"
+                    />
+
+                    <div class="form">
+                        <UiField :label="t('admin.odoo.baseUrl')" :error="settingsErrors.base_url" required>
+                            <UiInput v-model="settings.base_url" type="url" />
+                        </UiField>
+                        <UiField :label="t('admin.odoo.database')" :error="settingsErrors.database_name">
+                            <UiInput v-model="settings.database_name" />
+                        </UiField>
+                        <UiField :label="t('admin.odoo.timeout')" :error="settingsErrors.timeout_seconds">
+                            <UiInput v-model="settings.timeout_seconds" inputmode="numeric" numeric />
+                        </UiField>
+                        <UiField :label="t('admin.odoo.pageSize')" :error="settingsErrors.page_size">
+                            <UiInput v-model="settings.page_size" inputmode="numeric" numeric />
+                        </UiField>
+                        <div class="form__submit">
+                            <UiButton variant="primary" :loading="settingsBusy" @click="saveSettings">{{ t('app.save') }}</UiButton>
+                        </div>
+                    </div>
+
+                    <p v-if="settingsErrors._" class="t-body-sm error">{{ settingsErrors._ }}</p>
+
+                    <div class="account">
+                        <UiField
+                            :label="t('admin.odoo.accountName')"
+                            :hint="t('admin.odoo.accountNameHint')"
+                            :error="nameError"
+                            for-id="odoo-account-name"
+                        >
+                            <UiInput id="odoo-account-name" v-model="nameDraft" :invalid="!!nameError" />
+                        </UiField>
+                        <div class="account__submit">
+                            <UiButton
+                                size="sm"
+                                :loading="nameBusy"
+                                :disabled="!nameDraft.trim() || nameDraft.trim() === connection.name"
+                                @click="saveName"
+                            >{{ t('admin.odoo.renameAccount') }}</UiButton>
+                        </div>
+                        <div class="account__state">
+                            <UiSwitch
+                                :model-value="connection.is_active"
+                                :label="t('admin.odoo.accountActive')"
+                                :disabled="busy"
+                                @update:model-value="setActive"
+                            />
+                            <p class="t-body-sm muted">{{ t('admin.odoo.accountActiveHint') }}</p>
+                        </div>
+                    </div>
+                </UiCard>
+
+                <!--
+                    The account's companies, under the account. This is the "organised" half
+                    of the request: a company read out of one Odoo database means nothing
+                    without the account it came from, and two databases can hold companies
+                    with the same name and the same internal id.
+                -->
+                <UiCard :title="t('admin.odoo.companies')" :subtitle="t('admin.odoo.companiesHint')">
+                    <ConnectionCompanies :companies="companies" />
+                </UiCard>
+
+                <UiCard :title="t('admin.odoo.apiKey')" :subtitle="t('admin.odoo.keyMaxLifetime')">
+                    <div class="key">
+                        <div class="key__status">
+                            <StatusChip
+                                v-if="key?.installed"
+                                :tone="keyTone(key)"
+                                :label="t('admin.odoo.keyInstalled', { last4: key.last_four })"
+                            />
+                            <StatusChip v-else tone="warning" :label="t('admin.odoo.keyMissing')" />
+                            <p v-if="key?.installed && key.expires_at" class="t-body-sm muted figures">
+                                {{ isolateFigures(tn('admin.odoo.keyExpires', key.days_remaining, { date: formatDate(key.expires_at, locale), days: key.days_remaining })) }}
+                            </p>
+                            <!-- Each account carries its own key with its own expiry, so the
+                                 date above is about this account and nothing else. -->
+                            <p v-if="several" class="t-body-sm muted">{{ t('admin.odoo.keyPerAccount') }}</p>
+                        </div>
+
+                        <div class="key__actions">
+                            <UiButton variant="primary" size="sm" @click="keyOpen = true">
+                                {{ key?.installed ? t('admin.odoo.replaceKey') : t('admin.odoo.installKey') }}
+                            </UiButton>
+                            <UiButton v-if="key?.installed" size="sm" variant="danger" @click="clearOpen = true">
+                                {{ t('admin.odoo.clearKey') }}
+                            </UiButton>
+                            <UiButton size="sm" :loading="busy" @click="testConnection">{{ t('admin.odoo.testConnection') }}</UiButton>
+                            <UiButton
+                                size="sm"
+                                :disabled="!key?.installed && connection.provider === 'mock'"
+                                @click="connection.provider === 'mock' ? (providerOpen = true) : switchProvider('mock')"
+                            >
+                                {{ connection.provider === 'mock' ? t('admin.odoo.providerJson2') : t('admin.odoo.providerMock') }}
+                            </UiButton>
+                        </div>
+                    </div>
+
+                    <p v-if="health?.last_error" class="t-body-sm error">{{ health.last_error }}</p>
+                </UiCard>
+
+                <UiCard :title="t('admin.odoo.capabilities')" :subtitle="t('admin.odoo.capabilitiesHint')">
+                    <StateBlock v-if="capabilities.isLoading.value" state="loading" :rows="3" />
+                    <div v-else class="caps">
+                        <StatusChip
+                            v-for="model in capabilities.data.value?.data ?? []"
+                            :key="model.model"
+                            :tone="model.readable ? 'positive' : model.available ? 'warning' : 'neutral'"
+                            :label="model.model"
+                        />
+                    </div>
+                </UiCard>
+
+                <UiCard :title="t('admin.odoo.retireAccount')" :subtitle="t('admin.odoo.retireHint')">
+                    <div class="retire">
+                        <p class="t-body-sm muted">{{ t('admin.odoo.retireBody') }}</p>
+                        <UiButton size="sm" variant="danger" :disabled="busy" @click="removeOpen = true">
+                            {{ t('admin.odoo.removeAccountAction') }}
+                        </UiButton>
+                    </div>
+                </UiCard>
+            </template>
+        </template>
+
+        <UiModal :open="keyOpen" :title="t('admin.odoo.installKey')" @close="keyOpen = false">
+            <div class="form form--stack">
+                <!-- Which account the key is being installed on. This is the one act on the
+                     screen that hands a credential to a particular Odoo database, so the
+                     account is named inside the dialog and not only behind it. -->
+                <p class="t-body-sm muted">{{ t('admin.odoo.keyForAccount', { name: connection?.name ?? '' }) }}</p>
+                <UiField :label="t('admin.odoo.keyValue')" :error="keyErrors.api_key" required>
+                    <UiInput v-model="keyForm.api_key" type="password" autocomplete="off" />
+                </UiField>
+                <UiField
+                    :label="t('admin.odoo.keyExpiry')"
+                    :error="keyErrors.expires_at"
+                    :hint="t('admin.odoo.keyMaxLifetime')"
+                    required
+                >
+                    <UiInput v-model="keyForm.expires_at" type="date" :max="maxExpiry" />
+                </UiField>
+                <UiField
+                    :label="t('admin.odoo.currentPassword')"
+                    :error="keyErrors.current_password"
+                    :hint="t('admin.odoo.currentPasswordHint')"
+                    required
+                >
+                    <UiInput v-model="keyForm.current_password" type="password" autocomplete="current-password" />
+                </UiField>
+                <p v-if="keyErrors._" class="t-body-sm error">{{ keyErrors._ }}</p>
+            </div>
+
+            <template #footer>
+                <UiButton variant="ghost" @click="keyOpen = false">{{ t('app.cancel') }}</UiButton>
+                <UiButton variant="primary" :loading="keyBusy" @click="installKey">{{ t('app.save') }}</UiButton>
+            </template>
+        </UiModal>
+
+        <UiModal :open="clearOpen" :title="t('admin.odoo.clearKey')" size="sm" @close="clearOpen = false">
+            <p class="t-body-sm muted">{{ t('admin.odoo.keyForAccount', { name: connection?.name ?? '' }) }}</p>
+            <UiField :label="t('admin.odoo.currentPassword')" required>
+                <UiInput v-model="clearPassword" type="password" autocomplete="current-password" />
+            </UiField>
+            <template #footer>
+                <UiButton variant="ghost" @click="clearOpen = false">{{ t('app.cancel') }}</UiButton>
+                <UiButton variant="danger" :loading="busy" @click="clearKey">{{ t('app.confirm') }}</UiButton>
+            </template>
+        </UiModal>
+
+        <UiModal :open="providerOpen" :title="t('admin.odoo.providerJson2')" size="sm" @close="providerOpen = false">
+            <AlertBanner tone="warning" icon="!" :title="t('freshness.demo')" :body="t('freshness.demoBody')" />
+            <div class="ack">
+                <UiSwitch v-model="providerAck" :label="t('app.confirm')" />
+            </div>
+            <template #footer>
+                <UiButton variant="ghost" @click="providerOpen = false">{{ t('app.cancel') }}</UiButton>
+                <UiButton variant="primary" :disabled="!providerAck" :loading="busy" @click="switchProvider('json2')">
+                    {{ t('app.confirm') }}
+                </UiButton>
+            </template>
+        </UiModal>
+
+        <AddConnectionDialog :open="addOpen" @close="addOpen = false" @added="onAdded" />
+
+        <RemoveConnectionDialog
+            :open="removeOpen"
+            :account="connection"
+            @close="removeOpen = false"
+            @removed="onRemoved"
+        />
+    </PageBody>
+</template>
+
+<style scoped>
+.form {
+    display: grid;
+    gap: 14px;
+    grid-template-columns: 1fr;
+    align-items: end;
+}
+@media (min-width: 900px) {
+    .form { grid-template-columns: 2fr 1fr 1fr 1fr auto; }
+}
+.form--stack { display: flex; flex-direction: column; }
+.form__submit { display: flex; }
+.account {
+    display: grid;
+    gap: 14px;
+    grid-template-columns: 1fr;
+    align-items: end;
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+}
+@media (min-width: 900px) {
+    .account { grid-template-columns: 2fr auto 3fr; }
+}
+.account__submit { display: flex; }
+.account__state { display: flex; flex-direction: column; gap: 6px; }
+.key {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+.key__status { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.key__actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.caps { display: flex; flex-wrap: wrap; gap: 6px; }
+.retire { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.muted { margin: 0; color: var(--text-muted); }
+.error { color: var(--danger-text); margin: 10px 0 0; }
+.ack { margin-top: 14px; }
+</style>

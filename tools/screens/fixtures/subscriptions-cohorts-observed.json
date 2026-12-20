@@ -1,0 +1,179 @@
+{
+  "data": {
+    "retention": {
+      "cohorts": [
+        {
+          "cohort": "2026-07",
+          "subscriptions": 24,
+          "customers": 19,
+          "periods": [
+            {
+              "month": "2026-07",
+              "offset": 0,
+              "observed": false,
+              "still_billing": null,
+              "retention_percent": null
+            },
+            {
+              "month": "2026-08",
+              "offset": 1,
+              "observed": false,
+              "still_billing": null,
+              "retention_percent": null
+            },
+            {
+              "month": "2026-09",
+              "offset": 2,
+              "observed": false,
+              "still_billing": null,
+              "retention_percent": null
+            },
+            {
+              "month": "2026-10",
+              "offset": 3,
+              "observed": true,
+              "still_billing": 21,
+              "retention_percent": "87.5"
+            },
+            {
+              "month": "2026-11",
+              "offset": 4,
+              "observed": true,
+              "still_billing": 20,
+              "retention_percent": "83.3"
+            }
+          ]
+        },
+        {
+          "cohort": "2026-08",
+          "subscriptions": 18,
+          "customers": 15,
+          "periods": [
+            {
+              "month": "2026-08",
+              "offset": 0,
+              "observed": false,
+              "still_billing": null,
+              "retention_percent": null
+            },
+            {
+              "month": "2026-09",
+              "offset": 1,
+              "observed": false,
+              "still_billing": null,
+              "retention_percent": null
+            },
+            {
+              "month": "2026-10",
+              "offset": 2,
+              "observed": true,
+              "still_billing": 17,
+              "retention_percent": "94.4"
+            },
+            {
+              "month": "2026-11",
+              "offset": 3,
+              "observed": true,
+              "still_billing": 16,
+              "retention_percent": "88.9"
+            }
+          ]
+        },
+        {
+          "cohort": "2026-09",
+          "subscriptions": 31,
+          "customers": 26,
+          "periods": [
+            {
+              "month": "2026-09",
+              "offset": 0,
+              "observed": false,
+              "still_billing": null,
+              "retention_percent": null
+            },
+            {
+              "month": "2026-10",
+              "offset": 1,
+              "observed": true,
+              "still_billing": 30,
+              "retention_percent": "96.8"
+            },
+            {
+              "month": "2026-11",
+              "offset": 2,
+              "observed": true,
+              "still_billing": 29,
+              "retention_percent": "93.5"
+            }
+          ]
+        },
+        {
+          "cohort": "2026-10",
+          "subscriptions": 12,
+          "customers": 11,
+          "periods": [
+            {
+              "month": "2026-10",
+              "offset": 0,
+              "observed": true,
+              "still_billing": 12,
+              "retention_percent": "100.0"
+            },
+            {
+              "month": "2026-11",
+              "offset": 1,
+              "observed": true,
+              "still_billing": 12,
+              "retention_percent": "100.0"
+            }
+          ]
+        },
+        {
+          "cohort": "2026-11",
+          "subscriptions": 9,
+          "customers": 8,
+          "periods": [
+            {
+              "month": "2026-11",
+              "offset": 0,
+              "observed": true,
+              "still_billing": 9,
+              "retention_percent": "100.0"
+            }
+          ]
+        }
+      ],
+      "horizon": 12,
+      "coverage": {
+        "from": "2026-10-01",
+        "to": "2026-12-18",
+        "days_observed": 79,
+        "span_days": 79,
+        "gap_days": 0,
+        "subscriptions_last_seen": 191
+      },
+      "basis": "Membership is read from the date Odoo records as the customer's first contract. Retention is read from what this platform observed at each month end, so a month before observation began is reported as unobserved rather than as nought.",
+      "basis_ar": "تُقرأ عضوية الفوج من التاريخ الذي يسجّله أودو لأول عقد للعميل. أما الاحتفاظ فيُقرأ مما لاحظته هذه المنصة في نهاية كل شهر، لذلك يُعرض أي شهر سابق لبدء الملاحظة على أنه غير ملاحَظ لا على أنه احتفاظ صفري."
+    },
+    "lifetime": {
+      "completed": {
+        "subscriptions": 37,
+        "mean_days": "412.6",
+        "median_days": "366.0"
+      },
+      "running": {
+        "subscriptions": 191,
+        "mean_days_so_far": "228.4"
+      },
+      "reason": null,
+      "basis": "Read from the start and end dates Odoo records, not from this platform's observations. Completed and running lifetimes are reported apart because averaging them together understates the answer by however many contracts are still open.",
+      "basis_ar": "مقروء من تاريخَي البدء والانتهاء اللذين يسجّلهما أودو، لا من ملاحظات هذه المنصة. وتُعرض الأعمار المنتهية والجارية منفصلةً لأن حساب متوسط واحد لهما معاً يقلّل من الإجابة بمقدار عدد العقود التي ما تزال مفتوحة."
+    }
+  },
+  "meta": {
+    "company_scope": [
+      1
+    ],
+    "horizon_months": 12
+  }
+}

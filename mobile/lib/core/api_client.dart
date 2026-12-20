@@ -1,0 +1,439 @@
+/// The one way this app talks to the backend.
+///
+/// Every call carries the bearer token and asks for JSON. A 401 clears the token and tells
+/// the app to return to the sign-in screen, because a dashboard showing the last session's
+/// figures after the session ended is showing figures nobody is entitled to.
+library;
+
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:http/http.dart' as http;
+
+import 'env.dart';
+
+class ApiException implements Exception {
+  ApiException({
+    required this.status,
+    required this.code,
+    required this.message,
+    this.errors = const {},
+    this.serverContract,
+  });
+
+  final int status;
+  final String code;
+  final String message;
+  final Map<String, List<String>> errors;
+
+  /// Only set on a contract refusal: the number the server said it serves.
+  final int? serverContract;
+
+  bool get isUnauthenticated => status == 401;
+  bool get isForbidden => status == 403;
+  bool get isValidation => status == 422;
+
+  /// This build and the server no longer agree on the shape of a response, in one direction
+  /// or the other. Either way the only honest thing to show is "update", not figures.
+  bool get isContractMismatch => code == 'client_outdated' || code == 'server_outdated';
+  bool get appIsTooOld => code == 'client_outdated';
+
+  /// No network at all, as distinct from a server that answered unhappily. The difference
+  /// matters on a phone: one is "you are in a lift", the other is "something is wrong".
+  bool get isOffline => status == 0;
+
+  /// The server answered and the answer was not one this build could read, or this build
+  /// failed on its own account on the way. Neither is "offline" and neither is "your details
+  /// were refused", and a screen that says either of those sends the reader looking in the
+  /// wrong place. `malformed_response` is a body that is not JSON or not the shape promised;
+  /// `client` is anything else that escaped past this layer's own failures.
+  bool get isUnreadable => code == 'malformed_response' || code == 'client';
+
+  String? fieldError(String field) => errors[field]?.first;
+
+  @override
+  String toString() => 'ApiException($status $code): $message';
+}
+
+/// An open download: where the bytes are coming from, and what the server called them.
+class DownloadHandle {
+  const DownloadHandle({required this.bytes, this.contentType, this.filename, this.length});
+
+  final Stream<List<int>> bytes;
+  final String? contentType;
+
+  /// The name the server put in Content-Disposition, when it put one there.
+  final String? filename;
+
+  /// Content-Length, when the server sent one. Null is normal for a streamed response and
+  /// means the progress is unknown, not that the file is empty.
+  final int? length;
+}
+
+typedef Unauthenticated = void Function();
+typedef ContractMismatch = void Function(ApiException error);
+
+/// What this build was compiled against, and what the server last said it serves. The second
+/// is only ever read from a response header, so it is `null` until the first answer arrives.
+const String contractHeader = 'X-Premier-Contract';
+
+class ApiClient {
+  ApiClient({
+    required this.baseUrl,
+    required this.readToken,
+    this.onUnauthenticated,
+    this.onContractMismatch,
+    http.Client? inner,
+  }) : _http = inner ?? http.Client();
+
+  /// e.g. https://dashboard.example.com/api/v1
+  final String baseUrl;
+  final Future<String?> Function() readToken;
+  final Unauthenticated? onUnauthenticated;
+  final ContractMismatch? onContractMismatch;
+  final http.Client _http;
+
+  /// The language the reader is looking at, sent as X-Locale on every request. Without it
+  /// the server answers in the language saved on the account, so switching the app to
+  /// English would still return Arabic alert text. Settings keeps this in step.
+  String locale = 'ar';
+
+  /// The contract the server reported on its last answer. Shown in Settings next to the
+  /// build's own number, so a mismatch can be read off the screen rather than guessed at.
+  int? serverContract;
+
+  static const _timeout = Duration(seconds: 25);
+
+  /// A file on a handset's network is not a query: ten megabytes over a poor connection
+  /// takes longer than any answer this app waits on, and cutting it off at 25 seconds would
+  /// fail uploads that were going to succeed.
+  static const _uploadTimeout = Duration(minutes: 3);
+
+  Future<Map<String, dynamic>> get(String path, {Map<String, dynamic>? query}) =>
+      _send('GET', path, query: query);
+
+  Future<Map<String, dynamic>> post(String path, {Map<String, dynamic>? body}) =>
+      _send('POST', path, body: body);
+
+  Future<Map<String, dynamic>> put(String path, {Map<String, dynamic>? body}) =>
+      _send('PUT', path, body: body);
+
+  Future<Map<String, dynamic>> patch(String path, {Map<String, dynamic>? body}) =>
+      _send('PATCH', path, body: body);
+
+  Future<Map<String, dynamic>> delete(String path, {Map<String, dynamic>? body}) =>
+      _send('DELETE', path, body: body);
+
+  /// Opens a file download: the bytes as a stream, with the token attached.
+  ///
+  /// A stream, not a `List<int>`. An export of a year of invoices is a workbook of tens of
+  /// megabytes, and holding one whole in memory on a phone that is also holding a map, a
+  /// camera roll and a browser is how an app gets killed by the operating system halfway
+  /// through a download. The caller writes the chunks to disk as they arrive.
+  ///
+  /// The token goes in a header and never in the URL, so nothing that leaves the app through
+  /// a share sheet can carry it.
+  Future<DownloadHandle> openDownload(String path) => _guarded(() => _openDownload(path));
+
+  Future<DownloadHandle> _openDownload(String path) async {
+    final uri = Uri.parse('$baseUrl$path');
+    final token = await readToken();
+
+    final request = http.Request('GET', uri)
+      ..headers['Accept'] = '*/*'
+      ..headers['X-Requested-With'] = 'PremierDashboard'
+      ..headers['X-Locale'] = locale
+      ..headers[contractHeader] = '${Env.contract}';
+    if (token != null && token.isNotEmpty) request.headers['Authorization'] = 'Bearer $token';
+
+    final http.StreamedResponse streamed;
+    try {
+      streamed = await _http.send(request).timeout(_timeout);
+    } on TimeoutException {
+      throw ApiException(status: 0, code: 'timeout', message: 'timeout');
+    } catch (_) {
+      throw ApiException(status: 0, code: 'network', message: 'network');
+    }
+
+    // A refusal is small and is JSON, so it is read in full to get the reason out of it: an
+    // expired link answers 410 with `expired`, and the screen says so rather than "failed".
+    if (streamed.statusCode >= 400) {
+      final response = await http.Response.fromStream(streamed);
+      final failure = _failure(response);
+      if (response.statusCode == 401) onUnauthenticated?.call();
+      if (failure.isContractMismatch) onContractMismatch?.call(failure);
+      throw failure;
+    }
+
+    final disposition = streamed.headers['content-disposition'];
+    final match = disposition == null
+        ? null
+        : RegExp('filename="?([^";]+)"?').firstMatch(disposition);
+
+    return DownloadHandle(
+      bytes: streamed.stream,
+      contentType: streamed.headers['content-type'],
+      filename: match?.group(1),
+      length: streamed.contentLength,
+    );
+  }
+
+  /// Sends a file to [path] as `multipart/form-data`, reading it from disk as it goes.
+  ///
+  /// `MultipartFile.fromPath` opens the file as a stream, so the bytes travel from disk to
+  /// the socket a chunk at a time and a ten-megabyte workbook never sits in the heap. The
+  /// same rule as a download, for the same reason: the operating system is free to kill an
+  /// app that holds a file whole, and it does.
+  ///
+  /// The file name is sent as the reader's own; the server decides what it is from its
+  /// bytes, and stores it under a name of its own making.
+  Future<Map<String, dynamic>> upload(
+    String path, {
+    required String field,
+    required String filePath,
+    required String filename,
+    Map<String, String> fields = const {},
+  }) => _guarded(
+    () => _upload(path, field: field, filePath: filePath, filename: filename, fields: fields),
+  );
+
+  Future<Map<String, dynamic>> _upload(
+    String path, {
+    required String field,
+    required String filePath,
+    required String filename,
+    Map<String, String> fields = const {},
+  }) async {
+    final token = await readToken();
+
+    final request = http.MultipartRequest('POST', Uri.parse('$baseUrl$path'))
+      ..headers['Accept'] = 'application/json'
+      ..headers['X-Requested-With'] = 'PremierDashboard'
+      ..headers['X-Locale'] = locale
+      ..headers[contractHeader] = '${Env.contract}'
+      ..fields.addAll(fields)
+      ..files.add(await http.MultipartFile.fromPath(field, filePath, filename: filename));
+
+    if (token != null && token.isNotEmpty) request.headers['Authorization'] = 'Bearer $token';
+
+    final http.Response response;
+    try {
+      // Longer than an ordinary call: this is a file over a handset's network, not a query.
+      final streamed = await _http.send(request).timeout(_uploadTimeout);
+      response = await http.Response.fromStream(streamed);
+    } on TimeoutException {
+      throw ApiException(status: 0, code: 'timeout', message: 'timeout');
+    } catch (_) {
+      throw ApiException(status: 0, code: 'network', message: 'network');
+    }
+
+    final reported = int.tryParse(response.headers[contractHeader.toLowerCase()] ?? '');
+    if (reported != null) serverContract = reported;
+
+    return _check(response);
+  }
+
+  Future<Map<String, dynamic>> _send(
+    String method,
+    String path, {
+    Map<String, dynamic>? query,
+    Map<String, dynamic>? body,
+  }) async {
+    return _guarded(() async => _check(await _raw(method, path, query: query, body: body)));
+  }
+
+  /// Makes this layer's declared failure true.
+  ///
+  /// Every caller in this app catches `on ApiException`, because that is the only failure
+  /// this file documents. It was not the only one it threw: the success-path decode asserted
+  /// the body was JSON, `jsonEncode` asserts a request body is encodable, and either one
+  /// threw past every `on ApiException` in the app. `AuthController.refreshSession` has only
+  /// that catch, so one malformed 2xx escaped `bootstrap()` and left the splash screen's
+  /// spinner as the app's last state, with no error anywhere to read.
+  ///
+  /// A declared contract that holds on the happy path and not on the unhappy one is not a
+  /// contract, so this is the terminal wrap: an ApiException passes through as itself, and
+  /// anything else leaves as `client` — the shape `AsyncViewState.refresh` already uses.
+  Future<T> _guarded<T>(Future<T> Function() body) async {
+    try {
+      return await body();
+    } on ApiException {
+      rethrow;
+    } catch (cause) {
+      throw ApiException(status: 500, code: 'client', message: '$cause');
+    }
+  }
+
+  /// Everything an answer is put through before a caller sees it, whatever sent it: the
+  /// contract comparison, the sign-out hook, the refusal. An upload goes through the same
+  /// door as a JSON call, or a 401 on an upload would leave the reader signed in with a
+  /// token the server has stopped honouring.
+  Map<String, dynamic> _check(http.Response response) {
+    if (response.statusCode == 426 || response.statusCode == 409) {
+      final failure = _failure(response);
+      if (failure.isContractMismatch) {
+        onContractMismatch?.call(failure);
+        throw failure;
+      }
+      throw failure;
+    }
+
+    // The sign-out hook first, and before the contract comparison.
+    //
+    // `_contractMismatch` reads only the header and this build's own number — it never looks
+    // at the status — so a 401 that happened to carry a newer contract was turned into
+    // `client_outdated` and the 401 branch below was never reached: `onUnauthenticated` was
+    // called nought times and the dead token stayed on the device. Both facts are true of
+    // such a response, and the one that has to act is the session ending: the update screen
+    // is reached from either branch, and a token the server has stopped honouring must go
+    // from the handset whatever else the answer says.
+    if (response.statusCode == 401) {
+      onUnauthenticated?.call();
+      throw _failure(response);
+    }
+
+    // The server checks the contract too, but it can only check a header it can read, and a
+    // proxy on the way is free to fold, strip or mangle one. When that happens the server
+    // treats the request as coming from something that sends no header at all and answers in
+    // full — so an outdated build would be handed figures shaped for a server it does not
+    // understand. Every answer states the contract it was built to, so this build compares
+    // that against its own and refuses on its own account.
+    final mismatch = _contractMismatch(response);
+    if (mismatch != null) {
+      onContractMismatch?.call(mismatch);
+      throw mismatch;
+    }
+    if (response.statusCode >= 400) throw _failure(response);
+    if (response.body.isEmpty) return const {};
+
+    // Read the body rather than asserting it is JSON. A 2xx that is not JSON happens: a
+    // CDN or reverse proxy answering with its own page, an MDM-trusted proxy on iOS, a
+    // truncated response. `_failure` has always guarded its own parse for exactly this
+    // reason (:339 below); the success path did not, and a FormatException from here is not
+    // a failure any caller of this layer is looking for.
+    final Object? decoded;
+    try {
+      decoded = jsonDecode(response.body);
+    } on FormatException {
+      throw ApiException(
+        status: response.statusCode,
+        code: 'malformed_response',
+        message: 'The server answered with something this app could not read.',
+      );
+    }
+    return decoded is Map<String, dynamic> ? decoded : {'data': decoded};
+  }
+
+  Future<http.Response> _raw(
+    String method,
+    String path, {
+    Map<String, dynamic>? query,
+    Map<String, dynamic>? body,
+  }) async {
+    final uri = Uri.parse('$baseUrl$path').replace(queryParameters: _flatten(query));
+    final token = await readToken();
+
+    final request = http.Request(method, uri)
+      ..headers['Accept'] = 'application/json'
+      ..headers['X-Requested-With'] = 'PremierDashboard'
+      ..headers['X-Locale'] = locale
+      ..headers[contractHeader] = '${Env.contract}';
+    if (token != null && token.isNotEmpty) request.headers['Authorization'] = 'Bearer $token';
+    if (body != null) {
+      request.headers['Content-Type'] = 'application/json';
+      request.body = jsonEncode(body);
+    }
+
+    try {
+      // A deadline on the body as well as on the headers. `.timeout()` on `send` alone
+      // covers only the response headers: a server that answered 200 and then stopped
+      // sending left `Response.fromStream` awaiting for ever, and the screen above it waited
+      // with it — the spinner never resolved and no error ever arrived.
+      //
+      // Two deadlines rather than one wrapped round both, deliberately: wrapping introduces
+      // another turn of the event loop before the request is even sent, which the widget
+      // tests' clock does not advance for. Each phase is bounded, which is what the caller
+      // was promised. `openDownload` keeps its header-only deadline: a workbook of a year of
+      // invoices is legitimately long, and that path says so in its own comment.
+      final streamed = await _http.send(request).timeout(_timeout);
+      final response = await http.Response.fromStream(streamed).timeout(_timeout);
+
+      final reported = int.tryParse(response.headers[contractHeader.toLowerCase()] ?? '');
+      if (reported != null) serverContract = reported;
+      return response;
+    } on TimeoutException {
+      throw ApiException(status: 0, code: 'timeout', message: 'timeout');
+    } catch (_) {
+      throw ApiException(status: 0, code: 'network', message: 'network');
+    }
+  }
+
+  /// The API takes repeated keys for lists (`companies[]=1&companies[]=2`).
+  Map<String, dynamic>? _flatten(Map<String, dynamic>? query) {
+    if (query == null || query.isEmpty) return null;
+    final out = <String, dynamic>{};
+    query.forEach((key, value) {
+      if (value == null) return;
+      if (value is Iterable) {
+        final items = value.map((v) => v.toString()).toList();
+        if (items.isNotEmpty) out['$key[]'] = items;
+      } else {
+        out[key] = value.toString();
+      }
+    });
+    return out;
+  }
+
+  /// A disagreement this build can see for itself, from the contract on the answer.
+  ///
+  /// Only a difference is reported, in either direction: this build does not know which
+  /// contracts the server still supports, so it cannot tell "old but supported" from "too
+  /// old", and it must not refuse a server that is perfectly happy to serve it. The server's
+  /// own 426 and 409 remain the authority; this is what is left when they never arrive.
+  ApiException? _contractMismatch(http.Response response) {
+    final reported = int.tryParse(response.headers[contractHeader.toLowerCase()] ?? '');
+
+    if (reported == null || reported == Env.contract) return null;
+
+    final appIsOlder = Env.contract < reported;
+
+    return ApiException(
+      status: appIsOlder ? 426 : 409,
+      code: appIsOlder ? 'client_outdated' : 'server_outdated',
+      message: appIsOlder
+          ? 'This version of the app is too old for this server. Please update it.'
+          : 'This server is older than the app. The server needs updating.',
+      serverContract: reported,
+    );
+  }
+
+  ApiException _failure(http.Response response) {
+    Map<String, dynamic> payload = const {};
+    try {
+      final decoded = jsonDecode(response.body);
+      if (decoded is Map<String, dynamic>) payload = decoded;
+    } catch (_) {
+      // A non-JSON error body (a proxy page, say) carries nothing worth parsing.
+    }
+
+    final rawErrors = payload['errors'];
+    final errors = <String, List<String>>{};
+    if (rawErrors is Map) {
+      rawErrors.forEach((key, value) {
+        if (value is List) errors['$key'] = value.map((v) => '$v').toList();
+      });
+    }
+
+    final contract = payload['contract'];
+
+    return ApiException(
+      status: response.statusCode,
+      code: '${payload['error'] ?? payload['code'] ?? 'http_${response.statusCode}'}',
+      message: '${payload['message'] ?? payload['error'] ?? 'HTTP ${response.statusCode}'}',
+      errors: errors,
+      serverContract: contract is Map ? int.tryParse('${contract['server']}') : null,
+    );
+  }
+
+  void close() => _http.close();
+}

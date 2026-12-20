@@ -1,0 +1,1795 @@
+/// The assistant — المساعد.
+///
+/// An answer is never a block of model text. It arrives as a short list of blocks from a
+/// closed vocabulary and this screen draws each one by type: a paragraph, a list, the period
+/// totals, the rows the engine actually measured, a note. Nothing the model wrote is ever
+/// interpreted as markup, and every figure on screen was formatted by the server from a
+/// measured value, so the phone and the dashboard cannot disagree about a number.
+///
+/// Sources are the application's own: a chip opens the record it names, and only for a kind
+/// that has a screen. A model cannot put a link here.
+///
+/// Until the owner has configured and switched the assistant on, the composer is disabled
+/// and says why — rather than taking a question nothing can answer.
+library;
+
+import 'dart:async';
+import 'dart:io';
+
+import 'package:file_selector/file_selector.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:share_plus/share_plus.dart';
+
+import '../../core/api_client.dart';
+import '../../core/voice.dart';
+import '../../core/formats.dart';
+import '../../l10n/strings.dart';
+import '../../models/assistant.dart';
+import '../../state/app_state.dart';
+import '../../theme/app_theme.dart';
+import '../widgets/primitives.dart';
+import '../widgets/states.dart';
+import 'assistant_files.dart';
+import 'assistant_voice.dart';
+import 'customers_screen.dart';
+import 'record_detail_screens.dart';
+import 'reports_screen.dart';
+import 'suppliers_screen.dart';
+
+/// Everything the screen needs to open: whether the assistant may be used, and what has been
+/// asked before.
+typedef _Opening = ({AssistantStatus status, List<Conversation> conversations});
+
+class AssistantScreen extends StatefulWidget {
+  const AssistantScreen({super.key, required this.auth, required this.filters});
+
+  final AuthController auth;
+
+  /// Carried only so a cited record opens the screen it belongs to, which needs the same
+  /// period the rest of the app is looking at. The assistant itself asks the server for a
+  /// range; it never reads one from here.
+  final FiltersController filters;
+
+  @override
+  State<AssistantScreen> createState() => _AssistantScreenState();
+}
+
+class _AssistantScreenState extends State<AssistantScreen> {
+  final _view = GlobalKey<AsyncViewState<_Opening>>();
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+
+    return Scaffold(
+      appBar: AppBar(title: Text(strings('assistant.title'))),
+      body: AsyncView<_Opening>(
+        key: _view,
+        load: () async {
+          final status = await widget.auth.assistant.status();
+          // A reader who cannot use the assistant yet still sees what was asked before.
+          final conversations = await widget.auth.assistant.conversations();
+          return (status: status, conversations: conversations);
+        },
+        builder: (context, opening, state) => ListView(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+          children: [
+            if (!opening.status.ready)
+              SectionCard(
+                title: strings('assistant.notReady'),
+                child: Text(
+                  opening.status.blockers.join(' '),
+                  style: Theme.of(context).textTheme.bodySmall
+                      ?.copyWith(color: PremierColors.of(context).muted),
+                ),
+              ),
+
+            const SizedBox(height: 12),
+            FilledButton.icon(
+              onPressed: opening.status.ready ? () => _open(null) : null,
+              icon: const Icon(Icons.add_comment_outlined, size: 18),
+              label: Text(strings('assistant.new')),
+            ),
+            const SizedBox(height: 16),
+
+            if (opening.conversations.isEmpty)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 24),
+                child: StateBlock(
+                  state: LoadState.empty,
+                  title: strings('assistant.openerTitle'),
+                  body: strings('assistant.openerBody'),
+                ),
+              )
+            else
+              for (final conversation in opening.conversations)
+                Card(
+                  child: ListTile(
+                    title: Text(
+                      // Three states, not two. A withheld title is not an absent one: the
+                      // conversation has a name and this reader may no longer be told it,
+                      // and saying "Untitled" would be the application lying about why.
+                      conversation.titleWithheld
+                          ? strings('assistant.titleWithheld')
+                          : conversation.title.isEmpty
+                          ? strings('assistant.untitled')
+                          : conversation.title,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      // The title is the reader's own first question, which may run the
+                      // other way from the interface.
+                      textDirection: directionOf(conversation.title),
+                    ),
+                    subtitle: Text(
+                      strings.plural('assistant.turns', conversation.messageCount, {
+                        'n': '${conversation.messageCount}',
+                      }),
+                    ),
+                    trailing: const Icon(Icons.chevron_right_rounded),
+                    onTap: () => _open(conversation.id),
+                  ),
+                ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _open(int? id) async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) =>
+            ConversationScreen(auth: widget.auth, filters: widget.filters, conversation: id),
+      ),
+    );
+    if (!mounted) return;
+    _view.currentState?.refresh();
+  }
+}
+
+/// One conversation: the turns so far, and the box to add another.
+class ConversationScreen extends StatefulWidget {
+  const ConversationScreen({
+    super.key,
+    required this.auth,
+    required this.filters,
+    this.conversation,
+    this.microphone,
+    this.speaker,
+  });
+
+  final AuthController auth;
+  final FiltersController filters;
+  final int? conversation;
+
+  /// The microphone and the voice, injectable so the screen can be tested without a device.
+  /// Null means the real ones, built on first use — a recorder is not created until somebody
+  /// presses the button, so a reader who never speaks never has one.
+  final Microphone? microphone;
+  final Speaker? speaker;
+
+  @override
+  State<ConversationScreen> createState() => _ConversationScreenState();
+}
+
+class _ConversationScreenState extends State<ConversationScreen> {
+  final _question = TextEditingController();
+  final _scroll = ScrollController();
+
+  List<ChatMessage> _messages = const [];
+  int? _id;
+  int _withheld = 0;
+  bool _loading = false;
+  bool _sending = false;
+
+  /// Why the conversation could not be opened, and why the last question was not sent.
+  ///
+  /// Two fields, and both of them the exception rather than its string. A conversation that
+  /// cannot be read replaces the thread; a question that was not sent sits beside the
+  /// composer, because the thread above it is perfectly readable. Both used to be
+  /// `_failed = '$cause'` and both were rendered as one constant sentence — "The question
+  /// could not be sent" — so a reader whose conversation had been withheld after a company
+  /// grant was withdrawn, and a reader in a lift, were told the same nothing, and a refusal
+  /// was presented as a malfunction. One level up, the conversation list already gets this
+  /// right for a withheld title; see the comment at the three-state title above.
+  ApiException? _loadFailure;
+  ApiException? _askFailure;
+
+  /// The files on this conversation, and which of them the next question is about.
+  List<Attachment> _files = const [];
+  final Set<int> _carried = {};
+  AttachmentLimits _limits = AttachmentLimits.none;
+  bool _uploading = false;
+
+  /*
+   * Voice — الصوت.
+   *
+   * A spoken question goes to Premier's own gateway, never to the handset's own recogniser,
+   * which ships audio to Google: the question names a customer and a figure, and that
+   * recogniser is unroutable by construction. The transcript lands in the composer for the
+   * reader to read — it is not asked, because a recogniser that hears one customer's name as
+   * another would otherwise produce a confident answer about the wrong company.
+   *
+   * Reading an answer aloud is the other way round: `flutter_tts` reads text already on the
+   * screen, so nothing leaves the handset and nothing needs approving.
+   */
+  VoiceLimits _voice = VoiceLimits.none;
+  Microphone? _microphone;
+  Speaker? _speaker;
+  bool _listening = false;
+  bool _transcribing = false;
+  bool _canSpeakAloud = false;
+  int _recordedSeconds = 0;
+  double _level = 0;
+
+  /// Set after any transcript, because the caution — read it before you ask — applies to every
+  /// one of them, not only to the ones where the model also heard the wrong language.
+  bool _transcribed = false;
+  String? _heardAs;
+  int? _reading;
+  Timer? _clock;
+
+  @override
+  void initState() {
+    super.initState();
+    _id = widget.conversation;
+    if (_id != null) _load();
+    _loadLimits();
+  }
+
+  /// What the server will take. Asked once, on open: the answer decides which file types the
+  /// picker offers and whether the paperclip appears at all, and a handset that assumed
+  /// either would start disagreeing with the server after a deployment.
+  Future<void> _loadLimits() async {
+    try {
+      final capabilities = await widget.auth.assistant.capabilities();
+      if (!mounted) return;
+      setState(() {
+        _limits = capabilities.files;
+        _voice = capabilities.voice;
+      });
+
+      // Whether this handset has a voice for the reader's language. Asked once, and only
+      // where the server says reading aloud is on at all.
+      if (_voice.output) {
+        final speaks = await _voiceOut.speaks(Strings.of(context).locale.languageCode);
+        if (mounted) setState(() => _canSpeakAloud = speaks);
+      }
+    } catch (_) {
+      // No limits, no paperclip. A reader cannot usefully be told that the capabilities
+      // endpoint is unreachable; they can be shown a screen that does not offer what it
+      // cannot deliver.
+    }
+  }
+
+  @override
+  void dispose() {
+    /*
+     * Leave nothing running. A microphone still live on a screen nobody is looking at keeps
+     * the platform's own recording indicator lit, which tells the reader they are being
+     * listened to when they are not — and a voice still reading an answer they have navigated
+     * away from is the same defect with sound.
+     */
+    _clock?.cancel();
+    _microphone?.cancel();
+    _microphone?.dispose();
+    _speaker?.hush();
+    _question.dispose();
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  Microphone get _voiceIn => _microphone ??= widget.microphone ?? DeviceMicrophone();
+
+  Speaker get _voiceOut => _speaker ??= widget.speaker ?? DeviceSpeaker();
+
+  /// Whether the microphone is offered at all.
+  ///
+  /// Two separate facts the screen must not conflate: the owner's gateway has a model approved
+  /// to hear confidential audio, and nothing is already in flight. A button that is always
+  /// there and always refuses is worse than no button.
+  bool get _canListen => _voice.input && !_sending && !_transcribing && !_uploading;
+
+  /// Start recording, having asked for the microphone.
+  Future<void> _listen() async {
+    if (!_canListen || _listening) return;
+
+    final strings = Strings.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+
+    if (!await _voiceIn.allowed()) {
+      messenger.showSnackBar(SnackBar(content: Text(strings('assistant.speakDenied'))));
+      return;
+    }
+
+    try {
+      await _voiceIn.start(
+        onLevel: (level) {
+          if (mounted) setState(() => _level = level);
+        },
+      );
+    } catch (_) {
+      messenger.showSnackBar(SnackBar(content: Text(strings('assistant.speakDenied'))));
+      return;
+    }
+
+    if (!mounted) return;
+
+    setState(() {
+      _listening = true;
+      _recordedSeconds = 0;
+      _level = 0;
+      _transcribed = false;
+      _heardAs = null;
+    });
+
+    _clock = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (!mounted) return;
+      setState(() => _recordedSeconds += 1);
+      // Stopped at the ceiling rather than refused after the upload: a reader who has spoken
+      // for two minutes should get those two minutes, not an error.
+      if (_recordedSeconds >= _voice.maxSeconds) _stopListening();
+    });
+  }
+
+  /// Stop, upload, and put the words in the composer for the reader to check.
+  Future<void> _stopListening() async {
+    if (!_listening) return;
+
+    _clock?.cancel();
+    _clock = null;
+
+    final strings = Strings.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+
+    setState(() {
+      _listening = false;
+      _level = 0;
+    });
+
+    final recording = await _voiceIn.stop();
+
+    if (recording == null) {
+      messenger.showSnackBar(SnackBar(content: Text(strings('assistant.speakFailed'))));
+      return;
+    }
+
+    setState(() => _transcribing = true);
+
+    try {
+      final transcript = await widget.auth.assistant.transcribe(
+        filePath: recording.path,
+        filename: recordingName(recording.extension),
+        language: strings.locale.languageCode,
+        seconds: recording.seconds,
+      );
+
+      if (!mounted) return;
+
+      if (transcript.empty) {
+        messenger.showSnackBar(SnackBar(content: Text(strings('assistant.speakFailed'))));
+        return;
+      }
+
+      final heard = transcript.text;
+      final typed = _question.text.trim();
+
+      setState(() {
+        // Appended rather than replacing: a reader who typed half a question and then spoke
+        // the rest should keep both.
+        _question.text = typed.isEmpty ? heard : '$typed $heard';
+        _question.selection = TextSelection.collapsed(offset: _question.text.length);
+
+        // Said only when the model heard a different language from the one asked for, which
+        // is the reader's clearest clue that it misheard the whole thing.
+        final reported = (transcript.language ?? '').toLowerCase();
+        final wanted = strings.locale.languageCode == 'ar' ? 'ar' : 'en';
+        _transcribed = true;
+        _heardAs = reported.isNotEmpty && !reported.startsWith(wanted) ? transcript.language : null;
+      });
+    } on ApiException catch (failure) {
+      if (!mounted) return;
+      messenger.showSnackBar(
+        SnackBar(content: Text(failure.fieldError('recording') ?? failure.message)),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      messenger.showSnackBar(SnackBar(content: Text(strings('assistant.speakFailed'))));
+    } finally {
+      // Deleted whatever happened. The recording was never ours to keep: §33 asks for minimal
+      // retention, and none is the minimum.
+      await _discard(recording.path);
+      if (mounted) setState(() => _transcribing = false);
+    }
+  }
+
+  /// Throw the recording away: nothing is uploaded and the file does not survive.
+  Future<void> _cancelListening() async {
+    _clock?.cancel();
+    _clock = null;
+
+    setState(() {
+      _listening = false;
+      _level = 0;
+      _recordedSeconds = 0;
+    });
+
+    await _voiceIn.cancel();
+  }
+
+  Future<void> _discard(String path) async {
+    try {
+      final file = File(path);
+      if (file.existsSync()) await file.delete();
+    } on FileSystemException {
+      // Nothing to report: the reader's question has already been answered or refused.
+    }
+  }
+
+  /// Read one answer aloud, on this handset. Pressing it again stops.
+  Future<void> _readAloud(ChatMessage message) async {
+    if (_reading == message.id) {
+      await _voiceOut.hush();
+      if (mounted) setState(() => _reading = null);
+      return;
+    }
+
+    final words = spokenText(message.blocks);
+    if (words.isEmpty) return;
+
+    final language = Strings.of(context).locale.languageCode;
+
+    setState(() => _reading = message.id);
+    await _voiceOut.say(words, language);
+  }
+
+  Future<void> _load() async {
+    final id = _id;
+    if (id == null) return;
+
+    setState(() => _loading = true);
+    try {
+      final conversation = await widget.auth.assistant.conversation(id);
+      if (!mounted) return;
+      setState(() {
+        _messages = conversation.messages;
+        _withheld = conversation.withheld;
+        _files = conversation.attachments;
+        // Nothing is carried by default on a conversation opened from the list: the files
+        // belong to the conversation, not to the question about to be asked, and a question
+        // that silently drags in a document the reader forgot about is a question they did
+        // not ask.
+        _carried.removeWhere((id) => !_files.any((file) => file.id == id && file.readable));
+        _loading = false;
+        _loadFailure = null;
+      });
+    } on ApiException catch (failure) {
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        _loadFailure = failure;
+      });
+    } catch (cause) {
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        _loadFailure = ApiException(status: 500, code: 'client', message: '$cause');
+      });
+    }
+  }
+
+  /// Which of the shared presentations a failure calls for — the same mapping
+  /// `Loadable.failed` makes, so the assistant says what every other screen says.
+  LoadState _stateFor(ApiException failure) => switch (failure) {
+    _ when failure.isForbidden => LoadState.forbidden,
+    _ when failure.isOffline => LoadState.offline,
+    _ => LoadState.error,
+  };
+
+  /// The sentence for a question that was not sent.
+  ///
+  /// A refusal, a dead connection and a rate limit send a reader to three different places,
+  /// and the words they were typing are still in the box in all three cases.
+  String _askSentence(Strings strings, ApiException failure) {
+    if (failure.isForbidden) return strings('assistant.askForbidden');
+    if (failure.isOffline) return strings('assistant.askOffline');
+    if (failure.status == 429) return strings('assistant.askRateLimited');
+    return strings('assistant.failed');
+  }
+
+  Future<void> _ask() async {
+    final asked = _question.text.trim();
+    if (asked.length < 2 || _sending) return;
+
+    // Shown straight away so the screen answers the tap, and replaced by the server's own
+    // record of the turn when it comes back. On failure it is taken away again and the
+    // words are handed back to the box, because a question that was never asked must not
+    // sit in the thread looking as though it was.
+    setState(() {
+      _sending = true;
+      _askFailure = null;
+      // The transcript has been read and asked, so the caution has done its job.
+      _transcribed = false;
+      _heardAs = null;
+      _question.clear();
+      _messages = [
+        ..._messages,
+        ChatMessage(
+          id: -1,
+          role: 'user',
+          state: 'pending',
+          content: asked,
+          blocks: const [],
+          sources: const [],
+          pending: true,
+        ),
+      ];
+    });
+    _toBottom();
+
+    try {
+      final answer = await widget.auth.assistant.ask(
+        question: asked,
+        conversation: _id,
+        attachments: _carried.toList(),
+      );
+      if (!mounted) return;
+      setState(() {
+        _id = answer.conversation.id;
+        _messages = answer.conversation.messages.isNotEmpty
+            ? answer.conversation.messages
+            : [..._messages.where((turn) => !turn.pending), answer.message];
+        // A question is about the files it was asked with. The next one starts clean, so a
+        // document does not follow the reader down a conversation unnoticed.
+        _carried.clear();
+        _sending = false;
+      });
+      _toBottom();
+    } on ApiException catch (failure) {
+      if (!mounted) return;
+      setState(() {
+        _messages = _messages.where((turn) => !turn.pending).toList();
+        _question.text = asked;
+        _sending = false;
+        _askFailure = failure;
+      });
+    } catch (cause) {
+      if (!mounted) return;
+      setState(() {
+        _messages = _messages.where((turn) => !turn.pending).toList();
+        _question.text = asked;
+        _sending = false;
+        _askFailure = ApiException(status: 500, code: 'client', message: '$cause');
+      });
+    }
+  }
+
+  /// Picks a file and sends it. The picker is limited to what the server said it accepts,
+  /// which is the only list that can be right: the server refuses by extension and by the
+  /// bytes it finds, and a handset offering more would be offering a refusal.
+  Future<void> _attach() async {
+    if (_uploading || !_limits.usable) return;
+
+    final strings = Strings.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+
+    if (_files.length >= _limits.perConversation) {
+      messenger.showSnackBar(SnackBar(content: Text(strings('assistant.filesFull'))));
+      return;
+    }
+
+    final picked = await openFile(
+      acceptedTypeGroups: [XTypeGroup(label: 'Premier', extensions: _limits.accepted)],
+    );
+    if (picked == null || !mounted) return;
+
+    setState(() => _uploading = true);
+
+    try {
+      final result = await widget.auth.assistant.attach(
+        filePath: picked.path,
+        filename: picked.name,
+        conversation: _id,
+      );
+      if (!mounted) return;
+
+      setState(() {
+        _id = result.conversation;
+        _files = [result.attachment, ..._files.where((f) => f.id != result.attachment.id)];
+        // Attached on purpose, so carried on the next question — but only if anything was
+        // read out of it. A file nothing was read from is listed and explained instead.
+        if (result.attachment.readable) _carried.add(result.attachment.id);
+        _uploading = false;
+      });
+
+      // A file that gave nothing is said out loud, not left to be noticed in the list: the
+      // reader is about to ask a question about a document Premier cannot see.
+      if (!result.attachment.readable) {
+        messenger.showSnackBar(SnackBar(content: Text(result.attachment.detail)));
+      }
+    } on ApiException catch (error) {
+      if (!mounted) return;
+      setState(() => _uploading = false);
+      // The server's own sentence about this file — which extension, and why not. Falling
+      // back to a generic failure would throw away the one thing the reader needs.
+      final said = error.errors['file']?.firstOrNull;
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(said ?? strings('assistant.attachFailed')),
+          backgroundColor: PremierColors.of(context).negative,
+        ),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _uploading = false);
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(strings('assistant.attachFailed')),
+          backgroundColor: PremierColors.of(context).negative,
+        ),
+      );
+    }
+  }
+
+  void _carry(Attachment file) {
+    if (!file.readable) return;
+
+    final strings = Strings.of(context);
+
+    setState(() {
+      if (_carried.contains(file.id)) {
+        _carried.remove(file.id);
+      } else if (_carried.length >= _limits.perQuestion) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(strings('assistant.tooManyCarried', {'n': '${_limits.perQuestion}'})),
+          ),
+        );
+      } else {
+        _carried.add(file.id);
+      }
+    });
+  }
+
+  Future<void> _detach(Attachment file) async {
+    final strings = Strings.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+
+    final agreed = await showDialog<bool>(
+      context: context,
+      builder: (dialog) => AlertDialog(
+        content: Text(strings('assistant.fileRemoveAsk', {'name': file.name})),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialog).pop(false),
+            child: Text(strings('app.cancel')),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(dialog).pop(true),
+            style: TextButton.styleFrom(foregroundColor: PremierColors.of(context).negative),
+            child: Text(strings('app.delete')),
+          ),
+        ],
+      ),
+    );
+
+    if (agreed != true || !mounted) return;
+
+    try {
+      await widget.auth.assistant.detach(file.id);
+      if (!mounted) return;
+      setState(() {
+        _files = _files.where((f) => f.id != file.id).toList();
+        _carried.remove(file.id);
+      });
+      messenger.showSnackBar(SnackBar(content: Text(strings('assistant.fileRemoved'))));
+    } catch (_) {
+      if (!mounted) return;
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(strings('assistant.failed')),
+          backgroundColor: PremierColors.of(context).negative,
+        ),
+      );
+    }
+  }
+
+  /// Streams the stored file back to the handset and hands it to the share sheet — the same
+  /// path an export takes, for the same reason: nothing is held whole in memory.
+  Future<void> _share(Attachment file) async {
+    final strings = Strings.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    // Read before the first await, for the same reason as the messenger: the failure
+    // branches run after it, and by then this context may be gone.
+    final failed = PremierColors.of(context).negative;
+
+    try {
+      final saved = await widget.auth.downloads.fetch(
+        '/ai/conversations/attachments/${file.id}/download',
+        filename: file.name,
+      );
+      if (!mounted) return;
+
+      // iPadOS anchors the share sheet to a rectangle and throws without one.
+      final box = context.findRenderObject() as RenderBox?;
+
+      await SharePlus.instance.share(
+        ShareParams(
+          files: [XFile(saved.path)],
+          fileNameOverrides: [file.name],
+          sharePositionOrigin: box == null ? null : box.localToGlobal(Offset.zero) & box.size,
+        ),
+      );
+    } on ApiException catch (error) {
+      messenger.showSnackBar(SnackBar(content: Text(error.message), backgroundColor: failed));
+    } catch (_) {
+      messenger.showSnackBar(
+        SnackBar(content: Text(strings('assistant.failed')), backgroundColor: failed),
+      );
+    }
+  }
+
+  Future<void> _manage() async {
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (sheet) => StatefulBuilder(
+        builder: (_, redraw) => AttachmentSheet(
+          files: _files,
+          carried: _carried,
+          limits: _limits,
+          onToggle: (file) {
+            _carry(file);
+            redraw(() {});
+          },
+          onRemove: (file) async {
+            Navigator.of(sheet).pop();
+            await _detach(file);
+          },
+          onShare: _share,
+        ),
+      ),
+    );
+  }
+
+  Future<void> _remove() async {
+    final id = _id;
+    if (id == null) return;
+
+    final strings = Strings.of(context);
+    final agreed = await showDialog<bool>(
+      context: context,
+      builder: (dialog) => AlertDialog(
+        content: Text(strings('assistant.deleteAsk')),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialog).pop(false),
+            child: Text(strings('app.cancel')),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(dialog).pop(true),
+            style: TextButton.styleFrom(foregroundColor: PremierColors.of(context).negative),
+            child: Text(strings('app.delete')),
+          ),
+        ],
+      ),
+    );
+
+    if (agreed != true || !mounted) return;
+
+    try {
+      await widget.auth.assistant.remove(id);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(strings('assistant.deleted'))));
+      Navigator.of(context).pop();
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(strings('assistant.failed')),
+          backgroundColor: PremierColors.of(context).negative,
+        ),
+      );
+    }
+  }
+
+  void _toBottom() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!_scroll.hasClients) return;
+      _scroll.animateTo(
+        _scroll.position.maxScrollExtent,
+        duration: const Duration(milliseconds: 220),
+        curve: Curves.easeOut,
+      );
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final colors = PremierColors.of(context);
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(strings('assistant.title')),
+        actions: [
+          // Only once there is something to delete. A conversation is the reader's own
+          // record, and deleting it takes the turns with it rather than hiding them behind
+          // a flag a later feature could read back.
+          if (_id != null)
+            IconButton(
+              tooltip: strings('assistant.delete'),
+              icon: const Icon(Icons.delete_outline_rounded, size: 20),
+              onPressed: _sending ? null : _remove,
+            ),
+        ],
+      ),
+      body: SafeArea(
+        child: Column(
+          children: [
+            Expanded(
+              child: _loading
+                  ? const PanelSkeleton(panel: false, rows: 4)
+                  : ListView(
+                      controller: _scroll,
+                      padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+                      children: [
+                        if (_withheld > 0)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 12),
+                            child: Text(
+                              strings.plural('assistant.withheld', _withheld),
+                              style: Theme.of(context).textTheme.bodySmall
+                                  ?.copyWith(color: PremierColors.of(context).warning),
+                            ),
+                          ),
+                        // A conversation that could not be opened is not an empty one, and
+                        // "ask me anything" over a refusal is the application telling the
+                        // reader the wrong thing about why the thread is blank.
+                        if (_loadFailure != null && _messages.isEmpty)
+                          Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 36),
+                            child: StateBlock(
+                              state: _stateFor(_loadFailure!),
+                              body: _loadFailure!.isForbidden
+                                  ? strings('assistant.conversationWithheldBody')
+                                  : null,
+                              // Asking again for a conversation this account may not read
+                              // will be refused again.
+                              onRetry: _loadFailure!.isForbidden ? null : _load,
+                            ),
+                          )
+                        else if (_messages.isEmpty)
+                          Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 36),
+                            child: StateBlock(
+                              state: LoadState.empty,
+                              title: strings('assistant.openerTitle'),
+                              body: strings('assistant.openerBody'),
+                            ),
+                          ),
+                        for (final message in _messages)
+                          AnswerTurn(
+                            message: message,
+                            auth: widget.auth,
+                            filters: widget.filters,
+                            // Offered on an answer with words in it, on a handset that has a
+                            // voice for this language. An answer that is only a table has
+                            // nothing worth hearing, so the control is absent there.
+                            onRead:
+                                !message.isUser &&
+                                    _canSpeakAloud &&
+                                    spokenText(message.blocks).isNotEmpty
+                                ? () => _readAloud(message)
+                                : null,
+                            reading: _reading == message.id,
+                          ),
+                      ],
+                    ),
+            ),
+
+            if (_askFailure != null)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Text(
+                  _askSentence(strings, _askFailure!),
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: _askFailure!.isForbidden
+                        ? PremierColors.of(context).muted
+                        : PremierColors.of(context).negative,
+                  ),
+                ),
+              ),
+
+            AttachmentBar(files: _files, carried: _carried, onToggle: _carry, onManage: _manage),
+
+            // While the microphone is live the screen says so, in words, with a clock and a
+            // dot that moves with the reader's own voice.
+            if (_listening)
+              RecordingBar(
+                seconds: _recordedSeconds,
+                level: _level,
+                onStop: _stopListening,
+                onCancel: _cancelListening,
+              )
+            else if (_transcribing)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                child: Row(
+                  children: [
+                    const SizedBox(
+                      width: 14,
+                      height: 14,
+                      child: CircularProgressIndicator.adaptive(strokeWidth: 2),
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      strings('assistant.transcribing'),
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted),
+                    ),
+                  ],
+                ),
+              )
+            // Said after a transcript arrives, because the words in the box were not typed by
+            // the reader and a mis-heard customer name would otherwise be asked about with
+            // full confidence.
+            else if (_transcribed)
+              TranscriptNote(heardAs: _heardAs),
+
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  // Only where the server accepts files at all. A paperclip that leads to a
+                  // refusal is worse than no paperclip.
+                  if (_limits.usable)
+                    IconButton(
+                      tooltip: strings('assistant.attach'),
+                      // Held to a 44pt tap target but no wider: two icons and a button either
+                      // side of the box left the box itself too narrow to read a question in.
+                      visualDensity: VisualDensity.compact,
+                      constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+                      padding: EdgeInsets.zero,
+                      onPressed: _sending || _uploading ? null : _attach,
+                      icon: _uploading
+                          ? const SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator.adaptive(strokeWidth: 2),
+                            )
+                          : const Icon(Icons.attach_file_rounded, size: 20),
+                    ),
+                  // Only where the owner's gateway has a model approved to hear confidential
+                  // audio. A microphone that is always there and always refuses is worse than
+                  // none, so the button is absent rather than disabled.
+                  //
+                  // It starts a recording and never ends one. While the microphone is live the
+                  // strip above owns both ways out, because one recording with two stop
+                  // buttons in two places is how a reader ends up pressing neither.
+                  if (_voice.input && !_listening)
+                    IconButton(
+                      tooltip: strings('assistant.speak'),
+                      visualDensity: VisualDensity.compact,
+                      constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+                      padding: EdgeInsets.zero,
+                      onPressed: _canListen ? _listen : null,
+                      icon: const Icon(Icons.mic_rounded, size: 20),
+                    ),
+                  Expanded(
+                    child: TextField(
+                      controller: _question,
+                      enabled: !_sending,
+                      minLines: 1,
+                      maxLines: 4,
+                      textInputAction: TextInputAction.send,
+                      onSubmitted: (_) => _ask(),
+                      decoration: InputDecoration(
+                        hintText: strings('assistant.placeholder'),
+                        border: const OutlineInputBorder(),
+                        isDense: true,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  FilledButton(
+                    // The app's filled buttons are full-width by theme (`Size.fromHeight`),
+                    // which beside a field means infinite width and no layout at all. Here
+                    // the label sizes it and only the tap target is held to a minimum, so a
+                    // longer word — or a reader at 1.5× text — still gets a whole button.
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size(64, 50),
+                      padding: const EdgeInsets.symmetric(horizontal: 14),
+                    ),
+                    onPressed: _sending ? null : _ask,
+                    child: _sending
+                        ? const SizedBox(
+                            width: 16,
+                            height: 16,
+                            child: CircularProgressIndicator.adaptive(strokeWidth: 2),
+                          )
+                        : Text(strings('assistant.send')),
+                  ),
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+              child: Text(
+                strings('assistant.caution'),
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// One turn of a conversation — the question, or the answer to one.
+///
+/// Public, because there are two places a conversation is read: the full screen, and the sheet
+/// that opens over a record ([showAskSheet]). A second copy of this widget would be a second
+/// copy of the block vocabulary, and the next block type added would be drawn in one surface
+/// and silently skipped in the other.
+class AnswerTurn extends StatelessWidget {
+  const AnswerTurn({
+    super.key,
+    required this.message,
+    required this.auth,
+    required this.filters,
+    this.onRead,
+    this.reading = false,
+  });
+
+  final ChatMessage message;
+  final AuthController auth;
+  final FiltersController filters;
+
+  /// Read this answer aloud. Null where the handset has no voice for the reader's language,
+  /// or where the answer has nothing sayable in it — a table alone is not read.
+  final VoidCallback? onRead;
+
+  final bool reading;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final colors = PremierColors.of(context);
+    final theme = Theme.of(context);
+
+    if (message.isUser) {
+      final about = message.askedAbout;
+
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            // What the reader was looking at when they asked, above the question.
+            //
+            // Quiet, and read as one line: the record's own name, then the period the answer
+            // was computed over. Both came off the server — the label from the record, the
+            // period from the scope actually used — so this is provenance, not a caption the
+            // handset wrote.
+            if (about != null)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 4),
+                child: Wrap(
+                  alignment: WrapAlignment.end,
+                  spacing: 8,
+                  runSpacing: 2,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    ConstrainedBox(
+                      // The width of the question it sits above, so a long record name wraps
+                      // where the question wraps. Capped at 240 it was cut after four words
+                      // and took the reference with it — and the reference is the half of
+                      // this line that is exact.
+                      constraints: const BoxConstraints(maxWidth: 320),
+                      child: Text.rich(
+                        TextSpan(
+                          children: [
+                            TextSpan(text: about.label),
+                            if (about.reference != null) ...[
+                              const TextSpan(text: ' · '),
+                              // Inline, but one object: a reference is a single token and
+                              // line-breaking does not know that. Left as text, GLV-NIT-PF-L
+                              // broke at its own hyphens and read as two different codes.
+                              WidgetSpan(
+                                alignment: PlaceholderAlignment.baseline,
+                                baseline: TextBaseline.alphabetic,
+                                child: Text(
+                                  about.reference!,
+                                  textDirection: TextDirection.ltr,
+                                  style: theme.textTheme.bodySmall?.copyWith(color: colors.muted),
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.end,
+                        textDirection: directionOf(about.label),
+                        style: theme.textTheme.bodySmall?.copyWith(color: colors.muted),
+                      ),
+                    ),
+                    if (about.periodText(Formats(strings.locale.languageCode)) case final period?)
+                      Text(
+                        // No forced direction: the range is one isolated run and carries its
+                        // own order, and forcing a localised Arabic range left to right is
+                        // the defect this replaced.
+                        period,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: colors.subtle,
+                          fontSize: 11.5,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                      ),
+                    // The currency the answer was computed in, for the same reason as the
+                    // period: a figure read in one currency and quoted in another is the
+                    // kind of mistake this line exists to prevent.
+                    if (about.currency != null)
+                      Text(
+                        about.currency!,
+                        textDirection: TextDirection.ltr,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: colors.subtle,
+                          fontSize: 11.5,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              constraints: const BoxConstraints(maxWidth: 320),
+              decoration: BoxDecoration(
+                color: theme.colorScheme.surfaceContainerHighest,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              // The reader's own words, which may run the other way from the interface: a
+              // question typed in English on an Arabic phone is laid out as English, or its
+              // question mark ends up at the head of the line.
+              child: Text(
+                message.content,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: message.pending ? colors.muted : colors.text,
+                ),
+                textAlign: TextAlign.start,
+                textDirection: directionOf(message.content),
+              ),
+            ),
+
+            // The files this question was about, under the question. An answer drawn partly
+            // from a document someone sent in is not the same claim as one drawn from the
+            // ledger alone, and scrolling back is the only place a reader can check which
+            // it was.
+            if (message.attachments.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Wrap(
+                  alignment: WrapAlignment.end,
+                  spacing: 8,
+                  runSpacing: 2,
+                  children: [
+                    for (final file in message.attachments)
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(Icons.attach_file_rounded, size: 13, color: colors.muted),
+                          const SizedBox(width: 2),
+                          ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 220),
+                            child: Text(
+                              file.name,
+                              textDirection: TextDirection.ltr,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: file.readable
+                                    ? colors.muted
+                                    : PremierColors.of(context).warning,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                  ],
+                ),
+              ),
+          ],
+        ),
+      );
+    }
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (message.refused)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 6),
+              child: StatusChip(
+                strings('assistant.refused'),
+                tone: PremierColors.of(context).warning,
+              ),
+            ),
+
+          for (final block in message.blocks)
+            AnswerBlockView(block: block, auth: auth, filters: filters),
+
+          if (message.sources.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: [
+                for (final source in message.sources)
+                  _SourceChip(source: source, auth: auth, filters: filters),
+              ],
+            ),
+          ],
+
+          if (message.toolCalls > 0 || message.model != null || onRead != null) ...[
+            const SizedBox(height: 4),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    [
+                      if (message.toolCalls > 0)
+                        strings.plural('assistant.lookups', message.toolCalls, {
+                          'n': '${message.toolCalls}',
+                        }),
+                      if (message.model != null) message.model!,
+                    ].join('   '),
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: colors.subtle,
+                      fontSize: 11.5,
+                    ),
+                  ),
+                ),
+
+                // Read aloud, on this handset: no model, no network, no approval. The prose
+                // and the figures are read; the table is not, because twelve rows of numbers
+                // with no column names, spoken, is worse than silence.
+                if (onRead != null)
+                  IconButton(
+                    visualDensity: VisualDensity.compact,
+                    tooltip: reading
+                        ? strings('assistant.readAloudStop')
+                        : strings('assistant.readAloud'),
+                    onPressed: onRead,
+                    icon: Icon(
+                      reading ? Icons.stop_circle_outlined : Icons.volume_up_rounded,
+                      size: 18,
+                      color: reading ? PremierColors.of(context).brand : colors.subtle,
+                    ),
+                  ),
+              ],
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// One block, drawn by type. A type this build does not know never reaches here: the model
+/// layer drops it rather than guessing.
+class AnswerBlockView extends StatelessWidget {
+  const AnswerBlockView({super.key, required this.block, this.auth, this.filters});
+
+  final AnswerBlock block;
+
+  /// Only a report block uses these: it opens the Reports screen and asks for an export
+  /// through the reader's own account, the same way the Reports screen itself does.
+  final AuthController? auth;
+  final FiltersController? filters;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final colors = PremierColors.of(context);
+    final theme = Theme.of(context);
+
+    switch (block.type) {
+      case 'paragraph':
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          // An answer is a record of what was said, in the language it was said in. It
+          // is laid out that way even when the reader has since switched languages.
+          child: Text(
+            block.text,
+            style: theme.textTheme.bodyMedium,
+            textDirection: directionOf(block.text),
+          ),
+        );
+
+      case 'list':
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (final item in block.items)
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(start: 10, bottom: 4),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('•  ', style: theme.textTheme.bodyMedium?.copyWith(color: colors.muted)),
+                      Expanded(
+                        child: Text(
+                          item,
+                          style: theme.textTheme.bodyMedium,
+                          textDirection: directionOf(item),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+        );
+
+      case 'figures':
+        return Padding(
+          padding: const EdgeInsets.symmetric(vertical: 6),
+          child: Wrap(
+            spacing: 22,
+            runSpacing: 10,
+            children: [
+              for (final figure in block.figures)
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      figure.label,
+                      style: theme.textTheme.bodySmall?.copyWith(color: colors.muted),
+                    ),
+                    const SizedBox(height: 2),
+                    _Measured(text: figure.value, style: theme.textTheme.titleMedium),
+                  ],
+                ),
+            ],
+          ),
+        );
+
+      case 'table':
+        return Padding(
+          padding: const EdgeInsets.symmetric(vertical: 6),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Narrow enough to lay out on a phone, so it is drawn as a table: the first
+              // column takes what is left and the measured ones take exactly what they
+              // need. A wider answer becomes a list of rows instead — this app does not
+              // put a financial figure behind a sideways scroll, where it can be read as
+              // belonging to the wrong column or missed altogether.
+              if (block.columns.length <= 4)
+                Table(
+                  columnWidths: {
+                    0: const FlexColumnWidth(),
+                    for (var i = 1; i < block.columns.length; i++) i: const IntrinsicColumnWidth(),
+                  },
+                  defaultVerticalAlignment: TableCellVerticalAlignment.middle,
+                  children: [
+                    TableRow(
+                      decoration: BoxDecoration(
+                        border: Border(
+                          bottom: BorderSide(color: colors.subtle.withValues(alpha: 0.3)),
+                        ),
+                      ),
+                      children: [
+                        for (final column in block.columns)
+                          _HeadCell(
+                            label: column.label,
+                            metric: column.kind == 'metric',
+                            style: theme.textTheme.bodySmall?.copyWith(color: colors.muted),
+                          ),
+                      ],
+                    ),
+                    for (final row in block.rows)
+                      TableRow(
+                        children: [
+                          for (final column in block.columns)
+                            Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 4),
+                              child: column.kind == 'metric'
+                                  ? Align(
+                                      alignment: AlignmentDirectional.centerEnd,
+                                      child: _Measured(
+                                        text: row[column.key] ?? '',
+                                        style: theme.textTheme.bodyMedium,
+                                      ),
+                                    )
+                                  : Text(
+                                      row[column.key] ?? '',
+                                      style: theme.textTheme.bodyMedium,
+                                      // A customer named in Arabic and one named in Latin
+                                      // sit in the same column; each reads in its own.
+                                      textDirection: directionOf(row[column.key] ?? ''),
+                                    ),
+                            ),
+                        ],
+                      ),
+                  ],
+                )
+              else
+                for (final row in block.rows) _WideRow(block: block, row: row),
+
+              if (block.truncated)
+                Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Text(
+                    strings.plural('assistant.tableTruncated', block.totalRows!, {
+                      'shown': '${block.rows.length}',
+                      'total': '${block.totalRows}',
+                    }),
+                    style: theme.textTheme.bodySmall?.copyWith(color: colors.muted),
+                  ),
+                ),
+            ],
+          ),
+        );
+
+      case 'note':
+        final tone = switch (block.tone) {
+          'danger' => PremierColors.of(context).negative,
+          'warning' => PremierColors.of(context).warning,
+          _ => colors.muted,
+        };
+
+        return Container(
+          margin: const EdgeInsets.symmetric(vertical: 6),
+          padding: const EdgeInsets.all(10),
+          decoration: BoxDecoration(
+            color: tone.withValues(alpha: 0.08),
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(color: tone.withValues(alpha: 0.28)),
+          ),
+          child: Text(
+            block.text,
+            style: theme.textTheme.bodySmall?.copyWith(color: tone),
+            textDirection: directionOf(block.text),
+          ),
+        );
+
+      case 'report':
+        final report = block.report;
+        final controller = auth;
+
+        if (report == null || controller == null) return const SizedBox.shrink();
+
+        return _ReportCard(report: report, auth: controller, filters: filters);
+
+      default:
+        return const SizedBox.shrink();
+    }
+  }
+}
+
+/// A report the Reports Centre ran, with what the reader may do with it.
+///
+/// A hairline and a change of surface, not a raised card: it belongs to the answer rather than
+/// floating above it. The report's name is the one thing set large.
+///
+/// Both actions are the reader's own. Opening pushes the Reports screen at the same report;
+/// exporting posts to the same endpoint the Reports screen posts to, so the `reports.export`
+/// permission, the throttle and the audit row all still apply. Nothing here was produced by
+/// the assistant, and the formats listed are only the ones the server said this reader may ask
+/// for — a button that answers 403 is worse than no button.
+class _ReportCard extends StatefulWidget {
+  const _ReportCard({required this.report, required this.auth, this.filters});
+
+  final ReportOffer report;
+  final AuthController auth;
+  final FiltersController? filters;
+
+  @override
+  State<_ReportCard> createState() => _ReportCardState();
+}
+
+class _ReportCardState extends State<_ReportCard> {
+  String? _exporting;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final colors = PremierColors.of(context);
+    final theme = Theme.of(context);
+    final arabic = Directionality.of(context) == TextDirection.rtl;
+
+    final report = widget.report;
+    final name = arabic && report.labelAr.isNotEmpty ? report.labelAr : report.label;
+    final how = arabic && report.methodologyAr.isNotEmpty
+        ? report.methodologyAr
+        : report.methodology;
+
+    return Container(
+      margin: const EdgeInsets.symmetric(vertical: 6),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surfaceContainerHighest,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: colors.subtle.withValues(alpha: 0.4)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            strings('assistant.reportRan'),
+            style: theme.textTheme.bodySmall?.copyWith(color: colors.muted),
+          ),
+          const SizedBox(height: 2),
+          Text(name, style: theme.textTheme.titleSmall, textDirection: directionOf(name)),
+
+          if (how.isNotEmpty) ...[
+            const SizedBox(height: 6),
+            Text(
+              how,
+              style: theme.textTheme.bodySmall?.copyWith(color: colors.muted),
+              textDirection: directionOf(how),
+            ),
+          ],
+
+          // A register's rows stay on the server, so the card says where to read them rather
+          // than leaving the reader waiting for a table that is not coming.
+          if (report.kind == 'records') ...[
+            const SizedBox(height: 6),
+            Text(
+              strings('assistant.reportRegister'),
+              style: theme.textTheme.bodySmall?.copyWith(color: colors.muted),
+            ),
+          ],
+
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              OutlinedButton(onPressed: _open, child: Text(strings('assistant.reportOpen'))),
+              for (final format in report.formats)
+                OutlinedButton(
+                  onPressed: _exporting == null ? () => _export(format) : null,
+                  child: Text(
+                    _exporting == format ? strings('reports.exportQueued') : format.toUpperCase(),
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _open() {
+    final filters = widget.filters;
+
+    // The Reports screen needs the reader's filter controller to run anything. Without one
+    // there is nothing to push, so the button is not drawn at all rather than opening a
+    // screen that cannot load.
+    if (filters == null) return;
+
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) =>
+            ReportsScreen(auth: widget.auth, filters: filters, opening: widget.report.key),
+      ),
+    );
+  }
+
+  Future<void> _export(String format) async {
+    final strings = Strings.of(context);
+    setState(() => _exporting = format);
+
+    try {
+      // The period the report actually ran under, not whatever the reader's filters say now:
+      // the file has to cover the figures the answer describes.
+      await widget.auth.exports.run(
+        report: widget.report.key,
+        format: format,
+        range: widget.report.rangePreset,
+        from: widget.report.rangeStart,
+        to: widget.report.rangeEnd,
+      );
+      if (!mounted) return;
+      _say(strings('reports.exportQueued'));
+    } on ApiException catch (cause) {
+      if (!mounted) return;
+      _say(cause.message, bad: true);
+    } finally {
+      if (mounted) setState(() => _exporting = null);
+    }
+  }
+
+  void _say(String message, {bool bad = false}) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        backgroundColor: bad ? PremierColors.of(context).negative : null,
+      ),
+    );
+  }
+}
+
+/// A figure the server measured and wrote. Left to right whichever way the page runs, with
+/// digits of one width, because a currency code at the wrong end of an Arabic line reads as
+/// a different convention and a figure that shifts width between turns reads as a different
+/// number.
+/// A column heading, aligned to the edge its figures are aligned to.
+class _HeadCell extends StatelessWidget {
+  const _HeadCell({required this.label, required this.metric, this.style});
+
+  final String label;
+  final bool metric;
+  final TextStyle? style;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(4, 0, 4, 6),
+    child: Align(
+      alignment: metric ? AlignmentDirectional.centerEnd : AlignmentDirectional.centerStart,
+      child: Text(label, style: style),
+    ),
+  );
+}
+
+/// One row of a table too wide for a phone: what it is, then each measured column named and
+/// written under it. Longer than a table and never cropped, which is the trade this app
+/// makes everywhere a figure meets a narrow screen.
+class _WideRow extends StatelessWidget {
+  const _WideRow({required this.block, required this.row});
+
+  final AnswerBlock block;
+  final Map<String, String> row;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = PremierColors.of(context);
+    final theme = Theme.of(context);
+
+    final named = block.columns.where((column) => column.kind != 'metric');
+    final measured = block.columns.where((column) => column.kind == 'metric');
+    final title = named.map((column) => row[column.key] ?? '').where((cell) => cell.isNotEmpty);
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (title.isNotEmpty)
+            Text(
+              title.join(' · '),
+              style: theme.textTheme.titleSmall,
+              textDirection: directionOf(title.first),
+            ),
+          const SizedBox(height: 4),
+          for (final column in measured)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 3),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Flexible(
+                    child: Text(
+                      column.label,
+                      style: theme.textTheme.bodySmall?.copyWith(color: colors.muted),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  _Measured(text: row[column.key] ?? '', style: theme.textTheme.bodyMedium),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Measured extends StatelessWidget {
+  const _Measured({required this.text, this.style});
+
+  final String text;
+  final TextStyle? style;
+
+  @override
+  Widget build(BuildContext context) => Directionality(
+    textDirection: TextDirection.ltr,
+    child: Text(
+      text,
+      style: (style ?? const TextStyle()).copyWith(
+        fontFeatures: const [FontFeature.tabularFigures()],
+      ),
+    ),
+  );
+}
+
+/// A record the application cited. Opens the screen for its kind, and is a plain label for a
+/// kind that has none — never a guess at a route.
+class _SourceChip extends StatelessWidget {
+  const _SourceChip({required this.source, required this.auth, required this.filters});
+
+  final AnswerSource source;
+  final AuthController auth;
+  final FiltersController filters;
+
+  @override
+  Widget build(BuildContext context) {
+    // Two readings of the same field, as everywhere else: a product is an Odoo id and is a
+    // number; a customer or a supplier is a counterparty identity,
+    // `"<connectionId>:<odooId>"`, because two connected Odoo accounts both number their
+    // partners from 1.
+    final identity = source.recordId ?? '';
+    final id = int.tryParse(identity);
+
+    final open = switch (source.kind) {
+      'customer' when identity.isNotEmpty => () => _push(
+        context,
+        CustomerDetailScreen(auth: auth, filters: filters, id: identity, title: source.label),
+      ),
+      'product' when id != null => () => _push(
+        context,
+        RecordDetailScreen.product(auth: auth, id: id, title: source.label, filters: filters),
+      ),
+      'supplier' when identity.isNotEmpty => () => _push(
+        context,
+        SupplierDetailScreen(auth: auth, filters: filters, id: identity, title: source.label),
+      ),
+      _ => null,
+    };
+
+    return ActionChip(
+      avatar: Icon(open == null ? Icons.description_outlined : Icons.link_rounded, size: 15),
+      label: Text(
+        source.label,
+        style: const TextStyle(fontSize: 12),
+        textDirection: directionOf(source.label),
+      ),
+      onPressed: open,
+      visualDensity: VisualDensity.compact,
+    );
+  }
+
+  void _push(BuildContext context, Widget screen) {
+    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => screen));
+  }
+}
+
+/// The way to the assistant from wherever the reader already is.
+///
+/// §43 asks for a persistent entry point rather than one more line in a menu. It sits in the
+/// app bar of every main tab, so a question about the figures on the screen is one tap from
+/// the figures themselves — and it is absent, not disabled, for a reader without `ai.use`,
+/// because a control that is always there and always refuses teaches the wrong thing.
+class AskButton extends StatelessWidget {
+  const AskButton({super.key, required this.auth, required this.filters});
+
+  final AuthController auth;
+  final FiltersController filters;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!(auth.user?.can('ai.use') ?? false)) return const SizedBox.shrink();
+
+    final strings = Strings.of(context);
+
+    return IconButton(
+      icon: const Icon(Icons.auto_awesome_outlined),
+      tooltip: strings('nav.assistant'),
+      onPressed: () => Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => AssistantScreen(auth: auth, filters: filters),
+        ),
+      ),
+    );
+  }
+}

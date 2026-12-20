@@ -1,0 +1,95 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Ai\Tools;
+
+/**
+ * A tool invocation that was not carried out, and why — in words the model can act on.
+ *
+ * The reason goes back to the model as the tool's result rather than being hidden, because a
+ * model told "that is not a tool" can correct itself, while a model told nothing invents an
+ * answer. What it must never contain is anything the asker is not allowed to see: "you cannot
+ * see company 4" already confirms company 4 exists, so a refusal names the permission, not the
+ * record.
+ */
+final class ToolRefused extends \RuntimeException
+{
+    public const UNKNOWN_TOOL = 'unknown_tool';
+
+    public const NOT_PERMITTED = 'not_permitted';
+
+    public const BAD_ARGUMENTS = 'bad_arguments';
+
+    public const NO_COMPANIES = 'no_companies';
+
+    public const BUDGET_SPENT = 'tool_budget_spent';
+
+    /** The tool broke rather than refused. A bug here, not a mistake in the arguments. */
+    public const FAILED = 'tool_failed';
+
+    public function __construct(
+        public readonly string $reason,
+        string $message,
+        /** @var array{en: string, ar: string} */
+        public readonly array $said = ['en' => '', 'ar' => ''],
+    ) {
+        parent::__construct($message);
+    }
+
+    public static function unknownTool(string $name): self
+    {
+        return new self(self::UNKNOWN_TOOL, 'There is no tool named '.$name.'.', [
+            'en' => 'There is no such tool.',
+            'ar' => 'لا توجد أداة بهذا الاسم.',
+        ]);
+    }
+
+    public static function notPermitted(string $permission): self
+    {
+        return new self(self::NOT_PERMITTED, 'The signed-in user does not hold '.$permission.'.', [
+            'en' => 'You do not have permission for that.',
+            'ar' => 'لا تملك صلاحية لذلك.',
+        ]);
+    }
+
+    public static function badArguments(string $detail): self
+    {
+        return new self(self::BAD_ARGUMENTS, $detail, [
+            'en' => 'The request to that tool was not valid: '.$detail,
+            'ar' => 'الطلب إلى تلك الأداة غير صالح: '.$detail,
+        ]);
+    }
+
+    public static function noCompanies(): self
+    {
+        return new self(self::NO_COMPANIES, 'No company is in scope for this user.', [
+            'en' => 'No company is in scope, so there is nothing to read.',
+            'ar' => 'لا شركة ضمن النطاق، فلا شيء يُقرأ.',
+        ]);
+    }
+
+    /**
+     * A tool that threw something other than a refusal.
+     *
+     * The orchestrator can act on this — report that the lookup failed, try a different one,
+     * or stop — where an uncaught exception simply ends the turn. What it carries is the tool's
+     * name and nothing else: whatever the exception said belongs in the log, not in a sentence
+     * that is about to be handed to a language model and then to a reader.
+     */
+    public static function failed(string $name): self
+    {
+        return new self(self::FAILED, 'The tool '.$name.' failed while running.', [
+            'en' => 'That lookup could not be completed.',
+            'ar' => 'تعذّر إتمام عملية البحث تلك.',
+        ]);
+    }
+
+    public static function budgetSpent(): self
+    {
+        return new self(self::BUDGET_SPENT, 'This conversation has used its tool-call allowance.', [
+            'en' => 'This answer has already used its allowance of lookups.',
+            'ar' => 'استنفد هذا الجواب حصّته من عمليات البحث.',
+        ]);
+    }
+}

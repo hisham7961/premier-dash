@@ -1,0 +1,431 @@
+<script setup>
+/*
+ * The one table in the app.
+ *
+ * Sorting is server-side by design: the browser holds one page, so sorting what it holds
+ * would reorder 25 rows out of 1,179 and look like a bug. A click on a sortable header
+ * emits the field and lets the page re-query.
+ *
+ * Columns are declared by the page as
+ *   { key, label, sortable, align, width, mono, numeric, sentence, prose }
+ *
+ * `numeric` says a column holds figures: it right-aligns, stops the cell wrapping, and
+ * gives it lining digits through `.num`. `.num` also forces the run left to right, which is
+ * right for a bare figure and wrong for a sentence with one in it — /finance's "average days
+ * late" column renders "3 days late" through `delayText()`, and under `.num` an Arabic
+ * reader got the words in the wrong order with the figure at the wrong end. A numeric column
+ * whose cells are sentences declares `sentence: true` and takes the digits without the
+ * direction.
+ * and the row cell is rendered by a named slot `cell-<key>` when the page needs more than
+ * plain text.
+ */
+import { computed } from 'vue';
+import { useI18n } from '../i18n/index.js';
+import StateBlock from './StateBlock.vue';
+
+const props = defineProps({
+    columns: { type: Array, required: true },
+    rows: { type: Array, default: () => [] },
+    rowKey: { type: String, default: 'id' },
+    sort: { type: String, default: null },
+    direction: { type: String, default: 'desc' },
+    loading: { type: Boolean, default: false },
+    /*
+     * Which refusal, not whether there was one.
+     *
+     * `useResource` already tells three states apart — `forbidden` for a 403, `offline` for a
+     * request that never reached the server, `error` for everything else — and this component
+     * funnelled all three through `error: Boolean` and rendered the most generic of them. A
+     * reader whose connection dropped on a list screen was told the system had gone wrong and
+     * offered a Try again that could not work; a reader arriving at a screen their role does
+     * not cover was told to report a bug rather than to ask for a permission. /finance,
+     * /sales and /admin/thresholds already passed the state through to `StateBlock` on their
+     * own panels, so the right behaviour was visible one component away the whole time.
+     */
+    state: { type: String, default: null }, // ready | loading | empty | error | forbidden | offline
+    /**
+     * @deprecated Pass `state`. Kept for one release so a caller outside this repository does
+     *   not break; it renders the generic error, which is what it always did.
+     */
+    error: { type: Boolean, default: false },
+    emptyText: { type: String, default: null },
+    rowTo: { type: Function, default: null },
+    /*
+     * An optional summary row rendered in a `tfoot`. It belongs inside the table rather than
+     * above it: a total that is not in the same column as the figures it totals has to be
+     * read twice. Cells come from the same `cell-<key>` slots as the body, so a page does not
+     * format a figure twice; `totalsLabel` names the row in the first column.
+     */
+    totals: { type: Object, default: null },
+    totalsLabel: { type: String, default: null },
+});
+const emit = defineEmits(['sort', 'retry']);
+
+const { t } = useI18n();
+
+/*
+ * On a phone this table is not a table: each row is a card, and one column is the card's
+ * heading rather than another label-and-value line. The page may say which with
+ * `primary: true`; otherwise it is the first column that holds a name rather than a
+ * reference or a figure, which is the column a reader scans for.
+ */
+const primaryKey = computed(() => {
+    const declared = props.columns.find((column) => column.primary);
+    const named = props.columns.find((column) => !column.mono && !column.numeric);
+    return (declared ?? named ?? props.columns[0])?.key ?? null;
+});
+
+function onSort(column) {
+    if (!column.sortable) return;
+    const nextDirection = props.sort === column.key && props.direction === 'desc' ? 'asc' : 'desc';
+    emit('sort', { sort: column.key, direction: props.sort === column.key ? nextDirection : column.defaultDirection ?? 'desc' });
+}
+
+/**
+ * The refusal to render, or null when there is nothing to refuse.
+ *
+ * `state` wins where a page passes it; `error` is the old boolean and means the generic one.
+ */
+const refusal = computed(() => {
+    if (['forbidden', 'offline', 'error'].includes(props.state)) return props.state;
+
+    return props.error ? 'error' : null;
+});
+
+function ariaSort(column) {
+    if (!column.sortable) return undefined;
+    if (props.sort !== column.key) return 'none';
+    return props.direction === 'asc' ? 'ascending' : 'descending';
+}
+</script>
+
+<template>
+    <div class="table-wrap">
+        <StateBlock v-if="loading" state="loading" :rows="6" />
+        <!-- `:retryable` follows the state: there is nothing to try again for a permission
+             the reader has not been granted, and offering it is how a refusal reads as a
+             fault. `StateBlock` already withholds the button for `forbidden`; this says so. -->
+        <StateBlock v-else-if="refusal" :state="refusal" @retry="$emit('retry')" />
+        <StateBlock v-else-if="!rows.length" state="empty" :body="emptyText ?? t('table.noResults')" :retryable="false" />
+
+        <table v-else class="table">
+            <thead>
+                <tr>
+                    <th
+                        v-for="column in columns"
+                        :key="column.key"
+                        scope="col"
+                        :style="column.width ? { width: column.width } : undefined"
+                        :class="[
+                            `align-${column.align ?? 'start'}`,
+                            {
+                                'th--sortable': column.sortable,
+                                'th--num': column.numeric,
+                                'td--prose': column.prose,
+                            },
+                        ]"
+                        :aria-sort="ariaSort(column)"
+                    >
+                        <button v-if="column.sortable" type="button" class="th__button" @click="onSort(column)">
+                            {{ column.label }}
+                            <span v-if="sort === column.key" aria-hidden="true" class="th__arrow">
+                                {{ direction === 'asc' ? '↑' : '↓' }}
+                            </span>
+                        </button>
+                        <template v-else>{{ column.label }}</template>
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr
+                    v-for="row in rows"
+                    :key="row[rowKey]"
+                    :class="{ 'tr--link': rowTo }"
+                    @click="rowTo ? $router.push(rowTo(row)) : null"
+                >
+                    <td
+                        v-for="column in columns"
+                        :key="column.key"
+                        :data-label="column.label"
+                        :class="[
+                            `align-${column.align ?? 'start'}`,
+                            {
+                                mono: column.mono,
+                                num: column.numeric && !column.sentence,
+                                figures: column.numeric && column.sentence,
+                                'td--nowrap': column.nowrap || column.numeric,
+                                'td--prose': column.prose,
+                                'td--primary': column.key === primaryKey,
+                            },
+                        ]"
+                    >
+                        <slot :name="`cell-${column.key}`" :row="row" :value="row[column.key]">
+                            <!-- bdi, because a cell often holds a name in the other script. -->
+                            <bdi>{{ row[column.key] ?? '—' }}</bdi>
+                        </slot>
+                    </td>
+                </tr>
+            </tbody>
+            <tfoot v-if="totals">
+                <tr>
+                    <td
+                        v-for="(column, index) in columns"
+                        :key="column.key"
+                        :data-label="column.label"
+                        :class="[
+                            `align-${column.align ?? 'start'}`,
+                            {
+                                mono: column.mono,
+                                num: column.numeric && !column.sentence,
+                                figures: column.numeric && column.sentence,
+                                'td--nowrap': column.nowrap || column.numeric,
+                                'td--primary': index === 0 && totalsLabel,
+                            },
+                        ]"
+                    >
+                        <template v-if="index === 0 && totalsLabel">{{ totalsLabel }}</template>
+                        <slot v-else :name="`cell-${column.key}`" :row="totals" :value="totals[column.key]" :is-total="true">
+                            <bdi>{{ totals[column.key] ?? '' }}</bdi>
+                        </slot>
+                    </td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+</template>
+
+<style scoped>
+/*
+ * On a narrow screen a seven-column table is wider than the card, and a clipped column
+ * with no sign that it is clipped reads as a missing column. These two gradients are
+ * painted on the scroll container and pinned to the viewport, so a shadow appears at
+ * whichever edge still has content behind it and disappears when you reach the end.
+ */
+.table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    background:
+        linear-gradient(to right, var(--surface) 30%, transparent) left / 32px 100% no-repeat local,
+        linear-gradient(to left, var(--surface) 30%, transparent) right / 32px 100% no-repeat local,
+        radial-gradient(farthest-side at 0 50%, var(--edge-shade), transparent) left / 14px 100% no-repeat scroll,
+        radial-gradient(farthest-side at 100% 50%, var(--edge-shade), transparent) right / 14px 100% no-repeat scroll;
+}
+/* A date is a unit; breaking "Dec 13, 2026" over three lines doubles the row height. */
+.table td.td--nowrap {
+    white-space: nowrap;
+}
+/*
+ * A column holding a sentence rather than a value.
+ *
+ * Auto table layout divides the width by content, so a report with nine columns and two of
+ * prose gave each sentence about 90px and wrapped it one word to a line: five findings filled
+ * four screens, and the severity beside them was off the top by the time the sentence ended.
+ * A floor and a ceiling in `ch` — the reading measure, not a pixel count — turn that back into
+ * three or four lines, and the table scrolls sideways in the wrapper that already allows it.
+ */
+.table .td--prose {
+    min-width: 24ch;
+    max-width: 46ch;
+    white-space: normal;
+    text-wrap: pretty;
+}
+.table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+.table th {
+    text-align: start;
+    font-size: 12.5px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: var(--text-muted);
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface-sunken);
+    /*
+     * Headings wrap; figures do not. A heading held on one line is what pushes the last
+     * column of a wide report off the card — "Average selling price (KWD)" alone demands
+     * about 190px — and a column a reader cannot see reads as a column that is missing.
+     * Two lines of heading cost one row of height once; a clipped column costs every row.
+     */
+    white-space: normal;
+    text-wrap: balance;
+}
+.table td {
+    padding: 11px 12px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+    vertical-align: middle;
+}
+.table tbody tr:last-child td {
+    border-bottom: 0;
+}
+.table tfoot td {
+    border-top: 2px solid var(--border);
+    border-bottom: 0;
+    background: var(--surface-sunken);
+    font-weight: 600;
+    color: var(--text);
+}
+.tr--link {
+    cursor: pointer;
+}
+.tr--link:hover td {
+    background: var(--surface-sunken);
+}
+.align-start { text-align: start; }
+.align-end { text-align: end; }
+.align-center { text-align: center; }
+
+/*
+ * A figure column, and its heading, align to the same edge of the column.
+ *
+ * `.num` forces the cell left-to-right, which a figure needs — without it "−4.55%" reads as a
+ * positive number followed by a dash. The cost is that `start` and `end` inside that cell answer
+ * to the figure's direction and not the table's, so an Arabic table put every heading against
+ * the right edge of its column and every figure against the left: a reader had to look at a
+ * different edge to find the name of the column they were reading.
+ *
+ * So figures are aligned physically, by the direction of the page, and the heading is given the
+ * same rule. Right in English, left in Arabic — which is to say, the end of the row in both, the
+ * edge a decimal point sits nearest.
+ */
+.table th.th--num,
+.table td.num { text-align: right; }
+
+html[dir='rtl'] .table th.th--num,
+html[dir='rtl'] .table td.num { text-align: left; }
+.th__button {
+    border: 0;
+    background: transparent;
+    font: inherit;
+    font-weight: 600;
+    color: inherit;
+    cursor: pointer;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+.th__arrow {
+    font-size: 11px;
+    color: var(--brand-ink);
+}
+
+/*
+ * A phone is not a narrow desktop.
+ *
+ * A seven-column table on a 390-pixel screen gives a product name about 170 pixels, so one
+ * name becomes nine lines, a reference breaks mid-token as "CRS-" and "0131", and the figure
+ * the reader came for sits past the right edge behind a horizontal scroll. Every value is
+ * technically present and none of it is readable.
+ *
+ * So below 640 the same markup is read as a list of cards: one row per record, its name as
+ * the heading, and every other column as a labelled line. The labels come from `data-label`,
+ * which is the column heading the table would have shown — the header row is hidden rather
+ * than dropped, so sorting is still reachable above it and nothing leaves the document.
+ *
+ * Figures keep their tabular digits and sit at the end of their line, where they can still be
+ * compared down the card stack.
+ */
+@media (max-width: 640px) {
+    .table-wrap {
+        overflow-x: visible;
+        background: none;
+    }
+    .table,
+    .table tbody,
+    .table tfoot,
+    .table tr,
+    .table td {
+        display: block;
+    }
+    .table thead {
+        /* Hidden from sight, kept for the accessibility tree and the sort controls. */
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+    .table tr {
+        /* A column, so the record's name can be lifted to the top of its own card whatever
+           position its column holds in the table. A reference printed above the thing it
+           refers to is a card read backwards. */
+        display: flex;
+        flex-direction: column;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 12px 14px;
+        margin-block-end: 10px;
+        background: var(--surface);
+    }
+    .table tbody tr:last-child {
+        margin-block-end: 0;
+    }
+    .table td {
+        padding: 4px 0;
+        border-bottom: 0;
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 14px;
+        text-align: start;
+        min-width: 0;
+    }
+    .table td::before {
+        content: attr(data-label);
+        /*
+         * The page's own text face, not the cell's. A reference column is monospace because
+         * an identifier should be read a character at a time — but a monospace face has no
+         * Arabic cursive, so the label naming that cell came out as "ا لـفا تورة": the joins
+         * broken and the letters pushed apart. The value keeps its monospace; the word for it
+         * does not.
+         */
+        font-family: var(--font-sans);
+        flex: 0 0 auto;
+        max-width: 45%;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--text-muted);
+    }
+    html[lang^='ar'] .table td::before {
+        font-family: var(--font-arabic);
+    }
+    /* The record's name is the card's heading: no label, full width, a little larger. */
+    .table td.td--primary {
+        order: -1;
+        display: block;
+        font-size: 15px;
+        font-weight: 600;
+        padding-block-end: 8px;
+        margin-block-end: 6px;
+        border-bottom: 1px solid var(--border);
+    }
+    .table td.td--primary::before {
+        content: none;
+    }
+    /*
+     * A reference is one token. Shrink it before breaking it — unless it is the card's
+     * heading, which on a customer's own page it is: every row there belongs to that
+     * customer, so the order number is what tells the rows apart.
+     */
+    .table td.mono:not(.td--primary) {
+        font-size: 12.5px;
+        word-break: normal;
+        overflow-wrap: normal;
+    }
+    .table td.td--nowrap {
+        white-space: normal;
+    }
+    .table td.td--nowrap > * {
+        white-space: nowrap;
+    }
+    .table tfoot tr {
+        border-color: var(--text-muted);
+        background: var(--surface-sunken);
+    }
+}
+</style>

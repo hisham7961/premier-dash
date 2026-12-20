@@ -1,0 +1,863 @@
+{
+    "data": {
+        "rows": [
+            {
+                "metrics": {
+                    "revenue": {
+                        "state": "ok",
+                        "value": "0.000",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "meta": {
+                            "records": 0
+                        }
+                    },
+                    "order_count": {
+                        "state": "ok",
+                        "value": 0
+                    }
+                },
+                "bucket": "2026-12-14 00:00:00"
+            },
+            {
+                "metrics": {
+                    "revenue": {
+                        "state": "ok",
+                        "value": "81075.414",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "meta": {
+                            "records": 21,
+                            "currencies": [
+                                "AED",
+                                "KWD",
+                                "SAR"
+                            ]
+                        }
+                    },
+                    "order_count": {
+                        "state": "ok",
+                        "value": 4
+                    }
+                },
+                "bucket": "2026-12-13 00:00:00"
+            },
+            {
+                "metrics": {
+                    "revenue": {
+                        "state": "ok",
+                        "value": "0.000",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "meta": {
+                            "records": 0
+                        }
+                    },
+                    "order_count": {
+                        "state": "ok",
+                        "value": 0
+                    }
+                },
+                "bucket": "2026-12-12 00:00:00"
+            },
+            {
+                "metrics": {
+                    "revenue": {
+                        "state": "ok",
+                        "value": "0.000",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "meta": {
+                            "records": 0
+                        }
+                    },
+                    "order_count": {
+                        "state": "ok",
+                        "value": 0
+                    }
+                },
+                "bucket": "2026-12-11 00:00:00"
+            },
+            {
+                "metrics": {
+                    "revenue": {
+                        "state": "ok",
+                        "value": "30854.680",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "meta": {
+                            "records": 6,
+                            "currencies": [
+                                "KWD"
+                            ]
+                        }
+                    },
+                    "order_count": {
+                        "state": "ok",
+                        "value": 2
+                    }
+                },
+                "bucket": "2026-12-10 00:00:00"
+            },
+            {
+                "metrics": {
+                    "revenue": {
+                        "state": "ok",
+                        "value": "74900.679",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "meta": {
+                            "records": 12,
+                            "currencies": [
+                                "AED",
+                                "KWD"
+                            ]
+                        }
+                    },
+                    "order_count": {
+                        "state": "ok",
+                        "value": 4
+                    }
+                },
+                "bucket": "2026-12-09 00:00:00"
+            },
+            {
+                "metrics": {
+                    "revenue": {
+                        "state": "ok",
+                        "value": "52149.918",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "meta": {
+                            "records": 13,
+                            "currencies": [
+                                "KWD",
+                                "USD"
+                            ]
+                        }
+                    },
+                    "order_count": {
+                        "state": "ok",
+                        "value": 5
+                    }
+                },
+                "bucket": "2026-12-08 00:00:00"
+            },
+            {
+                "metrics": {
+                    "revenue": {
+                        "state": "ok",
+                        "value": "17359.861",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "meta": {
+                            "records": 5,
+                            "currencies": [
+                                "KWD",
+                                "SAR"
+                            ]
+                        }
+                    },
+                    "order_count": {
+                        "state": "ok",
+                        "value": 2
+                    }
+                },
+                "bucket": "2026-12-07 00:00:00"
+            },
+            {
+                "metrics": {
+                    "revenue": {
+                        "state": "ok",
+                        "value": "0.000",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "meta": {
+                            "records": 0
+                        }
+                    },
+                    "order_count": {
+                        "state": "ok",
+                        "value": 0
+                    }
+                },
+                "bucket": "2026-12-06 00:00:00"
+            },
+            {
+                "metrics": {
+                    "revenue": {
+                        "state": "ok",
+                        "value": "66425.480",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "meta": {
+                            "records": 15,
+                            "currencies": [
+                                "AED",
+                                "KWD"
+                            ]
+                        }
+                    },
+                    "order_count": {
+                        "state": "ok",
+                        "value": 3
+                    }
+                },
+                "bucket": "2026-12-05 00:00:00"
+            },
+            {
+                "metrics": {
+                    "revenue": {
+                        "state": "ok",
+                        "value": "52059.749",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "meta": {
+                            "records": 10,
+                            "currencies": [
+                                "AED",
+                                "SAR"
+                            ]
+                        }
+                    },
+                    "order_count": {
+                        "state": "ok",
+                        "value": 2
+                    }
+                },
+                "bucket": "2026-12-04 00:00:00"
+            },
+            {
+                "metrics": {
+                    "revenue": {
+                        "state": "ok",
+                        "value": "0.000",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "meta": {
+                            "records": 0
+                        }
+                    },
+                    "order_count": {
+                        "state": "ok",
+                        "value": 0
+                    }
+                },
+                "bucket": "2026-12-03 00:00:00"
+            },
+            {
+                "metrics": {
+                    "revenue": {
+                        "state": "ok",
+                        "value": "2141.625",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "meta": {
+                            "records": 2,
+                            "currencies": [
+                                "SAR"
+                            ]
+                        }
+                    },
+                    "order_count": {
+                        "state": "ok",
+                        "value": 1
+                    }
+                },
+                "bucket": "2026-12-02 00:00:00"
+            },
+            {
+                "metrics": {
+                    "revenue": {
+                        "state": "ok",
+                        "value": "16617.139",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "meta": {
+                            "records": 5,
+                            "currencies": [
+                                "AED"
+                            ]
+                        }
+                    },
+                    "order_count": {
+                        "state": "ok",
+                        "value": 1
+                    }
+                },
+                "bucket": "2026-12-01 00:00:00"
+            },
+            {
+                "metrics": {
+                    "revenue": {
+                        "state": "ok",
+                        "value": "0.000",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "meta": {
+                            "records": 0
+                        }
+                    },
+                    "order_count": {
+                        "state": "ok",
+                        "value": 0
+                    }
+                },
+                "bucket": "2026-11-30 00:00:00"
+            },
+            {
+                "metrics": {
+                    "revenue": {
+                        "state": "ok",
+                        "value": "0.000",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "meta": {
+                            "records": 0
+                        }
+                    },
+                    "order_count": {
+                        "state": "ok",
+                        "value": 0
+                    }
+                },
+                "bucket": "2026-11-29 00:00:00"
+            },
+            {
+                "metrics": {
+                    "revenue": {
+                        "state": "ok",
+                        "value": "0.000",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "meta": {
+                            "records": 0
+                        }
+                    },
+                    "order_count": {
+                        "state": "ok",
+                        "value": 0
+                    }
+                },
+                "bucket": "2026-11-28 00:00:00"
+            },
+            {
+                "metrics": {
+                    "revenue": {
+                        "state": "ok",
+                        "value": "0.000",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "meta": {
+                            "records": 0
+                        }
+                    },
+                    "order_count": {
+                        "state": "ok",
+                        "value": 0
+                    }
+                },
+                "bucket": "2026-11-27 00:00:00"
+            },
+            {
+                "metrics": {
+                    "revenue": {
+                        "state": "ok",
+                        "value": "22166.561",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "meta": {
+                            "records": 6,
+                            "currencies": [
+                                "SAR"
+                            ]
+                        }
+                    },
+                    "order_count": {
+                        "state": "ok",
+                        "value": 1
+                    }
+                },
+                "bucket": "2026-11-26 00:00:00"
+            },
+            {
+                "metrics": {
+                    "revenue": {
+                        "state": "ok",
+                        "value": "21196.323",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "meta": {
+                            "records": 4,
+                            "currencies": [
+                                "KWD"
+                            ]
+                        }
+                    },
+                    "order_count": {
+                        "state": "ok",
+                        "value": 2
+                    }
+                },
+                "bucket": "2026-11-25 00:00:00"
+            },
+            {
+                "metrics": {
+                    "revenue": {
+                        "state": "ok",
+                        "value": "0.000",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "meta": {
+                            "records": 0
+                        }
+                    },
+                    "order_count": {
+                        "state": "ok",
+                        "value": 0
+                    }
+                },
+                "bucket": "2026-11-24 00:00:00"
+            },
+            {
+                "metrics": {
+                    "revenue": {
+                        "state": "ok",
+                        "value": "13176.489",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "meta": {
+                            "records": 3,
+                            "currencies": [
+                                "AED",
+                                "KWD"
+                            ]
+                        }
+                    },
+                    "order_count": {
+                        "state": "ok",
+                        "value": 2
+                    }
+                },
+                "bucket": "2026-11-23 00:00:00"
+            },
+            {
+                "metrics": {
+                    "revenue": {
+                        "state": "ok",
+                        "value": "15080.789",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "meta": {
+                            "records": 6,
+                            "currencies": [
+                                "KWD"
+                            ]
+                        }
+                    },
+                    "order_count": {
+                        "state": "ok",
+                        "value": 2
+                    }
+                },
+                "bucket": "2026-11-22 00:00:00"
+            },
+            {
+                "metrics": {
+                    "revenue": {
+                        "state": "ok",
+                        "value": "0.000",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "meta": {
+                            "records": 0
+                        }
+                    },
+                    "order_count": {
+                        "state": "ok",
+                        "value": 0
+                    }
+                },
+                "bucket": "2026-11-21 00:00:00"
+            },
+            {
+                "metrics": {
+                    "revenue": {
+                        "state": "ok",
+                        "value": "28375.042",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "meta": {
+                            "records": 6,
+                            "currencies": [
+                                "AED"
+                            ]
+                        }
+                    },
+                    "order_count": {
+                        "state": "ok",
+                        "value": 1
+                    }
+                },
+                "bucket": "2026-11-20 00:00:00"
+            },
+            {
+                "metrics": {
+                    "revenue": {
+                        "state": "ok",
+                        "value": "9838.704",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "meta": {
+                            "records": 3,
+                            "currencies": [
+                                "AED"
+                            ]
+                        }
+                    },
+                    "order_count": {
+                        "state": "ok",
+                        "value": 1
+                    }
+                },
+                "bucket": "2026-11-19 00:00:00"
+            },
+            {
+                "metrics": {
+                    "revenue": {
+                        "state": "ok",
+                        "value": "5581.260",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "meta": {
+                            "records": 2,
+                            "currencies": [
+                                "KWD"
+                            ]
+                        }
+                    },
+                    "order_count": {
+                        "state": "ok",
+                        "value": 1
+                    }
+                },
+                "bucket": "2026-11-18 00:00:00"
+            },
+            {
+                "metrics": {
+                    "revenue": {
+                        "state": "ok",
+                        "value": "25586.532",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "meta": {
+                            "records": 5,
+                            "currencies": [
+                                "SAR"
+                            ]
+                        }
+                    },
+                    "order_count": {
+                        "state": "ok",
+                        "value": 1
+                    }
+                },
+                "bucket": "2026-11-17 00:00:00"
+            },
+            {
+                "metrics": {
+                    "revenue": {
+                        "state": "ok",
+                        "value": "49398.166",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "meta": {
+                            "records": 12,
+                            "currencies": [
+                                "AED"
+                            ]
+                        }
+                    },
+                    "order_count": {
+                        "state": "ok",
+                        "value": 2
+                    }
+                },
+                "bucket": "2026-11-16 00:00:00"
+            },
+            {
+                "metrics": {
+                    "revenue": {
+                        "state": "ok",
+                        "value": "14654.305",
+                        "currency": "KWD",
+                        "decimals": 3,
+                        "meta": {
+                            "records": 5,
+                            "currencies": [
+                                "KWD"
+                            ]
+                        }
+                    },
+                    "order_count": {
+                        "state": "ok",
+                        "value": 1
+                    }
+                },
+                "bucket": "2026-11-15 00:00:00"
+            }
+        ],
+        "totals": {
+            "revenue": {
+                "state": "ok",
+                "value": "598638.716",
+                "currency": "KWD",
+                "decimals": 3,
+                "meta": {
+                    "records": 141,
+                    "currencies": [
+                        "AED",
+                        "KWD",
+                        "SAR",
+                        "USD"
+                    ]
+                }
+            },
+            "order_count": {
+                "state": "ok",
+                "value": 38
+            }
+        },
+        "metrics": [
+            "revenue",
+            "order_count"
+        ],
+        "total_groups": 30,
+        "meta": {
+            "companies": [
+                1,
+                2
+            ],
+            "range": {
+                "preset": "last_30_days",
+                "start": "2026-11-15",
+                "end": "2026-12-14",
+                "days": 30,
+                "granularity": "day"
+            },
+            "currency": "KWD",
+            "currency_decimals": 3,
+            "tax": "excluding",
+            "grain": "day",
+            "dimensions": [],
+            "sources": {
+                "sales_lines": {
+                    "en": "Lines of confirmed sales orders (state Sale or Done), excluding section and note rows, measured on the order date.",
+                    "ar": "بنود طلبات البيع المؤكدة (حالة «مؤكد» أو «منتهٍ»)، باستثناء صفوف الأقسام والملاحظات، ومقاسة على تاريخ الطلب."
+                }
+            },
+            "definitions": [
+                {
+                    "id": "revenue",
+                    "label": "Revenue",
+                    "label_ar": "الإيراد",
+                    "description": "The value of confirmed order lines, net of tax, converted to the reporting currency at each order's own date.",
+                    "description_ar": "قيمة بنود الطلبات المؤكدة بدون الضريبة، محوَّلة إلى عملة التقارير بسعر الصرف في تاريخ كل طلب.",
+                    "group": "sales",
+                    "source": "sales_lines",
+                    "source_description": "Lines of confirmed sales orders (state Sale or Done), excluding section and note rows, measured on the order date.",
+                    "source_description_ar": "بنود طلبات البيع المؤكدة (حالة «مؤكد» أو «منتهٍ»)، باستثناء صفوف الأقسام والملاحظات، ومقاسة على تاريخ الطلب.",
+                    "value_type": "money",
+                    "aggregation": "additive",
+                    "unit": null,
+                    "currency_behaviour": "converted_at_transaction_date",
+                    "tax_basis": "net",
+                    "responds_to_tax_switch": true,
+                    "date_basis": "order_date",
+                    "permission": "sales.view",
+                    "dimensions": [
+                        "company",
+                        "product",
+                        "brand",
+                        "category",
+                        "customer",
+                        "salesperson",
+                        "sales_team",
+                        "country",
+                        "city",
+                        "currency",
+                        "invoice_status",
+                        "delivery_status",
+                        "order_status"
+                    ],
+                    "sortable": true,
+                    "higher_is_better": true,
+                    "drilldown": "orders",
+                    "totals_by_sum": true
+                },
+                {
+                    "id": "order_count",
+                    "label": "Orders",
+                    "label_ar": "عدد الطلبات",
+                    "description": "The number of distinct confirmed orders. Counted distinctly rather than summed, because one order appears on as many lines as it has products.",
+                    "description_ar": "عدد الطلبات المؤكدة المتمايزة. يُحسب بالتمايز لا بالجمع، لأن الطلب الواحد يظهر في عدد من البنود بقدر ما يحوي من منتجات.",
+                    "group": "sales",
+                    "source": "sales_lines",
+                    "source_description": "Lines of confirmed sales orders (state Sale or Done), excluding section and note rows, measured on the order date.",
+                    "source_description_ar": "بنود طلبات البيع المؤكدة (حالة «مؤكد» أو «منتهٍ»)، باستثناء صفوف الأقسام والملاحظات، ومقاسة على تاريخ الطلب.",
+                    "value_type": "count",
+                    "aggregation": "non_additive",
+                    "unit": null,
+                    "currency_behaviour": "not_applicable",
+                    "tax_basis": "none",
+                    "responds_to_tax_switch": false,
+                    "date_basis": "order_date",
+                    "permission": "sales.view",
+                    "dimensions": [
+                        "company",
+                        "product",
+                        "brand",
+                        "category",
+                        "customer",
+                        "salesperson",
+                        "sales_team",
+                        "country",
+                        "city",
+                        "currency",
+                        "invoice_status",
+                        "delivery_status",
+                        "order_status"
+                    ],
+                    "sortable": true,
+                    "higher_is_better": true,
+                    "drilldown": "orders",
+                    "totals_by_sum": false
+                }
+            ]
+        }
+    },
+    "meta": {
+        "companies": [
+            1,
+            2
+        ],
+        "range": {
+            "preset": "last_30_days",
+            "start": "2026-11-15",
+            "end": "2026-12-14",
+            "days": 30,
+            "granularity": "day"
+        },
+        "currency": "KWD",
+        "currency_decimals": 3,
+        "tax": "excluding",
+        "grain": "day",
+        "dimensions": [],
+        "sources": {
+            "sales_lines": {
+                "en": "Lines of confirmed sales orders (state Sale or Done), excluding section and note rows, measured on the order date.",
+                "ar": "بنود طلبات البيع المؤكدة (حالة «مؤكد» أو «منتهٍ»)، باستثناء صفوف الأقسام والملاحظات، ومقاسة على تاريخ الطلب."
+            }
+        },
+        "definitions": [
+            {
+                "id": "revenue",
+                "label": "Revenue",
+                "label_ar": "الإيراد",
+                "description": "The value of confirmed order lines, net of tax, converted to the reporting currency at each order's own date.",
+                "description_ar": "قيمة بنود الطلبات المؤكدة بدون الضريبة، محوَّلة إلى عملة التقارير بسعر الصرف في تاريخ كل طلب.",
+                "group": "sales",
+                "source": "sales_lines",
+                "source_description": "Lines of confirmed sales orders (state Sale or Done), excluding section and note rows, measured on the order date.",
+                "source_description_ar": "بنود طلبات البيع المؤكدة (حالة «مؤكد» أو «منتهٍ»)، باستثناء صفوف الأقسام والملاحظات، ومقاسة على تاريخ الطلب.",
+                "value_type": "money",
+                "aggregation": "additive",
+                "unit": null,
+                "currency_behaviour": "converted_at_transaction_date",
+                "tax_basis": "net",
+                "responds_to_tax_switch": true,
+                "date_basis": "order_date",
+                "permission": "sales.view",
+                "dimensions": [
+                    "company",
+                    "product",
+                    "brand",
+                    "category",
+                    "customer",
+                    "salesperson",
+                    "sales_team",
+                    "country",
+                    "city",
+                    "currency",
+                    "invoice_status",
+                    "delivery_status",
+                    "order_status"
+                ],
+                "sortable": true,
+                "higher_is_better": true,
+                "drilldown": "orders",
+                "totals_by_sum": true
+            },
+            {
+                "id": "order_count",
+                "label": "Orders",
+                "label_ar": "عدد الطلبات",
+                "description": "The number of distinct confirmed orders. Counted distinctly rather than summed, because one order appears on as many lines as it has products.",
+                "description_ar": "عدد الطلبات المؤكدة المتمايزة. يُحسب بالتمايز لا بالجمع، لأن الطلب الواحد يظهر في عدد من البنود بقدر ما يحوي من منتجات.",
+                "group": "sales",
+                "source": "sales_lines",
+                "source_description": "Lines of confirmed sales orders (state Sale or Done), excluding section and note rows, measured on the order date.",
+                "source_description_ar": "بنود طلبات البيع المؤكدة (حالة «مؤكد» أو «منتهٍ»)، باستثناء صفوف الأقسام والملاحظات، ومقاسة على تاريخ الطلب.",
+                "value_type": "count",
+                "aggregation": "non_additive",
+                "unit": null,
+                "currency_behaviour": "not_applicable",
+                "tax_basis": "none",
+                "responds_to_tax_switch": false,
+                "date_basis": "order_date",
+                "permission": "sales.view",
+                "dimensions": [
+                    "company",
+                    "product",
+                    "brand",
+                    "category",
+                    "customer",
+                    "salesperson",
+                    "sales_team",
+                    "country",
+                    "city",
+                    "currency",
+                    "invoice_status",
+                    "delivery_status",
+                    "order_status"
+                ],
+                "sortable": true,
+                "higher_is_better": true,
+                "drilldown": "orders",
+                "totals_by_sum": false
+            }
+        ],
+        "definition": {
+            "metrics": [
+                "revenue",
+                "order_count"
+            ],
+            "dimensions": [],
+            "grain": "day",
+            "tax": "excluding",
+            "sort": null,
+            "direction": "desc",
+            "limit": 50,
+            "filters": [],
+            "range": "last_30_days",
+            "start": "2026-11-15",
+            "end": "2026-12-14",
+            "currency": null,
+            "companies": [],
+            "compare": "none",
+            "compare_start": null,
+            "compare_end": null,
+            "visualisation": "line"
+        }
+    }
+}

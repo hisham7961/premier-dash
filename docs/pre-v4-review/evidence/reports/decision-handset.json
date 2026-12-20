@@ -1,0 +1,124 @@
+{
+  "agent": "handset",
+  "decision": "cfo-handset-has-no-per-card-method-disclosure",
+  "verdict_was": "OVERSTATED, P3, blocked on the owner's authorization",
+  "owner_choice": "Port the hint affordance to the handset's tiles and cards, resolving the same GET /api/v1/kpis/definitions dictionary the web reads, keeping definitions_screen.dart as the index rather than the only route (DECISIONS.md #8).",
+  "database_used": "none — the change is Dart only; premier_v19 was never created because nothing needed it",
+
+  "affordance_chosen": {
+    "what": "A tappable ⓘ marker beside the figure, opening a modal sheet with that figure's own catalogue entry (source, formula, date basis, currency, when it is unavailable, and the caution).",
+    "where_on_the_tile": "On the figure's line, not the label's. Measured both ways: on the label's line the marker cost 22 points of each of a dense tile's two lines, which at the ordinary text size took 'المفوترة' off the end of 'صافي المبيعات المفوترة' — net invoiced sales read as net sales. The figure beside it is already in a FittedBox, so the same 22 points cost nothing of the amount. mobile/test/metric_hint_test.dart holds both measurements as a test: with the marker, no label is clipped that was not clipped without it, in both languages at 1.0x and 1.5x.",
+    "card_level": "SectionCard gains `metrics:`, which puts one marker in the card's heading listing each figure in it — the web's MetricNotes shape — for cards whose figures are rows rather than tiles (the receivables-ageing card) or whose figures the catalogue explains together (the dashboard's new/returning/total, which the web explains as the single entry new_vs_returning).",
+    "index_kept": "definitions_screen.dart is unchanged as the index and the sheet's last line points at it ('hint.index'). The sheet explains the figure in front of the reader; the index answers what else there is."
+  },
+
+  "same_dictionary": {
+    "endpoint": "GET /api/v1/kpis/definitions through AnalyticsRepository.definitionCatalogue() — the same answer the web loads as useMetricDictionary's `kpis` source and the same one definitions_screen.dart lists.",
+    "keys": "The catalogue's own keys. The tests resolve them from tools/screens/fixtures/definitions.json, the recorded answer of that endpoint, so 'the same key the web uses' is checked against a file rather than asserted.",
+    "languages": "name_ar / formula_ar / source_ar / date_basis_ar / unavailable_when_ar / caution_ar, through KpiDefinition.say(), which already falls back to English where a translation is missing. Nothing here translates anything.",
+    "web_alias_honoured": "DashboardPage.vue's positionTiles maps the payload key `cash` to the dictionary key `cash_position`. The handset now carries the same mapping at that call site; without it the cash tile would be the one figure in the position grid with no derivation behind it, and the coverage test would not have said so, because a key absent from the catalogue is also what a figure the reader may not see looks like."
+  },
+
+  "caching": {
+    "choice": "No cache. The dictionary is held in the state of MetricDictionaryScope, a widget a screen installs, and dies with that screen.",
+    "why": "The web keys its cache by company scope and empties it on sign-out through stores/readerScoped.js, as `metric-dictionary-cache-outlives-reader-and-company-scope` established. The handset has no reader-scoped reset registry to hang module state on: the only teardown is AuthController._endSession, which this cannot reach and which is not this agent's file. Rather than key a cache in a way that could outlive a reader, the state is scoped to the widget — a sign-out replaces the whole tree below homeFor, so there is no reader-crossing path at all. This is the brief's 'fetch it per screen rather than caching it wrongly, and say so'.",
+    "staleness": "KpiDefinitionController answers from KpiDefinitions::visibleTo($user) alone: no company scope and no period enter it, so there is nothing a company switch can make stale. A `reader` argument refetches if the scope is ever reused across readers.",
+    "cost": "One GET per screen that installs a scope. The shell holds its four tabs in an IndexedStack, so with the wiring applied that is four requests of a small static document at shell start and none thereafter. A single scope in shell_screen.dart would make it one, but an InheritedWidget does not cross a route boundary, so screens pushed from More would lose their hints; per screen is the correct shape."
+  },
+
+  "files_changed": [
+    {
+      "file": "mobile/lib/ui/widgets/metric_hint.dart",
+      "state": "new",
+      "holds": "MetricDictionaryScope (loads the catalogue, provides it, refetches per reader), MetricHint (the ⓘ, or nothing), MetricHintGroup (a card's marker), showMetricHints (the sheet), MetricDefinitionBody (one entry rendered the one way the app renders it), metricDefinitionFields."
+    },
+    {
+      "file": "mobile/lib/ui/widgets/metrics.dart",
+      "state": "changed",
+      "holds": "MetricTile gains `metricKey`. With an entry the marker shares the figure's row; with none the tile is laid out exactly as before."
+    },
+    {
+      "file": "mobile/lib/ui/widgets/primitives.dart",
+      "state": "changed",
+      "holds": "SectionCard gains `metrics`, which draws MetricHintGroup in the heading when at least one of those keys has an entry."
+    },
+    {
+      "file": "mobile/lib/ui/screens/definitions_screen.dart",
+      "state": "changed",
+      "holds": "The index screen now renders each entry through the shared MetricDefinitionBody rather than its own copy, so the index and the sheet cannot drift into explaining one figure two ways. No behaviour change; 71 lines removed, replaced by the shared widget."
+    },
+    {
+      "file": "mobile/lib/l10n/strings.dart",
+      "state": "changed — keys added, none changed",
+      "holds": "hint.open, hint.card, hint.index in both tables."
+    },
+    {
+      "file": "mobile/test/metric_hint_test.dart",
+      "state": "new",
+      "holds": "19 tests: the marker appears only where the catalogue carries the key; absent for a permission-filtered figure, an unknown key, a tile naming no key, and a screen with no scope; the sheet shows that entry's own words and, in Arabic, the Arabic fields and not the English; the caution block only where there is a caution; a card lists only the figures the reader may see and carries no marker when it may see none; a failed request leaves the figures alone; one request per scope, not per tile; a new reader refetches; and the two layout measurements above."
+    },
+    {
+      "file": "mobile/test/kpi_labels_test.dart",
+      "state": "changed — four tests added",
+      "holds": "The verdict's own regression test, as a group named 'the method behind a figure': each of the dashboard and finance screens installs the dictionary, and every figure those screens show which the catalogue explains is offered at the figure — by a tile naming that key with its marker drawn, by the card it sits in, or by a marker on a figure that is not a tile (the hero). A marker over a key the catalogue does not carry fails as 'spurious'. Driven against the real screens through the fixture client, on a phone's width and a viewport tall enough that nothing below the fold goes unbuilt."
+    }
+  ],
+
+  "tests": {
+    "expectation_moved": "None. No shipped test asserted that the handset had no per-figure disclosure; the nearest was kpi_labels_test.dart's 'the position grid names the one balance that is not as at the end of the period', whose comment reads 'The web attaches a per-card note; the handset has none, so the label says it.' That test still passes unchanged and the as-at label is untouched — see open_questions.",
+    "new_and_green": "mobile/test/metric_hint_test.dart — 19 tests, all passing.",
+    "new_and_red_pending_handoff": [
+      "the method behind a figure the dashboard loads the dictionary the web reads",
+      "the method behind a figure the dashboard offers the derivation of every figure it shows",
+      "the method behind a figure finance loads the dictionary the web reads",
+      "the method behind a figure finance offers the derivation of every figure it shows"
+    ],
+    "red_because": "They assert the property on the real screens, and the two screen files that build those tiles are not this agent's. They were watched failing, then watched passing with the handoff applied, then the screen files were restored byte for byte. Each failure message names decision 8 and the wiring it is waiting for, so no one mistakes it for their own breakage."
+  },
+
+  "handoffs": [
+    {
+      "id": "H1",
+      "files": ["mobile/lib/ui/screens/dashboard_screen.dart", "mobile/lib/ui/screens/analytics_screens.dart"],
+      "apply": "cd /home/user/premier-dash && git apply /tmp/claude-0/s/351242639335/scratchpad/handset-screen-wiring.patch",
+      "verified": "Applied, full mobile suite run (1161 passed, 1 skipped — pre-existing 'No contract below this build exists yet' — 0 failed), flutter analyze clean, dart format clean; then both files restored and md5-verified against their pre-trial state. The patch was re-checked with `git apply --check` against the restored tree and applies cleanly.",
+      "what_it_does": [
+        "dashboard_screen.dart: imports metric_hint.dart; wraps the body in MetricDictionaryScope(load: () => widget.auth.analytics.definitionCatalogue(), reader: '${widget.auth.user?.id}'); names metricKey on the seven headline tiles, the margin tile and the four position tiles (with `cash` resolved as `cash_position`, as the web does); gives the customers card metrics: const ['new_vs_returning']; puts a MetricHint(metricKey: 'confirmed_orders') in the hero's heading row, where the web puts that card's own note.",
+        "analytics_screens.dart: imports metric_hint.dart; wraps the shared _AnalyticsState body in one MetricDictionaryScope, which covers sales, finance and inventory at once; names metricKey on the sales comparison and totals tiles, the three finance section grids, the working-capital grid and the inventory position grid; gives the receivables-ageing card metrics: const ['receivables_ageing'], since its figures are rows."
+      ],
+      "note": "`load` must stay a closure, not a tear-off of `widget.auth.analytics.definitionCatalogue`. AuthController.analytics throws StateError when no server is configured, and a tear-off evaluates it during build — measured: it took DashboardScreen, SalesScreen, FinanceScreen and InventoryScreen down in compile_test.dart, which drives every auth stage with no client attached. Inside the scope's own fetch that same StateError is caught and means no dictionary and no markers, which is what a refusal means too."
+    },
+    {
+      "id": "H2",
+      "file": "docs/pre-v4-review/DECISIONS.md",
+      "optional": true,
+      "change": "Section 8 is already written and matches what was built. If the chair wants the record to name the shape: after 'keep the index screen as an index rather than the only route', add — 'The affordance is a ⓘ on the figure's own line opening a sheet with that figure's catalogue entry; a figure the reader's permissions hide has no entry and so no marker. The catalogue is held for the life of the screen rather than cached, because the handset has no reader-scoped reset to empty a cache on sign-out.'"
+    }
+  ],
+
+  "not_done": [
+    "The two screen files were not edited, per the ownership rule; their wiring is H1 and is verified rather than proposed.",
+    "No backend change was needed or made. The endpoint already filters by permission and already carries both languages.",
+    "No marker was added to screens outside the decision's scope (budgets, targets, cash flow, customers, suppliers, what-if, dashboards). Their tiles can name a metricKey whenever someone wants hints there; without a scope above them nothing changes, which is why naming the key is safe everywhere."
+  ],
+
+  "found_that_no_finding_names": [
+    "DashboardPage.vue:98 maps the payload key `cash` to the dictionary key `cash_position`, an indirection that exists in the web for exactly one tile. Any port that names the payload key verbatim leaves the dashboard's cash position unexplained, and a coverage test that intersects payload keys with the catalogue cannot see it, because an unknown key is also what a permission-filtered figure looks like. The alias is now carried at the call site and in the test, each pointing at the other.",
+    "AuthController.analytics throws StateError('No server configured') from a getter, so any new call-site that touches it during build takes the screen down rather than failing the request. compile_test.dart catches it; nothing documents it.",
+    "mobile/lib/data/repositories.dart, which this brief lists as this agent's, was edited during this round by whoever took decision 4 (a chooseCompanies method). The change is additive and in another part of the file; nothing conflicts, but the two briefs overlap on that file.",
+    "Running the brief's own `dart format lib test` reformatted mobile/test/company_selection_test.dart, another agent's new file, before this agent had added anything of its own. Whitespace only, and what CI requires, but it is a file this agent does not own."
+  ],
+
+  "commands": [
+    "export PATH=\"/opt/flutter/bin:$PATH\"",
+    "flutter analyze → No issues found!",
+    "dart format lib test → 160 files, 0 changed (clean)",
+    "flutter test → 1157 passed, 1 skipped, 4 failed (the four above, pending H1)",
+    "flutter test (with H1 applied) → 1161 passed, 1 skipped, 0 failed",
+    "flutter test test/metric_hint_test.dart → 19 passed",
+    "flutter test test/money_precision_test.dart → 6 passed",
+    "flutter test test/handset_layout_test.dart test/parity_screens_test.dart → passed, unchanged by this work"
+  ],
+
+  "money_precision": "No literal precision anywhere in the change. The sheet and the markers render prose, not amounts; the only `decimals` in the new code is in a test payload, which is the server's own field. money_precision_test.dart passes."
+}

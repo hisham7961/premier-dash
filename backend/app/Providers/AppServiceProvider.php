@@ -1,0 +1,256 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Providers;
+
+use App\Domain\Access\PasswordPolicy;
+use App\Domain\Ai\Answer\Answerer;
+use App\Domain\Ai\Answer\Answers;
+use App\Domain\Ai\Attachments\Attachments;
+use App\Domain\Ai\Attachments\Readers\DelimitedReader;
+use App\Domain\Ai\Attachments\Readers\DocumentReader;
+use App\Domain\Ai\Attachments\Readers\PdfReader;
+use App\Domain\Ai\Attachments\Readers\TextReader;
+use App\Domain\Ai\Attachments\Readers\WorkbookReader;
+use App\Domain\Ai\Tools\Definitions\AbcTool;
+use App\Domain\Ai\Tools\Definitions\AnalyticsQueryTool;
+use App\Domain\Ai\Tools\Definitions\AuditTool;
+use App\Domain\Ai\Tools\Definitions\CashFlowTool;
+use App\Domain\Ai\Tools\Definitions\DataQualityTool;
+use App\Domain\Ai\Tools\Definitions\ForecastTool;
+use App\Domain\Ai\Tools\Definitions\InsightTool;
+use App\Domain\Ai\Tools\Definitions\MetricCatalogueTool;
+use App\Domain\Ai\Tools\Definitions\ReorderTool;
+use App\Domain\Ai\Tools\Definitions\ReportCatalogueTool;
+use App\Domain\Ai\Tools\Definitions\ReportTool;
+use App\Domain\Ai\Tools\Definitions\ScenarioTool;
+use App\Domain\Ai\Tools\Definitions\SubscriptionTool;
+use App\Domain\Ai\Tools\Definitions\SyncStatusTool;
+use App\Domain\Ai\Tools\ToolRegistry;
+use App\Domain\Analytics\Kpi\MoneyAggregator;
+use App\Domain\Intelligence\Insights\Detectors\AnomalousPeriod;
+use App\Domain\Intelligence\Insights\Detectors\BudgetVariance;
+use App\Domain\Intelligence\Insights\Detectors\CashShortage;
+use App\Domain\Intelligence\Insights\Detectors\ChurnRising;
+use App\Domain\Intelligence\Insights\Detectors\Concentration;
+use App\Domain\Intelligence\Insights\Detectors\CustomerInactivity;
+use App\Domain\Intelligence\Insights\Detectors\DataQualityIssues;
+use App\Domain\Intelligence\Insights\Detectors\ExcessInventory;
+use App\Domain\Intelligence\Insights\Detectors\InventoryShortage;
+use App\Domain\Intelligence\Insights\Detectors\MarginCompression;
+use App\Domain\Intelligence\Insights\Detectors\Receivables;
+use App\Domain\Intelligence\Insights\Detectors\RecurringRevenueShift;
+use App\Domain\Intelligence\Insights\Detectors\RevenueShift;
+use App\Domain\Intelligence\Insights\Detectors\StaleData;
+use App\Domain\Intelligence\Insights\Detectors\SupplierPriceIncrease;
+use App\Domain\Intelligence\Insights\Detectors\UnusualExpense;
+use App\Domain\Intelligence\Insights\Detectors\UpcomingRenewals;
+use App\Domain\Intelligence\Insights\InsightCache;
+use App\Domain\Intelligence\Insights\InsightEngine;
+use App\Domain\Intelligence\Insights\Reading;
+use App\Domain\Support\DataVersion;
+use Carbon\CarbonImmutable;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Events\QueryExecuted;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Date;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\ServiceProvider;
+use Illuminate\Validation\Rules\Password;
+
+class AppServiceProvider extends ServiceProvider
+{
+    public function register(): void
+    {
+        // One tool registry, built in one place, so the list a screen promises and the list a
+        // model is given cannot drift apart. It is not a singleton: the call allowance is
+        // per-answer, and a shared instance would carry one answer's spent allowance into the
+        // next.
+        // One reading per request, shared by every detector, because `Reading` remembers the
+        // questions it has already answered and the detectors ask overlapping ones. `scoped`
+        // rather than `singleton`: the memo holds figures computed for one reader's companies
+        // and period, and it is emptied between requests and between queued jobs.
+        $this->app->scoped(Reading::class);
+
+        // Same reason, one layer down: `MoneyAggregator` remembers each sum it has worked out,
+        // and the nine KPI classes that fold money through it ask overlapping questions of the
+        // same ledger within one screen. Scoped so a figure cannot outlive its request.
+        $this->app->scoped(MoneyAggregator::class);
+
+        // One counter for the whole process, because a write anywhere invalidates a figure
+        // remembered anywhere. `boot` hangs the listener that moves it off this instance.
+        $this->app->singleton(DataVersion::class);
+
+        // Every detector, in the order they are registered; the engine sorts by severity and
+        // size afterwards, so this list is a registry and not a ranking.
+        $this->app->bind(InsightEngine::class, static fn ($app): InsightEngine => new InsightEngine([
+            $app->make(StaleData::class),
+            $app->make(RevenueShift::class),
+            $app->make(MarginCompression::class),
+            $app->make(Receivables::class),
+            $app->make(Concentration::class),
+            $app->make(AnomalousPeriod::class),
+            $app->make(BudgetVariance::class),
+            $app->make(CashShortage::class),
+            $app->make(UnusualExpense::class),
+            $app->make(SupplierPriceIncrease::class),
+            $app->make(CustomerInactivity::class),
+            $app->make(InventoryShortage::class),
+            $app->make(ExcessInventory::class),
+            $app->make(UpcomingRenewals::class),
+            $app->make(RecurringRevenueShift::class),
+            $app->make(ChurnRising::class),
+            // §30's own requirement that the AI consume data quality warnings, met where §39 asks
+            // for them: in the Insights Center, beside the figures they spoil.
+            $app->make(DataQualityIssues::class),
+        ], $app->make(InsightCache::class)));
+
+        // One implementation, named by its interface so the conversation store can be exercised
+        // without a gateway behind it.
+        $this->app->bind(Answers::class, Answerer::class);
+
+        // The readers that know how to get text out of a file, and nothing that knows how to
+        // run what it read. A format with no reader here is refused at the type gate rather
+        // than passed to a generic one.
+        $this->app->singleton(Attachments::class, static fn (): Attachments => new Attachments([
+            new TextReader,
+            new DelimitedReader,
+            new WorkbookReader,
+            new DocumentReader,
+            new PdfReader,
+        ]));
+
+        $this->app->bind(ToolRegistry::class, static fn (): ToolRegistry => new ToolRegistry([
+            new MetricCatalogueTool,
+            app(AnalyticsQueryTool::class),
+            new SyncStatusTool,
+            app(InsightTool::class),
+            new ReportCatalogueTool,
+            new ReportTool,
+            app(AuditTool::class),
+            app(ForecastTool::class),
+            // V3 §41's specialists read the V3 engines through these, never through arithmetic of
+            // their own: recurring revenue, concentration, reorder sizing, the forward cash
+            // statement, the simulator and the twenty-four data quality conditions.
+            new SubscriptionTool,
+            new DataQualityTool,
+            app(AbcTool::class),
+            app(ReorderTool::class),
+            new CashFlowTool,
+            app(ScenarioTool::class),
+        ]));
+    }
+
+    public function boot(): void
+    {
+        // Immutable dates everywhere: a ->startOfMonth() that quietly mutates the variable
+        // it was called on is a reporting bug waiting to happen.
+        Date::use(CarbonImmutable::class);
+
+        // Fail loudly in development on a lazy-loaded relation or a missing attribute,
+        // rather than shipping an N+1 query or a silently null figure.
+        Model::preventLazyLoading(! $this->app->isProduction());
+        Model::preventAccessingMissingAttributes(! $this->app->isProduction());
+        Model::preventSilentlyDiscardingAttributes(! $this->app->isProduction());
+
+        Model::unguard(false);
+
+        // Anything that remembers a figure it has already worked out keys that memory on the
+        // data version, and the data version moves here, on the statement that changed a row.
+        // One listener for the whole application, registered before any request has run.
+        $version = $this->app->make(DataVersion::class);
+
+        DB::listen(static function (QueryExecuted $query) use ($version): void {
+            if (DataVersion::changesRows($query->sql)) {
+                $version->advance();
+            }
+        });
+
+        // A financial query that takes seconds is a problem to see, not to tolerate.
+        if (! $this->app->isProduction()) {
+            DB::whenQueryingForLongerThan(3000, function (): void {
+                logger()->channel('single')->warning('Slow query batch exceeded 3s.');
+            });
+        }
+
+        // The owner's stored policy, not a copy of it. This used to be a hand-written fifth
+        // copy of rules that `PasswordPolicy` had already replaced, so `Password::default()`
+        // would have quietly enforced the fourteen-character rule the owner removed. The
+        // closure is lazy on purpose: it reads a stored setting, and boot runs long before
+        // there is a settings table to read during a fresh migration.
+        Password::defaults(fn () => PasswordPolicy::current()->rule());
+
+        $this->configureRateLimiting();
+    }
+
+    /**
+     * Rate limits.
+     *
+     * Sign-in is limited per email AND per IP: per-email alone lets one host work through a
+     * list of addresses, per-IP alone lets a botnet work through one address.
+     */
+    private function configureRateLimiting(): void
+    {
+        /*
+         * The per-account bucket is the caller's own account where there is one. `POST
+         * /auth/reauthenticate` carries this limiter and sends no email, so every authenticated
+         * caller shared one bucket keyed on the empty string: one of them exhausted it for all
+         * of them, and a caller could also pick which bucket to spend by choosing what to send.
+         */
+        RateLimiter::for('login', fn (Request $request) => [
+            Limit::perMinute(5)->by($request->user()
+                ? 'user:'.$request->user()->getAuthIdentifier()
+                : 'email:'.mb_strtolower((string) $request->input('email'))),
+            Limit::perMinute(20)->by('ip:'.$request->ip()),
+        ]);
+
+        /*
+         * Verifying the password again inside a session: changing it, re-authenticating, and
+         * turning two-factor off. Keyed on the authenticated user, because the account being
+         * guessed at is the session's own and the caller cannot choose it. `CredentialCheck`'s
+         * lockout is what actually stops a determined attempt; this is the second belt.
+         */
+        RateLimiter::for('password-verify', fn (Request $request) => [
+            Limit::perMinute(5)->by('user:'.($request->user()?->getAuthIdentifier() ?? $request->ip())),
+            Limit::perMinute(20)->by('ip:'.$request->ip()),
+        ]);
+
+        RateLimiter::for('two-factor', fn (Request $request) => [
+            Limit::perMinute(10)->by('challenge:'.substr((string) $request->input('challenge_token'), 0, 16)),
+            Limit::perMinute(30)->by('ip:'.$request->ip()),
+        ]);
+
+        RateLimiter::for('api', fn (Request $request) => $request->user()
+            ? Limit::perMinute(300)->by('user:'.$request->user()->getAuthIdentifier())
+            : Limit::perMinute(30)->by('ip:'.$request->ip()));
+
+        // Exports launch a browser or build a workbook; they are deliberately scarce.
+        RateLimiter::for('exports', fn (Request $request) => Limit::perMinute(6)
+            ->by('user:'.($request->user()?->getAuthIdentifier() ?? $request->ip())));
+
+        // Six ILIKE scans per request. Generous enough to type ahead in a search box — a
+        // character every second for a minute — and not generous enough to walk the mirror.
+        // An analytical query can touch a lot of rows. The ceiling is generous enough that a person
+        // exploring the data never meets it, and low enough that a loop cannot turn the Statistics
+        // Centre into a way of exhausting the database the rest of the product depends on.
+        RateLimiter::for('analytics', static fn (Request $request): Limit => Limit::perMinute(90)
+            ->by('user:'.($request->user()?->id ?? $request->ip())));
+
+        RateLimiter::for('search', fn (Request $request) => Limit::perMinute(60)
+            ->by('user:'.($request->user()?->getAuthIdentifier() ?? $request->ip())));
+
+        // Every question costs money and holds a database connection while the gateway thinks.
+        // Twelve a minute is faster than anybody reads an answer, and slow enough that a stuck
+        // client retrying in a loop spends a few cents rather than the month's budget. The
+        // budget keeper is the real limit; this is the one that applies before any money moves.
+        RateLimiter::for('ai', static fn (Request $request): Limit => Limit::perMinute(12)
+            ->by('user:'.($request->user()?->getAuthIdentifier() ?? $request->ip())));
+
+        // A manual sync hits the owner's Odoo instance, which has its own rate budget.
+        RateLimiter::for('sync', fn (Request $request) => Limit::perMinute(4)
+            ->by('user:'.($request->user()?->getAuthIdentifier() ?? $request->ip())));
+    }
+}

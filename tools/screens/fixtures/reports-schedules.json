@@ -1,0 +1,57 @@
+{
+    "data": [
+        {
+            "id": 3,
+            "name": "تقرير المبيعات الشهري",
+            "definition": {
+                "range": "last_month",
+                "report": "sales_by_product",
+                "per_page": 50
+            },
+            "definition_version": 1,
+            "format": "pdf",
+            "cadence": "daily",
+            "hour": 0,
+            "weekday": null,
+            "day_of_month": null,
+            "enabled": true,
+            "saved_report_id": null,
+            "last_status": "delivered",
+            "last_reason": null,
+            "last_run_at": "2026-12-14T02:36:04+00:00",
+            "last_export_id": 44,
+            "updated_at": "2026-12-14T02:36:05+00:00"
+        },
+        {
+            "id": 4,
+            "name": "أعمار الذمم المدينة",
+            "definition": {
+                "range": "this_month",
+                "report": "receivables_ageing",
+                "per_page": 100
+            },
+            "definition_version": 1,
+            "format": "xlsx",
+            "cadence": "weekly",
+            "hour": 7,
+            "weekday": 0,
+            "day_of_month": null,
+            "enabled": true,
+            "saved_report_id": null,
+            "last_status": null,
+            "last_reason": null,
+            "last_run_at": null,
+            "last_export_id": null,
+            "updated_at": "2026-12-14T02:36:04+00:00"
+        }
+    ],
+    "meta": {
+        "total": 2,
+        "cadences": [
+            "daily",
+            "weekly",
+            "monthly"
+        ],
+        "last_safe_day": 28
+    }
+}

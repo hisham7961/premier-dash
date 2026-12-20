@@ -1,0 +1,2871 @@
+{
+    "data": {
+        "horizon": {
+            "as_of": "2026-12-18",
+            "to": "2027-01-16",
+            "days": 30,
+            "grain": "day",
+            "buckets": 30,
+            "timezone": "Asia/Kuwait"
+        },
+        "basis": "expected",
+        "scenario": "base",
+        "opening_cash": {
+            "state": "ok",
+            "value": "2837600.755",
+            "currency": "KWD",
+            "decimals": 3,
+            "meta": {
+                "records": 476,
+                "currencies": [
+                    "KWD"
+                ]
+            }
+        },
+        "closing_cash": {
+            "state": "ok",
+            "value": "-4470330.877",
+            "currency": "KWD",
+            "decimals": 3
+        },
+        "minimum_cash": {
+            "state": "ok",
+            "value": "-4666567.605",
+            "currency": "KWD",
+            "decimals": 3
+        },
+        "minimum_on": "2026-12-18",
+        "shortfalls": [
+            {
+                "bucket": "2026-12-18",
+                "closing": "-4666567.605",
+                "currency": "KWD"
+            },
+            {
+                "bucket": "2026-12-19",
+                "closing": "-4665788.645",
+                "currency": "KWD"
+            },
+            {
+                "bucket": "2026-12-20",
+                "closing": "-4665788.645",
+                "currency": "KWD"
+            },
+            {
+                "bucket": "2026-12-21",
+                "closing": "-4629603.497",
+                "currency": "KWD"
+            },
+            {
+                "bucket": "2026-12-22",
+                "closing": "-4644863.141",
+                "currency": "KWD"
+            },
+            {
+                "bucket": "2026-12-23",
+                "closing": "-4516935.161",
+                "currency": "KWD"
+            },
+            {
+                "bucket": "2026-12-24",
+                "closing": "-4481478.200",
+                "currency": "KWD"
+            },
+            {
+                "bucket": "2026-12-25",
+                "closing": "-4481478.200",
+                "currency": "KWD"
+            },
+            {
+                "bucket": "2026-12-26",
+                "closing": "-4437969.187",
+                "currency": "KWD"
+            },
+            {
+                "bucket": "2026-12-27",
+                "closing": "-4451338.071",
+                "currency": "KWD"
+            },
+            {
+                "bucket": "2026-12-28",
+                "closing": "-4465959.051",
+                "currency": "KWD"
+            },
+            {
+                "bucket": "2026-12-29",
+                "closing": "-4298392.283",
+                "currency": "KWD"
+            },
+            {
+                "bucket": "2026-12-30",
+                "closing": "-4274709.319",
+                "currency": "KWD"
+            },
+            {
+                "bucket": "2026-12-31",
+                "closing": "-4249266.784",
+                "currency": "KWD"
+            },
+            {
+                "bucket": "2027-01-01",
+                "closing": "-4296787.766",
+                "currency": "KWD"
+            },
+            {
+                "bucket": "2027-01-02",
+                "closing": "-4282993.403",
+                "currency": "KWD"
+            },
+            {
+                "bucket": "2027-01-03",
+                "closing": "-4330595.497",
+                "currency": "KWD"
+            },
+            {
+                "bucket": "2027-01-04",
+                "closing": "-4363111.728",
+                "currency": "KWD"
+            },
+            {
+                "bucket": "2027-01-05",
+                "closing": "-4363111.728",
+                "currency": "KWD"
+            },
+            {
+                "bucket": "2027-01-06",
+                "closing": "-4363111.728",
+                "currency": "KWD"
+            },
+            {
+                "bucket": "2027-01-07",
+                "closing": "-4363111.728",
+                "currency": "KWD"
+            },
+            {
+                "bucket": "2027-01-08",
+                "closing": "-4427624.739",
+                "currency": "KWD"
+            },
+            {
+                "bucket": "2027-01-09",
+                "closing": "-4422841.731",
+                "currency": "KWD"
+            },
+            {
+                "bucket": "2027-01-10",
+                "closing": "-4422841.731",
+                "currency": "KWD"
+            },
+            {
+                "bucket": "2027-01-11",
+                "closing": "-4478927.376",
+                "currency": "KWD"
+            },
+            {
+                "bucket": "2027-01-12",
+                "closing": "-4476877.651",
+                "currency": "KWD"
+            },
+            {
+                "bucket": "2027-01-13",
+                "closing": "-4476877.651",
+                "currency": "KWD"
+            },
+            {
+                "bucket": "2027-01-14",
+                "closing": "-4442621.134",
+                "currency": "KWD"
+            },
+            {
+                "bucket": "2027-01-15",
+                "closing": "-4442621.134",
+                "currency": "KWD"
+            },
+            {
+                "bucket": "2027-01-16",
+                "closing": "-4470330.877",
+                "currency": "KWD"
+            }
+        ],
+        "first_shortfall": "2026-12-18",
+        "has_assumptions": true,
+        "closing_cash_with_assumptions": {
+            "state": "ok",
+            "value": "-4514201.877",
+            "currency": "KWD",
+            "decimals": 3
+        },
+        "minimum_cash_with_assumptions": {
+            "state": "ok",
+            "value": "-4666567.605",
+            "currency": "KWD",
+            "decimals": 3
+        },
+        "minimum_with_assumptions_on": "2026-12-18",
+        "shortfalls_with_assumptions": [
+            {
+                "bucket": "2026-12-18",
+                "closing": "-4666567.605",
+                "currency": "KWD"
+            },
+            {
+                "bucket": "2026-12-19",
+                "closing": "-4665788.645",
+                "currency": "KWD"
+            },
+            {
+                "bucket": "2026-12-20",
+                "closing": "-4665788.645",
+                "currency": "KWD"
+            },
+            {
+                "bucket": "2026-12-21",
+                "closing": "-4629603.497",
+                "currency": "KWD"
+            },
+            {
+                "bucket": "2026-12-22",
+                "closing": "-4644863.141",
+                "currency": "KWD"
+            },
+            {
+                "bucket": "2026-12-23",
+                "closing": "-4516935.161",
+                "currency": "KWD"
+            },
+            {
+                "bucket": "2026-12-24",
+                "closing": "-4481478.200",
+                "currency": "KWD"
+            },
+            {
+                "bucket": "2026-12-25",
+                "closing": "-4481478.200",
+                "currency": "KWD"
+            },
+            {
+                "bucket": "2026-12-26",
+                "closing": "-4437969.187",
+                "currency": "KWD"
+            },
+            {
+                "bucket": "2026-12-27",
+                "closing": "-4451338.071",
+                "currency": "KWD"
+            },
+            {
+                "bucket": "2026-12-28",
+                "closing": "-4465959.051",
+                "currency": "KWD"
+            },
+            {
+                "bucket": "2026-12-29",
+                "closing": "-4298392.283",
+                "currency": "KWD"
+            },
+            {
+                "bucket": "2026-12-30",
+                "closing": "-4318580.319",
+                "currency": "KWD"
+            },
+            {
+                "bucket": "2026-12-31",
+                "closing": "-4293137.784",
+                "currency": "KWD"
+            },
+            {
+                "bucket": "2027-01-01",
+                "closing": "-4340658.766",
+                "currency": "KWD"
+            },
+            {
+                "bucket": "2027-01-02",
+                "closing": "-4326864.403",
+                "currency": "KWD"
+            },
+            {
+                "bucket": "2027-01-03",
+                "closing": "-4374466.497",
+                "currency": "KWD"
+            },
+            {
+                "bucket": "2027-01-04",
+                "closing": "-4406982.728",
+                "currency": "KWD"
+            },
+            {
+                "bucket": "2027-01-05",
+                "closing": "-4406982.728",
+                "currency": "KWD"
+            },
+            {
+                "bucket": "2027-01-06",
+                "closing": "-4406982.728",
+                "currency": "KWD"
+            },
+            {
+                "bucket": "2027-01-07",
+                "closing": "-4406982.728",
+                "currency": "KWD"
+            },
+            {
+                "bucket": "2027-01-08",
+                "closing": "-4471495.739",
+                "currency": "KWD"
+            },
+            {
+                "bucket": "2027-01-09",
+                "closing": "-4466712.731",
+                "currency": "KWD"
+            },
+            {
+                "bucket": "2027-01-10",
+                "closing": "-4466712.731",
+                "currency": "KWD"
+            },
+            {
+                "bucket": "2027-01-11",
+                "closing": "-4522798.376",
+                "currency": "KWD"
+            },
+            {
+                "bucket": "2027-01-12",
+                "closing": "-4520748.651",
+                "currency": "KWD"
+            },
+            {
+                "bucket": "2027-01-13",
+                "closing": "-4520748.651",
+                "currency": "KWD"
+            },
+            {
+                "bucket": "2027-01-14",
+                "closing": "-4486492.134",
+                "currency": "KWD"
+            },
+            {
+                "bucket": "2027-01-15",
+                "closing": "-4486492.134",
+                "currency": "KWD"
+            },
+            {
+                "bucket": "2027-01-16",
+                "closing": "-4514201.877",
+                "currency": "KWD"
+            }
+        ],
+        "first_shortfall_with_assumptions": "2026-12-18",
+        "shortfall_only_with_assumptions": false,
+        "buckets": [
+            {
+                "bucket": "2026-12-18",
+                "opening": {
+                    "state": "ok",
+                    "value": "2837600.755",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "inflow": {
+                    "state": "ok",
+                    "value": "5068586.725",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "meta": {
+                        "records": 235,
+                        "currencies": [
+                            "KWD"
+                        ]
+                    }
+                },
+                "outflow": {
+                    "state": "ok",
+                    "value": "12572755.085",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "closing": {
+                    "state": "ok",
+                    "value": "-4666567.605",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "assumed_outflow": {
+                    "state": "estimated",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "basis": "Inferred from how often this cost has repeated in the ledger. No record in Odoo says it recurs, and nothing here is on a document.",
+                    "basis_ar": "\u0645\u0633\u062a\u0646\u062a\u064e\u062c \u0645\u0646 \u062a\u0643\u0631\u0627\u0631 \u0647\u0630\u0647 \u0627\u0644\u062a\u0643\u0644\u0641\u0629 \u0641\u064a \u0627\u0644\u0642\u064a\u0648\u062f. \u0648\u0644\u0627 \u064a\u0648\u062c\u062f \u0641\u064a \u0623\u0648\u062f\u0648 \u0633\u062c\u0644 \u064a\u0642\u0648\u0644 \u0625\u0646\u0647\u0627 \u0645\u062a\u0643\u0631\u0651\u0631\u0629\u060c \u0648\u0644\u0627 \u0634\u064a\u0621 \u0647\u0646\u0627 \u0639\u0644\u0649 \u0645\u0633\u062a\u0646\u062f."
+                },
+                "planned_inflow": {
+                    "state": "estimated",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                },
+                "planned_outflow": {
+                    "state": "estimated",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                },
+                "opening_with_assumptions": {
+                    "state": "ok",
+                    "value": "2837600.755",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "closing_with_assumptions": {
+                    "state": "ok",
+                    "value": "-4666567.605",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "stratum": "expected"
+            },
+            {
+                "bucket": "2026-12-19",
+                "opening": {
+                    "state": "ok",
+                    "value": "-4666567.605",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "inflow": {
+                    "state": "ok",
+                    "value": "778.960",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "meta": {
+                        "records": 1,
+                        "currencies": [
+                            "KWD"
+                        ]
+                    }
+                },
+                "outflow": {
+                    "state": "ok",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "closing": {
+                    "state": "ok",
+                    "value": "-4665788.645",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "assumed_outflow": {
+                    "state": "estimated",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "basis": "Inferred from how often this cost has repeated in the ledger. No record in Odoo says it recurs, and nothing here is on a document.",
+                    "basis_ar": "\u0645\u0633\u062a\u0646\u062a\u064e\u062c \u0645\u0646 \u062a\u0643\u0631\u0627\u0631 \u0647\u0630\u0647 \u0627\u0644\u062a\u0643\u0644\u0641\u0629 \u0641\u064a \u0627\u0644\u0642\u064a\u0648\u062f. \u0648\u0644\u0627 \u064a\u0648\u062c\u062f \u0641\u064a \u0623\u0648\u062f\u0648 \u0633\u062c\u0644 \u064a\u0642\u0648\u0644 \u0625\u0646\u0647\u0627 \u0645\u062a\u0643\u0631\u0651\u0631\u0629\u060c \u0648\u0644\u0627 \u0634\u064a\u0621 \u0647\u0646\u0627 \u0639\u0644\u0649 \u0645\u0633\u062a\u0646\u062f."
+                },
+                "planned_inflow": {
+                    "state": "estimated",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                },
+                "planned_outflow": {
+                    "state": "estimated",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                },
+                "opening_with_assumptions": {
+                    "state": "ok",
+                    "value": "-4666567.605",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "closing_with_assumptions": {
+                    "state": "ok",
+                    "value": "-4665788.645",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "stratum": "expected"
+            },
+            {
+                "bucket": "2026-12-20",
+                "opening": {
+                    "state": "ok",
+                    "value": "-4665788.645",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "inflow": {
+                    "state": "ok",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "outflow": {
+                    "state": "ok",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "closing": {
+                    "state": "ok",
+                    "value": "-4665788.645",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "assumed_outflow": {
+                    "state": "estimated",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "basis": "Inferred from how often this cost has repeated in the ledger. No record in Odoo says it recurs, and nothing here is on a document.",
+                    "basis_ar": "\u0645\u0633\u062a\u0646\u062a\u064e\u062c \u0645\u0646 \u062a\u0643\u0631\u0627\u0631 \u0647\u0630\u0647 \u0627\u0644\u062a\u0643\u0644\u0641\u0629 \u0641\u064a \u0627\u0644\u0642\u064a\u0648\u062f. \u0648\u0644\u0627 \u064a\u0648\u062c\u062f \u0641\u064a \u0623\u0648\u062f\u0648 \u0633\u062c\u0644 \u064a\u0642\u0648\u0644 \u0625\u0646\u0647\u0627 \u0645\u062a\u0643\u0631\u0651\u0631\u0629\u060c \u0648\u0644\u0627 \u0634\u064a\u0621 \u0647\u0646\u0627 \u0639\u0644\u0649 \u0645\u0633\u062a\u0646\u062f."
+                },
+                "planned_inflow": {
+                    "state": "estimated",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                },
+                "planned_outflow": {
+                    "state": "estimated",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                },
+                "opening_with_assumptions": {
+                    "state": "ok",
+                    "value": "-4665788.645",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "closing_with_assumptions": {
+                    "state": "ok",
+                    "value": "-4665788.645",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "stratum": "expected"
+            },
+            {
+                "bucket": "2026-12-21",
+                "opening": {
+                    "state": "ok",
+                    "value": "-4665788.645",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "inflow": {
+                    "state": "ok",
+                    "value": "36185.148",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "meta": {
+                        "records": 2,
+                        "currencies": [
+                            "KWD"
+                        ]
+                    }
+                },
+                "outflow": {
+                    "state": "ok",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "closing": {
+                    "state": "ok",
+                    "value": "-4629603.497",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "assumed_outflow": {
+                    "state": "estimated",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "basis": "Inferred from how often this cost has repeated in the ledger. No record in Odoo says it recurs, and nothing here is on a document.",
+                    "basis_ar": "\u0645\u0633\u062a\u0646\u062a\u064e\u062c \u0645\u0646 \u062a\u0643\u0631\u0627\u0631 \u0647\u0630\u0647 \u0627\u0644\u062a\u0643\u0644\u0641\u0629 \u0641\u064a \u0627\u0644\u0642\u064a\u0648\u062f. \u0648\u0644\u0627 \u064a\u0648\u062c\u062f \u0641\u064a \u0623\u0648\u062f\u0648 \u0633\u062c\u0644 \u064a\u0642\u0648\u0644 \u0625\u0646\u0647\u0627 \u0645\u062a\u0643\u0631\u0651\u0631\u0629\u060c \u0648\u0644\u0627 \u0634\u064a\u0621 \u0647\u0646\u0627 \u0639\u0644\u0649 \u0645\u0633\u062a\u0646\u062f."
+                },
+                "planned_inflow": {
+                    "state": "estimated",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                },
+                "planned_outflow": {
+                    "state": "estimated",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                },
+                "opening_with_assumptions": {
+                    "state": "ok",
+                    "value": "-4665788.645",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "closing_with_assumptions": {
+                    "state": "ok",
+                    "value": "-4629603.497",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "stratum": "expected"
+            },
+            {
+                "bucket": "2026-12-22",
+                "opening": {
+                    "state": "ok",
+                    "value": "-4629603.497",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "inflow": {
+                    "state": "ok",
+                    "value": "11262.400",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "meta": {
+                        "records": 1,
+                        "currencies": [
+                            "KWD"
+                        ]
+                    }
+                },
+                "outflow": {
+                    "state": "ok",
+                    "value": "26522.044",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "closing": {
+                    "state": "ok",
+                    "value": "-4644863.141",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "assumed_outflow": {
+                    "state": "estimated",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "basis": "Inferred from how often this cost has repeated in the ledger. No record in Odoo says it recurs, and nothing here is on a document.",
+                    "basis_ar": "\u0645\u0633\u062a\u0646\u062a\u064e\u062c \u0645\u0646 \u062a\u0643\u0631\u0627\u0631 \u0647\u0630\u0647 \u0627\u0644\u062a\u0643\u0644\u0641\u0629 \u0641\u064a \u0627\u0644\u0642\u064a\u0648\u062f. \u0648\u0644\u0627 \u064a\u0648\u062c\u062f \u0641\u064a \u0623\u0648\u062f\u0648 \u0633\u062c\u0644 \u064a\u0642\u0648\u0644 \u0625\u0646\u0647\u0627 \u0645\u062a\u0643\u0631\u0651\u0631\u0629\u060c \u0648\u0644\u0627 \u0634\u064a\u0621 \u0647\u0646\u0627 \u0639\u0644\u0649 \u0645\u0633\u062a\u0646\u062f."
+                },
+                "planned_inflow": {
+                    "state": "estimated",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                },
+                "planned_outflow": {
+                    "state": "estimated",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                },
+                "opening_with_assumptions": {
+                    "state": "ok",
+                    "value": "-4629603.497",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "closing_with_assumptions": {
+                    "state": "ok",
+                    "value": "-4644863.141",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "stratum": "expected"
+            },
+            {
+                "bucket": "2026-12-23",
+                "opening": {
+                    "state": "ok",
+                    "value": "-4644863.141",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "inflow": {
+                    "state": "ok",
+                    "value": "127927.980",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "meta": {
+                        "records": 1,
+                        "currencies": [
+                            "KWD"
+                        ]
+                    }
+                },
+                "outflow": {
+                    "state": "ok",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "closing": {
+                    "state": "ok",
+                    "value": "-4516935.161",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "assumed_outflow": {
+                    "state": "estimated",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "basis": "Inferred from how often this cost has repeated in the ledger. No record in Odoo says it recurs, and nothing here is on a document.",
+                    "basis_ar": "\u0645\u0633\u062a\u0646\u062a\u064e\u062c \u0645\u0646 \u062a\u0643\u0631\u0627\u0631 \u0647\u0630\u0647 \u0627\u0644\u062a\u0643\u0644\u0641\u0629 \u0641\u064a \u0627\u0644\u0642\u064a\u0648\u062f. \u0648\u0644\u0627 \u064a\u0648\u062c\u062f \u0641\u064a \u0623\u0648\u062f\u0648 \u0633\u062c\u0644 \u064a\u0642\u0648\u0644 \u0625\u0646\u0647\u0627 \u0645\u062a\u0643\u0631\u0651\u0631\u0629\u060c \u0648\u0644\u0627 \u0634\u064a\u0621 \u0647\u0646\u0627 \u0639\u0644\u0649 \u0645\u0633\u062a\u0646\u062f."
+                },
+                "planned_inflow": {
+                    "state": "estimated",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                },
+                "planned_outflow": {
+                    "state": "estimated",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                },
+                "opening_with_assumptions": {
+                    "state": "ok",
+                    "value": "-4644863.141",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "closing_with_assumptions": {
+                    "state": "ok",
+                    "value": "-4516935.161",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "stratum": "expected"
+            },
+            {
+                "bucket": "2026-12-24",
+                "opening": {
+                    "state": "ok",
+                    "value": "-4516935.161",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "inflow": {
+                    "state": "ok",
+                    "value": "35456.961",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "meta": {
+                        "records": 2,
+                        "currencies": [
+                            "KWD"
+                        ]
+                    }
+                },
+                "outflow": {
+                    "state": "ok",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "closing": {
+                    "state": "ok",
+                    "value": "-4481478.200",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "assumed_outflow": {
+                    "state": "estimated",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "basis": "Inferred from how often this cost has repeated in the ledger. No record in Odoo says it recurs, and nothing here is on a document.",
+                    "basis_ar": "\u0645\u0633\u062a\u0646\u062a\u064e\u062c \u0645\u0646 \u062a\u0643\u0631\u0627\u0631 \u0647\u0630\u0647 \u0627\u0644\u062a\u0643\u0644\u0641\u0629 \u0641\u064a \u0627\u0644\u0642\u064a\u0648\u062f. \u0648\u0644\u0627 \u064a\u0648\u062c\u062f \u0641\u064a \u0623\u0648\u062f\u0648 \u0633\u062c\u0644 \u064a\u0642\u0648\u0644 \u0625\u0646\u0647\u0627 \u0645\u062a\u0643\u0631\u0651\u0631\u0629\u060c \u0648\u0644\u0627 \u0634\u064a\u0621 \u0647\u0646\u0627 \u0639\u0644\u0649 \u0645\u0633\u062a\u0646\u062f."
+                },
+                "planned_inflow": {
+                    "state": "estimated",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                },
+                "planned_outflow": {
+                    "state": "estimated",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                },
+                "opening_with_assumptions": {
+                    "state": "ok",
+                    "value": "-4516935.161",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "closing_with_assumptions": {
+                    "state": "ok",
+                    "value": "-4481478.200",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "stratum": "expected"
+            },
+            {
+                "bucket": "2026-12-25",
+                "opening": {
+                    "state": "ok",
+                    "value": "-4481478.200",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "inflow": {
+                    "state": "ok",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "outflow": {
+                    "state": "ok",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "closing": {
+                    "state": "ok",
+                    "value": "-4481478.200",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "assumed_outflow": {
+                    "state": "estimated",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "basis": "Inferred from how often this cost has repeated in the ledger. No record in Odoo says it recurs, and nothing here is on a document.",
+                    "basis_ar": "\u0645\u0633\u062a\u0646\u062a\u064e\u062c \u0645\u0646 \u062a\u0643\u0631\u0627\u0631 \u0647\u0630\u0647 \u0627\u0644\u062a\u0643\u0644\u0641\u0629 \u0641\u064a \u0627\u0644\u0642\u064a\u0648\u062f. \u0648\u0644\u0627 \u064a\u0648\u062c\u062f \u0641\u064a \u0623\u0648\u062f\u0648 \u0633\u062c\u0644 \u064a\u0642\u0648\u0644 \u0625\u0646\u0647\u0627 \u0645\u062a\u0643\u0631\u0651\u0631\u0629\u060c \u0648\u0644\u0627 \u0634\u064a\u0621 \u0647\u0646\u0627 \u0639\u0644\u0649 \u0645\u0633\u062a\u0646\u062f."
+                },
+                "planned_inflow": {
+                    "state": "estimated",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                },
+                "planned_outflow": {
+                    "state": "estimated",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                },
+                "opening_with_assumptions": {
+                    "state": "ok",
+                    "value": "-4481478.200",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "closing_with_assumptions": {
+                    "state": "ok",
+                    "value": "-4481478.200",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "stratum": "expected"
+            },
+            {
+                "bucket": "2026-12-26",
+                "opening": {
+                    "state": "ok",
+                    "value": "-4481478.200",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "inflow": {
+                    "state": "ok",
+                    "value": "54974.501",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "meta": {
+                        "records": 2,
+                        "currencies": [
+                            "KWD"
+                        ]
+                    }
+                },
+                "outflow": {
+                    "state": "ok",
+                    "value": "11465.487",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "closing": {
+                    "state": "ok",
+                    "value": "-4437969.187",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "assumed_outflow": {
+                    "state": "estimated",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "basis": "Inferred from how often this cost has repeated in the ledger. No record in Odoo says it recurs, and nothing here is on a document.",
+                    "basis_ar": "\u0645\u0633\u062a\u0646\u062a\u064e\u062c \u0645\u0646 \u062a\u0643\u0631\u0627\u0631 \u0647\u0630\u0647 \u0627\u0644\u062a\u0643\u0644\u0641\u0629 \u0641\u064a \u0627\u0644\u0642\u064a\u0648\u062f. \u0648\u0644\u0627 \u064a\u0648\u062c\u062f \u0641\u064a \u0623\u0648\u062f\u0648 \u0633\u062c\u0644 \u064a\u0642\u0648\u0644 \u0625\u0646\u0647\u0627 \u0645\u062a\u0643\u0631\u0651\u0631\u0629\u060c \u0648\u0644\u0627 \u0634\u064a\u0621 \u0647\u0646\u0627 \u0639\u0644\u0649 \u0645\u0633\u062a\u0646\u062f."
+                },
+                "planned_inflow": {
+                    "state": "estimated",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                },
+                "planned_outflow": {
+                    "state": "estimated",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                },
+                "opening_with_assumptions": {
+                    "state": "ok",
+                    "value": "-4481478.200",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "closing_with_assumptions": {
+                    "state": "ok",
+                    "value": "-4437969.187",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "stratum": "expected"
+            },
+            {
+                "bucket": "2026-12-27",
+                "opening": {
+                    "state": "ok",
+                    "value": "-4437969.187",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "inflow": {
+                    "state": "ok",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "outflow": {
+                    "state": "ok",
+                    "value": "13368.884",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "closing": {
+                    "state": "ok",
+                    "value": "-4451338.071",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "assumed_outflow": {
+                    "state": "estimated",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "basis": "Inferred from how often this cost has repeated in the ledger. No record in Odoo says it recurs, and nothing here is on a document.",
+                    "basis_ar": "\u0645\u0633\u062a\u0646\u062a\u064e\u062c \u0645\u0646 \u062a\u0643\u0631\u0627\u0631 \u0647\u0630\u0647 \u0627\u0644\u062a\u0643\u0644\u0641\u0629 \u0641\u064a \u0627\u0644\u0642\u064a\u0648\u062f. \u0648\u0644\u0627 \u064a\u0648\u062c\u062f \u0641\u064a \u0623\u0648\u062f\u0648 \u0633\u062c\u0644 \u064a\u0642\u0648\u0644 \u0625\u0646\u0647\u0627 \u0645\u062a\u0643\u0631\u0651\u0631\u0629\u060c \u0648\u0644\u0627 \u0634\u064a\u0621 \u0647\u0646\u0627 \u0639\u0644\u0649 \u0645\u0633\u062a\u0646\u062f."
+                },
+                "planned_inflow": {
+                    "state": "estimated",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                },
+                "planned_outflow": {
+                    "state": "estimated",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                },
+                "opening_with_assumptions": {
+                    "state": "ok",
+                    "value": "-4437969.187",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "closing_with_assumptions": {
+                    "state": "ok",
+                    "value": "-4451338.071",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "stratum": "expected"
+            },
+            {
+                "bucket": "2026-12-28",
+                "opening": {
+                    "state": "ok",
+                    "value": "-4451338.071",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "inflow": {
+                    "state": "ok",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "outflow": {
+                    "state": "ok",
+                    "value": "14620.980",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "closing": {
+                    "state": "ok",
+                    "value": "-4465959.051",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "assumed_outflow": {
+                    "state": "estimated",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "basis": "Inferred from how often this cost has repeated in the ledger. No record in Odoo says it recurs, and nothing here is on a document.",
+                    "basis_ar": "\u0645\u0633\u062a\u0646\u062a\u064e\u062c \u0645\u0646 \u062a\u0643\u0631\u0627\u0631 \u0647\u0630\u0647 \u0627\u0644\u062a\u0643\u0644\u0641\u0629 \u0641\u064a \u0627\u0644\u0642\u064a\u0648\u062f. \u0648\u0644\u0627 \u064a\u0648\u062c\u062f \u0641\u064a \u0623\u0648\u062f\u0648 \u0633\u062c\u0644 \u064a\u0642\u0648\u0644 \u0625\u0646\u0647\u0627 \u0645\u062a\u0643\u0631\u0651\u0631\u0629\u060c \u0648\u0644\u0627 \u0634\u064a\u0621 \u0647\u0646\u0627 \u0639\u0644\u0649 \u0645\u0633\u062a\u0646\u062f."
+                },
+                "planned_inflow": {
+                    "state": "estimated",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                },
+                "planned_outflow": {
+                    "state": "estimated",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                },
+                "opening_with_assumptions": {
+                    "state": "ok",
+                    "value": "-4451338.071",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "closing_with_assumptions": {
+                    "state": "ok",
+                    "value": "-4465959.051",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "stratum": "expected"
+            },
+            {
+                "bucket": "2026-12-29",
+                "opening": {
+                    "state": "ok",
+                    "value": "-4465959.051",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "inflow": {
+                    "state": "ok",
+                    "value": "194701.998",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "meta": {
+                        "records": 2,
+                        "currencies": [
+                            "KWD"
+                        ]
+                    }
+                },
+                "outflow": {
+                    "state": "ok",
+                    "value": "27135.230",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "closing": {
+                    "state": "ok",
+                    "value": "-4298392.283",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "assumed_outflow": {
+                    "state": "estimated",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "basis": "Inferred from how often this cost has repeated in the ledger. No record in Odoo says it recurs, and nothing here is on a document.",
+                    "basis_ar": "\u0645\u0633\u062a\u0646\u062a\u064e\u062c \u0645\u0646 \u062a\u0643\u0631\u0627\u0631 \u0647\u0630\u0647 \u0627\u0644\u062a\u0643\u0644\u0641\u0629 \u0641\u064a \u0627\u0644\u0642\u064a\u0648\u062f. \u0648\u0644\u0627 \u064a\u0648\u062c\u062f \u0641\u064a \u0623\u0648\u062f\u0648 \u0633\u062c\u0644 \u064a\u0642\u0648\u0644 \u0625\u0646\u0647\u0627 \u0645\u062a\u0643\u0631\u0651\u0631\u0629\u060c \u0648\u0644\u0627 \u0634\u064a\u0621 \u0647\u0646\u0627 \u0639\u0644\u0649 \u0645\u0633\u062a\u0646\u062f."
+                },
+                "planned_inflow": {
+                    "state": "estimated",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                },
+                "planned_outflow": {
+                    "state": "estimated",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                },
+                "opening_with_assumptions": {
+                    "state": "ok",
+                    "value": "-4465959.051",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "closing_with_assumptions": {
+                    "state": "ok",
+                    "value": "-4298392.283",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "stratum": "expected"
+            },
+            {
+                "bucket": "2026-12-30",
+                "opening": {
+                    "state": "ok",
+                    "value": "-4298392.283",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "inflow": {
+                    "state": "ok",
+                    "value": "23682.964",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "meta": {
+                        "records": 1,
+                        "currencies": [
+                            "KWD"
+                        ]
+                    }
+                },
+                "outflow": {
+                    "state": "ok",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "closing": {
+                    "state": "ok",
+                    "value": "-4274709.319",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "assumed_outflow": {
+                    "state": "estimated",
+                    "value": "43871.000",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "basis": "Inferred from how often this cost has repeated in the ledger. No record in Odoo says it recurs, and nothing here is on a document.",
+                    "basis_ar": "\u0645\u0633\u062a\u0646\u062a\u064e\u062c \u0645\u0646 \u062a\u0643\u0631\u0627\u0631 \u0647\u0630\u0647 \u0627\u0644\u062a\u0643\u0644\u0641\u0629 \u0641\u064a \u0627\u0644\u0642\u064a\u0648\u062f. \u0648\u0644\u0627 \u064a\u0648\u062c\u062f \u0641\u064a \u0623\u0648\u062f\u0648 \u0633\u062c\u0644 \u064a\u0642\u0648\u0644 \u0625\u0646\u0647\u0627 \u0645\u062a\u0643\u0631\u0651\u0631\u0629\u060c \u0648\u0644\u0627 \u0634\u064a\u0621 \u0647\u0646\u0627 \u0639\u0644\u0649 \u0645\u0633\u062a\u0646\u062f."
+                },
+                "planned_inflow": {
+                    "state": "estimated",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                },
+                "planned_outflow": {
+                    "state": "estimated",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                },
+                "opening_with_assumptions": {
+                    "state": "ok",
+                    "value": "-4298392.283",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "closing_with_assumptions": {
+                    "state": "ok",
+                    "value": "-4318580.319",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "stratum": "expected"
+            },
+            {
+                "bucket": "2026-12-31",
+                "opening": {
+                    "state": "ok",
+                    "value": "-4274709.319",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "inflow": {
+                    "state": "ok",
+                    "value": "25442.535",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "meta": {
+                        "records": 2,
+                        "currencies": [
+                            "KWD"
+                        ]
+                    }
+                },
+                "outflow": {
+                    "state": "ok",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "closing": {
+                    "state": "ok",
+                    "value": "-4249266.784",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "assumed_outflow": {
+                    "state": "estimated",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "basis": "Inferred from how often this cost has repeated in the ledger. No record in Odoo says it recurs, and nothing here is on a document.",
+                    "basis_ar": "\u0645\u0633\u062a\u0646\u062a\u064e\u062c \u0645\u0646 \u062a\u0643\u0631\u0627\u0631 \u0647\u0630\u0647 \u0627\u0644\u062a\u0643\u0644\u0641\u0629 \u0641\u064a \u0627\u0644\u0642\u064a\u0648\u062f. \u0648\u0644\u0627 \u064a\u0648\u062c\u062f \u0641\u064a \u0623\u0648\u062f\u0648 \u0633\u062c\u0644 \u064a\u0642\u0648\u0644 \u0625\u0646\u0647\u0627 \u0645\u062a\u0643\u0631\u0651\u0631\u0629\u060c \u0648\u0644\u0627 \u0634\u064a\u0621 \u0647\u0646\u0627 \u0639\u0644\u0649 \u0645\u0633\u062a\u0646\u062f."
+                },
+                "planned_inflow": {
+                    "state": "estimated",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                },
+                "planned_outflow": {
+                    "state": "estimated",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                },
+                "opening_with_assumptions": {
+                    "state": "ok",
+                    "value": "-4318580.319",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "closing_with_assumptions": {
+                    "state": "ok",
+                    "value": "-4293137.784",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "stratum": "expected"
+            },
+            {
+                "bucket": "2027-01-01",
+                "opening": {
+                    "state": "ok",
+                    "value": "-4249266.784",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "inflow": {
+                    "state": "ok",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "outflow": {
+                    "state": "ok",
+                    "value": "47520.982",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "closing": {
+                    "state": "ok",
+                    "value": "-4296787.766",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "assumed_outflow": {
+                    "state": "estimated",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "basis": "Inferred from how often this cost has repeated in the ledger. No record in Odoo says it recurs, and nothing here is on a document.",
+                    "basis_ar": "\u0645\u0633\u062a\u0646\u062a\u064e\u062c \u0645\u0646 \u062a\u0643\u0631\u0627\u0631 \u0647\u0630\u0647 \u0627\u0644\u062a\u0643\u0644\u0641\u0629 \u0641\u064a \u0627\u0644\u0642\u064a\u0648\u062f. \u0648\u0644\u0627 \u064a\u0648\u062c\u062f \u0641\u064a \u0623\u0648\u062f\u0648 \u0633\u062c\u0644 \u064a\u0642\u0648\u0644 \u0625\u0646\u0647\u0627 \u0645\u062a\u0643\u0631\u0651\u0631\u0629\u060c \u0648\u0644\u0627 \u0634\u064a\u0621 \u0647\u0646\u0627 \u0639\u0644\u0649 \u0645\u0633\u062a\u0646\u062f."
+                },
+                "planned_inflow": {
+                    "state": "estimated",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                },
+                "planned_outflow": {
+                    "state": "estimated",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                },
+                "opening_with_assumptions": {
+                    "state": "ok",
+                    "value": "-4293137.784",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "closing_with_assumptions": {
+                    "state": "ok",
+                    "value": "-4340658.766",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "stratum": "expected"
+            },
+            {
+                "bucket": "2027-01-02",
+                "opening": {
+                    "state": "ok",
+                    "value": "-4296787.766",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "inflow": {
+                    "state": "ok",
+                    "value": "13794.363",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "meta": {
+                        "records": 1,
+                        "currencies": [
+                            "KWD"
+                        ]
+                    }
+                },
+                "outflow": {
+                    "state": "ok",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "closing": {
+                    "state": "ok",
+                    "value": "-4282993.403",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "assumed_outflow": {
+                    "state": "estimated",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "basis": "Inferred from how often this cost has repeated in the ledger. No record in Odoo says it recurs, and nothing here is on a document.",
+                    "basis_ar": "\u0645\u0633\u062a\u0646\u062a\u064e\u062c \u0645\u0646 \u062a\u0643\u0631\u0627\u0631 \u0647\u0630\u0647 \u0627\u0644\u062a\u0643\u0644\u0641\u0629 \u0641\u064a \u0627\u0644\u0642\u064a\u0648\u062f. \u0648\u0644\u0627 \u064a\u0648\u062c\u062f \u0641\u064a \u0623\u0648\u062f\u0648 \u0633\u062c\u0644 \u064a\u0642\u0648\u0644 \u0625\u0646\u0647\u0627 \u0645\u062a\u0643\u0631\u0651\u0631\u0629\u060c \u0648\u0644\u0627 \u0634\u064a\u0621 \u0647\u0646\u0627 \u0639\u0644\u0649 \u0645\u0633\u062a\u0646\u062f."
+                },
+                "planned_inflow": {
+                    "state": "estimated",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                },
+                "planned_outflow": {
+                    "state": "estimated",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                },
+                "opening_with_assumptions": {
+                    "state": "ok",
+                    "value": "-4340658.766",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "closing_with_assumptions": {
+                    "state": "ok",
+                    "value": "-4326864.403",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "stratum": "expected"
+            },
+            {
+                "bucket": "2027-01-03",
+                "opening": {
+                    "state": "ok",
+                    "value": "-4282993.403",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "inflow": {
+                    "state": "ok",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "outflow": {
+                    "state": "ok",
+                    "value": "47602.095",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "closing": {
+                    "state": "ok",
+                    "value": "-4330595.497",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "assumed_outflow": {
+                    "state": "estimated",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "basis": "Inferred from how often this cost has repeated in the ledger. No record in Odoo says it recurs, and nothing here is on a document.",
+                    "basis_ar": "\u0645\u0633\u062a\u0646\u062a\u064e\u062c \u0645\u0646 \u062a\u0643\u0631\u0627\u0631 \u0647\u0630\u0647 \u0627\u0644\u062a\u0643\u0644\u0641\u0629 \u0641\u064a \u0627\u0644\u0642\u064a\u0648\u062f. \u0648\u0644\u0627 \u064a\u0648\u062c\u062f \u0641\u064a \u0623\u0648\u062f\u0648 \u0633\u062c\u0644 \u064a\u0642\u0648\u0644 \u0625\u0646\u0647\u0627 \u0645\u062a\u0643\u0631\u0651\u0631\u0629\u060c \u0648\u0644\u0627 \u0634\u064a\u0621 \u0647\u0646\u0627 \u0639\u0644\u0649 \u0645\u0633\u062a\u0646\u062f."
+                },
+                "planned_inflow": {
+                    "state": "estimated",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                },
+                "planned_outflow": {
+                    "state": "estimated",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                },
+                "opening_with_assumptions": {
+                    "state": "ok",
+                    "value": "-4326864.403",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "closing_with_assumptions": {
+                    "state": "ok",
+                    "value": "-4374466.497",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "stratum": "expected"
+            },
+            {
+                "bucket": "2027-01-04",
+                "opening": {
+                    "state": "ok",
+                    "value": "-4330595.497",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "inflow": {
+                    "state": "ok",
+                    "value": "4777.652",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "meta": {
+                        "records": 1,
+                        "currencies": [
+                            "KWD"
+                        ]
+                    }
+                },
+                "outflow": {
+                    "state": "ok",
+                    "value": "37293.883",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "closing": {
+                    "state": "ok",
+                    "value": "-4363111.728",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "assumed_outflow": {
+                    "state": "estimated",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "basis": "Inferred from how often this cost has repeated in the ledger. No record in Odoo says it recurs, and nothing here is on a document.",
+                    "basis_ar": "\u0645\u0633\u062a\u0646\u062a\u064e\u062c \u0645\u0646 \u062a\u0643\u0631\u0627\u0631 \u0647\u0630\u0647 \u0627\u0644\u062a\u0643\u0644\u0641\u0629 \u0641\u064a \u0627\u0644\u0642\u064a\u0648\u062f. \u0648\u0644\u0627 \u064a\u0648\u062c\u062f \u0641\u064a \u0623\u0648\u062f\u0648 \u0633\u062c\u0644 \u064a\u0642\u0648\u0644 \u0625\u0646\u0647\u0627 \u0645\u062a\u0643\u0631\u0651\u0631\u0629\u060c \u0648\u0644\u0627 \u0634\u064a\u0621 \u0647\u0646\u0627 \u0639\u0644\u0649 \u0645\u0633\u062a\u0646\u062f."
+                },
+                "planned_inflow": {
+                    "state": "estimated",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                },
+                "planned_outflow": {
+                    "state": "estimated",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                },
+                "opening_with_assumptions": {
+                    "state": "ok",
+                    "value": "-4374466.497",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "closing_with_assumptions": {
+                    "state": "ok",
+                    "value": "-4406982.728",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "stratum": "expected"
+            },
+            {
+                "bucket": "2027-01-05",
+                "opening": {
+                    "state": "ok",
+                    "value": "-4363111.728",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "inflow": {
+                    "state": "ok",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "outflow": {
+                    "state": "ok",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "closing": {
+                    "state": "ok",
+                    "value": "-4363111.728",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "assumed_outflow": {
+                    "state": "estimated",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "basis": "Inferred from how often this cost has repeated in the ledger. No record in Odoo says it recurs, and nothing here is on a document.",
+                    "basis_ar": "\u0645\u0633\u062a\u0646\u062a\u064e\u062c \u0645\u0646 \u062a\u0643\u0631\u0627\u0631 \u0647\u0630\u0647 \u0627\u0644\u062a\u0643\u0644\u0641\u0629 \u0641\u064a \u0627\u0644\u0642\u064a\u0648\u062f. \u0648\u0644\u0627 \u064a\u0648\u062c\u062f \u0641\u064a \u0623\u0648\u062f\u0648 \u0633\u062c\u0644 \u064a\u0642\u0648\u0644 \u0625\u0646\u0647\u0627 \u0645\u062a\u0643\u0631\u0651\u0631\u0629\u060c \u0648\u0644\u0627 \u0634\u064a\u0621 \u0647\u0646\u0627 \u0639\u0644\u0649 \u0645\u0633\u062a\u0646\u062f."
+                },
+                "planned_inflow": {
+                    "state": "estimated",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                },
+                "planned_outflow": {
+                    "state": "estimated",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                },
+                "opening_with_assumptions": {
+                    "state": "ok",
+                    "value": "-4406982.728",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "closing_with_assumptions": {
+                    "state": "ok",
+                    "value": "-4406982.728",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "stratum": "expected"
+            },
+            {
+                "bucket": "2027-01-06",
+                "opening": {
+                    "state": "ok",
+                    "value": "-4363111.728",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "inflow": {
+                    "state": "ok",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "outflow": {
+                    "state": "ok",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "closing": {
+                    "state": "ok",
+                    "value": "-4363111.728",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "assumed_outflow": {
+                    "state": "estimated",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "basis": "Inferred from how often this cost has repeated in the ledger. No record in Odoo says it recurs, and nothing here is on a document.",
+                    "basis_ar": "\u0645\u0633\u062a\u0646\u062a\u064e\u062c \u0645\u0646 \u062a\u0643\u0631\u0627\u0631 \u0647\u0630\u0647 \u0627\u0644\u062a\u0643\u0644\u0641\u0629 \u0641\u064a \u0627\u0644\u0642\u064a\u0648\u062f. \u0648\u0644\u0627 \u064a\u0648\u062c\u062f \u0641\u064a \u0623\u0648\u062f\u0648 \u0633\u062c\u0644 \u064a\u0642\u0648\u0644 \u0625\u0646\u0647\u0627 \u0645\u062a\u0643\u0631\u0651\u0631\u0629\u060c \u0648\u0644\u0627 \u0634\u064a\u0621 \u0647\u0646\u0627 \u0639\u0644\u0649 \u0645\u0633\u062a\u0646\u062f."
+                },
+                "planned_inflow": {
+                    "state": "estimated",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                },
+                "planned_outflow": {
+                    "state": "estimated",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                },
+                "opening_with_assumptions": {
+                    "state": "ok",
+                    "value": "-4406982.728",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "closing_with_assumptions": {
+                    "state": "ok",
+                    "value": "-4406982.728",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "stratum": "expected"
+            },
+            {
+                "bucket": "2027-01-07",
+                "opening": {
+                    "state": "ok",
+                    "value": "-4363111.728",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "inflow": {
+                    "state": "ok",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "outflow": {
+                    "state": "ok",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "closing": {
+                    "state": "ok",
+                    "value": "-4363111.728",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "assumed_outflow": {
+                    "state": "estimated",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "basis": "Inferred from how often this cost has repeated in the ledger. No record in Odoo says it recurs, and nothing here is on a document.",
+                    "basis_ar": "\u0645\u0633\u062a\u0646\u062a\u064e\u062c \u0645\u0646 \u062a\u0643\u0631\u0627\u0631 \u0647\u0630\u0647 \u0627\u0644\u062a\u0643\u0644\u0641\u0629 \u0641\u064a \u0627\u0644\u0642\u064a\u0648\u062f. \u0648\u0644\u0627 \u064a\u0648\u062c\u062f \u0641\u064a \u0623\u0648\u062f\u0648 \u0633\u062c\u0644 \u064a\u0642\u0648\u0644 \u0625\u0646\u0647\u0627 \u0645\u062a\u0643\u0631\u0651\u0631\u0629\u060c \u0648\u0644\u0627 \u0634\u064a\u0621 \u0647\u0646\u0627 \u0639\u0644\u0649 \u0645\u0633\u062a\u0646\u062f."
+                },
+                "planned_inflow": {
+                    "state": "estimated",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                },
+                "planned_outflow": {
+                    "state": "estimated",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                },
+                "opening_with_assumptions": {
+                    "state": "ok",
+                    "value": "-4406982.728",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "closing_with_assumptions": {
+                    "state": "ok",
+                    "value": "-4406982.728",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "stratum": "expected"
+            },
+            {
+                "bucket": "2027-01-08",
+                "opening": {
+                    "state": "ok",
+                    "value": "-4363111.728",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "inflow": {
+                    "state": "ok",
+                    "value": "40276.118",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "meta": {
+                        "records": 4,
+                        "currencies": [
+                            "KWD"
+                        ]
+                    }
+                },
+                "outflow": {
+                    "state": "ok",
+                    "value": "104789.128",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "closing": {
+                    "state": "ok",
+                    "value": "-4427624.739",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "assumed_outflow": {
+                    "state": "estimated",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "basis": "Inferred from how often this cost has repeated in the ledger. No record in Odoo says it recurs, and nothing here is on a document.",
+                    "basis_ar": "\u0645\u0633\u062a\u0646\u062a\u064e\u062c \u0645\u0646 \u062a\u0643\u0631\u0627\u0631 \u0647\u0630\u0647 \u0627\u0644\u062a\u0643\u0644\u0641\u0629 \u0641\u064a \u0627\u0644\u0642\u064a\u0648\u062f. \u0648\u0644\u0627 \u064a\u0648\u062c\u062f \u0641\u064a \u0623\u0648\u062f\u0648 \u0633\u062c\u0644 \u064a\u0642\u0648\u0644 \u0625\u0646\u0647\u0627 \u0645\u062a\u0643\u0631\u0651\u0631\u0629\u060c \u0648\u0644\u0627 \u0634\u064a\u0621 \u0647\u0646\u0627 \u0639\u0644\u0649 \u0645\u0633\u062a\u0646\u062f."
+                },
+                "planned_inflow": {
+                    "state": "estimated",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                },
+                "planned_outflow": {
+                    "state": "estimated",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                },
+                "opening_with_assumptions": {
+                    "state": "ok",
+                    "value": "-4406982.728",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "closing_with_assumptions": {
+                    "state": "ok",
+                    "value": "-4471495.739",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "stratum": "expected"
+            },
+            {
+                "bucket": "2027-01-09",
+                "opening": {
+                    "state": "ok",
+                    "value": "-4427624.739",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "inflow": {
+                    "state": "ok",
+                    "value": "4783.008",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "meta": {
+                        "records": 1,
+                        "currencies": [
+                            "KWD"
+                        ]
+                    }
+                },
+                "outflow": {
+                    "state": "ok",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "closing": {
+                    "state": "ok",
+                    "value": "-4422841.731",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "assumed_outflow": {
+                    "state": "estimated",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "basis": "Inferred from how often this cost has repeated in the ledger. No record in Odoo says it recurs, and nothing here is on a document.",
+                    "basis_ar": "\u0645\u0633\u062a\u0646\u062a\u064e\u062c \u0645\u0646 \u062a\u0643\u0631\u0627\u0631 \u0647\u0630\u0647 \u0627\u0644\u062a\u0643\u0644\u0641\u0629 \u0641\u064a \u0627\u0644\u0642\u064a\u0648\u062f. \u0648\u0644\u0627 \u064a\u0648\u062c\u062f \u0641\u064a \u0623\u0648\u062f\u0648 \u0633\u062c\u0644 \u064a\u0642\u0648\u0644 \u0625\u0646\u0647\u0627 \u0645\u062a\u0643\u0631\u0651\u0631\u0629\u060c \u0648\u0644\u0627 \u0634\u064a\u0621 \u0647\u0646\u0627 \u0639\u0644\u0649 \u0645\u0633\u062a\u0646\u062f."
+                },
+                "planned_inflow": {
+                    "state": "estimated",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                },
+                "planned_outflow": {
+                    "state": "estimated",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                },
+                "opening_with_assumptions": {
+                    "state": "ok",
+                    "value": "-4471495.739",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "closing_with_assumptions": {
+                    "state": "ok",
+                    "value": "-4466712.731",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "stratum": "expected"
+            },
+            {
+                "bucket": "2027-01-10",
+                "opening": {
+                    "state": "ok",
+                    "value": "-4422841.731",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "inflow": {
+                    "state": "ok",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "outflow": {
+                    "state": "ok",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "closing": {
+                    "state": "ok",
+                    "value": "-4422841.731",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "assumed_outflow": {
+                    "state": "estimated",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "basis": "Inferred from how often this cost has repeated in the ledger. No record in Odoo says it recurs, and nothing here is on a document.",
+                    "basis_ar": "\u0645\u0633\u062a\u0646\u062a\u064e\u062c \u0645\u0646 \u062a\u0643\u0631\u0627\u0631 \u0647\u0630\u0647 \u0627\u0644\u062a\u0643\u0644\u0641\u0629 \u0641\u064a \u0627\u0644\u0642\u064a\u0648\u062f. \u0648\u0644\u0627 \u064a\u0648\u062c\u062f \u0641\u064a \u0623\u0648\u062f\u0648 \u0633\u062c\u0644 \u064a\u0642\u0648\u0644 \u0625\u0646\u0647\u0627 \u0645\u062a\u0643\u0631\u0651\u0631\u0629\u060c \u0648\u0644\u0627 \u0634\u064a\u0621 \u0647\u0646\u0627 \u0639\u0644\u0649 \u0645\u0633\u062a\u0646\u062f."
+                },
+                "planned_inflow": {
+                    "state": "estimated",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                },
+                "planned_outflow": {
+                    "state": "estimated",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                },
+                "opening_with_assumptions": {
+                    "state": "ok",
+                    "value": "-4466712.731",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "closing_with_assumptions": {
+                    "state": "ok",
+                    "value": "-4466712.731",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "stratum": "expected"
+            },
+            {
+                "bucket": "2027-01-11",
+                "opening": {
+                    "state": "ok",
+                    "value": "-4422841.731",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "inflow": {
+                    "state": "ok",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "outflow": {
+                    "state": "ok",
+                    "value": "56085.645",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "closing": {
+                    "state": "ok",
+                    "value": "-4478927.376",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "assumed_outflow": {
+                    "state": "estimated",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "basis": "Inferred from how often this cost has repeated in the ledger. No record in Odoo says it recurs, and nothing here is on a document.",
+                    "basis_ar": "\u0645\u0633\u062a\u0646\u062a\u064e\u062c \u0645\u0646 \u062a\u0643\u0631\u0627\u0631 \u0647\u0630\u0647 \u0627\u0644\u062a\u0643\u0644\u0641\u0629 \u0641\u064a \u0627\u0644\u0642\u064a\u0648\u062f. \u0648\u0644\u0627 \u064a\u0648\u062c\u062f \u0641\u064a \u0623\u0648\u062f\u0648 \u0633\u062c\u0644 \u064a\u0642\u0648\u0644 \u0625\u0646\u0647\u0627 \u0645\u062a\u0643\u0631\u0651\u0631\u0629\u060c \u0648\u0644\u0627 \u0634\u064a\u0621 \u0647\u0646\u0627 \u0639\u0644\u0649 \u0645\u0633\u062a\u0646\u062f."
+                },
+                "planned_inflow": {
+                    "state": "estimated",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                },
+                "planned_outflow": {
+                    "state": "estimated",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                },
+                "opening_with_assumptions": {
+                    "state": "ok",
+                    "value": "-4466712.731",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "closing_with_assumptions": {
+                    "state": "ok",
+                    "value": "-4522798.376",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "stratum": "expected"
+            },
+            {
+                "bucket": "2027-01-12",
+                "opening": {
+                    "state": "ok",
+                    "value": "-4478927.376",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "inflow": {
+                    "state": "ok",
+                    "value": "2049.725",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "meta": {
+                        "records": 1,
+                        "currencies": [
+                            "KWD"
+                        ]
+                    }
+                },
+                "outflow": {
+                    "state": "ok",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "closing": {
+                    "state": "ok",
+                    "value": "-4476877.651",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "assumed_outflow": {
+                    "state": "estimated",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "basis": "Inferred from how often this cost has repeated in the ledger. No record in Odoo says it recurs, and nothing here is on a document.",
+                    "basis_ar": "\u0645\u0633\u062a\u0646\u062a\u064e\u062c \u0645\u0646 \u062a\u0643\u0631\u0627\u0631 \u0647\u0630\u0647 \u0627\u0644\u062a\u0643\u0644\u0641\u0629 \u0641\u064a \u0627\u0644\u0642\u064a\u0648\u062f. \u0648\u0644\u0627 \u064a\u0648\u062c\u062f \u0641\u064a \u0623\u0648\u062f\u0648 \u0633\u062c\u0644 \u064a\u0642\u0648\u0644 \u0625\u0646\u0647\u0627 \u0645\u062a\u0643\u0631\u0651\u0631\u0629\u060c \u0648\u0644\u0627 \u0634\u064a\u0621 \u0647\u0646\u0627 \u0639\u0644\u0649 \u0645\u0633\u062a\u0646\u062f."
+                },
+                "planned_inflow": {
+                    "state": "estimated",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                },
+                "planned_outflow": {
+                    "state": "estimated",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                },
+                "opening_with_assumptions": {
+                    "state": "ok",
+                    "value": "-4522798.376",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "closing_with_assumptions": {
+                    "state": "ok",
+                    "value": "-4520748.651",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "stratum": "expected"
+            },
+            {
+                "bucket": "2027-01-13",
+                "opening": {
+                    "state": "ok",
+                    "value": "-4476877.651",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "inflow": {
+                    "state": "ok",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "outflow": {
+                    "state": "ok",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "closing": {
+                    "state": "ok",
+                    "value": "-4476877.651",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "assumed_outflow": {
+                    "state": "estimated",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "basis": "Inferred from how often this cost has repeated in the ledger. No record in Odoo says it recurs, and nothing here is on a document.",
+                    "basis_ar": "\u0645\u0633\u062a\u0646\u062a\u064e\u062c \u0645\u0646 \u062a\u0643\u0631\u0627\u0631 \u0647\u0630\u0647 \u0627\u0644\u062a\u0643\u0644\u0641\u0629 \u0641\u064a \u0627\u0644\u0642\u064a\u0648\u062f. \u0648\u0644\u0627 \u064a\u0648\u062c\u062f \u0641\u064a \u0623\u0648\u062f\u0648 \u0633\u062c\u0644 \u064a\u0642\u0648\u0644 \u0625\u0646\u0647\u0627 \u0645\u062a\u0643\u0631\u0651\u0631\u0629\u060c \u0648\u0644\u0627 \u0634\u064a\u0621 \u0647\u0646\u0627 \u0639\u0644\u0649 \u0645\u0633\u062a\u0646\u062f."
+                },
+                "planned_inflow": {
+                    "state": "estimated",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                },
+                "planned_outflow": {
+                    "state": "estimated",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                },
+                "opening_with_assumptions": {
+                    "state": "ok",
+                    "value": "-4520748.651",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "closing_with_assumptions": {
+                    "state": "ok",
+                    "value": "-4520748.651",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "stratum": "expected"
+            },
+            {
+                "bucket": "2027-01-14",
+                "opening": {
+                    "state": "ok",
+                    "value": "-4476877.651",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "inflow": {
+                    "state": "ok",
+                    "value": "34256.516",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "meta": {
+                        "records": 1,
+                        "currencies": [
+                            "KWD"
+                        ]
+                    }
+                },
+                "outflow": {
+                    "state": "ok",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "closing": {
+                    "state": "ok",
+                    "value": "-4442621.134",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "assumed_outflow": {
+                    "state": "estimated",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "basis": "Inferred from how often this cost has repeated in the ledger. No record in Odoo says it recurs, and nothing here is on a document.",
+                    "basis_ar": "\u0645\u0633\u062a\u0646\u062a\u064e\u062c \u0645\u0646 \u062a\u0643\u0631\u0627\u0631 \u0647\u0630\u0647 \u0627\u0644\u062a\u0643\u0644\u0641\u0629 \u0641\u064a \u0627\u0644\u0642\u064a\u0648\u062f. \u0648\u0644\u0627 \u064a\u0648\u062c\u062f \u0641\u064a \u0623\u0648\u062f\u0648 \u0633\u062c\u0644 \u064a\u0642\u0648\u0644 \u0625\u0646\u0647\u0627 \u0645\u062a\u0643\u0631\u0651\u0631\u0629\u060c \u0648\u0644\u0627 \u0634\u064a\u0621 \u0647\u0646\u0627 \u0639\u0644\u0649 \u0645\u0633\u062a\u0646\u062f."
+                },
+                "planned_inflow": {
+                    "state": "estimated",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                },
+                "planned_outflow": {
+                    "state": "estimated",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                },
+                "opening_with_assumptions": {
+                    "state": "ok",
+                    "value": "-4520748.651",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "closing_with_assumptions": {
+                    "state": "ok",
+                    "value": "-4486492.134",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "stratum": "expected"
+            },
+            {
+                "bucket": "2027-01-15",
+                "opening": {
+                    "state": "ok",
+                    "value": "-4442621.134",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "inflow": {
+                    "state": "ok",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "outflow": {
+                    "state": "ok",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "closing": {
+                    "state": "ok",
+                    "value": "-4442621.134",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "assumed_outflow": {
+                    "state": "estimated",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "basis": "Inferred from how often this cost has repeated in the ledger. No record in Odoo says it recurs, and nothing here is on a document.",
+                    "basis_ar": "\u0645\u0633\u062a\u0646\u062a\u064e\u062c \u0645\u0646 \u062a\u0643\u0631\u0627\u0631 \u0647\u0630\u0647 \u0627\u0644\u062a\u0643\u0644\u0641\u0629 \u0641\u064a \u0627\u0644\u0642\u064a\u0648\u062f. \u0648\u0644\u0627 \u064a\u0648\u062c\u062f \u0641\u064a \u0623\u0648\u062f\u0648 \u0633\u062c\u0644 \u064a\u0642\u0648\u0644 \u0625\u0646\u0647\u0627 \u0645\u062a\u0643\u0631\u0651\u0631\u0629\u060c \u0648\u0644\u0627 \u0634\u064a\u0621 \u0647\u0646\u0627 \u0639\u0644\u0649 \u0645\u0633\u062a\u0646\u062f."
+                },
+                "planned_inflow": {
+                    "state": "estimated",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                },
+                "planned_outflow": {
+                    "state": "estimated",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                },
+                "opening_with_assumptions": {
+                    "state": "ok",
+                    "value": "-4486492.134",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "closing_with_assumptions": {
+                    "state": "ok",
+                    "value": "-4486492.134",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "stratum": "expected"
+            },
+            {
+                "bucket": "2027-01-16",
+                "opening": {
+                    "state": "ok",
+                    "value": "-4442621.134",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "inflow": {
+                    "state": "ok",
+                    "value": "2261.604",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "meta": {
+                        "records": 1,
+                        "currencies": [
+                            "KWD"
+                        ]
+                    }
+                },
+                "outflow": {
+                    "state": "ok",
+                    "value": "29971.347",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "closing": {
+                    "state": "ok",
+                    "value": "-4470330.877",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "assumed_outflow": {
+                    "state": "estimated",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "basis": "Inferred from how often this cost has repeated in the ledger. No record in Odoo says it recurs, and nothing here is on a document.",
+                    "basis_ar": "\u0645\u0633\u062a\u0646\u062a\u064e\u062c \u0645\u0646 \u062a\u0643\u0631\u0627\u0631 \u0647\u0630\u0647 \u0627\u0644\u062a\u0643\u0644\u0641\u0629 \u0641\u064a \u0627\u0644\u0642\u064a\u0648\u062f. \u0648\u0644\u0627 \u064a\u0648\u062c\u062f \u0641\u064a \u0623\u0648\u062f\u0648 \u0633\u062c\u0644 \u064a\u0642\u0648\u0644 \u0625\u0646\u0647\u0627 \u0645\u062a\u0643\u0631\u0651\u0631\u0629\u060c \u0648\u0644\u0627 \u0634\u064a\u0621 \u0647\u0646\u0627 \u0639\u0644\u0649 \u0645\u0633\u062a\u0646\u062f."
+                },
+                "planned_inflow": {
+                    "state": "estimated",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                },
+                "planned_outflow": {
+                    "state": "estimated",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                },
+                "opening_with_assumptions": {
+                    "state": "ok",
+                    "value": "-4486492.134",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "closing_with_assumptions": {
+                    "state": "ok",
+                    "value": "-4514201.877",
+                    "currency": "KWD",
+                    "decimals": 3
+                },
+                "stratum": "expected"
+            }
+        ],
+        "warnings": [
+            {
+                "code": "no_sales_are_forecast",
+                "en": "This statement contains no forecast of sales. Every amount in it is on a document that already exists, so money from orders not yet taken is not here. A quiet later bucket may mean nothing is due rather than that nothing will come in.",
+                "ar": "\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646 \u0647\u0630\u0627 \u0627\u0644\u0628\u064a\u0627\u0646 \u0623\u064a \u062a\u0648\u0642\u0651\u0639 \u0644\u0644\u0645\u0628\u064a\u0639\u0627\u062a. \u0643\u0644 \u0645\u0628\u0644\u063a \u0641\u064a\u0647 \u0639\u0644\u0649 \u0645\u0633\u062a\u0646\u062f \u0642\u0627\u0626\u0645 \u0641\u0639\u0644\u0627\u064b\u060c \u0641\u0623\u0645\u0648\u0627\u0644 \u0627\u0644\u0637\u0644\u0628\u0627\u062a \u0627\u0644\u062a\u064a \u0644\u0645 \u062a\u064f\u0624\u062e\u0630 \u0628\u0639\u062f \u0644\u064a\u0633\u062a \u0647\u0646\u0627. \u0648\u0627\u0644\u0641\u062a\u0631\u0629 \u0627\u0644\u0647\u0627\u062f\u0626\u0629 \u0644\u0627\u062d\u0642\u0627\u064b \u0642\u062f \u062a\u0639\u0646\u064a \u0623\u0646 \u0644\u0627 \u0634\u064a\u0621 \u0645\u0633\u062a\u062d\u0642 \u0644\u0627 \u0623\u0646 \u0644\u0627 \u0634\u064a\u0621 \u0633\u064a\u0623\u062a\u064a."
+            },
+            {
+                "code": "opening_cash_is_a_ledger_balance",
+                "en": "Opening cash is the balance recorded in Odoo, not a bank statement balance. The two differ whenever something is unreconciled.",
+                "ar": "\u0627\u0644\u0646\u0642\u062f \u0627\u0644\u0627\u0641\u062a\u062a\u0627\u062d\u064a \u0647\u0648 \u0627\u0644\u0631\u0635\u064a\u062f \u0627\u0644\u0645\u0633\u062c\u064e\u0651\u0644 \u0641\u064a \u0623\u0648\u062f\u0648 \u0644\u0627 \u0631\u0635\u064a\u062f \u0643\u0634\u0641 \u0627\u0644\u062d\u0633\u0627\u0628 \u0627\u0644\u0628\u0646\u0643\u064a. \u0648\u0627\u0644\u0627\u062b\u0646\u0627\u0646 \u064a\u062e\u062a\u0644\u0641\u0627\u0646 \u0643\u0644\u0645\u0627 \u0628\u0642\u064a \u0634\u064a\u0621 \u063a\u064a\u0631 \u0645\u0637\u0627\u0628\u064e\u0642."
+            },
+            {
+                "code": "bills_are_dated_when_due",
+                "en": "Outflows sit on the date each bill falls due. This platform measures when customers pay and does not measure when the business pays its own bills, so no delay is applied to an outflow in any scenario. That is the prudent direction: paying later than assumed can only improve the figures below.",
+                "ar": "\u062a\u064f\u062f\u0631\u064e\u062c \u0627\u0644\u0645\u062f\u0641\u0648\u0639\u0627\u062a \u0641\u064a \u062a\u0627\u0631\u064a\u062e \u0627\u0633\u062a\u062d\u0642\u0627\u0642 \u0643\u0644 \u0645\u0637\u0627\u0644\u0628\u0629. \u062a\u0642\u064a\u0633 \u0647\u0630\u0647 \u0627\u0644\u0645\u0646\u0635\u0651\u0629 \u0645\u062a\u0649 \u064a\u0633\u062f\u0651\u062f \u0627\u0644\u0639\u0645\u0644\u0627\u0621 \u0648\u0644\u0627 \u062a\u0642\u064a\u0633 \u0645\u062a\u0649 \u062a\u0633\u062f\u0651\u062f \u0627\u0644\u0645\u0646\u0634\u0623\u0629 \u0645\u0637\u0627\u0644\u0628\u0627\u062a\u0647\u0627\u060c \u0641\u0644\u0627 \u064a\u064f\u0637\u0628\u064e\u0651\u0642 \u062a\u0623\u062e\u064a\u0631 \u0639\u0644\u0649 \u0623\u064a \u0645\u062f\u0641\u0648\u0639 \u0641\u064a \u0623\u064a \u0633\u064a\u0646\u0627\u0631\u064a\u0648. \u0648\u0647\u0630\u0627 \u0647\u0648 \u0627\u0644\u0627\u062a\u062c\u0627\u0647 \u0627\u0644\u0645\u062a\u062d\u0641\u0651\u0638: \u0627\u0644\u0633\u062f\u0627\u062f \u0645\u062a\u0623\u062e\u0631\u0627\u064b \u0639\u0645\u0651\u0627 \u0627\u0641\u062a\u064f\u0631\u0636 \u0644\u0627 \u064a\u0632\u064a\u062f \u0627\u0644\u0623\u0631\u0642\u0627\u0645 \u0623\u062f\u0646\u0627\u0647 \u0625\u0644\u0627 \u062a\u062d\u0633\u0651\u0646\u0627\u064b."
+            },
+            {
+                "code": "overdue_receivables_in_first_bucket",
+                "figure": {
+                    "state": "ok",
+                    "value": "5280198.174",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "meta": {
+                        "records": 242,
+                        "currencies": [
+                            "KWD"
+                        ]
+                    }
+                },
+                "en": "Part of the first bucket is money that was already due before this statement begins. It is counted because the business is still owed it, not because it is expected on that day.",
+                "ar": "\u062c\u0632\u0621 \u0645\u0646 \u0627\u0644\u0641\u062a\u0631\u0629 \u0627\u0644\u0623\u0648\u0644\u0649 \u0645\u0627\u0644 \u0643\u0627\u0646 \u0645\u0633\u062a\u062d\u0642\u0627\u064b \u0642\u0628\u0644 \u0628\u062f\u0627\u064a\u0629 \u0647\u0630\u0627 \u0627\u0644\u0628\u064a\u0627\u0646. \u0648\u064a\u064f\u062d\u062a\u0633\u0628 \u0644\u0623\u0646 \u0627\u0644\u0645\u0646\u0634\u0623\u0629 \u0645\u0627 \u0632\u0627\u0644\u062a \u062f\u0627\u0626\u0646\u0629 \u0628\u0647\u060c \u0644\u0627 \u0644\u0623\u0646\u0647 \u0645\u062a\u0648\u0642\u064e\u0651\u0639 \u0641\u064a \u0630\u0644\u0643 \u0627\u0644\u064a\u0648\u0645."
+            },
+            {
+                "code": "recurring_costs_are_inferred",
+                "series": 4,
+                "en": "Recurring costs in this statement are inferred from how often each one has repeated in the ledger over the last 24 months. Nothing in Odoo records that a cost recurs, so these sit in a second balance chain of their own and are in no figure headed closing cash.",
+                "ar": "\u0627\u0644\u062a\u0643\u0627\u0644\u064a\u0641 \u0627\u0644\u0645\u062a\u0643\u0631\u0651\u0631\u0629 \u0641\u064a \u0647\u0630\u0627 \u0627\u0644\u0628\u064a\u0627\u0646 \u0645\u0633\u062a\u0646\u062a\u064e\u062c\u0629 \u0645\u0646 \u0639\u062f\u062f \u0645\u0631\u0627\u062a \u062a\u0643\u0631\u0627\u0631 \u0643\u0644\u064d\u0651 \u0645\u0646\u0647\u0627 \u0641\u064a \u0627\u0644\u0642\u064a\u0648\u062f \u062e\u0644\u0627\u0644 \u0622\u062e\u0631 24 \u0634\u0647\u0631\u0627\u064b. \u0648\u0644\u0627 \u064a\u0633\u062c\u0651\u0644 \u0623\u0648\u062f\u0648 \u0623\u0646 \u062a\u0643\u0644\u0641\u0629\u064b \u0645\u0627 \u0645\u062a\u0643\u0631\u0651\u0631\u0629\u060c \u0641\u062a\u064f\u062f\u0631\u064e\u062c \u0647\u0630\u0647 \u0641\u064a \u0633\u0644\u0633\u0644\u0629 \u0623\u0631\u0635\u062f\u0629 \u062b\u0627\u0646\u064a\u0629 \u062e\u0627\u0635\u0629 \u0628\u0647\u0627 \u0648\u0644\u064a\u0633\u062a \u0641\u064a \u0623\u064a \u0631\u0642\u0645 \u0639\u0646\u0648\u0627\u0646\u0647 \u0627\u0644\u0646\u0642\u062f \u0627\u0644\u062e\u062a\u0627\u0645\u064a."
+            },
+            {
+                "code": "recurring_cost_amount_varies",
+                "series": 2,
+                "en": "Some recurring costs are steady in their timing and not in their amount: the most recent charge differs from the typical one by more than 20 per cent. The figure used is the typical charge, so a cost that has gone up is understated and one that was unusually high last time is not projected forward.",
+                "ar": "\u0628\u0639\u0636 \u0627\u0644\u062a\u0643\u0627\u0644\u064a\u0641 \u0627\u0644\u0645\u062a\u0643\u0631\u0651\u0631\u0629 \u062b\u0627\u0628\u062a\u0629 \u0641\u064a \u062a\u0648\u0642\u064a\u062a\u0647\u0627 \u0644\u0627 \u0641\u064a \u0645\u0642\u062f\u0627\u0631\u0647\u0627: \u0625\u0630 \u064a\u062e\u062a\u0644\u0641 \u0622\u062e\u0631 \u0645\u0628\u0644\u063a \u0639\u0646 \u0627\u0644\u0645\u0639\u062a\u0627\u062f \u0628\u0623\u0643\u062b\u0631 \u0645\u0646 20 \u0641\u064a \u0627\u0644\u0645\u0626\u0629. \u0648\u0627\u0644\u0631\u0642\u0645 \u0627\u0644\u0645\u0633\u062a\u062e\u062f\u064e\u0645 \u0647\u0648 \u0627\u0644\u0645\u0628\u0644\u063a \u0627\u0644\u0645\u0639\u062a\u0627\u062f\u060c \u0641\u0627\u0644\u062a\u0643\u0644\u0641\u0629 \u0627\u0644\u062a\u064a \u0627\u0631\u062a\u0641\u0639\u062a \u0645\u064f\u0642\u062f\u064e\u0651\u0631\u0629 \u0628\u0623\u0642\u0644 \u0645\u0645\u0627 \u0647\u064a\u060c \u0648\u0627\u0644\u062a\u064a \u0643\u0627\u0646\u062a \u0645\u0631\u062a\u0641\u0639\u0629 \u0627\u0633\u062a\u062b\u0646\u0627\u0626\u064a\u0627\u064b \u0622\u062e\u0631 \u0645\u0631\u0629 \u0644\u0627 \u062a\u064f\u0633\u0642\u064e\u0637 \u0625\u0644\u0649 \u0627\u0644\u0623\u0645\u0627\u0645."
+            },
+            {
+                "code": "purchase_tax_not_included",
+                "en": "Committed purchase orders are counted at their untaxed value. Whether the tax on a purchase is recoverable depends on the company's registration, which a purchase order line does not say, so the outflow is understated by that tax.",
+                "ar": "\u062a\u064f\u062d\u062a\u0633\u0628 \u0637\u0644\u0628\u0627\u062a \u0627\u0644\u0634\u0631\u0627\u0621 \u0627\u0644\u0645\u0624\u0643\u064e\u0651\u062f\u0629 \u0628\u0642\u064a\u0645\u062a\u0647\u0627 \u0642\u0628\u0644 \u0627\u0644\u0636\u0631\u064a\u0628\u0629. \u0648\u0642\u0627\u0628\u0644\u064a\u0629 \u0627\u0633\u062a\u0631\u062f\u0627\u062f \u0636\u0631\u064a\u0628\u0629 \u0627\u0644\u0634\u0631\u0627\u0621 \u062a\u062a\u0648\u0642\u0651\u0641 \u0639\u0644\u0649 \u062a\u0633\u062c\u064a\u0644 \u0627\u0644\u0634\u0631\u0643\u0629\u060c \u0648\u0647\u0648 \u0645\u0627 \u0644\u0627 \u064a\u0630\u0643\u0631\u0647 \u0628\u0646\u062f \u0637\u0644\u0628 \u0627\u0644\u0634\u0631\u0627\u0621\u060c \u0641\u0627\u0644\u0645\u062f\u0641\u0648\u0639 \u0623\u0642\u0644 \u0628\u0645\u0642\u062f\u0627\u0631 \u062a\u0644\u0643 \u0627\u0644\u0636\u0631\u064a\u0628\u0629."
+            }
+        ],
+        "stratum": "assumed",
+        "stratum_label": {
+            "en": "Assumed",
+            "ar": "\u0645\u0641\u062a\u0631\u064e\u0636"
+        },
+        "stratum_definition": {
+            "en": "A figure resting on an assumption nobody has measured \u2014 a cost assumed to recur, a planned receipt somebody entered, a scenario. Shown apart from the rest and never folded into it silently.",
+            "ar": "\u0631\u0642\u0645 \u0642\u0627\u0626\u0645 \u0639\u0644\u0649 \u0627\u0641\u062a\u0631\u0627\u0636 \u0644\u0645 \u064a\u064f\u0642\u064e\u0633 \u2014 \u062a\u0643\u0644\u0641\u0629 \u064a\u064f\u0641\u062a\u0631\u0636 \u062a\u0643\u0631\u0627\u0631\u0647\u0627\u060c \u0623\u0648 \u0645\u0642\u0628\u0648\u0636 \u0645\u062e\u0637\u064e\u0651\u0637 \u0623\u062f\u062e\u0644\u0647 \u0623\u062d\u062f\u0647\u0645\u060c \u0623\u0648 \u0633\u064a\u0646\u0627\u0631\u064a\u0648. \u064a\u064f\u0639\u0631\u0636 \u0645\u0646\u0641\u0635\u0644\u0627\u064b \u0648\u0644\u0627 \u064a\u064f\u062f\u0645\u062c \u0641\u064a \u063a\u064a\u0631\u0647 \u0628\u0635\u0645\u062a."
+        },
+        "inputs": {
+            "opening_cash": {
+                "figure": {
+                    "state": "ok",
+                    "value": "2837600.755",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "meta": {
+                        "records": 476,
+                        "currencies": [
+                            "KWD"
+                        ]
+                    }
+                },
+                "stratum": "actual",
+                "basis": "Posted bank and cash lines dated on or before the as-of date.",
+                "basis_ar": "\u0642\u064a\u0648\u062f \u0627\u0644\u0628\u0646\u0648\u0643 \u0648\u0627\u0644\u0635\u0646\u0627\u062f\u064a\u0642 \u0627\u0644\u0645\u0631\u062d\u064e\u0651\u0644\u0629 \u0628\u062a\u0627\u0631\u064a\u062e \u0644\u0627 \u064a\u062a\u062c\u0627\u0648\u0632 \u062a\u0627\u0631\u064a\u062e \u0627\u0644\u0623\u0633\u0627\u0633."
+            },
+            "receivables": {
+                "in_window": {
+                    "state": "ok",
+                    "value": "5681199.158",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "meta": {
+                        "records": 259,
+                        "currencies": [
+                            "KWD"
+                        ]
+                    }
+                },
+                "already_overdue": {
+                    "state": "ok",
+                    "value": "5280198.174",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "meta": {
+                        "records": 242,
+                        "currencies": [
+                            "KWD"
+                        ]
+                    }
+                },
+                "due_beyond_horizon": {
+                    "state": "ok",
+                    "value": "436799.451",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "meta": {
+                        "records": 13,
+                        "currencies": [
+                            "KWD"
+                        ]
+                    }
+                },
+                "stratum": "expected"
+            },
+            "payables": {
+                "in_window": {
+                    "state": "ok",
+                    "value": "3110148.364",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "meta": {
+                        "records": 128,
+                        "currencies": [
+                            "KWD"
+                        ]
+                    }
+                },
+                "already_overdue": {
+                    "state": "ok",
+                    "value": "2956496.671",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "meta": {
+                        "records": 124,
+                        "currencies": [
+                            "KWD"
+                        ]
+                    }
+                },
+                "due_beyond_horizon": {
+                    "state": "ok",
+                    "value": "393813.625",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "meta": {
+                        "records": 6,
+                        "currencies": [
+                            "KWD"
+                        ]
+                    }
+                },
+                "stratum": "confirmed"
+            },
+            "commitments": {
+                "in_window": {
+                    "state": "ok",
+                    "value": "9878982.426",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "meta": {
+                        "records": 218,
+                        "currencies": [
+                            "AED",
+                            "EUR",
+                            "KWD",
+                            "USD"
+                        ]
+                    }
+                },
+                "due_beyond_horizon": {
+                    "state": "ok",
+                    "value": "49146.587",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "meta": {
+                        "records": 3,
+                        "currencies": [
+                            "EUR",
+                            "KWD"
+                        ]
+                    }
+                },
+                "no_planned_date": {
+                    "state": "ok",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "meta": {
+                        "records": 0,
+                        "currencies": []
+                    }
+                },
+                "stratum": "confirmed"
+            },
+            "collection_delay": {
+                "applied": {
+                    "1": 7
+                },
+                "measured": {
+                    "1": {
+                        "invoices": 267,
+                        "sufficient": true,
+                        "median_days": 7,
+                        "optimistic_days": -15,
+                        "conservative_days": 25,
+                        "average_days": "6.5",
+                        "on_time": 111,
+                        "late": 156
+                    }
+                },
+                "minimum_invoices": 3
+            },
+            "recurring_costs": {
+                "in_window": {
+                    "state": "estimated",
+                    "value": "43871.000",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "basis": "Inferred from how often this cost has repeated in the ledger. No record in Odoo says it recurs, and nothing here is on a document.",
+                    "basis_ar": "\u0645\u0633\u062a\u0646\u062a\u064e\u062c \u0645\u0646 \u062a\u0643\u0631\u0627\u0631 \u0647\u0630\u0647 \u0627\u0644\u062a\u0643\u0644\u0641\u0629 \u0641\u064a \u0627\u0644\u0642\u064a\u0648\u062f. \u0648\u0644\u0627 \u064a\u0648\u062c\u062f \u0641\u064a \u0623\u0648\u062f\u0648 \u0633\u062c\u0644 \u064a\u0642\u0648\u0644 \u0625\u0646\u0647\u0627 \u0645\u062a\u0643\u0631\u0651\u0631\u0629\u060c \u0648\u0644\u0627 \u0634\u064a\u0621 \u0647\u0646\u0627 \u0639\u0644\u0649 \u0645\u0633\u062a\u0646\u062f."
+                },
+                "expected_before_the_as_of_date": {
+                    "state": "estimated",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "basis": "Inferred from how often this cost has repeated in the ledger. No record in Odoo says it recurs, and nothing here is on a document.",
+                    "basis_ar": "\u0645\u0633\u062a\u0646\u062a\u064e\u062c \u0645\u0646 \u062a\u0643\u0631\u0627\u0631 \u0647\u0630\u0647 \u0627\u0644\u062a\u0643\u0644\u0641\u0629 \u0641\u064a \u0627\u0644\u0642\u064a\u0648\u062f. \u0648\u0644\u0627 \u064a\u0648\u062c\u062f \u0641\u064a \u0623\u0648\u062f\u0648 \u0633\u062c\u0644 \u064a\u0642\u0648\u0644 \u0625\u0646\u0647\u0627 \u0645\u062a\u0643\u0631\u0651\u0631\u0629\u060c \u0648\u0644\u0627 \u0634\u064a\u0621 \u0647\u0646\u0627 \u0639\u0644\u0649 \u0645\u0633\u062a\u0646\u062f."
+                },
+                "irregular_series": 0,
+                "series": [
+                    {
+                        "company_id": 1,
+                        "account_code": "6100",
+                        "account_name": "Salaries & Wages",
+                        "partner_name": null,
+                        "cadence": "monthly",
+                        "cadence_label": {
+                            "en": "Monthly",
+                            "ar": "\u0634\u0647\u0631\u064a"
+                        },
+                        "period_days": 30,
+                        "occurrences": 14,
+                        "first_seen": "2025-10-31",
+                        "last_seen": "2026-11-30",
+                        "amount": "28356.000",
+                        "last_amount": "18244.000",
+                        "varies": true,
+                        "currency": "KWD",
+                        "expected_in_window": 1,
+                        "expected_before_the_as_of_date": 0,
+                        "stratum": "assumed"
+                    },
+                    {
+                        "company_id": 1,
+                        "account_code": "6200",
+                        "account_name": "Rent & Utilities",
+                        "partner_name": null,
+                        "cadence": "monthly",
+                        "cadence_label": {
+                            "en": "Monthly",
+                            "ar": "\u0634\u0647\u0631\u064a"
+                        },
+                        "period_days": 30,
+                        "occurrences": 14,
+                        "first_seen": "2025-10-31",
+                        "last_seen": "2026-11-30",
+                        "amount": "6832.500",
+                        "last_amount": "6475.000",
+                        "varies": false,
+                        "currency": "KWD",
+                        "expected_in_window": 1,
+                        "expected_before_the_as_of_date": 0,
+                        "stratum": "assumed"
+                    },
+                    {
+                        "company_id": 1,
+                        "account_code": "6300",
+                        "account_name": "Marketing",
+                        "partner_name": null,
+                        "cadence": "monthly",
+                        "cadence_label": {
+                            "en": "Monthly",
+                            "ar": "\u0634\u0647\u0631\u064a"
+                        },
+                        "period_days": 30,
+                        "occurrences": 14,
+                        "first_seen": "2025-10-31",
+                        "last_seen": "2026-11-30",
+                        "amount": "3966.500",
+                        "last_amount": "5391.000",
+                        "varies": true,
+                        "currency": "KWD",
+                        "expected_in_window": 1,
+                        "expected_before_the_as_of_date": 0,
+                        "stratum": "assumed"
+                    },
+                    {
+                        "company_id": 1,
+                        "account_code": "6400",
+                        "account_name": "Logistics & Freight",
+                        "partner_name": null,
+                        "cadence": "monthly",
+                        "cadence_label": {
+                            "en": "Monthly",
+                            "ar": "\u0634\u0647\u0631\u064a"
+                        },
+                        "period_days": 30,
+                        "occurrences": 14,
+                        "first_seen": "2025-10-31",
+                        "last_seen": "2026-11-30",
+                        "amount": "4716.000",
+                        "last_amount": "4683.000",
+                        "varies": false,
+                        "currency": "KWD",
+                        "expected_in_window": 1,
+                        "expected_before_the_as_of_date": 0,
+                        "stratum": "assumed"
+                    }
+                ],
+                "lookback_months": 24,
+                "minimum_occurrences": 4,
+                "stratum": "assumed"
+            },
+            "planning_assumptions": {
+                "expected_in": {
+                    "state": "estimated",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                },
+                "expected_out": {
+                    "state": "estimated",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                },
+                "approved": [],
+                "awaiting_decision": 0,
+                "expected_before_the_as_of_date": {
+                    "state": "estimated",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                },
+                "due_beyond_horizon": {
+                    "state": "estimated",
+                    "value": "0.000",
+                    "currency": "KWD",
+                    "decimals": 3,
+                    "basis": "Entered by hand and approved locally. No record in Odoo contains it.",
+                    "basis_ar": "\u0623\u064f\u062f\u062e\u0650\u0644\u062a \u064a\u062f\u0648\u064a\u064b\u0627 \u0648\u0627\u0639\u062a\u064f\u0645\u062f\u062a \u0645\u062d\u0644\u064a\u064b\u0627. \u0648\u0644\u0627 \u064a\u062a\u0636\u0645\u0651\u0646\u0647\u0627 \u0623\u064a \u0633\u062c\u0644 \u0641\u064a \u0623\u0648\u062f\u0648."
+                },
+                "beyond_count": 0,
+                "converted_on": "2026-12-18",
+                "stratum": "assumed"
+            }
+        }
+    },
+    "meta": {
+        "companies": [
+            1
+        ],
+        "currency": "KWD",
+        "synced": "2026-12-18 02:51",
+        "horizon_presets": [
+            30,
+            60,
+            90
+        ],
+        "max_days": 365,
+        "max_buckets": 120,
+        "grains": [
+            "day",
+            "week",
+            "month"
+        ],
+        "bases": [
+            "confirmed",
+            "expected"
+        ],
+        "basis_definition": {
+            "en": "A confirmed amount on a date moved by something measured: how late this company's customers have actually paid, taken from settled invoices in its own ledger. The amount is real; the timing is an estimate.",
+            "ar": "\u0645\u0628\u0644\u063a \u0645\u0624\u0643\u064e\u0651\u062f \u0641\u064a \u062a\u0627\u0631\u064a\u062e \u0623\u064f\u0632\u064a\u062d \u0628\u0646\u0627\u0621\u064b \u0639\u0644\u0649 \u0642\u064a\u0627\u0633: \u0643\u0645 \u062a\u0623\u062e\u0651\u0631 \u0639\u0645\u0644\u0627\u0621 \u0647\u0630\u0647 \u0627\u0644\u0634\u0631\u0643\u0629 \u0641\u0639\u0644\u0627\u064b \u0641\u064a \u0627\u0644\u0633\u062f\u0627\u062f\u060c \u0645\u0623\u062e\u0648\u0630\u0627\u064b \u0645\u0646 \u0641\u0648\u0627\u062a\u064a\u0631 \u0645\u0633\u062f\u064e\u0651\u062f\u0629 \u0641\u064a \u0642\u064a\u0648\u062f\u0647\u0627. \u0627\u0644\u0645\u0628\u0644\u063a \u062d\u0642\u064a\u0642\u064a \u0648\u0627\u0644\u062a\u0648\u0642\u064a\u062a \u062a\u0642\u062f\u064a\u0631."
+        },
+        "basis_label": {
+            "en": "Expected",
+            "ar": "\u0645\u062a\u0648\u0642\u064e\u0651\u0639"
+        },
+        "scenarios": [
+            "optimistic",
+            "base",
+            "conservative"
+        ],
+        "scenario_definition": {
+            "en": "Customers settle at the median of their measured delay: half of this company's settled invoices arrived by then.",
+            "ar": "\u064a\u0633\u062f\u0651\u062f \u0627\u0644\u0639\u0645\u0644\u0627\u0621 \u0639\u0646\u062f \u0648\u0633\u064a\u0637 \u062a\u0623\u062e\u0651\u0631\u0647\u0645 \u0627\u0644\u0645\u0642\u0627\u0633: \u0646\u0635\u0641 \u0641\u0648\u0627\u062a\u064a\u0631 \u0647\u0630\u0647 \u0627\u0644\u0634\u0631\u0643\u0629 \u0627\u0644\u0645\u0633\u062f\u064e\u0651\u062f\u0629 \u0648\u0635\u0644 \u0639\u0646\u062f\u0626\u0630\u064d."
+        },
+        "scenario_label": {
+            "en": "Base",
+            "ar": "\u0623\u0633\u0627\u0633\u064a"
+        },
+        "strata": {
+            "actual": {
+                "en": "Money in a bank or cash account according to the posted ledger. This is the balance recorded in Odoo, not a bank statement balance: the two differ whenever something is unreconciled.",
+                "ar": "\u0646\u0642\u062f \u0641\u064a \u062d\u0633\u0627\u0628 \u0628\u0646\u0643\u064a \u0623\u0648 \u0635\u0646\u062f\u0648\u0642 \u0628\u062d\u0633\u0628 \u0627\u0644\u0642\u064a\u0648\u062f \u0627\u0644\u0645\u0631\u062d\u064e\u0651\u0644\u0629. \u0648\u0647\u0648 \u0627\u0644\u0631\u0635\u064a\u062f \u0627\u0644\u0645\u0633\u062c\u064e\u0651\u0644 \u0641\u064a \u0623\u0648\u062f\u0648 \u0644\u0627 \u0631\u0635\u064a\u062f \u0643\u0634\u0641 \u0627\u0644\u062d\u0633\u0627\u0628 \u0627\u0644\u0628\u0646\u0643\u064a: \u0648\u0627\u0644\u0627\u062b\u0646\u0627\u0646 \u064a\u062e\u062a\u0644\u0641\u0627\u0646 \u0643\u0644\u0645\u0627 \u0628\u0642\u064a \u0634\u064a\u0621 \u063a\u064a\u0631 \u0645\u0637\u0627\u0628\u064e\u0642."
+            },
+            "confirmed": {
+                "en": "An amount on a document already recorded \u2014 an open invoice, a bill, a confirmed purchase order \u2014 on the date that document itself gives. The amount is signed for; the date is a due date, not a promise that the money moves then.",
+                "ar": "\u0645\u0628\u0644\u063a \u0639\u0644\u0649 \u0645\u0633\u062a\u0646\u062f \u0645\u0633\u062c\u064e\u0651\u0644 \u0641\u0639\u0644\u0627\u064b \u2014 \u0641\u0627\u062a\u0648\u0631\u0629 \u0645\u0641\u062a\u0648\u062d\u0629 \u0623\u0648 \u0645\u0637\u0627\u0644\u0628\u0629 \u0623\u0648 \u0637\u0644\u0628 \u0634\u0631\u0627\u0621 \u0645\u0624\u0643\u064e\u0651\u062f \u2014 \u0641\u064a \u0627\u0644\u062a\u0627\u0631\u064a\u062e \u0627\u0644\u0630\u064a \u064a\u062d\u0645\u0644\u0647 \u0627\u0644\u0645\u0633\u062a\u0646\u062f \u0646\u0641\u0633\u0647. \u0627\u0644\u0645\u0628\u0644\u063a \u0645\u062a\u0639\u0627\u0642\u064e\u062f \u0639\u0644\u064a\u0647\u060c \u0648\u0627\u0644\u062a\u0627\u0631\u064a\u062e \u062a\u0627\u0631\u064a\u062e \u0627\u0633\u062a\u062d\u0642\u0627\u0642 \u0644\u0627 \u0648\u0639\u062f \u0628\u062d\u0631\u0643\u0629 \u0627\u0644\u0646\u0642\u062f \u0641\u064a\u0647."
+            },
+            "expected": {
+                "en": "A confirmed amount on a date moved by something measured: how late this company's customers have actually paid, taken from settled invoices in its own ledger. The amount is real; the timing is an estimate.",
+                "ar": "\u0645\u0628\u0644\u063a \u0645\u0624\u0643\u064e\u0651\u062f \u0641\u064a \u062a\u0627\u0631\u064a\u062e \u0623\u064f\u0632\u064a\u062d \u0628\u0646\u0627\u0621\u064b \u0639\u0644\u0649 \u0642\u064a\u0627\u0633: \u0643\u0645 \u062a\u0623\u062e\u0651\u0631 \u0639\u0645\u0644\u0627\u0621 \u0647\u0630\u0647 \u0627\u0644\u0634\u0631\u0643\u0629 \u0641\u0639\u0644\u0627\u064b \u0641\u064a \u0627\u0644\u0633\u062f\u0627\u062f\u060c \u0645\u0623\u062e\u0648\u0630\u0627\u064b \u0645\u0646 \u0641\u0648\u0627\u062a\u064a\u0631 \u0645\u0633\u062f\u064e\u0651\u062f\u0629 \u0641\u064a \u0642\u064a\u0648\u062f\u0647\u0627. \u0627\u0644\u0645\u0628\u0644\u063a \u062d\u0642\u064a\u0642\u064a \u0648\u0627\u0644\u062a\u0648\u0642\u064a\u062a \u062a\u0642\u062f\u064a\u0631."
+            },
+            "assumed": {
+                "en": "A figure resting on an assumption nobody has measured \u2014 a cost assumed to recur, a planned receipt somebody entered, a scenario. Shown apart from the rest and never folded into it silently.",
+                "ar": "\u0631\u0642\u0645 \u0642\u0627\u0626\u0645 \u0639\u0644\u0649 \u0627\u0641\u062a\u0631\u0627\u0636 \u0644\u0645 \u064a\u064f\u0642\u064e\u0633 \u2014 \u062a\u0643\u0644\u0641\u0629 \u064a\u064f\u0641\u062a\u0631\u0636 \u062a\u0643\u0631\u0627\u0631\u0647\u0627\u060c \u0623\u0648 \u0645\u0642\u0628\u0648\u0636 \u0645\u062e\u0637\u064e\u0651\u0637 \u0623\u062f\u062e\u0644\u0647 \u0623\u062d\u062f\u0647\u0645\u060c \u0623\u0648 \u0633\u064a\u0646\u0627\u0631\u064a\u0648. \u064a\u064f\u0639\u0631\u0636 \u0645\u0646\u0641\u0635\u0644\u0627\u064b \u0648\u0644\u0627 \u064a\u064f\u062f\u0645\u062c \u0641\u064a \u063a\u064a\u0631\u0647 \u0628\u0635\u0645\u062a."
+            }
+        },
+        "minimum_invoices_for_a_delay": 3,
+        "recurring_cost_lookback_months": 24,
+        "recurring_cost_minimum_occurrences": 4,
+        "cadences": {
+            "weekly": {
+                "en": "Weekly",
+                "ar": "\u0623\u0633\u0628\u0648\u0639\u064a"
+            },
+            "fortnightly": {
+                "en": "Fortnightly",
+                "ar": "\u0643\u0644 \u0623\u0633\u0628\u0648\u0639\u064a\u0646"
+            },
+            "monthly": {
+                "en": "Monthly",
+                "ar": "\u0634\u0647\u0631\u064a"
+            },
+            "quarterly": {
+                "en": "Quarterly",
+                "ar": "\u0631\u0628\u0639 \u0633\u0646\u0648\u064a"
+            },
+            "half_yearly": {
+                "en": "Half-yearly",
+                "ar": "\u0646\u0635\u0641 \u0633\u0646\u0648\u064a"
+            },
+            "yearly": {
+                "en": "Yearly",
+                "ar": "\u0633\u0646\u0648\u064a"
+            }
+        },
+        "has_shortfall": true,
+        "has_shortfall_only_with_assumptions": false,
+        "permissions": {
+            "finance.view_bank_balances": true,
+            "finance.view_receivables": true,
+            "finance.view_payables": true,
+            "purchases.view": true,
+            "finance.view_expenses": true,
+            "finance.plan_cash": true
+        },
+        "not_actual_cash": "Every balance after the opening one is a projection from documents that exist today. It is not a bank balance and not a forecast of the business: no sale that has not been invoiced is in it.",
+        "not_actual_cash_ar": "\u0643\u0644 \u0631\u0635\u064a\u062f \u0628\u0639\u062f \u0627\u0644\u0631\u0635\u064a\u062f \u0627\u0644\u0627\u0641\u062a\u062a\u0627\u062d\u064a \u0625\u0633\u0642\u0627\u0637 \u0645\u0646 \u0645\u0633\u062a\u0646\u062f\u0627\u062a \u0642\u0627\u0626\u0645\u0629 \u0627\u0644\u064a\u0648\u0645. \u0648\u0647\u0648 \u0644\u064a\u0633 \u0631\u0635\u064a\u062f\u0627\u064b \u0628\u0646\u0643\u064a\u0627\u064b \u0648\u0644\u0627 \u062a\u0648\u0642\u0651\u0639\u0627\u064b \u0644\u0644\u0646\u0634\u0627\u0637: \u0641\u0645\u0627 \u0644\u0645 \u064a\u064f\u0641\u0648\u062a\u0631 \u0645\u0646 \u0645\u0628\u064a\u0639\u0627\u062a \u0644\u064a\u0633 \u0641\u064a\u0647.",
+        "assumptions_are_a_separate_chain": "Closing cash counts only what is on a document. Recurring costs inferred from the ledger and planning assumptions entered by hand are added in closing_cash_with_assumptions, beside it, never into it.",
+        "assumptions_are_a_separate_chain_ar": "\u064a\u062d\u062a\u0633\u0628 \u0627\u0644\u0646\u0642\u062f \u0627\u0644\u062e\u062a\u0627\u0645\u064a \u0645\u0627 \u0639\u0644\u0649 \u0627\u0644\u0645\u0633\u062a\u0646\u062f\u0627\u062a \u0641\u0642\u0637. \u0623\u0645\u0627 \u0627\u0644\u062a\u0643\u0627\u0644\u064a\u0641 \u0627\u0644\u0645\u062a\u0643\u0631\u0651\u0631\u0629 \u0627\u0644\u0645\u0633\u062a\u0646\u062a\u064e\u062c\u0629 \u0645\u0646 \u0627\u0644\u0642\u064a\u0648\u062f \u0648\u0627\u0641\u062a\u0631\u0627\u0636\u0627\u062a \u0627\u0644\u062a\u062e\u0637\u064a\u0637 \u0627\u0644\u0645\u062f\u062e\u0644\u0629 \u064a\u062f\u0648\u064a\u0627\u064b \u0641\u062a\u064f\u0636\u0627\u0641 \u0641\u064a closing_cash_with_assumptions \u0628\u062c\u0627\u0646\u0628\u0647 \u0644\u0627 \u0641\u064a\u0647.",
+        "plan_statuses": [
+            "proposed",
+            "approved",
+            "rejected",
+            "withdrawn"
+        ],
+        "plan_decisions": [
+            "approved",
+            "rejected",
+            "withdrawn"
+        ],
+        "plan_directions": [
+            "inflow",
+            "outflow"
+        ]
+    }
+}

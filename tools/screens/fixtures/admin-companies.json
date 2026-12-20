@@ -1,0 +1,55 @@
+{
+    "data": [
+        {
+            "id": 1,
+            "odoo_id": 1,
+            "name": "Premier Care Medical Supplies",
+            "legal_name": "Premier Care Medical Supplies",
+            "display_name": "Premier Care Medical Supplies",
+            "display_name_override": null,
+            "accent_color": null,
+            "currency_code": "KWD",
+            "country_code": "KW",
+            "vat": "KW-DEMO-100001",
+            "is_active": true,
+            "sequence": 1,
+            "warehouse_count": 2,
+            "synced_at": "2026-12-13T18:26:04+00:00",
+            "connection": {
+                "id": 1,
+                "name": "Primary",
+                "provider": "mock"
+            }
+        },
+        {
+            "id": 2,
+            "odoo_id": 2,
+            "name": "Premier Vital Trading FZ",
+            "legal_name": "Premier Vital Trading FZ",
+            "display_name": "Premier Vital Trading FZ",
+            "display_name_override": null,
+            "accent_color": null,
+            "currency_code": "AED",
+            "country_code": "AE",
+            "vat": "AE-DEMO-200002",
+            "is_active": true,
+            "sequence": 2,
+            "warehouse_count": 2,
+            "synced_at": "2026-12-13T18:26:04+00:00",
+            "connection": {
+                "id": 1,
+                "name": "Primary",
+                "provider": "mock"
+            }
+        }
+    ],
+    "meta": {
+        "editable_fields": [
+            "display_name_override",
+            "accent_color",
+            "sequence"
+        ],
+        "note": "Company records mirror Odoo. Only the label and colour used in this platform can be changed, and neither is sent to Odoo.",
+        "note_ar": "سجلات الشركات منسوخة من أودو. يمكن تغيير التسمية واللون المستخدمين في هذه المنصة فقط، ولا يُرسل أي منهما إلى أودو."
+    }
+}

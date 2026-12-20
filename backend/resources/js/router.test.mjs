@@ -1,0 +1,193 @@
+/*
+ * The navigation guard, and the permission each route declares.
+ *
+ * `meta.permission` was configuration that nothing read: 52 route records declared a
+ * requirement, the guard checked `meta.guest`, `isAuthenticated` and `mustChangePassword` and
+ * nothing else, and a reader without the permission was handed a fully drawn page that could
+ * only 403 — `/exports` going as far as offering a New export form they could not submit. The
+ * server was never in doubt, and still is not: `EnsurePermission` refuses every one of these
+ * endpoints and that is where the decision lives. What was wrong was the interface, and the
+ * two documents that describe a router gate as if it existed.
+ *
+ * Three properties, asserted over the real table so that a route added tomorrow is covered by
+ * having been added:
+ *
+ *  1. A route whose requirement the reader lacks does not resolve to that route.
+ *  2. A route whose requirement the reader holds does.
+ *  3. Every key declared is a key the server's catalogue actually defines — a requirement
+ *     spelled `admin.manage_user` would be a gate that refuses everyone, silently.
+ *
+ * And one that is the reason the keys are a list rather than a string: `/admin/*` is gated
+ * twice on the server, `admin.view` to reach the section at all and then the specific
+ * permission, so a route that declares only the second is declaring less than the server asks
+ * and a reader holding only the second would still meet a 403.
+ */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+
+/*
+ * `createWebHistory()` reads `window.location` and `window.history` at module scope, so the
+ * route table cannot be imported without them. Nothing here navigates — the guard is called
+ * directly with the navigation vue-router would hand it — so an address bar that stays at `/`
+ * and a history that remembers nothing are enough.
+ */
+globalThis.window = {
+    location: { pathname: '/', search: '', hash: '', host: 'localhost', protocol: 'http:' },
+    history: { state: null, length: 1, replaceState: () => {}, pushState: () => {} },
+    addEventListener: () => {},
+    removeEventListener: () => {},
+};
+globalThis.location = globalThis.window.location;
+globalThis.history = globalThis.window.history;
+globalThis.addEventListener = () => {};
+globalThis.sessionStorage = {
+    _v: {},
+    getItem(key) { return this._v[key] ?? null; },
+    setItem(key, value) { this._v[key] = value; },
+    removeItem(key) { delete this._v[key]; },
+};
+globalThis.document = {
+    documentElement: {},
+    createElement: () => ({ innerHTML: '', content: { firstChild: null } }),
+    addEventListener: () => {},
+    removeEventListener: () => {},
+    querySelector: () => null,
+};
+
+const { createApp } = await import('vue');
+const { createPinia, setActivePinia } = await import('pinia');
+const { routes, permissionGuard, requirementsOf } = await import('./router.js');
+const { useAuthStore } = await import('./stores/auth.js');
+
+/** A signed-in reader holding exactly these permissions, and nothing else. */
+function reader(permissions) {
+    const pinia = createPinia();
+    createApp({}).use(pinia);
+    setActivePinia(pinia);
+
+    const auth = useAuthStore();
+    auth.user = {
+        id: 4,
+        is_owner: false,
+        permissions: [...permissions],
+        security: { must_change_password: false },
+    };
+    auth.status = 'authenticated';
+
+    return auth;
+}
+
+/** Every route that declares a requirement, as `{ name, required }`. */
+function gatedRoutes() {
+    return routes
+        .map((route) => ({ name: route.name, required: requirementsOf(route.meta) }))
+        .filter((route) => route.required.length > 0);
+}
+
+/** What the guard was asked about, in the shape vue-router hands it over. */
+function navigation(route) {
+    return { name: route.name, fullPath: `/${route.name}`, meta: route.meta ?? {} };
+}
+
+test('every gated route refuses a reader who holds none of its permissions', async () => {
+    reader([]);
+
+    const reached = [];
+
+    for (const route of routes) {
+        if (requirementsOf(route.meta).length === 0) continue;
+
+        const verdict = await permissionGuard(navigation(route));
+        if (verdict === true) reached.push(route.name);
+    }
+
+    assert.deepEqual(reached, [], 'these routes drew a page the reader cannot use');
+});
+
+test('a reader is sent to the forbidden page, not to a page pretending to be missing', async () => {
+    reader([]);
+
+    const sales = routes.find((route) => route.name === 'sales');
+    const verdict = await permissionGuard(navigation(sales));
+
+    assert.deepEqual(verdict, { name: 'forbidden', query: { next: '/sales' } });
+});
+
+test('a reader reaches every route whose permissions they do hold', async () => {
+    const held = ['sales.view', 'sales.view_customers'];
+    reader(held);
+
+    const expected = gatedRoutes()
+        .filter((route) => route.required.every((key) => held.includes(key)))
+        .map((route) => route.name);
+
+    assert.ok(expected.length > 0, 'the fixture must hold something, or this asserts nothing');
+
+    for (const name of expected) {
+        const route = routes.find((candidate) => candidate.name === name);
+        assert.equal(await permissionGuard(navigation(route)), true, `${name} was refused`);
+    }
+});
+
+test('the owner reaches every gated route, holding no permission key at all', async () => {
+    /*
+     * `is_owner` short-circuits the permission list on both sides — `User::permissionKeys()`
+     * on the server and `can()` here — so the owner's own permissions array is empty and a
+     * guard that read the list rather than asking `can()` would lock the owner out of their
+     * own platform. The guest and password routes are excluded because they answer for the
+     * session rather than for a permission, and both redirect a signed-in reader by design.
+     */
+    const auth = reader([]);
+    auth.user = { ...auth.user, is_owner: true, permissions: [] };
+
+    for (const route of routes) {
+        if (requirementsOf(route.meta).length === 0) continue;
+
+        assert.equal(
+            await permissionGuard(navigation(route)),
+            true,
+            `the owner was refused ${route.name}`,
+        );
+    }
+});
+
+test('every admin route declares the section permission the server gates it on', () => {
+    const missing = routes
+        .filter((route) => String(route.path).startsWith('/admin/'))
+        .filter((route) => !requirementsOf(route.meta).includes('admin.view'))
+        .map((route) => route.name);
+
+    assert.deepEqual(missing, [], 'these admin routes declare less than the server requires');
+});
+
+test('every declared permission is one the server catalogue defines', () => {
+    /*
+     * Read out of `Permissions.php` rather than restated here: a copy of the catalogue in a
+     * test is a second place for it to be wrong, and the point of this assertion is that the
+     * client and the server agree about the spelling.
+     */
+    const source = readFileSync(
+        fileURLToPath(new URL('../../app/Domain/Access/Permissions.php', import.meta.url)),
+        'utf8',
+    );
+    const catalogue = new Set(
+        [...source.matchAll(/public const [A-Z0-9_]+ = '([a-z_]+\.[a-z_]+)';/g)].map((m) => m[1]),
+    );
+
+    assert.ok(catalogue.size > 20, `read ${catalogue.size} permissions, which is too few`);
+
+    const declared = [...new Set(routes.flatMap((route) => requirementsOf(route.meta)))];
+    const unknown = declared.filter((key) => !catalogue.has(key));
+
+    assert.deepEqual(unknown, [], 'these route requirements name no server permission');
+});
+
+test('the guard the router installs is the one under test', () => {
+    const source = readFileSync(fileURLToPath(new URL('./router.js', import.meta.url)), 'utf8');
+    const hooks = [...source.matchAll(/\.beforeEach\(/g)];
+
+    assert.equal(hooks.length, 1, 'one guard, or this file is testing a hook that is not it');
+    assert.match(source, /router\.beforeEach\(permissionGuard\)/);
+});

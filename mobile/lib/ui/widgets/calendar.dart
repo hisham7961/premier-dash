@@ -1,0 +1,614 @@
+/// When the business trades — every day of the period as one square, weeks across, weekdays
+/// down.
+///
+/// A trend line says the shape of a year. It cannot say that Thursdays carry a fifth of the
+/// week, or that the last three days of a month carry a third of it, because at a monthly
+/// grain those days are inside a point. That is what this answers, and it is the one drawing
+/// in the app where the reader is looking for a pattern rather than a figure — so the busiest
+/// and quietest trading days are still named in words underneath, with their amounts.
+///
+/// The series is its own question at a daily grain, asked of the same engine as everything
+/// else. Beyond a period the eye can read as a calendar it is not drawn at all, and the panel
+/// says why rather than squeezing four years into a strip.
+library;
+
+import 'dart:async';
+
+// intl exports a TextDirection of its own, which would shadow the framework's.
+import 'package:intl/intl.dart' hide TextDirection;
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/api_client.dart';
+import '../../core/formats.dart';
+import '../../l10n/strings.dart';
+import '../../models/analysis.dart';
+import '../../models/metric.dart';
+import '../../state/app_state.dart';
+import '../../theme/app_theme.dart';
+import 'primitives.dart';
+import 'states.dart';
+
+/// One day of the period: the date, and the figure where there was one.
+typedef _Day = ({DateTime date, String iso, double? value, Metric metric});
+
+/// Days of history before a weekday share is worth drawing. Four turns of the week: below
+/// that each column rests on one or two days and the drawing would dress noise up as a
+/// pattern.
+const _minimumForWeekdays = 28;
+
+class TradingCalendar extends StatefulWidget {
+  const TradingCalendar({
+    super.key,
+    required this.auth,
+    required this.filters,
+    this.metric = 'revenue',
+    this.title,
+    this.maximumDays = 400,
+  });
+
+  final AuthController auth;
+  final FiltersController filters;
+  final String metric;
+  final String? title;
+
+  /// Beyond this many days a calendar stops being readable as one.
+  final int maximumDays;
+
+  @override
+  State<TradingCalendar> createState() => _TradingCalendarState();
+}
+
+class _TradingCalendarState extends State<TradingCalendar> {
+  AnalysisResult? _result;
+  ApiException? _error;
+  bool _loading = true;
+  int _asked = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.filters.addListener(_reload);
+    unawaited(_run());
+  }
+
+  @override
+  void dispose() {
+    widget.filters.removeListener(_reload);
+    super.dispose();
+  }
+
+  void _reload() => unawaited(_run());
+
+  Future<void> _run() async {
+    final ticket = ++_asked;
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+
+    try {
+      final result = await widget.auth.intelligence.query({
+        ...widget.filters.query,
+        'metrics': [widget.metric],
+        'dimensions': <String>[],
+        'grain': 'day',
+        'limit': 500,
+        'totals': false,
+        'sort': 'time',
+        'direction': 'asc',
+      });
+      if (!mounted || ticket != _asked) return;
+      setState(() {
+        _result = result;
+        _loading = false;
+      });
+    } on ApiException catch (cause) {
+      if (!mounted || ticket != _asked) return;
+      setState(() {
+        _error = cause;
+        _loading = false;
+      });
+    }
+  }
+
+  List<_Day> get _days {
+    final rows = _result?.rows ?? const <AnalysisRow>[];
+    final out = <_Day>[];
+    for (final row in rows) {
+      final bucket = row.bucket;
+      if (bucket == null) continue;
+      final iso = bucket.length >= 10 ? bucket.substring(0, 10) : bucket;
+      final date = DateTime.tryParse('${iso}T00:00:00Z');
+      if (date == null) continue;
+      final metric = row.metrics[widget.metric] ?? Metric.missing;
+      final value = metric.isAvailable ? double.tryParse('${metric.raw}') : null;
+      out.add((date: date.toUtc(), iso: iso, value: value, metric: metric));
+    }
+    return out;
+  }
+
+  /// Five steps, cut at quantiles of the days that traded rather than at fifths of the
+  /// largest. A single exceptional day would otherwise push every ordinary one into the
+  /// palest step and the calendar would read as a business that trades once a year.
+  List<double> _steps(List<_Day> days) {
+    final traded = [
+      for (final day in days)
+        if ((day.value ?? 0) > 0) day.value!,
+    ]..sort();
+    if (traded.isEmpty) return const [];
+    return [
+      for (final q in [0.2, 0.4, 0.6, 0.8])
+        traded[(q * traded.length).floor().clamp(0, traded.length - 1)],
+    ];
+  }
+
+  int _level(_Day day, List<double> steps) {
+    if (day.value == null) return -1;
+    if (day.value! <= 0) return 0;
+    if (steps.isEmpty) return 1;
+    return steps.where((cut) => day.value! > cut).length + 1;
+  }
+
+  /// Columns of seven, Sunday first, with the first week padded to its weekday.
+  List<List<_Day?>> _weeks(List<_Day> days) {
+    if (days.isEmpty) return const [];
+    final out = <List<_Day?>>[];
+    // Dart counts Monday as 1 and Sunday as 7; the business week starts on Sunday.
+    var column = List<_Day?>.filled(days.first.date.weekday % 7, null, growable: true);
+
+    for (final day in days) {
+      column.add(day);
+      if (column.length == 7) {
+        out.add(column);
+        column = [];
+      }
+    }
+    if (column.isNotEmpty) {
+      out.add([...column, ...List<_Day?>.filled(7 - column.length, null)]);
+    }
+    return out;
+  }
+
+  /// What each weekday carries across the period.
+  ///
+  /// This is the question the calendar exists for and cannot answer on its own: a reader can
+  /// see that some squares are darker, not that Thursday takes a fifth of the week.
+  ///
+  /// Only the share is printed, never a total. These are Dart doubles added together for a
+  /// proportion; the engine remains the authority on every amount, and a figure this app
+  /// arrived at by summing floats is not put in front of the owner as money.
+  List<({int index, double share, double height})> _weekdays(List<_Day> days) {
+    if (days.length < _minimumForWeekdays) return const [];
+
+    final totals = List<double>.filled(7, 0);
+    var whole = 0.0;
+    for (final day in days) {
+      if ((day.value ?? 0) <= 0) continue;
+      totals[day.date.weekday % 7] += day.value!;
+      whole += day.value!;
+    }
+    if (whole <= 0) return const [];
+
+    final largest = totals.reduce((a, b) => a > b ? a : b);
+    return [
+      for (var i = 0; i < 7; i++)
+        (
+          index: i,
+          share: totals[i] / whole,
+          // Drawn against the busiest weekday, so the quiet ones stay visible.
+          height: largest > 0 ? (totals[i] / largest).clamp(0.03, 1.0) : 0.0,
+        ),
+    ];
+  }
+
+  Color? _colour(int level, PremierColors colors, bool dark) {
+    // The brand ramp is not monotonic in the dark theme, so the heat steps are their own
+    // four values in each theme: a step that is paler than the one below it reads as a
+    // quieter day, which would be the wrong fact.
+    const light = [Color(0xFFE0E7FF), Color(0xFFA5B4FC), Color(0xFF6366F1), Color(0xFF4338CA)];
+    const night = [Color(0xFF312E81), Color(0xFF4F46E5), Color(0xFF6366F1), Color(0xFFA5B4FC)];
+    // A day with no trade is drawn as an empty outline rather than a filled square. Any
+    // fill has to be quieter than the quietest step of the scale in both themes, and a grey
+    // that manages it on white is lighter than a dark indigo on black — which would say a
+    // day of no trade was busier than a day of some.
+    if (level <= 0) return null;
+    final ramp = dark ? night : light;
+    return ramp[(level - 1).clamp(0, ramp.length - 1)];
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final arabic = strings.isArabic;
+    final colors = PremierColors.of(context);
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final formats = Formats(arabic ? 'ar' : 'en');
+    final days = _days;
+
+    Widget body;
+    if (_error != null) {
+      body = StateBlock(state: LoadState.error, body: _error!.message, onRetry: _run);
+    } else if (_result == null && _loading) {
+      body = const Skeleton(height: 110);
+    } else if (days.length > widget.maximumDays) {
+      body = StateBlock(
+        state: LoadState.empty,
+        body: strings('heatmap.tooLong', {'days': formats.count(days.length)}),
+      );
+    } else if (days.isEmpty) {
+      body = StateBlock(state: LoadState.empty, body: strings('metric.noData'));
+    } else {
+      final steps = _steps(days);
+      final weeks = _weeks(days);
+      final cell = switch (weeks.length) {
+        <= 7 => 30.0,
+        <= 14 => 22.0,
+        <= 27 => 16.0,
+        _ => 12.0,
+      };
+      final gap = cell >= 22 ? 4.0 : 3.0;
+      final traded = [
+        for (final day in days)
+          if ((day.value ?? 0) > 0) day,
+      ];
+      final busiest = traded.isEmpty
+          ? null
+          : traded.reduce((best, day) => day.value! > best.value! ? day : best);
+      final quietest = traded.isEmpty
+          ? null
+          : traded.reduce((worst, day) => day.value! < worst.value! ? day : worst);
+      final silent = days.where((day) => day.value != null && day.value! <= 0).length;
+      final profile = _weekdays(days);
+      final weekdayNames = [
+        // 4 January 1970 was a Sunday, which is where the business week starts here.
+        for (var i = 0; i < 7; i++)
+          DateFormat('E', arabic ? 'ar' : 'en').format(DateTime.utc(1970, 1, 4 + i)),
+      ];
+
+      body = Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Time runs left to right in both languages, as it does on every axis in this
+          // app: a calendar is read as a calendar, not mirrored with the interface.
+          Directionality(
+            textDirection: TextDirection.ltr,
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _Months(weeks: weeks, cell: cell, gap: gap, arabic: arabic),
+                  const SizedBox(height: 4),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _WeekdayLabels(names: weekdayNames, cell: cell, gap: gap),
+                      const SizedBox(width: 6),
+                      Semantics(
+                        label: strings('heatmap.title'),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            for (var w = 0; w < weeks.length; w++)
+                              Padding(
+                                padding: EdgeInsets.only(right: w == weeks.length - 1 ? 0 : gap),
+                                child: Column(
+                                  children: [
+                                    for (var d = 0; d < 7; d++)
+                                      Padding(
+                                        padding: EdgeInsets.only(bottom: d == 6 ? 0 : gap),
+                                        child: _Cell(
+                                          size: cell,
+                                          colour: weeks[w][d] == null
+                                              ? null
+                                              : _colour(_level(weeks[w][d]!, steps), colors, dark),
+                                          outlined:
+                                              weeks[w][d] != null &&
+                                              _level(weeks[w][d]!, steps) <= 0,
+                                          border: colors.subtle.withValues(alpha: 0.35),
+                                        ),
+                                      ),
+                                  ],
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Directionality(
+            textDirection: TextDirection.ltr,
+            child: Row(
+              // Shrink-wrapped, so the ambient direction places the legend at the same edge
+              // as the calendar above it rather than at the opposite one.
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  strings('heatmap.less'),
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.subtle),
+                ),
+                const SizedBox(width: 6),
+                for (var level = 0; level < 5; level++)
+                  Padding(
+                    padding: const EdgeInsets.only(right: 3),
+                    child: _Cell(
+                      size: 12,
+                      colour: _colour(level, colors, dark),
+                      outlined: level == 0,
+                      border: colors.subtle.withValues(alpha: 0.35),
+                    ),
+                  ),
+                const SizedBox(width: 3),
+                Text(
+                  strings('heatmap.more'),
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.subtle),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 14),
+          if (busiest != null)
+            _Reading(
+              label: strings('heatmap.busiest'),
+              date: formats.date(busiest.iso),
+              metric: busiest.metric,
+            ),
+          if (quietest != null && traded.length > 1)
+            _Reading(
+              label: strings('heatmap.quietest'),
+              date: formats.date(quietest.iso),
+              metric: quietest.metric,
+            ),
+          _Reading(label: strings('heatmap.silent'), date: formats.count(silent)),
+          if (profile.isNotEmpty) ...[
+            const SizedBox(height: 14),
+            Text(
+              strings('heatmap.byWeekday'),
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted),
+            ),
+            const SizedBox(height: 8),
+            _WeekdayShares(profile: profile, names: weekdayNames, arabic: arabic),
+          ],
+          if (_result?.conditions.currency != null) ...[
+            const SizedBox(height: 12),
+            Text(
+              strings('heatmap.note', {'currency': _result!.conditions.currency}),
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.subtle),
+            ),
+          ],
+        ],
+      );
+    }
+
+    return SectionCard(title: widget.title ?? strings('heatmap.title'), child: body);
+  }
+}
+
+/// The month a column belongs to, printed once where the month changes.
+class _Months extends StatelessWidget {
+  const _Months({required this.weeks, required this.cell, required this.gap, required this.arabic});
+
+  final List<List<_Day?>> weeks;
+  final double cell;
+  final double gap;
+  final bool arabic;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = PremierColors.of(context);
+    final format = DateFormat('MMM', arabic ? 'ar' : 'en');
+    var last = -1;
+
+    return Padding(
+      padding: const EdgeInsets.only(left: 34),
+      child: Row(
+        children: [
+          for (var w = 0; w < weeks.length; w++)
+            Padding(
+              padding: EdgeInsets.only(right: w == weeks.length - 1 ? 0 : gap),
+              child: SizedBox(
+                width: cell,
+                child: Builder(
+                  builder: (context) {
+                    final first = weeks[w].firstWhere((day) => day != null, orElse: () => null);
+                    if (first == null) return const SizedBox.shrink();
+                    if (first.date.month == last) return const SizedBox.shrink();
+                    last = first.date.month;
+                    return Text(
+                      format.format(first.date),
+                      maxLines: 1,
+                      overflow: TextOverflow.visible,
+                      softWrap: false,
+                      style: Theme.of(context).textTheme.bodySmall
+                          ?.copyWith(fontSize: 10, color: colors.subtle),
+                    );
+                  },
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Monday, Wednesday and Friday named; the rest left to the eye, as a week is read.
+class _WeekdayLabels extends StatelessWidget {
+  const _WeekdayLabels({required this.names, required this.cell, required this.gap});
+
+  final List<String> names;
+  final double cell;
+  final double gap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = PremierColors.of(context);
+    return SizedBox(
+      width: 28,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          for (var d = 0; d < 7; d++)
+            Padding(
+              padding: EdgeInsets.only(bottom: d == 6 ? 0 : gap),
+              child: SizedBox(
+                height: cell,
+                child: d.isOdd
+                    ? Text(
+                        names[d],
+                        maxLines: 1,
+                        overflow: TextOverflow.clip,
+                        softWrap: false,
+                        style: Theme.of(context).textTheme.bodySmall
+                            ?.copyWith(fontSize: 9.5, height: 1, color: colors.subtle),
+                      )
+                    : const SizedBox.shrink(),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Cell extends StatelessWidget {
+  const _Cell({
+    required this.size,
+    required this.colour,
+    required this.border,
+    this.outlined = false,
+  });
+
+  final double size;
+  final Color? colour;
+  final Color border;
+  final bool outlined;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: size,
+    height: size,
+    decoration: BoxDecoration(
+      color: colour,
+      borderRadius: BorderRadius.circular(3),
+      // A day with no trade is a reading, not a gap. Against a dark card the sunken
+      // surface is all but the card itself, so the step is given a hairline and stays
+      // countable.
+      border: outlined ? Border.all(color: border, width: 0.8) : null,
+    ),
+  );
+}
+
+/// One named reading: a label, then a date or a count, and an amount where there is one.
+class _Reading extends StatelessWidget {
+  const _Reading({required this.label, required this.date, this.metric});
+
+  final String label;
+  final String date;
+  final Metric? metric;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = PremierColors.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(label, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted)),
+          const SizedBox(height: 2),
+          Row(
+            children: [
+              Text(
+                date,
+                style: Theme.of(context).textTheme.bodyLarge
+                    ?.copyWith(fontSize: 14, fontWeight: FontWeight.w700),
+              ),
+              if (metric != null) ...[
+                const SizedBox(width: 10),
+                MoneyText(
+                  metric!.raw,
+                  currency: metric!.currency,
+                  decimals: metric!.displayDecimals ?? 3,
+                  style: Theme.of(context).textTheme.bodyLarge
+                      ?.copyWith(fontSize: 14, fontWeight: FontWeight.w700),
+                ),
+              ],
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Seven columns, one per weekday, drawn against the busiest. The share is written above
+/// each so the drawing is never the only way to read it.
+class _WeekdayShares extends StatelessWidget {
+  const _WeekdayShares({required this.profile, required this.names, required this.arabic});
+
+  final List<({int index, double share, double height})> profile;
+  final List<String> names;
+  final bool arabic;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = PremierColors.of(context);
+    // One numeral system to a screen: every figure in this app is written in Latin digits,
+    // so the share is formatted in English whichever language the interface is in.
+    final percent = NumberFormat.percentPattern('en')..maximumFractionDigits = 0;
+
+    return Directionality(
+      textDirection: TextDirection.ltr,
+      child: SizedBox(
+        height: 96,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            for (final day in profile)
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 3),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      Text(
+                        percent.format(day.share),
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          fontSize: 10,
+                          fontWeight: FontWeight.w700,
+                          color: colors.muted,
+                        ),
+                      ),
+                      const SizedBox(height: 3),
+                      Container(
+                        height: (day.height * 54).clamp(2.0, 54.0),
+                        decoration: BoxDecoration(
+                          color: PremierColors.of(context).brand,
+                          borderRadius: const BorderRadius.vertical(top: Radius.circular(3)),
+                        ),
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        names[day.index],
+                        maxLines: 1,
+                        overflow: TextOverflow.clip,
+                        softWrap: false,
+                        style: Theme.of(context).textTheme.bodySmall
+                            ?.copyWith(fontSize: 9.5, color: colors.subtle),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}

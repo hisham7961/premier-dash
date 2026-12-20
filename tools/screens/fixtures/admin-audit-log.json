@@ -1,0 +1,511 @@
+{
+    "data": [
+        {
+            "id": 91,
+            "action": "export.created",
+            "actor": {
+                "type": "scheduler",
+                "label": "console",
+                "user_id": null,
+                "name": null
+            },
+            "subject": {
+                "type": "ReportExport",
+                "id": "42"
+            },
+            "company_id": null,
+            "ip": "127.0.0.1",
+            "user_agent": "Symfony",
+            "changes": null,
+            "context": {
+                "rows": 26,
+                "format": "pdf",
+                "report": "financial_summary",
+                "filters": {
+                    "to": "2026-12-13",
+                    "from": "2026-01-01",
+                    "companies": [
+                        1,
+                        2
+                    ]
+                }
+            },
+            "created_at": "2026-12-13T17:34:33+00:00"
+        },
+        {
+            "id": 90,
+            "action": "export.created",
+            "actor": {
+                "type": "scheduler",
+                "label": "console",
+                "user_id": null,
+                "name": null
+            },
+            "subject": {
+                "type": "ReportExport",
+                "id": "41"
+            },
+            "company_id": null,
+            "ip": "127.0.0.1",
+            "user_agent": "Symfony",
+            "changes": null,
+            "context": {
+                "rows": 26,
+                "format": "xlsx",
+                "report": "financial_summary",
+                "filters": {
+                    "to": "2026-12-13",
+                    "from": "2026-01-01",
+                    "companies": [
+                        1,
+                        2
+                    ]
+                }
+            },
+            "created_at": "2026-12-13T17:34:33+00:00"
+        },
+        {
+            "id": 89,
+            "action": "export.created",
+            "actor": {
+                "type": "scheduler",
+                "label": "console",
+                "user_id": null,
+                "name": null
+            },
+            "subject": {
+                "type": "ReportExport",
+                "id": "40"
+            },
+            "company_id": null,
+            "ip": "127.0.0.1",
+            "user_agent": "Symfony",
+            "changes": null,
+            "context": {
+                "rows": 26,
+                "format": "csv",
+                "report": "financial_summary",
+                "filters": {
+                    "to": "2026-12-13",
+                    "from": "2026-01-01",
+                    "companies": [
+                        1,
+                        2
+                    ]
+                }
+            },
+            "created_at": "2026-12-13T17:34:33+00:00"
+        },
+        {
+            "id": 88,
+            "action": "export.created",
+            "actor": {
+                "type": "scheduler",
+                "label": "console",
+                "user_id": null,
+                "name": null
+            },
+            "subject": {
+                "type": "ReportExport",
+                "id": "39"
+            },
+            "company_id": null,
+            "ip": "127.0.0.1",
+            "user_agent": "Symfony",
+            "changes": null,
+            "context": {
+                "rows": 84,
+                "format": "pdf",
+                "report": "products",
+                "filters": {
+                    "to": "2026-12-13",
+                    "from": "2026-01-01",
+                    "companies": [
+                        1,
+                        2
+                    ]
+                }
+            },
+            "created_at": "2026-12-13T17:34:33+00:00"
+        },
+        {
+            "id": 87,
+            "action": "export.created",
+            "actor": {
+                "type": "scheduler",
+                "label": "console",
+                "user_id": null,
+                "name": null
+            },
+            "subject": {
+                "type": "ReportExport",
+                "id": "38"
+            },
+            "company_id": null,
+            "ip": "127.0.0.1",
+            "user_agent": "Symfony",
+            "changes": null,
+            "context": {
+                "rows": 84,
+                "format": "xlsx",
+                "report": "products",
+                "filters": {
+                    "to": "2026-12-13",
+                    "from": "2026-01-01",
+                    "companies": [
+                        1,
+                        2
+                    ]
+                }
+            },
+            "created_at": "2026-12-13T17:34:32+00:00"
+        },
+        {
+            "id": 86,
+            "action": "export.created",
+            "actor": {
+                "type": "scheduler",
+                "label": "console",
+                "user_id": null,
+                "name": null
+            },
+            "subject": {
+                "type": "ReportExport",
+                "id": "37"
+            },
+            "company_id": null,
+            "ip": "127.0.0.1",
+            "user_agent": "Symfony",
+            "changes": null,
+            "context": {
+                "rows": 84,
+                "format": "csv",
+                "report": "products",
+                "filters": {
+                    "to": "2026-12-13",
+                    "from": "2026-01-01",
+                    "companies": [
+                        1,
+                        2
+                    ]
+                }
+            },
+            "created_at": "2026-12-13T17:34:32+00:00"
+        },
+        {
+            "id": 85,
+            "action": "export.created",
+            "actor": {
+                "type": "scheduler",
+                "label": "console",
+                "user_id": null,
+                "name": null
+            },
+            "subject": {
+                "type": "ReportExport",
+                "id": "36"
+            },
+            "company_id": null,
+            "ip": "127.0.0.1",
+            "user_agent": "Symfony",
+            "changes": null,
+            "context": {
+                "rows": 240,
+                "format": "pdf",
+                "report": "inventory_balances",
+                "filters": {
+                    "to": "2026-12-13",
+                    "from": "2026-01-01",
+                    "companies": [
+                        1,
+                        2
+                    ]
+                }
+            },
+            "created_at": "2026-12-13T17:34:32+00:00"
+        },
+        {
+            "id": 84,
+            "action": "export.created",
+            "actor": {
+                "type": "scheduler",
+                "label": "console",
+                "user_id": null,
+                "name": null
+            },
+            "subject": {
+                "type": "ReportExport",
+                "id": "35"
+            },
+            "company_id": null,
+            "ip": "127.0.0.1",
+            "user_agent": "Symfony",
+            "changes": null,
+            "context": {
+                "rows": 240,
+                "format": "xlsx",
+                "report": "inventory_balances",
+                "filters": {
+                    "to": "2026-12-13",
+                    "from": "2026-01-01",
+                    "companies": [
+                        1,
+                        2
+                    ]
+                }
+            },
+            "created_at": "2026-12-13T17:34:32+00:00"
+        },
+        {
+            "id": 83,
+            "action": "export.created",
+            "actor": {
+                "type": "scheduler",
+                "label": "console",
+                "user_id": null,
+                "name": null
+            },
+            "subject": {
+                "type": "ReportExport",
+                "id": "34"
+            },
+            "company_id": null,
+            "ip": "127.0.0.1",
+            "user_agent": "Symfony",
+            "changes": null,
+            "context": {
+                "rows": 240,
+                "format": "csv",
+                "report": "inventory_balances",
+                "filters": {
+                    "to": "2026-12-13",
+                    "from": "2026-01-01",
+                    "companies": [
+                        1,
+                        2
+                    ]
+                }
+            },
+            "created_at": "2026-12-13T17:34:32+00:00"
+        },
+        {
+            "id": 82,
+            "action": "export.created",
+            "actor": {
+                "type": "scheduler",
+                "label": "console",
+                "user_id": null,
+                "name": null
+            },
+            "subject": {
+                "type": "ReportExport",
+                "id": "33"
+            },
+            "company_id": null,
+            "ip": "127.0.0.1",
+            "user_agent": "Symfony",
+            "changes": null,
+            "context": {
+                "rows": 415,
+                "format": "pdf",
+                "report": "receivables_ageing",
+                "filters": {
+                    "to": "2026-12-13",
+                    "from": "2026-01-01",
+                    "companies": [
+                        1,
+                        2
+                    ]
+                }
+            },
+            "created_at": "2026-12-13T17:34:32+00:00"
+        },
+        {
+            "id": 81,
+            "action": "export.created",
+            "actor": {
+                "type": "scheduler",
+                "label": "console",
+                "user_id": null,
+                "name": null
+            },
+            "subject": {
+                "type": "ReportExport",
+                "id": "32"
+            },
+            "company_id": null,
+            "ip": "127.0.0.1",
+            "user_agent": "Symfony",
+            "changes": null,
+            "context": {
+                "rows": 415,
+                "format": "xlsx",
+                "report": "receivables_ageing",
+                "filters": {
+                    "to": "2026-12-13",
+                    "from": "2026-01-01",
+                    "companies": [
+                        1,
+                        2
+                    ]
+                }
+            },
+            "created_at": "2026-12-13T17:34:31+00:00"
+        },
+        {
+            "id": 80,
+            "action": "export.created",
+            "actor": {
+                "type": "scheduler",
+                "label": "console",
+                "user_id": null,
+                "name": null
+            },
+            "subject": {
+                "type": "ReportExport",
+                "id": "31"
+            },
+            "company_id": null,
+            "ip": "127.0.0.1",
+            "user_agent": "Symfony",
+            "changes": null,
+            "context": {
+                "rows": 415,
+                "format": "csv",
+                "report": "receivables_ageing",
+                "filters": {
+                    "to": "2026-12-13",
+                    "from": "2026-01-01",
+                    "companies": [
+                        1,
+                        2
+                    ]
+                }
+            },
+            "created_at": "2026-12-13T17:34:31+00:00"
+        },
+        {
+            "id": 79,
+            "action": "export.created",
+            "actor": {
+                "type": "scheduler",
+                "label": "console",
+                "user_id": null,
+                "name": null
+            },
+            "subject": {
+                "type": "ReportExport",
+                "id": "30"
+            },
+            "company_id": null,
+            "ip": "127.0.0.1",
+            "user_agent": "Symfony",
+            "changes": null,
+            "context": {
+                "rows": 442,
+                "format": "pdf",
+                "report": "invoices",
+                "filters": {
+                    "to": "2026-12-13",
+                    "from": "2026-01-01",
+                    "companies": [
+                        1,
+                        2
+                    ]
+                }
+            },
+            "created_at": "2026-12-13T17:34:31+00:00"
+        },
+        {
+            "id": 78,
+            "action": "export.created",
+            "actor": {
+                "type": "scheduler",
+                "label": "console",
+                "user_id": null,
+                "name": null
+            },
+            "subject": {
+                "type": "ReportExport",
+                "id": "29"
+            },
+            "company_id": null,
+            "ip": "127.0.0.1",
+            "user_agent": "Symfony",
+            "changes": null,
+            "context": {
+                "rows": 442,
+                "format": "xlsx",
+                "report": "invoices",
+                "filters": {
+                    "to": "2026-12-13",
+                    "from": "2026-01-01",
+                    "companies": [
+                        1,
+                        2
+                    ]
+                }
+            },
+            "created_at": "2026-12-13T17:34:29+00:00"
+        },
+        {
+            "id": 77,
+            "action": "export.created",
+            "actor": {
+                "type": "scheduler",
+                "label": "console",
+                "user_id": null,
+                "name": null
+            },
+            "subject": {
+                "type": "ReportExport",
+                "id": "28"
+            },
+            "company_id": null,
+            "ip": "127.0.0.1",
+            "user_agent": "Symfony",
+            "changes": null,
+            "context": {
+                "rows": 442,
+                "format": "csv",
+                "report": "invoices",
+                "filters": {
+                    "to": "2026-12-13",
+                    "from": "2026-01-01",
+                    "companies": [
+                        1,
+                        2
+                    ]
+                }
+            },
+            "created_at": "2026-12-13T17:34:29+00:00"
+        }
+    ],
+    "meta": {
+        "total": 91,
+        "per_page": 15,
+        "current_page": 1,
+        "last_page": 7,
+        "actions": [
+            "admin.role_permissions_narrowed",
+            "admin.role_updated",
+            "admin.sync_triggered",
+            "admin.target_created",
+            "admin.threshold_created",
+            "admin.threshold_updated",
+            "admin.user_created",
+            "auth.2fa_enabled",
+            "auth.2fa_failed",
+            "auth.login",
+            "auth.login_failed",
+            "auth.password_rotated",
+            "auth.recovery_code_used",
+            "export.created",
+            "export.downloaded",
+            "notifications.rule_created",
+            "odoo.key_cleared",
+            "odoo.key_install_rejected",
+            "odoo.key_installed"
+        ]
+    }
+}

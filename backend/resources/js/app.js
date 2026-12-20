@@ -1,0 +1,39 @@
+/*
+ * Bootstrap.
+ *
+ * Nothing renders until the auth store has had a chance to resume a token, so the first
+ * paint is either the dashboard or the login screen — never a flash of one before the other.
+ */
+
+// First, and deliberately: it puts window.__PREMIER__ in place before any module that
+// reads the API base or the timezone at its top level is evaluated.
+import './boot.js';
+
+import { createApp } from 'vue';
+import { createPinia } from 'pinia';
+import App from './App.vue';
+import { router } from './router.js';
+import { i18nPlugin, applyDocumentLocale } from './i18n/index.js';
+import { useAuthStore } from './stores/auth.js';
+import { useUiStore } from './stores/ui.js';
+import { readerScopedPlugin } from './stores/readerScoped.js';
+
+const app = createApp(App);
+const pinia = createPinia();
+// Before any store is used: the plugin only sees a store created after it is installed, and
+// a store it never saw is a store sign-out would never clear.
+pinia.use(readerScopedPlugin);
+
+app.use(pinia);
+app.use(i18nPlugin);
+
+const auth = useAuthStore(pinia);
+const ui = useUiStore(pinia);
+
+ui.applyTheme();
+applyDocumentLocale();
+
+auth.bootstrap().finally(() => {
+    app.use(router);
+    app.mount('#app');
+});

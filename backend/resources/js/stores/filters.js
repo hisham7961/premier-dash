@@ -1,0 +1,363 @@
+/*
+ * The global analytics filter: period, companies, currency, tax basis.
+ *
+ * Shared by every analytics page so moving the date range on the dashboard and then opening
+ * Sales does not silently change the question being asked. Persisted per browser session,
+ * not per account — it is a view preference, not data.
+ */
+
+import { defineStore } from 'pinia';
+import { analytics as analyticsApi } from '../api/endpoints.js';
+
+const STORAGE_KEY = 'premier.filters';
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+/*
+ * Every period the server can answer, in the order a person reads them: the recent past
+ * first, then the named calendar windows. "All available history" is not in this list
+ * because it has no fixed dates — the Statistics Centre asks the server how far the data
+ * actually reaches and sets a custom range from the answer.
+ */
+export const RANGE_PRESETS = [
+    'today',
+    'yesterday',
+    'last_7_days',
+    'last_14_days',
+    'last_30_days',
+    'last_60_days',
+    'last_90_days',
+    'last_180_days',
+    'last_365_days',
+    'this_week',
+    'last_week',
+    'month_to_date',
+    'this_month',
+    'last_month',
+    'this_quarter',
+    'last_quarter',
+    'year_to_date',
+    'this_year',
+    'last_year',
+];
+
+/** The four ways tax can be presented. The server resolves each to a different real figure. */
+export const TAX_PRESENTATIONS = ['excluding', 'including', 'tax_only', 'breakdown'];
+
+/*
+ * V3 §7 describes the active scope as naming "one Odoo connection", then a company or a
+ * combined set. The switcher stores companies and only companies, and that is deliberate: a
+ * company determines its connection, so a stored connection would be a second scope dimension
+ * that every cache key, export row and AI tool would have to be kept in step with. What was
+ * actually missing is smaller and is presentation: a reader with companies in two connected
+ * Odoo accounts had nothing on the screen telling them which account a company belongs to, or
+ * which account the figures in front of them come out of.
+ *
+ * So a connection is a *grouping* of the companies already in the switcher. These two
+ * functions are that grouping, and they are pure and exported because the only JavaScript
+ * test runner here is `node --test`, with no DOM: the component calls them, and they are what
+ * the test can hold.
+ */
+
+/**
+ * The switcher's companies, gathered under the Odoo account each belongs to.
+ *
+ * Order is the server's — `sequence`, the owner's own ordering — both inside a group and
+ * between groups, which are returned in the order their first company appears. Nothing is
+ * sorted by name, because the owner's order is the order they think in.
+ *
+ * A company whose account the server did not name goes into a single unnamed group rather
+ * than being given a heading this code invented. That is the whole behaviour against a server
+ * too old to send `odoo_connection`: one unnamed group, which draws exactly the flat list the
+ * switcher drew before.
+ *
+ * @param {Array<{id: number, odoo_connection?: {id: ?number, name: ?string}}>} companies
+ * @returns {Array<{id: ?number, name: ?string, companies: Array<object>}>}
+ */
+export function companyGroups(companies) {
+    const groups = [];
+    const byKey = new Map();
+
+    for (const company of companies ?? []) {
+        const connection = company?.odoo_connection ?? null;
+        const id = typeof connection?.id === 'number' ? connection.id : null;
+        const name = typeof connection?.name === 'string' && connection.name !== '' ? connection.name : null;
+        // Keyed on the id, not the name: two accounts may be called the same thing, and an
+        // account with no id is not evidence that two such companies share one.
+        const key = id === null ? 'unnamed' : `connection:${id}`;
+
+        let group = byKey.get(key);
+        if (group === undefined) {
+            group = { id, name, companies: [] };
+            byKey.set(key, group);
+            groups.push(group);
+        }
+
+        group.companies.push(company);
+    }
+
+    return groups;
+}
+
+/**
+ * The account whose figures are on the screen, or null when naming one would say nothing.
+ *
+ * Null in three cases, all of them honest silence rather than a gap: the reader holds
+ * companies in only one account, so a heading that is always the same word is noise; the
+ * selection spans two accounts, so no single account is "the" account; or the server named no
+ * account at all.
+ *
+ * An empty selection means "every company I may see" — the store's own convention — so it is
+ * read as all of them, which spans every account the reader holds and therefore names none.
+ *
+ * Built out of `companyGroups` rather than beside it, which is the whole point. This counted
+ * distinct account *names* while the grouping counted ids, so two accounts that happen to
+ * share a name collapsed into one here and stayed two there: a selection spanning both was
+ * labelled with the shared name, and the pill answered "whose figures am I reading" with one
+ * account's name over figures that combine two. Keying the indicator on the same thing the
+ * grouping keys on is what stops the two from ever disagreeing again.
+ *
+ * @param {Array<object>} companies every company the reader may see
+ * @param {Array<number>} selectedIds the switcher's current selection; empty means all
+ * @returns {?string}
+ */
+export function activeConnectionName(companies, selectedIds) {
+    const all = companies ?? [];
+    if (companyGroups(all).length < 2) return null;
+
+    const selected = selectedIds?.length ? selectedIds : all.map((company) => company.id);
+    const inScope = companyGroups(all.filter((company) => selected.includes(company.id)));
+
+    if (inScope.length !== 1) return null;
+
+    // The unnamed group — the server named no account — is the third silence: `companyGroups`
+    // has already reduced a blank or missing name to null, and a client told no name must
+    // draw no heading rather than a placeholder one.
+    const [only] = inScope;
+
+    return only.id === null ? null : only.name;
+}
+
+function restore() {
+    try {
+        const saved = JSON.parse(sessionStorage.getItem(STORAGE_KEY) ?? 'null');
+        if (!saved || typeof saved !== 'object') return null;
+
+        /*
+         * A preference saved by an older build can name a period or a tax presentation this
+         * one no longer has. Sending it would make every request fail validation, so an
+         * unrecognised value falls back to the default rather than being restored.
+         */
+        if (saved.range && saved.range !== 'custom' && !RANGE_PRESETS.includes(saved.range)) delete saved.range;
+        if (saved.tax && !TAX_PRESENTATIONS.includes(saved.tax)) delete saved.tax;
+
+        return saved;
+    } catch {
+        // A corrupt preference is not worth an error message; fall back to the defaults.
+    }
+    return null;
+}
+
+/*
+ * A link can name the period it was taken at: /products/5964?range=last_365_days, or
+ * ?range=custom&start=2026-01-01&end=2026-03-31. Whoever opens it sees the same question,
+ * and the server still re-resolves their own companies and permissions on every request —
+ * the link carries a view, never a grant.
+ *
+ * The address bar is read when the page loads, not rewritten as the range changes; moving
+ * the period updates the figures and the stored preference, and the link stays as it was
+ * pasted. Reading beats the saved preference, because a link was chosen deliberately.
+ */
+function fromUrl() {
+    try {
+        const params = new URLSearchParams(window.location.search);
+        const range = params.get('range');
+        if (!range) return null;
+
+        if (range === 'custom') {
+            const start = params.get('start');
+            const end = params.get('end');
+            return ISO_DATE.test(start ?? '') && ISO_DATE.test(end ?? '') ? { range, start, end } : null;
+        }
+
+        return RANGE_PRESETS.includes(range) ? { range, start: null, end: null } : null;
+    } catch {
+        // No address to read — a test runner, or a document with no location.
+    }
+    return null;
+}
+
+export const useFilterStore = defineStore('filters', {
+    state: () => ({
+        range: 'last_30_days',
+        start: null,
+        end: null,
+        companies: [], // empty = every company the user may see
+        currency: null, // null = the user's own reporting currency
+        taxBasis: 'excluding_tax',
+        /*
+         * How tax is presented in the Business Intelligence engine. Unlike taxBasis, which is
+         * a true/false switch the older endpoints take, this resolves a metric to a different
+         * recorded figure — net, gross, the tax itself, or all three side by side.
+         */
+        tax: 'excluding',
+        ...(restore() ?? {}),
+        // A period named in the link wins over the one saved from an earlier page.
+        ...(fromUrl() ?? {}),
+    }),
+
+    getters: {
+        /** Exactly the query the analytics endpoints accept. */
+        query: (state) => {
+            const params = { range: state.range, tax_basis: state.taxBasis };
+            if (state.range === 'custom') {
+                params.start = state.start;
+                params.end = state.end;
+            }
+            if (state.companies.length > 0) params.companies = state.companies;
+            if (state.currency) params.currency = state.currency;
+            return params;
+        },
+
+        /** The same question, plus the tax presentation the intelligence engine takes. */
+        analyticsQuery() {
+            return { ...this.query, tax: this.tax };
+        },
+
+        isCustom: (state) => state.range === 'custom',
+    },
+
+    actions: {
+        setRange(range) {
+            this.range = range;
+            if (range !== 'custom') {
+                this.start = null;
+                this.end = null;
+            }
+            this.persist();
+        },
+
+        setCustomRange(start, end) {
+            this.range = 'custom';
+            this.start = start;
+            this.end = end;
+            this.persist();
+        },
+
+        setCompanies(ids) {
+            this.companies = [...ids];
+            this.persist();
+        },
+
+        /*
+         * The reader chose a company, which is a different thing from this tab reading one.
+         *
+         * The owner's decision of 2026-12-19: a company selection is stored only by a request
+         * that means to store one. `ResolveCompanyContext` used to write the selection down on
+         * any read naming `companies`, and `query` below attaches `companies` to every scoped
+         * read once there is a selection — so a second tab, a deep link or a background poll
+         * relocated the reader's other surfaces mid-session, and a record list they were
+         * reading became a 404 with no act of theirs.
+         *
+         * So the switcher says so explicitly, and nothing else does. Called from
+         * `DateFilterSheet.apply()`, which is where a reader actually switches; `setCompanies`
+         * stays the local-only setter for the callers that are not a reader choosing
+         * (`confineToGranted`, and the tests).
+         *
+         * The selection is applied locally first and unconditionally. Every read carries it in
+         * its own query, so the figures on this tab are right whether or not the server
+         * recorded the preference; what a failure costs is stickiness — the next silent
+         * request lands where it landed before — and that is not worth an error in front of
+         * the reader. A refusal (a combination without `reports.view_combined`) is the server
+         * refusing the same scope it would refuse on every read, which the sheet already hides
+         * the affordance for.
+         */
+        chooseCompanies(ids) {
+            this.setCompanies(ids);
+
+            return analyticsApi.chooseCompanies(this.companies).catch(() => null);
+        },
+
+        toggleCompany(id) {
+            this.companies = this.companies.includes(id)
+                ? this.companies.filter((c) => c !== id)
+                : [...this.companies, id];
+            this.persist();
+        },
+
+        setCurrency(code) {
+            this.currency = code || null;
+            this.persist();
+        },
+
+        setTaxBasis(basis) {
+            this.taxBasis = basis === 'including_tax' ? 'including_tax' : 'excluding_tax';
+            // And the engine's own switch with it. These two say the same thing to two
+            // generations of endpoint — `tax_basis` to the dashboard and the customer list,
+            // `tax` to the BI engine — and `setTax` below has always kept them in step in one
+            // direction. This direction was missed, so a reader who moved the basis in the
+            // filter sheet left the engine on the old one, and the Customers list printed
+            // revenue including VAT beside a Statistics ranking that excluded it, both under a
+            // column headed Revenue. Flutter's `setTaxBasis` has always set both.
+            this.tax = this.taxBasis === 'including_tax' ? 'including' : 'excluding';
+            this.persist();
+        },
+
+        setTax(presentation) {
+            if (!TAX_PRESENTATIONS.includes(presentation)) return;
+            this.tax = presentation;
+            // Keep the older endpoints in step: they only know gross or net.
+            this.taxBasis = presentation === 'including' ? 'including_tax' : 'excluding_tax';
+            this.persist();
+        },
+
+        /*
+         * Drop a company id the reader may not see.
+         *
+         * `restore()` validated the two fields that would make a request fail — the range and
+         * the tax presentation — and not the one that carries authority. A selection saved by
+         * the previous reader on this tab therefore came back for the next one, who could not
+         * clear it through the interface because the only control writes it back; and the hero
+         * named a company they had never been granted. The server refuses the scope rather
+         * than serving it, so this is a wrong question rather than a wrong answer — but
+         * `CompanyContext` already defines the intersection, and this mirrors it.
+         *
+         * An empty result is an empty selection, which means "every company I may see" here,
+         * exactly as it does on the server.
+         */
+        confineToGranted(companies) {
+            const granted = (companies ?? []).map((company) => company.id);
+            if (granted.length === 0) return;
+
+            const kept = this.companies.filter((id) => granted.includes(id));
+            if (kept.length === this.companies.length) return;
+
+            this.companies = kept;
+            this.persist();
+        },
+
+        /*
+         * Back to the state a reader who has never signed in would see. `$reset()` alone is
+         * not enough: this store's `state()` reads `sessionStorage`, so Pinia's own reset
+         * would hand the next reader the previous one's selection straight back.
+         */
+        reset() {
+            sessionStorage.removeItem(STORAGE_KEY);
+            this.$reset();
+        },
+
+        persist() {
+            sessionStorage.setItem(
+                STORAGE_KEY,
+                JSON.stringify({
+                    range: this.range,
+                    start: this.start,
+                    end: this.end,
+                    companies: this.companies,
+                    currency: this.currency,
+                    taxBasis: this.taxBasis,
+                    tax: this.tax,
+                }),
+            );
+        },
+    },
+});

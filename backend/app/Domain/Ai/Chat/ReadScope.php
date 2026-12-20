@@ -1,0 +1,119 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Ai\Chat;
+
+use App\Domain\Access\CompanyContext;
+use App\Models\AiMessage;
+use App\Models\User;
+
+/**
+ * What a reader may see of their own history, right now.
+ *
+ * V3 §42: *"Revalidate current permissions when retrieving historical content."* Not the
+ * permissions the answer was written under — the ones the reader holds at the moment they open
+ * the conversation. A stored turn is therefore re-authorised on every read against three
+ * things, and a turn has to pass all three:
+ *
+ * 1. **the company scope** — every company the turn covers is in the reader's scope now;
+ * 2. **the connection scope** — every Odoo connection behind those companies is still one the
+ *    reader may read;
+ * 3. **the permissions the answer rested on** — every permission the tools behind it required
+ *    is still held.
+ *
+ * The third is the one that was missing, and it is the one that fails quietly. A reader who
+ * keeps all their companies and loses `finance.view_profit` passes the company check on every
+ * turn, so a conversation about margins stayed open to them indefinitely: the figures were
+ * gone from the dashboard and still sitting in the assistant's history. A permission is not a
+ * menu, and a conversation is not an exemption from it.
+ *
+ * Why the reason for withholding is returned but not shown: a turn is withheld with one
+ * sentence whatever the reason, deliberately, because a wording that distinguished *you lost
+ * the company* from *you lost the permission* would tell the reader which of the two happened,
+ * and in a conversation whose subject they can no longer see that is itself a disclosure. The
+ * reason exists so the server can count the kinds, and the owner's own screens can say how many
+ * turns are withheld and why.
+ */
+final readonly class ReadScope
+{
+    public const COMPANY = 'company';
+
+    public const CONNECTION = 'connection';
+
+    public const PERMISSION = 'permission';
+
+    /**
+     * @param  list<int>  $companyIds
+     * @param  list<int>  $connectionIds
+     * @param  list<string>  $permissions
+     */
+    private function __construct(
+        public array $companyIds,
+        public array $connectionIds,
+        public array $permissions,
+        public bool $isOwner,
+    ) {}
+
+    /**
+     * The scope a request is being read under.
+     *
+     * Built from the resolved company context rather than from the reader's grants, because a
+     * reader who has switched the selector to one company is reading that company's
+     * conversation: §42 asks that a change of company *"prevent accidental reuse of the
+     * previous company's financial figures"*, and a history that stayed fully visible across a
+     * switch is precisely that reuse, one scroll away.
+     */
+    public static function for(User $reader, CompanyContext $companies): self
+    {
+        return new self(
+            array_values($companies->ids()),
+            array_values($companies->connectionIds()),
+            $reader->is_owner ? [] : $reader->grantedPermissionKeys(),
+            (bool) $reader->is_owner,
+        );
+    }
+
+    /** Readable now? */
+    public function permits(AiMessage $message): bool
+    {
+        return $this->refusedFor($message) === null;
+    }
+
+    /**
+     * Why this turn cannot be shown, or null when it can.
+     *
+     * Checked in the order the scopes nest — company, then connection, then permission — so
+     * that a turn failing more than one is reported under the widest, which is the one the
+     * reader would have to regain first.
+     */
+    public function refusedFor(AiMessage $message): ?string
+    {
+        if (array_diff($message->companyIds(), $this->companyIds) !== []) {
+            return self::COMPANY;
+        }
+
+        // Null means the turn predates the column: its companies are the evidence, and they
+        // have just been checked. An empty array means a turn that touched no connection —
+        // a refusal, or an answer that called no tool — and nothing to check.
+        $connections = $message->connectionIds();
+
+        if ($connections !== null && array_diff($connections, $this->connectionIds) !== []) {
+            return self::CONNECTION;
+        }
+
+        foreach ($message->requiredPermissions() as $permission) {
+            if (! $this->holds($permission)) {
+                return self::PERMISSION;
+            }
+        }
+
+        return null;
+    }
+
+    /** Does the reader hold this permission right now? */
+    public function holds(string $permission): bool
+    {
+        return $this->isOwner || in_array($permission, $this->permissions, true);
+    }
+}

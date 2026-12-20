@@ -1,0 +1,238 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Analytics\Support;
+
+/**
+ * Why a figure could not be produced.
+ *
+ * Every reason here is a real condition the platform can hit against a real Odoo database.
+ * A metric that cannot be computed says which of these applies; it never returns zero, and
+ * it never quietly approximates.
+ */
+final class Unavailable
+{
+    /** No exchange rate on or before the date, so amounts in another currency cannot be added. */
+    public const MISSING_EXCHANGE_RATE = 'missing_exchange_rate';
+
+    /** The Odoo model or field this figure needs is not present on this database. */
+    public const DATA_NOT_AVAILABLE = 'data_not_available';
+
+    /** No cost basis exists, so margin cannot be derived. */
+    public const NO_COST_BASIS = 'no_cost_basis';
+
+    /** The denominator is zero: an average with nothing to average. */
+    public const NO_ORDERS = 'no_orders';
+
+    /** Growth against a zero baseline where this period also has nothing. */
+    public const NO_ACTIVITY = 'no_activity';
+
+    /** Growth against a zero baseline where this period does have activity: "New", not infinity. */
+    public const NEW_ACTIVITY = 'new_activity';
+
+    /** Stock valuation is not recorded in this database. */
+    public const VALUATION_NOT_AVAILABLE = 'valuation_not_available';
+
+    /** The chart of accounts does not classify the accounts this figure needs. */
+    public const ACCOUNTS_NOT_CLASSIFIED = 'accounts_not_classified';
+
+    /** No company is in scope — the user has no access, or the filter excluded everything. */
+    public const NO_COMPANY_IN_SCOPE = 'no_company_in_scope';
+
+    /** The signed-in user may not see this figure. */
+    public const NOT_PERMITTED = 'not_permitted';
+
+    /** Synchronisation has never completed for the records this figure reads. */
+    public const NEVER_SYNCED = 'never_synced';
+
+    /**
+     * The period asked about is older than the imported history reaches.
+     *
+     * Distinct from `NEVER_SYNCED`: synchronisation has run and succeeded, and the figures for
+     * recent periods are real. It simply has not finished walking backwards, and the mirror's
+     * own checkpoint records how far it got. A period before that point was never read, so it
+     * has no figure — and emphatically not a zero, which would read as a period of no trade.
+     */
+    public const BEFORE_COVERAGE = 'before_coverage';
+
+    /** No target has been set for the period. */
+    public const NO_TARGET_SET = 'no_target_set';
+
+    /** The grouping asked for would produce more buckets than the engine will fold at once. */
+    public const RESULT_TOO_LARGE = 'result_too_large';
+
+    /** Not enough history behind the request for the method to say anything honest. */
+    public const INSUFFICIENT_HISTORY = 'insufficient_history';
+
+    /** The mirror does not carry the field this cut of the data would need. */
+    public const DIMENSION_NOT_AVAILABLE = 'dimension_not_available';
+
+    /**
+     * This Odoo database records no subscriptions, under any of the names Odoo has given them.
+     *
+     * `SubscriptionSource` asks the database itself, because the answer differs by version and by
+     * installed module. A trading company's Odoo has no subscription model and never will, and
+     * the recurring-revenue figures say so rather than reading zero.
+     */
+    public const NO_SUBSCRIPTION_SOURCE = 'no_subscription_source';
+
+    /**
+     * The figure is itself a percentage, so its movement is published as points, not as a
+     * percentage of a percentage.
+     *
+     * Not a gap in the data: the change is there, in `points`, and exactly one of the two change
+     * channels is ever filled. This reason is what stands in the one that is not, so that a client
+     * rendering `percent` without looking at `points` shows a sentence rather than a blank.
+     */
+    public const MEASURED_IN_POINTS = 'measured_in_points';
+
+    /**
+     * The quantities in this bucket are measured in units that do not convert into one another.
+     *
+     * Odoo converts only inside one unit category — pieces to dozens, grams to kilograms — and
+     * refuses across them, because there is no number of grams that is a piece. So does this.
+     * The figure is not missing: it is a sum that would mean nothing, and the detail names the
+     * units it would have mixed.
+     */
+    public const UNITS_DO_NOT_CONVERT = 'units_do_not_convert';
+
+    /**
+     * The subscriptions are here; the monthly amount Odoo would put on them is not.
+     *
+     * Distinct from {@see self::NO_SUBSCRIPTION_SOURCE}, and the distinction matters to the
+     * owner reading it: that one means this database keeps no subscriptions, this one means it
+     * keeps them and records nothing about what they are worth per month. `recurring_monthly`
+     * arrives with Odoo's subscription module and a deployment can carry the contracts without
+     * it. Summing the subscriptions that do have an amount and presenting that as the total
+     * would be a figure of the wrong size with nothing on it to say so, and deriving one from
+     * the order totals would be worse — a subscription order may also carry a one-off line, and
+     * this mirror cannot tell the two apart.
+     */
+    public const RECURRING_AMOUNT_NOT_RECORDED = 'recurring_amount_not_recorded';
+
+    /**
+     * Wording shown to the owner. Deliberately plain: it says what is missing and, where
+     * there is one, what would fix it.
+     *
+     * A detail is appended to both sentences, and when no Arabic detail is given the English one
+     * is appended to the Arabic sentence as well. That is deliberate and it is not the end state.
+     * Until this took the second argument, `$base['en']` got the detail and `$base['ar']` did not,
+     * so an Arabic reader — the product's default reader — was told "this figure is not available"
+     * with the specific cause stripped out, on the very figures where the cause is the actionable
+     * part: which currency has no rate, how many subscriptions carry no amount, what would fix it
+     * in Odoo. Losing the cause is worse than reading one clause in the wrong language, and a
+     * mixed sentence is visible to whoever next reads the screen, where silence was not. Call
+     * sites that have an Arabic sentence to give should give it.
+     *
+     * @return array{en: string, ar: string}
+     */
+    public static function describe(string $reason, ?string $detail = null, ?string $detailAr = null): array
+    {
+        $base = match ($reason) {
+            self::MISSING_EXCHANGE_RATE => [
+                'en' => 'No exchange rate is recorded for part of this period, so these amounts cannot be combined.',
+                'ar' => 'لا يوجد سعر صرف مسجل لجزء من هذه الفترة، لذلك لا يمكن جمع هذه المبالغ.',
+            ],
+            self::DATA_NOT_AVAILABLE => [
+                'en' => 'This figure needs data that is not available in your Odoo database.',
+                'ar' => 'يحتاج هذا الرقم إلى بيانات غير متوفرة في قاعدة بيانات أودو لديك.',
+            ],
+            self::NO_COST_BASIS => [
+                'en' => 'No product cost is recorded, so profit cannot be calculated.',
+                'ar' => 'لا توجد تكلفة مسجلة للمنتجات، لذلك لا يمكن احتساب الربح.',
+            ],
+            self::NO_ORDERS => [
+                'en' => 'There were no orders in this period.',
+                'ar' => 'لا توجد طلبات في هذه الفترة.',
+            ],
+            // Deliberately says nothing about *how many* periods there are. This reason answers
+            // a zero denominator wherever one turns up — a target that expects nothing yet, a
+            // ratio whose bottom is nought in one group, a budget period that has not begun —
+            // and only `Delta` is comparing two periods at all. The sentence used to assert the
+            // comparison as a fact and then let the caller's detail contradict it in the next
+            // breath: "No activity in either period. The denominator of this ratio is zero in
+            // this group." `Delta` now supplies the two-period wording as its own detail.
+            self::NO_ACTIVITY => [
+                'en' => 'There is nothing here to measure against.',
+                'ar' => 'لا يوجد هنا ما يُقاس عليه.',
+            ],
+            self::NEW_ACTIVITY => [
+                'en' => 'New — there was nothing in the comparison period.',
+                'ar' => 'جديد — لم يكن هناك نشاط في فترة المقارنة.',
+            ],
+            self::VALUATION_NOT_AVAILABLE => [
+                'en' => 'Stock valuation is not recorded in your Odoo database.',
+                'ar' => 'تقييم المخزون غير مسجل في قاعدة بيانات أودو لديك.',
+            ],
+            self::ACCOUNTS_NOT_CLASSIFIED => [
+                'en' => 'Your chart of accounts does not classify the accounts this figure needs.',
+                'ar' => 'شجرة الحسابات لديك لا تصنّف الحسابات التي يحتاجها هذا الرقم.',
+            ],
+            self::RESULT_TOO_LARGE => [
+                'en' => 'This grouping produces more rows than can be totalled at once. Choose a coarser time grain, a narrower period, or fewer groupings.',
+                'ar' => 'ينتج عن هذا التجميع صفوف أكثر مما يمكن جمعه دفعة واحدة. اختر فترة زمنية أخشن، أو مدة أضيق، أو عدداً أقل من التجميعات.',
+            ],
+            self::INSUFFICIENT_HISTORY => [
+                'en' => 'There is not enough history behind this period to say anything reliable.',
+                'ar' => 'لا يوجد تاريخ كافٍ خلف هذه الفترة لقول شيء موثوق.',
+            ],
+            self::DIMENSION_NOT_AVAILABLE => [
+                'en' => 'The field this grouping needs is not imported from Odoo.',
+                'ar' => 'الحقل الذي يحتاجه هذا التجميع غير مستورد من أودو.',
+            ],
+            self::NO_SUBSCRIPTION_SOURCE => [
+                'en' => 'No subscription records were found in this Odoo database, so recurring revenue cannot be measured from it.',
+                'ar' => 'لم يُعثر على سجلات اشتراكات في قاعدة بيانات أودو هذه، لذلك لا يمكن قياس الإيراد المتكرر منها.',
+            ],
+            self::NO_COMPANY_IN_SCOPE => [
+                'en' => 'No company is selected.',
+                'ar' => 'لم يتم اختيار أي شركة.',
+            ],
+            self::NOT_PERMITTED => [
+                'en' => 'You do not have permission to see this figure.',
+                'ar' => 'ليس لديك صلاحية لعرض هذا الرقم.',
+            ],
+            self::NEVER_SYNCED => [
+                'en' => 'This data has not been synchronised from Odoo yet.',
+                'ar' => 'لم تتم مزامنة هذه البيانات من أودو بعد.',
+            ],
+            self::BEFORE_COVERAGE => [
+                'en' => 'The imported history does not reach back to this period.',
+                'ar' => 'لا يمتد التاريخ المستورد إلى هذه الفترة.',
+            ],
+            self::NO_TARGET_SET => [
+                'en' => 'No target has been set for this period.',
+                'ar' => 'لم يتم تحديد هدف لهذه الفترة.',
+            ],
+            self::UNITS_DO_NOT_CONVERT => [
+                'en' => 'These quantities are recorded in units that cannot be converted into one another, so they are not added together.',
+                'ar' => 'هذه الكميات مسجَّلة بوحدات قياس لا يمكن تحويل بعضها إلى بعض، لذلك لا تُجمع معاً.',
+            ],
+            self::MEASURED_IN_POINTS => [
+                'en' => 'This figure is a percentage, so its change is shown in percentage points.',
+                'ar' => 'هذا الرقم نسبة مئوية، لذلك يُعرض تغيّره بنقاط مئوية.',
+            ],
+            self::RECURRING_AMOUNT_NOT_RECORDED => [
+                'en' => 'This Odoo database keeps the subscriptions but records no monthly amount against them, so recurring revenue cannot be measured from it.',
+                'ar' => 'تحتفظ قاعدة بيانات أودو هذه بالاشتراكات لكنها لا تسجّل مبلغاً شهرياً مقابلها، لذلك لا يمكن قياس الإيراد المتكرر منها.',
+            ],
+            default => [
+                'en' => 'This figure is not available.',
+                'ar' => 'هذا الرقم غير متوفر.',
+            ],
+        };
+
+        if ($detail !== null && $detail !== '') {
+            $base['en'] .= ' '.$detail;
+        }
+
+        $arabic = $detailAr !== null && $detailAr !== '' ? $detailAr : $detail;
+
+        if ($arabic !== null && $arabic !== '') {
+            $base['ar'] .= ' '.$arabic;
+        }
+
+        return $base;
+    }
+}

@@ -1,0 +1,954 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers\Api\V1\Admin;
+
+use App\Domain\Access\AuditLogger;
+use App\Domain\Business\Subscriptions\BillingPeriod;
+use App\Domain\Odoo\CapabilityDiscovery;
+use App\Domain\Odoo\ConnectionRetention;
+use App\Domain\Odoo\Exceptions\OdooException;
+use App\Domain\Odoo\HostApprovals;
+use App\Domain\Odoo\ProviderFactory;
+use App\Domain\Odoo\ServerIdentity;
+use App\Domain\Odoo\SubscriptionSource;
+use App\Domain\Odoo\Support\HostGuard;
+use App\Domain\Support\Redactor;
+use App\Domain\Sync\ConnectionConcurrency;
+use App\Domain\Sync\SyncCursors;
+use App\Domain\Sync\SyncLane;
+use App\Http\Controllers\Controller;
+use App\Models\Company;
+use App\Models\OdooCapability;
+use App\Models\OdooConnection;
+use App\Models\SyncError;
+use Carbon\CarbonImmutable;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rule;
+use Throwable;
+
+/**
+ * The Odoo connection: what it points at, whether its key is still good, and whether Odoo
+ * itself agrees the integration user cannot write.
+ *
+ * Three rules this controller exists to keep:
+ *
+ *  - The API key never comes back out. Not in a response, not in a log, not in the audit trail.
+ *    Only the last four characters and the expiry date leave the server.
+ *  - A live connection is only ever attempted when someone asks for it in so many words. There
+ *    is no implicit test on save, because "save" should not be the thing that first sends a
+ *    credential to a third party.
+ *  - Switching to the live provider requires a key that is installed and not expired. Half a
+ *    configuration is how you end up with an empty dashboard and no idea why.
+ */
+final class OdooConnectionController extends Controller
+{
+    public function __construct(private readonly AuditLogger $audit) {}
+
+    /**
+     * The Integration Center: every Odoo account the owner has connected.
+     */
+    public function index(): JsonResponse
+    {
+        $connections = OdooConnection::query()->orderBy('id')->get();
+
+        return response()->json([
+            'data' => $connections->map(fn (OdooConnection $c): array => $this->present($c) + [
+                /*
+                 * The companies this account holds, under the account.
+                 *
+                 * `withoutGlobalScopes` because this endpoint administers the connections
+                 * themselves: an owner adding a second Odoo account has not yet been granted
+                 * access to the companies it is about to discover, and a scoped read would
+                 * show the new account as holding nothing. It is safe here and only here,
+                 * because the filter on `odoo_connection_id` is unconditional, the route sits
+                 * behind `admin.manage_odoo` and a confirmed second factor, and nothing but
+                 * the name, currency, colour and the two states leaves the server — no
+                 * figures, no partners, no documents. `MultiAccountAdministrationTest`
+                 * asserts the filter holds with the two accounts' company ids colliding, and
+                 * that a reader without the permission cannot reach this list at all.
+                 *
+                 * `accent_color` is the colour the owner chose for that company, so the
+                 * screen can mark which company a row belongs to in the owner's own scheme
+                 * rather than inventing one; `is_selected` is their answer to whether the
+                 * company appears in Premier, which is a different question from Odoo's own
+                 * `is_active` and must not be collapsed into it.
+                 */
+                'companies' => Company::withoutGlobalScopes()
+                    ->where('odoo_connection_id', $c->id)
+                    ->orderBy('sequence')
+                    ->get(['id', 'name', 'currency_code', 'accent_color', 'is_active', 'is_selected'])
+                    ->map(fn (Company $company): array => [
+                        'id' => $company->id,
+                        'name' => $company->name,
+                        'currency_code' => $company->currency_code,
+                        'accent_color' => $company->accent_color,
+                        'is_active' => (bool) $company->is_active,
+                        'is_selected' => (bool) $company->is_selected,
+                    ])->all(),
+                'initial_sync_completed_at' => $c->initial_sync_completed_at?->toIso8601String(),
+                'unresolved_errors' => SyncError::query()
+                    ->where('odoo_connection_id', $c->id)
+                    ->whereNull('resolved_at')
+                    ->count(),
+            ])->all(),
+            'meta' => [
+                'total' => $connections->count(),
+                'active' => $connections->where('is_active', true)->count(),
+                // Each account is read on its own schedule, through its own credentials and
+                // its own circuit breaker; one failing does not hold up another.
+                'note' => $connections->where('is_active', true)->count() > 1
+                    ? 'Each active account is synchronised independently.'
+                    : null,
+            ],
+        ]);
+    }
+
+    /**
+     * Add an Odoo account.
+     *
+     * It starts disabled and on the demo provider, with no key: adding a connection must not
+     * be the thing that first sends a credential to a third party, and must not start
+     * reading a server the owner has not yet tested. The sequence is add → install key →
+     * verify read-only → test → switch to live, each step authorised on its own.
+     */
+    public function store(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:120', Rule::unique('odoo_connections', 'name')],
+            'base_url' => ['required', 'url:https', 'max:255'],
+            'database_name' => ['sometimes', 'nullable', 'string', 'max:120'],
+            'hosting_type' => ['sometimes', 'nullable', Rule::in(ServerIdentity::HOSTING_TYPES)],
+            'edition' => ['sometimes', 'nullable', Rule::in(ServerIdentity::EDITIONS)],
+            'source_identity' => ['sometimes', 'nullable', 'string', 'max:120'],
+            'timeout_seconds' => ['sometimes', 'integer', 'min:5', 'max:300'],
+            'max_concurrency' => ['sometimes', 'integer', 'min:1', 'max:8'],
+            'max_retries' => ['sometimes', 'integer', 'min:0', 'max:5'],
+            'page_size' => ['sometimes', 'integer', 'min:20', 'max:2000'],
+            'min_sync_interval_seconds' => ['sometimes', 'nullable', 'integer', 'min:60', 'max:32767'],
+        ]);
+
+        try {
+            HostGuard::fromConfig()->assertSafe($data['base_url']);
+        } catch (OdooException $e) {
+            return response()->json([
+                'error' => 'host_not_allowed',
+                'message' => Redactor::string($e->getMessage()),
+            ], 422);
+        }
+
+        $connection = OdooConnection::query()->create($data + [
+            'provider' => 'mock',
+            'is_active' => false,
+            'health_state' => 'unknown',
+            'circuit_state' => 'closed',
+            'consecutive_failures' => 0,
+            'created_by' => $request->user()?->id,
+        ]);
+
+        // Its own queue lane, so this account's synchronisation does not wait behind another
+        // account's chain. Assigned, not asked for: the owner should not have to know what a
+        // queue is, and a free-text queue name is the one mistake that makes jobs vanish.
+        SyncLane::assign($connection);
+
+        $this->audit->log('admin.odoo_connection_added', $connection, context: [
+            'name' => $connection->name,
+            'base_url' => $connection->base_url,
+        ]);
+
+        return response()->json([
+            'data' => $this->present($connection),
+            'meta' => [
+                // A prefill for the wizard, not something the server decided: a custom domain
+                // may point at Odoo Online, and an Odoo.sh production branch answers on
+                // .odoo.com like any other. The column stays the owner's own answer.
+                'hosting_type_suggestion' => $connection->hosting_type
+                    ?? ServerIdentity::suggestHosting($connection->base_url),
+                'next_steps' => [
+                    'Approve this connection\'s host, so requests to it are permitted for this account.',
+                    'Install the API key of a read-only Odoo user.',
+                    'Run the read-only verification so Odoo itself confirms that user cannot write.',
+                    'Test the connection.',
+                    'Switch the provider to live, then enable the connection.',
+                ],
+            ],
+        ], 201);
+    }
+
+    /**
+     * What this account holds locally, and what removing it would cost.
+     *
+     * Read-only. It exists so the two answers in {@see ConnectionRetention} are a decision
+     * made with the numbers in hand rather than a click.
+     */
+    public function dataInventory(OdooConnection $connection): JsonResponse
+    {
+        $inventory = ConnectionRetention::inventory($connection);
+
+        return response()->json([
+            'data' => $inventory,
+            'meta' => [
+                'keeping_the_data' => 'Disable this connection. Nothing is read from Odoo for it again and every '
+                    .'mirrored row stays where it is. The connection row cannot be removed while its rows remain: '
+                    .'it is what records which Odoo account they came from.',
+                'deleting_the_data' => $inventory['mirror_total'] > 0
+                    ? 'Purge the data first, then delete the connection. Both steps need your password and the '
+                        .'connection name typed back.'
+                    : 'This connection holds nothing. It can be deleted directly.',
+                'local_configuration_warning' => $inventory['local_configuration_total'] > 0
+                    ? 'Purging also deletes work that is yours, not Odoo\'s: '
+                        .implode(', ', array_keys($inventory['local_configuration']))
+                        .'. None of it can be re-read from Odoo.'
+                    : null,
+            ],
+        ]);
+    }
+
+    /**
+     * Delete this account's local data. Nothing is sent to Odoo.
+     */
+    public function purgeData(Request $request, OdooConnection $connection): JsonResponse
+    {
+        if (($refusal = $this->confirmDestruction($request, $connection)) !== null) {
+            return $refusal;
+        }
+
+        if ($connection->is_active && ! $connection->isMock()) {
+            return response()->json([
+                'error' => 'connection_is_live',
+                'message' => 'Disable this connection before purging its data, or the next scheduled sync will '
+                    .'begin re-importing it while the purge is still running.',
+            ], 422);
+        }
+
+        $removed = ConnectionRetention::purge($connection);
+
+        $this->audit->log('admin.odoo_connection_data_purged', $connection, context: [
+            'mirror_total' => $removed['mirror_total'],
+            'local_configuration_total' => $removed['local_configuration_total'],
+            'tables' => array_keys($removed['mirror']),
+        ]);
+
+        return response()->json([
+            'data' => ['removed' => $removed],
+            'meta' => [
+                'note' => 'Local rows only. Odoo was not contacted and nothing in it was changed.',
+            ],
+        ]);
+    }
+
+    /**
+     * Remove the connection itself — only once it holds nothing.
+     */
+    public function destroy(Request $request, OdooConnection $connection): JsonResponse
+    {
+        if (($refusal = $this->confirmDestruction($request, $connection)) !== null) {
+            return $refusal;
+        }
+
+        if (ConnectionRetention::holdsData($connection)) {
+            $inventory = ConnectionRetention::inventory($connection);
+
+            return response()->json([
+                'error' => 'connection_holds_data',
+                'message' => 'This connection still holds '.number_format($inventory['mirror_total'])
+                    .' mirrored row(s). Disable it to keep them, or purge its data first.',
+                'data' => $inventory,
+            ], 409);
+        }
+
+        $name = $connection->name;
+        $id = $connection->id;
+
+        $connection->delete();
+
+        $this->audit->log('admin.odoo_connection_deleted', null, context: [
+            'connection_id' => $id,
+            'name' => $name,
+        ]);
+
+        return response()->json(['data' => ['deleted' => true, 'id' => $id, 'name' => $name]]);
+    }
+
+    /**
+     * The two safeguards every destructive step here shares: the reader's own password, and
+     * the connection's name typed back. The name is what stops the right action being taken
+     * against the wrong account, which with several connected is the mistake to design for.
+     */
+    private function confirmDestruction(Request $request, OdooConnection $connection): ?JsonResponse
+    {
+        $data = $request->validate([
+            'current_password' => ['required', 'string'],
+            'confirm_name' => ['required', 'string'],
+        ]);
+
+        if (! Hash::check($data['current_password'], $request->user()->password)) {
+            $this->audit->log('admin.odoo_connection_destructive_rejected', $connection, context: ['reason' => 'bad_password']);
+
+            return response()->json([
+                'errors' => ['current_password' => ['That password is not correct.']],
+            ], 422);
+        }
+
+        if ($data['confirm_name'] !== $connection->name) {
+            return response()->json([
+                'errors' => ['confirm_name' => [
+                    "Type the connection's name exactly — \"{$connection->name}\" — to confirm which account this applies to.",
+                ]],
+            ], 422);
+        }
+
+        return null;
+    }
+
+    public function show(OdooConnection $connection): JsonResponse
+    {
+        return response()->json(['data' => $this->present($connection)]);
+    }
+
+    public function update(Request $request, OdooConnection $connection): JsonResponse
+    {
+        $data = $request->validate([
+            /*
+             * Unique, and ignoring this row so re-saving the same name is not an error.
+             *
+             * `store()` has always required a unique name and `update()` did not, which was
+             * harmless while the screen could only ever show one account. It is not harmless
+             * now: the name is the owner's own label for an account, it is what the
+             * Integration Center lists accounts by, and it is what both destructive steps ask
+             * to be typed back — the confirmation whose whole purpose is to stop the right
+             * action being taken against the wrong account. Two accounts called the same
+             * thing would make that confirmation unable to tell them apart.
+             */
+            'name' => ['sometimes', 'string', 'max:120', Rule::unique('odoo_connections', 'name')->ignore($connection->id)],
+            'base_url' => ['sometimes', 'url:https', 'max:255'],
+            'database_name' => ['sometimes', 'nullable', 'string', 'max:120'],
+            'hosting_type' => ['sometimes', 'nullable', Rule::in(ServerIdentity::HOSTING_TYPES)],
+            'edition' => ['sometimes', 'nullable', Rule::in(ServerIdentity::EDITIONS)],
+            'source_identity' => ['sometimes', 'nullable', 'string', 'max:120'],
+            'timeout_seconds' => ['sometimes', 'integer', 'min:5', 'max:300'],
+            'max_concurrency' => ['sometimes', 'integer', 'min:1', 'max:8'],
+            'max_retries' => ['sometimes', 'integer', 'min:0', 'max:5'],
+            'page_size' => ['sometimes', 'integer', 'min:20', 'max:2000'],
+            // Seconds, and a floor rather than a cadence: the per-model intervals still decide
+            // the relative order, this only says how often this account may be read at all.
+            // The minimum of 60 is the tightest per-model interval there is, so a floor below
+            // it would change nothing while reading as though it had.
+            'min_sync_interval_seconds' => ['sometimes', 'nullable', 'integer', 'min:60', 'max:32767'],
+            // A lane is one of a fixed set, checked against the queues a worker actually reads.
+            // Offered at all because an owner with more accounts than lanes may want to choose
+            // which two share one.
+            'sync_queue' => ['sometimes', Rule::in(SyncLane::LANES)],
+            'is_active' => ['sometimes', 'boolean'],
+        ]);
+
+        // A base URL is an outbound destination. Validating it here, before it is stored, keeps
+        // a typo or a hostile value from turning the sync engine into a request forwarder.
+        if (array_key_exists('base_url', $data)) {
+            try {
+                HostGuard::fromConfig()->assertSafe($data['base_url']);
+            } catch (OdooException $e) {
+                // The message names the host that was turned away, which is the whole point of
+                // it; the redactor leaves that intact and masks the userinfo of a pasted
+                // https://user:pass@host, which must not come back out in a response (SEC-07).
+                return response()->json([
+                    'error' => 'host_not_allowed',
+                    'message' => Redactor::string($e->getMessage()),
+                ], 422);
+            }
+        }
+
+        $before = $connection->getAttributes();
+
+        $connection->fill($data);
+
+        // Pointing at a different server or database invalidates everything we concluded about
+        // the old one, including that it was read-only.
+        $retarget = $connection->isDirty(['base_url', 'database_name']);
+
+        if ($retarget) {
+            $connection->verified_at = null;
+            $connection->health_state = 'unknown';
+            $connection->version_info = null;
+        }
+
+        $connection->save();
+
+        if ($retarget) {
+            // The field map described the old database. The next sync asks again.
+            CapabilityDiscovery::invalidate($connection);
+        }
+
+        $this->audit->logChange('admin.odoo_connection_updated', $connection, $before);
+
+        return response()->json(['data' => $this->present($connection)]);
+    }
+
+    /**
+     * Install a new API key.
+     *
+     * The key arrives once, in the body of a single HTTPS request, and is encrypted before the
+     * response is written. It is removed from PHP's memory afterwards, which is belt-and-braces
+     * rather than a guarantee, and is deliberately kept out of every log and audit field.
+     */
+    public function installKey(Request $request, OdooConnection $connection): JsonResponse
+    {
+        $data = $request->validate([
+            'api_key' => ['required', 'string', 'min:16', 'max:255'],
+            'expires_at' => ['required', 'date', 'after:today'],
+            'current_password' => ['required', 'string'],
+        ]);
+
+        if (! Hash::check($data['current_password'], $request->user()->password)) {
+            $this->audit->log('odoo.key_install_rejected', $connection, context: ['reason' => 'bad_password']);
+
+            return response()->json([
+                'errors' => ['current_password' => ['That password is not correct.']],
+            ], 422);
+        }
+
+        $expiresAt = CarbonImmutable::parse($data['expires_at']);
+
+        // Odoo 19 caps an API key's life at three months. Accepting a longer date would mean
+        // telling the owner their key is fine on a day Odoo has already stopped accepting it.
+        if ($expiresAt->greaterThan(CarbonImmutable::now()->addMonths(3)->addDay())) {
+            return response()->json([
+                'errors' => ['expires_at' => [
+                    'Odoo API keys expire within three months. Enter the date Odoo showed when the key was generated.',
+                ]],
+            ], 422);
+        }
+
+        $connection->setApiKey($data['api_key'], $expiresAt);
+        $connection->api_key_reminder_sent_at = null;
+        $connection->verified_at = null;
+        $connection->health_state = 'unknown';
+        $connection->save();
+
+        // A new key may belong to a different integration user, whose view of the fields is
+        // its own (Odoo hides fields behind groups the user is not in).
+        CapabilityDiscovery::invalidate($connection);
+
+        $data['api_key'] = str_repeat("\0", strlen($data['api_key']));
+        unset($data['api_key'], $data['current_password']);
+
+        $this->audit->log('odoo.key_installed', $connection, context: [
+            'last_four' => $connection->api_key_last_four,
+            'expires_at' => $expiresAt->toDateString(),
+            'source' => 'admin_panel',
+        ]);
+
+        return response()->json([
+            'data' => $this->present($connection->fresh()),
+            'meta' => [
+                'next_steps' => [
+                    'Confirm the Odoo user this key belongs to has read access only.',
+                    'Run the read-only verification so Odoo itself confirms it.',
+                    'Test the connection.',
+                    'Switch the provider to live once all three pass.',
+                ],
+            ],
+        ]);
+    }
+
+    public function clearKey(Request $request, OdooConnection $connection): JsonResponse
+    {
+        $request->validate(['current_password' => ['required', 'string']]);
+
+        if (! Hash::check($request->string('current_password')->value(), $request->user()->password)) {
+            return response()->json([
+                'errors' => ['current_password' => ['That password is not correct.']],
+            ], 422);
+        }
+
+        $connection->api_key_encrypted = null;
+        $connection->api_key_last_four = null;
+        $connection->api_key_created_at = null;
+        $connection->api_key_expires_at = null;
+        $connection->api_key_reminder_sent_at = null;
+        $connection->verified_at = null;
+        $connection->health_state = 'unknown';
+
+        if ($connection->provider !== 'mock') {
+            $connection->provider = 'mock';
+        }
+
+        $connection->save();
+
+        CapabilityDiscovery::invalidate($connection);
+
+        $this->audit->log('odoo.key_cleared', $connection, context: ['source' => 'admin_panel']);
+
+        return response()->json([
+            'data' => $this->present($connection),
+            'meta' => ['note' => 'The key was removed and the connection fell back to demo data, which the dashboard labels as such.'],
+        ]);
+    }
+
+    /**
+     * Switch between demo data and the live Odoo server.
+     */
+    public function switchProvider(Request $request, OdooConnection $connection): JsonResponse
+    {
+        $data = $request->validate([
+            'provider' => ['required', Rule::in(['mock', 'json2'])],
+            'acknowledge_demo_data_replaced' => ['required_if:provider,json2', 'accepted'],
+            // Only read when the detected series is not one this platform has been tested
+            // against; see the refusal below.
+            'acknowledge_unverified_version' => ['sometimes', 'accepted'],
+        ]);
+
+        if ($data['provider'] === 'json2') {
+            if (! $connection->hasApiKey()) {
+                return response()->json([
+                    'error' => 'no_api_key',
+                    'message' => 'Install an API key before switching to the live connection.',
+                ], 422);
+            }
+
+            if ($connection->keyIsExpired()) {
+                return response()->json([
+                    'error' => 'api_key_expired',
+                    'message' => 'The stored API key has expired. Generate a new one in Odoo and install it first.',
+                ], 422);
+            }
+
+            /*
+             * V3 §10: "Do not claim support for an untested version."
+             *
+             * JSON-2 is the only transport this codebase has, and Odoo introduced the
+             * `/json/2/<model>/<method>` endpoint in 19. Against 18 or earlier it does not
+             * exist, so every read 404s — a connection that tested green on its version probe
+             * and then returns nothing at all, with the owner left to guess why. The series
+             * is therefore stated before the switch, in both languages, and going ahead takes
+             * a second explicit acknowledgement. It is not refused outright: the owner may
+             * know something the registry does not, and this is their server.
+             */
+            // Asked about the transport it is switching TO: while it is still on the demo
+            // fixtures, the current transport's answer is always `demo`.
+            $identity = ServerIdentity::of($connection)->as('json2');
+
+            if ($identity->support() === 'unverified' && ! $request->boolean('acknowledge_unverified_version')) {
+                return response()->json([
+                    'error' => 'version_not_verified',
+                    'message' => $identity->describe()['en'],
+                    'data' => ['server' => $identity->toArray()],
+                    'meta' => [
+                        'acknowledge_with' => 'acknowledge_unverified_version',
+                        'says' => $identity->describe(),
+                    ],
+                ], 422);
+            }
+        }
+
+        $from = $connection->provider;
+        $connection->provider = $data['provider'];
+        $connection->health_state = 'unknown';
+        $connection->save();
+
+        // The mock's field map is not Odoo's, and Odoo's is not the mock's.
+        CapabilityDiscovery::invalidate($connection);
+
+        // Neither are its cursors. A checkpoint written while reading the demo dataset says
+        // "everything up to the demo run has been read"; left in place, the first live run
+        // reads only records Odoo edited AFTER that moment and every older invoice, order and
+        // customer is never asked for — while every step reports success. Clearing the cursor
+        // makes the next run of each step read the model whole. Sync bookkeeping only: no
+        // mirrored row is touched.
+        if ($from !== $data['provider']) {
+            $reset = SyncCursors::reset($connection);
+        }
+
+        $this->audit->log('odoo.provider_switched', $connection, context: [
+            'from' => $from,
+            'to' => $data['provider'],
+            'checkpoints_reset' => $reset ?? 0,
+            'server_series' => $connection->server_series,
+            // Recorded so that "we went live on a version nothing had been tested against"
+            // is answerable later from the trail rather than from memory.
+            'version_support' => ServerIdentity::of($connection)->as($data['provider'])->support(),
+        ]);
+
+        return response()->json([
+            'data' => $this->present($connection),
+            'meta' => [
+                'note' => $data['provider'] === 'json2'
+                    ? 'Run a full historical import from the Sync page. Every step will read its model whole on the next run.'
+                    : 'The dashboard will show demo data, labelled as demo, until you switch back.',
+            ],
+        ]);
+    }
+
+    /**
+     * Attempt a live connection — only here, only when asked, and only to the account named
+     * in the URL.
+     *
+     * The provider used to be injected by the container, which built it from
+     * `OdooConnection::active()` rather than from the route's connection. With two accounts
+     * installed, testing the second one reached the first one's server and then wrote the
+     * verdict — healthy or failing, its version banner, its error — onto the second one's row.
+     * The owner would read a green tick against a connection that had never been contacted.
+     */
+    public function test(Request $request, OdooConnection $connection, ProviderFactory $providers): JsonResponse
+    {
+        $request->validate(['confirm' => ['required', 'accepted']]);
+
+        $provider = $providers->for($connection);
+
+        try {
+            $result = $provider->testConnection();
+        } catch (Throwable $e) {
+            return $this->failedTest($connection, Redactor::string($e->getMessage()), $e::class);
+        }
+
+        // The live provider reports an authentication or transport failure as a result with
+        // `ok => false` rather than throwing. That is a failed test, not a healthy connection.
+        if (($result['ok'] ?? true) === false) {
+            return $this->failedTest(
+                $connection,
+                Redactor::string((string) ($result['message'] ?? 'The connection test failed.')),
+                (string) ($result['error_code'] ?? 'unknown'),
+            );
+        }
+
+        $connection->forceFill([
+            'health_state' => 'healthy',
+            'last_health_check_at' => CarbonImmutable::now(),
+            'version_info' => $result,
+            'last_error' => null,
+            'consecutive_failures' => 0,
+        ])->save();
+
+        // What the server said it is, recorded as a field rather than left inside the
+        // version_info transcript. Nothing is written when the probe could not read it:
+        // a version this platform did not read is not a version it may assume (V3 §10).
+        ServerIdentity::record($connection, is_array($result['version'] ?? null) ? $result['version'] : []);
+
+        $identity = ServerIdentity::of($connection->refresh());
+
+        $this->audit->log('odoo.connection_tested', $connection, context: [
+            'outcome' => 'succeeded',
+            'series' => $identity->series,
+            'support' => $identity->support(),
+        ]);
+
+        return response()->json([
+            'data' => $this->present($connection->fresh()),
+            'meta' => [
+                'result' => $result,
+                'read_only_verified' => $connection->isVerified(),
+                'warning' => $connection->isVerified()
+                    ? null
+                    : 'Connected, but Odoo has not yet confirmed that this user cannot write. Run the read-only verification.',
+                'server' => $identity->toArray(),
+            ],
+        ]);
+    }
+
+    /**
+     * Record a failed connection test and answer with the redacted reason.
+     */
+    private function failedTest(OdooConnection $connection, string $message, string $errorClass): JsonResponse
+    {
+        $connection->forceFill([
+            'health_state' => 'failing',
+            'last_health_check_at' => CarbonImmutable::now(),
+            'last_error' => mb_substr(Redactor::string($message), 0, 1000),
+        ])->save();
+
+        $this->audit->log('odoo.connection_tested', $connection, context: [
+            'outcome' => 'failed',
+            'error_class' => $errorClass,
+        ]);
+
+        return response()->json([
+            'error' => 'connection_failed',
+            'message' => Redactor::string($message),
+            'data' => $this->present($connection->fresh()),
+        ], 502);
+    }
+
+    /**
+     * What the platform discovered about this server's models and fields.
+     */
+    public function capabilities(OdooConnection $connection): JsonResponse
+    {
+        $capabilities = OdooCapability::query()
+            ->where('odoo_connection_id', $connection->id)
+            ->orderBy('model')
+            ->get();
+
+        return response()->json([
+            'data' => $capabilities->map(fn (OdooCapability $capability): array => [
+                'model' => $capability->model,
+                'available' => $capability->available,
+                'readable' => $capability->readable,
+                'missing_fields' => $capability->missing_fields ?? [],
+                'notes' => $capability->notes,
+                'probed_at' => $capability->probed_at?->toIso8601String(),
+            ])->all(),
+            'meta' => [
+                'probed' => $capabilities->count(),
+                'incomplete' => $capabilities->filter(
+                    fn (OdooCapability $c): bool => ! $c->available || ! $c->readable || ($c->missing_fields ?? []) !== []
+                )->count(),
+            ],
+        ]);
+    }
+
+    /**
+     * Whether this Odoo database records subscriptions, and under which of Odoo's three names.
+     *
+     * A pure read of what the capability probes already found. §17's first instruction is to
+     * discover the source rather than hardcode it, and this is where the answer is reported: the
+     * shape, every candidate that was considered, which fields of it this database has, and —
+     * the answer that matters most — whether anyone has asked yet.
+     */
+    public function subscriptions(OdooConnection $connection, SubscriptionSource $source): JsonResponse
+    {
+        return response()->json([
+            'data' => $source->report($connection),
+            'meta' => [
+                'models' => SubscriptionSource::probeModels(),
+                'periods' => $this->billingPeriods(),
+            ],
+        ]);
+    }
+
+    /**
+     * Ask Odoo now, for the subscription models only.
+     *
+     * The nightly capability refresh covers these as well, because they are registered models.
+     * This endpoint exists because the owner should not have to wait a day to find out, and
+     * because a database that has just had the subscriptions module installed answers
+     * differently from the one that was probed yesterday.
+     *
+     * Every call here is `fields_get` and a `search_count` of an id that cannot exist. A model
+     * this database does not have answers 404, which is recorded as an answer.
+     */
+    public function probeSubscriptions(
+        Request $request,
+        OdooConnection $connection,
+        ProviderFactory $providers,
+        SubscriptionSource $source,
+    ): JsonResponse {
+        $request->validate(['confirm' => ['required', 'accepted']]);
+
+        $discovery = new CapabilityDiscovery($providers->for($connection), $connection);
+        $failed = [];
+
+        foreach (SubscriptionSource::probeModels() as $model) {
+            try {
+                $discovery->discover($model);
+            } catch (Throwable $e) {
+                // A model this database does not have is not a failure — `CapabilityDiscovery`
+                // records a 404 as an answer. What lands here is a transport or permission
+                // problem, which is reported next to the result rather than instead of it.
+                $failed[$model] = Redactor::string($e->getMessage());
+            }
+        }
+
+        // Worked out once and written onto the account, so the dashboards that need the answer
+        // read a recorded fact rather than reaching back through the integration for it.
+        $source->record($connection);
+
+        $report = $source->report($connection);
+
+        $this->audit->log('odoo.subscription_source_probed', $connection, context: [
+            'state' => $report['state'],
+            'shape' => $report['shape'],
+            'unreachable' => array_keys($failed),
+        ]);
+
+        return response()->json([
+            'data' => $report,
+            'meta' => [
+                'models' => SubscriptionSource::probeModels(),
+                'unreachable' => $failed,
+                'periods' => $this->billingPeriods(),
+            ],
+        ]);
+    }
+
+    /**
+     * The billing cycles this platform can restate per month, and which of them are exact.
+     *
+     * Published with the discovery report rather than hidden inside the metric layer, because a
+     * monthly figure derived from a weekly plan rests on a calendar convention and the owner is
+     * entitled to know which figures those are before reading one.
+     *
+     * @return list<array{unit:string, interval:int, key:string, label:string, label_ar:string, months_per_cycle:string, exact:bool}>
+     */
+    private function billingPeriods(): array
+    {
+        return array_map(
+            fn (string $unit): array => BillingPeriod::of($unit)->toArray(),
+            BillingPeriod::UNITS,
+        );
+    }
+
+    /**
+     * Approve the host this account's base URL names — V3 §12.
+     *
+     * Only the current host, never an arbitrary one from the request body: an endpoint that
+     * approved whatever host it was handed would be a way to pre-authorise a destination before
+     * pointing a connection at it, which is the shape of the attack the approval exists to stop.
+     * To approve a different host, change the base URL first — which runs `HostGuard` — and then
+     * approve what it now points at.
+     *
+     * Approving adds nothing to any allowlist. A host the deployment does not permit stays
+     * unreachable, approved or not.
+     */
+    public function approveHost(Request $request, OdooConnection $connection): JsonResponse
+    {
+        $data = $request->validate([
+            'note' => ['sometimes', 'nullable', 'string', 'max:500'],
+            // Typed back by the person approving, so that approving is a deliberate act about a
+            // named destination rather than a button whose meaning depends on state they cannot
+            // see. Mismatches are refused rather than corrected.
+            'host' => ['required', 'string', 'max:255'],
+        ]);
+
+        $current = HostApprovals::hostOf((string) $connection->base_url);
+
+        if ($current === '' || strtolower(trim($data['host'])) !== $current) {
+            return response()->json([
+                'error' => 'host_does_not_match',
+                'message' => "This connection's base URL names the host [{$current}]. Approve that, or change the base URL first.",
+                'message_ar' => 'عنوان هذا الاتصال يشير إلى مضيف آخر. وافق على المضيف الحالي، أو غيّر العنوان أولًا.',
+                'current_host' => $current === '' ? null : $current,
+            ], 422);
+        }
+
+        // The guard again, here, even though the base URL passed it when it was saved: the
+        // allowlist is deployment configuration and may have changed since, and approving a host
+        // this server would refuse to reach would put a record on file that means nothing.
+        try {
+            HostGuard::fromConfig()->assertSafe((string) $connection->base_url);
+        } catch (OdooException $e) {
+            return response()->json([
+                'error' => 'host_not_allowed',
+                'message' => Redactor::string($e->getMessage()),
+            ], 422);
+        }
+
+        $approval = HostApprovals::approve($connection, $current, $request->user(), $data['note'] ?? null);
+
+        $this->audit->log('admin.odoo_host_approved', $connection, context: [
+            'host' => $approval->host,
+            'note' => $approval->note,
+        ]);
+
+        return response()->json(['data' => $this->present($connection->fresh())]);
+    }
+
+    /**
+     * Take a host off this account's record.
+     *
+     * The next request to it is refused, not the next save: `HostApprovals::assertApproved()`
+     * runs on every call, so a revocation stops a synchronisation that is already running at its
+     * next request. The connection is left exactly as it is — nothing is disabled, nothing is
+     * deleted — because revoking says "not this destination", not "not this account".
+     */
+    public function revokeHost(Request $request, OdooConnection $connection): JsonResponse
+    {
+        $data = $request->validate([
+            'host' => ['required', 'string', 'max:255'],
+        ]);
+
+        $approval = HostApprovals::revoke($connection, $data['host'], $request->user());
+
+        if ($approval === null) {
+            return response()->json([
+                'error' => 'no_live_approval',
+                'message' => 'There is no live approval for that host on this connection.',
+                'message_ar' => 'لا توجد موافقة سارية لهذا المضيف على هذا الاتصال.',
+            ], 422);
+        }
+
+        $this->audit->log('admin.odoo_host_revoked', $connection, context: ['host' => $approval->host]);
+
+        return response()->json(['data' => $this->present($connection->fresh())]);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function present(OdooConnection $connection): array
+    {
+        return [
+            'id' => $connection->id,
+            'name' => $connection->name,
+            'base_url' => $connection->base_url,
+            'database_name' => $connection->database_name,
+            'provider' => $connection->provider,
+            'is_demo' => $connection->isMock(),
+            'is_active' => $connection->is_active,
+            'api_key' => [
+                'installed' => $connection->hasApiKey(),
+                'last_four' => $connection->api_key_last_four,
+                'created_at' => $connection->api_key_created_at?->toIso8601String(),
+                'expires_at' => $connection->api_key_expires_at?->toIso8601String(),
+                'days_remaining' => $connection->keyDaysRemaining(),
+                'expired' => $connection->keyIsExpired(),
+            ],
+            'source_identity' => $connection->source_identity,
+            /*
+             * Whether this account is permitted to reach the host its base URL names — §12's
+             * "explicit approval of custom hosts". Separate from `HostGuard`, which decides what
+             * this server may reach at all and still runs first: this only narrows.
+             */
+            'host' => HostApprovals::describe($connection),
+            'server' => ServerIdentity::of($connection)->toArray(),
+            'read_only_verified_at' => $connection->verified_at?->toIso8601String(),
+            'health' => [
+                'state' => $connection->health_state,
+                'checked_at' => $connection->last_health_check_at?->toIso8601String(),
+                'consecutive_failures' => $connection->consecutive_failures,
+                'circuit_state' => $connection->circuit_state,
+                'circuit_opened_at' => $connection->circuit_opened_at?->toIso8601String(),
+                'last_error' => $connection->last_error,
+            ],
+            'transport' => [
+                'timeout_seconds' => $connection->timeout_seconds,
+                'max_retries' => $connection->max_retries,
+                'page_size' => $connection->page_size,
+            ],
+            /*
+             * How this account is synchronised, as distinct from how it is read.
+             *
+             * `lane` is the queue its jobs go on; `shares_lane` says whether another account is
+             * on the same one, because two accounts on one lane are two accounts taking turns
+             * at one worker and the owner should be able to see that rather than wonder why one
+             * of them is always behind.
+             *
+             * `min_interval_seconds` is the floor the owner set, null meaning none. The
+             * per-model intervals in `config/odoo.php` still decide the relative cadence; the
+             * floor only says how often this account may be read at all.
+             */
+            'sync' => [
+                'lane' => SyncLane::for($connection),
+                'shares_lane' => SyncLane::isShared($connection),
+                'min_interval_seconds' => $connection->min_sync_interval_seconds,
+                /*
+                 * `max_concurrency` was listed under `transport`, beside the timeout and the
+                 * page size, as though it were an HTTP setting. It is not, and it never was:
+                 * the reader has no parallelism at all — `SyncRunner::paginate()` walks offsets
+                 * one request at a time — so for as long as that field has existed it has
+                 * governed nothing while reading, on the administration screen, as a promise
+                 * about how hard this platform leans on the owner's server.
+                 *
+                 * It now limits what can actually be limited, and what §14 asks for: how many
+                 * synchronisation jobs may work on this account at once. Reported under its own
+                 * name so the number means what it says.
+                 */
+                'max_parallel_jobs' => ConnectionConcurrency::slots($connection),
+                'parallel_jobs_running' => ConnectionConcurrency::inUse($connection),
+            ],
+            'version_info' => $connection->version_info,
+        ];
+    }
+}

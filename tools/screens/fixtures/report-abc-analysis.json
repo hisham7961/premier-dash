@@ -1,0 +1,329 @@
+{
+    "data": {
+        "columns": [
+            {
+                "id": "rank",
+                "label": "Rank",
+                "label_ar": "\u0627\u0644\u062a\u0631\u062a\u064a\u0628",
+                "type": "count",
+                "currency_from": null,
+                "unit": null,
+                "sortable": false,
+                "sort": null,
+                "note": null,
+                "note_ar": null,
+                "status_set": null,
+                "localised": false
+            },
+            {
+                "id": "product",
+                "label": "Product",
+                "label_ar": "\u0627\u0644\u0645\u0646\u062a\u062c",
+                "type": "text",
+                "currency_from": null,
+                "unit": null,
+                "sortable": false,
+                "sort": null,
+                "note": null,
+                "note_ar": null,
+                "status_set": null,
+                "localised": false
+            },
+            {
+                "id": "class",
+                "label": "Class",
+                "label_ar": "\u0627\u0644\u0641\u0626\u0629",
+                "type": "text",
+                "currency_from": null,
+                "unit": null,
+                "sortable": false,
+                "sort": null,
+                "note": null,
+                "note_ar": null,
+                "status_set": null,
+                "localised": false
+            },
+            {
+                "id": "revenue",
+                "label": "Revenue",
+                "label_ar": "\u0627\u0644\u0625\u064a\u0631\u0627\u062f",
+                "type": "money",
+                "currency_from": "currency",
+                "unit": null,
+                "sortable": false,
+                "sort": null,
+                "note": null,
+                "note_ar": null,
+                "status_set": null,
+                "localised": false
+            },
+            {
+                "id": "share",
+                "label": "Share",
+                "label_ar": "\u0627\u0644\u062d\u0635\u0629",
+                "type": "text",
+                "currency_from": null,
+                "unit": null,
+                "sortable": false,
+                "sort": null,
+                "note": null,
+                "note_ar": null,
+                "status_set": null,
+                "localised": false
+            },
+            {
+                "id": "cumulative",
+                "label": "Cumulative share",
+                "label_ar": "\u0627\u0644\u062d\u0635\u0629 \u0627\u0644\u062a\u0631\u0627\u0643\u0645\u064a\u0629",
+                "type": "text",
+                "currency_from": null,
+                "unit": null,
+                "sortable": false,
+                "sort": null,
+                "note": null,
+                "note_ar": null,
+                "status_set": null,
+                "localised": false
+            }
+        ],
+        "rows": [
+            {
+                "rank": 1,
+                "product": "NordMed Gauze Roll Medium",
+                "class": "a",
+                "revenue": "182124.752",
+                "share": "18.729333174650%",
+                "cumulative": "18.729333174650%"
+            },
+            {
+                "rank": 2,
+                "product": "Crescent Multivitamin 500ml",
+                "class": "a",
+                "revenue": "127473.316",
+                "share": "13.109092421669%",
+                "cumulative": "31.838425596319%"
+            },
+            {
+                "rank": 3,
+                "product": "Zenith Antigen Kit 250ml",
+                "class": "a",
+                "revenue": "113012.691",
+                "share": "11.621991626392%",
+                "cumulative": "43.460417222711%"
+            },
+            {
+                "rank": 4,
+                "product": "Crescent Multivitamin Paediatric",
+                "class": "a",
+                "revenue": "103841.477",
+                "share": "10.678842928943%",
+                "cumulative": "54.139260151654%"
+            },
+            {
+                "rank": 5,
+                "product": "NordMed Nebuliser Large",
+                "class": "a",
+                "revenue": "44717.536",
+                "share": "4.598659003217%",
+                "cumulative": "58.737919154871%"
+            },
+            {
+                "rank": 6,
+                "product": "Zenith Collagen Sachet 30 Sachets",
+                "class": "a",
+                "revenue": "35546.319",
+                "share": "3.655509997254%",
+                "cumulative": "62.393429152125%"
+            },
+            {
+                "rank": 7,
+                "product": "Crescent Nitrile Glove 50ct",
+                "class": "a",
+                "revenue": "20371.032",
+                "share": "2.094914838591%",
+                "cumulative": "64.488343990716%"
+            },
+            {
+                "rank": 8,
+                "product": "Vitalis Gauze Roll 60 Caps",
+                "class": "a",
+                "revenue": "19437.962",
+                "share": "1.998959847776%",
+                "cumulative": "66.487303838492%"
+            },
+            {
+                "rank": 9,
+                "product": "Medora Hand Sanitiser 100ct",
+                "class": "a",
+                "revenue": "19355.390",
+                "share": "1.990468313913%",
+                "cumulative": "68.477772152405%"
+            },
+            {
+                "rank": 10,
+                "product": "Vitalis Pulse Oximeter 250ml",
+                "class": "a",
+                "revenue": "16005.306",
+                "share": "1.645952597570%",
+                "cumulative": "70.123724749975%"
+            },
+            {
+                "rank": 11,
+                "product": "NordMed Gauze Roll 250ml",
+                "class": "a",
+                "revenue": "15754.936",
+                "share": "1.620205064105%",
+                "cumulative": "71.743929814080%"
+            },
+            {
+                "rank": 12,
+                "product": "Crescent Hand Sanitiser Paediatric",
+                "class": "a",
+                "revenue": "14791.805",
+                "share": "1.521158662165%",
+                "cumulative": "73.265088476245%"
+            },
+            {
+                "rank": 13,
+                "product": "Zenith Probiotic 50ct",
+                "class": "a",
+                "revenue": "14514.236",
+                "share": "1.492614039741%",
+                "cumulative": "74.757702515986%"
+            },
+            {
+                "rank": 14,
+                "product": "Zenith Nebuliser Medium",
+                "class": "a",
+                "revenue": "14476.538",
+                "share": "1.488737255315%",
+                "cumulative": "76.246439771301%"
+            },
+            {
+                "rank": 15,
+                "product": "Medora Nitrile Glove 30 Sachets",
+                "class": "a",
+                "revenue": "13142.767",
+                "share": "1.351575001622%",
+                "cumulative": "77.598014772923%"
+            },
+            {
+                "rank": 16,
+                "product": "NordMed Zinc Complex 500ml",
+                "class": "a",
+                "revenue": "13102.036",
+                "share": "1.347386309744%",
+                "cumulative": "78.945401082667%"
+            },
+            {
+                "rank": 17,
+                "product": "Orion Antigen Kit 60 Caps",
+                "class": "a",
+                "revenue": "12399.227",
+                "share": "1.275110884385%",
+                "cumulative": "80.220511967052%"
+            },
+            {
+                "rank": 18,
+                "product": "Vitalis Gauze Roll Medium",
+                "class": "b",
+                "revenue": "12215.143",
+                "share": "1.256180066194%",
+                "cumulative": "81.476692033246%"
+            },
+            {
+                "rank": 19,
+                "product": "Zenith Probiotic 30 Sachets",
+                "class": "b",
+                "revenue": "10660.156",
+                "share": "1.096268416155%",
+                "cumulative": "82.572960449401%"
+            },
+            {
+                "rank": 20,
+                "product": "Crescent BP Monitor Medium",
+                "class": "b",
+                "revenue": "10442.650",
+                "share": "1.073900548544%",
+                "cumulative": "83.646860997945%"
+            },
+            {
+                "rank": 21,
+                "product": "Medora Thermometer Medium",
+                "class": "b",
+                "revenue": "10142.079",
+                "share": "1.042990447968%",
+                "cumulative": "84.689851445913%"
+            },
+            {
+                "rank": 22,
+                "product": "Orion BP Monitor Paediatric",
+                "class": "b",
+                "revenue": "9269.289",
+                "share": "0.953234527798%",
+                "cumulative": "85.643085973711%"
+            },
+            {
+                "rank": 23,
+                "product": "Zenith Antigen Kit 30 Sachets",
+                "class": "b",
+                "revenue": "8612.971",
+                "share": "0.885740140816%",
+                "cumulative": "86.528826114527%"
+            },
+            {
+                "rank": 24,
+                "product": "Vitalis Antigen Kit 60 Caps",
+                "class": "b",
+                "revenue": "8225.642",
+                "share": "0.845908026787%",
+                "cumulative": "87.374734141314%"
+            },
+            {
+                "rank": 25,
+                "product": "Vitalis Probiotic 500ml",
+                "class": "b",
+                "revenue": "7921.787",
+                "share": "0.814660206437%",
+                "cumulative": "88.189394347751%"
+            }
+        ],
+        "totals": {}
+    },
+    "meta": {
+        "report": "abc_analysis",
+        "label": "ABC analysis",
+        "label_ar": "\u062a\u062d\u0644\u064a\u0644 ABC",
+        "kind": "records",
+        "category": "intelligence",
+        "available": true,
+        "unavailable_reason": null,
+        "unavailable_reason_ar": null,
+        "missing_requirements": [],
+        "range": {
+            "preset": "custom",
+            "start": "2026-06-01",
+            "end": "2026-06-30",
+            "days": 30,
+            "granularity": "day"
+        },
+        "companies": [
+            1
+        ],
+        "currency": "KWD",
+        "date_basis": null,
+        "methodology": "The engine's own ranking, on the revenue figure the dashboard shows for each product. The class boundaries are the standard 80 and 95 per cent of cumulative contribution; a product with no revenue in the period is not ranked rather than ranked last, because nought is not a contribution of nought per cent.",
+        "methodology_ar": "\u062a\u0631\u062a\u064a\u0628 \u0627\u0644\u0645\u062d\u0631\u0643 \u0646\u0641\u0633\u0647\u060c \u0639\u0644\u0649 \u0631\u0642\u0645 \u0627\u0644\u0625\u064a\u0631\u0627\u062f \u0627\u0644\u0630\u064a \u062a\u0639\u0631\u0636\u0647 \u0627\u0644\u0644\u0648\u062d\u0629 \u0644\u0643\u0644 \u0645\u0646\u062a\u062c. \u0648\u062d\u062f\u0648\u062f \u0627\u0644\u0641\u0626\u0627\u062a \u0647\u064a 80 \u064895 \u0628\u0627\u0644\u0645\u0626\u0629 \u0627\u0644\u0645\u0639\u062a\u0627\u062f\u0629 \u0645\u0646 \u0627\u0644\u0645\u0633\u0627\u0647\u0645\u0629 \u0627\u0644\u062a\u0631\u0627\u0643\u0645\u064a\u0629\u061b \u0648\u0627\u0644\u0645\u0646\u062a\u062c \u0627\u0644\u0630\u064a \u0644\u0627 \u0625\u064a\u0631\u0627\u062f \u0644\u0647 \u0641\u064a \u0627\u0644\u0641\u062a\u0631\u0629 \u0644\u0627 \u064a\u064f\u0631\u062a\u064e\u0651\u0628 \u0623\u062e\u064a\u0631\u0627\u064b \u0628\u0644 \u0644\u0627 \u064a\u064f\u0631\u062a\u064e\u0651\u0628\u060c \u0644\u0623\u0646 \u0627\u0644\u0635\u0641\u0631 \u0644\u064a\u0633 \u0645\u0633\u0627\u0647\u0645\u0629 \u0628\u0646\u0633\u0628\u0629 \u0635\u0641\u0631 \u0628\u0627\u0644\u0645\u0626\u0629.",
+        "formats": [
+            "csv",
+            "xlsx",
+            "pdf"
+        ],
+        "drilldown": "products",
+        "generated_at": "2026-12-18T03:59:43+00:00",
+        "total": 65,
+        "current_page": 1,
+        "per_page": 25,
+        "last_page": 3
+    }
+}

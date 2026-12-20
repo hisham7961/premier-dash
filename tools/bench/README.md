@@ -1,0 +1,211 @@
+# Performance checks
+
+How the API's response times were measured, and how to measure them again. The numbers these
+scripts produced are in [`docs/v2/PERFORMANCE.md`](../../docs/v2/PERFORMANCE.md) for V2 and
+[`docs/v3/PERFORMANCE_RESULTS.md`](../../docs/v3/PERFORMANCE_RESULTS.md) for V3; this file is
+only about the method.
+
+The scripts are separate on purpose. One builds a dataset big enough for the question to mean
+anything, one copies it into a second Odoo connection, and one measures. Pointing the last at a
+database the others did not build — a real mirror, a staging copy — is a supported and better
+measurement, because the shape of real trading is not something a generator knows.
+
+```bash
+createdb premier_bench
+cd backend && DB_DATABASE=premier_bench php artisan migrate --force && cd ..
+
+php tools/bench/dataset.php --database=premier_bench --fresh
+php tools/bench/second-connection.php --database=premier_bench --fresh
+php tools/bench/api.php --database=premier_bench --runs=15 --json=warm.json
+php tools/bench/api.php --database=premier_bench --runs=5 --cold --json=cold.json
+```
+
+V3 §48 asks for the benchmark to be run "with multiple Odoo connections and companies" against
+"synthetic datasets containing overlapping Odoo IDs between connections". That is what
+`second-connection.php` is for, and why it is a separate step: the first script builds one
+account's worth of trading, the second makes a second account that happens to use the same Odoo
+IDs for different records.
+
+## `dataset.php` — the fixture
+
+Fills the mirror tables directly with bulk `INSERT … SELECT FROM generate_series`. Three million
+rows in about a minute and a half, deterministically: the same options produce the same database,
+so a measurement can be repeated and compared.
+
+It is **not** `premier:generate-demo`, and does not replace it.
+`App\Domain\Odoo\Fixtures\DemoDatasetGenerator` writes records in Odoo's own shape, which then
+pass through the real sync mappers; the figures it produces tie out, and the KPI tests assert
+against hand-computed values from it. That is the authoritative fixture. It also generates about
+fifty orders a month, so reaching production volume through it would mean two centuries of
+history and several million JSON records through PHP mappers — minutes a run and gigabytes on
+disk, to measure something the mappers are not part of.
+
+So this one is a performance fixture and nothing else. Nothing in the test suite asserts against
+it. The figures are plausible in shape rather than correct in accounting: they exist so the
+aggregates have the right number of rows to add up, the right spread of dates, the right mix of
+currencies and the right proportion of settled to open.
+
+Within that, it is internally consistent, because a fixture that contradicts itself sends you
+chasing application bugs that are not there:
+
+- Every journal entry balances to zero.
+- Each invoice's residual equals what the reconciliations actually applied to its receivable
+  line, so the ageing figures and the invoice list agree.
+- A document's company-currency amounts are its own amounts at the pair's rate.
+- Inventory is valued at the product's own cost, so the authoritative valuation and the
+  quantity-times-cost estimate beside it agree.
+- Exchange rates cover every day of the span **and** every day since, because a stock valuation
+  is an as-at-now question and a rate table that stops at the last invoice makes it withhold
+  itself.
+
+V2 left out purchase orders, stock moves, shipments, subscriptions and dashboards. §48 names
+most of those as surfaces to test, so the V3 pass fills them: purchase orders and their lines,
+inbound receipts whose lead time is a property of the supplier, a stock move per order line,
+subscription plans and a promoted share of the order book, reorder thresholds, and a dashboard
+built from the executive template.
+
+What it still leaves out: supplier invoices, payable ledger lines, sales targets, budgets and the
+AI corpus. Those surfaces are therefore not measured, and the result documents say so rather than
+quoting a fast number for a query that read an empty table.
+
+One caution, stated here because it is the easiest thing in this directory to misread. The
+subscription observations the fixture writes are **synthetic history** — month-end snapshots
+invented so the cohort and churn queries have something to group. Odoo keeps no such history and
+it cannot be backfilled; see
+[`docs/v3/SUBSCRIPTION_INTELLIGENCE.md`](../../docs/v3/SUBSCRIPTION_INTELLIGENCE.md). They exist
+to measure the shape of a query, never to demonstrate that history is obtainable.
+
+### Options
+
+| Option | Default | |
+|---|---|---|
+| `--database` | `premier_bench` | Must contain `bench` or `perf`, or `--force` |
+| `--fresh` | off | Truncate first |
+| `--orders` | 60000 | Per company |
+| `--invoices` | 75000 | Per company |
+| `--payments` | 90000 | Per company |
+| `--partners` | 6000 | Split between the companies |
+| `--products` | 8000 | Split between the companies |
+| `--balances` | 20000 | Per company |
+| `--purchases` | 20000 | Purchase orders per company |
+| `--subscriptions` | 8 | Percent of the order book promoted to a subscription |
+| `--months` | 17 | Month-ends of synthetic subscription observations, plus the current one |
+| `--from` `--to` | 2021-01-01, yesterday | The trading span |
+
+`--to` defaults to yesterday rather than to a fixed date because three V3 surfaces — cash flow,
+upcoming renewals and the stockout scan — look **forward** from today. A dataset that stops a
+year in the past makes all three measure how fast the product reports an empty future. Volumes do
+not depend on it, only the spread of dates, so two runs on different days stay comparable.
+
+It truncates tables, so the database name has to say what it is. That check is the only thing
+standing between the script and someone's real mirror.
+
+## `api.php` — the measurement
+
+Each case is a real request through `Illuminate\Contracts\Http\Kernel`, in-process, with a
+Sanctum bearer token. Route resolution, authentication, the permission middleware, the form
+request, the query, the serialisation and the JSON encoding are all inside the figure. Calling a
+controller method directly would leave most of that out.
+
+Between runs the scoped container bindings are forgotten and the auth guards are reset, which is
+what a worker does between requests. Without it the second request reuses the first one's
+resolved company context and reads faster than it ever would behind a web server.
+
+Rate limiters are replaced with unlimited ones **inside the script only**. The limiters have
+their own tests; a benchmark that sent twenty-five analytics requests in four seconds would
+otherwise be measuring 429s.
+
+### Why every case asserts something
+
+A metric whose data is missing answers in about a millisecond, and so does a list with no rows.
+Both are honest answers from the product and both are worthless as a performance figure. Every
+case therefore declares what a real answer looks like — a count of figures that must come back in
+state `ok`, or a number of rows — and a case whose answer does not clear that bar is reported as
+`EMPTY` rather than as a time.
+
+This is not defensive dressing. The first run of this harness reported a dashboard answering in
+four milliseconds; the dataset had no ledger, so every finance figure was withholding itself and
+the four milliseconds were the cost of saying so. A fast number against an empty table is the
+easiest performance score in the world to fabricate by accident.
+
+The script exits non-zero when any case came back empty, so a run that measured less than it
+claims cannot be read as a clean pass: **2** when a case was withheld as empty, **1** when a case
+failed outright with a non-200. A failure outranks an empty case, because a 404 answered in four
+milliseconds measured nothing at all while looking like the fastest row in the table — which is
+exactly the state the two counterparty-profile cases were in for a cycle.
+
+### Every case states its scope
+
+`ResolveCompanyContext` treats a read naming companies as a choice and stores it, so the harness
+used to measure its own residue: the four `scope:` cases rewrote `user_preferences` mid-run, and
+every silent case after them was answered at whatever they had left behind — a different scope
+depending on the order the cases ran in, and a different one again on the next pass. The table in
+`docs/v3/PERFORMANCE_RESULTS.md` is headed as four companies over two connections; most of its
+rows were measured at something narrower than that, and nothing in the output said so.
+
+So every case that does not name a scope of its own is given `companies=all`, which is both the
+scope the table is published at and the one scope `ScopeSelection::remember()` never stores — a
+case asking for it neither inherits a selection nor leaves one. The four cases that deliberately
+measure a narrower scope keep it, and the stored selection is cleared before the run and again
+before every case. Each row then carries `scope_asked` and `scope_resolved` into the JSON, so a
+published figure says what it was measured over.
+
+`scope-selfcheck.sh` is what holds that: the same cases twice, the second time `--reverse`, with
+the scope each case was answered at compared between the two. It fails on the harness as it was.
+
+```bash
+bash tools/bench/scope-selfcheck.sh storage/bench
+```
+
+### Options
+
+| Option | Default | |
+|---|---|---|
+| `--database` | `premier_bench` | |
+| `--runs` | 25 | Timed runs per case, minimum 3 |
+| `--cold` | off | Flush the whole cache before **every** run |
+| `--user` | 1 | Whose permissions the requests carry |
+| `--filter` | — | Substrings of case names, comma-separated; a case matching any is kept |
+| `--reverse` | off | Run the kept cases back to front |
+| `--json` | — | Write the results as JSON as well |
+
+The period under test is read from the data rather than assumed, so a dataset whose trading
+stopped last year is still measured over months that have something in them. The all-history case
+is clamped to five years, because `AnalyticsRequest` refuses a longer range with a 422 and a
+benchmark case that measures a validation failure measures nothing.
+
+### Reading `p50` and `p95`
+
+`p95` is the nearest-rank 95th percentile, which at any `--runs` below 20 is simply the slowest
+run observed. Read it as the worst case seen, not as a tail estimate: at 15 runs it is one sample,
+and a run that collides with other work on the machine lands in it. **Compare `p50` between two
+passes** — it is the figure that moves when the code moves. **Compare `p95` against a target** —
+a target the slowest run clears is a target the endpoint clears. A pass with more `--runs` has
+more chances to catch an outlier, so two passes with different run counts are comparable on `p50`
+and not on `p95`.
+
+---
+
+## The other scripts here
+
+`api.php` answers "how long does this request take". These answer the questions that follow.
+
+| Script | What it does |
+|---|---|
+| `second-connection.php` | Copies the whole mirror into a second Odoo connection, keeping every `odoo_id` exactly as it was, so the two accounts collide on source identity throughout — §48's "overlapping Odoo IDs between connections", and the only fixture in which a record merged on `odoo_id` alone would produce a visibly wrong figure. Local keys are offset; foreign keys inside the copy set move with them; the rate calendar is rebuilt at the end. |
+| `residual-forms.php` | Times the correlated and pre-aggregated forms of the receivables-residual query against each other, checks they return the same number to the last decimal, and prints both plans. |
+| `currency-months.php` | Counts the currency-months `MissingCurrencyRates` has to cover — which is what the per-month `exists()` loop it replaced cost in queries — and reports what the current form costs. |
+| `before-after.sh` | The three passes published in `docs/v2.1/PERFORMANCE_BEFORE_AFTER.md`: the PHP conversion fold with the ceiling lifted, the PHP fold as shipped, and the SQL fold — run back to back on one machine state, because figures taken on different machines are not comparable. Writes three JSON files. |
+| `before-after-table.py` | Turns those three files into the markdown tables in that document. |
+| `statements.php` | One case, with every statement it runs timed; `EXPLAIN ANALYZE` on a chosen statement; which statements repeat; and a statement run with and without PostgreSQL JIT. This is where a published root cause comes from. |
+| `scope-selfcheck.sh` | Runs a handful of cases forwards and then backwards and compares the company scope each was answered at. Not the times — those move with the machine — but the scope, because a case whose scope depends on what ran before it is not a measurement. |
+| `fold-answers.php` | Captures the three widest money answers as JSON so the SQL fold and the PHP fold can be compared at production volume with `diff`. An identical diff is the evidence that moving conversion into SQL moved no figure. |
+
+```bash
+bash tools/bench/before-after.sh storage/bench 5
+python3 tools/bench/before-after-table.py storage/bench
+```
+
+Forcing the PHP fold means deleting the rate calendar's state row, which is what
+`RateCalendar::isFresh()` reads. That is not a contrivance for the benchmark: it is the state of a
+database that has been migrated and has not yet synced.

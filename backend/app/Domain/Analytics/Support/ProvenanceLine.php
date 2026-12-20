@@ -1,0 +1,122 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Analytics\Support;
+
+use App\Domain\Access\CompanyContext;
+use App\Domain\Odoo\ProviderFactory;
+use App\Models\Company;
+use App\Models\OdooConnection;
+use Carbon\CarbonImmutable;
+
+/**
+ * When the data behind a delivered figure or file last arrived from Odoo.
+ *
+ * One sentence, and it is the one that tells an owner whether to trust a PDF, a CSV or a cash-flow
+ * card at all — so it is resolved here and nowhere else. Seven hand-maintained copies of this rule
+ * stood in the controllers, the export meta and the scheduled-report command, each of them reading
+ * `SyncCheckpoint::query()->max('last_success_at')` with no scope, and each getting both halves of
+ * the rule wrong:
+ *
+ *  - **Scope.** The newest step of EVERY account, including accounts holding none of the figures in
+ *    the file. With one Odoo healthy and a second a month behind — the ordinary state when an
+ *    account is added or one connection's sync breaks — the file claimed to be minutes old while
+ *    its data was thirty days old, and the account whose timestamp it printed may have held none
+ *    of its rows.
+ *  - **Direction.** The NEWEST step rather than the oldest, which {@see Freshness} has stated as
+ *    the rule from the beginning: a figure built from sales and invoices is only as current as
+ *    whichever of the two last succeeded, and reporting the newest overstates it. That half is
+ *    wrong even inside a single account.
+ *
+ * It lives here, beside {@see Freshness}, because that is the helper it folds and because
+ * resolving an account's reader is an Odoo concern that `app/Domain/Reporting` is not allowed to
+ * reach (ARCHITECTURE.md §2).
+ *
+ * So this folds `Freshness::overall(...)->dataAsOf` — the helper that already implements both
+ * halves correctly — over the connections in scope, reduced with the earliest. A connection that
+ * has never synced contributes nothing rather than nothing-as-a-date: it holds no mirrored rows,
+ * so there is no reading of it to be as-of, and a null is the honest answer where no account in
+ * scope has ever synced. The provenance block omits the line in that case rather than printing a
+ * date it would have had to invent.
+ */
+final class ProvenanceLine
+{
+    public function __construct(
+        private readonly CompanyContext $companies,
+        private readonly ProviderFactory $providers,
+    ) {}
+
+    /**
+     * The oldest successful sync among the accounts behind these companies.
+     *
+     * @param  list<int>|null  $companyIds  the companies the figure or file covers; null uses the
+     *                                      scope resolved for this request, which is what a live
+     *                                      response is answering within
+     */
+    public function dataAsOf(?array $companyIds = null): ?CarbonImmutable
+    {
+        $oldest = null;
+
+        foreach ($this->connections($companyIds) as $connection) {
+            $asOf = Freshness::overall($connection, $this->providers->for($connection))->dataAsOf;
+
+            if ($asOf !== null && ($oldest === null || $asOf->lessThan($oldest))) {
+                $oldest = $asOf;
+            }
+        }
+
+        return $oldest;
+    }
+
+    /**
+     * The same instant as a provenance block prints it: business time, to the minute.
+     *
+     * @param  list<int>|null  $companyIds
+     */
+    public function statedAt(?array $companyIds = null): ?string
+    {
+        return $this->dataAsOf($companyIds)?->timezone(BusinessTime::zone())->format('Y-m-d H:i');
+    }
+
+    /**
+     * The same instant for a client that reads it as a timestamp rather than printing it.
+     *
+     * @param  list<int>|null  $companyIds
+     */
+    public function iso(?array $companyIds = null): ?string
+    {
+        return $this->dataAsOf($companyIds)?->setTimezone(BusinessTime::zone())->toIso8601String();
+    }
+
+    /**
+     * The accounts whose mirror the figures came out of.
+     *
+     * Companies are named rather than connections because that is what an export stores and what
+     * a reader's grant is expressed in; the connection is derived from them, so a file and the
+     * line describing it cannot disagree about which accounts it covered.
+     *
+     * @param  list<int>|null  $companyIds
+     * @return iterable<OdooConnection>
+     */
+    private function connections(?array $companyIds): iterable
+    {
+        $connectionIds = $companyIds === null
+            ? $this->companies->connectionIds()
+            : Company::query()
+                ->withoutGlobalScopes()
+                ->whereIn('id', $companyIds)
+                ->distinct()
+                ->pluck('odoo_connection_id')
+                ->filter()
+                ->map(static fn (mixed $id): int => (int) $id)
+                ->values()
+                ->all();
+
+        if ($connectionIds === []) {
+            return [];
+        }
+
+        return OdooConnection::query()->whereIn('id', $connectionIds)->get();
+    }
+}

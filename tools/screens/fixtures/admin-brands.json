@@ -1,0 +1,46 @@
+{
+  "data": [
+    {
+      "id": 1,
+      "name": "Premier Care Pharmaceuticals",
+      "name_ar": "بريمير كير للمستحضرات الصيدلانية",
+      "slug": "premier-care-pharmaceuticals",
+      "color": "#4F46E5",
+      "is_active": true,
+      "sort_order": 10,
+      "product_count": 1284,
+      "mappings": [
+        {"id": 11, "match_type": "sku_prefix", "match_field": null, "match_value": "PCP-", "priority": 10, "is_active": true},
+        {"id": 12, "match_type": "name_contains", "match_field": null, "match_value": "Premier Care", "priority": 20, "is_active": true}
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Gulf Medical Supplies",
+      "name_ar": "الخليج للمستلزمات الطبية",
+      "slug": "gulf-medical-supplies",
+      "color": "#047857",
+      "is_active": true,
+      "sort_order": 20,
+      "product_count": 412,
+      "mappings": [
+        {"id": 21, "match_type": "category", "match_field": "product_category", "match_value": "Medical Devices / Consumables", "priority": 10, "is_active": true}
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Unbranded",
+      "name_ar": null,
+      "slug": "unbranded",
+      "color": null,
+      "is_active": false,
+      "sort_order": 999,
+      "product_count": 0,
+      "mappings": []
+    }
+  ],
+  "meta": {
+    "unassigned_products": 187,
+    "match_types": ["sku_prefix", "category", "name_contains", "explicit"]
+  }
+}

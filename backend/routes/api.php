@@ -1,0 +1,1239 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Http\Controllers\Api\V1\AbcController;
+use App\Http\Controllers\Api\V1\Admin\AuditLogController;
+use App\Http\Controllers\Api\V1\Admin\BrandController;
+use App\Http\Controllers\Api\V1\Admin\CompanyAdminController;
+use App\Http\Controllers\Api\V1\Admin\DataQualityController;
+use App\Http\Controllers\Api\V1\Admin\ExpenseCategoryController;
+use App\Http\Controllers\Api\V1\Admin\OdooConnectionController;
+use App\Http\Controllers\Api\V1\Admin\ReconciliationController;
+use App\Http\Controllers\Api\V1\Admin\RevenueCategoryController;
+use App\Http\Controllers\Api\V1\Admin\RoleAdminController;
+use App\Http\Controllers\Api\V1\Admin\SyncController;
+use App\Http\Controllers\Api\V1\Admin\TargetController;
+use App\Http\Controllers\Api\V1\Admin\ThresholdController;
+use App\Http\Controllers\Api\V1\Admin\UserAdminController;
+use App\Http\Controllers\Api\V1\AiAdminController;
+use App\Http\Controllers\Api\V1\AiBenchmarkController;
+use App\Http\Controllers\Api\V1\AiChatController;
+use App\Http\Controllers\Api\V1\AiController;
+use App\Http\Controllers\Api\V1\AnalyticsController;
+use App\Http\Controllers\Api\V1\Auth\DeviceController;
+use App\Http\Controllers\Api\V1\Auth\LoginController;
+use App\Http\Controllers\Api\V1\Auth\PasswordController;
+use App\Http\Controllers\Api\V1\Auth\ReauthenticationController;
+use App\Http\Controllers\Api\V1\Auth\SessionController;
+use App\Http\Controllers\Api\V1\Auth\TwoFactorChallengeController;
+use App\Http\Controllers\Api\V1\Auth\TwoFactorSetupController;
+use App\Http\Controllers\Api\V1\BudgetController;
+use App\Http\Controllers\Api\V1\CashFlowController;
+use App\Http\Controllers\Api\V1\CompanyController;
+use App\Http\Controllers\Api\V1\CompanySelectionController;
+use App\Http\Controllers\Api\V1\CustomerController;
+use App\Http\Controllers\Api\V1\DashboardBuilderController;
+use App\Http\Controllers\Api\V1\DashboardController;
+use App\Http\Controllers\Api\V1\DeliveryController;
+use App\Http\Controllers\Api\V1\ExportController;
+use App\Http\Controllers\Api\V1\InsightController;
+use App\Http\Controllers\Api\V1\InventoryController;
+use App\Http\Controllers\Api\V1\InvoiceController;
+use App\Http\Controllers\Api\V1\KpiDefinitionController;
+use App\Http\Controllers\Api\V1\LedgerController;
+use App\Http\Controllers\Api\V1\NotificationController;
+use App\Http\Controllers\Api\V1\NotificationRuleController;
+use App\Http\Controllers\Api\V1\OrderController;
+use App\Http\Controllers\Api\V1\PaymentController;
+use App\Http\Controllers\Api\V1\ProductController;
+use App\Http\Controllers\Api\V1\PurchaseOrderController;
+use App\Http\Controllers\Api\V1\ReorderController;
+use App\Http\Controllers\Api\V1\ReportController;
+use App\Http\Controllers\Api\V1\ReportScheduleController;
+use App\Http\Controllers\Api\V1\SavedAnalysisController;
+use App\Http\Controllers\Api\V1\SavedReportController;
+use App\Http\Controllers\Api\V1\SearchController;
+use App\Http\Controllers\Api\V1\StatisticsController;
+use App\Http\Controllers\Api\V1\SubscriptionIntelligenceController;
+use App\Http\Controllers\Api\V1\SupplierController;
+use App\Http\Controllers\Api\V1\TaxController;
+use App\Http\Controllers\Api\V1\WhatIfController;
+use Illuminate\Support\Facades\Route;
+
+/*
+|--------------------------------------------------------------------------
+| API v1
+|--------------------------------------------------------------------------
+|
+| Everything the web dashboard and the mobile app use. There is no public
+| registration endpoint and there never will be: accounts are created by the
+| owner. Every route below either signs someone in or requires a token.
+|
+*/
+
+Route::prefix('v1')->name('api.v1.')->group(function (): void {
+
+    /*
+    | Unauthenticated: sign-in only.
+    */
+    Route::prefix('auth')->name('auth.')->group(function (): void {
+        Route::post('login', LoginController::class)
+            ->middleware('throttle:login')
+            ->name('login');
+
+        Route::post('login/two-factor', TwoFactorChallengeController::class)
+            ->middleware('throttle:two-factor')
+            ->name('login.two-factor');
+    });
+
+    /*
+    | Authenticated.
+    */
+    Route::middleware(['auth:sanctum', 'throttle:api'])->group(function (): void {
+
+        Route::prefix('auth')->name('auth.')->group(function (): void {
+            Route::get('me', [SessionController::class, 'me'])->name('me');
+            Route::post('logout', [SessionController::class, 'logout'])->name('logout');
+            Route::post('logout-all', [SessionController::class, 'logoutAll'])->name('logout-all');
+
+            Route::get('sessions', [SessionController::class, 'sessions'])->name('sessions');
+            Route::delete('sessions/{token}', [SessionController::class, 'revokeSession'])
+                ->whereNumber('token')
+                ->name('sessions.revoke');
+
+            // Every endpoint that takes `current_password` is a guessing surface against the
+            // session's own account, so they share one bucket keyed on that account.
+            Route::put('password', [PasswordController::class, 'update'])
+                ->middleware('throttle:password-verify')
+                ->name('password.update');
+
+            // Proving, mid-session, that the token is still in its owner's hands. Throttled on
+            // the login bucket: it takes a password, so it is a guessing surface.
+            Route::post('reauthenticate', ReauthenticationController::class)
+                ->middleware('throttle:login')
+                ->name('reauthenticate');
+
+            Route::prefix('two-factor')->name('two-factor.')->group(function (): void {
+                Route::post('begin', [TwoFactorSetupController::class, 'begin'])
+                    ->middleware('throttle:password-verify')
+                    ->name('begin');
+                Route::post('confirm', [TwoFactorSetupController::class, 'confirm'])->name('confirm');
+                Route::post('recovery-codes', [TwoFactorSetupController::class, 'regenerateRecoveryCodes'])
+                    ->middleware('throttle:password-verify')
+                    ->name('recovery-codes');
+                Route::delete('/', [TwoFactorSetupController::class, 'disable'])
+                    ->middleware('throttle:password-verify')
+                    ->name('disable');
+            });
+
+            Route::prefix('devices')->name('devices.')->group(function (): void {
+                Route::get('/', [DeviceController::class, 'index'])->name('index');
+                Route::post('/', [DeviceController::class, 'store'])->name('store');
+                Route::delete('{device}', [DeviceController::class, 'destroy'])->whereNumber('device')->name('destroy');
+            });
+        });
+
+        Route::get('companies', [CompanyController::class, 'index'])->name('companies.index');
+
+        /*
+        | Choosing a company, which is an act rather than a side effect of reading.
+        |
+        | The owner's decision of 2026-12-19: a company selection is stored only by a request
+        | that means to store one. `ResolveCompanyContext` used to write the selection down
+        | on any read that named `companies`, and both clients name it on every scoped read
+        | once the reader has a selection — so a second tab or a background poll moved the
+        | reader's other surfaces. This is the one writer now; nothing else touches
+        | `scope.companies`.
+        |
+        | No permission middleware, deliberately, and the same reasoning as `companies.index`
+        | above: this does not grant a scope, it records a preference inside one the reader
+        | already holds. The middleware that runs ahead of it resolves the list through
+        | `ScopeSelection` — which refuses a combination without `reports.view_combined` — and
+        | intersects it with the grant, so a reader cannot store a company they may not see.
+        */
+        Route::put('companies/selection', CompanySelectionController::class)
+            ->name('companies.selection.update');
+
+        /*
+        | One search box over every record the reader may open. No permission middleware: the
+        | search itself decides, group by group, which of them the reader holds, and a group
+        | they do not hold is not searched rather than searched and filtered. Rate limited
+        | because an unindexed ILIKE over six tables is a cheap request to send and an
+        | expensive one to answer.
+        */
+        Route::get('search', SearchController::class)
+            ->middleware('throttle:search')
+            ->name('search');
+
+        /*
+        | Analytics. Each endpoint gates on the broadest permission its payload needs; the
+        | individual figures inside gate again where they are assembled, so a route added
+        | without the right middleware still cannot leak a sensitive number.
+        */
+        Route::get('dashboard', [DashboardController::class, 'dashboard'])
+            ->middleware('permission:dashboard.view')
+            ->name('dashboard');
+
+        Route::get('sales', [DashboardController::class, 'sales'])
+            ->middleware('permission:sales.view')
+            ->name('sales');
+
+        Route::get('finance', [DashboardController::class, 'finance'])
+            ->middleware('permission:finance.view')
+            ->name('finance');
+
+        Route::get('inventory', [DashboardController::class, 'inventory'])
+            ->middleware('permission:inventory.view')
+            ->name('inventory');
+
+        /*
+        | V3 §38's Dashboard Builder. A dashboard is a LAYOUT — widget kinds and registry
+        | identifiers — and never an answer, so these routes store and return a question. The
+        | one that produces figures is `render`, and it re-authorises every widget against the
+        | reader who asked, which is why a shared dashboard can be shared at all.
+        |
+        | `dashboard.view` opens the module. There is no separate permission for arranging
+        | tiles: every widget is gated by the figures it draws, so rearranging a screen cannot
+        | reach a figure the reader was not already allowed. §27 lists "manage dashboards" among
+        | its examples, and this is the reason it has no key — written down in
+        | `docs/v3/PERMISSION_MATRIX.md` §3 as well, so it is not only a route comment.
+        */
+        Route::prefix('dashboards')->name('dashboards.')
+            ->middleware('permission:dashboard.view')
+            ->group(function (): void {
+                Route::get('catalogue', [DashboardBuilderController::class, 'catalogue'])->name('catalogue');
+                Route::get('/', [DashboardBuilderController::class, 'index'])->name('index');
+                Route::post('/', [DashboardBuilderController::class, 'store'])->name('store');
+
+                Route::get('{dashboard}', [DashboardBuilderController::class, 'show'])
+                    ->whereNumber('dashboard')->name('show');
+                Route::patch('{dashboard}', [DashboardBuilderController::class, 'update'])
+                    ->whereNumber('dashboard')->name('update');
+                Route::delete('{dashboard}', [DashboardBuilderController::class, 'destroy'])
+                    ->whereNumber('dashboard')->name('destroy');
+
+                Route::post('{dashboard}/duplicate', [DashboardBuilderController::class, 'duplicate'])
+                    ->whereNumber('dashboard')->name('duplicate');
+                Route::post('{dashboard}/reset', [DashboardBuilderController::class, 'reset'])
+                    ->whereNumber('dashboard')->name('reset');
+                Route::post('{dashboard}/default', [DashboardBuilderController::class, 'makeDefault'])
+                    ->whereNumber('dashboard')->name('default');
+
+                // GET and POST, like the rest of analytics: a company list long enough to
+                // matter does not fit comfortably in a query string.
+                Route::match(['get', 'post'], '{dashboard}/render', [DashboardBuilderController::class, 'render'])
+                    ->whereNumber('dashboard')
+                    ->middleware('throttle:analytics')
+                    ->name('render');
+            });
+
+        /*
+        | The Business Intelligence engine. `query` is the one door through which the Statistics
+        | Centre, the Data Explorer, the Reports Centre and the AI tools all ask their questions, so
+        | a figure cannot differ between them. Nothing executable crosses this boundary: the client
+        | names metrics and dimensions, and the SQL is written from the registries alone.
+        */
+        Route::prefix('analytics')->name('analytics.')->middleware('permission:dashboard.view')->group(function (): void {
+            Route::get('metrics', [AnalyticsController::class, 'metrics'])->name('metrics');
+            Route::get('dimensions', [AnalyticsController::class, 'dimensions'])->name('dimensions');
+            Route::get('coverage', [AnalyticsController::class, 'coverage'])->name('coverage');
+            Route::match(['get', 'post'], 'query', [AnalyticsController::class, 'query'])
+                ->middleware('throttle:analytics')
+                ->name('query');
+            // The view on the screen as a file. Behind reports.export as well as
+            // dashboard.view: being allowed to look at a ranking and being allowed to carry
+            // it out of the building are two permissions, and the export history, the
+            // single-use token and the expiry are the same ones the declared reports use.
+            Route::post('query/export', [AnalyticsController::class, 'export'])
+                ->middleware(['permission:reports.export', 'throttle:exports'])
+                ->name('query.export');
+            // Deterministic statistics over the same engine's answer: no second query, and
+            // nothing a language model produced. Throttled with the rest, because a long
+            // history and a backtest over four folds is real work.
+            //
+            // `dashboard.view_forecasts` on top of the group's `dashboard.view`, which is §27's
+            // "view forecasts". A measured figure and a projected one are different statements
+            // and an owner may want a reader to have the first without the second: a projection
+            // repeated outside the building is read as a commitment. Which metric may be
+            // forecast is still decided by that metric's own permission inside the engine, so
+            // this grant reaches no figure the reader could not already read.
+            Route::match(['get', 'post'], 'forecast', [AnalyticsController::class, 'forecast'])
+                ->middleware(['permission:dashboard.view_forecasts', 'throttle:analytics'])
+                ->name('forecast');
+
+            /*
+            | ABC analysis: the same engine's answer, ranked by cumulative contribution.
+            |
+            | A module of its own because the answer has a different shape — a class, a share and
+            | a cumulative share per entity — but not a second definition of anything: the figure
+            | a product is classified on is the figure the dashboard shows for it, and the total
+            | the shares are shares of is the engine's own total rather than one this module
+            | added up for itself. `options` is read from the aggregation classes, so a figure it
+            | offers is a figure the ranking accepts.
+            */
+            Route::prefix('abc')->name('abc.')->group(function (): void {
+                Route::get('options', [AbcController::class, 'options'])->name('options');
+                Route::match(['get', 'post'], '/', [AbcController::class, 'index'])
+                    ->middleware('throttle:analytics')
+                    ->name('index');
+            });
+
+            /*
+            | V3 §17's subscription change figures: the recurring-revenue bridge, cohorts and
+            | observation coverage.
+            |
+            | Behind `sales.view`, because recurring revenue is revenue. Separate from the metric
+            | catalogue because every figure here compares two measurements of one contract and the
+            | five parts of the bridge must add to its two ends — an identity the flat registry
+            | cannot state. The coverage route is deliberately not throttled with the analytics
+            | group: it reads two small indexed tables and a client is expected to lead with it, so
+            | that a screen can say "observation began on the 18th" before it draws anything.
+            |
+            | `sales.view_subscriptions` is declared on the prefix — before `group()`, which is the
+            | only ordering that enforces anything — and is §27's "view subscriptions". Each route
+            | keeps its own sales grant on top, so both gates open or the door stays shut. What the
+            | book is worth, what renews and what churned is the figure an owner is least willing to
+            | have carried to a competitor, and it is not derivable from the order history a
+            | salesperson is entitled to.
+            */
+            Route::prefix('subscriptions')->name('subscriptions.')
+                ->middleware('permission:sales.view_subscriptions')
+                ->group(function (): void {
+                    Route::get('coverage', [SubscriptionIntelligenceController::class, 'coverage'])
+                        ->middleware('permission:sales.view')
+                        ->name('coverage');
+
+                    Route::get('renewals', [SubscriptionIntelligenceController::class, 'renewals'])
+                        ->middleware('permission:sales.view')
+                        ->name('renewals');
+
+                    Route::get('movement', [SubscriptionIntelligenceController::class, 'movement'])
+                        ->middleware(['permission:sales.view', 'throttle:analytics'])
+                        ->name('movement');
+
+                    // The same observations as a line rather than a bridge: what the book has been
+                    // worth at every date this platform looked. Throttled with the rest of analytics
+                    // because a point costs a snapshot query apiece.
+                    Route::get('series', [SubscriptionIntelligenceController::class, 'series'])
+                        ->middleware(['permission:sales.view', 'throttle:analytics'])
+                        ->name('series');
+
+                    Route::get('cohorts', [SubscriptionIntelligenceController::class, 'cohorts'])
+                        ->middleware(['permission:sales.view_customers', 'throttle:analytics'])
+                        ->name('cohorts');
+                });
+
+            /*
+            | Smart Reorder: what to buy, how much, and why.
+            |
+            | Behind `inventory.view`, and throttled with the rest of analytics because an answer
+            | runs a forecast per product. The demand behind a quantity needs `sales.view` too,
+            | which is deliberately NOT on the route: a reader who may see the shelf but not what
+            | sells gets the position and the supplier's wait, with the quantity refused by name.
+            | A 403 on the whole route would hide figures that reader is entitled to, and a route
+            | without the inventory permission would hand out stock levels.
+            |
+            | Nothing on this route writes anything, here or in Odoo.
+            */
+            Route::match(['get', 'post'], 'reorder', [ReorderController::class, 'index'])
+                ->middleware(['permission:inventory.view', 'throttle:analytics'])
+                ->name('reorder');
+
+            /*
+            | §34's local decisions: approve, reject, mark as ordered, or withdraw.
+            |
+            | The only routes in this module that write anything, and they write to this platform's
+            | own append-only log — never to Odoo, which §34 and §58 both forbid, and never a
+            | purchase order anywhere. Reading a decision rides on `inventory.view` with the rest of
+            | the module; taking one needs `inventory.decide_reorder` as well, because looking at a
+            | recommendation and committing somebody's money to it are different acts and an owner
+            | may well want a buyer who can do the first and not the second.
+            |
+            | Registered before nothing and after `reorder`, which is an exact path: these cannot
+            | shadow it and it cannot shadow these.
+            */
+            Route::get('reorder/decisions', [ReorderController::class, 'decisions'])
+                ->middleware('permission:inventory.view')
+                ->name('reorder.decisions');
+
+            Route::get('reorder/decisions/history', [ReorderController::class, 'history'])
+                ->middleware('permission:inventory.view')
+                ->name('reorder.decisions.history');
+
+            Route::post('reorder/decisions', [ReorderController::class, 'decide'])
+                ->middleware(['permission:inventory.decide_reorder', 'throttle:analytics'])
+                ->name('reorder.decisions.store');
+
+            /*
+            | §34's export. Two permissions, as with every other file this platform writes: being
+            | allowed to look at a stock figure and being allowed to carry it out of the building
+            | are separate grants, and the audit row, the single-use token and the expiry are the
+            | same ones the declared reports use.
+            */
+            Route::post('reorder/export', [ReorderController::class, 'export'])
+                ->middleware(['permission:inventory.view', 'permission:reports.export', 'throttle:exports'])
+                ->name('reorder.export');
+
+            /*
+            | §35's cash flow statement: opening cash, what is due in, what is due out, what is
+            | left, and the first day it goes below nothing.
+            |
+            | `finance.view` and nothing narrower. Four separate grants reach into one statement —
+            | bank balances for the opening figure, receivables for the inflows, payables and
+            | purchases for the two kinds of outflow — and §27 forbids reading one as implying
+            | another. Requiring all four would hide the receivables half from a credit controller
+            | entitled to it; requiring the widest would hand a bank balance to a reader holding
+            | only `finance.view`. So the route opens and the engine withholds component by
+            | component, naming the permission each missing part needed, and stops the balance
+            | chain wherever something is withheld rather than treating it as nought.
+            |
+            | GET and POST, like the rest of analytics: a company list long enough to matter does
+            | not fit in a query string.
+            */
+            Route::match(['get', 'post'], 'cash-flow', [CashFlowController::class, 'statement'])
+                ->middleware(['permission:finance.view', 'throttle:analytics'])
+                ->name('cash-flow');
+
+            /*
+            |------------------------------------------------------------------
+            | V3 §35's local planning assumptions
+            |------------------------------------------------------------------
+            |
+            | Reading the list needs the same grant the statement needs. Putting a figure into a
+            | cash forecast is a different act from reading one, so entering, approving, rejecting
+            | and withdrawing all need `finance.plan_cash` as well, which no system role but the
+            | owner's carries.
+            |
+            | Registered after `cash-flow`, which is an exact path, so neither can shadow the other.
+            */
+            Route::get('cash-flow/assumptions', [CashFlowController::class, 'plans'])
+                ->middleware(['permission:finance.view', 'throttle:analytics'])
+                ->name('cash-flow.assumptions');
+
+            Route::post('cash-flow/assumptions', [CashFlowController::class, 'plan'])
+                ->middleware(['permission:finance.plan_cash', 'throttle:analytics'])
+                ->name('cash-flow.assumptions.store');
+
+            Route::patch('cash-flow/assumptions/{assumption}', [CashFlowController::class, 'decide'])
+                ->whereNumber('assumption')
+                ->middleware(['permission:finance.plan_cash', 'throttle:analytics'])
+                ->name('cash-flow.assumptions.decide');
+
+            /*
+            |------------------------------------------------------------------
+            | V3 §36: business simulation
+            |------------------------------------------------------------------
+            |
+            | Behind `finance.view` and §27's "view simulations", `finance.view_simulations`.
+            |
+            | No narrower grant than `finance.view` is needed to keep a figure where it belongs —
+            | the profit chain guards itself figure by figure, so a reader entitled to revenue and
+            | not to profit gets a simulated revenue and a withheld profit. What the second grant
+            | withholds is not a figure but the question: a lever is a statement of what the
+            | business is considering, and an owner may want a reader to have the finance screen
+            | and the cash flow statement without the simulator. Neither endpoint writes anything,
+            | which is how §36's "do not modify historical data" is kept.
+            |
+            | The assumptions travel in a body, so the simulation accepts POST as well as GET:
+            | a set of levers does not fit comfortably in a query string.
+            */
+            Route::get('what-if/levers', [WhatIfController::class, 'levers'])
+                ->middleware(['permission:finance.view', 'permission:finance.view_simulations', 'throttle:analytics'])
+                ->name('what-if.levers');
+
+            Route::match(['get', 'post'], 'what-if', [WhatIfController::class, 'simulate'])
+                ->middleware(['permission:finance.view', 'permission:finance.view_simulations', 'throttle:analytics'])
+                ->name('what-if');
+
+            /*
+            |------------------------------------------------------------------
+            | V3 §36's saved scenarios
+            |------------------------------------------------------------------
+            |
+            | Saving, comparing, editing and exporting, all behind the same two grants a simulation
+            | itself needs — `finance.view` and `finance.view_simulations` — because a saved
+            | scenario holds a supposition and never an answer. Running one resolves every company
+            | and every guard against whoever runs it, so a shared scenario shares the question and
+            | not the money, and no grant narrower than those two is needed to keep a figure where
+            | it belongs.
+            |
+            | The export needs `reports.export` on top, as every file this platform writes does.
+            | Registered before the `{scenario}` routes so neither can shadow the other.
+            */
+            Route::get('what-if/scenarios', [WhatIfController::class, 'scenarios'])
+                ->middleware(['permission:finance.view', 'permission:finance.view_simulations', 'throttle:analytics'])
+                ->name('what-if.scenarios');
+
+            Route::post('what-if/scenarios', [WhatIfController::class, 'store'])
+                ->middleware(['permission:finance.view', 'permission:finance.view_simulations', 'throttle:analytics'])
+                ->name('what-if.scenarios.store');
+
+            Route::match(['get', 'post'], 'what-if/scenarios/compare', [WhatIfController::class, 'compare'])
+                ->middleware(['permission:finance.view', 'permission:finance.view_simulations', 'throttle:analytics'])
+                ->name('what-if.scenarios.compare');
+
+            Route::post('what-if/scenarios/export', [WhatIfController::class, 'export'])
+                ->middleware(['permission:finance.view', 'permission:finance.view_simulations', 'permission:reports.export', 'throttle:exports'])
+                ->name('what-if.scenarios.export');
+
+            Route::match(['get', 'post'], 'what-if/scenarios/{scenario}/run', [WhatIfController::class, 'run'])
+                ->whereNumber('scenario')
+                ->middleware(['permission:finance.view', 'permission:finance.view_simulations', 'throttle:analytics'])
+                ->name('what-if.scenarios.run');
+
+            Route::patch('what-if/scenarios/{scenario}', [WhatIfController::class, 'update'])
+                ->whereNumber('scenario')
+                ->middleware(['permission:finance.view', 'permission:finance.view_simulations', 'throttle:analytics'])
+                ->name('what-if.scenarios.update');
+
+            Route::delete('what-if/scenarios/{scenario}', [WhatIfController::class, 'destroy'])
+                ->whereNumber('scenario')
+                ->middleware(['permission:finance.view', 'permission:finance.view_simulations', 'throttle:analytics'])
+                ->name('what-if.scenarios.destroy');
+        });
+
+        /*
+        | The AI Core. Read-only in this phase: what state it is in, and what it can look up.
+        |
+        | Both routes answer without touching the gateway, so they still answer when the gateway
+        | is stopped — which is the moment somebody is most likely to be looking. Configuring the
+        | gateway, approving a provider and setting a budget come next, behind `ai.manage`, and
+        | stay web-only: a gateway key is an administrative secret, the one exception the brief
+        | grants to full mobile parity.
+        */
+        Route::prefix('ai')->name('ai.')->group(function (): void {
+            Route::get('status', [AiController::class, 'status'])
+                ->middleware('permission:ai.use|ai.manage')
+                ->name('status');
+            Route::get('capabilities', [AiController::class, 'capabilities'])
+                ->middleware('permission:ai.use')
+                ->name('capabilities');
+
+            // Asking, and the conversations the answers live in. Every one of these is scoped
+            // to the signed-in reader by ownership, not by permission: `ai.use` says you may
+            // ask, and `user_id` says whose conversation this is.
+            Route::prefix('conversations')->name('conversations.')->middleware('permission:ai.use')->group(function (): void {
+                Route::get('/', [AiChatController::class, 'index'])->name('index');
+                Route::post('ask', [AiChatController::class, 'ask'])->middleware('throttle:ai')->name('ask');
+
+                /*
+                | Files the reader attaches to a question. Declared before `{conversation}` so
+                | the literal segment is matched as itself rather than as a conversation id.
+                |
+                | Throttled on the way in: reading a file costs real work — inflating a
+                | workbook, walking a PDF's content streams — and the ceiling is per minute
+                | rather than per conversation, because the per-conversation limit is a
+                | product rule and this is a machine one.
+                |
+                | `ai.use_attachments` on top of the group's `ai.use`, which is §27's "use AI
+                | attachments". This is the route by which a document the platform never mirrored
+                | from Odoo is read by a model, and §27 names uploaded attachments in its own
+                | list of channels a figure must not escape through: an owner content for a
+                | manager to ask about last month's sales is not thereby content for them to
+                | upload a spreadsheet of salaries.
+                |
+                | The grant is on the prefix — before `group()`, the only ordering that enforces
+                | anything — so it covers the download as well as the upload. §27 requires that a
+                | permission revoked after a file was produced also closes later access to it,
+                | and a file already attached is that case exactly.
+                */
+                Route::prefix('attachments')->name('attachments.')
+                    ->middleware('permission:ai.use_attachments')
+                    ->group(function (): void {
+                        Route::post('/', [AiChatController::class, 'attach'])->middleware('throttle:ai')->name('store');
+                        Route::get('{attachment}/download', [AiChatController::class, 'download'])->name('download');
+                        Route::delete('{attachment}', [AiChatController::class, 'detach'])->name('destroy');
+                    });
+
+                /*
+                | A spoken question, turned into words. Also declared before `{conversation}`,
+                | and throttled, because a transcription is a paid call to a model.
+                |
+                | It returns a transcript and nothing else: the client puts it in the composer
+                | and the reader presses Ask. A mis-heard question about money must not be
+                | asked on the reader's behalf without their seeing it.
+                |
+                | `ai.use_voice` on top of the group's `ai.use`, which is §27's "use AI voice".
+                | A typed question leaves the building as the words the reader chose; a recording
+                | leaves as a recording, carrying whatever else was audible in the room. It is
+                | also the one AI route that spends money without producing an answer, so an
+                | owner metering the assistant has a second reason to grant the two separately.
+                */
+                Route::post('voice/transcribe', [AiChatController::class, 'transcribe'])
+                    ->middleware(['permission:ai.use_voice', 'throttle:ai'])
+                    ->name('voice.transcribe');
+
+                Route::get('{conversation}', [AiChatController::class, 'show'])->name('show');
+                Route::put('{conversation}', [AiChatController::class, 'update'])->name('update');
+                Route::delete('{conversation}', [AiChatController::class, 'destroy'])->name('destroy');
+            });
+
+            /*
+            | Configuring the AI. Behind `ai.manage`, which is a sensitive permission, and
+            | web-only: a gateway key is an administrative secret, the single exception the
+            | brief grants to otherwise complete mobile parity.
+            |
+            | Nothing here turns anything on by itself. A provider arrives approved for
+            | nothing, a model arrives disabled and unverified, a profile arrives switched
+            | off, and the one call that spends the owner's money at a provider asks for
+            | that in writing.
+            */
+            Route::middleware('permission:ai.manage')->group(function (): void {
+                Route::put('gateway', [AiAdminController::class, 'saveGateway'])->name('gateway.save');
+                Route::post('gateway/probe', [AiAdminController::class, 'probeGateway'])->name('gateway.probe');
+                Route::post('gateway/discover', [AiAdminController::class, 'discoverModels'])->name('gateway.discover');
+                Route::put('privacy', [AiAdminController::class, 'savePrivacy'])->name('privacy.save');
+                Route::post('providers', [AiAdminController::class, 'saveProvider'])->name('providers.store');
+                Route::put('providers/{provider}', [AiAdminController::class, 'saveProvider'])->name('providers.update');
+                Route::put('models/{model}', [AiAdminController::class, 'saveModel'])->name('models.update');
+                Route::post('models/{model}/verify', [AiAdminController::class, 'verifyModel'])->name('models.verify');
+                Route::post('profiles', [AiAdminController::class, 'saveProfile'])->name('profiles.store');
+                Route::put('profiles/{profile}', [AiAdminController::class, 'saveProfile'])->name('profiles.update');
+                Route::put('budgets', [AiAdminController::class, 'saveBudget'])->name('budgets.save');
+
+                /*
+                | V3 §40's Model Benchmark Centre. Behind `ai.manage` with the rest of the
+                | configuration, because what it exists to inform is a configuration decision:
+                | which model the owner routes their questions through.
+                |
+                | `store` is the one call here that can spend money, and it refuses to unless
+                | the request carries the owner's authorisation and a budget. `promote` is the
+                | one call that changes production, and it refuses unless a finished run on the
+                | corpus in use is named in the URL. Neither happens as a consequence of a
+                | score: §40 forbids automatic promotion, and the shape of these routes is how
+                | that is kept rather than remembered.
+                */
+                Route::prefix('benchmarks')->name('benchmarks.')->group(function (): void {
+                    Route::get('/', [AiBenchmarkController::class, 'index'])->name('index');
+                    Route::post('/', [AiBenchmarkController::class, 'store'])->name('store');
+                    Route::get('history', [AiBenchmarkController::class, 'history'])->name('history');
+                    // Declared before `{aiBenchmarkRun}` so the literal segment is matched as
+                    // itself rather than as a run id.
+                    Route::get('compare/{batch}', [AiBenchmarkController::class, 'compare'])->name('compare');
+                    Route::get('{aiBenchmarkRun}', [AiBenchmarkController::class, 'show'])
+                        ->whereNumber('aiBenchmarkRun')->name('show');
+                    Route::post('{aiBenchmarkRun}/stop', [AiBenchmarkController::class, 'stop'])
+                        ->whereNumber('aiBenchmarkRun')->name('stop');
+                    Route::post('{aiBenchmarkRun}/promote', [AiBenchmarkController::class, 'promote'])
+                        ->whereNumber('aiBenchmarkRun')->name('promote');
+                });
+            });
+        });
+
+        /*
+        | The Statistics Centre and the Data Explorer. Both are the same engine: a panel is a
+        | question declared in the registry, an exploration is one built in the browser, and
+        | each is validated against the registries before any SQL exists.
+        */
+        // What the owner should know, computed by detectors rather than written by a model.
+        Route::get('insights', [InsightController::class, 'index'])
+            ->middleware(['permission:dashboard.view', 'throttle:analytics'])
+            ->name('insights');
+
+        /*
+        | V3 §39's decision workspace: "Allow owners to dismiss, save, or mark insights for
+        | follow-up."
+        |
+        | Behind `dashboard.view` and nothing narrower, because a decision is a reading rather
+        | than a record: it stores the identity of a finding this reader was already shown, their
+        | own note and their own date, and no figures at all. A reader who may see the findings
+        | may decide about the findings.
+        |
+        | Not throttled with the analytics group. Marking a card runs no detector and touches one
+        | row; sharing a limit with the engine would make a screen's worth of acknowledgements
+        | compete with the figures behind them.
+        */
+        Route::prefix('insights')->name('insights.')->middleware('permission:dashboard.view')->group(function (): void {
+            Route::get('decisions', [InsightController::class, 'decisions'])->name('decisions.index');
+            Route::post('decisions', [InsightController::class, 'decide'])->name('decisions.store');
+            Route::delete('decisions/{decision}', [InsightController::class, 'undo'])
+                ->whereNumber('decision')->name('decisions.destroy');
+        });
+
+        Route::prefix('statistics')->name('statistics.')->middleware('permission:dashboard.view')->group(function (): void {
+            Route::get('/', [StatisticsController::class, 'index'])->name('index');
+            Route::match(['get', 'post'], 'explore', [StatisticsController::class, 'explore'])
+                ->middleware('throttle:analytics')
+                ->name('explore');
+            Route::match(['get', 'post'], 'panels/{panel}', [StatisticsController::class, 'panel'])
+                ->middleware('throttle:analytics')
+                ->name('panel');
+        });
+
+        /*
+        | Saved questions. The row holds a question, never an answer: running one revalidates
+        | every metric, dimension and company against whoever is running it, which is why a
+        | shared analysis can be shared safely.
+        */
+        Route::prefix('saved-analyses')->name('saved-analyses.')->middleware('permission:dashboard.view')->group(function (): void {
+            Route::get('/', [SavedAnalysisController::class, 'index'])->name('index');
+            Route::post('/', [SavedAnalysisController::class, 'store'])->name('store');
+            Route::get('{savedAnalysis}', [SavedAnalysisController::class, 'show'])
+                ->whereNumber('savedAnalysis')->name('show');
+            Route::put('{savedAnalysis}', [SavedAnalysisController::class, 'update'])
+                ->whereNumber('savedAnalysis')->name('update');
+            Route::delete('{savedAnalysis}', [SavedAnalysisController::class, 'destroy'])
+                ->whereNumber('savedAnalysis')->name('destroy');
+            Route::match(['get', 'post'], '{savedAnalysis}/run', [SavedAnalysisController::class, 'run'])
+                ->middleware('throttle:analytics')
+                ->whereNumber('savedAnalysis')->name('run');
+        });
+
+        /*
+        | Record lists. Each is company-scoped by the model's own global scope, sorted only by
+        | fields the controller declares, and paginated with a unique tiebreaker.
+        */
+        Route::get('orders', [OrderController::class, 'index'])
+            ->middleware('permission:sales.view')->name('orders.index');
+        Route::get('orders/{order}', [OrderController::class, 'show'])
+            ->middleware('permission:sales.view')->whereNumber('order')->name('orders.show');
+
+        /*
+        | The id here is a commercial identity, not a local key: a customer who trades with both
+        | of the owner's companies has one id and one page, not one per company.
+        |
+        | It is not a bare Odoo id either, and the route parameter is therefore a STRING. Odoo
+        | numbers every database's partners from 1, so two connected accounts collide on every
+        | partner id; the identity is the pair, as the token `<connectionId>:<odooId>` that
+        | `CounterpartyKey` parses. `whereNumber` here would have refused every real id.
+        */
+        Route::get('customers', [CustomerController::class, 'index'])
+            ->middleware('permission:sales.view_customers')->name('customers.index');
+
+        /*
+        | Customer intelligence. Declared before the {customer} route so the words are not
+        | read as ids; the numeric constraint below would reject them anyway, but ordering
+        | says the intent.
+        |
+        | Segments carry their own rule table and thresholds. Payment behaviour is receivables
+        | information and asks for the receivables permission, not the customer one: how
+        | slowly someone pays is a finance fact about them.
+        */
+        Route::get('customers/segments', [CustomerController::class, 'segments'])
+            ->middleware('permission:sales.view_customers')->name('customers.segments');
+        Route::put('customers/segments/thresholds', [CustomerController::class, 'updateThresholds'])
+            ->middleware('permission:admin.manage_settings')->name('customers.segments.thresholds');
+        Route::get('customers/payment-behaviour', [CustomerController::class, 'paymentBehaviour'])
+            ->middleware('permission:finance.view_receivables')->name('customers.payment_behaviour');
+        Route::get('customers/{customer}', [CustomerController::class, 'show'])
+            ->middleware('permission:sales.view_customers')
+            ->where('customer', '[0-9]+:[0-9]+')
+            ->name('customers.show');
+
+        /*
+        | What one customer buys, from their own invoice lines — note ٣'s "المنتجات" tab.
+        |
+        | `sales.view_customers`, the same gate as the profile and not a finance one. The
+        | catalogue describes that permission as "Customer names, ranking and purchase history",
+        | and a customer's products are their purchase history; the profile already serves the
+        | same customer's invoiced value for the period on this permission, so asking for more
+        | here would withhold the breakdown of a total the reader has already been given.
+        |
+        | The identity constraint is the profile's, for the reason the block above gives: the id
+        | is the pair `<connectionId>:<odooId>` and `whereNumber` would refuse every real one.
+        */
+        Route::get('customers/{customer}/products', [CustomerController::class, 'products'])
+            ->middleware('permission:sales.view_customers')
+            ->where('customer', '[0-9]+:[0-9]+')
+            ->name('customers.products');
+
+        // Purchasing. `purchases.view` opens the orders; the unit prices inside one are
+        // behind `purchases.view_supplier_pricing`, because what a company pays its suppliers
+        // reveals the margin on every product it sells.
+        Route::get('purchase-orders', [PurchaseOrderController::class, 'index'])
+            ->middleware('permission:purchases.view')->name('purchase-orders.index');
+        Route::get('purchase-orders/{purchaseOrder}', [PurchaseOrderController::class, 'show'])
+            ->middleware('permission:purchases.view')->whereNumber('purchaseOrder')->name('purchase-orders.show');
+
+        // As with customers, the id is the commercial identity as a `<connectionId>:<odooId>`
+        // token: a distributor supplying both companies has one id and one page, not one per
+        // company, and two Odoo accounts' partner 42 are two suppliers rather than one.
+        Route::get('suppliers', [SupplierController::class, 'index'])
+            ->middleware('permission:purchases.view')->name('suppliers.index');
+        Route::get('suppliers/{supplier}', [SupplierController::class, 'show'])
+            ->middleware('permission:purchases.view')
+            ->where('supplier', '[0-9]+:[0-9]+')
+            ->name('suppliers.show');
+
+        Route::get('invoices', [InvoiceController::class, 'index'])
+            ->middleware('permission:finance.view')->name('invoices.index');
+        Route::get('invoices/{invoice}', [InvoiceController::class, 'show'])
+            ->middleware('permission:finance.view')->whereNumber('invoice')->name('invoices.show');
+
+        /*
+        | Payments. `finance.view` opens the endpoint; which payments it returns depends on
+        | whether the caller may see receivables, payables or both, so an account with
+        | neither gets a 403 rather than an empty list that reads like "there are none".
+        */
+        Route::get('payments', [PaymentController::class, 'index'])
+            ->middleware('permission:finance.view')->name('payments.index');
+        Route::get('payments/{payment}', [PaymentController::class, 'show'])
+            ->middleware('permission:finance.view')->whereNumber('payment')->name('payments.show');
+
+        /*
+        | The journal lines behind a financial figure — V3 §26's drilldown into source
+        | transactions. `finance.view` opens the endpoint, as it does for invoices and payments,
+        | and `LedgerDisclosure` then narrows the ROWS to the account segments the caller's five
+        | finance permissions actually open. The narrowing is the security boundary, not this
+        | gate: a single gate on a list of every journal line would hand a reader entitled to
+        | expenses the whole chart of accounts by paging through it.
+        |
+        | The consequence of pairing them, worth knowing before an administrator builds a custom
+        | role: a role granting `finance.view_expenses` and NOT `finance.view` is refused here,
+        | even though the catalogue says it may view expenses. Every system role grants both, and
+        | so should any custom role meant to reach this list.
+        */
+        Route::get('ledger/entry-lines', [LedgerController::class, 'entryLines'])
+            ->middleware('permission:finance.view')->name('ledger.entry-lines');
+
+        /*
+        | Deliveries, receipts and internal transfers. No single permission covers all three:
+        | the controller narrows to the kinds the caller holds sales, purchases or inventory
+        | permission for. `inventory.view` is the loosest of the three and opens the door.
+        */
+        Route::get('deliveries', [DeliveryController::class, 'index'])
+            ->middleware('permission:inventory.view')->name('deliveries.index');
+        Route::get('deliveries/{shipment}', [DeliveryController::class, 'show'])
+            ->middleware('permission:inventory.view')->whereNumber('shipment')->name('deliveries.show');
+
+        Route::get('products', [ProductController::class, 'index'])
+            ->middleware('permission:products.view')->name('products.index');
+        Route::get('products/{product}', [ProductController::class, 'show'])
+            ->middleware('permission:products.view')->whereNumber('product')->name('products.show');
+
+        Route::get('inventory/balances', [InventoryController::class, 'index'])
+            ->middleware('permission:inventory.view')->name('inventory.balances');
+        Route::get('inventory/warehouses', [InventoryController::class, 'warehouses'])
+            ->middleware('permission:inventory.view')->name('inventory.warehouses');
+        Route::get('inventory/lots', [InventoryController::class, 'lots'])
+            ->middleware('permission:inventory.view')->name('inventory.lots');
+        /*
+        | The same stock asked the other way round: one row per item, with the warehouses and
+        | locations its stock is actually held in beneath it, and the item's total across them.
+        |
+        | `inventory/balances` is a list of quants and answers "what is on this shelf". This
+        | answers "I have this item — where is it, and how much is left in each place", which a
+        | quant list can only answer by being scrolled and added up by eye. Same permission,
+        | same company scope, same `physical()` definition of stock, so the two cannot disagree
+        | about a total; the grain is all that differs.
+        */
+        Route::get('inventory/by-item', [InventoryController::class, 'byItem'])
+            ->middleware('permission:inventory.view')->name('inventory.by-item');
+
+        /*
+        | Tax: what the owner has said about it, and where that disagrees with Odoo.
+        |
+        | Reading is a finance matter; changing a setting is an administrative one. Neither
+        | writes to Odoo, and neither changes a recorded amount — a company marked as not
+        | registered still reports the tax Odoo posted for it, with the disagreement named.
+        |
+        | Reading needs `finance.view_tax` as well as `finance.view`, which is §27's "view tax
+        | reports". A tax position is prepared for a filing and often handled by somebody
+        | engaged for that alone, and the screen discloses what the rest of finance does not:
+        | which jurisdictions the business is registered in, which fiscal positions it applies,
+        | and where the owner's own record and Odoo's posting disagree.
+        */
+        Route::prefix('tax')->name('tax.')->group(function (): void {
+            Route::get('settings', [TaxController::class, 'settings'])
+                ->middleware(['permission:finance.view', 'permission:finance.view_tax'])->name('settings');
+            Route::get('consistency', [TaxController::class, 'consistency'])
+                ->middleware(['permission:finance.view', 'permission:finance.view_tax'])->name('consistency');
+            Route::put('settings/{company}', [TaxController::class, 'updateSettings'])
+                ->whereNumber('company')
+                ->middleware('permission:admin.manage_settings')->name('settings.update');
+            Route::put('taxes/{tax}/category', [TaxController::class, 'assignCategory'])
+                ->whereNumber('tax')
+                ->middleware('permission:admin.manage_settings')->name('category.assign');
+        });
+
+        /*
+        | How each figure is produced. Filtered to what the caller may see, so the help text
+        | never describes a number their role hides.
+        */
+        Route::get('kpis/definitions', KpiDefinitionController::class)->name('kpis.definitions');
+
+        /*
+        | The Reports Centre: what can be produced, and one report's answer. Every report is
+        | a declared question, so the page redraws itself for a different report from the
+        | catalogue it already holds, and a figure here is the engine's figure.
+        |
+        | A report the reader may not run is absent from the catalogue and answers 404, not
+        | 403: which reports exist is itself information.
+        */
+        Route::prefix('reports')->name('reports.')->middleware('permission:reports.view')->group(function (): void {
+            Route::get('/', [ReportController::class, 'index'])->name('index');
+
+            /*
+            | Saved setups, declared before `{report}` because that placeholder would
+            | otherwise swallow the word "saved" and answer "no such report".
+            |
+            | A saved report stores a question, never an answer and never a grant: the
+            | report's permission and the reader's companies are resolved again on every
+            | execution, which is what makes sharing one safe.
+            */
+            Route::prefix('saved')->name('saved.')->group(function (): void {
+                Route::get('/', [SavedReportController::class, 'index'])->name('index');
+                Route::post('/', [SavedReportController::class, 'store'])->name('store');
+                Route::get('{savedReport}', [SavedReportController::class, 'show'])
+                    ->whereNumber('savedReport')->name('show');
+                Route::put('{savedReport}', [SavedReportController::class, 'update'])
+                    ->whereNumber('savedReport')->name('update');
+                Route::delete('{savedReport}', [SavedReportController::class, 'destroy'])
+                    ->whereNumber('savedReport')->name('destroy');
+                Route::match(['get', 'post'], '{savedReport}/run', [SavedReportController::class, 'run'])
+                    ->middleware('throttle:analytics')
+                    ->whereNumber('savedReport')->name('run');
+            });
+
+            /*
+            | Standing instructions to produce a report. A schedule writes a file as its
+            | owner, so it is theirs alone and is never shared; every delivery revalidates
+            | their account, permissions and companies before anything is written.
+            */
+            Route::prefix('schedules')->name('schedules.')->middleware('permission:reports.export')->group(function (): void {
+                Route::get('/', [ReportScheduleController::class, 'index'])->name('index');
+                Route::post('/', [ReportScheduleController::class, 'store'])->name('store');
+                Route::put('{reportSchedule}', [ReportScheduleController::class, 'update'])
+                    ->whereNumber('reportSchedule')->name('update');
+                Route::delete('{reportSchedule}', [ReportScheduleController::class, 'destroy'])
+                    ->whereNumber('reportSchedule')->name('destroy');
+            });
+
+            Route::match(['get', 'post'], '{report}', [ReportController::class, 'run'])
+                ->middleware('throttle:analytics')
+                ->where('report', '[a-z_]+')
+                ->name('run');
+        });
+
+        /*
+        | Exports. Two gates: reports.export to produce a file at all, then the permission for
+        | the figures the chosen report contains. Sensitive columns are dropped from the header
+        | as well as the data, so the file does not disclose that they exist.
+        */
+        Route::prefix('exports')->name('exports.')->group(function (): void {
+            Route::get('/', [ExportController::class, 'index'])
+                ->middleware('permission:reports.export')->name('index');
+            Route::post('/', [ExportController::class, 'store'])
+                ->middleware(['permission:reports.export', 'throttle:exports'])->name('store');
+            Route::get('download/{token}', [ExportController::class, 'download'])
+                ->middleware('permission:reports.export')->name('download');
+            // Watching and stopping a queued report. Both are a reader's own business, so
+            // neither needs a permission beyond the one that produced the file.
+            Route::get('{export}', [ExportController::class, 'show'])
+                ->whereNumber('export')
+                ->middleware('permission:reports.export')->name('show');
+            Route::post('{export}/cancel', [ExportController::class, 'cancel'])
+                ->whereNumber('export')
+                ->middleware('permission:reports.export')->name('cancel');
+        });
+
+        /*
+        | Notifications: a person's own, and the rules that govern them.
+        */
+        Route::prefix('notifications')->name('notifications.')->group(function (): void {
+            Route::get('/', [NotificationController::class, 'index'])->name('index');
+            Route::post('read', [NotificationController::class, 'markRead'])->name('read');
+            Route::delete('{notification}', [NotificationController::class, 'destroy'])
+                ->whereNumber('notification')->name('destroy');
+
+            Route::get('rules', [NotificationRuleController::class, 'index'])->name('rules.index');
+            Route::put('rules', [NotificationRuleController::class, 'upsert'])->name('rules.upsert');
+            Route::delete('rules/{rule}', [NotificationRuleController::class, 'destroy'])
+                ->whereNumber('rule')->name('rules.destroy');
+        });
+
+        /*
+        | Targets. Viewing and setting are separate permissions: a manager may watch progress
+        | without being able to move the goalposts.
+        */
+        Route::prefix('targets')->name('targets.')->group(function (): void {
+            Route::get('/', [TargetController::class, 'index'])
+                ->middleware('permission:targets.view')->name('index');
+
+            Route::middleware('permission:targets.manage')->group(function (): void {
+                Route::post('/', [TargetController::class, 'store'])->name('store');
+                Route::patch('{target}', [TargetController::class, 'update'])->whereNumber('target')->name('update');
+                Route::delete('{target}', [TargetController::class, 'destroy'])->whereNumber('target')->name('destroy');
+            });
+        });
+
+        /*
+        | Budgets — V3 §37, the extension of target management rather than a replacement for it.
+        | The same two permissions govern them, because a budget and a target are the same kind of
+        | local promise about the same business: `targets.view` to watch, `targets.manage` to set.
+        |
+        | A second gate sits inside every one of these: the measure's own metric permission. A
+        | budget on operating expenses needs `finance.view_expenses`, one on gross profit needs
+        | `finance.view_profit`, and a payroll-category budget needs `finance.view_payroll_expenses`
+        | besides. That is enforced by removing rows from the query rather than by hiding a column,
+        | so a reader without the grant does not learn the budget exists. It cannot be a route
+        | middleware, because which permission applies depends on which figure the budget is about.
+        |
+        | Company isolation is structural: `Budget` and `BudgetPlan` are `CompanyScoped`, so the
+        | id routes below cannot reach a company outside the caller's scope at all.
+        */
+        Route::prefix('budgets')->name('budgets.')->group(function (): void {
+            Route::middleware('permission:targets.view')->group(function (): void {
+                Route::get('/', [BudgetController::class, 'index'])->name('index');
+                Route::get('measures', [BudgetController::class, 'catalogue'])->name('measures');
+                Route::get('plans', [BudgetController::class, 'plans'])->name('plans.index');
+
+                // Two gates, as every export has: the figures' own permission to read them, and
+                // `reports.export` to take them out of the building.
+                Route::post('export', [BudgetController::class, 'export'])
+                    ->middleware(['permission:reports.export', 'throttle:exports'])->name('export');
+            });
+
+            Route::middleware('permission:targets.manage')->group(function (): void {
+                Route::post('/', [BudgetController::class, 'store'])->name('store');
+                Route::post('plans', [BudgetController::class, 'storePlan'])->name('plans.store');
+                Route::patch('plans/{plan}', [BudgetController::class, 'updatePlan'])
+                    ->whereNumber('plan')->name('plans.update');
+                Route::delete('plans/{plan}', [BudgetController::class, 'destroyPlan'])
+                    ->whereNumber('plan')->name('plans.destroy');
+                Route::patch('{budget}', [BudgetController::class, 'update'])
+                    ->whereNumber('budget')->name('update');
+                Route::delete('{budget}', [BudgetController::class, 'destroy'])
+                    ->whereNumber('budget')->name('destroy');
+            });
+        });
+
+        /*
+        |----------------------------------------------------------------------
+        | Admin
+        |----------------------------------------------------------------------
+        |
+        | Everything here is gated twice: `admin.view` to reach the section at all, then the
+        | specific permission for the thing being changed. Anything that touches credentials or
+        | another person's access also costs `reauth` — the password, typed again, inside a
+        | short window — because a stolen token on its own must not be enough to hand out
+        | access.
+        |
+        | The `two_factor` middleware is still declared on the same groups, but since note ٤ it
+        | enforces a requirement only where this installation has asked for one; it ships off.
+        | See `App\Domain\Access\TwoFactorPolicy` for why, and for how to put it back without
+        | touching this file.
+        */
+        Route::prefix('admin')->name('admin.')
+            ->middleware('permission:admin.view')
+            ->group(function (): void {
+
+                // `reauth` sits on the acts, not the lists. Reading who has access every
+                // morning should not cost a password; granting it should (SEC-03).
+                Route::middleware(['permission:admin.manage_users', 'two_factor'])
+                    ->prefix('users')->name('users.')->group(function (): void {
+                        Route::get('/', [UserAdminController::class, 'index'])->name('index');
+
+                        // §28's effective-permission preview. A read, so no `reauth`: an
+                        // administrator checking what somebody can see should not pay a password
+                        // for the answer, and the acts that change it already do.
+                        Route::get('{user}/permissions', [UserAdminController::class, 'permissions'])
+                            ->whereNumber('user')->name('permissions');
+
+                        Route::middleware('reauth')->group(function (): void {
+                            Route::post('/', [UserAdminController::class, 'store'])->name('store');
+                            Route::patch('{user}', [UserAdminController::class, 'update'])->whereNumber('user')->name('update');
+                            Route::delete('{user}', [UserAdminController::class, 'destroy'])->whereNumber('user')->name('destroy');
+                            Route::post('{id}/restore', [UserAdminController::class, 'restore'])->whereNumber('id')->name('restore');
+
+                            // Setting somebody's password for them. An account need not have an
+                            // e-mail address since the owner started creating them by hand, so
+                            // there is no reset link and no mailbox to send one to: this is the
+                            // only answer to "they forgot it". Inside `reauth` with the rest,
+                            // because it hands over an account.
+                            Route::put('{user}/password', [UserAdminController::class, 'setPassword'])
+                                ->whereNumber('user')->name('password.set');
+                        });
+                    });
+
+                Route::middleware(['permission:admin.manage_roles', 'two_factor'])
+                    ->prefix('roles')->name('roles.')->group(function (): void {
+                        Route::get('/', [RoleAdminController::class, 'index'])->name('index');
+
+                        Route::middleware('reauth')->group(function (): void {
+                            Route::post('/', [RoleAdminController::class, 'store'])->name('store');
+                            Route::patch('{role}', [RoleAdminController::class, 'update'])->whereNumber('role')->name('update');
+                            Route::delete('{role}', [RoleAdminController::class, 'destroy'])->whereNumber('role')->name('destroy');
+                        });
+                    });
+
+                Route::middleware('permission:admin.manage_companies')
+                    ->prefix('companies')->name('companies.')->group(function (): void {
+                        Route::get('/', [CompanyAdminController::class, 'index'])->name('index');
+                        Route::patch('{company}', [CompanyAdminController::class, 'update'])->whereNumber('company')->name('update');
+
+                        // What kind of business each company is — V3 §15. The suggestion is read
+                        // only; saying so is a separate, deliberate act, because §15 asks for the
+                        // owner to confirm a detected type rather than to have it applied.
+                        Route::get('{company}/profile/suggestion', [CompanyAdminController::class, 'suggestedProfile'])
+                            ->whereNumber('company')->name('profile.suggestion');
+                        Route::put('{company}/profile', [CompanyAdminController::class, 'setProfile'])
+                            ->whereNumber('company')->name('profile.set');
+                    });
+
+                Route::middleware(['permission:admin.manage_odoo', 'two_factor'])
+                    ->prefix('odoo')->name('odoo.')
+                    ->group(function (): void {
+                        // The Integration Center: the accounts, and adding one.
+                        Route::get('/', [OdooConnectionController::class, 'index'])->name('index');
+
+                        Route::middleware('reauth')->group(function (): void {
+                            Route::post('/', [OdooConnectionController::class, 'store'])->name('store');
+                        });
+                    });
+
+                Route::middleware(['permission:admin.manage_odoo', 'two_factor'])
+                    ->prefix('odoo/{connection}')->name('odoo.')->whereNumber('connection')
+                    ->group(function (): void {
+                        Route::get('/', [OdooConnectionController::class, 'show'])->name('show');
+                        Route::get('capabilities', [OdooConnectionController::class, 'capabilities'])->name('capabilities');
+
+                        // Whether this database records subscriptions at all, and the probe that
+                        // asks it. Read and probe are separate verbs because the probe reaches
+                        // the Odoo host and the report does not.
+                        Route::get('subscriptions', [OdooConnectionController::class, 'subscriptions'])->name('subscriptions');
+                        Route::post('subscriptions/probe', [OdooConnectionController::class, 'probeSubscriptions'])->name('subscriptions.probe');
+
+                        // Testing the connection reads; pointing it somewhere else, installing a
+                        // key or clearing one decides what this server can reach at all.
+                        Route::post('test', [OdooConnectionController::class, 'test'])->name('test');
+
+                        Route::middleware('reauth')->group(function (): void {
+                            Route::patch('/', [OdooConnectionController::class, 'update'])->name('update');
+                            Route::put('key', [OdooConnectionController::class, 'installKey'])->name('key.install');
+                            Route::delete('key', [OdooConnectionController::class, 'clearKey'])->name('key.clear');
+                            Route::post('provider', [OdooConnectionController::class, 'switchProvider'])->name('provider');
+
+                            // Which host this account may reach. Behind re-authentication with
+                            // the rest of them, because it decides a destination, and revoking
+                            // takes effect on the next request rather than the next save.
+                            Route::post('host-approval', [OdooConnectionController::class, 'approveHost'])->name('host.approve');
+                            Route::delete('host-approval', [OdooConnectionController::class, 'revokeHost'])->name('host.revoke');
+
+                            // Removing an account, in the only order that is safe: see what
+                            // it holds, delete that explicitly, then delete the connection.
+                            // Every foreign key to odoo_connections cascades, so the model
+                            // refuses to be deleted while anything is still keyed to it.
+                            Route::delete('data', [OdooConnectionController::class, 'purgeData'])->name('data.purge');
+                            Route::delete('/', [OdooConnectionController::class, 'destroy'])->name('destroy');
+                        });
+
+                        Route::get('data', [OdooConnectionController::class, 'dataInventory'])->name('data');
+                    });
+
+                Route::prefix('sync')->name('sync.')->group(function (): void {
+                    Route::get('status', [SyncController::class, 'status'])
+                        ->middleware('permission:admin.view_sync_health')->name('status');
+                    Route::get('errors', [SyncController::class, 'errors'])
+                        ->middleware('permission:admin.view_sync_health')->name('errors');
+                    Route::post('errors/resolve', [SyncController::class, 'resolveErrors'])
+                        ->middleware('permission:admin.view_sync_health')->name('errors.resolve');
+                    Route::post('run', [SyncController::class, 'run'])
+                        ->middleware(['permission:admin.run_sync', 'throttle:sync'])->name('run');
+                    Route::post('discover', [SyncController::class, 'discover'])
+                        ->middleware(['permission:admin.run_sync', 'throttle:sync'])->name('discover');
+                    Route::post('verify', [SyncController::class, 'verify'])
+                        ->middleware(['permission:admin.run_sync', 'throttle:sync'])->name('verify');
+                    Route::get('completeness', [SyncController::class, 'completeness'])
+                        ->middleware('permission:admin.view_sync_health')->name('completeness');
+                    // Changing how often a step runs changes how hard this platform leans on
+                    // the owner's Odoo server, so it sits behind the same permission as
+                    // running a sync, not behind the one for reading the health page.
+                    Route::put('cadence', [SyncController::class, 'cadence'])
+                        ->middleware('permission:admin.run_sync')->name('cadence');
+                });
+
+                /*
+                 * V3 §30 and §31, next to the sync health they read from.
+                 *
+                 * The Data Quality Center contacts nothing: it reads the mirror and what the
+                 * synchronisation and the reconciliation already wrote down, so refreshing it
+                 * costs the owner's Odoo server nothing. The reconciliation itself spends that
+                 * server's capacity, so starting one sits behind the permission for running a
+                 * sync while reading the result sits behind the one for the health page.
+                 */
+                Route::get('data-quality', [DataQualityController::class, 'index'])
+                    ->middleware('permission:admin.view_sync_health')->name('data-quality');
+
+                Route::prefix('reconciliation')->name('reconciliation.')->group(function (): void {
+                    Route::post('run', [ReconciliationController::class, 'run'])
+                        ->middleware(['permission:admin.run_sync', 'throttle:sync'])->name('run');
+                    Route::get('/', [ReconciliationController::class, 'show'])
+                        ->middleware('permission:admin.view_sync_health')->name('show');
+                    Route::get('export', [ReconciliationController::class, 'export'])
+                        ->middleware(['permission:admin.view_sync_health', 'throttle:exports'])->name('export');
+                });
+
+                Route::middleware('permission:products.manage_brands')
+                    ->prefix('brands')->name('brands.')->group(function (): void {
+                        Route::get('/', [BrandController::class, 'index'])->name('index');
+                        Route::post('/', [BrandController::class, 'store'])->name('store');
+                        Route::patch('{brand}', [BrandController::class, 'update'])->whereNumber('brand')->name('update');
+                        Route::delete('{brand}', [BrandController::class, 'destroy'])->whereNumber('brand')->name('destroy');
+                        Route::post('{brand}/mappings', [BrandController::class, 'storeMapping'])->whereNumber('brand')->name('mappings.store');
+                        Route::delete('{brand}/mappings/{mapping}', [BrandController::class, 'destroyMapping'])
+                            ->whereNumber(['brand', 'mapping'])->name('mappings.destroy');
+                        Route::post('{brand}/products', [BrandController::class, 'assignProducts'])->whereNumber('brand')->name('products.assign');
+                    });
+
+                /*
+                | V3 §26: "Allow customizable mappings based on actual chart of accounts ... Do
+                | not hardcode account numbers across companies." Odoo gives an account type of
+                | its own to cost of revenue and to depreciation, and calls everything else in
+                | the expense group `expense`. Payroll, rent, marketing and the rest are
+                | therefore not in the mirror to be read; each company says which of ITS accounts
+                | mean what, and that is what these three endpoints write.
+                |
+                | Two things make this more than a convenience table, and both argue for keeping
+                | it beside the other settings rather than inside the finance screens. A
+                | classification moves every expense figure, so each write bumps the KPI cache
+                | version. And one category — payroll — is a disclosure boundary: it decides
+                | which journal lines a reader without `finance.view_payroll_expenses` is shown
+                | at all, in the ledger list and in a grouped report alike. Changing the mapping
+                | moves that boundary, so every write is audited with whether it did.
+                */
+                Route::middleware('permission:admin.manage_settings')
+                    ->prefix('expense-categories')->name('expense-categories.')->group(function (): void {
+                        Route::get('/', [ExpenseCategoryController::class, 'index'])->name('index');
+                        Route::post('discover', [ExpenseCategoryController::class, 'discover'])->name('discover');
+                        Route::patch('{account}', [ExpenseCategoryController::class, 'update'])
+                            ->whereNumber('account')->name('update');
+                    });
+
+                /*
+                | The income half of the same mapping, added for V3 §37.
+                |
+                | §37 asks for budgets by revenue category, and a budget needs a measured actual.
+                | Odoo types other income `income_other` and files every kind of trading revenue
+                | under one `income` group, so where the revenue came from is not in the mirror to
+                | be read either: each company says which of ITS income accounts mean what, and
+                | that is what these three endpoints write.
+                |
+                | Same permission, same place, one difference. No revenue category is a disclosure
+                | boundary — §27 names payroll and nothing on the income side — so a write here
+                | moves figures and groupings but not who may read them. It bumps the KPI cache
+                | version for the first reason and is audited without a disclosure flag for the
+                | second.
+                */
+                Route::middleware('permission:admin.manage_settings')
+                    ->prefix('revenue-categories')->name('revenue-categories.')->group(function (): void {
+                        Route::get('/', [RevenueCategoryController::class, 'index'])->name('index');
+                        Route::post('discover', [RevenueCategoryController::class, 'discover'])->name('discover');
+                        Route::patch('{account}', [RevenueCategoryController::class, 'update'])
+                            ->whereNumber('account')->name('update');
+                    });
+
+                Route::middleware('permission:inventory.manage_thresholds')
+                    ->prefix('thresholds')->name('thresholds.')->group(function (): void {
+                        Route::get('/', [ThresholdController::class, 'index'])->name('index');
+                        Route::post('/', [ThresholdController::class, 'store'])->name('store');
+                        Route::patch('{threshold}', [ThresholdController::class, 'update'])->whereNumber('threshold')->name('update');
+                        Route::delete('{threshold}', [ThresholdController::class, 'destroy'])->whereNumber('threshold')->name('destroy');
+                    });
+
+                Route::get('audit-log', [AuditLogController::class, 'index'])
+                    ->middleware('permission:admin.view_audit_log')->name('audit-log');
+            });
+    });
+});

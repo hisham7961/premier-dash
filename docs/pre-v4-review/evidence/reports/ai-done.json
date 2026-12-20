@@ -1,0 +1,81 @@
+{
+  "fixed": [
+    "counterparty-dimension-is-not-an-identity-so-partner-names-leave-unmasked",
+    "only-the-first-identifying-dimension-is-tokenised",
+    "specialist-ceiling-lets-a-confidential-attachment-reach-an-internal-only-provider",
+    "specialist-ceiling-is-not-enforced-over-the-tools-it-keeps",
+    "benchmark-budget-never-accrues-unreported-cost",
+    "benchmark-publishes-cost-known-as-nought-for-a-paid-run",
+    "paid-turns-discarded-when-a-later-turn-fails",
+    "report-artefact-dropped-when-a-second-tool-is-called",
+    "scale-words-defeat-the-grounding-check",
+    "ai-tool-directs-the-model-to-misdescribe-cohort-membership",
+    "figures-stated-and-figures-grounded-use-different-counters",
+    "financial-reasoning-measure-measures-nothing-of-its-own",
+    "mock-benchmark-run-is-presented-as-a-models-performance",
+    "voice-duration-bound-depends-on-the-client-volunteering-it",
+    "withheld-attachment-still-names-the-customer-it-belonged-to",
+    "QA-runaibenchmark-has-no-failed-handler-and-no-test",
+    "agent-budget-kind-is-declared-and-never-read",
+    "forecast-tool-tells-the-model-five-methods-when-there-are-eight",
+    "invented-reference-note-says-it-was-dropped-when-it-was-not",
+    "tax-agent-must-cite-evidence-that-nothing-produces",
+    "unknown-tool-calls-escape-the-per-answer-call-ceiling"
+  ],
+  "partial": [
+    "control-centre-cannot-read-or-order-the-fallback-chain",
+    "api-error-shape-is-not-single"
+  ],
+  "blocked": [],
+  "handoffs": [
+    {
+      "file": "backend/resources/js/pages/admin/AiPage.vue",
+      "change": "Server half done: GET /api/v1/ai/status now returns data.profiles[].steps as an ordered list of {position, ai_model_id, model, gateway_name}, and PUT /api/v1/ai/profiles/{id} no longer requires `models` (omit = chain unchanged, send = chain replaced in the order sent). Remaining: prefill draft.models from profiles[].steps in editProfile(), and replace the multi-select with an ordered add-then-reorder list so click order is the submitted order. Not my file."
+    },
+    {
+      "file": "backend/resources/js/pages/admin/AiBenchmarkPage.vue (or whichever page renders the Benchmark Centre)",
+      "change": "Server half done: the index payload's data.models[].mock and the run payload's run.model.mock are now published (true for a provider of kind 'mock'). Remaining: render a 'mock' chip on the model picker, the run card, the history list and the compare table, so a run against MockChat's fixtures is not read as a model's performance. Not my file."
+    },
+    {
+      "file": "backend/app/Http/Controllers/Api/V1/ExportController.php",
+      "change": "api-error-shape-is-not-single: replace the hand-written 404 bodies at lines 172, 191 and 277 with abort(404) so they route through the global renderer at bootstrap/app.php:106 and carry both `error` and `message`. Lines 195-199 need no change. Not my file (I fixed only AiBenchmarkController.php)."
+    },
+    {
+      "file": "backend/app/Http/Controllers/Api/V1/SessionController.php",
+      "change": "api-error-shape-is-not-single: replace the hand-written body at line 100 with abort(404). Not my file."
+    },
+    {
+      "file": "backend/app/Http/Controllers/Api/V1/DeviceController.php",
+      "change": "api-error-shape-is-not-single: replace the hand-written body at line 101 with abort(404). Not my file."
+    },
+    {
+      "file": "backend/app/Http/Controllers/Api/V1/TwoFactorSetupController.php",
+      "change": "api-error-shape-is-not-single: replace the hand-written body at line 95 with abort(409, 'Two-factor authentication is not enabled.'). Not my file."
+    },
+    {
+      "file": "backend/tests/Architecture/ErrorShapeTest.php (new)",
+      "change": "api-error-shape-is-not-single: the architecture guard the verdict asks for — assert no response()->json(..., 4xx|5xx) remains under app/Http/Controllers except the two sites that already carry both keys. Deliberately not added yet: it would fail on the five controllers above, which I do not own. Add it with them. I did add the feature arm for my own endpoint (AiBenchmarkTest::a_batch_key_nothing_was_run_under_answers_in_the_apis_one_error_shape)."
+    },
+    {
+      "file": "backend/app/Domain/Intelligence/DimensionDefinition.php + DimensionRegistry.php",
+      "change": "Optional, and the durable home for the P0 fix. Add a readonly bool $identifying (or an enum) to DimensionDefinition's constructor and set it on each definition in DimensionRegistry, then have EngineReading::identifyingSet() read it instead of its own NAMED_RECORDS / NOT_AN_IDENTITY declarations plus the PARTY_LABEL derivation. Not applied because DimensionRegistry is read-only to me. The tree is safe without it: tests/Architecture/DimensionIdentityTest fails the build if a registered dimension appears in neither list, and an unclassified dimension is treated as identifying at runtime."
+    },
+    {
+      "file": "docs/v2/METRIC_REGISTRY.md",
+      "change": "`php artisan premier:metrics-doc --check` fails and `Tests\\Architecture\\ScreenFixtureDriftTest > the captured metric catalogue is the catalogue the registry serves` fails with it. Cause is the working-tree edits to DimensionRegistry.php and MetricRegistry.php, which are read-only to me; I did not regenerate, because regenerating would bake in someone else's in-flight state. Run `php artisan premier:metrics-doc` (and re-check the screen fixtures) once those registry edits settle."
+    },
+    {
+      "file": "docs/v3/AI_MODEL_BENCHMARK.md:103",
+      "change": "Claims the published cost figure is what the run actually spent. It is now what the gateway reported, and `measures.cost.known` is false where the gateway reported nothing for a hosted provider. The run's own `spent_micros` is the figure the budget is enforced against and does include an estimate priced from the model's own rates. Say both. docs/ is not mine."
+    },
+    {
+      "file": "docs/v2/AI_CORE.md:601",
+      "change": "Enumerates the forecast methods as a fixed list the catalogue has outgrown. Mark it as the V2-era list or re-derive it. The tool's own text no longer states a count (ForecastTool), and tests/Architecture/ToolTextCountTest now fails the build if a count of a registry's members reappears in text a model reads."
+    },
+    {
+      "file": "backend/database/migrations (new) + backend/app/Models/AiBenchmarkCase.php",
+      "change": "Optional improvement to benchmark-publishes-cost-known-as-nought. A nullable `cost_estimated` boolean (or making cost_micros nullable) on ai_benchmark_cases would let the Centre publish an estimated total as an estimate, instead of publishing the measured total (which stays 0) with known:false beside it. I kept the two figures separate instead — case.cost_micros is measured only, run.spent_micros includes the estimate — because neither file is mine."
+    }
+  ],
+  "tests": "DB_DATABASE=premier_v11 php artisan test tests/Feature/Ai tests/Unit/Ai tests/Architecture -> 808 passed, 5 failed (all five from other clusters' in-flight work: EvaluationCorpusTest cash-10 missing_exchange_rate, InsightVocabularyCoverageTest x2, QueueNameTest horizon snapshot, ScreenFixtureDriftTest metric catalogue; cash-10 proved not mine by reverting all 22 of my production files to HEAD and reproducing it). Whole backend suite: 3606 passed, 24 failed, 1 skipped - none in tests/Feature/Ai or tests/Unit/Ai except that same cash-10 case; the other 23 are in Dashboards, Intelligence, Money, Navigation, Odoo, Sync and three Architecture tests, all matching other agents' modified files. Pre-fix verification: with all 22 production files reverted to HEAD, 55 tests fail including every one I added; restored, they pass. vendor/bin/pint passed. premier:openapi --check and premier:ai-corpus --check both up to date; premier:metrics-doc --check fails for a reason that is not mine (see handoffs)."
+}

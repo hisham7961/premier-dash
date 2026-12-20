@@ -1,0 +1,114 @@
+[
+ {
+  "id": "profit-basis-test-claims-a-self-extending-loop-that-silently-skips",
+  "severity": "P3",
+  "subsystem": "Analytics / Intelligence \u2014 the two-engine agreement guard",
+  "title": "`ProfitBasisTest`'s shared-id loop says a new shared id is \"governed by the same rule without anyone remembering to extend this file\"; `dashboardValue()`'s `default => null` silently excludes any id it does not name, and the seventh shared id is excluded today.",
+  "files": [
+   "/home/user/premier-dash/backend/tests/Feature/Analytics/ProfitBasisTest.php:353",
+   "/home/user/premier-dash/backend/tests/Feature/Analytics/ProfitBasisTest.php:390",
+   "/home/user/premier-dash/backend/tests/Feature/Analytics/ProfitBasisTest.php:343"
+  ],
+  "reproduction": "Booted the application and computed `array_intersect(array_keys(KpiDefinitions::all()), array_keys(MetricRegistry::all()))`, then compared that set against the ids `ProfitBasisTest::dashboardValue()` resolves in its `match`.",
+  "expected": "The comment's claim: a shared id added later is compared by the loop without anyone editing the file.",
+  "observed": "Seven ids are shared. `dashboardValue()` resolves six and returns `null` for everything else, and the loop at line 365 only records a pair when both sides are non-null \u2014 so an unnamed id is dropped from `$answers` and never compared, and the test stays green. `ledger_revenue`, the seventh, is in exactly that position now. It happens to be covered elsewhere, by `LedgerRevenueBreakdownQueryTest::both_engines_answer_the_same_total_for_the_same_lines`, so no figure is unguarded today \u2014 but that coverage exists because a different author wrote a different test, not because this loop extended itself as advertised.",
+  "evidence": "```\nKpiDefinitions ids: 20\nMetricRegistry ids: 92\nSHARED (7): average_order_value, collections, cost_of_sales, gross_profit, ledger_revenue, operating_expenses, order_count\nSHARED BUT NOT IN ProfitBasisTest::dashboardValue() match: ledger_revenue\n```\nThe claim, ProfitBasisTest.php:352-355:\n```\n// Written as a loop over the intersection so that a sixth shared id added later is\n// governed by the same rule without anyone remembering to extend this file. A new id\n// that disagrees here is a real defect in one of the two engines, not a labelling\n// question \u2026\n```\nThe mechanism that defeats it, ProfitBasisTest.php:382-391:\n```php\n$metric = match ($id) {\n    'gross_profit' => $this->finance->grossProfit($this->context()),\n    \u2026\n    'order_count' => app(SalesMetrics::class)->confirmedOrderCount($this->context()),\n    'average_order_value' => app(SalesMetrics::class)->averageOrderValue($this->context()),\n    default => null,\n};\n```\nand the skip, line 365: `if ($books !== null && $sale !== null) { $answers[$id] = \u2026; }`. The second-order cost is that `MetricBasisLabelTest.php:148` exempts `average_order_value` from the divergent-label rule *on the strength of this loop* \u2014 so a future exemption that leans on it would be leaning on a guard that may silently not be running.",
+  "impact": "The one mechanism that was meant to make the two-engine agreement self-maintaining does not, so the next shared money id will be exempted from the label rule on the strength of a comparison that is not happening, and nobody will be told.",
+  "proposed_correction": "Make the skip loud. Replace `default => null` with a thrown failure naming the id, and have the loop assert that every member of `$shared` produced a pair \u2014 `self::assertSame($shared, array_keys($answers))` \u2014 so an unnamed id fails the test instead of leaving it. Then add the `ledger_revenue` arm, pointing at `FinanceMetrics::ledgerRevenue()`, which takes the loop to seven of seven.",
+  "regression_test": "The corrected `on_one_clean_trade_every_shared_id_gives_the_same_answer` is itself the test: with the assertion above and before the `ledger_revenue` arm is added, it must fail with that id named, which is the behaviour the comment has been claiming all along.",
+  "needs_owner_authorization": false,
+  "reviewer": "Chief Software Architect",
+  "run": "wf_cfd7f2ee-389"
+ },
+ {
+  "id": "QA-two-of-the-four-odoo-read-only-layers-are-held-by-no-test",
+  "severity": "P1",
+  "subsystem": "Odoo read-only guarantee",
+  "title": "Layers 1 and 3 of the read-only guarantee can be deleted from OdooClient::call() with the whole Odoo suite still green, while ReadOnlyGuaranteeTest's docblock states each layer is tested separately.",
+  "files": [
+   "backend/app/Domain/Odoo/OdooClient.php:69",
+   "backend/app/Domain/Odoo/OdooClient.php:76",
+   "backend/tests/Feature/Odoo/ReadOnlyGuaranteeTest.php:29",
+   "backend/tests/Feature/Odoo/ReadOnlyGuaranteeTest.php:117",
+   "backend/tests/Feature/Odoo/ReadOnlyGuaranteeTest.php:162"
+  ],
+  "reproduction": "Mutation, in the sandbox only, md5-verified before and after. (a) Replace line 76 `MethodAllowlist::assertBodyIsClean($model, $method, $payload);` with a comment \u2192 `--filter='Odoo'` \u2192 296 passed. (b) Replace line 69 `MethodAllowlist::assertAllowed($model, $method);` with a comment \u2192 `--filter='Odoo|ReadOnly|Sync|Guard|Allowlist|Hardening|Security|Reconcil'` \u2192 486 passed.",
+  "expected": "The file's own docblock: \"it is guarded in four independent places, and each is tested separately here \u2014 the point of four layers is that no single mistake can reach Odoo, which only holds if each layer works on its own.\" A test should hold each guard in the transport, not only the guard function beside it.",
+  "observed": "Deleting either guard from the transport breaks nothing. ReadOnlyGuaranteeTest calls MethodAllowlist::assertAllowed() and MethodAllowlist::assertBodyIsClean() directly, as static functions; nothing asserts OdooClient::call() invokes them. Layer 2 is the one exception \u2014 `a_model_the_registry_does_not_name_is_refused_by_the_transport` goes through $this->client()->call(), under a comment explaining that layer 2 was once documented as a layer every call passes through and was not one. Layers 1 and 3 are now in exactly the state layer 2 was in then.",
+  "evidence": "Mutation (a), diff and result:\n  76c76\n  <         MethodAllowlist::assertBodyIsClean($model, $method, $payload);\n  ---\n  >         /* MUTATED: layer 3 removed */;\n  Tests:    296 passed (13155 assertions)\n  backend/app/Domain/Odoo/OdooClient.php: OK   [real file unchanged]\n\nMutation (b):\n  69c69\n  <         MethodAllowlist::assertAllowed($model, $method);\n  ---\n  >         /* MUTATED: layer 1 removed */;\n  Tests:    486 passed (14115 assertions)\n  backend/app/Domain/Odoo/OdooClient.php: OK\n\nThe proposed regression test passes on clean code (2 passed, 4 assertions) and fails with both guards removed (2 failed) \u2014 and the failure is diagnostic: with layers 1 and 3 gone, `call('sale.order','action_confirm',...)` reaches HostApprovals.php:86, i.e. the mutating method got past the method allowlist and the body scan and was on its way to a host-approval check.",
+  "impact": "The one failure the documents say could not be undone from inside this platform \u2014 a write to live accounting data \u2014 is protected in the current code but held in place by nothing a future engineer could break and be told about; and a reviewer reading the test file is told the opposite.",
+  "proposed_correction": "No production change: the code is correct today. Add two cases to tests/Feature/Odoo/ReadOnlyGuaranteeTest.php that go through the transport \u2014 OdooClient::call() with a KNOWN_MUTATING method, and with a clean method carrying a nested mutating call in its context \u2014 each asserting ForbiddenOdooMethod and Http::assertNothingSent(). Amend the layer 1 and layer 3 comments to say what holds them, as the layer 2 comment already does.",
+  "regression_test": "/tmp/claude-0/s/419397467104/scratchpad/review/qa/proposed-tests/OdooClientLayerWiringTest.php \u2014 `the_client_itself_refuses_a_mutating_method_and_sends_nothing` and `the_client_itself_refuses_a_mutating_method_smuggled_into_the_body`. Both assert the exception type, that its message names the method, and Http::assertNothingSent(). Executed: 2 passed on the baseline, 2 failed under the mutation.",
+  "needs_owner_authorization": false,
+  "reviewer": "QA and Reliability Engineer",
+  "run": "wf_cfd7f2ee-389"
+ },
+ {
+  "id": "QA-quiet-hours-tested-only-in-the-middle-of-the-window",
+  "severity": "P2",
+  "subsystem": "Notifications",
+  "title": "Both quiet-hours tests ask about the middle of the window; the branch for a window that does not cross midnight is never entered and neither edge is checked, so breaking both leaves 121 notification tests green.",
+  "files": [
+   "backend/app/Domain/Notifications/EffectiveRule.php:66",
+   "backend/tests/Feature/Notifications/NotificationEngineTest.php:216",
+   "backend/tests/Feature/Notifications/NotificationEngineTest.php:238",
+   "backend/app/Http/Controllers/Api/V1/NotificationRuleController.php:94"
+  ],
+  "reproduction": "Mutation in the sandbox: in isQuietAt(), make the non-wrapping branch return false and the wrapping branch's end bound inclusive. Run as `--filter='Notification|Reminder|Brief|Push|Fcm|Detector|EnginePass'`.",
+  "expected": "The method's own docblock: \"The window may wrap midnight \u2014 22:00 to 07:00 is the default \u2014 so a plain 'between' comparison would be wrong for most of the night.\" NotificationRuleController.php:94-95 validates quiet_hours_start/end as any date_format:H:i pair, so a daytime window such as 09:00\u201317:00 is fully reachable through the API; it should suppress a push, and 07:00 exactly should not.",
+  "observed": "Both existing tests use 22:00\u219207:00 and probe 02:30 (the middle of the quiet window) and 13:00 (the middle of the awake window). Nothing asserts 22:00 exactly, 07:00 exactly, a window inside one day, or equal bounds. With the mutation applied, a reader whose quiet window is 09:00\u201317:00 is pushed to all day, and 07:00 is treated as still quiet \u2014 and the suite is silent.",
+  "evidence": "  -        return $start < $end\n  -            ? ($now >= $start && $now < $end)\n  -            : ($now >= $start || $now < $end);\n  +        return $start < $end\n  +            ? false\n  +            : ($now >= $start || $now <= $end);\n  Tests:    121 passed (3175 assertions)\n  backend/app/Domain/Notifications/EffectiveRule.php: OK\n\nNo test anywhere references EffectiveRule directly: `grep -rn 'EffectiveRule' tests/` returns nothing.\n\nThe proposed test passes on the baseline (11 passed) and catches the mutation (3 failed: \"wrapping: the minute it ends is awake\", \"daytime: the minute it starts is quiet\", \"daytime: the middle is quiet\").",
+  "impact": "A reader who sets a quiet window inside one day \u2014 the API allows it and the owner's own working hours are the obvious case \u2014 would be pushed to anyway, and nothing in the suite distinguishes that from correct behaviour.",
+  "proposed_correction": "No production change; isQuietAt() is correct. Add a unit test for it. Separately, consider whether a daytime window is meant to be settable at all: if it is not, validate it; if it is, the mobile and web rule editors should say what it means.",
+  "regression_test": "/tmp/claude-0/s/419397467104/scratchpad/review/qa/proposed-tests/QuietHoursBoundaryTest.php \u2014 ten data-provider cases over isQuietAt(): both edges and just-outside of a wrapping 22:00\u201307:00 window, five cases over a daytime 09:00\u201317:00 window, equal bounds silencing nothing, plus null bounds silencing nothing. Executed: 11 passed on the baseline, 3 failed under the mutation.",
+  "needs_owner_authorization": false,
+  "reviewer": "QA and Reliability Engineer",
+  "run": "wf_cfd7f2ee-389"
+ },
+ {
+  "id": "isolation-gate-cache-key-tests-exercise-a-method-with-no-caller",
+  "severity": "P3",
+  "subsystem": "Isolation regression suite",
+  "title": "`CompanyContext::cacheFingerprint()` has no production caller; two of the four tests the isolation matrix names as proof of \"cached results cannot cross scopes\" exercise only that method.",
+  "files": [
+   "backend/app/Domain/Access/CompanyContext.php:282",
+   "backend/tests/Feature/Access/IsolationGateTest.php:184",
+   "backend/tests/Feature/Access/IsolationGateTest.php:203",
+   "docs/v3/ISOLATION_TEST_MATRIX.md:51",
+   "backend/app/Domain/Analytics/KpiService.php:330",
+   "backend/app/Domain/Quality/QualityCache.php:107",
+   "backend/app/Domain/Intelligence/Insights/InsightCache.php:207"
+  ],
+  "reproduction": "  grep -rn \"cacheFingerprint\" /home/user/premier-dash/backend/app/\n  grep -rn \"cacheFingerprint\" /home/user/premier-dash/backend/tests/ /home/user/premier-dash/backend/resources/",
+  "expected": "A gate test exercises the code that runs in production.",
+  "observed": "`cacheFingerprint` appears in `app/` exactly once \u2014 its own declaration at CompanyContext.php:282. Its only five references anywhere are in `IsolationGateTest` at lines 184, 185, 203, 204 and 205. The keys that actually address cached figures are built elsewhere, by `KpiService::cacheKey()` (:330), `QualityCache::key()` (:107) and `InsightCache::key()` (:207), all of which hash the reader's stored permission set alongside the company scope.",
+  "evidence": "grep over app/ for `cacheFingerprint`:\n  app/Domain/Access/CompanyContext.php:282:    public function cacheFingerprint(): string\n(one line, the declaration)\n\ngrep over tests/ and resources/:\n  tests/Feature/Access/IsolationGateTest.php:184, :185, :203, :204, :205\n\nISOLATION_TEST_MATRIX.md:51 names, for property 9:\n  `IsolationGateTest::a_cache_key_separates_two_scopes_that_name_the_same_company_numbers`,\n  `::one_reader_looking_at_two_companies_does_not_share_one_cache_key`;\n  `KpiCacheKeyTest` (the key that addresses a live cached figure)\n\nThe parenthesis is honest and the row is not false: `KpiCacheKeyTest` does cover the live key, and I read it \u2014 `two_readers_with_different_permissions_do_not_share_a_key`, `a_reader_who_loses_a_permission_stops_reaching_the_answer_they_had`, `the_company_scope_is_part_of_the_key` plus a data-provider enumeration. Two of the three named tests nonetheless prove a property of code that cannot run.",
+  "impact": "A release gate's first-named evidence is a test over dead code. It costs a reviewer the time it cost me, and it leaves the appearance of belt-and-braces where there is one belt. It also leaves an unused method on the class that is the security boundary, which the next engineer may wire into a new cache believing it is the established key \u2014 and it omits the permission set that all three real keys include.",
+  "proposed_correction": "Either delete `CompanyContext::cacheFingerprint()` and the two gate tests, moving property 9's row to cite `KpiCacheKeyTest` plus equivalents for `QualityCache` and `InsightCache`; or, if the method is wanted as the one place a cache key is derived, make the three real keys call it and add the permission hash to it so they do not each hash their own. Do not leave it as it is. The matrix's own rule is \"a row names a test that exists and passes\" \u2014 worth extending to \"and exercises code that runs\".",
+  "regression_test": "No new runtime test; the correction is a deletion or a consolidation. If the method is kept and adopted, `tests/Feature/Analytics/KpiCacheKeyTest` already holds the right assertions and should be pointed at the shared derivation, with the same enumeration added for `QualityCache` and `InsightCache`.",
+  "needs_owner_authorization": false,
+  "reviewer": "Multi-Company Data Isolation Architect (finding prefix MCC-)",
+  "run": "wf_2e35dc6a-17b"
+ },
+ {
+  "id": "unmeasured-zero-passes-after-any-sub-half-measurement",
+  "severity": "P1",
+  "subsystem": "AI numerical verification (V3 \u00a729, \u00a730)",
+  "title": "Any measured value below 0.5 in a tool payload registers a literal zero as verified, so a fabricated \"revenue is 0.000 KWD\" passes the grounding check.",
+  "files": [
+   "backend/app/Domain/Ai/Answer/FigureCheck.php:97",
+   "backend/app/Domain/Ai/Answer/FigureCheck.php:99",
+   "backend/app/Domain/Ai/Answer/FigureCheck.php:104"
+  ],
+  "reproduction": "Reproduced. php /tmp/claude-0/s/419397467104/scratchpad/review/ai-architect/probe.php, and /tmp/claude-0/s/419397467104/scratchpad/review/ai-architect/FigureScaleWordTest.php::the_rounding_ladder_does_not_manufacture_matches, which fails.",
+  "expected": "The project's own test names this the case that matters most \u2014 FigureCheckTest.php:82-97: 'A zero is a figure like any other, and the most dangerous one in this product. \"Revenue for the period is 0.000 KWD\" is either a measured zero or an unsynchronised period reported as if it were empty. If nothing measured it, the answer has to say so.' Nothing measured a zero here, so '0.000' must be named.",
+  "observed": "measured('0.4') registers the keys [\"0.4\", 0]. The rounding ladder at FigureCheck.php:99-105 adds number_format($key, 0) for every measurement, so any value in [0, 0.5) makes the literal string '0' a verified figure. With a routine payload \u2014 rows -> metrics -> growth_pct 0.400 \u2014 'Revenue is 0.000 KWD.' and 'Revenue is 0 KWD and margin 0%.' both come back as [].",
+  "evidence": "php /tmp/claude-0/s/419397467104/scratchpad/review/ai-architect/probe.php\n--- rounding ladder ---\nmeasured(0.4   ) registers [\"0.4\",0]\nmeasured(0.49  ) registers [\"0.49\",0,\"0.5\"]\nmeasured(0.04  ) registers [\"0.04\",0]\n\n--- zero passes after a sub-half measurement ---\npayload growth 0.400 -> unmatched('Revenue is 0.000 KWD.') = []\npayload growth 0.400 -> unmatched('Revenue is 0 KWD and margin 0%.') = []\n\nFigureCheck.php:97-105:\n        // A figure quoted to fewer decimals is the same figure. Recorded up front so the\n        // check does not have to guess at read time how a model chose to round.\n        foreach ([0, 1, 2, 3] as $places) {\n            $rounded = self::normalise(number_format((float) $key, $places, '.', ''));",
+  "impact": "Zero is the one figure \u00a729 forbids showing for data that is merely unavailable, and the check that is supposed to catch a fabricated zero is disarmed by any fractional metric elsewhere in the same payload \u2014 a growth percentage, a ratio, a part-unit quantity. An owner told a company's revenue for a period is 0.000 KWD, with no doubt note, would act on it.",
+  "proposed_correction": "Do not register a rounded form that loses the figure's whole magnitude: skip the ladder entry when the rounded value's absolute difference from the measurement is a material share of it, or simply do not register a rounded form of 0 for a non-zero measurement (and more generally, require the rounded form to have at least as many significant digits as the measurement). The 412556.23 -> 412556 case the ladder exists for is unaffected.",
+  "regression_test": "tests/Unit/Ai/FigureCheckTest.php::the_rounding_ladder_does_not_make_a_zero_measured \u2014 measure 0.4 (and a payload rows->metrics->growth_pct 0.400) and assert unmatched('Revenue for the period is 0.000 KWD.') === ['0.000']; keep the existing an_unmeasured_zero_with_a_currency_is_named_and_a_measured_one_is_not so a genuinely measured zero still matches.",
+  "needs_owner_authorization": false,
+  "reviewer": "AI Architecture and Agent Orchestration Expert (AIA)",
+  "run": "wf_2e35dc6a-17b"
+ }
+]

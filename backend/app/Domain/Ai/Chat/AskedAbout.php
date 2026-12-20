@@ -1,0 +1,152 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Ai\Chat;
+
+use App\Domain\Analytics\Support\DateRange;
+use App\Domain\Intelligence\TaxPresentation;
+
+/**
+ * What the reader was looking at when they asked.
+ *
+ * §33 asks for "Analyze this product" and "Explain this sales decline" to exist *inside* the
+ * modules, and §42 for the assistant to open as a panel beside the screen rather than only as
+ * a page of its own. Both mean the same thing underneath: the question arrives with a subject
+ * and the scope that subject was being read under.
+ *
+ * Every field here has already been resolved and checked on the server. The client sends a
+ * kind and an id; `Subjects` turns that into a record it has confirmed the reader may open,
+ * under companies it has intersected with the reader's own grants. Nothing in this object came
+ * out of the request untouched, and nothing in it came from the model at all:
+ *
+ *     *"Reauthorize every invocation on the server. Do not trust model-supplied user IDs or
+ *     company access claims."*
+ *
+ * The `label` is read from the record, not from the request, so a client cannot caption
+ * somebody else's customer onto this reader's question.
+ *
+ * It is re-resolved on every ask rather than stored once on the conversation. A reader whose
+ * access to a company is withdrawn mid-conversation stops being able to ask about its records
+ * on the next question, not at the next sign-in.
+ */
+final class AskedAbout
+{
+    public const PRODUCT = 'product';
+
+    public const CUSTOMER = 'customer';
+
+    public const SUPPLIER = 'supplier';
+
+    public const ORDER = 'order';
+
+    public const INVOICE = 'invoice';
+
+    public const DASHBOARD = 'dashboard';
+
+    public const METRIC = 'metric';
+
+    public const REPORT = 'report';
+
+    /** @return list<string> */
+    public static function kinds(): array
+    {
+        return [
+            self::PRODUCT, self::CUSTOMER, self::SUPPLIER, self::ORDER,
+            self::INVOICE, self::DASHBOARD, self::METRIC, self::REPORT,
+        ];
+    }
+
+    /**
+     * @param  string  $id  the record's own identifier, as a string because a metric is named
+     *                      `gross_profit` and a customer is numbered
+     * @param  list<int>  $companyIds  the scope this was read under, already intersected with
+     *                                 the reader's grants
+     */
+    public function __construct(
+        public readonly string $kind,
+        public readonly ?string $id,
+        public readonly string $label,
+        public readonly ?string $reference,
+        public readonly array $companyIds,
+        public readonly DateRange $range,
+        public readonly ?string $currency,
+        public readonly string $taxPresentation = TaxPresentation::EXCLUDING,
+    ) {}
+
+    /**
+     * What the model is told, before it asks for anything.
+     *
+     * Application-authored prose over application-resolved values, in the same channel the
+     * attachment manifest uses. The reader's own words are the question that follows it; this
+     * sentence is the product saying which screen the question came from.
+     *
+     * It is a hint, not a boundary. A model that ignores it and asks about something else
+     * still goes through the registry, which re-authorises every call against the reader's own
+     * companies and permissions — this text cannot widen what the answer may reach.
+     */
+    public function manifest(bool $arabic = false): string
+    {
+        $noun = self::nouns()[$this->kind][$arabic ? 'ar' : 'en'];
+        $tax = TaxPresentation::labels()[$this->taxPresentation][$arabic ? 'ar' : 'en'];
+        $named = $this->reference === null ? $this->label : $this->label.' ('.$this->reference.')';
+
+        $period = $this->range->start->toDateString().' to '.$this->range->end->toDateString();
+        $periodAr = 'من '.$this->range->start->toDateString().' إلى '.$this->range->end->toDateString();
+
+        if ($arabic) {
+            return 'القارئ يسأل من داخل شاشة '.$noun.': «'.$named.'».'
+                ."\n".'الفترة المعروضة أمامه '.$periodAr.'، وأساس الضريبة '.$tax.'، '
+                .($this->currency === null ? 'والعملة هي عملة كل شركة.' : 'والعملة '.$this->currency.'.')
+                ."\n".'أجب عن هذا الشيء تحديدًا ما لم يطلب غير ذلك، وبالفترة نفسها.';
+        }
+
+        return 'The reader is asking from the '.$noun.' screen for: "'.$named.'".'
+            ."\n".'The period on their screen is '.$period.', the tax basis is '.$tax.', '
+            .($this->currency === null ? 'and each company is shown in its own currency.' : 'and the currency is '.$this->currency.'.')
+            ."\n".'Answer about that subject, over that period, unless they ask for something else.';
+    }
+
+    /**
+     * What is stored on the question and drawn as chips above the answer.
+     *
+     * @return array{kind: string, id: ?string, label: string, reference: ?string, range: array{preset: string, start: string, end: string}, currency: ?string, tax: string, company_ids: list<int>}
+     */
+    public function toArray(): array
+    {
+        return [
+            'kind' => $this->kind,
+            'id' => $this->id,
+            'label' => $this->label,
+            'reference' => $this->reference,
+            'range' => [
+                'preset' => $this->range->preset,
+                'start' => $this->range->start->toDateString(),
+                'end' => $this->range->end->toDateString(),
+            ],
+            'currency' => $this->currency,
+            'tax' => $this->taxPresentation,
+            'company_ids' => $this->companyIds,
+        ];
+    }
+
+    /**
+     * The word for each kind, in both languages. Used in the manifest and by the clients for
+     * the chip, so the two say the same thing.
+     *
+     * @return array<string, array{en: string, ar: string}>
+     */
+    public static function nouns(): array
+    {
+        return [
+            self::PRODUCT => ['en' => 'product', 'ar' => 'المنتج'],
+            self::CUSTOMER => ['en' => 'customer', 'ar' => 'العميل'],
+            self::SUPPLIER => ['en' => 'supplier', 'ar' => 'المورّد'],
+            self::ORDER => ['en' => 'sales order', 'ar' => 'طلب البيع'],
+            self::INVOICE => ['en' => 'invoice', 'ar' => 'الفاتورة'],
+            self::DASHBOARD => ['en' => 'dashboard', 'ar' => 'لوحة المعلومات'],
+            self::METRIC => ['en' => 'metric', 'ar' => 'المؤشر'],
+            self::REPORT => ['en' => 'report', 'ar' => 'التقرير'],
+        ];
+    }
+}

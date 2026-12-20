@@ -1,0 +1,114 @@
+/*
+ * Keeping a figure whole when the sentence around it runs the other way.
+ *
+ * Arabic prose runs right to left and a figure runs left to right. Where the two meet, the
+ * bidirectional algorithm decides where each character lands, and for a figure it decides
+ * wrong: a European number that follows an Arabic letter is reclassified as an Arabic
+ * number, which leaves the per-cent sign and the minus sign as neutrals that drift to the
+ * far end of the run. "40.8%" is painted "%40.8"; "−300,000" is painted "300,000−", which
+ * is not a typo so much as a different number.
+ *
+ * The fix is one pair of invisible characters — U+2066 LEFT-TO-RIGHT ISOLATE and U+2069 POP
+ * DIRECTIONAL ISOLATE — around the whole figure. They say "this much is one left-to-right
+ * thing", and both ends of it stay where they were written. It is the same pair the server
+ * already puts around money in `App\Domain\Support\Figures::inline()`; this module is that
+ * rule on the client, for the figures the server never sees — a chart's axis labels, a
+ * tooltip, a table cell — and for prose that arrived without it.
+ *
+ * `direction: ltr; unicode-bidi: isolate` in CSS does the same job and is preferred wherever
+ * the figure has an element of its own (see `MoneyText.vue`). A chart axis is painted into a
+ * canvas by ECharts, where there is no element and no CSS, so there the characters are the
+ * only tool there is.
+ */
+
+/** LEFT-TO-RIGHT ISOLATE. */
+export const LRI = '\u2066';
+
+/** POP DIRECTIONAL ISOLATE. */
+export const PDI = '\u2069';
+
+/*
+ * Written as escapes, never as the characters themselves: an unbalanced isolate sitting in
+ * a source file reorders the source when somebody reads it.
+ */
+const OPENERS = ['\u2066', '\u2067', '\u2068'];
+
+/*
+ * One figure: an optional sign, digits with whatever groups and separates them, an optional
+ * per-cent sign, and an optional ISO currency code. It has to end on a digit or on one of
+ * those two suffixes, or the full stop that ends the sentence is read as part of the number.
+ */
+const FIGURE = /[+\-−]?\d(?:[\d.,:\/–-]*\d)?(?:\s?%)?(?:\s[A-Z]{3})?/g;
+
+/**
+ * A figure, fenced off from the sentence around it.
+ *
+ * Idempotent: a figure the server already isolated is handed back untouched, so a value that
+ * passes through both `Figures::inline()` and this one is wrapped once.
+ *
+ * @param {string|null|undefined} figure
+ * @returns {string|null|undefined}
+ */
+export function isolate(figure) {
+    if (typeof figure !== 'string' || figure === '') return figure;
+    if (figure.startsWith(LRI) && figure.endsWith(PDI)) return figure;
+    return LRI + figure + PDI;
+}
+
+/**
+ * An amount and its currency code as one figure.
+ *
+ * The code goes after the amount — `463,332.392 KWD` — which is how the server writes it in
+ * `Figures::money()` and how `MoneyText` paints it, in both languages. It is a unit, not a
+ * word of the sentence, so it does not swap ends when the layout does.
+ *
+ * @param {string} amount   already formatted for the reader
+ * @param {string|null} code
+ * @returns {string}
+ */
+export function figure(amount, code) {
+    return isolate(code ? `${amount} ${code}` : amount);
+}
+
+/**
+ * Every bare figure in a sentence, isolated; one that is already isolated is left alone.
+ *
+ * Used for prose composed somewhere else — a detector's finding, say — where the figures are
+ * inside the string by the time the client sees it and there is no element to put CSS on.
+ * Anything already inside an isolate is skipped rather than wrapped twice, because the
+ * server isolates the money it writes and double-wrapping a figure is noise in a string that
+ * a reader can select and copy.
+ *
+ * @param {string|null|undefined} text
+ * @returns {string|null|undefined}
+ */
+export function isolateFigures(text) {
+    if (typeof text !== 'string' || text === '') return text;
+
+    let out = '';
+    let plain = '';
+    let depth = 0;
+
+    for (const character of text) {
+        if (OPENERS.includes(character)) {
+            if (depth === 0) {
+                out += plain.replace(FIGURE, (match) => LRI + match + PDI);
+                plain = '';
+            }
+            depth += 1;
+            out += character;
+            continue;
+        }
+
+        if (character === PDI && depth > 0) {
+            depth -= 1;
+            out += character;
+            continue;
+        }
+
+        if (depth === 0) plain += character;
+        else out += character;
+    }
+
+    return out + plain.replace(FIGURE, (match) => LRI + match + PDI);
+}

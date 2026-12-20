@@ -1,0 +1,1126 @@
+<script setup>
+/*
+ * The Reports Centre — مركز التقارير.
+ *
+ * A list of reports on one side and one report on the other. Choosing a different report
+ * re-renders this page; it does not navigate anywhere, which is what makes switching between
+ * twenty reports feel like reading rather than loading.
+ *
+ * The catalogue is the server's. It holds only reports this reader may run, and each one says
+ * whether the data behind it was ever imported. A report that cannot be answered is still
+ * listed, marked, and when opened says why — the alternative is a report that silently
+ * returns nothing, which reads as "no business this period".
+ *
+ * An analytical report hands its answer to the same AnalysisView the Statistics Centre and
+ * the Data Explorer use, so the figure is rendered by one piece of code wherever it appears.
+ * A record report is a table of declared columns.
+ */
+import { computed, onMounted, ref, watch } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+import PageBody from '../components/PageBody.vue';
+import PageHeader from '../components/PageHeader.vue';
+import AskButton from '../components/AskButton.vue';
+import DateFilterSheet from '../components/DateFilterSheet.vue';
+import AnalysisView from '../components/AnalysisView.vue';
+import AlertBanner from '../components/AlertBanner.vue';
+import DataTable from '../components/DataTable.vue';
+import MoneyText from '../components/MoneyText.vue';
+import StateBlock from '../components/StateBlock.vue';
+import StatusChip from '../components/StatusChip.vue';
+import TablePager from '../components/TablePager.vue';
+import UiCard from '../components/UiCard.vue';
+import UiButton from '../components/UiButton.vue';
+import UiField from '../components/UiField.vue';
+import UiSelect from '../components/UiSelect.vue';
+import UiInput from '../components/UiInput.vue';
+import UiModal from '../components/UiModal.vue';
+import {
+    exportsApi,
+    reports as reportsApi,
+    reportSchedules as schedulesApi,
+    savedReports as savedApi,
+} from '../api/endpoints.js';
+import { useResource } from '../composables/useResource.js';
+import { useFilterStore, TAX_PRESENTATIONS } from '../stores/filters.js';
+import { useAuthStore } from '../stores/auth.js';
+import { useUiStore } from '../stores/ui.js';
+import { useI18n } from '../i18n/index.js';
+import { formatDate } from '../lib/format.js';
+import { definitionFrom, stateFrom } from '../lib/savedReport.js';
+
+const { t, locale } = useI18n();
+const filters = useFilterStore();
+const auth = useAuthStore();
+const ui = useUiStore();
+const route = useRoute();
+const router = useRouter();
+
+const filterOpen = ref(false);
+const chosen = ref(null);
+const page = ref(1);
+const perPage = ref(25);
+const sort = ref(null);
+const direction = ref(null);
+const grouping = ref(null);
+const grain = ref(null);
+const view = ref('table');
+const exporting = ref(null);
+
+const saveOpen = ref(false);
+const saveName = ref('');
+const saveDescription = ref('');
+const saveShared = ref(false);
+const saving = ref(false);
+
+const scheduleOpen = ref(false);
+const scheduleName = ref('');
+const scheduleFormat = ref('pdf');
+const scheduleCadence = ref('monthly');
+const scheduleHour = ref(7);
+const scheduleWeekday = ref(0);
+const scheduleDay = ref(1);
+const schedulingId = ref(null);
+const scheduling = ref(false);
+
+/*
+ * The saved setup being read, if any.
+ *
+ * A saved setup stays open until a plain report is picked, so paging and re-sorting inside
+ * one keep going through the saved endpoint — which resolves the report's permission again
+ * on every call. A setup somebody shared therefore stops answering the moment the access
+ * behind it is withdrawn, rather than at the next reload.
+ */
+const openedSaved = ref(null);
+
+const catalogue = useResource((signal) => reportsApi.catalogue(filters.analyticsQuery, signal));
+const answer = useResource((signal, options) => (openedSaved.value
+    ? savedApi.run(openedSaved.value, options, signal)
+    : reportsApi.run(chosen.value, options, signal)));
+const savedSetups = useResource((signal) => savedApi.list(null, signal));
+const schedules = useResource((signal) => schedulesApi.list(null, signal));
+
+const categories = computed(() => catalogue.data.value?.data ?? []);
+const everyReport = computed(() => categories.value.flatMap((category) => category.reports));
+const report = computed(() => everyReport.value.find((entry) => entry.id === chosen.value) ?? null);
+const result = computed(() => answer.data.value?.data ?? null);
+const meta = computed(() => answer.data.value?.meta ?? null);
+
+/** The server writes each sentence in both languages; show the reader's own. */
+const inLocale = (object, key) => (object ? (locale.value === 'ar' ? object[`${key}_ar`] : object[key]) : null);
+
+const label = (entry) => inLocale(entry, 'label') ?? entry?.id ?? '';
+const unavailableReason = computed(() => inLocale(meta.value, 'unavailable_reason'));
+const methodology = computed(() => inLocale(meta.value, 'methodology'));
+
+/*
+ * A column this reader's role does not open, named rather than silently absent. The server
+ * drops the dimension from the question and the header and says so in `withheld_dimensions`;
+ * printing nothing here would leave a reader comparing two exports unable to tell a column that
+ * is missing from one that was never asked for. Empty for anyone holding the permission, so the
+ * owner sees nothing new. The reason code is one the dictionary already translates.
+ */
+const withheldDimensions = computed(() =>
+    (meta.value?.withheld_dimensions ?? []).map((entry) => ({
+        id: entry.id,
+        text: `${label(entry)} — ${t(`metric.reason.${entry.reason}`)}`,
+    })),
+);
+
+const isRecords = computed(() => meta.value?.kind === 'records');
+const columns = computed(() => result.value?.columns ?? []);
+
+/*
+ * A record table's columns, adapted for DataTable. The money and status cells are rendered by
+ * slots below; everything else is the text the server sent.
+ */
+const tableColumns = computed(() =>
+    columns.value.map((column) => ({
+        key: column.id,
+        label: inLocale(column, 'label'),
+        sortable: Boolean(column.sort),
+        sortKey: column.sort,
+        align: isNumeric(column) ? 'end' : 'start',
+        numeric: isNumeric(column),
+        // A date is one value. Broken over two lines it doubles the row height and reads as
+        // two values, which on a phone is most of what a reader can see.
+        nowrap: column.type === 'date' || column.type === 'status',
+        // A sentence this platform wrote — a quality finding, a remediation — needs a reading
+        // measure, not an equal share of a nine-column table.
+        prose: Boolean(column.localised),
+        mono: column.type === 'text' && /number|sku|document|reference/.test(column.id),
+    })),
+);
+
+/** The caveats the visible columns carry, which is not the same as the report's own. */
+const columnNotes = computed(() =>
+    columns.value.map((column) => inLocale(column, 'note')).filter(Boolean),
+);
+
+const rows = computed(() =>
+    (result.value?.rows ?? []).map((row, index) => ({ id: `${index}`, ...row })),
+);
+
+/*
+ * Whether there is an answer to draw. A report still loading has no meta yet and is drawn,
+ * because the table is where its loading state lives; a report the server says it cannot
+ * answer is not, because the banner above has already said so.
+ */
+const answerable = computed(() => meta.value?.available !== false);
+
+function isNumeric(column) {
+    return ['money', 'quantity', 'count', 'percent', 'decimal'].includes(column.type);
+}
+
+/*
+ * How many decimals a figure has, taken from the figure itself.
+ *
+ * The server rounded it to its own currency's precision before sending it — three for a
+ * Kuwaiti dinar, two for a dirham — so counting its decimals shows exactly what the server
+ * said. Deciding precision again in the browser is how a table and a file end up disagreeing
+ * about the same amount.
+ */
+function decimalsOf(value) {
+    const text = value === null || value === undefined ? '' : String(value);
+    const fraction = text.split('.')[1];
+
+    return fraction ? fraction.length : 0;
+}
+
+function currencyOf(row, column) {
+    return column.currency_from ? (row[column.currency_from] ?? null) : (meta.value?.currency ?? null);
+}
+
+/*
+ * Whether a money cell prints its own currency code.
+ *
+ * Several record reports mix currencies and declare a Currency column of their own, so the
+ * code would otherwise be printed twice on every row — once beside the figure and once in
+ * the column next to it. Where that column is on screen the figure goes bare; where it is
+ * not — a report that never declared one, or a reader whose permissions removed it — the
+ * code stays beside the figure, because a bare amount in a business that trades in five
+ * currencies is a guess waiting to be made.
+ */
+const visibleColumnIds = computed(() => new Set(columns.value.map((column) => column.id)));
+
+function showsCurrency(column) {
+    return !(column.currency_from && visibleColumnIds.value.has(column.currency_from));
+}
+
+/** Only the swaps this report declares. The server drops anything else, so offering it would lie. */
+const groupingOptions = computed(() => {
+    const optional = report.value?.optional_dimensions ?? [];
+    if (!optional.length) return [];
+
+    // The first option is the report's own grouping, named. Inside a field already labelled
+    // "Group by", an option that repeats "Group by" is noise.
+    return [
+        { value: '', label: (report.value?.dimensions ?? []).map((id) => t(`dimension.${id}`)).join(' · ') },
+        ...optional.map((id) => ({ value: id, label: t(`dimension.${id}`) })),
+    ];
+});
+
+const grainOptions = computed(() => {
+    const grains = meta.value?.grains ?? catalogue.data.value?.meta?.grains ?? [];
+    if (!report.value?.filters?.includes('grain')) return [];
+
+    return grains.map((entry) => ({ value: entry.id, label: locale.value === 'ar' ? entry.ar : entry.en }));
+});
+
+const taxOptions = computed(() =>
+    TAX_PRESENTATIONS.map((id) => ({ value: id, label: t(`taxPresentation.${id}`) })),
+);
+
+const viewOptions = computed(() => {
+    const declared = report.value?.visualisation ?? 'table';
+    const options = [{ value: 'table', label: t('explorer.view.table') }];
+    if (isRecords.value) return options;
+
+    if (meta.value?.grain) {
+        options.push({ value: 'line', label: t('explorer.view.line') });
+        options.push({ value: 'area', label: t('explorer.view.area') });
+        // Bars belong on a time axis too: a column per period is how a split answer is read,
+        // because one stack per period shows a mix that a run of lines cannot.
+        options.push({ value: 'bar', label: t('explorer.view.bar') });
+    } else {
+        options.push({ value: 'bar', label: t('explorer.view.bar') });
+        options.push({ value: 'donut', label: t('explorer.view.donut') });
+    }
+
+    return options.some((option) => option.value === declared)
+        ? options
+        : [...options, { value: declared, label: t(`explorer.view.${declared}`, {}, declared) }];
+});
+
+const savedList = computed(() => savedSetups.data.value?.data ?? []);
+const scheduleList = computed(() => schedules.data.value?.data ?? []);
+const canSchedule = computed(() => auth.can('reports.export'));
+
+const formatOptions = computed(() =>
+    (meta.value?.formats ?? ['pdf', 'xlsx', 'csv']).map((id) => ({ value: id, label: id.toUpperCase() })),
+);
+
+const cadenceOptions = computed(() =>
+    ['daily', 'weekly', 'monthly'].map((id) => ({ value: id, label: t(`reports.cadence.${id}`) })),
+);
+
+/* Business time, not the reader's own clock: the server delivers on Kuwait hours. */
+const hourOptions = computed(() =>
+    Array.from({ length: 24 }, (_, hour) => ({
+        value: hour,
+        label: `${String(hour).padStart(2, '0')}:00`,
+    })),
+);
+
+const weekdayOptions = computed(() =>
+    [0, 1, 2, 3, 4, 5, 6].map((day) => ({ value: day, label: t(`weekday.${day}`) })),
+);
+
+/* Capped at the 28th, because a schedule set for the 31st would skip February in silence. */
+const dayOptions = computed(() =>
+    Array.from({ length: 28 }, (_, index) => ({ value: index + 1, label: String(index + 1) })),
+);
+
+/** What a schedule says about itself in one line: when it runs, and in what. */
+function cadenceText(row) {
+    const at = `${String(row.hour).padStart(2, '0')}:00`;
+
+    if (row.cadence === 'daily') return t('reports.cadenceDaily', { at });
+    if (row.cadence === 'weekly') {
+        return t('reports.cadenceWeekly', { day: t(`weekday.${row.weekday ?? 0}`), at });
+    }
+
+    return t('reports.cadenceMonthly', { day: row.day_of_month ?? 1, at });
+}
+
+/** The report a stored definition names, in the reader's language. */
+function reportNameOf(definition) {
+    const entry = everyReport.value.find((candidate) => candidate.id === definition?.report);
+
+    return entry ? label(entry) : (definition?.report ?? '');
+}
+
+const deliveryTone = { delivered: 'positive', skipped: 'warning', failed: 'danger' };
+
+function options() {
+    return {
+        ...filters.analyticsQuery,
+        page: page.value,
+        per_page: perPage.value,
+        ...(sort.value ? { sort: sort.value, direction: direction.value ?? 'desc' } : {}),
+        ...(grouping.value ? { dimensions: [grouping.value] } : {}),
+        ...(grain.value ? { grain: grain.value } : {}),
+    };
+}
+
+async function run() {
+    if (!chosen.value) return;
+    await answer.load(options());
+}
+
+function open(entry) {
+    if (chosen.value === entry.id && !openedSaved.value) return;
+
+    openedSaved.value = null;
+    chosen.value = entry.id;
+    page.value = 1;
+    sort.value = null;
+    direction.value = null;
+    grouping.value = null;
+    grain.value = null;
+    /*
+     * A series opens as the shape it makes; a ranking opens as its figures. Both are one
+     * click from the other. A report's job is the numbers — a bar chart with no values on it
+     * sends the reader to the axis to estimate what they came to read.
+     */
+    view.value = entry.grain || entry.auto_grain ? (entry.visualisation ?? 'line') : 'table';
+    answer.data.value = null;
+
+    // The report is in the address, so a link to "receivables ageing, last quarter" opens on
+    // that report rather than on whatever the recipient last looked at.
+    router.replace({ name: 'reports', query: { ...route.query, report: entry.id, saved: undefined } });
+    run();
+}
+
+function onSort(event) {
+    const column = columns.value.find((entry) => entry.id === event.sort || entry.sort === event.sort);
+    sort.value = column?.sort ?? event.sort;
+    direction.value = event.direction;
+    page.value = 1;
+    run();
+}
+
+function setPage(next) {
+    page.value = next;
+    run();
+}
+
+function setPerPage(size) {
+    perPage.value = size;
+    page.value = 1;
+    run();
+}
+
+/*
+ * The setup on screen, as the server stores one: the report, how it is cut, its sort, its
+ * page size, how it is drawn and its period. Not the page number — a page is where the
+ * reader got to, not what they asked — and not the answer.
+ */
+function definitionFor() {
+    return definitionFrom({
+        report: chosen.value,
+        grouping: grouping.value,
+        grain: grain.value,
+        metaGrain: meta.value?.grain,
+        respondsToTax: Boolean(report.value?.responds_to_tax),
+        tax: filters.tax,
+        sort: sort.value,
+        direction: direction.value,
+        perPage: perPage.value,
+        visualisation: view.value,
+        range: filters.range,
+        start: filters.start,
+        end: filters.end,
+    });
+}
+
+/** Put a stored setup back on the page — including its period, so the pill above agrees. */
+function applyDefinition(definition) {
+    const entry = everyReport.value.find((candidate) => candidate.id === definition.report);
+    if (!entry) return false;
+
+    const state = stateFrom(definition, entry);
+
+    chosen.value = state.report;
+    page.value = 1;
+    grouping.value = state.grouping;
+    grain.value = state.grain;
+    sort.value = state.sort;
+    direction.value = state.direction;
+    perPage.value = state.perPage;
+    view.value = state.visualisation;
+
+    if (state.tax) filters.setTax(state.tax);
+
+    if (state.range === 'custom' && state.start && state.end) {
+        filters.setCustomRange(state.start, state.end);
+    } else if (state.range) {
+        filters.setRange(state.range);
+    }
+
+    return true;
+}
+
+async function openSaved(entry) {
+    if (!applyDefinition(entry.definition ?? {})) {
+        ui.toast(t('reports.savedGone'), 'danger');
+
+        return;
+    }
+
+    openedSaved.value = entry.id;
+    answer.data.value = null;
+    router.replace({ name: 'reports', query: { ...route.query, report: chosen.value, saved: entry.id } });
+    await run();
+}
+
+async function save() {
+    if (!chosen.value || !saveName.value.trim()) return;
+    saving.value = true;
+
+    try {
+        await savedApi.create({
+            ...definitionFor(),
+            name: saveName.value.trim(),
+            description: saveDescription.value.trim() || null,
+            shared: saveShared.value,
+        });
+        ui.toast(t('reports.savedOk'), 'success');
+        saveOpen.value = false;
+        saveName.value = '';
+        saveDescription.value = '';
+        saveShared.value = false;
+        savedSetups.load();
+    } catch (cause) {
+        ui.toast(cause?.message ?? t('reports.saveFailed'), 'danger');
+    } finally {
+        saving.value = false;
+    }
+}
+
+async function removeSaved(entry) {
+    try {
+        await savedApi.remove(entry.id);
+        if (openedSaved.value === entry.id) openedSaved.value = null;
+        ui.toast(t('reports.savedRemoved'), 'success');
+        savedSetups.load();
+    } catch (cause) {
+        ui.toast(cause?.message ?? t('reports.saveFailed'), 'danger');
+    }
+}
+
+/*
+ * A standing delivery, opened either empty for the report on screen or filled from one that
+ * already exists. Editing one re-sends its whole definition, so what arrives next month is
+ * what the dialog showed and not a half-updated row.
+ */
+function openSchedule(row = null) {
+    schedulingId.value = row?.id ?? null;
+    scheduleName.value = row?.name ?? (chosen.value ? label(report.value) : '');
+    // PDF unless the report cannot produce one: a delivered file is read rather than
+    // re-opened in a spreadsheet, and only the PDF carries the period, the currency and
+    // the methodology on the page with the figures.
+    const offered = meta.value?.formats ?? ['pdf'];
+    scheduleFormat.value = row?.format ?? (offered.includes('pdf') ? 'pdf' : offered[0]);
+    scheduleCadence.value = row?.cadence ?? 'monthly';
+    scheduleHour.value = row?.hour ?? 7;
+    scheduleWeekday.value = row?.weekday ?? 0;
+    scheduleDay.value = row?.day_of_month ?? 1;
+
+    if (row) applyDefinition(row.definition ?? {});
+
+    scheduleOpen.value = true;
+}
+
+async function saveSchedule() {
+    if (!chosen.value || !scheduleName.value.trim()) return;
+    scheduling.value = true;
+
+    const payload = {
+        ...definitionFor(),
+        name: scheduleName.value.trim(),
+        format: scheduleFormat.value,
+        cadence: scheduleCadence.value,
+        hour: Number(scheduleHour.value),
+        weekday: scheduleCadence.value === 'weekly' ? Number(scheduleWeekday.value) : null,
+        day_of_month: scheduleCadence.value === 'monthly' ? Number(scheduleDay.value) : null,
+        enabled: true,
+    };
+
+    // The saved setup it came from, recorded for the list to show. The schedule delivers its
+    // own stored definition regardless, so this cannot change what arrives.
+    if (openedSaved.value) payload.saved_report_id = openedSaved.value;
+
+    try {
+        if (schedulingId.value) {
+            await schedulesApi.update(schedulingId.value, payload);
+        } else {
+            await schedulesApi.create(payload);
+        }
+        ui.toast(t('reports.scheduleSaved'), 'success');
+        scheduleOpen.value = false;
+        schedules.load();
+    } catch (cause) {
+        ui.toast(cause?.message ?? t('reports.scheduleFailed'), 'danger');
+    } finally {
+        scheduling.value = false;
+    }
+}
+
+async function toggleSchedule(row) {
+    try {
+        await schedulesApi.update(row.id, {
+            ...(row.definition ?? {}),
+            name: row.name,
+            format: row.format,
+            cadence: row.cadence,
+            hour: row.hour,
+            weekday: row.weekday,
+            day_of_month: row.day_of_month,
+            enabled: !row.enabled,
+        });
+        schedules.load();
+    } catch (cause) {
+        ui.toast(cause?.message ?? t('reports.scheduleFailed'), 'danger');
+    }
+}
+
+async function removeSchedule(row) {
+    try {
+        await schedulesApi.remove(row.id);
+        ui.toast(t('reports.scheduleRemoved'), 'success');
+        schedules.load();
+    } catch (cause) {
+        ui.toast(cause?.message ?? t('reports.scheduleFailed'), 'danger');
+    }
+}
+
+/*
+ * The options the file is built from are the options on the screen.
+ *
+ * This used to send the range and the currency and nothing else, so an owner who set the tax
+ * switch to including tax and grouped by salesperson exported a file of net revenue grouped
+ * by customer — the report's own defaults — with nothing on the file marking the
+ * substitution. `options()` is the same object `run()` sends, minus the pagination: a file
+ * covers the whole answer, not the page of it that happens to be on screen.
+ */
+function exportOptions() {
+    const { page: _page, per_page: _perPage, ...rest } = options();
+    return rest;
+}
+
+async function exportAs(format) {
+    exporting.value = format;
+
+    try {
+        await exportsApi.create({
+            ...exportOptions(),
+            report: chosen.value,
+            format,
+            range: filters.range,
+            from: filters.start,
+            to: filters.end,
+            ...(filters.currency ? { currency: filters.currency } : {}),
+        });
+        ui.toast(t('reports.exportQueued'), 'success');
+    } catch (cause) {
+        ui.toast(cause?.message ?? t('reports.exportFailed'), 'danger');
+    } finally {
+        exporting.value = null;
+    }
+}
+
+onMounted(async () => {
+    await Promise.all([
+        catalogue.load(),
+        savedSetups.load(),
+        auth.can('reports.export') ? schedules.load() : Promise.resolve(),
+    ]);
+
+    // A link can name a saved setup, which carries its own period and groupings; otherwise
+    // it names a plain report, run over whatever period the reader is already on.
+    const setup = route.query.saved
+        ? savedList.value.find((candidate) => String(candidate.id) === String(route.query.saved))
+        : null;
+
+    if (setup) {
+        await openSaved(setup);
+
+        return;
+    }
+
+    const wanted = route.query.report ? String(route.query.report) : null;
+    const entry = everyReport.value.find((candidate) => candidate.id === wanted);
+
+    if (entry) open(entry);
+});
+
+watch(() => filters.analyticsQuery, () => {
+    catalogue.load();
+    if (chosen.value) {
+        page.value = 1;
+        run();
+    }
+}, { deep: true });
+</script>
+
+<template>
+    <PageBody>
+        <PageHeader :title="t('reports.title')" :subtitle="t('reports.subtitle')" show-range @open-filters="filterOpen = true" />
+
+        <StateBlock v-if="catalogue.blocked.value" :state="catalogue.state.value" @retry="catalogue.load" />
+        <StateBlock v-else-if="catalogue.state.value === 'loading' && !categories.length" state="loading" :rows="8" />
+
+        <div v-else class="layout">
+            <!-- The catalogue. A list, not a grid of cards: twenty reports in one glance. -->
+            <nav class="rail" :aria-label="t('reports.catalogue')">
+                <!--
+                  Saved setups sit at the top of the same list as the reports, because from
+                  where the reader stands that is what they are: a report, already set up.
+                -->
+                <section v-if="savedList.length" class="rail__group">
+                    <h2 class="t-overline rail__heading">{{ t('reports.savedTitle') }}</h2>
+                    <ul class="rail__list">
+                        <li v-for="entry in savedList" :key="`saved-${entry.id}`" class="rail__saved">
+                            <button
+                                type="button"
+                                class="rail__item"
+                                :class="{ 'rail__item--on': entry.id === openedSaved }"
+                                :aria-current="entry.id === openedSaved ? 'true' : undefined"
+                                @click="openSaved(entry)"
+                            >
+                                <span class="rail__name">
+                                    <bdi>{{ entry.name }}</bdi>
+                                    <small class="rail__sub">
+                                        {{ reportNameOf(entry.definition) }}<template v-if="!entry.mine && entry.author"> · {{ entry.author }}</template>
+                                    </small>
+                                </span>
+                            </button>
+                            <button
+                                v-if="entry.mine"
+                                type="button"
+                                class="rail__drop"
+                                :aria-label="t('reports.savedRemove', { name: entry.name })"
+                                @click="removeSaved(entry)"
+                            >&times;</button>
+                        </li>
+                    </ul>
+                </section>
+
+                <section v-for="category in categories" :key="category.id" class="rail__group">
+                    <h2 class="t-overline rail__heading">{{ inLocale(category, 'label') }}</h2>
+                    <ul class="rail__list">
+                        <li v-for="entry in category.reports" :key="entry.id">
+                            <button
+                                type="button"
+                                class="rail__item"
+                                :class="{ 'rail__item--on': entry.id === chosen, 'rail__item--off': !entry.available }"
+                                :aria-current="entry.id === chosen ? 'true' : undefined"
+                                @click="open(entry)"
+                            >
+                                <span class="rail__name">{{ label(entry) }}</span>
+                                <span v-if="!entry.available" class="rail__flag">{{ t('reports.unavailable') }}</span>
+                            </button>
+                        </li>
+                    </ul>
+                </section>
+            </nav>
+
+            <!-- The report. -->
+            <div class="main">
+                <StateBlock
+                    v-if="!chosen"
+                    state="empty"
+                    :title="t('reports.pickTitle')"
+                    :body="t('reports.pickBody')"
+                    :retryable="false"
+                />
+
+                <!--
+                  Switching report rebuilds everything under the rail — different filters,
+                  different columns, a different chart — so the new one is revealed rather
+                  than simply appearing in the old one's place. Keyed on the report, so
+                  re-running the same report refreshes its figures without replaying this.
+                -->
+                <div v-else :key="chosen" class="report reveal">
+                    <UiCard :title="label(report)" :subtitle="inLocale(report, 'description')">
+                        <template #actions>
+                            <!--
+                              Asked about the report that is open, not about the page. A report
+                              with no data behind it here is not worth asking about, so the
+                              button goes when the availability banner appears.
+                            -->
+                            <AskButton
+                                v-if="meta?.available !== false"
+                                kind="report"
+                                :id="chosen"
+                                :label="label(report)"
+                            />
+                            <UiButton
+                                variant="ghost"
+                                size="sm"
+                                :disabled="meta?.available === false"
+                                @click="saveOpen = true"
+                            >
+                                {{ t('reports.saveSetup') }}
+                            </UiButton>
+                            <UiButton
+                                v-if="canSchedule"
+                                variant="ghost"
+                                size="sm"
+                                :disabled="meta?.available === false"
+                                @click="openSchedule()"
+                            >
+                                {{ t('reports.deliver') }}
+                            </UiButton>
+                            <!--
+                              The export choices travel together, so a narrow card wraps the
+                              whole group onto its own line rather than leaving one format
+                              stranded below the other three.
+                            -->
+                            <span class="export-group">
+                                <span class="t-label export-label">{{ t('reports.export') }}</span>
+                                <UiButton
+                                    v-for="format in (meta?.formats ?? [])"
+                                    :key="format"
+                                    variant="ghost"
+                                    size="sm"
+                                    :disabled="!auth.can('reports.export') || meta?.available === false"
+                                    :loading="exporting === format"
+                                    @click="exportAs(format)"
+                                >
+                                    {{ format.toUpperCase() }}
+                                </UiButton>
+                            </span>
+                        </template>
+
+                        <AlertBanner
+                            v-if="meta && meta.available === false"
+                            tone="warning"
+                            :title="t('reports.unavailableHere')"
+                            :body="unavailableReason"
+                        />
+
+                        <div v-if="groupingOptions.length || grainOptions.length || report?.responds_to_tax || viewOptions.length > 1" class="controls">
+                            <UiField v-if="groupingOptions.length" :label="t('reports.grouping')">
+                                <UiSelect
+                                    :model-value="grouping ?? ''"
+                                    :options="groupingOptions"
+                                    @update:model-value="grouping = $event || null; page = 1; run()"
+                                />
+                            </UiField>
+                            <UiField v-if="grainOptions.length" :label="t('reports.bucket')">
+                                <UiSelect
+                                    :model-value="grain ?? (meta?.grain ?? '')"
+                                    :options="grainOptions"
+                                    @update:model-value="grain = $event || null; page = 1; run()"
+                                />
+                            </UiField>
+                            <UiField v-if="report?.responds_to_tax" :label="t('reports.tax')">
+                                <UiSelect :model-value="filters.tax" :options="taxOptions" @update:model-value="filters.setTax($event)" />
+                            </UiField>
+                            <UiField v-if="viewOptions.length > 1" :label="t('reports.viewLabel')">
+                                <UiSelect v-model="view" :options="viewOptions" />
+                            </UiField>
+                        </div>
+
+                        <p v-if="methodology" class="t-body-sm note">{{ methodology }}</p>
+                        <p v-for="entry in withheldDimensions" :key="entry.id" class="t-body-sm note">{{ entry.text }}</p>
+                        <p v-for="(line, index) in columnNotes" :key="index" class="t-body-sm note">{{ line }}</p>
+                    </UiCard>
+
+                    <!--
+                      A report its sources cannot answer shows the banner above and nothing
+                      else: an empty table under it would repeat the same sentence a second
+                      time, and a pager over no rows reads as a page that failed to load.
+                    -->
+                    <!-- A record report: declared columns, server-side sorting over the whole set. -->
+                    <UiCard v-if="isRecords && answerable" :padded="false">
+                        <DataTable
+                            :columns="tableColumns"
+                            :rows="rows"
+                            :sort="meta?.sort"
+                            :direction="meta?.direction"
+                            :loading="answer.isLoading.value"
+                            :state="answer.state.value"
+                            :empty-text="meta?.available === false ? unavailableReason : t('reports.noRows')"
+                            @sort="onSort"
+                            @retry="run"
+                        >
+                            <template v-for="column in columns" :key="column.id" #[`cell-${column.id}`]="{ row }">
+                                <MoneyText
+                                    v-if="column.type === 'money'"
+                                    :value="row[column.id]"
+                                    :currency="currencyOf(row, column)"
+                                    :decimals="decimalsOf(row[column.id])"
+                                    :show-currency="showsCurrency(column)"
+                                />
+                                <StatusChip
+                                    v-else-if="column.type === 'status' && row[column.id]"
+                                    tone="neutral"
+                                    :label="t(`status.${column.status_set}.${row[column.id]}`, {}, row[column.id])"
+                                />
+                                <span v-else-if="column.type === 'date'">{{ formatDate(row[column.id], locale) }}</span>
+                                <bdi v-else-if="column.localised">{{ inLocale(row, column.id) ?? row[column.id] ?? '—' }}</bdi>
+                                <bdi v-else>{{ row[column.id] ?? '—' }}</bdi>
+                            </template>
+                        </DataTable>
+
+                        <template v-if="rows.length" #footer>
+                            <TablePager :meta="meta" @page="setPage" @per-page="setPerPage" />
+                        </template>
+                    </UiCard>
+
+                    <!-- An analytical report: the engine's own answer, rendered by the one renderer. -->
+                    <UiCard v-else-if="answerable" :padded="false">
+                        <AnalysisView
+                            :result="result"
+                            :meta="meta"
+                            :view="view"
+                            :sort="meta?.sort"
+                            :direction="meta?.direction"
+                            :loading="answer.isLoading.value"
+                            :state="answer.state.value"
+                            :conditions="false"
+                            @sort="onSort"
+                            @retry="run"
+                        />
+
+                        <template #footer>
+                            <TablePager :meta="meta" @page="setPage" @per-page="setPerPage" />
+                        </template>
+                    </UiCard>
+
+                    <p v-if="meta?.generated_at" class="t-body-sm stamp">
+                        {{ t('reports.generated', { at: formatDate(meta.generated_at, locale) }) }}
+                    </p>
+                </div>
+
+                <!--
+                  Standing deliveries. A list rather than a card each: four schedules as four
+                  cards is a screen of scrolling to read four sentences. Each row says when it
+                  runs and how the last attempt went — a skipped delivery states its reason,
+                  because a report that stopped arriving without explanation reads as broken.
+                -->
+                <UiCard v-if="canSchedule && scheduleList.length" :title="t('reports.deliveriesTitle')">
+                    <ul class="deliveries">
+                        <li v-for="row in scheduleList" :key="row.id" class="delivery">
+                            <div class="delivery__what">
+                                <p class="delivery__name"><bdi>{{ row.name }}</bdi></p>
+                                <p class="t-body-sm delivery__meta">
+                                    {{ reportNameOf(row.definition) }} · {{ row.format.toUpperCase() }} · {{ cadenceText(row) }}
+                                </p>
+                                <p v-if="row.last_status" class="t-body-sm delivery__last">
+                                    <StatusChip
+                                        :tone="deliveryTone[row.last_status] ?? 'neutral'"
+                                        :label="t(`reports.delivery.${row.last_status}`, {}, row.last_status)"
+                                    />
+                                    <span v-if="row.last_run_at">{{ formatDate(row.last_run_at, locale) }}</span>
+                                    <span v-if="row.last_reason" class="delivery__reason"><bdi>{{ row.last_reason }}</bdi></span>
+                                </p>
+                                <p v-else class="t-body-sm delivery__last">{{ t('reports.deliveryPending') }}</p>
+                            </div>
+                            <div class="delivery__do">
+                                <UiButton variant="ghost" size="sm" @click="toggleSchedule(row)">
+                                    {{ row.enabled ? t('reports.pause') : t('reports.resume') }}
+                                </UiButton>
+                                <UiButton variant="ghost" size="sm" @click="openSchedule(row)">{{ t('app.edit') }}</UiButton>
+                                <UiButton variant="ghost" size="sm" @click="removeSchedule(row)">{{ t('app.delete') }}</UiButton>
+                            </div>
+                        </li>
+                    </ul>
+                </UiCard>
+            </div>
+        </div>
+
+        <!-- Keeping a setup. -->
+        <UiModal :open="saveOpen" :title="t('reports.saveTitle')" @close="saveOpen = false">
+            <p class="t-body-sm dialog-note">{{ t('reports.saveNote') }}</p>
+            <div class="dialog-stack">
+                <UiField :label="t('reports.saveName')">
+                    <UiInput v-model="saveName" maxlength="120" />
+                </UiField>
+                <UiField :label="t('reports.saveDescription')">
+                    <UiInput v-model="saveDescription" maxlength="500" />
+                </UiField>
+            </div>
+            <label class="share">
+                <input v-model="saveShared" type="checkbox" />
+                <span>
+                    {{ t('reports.shareIt') }}
+                    <small>{{ t('reports.shareNote') }}</small>
+                </span>
+            </label>
+
+            <template #footer>
+                <UiButton variant="ghost" @click="saveOpen = false">{{ t('app.cancel') }}</UiButton>
+                <UiButton variant="primary" :loading="saving" :disabled="!saveName.trim()" @click="save">
+                    {{ t('app.save') }}
+                </UiButton>
+            </template>
+        </UiModal>
+
+        <!-- Asking for it to arrive. -->
+        <UiModal :open="scheduleOpen" :title="t('reports.scheduleTitle')" @close="scheduleOpen = false">
+            <p class="t-body-sm dialog-note">{{ t('reports.scheduleNote', { report: label(report) }) }}</p>
+            <UiField :label="t('reports.saveName')">
+                <UiInput v-model="scheduleName" maxlength="120" />
+            </UiField>
+            <div class="dialog-grid dialog-stack__after">
+                <UiField :label="t('reports.format')">
+                    <UiSelect v-model="scheduleFormat" :options="formatOptions" />
+                </UiField>
+                <UiField :label="t('reports.cadenceLabel')">
+                    <UiSelect v-model="scheduleCadence" :options="cadenceOptions" />
+                </UiField>
+                <UiField v-if="scheduleCadence === 'weekly'" :label="t('reports.weekdayLabel')">
+                    <UiSelect v-model="scheduleWeekday" :options="weekdayOptions" />
+                </UiField>
+                <UiField v-if="scheduleCadence === 'monthly'" :label="t('reports.dayLabel')">
+                    <UiSelect v-model="scheduleDay" :options="dayOptions" />
+                </UiField>
+                <UiField :label="t('reports.hourLabel')">
+                    <UiSelect v-model="scheduleHour" :options="hourOptions" />
+                </UiField>
+            </div>
+            <p class="t-body-sm dialog-note dialog-note--after">{{ t('reports.scheduleTimezone') }}</p>
+
+            <template #footer>
+                <UiButton variant="ghost" @click="scheduleOpen = false">{{ t('app.cancel') }}</UiButton>
+                <UiButton
+                    variant="primary"
+                    :loading="scheduling"
+                    :disabled="!scheduleName.trim() || !chosen"
+                    @click="saveSchedule"
+                >
+                    {{ t('app.save') }}
+                </UiButton>
+            </template>
+        </UiModal>
+
+        <DateFilterSheet :open="filterOpen" @close="filterOpen = false" />
+    </PageBody>
+</template>
+
+<style scoped>
+.layout {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: 1fr;
+    align-items: start;
+}
+@media (min-width: 1040px) {
+    .layout { grid-template-columns: 248px minmax(0, 1fr); }
+    .rail { position: sticky; top: 12px; }
+}
+
+/*
+ * The catalogue is a list with a rule down one side, not a column of cards. Twenty reports as
+ * twenty cards is five screens of scrolling to find the one you wanted.
+ */
+.rail {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    padding: 6px;
+    max-height: calc(100vh - 32px);
+    overflow-y: auto;
+}
+/*
+ * Narrower than two columns, the catalogue sits above the report rather than beside it, and a
+ * full-height list means that choosing a report leaves you looking at the list: measured at
+ * 390×844 the rail was 812 points tall and the report began at 1,093, a whole screen down.
+ * Capped, the report it opened is on the screen that opened it; the catalogue keeps its own
+ * scroll, so nothing is out of reach.
+ */
+@media (max-width: 1039px) {
+    .rail {
+        max-height: 42vh;
+    }
+}
+.rail__group + .rail__group { margin-top: 4px; border-top: 1px solid var(--border); padding-top: 4px; }
+.rail__heading {
+    color: var(--text-muted);
+    padding: 8px 10px 4px;
+    margin: 0;
+}
+.rail__list { list-style: none; margin: 0; padding: 0; }
+.rail__item {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    padding: 7px 10px;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+}
+.rail__item:hover { background: var(--surface-sunken); }
+.rail__item:focus-visible { outline: 2px solid var(--brand-500); outline-offset: -2px; }
+.rail__item--on {
+    background: var(--brand-100);
+    color: var(--brand-800);
+    font-weight: 600;
+}
+.rail__item--off .rail__name { color: var(--text-muted); }
+.rail__flag {
+    flex: none;
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    white-space: nowrap;
+}
+
+.main { display: grid; gap: 16px; }
+/* The chosen report's own stack, so wrapping it for the reveal changes no geometry. */
+.report { display: grid; gap: 16px; }
+
+.controls {
+    display: grid;
+    gap: 10px;
+    grid-template-columns: 1fr;
+    margin-top: 12px;
+}
+@media (min-width: 720px) {
+    .controls { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
+}
+
+.note {
+    color: var(--text-muted);
+    margin: 10px 0 0;
+    max-width: 92ch;
+}
+.stamp { color: var(--text-muted); margin: 0; }
+.export-group { display: inline-flex; align-items: center; gap: 8px; }
+.export-label { color: var(--text-muted); align-self: center; margin-inline-end: 2px; }
+
+/* A saved setup carries its report's name under its own, so two setups of the same report
+ * are told apart by what the reader called them rather than by opening both. */
+.rail__saved { display: flex; align-items: stretch; }
+.rail__saved .rail__item { flex: 1; min-width: 0; }
+.rail__name { display: grid; min-width: 0; }
+.rail__sub {
+    color: var(--text-muted);
+    font-size: 0.72rem;
+    font-weight: 400;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.rail__drop {
+    flex: none;
+    border: 0;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 1.1rem;
+    line-height: 1;
+    padding: 0 8px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+}
+.rail__drop:hover { color: var(--danger-text); background: var(--surface-sunken); }
+.rail__drop:focus-visible { outline: 2px solid var(--brand-500); outline-offset: -2px; }
+
+.deliveries { list-style: none; margin: 0; padding: 0; }
+.delivery {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: start;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+}
+.delivery:first-child { padding-top: 0; }
+.delivery:last-child { border-bottom: 0; padding-bottom: 0; }
+.delivery__what { min-width: 0; }
+.delivery__name { margin: 0; font-weight: 600; }
+.delivery__meta { color: var(--text-muted); margin: 2px 0 0; }
+.delivery__last {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    color: var(--text-muted);
+    margin: 6px 0 0;
+}
+.delivery__reason { max-width: 60ch; }
+.delivery__do { display: flex; flex-wrap: wrap; gap: 2px; }
+
+.dialog-note { color: var(--text-muted); margin: 0 0 14px; }
+.dialog-note--after { margin: 14px 0 0; }
+.dialog-stack { display: grid; gap: 14px; }
+.dialog-stack__after { margin-top: 14px; }
+.dialog-grid {
+    display: grid;
+    gap: 14px;
+    grid-template-columns: 1fr;
+}
+@media (min-width: 560px) {
+    .dialog-grid { grid-template-columns: 1fr 1fr; }
+}
+
+/* Sharing is a sentence, not a toggle with a label: what it shares, and what it does not. */
+.share {
+    display: flex;
+    gap: 8px;
+    align-items: start;
+    margin-top: 12px;
+    cursor: pointer;
+}
+.share span { display: grid; gap: 2px; }
+.share small { color: var(--text-muted); }
+</style>

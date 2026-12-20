@@ -1,0 +1,253 @@
+{
+    "data": {
+        "columns": [
+            {
+                "id": "document",
+                "label": "Document",
+                "label_ar": "المستند",
+                "type": "text",
+                "currency_from": null,
+                "unit": null,
+                "sortable": false,
+                "sort": null,
+                "note": null,
+                "note_ar": null,
+                "status_set": null
+            },
+            {
+                "id": "customer",
+                "label": "Customer",
+                "label_ar": "العميل",
+                "type": "text",
+                "currency_from": null,
+                "unit": null,
+                "sortable": true,
+                "sort": "customer",
+                "note": null,
+                "note_ar": null,
+                "status_set": null
+            },
+            {
+                "id": "date",
+                "label": "Date",
+                "label_ar": "التاريخ",
+                "type": "date",
+                "currency_from": null,
+                "unit": null,
+                "sortable": true,
+                "sort": "date",
+                "note": null,
+                "note_ar": null,
+                "status_set": null
+            },
+            {
+                "id": "due_date",
+                "label": "Due",
+                "label_ar": "الاستحقاق",
+                "type": "date",
+                "currency_from": null,
+                "unit": null,
+                "sortable": true,
+                "sort": "due_date",
+                "note": null,
+                "note_ar": null,
+                "status_set": null
+            },
+            {
+                "id": "days_overdue",
+                "label": "Days overdue",
+                "label_ar": "أيام التأخر",
+                "type": "count",
+                "currency_from": null,
+                "unit": null,
+                "sortable": false,
+                "sort": null,
+                "note": null,
+                "note_ar": null,
+                "status_set": null
+            },
+            {
+                "id": "currency",
+                "label": "Currency",
+                "label_ar": "العملة",
+                "type": "text",
+                "currency_from": null,
+                "unit": null,
+                "sortable": false,
+                "sort": null,
+                "note": null,
+                "note_ar": null,
+                "status_set": null
+            },
+            {
+                "id": "balance",
+                "label": "Balance",
+                "label_ar": "الرصيد",
+                "type": "money",
+                "currency_from": "currency",
+                "unit": null,
+                "sortable": true,
+                "sort": "balance",
+                "note": null,
+                "note_ar": null,
+                "status_set": null
+            }
+        ],
+        "rows": [
+            {
+                "document": "INV/2025/00286",
+                "customer": "فاطمة الدوسري",
+                "date": "2025-10-20",
+                "due_date": "2025-10-20",
+                "days_overdue": 420,
+                "currency": "KWD",
+                "balance": "28473.122"
+            },
+            {
+                "document": "INV/2025/01034",
+                "customer": "Orion Clinics Group",
+                "date": "2025-10-22",
+                "due_date": "2025-10-22",
+                "days_overdue": 418,
+                "currency": "KWD",
+                "balance": "41950.635"
+            },
+            {
+                "document": "RINV/2025/00524",
+                "customer": "لطيفة العجمي",
+                "date": "2025-10-25",
+                "due_date": "2025-10-25",
+                "days_overdue": 415,
+                "currency": "KWD",
+                "balance": "-25577.110"
+            },
+            {
+                "document": "INV/2025/02109",
+                "customer": "فهد الصباح",
+                "date": "2025-10-25",
+                "due_date": "2025-10-25",
+                "days_overdue": 415,
+                "currency": "AED",
+                "balance": "22027.04"
+            },
+            {
+                "document": "INV/2025/00372",
+                "customer": "Orion Clinics Group",
+                "date": "2025-10-26",
+                "due_date": "2025-10-26",
+                "days_overdue": 414,
+                "currency": "KWD",
+                "balance": "3691.936"
+            },
+            {
+                "document": "INV/2025/00785",
+                "customer": "Sawa Wellness",
+                "date": "2025-10-30",
+                "due_date": "2025-10-30",
+                "days_overdue": 410,
+                "currency": "KWD",
+                "balance": "6931.805"
+            },
+            {
+                "document": "INV/2025/00012",
+                "customer": "دانة القحطاني",
+                "date": "2025-10-17",
+                "due_date": "2025-11-01",
+                "days_overdue": 408,
+                "currency": "KWD",
+                "balance": "9674.956"
+            },
+            {
+                "document": "INV/2025/01280",
+                "customer": "سلطان الدوسري",
+                "date": "2025-10-18",
+                "due_date": "2025-11-02",
+                "days_overdue": 407,
+                "currency": "KWD",
+                "balance": "800.697"
+            },
+            {
+                "document": "INV/2025/01954",
+                "customer": "Gulfline Hospital",
+                "date": "2025-11-05",
+                "due_date": "2025-11-05",
+                "days_overdue": 404,
+                "currency": "AED",
+                "balance": "156712.42"
+            },
+            {
+                "document": "INV/2025/00976",
+                "customer": "Crescent Distribution",
+                "date": "2025-10-23",
+                "due_date": "2025-11-07",
+                "days_overdue": 402,
+                "currency": "KWD",
+                "balance": "28052.721"
+            },
+            {
+                "document": "INV/2025/01896",
+                "customer": "Medora Hospital",
+                "date": "2025-11-09",
+                "due_date": "2025-11-09",
+                "days_overdue": 400,
+                "currency": "AED",
+                "balance": "259066.52"
+            },
+            {
+                "document": "INV/2025/00361",
+                "customer": "Delta Care Pharmacy",
+                "date": "2025-10-25",
+                "due_date": "2025-11-09",
+                "days_overdue": 400,
+                "currency": "KWD",
+                "balance": "13759.042"
+            }
+        ],
+        "totals": []
+    },
+    "meta": {
+        "report": "receivables_ageing",
+        "label": "Receivables ageing",
+        "label_ar": "أعمار الذمم المدينة",
+        "kind": "records",
+        "category": "finance",
+        "available": true,
+        "unavailable_reason": null,
+        "unavailable_reason_ar": null,
+        "missing_requirements": [],
+        "range": {
+            "preset": "last_365_days",
+            "start": "2025-12-15",
+            "end": "2026-12-14",
+            "days": 365,
+            "granularity": "week"
+        },
+        "companies": [
+            1,
+            2
+        ],
+        "currency": null,
+        "date_basis": null,
+        "methodology": "The balance is each line's residual as at the end of the period, and days overdue are counted from that date — not from today. A report about March describes March.",
+        "methodology_ar": "الرصيد هو المتبقي على كل بند حتى نهاية الفترة، وأيام التأخر تُحسب من ذلك التاريخ لا من اليوم. فتقرير مارس يصف مارس.",
+        "formats": [
+            "csv",
+            "xlsx",
+            "pdf"
+        ],
+        "drilldown": null,
+        "generated_at": "2026-12-14T01:52:20+00:00",
+        "total": 449,
+        "current_page": 1,
+        "per_page": 12,
+        "last_page": 38,
+        "sort": "due_date",
+        "direction": "asc",
+        "sortable": [
+            "customer",
+            "date",
+            "due_date",
+            "balance"
+        ]
+    }
+}
