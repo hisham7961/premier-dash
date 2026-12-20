@@ -25,8 +25,11 @@ Read this file first. It is short on purpose. The long version is
   protection shown to fail when removed. The invoice line now carries all ten things the report asks
   of it — reference, unit, the price after the discount and the tax among them — on the web and on
   the handset, and the ledger's own record of the invoice sits beside them in a card of its own,
-  saying how many rows of the entry it is not allowed to show. **P1 is closed.** Next is P2, Odoo
-  host authorization.
+  saying how many rows of the entry it is not allowed to show. **P1 is closed.** **P2's blocking half
+  is built**: an owner can authorise an Odoo host from a screen rather than a server environment
+  variable, and approve it for the account — the two things that blocked them. The guard's five
+  clauses are untouched; authorising answers the name and nothing else. What P2 still owes is IP
+  pinning on the Odoo path, which the Legal fetcher already does, and the handset's two screens.
 - **Not merged, not deployed.** Both need the owner's explicit word.
 - **The repository is PUBLIC.** No secrets, no customer data, no production figures.
 - **Odoo is read-only.** V4 writes nothing to Odoo, ever.
@@ -688,7 +691,7 @@ cd backend && php artisan premier:openapi --check && php artisan premier:metrics
 ```
 
 Baselines to beat, not to match: see the newest row of §2 in `IMPLEMENTATION_TRACKER.md`, which
-records what was executed before each commit. (Backend: 5,056 at §13's P1 journal items; 5,048 at its line detail; 5,034 at its data half; 5,018 at M3b step 4; 4,971 at step 3; 4,927 at step 2; 4,906 at step 1; 4,879 at M3a; 4,820 at M2c; 4,776 at
+records what was executed before each commit. (Backend: 5,076 at §13's P2 host authorisation; 5,056 at P1's journal items; 5,048 at its line detail; 5,034 at its data half; 5,018 at M3b step 4; 4,971 at step 3; 4,927 at step 2; 4,906 at step 1; 4,879 at M3a; 4,820 at M2c; 4,776 at
 M2b; 4,696 at M2a; 4,544 at M1d; 4,535 at M1c; 4,482 at M1b; 4,379 at M1a. Web 503 and Flutter 1,338
 were flat from M1a until P1: web 504 since step 5a, Flutter 1,354 since the journal items.)
 

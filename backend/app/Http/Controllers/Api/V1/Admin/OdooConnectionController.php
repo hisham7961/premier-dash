@@ -9,10 +9,12 @@ use App\Domain\Business\Subscriptions\BillingPeriod;
 use App\Domain\Odoo\CapabilityDiscovery;
 use App\Domain\Odoo\ConnectionRetention;
 use App\Domain\Odoo\Exceptions\OdooException;
+use App\Domain\Odoo\Exceptions\UnsafeOdooHostException;
 use App\Domain\Odoo\HostApprovals;
 use App\Domain\Odoo\ProviderFactory;
 use App\Domain\Odoo\ServerIdentity;
 use App\Domain\Odoo\SubscriptionSource;
+use App\Domain\Odoo\Support\AuthorizedHosts;
 use App\Domain\Odoo\Support\HostGuard;
 use App\Domain\Support\Redactor;
 use App\Domain\Sync\ConnectionConcurrency;
@@ -20,6 +22,7 @@ use App\Domain\Sync\SyncCursors;
 use App\Domain\Sync\SyncLane;
 use App\Http\Controllers\Controller;
 use App\Models\Company;
+use App\Models\OdooAuthorizedHost;
 use App\Models\OdooCapability;
 use App\Models\OdooConnection;
 use App\Models\SyncError;
@@ -845,6 +848,198 @@ final class OdooConnectionController extends Controller
      * Approving adds nothing to any allowlist. A host the deployment does not permit stays
      * unreachable, approved or not.
      */
+    /**
+     * Which hosts this installation may reach at all, and who said so.
+     *
+     * Two sources, and the answer keeps them apart because they are changed in different places
+     * by different people. `ODOO_ALLOWED_HOSTS` belongs to whoever runs the server and cannot be
+     * edited from here, so it is listed and marked as such rather than shown as something a
+     * button could revoke. The table below it is the owner's own, and every row says who
+     * authorised it, when, and — once revoked — who closed it.
+     *
+     * This is the question the owner could not answer before. Adding a second Odoo account
+     * failed with *"add it to ODOO_ALLOWED_HOSTS before connecting"*, which is a file on a
+     * machine they have no shell on.
+     */
+    public function authorizedHosts(): JsonResponse
+    {
+        $rows = OdooAuthorizedHost::query()
+            ->with(['authorizer:id,name', 'revoker:id,name'])
+            ->orderByRaw('revoked_at is not null')
+            ->orderBy('host')
+            ->get();
+
+        return response()->json([
+            'data' => $rows->map(static fn (OdooAuthorizedHost $host): array => [
+                'host' => $host->host,
+                'note' => $host->note,
+                'live' => $host->isLive(),
+                'authorized_by' => $host->authorizer?->name,
+                'authorized_at' => $host->authorized_at?->toIso8601String(),
+                'revoked_by' => $host->revoker?->name,
+                'revoked_at' => $host->revoked_at?->toIso8601String(),
+            ])->all(),
+            'meta' => [
+                // Named, not merged: a reader who cannot tell which list a host is on cannot tell
+                // whether the button beside it will do anything.
+                'from_environment' => array_values(array_filter(
+                    array_map('strval', (array) config('odoo.allowed_hosts', [])),
+                )),
+                'from_environment_note' => 'Set on the server in ODOO_ALLOWED_HOSTS. These cannot be changed from here and are not revoked by anything on this screen.',
+                'from_environment_note_ar' => 'مضبوطة على الخادم في ODOO_ALLOWED_HOSTS. ولا يمكن تغييرها من هنا ولا يُلغيها شيء في هذه الشاشة.',
+                'ports' => array_values((array) config('odoo.allowed_ports', [443])),
+                'resolves_dns' => (bool) config('odoo.resolve_dns', true),
+            ],
+        ]);
+    }
+
+    /**
+     * Authorise a host, having first checked that this server could in fact reach it.
+     *
+     * The check is the point. Writing the row and finding out later would hand the owner a record
+     * that authorises nothing — so the host goes through `HostGuard` here, with itself added to
+     * the list, which runs every clause: https, the port, no embedded credentials, and the
+     * address check that refuses a private, loopback, link-local or reserved range. A host that
+     * resolves inside the network is refused **here**, with the reason, rather than being stored
+     * and failing at the first synchronisation.
+     *
+     * Three things this will not accept, each for a reason rather than for tidiness:
+     *
+     *  - **A pattern.** `*.odoo.com` authorises every tenant on a shared platform, including ones
+     *    nobody has looked at. The environment variable keeps its wildcards for compatibility;
+     *    this list is one host at a time, decided by a person.
+     *  - **An IP address.** A literal address names no service and cannot be an Odoo Online host.
+     *    It also cannot be re-checked by name, which is what makes the rebinding protection work.
+     *  - **A bare label.** `localhost`, `odoo`, an internal short name: these resolve differently
+     *    on every network, which is precisely the ambiguity an allowlist exists to remove.
+     *
+     * Behind `reauth` with the rest of the destination-changing verbs, because this decides what
+     * this server may open a connection to.
+     */
+    public function authorizeHost(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'host' => ['required', 'string', 'max:253'],
+            'note' => ['sometimes', 'nullable', 'string', 'max:500'],
+        ]);
+
+        $host = AuthorizedHosts::normalize((string) $data['host']);
+
+        if ($host === '' || str_contains($host, '*')) {
+            return response()->json([
+                'error' => 'host_not_a_single_name',
+                'message' => 'Authorise one host at a time, by name. Patterns such as *.odoo.com are not accepted here.',
+                'message_ar' => 'صرِّح بمضيف واحد في كل مرة وباسمه. ولا تُقبل هنا الأنماط مثل ‎*.odoo.com‎.',
+            ], 422);
+        }
+
+        if (filter_var($host, FILTER_VALIDATE_IP) !== false) {
+            return response()->json([
+                'error' => 'host_is_an_address',
+                'message' => 'Authorise a host name rather than an IP address. A name can be checked again on every request, which is what keeps a host that later points somewhere else from being reached.',
+                'message_ar' => 'صرِّح باسم مضيف لا بعنوان IP. فالاسم يمكن التحقق منه مع كل طلب، وهو ما يمنع الوصول إلى مضيف صار يشير لاحقًا إلى مكان آخر.',
+            ], 422);
+        }
+
+        if (! str_contains($host, '.') || preg_match('/^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/', $host) !== 1) {
+            return response()->json([
+                'error' => 'host_not_a_public_name',
+                'message' => 'That is not a public host name. A short internal name resolves differently on every network, which is the ambiguity this list exists to remove.',
+                'message_ar' => 'هذا ليس اسم مضيف عام. فالاسم الداخلي المختصر يُحلّ إلى عنوان مختلف في كل شبكة، وهو الالتباس الذي وُجدت هذه القائمة لإزالته.',
+            ], 422);
+        }
+
+        // Would this server actually reach it? Asked with the host added to the list, so that the
+        // name clause passes and every other clause is the one being tested — above all the
+        // address check, which is what refuses a name pointing inside the network.
+        try {
+            (new HostGuard(
+                allowedHosts: [$host],
+                allowedPorts: (array) config('odoo.allowed_ports', [443]),
+                resolveDns: (bool) config('odoo.resolve_dns', true),
+            ))->assertSafe('https://'.$host.'/');
+        } catch (UnsafeOdooHostException $e) {
+            return response()->json([
+                'error' => 'host_not_reachable_safely',
+                'message' => Redactor::string($e->getMessage()),
+                'message_ar' => $e->messageAr === null ? null : Redactor::string($e->messageAr),
+            ], 422);
+        }
+
+        $existing = OdooAuthorizedHost::query()->where('host', $host)->first();
+
+        $row = $existing ?? new OdooAuthorizedHost(['host' => $host]);
+        $row->note = $data['note'] ?? null;
+        $row->authorized_by = $request->user()?->id;
+        $row->authorized_at = now();
+        // Re-authorising a revoked host revives that row rather than writing a second one, so one
+        // host keeps one history and one state. The same rule `HostApprovals::approve()` follows.
+        $row->revoked_by = null;
+        $row->revoked_at = null;
+        $row->save();
+
+        AuthorizedHosts::forget();
+
+        $this->audit->log('admin.odoo_host_authorized', null, context: [
+            'host' => $row->host,
+            'note' => $row->note,
+            'reauthorized' => $existing !== null,
+        ]);
+
+        return response()->json(['data' => ['host' => $row->host, 'live' => true]], $existing === null ? 201 : 200);
+    }
+
+    /**
+     * Take a host off this installation's list.
+     *
+     * The next outbound request to it is refused, not the next deploy: `HostGuard::fromConfig()`
+     * reads this list when it is built and {@see AuthorizedHosts} holds it no longer than the
+     * process, so a synchronisation already running stops at its next call. That is what
+     * *immediate revocation* has to mean when the alternative was editing a server environment
+     * variable and restarting.
+     *
+     * The row is kept. Who opened a destination and who closed it is the sort of thing an audit
+     * asks about a year later, and a deleted row answers neither.
+     *
+     * A host the **environment** names cannot be revoked here, and the answer says so plainly
+     * rather than reporting a success that changes nothing.
+     */
+    public function revokeAuthorizedHost(Request $request): JsonResponse
+    {
+        $data = $request->validate(['host' => ['required', 'string', 'max:253']]);
+        $host = AuthorizedHosts::normalize((string) $data['host']);
+
+        $row = OdooAuthorizedHost::query()->where('host', $host)->first();
+
+        if ($row === null || ! $row->isLive()) {
+            $inEnvironment = in_array(
+                $host,
+                array_map(static fn ($h): string => strtolower(trim((string) $h)), (array) config('odoo.allowed_hosts', [])),
+                true,
+            );
+
+            return response()->json([
+                'error' => $inEnvironment ? 'host_is_set_on_the_server' : 'host_not_authorized',
+                'message' => $inEnvironment
+                    ? 'This host is set on the server in ODOO_ALLOWED_HOSTS and cannot be revoked from here.'
+                    : 'That host is not on this installation\'s list.',
+                'message_ar' => $inEnvironment
+                    ? 'هذا المضيف مضبوط على الخادم في ODOO_ALLOWED_HOSTS ولا يمكن إلغاؤه من هنا.'
+                    : 'هذا المضيف ليس على قائمة هذا التثبيت.',
+            ], 422);
+        }
+
+        $row->revoked_by = $request->user()?->id;
+        $row->revoked_at = now();
+        $row->save();
+
+        AuthorizedHosts::forget();
+
+        $this->audit->log('admin.odoo_host_authorization_revoked', null, context: ['host' => $row->host]);
+
+        return response()->json(['data' => ['host' => $row->host, 'live' => false]]);
+    }
+
     public function approveHost(Request $request, OdooConnection $connection): JsonResponse
     {
         $data = $request->validate([

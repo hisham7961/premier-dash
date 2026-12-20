@@ -455,6 +455,9 @@ final class GenerateOpenApi extends Command
         'api.v1.admin.brands.mappings.store' => ['201' => 'Envelope'],
         'api.v1.admin.brands.store' => ['201' => 'Envelope'],
         'api.v1.admin.odoo.store' => ['201' => 'Envelope'],
+        // Both, like `auth.devices.store`: 201 the first time a host is authorised, 200 when
+        // the request revives a row somebody had revoked.
+        'api.v1.admin.odoo.hosts.authorize' => ['200' => 'Envelope', '201' => 'Envelope'],
         'api.v1.admin.roles.store' => ['201' => 'Envelope'],
         'api.v1.admin.thresholds.store' => ['201' => 'Envelope'],
         'api.v1.admin.users.store' => ['201' => 'Envelope'],
@@ -1212,6 +1215,9 @@ final class GenerateOpenApi extends Command
         'api.v1.admin.odoo.index' => 'The Integration Center: every connected Odoo account, with its companies, health, key expiry and unresolved errors. No key is ever returned.',
         'api.v1.admin.odoo.store' => 'Add an Odoo account. It starts disabled, on demo data, with no key: adding one must not be what first sends a credential to a third party. The host is checked against the allowlist.',
         'api.v1.admin.odoo.destroy' => 'Remove a connection. Refused with 409 while it still holds mirrored rows, because every foreign key to it cascades. Password and the connection name are required.',
+        'api.v1.admin.odoo.hosts' => 'Which hosts this installation may reach at all: the ones an owner has authorised here, and separately the ones the server names in ODOO_ALLOWED_HOSTS, which cannot be changed through the API.',
+        'api.v1.admin.odoo.hosts.authorize' => 'Authorise a host for this installation, having first put it through the same guard every outbound request goes through. One exact host name: not a pattern, not an IP address, and not a name that resolves into a private range. Unioned with the environment list and never replacing it. 201 the first time, 200 when it revives a revoked row.',
+        'api.v1.admin.odoo.hosts.revoke' => 'Take a host off this installation\'s list. The next outbound request to it is refused. The row is kept, with who authorised it and who revoked it. A host the server names in ODOO_ALLOWED_HOSTS cannot be revoked here and the answer says so.',
         'api.v1.admin.odoo.host.approve' => "Approve the host this connection's base URL names, so requests to it are permitted for this connection. Narrows only: the deployment allowlist and the SSRF checks still decide what the server may reach at all.",
         'api.v1.admin.odoo.host.revoke' => 'Take a host off this connection\'s record. The next request to it is refused; the connection itself is left enabled.',
         'api.v1.admin.odoo.data' => 'What this account holds locally: mirrored rows per table, and separately the configuration that is the owner\'s own work and cannot be re-read from Odoo.',

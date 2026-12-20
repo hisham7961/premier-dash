@@ -334,6 +334,19 @@ export const admin = {
      * used to call `odoo(1)` and could show only the account the installer created.
      */
     odooConnections: () => api.get('/admin/odoo'),
+
+    /*
+     * Which hosts this installation may reach at all — the wider of the two host questions,
+     * and the one that had no interface. The narrower one, which account may use a host, is
+     * the per-connection approval below.
+     */
+    odooHosts: () => api.get('/admin/odoo/hosts'),
+    authorizeOdooHost: (payload) => api.post('/admin/odoo/hosts', payload),
+    revokeOdooHost: (payload) => api.delete('/admin/odoo/hosts', { body: payload }),
+
+    /* And the narrower one: which account may use a host the installation already allows. */
+    approveOdooHost: (id, payload) => api.post(`/admin/odoo/${id}/host-approval`, payload),
+    revokeOdooHostApproval: (id, payload) => api.delete(`/admin/odoo/${id}/host-approval`, { body: payload }),
     createOdooConnection: (payload) => api.post('/admin/odoo', payload),
     // What an account holds locally, read before it is removed — the two answers in
     // ConnectionRetention are a decision made with the numbers in hand rather than a click.

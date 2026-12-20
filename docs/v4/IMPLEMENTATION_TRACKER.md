@@ -17,7 +17,7 @@ are the owner's own (§33 of that file), M0 through M10.
 | Branch | `claude/intelligent-wright-6fygyy` |
 | Baseline (verified) | `6818316` — `main` as merged at the owner's instruction |
 | Latest verified SHA on this branch | §2's newest row, which also says what was executed before it |
-| Current milestone | **M1 done; M2 done; M3a done; M3b steps 1 to 5a done** — the obligation schema, the fact→evidence bridge, the applicability engine with its scheduled idempotent run, deadlines derived from reviewed `due_date` rules, the four routes that read and write obligations, the task half of §7's workflow primitive, §4's Control Tower as twenty-three derived figures with the task surface, and §35's navigation shell on the web with §3's tax navigation migrated into it. **Not a V4 milestone, and ahead of them:** §13's P1, the owner-reported invoice-line and quantity defect — its data half and the line detail the report asks for are **found, fixed, verified and committed**; a journal-items view and §13's P2 remain, as §12 says |
+| Current milestone | **M1 done; M2 done; M3a done; M3b steps 1 to 5a done** — the obligation schema, the fact→evidence bridge, the applicability engine with its scheduled idempotent run, deadlines derived from reviewed `due_date` rules, the four routes that read and write obligations, the task half of §7's workflow primitive, §4's Control Tower as twenty-three derived figures with the task surface, and §35's navigation shell on the web with §3's tax navigation migrated into it. **Not a V4 milestone, and ahead of them:** §13's P1, the owner-reported invoice-line and quantity defect — **closed** — the data, the line detail and the journal items are all built and verified; and §13's P2, whose blocking half (authorising a host from inside the product, on both screens) is built and verified too, with IP pinning and handset parity still owed, as §12 says |
 | Repository visibility | PUBLIC, and must stay public |
 | Merged to `main` | no, and must not be without the owner's word |
 | Deployed | no, and must not be without the owner's word |
@@ -28,7 +28,9 @@ cause, corrected at the mirror, at every reader and in the Data Quality Center, 
 shown to fail when removed — §13 records all of it, including the three deployment steps, which are
 **not authorized and have not been run**. The invoice line now carries the ten things the report
 asks of it, on the web and on the handset, in both languages and both themes. What P1 still owes is
-the journal-items view. P2, Odoo host authorization, has a design but no code.
+the journal-items view, which is now built too — **P1 is closed**. P2's blocking half is built:
+the owner can authorise an Odoo host from inside the product, on a screen, and approve it for the
+account, which are the two things that blocked them. What P2 still owes is in §13.
 
 Documents that exist so far, of §34's fifteen: `docs/specifications/MASTER_V4.md`,
 `docs/IMPLEMENTATION_TRACKER.md` (its §10 is V4's), `docs/v4/REQUIREMENT_COMPLETION_MATRIX.md`
@@ -2486,6 +2488,14 @@ Recorded here so that development does not stop on them, as the addendum directs
    segments for them — a permission decision, not a technical one. **Nothing has been widened**, and
    no segment was invented to make the figures look tidy. Raised by §13's P1; recorded rather than
    guessed.
+5. **Whether this installation may reach a private or internal Odoo endpoint, and under what
+   policy.** The report says *"private or internal self-hosted endpoints must require an explicitly
+   approved security policy"*. There is no such policy, so the capability does not exist:
+   authorising a host does not get it past `HostGuard`'s address check, and a name that resolves
+   into a private, loopback, link-local or reserved range is refused whoever authorised it. That is
+   the safe order — the policy first, then the capability — and it means a self-hosted Odoo on an
+   internal network cannot be reached today. Stated rather than quietly enabled. Raised by §13's
+   P2.
 
 ## 11. Release conditions carried forward from V3
 
@@ -2910,96 +2920,120 @@ rule it describes.
 
 ### P2 — Owner-managed authorization of Odoo hosts
 
-**Priority: second.**
+**Priority: second. The blocking half is built, verified and committed.**
 
-**Reported.** Adding a new Odoo account fails with a message saying the host is not in the configured
-allowlist and must be added to `ODOO_ALLOWED_HOSTS` before connecting. There is no interface anywhere
-in the product for managing that list, so the owner cannot add an account without editing server
-environment variables — which, for a hosted installation, they cannot do at all.
+**Reported.** Adding a new Odoo account fails with a message saying the host is not in the
+configured allowlist and to add it to `ODOO_ALLOWED_HOSTS` before connecting — a server
+environment variable, on a deployment the owner has no shell on. They could find no interface for
+managing allowed Odoo hosts, and there was none.
 
-**To establish first:** whether the allowlist having no administrative interface is intentional
-(SSRF protection deliberately held at the environment level), an incomplete workflow, a configuration
-problem on this installation, or a regression. Also: how the connection URL is validated, where the
-allowlist is read and whether it is cached, and how the database name is handled — **the entered
-database name is not to be assumed correct.**
+#### What the source actually said, before anything was written
 
-**What the code actually says — read, not assumed.** This much was established by reading the source
-during the step 5a checkpoint and is the only part of this section that is a finding rather than a
-report. It is recorded now because it changes P2 from an open investigation into a known gap.
+There are **two** host questions in this product and they are easy to confuse.
 
-There are **two** host checks, by design, and they answer different questions:
+| | Question | Where it lived |
+|---|---|---|
+| `HostGuard` | May this installation reach that host **at all**? | `ODOO_ALLOWED_HOSTS` → `config/odoo.php` → `HostGuard::fromConfig()`. **No interface, anywhere.** |
+| `HostApprovals` | May **this account** use a host the installation already allows? | `odoo_host_approvals`, with routes, sixteen tests, and a grandfathering migration — **and no caller in any client** |
 
-1. `App\Domain\Odoo\Support\HostGuard` — *may this server reach this address at all?* HTTPS only,
-   allowed ports, the host against an allowlist, and every resolved v4 and v6 address judged against
-   a written range table, re-resolved at request time so DNS rebinding is refused. Its allowlist
-   comes from `HostGuard::fromConfig()` reading `config('odoo.allowed_hosts')`, which is
-   `ODOO_ALLOWED_HOSTS` split on commas and **nothing else**. The message the owner saw is this
-   class's, verbatim.
-2. `App\Domain\Odoo\HostApprovals` — *was this host approved for **this account**?* Database-backed,
-   per connection, with approve, revoke, a `grandfathered` state that says nobody approved it, an
-   audit trail, a bilingual description, two routes under the Odoo connection, and a check that runs
-   on **every request** rather than at save time so a revocation takes effect immediately.
+Both must say yes: `OdooClient` runs the guard and then the approval, and an approval narrows and
+never widens. So the owner was blocked twice over. The first question had no screen, and even once
+a host was allowed, `store()` writes no approval row and nothing in the web or the handset could
+write one — so a connection created from the product was refused at its first live request with no
+way to see why.
 
-So the per-account half of this is **already built**, from V3 §12. The deployment half has no
-interface at all, and its own docblock states the intent plainly: *"the owner still has to permit the
-host at the deployment level, and then say which account may use it. Two keys for one door."*
+Three more facts established by reading rather than assuming, each of which shaped the fix: the
+allowlist is not cached in any Laravel store but **is** baked into the config cache in production,
+so a change to it needed a source that is read rather than compiled; `database_name` is already
+optional everywhere and `OdooClient` sends the `X-Odoo-Database` header only when it is filled, so
+**the previously resolved mandatory-database defect is not back and must not be reintroduced**;
+and the refusal message existed in English only.
 
-**That answers the first question P2 asks.** The absence is not a regression and not a configuration
-error on this installation: it is a deliberate design that assumed whoever adds an Odoo account can
-also edit server environment variables. For a hosted installation the owner cannot, so the second key
-exists and the first is unreachable — which makes the feature unreachable. That is the incomplete
-workflow.
+#### What was built
 
-**It also shapes the fix, and narrows it.** The work is to give key one a second, owner-managed
-source — authorized hosts recorded in the database at the deployment level, **unioned with**
-`ODOO_ALLOWED_HOSTS` and never replacing it, so existing deployments are unaffected. `HostGuard`'s
-scheme, port, DNS and address checks are untouched and keep running on every request; nothing about
-SSRF protection is relaxed, and the per-account approval stays exactly where it is, so authorizing a
-host still does not grant any account the use of it. Two keys, both now turnable from inside the
-product. The new one needs the permission restriction, password reconfirmation, audit log and
-revocation §13 requires above; the existing `approveHost` / `revokeHost` pair is the model for all
-of it and should be reused rather than parallelled.
+**A second, database-backed source for the first question, unioned with the environment.**
+`odoo_authorized_hosts` holds one row per host with who authorised it, when, who revoked it and
+when. `HostGuard::fromConfig()` now reads `[...config('odoo.allowed_hosts'), ...AuthorizedHosts::all()]`.
+A deployment that lists its hosts in the environment keeps working unchanged and nothing already
+reachable becomes unreachable — the report requires exactly that.
 
-**Still open, and not yet looked at:** whether the allowlist is cached anywhere that would delay a
-change taking effect; how `database` is validated and whether an omitted one is handled correctly for
-JSON-2; what the connection-creation flow in `OdooPage.vue` does today; and whether the guard is
-reached at all before a connection row exists, which decides whether a host can be authorized during
-the guided flow or must be authorized before it starts.
+**It widens one clause and only one.** `assertSafe()` checks the scheme, the port, embedded
+credentials, the name, and the address the name resolves to. Authorising answers the **name** and
+nothing else: an authorised host over http, on a port nobody allowed, with credentials in the URL,
+or resolving into a private, loopback, link-local or reserved range is refused exactly as before.
+Three tests assert each of those on an authorised host, because *"do not solve this problem by
+disabling the allowlist or removing SSRF protection"* is the sentence the whole design answers to.
 
-**What the fix must be.** An owner must be able to add and manage multiple independent Odoo accounts
-from within Premier Dash, without touching environment variables, Docker configuration or server
-files. It **extends the existing Odoo Accounts section**; it is not a separate system beside it.
-Environment-based authorized hosts must keep working exactly as they do now.
+**What the table cannot say.** No patterns — a wildcard authorises tenants nobody has looked at,
+and the environment keeps its wildcards for compatibility. No IP addresses — a literal cannot be
+re-checked by name, which is what makes the rebinding protection work. No bare internal names —
+they resolve differently on every network. And **no private addresses**: the report requires an
+*"explicitly approved security policy"* before internal endpoints are allowed, and that policy does
+not exist, so the capability waits for it rather than the other way round. Recorded in §10, not
+guessed at.
 
-**What the fix must not be**, verbatim from the report: *"Do not solve this problem by disabling the
-allowlist or removing SSRF protection."* And: *"Never automatically authorize arbitrary
-user-provided URLs."* Private and internal self-hosted endpoints require an explicitly approved
-security policy, not a checkbox.
+**The guard runs before the row is written**, so a host this server could not reach is refused with
+the reason rather than stored as a record that authorises nothing. That is the *"validate URL and
+securely authorize host"* step of the owner's guided flow.
 
-**Security requirements** to be met by the new authorization path: restricted to owner/admin
-permissions; password reconfirmation on the sensitive changes, reusing the existing mechanism and
-never bypassing it; HTTPS required; hostname normalization; DNS and resolved-IP validation; DNS
-rebinding protection; redirect destination validation; no reach into private networks or internal
-services; persistent audit log; immediate revocation; strict connection and company isolation
-preserved.
+**Revocation is immediate.** `AuthorizedHosts` memoises for the life of the process and is never
+put in a cache, because a cached allowlist is one that outlives its revocation. The next request is
+refused, not the next deploy.
 
-**The guided flow** the report asks for: name and URL → validate and authorize the host → detect
-version and capabilities → decide whether a database name is required → credentials → connectivity
-test → verify read-only access → discover companies → owner selects which are authorized → activate
-and sync. For Odoo 19 JSON-2 connections an omitted database name must be supported where
-appropriate, **without reintroducing the mandatory-database-header defect that was already fixed.**
+**Both refusals now speak Arabic**, and the one an owner actually meets points at a screen instead
+of a file on a server.
 
-**Preservation**, which outranks the feature: working connections are not modified or disrupted;
-credentials, company mappings, sync history, business records and financial data are preserved; Odoo
-stays strictly read-only; no connection is reset and no production data is deleted.
+**Both screens exist.** An *Authorised hosts* panel above the accounts, because authorising is a
+precondition for adding one; and an *Approved host for this account* card on the account itself,
+drawing the state `present()` has always sent and nobody ever rendered. The server's own sentence
+is printed in both, rather than a wording of the client's that is free to drift from the rule.
 
-**Verification** must cover new Odoo Online domains, custom domains, rejection of unauthorized hosts,
-rejection of unauthorized administrators, SSRF, DNS rebinding, redirect validation, revocation,
-environment-allowlist compatibility, multiple independent connections, cross-connection isolation,
-optional database names, and both the web and mobile flows, with configuration surviving a restart.
-External endpoints are mocked. **No live connection may be claimed as verified without an actual
-authorized verification**, which this container cannot perform and which is therefore an owner-gated
-step, recorded in §11 alongside the other two.
+#### Verification
+
+| Check | Result |
+|---|---|
+| `AuthorizedHostTest` (19, new) | the gate, the union, revocation, the three protections that stay untouched, what may be authorised, who may do it, and the audit trail |
+| `NoLiveOdooHostTest` (amended, +1) | *"an unset allowlist refuses every host"* now has two sources to be empty of, and a second test asserts the union works in the other direction |
+| negative checks | **five, five caught** — the union, the memo clearing on revoke, the pre-write guard, normalisation, and the routes' place in the re-authentication group |
+
+**Two failures the repository's own guards found**, both legitimate: a logged exception message
+kept raw, which `ReadOnlyGuaranteeTest` forbids because a database error can carry the connection
+string that produced it; and `NoLiveOdooHostTest` pinning the old wording, which was rewritten to
+pin the property rather than the sentence — and strengthened while it was open.
+
+#### Verification actually run
+
+| Suite | Result |
+|---|---|
+| `vendor/bin/pint --test` | passed |
+| `php artisan test` (whole backend suite) | **5,076 passed, 2 skipped, 0 failed** — 52,536 assertions, 949.32s |
+| `npm test` | **504 passed, 0 failed** |
+| `npm run build` | built |
+| `flutter test` | **+1354 ~1, all passed** (no Dart changed; run for the record) |
+| `premier:openapi --check` / `premier:metrics-doc --check` / `premier:ai-corpus --check` | all exit 0 |
+
+Backend 5,056 → 5,076: twenty new tests, none removed, none weakened. Rendered and **looked at** on
+the Odoo administration screen in English, Arabic and dark, with no console errors — which also
+fixed a screenshot-harness gap that had nothing to do with this change: `**/api/v1/admin/odoo/*`
+does not match a bare `odoo`, so the page asked the real server, was answered 401 and was logged
+out. **This screen could not be photographed at all** until a fixture row for the index was added.
+
+#### What P2 still owes
+
+- **IP pinning on the Odoo path.** The Legal fetcher pins the resolved address —
+  `SourceFetcher.php:96-102`, `'curl' => $this->pin($url)` — and the Odoo client does not. The
+  address is checked and then the socket resolves the name again, which is the DNS-rebinding
+  window the report asks about. It is a difference between two fetchers in one codebase, not a
+  missing feature, and it is the next thing here.
+- **The creation flow still writes no approval row.** The screen can now write one in a second
+  step, which unblocks the owner, but the guided flow the report enumerates would do it as part of
+  adding the account.
+- **The handset has neither screen.** Web and mobile parity is owed, and `odoo_admin.dart` already
+  parses the connection payload that carries the approval state.
+- **Version and capability detection, company discovery and selection** are steps of the report's
+  guided flow that exist as separate endpoints and are not yet one guided sequence.
+- **A comment on the handset states something false** about `ConnectionRetention::holdsData()` —
+  §9 records it.
 
 ### What is not yet true of either
 

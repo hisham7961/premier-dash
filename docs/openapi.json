@@ -1070,6 +1070,152 @@
                 }
             }
         },
+        "/api/v1/admin/odoo/hosts": {
+            "get": {
+                "operationId": "adminOdooHosts",
+                "summary": "Which hosts this installation may reach at all: the ones an owner has authorised here, and separately the ones the server names in ODOO_ALLOWED_HOSTS, which cannot be changed through the API.",
+                "tags": [
+                    "Odoo connection"
+                ],
+                "parameters": [
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "admin.view",
+                    "admin.manage_odoo"
+                ],
+                "description": "Requires: admin.view, admin.manage_odoo. The owner account holds every permission implicitly. A confirmed second factor is required, including for the owner.",
+                "x-requires-two-factor": true,
+                "x-rate-limit": "api"
+            },
+            "post": {
+                "operationId": "adminOdooHostsAuthorize",
+                "summary": "Authorise a host for this installation, having first put it through the same guard every outbound request goes through. One exact host name: not a pattern, not an IP address, and not a name that resolves into a private range. Unioned with the environment list and never replacing it. 201 the first time, 200 when it revives a revoked row.",
+                "tags": [
+                    "Odoo connection"
+                ],
+                "parameters": [],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "admin.view",
+                    "admin.manage_odoo"
+                ],
+                "description": "Requires: admin.view, admin.manage_odoo. The owner account holds every permission implicitly. A confirmed second factor is required, including for the owner. The password must have been confirmed within the administrative window (`premier.admin_reauth_window_minutes`). Otherwise the answer is 403 `reauth_required`, carrying `window_minutes`; confirm at POST /auth/reauthenticate and send the request again.",
+                "x-requires-two-factor": true,
+                "x-requires-recent-authentication": true,
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "adminOdooHostsRevoke",
+                "summary": "Take a host off this installation's list. The next outbound request to it is refused. The row is kept, with who authorised it and who revoked it. A host the server names in ODOO_ALLOWED_HOSTS cannot be revoked here and the answer says so.",
+                "tags": [
+                    "Odoo connection"
+                ],
+                "parameters": [],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "admin.view",
+                    "admin.manage_odoo"
+                ],
+                "description": "Requires: admin.view, admin.manage_odoo. The owner account holds every permission implicitly. A confirmed second factor is required, including for the owner. The password must have been confirmed within the administrative window (`premier.admin_reauth_window_minutes`). Otherwise the answer is 403 `reauth_required`, carrying `window_minutes`; confirm at POST /auth/reauthenticate and send the request again.",
+                "x-requires-two-factor": true,
+                "x-requires-recent-authentication": true,
+                "x-rate-limit": "api"
+            }
+        },
         "/api/v1/admin/odoo/{connection}": {
             "get": {
                 "operationId": "adminOdooShow",

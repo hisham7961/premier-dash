@@ -30,6 +30,16 @@
             "max_retries": 3,
             "page_size": 200
         },
-        "version_info": null
+        "version_info": null,
+        "host": {
+            "host": "your-company.odoo.example",
+            "approved": false,
+            "state": null,
+            "approved_by_a_person": false,
+            "approved_at": null,
+            "note": null,
+            "message": "This host has not been approved for this connection. Until it is, requests to it are refused.",
+            "message_ar": "لم تتم الموافقة على هذا المضيف لهذا الاتصال. وحتى تتم الموافقة، تُرفض الطلبات الموجهة إليه."
+        }
     }
 }

@@ -109,10 +109,28 @@ final class HostGuard
         private readonly bool $resolveDns = true,
     ) {}
 
+    /**
+     * The guard this deployment actually runs, from both of its sources.
+     *
+     * `ODOO_ALLOWED_HOSTS` is the deployment's own list, set by whoever runs the server, and it
+     * keeps its wildcards and its meaning exactly. {@see AuthorizedHosts} is the list an owner can
+     * change from inside the product, which is what an owner adding their second Odoo account
+     * needs and did not have — the refusal below used to tell them to edit a server environment
+     * variable on a machine they have no shell on.
+     *
+     * **Unioned, never replaced.** A deployment that lists its hosts in the environment keeps
+     * working unchanged, and nothing already reachable becomes unreachable. The union widens the
+     * *name* check only: every other clause of `assertSafe` — https, the port, no embedded
+     * credentials, and above all the address check that refuses a private, loopback, link-local or
+     * reserved range — applies to an authorised host exactly as it does to a configured one.
+     */
     public static function fromConfig(): self
     {
         return new self(
-            allowedHosts: (array) config('odoo.allowed_hosts', []),
+            allowedHosts: [
+                ...(array) config('odoo.allowed_hosts', []),
+                ...AuthorizedHosts::all(),
+            ],
             allowedPorts: (array) config('odoo.allowed_ports', [443]),
             resolveDns: (bool) config('odoo.resolve_dns', true),
         );
@@ -150,9 +168,15 @@ final class HostGuard
         }
 
         if (! $this->hostIsAllowed($host)) {
+            // Named in both languages, and pointing at a screen rather than at a file on the
+            // server: the person who reads this is the owner adding an Odoo account, and the old
+            // wording sent them to an environment variable on a machine they cannot log into.
             throw new UnsafeOdooHostException(
-                "Odoo host '{$host}' is not in the configured allowlist. "
-                .'Add it to ODOO_ALLOWED_HOSTS before connecting.'
+                "Odoo host '{$host}' is not authorised for this installation. "
+                .'Authorise it in Administration → Odoo accounts → Authorised hosts, '
+                .'then try again.',
+                messageAr: "مضيف أودو '{$host}' غير مُصرَّح به لهذا التثبيت. "
+                    .'صرِّح به من الإدارة ← حسابات أودو ← المضيفات المُصرَّح بها، ثم أعد المحاولة.',
             );
         }
 

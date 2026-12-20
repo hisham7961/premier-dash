@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use App\Domain\Odoo\Exceptions\UnsafeOdooHostException;
+use App\Domain\Odoo\Support\AuthorizedHosts;
 use App\Domain\Odoo\Support\HostGuard;
+use App\Models\OdooAuthorizedHost;
 use App\Models\OdooConnection;
 use Database\Seeders\OdooConnectionSeeder;
 use PHPUnit\Framework\Attributes\Test;
@@ -90,16 +92,56 @@ final class NoLiveOdooHostTest extends TestCase
         );
     }
 
+    /**
+     * The property is that nothing is permitted by default, and it now has two sources to be
+     * empty of: the environment variable and the table an owner authorises hosts in. Neither has
+     * a fallback, and an installation that has set up neither reaches nothing.
+     *
+     * The message used to be matched on `ODOO_ALLOWED_HOSTS`, which was a way of confirming it
+     * was the *name* clause that refused rather than the scheme or the port. It now names the
+     * screen instead of the environment variable, because the person who reads it is the owner
+     * and not the operator — so the match moved with it and is no looser.
+     */
     #[Test]
     public function an_unset_allowlist_refuses_every_host_rather_than_permitting_one(): void
     {
         config()->set('odoo.allowed_hosts', []);
         config()->set('odoo.resolve_dns', false);
+        AuthorizedHosts::forget();
+
+        self::assertSame([], AuthorizedHosts::all(), 'no host may be authorised by default');
 
         $this->expectException(UnsafeOdooHostException::class);
-        $this->expectExceptionMessageMatches('/ODOO_ALLOWED_HOSTS/');
+        $this->expectExceptionMessageMatches('/not authorised for this installation/');
 
         HostGuard::fromConfig()->assertSafe('https://any-tenant.odoo.example/json/2/res.company/search_read');
+    }
+
+    /**
+     * And the other direction, so the clause above cannot pass by the union being broken: with
+     * the environment empty, a host on the owner's own list — and only that host — is reached.
+     */
+    #[Test]
+    public function with_the_environment_empty_only_an_authorised_host_is_reached(): void
+    {
+        config()->set('odoo.allowed_hosts', []);
+        config()->set('odoo.resolve_dns', false);
+
+        OdooAuthorizedHost::query()->create([
+            'host' => 'authorised.odoo.example',
+            'authorized_at' => now(),
+        ]);
+
+        AuthorizedHosts::forget();
+
+        HostGuard::fromConfig()->assertSafe('https://authorised.odoo.example/');
+
+        try {
+            HostGuard::fromConfig()->assertSafe('https://any-other.odoo.example/');
+            self::fail('a host nobody authorised must not be reached');
+        } catch (UnsafeOdooHostException $e) {
+            self::assertStringContainsString('not authorised', $e->getMessage());
+        }
     }
 
     #[Test]

@@ -1441,8 +1441,19 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                         // The Integration Center: the accounts, and adding one.
                         Route::get('/', [OdooConnectionController::class, 'index'])->name('index');
 
+                        /*
+                         * Which hosts this installation may reach at all — the question that had
+                         * no interface, and the one the owner hit when adding their second Odoo
+                         * account. Reading the list needs only what the section needs; changing
+                         * it is behind re-authentication with every other verb that decides a
+                         * destination.
+                         */
+                        Route::get('hosts', [OdooConnectionController::class, 'authorizedHosts'])->name('hosts');
+
                         Route::middleware('reauth')->group(function (): void {
                             Route::post('/', [OdooConnectionController::class, 'store'])->name('store');
+                            Route::post('hosts', [OdooConnectionController::class, 'authorizeHost'])->name('hosts.authorize');
+                            Route::delete('hosts', [OdooConnectionController::class, 'revokeAuthorizedHost'])->name('hosts.revoke');
                         });
                     });
 

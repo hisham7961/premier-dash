@@ -175,8 +175,16 @@ const routes = {
   '**/api/v1/admin/users/*/permissions*': () => fixture('user-permissions.json'),
   '**/api/v1/admin/roles': () => fixture('admin-roles.json'),
   '**/api/v1/admin/companies': () => fixture('admin-companies.json'),
+  // The Integration Centre's own list. `odoo/*` does not match a bare `odoo`, so without
+  // this row the page asked the real server, was answered 401, and was logged out — which
+  // is why this screen could not be photographed at all.
+  '**/api/v1/admin/odoo': () => fixture('admin-odoo-accounts.json'),
   '**/api/v1/admin/odoo/*/capabilities': () => fixture('admin-odoo-capabilities.json'),
   '**/api/v1/admin/odoo/*': () => fixture('admin-odoo.json'),
+  // After `odoo/*`, not before it — the LAST matching pattern wins, as the dashboard rows above
+  // say twice. Registered first, this was eaten by `odoo/*` and the authorised-hosts panel asked
+  // the real server, which answered 401.
+  '**/api/v1/admin/odoo/hosts': () => fixture('admin-odoo-hosts.json'),
   '**/api/v1/admin/sync/status': () => fixture('admin-sync-status.json'),
   '**/api/v1/admin/sync/errors*': () => fixture('admin-sync-errors.json'),
   '**/api/v1/admin/sync/completeness': () => fixture('admin-sync-completeness.json'),
