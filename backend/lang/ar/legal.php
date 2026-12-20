@@ -116,4 +116,18 @@ return [
     'rule_trace_every_child_agrees' => 'اتفقت الفروع كلها.',
     'rule_trace_unknown_operator' => 'يستعمل التعبير المحفوظ شيئًا لا يعرفه هذا المحرّك. ولم '
         .'يُحسب منه شيء.',
+    /*
+     * §8's monitoring. Every one of these sentences is holding the same line: a check is an
+     * observation, a difference is a candidate, and neither is a finding that the law changed.
+     */
+    'source_check_not_found' => 'لا يوجد فحص بهذا المعرّف لهذا المصدر.',
+    'source_check_rejected' => 'لا يمكن تسجيل هذا الإقرار.',
+    'source_check_is_an_observation' => 'كل سطر هو اطّلاع واحد على هذا المصدر وما ورد منه. الفحص '
+        .'يسجّل دليلاً، ولا يعتمد أي نص، ولا يضع شيئاً موضع النفاذ. وحين لا يُبلَّغ عن تغيّر، قد '
+        .'يكون السؤال نفسه غير قابل للإجابة.',
+    'source_change_is_a_candidate_not_a_finding' => 'هذه فروق بين النص الذي ورد والنسخة النافذة، '
+        .'اكتُشفت بمقارنة البصمات المعيارية. الفرق تعديل محتمل يقرؤه شخص — وليس إثباتاً بأن القانون '
+        .'قد تغيّر، ولم يتبدّل بسببه أي التزام أو موعد أو رقم.',
+    'source_change_acknowledgement_is_not_acceptance' => 'سُجِّل أنه قُرئ. النص المختلف لم يُعتمد '
+        .'وليس نافذاً: ذلك يحتاج نسخة وموافقة وإعادة تحقق من الهوية.',
 ];

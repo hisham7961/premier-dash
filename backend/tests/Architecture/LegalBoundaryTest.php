@@ -172,6 +172,7 @@ Remove it: an exemption nobody can reach excuses nothing and hides the ones '
             'legal_authorities',
             'legal_sources',
             'legal_source_versions',
+            'legal_source_checks',
             'country_packs',
             'country_pack_versions',
             'legal_rules',

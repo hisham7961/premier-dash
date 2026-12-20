@@ -17,7 +17,7 @@ are the owner's own (§33 of that file), M0 through M10.
 | Branch | `claude/intelligent-wright-6fygyy` |
 | Baseline (verified) | `6818316` — `main` as merged at the owner's instruction |
 | Latest verified SHA on this branch | §2's newest row, which also says what was executed before it |
-| Current milestone | **M1 done; M2a done; M2b's registries, HTTP surface and coverage derivation done; the read-only fetcher and change monitoring are what remain of M2** |
+| Current milestone | **M1 done; M2 done — M2a's engine, M2b's registries and HTTP surface, and M2c's read-only fetcher and change monitoring; M3 (obligations, the Control Tower, the legal navigation entry) is next** |
 | Repository visibility | PUBLIC, and must stay public |
 | Merged to `main` | no, and must not be without the owner's word |
 | Deployed | no, and must not be without the owner's word |
@@ -75,8 +75,8 @@ stamp.
 |---|---|---|
 | M0 — preflight and V3 completion gate | **done** | §3 above; `docs/v4/ARCHITECTURE_AND_REUSE.md`; the specification saved and redacted |
 | M1 — shared foundation and legal identity | **done** | identity, the shared approval primitive, the versioned source registry, the Country Builder's administration and the scope guard, all green (§5). The only thing §7 still records is the task half of the workflow primitive, which belongs with M3's obligation tasks |
-| M2 — legal knowledge, Country Builder, research | **in progress** | M2a done: the pack and rule tables, the declarative DSL, the three-valued engine and the outcome contract, with every guard in §7 of `docs/v4/RULE_ENGINE_AND_SOURCE_VERSIONING.md` asserted against Postgres. M2b done: both registries, 24 routes across three permission tiers, coverage derived from the packs and held to two writers by `CoverageIsDerivedTest`, and simulation on the wire. What remains of M2 is the read-only fetcher behind `fetch_allowed` and the change monitoring that schedules it — the only part of §8 with no caller |
-| M3 — obligations, Control Tower, legal navigation | not started | |
+| M2 — legal knowledge, Country Builder, research | **done** | M2a: the pack and rule tables, the declarative DSL, the three-valued engine and the outcome contract, with every guard in §7 of `docs/v4/RULE_ENGINE_AND_SOURCE_VERSIONING.md` asserted against Postgres. M2b: both registries, 24 routes across three permission tiers, coverage derived from the packs and held to two writers by `CoverageIsDerivedTest`, and simulation on the wire. M2c: `SourceFetcher` as the only way anything may reach a source URL, two separate authorisations, hand-followed redirects, address checks over v4 and v6, and `legal_source_checks` with a three-valued `changed` the database enforces. §8's semantic diff is **not** built and is recorded in §9 rather than counted here |
+| M3 — obligations, Control Tower, legal navigation | next | §12 is the work order. §35 binds the navigation: one legal main-menu entry, one unified workspace |
 | M4 — tax, audit, readiness, filings | not started | |
 | M5 — governance, cross-border, industries, product compliance | not started | |
 | M6 — risk, expansion, simulator, additional modules | not started | |
@@ -658,6 +658,123 @@ delegated their response to a shared private method, so the 201 was invisible to
 the method a route points at. Both now build their own response, and the shared method hands back the
 row. The status a route answers belongs in the method that route names.
 
+### The read-only fetcher and change monitoring — M2c, §8
+
+§8 asks for "a separately authorized, allowlisted read-only fetch mechanism" and for source
+"outages/staleness" and change to be monitored. Before this, `fetch_allowed` was a column nothing
+read, `SourceRegistry::recordCheck()` was a method with no caller, and every source in the registry
+read `not_monitored` — which was at least honest. M2c is the half that makes the column mean
+something.
+
+**Four pieces, and the split between them is the design.**
+
+`App\Domain\Legal\Fetch\SourceFetcher` is the only thing in the codebase that may reach a source
+URL. It issues GET and has no method parameter, so "read-only" is a property of the class rather than
+a convention. `HostResolver` is DNS behind an injectable class. `FetchOutcome` is the result: a named
+reason or a body, never an exception for an expected refusal, because the caller is a scheduled job
+whose purpose is to write down what happened. `App\Jobs\CheckLegalSource` is fetch-hash-compare-record
+for one source, and `premier:check-legal-sources` selects which sources are due.
+
+**Two authorisations, held by different people, and both required.**
+
+`legal_sources.fetch_allowed` is a reviewer's decision that the publication is worth reading, and it
+already cost `legal.manage_settings` plus the password again. `premier.legal.fetch.allowed_hosts` is
+the operator's decision that this installation may reach that host at all, and **it is empty by
+default** — a fresh installation can reach nothing until somebody says otherwise. A source's own URL
+is never an authorisation: it is somebody's claim about where a law lives.
+
+The allowlist is matched against the stored `fetch_host`, not against the URL as given. A URL can be
+edited after permission was granted; the host that was authorised is the one recorded at the time, and
+a URL moved to a different host — even one the operator allows — is refused `host_moved`.
+
+**The redirect is where an allowlist is normally lost, so it is followed by hand.**
+`allow_redirects => false`, and each hop is a new request that re-runs every check: scheme, host,
+allowlist, resolution and address range. A chain that leaves the allowlist is refused at the hop that
+leaves it. A relative `Location` is resolved against the current URL and then re-checked like any
+other, so a relative hop cannot smuggle in a different host.
+
+**Every resolved address is checked, not the first.** `FILTER_FLAG_NO_PRIV_RANGE |
+FILTER_FLAG_NO_RES_RANGE` over both IPv4 and IPv6, so loopback, the private ranges, link-local —
+`169.254.169.254`, the cloud metadata endpoint — and the documentation ranges are all refused. A host
+answering with one public and one loopback address is refused outright: which one a client would pick
+is not a decision to leave to chance.
+
+**The DNS-rebind gap, and the one thing here that is reasoned about rather than proven.** Judging a
+host's addresses and then handing the *name* to an HTTP client judges one answer and fetches another.
+The request is therefore pinned with `CURLOPT_RESOLVE` to the address that was judged. That pin is
+**not exercised by the tests**: `Http::fake()` replaces the transport, so no curl option reaches curl.
+It is stated in the class docblock, in the test file's docblock and here, so that nobody reading any
+of the three comes away thinking it was covered.
+
+**`legal_source_checks` — the history the five health columns summarise.**
+
+A table rather than two more columns on the source, for three reasons. A change is detected by
+comparing two digests and the comparison has to be reviewable, so the row names the version it was
+compared against and carries both digests. The next check would otherwise erase the evidence that
+anything ever differed. And "never checked", "unchanged" and "changed" are three answers, which one
+mutable column cannot hold.
+
+`changed` is a **nullable** boolean and that is the whole point. NULL means this check could not
+answer the question — nothing was fetched, or the source has no accepted version to compare against
+yet. §1 forbids converting an unknown into a "no", and a NOT NULL boolean would force exactly that: a
+source that has never been reachable would read `changed = false`, which is a claim that the law is as
+it was, made by a check that never saw the law. `legal_source_checks_change_is_answerable` holds the
+same rule in the database, so a later caller cannot write `false` onto a refused check even by
+mistake — and the negative check below shows the constraint firing when the code was broken on
+purpose.
+
+`FetchOutcome::REASONS` is a closed list of fourteen, because the reason is read by grouping: eleven
+refusals only read as eleven of the same thing if the eleven rows say the same word.
+`legal_source_checks_outcome_known` holds the same fourteen plus `fetched`, and
+`FetchOutcome::refused()` throws on anything else. The detail that varies per occurrence — a timeout's
+message — goes in a separate `detail` column with credentials stripped by `Redactor::string()`.
+
+**What this must never learn to do, and what the tests assert instead.**
+
+Nothing on this path accepts anything. There is no `User` anywhere in it. A detected difference is a
+*candidate* amendment that lands in `legal_source_checks` with `changed = true` and
+`reviewed_at = null`; deciding it is an amendment means recording a version and taking it through the
+approval gate, which costs `legal.approve_rules` plus an approval plus re-authentication, and already
+worked. `a_text_that_differs_in_what_it_says_raises_a_review_task_and_no_more` asserts the whole of
+that: no version row appears, the source's review state is untouched, and the only thing that moves is
+a row in a queue.
+
+**"Nobody authorised this" is not an outage.** Where `fetch_allowed` was revoked between the scan and
+the worker, the job records **nothing at all** — no check row and no incremented failure counter.
+Recording a refusal there would move the source toward `unreachable` after three ticks, which is a
+claim about an authority's site caused by a decision taken in this building. It is logged on the
+`security` channel instead.
+
+**Two defects in existing code that writing this found.**
+
+`SourceRegistry::recordCheck()` re-evaluated staleness only after a *successful* check — where
+`last_succeeded_at` has just been set to now, so `isStale()` cannot be true. The branch was dead code
+wearing the clothes of a safety net, and the live case was the other one: a source that fails once
+keeps its old `last_succeeded_at`, which recedes until the window it was given has passed, and such a
+source read `healthy` right up to its third consecutive failure. The state is now computed from the
+row as it stands after the counters moved, with `unreachable` winning over `stale`, and the docblock
+says plainly which branch is reachable and which is not.
+
+`recordCheck()` also overwrote `withdrawn` with `healthy` on any successful fetch. `withdrawn` is a
+statement about the publication — the authority pulled it — and a 200 from a URL does not undo that.
+A check on a withdrawn source now records the check and leaves the state alone.
+
+**The cadence is its own setting, not `staleness_days`.** `premier.legal.monitoring.recheck_hours`
+(24) is how often the platform looks; `staleness_days` is the window a reviewer gave the source.
+Driving the cadence from the window would mean a source given a generous thirty-day window was only
+ever looked at on day thirty — so the first day it could possibly be reported stale is the first day
+anybody looked. `batch_size` (25) caps one tick, and the scan orders by `last_checked_at` ascending
+with never-checked first, so a registry larger than one batch rotates through itself instead of half
+of it never being looked at.
+
+**Three routes make it visible, because monitoring nobody can read is not monitoring.**
+`GET sources/{source}/checks` is one source's history, `GET sources/pending-changes` is the review
+queue the partial index was built for, and `POST sources/{source}/checks/{check}/reviewed` records that
+a person read a difference. The acknowledgement costs the curator's permission rather than
+`legal.approve_rules`, because it puts no text in force — and the response says so. `changed` crosses
+the wire as the three-valued thing it is, with `change_was_answered` beside it so the third state
+cannot be missed by a client.
+
 ## 6. Tests — what was run, and what it said
 
 Everything in this section was executed on this container. Nothing in it is inferred.
@@ -806,6 +923,39 @@ case and the end-to-end rule. The file was restored from a copy and re-verified 
 | `CoverageIsDerivedTest`, once it passed | **Two prose claims in `CountryPackRegistry` were false.** Its docblock said the test "fails the build if a second writer appears" and `refreshCoverage()` called itself "the only writer in the codebase" — but the `unknown` stamped at creation *is* a second writer. Both corrected to say two, and to name the other |
 | `CountryPackApiTest::the_full_round_trip_moves_the_countrys_coverage` | **My assertion was wrong, not the code.** I expected coverage to stay `unknown` until publication; marking a version `reviewed` legitimately moves it to `reviewed`, which is a true and distinct statement from both "unknown" and "in force". The test now asserts the whole progression — unknown, reviewed, active, unknown again after withdrawal — which is a stronger claim than the one it replaced |
 
+### New, written for M2c (the read-only fetcher and change monitoring)
+
+| Suite | Result |
+|---|---|
+| `tests/Feature/Legal/SourceFetcherTest.php` — 18 tests | **18 passed, 180 assertions** |
+| `tests/Feature/Legal/LegalSourceMonitoringTest.php` — 21 tests | **21 passed, 239 assertions** (first run) |
+| `tests/Feature/Legal/LegalSourceApiTest.php` — 5 added, 31 total | **31 passed, 412 assertions** |
+
+The fetcher's tests bind a fake `HostResolver` in the container throughout, and the reason is not
+convenience. A test cannot resolve a host it invented: `tax.example.gov` has no A record, so against
+the real resolver every case would come back `host_does_not_resolve` and nothing after that check
+would ever run — the private-range refusal, the case the control exists for, could not be driven at
+all. With the resolver replaced, pointing a name at `127.0.0.1` or `169.254.169.254` is how you find
+out whether the check fires, rather than reading the code and assuming.
+
+**Five negative checks, each run by breaking the thing and watching the suite notice.**
+
+| What was broken | What happened |
+|---|---|
+| The private-range refusal in `SourceFetcher::problemWith()` was short-circuited (`if (false && ! $this->isPublic(...))`) | **2 failed.** `a_name_pointing_inside_is_refused_and_this_is_the_one_ssrf_is_about` and `one_private_address_among_public_ones_refuses_the_whole_host` both broke |
+| The unknown was collapsed into a no (`$changed = $comparedTo?->normalised_digest !== $normalisedDigest`, so a missing version reads as "changed") | **4 failed**, and two of them with a `QueryException`: `legal_source_checks_change_is_answerable` refused the row before any assertion ran. The three-valued rule is enforced twice, and the database layer is the one that fired first |
+| The `withdrawn` guard in `recordCheck()` was removed | **1 failed.** `a_withdrawn_publication_is_not_talked_back_into_health_by_a_200` |
+| The `isStale()` branch in `recordCheck()` was removed | **1 failed.** `a_source_that_has_not_answered_inside_its_window_reads_stale_before_it_reads_unreachable` — which is the branch that did not exist before M2c, so this is the guard proving the fix as well as the test |
+| `permission:legal.manage_jurisdictions` was lifted off `sources.checks.reviewed` | **1 failed.** `acknowledging_a_difference_needs_the_curators_permission_and_is_not_an_acceptance` |
+
+**Three defects these tests found — one a false pass, one a false claim, two wrong expectations:**
+
+| Found by | What was actually wrong |
+|---|---|
+| `SourceFetcherTest`, on its first run | **`Http::fake()` merges its stubs instead of replacing them, and the first match wins.** Two tests looped with the same `'*'` key expecting each call to install a new stub. One failed loudly (asserting 404 is 410); the other — `a_document_too_large_to_be_a_statute_is_refused_on_either_measure` — **passed while testing the declared-length branch twice and the actual-length branch never**. A false pass that reads as two cases. Both rewritten with one `Http::fake()` and a path per case, and the reason written into both test bodies so the next person does not re-make it |
+| `SourceFetcherTest`, same run | **A claim about `Redactor` that `Redactor` does not make.** The fetcher's comment and the test both said the exception message was redacted because "it can carry the URL". `Redactor::string()` strips credentials — `Bearer …`, `sk-…`, long hex, `password=…`, and credentials inside a URL's authority — and does not strip a plain URL, which is not a secret here: it is a column on the same source and the check row stores it again. The comment now says what the redaction is for, and the test asserts it: a proxy password and a bearer token are gone, the host is still there, and the test name no longer promises otherwise |
+| `LegalSourceApiTest`, two assertions | **Both wrong expectations of mine, not code faults.** The history endpoint was asserted to report `healthy`, but the test's own helper writes a check row directly and only `recordFetch()` moves the health columns — so `not_monitored` beside a `fetched` row is what proves the meta block reads the source rather than reconstructing a state. And "acknowledging put nothing in force" was asserted as *no version rows at all*, when the helper has to create a draft for the check to name; narrowed to no **accepted** version, which is the claim that was meant |
+
 ### Existing, re-run to prove nothing regressed
 
 | Command | Result |
@@ -928,6 +1078,54 @@ Added by M2a:
 | `CoverageIsDerivedTest` nets assignments, not every mention of the column | An allowlist of eager-load select lists churns on every column added to a `with()` and catches nothing. The assignment shape is how every write in this codebase is spelled |
 | The 201 lives in the method the route names, not in a shared helper | `OpenApiResponseContractTest` reads the controller method a route points at, so a status behind a delegate is a status the document cannot learn — which is the failure mode that test exists for |
 
+- **Two authorisations for one fetch, held by different people, and the allowlist is matched against
+  the stored `fetch_host` rather than the URL as given.** §8 says "separately authorized,
+  allowlisted". A source's own URL is somebody's claim about where a law lives, not a permission to
+  go there; and a URL can be edited after permission was granted, so the host that was authorised is
+  the one recorded at the time. A URL moved to a host the operator *does* allow is still refused.
+- **Redirects are followed by hand, not by the HTTP client.** An allowlist is worthless if the first
+  hop can hand the fetcher anywhere. `allow_redirects => false`, and each hop re-runs scheme, host,
+  allowlist, resolution and address checks, so a chain is refused at the hop that leaves rather than
+  at the end.
+- **Every resolved address is judged, not the first.** A host answering with one public and one
+  loopback address is refused outright. Which address a client would have picked is not a decision to
+  leave to chance.
+- **A refusal is a named reason, never an exception.** The caller is a scheduled job whose whole
+  purpose is to record what happened; an exception from inside one is a stack trace in a log, and a
+  reason is a row a reviewer can read. The vocabulary is closed — fourteen reasons in
+  `FetchOutcome::REASONS`, the same fourteen in a CHECK constraint, and `refused()` throws on a
+  fifteenth — because the column is read by grouping.
+- **`legal_source_checks` is a table, not two more columns on the source.** A change is detected by
+  comparing two digests and the comparison has to be reviewable, which needs the version it was
+  compared against and both digests on the same row. A mutable column would also erase, on the next
+  check, the evidence that anything ever differed.
+- **`changed` is a nullable boolean, and the database enforces the three values.** NULL is "this
+  check could not answer", never "no change". `legal_source_checks_change_is_answerable` refuses
+  `false` on a refused check, so §1's rule against converting an unknown into a no survives a caller
+  who forgets it — and the negative check above shows it firing.
+- **Recording the observation and moving the health columns are one transaction and not separable.**
+  A caller able to do one without the other could record a fetch that left `monitoring_state` saying
+  something else, or move the state with no row to say why.
+- **A revoked `fetch_allowed` records nothing at all, rather than a refusal.** Writing a refused
+  check would increment `consecutive_failures`, and three of those read `unreachable` — a claim about
+  an authority's site caused by a decision taken in this building. "Nobody has authorised a fetch" is
+  not an outage. Logged on the `security` channel instead.
+- **`withdrawn` is never written or overwritten by a check.** It is a statement about the
+  publication, and a 200 from a URL does not undo it.
+- **The check cadence is its own setting.** `recheck_hours` (24) is how often the platform looks;
+  `staleness_days` is the window a reviewer gave the source. Driving one from the other would mean a
+  source with a thirty-day window was first looked at on day thirty — the first day it could possibly
+  be reported stale.
+- **The batch has an order as well as a ceiling.** `last_checked_at` ascending with never-checked
+  first, so a registry larger than `batch_size` rotates through itself rather than half of it never
+  being looked at. A ceiling without an order is a quiet way to never check some sources.
+- **The job takes one try.** A failed fetch is a fact about the source worth recording, not a
+  transient to paper over, and a retrying job would hit an authority three times for one scheduled
+  check and record one row describing the third attempt.
+- **Acknowledging a difference costs the curator's permission, not `legal.approve_rules`.** It puts
+  no text in force. Deciding the difference *is* an amendment goes through `versions.accept`, which
+  costs the approval and the password again, and already worked.
+
 ## 9. Known limitations
 
 - The Legal & Compliance Center has **no user interface yet**, on either Web or Flutter. M1 is the
@@ -987,12 +1185,29 @@ Added by M2a:
   missing and the erasure path that will need it does not exist. When it is built the options are:
   refuse with a reason naming the rows, or denormalise the name into a `*_by_label` column and then
   null the key. **Not** relaxing the CHECK.
-- **Nothing fetches anything.** `fetch_allowed` is the permission §8 asks for and the only thing M1b
-  does with it is store it. The read-only fetcher — SSRF, redirect, size and TLS controls, the
-  allowlist actually consulted — is M2's, and so is the monitor that would call
-  `SourceRegistry::recordCheck()`. Every source therefore reads `not_monitored` until M2, and
-  `isStale()` returns false where no staleness window was set, which is "nobody decided how often to
-  check" and not "this is current".
+- **The fetcher is built (M2c), and one of its defences is reasoned about rather than proven.** The
+  `CURLOPT_RESOLVE` pin that closes the DNS-rebind gap — judging a host's addresses and then handing
+  the *name* to an HTTP client judges one answer and fetches another — is **not exercised by any
+  test**, because `Http::fake()` replaces the transport and no curl option reaches curl. Every check
+  above it is driven and asserted. On a transport that ignores the option, the name is sent and the
+  gap is open. Stated in `SourceFetcher`'s docblock, in `SourceFetcherTest`'s and here.
+- **`premier.legal.fetch.allowed_hosts` is empty by default, so a fresh installation fetches
+  nothing** however many sources carry `fetch_allowed`. That is the intended direction — the
+  operator's authorisation is a separate decision from the reviewer's — but it means a reviewer who
+  grants a fetch and sees nothing happen has to be told to ask an operator, and no screen says so
+  yet. `isStale()` still returns false where no staleness window was set, which is "nobody decided
+  how often to check" and not "this is current".
+- **A fetched text is never stored, only its digests.** Storing every fetched copy of every
+  monitored gazette would be a mirror of the web, and the digest is what a later citation is checked
+  against. The consequence: a reviewer told "this differs" can see *that* it differs and not *how*,
+  until somebody records the new text as a draft version by hand. The semantic diff below is the
+  other half of the same gap.
+- **A detected change raises no notification.** It lands in `legal_source_checks` with
+  `changed = true` and `reviewed_at = null`, is listed by `GET sources/pending-changes`, and is
+  logged on the `security` channel. Nobody is told. §9's obligation lifecycle is where a legal change
+  becomes something a person is *asked* to act on, and alerting from the monitor would put the
+  comparison in front of a reviewer before the queue that holds it exists. Until M3, a reviewer has
+  to look.
 - **Semantic diff is not implemented.** §8 asks for change detection "by normalized hashes **and**
   semantic diff". The normalised hash is built and tested; the semantic half is not. A change that
   rewords a rule without changing its wording's normalised form — a renumbered article, a
@@ -1056,34 +1271,35 @@ Both remain open and must stay in this file until they are met.
 
 ## 12. Exact next implementation step
 
-**The read-only fetcher behind `legal_sources.fetch_allowed`, and the change monitoring that
-schedules it.** Everything else in M2 is done: both registries write, 24 routes expose them, coverage
-is derived and held to two writers, and a rule can be simulated on the wire. Two things in §8 still
-have no implementation at all, and they are the same thing twice.
+**M3 — obligations, the Control Tower, and the one legal navigation entry §35 requires.** M2 is
+finished: M2a's engine and tables, M2b's registries, HTTP surface and coverage derivation, and M2c's
+read-only fetcher and change monitoring. Fifty-six `api.v1.legal.*` routes exist and the centre still
+has no screen.
 
-1. **The fetcher.** `PublicUrl::isFollowable()` is the shape rule and `fetch_allowed` is the
-   authorisation; neither is a fetcher, and nothing in the codebase may reach a source URL any other
-   way. It needs: an allowlist checked against the stored `fetch_host` rather than the URL as given,
-   SSRF refusal (no private ranges, no link-local, no redirect that leaves the allowlist), a response
-   size ceiling, a TLS requirement, and a timeout. Every refusal is recorded through
-   `SourceRegistry::recordCheck()`, which is written, tested and still has no caller — which is why
-   every source currently reads `not_monitored`.
-2. **Monitoring.** The scheduled half: walk the sources whose `fetch_allowed` is true and whose
-   `staleness_days` has passed, fetch, normalise with `SourceDigest`, and compare the normalised
-   digest against the stored one. A difference is a *candidate* amendment and nothing more — §8's
-   change detection reports that two texts differ, and deciding that the difference is an amendment
-   is a reading, which needs a person. `recordCheck()` already distinguishes "never checked" from
-   "unchanged", and the caller must keep those apart.
+§35 is binding on the navigation and should be read before the first line of M3 is written: **one
+legal main-menu entry, one unified workspace, several internal modules**. Not a second tax area beside
+the existing one, and not a legal item per module.
 
-What the fetcher must not do, from §§1, 8 and 29: follow a URL for a source whose `fetch_allowed` is
-false, whoever asks; treat a fetch as acceptance (a fetched text lands as a draft version and nothing
-more); or write a rule from what it fetched. The fetch is evidence-gathering. Accepting the text is
-`legal.approve_rules` plus an approval plus re-authentication, and it already works.
+Three things M3 has to carry, in the order they unblock each other:
 
-**After M2, M3 — obligations, the Control Tower and the legal navigation entry.** §35 is binding on
-the navigation: one legal main-menu entry, one unified workspace, several internal modules. M1's §7
-still owes the task half of the workflow primitive — assignment, due date, progress — which belongs
-with M3's obligation tasks rather than being built speculatively now.
+1. **Obligations (§9).** What a legal entity owes, derived from the rules a pack holds and the facts
+   the entity has, with the three-valued applicability preserved end to end — an obligation whose
+   applicability is `unknown` must appear as unknown, never as absent and never as "does not apply".
+   This is where `RuleEvaluator`'s verdict stops being a simulation and starts being a statement about
+   a real entity, so it is also where `LegalEntityContext` and `ApprovalScope`'s `legal_entity` branch
+   earn their keep.
+2. **The task half of the workflow primitive**, which M1's §7 still owes: assignment, due date,
+   progress. It was deliberately not built speculatively in M1; it belongs to the obligation tasks and
+   has no other caller.
+3. **§3's tax migration.** `LegalBoundaryTest::OUTSIDE_THE_CENTRE` names four tax routes with the
+   reason each is still outside the centre, and that list is the work order: a route inside the
+   centre plus a compatibility redirect from the old one, keeping `finance.view_tax` so that no
+   existing reader silently loses the tax screen. **When that list is empty, §3's migration is done.**
+
+What M3 must not do: present an AI reading as a verified legal fact (§7 — the distinction is already
+in the schema and has to survive reaching a screen); file, submit or send anything to an authority
+(§29 — a filing needs a person and an approval); or build a legal-only workflow engine beside the
+shared one (§2 — `ApprovalGate` is the primitive and `approvals` is the table).
 
 **For the record of what is already done and must not be rebuilt.** M1a: `legal_entities` and the
 identity graph, the `approvals` primitive, eleven permissions. M1b: `legal_sources` and
@@ -1091,5 +1307,8 @@ identity graph, the `approvals` primitive, eleven permissions. M1b: `legal_sourc
 text it came from. M1c: the Country Builder's jurisdiction and authority administration, and
 `JurisdictionRetention`. M1d: the legal-scope opt-out guard. M2a: the five pack and rule tables, the
 closed DSL, the three-valued engine, the per-kind outcome contract. M2b: `CountryPackRegistry` and
-`LegalRuleRegistry` as the only writers, the HTTP surface, coverage derivation, 21 new language keys in each language
-and `CoverageIsDerivedTest`.
+`LegalRuleRegistry` as the only writers, the HTTP surface, coverage derivation, and
+`CoverageIsDerivedTest`. M2c: `SourceFetcher` as the only way anything may reach a source URL, the
+two authorisations, the hand-followed redirects and address checks, `legal_source_checks` with its
+three-valued `changed`, `CheckLegalSource`, `premier:check-legal-sources` and its hourly schedule, and
+the three routes that make the monitoring readable.

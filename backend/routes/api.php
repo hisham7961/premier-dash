@@ -1130,12 +1130,37 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                     // amendment" can see why. Reads nothing and writes nothing.
                     Route::post('normalise', [LegalSourceController::class, 'normalise'])->name('normalise');
 
+                    /*
+                     * §8's monitoring, read-side. The five columns on a source say how it is now;
+                     * these say what happened — every look taken, what came back, and whether the
+                     * text differed from the version in force.
+                     *
+                     * `pending-changes` is the review queue: differences nobody has read yet, across
+                     * every source. It sits before `{source}` and cannot be shadowed by it, because
+                     * `{source}` is `whereNumber`.
+                     *
+                     * `legal.view`, like the rest of the registry: what a public gazette served, and
+                     * when, is public knowledge about a country.
+                     */
+                    Route::get('pending-changes', [LegalSourceController::class, 'pendingChanges'])
+                        ->name('pending-changes');
+                    Route::get('{source}/checks', [LegalSourceController::class, 'checks'])
+                        ->whereNumber('source')->name('checks');
+
                     Route::middleware('permission:legal.manage_jurisdictions')->group(function (): void {
                         Route::post('/', [LegalSourceController::class, 'store'])->name('store');
                         Route::patch('{source}', [LegalSourceController::class, 'update'])
                             ->whereNumber('source')->name('update');
                         Route::post('{source}/versions', [LegalSourceController::class, 'storeVersion'])
                             ->whereNumber('source')->name('versions.store');
+
+                        // Acknowledging a detected difference. The curator's permission and not
+                        // `legal.approve_rules`, because it puts no text in force: it records that
+                        // somebody read the alert, so the queue above empties. Deciding the
+                        // difference IS an amendment goes through `versions.accept`, which costs the
+                        // approval and the password again.
+                        Route::post('{source}/checks/{check}/reviewed', [LegalSourceController::class, 'markChangeReviewed'])
+                            ->whereNumber('source')->whereNumber('check')->name('checks.reviewed');
                     });
 
                     Route::middleware('permission:legal.approve_rules')->group(function (): void {

@@ -6,10 +6,12 @@ namespace App\Domain\Legal;
 
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation;
+use App\Domain\Legal\Fetch\FetchOutcome;
 use App\Models\Approval;
 use App\Models\Jurisdiction;
 use App\Models\LegalAuthority;
 use App\Models\LegalSource;
+use App\Models\LegalSourceCheck;
 use App\Models\LegalSourceVersion;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
@@ -297,26 +299,53 @@ final class SourceRegistry
      * source actually answered, and resetting it on a failure would report a source as current for
      * as long as it kept failing.
      *
+     * ## Which of the five states a check can move the source to
+     *
+     * `withdrawn` is never written or overwritten here. It is a statement about the publication —
+     * the authority pulled it — and a 200 from a URL does not undo that. A check on a withdrawn
+     * source records the check and leaves the state alone.
+     *
+     * `unreachable` wins over `stale` on a run of failures, because "we cannot reach it" is the more
+     * specific thing to tell a reviewer than "we have not had a fresh copy lately".
+     *
+     * `stale` is evaluated on a FAILED check and not on a successful one, which is the opposite of
+     * what it looks like it should be. A success sets `last_succeeded_at` to now, so the source is
+     * current by definition and `isStale()` cannot be true — a re-check after a success is dead code
+     * wearing the clothes of a safety net, and this version does not pretend otherwise. The live
+     * case is the other one: a source that fails once keeps its old `last_succeeded_at`, which
+     * recedes until the window it was given has passed, and until this branch existed such a source
+     * read `healthy` right up to its third consecutive failure.
+     *
      * @return array{0: ?LegalSource, 1: list<string>}
      */
     public function recordCheck(LegalSource $source, bool $succeeded, ?string $failureReason = null): array
     {
-        $state = $succeeded
-            ? LegalSource::MONITORING_STATES[1]                  // healthy
-            : ($source->consecutive_failures >= 2 ? 'unreachable' : $source->monitoring_state);
+        $withdrawn = $source->monitoring_state === 'withdrawn';
 
         $source->forceFill([
             'last_checked_at' => now(),
             'last_succeeded_at' => $succeeded ? now() : $source->last_succeeded_at,
             'consecutive_failures' => $succeeded ? 0 : $source->consecutive_failures + 1,
             'last_failure_reason' => $succeeded ? null : $failureReason,
-            'monitoring_state' => $state,
         ])->save();
 
         $fresh = $source->fresh();
 
-        if ($fresh !== null && $succeeded && $fresh->isStale()) {
-            $fresh->forceFill(['monitoring_state' => 'stale'])->save();
+        if ($fresh === null || $withdrawn) {
+            return [$fresh, []];
+        }
+
+        // Computed from the row as it now stands, so `consecutive_failures` and `isStale()` are read
+        // after the counters moved rather than from the values this check started with.
+        $state = match (true) {
+            $succeeded => LegalSource::MONITORING_STATES[1],     // healthy
+            $fresh->consecutive_failures >= 3 => 'unreachable',
+            $fresh->isStale() => 'stale',
+            default => $fresh->monitoring_state,
+        };
+
+        if ($state !== $fresh->monitoring_state) {
+            $fresh->forceFill(['monitoring_state' => $state])->save();
             $fresh = $fresh->fresh();
         }
 
@@ -683,16 +712,131 @@ final class SourceRegistry
      */
     public function hasMeaningfullyChanged(LegalSource $source, string $retrievedText): ?bool
     {
-        $current = LegalSourceVersion::query()
-            ->where('legal_source_id', $source->id)
-            ->where('status', LegalSourceVersion::ACCEPTED)
-            ->orderByDesc('effective_from')
-            ->first();
+        $current = $this->currentVersion($source);
 
         if ($current === null) {
             return null;
         }
 
         return $current->normalised_digest !== SourceDigest::normalised($retrievedText);
+    }
+
+    /**
+     * Write down one look at a source: what came back, whether it differs, and how the source is now.
+     *
+     * §8's change monitoring, and the only writer of `legal_source_checks`. Two things happen here
+     * and they are deliberately not separable: the observation is recorded, and the source's health
+     * columns are moved to match it. A caller that could do one without the other would be able to
+     * record a fetch that left `monitoring_state` saying something else, or move the state with no
+     * row to say why.
+     *
+     * ## This accepts nothing and writes no version
+     *
+     * A difference is a *candidate* amendment. Deciding that it is an amendment is a reading, and
+     * §§7 and 29 put a reading in front of a person: recording the new text as a version costs
+     * `legal.manage_settings`, and accepting it costs `legal.approve_rules` plus an approval plus
+     * re-authentication. Nothing on this path has any of those, by construction — it is given a
+     * {@see FetchOutcome} and a source, and it has no `User` at all.
+     *
+     * ## The three-valued answer
+     *
+     * `changed` is left NULL where the question could not be answered — nothing was fetched, or the
+     * source has no accepted version to compare against. §1 forbids converting an unknown into a
+     * "no", and the database holds the same rule in
+     * `legal_source_checks_change_is_answerable`, so a later caller cannot write `false` onto a
+     * refused check even by mistake.
+     *
+     * @return array{0: ?LegalSourceCheck, 1: list<string>}
+     */
+    public function recordFetch(LegalSource $source, FetchOutcome $outcome): array
+    {
+        $comparedTo = null;
+        $changed = null;
+        $contentDigest = null;
+        $normalisedDigest = null;
+
+        if ($outcome->ok && $outcome->body !== null) {
+            $contentDigest = SourceDigest::content($outcome->body);
+            $normalisedDigest = SourceDigest::normalised($outcome->body);
+            $comparedTo = $this->currentVersion($source);
+
+            if ($comparedTo !== null) {
+                $changed = $comparedTo->normalised_digest !== $normalisedDigest;
+            }
+        }
+
+        $check = DB::transaction(function () use (
+            $source,
+            $outcome,
+            $comparedTo,
+            $changed,
+            $contentDigest,
+            $normalisedDigest,
+        ): LegalSourceCheck {
+            $check = LegalSourceCheck::query()->create([
+                'legal_source_id' => $source->id,
+                'checked_at' => now(),
+                'outcome' => $outcome->ok ? LegalSourceCheck::FETCHED : (string) $outcome->reason,
+                'detail' => $outcome->detail,
+                'http_status' => $outcome->status,
+                'bytes' => $outcome->ok ? $outcome->bytes : null,
+                'redirect_hops' => $outcome->hops,
+                'final_url' => $outcome->finalUrl,
+                'content_digest' => $contentDigest,
+                'normalised_digest' => $normalisedDigest,
+                'compared_to_version_id' => $comparedTo?->id,
+                'changed' => $changed,
+            ]);
+
+            // In the same transaction as the row that explains it, so the health columns and the
+            // history can never disagree about whether a check happened.
+            $this->recordCheck($source, $outcome->ok, $outcome->reason);
+
+            return $check;
+        });
+
+        return [$check->fresh(), []];
+    }
+
+    /**
+     * A person has looked at a detected difference.
+     *
+     * Acknowledging a difference is not accepting a new text and does not pretend to be: it records
+     * that somebody read the alert, so the queue the partial index serves empties. Whether the
+     * difference is an amendment is answered by recording a version and taking it through the
+     * approval gate, which is a different method and a different permission.
+     *
+     * @return array{0: ?LegalSourceCheck, 1: list<string>}
+     */
+    public function markChangeReviewed(LegalSourceCheck $check): array
+    {
+        if ($check->changed !== true) {
+            // The database says the same thing in `legal_source_checks_review_follows_a_change`.
+            // Here so that a caller meets a sentence rather than a constraint violation.
+            return [null, ['no_change_was_detected']];
+        }
+
+        if ($check->reviewed_at !== null) {
+            return [null, ['already_reviewed']];
+        }
+
+        $check->forceFill(['reviewed_at' => now()])->save();
+
+        return [$check->fresh(), []];
+    }
+
+    /**
+     * The version of this source that is in force, or null where none is.
+     *
+     * Shared by the change detector and the check recorder so that "what was it compared against"
+     * and "did it differ" can never be answered from two different rows.
+     */
+    private function currentVersion(LegalSource $source): ?LegalSourceVersion
+    {
+        return LegalSourceVersion::query()
+            ->where('legal_source_id', $source->id)
+            ->where('status', LegalSourceVersion::ACCEPTED)
+            ->orderByDesc('effective_from')
+            ->first();
     }
 }

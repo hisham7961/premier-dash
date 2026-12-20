@@ -142,4 +142,20 @@ return [
     'rule_trace_every_child_agrees' => 'Every branch agreed.',
     'rule_trace_unknown_operator' => 'The stored expression uses something this engine does not '
         .'know. Nothing was computed from it.',
+    /*
+     * §8's monitoring. Every one of these sentences is holding the same line: a check is an
+     * observation, a difference is a candidate, and neither is a finding that the law changed.
+     */
+    'source_check_not_found' => 'No such check of this source.',
+    'source_check_rejected' => 'That acknowledgement cannot be recorded.',
+    'source_check_is_an_observation' => 'Each row is one look at this source and what came back. '
+        .'A check records evidence; it does not accept any text, and it does not put anything in '
+        .'force. Where no change is reported, the question may simply not have been answerable.',
+    'source_change_is_a_candidate_not_a_finding' => 'These are differences between the text served '
+        .'and the version in force, found by comparing normalised hashes. A difference is a '
+        .'candidate amendment for a person to read — it is not a finding that the law changed, and '
+        .'no obligation, deadline or figure has been altered by it.',
+    'source_change_acknowledgement_is_not_acceptance' => 'Recorded as read. The text that differed '
+        .'has not been accepted and is not in force: that needs a version, an approval and '
+        .'re-authentication.',
 ];

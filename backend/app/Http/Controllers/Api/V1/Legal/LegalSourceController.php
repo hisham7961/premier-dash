@@ -9,6 +9,7 @@ use App\Domain\Legal\SourceDigest;
 use App\Domain\Legal\SourceRegistry;
 use App\Http\Controllers\Controller;
 use App\Models\LegalSource;
+use App\Models\LegalSourceCheck;
 use App\Models\LegalSourceVersion;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -464,6 +465,113 @@ class LegalSourceController extends Controller
     }
 
     /**
+     * Every look this platform has taken at one source. §8's monitoring, as history.
+     *
+     * The five columns on the source answer "how is it now"; this answers "what happened". A
+     * reviewer told that a text has changed needs the row that says so, the version it was compared
+     * against and the digests of both, or the claim is an oracle.
+     *
+     * Costs `legal.view`, like the rest of the registry: what a public gazette served, and when, is
+     * public knowledge about a country.
+     */
+    public function checks(Request $request, int $source): JsonResponse
+    {
+        $row = LegalSource::find($source);
+
+        if ($row === null) {
+            return response()->json(['message' => __('legal.source_not_found')], 404);
+        }
+
+        $checks = LegalSourceCheck::query()
+            ->where('legal_source_id', $row->id)
+            ->orderByDesc('checked_at')
+            ->limit(min(200, max(1, (int) $request->integer('limit', 50))))
+            ->get();
+
+        return response()->json([
+            'data' => $checks->map(fn (LegalSourceCheck $check): array => $this->presentCheck($check))->all(),
+            'meta' => [
+                'monitoring_state' => $row->monitoring_state,
+                'last_checked_at' => $row->last_checked_at?->toIso8601String(),
+                'last_succeeded_at' => $row->last_succeeded_at?->toIso8601String(),
+                'consecutive_failures' => (int) $row->consecutive_failures,
+                'is_stale' => $row->isStale(),
+                'note' => __('legal.source_check_is_an_observation'),
+            ],
+        ]);
+    }
+
+    /**
+     * Differences nobody has looked at yet, across every source. §8's review queue.
+     *
+     * Deliberately not a notification. §9's obligation lifecycle is where a legal change becomes
+     * something a person is *asked* to act on; until then a difference waits to be read, and this is
+     * where it waits. The partial index on `legal_source_checks` serves exactly this query.
+     */
+    public function pendingChanges(Request $request): JsonResponse
+    {
+        $checks = LegalSourceCheck::query()
+            ->awaitingReview()
+            ->with(['source:id,country_code,name,name_ar,url,trust_tier,monitoring_state'])
+            ->orderByDesc('checked_at')
+            ->limit(min(200, max(1, (int) $request->integer('limit', 50))))
+            ->get();
+
+        return response()->json([
+            'data' => $checks->map(fn (LegalSourceCheck $check): array => $this->presentCheck($check) + [
+                'source' => $check->source === null ? null : [
+                    'id' => $check->source->id,
+                    'country_code' => $check->source->country_code,
+                    'name' => $check->source->name,
+                    'name_ar' => $check->source->name_ar,
+                    'trust_tier' => $check->source->trust_tier,
+                    'monitoring_state' => $check->source->monitoring_state,
+                ],
+            ])->all(),
+            'meta' => ['note' => __('legal.source_change_is_a_candidate_not_a_finding')],
+        ]);
+    }
+
+    /**
+     * A person has read a detected difference.
+     *
+     * This is an acknowledgement and nothing more, which is why it costs the curator's permission
+     * rather than `legal.approve_rules`: it does not put any text in force. Whether the difference
+     * is an amendment is answered by recording a version and taking it through the approval gate,
+     * which is a different route, a different permission and a re-authentication.
+     */
+    public function markChangeReviewed(Request $request, int $source, int $check): JsonResponse
+    {
+        $row = LegalSourceCheck::query()
+            ->where('legal_source_id', $source)
+            ->whereKey($check)
+            ->first();
+
+        if ($row === null) {
+            return response()->json(['message' => __('legal.source_check_not_found')], 404);
+        }
+
+        [$reviewed, $problems] = $this->registry->markChangeReviewed($row);
+
+        if ($reviewed === null) {
+            return response()->json(
+                ['message' => __('legal.source_check_rejected'), 'problems' => $problems],
+                409,
+            );
+        }
+
+        $this->audit->log('legal.source_check.reviewed', $reviewed, ['reviewed_at'], [
+            'normalised_digest' => $reviewed->normalised_digest,
+            'compared_to_version_id' => $reviewed->compared_to_version_id,
+        ], $request->user());
+
+        return response()->json([
+            'data' => $this->presentCheck($reviewed),
+            'meta' => ['note' => __('legal.source_change_acknowledgement_is_not_acceptance')],
+        ]);
+    }
+
+    /**
      * What normalisation does to a text, shown rather than asserted.
      *
      * §8 asks that meaningful change be detected by normalised hashes. A reviewer being told "this
@@ -483,6 +591,38 @@ class LegalSourceController extends Controller
             ],
             'meta' => ['note' => __('legal.source_normalisation_is_syntactic')],
         ]);
+    }
+
+    /**
+     * One recorded check.
+     *
+     * `changed` is passed through as the three-valued thing it is — true, false or null — and is
+     * never defaulted. A client that rendered null as "unchanged" would be making the conversion §1
+     * forbids, so `change_was_answered` is returned beside it to make the third state impossible to
+     * miss.
+     *
+     * @return array<string, mixed>
+     */
+    private function presentCheck(LegalSourceCheck $check): array
+    {
+        return [
+            'id' => $check->id,
+            'checked_at' => $check->checked_at?->toIso8601String(),
+            'outcome' => $check->outcome,
+            'succeeded' => $check->succeeded(),
+            'detail' => $check->detail,
+            'http_status' => $check->http_status,
+            'bytes' => $check->bytes,
+            'redirect_hops' => $check->redirect_hops,
+            'final_url' => $check->final_url,
+            'content_digest' => $check->content_digest,
+            'normalised_digest' => $check->normalised_digest,
+            'compared_to_version_id' => $check->compared_to_version_id,
+            'changed' => $check->changed,
+            'change_was_answered' => $check->answeredTheQuestion(),
+            'needs_review' => $check->needsReview(),
+            'reviewed_at' => $check->reviewed_at?->toIso8601String(),
+        ];
     }
 
     /** A version of this source, or null. Scoped to the source so a mismatched pair reads as 404. */

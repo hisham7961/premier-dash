@@ -12,6 +12,7 @@ use App\Models\Approval;
 use App\Models\Jurisdiction;
 use App\Models\LegalAuthority;
 use App\Models\LegalSource;
+use App\Models\LegalSourceCheck;
 use App\Models\LegalSourceVersion;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -612,6 +613,143 @@ final class LegalSourceApiTest extends TestCase
             ->postJson('/api/v1/legal/sources/999999/review', ['review_state' => 'accepted'])->assertStatus(404);
     }
 
+    // ── §8's monitoring over HTTP ────────────────────────────────────────────────────
+
+    #[Test]
+    public function the_check_history_is_readable_by_anybody_who_may_read_the_registry(): void
+    {
+        $this->seedPermissions();
+        $source = $this->source();
+        $this->acceptSource($source);
+
+        $this->recordCheck($source, 'fetched', changed: null);
+
+        $response = $this->actingAs($this->userWith([Permissions::LEGAL_VIEW]))
+            ->getJson("/api/v1/legal/sources/{$source->id}/checks");
+
+        $response->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.outcome', 'fetched')
+            ->assertJsonPath('data.0.succeeded', true)
+            // The three-valued answer survives the wire. A client that rendered a null `changed` as
+            // "unchanged" would be making the conversion §1 forbids, so the flag beside it says
+            // whether the question was answered at all.
+            ->assertJsonPath('data.0.changed', null)
+            ->assertJsonPath('data.0.change_was_answered', false)
+            // Reported from the source's own columns rather than inferred from the rows. The helper
+            // below writes history without touching health — only `recordFetch()` couples the two —
+            // so a `fetched` row beside `not_monitored` is exactly what proves this block reads the
+            // source and does not reconstruct a state from what it can see.
+            ->assertJsonPath('meta.monitoring_state', 'not_monitored')
+            ->assertJsonStructure(['meta' => ['last_checked_at', 'last_succeeded_at', 'consecutive_failures', 'is_stale', 'note']]);
+
+        // And the note says what a row is, in the reader's language, because the whole surface is
+        // one sentence away from being read as a finding that the law changed.
+        self::assertStringContainsString('does not accept any text', (string) $response->json('meta.note'));
+    }
+
+    #[Test]
+    public function the_review_queue_lists_only_differences_nobody_has_read(): void
+    {
+        $this->seedPermissions();
+        $source = $this->source();
+        $this->acceptSource($source);
+
+        $unchanged = $this->recordCheck($source, 'fetched', changed: false);
+        $difference = $this->recordCheck($source, 'fetched', changed: true);
+        $acknowledged = $this->recordCheck($source, 'fetched', changed: true);
+        $acknowledged->forceFill(['reviewed_at' => now()])->save();
+        $refused = $this->recordCheck($source, 'server_error', changed: null);
+
+        $response = $this->actingAs($this->userWith([Permissions::LEGAL_VIEW]))
+            ->getJson('/api/v1/legal/sources/pending-changes');
+
+        $response->assertOk()->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.id', $difference->id)
+            ->assertJsonPath('data.0.needs_review', true)
+            ->assertJsonPath('data.0.source.country_code', 'AE');
+
+        // Each of the other three is excluded for its own reason, and none of them for being old:
+        // one reported no difference, one has been read, and one could not answer at all.
+        self::assertNotSame($unchanged->id, $response->json('data.0.id'));
+        self::assertNotSame($acknowledged->id, $response->json('data.0.id'));
+        self::assertNotSame($refused->id, $response->json('data.0.id'));
+
+        self::assertStringContainsString('not a finding that the law changed', (string) $response->json('meta.note'));
+    }
+
+    #[Test]
+    public function acknowledging_a_difference_needs_the_curators_permission_and_is_not_an_acceptance(): void
+    {
+        $this->seedPermissions();
+        $source = $this->source();
+        $this->acceptSource($source);
+        $check = $this->recordCheck($source, 'fetched', changed: true);
+
+        $url = "/api/v1/legal/sources/{$source->id}/checks/{$check->id}/reviewed";
+
+        // Reading the queue is `legal.view`; emptying it is not.
+        $this->actingAs($this->userWith([Permissions::LEGAL_VIEW]))
+            ->postJson($url)->assertStatus(403);
+
+        $response = $this->actingAs($this->curator())->postJson($url);
+
+        $response->assertOk()
+            ->assertJsonPath('data.needs_review', false)
+            ->assertJsonPath('data.changed', true);
+        self::assertNotNull($response->json('data.reviewed_at'));
+
+        // Nothing was put in force. The text that differed is still not a version of this source,
+        // and saying so in the response is the point: §8 puts acceptance behind a different route,
+        // a different permission and a re-authentication.
+        self::assertStringContainsString('has not been accepted', (string) $response->json('meta.note'));
+        self::assertSame(0, LegalSourceVersion::query()
+            ->where('legal_source_id', $source->id)
+            ->where('status', LegalSourceVersion::ACCEPTED)
+            ->count(), 'acknowledging a difference put nothing in force');
+
+        // A second acknowledgement is a conflict, not a no-op: the record is of who first read it.
+        $this->actingAs($this->curator())->postJson($url)
+            ->assertStatus(409)
+            ->assertJsonPath('problems', ['already_reviewed']);
+    }
+
+    #[Test]
+    public function a_check_that_reported_no_difference_cannot_be_acknowledged(): void
+    {
+        $this->seedPermissions();
+        $source = $this->source();
+        $this->acceptSource($source);
+        $check = $this->recordCheck($source, 'fetched', changed: false);
+
+        $this->actingAs($this->curator())
+            ->postJson("/api/v1/legal/sources/{$source->id}/checks/{$check->id}/reviewed")
+            ->assertStatus(409)
+            ->assertJsonPath('problems', ['no_change_was_detected']);
+    }
+
+    #[Test]
+    public function a_check_belonging_to_another_source_is_a_404_rather_than_a_cross_read(): void
+    {
+        $this->seedPermissions();
+
+        $mine = $this->source();
+        $this->acceptSource($mine);
+        $theirs = $this->source(['name' => 'Ministry of Finance', 'url' => 'https://mof.example.gov/law']);
+        $this->acceptSource($theirs);
+
+        $check = $this->recordCheck($theirs, 'fetched', changed: true);
+
+        // The pair is checked, not just the id: a check read through the wrong source's URL would
+        // be a reader navigating by guesswork into a row the path says is not there.
+        $this->actingAs($this->curator())
+            ->postJson("/api/v1/legal/sources/{$mine->id}/checks/{$check->id}/reviewed")
+            ->assertStatus(404);
+
+        $this->actingAs($this->userWith([Permissions::LEGAL_VIEW]))
+            ->getJson('/api/v1/legal/sources/999999/checks')->assertStatus(404);
+    }
+
     // ── Helpers ──────────────────────────────────────────────────────────────────────
 
     /** @return array<string, mixed> */
@@ -746,6 +884,49 @@ final class LegalSourceApiTest extends TestCase
     private function withdrawUrl(LegalSourceVersion $version): string
     {
         return "/api/v1/legal/sources/{$version->legal_source_id}/versions/{$version->id}/withdraw";
+    }
+
+    /**
+     * A recorded check, written directly.
+     *
+     * Deliberately not through `recordFetch()`: this file is about the gates in front of the rules,
+     * and driving a fetch here would need the fetcher, a fake resolver and an allowlist to assert
+     * who may read a URL. `LegalSourceMonitoringTest` proves what a check records; this proves who
+     * may see it. Where `changed` is answered, the row has to satisfy
+     * `legal_source_checks_change_is_answerable`, so a version to have been compared against is
+     * invented too.
+     */
+    private function recordCheck(LegalSource $source, string $outcome, ?bool $changed): LegalSourceCheck
+    {
+        $fetched = $outcome === 'fetched';
+
+        return LegalSourceCheck::query()->create([
+            'legal_source_id' => $source->id,
+            'checked_at' => now(),
+            'outcome' => $outcome,
+            'http_status' => $fetched ? 200 : null,
+            'content_digest' => $fetched ? SourceDigest::content('a') : null,
+            'normalised_digest' => $fetched ? SourceDigest::normalised('a') : null,
+            'compared_to_version_id' => $changed === null ? null : $this->comparableVersion($source)->id,
+            'changed' => $changed,
+        ]);
+    }
+
+    /** A version for a check to name. Draft, because what a check compares against is not this test's claim. */
+    private function comparableVersion(LegalSource $source): LegalSourceVersion
+    {
+        return LegalSourceVersion::query()->create([
+            'legal_source_id' => $source->id,
+            'version_label' => 'compared-'.LegalSourceVersion::query()->count(),
+            'original_text' => 'Article 1.',
+            'original_language' => 'ar',
+            'content_digest' => SourceDigest::content('Article 1.'),
+            'normalised_digest' => SourceDigest::normalised('Article 1.'),
+            'effective_from' => '2026-01-01',
+            'retrieved_at' => now(),
+            'recorded_at' => now(),
+            'status' => LegalSourceVersion::DRAFT,
+        ]);
     }
 
     private function curator(): User

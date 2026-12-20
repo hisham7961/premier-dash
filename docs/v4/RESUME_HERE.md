@@ -7,26 +7,28 @@ Read this file first. It is short on purpose. The long version is
 
 - **Branch:** `claude/intelligent-wright-6fygyy`. Never work on `main`.
 - **Baseline:** `6818316`. The V3 release, merged at the owner's instruction.
-- **Latest verified SHA:** `76142cb` — M2b, pushed, all four suites green. §2 of
-  `IMPLEMENTATION_TRACKER.md` says what was executed before it.
-- **Milestone:** **M1, M2a and most of M2b are done.** Identity, the shared approval primitive, the
-  versioned source registry, the Country Builder's administration, the scope guard, the country packs,
-  the declarative rule DSL, the three-valued engine, and now both registries, 24 routes, coverage
-  derived from the packs, and simulation on the wire. **What remains of M2 is the read-only fetcher
-  behind `fetch_allowed` and the change monitoring that schedules it.**
+- **Latest verified SHA:** the newest row of §2 in `IMPLEMENTATION_TRACKER.md`, which also says what
+  was executed before it. As of M2c that is the fetcher and change monitoring commit.
+- **Milestone:** **M1 and M2 are done — M2a, M2b and M2c.** Identity, the shared approval primitive,
+  the versioned source registry, the Country Builder's administration, the scope guard, the country
+  packs, the declarative rule DSL, the three-valued engine, both pack registries, fifty-six routes,
+  coverage derived from the packs, simulation on the wire, and now the read-only fetcher behind
+  `fetch_allowed` with the change monitoring that schedules it. **M3 — obligations, the Control
+  Tower, and the one legal navigation entry — is next.**
 - **Not merged, not deployed.** Both need the owner's explicit word.
 - **The repository is PUBLIC.** No secrets, no customer data, no production figures.
 - **Odoo is read-only.** V4 writes nothing to Odoo, ever.
 
 ## What is already built — do not build it again
 
-All of M1, M2a **and** most of M2b: the identity foundation, the shared approval primitive, the
-versioned source registry, the Country Builder's administration, the scope opt-out guard, the country
-packs with the rule engine that reads them, and now the two registries that write the packs, the HTTP
-surface over them, and coverage derived from what the packs actually hold. Seventeen tables,
-seventeen models, a fail-closed scope for each one that needs it, a request-scoped context, a
-middleware, six service classes, a gate, four rule classes, fifty-three API routes, eleven
-permissions. The shape of it:
+All of M1 and all of M2: the identity foundation, the shared approval primitive, the versioned source
+registry, the Country Builder's administration, the scope opt-out guard, the country packs with the
+rule engine that reads them, the two registries that write the packs, the HTTP surface over them,
+coverage derived from what the packs actually hold, and the read-only fetcher with the change
+monitoring that schedules it. Eighteen tables, eighteen models, a fail-closed scope for each one that
+needs it, a request-scoped context, a middleware, seven service classes, a gate, four rule classes,
+three fetch classes, a job, a scheduled command, fifty-six API routes, eleven permissions. The shape
+of it:
 
 ```
 legal_entities            the canonical legal identity — NOT a companies row
@@ -36,8 +38,10 @@ legal_entities            the canonical legal identity — NOT a companies row
   └─ legal_entity_registrations  registrations with an authority
 
 legal_sources                 where law comes from — kind, host, fetch permission, review state
-  └─ legal_source_versions    the text, versioned and frozen once accepted; two digests; the
-                              legal clock kept apart from the system clock
+  ├─ legal_source_versions    the text, versioned and frozen once accepted; two digests; the
+  │                           legal clock kept apart from the system clock
+  └─ legal_source_checks      every look taken: outcome from a closed list, both digests, the version
+                              compared against, and `changed` as a THREE-VALUED column
 
 jurisdictions / legal_authorities   public legal knowledge — deliberately NOT company-scoped
                               curated by eight routes; `coverage_status` unwritable through them,
@@ -89,33 +93,61 @@ authorisation that can no longer say which jurisdiction it was granted for — a
 
 ## The exact next step
 
-**The read-only fetcher, and the change monitoring that schedules it.** Everything else in M2 is
-built: both registries write, 24 routes expose them, coverage is derived, a rule can be simulated on
-the wire. Two things in §8 have no implementation at all, and they are the same thing twice.
+**M3 — obligations, the Control Tower, and the one legal navigation entry.** M2 is finished. Fifty-six
+`api.v1.legal.*` routes exist and the centre still has no screen, on either Web or Flutter.
 
-1. **The fetcher.** `PublicUrl::isFollowable()` is the shape rule and `legal_sources.fetch_allowed` is
-   the authorisation; **neither is a fetcher**, and nothing in the codebase may reach a source URL any
-   other way. It needs an allowlist checked against the stored `fetch_host` rather than the URL as
-   given, SSRF refusal (no private ranges, no link-local, no redirect leaving the allowlist), a
-   response size ceiling, a TLS requirement, and a timeout. Every outcome goes through
-   `SourceRegistry::recordCheck()`.
-2. **Monitoring.** Walk the sources whose `fetch_allowed` is true and whose `staleness_days` has
-   passed; fetch, normalise with `SourceDigest`, compare the normalised digest to the stored one. A
-   difference is a **candidate** amendment and nothing more — saying that two texts differ is
-   mechanical, deciding the difference *is* an amendment is a reading, and a reading needs a person.
+Read §35 of the specification before the first line. It is binding on the navigation: **one legal
+main-menu entry, one unified workspace, several internal modules.** Not a second tax area beside the
+existing one, and not a legal item per module.
 
-`SourceRegistry::recordCheck()` is written, tested and **still has no caller**, which is why every
-source reads `not_monitored` today. That is the hole to fill, not a bug to hunt.
+Three things, in the order they unblock each other:
 
-**What the fetcher must not do**, from §§1, 8 and 29: follow a URL for a source whose `fetch_allowed`
-is false, whoever asks; treat a fetch as acceptance (a fetched text lands as a *draft* version and
-nothing more); or write a rule from what it fetched. The fetch gathers evidence. Accepting the text is
-`legal.approve_rules` plus an approval plus re-authentication, and that already works.
+1. **Obligations (§9).** What a legal entity owes, derived from the rules a pack holds and the facts
+   the entity has. The three-valued applicability has to survive end to end: an obligation whose
+   applicability is `unknown` appears as unknown, never as absent and never as "does not apply". This
+   is where `RuleEvaluator`'s verdict stops being a simulation and becomes a statement about a real
+   entity — so it is also where `LegalEntityContext` and `ApprovalScope`'s `legal_entity` branch
+   finally earn their keep.
+2. **The task half of the workflow primitive**, which M1's §7 still owes: assignment, due date,
+   progress. Deliberately not built speculatively; it belongs to the obligation tasks and has no other
+   caller.
+3. **§3's tax migration.** `LegalBoundaryTest::OUTSIDE_THE_CENTRE` names four tax routes with the
+   reason each is still outside the centre, and **that list is the work order**: a route inside the
+   centre plus a compatibility redirect from the old one, keeping `finance.view_tax` so no existing
+   reader silently loses the tax screen. When the list is empty, §3's migration is done.
 
-**Then M3 — obligations, the Control Tower, the legal navigation entry.** §35 is binding: one legal
-main-menu entry, one unified workspace, several internal modules. M1 still owes the task half of the
-workflow primitive (assignment, due date, progress), which belongs with M3's obligation tasks rather
-than being built speculatively now.
+**What M3 must not do**, from §§2, 7 and 29: present an AI reading as a verified legal fact — the
+distinction is already in the schema and has to survive reaching a screen; file, submit or send
+anything to an authority — a filing needs a person and an approval; or build a legal-only workflow
+engine beside the shared one — `ApprovalGate` is the primitive and `approvals` is the table.
+
+### What M2c settled, so you do not re-litigate it
+
+- **`SourceFetcher` is the only thing that may reach a source URL.** It issues GET, has no method
+  parameter, and a test asserts the signature takes one argument. If you need to read a legal source
+  over the network, call it; do not write a second path.
+- **Two authorisations, and both are required.** `legal_sources.fetch_allowed` is the reviewer's;
+  `premier.legal.fetch.allowed_hosts` is the operator's, and it is **empty by default** — a fresh
+  installation reaches nothing. A source's URL is a claim about where a law lives, never a permission.
+- **The allowlist is matched against the stored `fetch_host`, not the URL as given.** A URL edited
+  after permission was granted is refused `host_moved`, even when the new host is also allowed.
+- **Redirects are followed by hand with every check re-run per hop.** Do not set `allow_redirects` to
+  true to "simplify" it: an allowlist is worthless if the first hop can hand the fetcher anywhere.
+- **`changed` on `legal_source_checks` is a NULLABLE boolean and must stay one.** NULL is "this check
+  could not answer" — nothing was fetched, or there is no accepted version to compare against. §1
+  forbids turning an unknown into a no, and `legal_source_checks_change_is_answerable` refuses the
+  row if you try. Read `change_was_answered` before `changed`, in the API and in code.
+- **The monitor accepts nothing and has no `User`.** A difference is a candidate amendment that lands
+  in the queue. Acceptance is `legal.approve_rules` plus an approval plus re-authentication, through
+  `versions.accept`, and already works.
+- **A revoked `fetch_allowed` records nothing**, not a refusal: writing one would march the source
+  toward `unreachable`, which is a claim about an authority's site caused by a decision taken here.
+- **`recheck_hours` is the cadence; `staleness_days` is the reviewer's window.** They are two settings
+  on purpose. Do not derive one from the other.
+- **The scan's ORDER BY is as load-bearing as its LIMIT.** Never-checked first, then longest
+  unchecked, so a registry larger than `batch_size` rotates rather than half of it never being seen.
+- **`FetchOutcome::REASONS` is closed, in PHP and in a CHECK constraint.** Adding a reason means
+  adding it in both places and a migration; `refused()` throws on an unknown one.
 
 ### What M2b settled, so you do not re-litigate it
 
@@ -216,19 +248,22 @@ field to that payload, decide explicitly which side of the line it is on — not
   `JurisdictionApiTest::the_legal_http_layer_never_turns_a_jurisdiction_currency_into_a_money_figure`
   hold the boundary meanwhile.
 
-### What M1b left for M2 to build, deliberately
+### What M1b left for M2, and what is still open after M2c
 
-- **Nothing fetches anything.** `fetch_allowed` is stored and never consulted. M2 builds the
-  read-only fetcher behind it: allowlist, SSRF, redirect, size and TLS controls. Do not reach for
-  `file_get_contents` on a source URL from anywhere else.
-- **Nothing monitors anything.** `SourceRegistry::recordCheck()` is written and tested and has no
-  caller, so every source reads `not_monitored`.
-- **Semantic diff is not built.** The normalised-hash half of §8's change detection is; the semantic
-  half is not. `hasMeaningfullyChanged()` answers whether, never what.
-- `hasMeaningfullyChanged()` returns **`null`** where nothing is in force. Keep that apart from
-  `false`: "never read" and "unchanged" are different answers.
+- ~~Nothing fetches anything~~ — **built in M2c.** `SourceFetcher` is the only path to a source URL.
+  Do not reach for `file_get_contents`, `curl_exec` or `Http::get()` on one from anywhere else.
+- ~~Nothing monitors anything~~ — **built in M2c.** `premier:check-legal-sources` runs hourly and
+  `CheckLegalSource` records through `SourceRegistry::recordFetch()`.
+- **Semantic diff is still not built**, and is the one piece of §8 that M2 does not deliver. The
+  normalised-hash half of the change detection is built and tested; the semantic half is not. A
+  reviewer told "this differs" can see *that* it differs and not *how* — the fetched text is never
+  stored, only its digests. Whoever builds it: a diff is a reading of two texts, so it explains a
+  difference and never decides one away.
+- `hasMeaningfullyChanged()` returns **`null`** where nothing is in force, and `legal_source_checks`
+  carries the same three-valued answer in `changed`. Keep both apart from `false`: "never read" and
+  "unchanged" are different answers, and the database now refuses the collapse.
 
-## Ten traps this codebase has already caught
+## Twelve traps this codebase has already caught
 
 Worth knowing before you write the next test, because each one lets a suite pass while the code is
 broken:
@@ -291,6 +326,21 @@ error. Write out both paths instead.
     the document declared `200`, and nothing complained until the status was declared by hand. Keep
     the response — and its status — in the method the route names.
 
+11. **`Http::fake()` merges its stubs instead of replacing them, and the first match wins.** Calling
+    it again in a loop with the same `'*'` key adds a second stub that never matches, so every
+    iteration asserts the first one. One such loop here failed loudly (asserting 404 is 410) and
+    another **passed while testing one branch twice and the other never** — a false pass that reads
+    as two cases. Register one `Http::fake([...])` with a path per case, or vary the URL. `fake()`
+    does reset `recorded`, so `assertNothingSent()` after a later call only sees requests since it.
+
+12. **A branch re-evaluated after the thing it depends on was just reset is dead code wearing the
+    clothes of a safety net.** `recordCheck()` re-checked `isStale()` only after a *successful* check,
+    where `last_succeeded_at` has just been set to `now()` — so the branch could never fire, and the
+    live case (a source that fails while its window elapses) read `healthy` up to its third failure.
+    It looked like belt and braces in review and passed every test, because no test asked for the
+    state in the case it did not cover. When a guard reads a value its own caller just wrote, work out
+    which value it actually sees.
+
 ## Rules that are not negotiable
 
 Taken from the owner's handoff. These are not preferences.
@@ -332,8 +382,13 @@ cd backend && php artisan premier:openapi --check && php artisan premier:metrics
 ```
 
 Baselines to beat, not to match: see the newest row of §2 in `IMPLEMENTATION_TRACKER.md`, which
-records what was executed before each commit. (Backend: 4,696 at M2a; 4,544 at M1d; 4,535 at M1c;
-4,482 at M1b; 4,379 at M1a. Web 503 and Flutter 1,338 have been flat since M1a.)
+records what was executed before each commit. (Backend: 4,820 at M2c; 4,776 at M2b; 4,696 at M2a;
+4,544 at M1d; 4,535 at M1c; 4,482 at M1b; 4,379 at M1a. Web 503 and Flutter 1,338 have been flat
+since M1a.)
+
+The fetcher's tests need **no network**: `HostResolver` is bound to a fake and `Http::fake()` stands
+in for the transport. If a run of `SourceFetcherTest` ever makes a real request, something has
+replaced the binding — read trap 11 and the resolver's docblock before touching it.
 
 Add `php artisan premier:openapi --output=/tmp/x.json` to that list when you have added a route: see
 trap 9 for why `--check` alone will not tell you.
