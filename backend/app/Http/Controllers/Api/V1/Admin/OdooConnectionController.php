@@ -203,6 +203,24 @@ final class OdooConnectionController extends Controller
                         .implode(', ', array_keys($inventory['local_configuration']))
                         .'. None of it can be re-read from Odoo.'
                     : null,
+                // Reported apart from the mirror and apart from the local configuration, because
+                // the remedy is different: a legal link is not purged from here, it is ended in
+                // the Legal & Compliance Center by whoever is entitled to decide it.
+                'legal_identity_warning' => $inventory['legal_identity_total'] > 0
+                    ? sprintf(
+                        '%s legal company link(s) name this connection. Purging removes them with the '
+                        .'companies they point at, and Odoo cannot restore what it never held%s. The '
+                        .'legal entities themselves are kept; only their route to this account\'s '
+                        .'books is lost.',
+                        number_format($inventory['legal_identity_total']),
+                        $inventory['legal_entities_losing_their_last_company'] === []
+                            ? ''
+                            : '; '.implode(', ', array_column(
+                                $inventory['legal_entities_losing_their_last_company'],
+                                'name',
+                            )).' would be left with no company at all',
+                    )
+                    : null,
             ],
         ]);
     }
@@ -229,6 +247,7 @@ final class OdooConnectionController extends Controller
         $this->audit->log('admin.odoo_connection_data_purged', $connection, context: [
             'mirror_total' => $removed['mirror_total'],
             'local_configuration_total' => $removed['local_configuration_total'],
+            'legal_identity_total' => $removed['legal_identity_total'],
             'tables' => array_keys($removed['mirror']),
         ]);
 
@@ -247,6 +266,30 @@ final class OdooConnectionController extends Controller
     {
         if (($refusal = $this->confirmDestruction($request, $connection)) !== null) {
             return $refusal;
+        }
+
+        // Before the data check, and refused separately: `assertSafeToDelete()` on the model's
+        // `deleting` event would stop this too, but as a RuntimeException and a 500. A refusal
+        // the caller can act on says which links are in the way and where they are ended.
+        if (ConnectionRetention::holdsLegalIdentity($connection)) {
+            $inventory = ConnectionRetention::inventory($connection);
+
+            return response()->json([
+                'error' => 'connection_holds_legal_links',
+                'message' => sprintf(
+                    'This connection is still named by %s live legal company link(s)%s. End them in '
+                    .'the Legal & Compliance Center, or purge this connection\'s data, which removes '
+                    .'them along with the companies they point at.',
+                    number_format($inventory['legal_identity_total']),
+                    $inventory['legal_entities_losing_their_last_company'] === []
+                        ? ''
+                        : ', and '.implode(', ', array_column(
+                            $inventory['legal_entities_losing_their_last_company'],
+                            'name',
+                        )).' would be left with no company at all',
+                ),
+                'data' => $inventory,
+            ], 409);
         }
 
         if (ConnectionRetention::holdsData($connection)) {

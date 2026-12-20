@@ -113,6 +113,37 @@ final class ConnectionRetention
     ];
 
     /**
+     * Tables that hold the owner's own LEGAL work and cascade away with the connection.
+     *
+     * V4's `legal_entity_companies` is the only one so far. It says that a legal entity and one
+     * Odoo-mirrored company are the same business, and it carries `odoo_connection_id` as
+     * provenance, cascading. So it fits none of the three lists above:
+     *
+     *   Not {@see self::SCOPED_TABLES}: a link is not mirrored from Odoo. Odoo has never heard
+     *   of it, a resync cannot restore it, and counting it as mirrored data would make
+     *   `holdsData()` report a never-synchronised connection as holding business records — the
+     *   same mis-reporting the `odoo_host_approvals` note above exists to avoid.
+     *
+     *   Not {@see self::CONNECTION_RECORD_TABLES}: it describes a business, not where this
+     *   account may connect.
+     *
+     *   Not {@see self::CONNECTION_FILTER_TABLES}: that list's contract is "survives its
+     *   removal". This key cascades, so it does not.
+     *
+     * Reported under its own heading, and refused under its own message, because what is lost is
+     * specific and nobody expects it: the legal entity itself survives — it is not keyed on any
+     * connection — but its route to that account's books does not, and an entity whose only
+     * verified link was in this account becomes unreachable to every reader who held it only
+     * through that company. §29 asks that provenance be explicit; silently dropping the one row
+     * that records it is the opposite.
+     *
+     * @var list<string>
+     */
+    public const LEGAL_IDENTITY_TABLES = [
+        'legal_entity_companies',
+    ];
+
+    /**
      * Local configuration that is NOT Odoo's and would go with the companies: the owner's own
      * work, reported separately because losing it is the part nobody expects.
      *
@@ -127,7 +158,7 @@ final class ConnectionRetention
     /**
      * What this account holds right now.
      *
-     * @return array{mirror: array<string, int>, mirror_total: int, connection_records: array<string, int>, connection_records_total: int, local_configuration: array<string, int>, local_configuration_total: int, companies: list<array{id:int, name:string}>}
+     * @return array{mirror: array<string, int>, mirror_total: int, connection_records: array<string, int>, connection_records_total: int, local_configuration: array<string, int>, local_configuration_total: int, legal_identity: array<string, int>, legal_identity_total: int, legal_entities_losing_their_last_company: list<array{id:int, name:string}>, companies: list<array{id:int, name:string}>}
      */
     public static function inventory(OdooConnection $connection): array
     {
@@ -161,6 +192,20 @@ final class ConnectionRetention
             }
         }
 
+        $legal = [];
+
+        foreach (self::LEGAL_IDENTITY_TABLES as $table) {
+            if (! Schema::hasTable($table) || ! Schema::hasColumn($table, 'odoo_connection_id')) {
+                continue;
+            }
+
+            $count = DB::table($table)->where('odoo_connection_id', $connection->id)->count();
+
+            if ($count > 0) {
+                $legal[$table] = $count;
+            }
+        }
+
         $local = [];
 
         foreach (self::LOCAL_CONFIGURATION_TABLES as $table) {
@@ -182,6 +227,9 @@ final class ConnectionRetention
             'connection_records_total' => array_sum($records),
             'local_configuration' => $local,
             'local_configuration_total' => array_sum($local),
+            'legal_identity' => $legal,
+            'legal_identity_total' => array_sum($legal),
+            'legal_entities_losing_their_last_company' => self::entitiesLosingTheirLastCompany($connection),
             'companies' => DB::table('companies')
                 ->where('odoo_connection_id', $connection->id)
                 ->orderBy('sequence')
@@ -189,6 +237,69 @@ final class ConnectionRetention
                 ->map(fn (object $c): array => ['id' => (int) $c->id, 'name' => (string) $c->name])
                 ->all(),
         ];
+    }
+
+    /**
+     * Legal entities whose ONLY live company route runs through this account.
+     *
+     * Not every entity with a link here: one that also holds a verified company in another Odoo
+     * account keeps a route, and one a reader was granted directly was never reached through a
+     * company at all. This is the list whose members become unreachable to everyone who held
+     * them only through this account's companies — which is the number the owner has to see
+     * before choosing, and the reason `assertSafeToDelete()` refuses.
+     *
+     * Counts live links only (`proposed` or `verified`): an unlinked row is already history.
+     *
+     * @return list<array{id:int, name:string}>
+     */
+    public static function entitiesLosingTheirLastCompany(OdooConnection $connection): array
+    {
+        if (! Schema::hasTable('legal_entity_companies') || ! Schema::hasTable('legal_entities')) {
+            return [];
+        }
+
+        return DB::table('legal_entity_companies as mine')
+            ->join('legal_entities as e', 'e.id', '=', 'mine.legal_entity_id')
+            ->where('mine.odoo_connection_id', $connection->id)
+            ->whereIn('mine.link_state', ['proposed', 'verified'])
+            ->whereNotExists(fn ($q) => $q
+                ->from('legal_entity_companies as other')
+                ->whereColumn('other.legal_entity_id', 'mine.legal_entity_id')
+                ->where('other.odoo_connection_id', '!=', $connection->id)
+                ->whereIn('other.link_state', ['proposed', 'verified']))
+            ->distinct()
+            ->orderBy('e.id')
+            ->get(['e.id', 'e.name'])
+            ->map(fn (object $r): array => ['id' => (int) $r->id, 'name' => (string) $r->name])
+            ->all();
+    }
+
+    /**
+     * Whether this account holds any live legal link.
+     *
+     * Deliberately NOT folded into {@see self::holdsData()}, whose contract is "holds mirrored
+     * Odoo data" and whose answer gates `purge()`. Two predicates, because the two refusals say
+     * different things and have different remedies: mirrored rows are purged, a legal link is
+     * ended through the Legal & Compliance Center by whoever is entitled to decide it.
+     *
+     * As the schema stands, a live link always implies a mirrored company — a link needs one, and
+     * `companies` is itself a mirror table — so `holdsData()` is true wherever this is, and this
+     * predicate never decides a refusal on its own. It is checked FIRST all the same, because the
+     * two messages are not interchangeable: "3 mirrored rows, purge them" tells the owner to do
+     * something that silently takes the legal links with it. And it is the backstop for the day a
+     * link exists without a mirrored company beside it — §5 already allows a legal entity whose
+     * books are kept elsewhere.
+     */
+    public static function holdsLegalIdentity(OdooConnection $connection): bool
+    {
+        if (! Schema::hasTable('legal_entity_companies')) {
+            return false;
+        }
+
+        return DB::table('legal_entity_companies')
+            ->where('odoo_connection_id', $connection->id)
+            ->whereIn('link_state', ['proposed', 'verified'])
+            ->exists();
     }
 
     public static function holdsData(OdooConnection $connection): bool
@@ -213,14 +324,18 @@ final class ConnectionRetention
      * One transaction: a purge that half-finished would leave orders without their lines and
      * a dashboard quietly reporting smaller numbers.
      *
-     * @return array{mirror: array<string, int>, mirror_total: int, connection_records: array<string, int>, connection_records_total: int, local_configuration: array<string, int>, local_configuration_total: int, companies: list<array{id:int, name:string}>}
+     * @return array{mirror: array<string, int>, mirror_total: int, connection_records: array<string, int>, connection_records_total: int, local_configuration: array<string, int>, local_configuration_total: int, legal_identity: array<string, int>, legal_identity_total: int, legal_entities_losing_their_last_company: list<array{id:int, name:string}>, companies: list<array{id:int, name:string}>}
      */
     public static function purge(OdooConnection $connection): array
     {
         $inventory = self::inventory($connection);
 
         DB::transaction(function () use ($connection): void {
-            foreach ([...self::SCOPED_TABLES, ...self::CONNECTION_RECORD_TABLES] as $table) {
+            // Legal links first, for the reason the observations come before `sales_orders`:
+            // `legal_entity_companies.company_id` cascades too, so once `companies` goes the rows
+            // are gone and this statement would find nothing to delete. Deleting them here keeps
+            // the purge's own account of what it removed truthful.
+            foreach ([...self::LEGAL_IDENTITY_TABLES, ...self::SCOPED_TABLES, ...self::CONNECTION_RECORD_TABLES] as $table) {
                 if (! Schema::hasTable($table) || ! Schema::hasColumn($table, 'odoo_connection_id')) {
                     continue;
                 }
@@ -248,6 +363,29 @@ final class ConnectionRetention
      */
     public static function assertSafeToDelete(OdooConnection $connection): void
     {
+        if (self::holdsLegalIdentity($connection)) {
+            $orphaned = self::entitiesLosingTheirLastCompany($connection);
+
+            throw new RuntimeException(sprintf(
+                "Connection '%s' is still named by %s live legal company link(s). Deleting it would "
+                .'drop them, and Odoo cannot restore what it never held%s. '
+                .'End those links in the Legal & Compliance Center, or purge this connection\'s data, '
+                .'which removes them with the companies they point at.',
+                $connection->name,
+                number_format(DB::table('legal_entity_companies')
+                    ->where('odoo_connection_id', $connection->id)
+                    ->whereIn('link_state', ['proposed', 'verified'])
+                    ->count()),
+                $orphaned === []
+                    ? ''
+                    : sprintf(
+                        '; %s would be left with no company at all (%s)',
+                        count($orphaned) === 1 ? '1 legal entity' : count($orphaned).' legal entities',
+                        implode(', ', array_column($orphaned, 'name')),
+                    ),
+            ));
+        }
+
         if (! self::holdsData($connection)) {
             return;
         }

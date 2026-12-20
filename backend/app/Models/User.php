@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Access\TwoFactor;
 use Carbon\CarbonImmutable;
@@ -60,6 +61,21 @@ class User extends Authenticatable
     public function companies(): BelongsToMany
     {
         return $this->belongsToMany(Company::class, 'user_company_access');
+    }
+
+    /**
+     * Legal entities granted to this user **directly**.
+     *
+     * Not the whole of what they reach. V4 §29's access to an Odoo-linked legal entity is derived
+     * from `companies()` above by {@see LegalEntityContext}, so that there is
+     * one grant to audit and revoking the company revokes the legal access in the same act. This
+     * table is only for the entities no company can reach — a standalone legal entity and a planned
+     * one — and reading it as "the user's legal entities" would under-report by every linked entity
+     * they hold. Ask the context, not this relation.
+     */
+    public function legalEntities(): BelongsToMany
+    {
+        return $this->belongsToMany(LegalEntity::class, 'user_legal_entity_access');
     }
 
     public function permissionOverrides(): BelongsToMany

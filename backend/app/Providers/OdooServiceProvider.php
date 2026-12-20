@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Providers;
 
 use App\Domain\Access\CompanyContext;
+use App\Domain\Access\LegalEntityContext;
 use App\Domain\Analytics\KpiService;
 use App\Domain\Intelligence\SqlMoneyFold;
 use App\Domain\Money\CurrencyConverter;
@@ -31,6 +32,17 @@ class OdooServiceProvider extends ServiceProvider
         // One company scope per request/job. Everything — queries, cache keys, exports,
         // notifications — reads the same instance, so a single request can never mix scopes.
         $this->app->scoped(CompanyContext::class, fn () => new CompanyContext);
+
+        // V4 §29's legal scope, resolved once per request beside the company one and reading it:
+        // a legal entity's access is derived from the company grants `user_company_access`
+        // already carries, so there is one grant to audit. Scoped for the same reason —
+        // `LegalEntityScope`, the cache fingerprint and every legal query read the same
+        // instance, and a request that resolved it twice could answer two of its own queries
+        // from two different scopes.
+        $this->app->scoped(
+            LegalEntityContext::class,
+            fn ($app) => new LegalEntityContext($app->make(CompanyContext::class)),
+        );
 
         $this->app->scoped(CurrencyConverter::class, fn () => CurrencyConverter::make());
 

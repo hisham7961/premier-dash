@@ -1,0 +1,607 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature\Legal;
+
+use App\Domain\Access\Permissions;
+use App\Domain\Legal\LegalFactKey;
+use App\Models\Company;
+use App\Models\LegalEntity;
+use App\Models\LegalEntityCompany;
+use App\Models\LegalEntityFact;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Testing\TestResponse;
+use Laravel\Sanctum\PersonalAccessToken;
+use PHPUnit\Framework\Attributes\Test;
+use Tests\TestCase;
+
+/**
+ * The Legal & Compliance Center over HTTP: §3's one entry, §5's four kinds of entity, §5's masking.
+ *
+ * `LegalEntityIsolationTest` proves the scope at the query layer. This proves the same boundary
+ * holds through a request — §29 requires it "for DB records/joins, API, search ..." and the API is
+ * where a reader actually meets it.
+ */
+final class LegalEntityApiTest extends TestCase
+{
+    use RefreshDatabase;
+
+    #[Test]
+    public function the_centre_is_refused_without_legal_view(): void
+    {
+        $this->seedPermissions();
+        [, $first] = $this->seedCompanies();
+
+        $reader = $this->userWith([Permissions::DASHBOARD_VIEW], [$first->id]);
+
+        $this->actingAs($reader)->getJson('/api/v1/legal/entities')->assertForbidden();
+        $this->actingAs($reader)->getJson('/api/v1/legal/fact-keys')->assertForbidden();
+    }
+
+    #[Test]
+    public function a_reader_sees_the_entities_their_company_grant_reaches_and_no_others(): void
+    {
+        $this->seedPermissions();
+        [, $first, $second] = $this->seedCompanies();
+
+        $mine = $this->linkedEntity($first, 'Mine Holdings');
+        $theirs = $this->linkedEntity($second, 'Theirs Holdings');
+
+        $reader = $this->userWith([Permissions::LEGAL_VIEW], [$first->id]);
+
+        $body = $this->actingAs($reader)->getJson('/api/v1/legal/entities')
+            ->assertOk()
+            ->json();
+
+        $names = array_column($body['data'], 'name');
+
+        $this->assertSame(['Mine Holdings'], $names);
+        $this->assertSame([$mine->id], $body['meta']['scope']['entity_ids']);
+
+        // And the one they do not hold is a 404, not a 403. §29: a refusal that distinguishes
+        // "exists but not yours" is itself a disclosure.
+        $this->actingAs($reader)->getJson('/api/v1/legal/entities/'.$theirs->id)->assertNotFound();
+    }
+
+    #[Test]
+    public function the_four_kinds_of_entity_report_their_source_distinctly(): void
+    {
+        $this->seedPermissions();
+        [, $alphaFirst, $alphaSecond, , $betaFirst] = $this->seedTwoConnections();
+
+        $owner = $this->userWith([], [], true);
+
+        $odooLinked = $this->linkedEntity($alphaFirst, 'Odoo Linked');
+
+        $multiSource = LegalEntity::query()->withoutLegalEntityScope()
+            ->create(['name' => 'Two Databases', 'country_code' => 'AE']);
+        foreach ([$alphaSecond, $betaFirst] as $company) {
+            $this->link($multiSource, $company, LegalEntityCompany::VERIFIED, $owner);
+        }
+
+        $standalone = LegalEntity::query()->withoutLegalEntityScope()
+            ->create(['name' => 'No ERP', 'country_code' => 'US']);
+
+        $planned = LegalEntity::query()->withoutLegalEntityScope()->create([
+            'name' => 'Not Yet', 'country_code' => 'US',
+            'kind' => LegalEntity::KIND_PLANNED, 'status' => 'draft',
+        ]);
+
+        $body = $this->actingAs($owner)->getJson($this->acrossCompanies('/api/v1/legal/entities'))
+            ->assertOk()->json();
+
+        $sources = [];
+
+        foreach ($body['data'] as $row) {
+            $sources[$row['id']] = $row['source'];
+        }
+
+        $this->assertSame('odoo_linked', $sources[$odooLinked->id]);
+        $this->assertSame('multi_source', $sources[$multiSource->id]);
+        $this->assertSame('standalone', $sources[$standalone->id]);
+        $this->assertSame('planned', $sources[$planned->id]);
+
+        // §4: a planned entity is counted separately and never inside a compliance denominator.
+        $this->assertSame(3, $body['meta']['registered']);
+        $this->assertSame(1, $body['meta']['planned']);
+    }
+
+    #[Test]
+    public function a_shareholding_is_masked_without_the_sensitive_parties_permission(): void
+    {
+        $this->seedPermissions();
+        [, $first] = $this->seedCompanies();
+        $entity = $this->linkedEntity($first);
+
+        $this->factOn($entity, LegalFactKey::SHAREHOLDER, ['name' => 'Fatima Al-Sabah', 'percentage' => 60]);
+        $this->factOn($entity, LegalFactKey::LICENSED_ACTIVITY, ['label' => 'General trading']);
+
+        $plain = $this->userWith([Permissions::LEGAL_VIEW], [$first->id]);
+
+        $facts = collect($this->actingAs($plain)->getJson('/api/v1/legal/entities/'.$entity->id)
+            ->assertOk()->json('data.facts'))->keyBy('fact_key');
+
+        // Masked, not omitted: the row is there, the shape is there, the name is not. A shareholder
+        // list that vanished would read as a company with no shareholders, which is a false fact.
+        $this->assertTrue($facts[LegalFactKey::SHAREHOLDER]['masked']);
+        $this->assertSame(['name' => '•••', 'percentage' => '•••'], $facts[LegalFactKey::SHAREHOLDER]['value']);
+        $this->assertStringNotContainsString(
+            'Al-Sabah',
+            json_encode($facts->all(), JSON_UNESCAPED_UNICODE) ?: '',
+        );
+
+        // The activity is not one of §5's protected four and comes back whole.
+        $this->assertFalse($facts[LegalFactKey::LICENSED_ACTIVITY]['masked']);
+        $this->assertSame(['label' => 'General trading'], $facts[LegalFactKey::LICENSED_ACTIVITY]['value']);
+
+        $trusted = $this->userWith(
+            [Permissions::LEGAL_VIEW, Permissions::LEGAL_VIEW_SENSITIVE_PARTIES],
+            [$first->id],
+        );
+
+        $seen = collect($this->actingAs($trusted)->getJson('/api/v1/legal/entities/'.$entity->id)
+            ->assertOk()->json('data.facts'))->keyBy('fact_key');
+
+        $this->assertFalse($seen[LegalFactKey::SHAREHOLDER]['masked']);
+        $this->assertSame('Fatima Al-Sabah', $seen[LegalFactKey::SHAREHOLDER]['value']['name']);
+    }
+
+    #[Test]
+    public function the_narrowed_key_is_worthless_without_its_parent(): void
+    {
+        $this->seedPermissions();
+        [, $first] = $this->seedCompanies();
+        $this->linkedEntity($first);
+
+        // §27's refinement rule, applied to V4's two reading keys: holding the narrow key alone
+        // opens nothing, because `hasPermission()` requires the parent.
+        $narrowOnly = $this->userWith([Permissions::LEGAL_VIEW_SENSITIVE_PARTIES], [$first->id]);
+
+        $this->assertFalse($narrowOnly->hasPermission(Permissions::LEGAL_VIEW_SENSITIVE_PARTIES));
+        $this->actingAs($narrowOnly)->getJson('/api/v1/legal/entities')->assertForbidden();
+    }
+
+    #[Test]
+    public function creating_an_entity_needs_the_manage_key_and_grants_the_creator_access(): void
+    {
+        $this->seedPermissions();
+        [, $first] = $this->seedCompanies();
+
+        $readOnly = $this->userWith([Permissions::LEGAL_VIEW], [$first->id]);
+
+        $this->actingAs($readOnly)->postJson('/api/v1/legal/entities', [
+            'name' => 'Attempted LLC', 'country_code' => 'US',
+        ])->assertForbidden();
+
+        $manager = $this->userWith(
+            [Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_ENTITIES],
+            [$first->id],
+        );
+
+        $created = $this->actingAs($manager)->postJson('/api/v1/legal/entities', [
+            'name' => 'Standalone Holdings LLC',
+            'country_code' => 'us',
+            'entity_form' => 'LLC',
+        ])->assertCreated()->json('data');
+
+        $this->assertSame('US', $created['country_code'], 'the country code was not normalised');
+        $this->assertSame('standalone', $created['source']);
+
+        // The creator can see it on the next request. Without the grant the entity would reach no
+        // company, no derived grant would cover it, and the person who made it could not open it.
+        $this->actingAs($manager)->getJson('/api/v1/legal/entities/'.$created['id'])->assertOk();
+
+        // And nobody else can.
+        $other = $this->userWith([Permissions::LEGAL_VIEW], [$first->id]);
+        $this->actingAs($other)->getJson('/api/v1/legal/entities/'.$created['id'])->assertNotFound();
+    }
+
+    #[Test]
+    public function a_planned_entity_may_not_carry_a_registration_number(): void
+    {
+        $this->seedPermissions();
+        [, $first] = $this->seedCompanies();
+
+        $manager = $this->userWith(
+            [Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_ENTITIES],
+            [$first->id],
+        );
+
+        // Refused with a message rather than a constraint violation: the database refuses it too,
+        // and both say so because §5 forbids dummy identifiers and an owner needs to be told why.
+        $this->actingAs($manager)->postJson('/api/v1/legal/entities', [
+            'name' => 'Planned LLC',
+            'country_code' => 'US',
+            'kind' => LegalEntity::KIND_PLANNED,
+            'registration_number' => 'WY-2027-0001',
+        ])->assertStatus(422)
+            ->assertJsonPath('problems', ['planned_entity_cannot_be_registered:registration_number']);
+    }
+
+    #[Test]
+    public function linking_costs_reauthentication(): void
+    {
+        $this->seedPermissions();
+        [, $first] = $this->seedCompanies();
+
+        $entity = LegalEntity::query()->withoutLegalEntityScope()
+            ->create(['name' => 'Awaiting A Link', 'country_code' => 'KW']);
+
+        $manager = $this->userWith(
+            [Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_ENTITIES],
+            [$first->id],
+        );
+        $manager->legalEntities()->attach($entity->id);
+
+        // 403 with `reauth_required`, deliberately not 401 — SEC-03's shape, which both clients
+        // already know how to answer.
+        $stale = $this->tokenFor($manager->fresh(), confirmed: false);
+
+        $this->asToken($stale, 'POST', '/api/v1/legal/entities/'.$entity->id.'/companies', [
+            'company_id' => $first->id,
+        ])->assertStatus(403)->assertJsonPath('error', 'reauth_required');
+
+        // And the same request with the window open goes through, so the refusal above is about
+        // the window and not about the route being broken.
+        $fresh = $this->tokenFor($manager->fresh());
+
+        $this->asToken($fresh, 'POST', '/api/v1/legal/entities/'.$entity->id.'/companies', [
+            'company_id' => $first->id,
+        ])->assertCreated();
+    }
+
+    #[Test]
+    public function a_link_to_a_company_the_caller_does_not_hold_is_refused_as_unknown(): void
+    {
+        $this->seedPermissions();
+        [, $first, $second] = $this->seedCompanies();
+
+        $entity = LegalEntity::query()->withoutLegalEntityScope()
+            ->create(['name' => 'Opportunist Holdings', 'country_code' => 'KW']);
+
+        $manager = $this->userWith(
+            [Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_ENTITIES],
+            [$first->id],
+        );
+        $manager->legalEntities()->attach($entity->id);
+
+        $this->asToken(
+            $this->tokenFor($manager->fresh()),
+            'POST',
+            '/api/v1/legal/entities/'.$entity->id.'/companies',
+            ['company_id' => $second->id],
+        )->assertNotFound()->assertJsonPath('problems', ['unknown:company']);
+
+        $this->assertSame(0, LegalEntityCompany::query()->withoutLegalEntityScope()->count());
+    }
+
+    #[Test]
+    public function a_proposal_grants_nothing_until_a_person_verifies_it(): void
+    {
+        $this->seedPermissions();
+        [, $first] = $this->seedCompanies();
+
+        $entity = LegalEntity::query()->withoutLegalEntityScope()
+            ->create(['name' => 'Two Step Holdings', 'country_code' => 'KW']);
+
+        $manager = $this->userWith(
+            [Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_ENTITIES],
+            [$first->id],
+        );
+        $manager->legalEntities()->attach($entity->id);
+
+        $token = $this->tokenFor($manager->fresh());
+
+        $link = $this->asToken($token, 'POST', '/api/v1/legal/entities/'.$entity->id.'/companies', [
+            'company_id' => $first->id,
+        ])->assertCreated()->json('data');
+
+        $this->assertSame(LegalEntityCompany::PROPOSED, $link['link_state']);
+
+        // Another reader holding the company but no direct grant still reaches nothing: a proposal
+        // is a claim, and §5's derived access follows verified links only.
+        //
+        // Through a token, like every other request here. `actingAs()` sets the default guard's
+        // user for the rest of the test, and a later `asToken()` was then still resolving THIS
+        // reader — so the manager's own verify answered 404 against the bystander's scope. Mixing
+        // the two authentication styles in one test is what caused it; the token is the one a
+        // deployment actually uses.
+        $bystander = $this->userWith([Permissions::LEGAL_VIEW], [$first->id]);
+
+        $this->asToken($this->tokenFor($bystander), 'GET', '/api/v1/legal/entities/'.$entity->id)
+            ->assertNotFound();
+
+        $verified = $this->asToken(
+            $token, 'POST', '/api/v1/legal/entities/'.$entity->id.'/companies/'.$link['id'].'/verify',
+        )->assertOk()->json('data');
+
+        $this->assertSame(LegalEntityCompany::VERIFIED, $verified['link_state']);
+        $this->assertNotNull($verified['verified_at']);
+
+        // Now the derived grant reaches it, with no second grant issued.
+        $this->asToken($this->tokenFor($bystander->fresh()), 'GET', '/api/v1/legal/entities/'.$entity->id)
+            ->assertOk();
+
+        // And verifying twice is a conflict, not a silent success.
+        $this->asToken(
+            $token, 'POST', '/api/v1/legal/entities/'.$entity->id.'/companies/'.$link['id'].'/verify',
+        )->assertStatus(409);
+    }
+
+    #[Test]
+    public function a_company_already_claimed_by_another_entity_is_a_conflict(): void
+    {
+        $this->seedPermissions();
+        [, $first] = $this->seedCompanies();
+
+        $owner = $this->userWith([], [], true);
+        $taken = $this->linkedEntity($first, 'Already Claimed');
+
+        $other = LegalEntity::query()->withoutLegalEntityScope()
+            ->create(['name' => 'Would Also Like It', 'country_code' => 'KW']);
+
+        $this->asToken(
+            $this->tokenFor($owner),
+            'POST',
+            '/api/v1/legal/entities/'.$other->id.'/companies',
+            ['company_id' => $first->id],
+        )->assertStatus(409)->assertJsonPath('problems', ['company_belongs_to_another_legal_entity']);
+
+        $this->assertSame($taken->id, (int) LegalEntityCompany::query()
+            ->withoutLegalEntityScope()->live()->first()?->legal_entity_id);
+    }
+
+    #[Test]
+    public function unlinking_keeps_the_row_as_history(): void
+    {
+        $this->seedPermissions();
+        [, $first] = $this->seedCompanies();
+
+        $owner = $this->userWith([], [], true);
+        $entity = $this->linkedEntity($first);
+        $link = LegalEntityCompany::query()->withoutLegalEntityScope()->first();
+
+        $token = $this->tokenFor($owner);
+
+        $this->asToken($token, 'DELETE', '/api/v1/legal/entities/'.$entity->id.'/companies/'.$link?->id, [
+            'reason' => 'The mirror held the wrong company',
+        ])->assertOk()->assertJsonPath('data.link_state', LegalEntityCompany::UNLINKED);
+
+        // The row survives: §5 asks for audit history, and a deleted link is a company that was
+        // once somebody else's legal entity with nothing left to say so.
+        $this->assertSame(1, LegalEntityCompany::query()->withoutLegalEntityScope()->count());
+
+        // Which also means the company is free to be claimed again.
+        $again = LegalEntity::query()->withoutLegalEntityScope()
+            ->create(['name' => 'The Right One', 'country_code' => 'KW']);
+
+        $this->asToken($token, 'POST', '/api/v1/legal/entities/'.$again->id.'/companies', [
+            'company_id' => $first->id,
+        ])->assertCreated();
+
+        $this->assertSame(2, LegalEntityCompany::query()->withoutLegalEntityScope()->count());
+    }
+
+    #[Test]
+    public function a_person_cannot_record_a_fact_as_the_ai(): void
+    {
+        $this->seedPermissions();
+        [, $first] = $this->seedCompanies();
+        $entity = $this->linkedEntity($first);
+
+        $manager = $this->userWith(
+            [Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_ENTITIES],
+            [$first->id],
+        );
+
+        // §5's four provenances mean what they say. `ai_proposed` means "a model extracted this and
+        // nobody has looked", so a human-initiated write claiming it would be a false statement
+        // about where the fact came from — which is the whole thing the split exists to prevent.
+        $this->actingAs($manager)->postJson('/api/v1/legal/entities/'.$entity->id.'/facts', [
+            'fact_key' => LegalFactKey::LICENSED_ACTIVITY,
+            'value' => ['label' => 'General trading'],
+            'provenance' => LegalFactKey::AI_PROPOSED,
+            'effective_from' => '2026-01-01',
+        ])->assertStatus(422)
+            ->assertJsonPath('problems', ['not_recordable_by_a_person:ai_proposed']);
+    }
+
+    #[Test]
+    public function recording_a_fact_supersedes_the_one_it_replaces_rather_than_editing_it(): void
+    {
+        $this->seedPermissions();
+        [, $first] = $this->seedCompanies();
+        $entity = $this->linkedEntity($first);
+
+        $manager = $this->userWith(
+            [Permissions::LEGAL_VIEW, Permissions::LEGAL_VIEW_SENSITIVE_PARTIES, Permissions::LEGAL_MANAGE_ENTITIES],
+            [$first->id],
+        );
+
+        $original = $this->actingAs($manager)->postJson('/api/v1/legal/entities/'.$entity->id.'/facts', [
+            'fact_key' => LegalFactKey::SHAREHOLDER,
+            'value' => ['name' => 'First Owner', 'percentage' => 100],
+            'provenance' => LegalFactKey::ASSERTED,
+            'effective_from' => '2026-01-01',
+        ])->assertCreated()->json('data');
+
+        $replacement = $this->actingAs($manager)->postJson('/api/v1/legal/entities/'.$entity->id.'/facts', [
+            'fact_key' => LegalFactKey::SHAREHOLDER,
+            'value' => ['name' => 'Second Owner', 'percentage' => 100],
+            'provenance' => LegalFactKey::ASSERTED,
+            'effective_from' => '2026-07-01',
+            'supersedes' => $original['id'],
+        ])->assertCreated()->json('data');
+
+        $closed = LegalEntityFact::query()->withoutLegalEntityScope()->find($original['id']);
+
+        // §8: "Prevent silent retroactive rewriting of prior filings or decisions." The old row is
+        // still there, still says "First Owner", and now says when it stopped being true.
+        $this->assertSame('First Owner', $closed?->value['name']);
+        $this->assertSame((int) $replacement['id'], (int) $closed?->superseded_by_id);
+        $this->assertSame('2026-06-30', $closed?->effective_to?->toDateString());
+
+        $current = $this->actingAs($manager)->getJson('/api/v1/legal/entities/'.$entity->id)
+            ->assertOk()->json('data.facts');
+
+        $this->assertCount(1, $current, 'a superseded fact is not current');
+        $this->assertSame('Second Owner', $current[0]['value']['name']);
+    }
+
+    #[Test]
+    public function a_cap_table_that_does_not_add_up_is_reported_and_not_refused(): void
+    {
+        $this->seedPermissions();
+        [, $first] = $this->seedCompanies();
+        $entity = $this->linkedEntity($first);
+
+        $manager = $this->userWith(
+            [Permissions::LEGAL_VIEW, Permissions::LEGAL_VIEW_SENSITIVE_PARTIES, Permissions::LEGAL_MANAGE_ENTITIES],
+            [$first->id],
+        );
+
+        // Nothing recorded: null, not zero. §9 — unknown is not the same as wrong.
+        $this->assertNull(
+            $this->actingAs($manager)->getJson('/api/v1/legal/entities/'.$entity->id)
+                ->assertOk()->json('data.shareholding'),
+        );
+
+        foreach ([['A', 60], ['B', 30]] as [$name, $pct]) {
+            $this->actingAs($manager)->postJson('/api/v1/legal/entities/'.$entity->id.'/facts', [
+                'fact_key' => LegalFactKey::SHAREHOLDER,
+                'value' => ['name' => $name, 'percentage' => $pct],
+                'provenance' => LegalFactKey::ASSERTED,
+                'effective_from' => '2026-01-01',
+            ])->assertCreated();
+        }
+
+        // Accepted, and reported as incomplete. A partial cap table is a legitimate state during
+        // onboarding; refusing the second shareholder because the first does not sum to 100 would
+        // make the table unenterable.
+        $shareholding = $this->actingAs($manager)->getJson('/api/v1/legal/entities/'.$entity->id)
+            ->assertOk()->json('data.shareholding');
+
+        $this->assertSame('90.0000', $shareholding['total']);
+        $this->assertSame('under_one_hundred', $shareholding['problem']);
+    }
+
+    #[Test]
+    public function a_percentage_outside_nought_to_a_hundred_is_refused(): void
+    {
+        $this->seedPermissions();
+        [, $first] = $this->seedCompanies();
+        $entity = $this->linkedEntity($first);
+
+        $manager = $this->userWith(
+            [Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_ENTITIES],
+            [$first->id],
+        );
+
+        $this->actingAs($manager)->postJson('/api/v1/legal/entities/'.$entity->id.'/facts', [
+            'fact_key' => LegalFactKey::SHAREHOLDER,
+            'value' => ['name' => 'Over Full', 'percentage' => 140],
+            'provenance' => LegalFactKey::ASSERTED,
+            'effective_from' => '2026-01-01',
+        ])->assertStatus(422)
+            ->assertJsonPath('problems', ['out_of_range:percentage']);
+    }
+
+    #[Test]
+    public function the_fact_key_catalogue_tells_a_client_which_keys_are_masked(): void
+    {
+        $this->seedPermissions();
+        [, $first] = $this->seedCompanies();
+
+        $reader = $this->userWith([Permissions::LEGAL_VIEW], [$first->id]);
+
+        $body = $this->actingAs($reader)->getJson('/api/v1/legal/fact-keys')->assertOk()->json();
+
+        $keys = collect($body['data'])->keyBy('key');
+
+        $this->assertCount(count(LegalFactKey::all()), $body['data']);
+        $this->assertTrue($keys[LegalFactKey::ULTIMATE_BENEFICIAL_OWNER]['sensitive']);
+        $this->assertTrue($keys[LegalFactKey::BANK_ACCOUNT]['sensitive']);
+        $this->assertFalse($keys[LegalFactKey::MARKET]['sensitive']);
+        $this->assertSame(['name', 'percentage'], $keys[LegalFactKey::SHAREHOLDER]['required']);
+
+        // The client must be able to tell which provenances an engine will actually read, so that
+        // a screen can mark a proposal as not counted rather than showing it beside a fact.
+        $this->assertSame(LegalFactKey::AUTHORITATIVE, $body['meta']['authoritative']);
+        $this->assertNotContains(LegalFactKey::AI_PROPOSED, $body['meta']['authoritative']);
+    }
+
+    /** A verified link from a fresh entity to one company. */
+    private function linkedEntity(Company $company, string $name = 'Linked Entity'): LegalEntity
+    {
+        $entity = LegalEntity::query()->withoutLegalEntityScope()->create([
+            'name' => $name,
+            'country_code' => (string) ($company->country_code ?: 'KW'),
+        ]);
+
+        $this->link($entity, $company, LegalEntityCompany::VERIFIED, $this->userWith([], [], true));
+
+        return $entity;
+    }
+
+    private function link(LegalEntity $entity, Company $company, string $state, User $by): LegalEntityCompany
+    {
+        return LegalEntityCompany::query()->withoutLegalEntityScope()->create([
+            'legal_entity_id' => $entity->id,
+            'company_id' => $company->id,
+            'odoo_connection_id' => $company->odoo_connection_id,
+            'link_state' => $state,
+            'verified_by' => $state === LegalEntityCompany::VERIFIED ? $by->id : null,
+            'verified_at' => $state === LegalEntityCompany::VERIFIED ? now() : null,
+        ]);
+    }
+
+    private function factOn(LegalEntity $entity, string $key, array $value): LegalEntityFact
+    {
+        return LegalEntityFact::query()->withoutLegalEntityScope()->create([
+            'legal_entity_id' => $entity->id,
+            'fact_key' => $key,
+            'value' => $value,
+            'provenance' => LegalFactKey::ASSERTED,
+            'effective_from' => '2026-01-01',
+        ]);
+    }
+
+    /**
+     * A bearer token for this user, with the re-authentication window already open.
+     *
+     * SEC-03 stamps `reauth_confirmed_at` on the **token row**, not on the user, and
+     * `Reauthentication::isFresh(null)` is deliberately true — a request with no Sanctum token is
+     * not a token whose window has lapsed. So a test that calls `actingAs()` and expects `reauth`
+     * to refuse it is testing nothing: there is no token to be stale. Every request that has to go
+     * through `reauth` is made with a real token here, the way `ReauthenticationTest` does.
+     */
+    private function tokenFor(User $user, bool $confirmed = true): string
+    {
+        $plain = $user->createToken('Test device', $user->permissionKeys() ?: ['*'])->plainTextToken;
+
+        $row = PersonalAccessToken::findToken($plain);
+        self::assertInstanceOf(PersonalAccessToken::class, $row);
+
+        $row->forceFill(['reauth_confirmed_at' => $confirmed ? now() : null])->save();
+
+        return $plain;
+    }
+
+    /**
+     * Make a request as the holder of a token.
+     *
+     * `forgetGuards()` for the reason `ReauthenticationTest` records: one application serves every
+     * request inside a test and Sanctum's guard caches the first user it resolves, so a second
+     * token in the same test is silently ignored and the assertion passes for the wrong reason.
+     *
+     * @param  array<string, mixed>  $payload
+     */
+    private function asToken(string $token, string $method, string $uri, array $payload = []): TestResponse
+    {
+        $this->app['auth']->forgetGuards();
+
+        return $this->withHeader('Authorization', 'Bearer '.$token)->json($method, $uri, $payload);
+    }
+}

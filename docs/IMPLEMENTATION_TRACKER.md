@@ -2,15 +2,22 @@
 
 The single place a later session looks to find out where this work stands. One row per
 milestone, one section per specification. Authoritative requirements live in
-[`docs/specifications/MASTER_V2_1.md`](specifications/MASTER_V2_1.md) and
-[`docs/specifications/MASTER_V3.md`](specifications/MASTER_V3.md).
+[`docs/specifications/MASTER_V2_1.md`](specifications/MASTER_V2_1.md),
+[`docs/specifications/MASTER_V3.md`](specifications/MASTER_V3.md) and
+[`docs/specifications/MASTER_V4.md`](specifications/MASTER_V4.md).
+
+**V4 is tracked in its own file.** The Legal & Compliance Center has a milestone set of its own
+(M0–M10) and a live tracker at [`docs/v4/IMPLEMENTATION_TRACKER.md`](v4/IMPLEMENTATION_TRACKER.md),
+with [`docs/v4/RESUME_HERE.md`](v4/RESUME_HERE.md) as the file to read first. §10 below is the
+summary; the detail is there, not here.
 
 **Rule for this file: a row says "done" only when a command was run in this repository and
 its output was read.** Anything asserted from reading code alone says `code-only`. Anything
 that needs the owner, a device or a paid provider says `blocked`.
 
-Last updated: 2026-12-19, at commit `456cee4`. Branch `claude/affectionate-cray-1vk336`. Every
-figure in §1 below was measured on that commit.
+Last updated: 2026-12-20, during V4's M1, on branch `claude/intelligent-wright-6fygyy`. The
+figures in §1 below were measured on commit `456cee4` during V3 and have not been re-measured
+since; V4's own measurements are in `docs/v4/IMPLEMENTATION_TRACKER.md` §6.
 
 ---
 
@@ -312,3 +319,57 @@ From V3 §58 and V2.1 §29, the ones that constrain day-to-day choices here:
   are real evidence here — but there is no device, emulator or simulator, so every claim about
   how a screen **looks or feels** on a handset remains code-only.
 - Never fabricate a CI result; record the SHA the result belongs to.
+
+## 10. V4 — the Legal & Compliance Center
+
+V4 adds one unified Legal & Compliance Center as an **additive extension**: no parallel platform,
+no second tax workspace, no duplicate engines. Its specification is
+[`docs/specifications/MASTER_V4.md`](specifications/MASTER_V4.md), §§0–35. Its milestones are the
+owner's own, M0–M10, and they are tracked in
+[`docs/v4/IMPLEMENTATION_TRACKER.md`](v4/IMPLEMENTATION_TRACKER.md) — that file, not this one, is
+where V4's state is maintained.
+
+| Milestone | State | Evidence |
+|---|---|---|
+| M0 — preflight and V3 completion gate | **done** | The handoff's reported baseline re-verified against this repository: `main` at `6818316`, repository public, web 503 passed, Flutter 1,338 passed. `docs/v4/ARCHITECTURE_AND_REUSE.md` — 234 reusable capabilities and 94 gaps, from nine parallel readers over the actual implementation. The two V3 items the owner's addendum listed as open were closed in `59c594a` |
+| M1 — shared foundation and legal identity | **identity and the shared approval primitive done and green; sources, jurisdiction administration and three named gaps remain** | `docs/v4/IMPLEMENTATION_TRACKER.md` §5–§7 — ten tables in five reversible migrations, ten models, `LegalEntityScope` and `ApprovalScope` (both fail closed), `LegalEntityContext`, `ResolveLegalEntityContext`, `ApprovalGate`, nine API routes, eleven permissions, 99 new tests. Two real isolation bugs found by those tests and fixed. Also `docs/v4/REQUIREMENT_COMPLETION_MATRIX.md`: 878 sub-capabilities across all 35 owner sections, 231 evidence claims re-checked adversarially and 24 corrected |
+| M2–M10 | not started | |
+
+**What V3's work bought V4.** None of the following was rebuilt: `CompanyContext` and
+`CompanyScope` (V4's legal scope is a sibling of them, built the same way and failing closed the
+same way), `Permissions` and its refinement machinery, `EnsureRecentAuthentication` and the
+Sanctum-token re-authentication stamp, `Money`/`MoneySum`/`CurrencyConverter`/`RateCalendar`, the
+architecture test harness, the OpenAPI contract generator, and the Flutter design system. V4's
+eleven permissions are rows in the existing catalogue; its re-authentication is the existing
+middleware; its contract tests are the existing `OpenApiResponseContractTest`.
+
+**The decision that shapes V4's data model.** A legal entity is not a row in `companies`.
+`companies` mirrors Odoo — NOT NULL `odoo_connection_id`, NOT NULL `odoo_id`, unique across the
+pair — and a mirror cannot hold a company that does not exist in Odoo, which is exactly what the
+specification's *planned* entities and externally-booked entities are. So `legal_entities` stands
+beside `companies`, and `legal_entity_companies` is the audited, person-verified link between the
+two. The alternative — relaxing `companies.odoo_connection_id` to nullable — was rejected because
+`CompanyContext::connectionIds()` would pluck a null into a `whereIn`, the unique index would stop
+meaning anything, every sync path would have to distinguish mirrored rows from typed ones, and a
+planned entity would become indistinguishable from a real one. The reasoning is written out in the
+migration itself.
+
+**The one new shared primitive.** V4 adds `Domain\Approvals` because §2 asks for shared approval
+primitives and forbids "a legal-only competing workflow engine", and the repository had no general
+one — `PlanningAssumptionLog` is approval-shaped but belongs to cash-flow planning. An approval here
+is bound to a canonical SHA-256 of its payload, carries an expiry and a single-use claim, records
+its refusals as well as its decisions, and does **not** perform the act it authorises. The legal
+centre is its first caller, not its owner; `Domain\Intelligence` and the rest are free to use it.
+
+One existing class moved: `LegalEntityContext` now lives in `Domain\Access` beside `CompanyContext`,
+because it answers the same kind of question and leaving it in `Domain\Legal` would have made the
+shared approvals module depend on one of its own callers.
+
+**Rules V4 adds to §9's list.** Never fabricate a legal obligation, a regulation, a deadline or a
+financial figure. A country present in `jurisdictions` is not a country that is supported —
+`coverage_status` says which, and it starts at `unknown`. An AI proposal carries a confidence and
+is never authoritative; an observed fact carries a source. Anything official — legal, tax,
+financial, external — needs human approval. Do not consolidate accounting figures across
+independent Odoo connections; the architecture may be extensible, the calculation stays disabled
+until the owner approves a methodology. Do not merge to `main`, deploy, or begin V5 without the
+owner's explicit word.

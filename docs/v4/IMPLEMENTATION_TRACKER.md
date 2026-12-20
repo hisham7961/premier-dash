@@ -1,0 +1,488 @@
+# V4 — Legal & Compliance Center: implementation tracker
+
+This file is the live record of V4. It is written so that a different Claude account, given
+nothing but this repository, can pick the work up at the next keystroke without redoing a line
+of it. Everything below is either a fact the repository can confirm or a decision with its
+reason attached. Where a test has not been run, this file says so rather than implying it passed.
+
+The specification this implements is `docs/specifications/MASTER_V4.md`, §§0–35. The milestones
+are the owner's own (§33 of that file), M0 through M10.
+
+---
+
+## 1. Where the work stands right now
+
+| | |
+|---|---|
+| Branch | `claude/intelligent-wright-6fygyy` |
+| Baseline (verified) | `6818316` — `main` as merged at the owner's instruction |
+| Latest verified SHA on this branch | see §2, newest row |
+| Current milestone | **M1 — shared foundation and legal identity** |
+| Repository visibility | PUBLIC, and must stay public |
+| Merged to `main` | no, and must not be without the owner's word |
+| Deployed | no, and must not be without the owner's word |
+
+Documents that exist so far, of §34's fifteen: `docs/specifications/MASTER_V4.md`,
+`docs/IMPLEMENTATION_TRACKER.md` (its §10 is V4's), `docs/v4/REQUIREMENT_COMPLETION_MATRIX.md`
+(generated — 878 sub-capabilities across all 35 owner sections), `docs/v4/ARCHITECTURE_AND_REUSE.md`,
+`docs/v4/DATA_MODEL_AND_MIGRATION.md`, `docs/v4/ISOLATION_AND_PERMISSIONS.md`, this file and
+`docs/v4/RESUME_HERE.md`. The remaining eight are named in §34 of the specification and arrive with
+the milestones that can fill them honestly.
+
+## 2. Commits, newest first
+
+Each row records what the commit contains and what was actually executed before it was made.
+A row is added when a commit is pushed, never in advance of one.
+
+| SHA | What it carries | Executed before it |
+|---|---|---|
+| `__M1A_SHA__` | M1a: the legal identity foundation, the shared approval primitive, eleven permissions, five migrations, nine routes, 109 new tests, and six of §34's fifteen documents | backend 4,379 passed / 2 skipped / 0 failed; web 503 passed and built; Flutter 1,338 passed; `pint --test` passed; `premier:openapi --check`, `premier:metrics-doc --check` and `premier:ai-corpus --check` all up to date |
+| `59c594a` | The V4 specification at `docs/specifications/MASTER_V4.md`, redacted; the Flutter V3 closeout (reauthentication sheet, mobile user administration, user creation and editing) | `pint --test` passed; web 503 passed; `npm run build` green; `flutter test` 1,338 passed |
+| `6818316` | V3 baseline merged into `main` | the V3 release gate |
+
+## 3. The gate the handoff required, and what it actually showed
+
+The owner's addendum reported a pre-V4 baseline and asked for it to be verified rather than
+trusted. Verified, on this container, against this branch:
+
+| Claim in the handoff | What was found |
+|---|---|
+| `main` at `6818316` | confirmed — it is the parent of `59c594a` |
+| Repository PUBLIC | confirmed |
+| Backend 4,266 tests passing | confirmed at the baseline; see §6 for the current figure |
+| Web 503 tests passing | confirmed — 503 passed, 0 failed |
+| Flutter 1,300 tests passing | 1,300 at the baseline; 1,338 after the V3 closeout in `59c594a` |
+| CI 7/7 | not re-run on this container; CI runs on push |
+| 270 findings adjudicated, 257 resolved, 11 critical + 52 high closed | taken as read. The handoff forbids another unrestricted audit cycle, so this was not re-adjudicated. The regression protections those findings left behind are exercised by the suites above, which pass. |
+
+**Two V3 items the addendum listed as open were closed in `59c594a`**, before V4 work began:
+the Flutter password reconfirmation mechanism, and mobile user administration including user
+creation forms, with authorization and regression tests (`mobile/test/reauth_test.dart`,
+15 tests; `mobile/test/user_admin_test.dart`, 23 tests). The existing protection was preserved,
+not bypassed: the handset asks for the password and the server stamps the Sanctum token exactly
+as the web client does. Nothing on the handset can reach an administrative route without that
+stamp.
+
+## 4. Milestones
+
+| Milestone | State | Note |
+|---|---|---|
+| M0 — preflight and V3 completion gate | **done** | §3 above; `docs/v4/ARCHITECTURE_AND_REUSE.md`; the specification saved and redacted |
+| M1 — shared foundation and legal identity | **in progress** | identity and the shared approval primitive are done and green (§5); sources, jurisdiction administration and three named gaps remain (§7, §9) |
+| M2 — legal knowledge, Country Builder, research | not started | |
+| M3 — obligations, Control Tower, legal navigation | not started | |
+| M4 — tax, audit, readiness, filings | not started | |
+| M5 — governance, cross-border, industries, product compliance | not started | |
+| M6 — risk, expansion, simulator, additional modules | not started | |
+| M7 — documents, advisors, correspondence | not started | |
+| M8 — AI CLCO, collaboration, continuous monitoring | not started | |
+| M9 — unified Web/Flutter UX and integration | not started | |
+| M10 — release verification | not started | |
+
+## 5. What M1 has actually built
+
+### The decision that shapes everything after it
+
+A legal entity is **not** a row in `companies`. `companies` mirrors Odoo: every row has a
+NOT NULL `odoo_connection_id`, a NOT NULL `odoo_id`, and a unique index across the pair. It is
+a mirror, and a mirror cannot hold a company that does not exist in Odoo — which is precisely
+what §5 of the specification asks for when it asks for *planned* entities and for entities whose
+books live somewhere else entirely.
+
+Extending `companies` to allow a null `odoo_connection_id` was considered and rejected, for four
+reasons that are written out in full in the migration that creates `legal_entities`:
+`CompanyContext::connectionIds()` would pluck a null into a `whereIn`; the unique index would stop
+meaning anything; every sync path would have to learn the difference between a mirrored row and a
+typed one; and a planned entity would become indistinguishable from a real one.
+
+So: `legal_entities` is the canonical legal identity, beside `companies`, never instead of it.
+`legal_entity_companies` is the audited link between the two. The link is a fact a person
+verifies, not a guess a job makes.
+
+### Tables (5 migrations, all reversible — `migrate:rollback` and re-`migrate` both exercised)
+
+| Table | What it holds | Scoped how |
+|---|---|---|
+| `jurisdictions` | country / state / emirate / free zone / municipality, with a self-referencing parent, fiscal year start, and a `coverage_status` that starts at `unknown` | **not scoped** — §29 permits public legal knowledge to be shared, and this table holds no company fact |
+| `legal_authorities` | the bodies that issue registrations, per jurisdiction | not scoped, same reason |
+| `legal_entities` | the canonical identity: kind (`registered` \| `planned`), status, names in both languages, country, form, registration and tax numbers, formation and dissolution dates, functional currency | `LegalEntityScope` on `id` |
+| `legal_entity_companies` | the audited link to a `companies` row, with `link_state` (`proposed` \| `verified` \| `rejected` \| `unlinked`) and who did what when | `LegalEntityScope` on `legal_entity_id` |
+| `user_legal_entity_access` | direct grants, for entities no company can reach | not scoped — it *is* the grant table |
+| `legal_entity_facts` | dated legal facts: `fact_key`, a jsonb `value`, provenance, an effective period on the legal clock and a `recorded_at` on the system clock, with supersession | `LegalEntityScope` on `legal_entity_id` |
+| `legal_entity_establishments` | branches, offices, warehouses, with an optional link to a `warehouses` row | `LegalEntityScope` on `legal_entity_id` |
+| `legal_entity_registrations` | registrations with an authority: number, status, period in force, filing period in days | `LegalEntityScope` on `legal_entity_id` |
+| `approvals` | the shared approval record: operation, payload and its digest, scope, jurisdiction, version, recipient, expiry, single-use claim, idempotency key | `ApprovalScope`, three branches |
+| `approval_events` | every transition, refusals included | not scoped — it carries no company fact and every read goes through its scoped parent |
+
+Four constraints in that set are worth naming, because they put a rule of the specification into
+the database rather than into a service that can be bypassed:
+
+- `legal_entity_companies_one_live_per_company` — a partial unique index on `company_id` where
+  `link_state IN ('proposed','verified')`. §5's "do not duplicate a real company", enforced by
+  PostgreSQL. The reverse is deliberately *not* constrained: one legal entity may hold companies
+  in two Odoo accounts, which is §5's multi-source case.
+- `legal_entities_planned_is_unregistered` — a planned entity may not carry a registration number.
+- `legal_entities_dissolution_agrees` — `(status = 'dissolved') = (dissolution_date IS NOT NULL)`.
+  The status and the date cannot disagree.
+- `legal_entity_facts_confidence_is_a_proposal` — a confidence figure may exist only on an
+  `ai_proposed` fact, and only between 0 and 1. An observed fact has no confidence; it has a source.
+
+### Scope
+
+`LegalEntityContext` (a scoped singleton, built from `CompanyContext`) answers one question: which
+legal entities may this reader cite. The answer is the union of
+
+- entities **verified**-linked to a company in the reader's `user_company_access`, and
+- entities granted directly in `user_legal_entity_access`,
+
+and for the owner, all of them. A *proposed* link grants nothing until a person verifies it — a
+bug found by a test, not by reading (see §6).
+
+`LegalEntityScope` is a global Eloquent scope with a single predicate and no nullable variant. It
+fails closed: an empty scope becomes `whereRaw('1 = 0')`, exactly as `CompanyScope` does. There is
+deliberately no `LegalEntityScopedNullable` trait, and `LegalSchemaScopeTest` fails the build if
+one appears, because a nullable scope column is a row that belongs to everybody.
+
+`ResolveLegalEntityContext` runs in the api group directly after `ResolveCompanyContext` and before
+`SubstituteBindings` — verified empirically, positions 11, 12 and 13 in the resolved priority list.
+A request with no `entities` parameter gets the reader's default scope; `?entities=all` widens to
+every entity the reader may reach; `?entities=` that parses to nothing resolves to *nothing*, not
+to the default, so an explicit narrowing cannot silently widen.
+
+### Permissions
+
+Eleven keys were added to `Permissions::catalogue()` in group `legal`, each with English and Arabic
+names and descriptions:
+
+`legal.view`, `legal.manage_entities`, `legal.manage_rules`, `legal.approve_rules`,
+`legal.manage_obligations`, `legal.manage_filings`, `legal.manage_documents`,
+`legal.manage_advisors`, `legal.approve_actions`, `legal.view_sensitive_parties`,
+`legal.view_financial_exposure`.
+
+Two are refinements of `legal.view` — the sensitive-parties and financial-exposure keys cannot be
+held without it. Five are marked sensitive. **No system role receives any of them.** Every key
+opens something that did not exist before, which is the same judgement `finance.plan_cash` and
+`inventory.decide_reorder` already record; the owner holds all of them through `is_owner` and grants
+the rest deliberately.
+
+### The permission migration on a live database
+
+`2026_12_30_090000_the_eleven_legal_permissions_on_a_live_database.php` is insert-only. It reads
+`Permissions::catalogue()`, inserts the keys the `permissions` table does not yet hold, and
+continues `sort_order` from the current maximum. Its `down()` deliberately does nothing: dropping a
+permission row would cascade to every grant that references it, and an accidental rollback must not
+silently revoke a colleague's access. This is the pattern `2026_12_18_040000` established.
+
+### API
+
+Nine routes under `api/v1/legal/`, all behind `permission:legal.view`:
+
+| Method | Path | Extra gate |
+|---|---|---|
+| GET | `legal/fact-keys` | — |
+| GET | `legal/entities` | — |
+| GET | `legal/entities/{entity}` | — |
+| POST | `legal/entities` | `permission:legal.manage_entities` |
+| PATCH | `legal/entities/{entity}` | `permission:legal.manage_entities` |
+| POST | `legal/entities/{entity}/facts` | `permission:legal.manage_entities` |
+| POST | `legal/entities/{entity}/companies` | `permission:legal.manage_entities`, `reauth` |
+| PATCH | `legal/entities/{entity}/companies/{link}` | `permission:legal.manage_entities`, `reauth` |
+| DELETE | `legal/entities/{entity}/companies/{link}` | `permission:legal.manage_entities`, `reauth` |
+
+Linking a legal entity to a company decides which readers can see that entity's facts, so all three
+link routes sit behind `EnsureRecentAuthentication`, the same protection the user administration
+routes use.
+
+Every refusal of an out-of-scope id is **404, never 403**. A 403 would confirm the row exists.
+
+### Fact keys
+
+`LegalFactKey` declares seventeen keys with, for each, whether it is sensitive and which value
+fields are required and optional. Six are sensitive: shareholder, ultimate beneficial owner,
+director, bank account, accounting source and assigned advisor. Sensitivity is **not a column** —
+it is derived from the key, so it cannot drift per row, and `isSensitive()` returns `true` for an
+unknown key, which fails safe. `LegalBoundaryTest` fails the build if a fact key appears anywhere in
+the codebase without being declared here.
+
+### Approvals — the shared primitive §2 asks for
+
+§2's reuse table: "Workflow/approval capability (if absent or incomplete, implement shared reusable
+primitives) … never build a legal-only competing workflow engine". The repository had no general
+one. `PlanningAssumptionLog` is approval-shaped but belongs to cash-flow planning: its row is a
+planned figure, its statuses are that figure's lifecycle, and its scope is a single `company_id`.
+Nothing in it generalises to "a person authorised this exact payload, to this exact recipient, under
+this rule version, until this moment".
+
+So `App\Domain\Approvals` is a module of its own, beside `Domain\Legal` and not inside it. The legal
+centre is its first caller, not its owner.
+
+§4 requires an approval be "specific to recipient, payload, company, jurisdiction, version, expiry
+and operation" and asks that approvals be bound "to exact immutable payload hashes; changes
+invalidate approval". Seven bindings, seven columns — `operation`, `payload` + `payload_digest`,
+`scope_kind` + `company_id`, `jurisdiction_id`, `subject_version`, `recipient`, `expires_at`.
+
+| Piece | What it is |
+|---|---|
+| `ApprovalDigest` | Canonical encoding then SHA-256. Keys sorted recursively; list order preserved; **floats and objects refused outright**, because a figure that matters is a decimal string in this codebase and a float that round-trips differently would silently invalidate an approval |
+| `ApprovalOperation` | Eleven declared operations, each with the permission a decider must hold, whether a second person is required, whether the approval is spent when acted on, how long it stands, and whether §4's "qualified human review" applies |
+| `ApprovalGate` | `request`, `approve`, `reject`, `withdraw`, `supersede`, `consume`, `standingFor`. Returns `[$row, $problems]`, the shape the legal controllers already understand |
+| `ApprovalScope` | Three branches — `global`, `company`, `legal_entity` — each built only when its id set is non-empty |
+| `approval_events` | Every transition **including the refusals**, which is the only way §29's replay scenarios can be asserted on |
+
+Four decisions worth recording:
+
+- **The digest is checked twice.** Once when the decider decides, against the digest they were
+  shown; once when the act is performed, against the payload actually about to be acted on. One
+  check alone leaves the other half open — the first lets a payload change between decision and act,
+  the second lets a decider approve a description of something they never saw.
+- **A single-use approval is claimed by one conditional `UPDATE`.** Two submissions racing for the
+  same approval both run it; exactly one affects a row. A read followed by a write would let both
+  pass, and §29 asks for repeated external attempts to be tested.
+- **Dual control does not exempt the owner.** `Escalation` exempts the owner from the escalation
+  rule, because the owner's authority is what everything else is measured against. Dual control is
+  not about authority; it is about a second pair of eyes on an act that cannot be undone, and one
+  person is one person whoever they are. Two operations require it — enforcement activation and
+  cross-connection consolidation — so for a single-owner business both are unavailable until a
+  second person holds the permission. That is the correct answer, not a gap.
+- **Approving does not perform the act.** §4 says approval "is necessary but not sufficient" and
+  needs "a supported separately authorized connector"; §29 forbids any legal workflow writing to
+  Odoo. The gate grants authority and records that it was spent. The thing that acts is elsewhere,
+  and asks here first.
+
+Two foreign keys on `approvals` were wrong when first written. Both were found by holding the CHECK
+constraints against the delete behaviour — not by a test — and the correct answer turned on a fact
+about this codebase that had to be checked rather than assumed: **`User` is soft-deleted
+everywhere, and nothing in `app/` calls `forceDelete()`, while `Company`, `OdooConnection` and
+`LegalEntity` are all hard-deleted.**
+
+- **`company_id` nulled on delete, and this key does fire in real operation** — purging an Odoo
+  connection deletes its companies. `approvals_company_scope_agrees` asserts
+  `(scope_kind = 'company') = (company_id IS NOT NULL)`, so nulling the column while `scope_kind`
+  still said `company` would violate it: the DELETE would fail, and a single stale company-scoped
+  approval would be enough to block removing a company or purging the connection it hangs off. It
+  cascades now. An approval for a company that no longer exists authorises an act with nothing left
+  to act on.
+- **`requested_by` cascaded on delete.** A hard delete of the person who asked for an approval
+  would have **silently deleted the record of the official act it authorised** — approved,
+  consumed, externally filed, gone because an employee left. It nulls now, like
+  `audit_logs.user_id`. `requested_at` stays NOT NULL, so the moment survives, and the gate's
+  comparisons against a live user fail closed on NULL because `(int) null` is `0` and no user has
+  id `0`.
+
+The attribution CHECKs were **left strong on purpose**, which was the harder call.
+`approvals_consumption_follows_approval` demands `consumed_by IS NOT NULL`, and `consumed_by` is
+`ON DELETE SET NULL`, so a hard delete of the consumer is **refused** by a constraint violation.
+Relaxing the CHECK would let a row say that an authority was spent, by nobody. The refusal is the
+better of the two failures: loud, recoverable, and it leaves no false record behind.
+`legal_entity_companies_verified_is_attributed` and `legal_entity_facts_verified_is_attributed` are
+the same decision — §9 lets a verified fact close an obligation, so a verification with no name on
+it is worse than no verification. None of these refusals arises today, because users are
+soft-deleted; a future erasure path has to decide what becomes of such rows rather than discover it.
+
+Three tests pin all of it, written against the gate rather than hand-built rows:
+`a_hard_delete_of_the_requester_keeps_the_record_of_the_act`,
+`a_hard_delete_is_refused_while_a_consumed_approval_bears_the_person_s_name`, and
+`a_company_scoped_approval_goes_with_its_company_rather_than_blocking_the_delete`.
+
+### Removing an Odoo connection, after V4
+
+`ConnectionRetention` enumerated every table keyed by `odoo_connection_id` in three lists, and
+`ConnectionRetentionTest::the_table_list_covers_every_table_keyed_by_a_connection` compares that
+union against the live schema so a table added later cannot escape the inventory. V4 added one —
+`legal_entity_companies` — and it fits none of the three:
+
+| List | Why not |
+|---|---|
+| `SCOPED_TABLES` (the mirror) | A link is not mirrored from Odoo. Odoo has never heard of it and a resync cannot restore it. Counting it as mirrored data would make `holdsData()` report a never-synchronised connection as holding business records — the mis-reporting the `odoo_host_approvals` note already exists to avoid |
+| `CONNECTION_RECORD_TABLES` | It describes a business, not where this account may connect |
+| `CONNECTION_FILTER_TABLES` | That list's contract is "survives its removal". This key cascades |
+
+So there is a fourth: `LEGAL_IDENTITY_TABLES`, reported under its own heading in `inventory()`,
+refused under its own message, and purged first — because `legal_entity_companies.company_id`
+cascades too, and once `companies` goes the rows are already gone and the purge's own account of
+what it removed would be untrue.
+
+What the owner is told before removing a connection: how many live legal links name it, and **which
+legal entities would be left with no company at all** — computed by
+`entitiesLosingTheirLastCompany()`, which excludes an entity that also holds a live link in another
+Odoo account, because one business keeping two sets of books still has a route. The entity itself is
+never deleted; it is not keyed on any connection. What it loses is its route to that account's
+books, and an entity whose only verified link was there becomes unreachable to every reader who held
+it only through that company. §29 asks that provenance be explicit; dropping the one row that
+records it, silently, is the opposite.
+
+The removal is refused at the controller with a 409 and a reason, before the model's `deleting`
+guard would raise it as a 500. Purging the connection's data is the other way out, and the message
+says so.
+
+Scope needed one correction to make this work cleanly. `LegalEntityContext` was moved from
+`Domain\Legal` to `Domain\Access`, where `CompanyContext` already lives. It is an access context —
+it answers "which of these may this reader cite", exactly as `CompanyContext` does — and leaving it
+in `Legal` would have made the shared approvals module depend on one of its own callers. `Access`
+gained a class and no dependency; `Approvals` depends on `Access` alone.
+
+## 6. Tests — what was run, and what it said
+
+Everything in this section was executed on this container. Nothing in it is inferred.
+
+### New, written for M1
+
+| Suite | Result |
+|---|---|
+| `tests/Feature/Legal/LegalEntityIsolationTest.php` — 15 methods, 23 cases | **23 passed, 54 assertions** |
+| `tests/Feature/Legal/LegalEntityApiTest.php` — 17 tests | **17 passed, ~102 assertions** |
+| `tests/Architecture/LegalSchemaScopeTest.php` — 4 tests | **4 passed** |
+| `tests/Architecture/LegalBoundaryTest.php` — 5 tests | **5 passed, 9 assertions** |
+| `tests/Feature/Approvals/ApprovalDigestTest.php` — 10 tests | **10 passed** |
+| `tests/Feature/Approvals/ApprovalGateTest.php` — 32 tests | **32 passed, 179 assertions** |
+| `tests/Architecture/ApprovalContractTest.php` — 8 tests | **8 passed** |
+| `tests/Feature/Approvals/ApprovalGateTest.php` — 3 further tests on what a deletion does | **35 passed in total** |
+| `tests/Feature/Odoo/ConnectionRetentionTest.php` — 7 further tests on what a connection's removal costs the legal records | **26 passed in total** |
+
+109 test cases in all, every one of them executed.
+
+### Existing, re-run to prove nothing regressed
+
+| Command | Result |
+|---|---|
+| `vendor/bin/pint --test` | passed |
+| `php artisan test --filter='Architecture'` | **217 passed, 5,303 assertions** |
+| `php artisan test --filter='PermissionCatalogueTest\|NarrowedGrantTest\|EffectivePermissionTest'` | 30 passed |
+| `php artisan premier:openapi --check` | up to date |
+| `php artisan premier:metrics-doc --check` | matches the registries |
+| `php artisan premier:ai-corpus --check` | matches, 303 cases, version `427babef7d698111` |
+| `php artisan migrate` then `migrate:rollback --step=3` then `migrate` | reversible and re-appliable |
+| `npm test` (web) | 503 passed, 0 failed |
+| `npm run build` (web) | green |
+| `flutter test` | 1,338 passed |
+| `php artisan test` (whole backend suite, run alone, 483.96s) | **4,379 passed, 2 skipped, 0 failed (46,882 assertions)** |
+
+Three of the four failures the first clean full-suite run reported were real and are fixed; the
+fourth was a wrong expectation in a test written this session. In order:
+
+| What failed | What it actually was |
+|---|---|
+| 15 × `LegalEntityApiTest` — `ReflectionException: Class "App\Domain\Legal\LegalEntityContext" does not exist` | The namespace move rewrote only *fully-qualified* references. `LegalEntityDirectory` named the class unqualified and had been relying on same-namespace resolution. Fixed with the import. One verification subagent had reported exactly this and it was wrongly dismissed as concurrency noise — **the agent was right** |
+| `ConnectionRetentionTest::the_table_list_covers_every_table_keyed_by_a_connection` | A real gap: `legal_entity_companies` carries `odoo_connection_id` and was in none of the lists. Fixed with the fourth list, above |
+| `OpenApiDocumentTest::every_route_carries_a_written_description` | The nine legal routes had no prose. Written, and `premier:openapi` regenerated |
+| 3 × new `ConnectionRetentionTest` cases | Wrong expectations of mine: `seedCompanies()` mirrors two companies and `companies` is itself a mirror table, so `mirror_total` is never 0 and `holdsData()` is never false while a link exists. Corrected, and the honest consequence recorded: `holdsLegalIdentity()` is a backstop that cannot decide a refusal on its own today |
+
+### Two real isolation bugs these tests found
+
+Both were found by a test, not by reading the code, and both are fixed with the test that found
+them kept in place.
+
+1. **`LegalEntityContext::connectionIds()` leaked the other Odoo account.** It derived connections
+   from the *entity*, so a reader holding one of two linked companies was handed both accounts —
+   re-opening exactly the cross-account exposure V3 closed. Fixed by intersecting with
+   `CompanyContext::connectionIds()`. The distinction the fix records: what a record's provenance
+   *is*, and what a reader may *cite*, are two different questions.
+2. **A proposed link made its entity vanish.** The default-scope subquery excluded entities with
+   any *live* link, and a proposed link counts as live, so an entity whose first link had just been
+   proposed fell into neither branch of the union and became unreachable — including to the person
+   who had to verify it. Fixed by narrowing the join to `verified` alone.
+
+A third defect was found in the tests themselves: `LegalBoundaryTest::OUTSIDE_THE_CENTRE` listed six
+tax route names that do not exist, and the test passed anyway because `tax` was not in the vocabulary
+it searched. The list was replaced with the four real names and a test was added —
+`every_exemption_names_a_route_that_exists` — so the list cannot rot again.
+
+## 7. What M1 still owes
+
+- **The task half of the workflow primitive.** The approval half is built (§5). Assignment, due
+  date and progress are not, and belong with M3's obligation tasks rather than a second table beside
+  `approvals`.
+- **Immutable source and evidence records.** `legal_sources` and `legal_source_versions`, with
+  content digests, so a rule can always name the version of the text it came from. M2 cannot start
+  without these.
+- **Jurisdiction and authority administration.** The tables exist; the API to curate them does not.
+- **`LegalHttpScopeTest`** — the legal twin of `HttpCompanyScopeTest`: an ALLOWED list enumerating
+  every deliberate `withoutLegalEntityScope` opt-out, so an accidental one fails the build.
+
+## 8. Architectural decisions, with their reasons
+
+| Decision | Why |
+|---|---|
+| `legal_entities` beside `companies`, never extending it | `companies` is an Odoo mirror with a NOT NULL connection and a unique `(connection, odoo_id)`; planned and standalone entities cannot live there without making every sync path ambiguous |
+| The company↔entity link is a verified fact, not a guess | §5 forbids duplicating a real company; a job that guesses would eventually guess wrong, and the wrong guess would widen someone's scope |
+| `user_legal_entity_access` exists only for entities no company reaches | Two grant paths for the same entity would mean two places to revoke |
+| Public legal knowledge (jurisdictions, authorities) is not company-scoped | §29 permits it, and scoping it would force every country lookup through a reader's scope for no gain |
+| Fact sensitivity is derived from the key, not stored per row | A stored flag drifts; a derived one cannot. Unknown keys read as sensitive |
+| Link routes sit behind re-authentication | Linking decides who can see an entity's facts. That is an access change, and access changes ask for the password |
+| Out-of-scope ids answer 404 | A 403 confirms existence |
+| Cross-Odoo consolidation is designed for but **disabled** | The owner's addendum: no automatic consolidation across independent connections until the methodology is approved. Nothing in M1 consolidates anything |
+
+## 9. Known limitations
+
+- The Legal & Compliance Center has **no user interface yet**, on either Web or Flutter. M1 is the
+  server-side identity foundation. §3's single main navigation entry arrives in M3 and is finished
+  in M9.
+- No country has any legal content. `jurisdictions.coverage_status` starts at `unknown` for every
+  row and stays there until M2 puts a researched, sourced, approved pack behind it. **A country
+  that exists in the table is not a country that is supported.**
+- `legal_entity_registrations.filing_period_days` is nullable on purpose: where the filing period
+  has not been researched it is null, not a guessed number.
+- **`legal_entities_registration_unique` has no service-level check.** Two entities claiming one
+  registration number in one country are refused by the partial unique index, which surfaces as a
+  500 rather than a 422 with a reason the owner can act on. The index is the control; the message is
+  missing. It belongs with the jurisdiction administration API in M1's remainder.
+- **A sensitive fact's value is not yet gated at the route.** `LegalFactKey::isSensitive()` and
+  `LegalEntityFact::maskedValue()` exist and six keys are marked sensitive, but nothing yet requires
+  `legal.view_sensitive_parties` before a sensitive value is returned. The permission exists; the
+  enforcement does not.
+- **No `LegalHttpScopeTest`.** `HttpCompanyScopeTest` holds an ALLOWED list of every deliberate
+  company-scope opt-out so an accidental one fails the build. The legal twin does not exist yet.
+  Every `withoutLegalEntityScope()` call today is inside `Domain\Legal` and deliberate, but nothing
+  enforces that.
+- **Erasing a user is refused while a verified or consumed record bears their name.** `User` is
+  soft-deleted everywhere in this codebase, so this does not arise today. But a hard delete — an
+  erasure request, a console script, a future purge — is refused by
+  `approvals_consumption_follows_approval`, `legal_entity_companies_verified_is_attributed` or
+  `legal_entity_facts_verified_is_attributed`, as a raw constraint violation with no readable
+  message. That is the deliberate direction of failure (§5 explains why), but the message is
+  missing and the erasure path that will need it does not exist. When it is built the options are:
+  refuse with a reason naming the rows, or denormalise the name into a `*_by_label` column and then
+  null the key. **Not** relaxing the CHECK.
+- Link verification is a two-person act by convention and re-authentication, not yet by the
+  four-eyes guard. `ApprovalGate` now has one, and the link routes do not use it: linking is an
+  access change rather than an external act, and routing it through an approval would mean an
+  entity could not be linked until a second person existed. Recorded as a decision, not an
+  oversight.
+
+## 10. Outstanding owner decisions
+
+Recorded here so that development does not stop on them, as the addendum directs.
+
+1. **Cross-Odoo financial consolidation.** The architecture is to be extensible, the calculations
+   are to stay disabled, and the methodology and authorization policy need the owner's explicit
+   approval before anything consolidates. Nothing in the code consolidates across connections today.
+2. **Account recovery.** A colleague who loses both their phone and their recovery codes currently
+   has no path back. A secure, owner-authorized mechanism needs: identity verification,
+   re-authentication by the authorizing owner, an audit trail, a notification to the account's own
+   address, and a delay or second approver so a single compromised owner session cannot take an
+   account over. No insecure administrative bypass of MFA will be built, whatever the convenience.
+
+## 11. Release conditions carried forward from V3
+
+Both remain open and must stay in this file until they are met.
+
+1. **Real deployment verification of the updated application image.** Not done. Not fabricated.
+   Requires the owner's authorization to deploy.
+2. **Repetition of the performance benchmark on the original benchmark hardware.** Not done. The
+   figures from the original run stand as the figures from the original hardware; this container is
+   not that hardware and any number measured here would not be comparable.
+
+## 12. Exact next implementation step
+
+`legal_sources` and `legal_source_versions` — immutable, content-digested, so a rule can always name
+the version of the text it came from. §9 of the specification lists what a source version must
+carry: authority, URL, document identifier, article or section, the permitted original text or an
+evidence snapshot, original language, translation and interpretation kept **separately** from the
+text, publication date, effective-from and effective-to, jurisdiction, applicability, verification
+and confidence, retrieval time, checksum and reviewer. M2 cannot start without these, and
+`ApprovalOperation::SOURCE_ACCEPT` already exists for the moment one is accepted.
+
+Then, in order: the jurisdiction and authority administration API (which also closes the missing 422
+in §9); `LegalHttpScopeTest`; the route-level gate on sensitive fact values.
+
+`docs/v4/RESUME_HERE.md` says the same thing in fewer words, and is the file to read first.

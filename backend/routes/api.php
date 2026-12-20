@@ -42,6 +42,7 @@ use App\Http\Controllers\Api\V1\InventoryController;
 use App\Http\Controllers\Api\V1\InvoiceController;
 use App\Http\Controllers\Api\V1\KpiDefinitionController;
 use App\Http\Controllers\Api\V1\LedgerController;
+use App\Http\Controllers\Api\V1\Legal\LegalEntityController;
 use App\Http\Controllers\Api\V1\NotificationController;
 use App\Http\Controllers\Api\V1\NotificationRuleController;
 use App\Http\Controllers\Api\V1\OrderController;
@@ -998,6 +999,70 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                     ->whereNumber('budget')->name('destroy');
             });
         });
+
+        /*
+        |----------------------------------------------------------------------
+        | Legal & Compliance Center — V4 §3
+        |----------------------------------------------------------------------
+        |
+        | ONE prefix, because §35 is binding on this point: "Single legal main-menu entry; one
+        | unified legal workspace; multiple internal domain modules." Everything V4 adds hangs
+        | below `legal/`, and nothing legal is reachable anywhere else. A route added outside this
+        | group is the beginning of the scattered sidebar §3 forbids, and `LegalRouteShapeTest`
+        | fails when one appears.
+        |
+        | Gated twice, the way `admin` is: `legal.view` to reach the centre at all, then the
+        | specific authority for the thing being changed. Reads cost `legal.view`; writes cost a
+        | manage key; the two approval keys are not used yet and arrive with the rules in M2 and
+        | the external actions in M7.
+        |
+        | `reauth` sits on the acts that change who reaches what, not on the lists — SEC-03's rule,
+        | applied to the same question one level up. Verifying a link makes another company's
+        | mirrored financial evidence into this entity's legal evidence and widens every derived
+        | grant that follows from it, so it costs a password typed again. Editing an entity's
+        | formation date does not.
+        |
+        | The existing tax routes are untouched and keep `finance.view_tax`. §3 makes this centre
+        | the canonical destination for tax-compliance workflows, and migrating the navigation is
+        | M3's work with compatibility redirects; re-gating a screen a reader already holds would be
+        | a silent revocation dressed up as a reorganisation.
+        */
+        Route::prefix('legal')->name('legal.')
+            ->middleware('permission:legal.view')
+            ->group(function (): void {
+
+                // The vocabulary a client needs before it can offer a form: which fact keys exist,
+                // what shape each value takes, and which of them are masked. A read of the
+                // catalogue, not of anybody's data, so it costs nothing beyond `legal.view`.
+                Route::get('fact-keys', [LegalEntityController::class, 'factKeys'])->name('fact-keys');
+
+                Route::prefix('entities')->name('entities.')->group(function (): void {
+                    Route::get('/', [LegalEntityController::class, 'index'])->name('index');
+                    Route::get('{entity}', [LegalEntityController::class, 'show'])
+                        ->whereNumber('entity')->name('show');
+
+                    Route::middleware('permission:legal.manage_entities')->group(function (): void {
+                        Route::post('/', [LegalEntityController::class, 'store'])->name('store');
+                        Route::patch('{entity}', [LegalEntityController::class, 'update'])
+                            ->whereNumber('entity')->name('update');
+
+                        Route::post('{entity}/facts', [LegalEntityController::class, 'recordFact'])
+                            ->whereNumber('entity')->name('facts.store');
+
+                        // Linking changes what evidence this entity may draw on, and through the
+                        // derived grant it changes who reaches the entity. Both sides of a link are
+                        // re-checked in the directory; `reauth` is the other half of SEC-03.
+                        Route::middleware('reauth')->group(function (): void {
+                            Route::post('{entity}/companies', [LegalEntityController::class, 'proposeLink'])
+                                ->whereNumber('entity')->name('companies.propose');
+                            Route::post('{entity}/companies/{link}/verify', [LegalEntityController::class, 'verifyLink'])
+                                ->whereNumber('entity')->whereNumber('link')->name('companies.verify');
+                            Route::delete('{entity}/companies/{link}', [LegalEntityController::class, 'unlink'])
+                                ->whereNumber('entity')->whereNumber('link')->name('companies.unlink');
+                        });
+                    });
+                });
+            });
 
         /*
         |----------------------------------------------------------------------
