@@ -172,7 +172,15 @@ class _SearchScreenState extends State<SearchScreen> {
         id: hit.identity,
         title: hit.title,
       ),
-      'purchase_order' => PurchaseOrderDetailScreen(auth: auth, id: hit.id, title: hit.title),
+      // `filters` so the header can judge whether a company label earns its place, the same
+      // as every other way into this screen. Without it the screen reads exactly as it did
+      // and simply draws no chip — the company is still stated in words in the facts block.
+      'purchase_order' => PurchaseOrderDetailScreen(
+        auth: auth,
+        filters: filters,
+        id: hit.id,
+        title: hit.title,
+      ),
       _ => null,
     };
 

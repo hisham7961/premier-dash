@@ -40,6 +40,7 @@ import 'package:premier_dashboard/ui/screens/customers_screen.dart';
 import 'package:premier_dashboard/ui/screens/dashboard_screen.dart';
 import 'package:premier_dashboard/ui/screens/dashboards_screen.dart';
 import 'package:premier_dashboard/ui/screens/data_quality_screen.dart';
+import 'package:premier_dashboard/ui/screens/odoo_accounts_screen.dart';
 import 'package:premier_dashboard/ui/screens/decisions_screen.dart';
 import 'package:premier_dashboard/ui/screens/definitions_screen.dart';
 import 'package:premier_dashboard/ui/screens/explorer_screen.dart';
@@ -239,6 +240,7 @@ void main() {
     'Alerts': () => NotificationsScreen(auth: auth),
     'Definitions': () => DefinitionsScreen(auth: auth),
     'Data quality': () => DataQualityScreen(auth: auth, filters: filters),
+    'Odoo accounts': () => OdooAccountsScreen(auth: auth),
     'Settings': () => SettingsScreen(auth: auth, settings: settings),
   };
 

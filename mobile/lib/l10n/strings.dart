@@ -252,6 +252,10 @@ const Map<String, String> _en = {
   'auth.signIn': 'Sign in',
   'auth.lead': 'Every figure from your companies, in one place.',
   'auth.email': 'Email',
+  // Since note ٤ an account may have a username and no e-mail address at all, and the sign-in
+  // field takes either. `auth.email` is kept: it labels an address where an address is what is
+  // meant, and it is what `fieldErrors['email']` is still keyed on.
+  'auth.signInName': 'Username or email address',
   'auth.password': 'Password',
   'auth.twoFactor': 'Verification code',
   'settings.twoFactorOn': 'Two-factor authentication on',
@@ -292,6 +296,11 @@ const Map<String, String> _en = {
   'filters.excludingTax': 'Excluding tax',
   'filters.allCompanies': 'All companies',
   'filters.nCompanies': '{n} companies',
+  'filters.nCompaniesOne': '1 company',
+  // The same key and the same words as the web's `scope.companiesShown`, so the two clients
+  // name the control identically.
+  'scope.companiesShown': 'Companies shown',
+  'auth.passwordMin': 'At least {n} characters.',
   // The control that takes every company of one connected Odoo account. It sits beside that
   // account's name, which is why it does not repeat it; the heading and this only appear where
   // the reader holds companies in more than one account.
@@ -772,6 +781,28 @@ const Map<String, String> _en = {
   'customers.recentInvoices': 'Recent invoices',
   'customers.recentPayments': 'Recent payments',
   'customers.noDocuments': 'Nothing recorded yet.',
+  'orders.linesTitle': 'Lines',
+  'orders.noLines': 'No lines are recorded on this document.',
+  'orders.detailForbidden': 'Your role does not include order line detail.',
+  'customers.products.intro': "Every product on this customer's invoices.",
+  'customers.products.basisLabel': 'Which invoices',
+  'customers.products.basisAllTime': 'Every invoice on file',
+  'customers.products.basisPeriod': 'The selected period',
+  'customers.products.noteAllTime': "Every product on this customer's posted invoices, from the beginning. The date range above does not narrow it.",
+  'customers.products.notePeriod':
+      "Products on this customer's posted invoices inside the selected period.",
+  'customers.products.sourceNote': 'Posted invoices and credit notes. A credit note subtracts, so a product bought ten times and returned twice reads as eight. Confirmed orders that have not been invoiced are not counted.',
+  'customers.products.taxExcluded': 'Values are net of tax.',
+  'customers.products.taxIncluded': 'Values include tax.',
+  'customers.products.total': 'Total',
+  'customers.products.empty': 'No invoice line for this customer names a product yet.',
+  'customers.products.showing': 'The top {shown} products by value, of {products} in all.',
+  'customers.products.withoutProduct':
+      'Lines on these invoices that carry no product: {count}. They are not in this list.',
+  'customers.products.tooLarge': 'This customer has more products than can be ranked by value at once; the limit is {ceiling}. Narrow the period to read them.',
+  'customers.products.unitsMixed': 'Units that do not convert: {units}',
+  'customers.products.shareValue': '{share} of spend',
+  'customers.products.lastTakenOn': 'Last taken {date}',
   'suppliers.title': 'Suppliers',
   'suppliers.empty': 'No supplier was ordered from in this period.',
   'suppliers.searchPlaceholder': 'Search by name, email, phone or tax number',
@@ -884,6 +915,12 @@ const Map<String, String> _en = {
   'inventory.noThreshold': 'No threshold set',
   'inventory.noThresholdBody': '{n} products have no low-stock threshold, so they are not monitored. They are not reported as healthy.',
   'inventory.coverage': '{covered} of {total} products monitored',
+  // What the first tile on the inventory screen counts, said in one line beneath the grid.
+  // The owner asked of exactly this figure "الكمية المتوفرة شو هي؟", and the figure is stock
+  // ON HAND — before anything reserved against an order comes off it.
+  'inventory.onHandNote':
+      'Everything on the shelf across every warehouse of the companies in view, before anything '
+      'reserved against an order is taken off.',
 
   'orders.title': 'Orders',
   'orders.empty': 'No orders in this period.',
@@ -1040,7 +1077,10 @@ const Map<String, String> _en = {
   'stock.empty': 'No stock on hand.',
   'stock.allWarehouses': 'All warehouses',
   'stock.onHandIs': '{n} on hand',
-  'stock.reservedAndAvailable': '{reserved} reserved · {available} available',
+  // "Free to use", not "available". The old word is also how the inventory tile labels stock
+  // ON HAND, so one word named two different figures on two screens of the same module — which
+  // is half of why the owner asked what the quantity on the tile actually was.
+  'stock.reservedAndAvailable': '{reserved} reserved · {available} free to use',
   'stock.valueHidden': 'Value not shown',
 
   'products.title': 'Products',
@@ -1142,6 +1182,103 @@ const Map<String, String> _en = {
   'settings.privacy': 'Privacy policy',
   'settings.timezone': 'Timezone',
   'settings.privacyCopied': 'Address copied.',
+  // An account the owner created by hand may have no e-mail address at all — note ٤ made the
+  // field optional, because he hands the account over in person. The card says so in words
+  // rather than leaving the line blank, which reads as a missing value.
+  'settings.noEmail': 'No email address. Signs in with a username.',
+  'settings.administration': 'Administration',
+  'settings.odooAccounts': 'Odoo accounts',
+  'settings.odooAccountsBody':
+      'What is connected, what each account holds, and whose key is about to expire.',
+
+  'odoo.title': 'Odoo accounts',
+  'odoo.lead':
+      'Each account is read on its own schedule, through its own credentials. Nothing on '
+      'this screen is written back to Odoo.',
+  'odoo.nAccounts': '{n} accounts connected',
+  'odoo.nAccountsOne': 'One account connected',
+  'odoo.nCompanies': '{n} companies',
+  'odoo.nCompaniesOne': '1 company',
+  'odoo.empty': 'No Odoo account is connected',
+  'odoo.emptyBody':
+      'An account is added from the dashboard on a computer, because adding one installs a '
+      'key. This screen reads what is connected.',
+  'odoo.account': 'Account',
+  'odoo.reading': 'Reading',
+  'odoo.disabled': 'Disabled',
+  'odoo.demo': 'Fixtures, not your server',
+  'odoo.address': 'Address',
+  'odoo.database': 'Database',
+  'odoo.readOnlyVerified': 'Odoo confirmed read-only on {date}',
+  'odoo.readOnlyUnverified': 'Odoo has not been asked to confirm read-only.',
+
+  'odoo.key': 'API key',
+  'odoo.keyMissing': 'No key installed',
+  'odoo.keyExpired': 'Key expired',
+  'odoo.keyNoExpiry': 'Expiry not recorded',
+  'odoo.keyExpiry': 'Expires',
+  'odoo.keyDays': '{n} days left',
+  'odoo.keyDaysOne': '1 day left',
+  'odoo.keyPrivate': 'The key itself is never shown here and is never kept on this phone.',
+  'odoo.keyAttention': 'Keys needing attention',
+  'odoo.keyAttentionBody':
+      'Odoo gives a key three months at most. An account whose key expires stops reading, '
+      'and its figures stop moving with it.',
+
+  'odoo.health': 'Health',
+  'odoo.healthUnchecked': 'Never checked',
+  'odoo.healthCheckedAt': 'Checked {date}',
+  'odoo.healthFailures': 'Failures in a row',
+  'odoo.circuitOpen': 'Paused after repeated failures',
+  'odoo.states.healthy': 'Healthy',
+  'odoo.states.degraded': 'Degraded',
+  'odoo.states.failing': 'Failing',
+  'odoo.states.unknown': 'Not known',
+
+  'odoo.companies': 'Companies in this account',
+  'odoo.companiesNone': 'This account holds no company yet.',
+  'odoo.companiesNoneBody': 'Companies appear here once the first read finds them.',
+  'odoo.companyHidden': 'Not shown in Premier',
+  'odoo.companyInactive': 'Inactive in Odoo',
+
+  'odoo.sync': 'Synchronisation',
+  'odoo.firstSync': 'First full read finished {date}',
+  'odoo.firstSyncNever': 'The first full read has not finished.',
+  'odoo.nErrors': '{n} unresolved synchronisation errors',
+  'odoo.nErrorsOne': '1 unresolved synchronisation error',
+  'odoo.noErrors': 'No unresolved synchronisation errors.',
+
+  // The owner's own work, by the table the server names it with. Every one of these is
+  // configuration Odoo has never held and cannot return, which is the whole weight of the
+  // sentence they appear in.
+  'odoo.own.sales_targets': 'sales targets',
+  'odoo.own.inventory_thresholds': 'inventory thresholds',
+  'odoo.own.notification_rules': 'notification rules',
+  'odoo.own.company_tax_settings': 'tax settings',
+  'odoo.own.tax_category_assignments': 'tax categories',
+  'odoo.own.user_company_access': 'staff access to companies',
+  'odoo.own.company_business_activities': 'what each company does',
+
+  'odoo.models': 'Readable models',
+  'odoo.modelsProbed': 'Probed',
+  'odoo.modelsIncomplete': 'Incomplete',
+  'odoo.modelsNone':
+      'This account has not been probed yet, so which models it can read is not known.',
+  'odoo.modelsAllReadable': 'Every probed model is readable.',
+
+  'odoo.holds': 'What this account holds',
+  'odoo.holdsMirror': 'Rows mirrored from Odoo',
+  'odoo.holdsOwn': 'Settings that are yours, not Odoo\'s',
+  'odoo.holdsNothing': 'This account holds nothing.',
+  'odoo.removalGuard':
+      'An account holding mirrored rows cannot be removed — the row is what records which '
+      'Odoo account they came from. Disabling it stops every read and keeps the history.',
+  'odoo.removalGuardOwnWork':
+      'Erasing it would also erase work that is yours and is not in Odoo: {kinds}. None of '
+      'it can be read back from Odoo.',
+  'odoo.removalNotHere':
+      'Nothing is added, changed or removed from this phone. The dashboard on a computer is '
+      'where an account is edited.',
   'update.appTitle': 'Update required',
   'update.appBody':
       'This version of the app is older than the server and would show figures incorrectly. '
@@ -1687,6 +1824,42 @@ const Map<String, String> _en = {
   'hint.card': 'How these figures are measured',
   'hint.index': 'Every figure this app can show is listed under More › How figures are calculated.',
 
+  // --- stock: an item, its places, and what the figures mean (owner's note 2) -----------
+  // Shared word for word with the web client's `i18n/B.json`, so the same breakdown does not
+  // read as two different features on the two surfaces.
+  'stock.pageTitle': 'Stock balances',
+  'stock.byItem': 'By item',
+  'stock.byLocation': 'By location',
+  'stock.onHand': 'On hand',
+  'stock.reserved': 'Reserved',
+  'stock.freeToUse': 'Free to use',
+  'stock.sortBy': 'Sort by',
+  'stock.placesSort': 'Number of places',
+  'stock.placesCount': 'Places: {n}',
+  'stock.someUnplaced': 'Part of it unplaced',
+  'stock.unplaced': 'No warehouse recorded',
+  'stock.unplacedWhy':
+      'This stock is real and is counted in the total above, but the mirror could not reach the '
+      'warehouse it belongs to: either its location has not synced yet, or the location belongs '
+      'to no warehouse in Odoo.',
+  'stock.locationUnnamed': 'Location not named',
+  'stock.noPlaces': 'No location recorded for this stock.',
+  'stock.heldInWarehouses':
+      'Held in {named} of {total} recorded warehouses. A warehouse that is not listed has no '
+      'recorded position, which is not the same as holding none.',
+  'stock.reservedHere': 'Reserved here: {n}',
+  'stock.lotsHere': 'Batches: {n}',
+  'stock.countedOn': 'Last counted: {date}',
+  'stock.whatTheseMean': 'What do these figures mean?',
+  'stock.value.mixed_currencies': 'Priced in more than one currency',
+  'stock.value.not_recorded': 'Odoo reports no value',
+  // Beside a value that is a figure and is also incomplete. The server sends the count of
+  // storage records it could not price; a sum that omits part of its subject reads as whole,
+  // and the web publishes the count in its payload without yet showing it (see the report).
+  'stock.valuePartial': '{n} records not priced',
+  'stock.valuePartialOne': 'One record not priced',
+  'stock.showPlaces': 'Show where this item is',
+
   // --- stock: the batch list the phone did not have ------------------------------------
   'stock.lotsTitle': 'Batches by expiry',
   'stock.lotsEmpty': 'No batch carries an expiry date.',
@@ -1974,6 +2147,10 @@ const Map<String, String> _en = {
   // vocabulary the web screen uses, so a reader who has worked the findings through at a desk
   // meets the same words on the phone.
   'nav.dataQuality': 'Data quality',
+  // For the navigation entry that reaches the Integration Center. The key is written here
+  // rather than left for whoever adds the entry, so that change is one line and an import:
+  // `shell_screen.dart` belongs to another cluster. Settings reaches the screen meanwhile.
+  'nav.odooAccounts': 'Odoo accounts',
   'quality.title': 'Data quality',
   'quality.headline': 'Conditions needing attention',
   'quality.ofConditions': '{run} of {total} conditions ran',
@@ -2336,6 +2513,7 @@ const Map<String, String> _ar = {
   'auth.signIn': 'تسجيل الدخول',
   'auth.lead': 'كل أرقام شركاتك في مكان واحد.',
   'auth.email': 'البريد الإلكتروني',
+  'auth.signInName': 'اسم المستخدم أو البريد الإلكتروني',
   'auth.password': 'كلمة المرور',
   'auth.twoFactor': 'رمز التحقق',
   'settings.twoFactorOn': 'التحقق بخطوتين مفعّل',
@@ -2372,7 +2550,17 @@ const Map<String, String> _ar = {
   'filters.includingTax': 'شامل الضريبة',
   'filters.excludingTax': 'غير شامل الضريبة',
   'filters.allCompanies': 'كل الشركات',
-  'filters.nCompanies': '{n} شركات',
+  // Arabic counts a company in four shapes and this key had only one of them, so a scope of
+  // two companies read «٢ شركات» where Arabic wants «شركتان», and a scope of one read
+  // «١ شركات». The web dictionary has carried all four all along; these make the two clients
+  // say the same thing about the same scope.
+  'filters.nCompanies': '{n} شركة',
+  'filters.nCompaniesZero': 'لا شركات',
+  'filters.nCompaniesOne': 'شركة واحدة',
+  'filters.nCompaniesTwo': 'شركتان',
+  'filters.nCompaniesFew': '{n} شركات',
+  'scope.companiesShown': 'الشركات المعروضة',
+  'auth.passwordMin': '{n} حروف على الأقل.',
   'filters.selectConnection': 'تحديد الكل',
   'filters.apply': 'تطبيق',
 
@@ -2678,7 +2866,11 @@ const Map<String, String> _ar = {
   'kpi.tax': 'الضريبة',
   'kpi.open_quotations': 'عروض الأسعار المفتوحة',
   'kpi.units_sold': 'الوحدات المباعة',
-  'kpi.quantity_on_hand': 'الكمية المتوفرة',
+  // «الكمية المتوفرة» كانت ترجمة خاطئة لرقم هو الموجود على الرفّ **قبل** خصم المحجوز، و«متوفر»
+  // تُقرأ بمعنى «متاح للاستخدام» — وهو رقم آخر تنشره الوحدة نفسها (`available_quantity` /
+  // «المتاح للبيع»). فكلمة واحدة كانت تسمّي رقمين مختلفين على شاشتين من وحدة واحدة، وهذا نصف
+  // سبب سؤال المالك «الكمية المتوفرة شو هي؟». الويب يصحَّح بالعبارة نفسها.
+  'kpi.quantity_on_hand': 'الكمية الموجودة فعلياً',
   'kpi.estimated_stock_value': 'القيمة التقديرية للمخزون',
   'kpi.products_in_stock': 'منتجات متوفرة',
   'kpi.active_customers': 'العملاء النشطون',
@@ -2882,6 +3074,29 @@ const Map<String, String> _ar = {
   'customers.recentInvoices': 'أحدث الفواتير',
   'customers.recentPayments': 'أحدث المدفوعات',
   'customers.noDocuments': 'لا توجد حركات بعد.',
+  'orders.linesTitle': 'البنود',
+  'orders.noLines': 'لا توجد بنود مسجَّلة على هذا المستند.',
+  'orders.detailForbidden': 'تفاصيل بنود الطلب غير مشمولة بصلاحيات دورك.',
+  'customers.products.intro': 'كل منتج ورد في فواتير هذا العميل.',
+  'customers.products.basisLabel': 'أي الفواتير',
+  'customers.products.basisAllTime': 'كل الفواتير المسجّلة',
+  'customers.products.basisPeriod': 'المدة المختارة',
+  'customers.products.noteAllTime':
+      'كل منتج ورد في فواتير هذا العميل المرحّلة منذ البداية. ونطاق التاريخ أعلاه لا يضيّقه.',
+  'customers.products.notePeriod':
+      'المنتجات الواردة في فواتير هذا العميل المرحّلة ضمن المدة المختارة.',
+  'customers.products.sourceNote': 'الفواتير وإشعارات الدائن المرحّلة. إشعار الدائن يُطرح، فالمنتج الذي اشتُري عشر مرات وأُرجع منه اثنتان يُقرأ ثمانية. والطلبات المؤكَّدة التي لم تُفوتر لا تُحسب.',
+  'customers.products.taxExcluded': 'القيم بلا ضريبة.',
+  'customers.products.taxIncluded': 'القيم شاملة الضريبة.',
+  'customers.products.total': 'الإجمالي',
+  'customers.products.empty': 'لا يوجد بعدُ بند فاتورة لهذا العميل يسمّي منتجًا.',
+  'customers.products.showing': 'أعلى {shown} منتجات بالقيمة، من أصل {products}.',
+  'customers.products.withoutProduct':
+      'بنود في هذه الفواتير بلا منتج: {count}. وهي خارج هذه القائمة.',
+  'customers.products.tooLarge': 'منتجات هذا العميل أكثر من أن تُرتَّب بالقيمة دفعةً واحدة؛ والحد هو {ceiling}. ضيّق المدة لقراءتها.',
+  'customers.products.unitsMixed': 'وحدات لا تتحوّل إلى بعضها: {units}',
+  'customers.products.shareValue': '{share} من الإنفاق',
+  'customers.products.lastTakenOn': 'آخر مرة {date}',
   'suppliers.title': 'الموردون',
   'suppliers.empty': 'لم يتم الشراء من أي مورد في هذه الفترة.',
   'suppliers.searchPlaceholder': 'ابحث بالاسم أو البريد أو الهاتف أو الرقم الضريبي',
@@ -2990,6 +3205,8 @@ const Map<String, String> _ar = {
   'inventory.noThresholdBody':
       '{n} منتجاً بلا حد أدنى للمخزون، فهي غير مراقَبة. ولا تُعرض على أنها سليمة.',
   'inventory.coverage': '{covered} من {total} منتجاً مراقَب',
+  'inventory.onHandNote':
+      'مجموع ما هو على الرفّ في كل مستودعات الشركات المعروضة، قبل خصم المحجوز على الطلبات.',
 
   'orders.title': 'الطلبات',
   'orders.empty': 'لا طلبات في هذه الفترة.',
@@ -3151,8 +3368,8 @@ const Map<String, String> _ar = {
   'stock.title': 'المخزون حسب الموقع',
   'stock.empty': 'لا يوجد مخزون متوفر.',
   'stock.allWarehouses': 'كل المستودعات',
-  'stock.onHandIs': 'المتوفر {n}',
-  'stock.reservedAndAvailable': 'محجوز {reserved} · متاح {available}',
+  'stock.onHandIs': 'الموجود فعلياً {n}',
+  'stock.reservedAndAvailable': 'المحجوز {reserved} · المتاح للاستخدام {available}',
   'stock.valueHidden': 'القيمة غير معروضة',
 
   'products.title': 'المنتجات',
@@ -3252,6 +3469,104 @@ const Map<String, String> _ar = {
   'settings.privacy': 'سياسة الخصوصية',
   'settings.timezone': 'المنطقة الزمنية',
   'settings.privacyCopied': 'نُسخ العنوان.',
+  'settings.noEmail': 'لا يوجد بريد إلكتروني. الدخول باسم المستخدم.',
+  'settings.administration': 'الإدارة',
+  'settings.odooAccounts': 'حسابات أودو',
+  'settings.odooAccountsBody': 'ما المتصل، وماذا يحمل كل حساب، وأي مفتاح قارب على الانتهاء.',
+
+  'odoo.title': 'حسابات أودو',
+  'odoo.lead':
+      'كل حساب يُقرأ على جدوله الخاص وبمفاتيحه الخاصة. ولا شيء في هذه الشاشة يُكتب إلى أودو.',
+  'odoo.nAccounts': '{n} حسابات متصلة',
+  'odoo.nAccountsOne': 'حساب واحد متصل',
+  'odoo.nAccountsTwo': 'حسابان متصلان',
+  'odoo.nAccountsFew': '{n} حسابات متصلة',
+  'odoo.nCompanies': '{n} شركة',
+  'odoo.nCompaniesZero': 'لا شركات',
+  'odoo.nCompaniesOne': 'شركة واحدة',
+  'odoo.nCompaniesTwo': 'شركتان',
+  'odoo.nCompaniesFew': '{n} شركات',
+  'odoo.empty': 'لا يوجد حساب أودو متصل',
+  'odoo.emptyBody':
+      'يُضاف الحساب من اللوحة على الحاسوب، لأن إضافته تعني تثبيت مفتاح. وهذه الشاشة تقرأ ما '
+      'هو متصل.',
+  'odoo.account': 'الحساب',
+  'odoo.reading': 'يقرأ',
+  'odoo.disabled': 'معطَّل',
+  'odoo.demo': 'بيانات تجريبية لا خادمك',
+  'odoo.address': 'العنوان',
+  'odoo.database': 'قاعدة البيانات',
+  'odoo.readOnlyVerified': 'أكّد أودو القراءة فقط في {date}',
+  'odoo.readOnlyUnverified': 'لم يُسأل أودو بعد ليؤكّد أن القراءة فقط.',
+
+  'odoo.key': 'مفتاح الواجهة',
+  'odoo.keyMissing': 'لا مفتاح مثبّت',
+  'odoo.keyExpired': 'انتهت صلاحية المفتاح',
+  'odoo.keyNoExpiry': 'تاريخ الانتهاء غير مسجَّل',
+  'odoo.keyExpiry': 'ينتهي في',
+  'odoo.keyDays': 'بقي {n} يوماً',
+  'odoo.keyDaysZero': 'ينتهي اليوم',
+  'odoo.keyDaysOne': 'بقي يوم واحد',
+  'odoo.keyDaysTwo': 'بقي يومان',
+  'odoo.keyDaysFew': 'بقيت {n} أيام',
+  'odoo.keyPrivate': 'المفتاح نفسه لا يُعرض هنا ولا يُحفظ على هذا الهاتف.',
+  'odoo.keyAttention': 'مفاتيح تحتاج انتباهاً',
+  'odoo.keyAttentionBody':
+      'أودو يمنح المفتاح ثلاثة أشهر على الأكثر. والحساب الذي ينتهي مفتاحه يتوقف عن القراءة، '
+      'وتتوقف أرقامه معه.',
+
+  'odoo.health': 'الحالة',
+  'odoo.healthUnchecked': 'لم يُفحص بعد',
+  'odoo.healthCheckedAt': 'فُحص في {date}',
+  'odoo.healthFailures': 'إخفاقات متتالية',
+  'odoo.circuitOpen': 'موقوف مؤقتاً بعد إخفاقات متتالية',
+  'odoo.states.healthy': 'سليم',
+  'odoo.states.degraded': 'متراجع',
+  'odoo.states.failing': 'متعثّر',
+  'odoo.states.unknown': 'غير معروف',
+
+  'odoo.companies': 'شركات هذا الحساب',
+  'odoo.companiesNone': 'لا يحمل هذا الحساب أي شركة بعد.',
+  'odoo.companiesNoneBody': 'تظهر الشركات هنا بعد أول قراءة تجدها.',
+  'odoo.companyHidden': 'غير معروضة في بريمير',
+  'odoo.companyInactive': 'غير نشطة في أودو',
+
+  'odoo.sync': 'المزامنة',
+  'odoo.firstSync': 'اكتملت أول قراءة كاملة في {date}',
+  'odoo.firstSyncNever': 'لم تكتمل أول قراءة كاملة بعد.',
+  'odoo.nErrors': '{n} أخطاء مزامنة غير معالَجة',
+  'odoo.nErrorsOne': 'خطأ مزامنة واحد غير معالَج',
+  'odoo.nErrorsTwo': 'خطآ مزامنة غير معالَجين',
+  'odoo.nErrorsFew': '{n} أخطاء مزامنة غير معالَجة',
+  'odoo.noErrors': 'لا أخطاء مزامنة غير معالَجة.',
+
+  'odoo.own.sales_targets': 'المستهدفات',
+  'odoo.own.inventory_thresholds': 'حدود المخزون',
+  'odoo.own.notification_rules': 'قواعد التنبيه',
+  'odoo.own.company_tax_settings': 'إعدادات الضريبة',
+  'odoo.own.tax_category_assignments': 'تصنيفات الضريبة',
+  'odoo.own.user_company_access': 'صلاحيات الموظفين على الشركات',
+  'odoo.own.company_business_activities': 'نشاط كل شركة',
+
+  'odoo.models': 'النماذج القابلة للقراءة',
+  'odoo.modelsProbed': 'المفحوصة',
+  'odoo.modelsIncomplete': 'الناقصة',
+  'odoo.modelsNone': 'لم يُفحص هذا الحساب بعد، فلا تُعرف النماذج التي يستطيع قراءتها.',
+  'odoo.modelsAllReadable': 'كل نموذج مفحوص قابل للقراءة.',
+
+  'odoo.holds': 'ما يحمله هذا الحساب',
+  'odoo.holdsMirror': 'صفوف منسوخة من أودو',
+  'odoo.holdsOwn': 'إعدادات تخصّك أنت لا أودو',
+  'odoo.holdsNothing': 'لا يحمل هذا الحساب شيئاً.',
+  'odoo.removalGuard':
+      'الحساب الذي يحمل صفوفاً منسوخة لا يمكن إزالته — فصفّه هو ما يسجّل من أي حساب أودو '
+      'جاءت. وتعطيله يوقف كل قراءة ويُبقي التاريخ كاملاً.',
+  'odoo.removalGuardOwnWork':
+      'ومحوه يمحو معه عملاً يخصّك أنت وليس في أودو: {kinds}. ولا شيء منه يمكن استرجاعه من '
+      'أودو.',
+  'odoo.removalNotHere':
+      'لا شيء يُضاف أو يُعدَّل أو يُزال من هذا الهاتف. اللوحة على الحاسوب هي مكان تعديل '
+      'الحساب.',
   'update.appTitle': 'مطلوب تحديث',
   'update.appBody':
       'هذه النسخة من التطبيق أقدم من الخادم وستعرض الأرقام بشكل غير صحيح. '
@@ -3825,12 +4140,47 @@ const Map<String, String> _ar = {
   'hint.card': 'كيف تُحتسب هذه الأرقام؟',
   'hint.index': 'كل رقم يعرضه هذا التطبيق مُدرَج في «المزيد ‹ طريقة احتساب الأرقام».',
 
+  // --- stock: an item, its places, and what the figures mean (owner's note 2) -----------
+  // الصياغة نفسها المعتمدة في الويب (`i18n/B.json`) حرفاً بحرف، كي لا يقرأ التفصيل نفسه
+  // بعبارتين مختلفتين على السطحين.
+  'stock.pageTitle': 'أرصدة المخزون',
+  'stock.byItem': 'حسب الصنف',
+  'stock.byLocation': 'حسب الموقع',
+  'stock.onHand': 'الموجود فعلياً',
+  'stock.reserved': 'المحجوز',
+  'stock.freeToUse': 'المتاح للاستخدام',
+  'stock.sortBy': 'الترتيب حسب',
+  'stock.placesSort': 'عدد المواضع',
+  'stock.placesCount': 'المواضع: {n}',
+  'stock.someUnplaced': 'جزء منه بلا مستودع',
+  'stock.unplaced': 'بلا مستودع مسجَّل',
+  'stock.unplacedWhy':
+      'هذا الرصيد موجود فعلاً وهو محسوب ضمن المجموع أعلاه، لكن النسخة المحلية لم تصل إلى '
+      'المستودع الذي يتبعه: إمّا أنّ موقعه لم يُزامَن بعد، أو أنّ الموقع لا يتبع أي مستودع في '
+      'أودو.',
+  'stock.locationUnnamed': 'موقع بلا اسم مسجَّل',
+  'stock.noPlaces': 'لا يوجد موقع مسجَّل لهذا الرصيد.',
+  'stock.heldInWarehouses':
+      'موجود في {named} من أصل {total} مستودعات مسجَّلة. والمستودع الذي لا يظهر هنا ليس له رصيد '
+      'مسجَّل، وهذا غير القول بأنّ رصيده صفر.',
+  'stock.reservedHere': 'المحجوز هنا: {n}',
+  'stock.lotsHere': 'التشغيلات: {n}',
+  'stock.countedOn': 'آخر جرد: {date}',
+  'stock.whatTheseMean': 'ما معنى هذه الأرقام؟',
+  'stock.value.mixed_currencies': 'مسعَّر بأكثر من عملة',
+  'stock.value.not_recorded': 'أودو لا يعطي قيمة',
+  'stock.valuePartial': '{n} سجلاً بلا تسعير',
+  'stock.valuePartialOne': 'سجل واحد بلا تسعير',
+  'stock.valuePartialTwo': 'سجلان بلا تسعير',
+  'stock.valuePartialFew': '{n} سجلات بلا تسعير',
+  'stock.showPlaces': 'اعرض أين يوجد هذا الصنف',
+
   // --- stock: the batch list the phone did not have ------------------------------------
   'stock.lotsTitle': 'الدفعات حسب الانتهاء',
   'stock.lotsEmpty': 'لا توجد دفعة تحمل تاريخ انتهاء.',
   'stock.searchHint': 'منتج أو رمز أو دفعة',
   'stock.searchLotsHint': 'رقم الدفعة',
-  'stock.inStockOnly': 'المتوفر فقط',
+  'stock.inStockOnly': 'الموجود فعلياً فقط',
   'stock.expiredOnly': 'المنتهي فعلاً',
   'stock.inThisBatch': '{n} في هذه الدفعة',
   'stock.daysLeft': 'بقي {n} يوماً',
@@ -4121,6 +4471,7 @@ const Map<String, String> _ar = {
 
   // جودة البيانات — البند ٣٠، على الهاتف.
   'nav.dataQuality': 'جودة البيانات',
+  'nav.odooAccounts': 'حسابات أودو',
   'quality.title': 'جودة البيانات',
   'quality.headline': 'حالات تحتاج انتباهاً',
   'quality.ofConditions': 'جرى فحص {run} من {total} حالة',

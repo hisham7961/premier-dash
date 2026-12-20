@@ -26,6 +26,8 @@ import '../../models/segmentation.dart';
 import '../../models/ask_about.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../widgets/company_chip.dart';
+import '../widgets/customer/customer_products_panel.dart';
 import '../widgets/metrics.dart';
 import '../widgets/primitives.dart';
 import '../widgets/standing.dart';
@@ -33,6 +35,7 @@ import '../widgets/states.dart';
 import 'ask_sheet.dart';
 import 'filter_sheet.dart';
 import 'list_screens.dart';
+import 'record_detail_screens.dart';
 
 class CustomersScreen extends StatefulWidget {
   const CustomersScreen({super.key, required this.auth, required this.filters});
@@ -393,6 +396,17 @@ class _Toggle extends StatelessWidget {
 /// One customer: lifetime beside the period, then where they stand, then aging, then what
 /// they last did. The segment and the settlement history both print their own working, so
 /// neither is a verdict the reader has to take on faith.
+///
+/// Note ٣ added two things to this screen, and the first of them was already built.
+///
+/// **A row opens its document.** "بدي إذا ضغطت يظهرلي الفاتورة نفسها أو الطلب": the order and
+/// invoice screens exist, with their lines, their units and their currencies, and the rows here
+/// were simply inert — `_Documents` drew a number, a date and an amount and took no tap. So the
+/// fix is a tap handler and not a screen, which is the same thing it turned out to be on the web.
+/// Payments stay inert deliberately: the owner said so in the same breath — "المدفوعات لا مشكلة" —
+/// and a payment is reached from the payments list, which is where a reader who wants one goes.
+///
+/// **A fourth view, of products.** [CustomerProductsPanel], below the documents.
 class CustomerDetailScreen extends StatelessWidget {
   const CustomerDetailScreen({
     super.key,
@@ -417,6 +431,45 @@ class CustomerDetailScreen extends StatelessWidget {
     'overdue_61_90',
     'overdue_90_plus',
   ];
+
+  /// Opens the document a row stands for, or nothing at all.
+  ///
+  /// Null — and so a row that does not look tappable and is not — where this reader does not hold
+  /// the permission the destination itself is behind: `/orders/{id}` is served on `sales.view` and
+  /// `/invoices/{id}` on `finance.view`, while this screen opens on `sales.view_customers`. A
+  /// reader holding the customer permission and neither of the other two would otherwise tap a row
+  /// and land on a refusal, which reads as a broken app rather than as a permission they were
+  /// never given. The same rule, for the same reason, as the web's `rowTo` bindings.
+  ///
+  /// A row whose `id` is missing is not opened either. The server sends one on every row; a tap
+  /// that pushed a screen for record 0 would ask for a document that is not this customer's.
+  void Function(Map<String, dynamic> row)? _opener(BuildContext context, RecordKind kind) {
+    final permission = kind == RecordKind.invoice ? 'finance.view' : 'sales.view';
+    if (!(auth.user?.can(permission) ?? false)) return null;
+
+    return (row) {
+      final recordId = row['id'];
+      if (recordId is! int) return;
+
+      Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (_) => kind == RecordKind.invoice
+              ? RecordDetailScreen.invoice(
+                  auth: auth,
+                  id: recordId,
+                  title: '${row['number'] ?? ''}',
+                  filters: filters,
+                )
+              : RecordDetailScreen.order(
+                  auth: auth,
+                  id: recordId,
+                  title: '${row['number'] ?? ''}',
+                  filters: filters,
+                ),
+        ),
+      );
+    };
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -522,6 +575,8 @@ class CustomerDetailScreen extends StatelessWidget {
                 trailingAmount: (row) => row['amount_total'],
                 currency: (row) => row['currency'] as String?,
                 caption: (row) => formats.date(row['date'] as String?),
+                filters: filters,
+                onTap: _opener(context, RecordKind.order),
               ),
               _Documents(
                 title: strings('customers.recentInvoices'),
@@ -530,6 +585,8 @@ class CustomerDetailScreen extends StatelessWidget {
                 trailingAmount: (row) => row['amount_total'],
                 currency: (row) => row['currency'] as String?,
                 caption: (row) => formats.date(row['invoice_date'] as String?),
+                filters: filters,
+                onTap: _opener(context, RecordKind.invoice),
               ),
               if (data['payments_unavailable_reason'] == null)
                 _Documents(
@@ -539,7 +596,11 @@ class CustomerDetailScreen extends StatelessWidget {
                   trailingAmount: (row) => row['amount'],
                   currency: (row) => row['currency'] as String?,
                   caption: (row) => formats.date(row['date'] as String?),
+                  filters: filters,
                 ),
+              // Note ٣'s products, last: the three cards above are documents and this one is a
+              // different kind of answer about the same customer.
+              CustomerProductsPanel(auth: auth, filters: filters, customerId: id),
             ],
           );
         },
@@ -619,6 +680,8 @@ class _Documents extends StatelessWidget {
     required this.trailingAmount,
     required this.currency,
     required this.caption,
+    required this.filters,
+    this.onTap,
   });
 
   final String title;
@@ -627,6 +690,16 @@ class _Documents extends StatelessWidget {
   final Object? Function(Map<String, dynamic> row) trailingAmount;
   final String? Function(Map<String, dynamic> row) currency;
   final String? Function(Map<String, dynamic> row) caption;
+
+  /// The reader's grant, for note 6's company label. Every one of these rows carries the company
+  /// that issued it, and a customer's documents genuinely span several: an identity belongs to as
+  /// many of the owner's companies as deal with it, which is why its own source block names a list
+  /// of them. `companyRowChip` decides whether the label is worth the line.
+  final FiltersController filters;
+
+  /// What a tap opens, or null where nothing should. Note ٣'s first request, and the reason a row
+  /// shows an arrow at all — a row that cannot be opened must not look as though it can.
+  final void Function(Map<String, dynamic> row)? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -644,7 +717,11 @@ class _Documents extends StatelessWidget {
                     Builder(
                       builder: (context) {
                         final row = raw.cast<String, dynamic>();
-                        return Padding(
+                        final open = onTap;
+                        // Note 6's label, or nothing — and nothing means no gap either, which is
+                        // why the leading space is inside this list rather than before it.
+                        final chip = companyRowChip(filters, row['company_id'] as int?);
+                        final body = Padding(
                           padding: const EdgeInsets.symmetric(vertical: 6),
                           child: Row(
                             children: [
@@ -652,11 +729,22 @@ class _Documents extends StatelessWidget {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text(
-                                      leading(row),
-                                      style: Theme.of(context).textTheme.bodyMedium,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
+                                    Row(
+                                      children: [
+                                        Flexible(
+                                          child: Text(
+                                            leading(row),
+                                            style: Theme.of(context).textTheme.bodyMedium,
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                        ),
+                                        // Which of the owner's companies issued this document.
+                                        // Beside the number rather than under it: the caption
+                                        // line below is the date, and a chip there would read as
+                                        // part of it.
+                                        if (chip.isNotEmpty) ...[const SizedBox(width: 6), ...chip],
+                                      ],
                                     ),
                                     Text(
                                       caption(row) ?? '',
@@ -671,9 +759,28 @@ class _Documents extends StatelessWidget {
                                 decimals: moneyDecimals([row['currency_decimals']]),
                                 style: Theme.of(context).textTheme.bodyMedium,
                               ),
+                              // The affordance, drawn only where there is somewhere to go. A row
+                              // that cannot be opened carries no chevron and takes no tap, so the
+                              // screen never promises a document it would refuse.
+                              if (open != null) ...[
+                                const SizedBox(width: 2),
+                                // A plain `Icon`, as `notifications_screen.dart` draws the same
+                                // affordance under the same rule: a chevron is about the reader's
+                                // own direction of travel, so it is one of the glyphs that should
+                                // be mirrored in an Arabic layout rather than held upright.
+                                Icon(
+                                  Icons.chevron_right_rounded,
+                                  size: 18,
+                                  color: PremierColors.of(context).subtle,
+                                ),
+                              ],
                             ],
                           ),
                         );
+
+                        if (open == null) return body;
+
+                        return InkWell(onTap: () => open(row), child: body);
                       },
                     ),
                 ],

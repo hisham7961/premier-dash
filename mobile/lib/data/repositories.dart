@@ -24,8 +24,12 @@ import '../models/reports.dart';
 import '../models/brands.dart';
 import '../models/budgets.dart';
 import '../models/concentration.dart';
+import '../models/customer_products.dart';
+import '../models/odoo_admin.dart';
+import '../models/metric_registry.dart';
 import '../models/planning.dart';
 import '../models/records.dart';
+import '../models/stock_items.dart';
 import '../models/json.dart';
 
 class AuthRepository {
@@ -239,6 +243,22 @@ class IntelligenceRepository {
         .map((m) => MetricInfo.from(m.cast<String, dynamic>()))
         .toList();
   }
+
+  /// The same answer, read as a dictionary the figure hints can speak — V3 §29.
+  ///
+  /// [metrics] above reads the registry as a list of *choices*: what the Explorer may measure,
+  /// how each aggregates, which breakdowns it supports. This reads the same rows as
+  /// *explanations*, so `MetricDictionaryScope` can be installed over a screen whose figures
+  /// are registry ids rather than dashboard ones. `GET /inventory/by-item` names
+  /// `stock_quantity`, `reserved_quantity` and `available_quantity` in its `meta.figures`
+  /// precisely so a client binds its disclosure to the figures the engine computed, and
+  /// `GET /kpis/definitions` — the only catalogue this app's hints read until now — carries
+  /// none of the three.
+  ///
+  /// The two halves of the dictionary are never merged: see `models/metric_registry.dart` for
+  /// why a screen speaks the half its figures came from and no other.
+  Future<DefinitionsAnswer> metricCatalogue(Map<String, dynamic> query) async =>
+      MetricRegistryCatalogue.from(await _api.get('/analytics/metrics', query: query));
 
   Future<List<DimensionInfo>> dimensions(Map<String, dynamic> query) async {
     final body = await _api.get('/analytics/dimensions', query: query);
@@ -564,6 +584,20 @@ class RecordsRepository {
   Future<Segmentation> customerSegments(Map<String, dynamic> query) async =>
       Segmentation.from(await _api.get('/customers/segments', query: query));
 
+  /// What this customer actually takes, grouped by product — note ٣'s fourth view.
+  ///
+  /// `basis` decides which invoices are read: `all_time`, the whole trading history, or `period`,
+  /// the range the page is filtered to. It is sent explicitly rather than left to the server's
+  /// default, so the control on screen and the answer beneath it can never disagree about which
+  /// of the two the reader is looking at — and the answer names the basis back, which is what the
+  /// panel prints rather than the value it asked for.
+  ///
+  /// The range, currency and tax basis go too, because the server computes the value on them and
+  /// a tab that quietly used a different basis from the tiles above it would be the one figure on
+  /// the screen nobody could reconcile.
+  Future<CustomerProducts> customerProducts(String id, Map<String, dynamic> query) async =>
+      CustomerProducts.from(await _api.get('/customers/$id/products', query: query));
+
   /// Settlement history over every settled invoice in the mirror, not the selected period.
   Future<SlowPayers> paymentBehaviour(Map<String, dynamic> query) async =>
       SlowPayers.from(await _api.get('/customers/payment-behaviour', query: query));
@@ -613,6 +647,21 @@ class RecordsRepository {
 
   Future<Page<StockRow>> stock(Map<String, dynamic> query) async =>
       Page.from(await _api.get('/inventory/balances', query: query), StockRow.from);
+
+  /// Where each item's stock sits, and what it adds up to.
+  ///
+  /// The same table [stock] reads, at the grain the owner's question is asked at: one row per
+  /// company and product, with the item's total and the warehouses beneath it. The breakdown
+  /// for the whole page arrives in this one answer — the server aggregates the page's
+  /// (company, product) pairs in a second statement rather than one per row — so opening a
+  /// row on screen is not a request, and a reader can open five without the phone fetching
+  /// five times.
+  ///
+  /// `meta` carries `figures`, `warehouses_in_scope` and the scope sentence; it is read off
+  /// `Page.meta` by the screen rather than modelled here, because every one of those is a
+  /// statement the screen repeats verbatim rather than a figure it computes.
+  Future<Page<StockItem>> stockByItem(Map<String, dynamic> query) async =>
+      Page.from(await _api.get('/inventory/by-item', query: query), StockItem.from);
 
   /// Batches with an expiry date, soonest first by default.
   ///
@@ -1266,4 +1315,54 @@ class QualityRepository {
           'connection_id': ?connectionId,
         },
       );
+}
+
+/// The Integration Center: the connected Odoo accounts, read and only read.
+///
+/// Note 5 asks for several Odoo accounts, organised. The server has supported several all
+/// along; what this handset had was nothing at all — no file under `mobile/lib` administered a
+/// connection, so there was nowhere on the phone that named an account.
+///
+/// ## Why there is no write in here
+///
+/// Two separate reasons, and both of them are the reason rather than an oversight:
+///
+///  1. **Odoo stays read-only.** Nothing this platform does writes to Odoo, and nothing here
+///     could begin to. Every method below reads the local mirror and the connection row; none
+///     of them even causes an outbound request to the owner's server. The one route that does
+///     — `POST /admin/odoo/{id}/test` — is deliberately absent, because a handset in a pocket
+///     should not be what sends a credential to a third party.
+///  2. **Every act that changes a connection sits behind `reauth`** — `store`, `update`,
+///     `key.install`, `key.clear`, `provider`, `host-approval`, `data.purge` and `destroy` all
+///     do — and this app has no re-authentication flow at all: no screen asks for the password
+///     again, and a 403 `reauth_required` would surface as a bare refusal with nothing to do
+///     about it. Shipping a button that cannot work is worse than shipping none. What belongs
+///     on a phone is the answer to "what is connected, what does each account hold, and whose
+///     key is about to expire", which is what this reads.
+///
+/// Each method takes the account it is for. There is no default and no constant: the defect
+/// note 5 records is a screen that addressed connection `1` by a literal and so could not see
+/// a second account, and a repository with a default argument is the same defect one layer
+/// down. `test/odoo_accounts_test.dart` reads this file's source to assert no digit is
+/// interpolated into any of these paths.
+class OdooAdminRepository {
+  OdooAdminRepository(this._api);
+
+  final ApiClient _api;
+
+  /// Every connected account, with its own companies, its own key and its own health.
+  Future<List<OdooAccount>> accounts() async => OdooAccount.listFrom(await _api.get('/admin/odoo'));
+
+  /// What one account holds locally — the numbers behind the removal guard.
+  Future<AccountDataInventory> inventory(int accountId) async =>
+      AccountDataInventory.from(await _api.get('/admin/odoo/$accountId/data'));
+
+  /// Which Odoo models this account's integration user can actually read.
+  ///
+  /// A property of that account's credentials and that database's installed modules, so it is
+  /// re-read whenever the chosen account changes and never carried across from the previous
+  /// one. Showing the previous answer under this account's name would be a claim about a
+  /// different database.
+  Future<Map<String, dynamic>> capabilities(int accountId) =>
+      _api.get('/admin/odoo/$accountId/capabilities');
 }

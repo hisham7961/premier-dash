@@ -15,6 +15,7 @@ import '../../models/records.dart' hide Page;
 import '../../models/records.dart' as api show Page;
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../widgets/company_chip.dart';
 import '../widgets/primitives.dart';
 import '../widgets/states.dart';
 import 'filter_sheet.dart';
@@ -360,12 +361,24 @@ class _OrdersScreenState extends State<OrdersScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    order.partner ?? '—',
-                    textDirection: directionOf(order.partner ?? ''),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context).textTheme.bodySmall,
+                  Row(
+                    children: [
+                      // The company first, then whose order it is. A `Row` and not a `Wrap`:
+                      // the chip has a ceiling of its own and the name takes what is left, so
+                      // a long customer name ellipsises instead of pushing the chip off the
+                      // card — which is what a `Wrap` would do, since it hands its children
+                      // unbounded width and an ellipsis never fires.
+                      ...companyRowChip(widget.filters, order.companyId),
+                      Expanded(
+                        child: Text(
+                          order.partner ?? '—',
+                          textDirection: directionOf(order.partner ?? ''),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                      ),
+                    ],
                   ),
                   const SizedBox(height: 4),
                   // The figure first, then the rest of the line; the rest drops below it
@@ -425,6 +438,42 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
   bool _overdueOnly = false;
 
   @override
+  void initState() {
+    super.initState();
+    // The scope control in this app bar writes to the filter controller, and this screen has
+    // to answer it or the control is a control that appears to do nothing.
+    widget.filters.addListener(_onFilters);
+  }
+
+  @override
+  void dispose() {
+    widget.filters.removeListener(_onFilters);
+    super.dispose();
+  }
+
+  /// Rebuild, so the list is re-keyed on the companies below and starts again at page one.
+  void _onFilters() {
+    if (mounted) setState(() {});
+  }
+
+  /// The companies the reader has chosen, as the record endpoints read them.
+  ///
+  /// This list used to send none, and relied on the server resolving the scope from the
+  /// selection it has stored for the reader. That is true as far as it goes — `ResolveCompanyContext`
+  /// does fall through to the stored selection — but it means the list answers under a scope
+  /// written by a *previous* request, and `PUT /api/v1/companies/selection` is fired and not
+  /// awaited. Naming the companies in the query makes this list's answer this reader's current
+  /// choice, whatever the stored one is, which is note 1's "it applies to every screen".
+  ///
+  /// Only the companies. The period is deliberately absent: this list is sorted by due date
+  /// and covers the whole ledger, there is no period control on this screen, and a query that
+  /// narrowed it by the dashboard's date range would quietly hide half the overdue register.
+  Map<String, dynamic> get _companyQuery {
+    final ids = widget.filters.companyIds;
+    return ids.isEmpty ? const {} : {'companies': ids.toList()..sort()};
+  }
+
+  @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     final formats = Formats(Localizations.localeOf(context).languageCode);
@@ -433,6 +482,11 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
       appBar: AppBar(
         title: Text(strings('invoices.title')),
         actions: [
+          // Note 1: which companies these invoices are from, said and changeable, on a screen
+          // that had no filter control of any kind. Not the whole `FilterButton`: there is no
+          // period on this list to change, and a period control that changed nothing would be
+          // worse than none.
+          ScopePill(filters: widget.filters),
           IconButton(
             tooltip: strings('kpi.overdue'),
             isSelected: _overdueOnly,
@@ -443,7 +497,7 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
         ],
       ),
       body: PagedList<InvoiceRow>(
-        key: ValueKey(_overdueOnly),
+        key: ValueKey('$_overdueOnly|${(widget.filters.companyIds.toList()..sort()).join(',')}'),
         emptyText: strings('invoices.empty'),
         fetch: (page) => widget.auth.records.invoices({
           'page': page,
@@ -451,6 +505,7 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
           if (_overdueOnly) 'overdue': 1,
           'sort': 'due_date',
           'direction': 'asc',
+          ..._companyQuery,
         }),
         itemBuilder: (context, invoice) => Card(
           child: ListTile(
@@ -486,12 +541,23 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    invoice.partner ?? '—',
-                    textDirection: directionOf(invoice.partner ?? ''),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context).textTheme.bodySmall,
+                  Row(
+                    // Same shape as the orders list above, and for the same reason: a `Row`
+                    // so the chip keeps its width and the customer's name ellipsises, not a
+                    // `Wrap`, which hands its children unbounded width so the ellipsis never
+                    // fires and the card overflows instead.
+                    children: [
+                      ...companyRowChip(widget.filters, invoice.companyId),
+                      Expanded(
+                        child: Text(
+                          invoice.partner ?? '—',
+                          textDirection: directionOf(invoice.partner ?? ''),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                      ),
+                    ],
                   ),
                   const SizedBox(height: 4),
                   // The figure first, then the rest of the line; the rest drops below it
@@ -586,10 +652,14 @@ class _ProductsScreenState extends State<ProductsScreen> {
     super.initState();
     // §15: a services company sells Services, not Products.
     widget.auth.terminology.addListener(_onTerminology);
+    // And the scope control in this app bar has to move the list, or it is a control that
+    // appears to do nothing.
+    widget.filters.addListener(_onFilters);
   }
 
   @override
   void dispose() {
+    widget.filters.removeListener(_onFilters);
     widget.auth.terminology.removeListener(_onTerminology);
     _search.dispose();
     super.dispose();
@@ -597,6 +667,18 @@ class _ProductsScreenState extends State<ProductsScreen> {
 
   void _onTerminology() {
     if (mounted) setState(() {});
+  }
+
+  /// Rebuild, so the list is re-keyed on the companies below and starts again at page one.
+  void _onFilters() {
+    if (mounted) setState(() {});
+  }
+
+  /// The companies the reader has chosen, as the record endpoints read them. See the invoice
+  /// list's own copy for why only the companies and not the period.
+  Map<String, dynamic> get _companyQuery {
+    final ids = widget.filters.companyIds;
+    return ids.isEmpty ? const {} : {'companies': ids.toList()..sort()};
   }
 
   @override
@@ -612,6 +694,9 @@ class _ProductsScreenState extends State<ProductsScreen> {
             arabic: strings.isArabic,
           ),
         ),
+        // Note 1 on a screen that had no filter control at all. Only the scope: this list has
+        // no period, and a period control that changed nothing would be worse than none.
+        actions: [ScopePill(filters: widget.filters)],
       ),
       body: Column(
         children: [
@@ -630,12 +715,13 @@ class _ProductsScreenState extends State<ProductsScreen> {
           ),
           Expanded(
             child: PagedList<ProductRow>(
-              key: ValueKey(_query),
+              key: ValueKey('$_query|${(widget.filters.companyIds.toList()..sort()).join(',')}'),
               emptyText: strings('products.empty'),
               fetch: (page) => widget.auth.records.products({
                 'page': page,
                 'per_page': 25,
                 if (_query.isNotEmpty) 'search': _query,
+                ..._companyQuery,
               }),
               itemBuilder: (context, product) => Card(
                 child: ListTile(
@@ -657,6 +743,12 @@ class _ProductsScreenState extends State<ProductsScreen> {
                       runSpacing: 4,
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
+                        // Inside the wrap rather than on a line of its own: Odoo keeps a
+                        // product once per database and shares it between the companies of
+                        // that database, so `company_id` is null for most of them and a row
+                        // of its own would be mostly empty. The chip appears only on the
+                        // products that really are pinned to one company.
+                        ...companyRowChip(widget.filters, product.companyId),
                         if (product.sku != null)
                           Directionality(
                             textDirection: TextDirection.ltr,

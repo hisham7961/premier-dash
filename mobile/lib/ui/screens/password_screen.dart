@@ -68,7 +68,17 @@ class _ForcePasswordScreenState extends State<ForcePasswordScreen> {
               TextField(
                 controller: _next,
                 obscureText: true,
-                decoration: InputDecoration(labelText: strings('auth.newPassword')),
+                decoration: InputDecoration(
+                  labelText: strings('auth.newPassword'),
+                  // The rule, stated before it is enforced. The owner lowered the minimum to
+                  // four characters with no composition rules, and this screen said nothing
+                  // at all — so the only way to learn what was acceptable was to be refused.
+                  // Read from the server rather than written here, so the screen that asks
+                  // and the server that judges cannot disagree the day he changes it.
+                  helperText: strings('auth.passwordMin', {
+                    'n': '${auth.user?.passwordMinLength ?? 4}',
+                  }),
+                ),
               ),
               const SizedBox(height: 12),
               TextField(

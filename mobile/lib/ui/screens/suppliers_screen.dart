@@ -22,6 +22,7 @@ import '../../models/records.dart' hide Page;
 import '../../models/ask_about.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../widgets/company_chip.dart';
 import '../widgets/metrics.dart';
 import '../widgets/primitives.dart';
 import '../widgets/states.dart';
@@ -136,6 +137,34 @@ class _SuppliersScreenState extends State<SuppliersScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  // A list of chips, not one: a supplier is a counterparty rather than a
+                  // document, and the same supplier commonly sells to several of the owner's
+                  // companies, so there is no single company this row belongs to. Capped at
+                  // three with a count for the rest, because a supplier who deals with every
+                  // company would otherwise push the card's own facts off the bottom.
+                  if (companyChipsVisible(widget.filters.available, widget.filters.companyIds) &&
+                      supplier.companyIds.isNotEmpty) ...[
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 4,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        for (final id in supplier.companyIds.take(3))
+                          CompanyChip(
+                            companyId: id,
+                            companies: widget.filters.available,
+                            dense: true,
+                            labelled: false,
+                          ),
+                        if (supplier.companyIds.length > 3)
+                          Text(
+                            '+${supplier.companyIds.length - 3}',
+                            style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 11.5),
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                  ],
                   Text(
                     supplier.place ?? '—',
                     maxLines: 1,
@@ -239,7 +268,7 @@ class SupplierDetailScreen extends StatelessWidget {
           return ListView(
             padding: const EdgeInsets.fromLTRB(14, 14, 14, 28),
             children: [
-              _Facts(data: data, lifetime: lifetime),
+              _Facts(data: data, lifetime: lifetime, filters: filters),
               const SizedBox(height: 12),
               MetricGrid(
                 children: [
@@ -336,6 +365,8 @@ class SupplierDetailScreen extends StatelessWidget {
                             auth: auth,
                             id: row['id'] as int,
                             title: '${row['number'] ?? ''}',
+                            // Only so the header knows whether a company label earns its place.
+                            filters: filters,
                           ),
                         ),
                       )
@@ -402,10 +433,14 @@ class _OpenLine extends StatelessWidget {
 }
 
 class _Facts extends StatelessWidget {
-  const _Facts({required this.data, required this.lifetime});
+  const _Facts({required this.data, required this.lifetime, required this.filters});
 
   final Map<String, dynamic> data;
   final Map<String, dynamic> lifetime;
+
+  /// Only so the card can decide whether a company label earns its place — the rule in
+  /// `company_chip.dart` needs the reader's grant and their current selection.
+  final FiltersController filters;
 
   @override
   Widget build(BuildContext context) {
@@ -413,6 +448,7 @@ class _Facts extends StatelessWidget {
     final formats = Formats(Localizations.localeOf(context).languageCode);
     final colors = PremierColors.of(context);
 
+    final chips = companyHeaderChips(filters, data);
     final contacts = data['contacts'] as int? ?? 0;
     final facts = <(String, String?)>[
       (strings('suppliers.email'), data['email'] as String?),
@@ -436,6 +472,27 @@ class _Facts extends StatelessWidget {
       ].whereType<String>().where((p) => p.isNotEmpty).join(' · '),
       child: Column(
         children: [
+          /*
+           * Note 6, at the top of the record. A supplier is a commercial identity rather than a
+           * row, so it has as many companies as deal with it — a distributor that supplies two
+           * of the owner's companies is one supplier with two chips, which is §25's "which of my
+           * companies buy from this supplier" said as a glance rather than as a sentence.
+           *
+           * The company is NOT also listed in the facts above: this card's facts are the
+           * supplier's own particulars — its email, its tax number, when it first sold to the
+           * business — and `recordSourceRows` is not called here, so without these chips this
+           * screen named no company at all.
+           */
+          if (chips.isNotEmpty) ...[
+            // Aligned rather than given the whole `Column` a cross-axis alignment: the fact
+            // rows below have laid out under the default for as long as this card has existed,
+            // and nothing about a row of chips is worth re-laying them out for.
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: Wrap(spacing: 6, runSpacing: 4, children: chips),
+            ),
+            const SizedBox(height: 10),
+          ],
           for (final (label, value) in facts)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 4),

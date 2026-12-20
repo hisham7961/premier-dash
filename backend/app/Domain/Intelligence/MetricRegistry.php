@@ -1355,7 +1355,7 @@ final class MetricRegistry
             new MetricDefinition(
                 id: 'stock_quantity',
                 label: 'Stock on hand',
-                labelAr: 'المخزون المتاح',
+                labelAr: 'المخزون الموجود فعلياً',
                 description: 'Quantity held in internal stock locations as the last sync recorded it. A snapshot: it is never added across dates, and it does not respond to the date range.',
                 descriptionAr: 'الكمية الموجودة في مواقع التخزين الداخلية كما سجَّلتها آخر مزامنة. لقطة لحظية: لا تُجمع عبر التواريخ ولا تتأثر بنطاق التاريخ.',
                 source: FactSource::INVENTORY,
@@ -1375,7 +1375,7 @@ final class MetricRegistry
                 label: 'Available to sell',
                 labelAr: 'المتاح للبيع',
                 description: 'Stock on hand less what is reserved against orders, as the last sync recorded it.',
-                descriptionAr: 'المخزون المتاح ناقص المحجوز مقابل الطلبات، كما سجَّلته آخر مزامنة.',
+                descriptionAr: 'المخزون الموجود فعلياً ناقص المحجوز مقابل الطلبات، كما سجَّلته آخر مزامنة.',
                 source: FactSource::INVENTORY,
                 valueType: ValueType::QUANTITY,
                 aggregation: Aggregation::SEMI_ADDITIVE,

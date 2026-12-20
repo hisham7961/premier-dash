@@ -37,6 +37,7 @@ import 'reorder_screen.dart';
 import 'reports_screen.dart';
 import 'purchase_orders_screen.dart';
 import 'search_screen.dart';
+import 'odoo_accounts_screen.dart';
 import 'settings_screen.dart';
 import 'statistics_screen.dart';
 import 'targets_screen.dart';
@@ -349,7 +350,10 @@ class _ShellScreenState extends State<ShellScreen> {
             Icons.warehouse_outlined,
             'nav.stock',
             'inventory.view',
-            () => StockScreen(auth: widget.auth),
+            // With no filters the screen draws no company label and, worse, sends no
+            // company narrowing at all — so narrowing the sheet to one company still
+            // showed every company's shelves. Both halves of note 2's first complaint.
+            () => StockScreen(auth: widget.auth, filters: widget.filters),
           ),
           (
             Icons.local_shipping_rounded,
@@ -412,6 +416,21 @@ class _ShellScreenState extends State<ShellScreen> {
             'nav.dataQuality',
             'admin.view_sync_health',
             () => DataQualityScreen(auth: widget.auth, filters: widget.filters),
+          ),
+          // Beside Data Quality, because it answers the question one layer further back: not
+          // "what in the mirror is wrong" but "which Odoo account is this mirror of, and is
+          // its key about to expire". It is also reachable through Settings, which is where
+          // the rest of the administration lives; this entry exists because an expiring key
+          // is time-bound and three taps is the wrong distance for it.
+          //
+          // Gated on both permissions the screen itself is gated on. The screen reads and
+          // writes nothing — it cannot even reach the owner's Odoo server — so it is not the
+          // sensitive administration §46 keeps off the handset.
+          (
+            Icons.hub_outlined,
+            'nav.odooAccounts',
+            'admin.manage_odoo',
+            () => OdooAccountsScreen(auth: widget.auth),
           ),
           (
             Icons.settings_outlined,

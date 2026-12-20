@@ -43,6 +43,7 @@ import 'package:premier_dashboard/ui/screens/customers_screen.dart';
 import 'package:premier_dashboard/ui/screens/dashboard_screen.dart';
 import 'package:premier_dashboard/ui/screens/dashboards_screen.dart';
 import 'package:premier_dashboard/ui/screens/data_quality_screen.dart';
+import 'package:premier_dashboard/ui/screens/odoo_accounts_screen.dart';
 import 'package:premier_dashboard/ui/screens/decisions_screen.dart';
 import 'package:premier_dashboard/ui/screens/definitions_screen.dart';
 import 'package:premier_dashboard/ui/screens/explorer_screen.dart';

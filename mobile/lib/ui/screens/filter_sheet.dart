@@ -11,10 +11,207 @@ import '../../l10n/strings.dart';
 import '../../models/records.dart' show Company;
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
-import '../widgets/primitives.dart' show isolated;
+import '../widgets/company_chip.dart';
+import '../widgets/primitives.dart' show UprightIcon, isolated;
+
+/// Which of the sheet's sections the reader asked for.
+///
+/// The sheet has always opened at the top, which is the period — and that is how the company
+/// switcher came to feel missing. It has been inside this sheet the whole time, below the
+/// period chips, reachable only by a reader who went looking for the date range first. The
+/// scope control passes [FilterSection.companies] and the sheet scrolls there.
+enum FilterSection { period, companies }
+
+/// The control that states which companies the figures cover, and changes them.
+///
+/// Note 1, in the owner's words: "show an option at the top for the data by company — I pick one
+/// company or two or all. So there are no numbers where we do not know which company they are
+/// coming from. … And of course the right to change which companies are shown from anywhere,
+/// not only on the home page."
+///
+/// ## Where it is put, and why that is not where the web puts it
+///
+/// The web twin, `components/ScopePill.vue`, is placed once in `PageHeader.vue` and reaches all
+/// thirty-eight reporting screens through it, stating the scope in words beside the date pill.
+/// This app has no such shared header — every screen builds its own `Scaffold` and its own
+/// `AppBar`, and the shell beneath them is an `IndexedStack` with a navigation bar and no bar of
+/// its own, so a shell-level bar would be a second bar stacked above each screen's. What this
+/// app does have is [FilterButton], already in the `actions` of twenty-one reporting screens
+/// across eleven files, most of which belong to other hands. So the control rides with it: a
+/// screen that can already change the period can now say and change the companies, with no edit
+/// on those screens and no copy of the visibility rule in their widget trees. The two record
+/// lists that carried no filter button at all — invoices and products — were given this control
+/// directly, which is the same change the web made when it stopped gating its pill on
+/// `showRange`.
+///
+/// ## Why [compact] exists, which the web needs no equivalent of
+///
+/// It was measured. A toolbar is a fixed 56 points high and as wide as the phone, and this
+/// product's main screens already put three controls in it. At one and a half times the text
+/// size — the configuration that once cut "Dashboard" down to "Dashbo…", see [ScreenTitle] —
+/// the period control alone is 169 points wide and this one in full is 148, which with two icon
+/// buttons overflows a 390-point bar by 23 points. The web header wraps onto a second line and
+/// has no such ceiling.
+///
+/// So where the period is already present this states the scope as a count beside the glyph, and
+/// says it in full in its tooltip and to a screen reader; where there is room it states it in
+/// words, and in the company's own colour when the scope is a single company. What is NOT given
+/// up is the naming: the companies behind the figures are named in full on every record row and,
+/// on the home screen, under the headline figure — see `_scopeChips` in `dashboard_screen.dart`.
+/// A count in a toolbar is a control; the names are on the screen below it.
+///
+/// It draws nothing for a reader with one company: they have nothing to choose between, and a
+/// control with one option is not a control. [configuration] suppresses it on a screen that
+/// configures rather than reports, as the web suppresses it under `/admin` — beside the heading
+/// "Users", "All companies" asserts that the list below it is filtered by company, which it is
+/// not.
+class ScopePill extends StatelessWidget {
+  const ScopePill({
+    super.key,
+    required this.filters,
+    this.configuration = false,
+    this.compact = false,
+  });
+
+  final FiltersController filters;
+
+  /// True on a screen that configures rather than reports.
+  final bool configuration;
+
+  /// The narrow form, for a toolbar that already carries the period control. See the note above.
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+
+    return ListenableBuilder(
+      listenable: filters,
+      builder: (context, _) {
+        if (configuration || !companyScopeControlVisible(filters.available)) {
+          return const SizedBox.shrink();
+        }
+
+        final scope = companyScope(filters.available, filters.companyIds);
+
+        /*
+         * Whether the single chosen company can actually be named.
+         *
+         * `CompanyChip` draws nothing for a company the grant does not hold — it has no honest
+         * name or colour for one — and a control whose only content was that chip would then be
+         * a glyph with no words in it. The server intersects the selection this app sends with
+         * the reader's own grant, so the case is rare rather than impossible (a stored selection
+         * is read back before the grant arrives), and the control falls back to counting, which
+         * is true whatever the company turns out to be called.
+         */
+        final named =
+            !compact &&
+            scope.kind == CompanyScopeKind.one &&
+            filters.available.any((company) => company.id == scope.id);
+
+        final spoken = '${strings('scope.companiesShown')}: ${_spoken(strings, scope, named)}';
+
+        return Tooltip(
+          // The full statement, for the compact form where the words are a count — and harmless
+          // where they are not, since it repeats what is on screen.
+          message: spoken,
+          child: TextButton.icon(
+            onPressed: () => showFilterSheet(context, filters, section: FilterSection.companies),
+            // Upright: the glyph depicts a building, and a mirrored building is a different
+            // drawing rather than the same one read from the other side.
+            icon: const UprightIcon(Icons.business_rounded, size: 18),
+            style: TextButton.styleFrom(
+              padding: EdgeInsetsDirectional.symmetric(horizontal: compact ? 6 : 8),
+              visualDensity: VisualDensity.compact,
+            ),
+            label: Semantics(
+              container: true,
+              label: spoken,
+              child: ExcludeSemantics(
+                child: ConstrainedBox(
+                  // A ceiling rather than a width: the title still has to fit beside it. 150
+                  // is what "2 companies" measures at one and a half times the text size, so
+                  // the statement is never cut at the sizes this product's readers use; a long
+                  // company name is cut, and spelled out in full inside the sheet this opens.
+                  constraints: BoxConstraints(maxWidth: compact ? 36 : 150),
+                  child: named
+                      // One company is drawn as its own chip, so the colour the owner chose for
+                      // it is carried by the control that names it as well as by the rows
+                      // underneath. The chip is inside this widget's own semantics label, so it
+                      // adds none of its own.
+                      ? CompanyChip(
+                          companyId: scope.id,
+                          companies: filters.available,
+                          dense: true,
+                          labelled: false,
+                        )
+                      : Text(
+                          compact ? _counted(strings, scope) : _written(strings, scope),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w600,
+                            height: 1.15,
+                          ),
+                        ),
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  /// "All companies" or a count. Not used for a single named company, which is its chip.
+  static String _written(Strings strings, CompanyScope scope) => scope.kind == CompanyScopeKind.all
+      ? strings('filters.allCompanies')
+      : strings.plural('filters.nCompanies', scope.count);
+
+  /// How many companies the figures cover, as a bare grouped numeral.
+  ///
+  /// Grouped and isolated through `Formats`, not interpolated: a raw `int` in an Arabic line is
+  /// how a number ends up at the wrong end of it.
+  static String _counted(Strings strings, CompanyScope scope) =>
+      Formats(strings.locale.languageCode).count(scope.count);
+
+  /// What a screen reader is told, and what the tooltip says — the company's name included
+  /// wherever the control is about exactly one. The chip's own label is suppressed so that the
+  /// word "company" is not said twice.
+  String _spoken(Strings strings, CompanyScope scope, bool named) {
+    if (scope.kind == CompanyScopeKind.one) {
+      for (final company in filters.available) {
+        if (company.id == scope.id) return company.displayName;
+      }
+    }
+
+    return _written(strings, scope);
+  }
+}
 
 class FilterButton extends StatelessWidget {
-  const FilterButton({super.key, required this.filters});
+  const FilterButton({super.key, required this.filters, this.configuration = false});
+
+  final FiltersController filters;
+
+  /// Passed through to [ScopePill]: true on a screen that configures rather than reports.
+  final bool configuration;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      // Compact, because the period beside it is already 169 points wide at one and a half
+      // times the text size and the title still has to fit. See [ScopePill].
+      ScopePill(filters: filters, configuration: configuration, compact: true),
+      _PeriodButton(filters: filters),
+    ],
+  );
+}
+
+class _PeriodButton extends StatelessWidget {
+  const _PeriodButton({required this.filters});
 
   final FiltersController filters;
 
@@ -77,24 +274,38 @@ class FilterButton extends StatelessWidget {
   }
 }
 
-Future<void> showFilterSheet(BuildContext context, FiltersController filters) =>
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      builder: (context) => _FilterSheet(filters: filters),
-    );
+Future<void> showFilterSheet(
+  BuildContext context,
+  FiltersController filters, {
+  FilterSection section = FilterSection.period,
+}) => showModalBottomSheet<void>(
+  context: context,
+  isScrollControlled: true,
+  showDragHandle: true,
+  builder: (context) => _FilterSheet(filters: filters, section: section),
+);
 
 class _FilterSheet extends StatefulWidget {
-  const _FilterSheet({required this.filters});
+  const _FilterSheet({required this.filters, this.section = FilterSection.period});
 
   final FiltersController filters;
+
+  /// Which section the reader asked for. The sheet always *contains* all of them; this decides
+  /// only where it is scrolled to when it opens.
+  final FilterSection section;
 
   @override
   State<_FilterSheet> createState() => _FilterSheetState();
 }
 
 class _FilterSheetState extends State<_FilterSheet> {
+  /// The companies section, so the sheet can be opened on it.
+  ///
+  /// A key rather than a scroll offset: the period section above it is a `Wrap` of fifteen
+  /// chips plus a custom-range chip, and its height depends on the language, the text size and
+  /// how the chips happen to fall. Any offset computed here would be right on one phone.
+  final _companiesSection = GlobalKey();
+
   late String _preset = widget.filters.preset;
   late final Set<int> _companies = {...widget.filters.companyIds};
   late String _taxBasis = widget.filters.taxBasis;
@@ -111,6 +322,33 @@ class _FilterSheetState extends State<_FilterSheet> {
 
   late String? _currency = widget.filters.currency;
   DateTimeRange? _custom;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.section == FilterSection.companies) {
+      /*
+       * Scrolled after the first frame, because the section has no position until it has been
+       * laid out — and deliberately with a duration, so the reader sees the sheet move rather
+       * than finding it already somewhere other than the top and wondering what they missed.
+       *
+       * `currentContext` is null when the section is not in the tree, which is the whole of a
+       * one-company reader's case: the section is behind `available.length > 1`, and nothing
+       * should be scrolled to. The scope control that sends readers here is behind the same
+       * condition, so in practice this is only the belt to that brace.
+       */
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final section = _companiesSection.currentContext;
+        if (section == null || !mounted) return;
+        Scrollable.ensureVisible(
+          section,
+          alignment: 0.06,
+          duration: const Duration(milliseconds: 240),
+          curve: Curves.easeOutCubic,
+        );
+      });
+    }
+  }
 
   /// One reader action, one question.
   ///
@@ -248,7 +486,15 @@ class _FilterSheetState extends State<_FilterSheet> {
                */
               if (filters.available.length > 1) ...[
                 const SizedBox(height: 18),
-                Text(strings('filters.companies'), style: Theme.of(context).textTheme.labelSmall),
+                // Keyed so that a reader sent here by the scope control lands on this heading
+                // rather than at the top of the period chips above it. The key is on the
+                // heading and not on the chips, so what scrolls into view is the word
+                // "Companies" and then its controls, rather than controls with no heading.
+                Text(
+                  key: _companiesSection,
+                  strings('filters.companies'),
+                  style: Theme.of(context).textTheme.labelSmall,
+                ),
                 const SizedBox(height: 8),
 
                 /*

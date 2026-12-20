@@ -9,9 +9,11 @@ import 'package:local_auth/local_auth.dart';
 import '../../core/env.dart';
 import '../../core/formats.dart';
 import '../../l10n/strings.dart';
+import '../../models/records.dart' show SessionUser;
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
 import '../widgets/primitives.dart';
+import 'odoo_accounts_screen.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key, required this.auth, required this.settings});
@@ -97,7 +99,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(user.name, style: Theme.of(context).textTheme.titleMedium),
-                    Text(user.email, style: Theme.of(context).textTheme.bodySmall),
+                    Text(
+                      _signInLabel(user.signInName, strings.call),
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
                     if (user.roleName != null) ...[
                       const SizedBox(height: 8),
                       StatusChip(
@@ -131,6 +136,35 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
               ),
             const SizedBox(height: 14),
+
+            // Administration destinations, where the role reaches them.
+            //
+            // Two gates, not one, exactly as `shell_screen.dart` derives them: `routes/api.php`
+            // wraps the whole `/admin` prefix in `permission:admin.view` and then puts each
+            // page's own key on the route inside it, so a role holding `admin.manage_odoo`
+            // without `admin.view` would be offered a screen that answers 403 the moment it is
+            // opened, with nothing on it to say whether it is broken or simply not theirs.
+            //
+            // Settings is where this lives because it is where the handset already answers
+            // "who am I signed in as, and against which server" — the Integration Center is the
+            // same question one level out, about which Odoo accounts this server reads. The
+            // navigation sheet in `shell_screen.dart` should carry it too; that file belongs to
+            // another cluster and the exact entry is in F4's handoffs.
+            if (_canAdministerOdoo(user)) ...[
+              SectionCard(
+                title: strings('settings.administration'),
+                child: ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(strings('settings.odooAccounts')),
+                  subtitle: Text(strings('settings.odooAccountsBody')),
+                  trailing: const Icon(Icons.hub_outlined, size: 18),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(builder: (_) => OdooAccountsScreen(auth: widget.auth)),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 14),
+            ],
 
             SectionCard(
               title: strings('settings.appearance'),
@@ -277,6 +311,31 @@ class _SettingsScreenState extends State<SettingsScreen> {
       ),
     );
   }
+}
+
+/// Whether this reader may open the Integration Center at all.
+///
+/// `admin.view` reaches the administration section; `admin.manage_odoo` is what the connection
+/// routes themselves are gated on. Both, or the entry is absent rather than present and refused.
+bool _canAdministerOdoo(SessionUser? user) =>
+    user != null && user.can('admin.view') && user.can('admin.manage_odoo');
+
+/// What to print under the signed-in person's name.
+///
+/// Note ٤ made the e-mail address optional, because the owner creates each account by hand and
+/// hands it over in person; most of the accounts he creates now have a username and no address
+/// at all. `SessionUser.email` is non-nullable and built with `'${user['email']}'`, so for such
+/// an account it holds the four letters n-u-l-l — which is what this card printed, under the
+/// person's own name, on the one screen that tells them who they are signed in as.
+///
+/// The model now carries a nullable `email`, a `username` and the server's own
+/// `sign_in_identifier`, so what arrives here is either a real identifier or nothing. The
+/// empty case is still handled, because an account can have neither on an older server.
+String _signInLabel(String? identifier, String Function(String, [Map<String, Object?>?]) strings) {
+  final trimmed = identifier?.trim() ?? '';
+  if (trimmed.isEmpty) return strings('settings.noEmail');
+
+  return trimmed;
 }
 
 /// The address this installation publishes its privacy policy at, or null when no

@@ -14,6 +14,7 @@ import '../../models/freshness.dart';
 import '../../models/metric.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../widgets/company_chip.dart';
 import '../widgets/metric_hint.dart';
 import '../widgets/metrics.dart';
 import '../widgets/primitives.dart';
@@ -80,6 +81,35 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
+  /// The companies the server's answer covered, each in its own colour — or nothing.
+  ///
+  /// Gated on the same rule as every record row, so a reader whose world is one company is not
+  /// told the same name on every screen. Resolved against the grant because `meta.companies` is
+  /// a list of bare ids; an id the grant cannot name draws nothing rather than a placeholder,
+  /// which is [CompanyChip]'s own rule and not a second one.
+  ///
+  /// An answer that named no company at all draws nothing. That is not "all companies": it is
+  /// the server declining to say, and `FreshnessBanners` above is where a reader is told that
+  /// something is wrong with the figures. Printing "all companies" over it would be the kind of
+  /// silent claim this product does not make.
+  List<Widget> _scopeChips(AnalyticsMeta meta) {
+    final filters = widget.filters;
+    if (meta.companies.isEmpty) return const [];
+    if (!companyChipsVisible(filters.available, filters.companyIds)) return const [];
+
+    return [
+      const SizedBox(height: 10),
+      Wrap(
+        spacing: 6,
+        runSpacing: 4,
+        children: [
+          for (final id in meta.companies)
+            CompanyChip(companyId: id, companies: filters.available, dense: true),
+        ],
+      ),
+    ];
+  }
+
   Widget _body(BuildContext context, Map<String, dynamic> data, LoadState state) {
     final strings = Strings.of(context);
     final formats = Formats(strings.locale.languageCode);
@@ -103,6 +133,22 @@ class _DashboardScreenState extends State<DashboardScreen> {
           ),
         FreshnessBanners(meta.freshness),
         _Hero(series: primary, meta: meta),
+        /*
+         * Which companies these figures are actually from — the half of note 1 that the scope
+         * control in the app bar does not answer.
+         *
+         * "So there are no numbers where we do not know which company they are coming from" is
+         * five of the owner's own words about the home screen, and a control at the top stating
+         * what is *selected* is not quite the same claim: it says what was asked for. This
+         * reads `meta.companies`, which is what the server's answer actually covered, so a
+         * selection that was narrowed server-side — a company revoked, a stored choice no
+         * longer authorised — is reported as what happened rather than as what was requested.
+         *
+         * Under the hero and not inside it: the hero is one figure and its movement, and a row
+         * of labels inside it would read as something about that figure alone when it is about
+         * every figure on the screen.
+         */
+        ..._scopeChips(meta),
         const SizedBox(height: 10),
 
         /*

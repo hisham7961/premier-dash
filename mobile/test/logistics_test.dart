@@ -355,9 +355,22 @@ void main() {
       expect(find.textContaining('التاريخ المجدول'), findsOneWidget);
     });
 
+    /// The quant list is the stock screen's second view now, not the one it opens on.
+    ///
+    /// The owner's note of this round asked for the item breakdown — "لازم يكون عارفين هذا
+    /// الصنف وين وكم باقي" — and it is the default on both surfaces, so these two tests reach
+    /// the by-location list the way a reader does. What each asserts is unchanged.
+    Future<void> byLocation(WidgetTester tester) async {
+      await tester.tap(find.widgetWithText(ChoiceChip, 'By location'));
+      for (var i = 0; i < 8; i++) {
+        await tester.pump(const Duration(milliseconds: 120));
+      }
+    }
+
     testWidgets('stock is filtered by a warehouse the API offered', (tester) async {
       await start();
       await open(tester, StockScreen(auth: auth));
+      await byLocation(tester);
 
       expect(find.text('Vitalis Multivitamin 60 Caps'), findsOneWidget);
       expect(find.widgetWithText(ChoiceChip, 'All warehouses'), findsOneWidget);
@@ -375,6 +388,7 @@ void main() {
     testWidgets('withheld valuation is said in words, not printed as zero', (tester) async {
       await start(hideValuation: true);
       await open(tester, StockScreen(auth: auth));
+      await byLocation(tester);
 
       expect(find.text('Vitalis Multivitamin 60 Caps'), findsOneWidget);
       expect(find.text('Value not shown'), findsWidgets);

@@ -14,6 +14,7 @@ import '../../models/segmentation.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
 import '../widgets/calendar.dart';
+import '../widgets/company_chip.dart';
 import '../widgets/metric_hint.dart';
 import '../widgets/metrics.dart';
 import '../widgets/primitives.dart';
@@ -569,6 +570,38 @@ class _InventoryState extends _AnalyticsState<InventoryScreen> {
         ],
       ),
 
+      /*
+       * What the first tile actually counts — the owner's second complaint, on the screen that
+       * produced it: *"الكمية المتوفرة شو هي؟"*
+       *
+       * Three things answer it. The label itself is corrected (it read «الكمية المتوفرة» for a
+       * figure that is stock ON HAND, before reservations, while «متوفر» reads as
+       * available-to-use — a different figure the same module publishes). This card says in
+       * one line what the figure covers. And the marker in its heading opens the registry's own
+       * definitions of all three quantities, so a reader who is not sure which of the three
+       * they are looking at can read all three in one place.
+       *
+       * The scope is nested rather than replacing the screen's own, and loads the OTHER half of
+       * the dictionary: `stock_quantity`, `reserved_quantity` and `available_quantity` are
+       * registry ids and `GET /kpis/definitions` — which the scope above installs for the tiles
+       * — carries none of the three. Nesting it here leaves the tiles reading the dashboard's
+       * definitions, which is where their own keys live. The two halves are never merged; see
+       * `models/metric_registry.dart`.
+       */
+      const SizedBox(height: 14),
+      MetricDictionaryScope(
+        load: () => widget.auth.intelligence.metricCatalogue(widget.filters.analyticsQuery),
+        reader: '${widget.auth.user?.id}',
+        child: SectionCard(
+          title: strings('stock.whatTheseMean'),
+          metrics: const ['stock_quantity', 'reserved_quantity', 'available_quantity'],
+          child: Text(
+            strings('inventory.onHandNote'),
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(height: 1.6),
+          ),
+        ),
+      ),
+
       // Products with no threshold are stated plainly rather than folded into "healthy".
       // Treating an unmonitored product as healthy is the quiet version of a stockout.
       if (unset != null && (unset['count'] as int? ?? 0) > 0) ...[
@@ -610,6 +643,13 @@ class _InventoryState extends _AnalyticsState<InventoryScreen> {
                 _AttentionRow(
                   title: '${row['name']}',
                   subtitle: '${row['sku'] ?? ''}',
+                  // Which company is short of it. These rows are keyed by product AND company
+                  // and printed only the product, so two companies short of the same item read
+                  // as the same line twice — and a reader cannot tell which business has to
+                  // order. The chip is drawn only where more than one company is in view; with
+                  // one, it would repeat the page heading on every row.
+                  companyId: (row['company_id'] as num?)?.toInt(),
+                  filters: widget.filters,
                   value:
                       '${formats.count(double.tryParse('${row['quantity']}'))}'
                       ' / ${formats.count(double.tryParse('${row['threshold']}'))}',
@@ -652,12 +692,23 @@ class _AttentionRow extends StatelessWidget {
     required this.subtitle,
     required this.value,
     required this.tone,
+    this.companyId,
+    this.filters,
   });
 
   final String title;
   final String subtitle;
   final String value;
   final Color tone;
+
+  /// Whose row this is, where the list names a company. Null for the rows that do not — a
+  /// batch's expiry belongs to the batch and the endpoint names no company on it — and the
+  /// label is then simply absent rather than guessed from the scope.
+  final int? companyId;
+
+  /// The reader's grant and selection, which is what decides whether the label is drawn at
+  /// all. `companyRowChip` asks that question once for every list in this app.
+  final FiltersController? filters;
 
   @override
   Widget build(BuildContext context) => Padding(
@@ -691,6 +742,11 @@ class _AttentionRow extends StatelessWidget {
                 maxLines: 3,
                 overflow: TextOverflow.ellipsis,
               ),
+              if (filters case final controller? when companyId != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 2, bottom: 1),
+                  child: Row(children: companyRowChip(controller, companyId)),
+                ),
               Text(
                 subtitle,
                 textDirection: directionOf(subtitle),

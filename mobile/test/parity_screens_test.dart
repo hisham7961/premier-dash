@@ -417,7 +417,13 @@ void main() {
 
       await _pump(tester, StockScreen(auth: auth));
 
-      expect(client.calls.any((call) => call.$2.path.endsWith('/inventory/balances')), isTrue);
+      /*
+       * The screen opens on the item breakdown, which is what the owner's note of this round
+       * asked for and what the web opens on too, so neither of the other two endpoints has
+       * been asked yet. The point of this test is unchanged: the batch list is a view that
+       * has to be chosen, and `/inventory/lots` is asked only once it is.
+       */
+      expect(client.calls.any((call) => call.$2.path.endsWith('/inventory/by-item')), isTrue);
       expect(client.calls.any((call) => call.$2.path.endsWith('/inventory/lots')), isFalse);
 
       await tester.tap(find.text('Batches'));

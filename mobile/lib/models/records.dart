@@ -122,6 +122,7 @@ class InvoiceRow {
     this.amountResidual,
     this.currency,
     this.currencyDecimals,
+    this.companyId,
     this.companyName,
     this.daysOverdue,
     this.isCreditNote = false,
@@ -141,6 +142,17 @@ class InvoiceRow {
   /// How many decimals that currency has, as the server states it. Hard-coded three
   /// before, which is the dinar's and not a dirham's.
   final int? currencyDecimals;
+
+  /// Which of the owner's companies issued this document, for note 6's label.
+  ///
+  /// The API has sent `company_id` on every invoice row since the register shipped and the
+  /// handset parsed none of them, so a reader looking at several companies at once read a
+  /// list of documents with nothing to say whose they were.
+  ///
+  /// Not to be confused with [companyName] below, which despite its name is parsed from
+  /// `reference` and is not a company name at all. The chip resolves this id against the
+  /// reader's grant rather than trusting a label on the row.
+  final int? companyId;
   final String? companyName;
   final int? daysOverdue;
 
@@ -167,6 +179,7 @@ class InvoiceRow {
     amountResidual: map['amount_outstanding']?.toString(),
     currency: map['currency'] as String?,
     currencyDecimals: map['currency_decimals'] as int?,
+    companyId: map['company_id'] as int?,
     companyName: map['reference'] as String?,
     daysOverdue: map['days_overdue'] as int?,
     isCreditNote: map['is_credit_note'] == true,
@@ -185,6 +198,7 @@ class ProductRow {
     this.listPrice,
     this.currency,
     this.currencyDecimals,
+    this.companyId,
     this.stockState,
     this.lowStockThreshold,
   });
@@ -203,6 +217,14 @@ class ProductRow {
   /// before, which is the dinar's and not a dirham's.
   final int? currencyDecimals;
 
+  /// Which of the owner's companies this product is pinned to, if any.
+  ///
+  /// Usually null, and that is correct rather than missing: Odoo keeps a product once per
+  /// database and shares it between the companies of that database, so only a product
+  /// genuinely restricted to one company carries an id here. A column of these would be a
+  /// column of dashes, which is why the label goes inside the name cell on both clients.
+  final int? companyId;
+
   /// 'healthy' | 'low' | 'out' | 'not_configured' — the last one means no threshold was
   /// ever set for this product, which is not the same as healthy and must not read as it.
   final String? stockState;
@@ -219,6 +241,7 @@ class ProductRow {
     listPrice: map['list_price']?.toString(),
     currency: map['currency'] as String?,
     currencyDecimals: map['currency_decimals'] as int?,
+    companyId: map['company_id'] as int?,
     stockState: map['stock_state'] as String?,
     lowStockThreshold: map['low_stock_threshold']?.toString(),
   );
@@ -494,6 +517,7 @@ class SupplierRow {
     this.phone,
     this.firstOrderAt,
     this.lastOrderAt,
+    this.companyIds = const [],
   });
 
   /// The counterparty's identity: `"<connectionId>:<odooId>"`. See [CustomerRow.id].
@@ -509,6 +533,13 @@ class SupplierRow {
   final String? phone;
   final String? firstOrderAt;
   final String? lastOrderAt;
+
+  /// Which of the owner's companies buy from this supplier — a list, not one id.
+  ///
+  /// A supplier is a counterparty rather than a document, and the same counterparty
+  /// commonly supplies several of the owner's companies, so there is no single company this
+  /// row belongs to. The server has always sent `company_ids` for that reason.
+  final List<int> companyIds;
 
   /// Where the supplier is, in one line, with whichever of the two parts exists.
   String? get place {
@@ -529,6 +560,10 @@ class SupplierRow {
     phone: map['phone'] as String?,
     firstOrderAt: map['first_order_at'] as String?,
     lastOrderAt: map['last_order_at'] as String?,
+    companyIds: ((map['company_ids'] as List?) ?? const [])
+        .whereType<num>()
+        .map((id) => id.toInt())
+        .toList(),
   );
 }
 
@@ -628,10 +663,13 @@ class SessionUser {
     required this.id,
     required this.name,
     required this.email,
+    required this.username,
+    this.signInIdentifier,
     required this.permissions,
     required this.companies,
     required this.mustChangePassword,
     required this.twoFactorEnabled,
+    this.passwordMinLength = 4,
     this.locale,
     this.roleName,
     this.roleNameAr,
@@ -639,11 +677,40 @@ class SessionUser {
 
   final int id;
   final String name;
-  final String email;
+
+  /// Nullable since the owner began creating accounts by hand and handing them over: an
+  /// account may have a username and no address at all.
+  ///
+  /// It was a non-nullable `String` built with `'${user['email']}'`, which interpolates a
+  /// missing value into the four characters `null` — so such a person read the literal word
+  /// under their own name in Settings. A type that cannot be absent does not stop the value
+  /// being absent; it only stops the code saying so.
+  final String? email;
+
+  /// The other half of the same identity. Exactly one of the two is always present, which
+  /// the server enforces with a check constraint rather than leaving to convention.
+  final String? username;
+
+  /// What to show when this account must be named, and what they type to sign in.
+  ///
+  /// The server states it (`sign_in_identifier`) rather than leaving the client to pick
+  /// between the two fields, so that the two surfaces cannot disagree about what a person
+  /// is called. The fallback is for an older server that does not send it yet.
+  final String? signInIdentifier;
+
+  String get signInName => signInIdentifier ?? email ?? username ?? '';
+
   final Set<String> permissions;
   final List<Company> companies;
   final bool mustChangePassword;
   final bool twoFactorEnabled;
+
+  /// How short a password this installation accepts, as the server states it.
+  ///
+  /// Read rather than assumed, so that the screen which asks for a password and the server
+  /// which judges it cannot disagree: the owner set the minimum to four, and a number typed
+  /// into the handset would be a second copy of a decision that lives in one place.
+  final int passwordMinLength;
   final String? locale;
   final String? roleName;
 
@@ -669,7 +736,9 @@ class SessionUser {
       // this layer declares. See test/contract_check_test.dart.
       id: idOf(user['id']),
       name: '${user['name']}',
-      email: '${user['email']}',
+      email: user['email'] as String?,
+      username: user['username'] as String?,
+      signInIdentifier: user['sign_in_identifier'] as String?,
       permissions: ((user['permissions'] as List?) ?? const []).map((p) => '$p').toSet(),
       companies: ((user['companies'] as List?) ?? const [])
           .whereType<Map>()
@@ -677,6 +746,7 @@ class SessionUser {
           .toList(),
       mustChangePassword: security['must_change_password'] == true,
       twoFactorEnabled: security['two_factor_enabled'] == true,
+      passwordMinLength: (mapOf(security['password_policy'])['min_length'] as num?)?.toInt() ?? 4,
       // The account's language lives under `preferences`, which is where the server puts it.
       locale: (mapOf(user['preferences'])['locale'] ?? user['locale']) as String?,
       roleName: mapOf(user['role'])['name'] as String?,

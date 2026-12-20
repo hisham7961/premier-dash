@@ -110,13 +110,38 @@ class _LoginScreenState extends State<LoginScreen> {
                       children: [
                         Text(strings('auth.signIn'), style: Theme.of(context).textTheme.titleLarge),
                         const SizedBox(height: 18),
+                        // The identifier, which since note ٤ is a username as often as an
+                        // address: the owner creates the accounts by hand and hands them over
+                        // in person, so an e-mail address is optional and most of them have
+                        // none. Two things here were about an address and had to stop being:
+                        //
+                        //  - `TextInputType.emailAddress` puts an iOS and Android keyboard
+                        //    into its address layout, which is a keyboard with an `@` and a
+                        //    `.com` and — on iOS — no space bar. It does not refuse a bare
+                        //    username the way the web's `type="email"` did, but it tells the
+                        //    person they are in the wrong box, which on the one screen that
+                        //    stands between them and the app is reason enough.
+                        //  - The label said "Email". A field that takes either and names one
+                        //    of them is how somebody concludes their username is not accepted
+                        //    and stops.
+                        //
+                        // `AutofillHints.username` was already right and stays: it is the hint
+                        // for a sign-in identifier of either kind, and the password manager
+                        // pairing below it depends on it.
+                        //
+                        // What did NOT change is the controller's name or the payload key. The
+                        // field goes on the wire as `email`, carrying either identifier,
+                        // because the server's login rate limiter buckets per account by
+                        // reading `email` off the request — renaming it would drop every
+                        // request into one shared bucket. `LoginController`'s docblock is the
+                        // authority on that and `test/auth_payload_test.dart` pins it.
                         TextField(
                           controller: _email,
-                          keyboardType: TextInputType.emailAddress,
+                          keyboardType: TextInputType.text,
                           autofillHints: const [AutofillHints.username],
                           autocorrect: false,
                           textDirection: TextDirection.ltr,
-                          decoration: InputDecoration(labelText: strings('auth.email')),
+                          decoration: InputDecoration(labelText: strings('auth.signInName')),
                         ),
                         const SizedBox(height: 12),
                         TextField(

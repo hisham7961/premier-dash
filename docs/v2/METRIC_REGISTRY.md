@@ -200,7 +200,7 @@ Recomputed as `operating_expenses` ÷ `invoiced_revenue` × 100.
 
 | Metric | Arabic | Type | Combines | Measured on | Tax | Permission |
 | --- | --- | --- | --- | --- | --- | --- |
-| `stock_quantity` — Stock on hand | المخزون المتاح | quantity | `semi_additive` | as_of_last_sync | `none` | `inventory.view` |
+| `stock_quantity` — Stock on hand | المخزون الموجود فعلياً | quantity | `semi_additive` | as_of_last_sync | `none` | `inventory.view` |
 | `available_quantity` — Available to sell | المتاح للبيع | quantity | `semi_additive` | as_of_last_sync | `none` | `inventory.view` |
 | `reserved_quantity` — Reserved | المحجوز | quantity | `semi_additive` | as_of_last_sync | `none` | `inventory.view` |
 | `inventory_value` — Inventory value | قيمة المخزون | money | `semi_additive` | as_of_last_sync | `none` | `inventory.view_valuation` |

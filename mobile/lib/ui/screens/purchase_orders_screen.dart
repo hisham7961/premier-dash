@@ -22,6 +22,7 @@ import '../../l10n/strings.dart';
 import '../../models/records.dart' hide Page;
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../widgets/company_chip.dart';
 import '../widgets/primitives.dart';
 import '../widgets/states.dart';
 import 'filter_sheet.dart';
@@ -181,12 +182,22 @@ class _PurchaseOrdersScreenState extends State<PurchaseOrdersScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    order.supplier ?? '—',
-                    textDirection: directionOf(order.supplier ?? ''),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context).textTheme.bodySmall,
+                  Row(
+                    children: [
+                      // Which of the owner's companies is buying, beside who it is buying
+                      // from — note 6. See `companyRowChip` in `list_screens.dart` for the
+                      // rule and for why a `Row` rather than a `Wrap`.
+                      ...companyRowChip(widget.filters, order.companyId),
+                      Expanded(
+                        child: Text(
+                          order.supplier ?? '—',
+                          textDirection: directionOf(order.supplier ?? ''),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                      ),
+                    ],
                   ),
                   const SizedBox(height: 4),
                   // The figure first, then the rest of the line; the rest drops below it
@@ -237,8 +248,13 @@ class _PurchaseOrdersScreenState extends State<PurchaseOrdersScreen> {
             ),
             onTap: () => Navigator.of(context).push(
               MaterialPageRoute(
-                builder: (_) =>
-                    PurchaseOrderDetailScreen(auth: widget.auth, id: order.id, title: order.name),
+                builder: (_) => PurchaseOrderDetailScreen(
+                  auth: widget.auth,
+                  id: order.id,
+                  title: order.name,
+                  // Only so the header knows whether a company label earns its place.
+                  filters: widget.filters,
+                ),
               ),
             ),
           ),
@@ -255,11 +271,22 @@ class PurchaseOrderDetailScreen extends StatelessWidget {
     required this.auth,
     required this.id,
     required this.title,
+    this.filters,
   });
 
   final AuthController auth;
   final int id;
   final String title;
+
+  /// Only so the header can decide whether a company label earns its place — the rule in
+  /// `company_chip.dart` needs the reader's grant and their current selection, and neither is
+  /// on this payload.
+  ///
+  /// Optional, because this screen is also reached from global search, which holds no filter
+  /// controller. Without one the header draws no chip and reads exactly as it did; the company
+  /// is still stated in words in the facts block below, which is the record's own statement of
+  /// where it is filed and was never the thing that was missing.
+  final FiltersController? filters;
 
   @override
   Widget build(BuildContext context) {
@@ -310,6 +337,10 @@ class PurchaseOrderDetailScreen extends StatelessWidget {
                       spacing: 6,
                       runSpacing: 4,
                       children: [
+                        // Note 6, at the top of the record: whose order this is, in that
+                        // company's own colour, before the two statuses. The facts block below
+                        // still states it in words — this is the glance, not the statement.
+                        ...companyHeaderChips(filters, data),
                         if (data['receipt_status'] != null)
                           StatusChip(
                             '${strings('purchases.receiptStatus')}: '

@@ -238,7 +238,7 @@ final class DrilldownRegistry
             new DrilldownTarget(
                 id: 'stock',
                 label: 'Stock on hand',
-                labelAr: 'المخزون المتاح',
+                labelAr: 'المخزون الموجود فعلياً',
                 route: 'api.v1.inventory.balances',
                 detailRoute: null,
                 permission: Permissions::INVENTORY_VIEW,

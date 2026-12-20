@@ -16,8 +16,12 @@ import '../../core/money.dart';
 import '../../core/formats.dart';
 import '../../l10n/strings.dart';
 import '../../models/records.dart' hide Page;
+import '../../models/stock_items.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../widgets/company_chip.dart';
+import '../widgets/inventory/stock_item_row.dart';
+import '../widgets/metric_hint.dart';
 import '../widgets/primitives.dart';
 import 'list_screens.dart';
 import 'record_detail_screens.dart';
@@ -409,17 +413,45 @@ class _DeliveriesScreenState extends State<DeliveriesScreen> {
 
 // --------------------------------------------------------------------- stock
 
-/// What the stock screen is showing: a position, or a batch and its date.
+/// What the stock screen is showing: an item, a shelf, or a batch and its date.
 ///
-/// Two questions, not two screens. "How much is on the shelf" and "what is about to go out
-/// of date" are asked by the same person in the same minute, and the web has them as two
-/// tabs of one page for that reason.
-enum _StockView { balances, lots }
+/// Three questions, not three screens. "Where is this item and how much is left", "what is on
+/// this shelf" and "what is about to go out of date" are asked by the same person in the same
+/// minute, and the web has them as three tabs of one page for that reason.
+///
+///  - [items] is the view the owner's note of this round asked for — *"المخازن والمجموع من
+///    الصنف … لازم يكون عارفين هذا الصنف وين وكم باقي"* — one row per item, its total across
+///    every place it is held in, and the warehouses and shelves beneath it. It is the default,
+///    because it is the question somebody opening a stock screen is usually asking, and the
+///    same decision the web took.
+///  - [balances] is the quant list this screen used to open on, kept exactly as it was. It is
+///    the right answer to "what is on this shelf" — a stock-take reads down it — and it is
+///    what the lot and valuation columns belong to. Folding the two together would have given
+///    one list that answers neither.
+///  - [lots] is expiry, which is a property of the batch rather than of where the batch sits.
+enum _StockView { items, balances, lots }
+
+/// How the item list is ordered: the three figures it is read for.
+///
+/// `places` is offered because "which items are spread across the most branches" is a real
+/// question here and the server answers it in the same aggregate. The endpoint also sorts by
+/// name and SKU and this does not offer those, because the search field above is the faster
+/// way to reach a product the reader can already name. The same three the web offers.
+const _itemSorts = ['quantity', 'available', 'places'];
 
 class StockScreen extends StatefulWidget {
-  const StockScreen({super.key, required this.auth});
+  const StockScreen({super.key, required this.auth, this.filters});
 
   final AuthController auth;
+
+  /// The reader's company grant and current selection, for the company label on each row.
+  ///
+  /// Optional, and null at one of the two call sites: `shell_screen.dart` constructs this
+  /// screen without it and that file belongs to another cluster this round, so the one-line
+  /// change is a handoff rather than an edit here. Without a controller there is no grant to
+  /// judge the label's rule against, so no label is drawn and the rows read as they did
+  /// before — never a chip with a guessed name on it.
+  final FiltersController? filters;
 
   @override
   State<StockScreen> createState() => _StockScreenState();
@@ -430,8 +462,24 @@ class _StockScreenState extends State<StockScreen> {
 
   List<WarehouseOption> _warehouses = const [];
   int? _warehouseId;
-  _StockView _view = _StockView.balances;
+  _StockView _view = _StockView.items;
   String _query = '';
+
+  /// Items: which of the three figures the list is ordered by.
+  String _sort = _itemSorts.first;
+
+  /// The `meta` of the item list's current answer — the registry ids for its three figures and
+  /// how many warehouses the reader has — which every row needs and `PagedList` hands only to
+  /// its header.
+  ///
+  /// Held here rather than threaded through `PagedList`, which four other screens draw
+  /// through: widening its contract so one of them can pass a block down to its rows is a
+  /// change to all five. It is assigned inside this screen's own `fetch`, which runs before
+  /// `PagedList` calls `setState` for the page that arrived, so the rows of that page are
+  /// built from the meta of that answer and never from the previous one's. Deliberately not
+  /// `setState` here: there is nothing of this screen's own to rebuild, and the list below is
+  /// about to rebuild itself.
+  Map<String, dynamic>? _itemsMeta;
 
   /// Balances: whether to hide the products that are at zero. The server defaults this to
   /// true, so the screen starts where the server starts.
@@ -444,13 +492,45 @@ class _StockScreenState extends State<StockScreen> {
   void initState() {
     super.initState();
     _loadWarehouses();
+    widget.filters?.addListener(_filtersChanged);
   }
 
   @override
   void dispose() {
+    widget.filters?.removeListener(_filtersChanged);
     _search.dispose();
     super.dispose();
   }
+
+  /// Rebuild, which re-keys the list below and so starts it again at page one.
+  ///
+  /// Every list in this app is keyed on what it is a list OF, and the companies in view are
+  /// part of that: appending a narrower scope's rows under a wider scope's would be two
+  /// questions under one heading.
+  void _filtersChanged() {
+    if (mounted) setState(() {});
+  }
+
+  /// The companies the lists are narrowed to, as the API reads them.
+  ///
+  /// Only the companies, and deliberately not the period that `FiltersController.recordQuery`
+  /// also carries: a stock position has no period. It is a snapshot of what is on the shelf
+  /// now, and sending a date range would invite the reader to think the figures answered to
+  /// one.
+  ///
+  /// Until the owner's note of this round this screen sent no company narrowing at all, so
+  /// the filter sheet could be set to one company while the list went on showing every
+  /// company's shelves — and with the company label now on each row, that would have read as
+  /// the label disagreeing with the filter.
+  Map<String, dynamic> get _companyScope {
+    final chosen = widget.filters?.companyIds ?? const <int>{};
+
+    return chosen.isEmpty ? const {} : {'companies': chosen.toList()..sort()};
+  }
+
+  /// The signature of everything the server would answer differently: used in each list's key
+  /// so a change starts it again rather than appending to it.
+  String get _scopeSignature => widget.filters?.signature ?? '';
 
   /// The picker is fed by the API, not by the rows on screen: a filter built from the
   /// current page could only ever offer what is already visible.
@@ -480,10 +560,15 @@ class _StockScreenState extends State<StockScreen> {
   void _switchTo(_StockView next) {
     setState(() {
       _view = next;
-      // Dropped rather than remembered. A lot's expiry belongs to the batch, not to the
-      // shelf it stands on, and `/inventory/lots` has no warehouse to filter by: carrying
-      // the choice over would show a warehouse in the filter and every warehouse in the
-      // list.
+      /*
+       * The warehouse filter survives the move between the two stock views and is dropped on
+       * the way to batches. Both stock views honour it — in the item view it narrows which
+       * items are listed AND what their totals cover, which the server states back in
+       * `meta.warehouse_id` — so carrying it over is carrying the reader's question. A lot's
+       * expiry belongs to the batch and not to the shelf it stands on, and `/inventory/lots`
+       * has no warehouse to filter by: carrying the choice there would show a warehouse in
+       * the filter and every warehouse in the list.
+       */
       if (next == _StockView.lots) _warehouseId = null;
     });
   }
@@ -491,24 +576,65 @@ class _StockScreenState extends State<StockScreen> {
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final balances = _view == _StockView.balances;
+    final items = _view == _StockView.items;
+    final lots = _view == _StockView.lots;
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(strings(balances ? 'stock.title' : 'stock.lotsTitle')),
+        // The heading names the screen and the tabs name the questions. `stock.title` reads
+        // "Stock by location", which was this whole screen and is now one of its three views.
+        title: Text(strings('stock.pageTitle')),
+        actions: [
+          /*
+           * The item list sorts on three figures and this is where the choice lives, because
+           * there is no table header to click on a phone. Only in that view: the quant list
+           * is ordered by the server's own default and the batch list by expiry, which is the
+           * whole reason that list exists.
+           */
+          if (items)
+            PopupMenuButton<String>(
+              tooltip: strings('stock.sortBy'),
+              icon: const Icon(Icons.swap_vert_rounded),
+              initialValue: _sort,
+              onSelected: (value) => setState(() => _sort = value),
+              itemBuilder: (context) => [
+                for (final sort in _itemSorts)
+                  PopupMenuItem(
+                    value: sort,
+                    child: Text(
+                      strings(switch (sort) {
+                        'quantity' => 'stock.onHand',
+                        'available' => 'stock.freeToUse',
+                        _ => 'stock.placesSort',
+                      }),
+                    ),
+                  ),
+              ],
+            ),
+        ],
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(52),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
-            child: SegmentedButton<_StockView>(
-              segments: [
-                ButtonSegment(value: _StockView.balances, label: Text(strings('nav.stock'))),
-                ButtonSegment(value: _StockView.lots, label: Text(strings('nav.lots'))),
-              ],
-              showSelectedIcon: false,
-              selected: {_view},
-              onSelectionChanged: (value) => _switchTo(value.first),
-            ),
+          /*
+           * A rail of choice chips rather than a `SegmentedButton`. Two segments fitted; three
+           * Arabic labels at one and a half times the text size do not, and a segmented button
+           * answers that by overflowing — `handset_layout_test.dart` lays every screen out at
+           * exactly that size and treats an overflow as a failure. `_ChipRail` is the pattern
+           * the deliveries list above already uses for the same reason, and it stays one line
+           * tall however long the words are.
+           */
+          child: _ChipRail(
+            children: [
+              for (final (view, key) in const [
+                (_StockView.items, 'stock.byItem'),
+                (_StockView.balances, 'stock.byLocation'),
+                (_StockView.lots, 'nav.lots'),
+              ])
+                ChoiceChip(
+                  label: Text(strings(key)),
+                  selected: _view == view,
+                  onSelected: (_) => _switchTo(view),
+                ),
+            ],
           ),
         ),
       ),
@@ -520,7 +646,7 @@ class _StockScreenState extends State<StockScreen> {
               controller: _search,
               textInputAction: TextInputAction.search,
               decoration: InputDecoration(
-                hintText: strings(balances ? 'stock.searchHint' : 'stock.searchLotsHint'),
+                hintText: strings(lots ? 'stock.searchLotsHint' : 'stock.searchHint'),
                 prefixIcon: const Icon(Icons.search_rounded, size: 20),
                 isDense: true,
               ),
@@ -531,21 +657,122 @@ class _StockScreenState extends State<StockScreen> {
             alignment: AlignmentDirectional.centerStart,
             child: Padding(
               padding: const EdgeInsets.fromLTRB(8, 4, 8, 0),
-              child: balances
+              child: lots
                   ? FilterChip(
-                      label: Text(strings('stock.inStockOnly')),
-                      selected: _inStockOnly,
-                      onSelected: (value) => setState(() => _inStockOnly = value),
-                    )
-                  : FilterChip(
                       label: Text(strings('stock.expiredOnly')),
                       selected: _expiredOnly,
                       onSelected: (value) => setState(() => _expiredOnly = value),
+                    )
+                  // Both stock views take it, and the item view takes it the same way: the
+                  // server filters the SUM rather than each quant, so an item whose branches
+                  // cancel out is not listed as in stock instead of being listed at nought.
+                  : FilterChip(
+                      label: Text(strings('stock.inStockOnly')),
+                      selected: _inStockOnly,
+                      onSelected: (value) => setState(() => _inStockOnly = value),
                     ),
             ),
           ),
-          Expanded(child: balances ? _balances(context) : _lots(context)),
+          Expanded(
+            child: switch (_view) {
+              _StockView.items => _items(context),
+              _StockView.balances => _balances(context),
+              _StockView.lots => _lots(context),
+            },
+          ),
         ],
+      ),
+    );
+  }
+
+  /// The warehouse picker, shared by the two stock views.
+  ///
+  /// Fed by the API and not by the rows on screen: a filter built from the current page could
+  /// only ever offer what is already visible.
+  Widget? _warehouseRail(BuildContext context) {
+    if (_warehouses.length < 2) return null;
+    final strings = Strings.of(context);
+
+    return _ChipRail(
+      children: [
+        ChoiceChip(
+          label: Text(strings('stock.allWarehouses')),
+          selected: _warehouseId == null,
+          onSelected: (_) => setState(() => _warehouseId = null),
+        ),
+        for (final warehouse in _warehouses)
+          ChoiceChip(
+            label: Text(_label(warehouse)),
+            selected: _warehouseId == warehouse.id,
+            onSelected: (_) => setState(() => _warehouseId = warehouse.id),
+          ),
+      ],
+    );
+  }
+
+  /// One row per item: its total, and on opening, where it is.
+  ///
+  /// The four complaints of the owner's note, on the handset. Which company each figure
+  /// belongs to is the chip on the row; what the figures mean is the hint bound to the ids the
+  /// server names in `meta.figures`; the warehouses and the item's total are the panel the row
+  /// opens into; and "وين وكم باقي" is the whole shape.
+  Widget _items(BuildContext context) {
+    final strings = Strings.of(context);
+
+    /*
+     * The figure hints on this screen explain REGISTRY figures — `stock_quantity`,
+     * `reserved_quantity`, `available_quantity`, which is what `meta.figures` names — and the
+     * catalogue every other screen in this app installs is the dashboard's own
+     * (`GET /kpis/definitions`), which carries none of the three. So the scope here loads the
+     * other half of the dictionary. The two are never merged: see `models/metric_registry.dart`
+     * for why a screen speaks the half its figures came from and no other.
+     *
+     * Installed over the list rather than over the whole screen so that the request is made
+     * once, for the view that reads it, and not when the reader is looking at batches.
+     */
+    return MetricDictionaryScope(
+      load: () => widget.auth.intelligence.metricCatalogue(_companyScope),
+      /*
+       * Reader AND company scope, which is a key `metric_hint.dart` describes as the reader
+       * alone — correctly, for the catalogue it was written against:
+       * `GET /kpis/definitions` is filtered by permission and by nothing else. The registry
+       * half is also answered for the companies the request names, because the server builds
+       * it from `BusinessProfile::forCompanies()`, so a company switch can make it stale and
+       * has to refetch it. The same two things the web's cache is keyed on.
+       */
+      reader: '${widget.auth.user?.id}:$_scopeSignature',
+      child: PagedList<StockItem>(
+        key: ValueKey(('items', _warehouseId, _query, _inStockOnly, _sort, _scopeSignature)),
+        emptyText: strings('stock.empty'),
+        header: _warehouseRail(context),
+        fetch: (page) async {
+          final answer = await widget.auth.records.stockByItem({
+            'page': page,
+            'per_page': 25,
+            'sort': _sort,
+            'direction': 'desc',
+            'in_stock_only': _inStockOnly ? 1 : 0,
+            if (_warehouseId != null) 'warehouse_id': _warehouseId,
+            if (_query.isNotEmpty) 'search': _query,
+            ..._companyScope,
+          });
+          _itemsMeta = answer.meta;
+          return answer;
+        },
+        metaHeader: (context, meta) {
+          // The server's own sentence about what the breakdown covers, including the one
+          // thing a reader cannot see from the rows: a warehouse not listed under an item has
+          // no recorded position, which is not the same as holding none.
+          final note = _note(context, meta, 'scope_note');
+          return note == null ? null : _MetaNote(note);
+        },
+        itemBuilder: (context, item) => StockItemRow(
+          item: item,
+          // `PagedList` hands its builder the page's meta through the header only, so the row
+          // is given the controller's copy; both come from the same answer.
+          meta: _itemsMeta,
+          filters: widget.filters,
+        ),
       ),
     );
   }
@@ -555,25 +782,9 @@ class _StockScreenState extends State<StockScreen> {
     final formats = Formats(Localizations.localeOf(context).languageCode);
 
     return PagedList<StockRow>(
-      key: ValueKey(('balances', _warehouseId, _query, _inStockOnly)),
+      key: ValueKey(('balances', _warehouseId, _query, _inStockOnly, _scopeSignature)),
       emptyText: strings('stock.empty'),
-      header: _warehouses.length < 2
-          ? null
-          : _ChipRail(
-              children: [
-                ChoiceChip(
-                  label: Text(strings('stock.allWarehouses')),
-                  selected: _warehouseId == null,
-                  onSelected: (_) => setState(() => _warehouseId = null),
-                ),
-                for (final warehouse in _warehouses)
-                  ChoiceChip(
-                    label: Text(_label(warehouse)),
-                    selected: _warehouseId == warehouse.id,
-                    onSelected: (_) => setState(() => _warehouseId = warehouse.id),
-                  ),
-              ],
-            ),
+      header: _warehouseRail(context),
       fetch: (page) => widget.auth.records.stock({
         'page': page,
         'per_page': 25,
@@ -582,6 +793,7 @@ class _StockScreenState extends State<StockScreen> {
         'in_stock_only': _inStockOnly ? 1 : 0,
         if (_warehouseId != null) 'warehouse_id': _warehouseId,
         if (_query.isNotEmpty) 'search': _query,
+        ..._companyScope,
       }),
       metaHeader: (context, meta) {
         final note = _note(context, meta, 'scope_note');
@@ -602,15 +814,30 @@ class _StockScreenState extends State<StockScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  [
-                    row.sku,
-                    row.warehouse,
-                    row.lot,
-                  ].whereType<String>().where((part) => part.isNotEmpty).join(' · '),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.bodySmall,
+                Row(
+                  children: [
+                    // Which company's shelf this is. Two companies can each call a store
+                    // "Main Warehouse" and each hold the same product in it, and until the
+                    // label existed those rows read as duplicates of one another — the first
+                    // of the owner's four complaints, on the screen he was looking at. A
+                    // `Row` and not a `Wrap`: the chip has a ceiling of its own and the rest
+                    // of the line takes what is left, so a long shelf name ellipsises instead
+                    // of pushing the chip off the card.
+                    if (widget.filters case final controller?)
+                      ...companyRowChip(controller, row.companyId),
+                    Expanded(
+                      child: Text(
+                        [
+                          row.sku,
+                          row.warehouse,
+                          row.lot,
+                        ].whereType<String>().where((part) => part.isNotEmpty).join(' · '),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 4),
                 // A Wrap, not a Row with a Spacer. Four digits of stock beside eight of
@@ -677,7 +904,7 @@ class _StockScreenState extends State<StockScreen> {
     final formats = Formats(Localizations.localeOf(context).languageCode);
 
     return PagedList<LotRow>(
-      key: ValueKey(('lots', _query, _expiredOnly)),
+      key: ValueKey(('lots', _query, _expiredOnly, _scopeSignature)),
       emptyText: strings('stock.lotsEmpty'),
       fetch: (page) => widget.auth.records.lots({
         'page': page,
@@ -686,6 +913,7 @@ class _StockScreenState extends State<StockScreen> {
         'direction': 'asc',
         if (_expiredOnly) 'expired_only': 1,
         if (_query.isNotEmpty) 'search': _query,
+        ..._companyScope,
       }),
       itemBuilder: (context, row) {
         final days = row.daysRemaining;

@@ -240,22 +240,8 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
         ],
         total: (strings('orders.total'), data['amount_total']),
       ),
-      if (items.isNotEmpty) ...[
-        const SizedBox(height: 14),
-        SectionCard(
-          title: strings.plural('orders.lines', items.length),
-          child: Column(
-            children: [
-              for (final line in items.whereType<Map>())
-                _Line(
-                  line: line.cast<String, dynamic>(),
-                  currency: currency,
-                  decimals: data['currency_decimals'] as int?,
-                ),
-            ],
-          ),
-        ),
-      ],
+      const SizedBox(height: 14),
+      _lines(context, data, items, currency),
     ];
   }
 
@@ -323,24 +309,89 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
               )
             : null,
       ),
-      if (items.isNotEmpty) ...[
-        const SizedBox(height: 14),
-        SectionCard(
-          title: strings.plural('orders.lines', items.length),
-          child: Column(
-            children: [
-              for (final line in items.whereType<Map>())
-                _Line(
-                  line: line.cast<String, dynamic>(),
-                  currency: currency,
-                  decimals: data['currency_decimals'] as int?,
-                ),
-            ],
-          ),
-        ),
-      ],
+      const SizedBox(height: 14),
+      _lines(context, data, items, currency),
     ];
   }
+
+  /// What the document is actually made of — and, where it is not drawn, why not.
+  ///
+  /// Three states, not two, and the difference between them is a fact about the business rather
+  /// than a detail of this screen:
+  ///
+  ///  - the lines, where there are lines;
+  ///  - **the lines were withheld**, which the order endpoint says in as many words: `items: null`
+  ///    with `items_unavailable_reason: 'not_permitted'` for a reader without
+  ///    `sales.view_order_detail`;
+  ///  - **the document has none**, which `items: []` says — a quotation nobody has typed anything
+  ///    into yet.
+  ///
+  /// The card used to be drawn only `if (items.isNotEmpty)`, so both of the last two rendered as
+  /// nothing at all: an order whose lines this reader may not see looked exactly like an order
+  /// with nothing on it, and both looked like a screen that had simply stopped after the totals.
+  /// That was already wrong and note ٣ makes it reachable — the owner now arrives here by tapping
+  /// a row on a customer's screen rather than only from the orders list, and "ما بظهرلي محتويات
+  /// الطلب" is the complaint this card exists to answer. (The web had the opposite half of the
+  /// same bug: it drew the refusal for *every* empty list, so an order with genuinely no lines
+  /// blamed the reader's permissions. Cluster C fixed that one; this is the handset's.)
+  ///
+  /// A note line counts as a line here. `_Line` draws Odoo's section headers and notes in italic
+  /// without figures, so they are shown rather than filtered — but even if they were not, an order
+  /// whose only row is a section header has something on it, and saying it has nothing would be
+  /// the same mistake in a smaller place.
+  Widget _lines(
+    BuildContext context,
+    Map<String, dynamic> data,
+    List<dynamic> items,
+    String? currency,
+  ) {
+    final strings = Strings.of(context);
+    // Missing and null read alike: the invoice endpoint always sends the key and the order
+    // endpoint nulls it, and a build whose key had been renamed should say "not shown" rather
+    // than invent an empty document.
+    final withheld = data['items'] == null;
+
+    return SectionCard(
+      title: withheld || items.isEmpty
+          ? strings('orders.linesTitle')
+          : strings.plural('orders.lines', items.length),
+      child: withheld
+          ? _Unavailable(
+              title: strings('state.forbidden'),
+              body: _withheldReason(strings, data['items_unavailable_reason']),
+            )
+          : items.isEmpty
+          ? _Unavailable(title: strings('state.empty'), body: strings('orders.noLines'))
+          : Column(
+              children: [
+                for (final line in items.whereType<Map>())
+                  _Line(
+                    line: line.cast<String, dynamic>(),
+                    currency: currency,
+                    decimals: data['currency_decimals'] as int?,
+                  ),
+              ],
+            ),
+    );
+  }
+
+  /// Why the lines were withheld, in a sentence about lines.
+  ///
+  /// `not_permitted` is the only code the order endpoint sends, and it gets the specific sentence
+  /// — the same one the web prints — rather than the metric dictionary's generic "your role does
+  /// not include this figure", which is about a figure and these are a document's contents. Any
+  /// other code falls back to that dictionary, so a code this build has no sentence for degrades
+  /// to a sentence rather than reaching the screen as a code.
+  ///
+  /// The sentence names an order because an order is the only document whose lines this platform
+  /// withholds: `InvoiceController::show()` has no such gate and always sends the key. If one is
+  /// ever added there, this wants a sentence of its own rather than a wider wording here — an
+  /// invoice is not an order, and a reader told about "order line detail" on an invoice would go
+  /// looking for the wrong permission.
+  String _withheldReason(Strings strings, Object? reason) =>
+      reason == null || reason == 'not_permitted'
+      ? strings('orders.detailForbidden')
+      : strings.or('metric.reason.$reason', strings('orders.detailForbidden'));
 
   // -------------------------------------------------------------- product
 
