@@ -69,9 +69,14 @@ final class JurisdictionRetention
     /**
      * Tables holding public legal knowledge, keyed by `jurisdiction_id`.
      *
+     * `country_packs` restricts on delete in the database as well, unlike the nullable references
+     * around it. That is deliberate duplication: a pack whose jurisdiction had been nulled would be
+     * law belonging to no country, which is worse than a refused delete, and the one guard a
+     * `DELETE` issued outside this class would still meet.
+     *
      * @var list<string>
      */
-    public const KNOWLEDGE_TABLES = ['legal_sources'];
+    public const KNOWLEDGE_TABLES = ['country_packs', 'legal_sources'];
 
     /**
      * Tables holding a record of an authorisation, keyed by `jurisdiction_id`.

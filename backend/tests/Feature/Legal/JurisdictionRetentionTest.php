@@ -161,6 +161,12 @@ final class JurisdictionRetentionTest extends TestCase
         // are.
         self::assertSame([
             'approvals.jurisdiction_id -> jurisdictions' => 'SET NULL',
+
+            // The only RESTRICT, and the only one of these the database refuses by itself. A pack
+            // whose jurisdiction had been nulled would be a body of law belonging to no country —
+            // still readable, still cited, and answering for nowhere.
+            'country_packs.jurisdiction_id -> jurisdictions' => 'RESTRICT',
+
             'jurisdictions.parent_id -> jurisdictions' => 'SET NULL',
 
             // The one CASCADE, and the reason a jurisdiction holding an authority is refused outright:

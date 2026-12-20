@@ -153,17 +153,31 @@ Remove it: an exemption nobody can reach excuses nothing and hides the ones '
     }
 
     /**
-     * The two tables §29 exempts from scoping, and the exemption held to its stated bound.
+     * The tables §29 exempts from scoping, and the exemption held to its stated bound.
      *
      * §29: "Public legal knowledge may be shared without company facts." A jurisdiction row says
      * that Wyoming exists; it never says who is registered there. The moment a column named a
      * company, a connection or a legal entity, the exemption would be a hole, and it would be a
      * hole added by a migration rather than by a change to any scope.
+     *
+     * The list grows with the knowledge graph: the source registry (M1b) and the country packs and
+     * rules (M2) are unscoped for the same reason and under the same bound. A new unscoped legal
+     * table that is not named here is covered by nothing.
      */
     #[Test]
     public function the_public_knowledge_tables_hold_nothing_private(): void
     {
-        foreach (['jurisdictions', 'legal_authorities'] as $table) {
+        foreach ([
+            'jurisdictions',
+            'legal_authorities',
+            'legal_sources',
+            'legal_source_versions',
+            'country_packs',
+            'country_pack_versions',
+            'legal_rules',
+            'legal_rule_versions',
+            'legal_rule_version_sources',
+        ] as $table) {
             $columns = DB::table('information_schema.columns')
                 ->where('table_schema', 'public')
                 ->where('table_name', $table)

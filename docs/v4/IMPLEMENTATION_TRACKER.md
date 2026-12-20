@@ -16,8 +16,8 @@ are the owner's own (§33 of that file), M0 through M10.
 |---|---|
 | Branch | `claude/intelligent-wright-6fygyy` |
 | Baseline (verified) | `6818316` — `main` as merged at the owner's instruction |
-| Latest verified SHA on this branch | `6adb88a` — M1d, and §2's newest row says what was executed before it |
-| Current milestone | **M1 done; M2 — legal knowledge, Country Builder, research — is next** |
+| Latest verified SHA on this branch | §2's newest row, which also says what was executed before it |
+| Current milestone | **M1 done; M2a done; M2b — the registry service, the HTTP surface, coverage, the fetcher and monitoring — is next** |
 | Repository visibility | PUBLIC, and must stay public |
 | Merged to `main` | no, and must not be without the owner's word |
 | Deployed | no, and must not be without the owner's word |
@@ -25,9 +25,10 @@ are the owner's own (§33 of that file), M0 through M10.
 Documents that exist so far, of §34's fifteen: `docs/specifications/MASTER_V4.md`,
 `docs/IMPLEMENTATION_TRACKER.md` (its §10 is V4's), `docs/v4/REQUIREMENT_COMPLETION_MATRIX.md`
 (generated — 878 sub-capabilities across all 35 owner sections), `docs/v4/ARCHITECTURE_AND_REUSE.md`,
-`docs/v4/DATA_MODEL_AND_MIGRATION.md`, `docs/v4/ISOLATION_AND_PERMISSIONS.md`, this file and
-`docs/v4/RESUME_HERE.md`. The remaining eight are named in §34 of the specification and arrive with
-the milestones that can fill them honestly.
+`docs/v4/DATA_MODEL_AND_MIGRATION.md`, `docs/v4/ISOLATION_AND_PERMISSIONS.md`,
+`docs/v4/RULE_ENGINE_AND_SOURCE_VERSIONING.md`, this file and `docs/v4/RESUME_HERE.md`. The
+remaining seven are named in §34 of the specification and arrive with the milestones that can fill
+them honestly.
 
 ## 2. Commits, newest first
 
@@ -36,6 +37,7 @@ A row is added when a commit is pushed, never in advance of one.
 
 | SHA | What it carries | Executed before it |
 |---|---|---|
+| _(M2a)_ | M2a: the country packs and the rules they carry — five tables with two plpgsql triggers and nineteen CHECK constraints, the restricted declarative DSL (`RuleExpression`), the typed input catalogue (`RuleInputs`), the three-valued engine and its trace (`RuleEvaluator`, `RuleVerdict`), the per-kind outcome contract (`RuleOutcome`), five models, 152 new tests, `JurisdictionRetention` taught about packs, and `LegalBoundaryTest`'s public-knowledge guard widened from two tables to nine (§§6, 7) | backend 4,696 passed / 2 skipped / 0 failed (48,513 assertions, 501s); web 503 passed and built; Flutter 1,338 passed; `pint --test` passed; `premier:openapi --check`, `premier:metrics-doc --check` and `premier:ai-corpus --check` all up to date; migration applied, rolled back and re-applied |
 | `6adb88a` | M1d: closing M1 — `LegalEntityScopeOptOutTest` (eight cases, four verifiable kinds of opt-out, verified to bite), the `LegalEntityScoped` docblock corrected, and the `source_note` disclosure its stale-claim check found (§6) | backend 4,544 passed / 2 skipped / 0 failed (48,172 assertions, 494s); web 503 passed and built; Flutter 1,338 passed; `pint --test` passed; `premier:openapi --check`, `premier:metrics-doc --check` and `premier:ai-corpus --check` all up to date |
 | `b70cfd5` | M1c: the Country Builder's administration — `JurisdictionRegistry`, `JurisdictionRetention`, `PublicUrl`, `LegalServiceProvider`, eight routes, eight language keys in both languages, the duplicate-registration check behind `legal_entities_registration_unique`, and 53 new tests; plus three defects they caught (§6), one of them a 500 on `GET jurisdictions/{id}` for every jurisdiction with a parent | backend 4,535 passed / 2 skipped / 0 failed (48,125 assertions, 495s); web 503 passed and built; Flutter 1,338 passed; `pint --test` passed; `premier:openapi --check`, `premier:metrics-doc --check` and `premier:ai-corpus --check` all up to date |
 | `71f557f` | M1b: the versioned source registry — two tables with two plpgsql triggers and twenty CHECK constraints, `SourceDigest`, `SourceRegistry`, twelve routes across three permission tiers, four new language keys in both languages, and 103 new tests; plus one narrow widening of `Redactor::array()` and two defects it and the architecture tests caught (§6) | backend 4,482 passed / 2 skipped / 0 failed (47,726 assertions, 652s); web 503 passed and built; Flutter 1,338 passed; `pint --test` passed; `premier:openapi --check`, `premier:metrics-doc --check` and `premier:ai-corpus --check` all up to date |
@@ -72,7 +74,7 @@ stamp.
 |---|---|---|
 | M0 — preflight and V3 completion gate | **done** | §3 above; `docs/v4/ARCHITECTURE_AND_REUSE.md`; the specification saved and redacted |
 | M1 — shared foundation and legal identity | **done** | identity, the shared approval primitive, the versioned source registry, the Country Builder's administration and the scope guard, all green (§5). The only thing §7 still records is the task half of the workflow primitive, which belongs with M3's obligation tasks |
-| M2 — legal knowledge, Country Builder, research | not started | |
+| M2 — legal knowledge, Country Builder, research | **in progress** | M2a done: the pack and rule tables, the declarative DSL, the three-valued engine and the outcome contract, with every guard in §7 of `docs/v4/RULE_ENGINE_AND_SOURCE_VERSIONING.md` asserted against Postgres. M2b — the registry service, the HTTP surface, coverage derivation, the fetcher and monitoring — is next |
 | M3 — obligations, Control Tower, legal navigation | not started | |
 | M4 — tax, audit, readiness, filings | not started | |
 | M5 — governance, cross-border, industries, product compliance | not started | |
@@ -492,6 +494,86 @@ masked value, bulleted shape, the protected name absent from the whole payload, 
 holding the key who reads it. This file said otherwise from M1a to M1c. Verifying the claim rather
 than building to it is what found the defect in §6 — one field on the wrong side of the mask.
 
+### The rule engine and the country packs — M2a, §§6 and 7
+
+`docs/v4/RULE_ENGINE_AND_SOURCE_VERSIONING.md` is the full account; this is what was added and why.
+
+**Five tables**, in `2026_12_30_100000_country_packs_and_the_rules_they_carry.php` — applied, rolled
+back and re-applied cleanly.
+
+```
+country_packs                 (jurisdiction, topic, test_only) — 13 topics, closed
+  country_pack_versions       one active per pack, active requires an approval
+legal_rules                   the question; 8 kinds; key unique within its pack
+  legal_rule_versions         the answer in a period; expression + inputs + outcome as jsonb
+    legal_rule_version_sources  the citation → legal_source_versions
+```
+
+**A pack is per topic, not per country.** §6 demands per-topic independence: corporate tax moves on
+its own evidence, and a pack keyed only by country would make every VAT correction a new version of
+everything anybody had reviewed.
+
+**`test_only` is part of the identity.** §33's M2 acceptance distinguishes "synthetic rules tested"
+from "real rules have official evidence"; those stay distinguishable because a synthetic pack cannot
+become a real one — there is no flag to flip, only a different row. The citation trigger exempts
+synthetic packs, which is what keeps the engine testable without teaching anybody to attach a fake
+citation.
+
+**Four classes**, all under `app/Domain/Legal/Rules/`:
+
+- `RuleExpression` — the closed grammar. Seven operators, six comparisons, no arithmetic, no pattern
+  match, `MAX_DEPTH = 12`, `MAX_NODES = 200`. A tree that validates is safe to run. `digest()`
+  canonicalises by sorting keys recursively, so §4's "changes invalidate approval" is mechanical and a
+  reviewer is never asked to re-approve a reordering.
+- `RuleInputs` — the typed evidence. Six types; **a PHP float is refused for every one of them**;
+  ordered comparisons refused on the unordered types; a decimal must declare a unit; a `fact` input
+  must name a declared `LegalFactKey`.
+- `RuleEvaluator` + `RuleVerdict` — Kleene's three-valued logic, not boolean. `all` can answer **no**
+  with evidence missing and `any` can answer **yes**, but neither can answer the determinate way round
+  while anything it reads is unknown. `not unknown` is unknown. No short-circuit, because the trace is
+  the deliverable. Units are checked and **never converted**: a figure in the wrong currency is
+  refused, because converting it would need a rate and a threshold decided by an unstated rate is a
+  figure the engine invented.
+- `RuleOutcome` — what follows when a rule holds, as a closed field table per kind. Every figure is an
+  exact decimal with a unit and a named period. `applicability` carries nothing, because a rate riding
+  along on a yes/no is a rate nobody approved as a rate.
+
+**`known` is the only operator that escapes `unknown`, and it is explicit.** §9 forbids the *implicit*
+conversion; "a company with no recorded residency is treated as non-resident" is a statement the law
+does make, and `known` is how a rule says it in the open.
+
+**Two plpgsql triggers**, because a service is bypassed by a console command, a seeder or a future
+endpoint nobody routed through it:
+
+- `legal_rule_versions_cites_its_source` — refuses to activate a rule version with no citation, or
+  whose cited texts are none of them `accepted` or `superseded`. Two distinct messages, because "you
+  cited nothing" and "everything you cited is still a draft" are different mistakes.
+- `legal_rule_versions_active_is_frozen` — raises on any change to the content of an active version.
+  Status and `superseded_by_id` stay writable: a version is superseded after the fact by definition.
+
+**Two refusals a model meets.** `legal_rule_versions_ai_cannot_activate` refuses `active` with
+`provenance = 'ai_proposed'`: §7 lets a model propose, §29 requires a human to enact, and the
+provenance has to be rewritten by whoever takes responsibility.
+`legal_rule_versions_confidence_is_a_proposal` refuses a confidence score on anything else — a number
+beside a reviewed rule reads as a measurement of how true the law is.
+
+**Two foreign keys restrict** where the rest of the legal graph nulls: `country_packs.jurisdiction_id`
+(a pack belonging to no country would still be readable and would answer for nowhere) and
+`legal_rule_version_sources.legal_source_version_id` (a citation whose text was deleted reads as
+evidence and resolves to nothing).
+
+**`JurisdictionRetention::KNOWLEDGE_TABLES` gained `country_packs`,** and
+`JurisdictionRetentionTest`'s pinned foreign-key table gained the `RESTRICT` row. Both guards were
+re-run and pass, so the live schema and the refusal message still agree.
+
+**`LegalBoundaryTest::the_public_knowledge_tables_hold_nothing_private` was extended from two tables
+to nine** — the §29 scoping exemption now covers the source registry (M1b) and the pack tables (M2a)
+rather than only the jurisdiction ones. A new unscoped legal table that is not named there is covered
+by nothing.
+
+Nothing in M2a is reachable over HTTP. The tables exist, the engine runs and the guards hold; no
+reader can see any of it until M2b.
+
 ## 6. Tests — what was run, and what it said
 
 Everything in this section was executed on this container. Nothing in it is inferred.
@@ -583,6 +665,34 @@ The test was written to fail first and did, on the exact assertion. It is the sh
 the rest of V4: the gate was correct, the permission was correct, the test that existed was correct —
 and the disclosure was in a field nobody had classified, because nothing in the design *asks* that
 question of a new field. §9 records that the field list is the control.
+
+### New, written for M2a (the rule engine and the country packs)
+
+| Suite | Result |
+|---|---|
+| `tests/Feature/Legal/RuleInputsTest.php` — 43 tests | **43 passed, 88 assertions** |
+| `tests/Feature/Legal/RuleExpressionTest.php` — 28 tests | **28 passed, 54 assertions** |
+| `tests/Feature/Legal/RuleEvaluatorTest.php` — 34 tests | **34 passed, 78 assertions** |
+| `tests/Feature/Legal/RuleOutcomeTest.php` — 28 tests | **28 passed, 45 assertions** |
+| `tests/Feature/Legal/CountryPackSchemaTest.php` — 19 tests | **19 passed, 61 assertions** |
+| `tests/Architecture/LegalBoundaryTest.php` — the public-knowledge guard widened from 2 tables to 9 | **1 passed, 18 assertions** |
+| `tests/Feature/Legal/JurisdictionRetentionTest.php` — re-run after `country_packs` joined the knowledge tables | **5 passed, 14 assertions** |
+
+**The negative check.** The Kleene branch in `RuleEvaluator::runBranch()` was replaced with boolean
+logic — unknown treated as not-holding, which is the "simplification" a future reader is most likely
+to make — and the suite failed **six** tests: both truth tables' unknown rows, the missing-evidence
+case and the end-to-end rule. The file was restored from a copy and re-verified at 34 passed. §9's
+"no implicit conversion of unknown to not applicable" is therefore asserted, not asserted-about.
+
+**Five defects these tests found, all in the tests themselves, and one in the code:**
+
+| Found by | What was actually wrong |
+|---|---|
+| `pint --test` | **A docblock ended in the middle of a sentence.** `RuleVerdict`'s comment wrote the path `lang/*/legal.php`, whose `*/` closes the comment — and `php -l` reported the file clean, because what followed happened to parse. Only pint called it a parse error. Both language files are now named in full |
+| `RuleOutcomeTest::an_applicability_rule_may_not_smuggle_a_figure` | **A field a kind does not have was also told it needed a unit.** `problemsWithCombination()` read the raw outcome, so a stray `rate` on an applicability rule produced two complaints, the second about a field that does not exist there. Now scoped to the kind's declared fields — a change to `RuleOutcome`, not to the test |
+| `RuleExpressionTest::every_operator_validates_on_its_own` | The drift guard compares key order against `RuleExpression::OPERATORS`; the cases were listed in a different order. Reordered, so adding an operator without a case still fails |
+| `CountryPackSchemaTest` (three at once) | A savepoint rolls back fixtures created inside it, so an `approvals` row made within `refused()` was gone by the next statement; the unique index is named `legal_rules_key_unique`, not for its columns; and M1b's undeletable trigger refuses an accepted text **before** the citation's foreign key is reached — the test now asserts both layers, the foreign key on a draft text M1b would have released |
+| `LegalBoundaryTest::every_fact_key_in_the_codebase_is_declared` | `RuleInputsTest` needed an **undeclared** fact key to prove one is refused, written as the literal that guard greps for. Rather than exempt the file — which would put a hole in a guard that exists to catch typos — the key is assembled at run time and the test asserts `LegalFactKey::exists()` is false for it, so it fails loudly if anybody ever declares it |
 
 ### Existing, re-run to prove nothing regressed
 
@@ -681,14 +791,31 @@ both were carried wrongly:
 The last row is the only change M1b made outside `app/Domain/Legal` and its routes. It is a
 widening of what the audit trail may record, not of what any reader may see.
 
+Added by M2a:
+
+| Decision | Reason |
+|---|---|
+| The rule is a tree of typed nodes, never a string anybody runs | §6 forbids "arbitrary code, SQL, eval or model-generated executable scripts". It is what makes §7's permission for a model to *propose* a rule safe: the worst a malicious proposal can do is fail validation |
+| No arithmetic in the grammar | A computed threshold is a question about the evidence. Putting the arithmetic in the rule would make the rule the place where a number is invented |
+| Kleene's logic, with both truth tables asserted cell by cell | §9's "no implicit conversion of unknown to not applicable" is broken on the first line of a boolean interpreter, because `false` is what a missing value becomes the moment anything coerces it |
+| Every child is evaluated even once the answer is settled | The trace is the deliverable. A reader asking why they are registered for VAT is owed the state of every condition, not the ones visited before the answer was decided |
+| A unit mismatch is refused, never converted | Converting needs a rate, and a threshold decided by an unstated rate is a figure the engine invented. It is also why `Legal` does not import `Money` |
+| A malformed *expression* throws; malformed *evidence* is reported | A stored rule was validated before writing and frozen once active, so a bad one is corruption. Evidence arrives at run time from a simulator or a model, so a bad figure is news rather than a bug |
+| A pack is keyed `(jurisdiction, topic, test_only)` | §6 wants per-topic independence, and a synthetic pack that could be promoted to a real one would make §33's first and second acceptance clauses the same clause |
+| `applicability` outcomes carry no fields at all | A rate riding along on a yes/no is a rate nobody approved as a rate — and it would still be displayed |
+| `day_of_month` stops at 28 | A statutory "last day of the month" is an anchor with an offset. Writing it as 31 is how a February deadline becomes a date that does not exist |
+| Periods and anchors are closed vocabularies | "Annually", "yearly" and "per year" in three packs are three strings nothing can group, and a coverage report that cannot group them reports three regimes where there is one |
+| `country_packs.jurisdiction_id` restricts, unlike every older legal FK | A body of law belonging to no country is still readable, still cited, and answers for nowhere — worse than a refused delete |
+
 ## 9. Known limitations
 
 - The Legal & Compliance Center has **no user interface yet**, on either Web or Flutter. M1 is the
   server-side identity foundation. §3's single main navigation entry arrives in M3 and is finished
   in M9.
 - No country has any legal content. `jurisdictions.coverage_status` starts at `unknown` for every
-  row and stays there until M2 puts a researched, sourced, approved pack behind it. **A country
-  that exists in the table is not a country that is supported.**
+  row and stays there until M2b puts a researched, sourced, approved pack behind it. **A country
+  that exists in the table is not a country that is supported.** M2a built the tables a pack lives in
+  and the engine that reads it; not one pack, version or rule row exists in any environment.
 - `legal_entity_registrations.filing_period_days` is nullable on purpose: where the filing period
   has not been researched it is null, not a guessed number.
 - **The jurisdiction registry has no seed data and no seeder.** Not one row exists, in any
@@ -712,6 +839,24 @@ widening of what the audit trail may record, not of what any reader may see.
   key, a provenance, two clocks, a confidence. If a field is ever added to that payload, decide
   explicitly which side of the line it falls on — there is no mechanism that decides for you, and the
   `source_note` leak is what one field on the wrong side looks like.
+- **The rule engine is unreachable.** Nothing routes to it: there is no controller, no registry
+  service and no HTTP surface over the pack tables, so the only callers are the tests. The engine is
+  verified in isolation and unverified in composition — that composition is M2b's first task, and
+  `CountryPackRegistryTest` is where the gate and the constraints get tested together.
+- **A rule's `inputs` declaration is validated but not yet bound to anything.** `RuleInputs` checks
+  that a `fact`-sourced input names a declared `LegalFactKey`; nothing yet reads a
+  `legal_entity_facts` row to fill it, and nothing computes a `derived` input. Until M4's evidence
+  layer exists, every real evaluation would answer `unknown` with every input in `missing` — which is
+  the correct answer, and not a useful one.
+- **`RuleExpression` has no `between` and no arithmetic, and this will be felt.** A banded rate table
+  is expressible only as several rules or as nested comparisons. That is deliberate (§2 of
+  `docs/v4/RULE_ENGINE_AND_SOURCE_VERSIONING.md` says why), but when M4 meets a progressive tax it
+  will want a band shape, and the answer is to grow the grammar in a reviewed commit rather than to
+  add a free-text field beside it.
+- **The trace is data and has no renderer.** `RuleVerdict::trace` carries reason keys and their
+  parameters; the `legal` language files have no entries for them yet, because the screen that reads
+  them does not exist. A key with no translation is an untranslated screen, so the keys and the
+  language entries have to arrive together in M2b.
 - **Erasing a user is refused while a verified or consumed record bears their name.** `User` is
   soft-deleted everywhere in this codebase, so this does not arise today. But a hard delete — an
   erasure request, a console script, a future purge — is refused by
@@ -771,44 +916,52 @@ Both remain open and must stay in this file until they are met.
 
 ## 12. Exact next implementation step
 
-**M2 — legal knowledge, the Country Builder's content, and research.** M1 is finished: identity, the
-approval primitive, the versioned source registry, the jurisdiction and authority administration, and
-the scope guard are all built and green. The registry is empty on purpose, and M2 is what fills it.
+**M2b — the registry service, the HTTP surface, coverage, the fetcher and monitoring.** M2a is
+finished: the five tables exist, the declarative DSL validates, the three-valued engine runs, the
+outcome contract holds, and every guard listed in §7 of `docs/v4/RULE_ENGINE_AND_SOURCE_VERSIONING.md`
+has been attempted against Postgres and refused. Nothing is reachable over HTTP, so no reader can see
+any of it yet.
 
 Build, in this order:
 
-1. **`country_packs` and `country_pack_versions`** — a researched, sourced, reviewed bundle for one
-   jurisdiction, versioned the way `legal_source_versions` is and frozen on acceptance for the same
-   reason. **This is the only thing that may move `jurisdictions.coverage_status`.** Nothing else may
-   learn to, however convenient a backfill would be: §4's "No coverage means unknown, not 100%
-   compliance" is true only while the field that says what is known is moved by the thing that knows.
-2. **`legal_rules` and `legal_rule_versions`** — §7's restricted, validated, declarative rule DSL. No
-   country-specific branches in PHP: a rule is a row, its text is a `legal_source_versions` row it
-   cites, and a rule with no accepted source behind it cannot be activated. That citation requirement
-   is the whole reason the source registry was brought forward into M1b.
-3. **`rule_activations`** — putting a reviewed rule version in force, through `ApprovalOperation` and
-   `legal.approve_rules`, with supersession and rollback. The pattern is `SourceRegistry::accept()`:
-   check the status, check the dates, consume the approval, and close the predecessor inside the same
-   transaction.
+1. **`CountryPackRegistry`** — the only writer of these tables. It creates a pack and a version,
+   validates a rule through `RuleExpression::problemsWith()`, `RuleInputs::problemsWith()` and
+   `RuleOutcome::problemsWith()` **before** storing it, recomputes `expression_digest` on every write
+   rather than accepting one from the caller, and routes activation through `ApprovalGate` under
+   `ApprovalOperation::RULE_ACTIVATE` and `COUNTRY_PACK_PUBLISH`. Both operations are already in the
+   catalogue at `legal.approve_rules`, 14-day TTL, qualified reviewer. The pattern to follow is
+   `SourceRegistry::accept()`: check the status, check the dates, consume the approval and close the
+   predecessor inside one transaction.
+2. **The HTTP surface** — `api/v1/legal/packs` and its versions, rules and rule versions, all reads
+   behind `legal.view`, writes behind `legal.manage_jurisdictions`, activation behind
+   `legal.approve_rules` **and** `reauth`. Plus a simulation endpoint that runs a rule version against
+   supplied evidence and returns the verdict with its trace — which is the first place §9's
+   yes/no/unknown becomes visible to a person.
+3. **Coverage derivation** — the pack registry becomes the only thing that may move
+   `jurisdictions.coverage_status`, so a country's stated coverage is derived from what its packs
+   actually hold. §4's "No coverage means unknown, not 100% compliance" is true only while the field
+   that says what is known is moved by the thing that knows. `JurisdictionRegistry` already refuses
+   `coverage_status` from any payload, and `JurisdictionApiTest` proves it.
 4. **The read-only fetcher behind `fetch_allowed`** — allowlist, SSRF, redirect, size and TLS
    controls. `PublicUrl::isFollowable()` is the shape rule and `fetch_allowed` is the authorisation;
    neither is a fetcher. Nothing in the codebase may reach a source URL any other way.
-5. **Monitoring** — `SourceRegistry::recordCheck()` is written and tested and has no caller, so every
-   source reads `not_monitored`. §8's change monitoring is the scheduled half of the fetcher.
+5. **Monitoring** — `SourceRegistry::recordCheck()` is written and tested and still has no caller, so
+   every source reads `not_monitored`. §8's change monitoring is the scheduled half of the fetcher.
 
-What M2 must not do, from §§1, 4 and 6: seed a jurisdiction nobody has researched; write a rule whose
+What M2b must not do, from §§1, 4 and 6: seed a jurisdiction nobody has researched; write a rule whose
 source is a model's recollection rather than an accepted `legal_source_versions` row; or let a pack
 reach `verified`, `reviewed` or `active` without a human decision recorded in `approvals`. The three
 states `hasCoverage()` returns true for are the three a figure may be shown against, and §4's rule is
 that there is no fourth.
 
-**For the record of what M1 does not still owe.** M1a: `legal_entities` and the identity graph, the
-`approvals` primitive, eleven permissions. M1b: `legal_sources` and `legal_source_versions`, immutable
-and content-digested, so a rule can always name the version of the text it came from. **§8** of the
-specification (not §9 — "Regulatory research and change monitoring"; an earlier revision of this file
-cited the wrong section) lists what a source version must carry, and every item of it is a column.
-M1c: the eight jurisdiction and authority routes, with `coverage_status` unwritable through them and
-nothing a source, a registration or an approval names removable out from under it. M1d: the scope
-opt-out guard, and the `source_note` disclosure it was checking a stale claim that found.
+**For the record of what is already done and must not be rebuilt.** M1a: `legal_entities` and the
+identity graph, the `approvals` primitive, eleven permissions. M1b: `legal_sources` and
+`legal_source_versions`, immutable and content-digested, so a rule can always name the version of the
+text it came from. **§8** of the specification (not §9 — an earlier revision of this file cited the
+wrong section) lists what a source version must carry, and every item of it is a column. M1c: the
+eight jurisdiction and authority routes, with `coverage_status` unwritable through them and nothing a
+source, a registration or an approval names removable out from under it. M1d: the scope opt-out guard,
+and the `source_note` disclosure it found. M2a: the five pack and rule tables, the DSL, the engine,
+the outcome contract, and the guards in §7 of `docs/v4/RULE_ENGINE_AND_SOURCE_VERSIONING.md`.
 
 `docs/v4/RESUME_HERE.md` says the same thing in fewer words, and is the file to read first.

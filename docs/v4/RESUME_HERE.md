@@ -7,20 +7,22 @@ Read this file first. It is short on purpose. The long version is
 
 - **Branch:** `claude/intelligent-wright-6fygyy`. Never work on `main`.
 - **Baseline:** `6818316`. The V3 release, merged at the owner's instruction.
-- **Latest verified SHA:** `6adb88a` — M1d, pushed, all four suites green.
-- **Milestone:** **M1 is done.** Identity, the shared approval primitive, the versioned source
-  registry, the Country Builder's administration and the scope guard are all green. **M2 — legal
-  knowledge, Country Builder content, research — is next.**
+- **Latest verified SHA:** see §2 of the tracker; the newest row is the one to trust.
+- **Milestone:** **M1 is done, and so is M2a.** Identity, the shared approval primitive, the versioned
+  source registry, the Country Builder's administration, the scope guard, and now the country packs,
+  the declarative rule DSL and the three-valued engine. **M2b — the registry service, the HTTP
+  surface, coverage, the fetcher and monitoring — is next.**
 - **Not merged, not deployed.** Both need the owner's explicit word.
 - **The repository is PUBLIC.** No secrets, no customer data, no production figures.
 - **Odoo is read-only.** V4 writes nothing to Odoo, ever.
 
 ## What is already built — do not build it again
 
-All of M1: the identity foundation, the shared approval primitive, the versioned source registry, the
-Country Builder's administration **and** the scope opt-out guard. Twelve tables, twelve models, a
-fail-closed scope for each one that needs it, a request-scoped context, a middleware, four service
-classes, a gate, twenty-nine API routes, eleven permissions, and 273 tests that pass. The shape of it:
+All of M1 **and** M2a: the identity foundation, the shared approval primitive, the versioned source
+registry, the Country Builder's administration, the scope opt-out guard, and the country packs with
+the rule engine that reads them. Seventeen tables, seventeen models, a fail-closed scope for each one
+that needs it, a request-scoped context, a middleware, four service classes, a gate, four rule
+classes, twenty-nine API routes, eleven permissions. The shape of it:
 
 ```
 legal_entities            the canonical legal identity — NOT a companies row
@@ -38,9 +40,21 @@ jurisdictions / legal_authorities   public legal knowledge — deliberately NOT 
                               and nothing a source, registration or approval names can be removed
 user_legal_entity_access            direct grants, only for entities no company reaches
 
+country_packs                 one topic of one jurisdiction's law — (jurisdiction, topic, test_only)
+  └─ country_pack_versions    what we believed and when; one active per pack, active needs an approval
+legal_rules                   the question, held steady while the answer changes
+  └─ legal_rule_versions      the answer in a period: expression + typed inputs + outcome, as jsonb
+       └─ legal_rule_version_sources  the citation → legal_source_versions (RESTRICT, not null-out)
+
 approvals                 the shared approval record — payload digest, dual control, expiry, single use
   └─ approval_events             every transition, refusals included
 ```
+
+The rule engine is four classes under `app/Domain/Legal/Rules/`: `RuleExpression` (the closed grammar
+— seven operators, six comparisons, no arithmetic, depth and size capped), `RuleInputs` (six types; a
+PHP float is refused for every one), `RuleEvaluator` + `RuleVerdict` (Kleene's three-valued logic, a
+full trace, units checked and never converted) and `RuleOutcome` (a closed field table per rule kind).
+`docs/v4/RULE_ENGINE_AND_SOURCE_VERSIONING.md` is the full account.
 
 Scope is `LegalEntityContext` + `LegalEntityScope`: one NOT NULL predicate, fails closed to
 `whereRaw('1 = 0')`, no nullable variant (and an architecture test that fails the build if one
@@ -71,27 +85,55 @@ authorisation that can no longer say which jurisdiction it was granted for — a
 
 ## The exact next step
 
-**M2 — legal knowledge, the Country Builder's content, and research.** M1 is finished. The jurisdiction
-registry is empty on purpose and M2 is what fills it. In order:
+**M2b — the registry service, the HTTP surface, coverage, the fetcher and monitoring.** M2a built the
+tables and the engine; **nothing is reachable over HTTP yet**, so no reader can see any of it. In
+order:
 
-1. **`country_packs` / `country_pack_versions`** — a researched, sourced, reviewed bundle per
-   jurisdiction, versioned and frozen on acceptance the way `legal_source_versions` is. **The only
-   thing that may move `jurisdictions.coverage_status`.** Nothing else may learn to.
-2. **`legal_rules` / `legal_rule_versions`** — §7's restricted, validated, declarative DSL. No
-   country-specific branch in PHP: a rule is a row that cites an accepted `legal_source_versions` row,
-   and a rule with no accepted source behind it cannot be activated. That citation requirement is why
-   the source registry was brought forward into M1b.
-3. **`rule_activations`** — putting a version in force through `ApprovalOperation` and
-   `legal.approve_rules`, with supersession and rollback. Copy the shape of `SourceRegistry::accept()`:
-   status, dates, consume the approval, close the predecessor, one transaction.
+1. **`CountryPackRegistry`** — the only writer of the pack and rule tables. Validate through
+   `RuleExpression::problemsWith()`, `RuleInputs::problemsWith()` and `RuleOutcome::problemsWith()`
+   **before** storing; recompute `expression_digest` on every write rather than accepting one from the
+   caller; route activation through `ApprovalGate` under `ApprovalOperation::RULE_ACTIVATE` and
+   `COUNTRY_PACK_PUBLISH` (both already in the catalogue at `legal.approve_rules`, 14-day TTL,
+   qualified reviewer). Copy the shape of `SourceRegistry::accept()`: status, dates, consume the
+   approval, close the predecessor, one transaction.
+2. **The HTTP surface** — `api/v1/legal/packs` and its versions, rules and rule versions. Reads behind
+   `legal.view`; writes behind `legal.manage_jurisdictions`; activation behind `legal.approve_rules`
+   **and** `reauth`. Plus a simulation endpoint returning the verdict **with its trace** — the first
+   place §9's yes/no/unknown becomes visible to a person.
+3. **Coverage derivation** — the registry becomes the only thing that may move
+   `jurisdictions.coverage_status`. §4's "No coverage means unknown, not 100% compliance" is true only
+   while the field that says what is known is moved by the thing that knows.
 4. **The read-only fetcher behind `fetch_allowed`** — allowlist, SSRF, redirect, size, TLS.
    `PublicUrl::isFollowable()` is the shape rule and `fetch_allowed` is the authorisation; neither is a
    fetcher. Nothing may reach a source URL any other way.
-5. **Monitoring** — `SourceRegistry::recordCheck()` is written, tested and has no caller.
+5. **Monitoring** — `SourceRegistry::recordCheck()` is written, tested and still has no caller.
 
-**What M2 must not do**, from §§1, 4 and 6: seed a jurisdiction nobody has researched; write a rule
+**What M2b must not do**, from §§1, 4 and 6: seed a jurisdiction nobody has researched; write a rule
 whose source is a model's recollection rather than an accepted source version; or let a pack reach
 `verified`, `reviewed` or `active` without a human decision recorded in `approvals`.
+
+### What M2a settled, so you do not re-litigate it
+
+- **A rule is a tree, never a string anybody runs.** §6 forbids eval, SQL and model-generated
+  scripts. If a shape you need does not fit the grammar, grow the grammar in a commit a reviewer
+  reads — do not add a free-text field beside it.
+- **There is no arithmetic in the grammar, on purpose.** A computed threshold belongs in the typed
+  input that supplies it. Putting it in the rule makes the rule the place where a number is invented.
+- **`unknown` is a real answer and it propagates.** `all` can answer no and `any` can answer yes with
+  evidence missing; neither answers the determinate way round while anything it reads is unknown.
+  `RuleVerdict::isUnknown()` exists because `! isYes()` is how §9 gets broken. Replacing the Kleene
+  branch with boolean logic fails six tests — that was checked, not assumed.
+- **A unit mismatch is refused, never converted.** Conversion needs a rate, and a threshold decided by
+  an unstated rate is a figure the engine invented. This is also why `Legal` does not import `Money`.
+- **A float is refused everywhere, for every type.** Not rounded, not coerced.
+- **A synthetic pack cannot become a real one.** `test_only` is part of the pack's identity, and the
+  citation trigger exempts synthetic packs because a fixture has no official text to cite.
+- **An `ai_proposed` rule version cannot be activated**, by CHECK constraint. The provenance must be
+  rewritten to `human` by whoever takes responsibility. A `confidence` score is refused on anything
+  that is not a proposal.
+- **An active rule version is frozen** by trigger — expression, inputs, outcome, dates, digest,
+  provenance and review. Status and `superseded_by_id` stay writable, because a version is superseded
+  after the fact by definition. The way to change an active rule is to supersede it.
 
 ### What M1d found, and the lesson it carries
 
@@ -147,7 +189,7 @@ field to that payload, decide explicitly which side of the line it is on — not
 - `hasMeaningfullyChanged()` returns **`null`** where nothing is in force. Keep that apart from
   `false`: "never read" and "unchanged" are different answers.
 
-## Six traps this codebase has already caught
+## Eight traps this codebase has already caught
 
 Worth knowing before you write the next test, because each one lets a suite pass while the code is
 broken:
@@ -177,10 +219,25 @@ broken:
    `source_note`, two fields down, carried the same name in prose. A payload is masked field by field,
    so when you add one to a response that has a masked field, say which side of the line it is on.
 
+7. **A savepoint rolls back the fixtures created inside it, too.** The `refused()` helper below
+   rolls back to a savepoint, so an `approvals` row created *inside* the closure is gone afterwards —
+   and the next statement referencing it fails on a foreign key that looks unrelated. Create the row
+   the later assertions need **before** the refused attempt.
+8. **The layer you are testing may not be the layer that refuses.** `CountryPackSchemaTest` set out to
+   prove that a citation's foreign key will not let go of the text it cites — and M1b's
+   `premier_legal_source_version_is_undeletable` got there first, because an accepted version cannot be
+   deleted at all. The test now asserts both, the foreign key on a draft text that M1b *would* have let
+   go. If you assert a constraint name, check which guard actually fired.
+
 And one of plumbing: `RefreshDatabase` wraps each test in a transaction, and PostgreSQL aborts the
 whole transaction at the first refused statement, so a test checking several refusals gets
 `SQLSTATE[25P02]` for every one after the first. `SourceRegistryTest::refused()` wraps each attempt
 in a nested transaction — a savepoint — and rolls back to it.
+
+And one of PHP: **`*/` inside a docblock ends it.** Writing a path like `lang/*/legal.php` in a comment
+closes the comment mid-sentence, and the file may still parse — `php -l` passed on one that had done
+exactly that, because what followed happened to be valid PHP. `pint --test` reported it as a parse
+error. Write out both paths instead.
 
 ## Rules that are not negotiable
 
@@ -222,10 +279,13 @@ cd mobile && flutter test
 cd backend && php artisan premier:openapi --check && php artisan premier:metrics-doc --check && php artisan premier:ai-corpus --check
 ```
 
-Baselines to beat, not to match, as verified at the M1d commit: **backend 4,544 passed / 2 skipped
-/ 0 failed (48,172 assertions, 494s); web 503 passed and built; Flutter 1,338 passed.**
-`pint --test` passed and all three `--check` commands reported their documents up to date. (At M1c
-the backend figure was 4,535; at M1b, 4,482; at M1a, 4,379.)
+Baselines to beat, not to match, as verified at the M2a commit: **backend 4,696 passed / 2 skipped
+/ 0 failed (48,513 assertions, 501s); web 503 passed and built; Flutter 1,338 passed.**
+`pint --test` passed and all three `--check` commands reported their documents up to date. (At M1d
+the backend figure was 4,544; at M1c, 4,535; at M1b, 4,482; at M1a, 4,379.)
+
+**`pint --test` is not optional and not cosmetic.** It is the only check in this list that caught a
+docblock whose `*/` ended it mid-sentence — `php -l` reported that file clean.
 
 **Never run two test processes against `premier_dashboard_test` at once.** `RefreshDatabase` issues
 `DROP TABLE … CASCADE`, and a second process — a `--filter` run, or a subagent with a shell —
