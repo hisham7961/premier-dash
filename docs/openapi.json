@@ -10854,6 +10854,53 @@
                 "x-rate-limit": "api"
             }
         },
+        "/api/v1/legal/control-tower": {
+            "get": {
+                "operationId": "legalControlTowerShow",
+                "summary": "§4's Control Tower: every indicator with its state, its reason where it has none, and its denominator. The compliance score is unavailable with no_legal_coverage where no jurisdiction in scope has a published pack — §4's rule that no coverage means unknown, never 100% compliance — and is returned as an estimate, badged, where it covers only part of the scope or where any obligation's applicability could not be decided. It is ok only when nothing was excluded. Confirmed breaches are their own figure and are never folded into the score. The four money indicators §4 names are not measured yet and say so rather than returning zero; they need legal.view_financial_exposure and are withheld by name without it. Group view and company view are this one route: the company selector decides which.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view"
+                ],
+                "description": "Requires: legal.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
         "/api/v1/legal/entities": {
             "get": {
                 "operationId": "legalEntitiesIndex",
@@ -12059,6 +12106,68 @@
             "post": {
                 "operationId": "legalObligationsEvidenceStore",
                 "summary": "Record evidence against an obligation — a filing receipt, a document, a transaction, an attestation, an external reference or the source version a duty rests on — and, where `mark_compliant` is set, move the obligation to compliant on the strength of it. This is the only route to a compliant status, because §9 requires compliance to rest on evidence and a separate status endpoint would let the two drift. Marking is refused, with the reason, unless the duty actually applies, rests on an approved rule version, and now has evidence. The evidence is kept even where the status move is refused: it is a record of something that happened.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "obligation",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.manage_obligations"
+                ],
+                "description": "Requires: legal.view, legal.manage_obligations. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/legal/obligations/{obligation}/tasks": {
+            "post": {
+                "operationId": "legalObligationsTasksStore",
+                "summary": "Open a task against an obligation, or hand back the one already open for it — idempotent per subject and kind, because the scheduled run that will open most of these would otherwise bury the first under a week of duplicates. The task takes target_on, the team's own target, and no statutory date: that belongs to the obligation, which derived it from a reviewed due_date rule, and a copy on the task drifts the moment an authority moves a deadline. Opening is done from the obligation rather than a generic route because a task's scope is derived from its subject.",
                 "tags": [
                     "Analytics"
                 ],
@@ -14552,6 +14661,177 @@
                 ],
                 "description": "Requires: legal.view, legal.approve_rules. The owner account holds every permission implicitly. The password must have been confirmed within the administrative window (`premier.admin_reauth_window_minutes`). Otherwise the answer is 403 `reauth_required`, carrying `window_minutes`; confirm at POST /auth/reauthenticate and send the request again.",
                 "x-requires-recent-authentication": true,
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/legal/tasks": {
+            "get": {
+                "operationId": "legalTasksIndex",
+                "summary": "The work board: what is open, who holds it, and how it stands against the statute. Every task carries statutory_due_on read through its subject and deadline_absence naming why there is no date — including the_subject_is_out_of_this_callers_reach, which a scoped relation can answer and which must not be rendered as no deadline. Tasks with no target sort last; a null is not an urgent date.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view"
+                ],
+                "description": "Requires: legal.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
+        "/api/v1/legal/tasks/{task}": {
+            "patch": {
+                "operationId": "legalTasksUpdate",
+                "summary": "Move a task's state, record progress, or set the team's own target. Blocking states its reason and finishing names the person, both because the database insists. Progress on a live task is capped below complete: an open task reading 100% is the kind of almost-true a reader rounds up. Done and cancelled are the end — new work is a new task, so the record of what was finished under the rules of the day survives a change in the law. Finishing a task is a claim about effort and never about compliance.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "task",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.manage_obligations"
+                ],
+                "description": "Requires: legal.view, legal.manage_obligations. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/legal/tasks/{task}/assignment": {
+            "post": {
+                "operationId": "legalTasksAssign",
+                "summary": "Assign a task, recording the assignee, the assigner and the moment — all three, because the database insists an assignment be attributed. The assigner is the signed-in caller and is never defaulted to the assignee: a false attribution is worse than a missing one.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "task",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.manage_obligations"
+                ],
+                "description": "Requires: legal.view, legal.manage_obligations. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api",
                 "requestBody": {
                     "required": true,

@@ -173,4 +173,10 @@ return [
     'obligation_closure_is_not_compliance' => 'Closed records that the work has stopped, not that the duty was met. The compliance '
         .'status is unchanged: an obligation closed without an answer still reads unknown, which '
         .'is the truth about it.',
+    'tower_no_coverage_is_not_compliance' => 'These figures cover only the jurisdictions a compliance pack has been published for. A country with no pack contributes nothing — it is not counted as compliant.',
+    'tower_score_publishes_its_denominator' => 'Every score shows what it was divided by and what it left out. A partial score is marked as an estimate rather than presented as the whole picture.',
+    'task_deadline_belongs_to_the_obligation' => 'A task carries the team’s own target. The statutory deadline belongs to the obligation and is shown as the obligation states it.',
+    'task_rejected' => 'This task could not be changed. The reasons are listed.',
+    'task_not_found' => 'No such task.',
+
 ];

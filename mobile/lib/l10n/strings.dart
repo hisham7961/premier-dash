@@ -641,6 +641,9 @@ const Map<String, String> _en = {
   'metric.reason.no_subscription_source':
       'No subscription records were found in this Odoo database',
   'metric.reason.measured_in_points': 'Change shown in percentage points',
+  'metric.reason.no_legal_coverage': 'No compliance pack covers this scope — compliance is unknown, not complete',
+  'metric.reason.no_obligations_on_record': 'No obligations worked out for this scope yet',
+  'metric.reason.not_yet_measured': 'Not measured yet — left empty rather than shown as zero',
   'metric.reason.recurring_amount_not_recorded':
       'This Odoo database keeps the subscriptions but records no monthly amount against them.',
   'metric.reason.units_do_not_convert': 'Units of measure that do not convert into one another',
@@ -2997,6 +3000,9 @@ const Map<String, String> _ar = {
   'metric.reason.dimension_not_available': 'هذا التجميع غير مستورد من أودو',
   'metric.reason.no_subscription_source': 'لم يُعثر على سجلات اشتراكات في قاعدة بيانات أودو هذه',
   'metric.reason.measured_in_points': 'التغيّر معروض بنقاط مئوية',
+  'metric.reason.no_legal_coverage': 'لا توجد حزمة امتثال تغطي هذا النطاق — الامتثال غير معروف وليس مكتملاً',
+  'metric.reason.no_obligations_on_record': 'لم تُستخرج التزامات لهذا النطاق بعد',
+  'metric.reason.not_yet_measured': 'لا يُحتسب بعد — يُترك فارغاً بدل عرضه صفراً',
   'metric.reason.recurring_amount_not_recorded':
       'تحتفظ قاعدة بيانات أودو هذه بالاشتراكات لكنها لا تسجّل مبلغاً شهرياً مقابلها.',
   'metric.reason.units_do_not_convert': 'وحدات قياس لا يُحوَّل بعضها إلى بعض',

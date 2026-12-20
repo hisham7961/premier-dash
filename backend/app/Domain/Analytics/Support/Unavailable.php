@@ -7,9 +7,14 @@ namespace App\Domain\Analytics\Support;
 /**
  * Why a figure could not be produced.
  *
- * Every reason here is a real condition the platform can hit against a real Odoo database.
- * A metric that cannot be computed says which of these applies; it never returns zero, and
- * it never quietly approximates.
+ * Every reason here is a real condition the platform can hit — most against a real Odoo database, and
+ * since V4 three against the legal record as well. A metric that cannot be computed says which of
+ * these applies; it never returns zero, and it never quietly approximates.
+ *
+ * The legal three are at the end, and they exist here rather than in a vocabulary of their own
+ * because a second list of reasons a figure is missing is a second thing every client must learn to
+ * render, and the clients already render this one. `UnavailableReasonCoverageTest` holds all five
+ * copies of the list in step.
  */
 final class Unavailable
 {
@@ -110,6 +115,36 @@ final class Unavailable
      * this mirror cannot tell the two apart.
      */
     public const RECURRING_AMOUNT_NOT_RECORDED = 'recurring_amount_not_recorded';
+
+    /**
+     * No active compliance pack covers the jurisdictions in scope.
+     *
+     * §4's rule, as a reason code: **"No coverage means unknown, not 100% compliance."** An entity in
+     * a country nobody has researched owes nothing *on record*, and a compliance score computed from
+     * that record would read 100% — a clean bill issued because nobody looked. This is what stands in
+     * its place. The figure is not missing because of a fault; it is missing because the law behind
+     * it has not been published yet, and saying so is the honest answer.
+     */
+    public const NO_LEGAL_COVERAGE = 'no_legal_coverage';
+
+    /**
+     * Packs cover the scope, but nothing has been evaluated against them yet.
+     *
+     * Distinct from {@see self::NO_LEGAL_COVERAGE}, and the distinction is actionable: that one says
+     * the law is not in the platform, this one says it is and the nightly evaluation has not reached
+     * this entity. A zero here would read as "owes nothing", which is a different claim entirely.
+     */
+    public const NO_OBLIGATIONS_ON_RECORD = 'no_obligations_on_record';
+
+    /**
+     * The platform does not compute this figure yet, and will not print a zero in its place.
+     *
+     * §4 names indicators whose inputs arrive with later milestones — estimated tax liability,
+     * penalty exposure, legal cost forecast, cases. Each is asked for by the owner and none can be
+     * derived from anything on record today. A dash, a zero or an empty chart would each read as a
+     * measurement; this reads as what it is.
+     */
+    public const NOT_YET_MEASURED = 'not_yet_measured';
 
     /**
      * Wording shown to the owner. Deliberately plain: it says what is missing and, where
@@ -216,6 +251,18 @@ final class Unavailable
             self::RECURRING_AMOUNT_NOT_RECORDED => [
                 'en' => 'This Odoo database keeps the subscriptions but records no monthly amount against them, so recurring revenue cannot be measured from it.',
                 'ar' => 'تحتفظ قاعدة بيانات أودو هذه بالاشتراكات لكنها لا تسجّل مبلغاً شهرياً مقابلها، لذلك لا يمكن قياس الإيراد المتكرر منها.',
+            ],
+            self::NO_LEGAL_COVERAGE => [
+                'en' => 'No compliance pack covers the jurisdictions in scope, so compliance is unknown rather than complete.',
+                'ar' => 'لا توجد حزمة امتثال تغطي النطاقات القضائية المختارة، لذلك الامتثال غير معروف وليس مكتملاً.',
+            ],
+            self::NO_OBLIGATIONS_ON_RECORD => [
+                'en' => 'No obligations have been worked out for this scope yet, so there is nothing to measure compliance against.',
+                'ar' => 'لم تُستخرج أي التزامات لهذا النطاق بعد، لذلك لا يوجد ما يُقاس عليه الامتثال.',
+            ],
+            self::NOT_YET_MEASURED => [
+                'en' => 'This figure is not measured yet. It is left empty rather than shown as a zero, which would read as a measurement.',
+                'ar' => 'لا يُحتسب هذا الرقم بعد. يُترك فارغاً بدل عرضه صفراً، لأن الصفر يُقرأ على أنه قياس.',
             ],
             default => [
                 'en' => 'This figure is not available.',

@@ -44,10 +44,12 @@ use App\Http\Controllers\Api\V1\KpiDefinitionController;
 use App\Http\Controllers\Api\V1\LedgerController;
 use App\Http\Controllers\Api\V1\Legal\CountryPackController;
 use App\Http\Controllers\Api\V1\Legal\JurisdictionController;
+use App\Http\Controllers\Api\V1\Legal\LegalControlTowerController;
 use App\Http\Controllers\Api\V1\Legal\LegalEntityController;
 use App\Http\Controllers\Api\V1\Legal\LegalObligationController;
 use App\Http\Controllers\Api\V1\Legal\LegalRuleController;
 use App\Http\Controllers\Api\V1\Legal\LegalSourceController;
+use App\Http\Controllers\Api\V1\Legal\LegalTaskController;
 use App\Http\Controllers\Api\V1\NotificationController;
 use App\Http\Controllers\Api\V1\NotificationRuleController;
 use App\Http\Controllers\Api\V1\OrderController;
@@ -1320,6 +1322,29 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                             ->whereNumber('obligation')->name('evidence.store');
                         Route::post('{obligation}/close', [LegalObligationController::class, 'close'])
                             ->whereNumber('obligation')->name('close');
+
+                        // Opening work is done from the obligation it is about, never from a generic
+                        // route taking a subject type and id: `TaskBoard::scopeOf()` derives a task's
+                        // scope from its subject, so the subject has to be a row this reader already
+                        // reached through `LegalEntityScope`.
+                        Route::post('{obligation}/tasks', [LegalTaskController::class, 'store'])
+                            ->whereNumber('obligation')->name('tasks.store');
+                    });
+                });
+
+                // §4's Control Tower. One route for the group view and the company view both: the
+                // company selector decides which, exactly as it does for every other read.
+                Route::get('control-tower', [LegalControlTowerController::class, 'show'])
+                    ->name('control-tower.show');
+
+                Route::prefix('tasks')->name('tasks.')->group(function (): void {
+                    Route::get('/', [LegalTaskController::class, 'index'])->name('index');
+
+                    Route::middleware('permission:legal.manage_obligations')->group(function (): void {
+                        Route::patch('{task}', [LegalTaskController::class, 'update'])
+                            ->whereNumber('task')->name('update');
+                        Route::post('{task}/assignment', [LegalTaskController::class, 'assign'])
+                            ->whereNumber('task')->name('assign');
                     });
                 });
 

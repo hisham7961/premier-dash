@@ -7,33 +7,35 @@ Read this file first. It is short on purpose. The long version is
 
 - **Branch:** `claude/intelligent-wright-6fygyy`. Never work on `main`.
 - **Baseline:** `6818316`. The V3 release, merged at the owner's instruction.
-- **Latest verified SHA:** see §2 of `IMPLEMENTATION_TRACKER.md`, newest row — M3b step 3, pushed,
+- **Latest verified SHA:** see §2 of `IMPLEMENTATION_TRACKER.md`, newest row — M3b step 4, pushed,
   all four suites green. §2 of `IMPLEMENTATION_TRACKER.md` says what was executed before it.
-- **Milestone:** **M1, M2, M3a and M3b's first three steps are done.** Identity, the shared approval
+- **Milestone:** **M1, M2, M3a and M3b's first four steps are done.** Identity, the shared approval
   primitive, the versioned source registry, the Country Builder's administration, the scope guard, the
-  country packs, the declarative rule DSL, the three-valued engine, both pack registries, sixty
+  country packs, the declarative rule DSL, the three-valued engine, both pack registries, sixty-five
   routes, coverage derived from the packs, simulation on the wire, the read-only fetcher with its
   change monitoring, **obligations** (what an entity owes, derived from the rules in force and the
   facts on record, evaluated daily and idempotently, each deadline traced to the reviewed rule that
-  states it), and **the task half of §7's workflow primitive** — which stores no statutory date of its
-  own and has no production caller yet. **M3b's remaining two steps — the Control Tower's figures and
-  §35's navigation entry — are next.**
+  states it), **§7's workflow primitive** with a production caller and an HTTP surface, and **§4's
+  Control Tower** — twenty-three figures, each carrying its own state and denominator, not one of them
+  stored anywhere. **M3b's last step — §35's navigation entry and §3's tax migration — is next, and is
+  the first V4 work with a screen.**
 - **Not merged, not deployed.** Both need the owner's explicit word.
 - **The repository is PUBLIC.** No secrets, no customer data, no production figures.
 - **Odoo is read-only.** V4 writes nothing to Odoo, ever.
 
 ## What is already built — do not build it again
 
-All of M1, all of M2, M3a and M3b's first three steps: the identity foundation, the shared approval primitive, the versioned
+All of M1, all of M2, M3a and M3b's first four steps: the identity foundation, the shared approval primitive, the versioned
 source registry, the Country Builder's administration, the scope opt-out guard, the country packs
 with the rule engine that reads them, the two registries that write the packs, the HTTP surface over
 them, coverage derived from what the packs actually hold, the read-only fetcher with the change
 monitoring that schedules it, the obligations an entity owes with the engine that derives them, the
 deadlines those obligations carry (each traced to the reviewed rule that states it), the four
-routes a reader meets them through, and the task half of §7's workflow primitive.
+routes a reader meets them through, §7's workflow primitive with its caller and its surface, and
+§4's Control Tower — twenty-three figures, none of them stored.
 Twenty-one tables, twenty-one models, a fail-closed scope for each one that needs it, a
-request-scoped context, a middleware, nine service classes, a gate, four rule classes, three fetch
-classes, six obligation classes, two jobs, two scheduled commands, sixty API routes, eleven
+request-scoped context, a middleware, ten service classes, a gate, four rule classes, three fetch
+classes, six obligation classes, two jobs, two scheduled commands, sixty-five API routes, eleven
 permissions. The shape of it:
 
 ```
@@ -123,43 +125,34 @@ authorisation that can no longer say which jurisdiction it was granted for — a
 
 ## The exact next step
 
-**M3b, steps 4 and 5 — the Control Tower's figures and §35's navigation entry.** The engine derives
-what every entity owes, dates it from a reviewed rule, four routes let a reader see and answer it, and
-the task half of §7's primitive is built. What is left is the screen it all appears on.
+**M3b, step 5 — §35's navigation entry and §3's tax migration.** Everything behind the screen is
+built: the engine derives what every entity owes, dates it from a reviewed rule, four routes let a
+reader see and answer it, §7's tasks have a caller and a surface, and §4's Control Tower answers
+twenty-three figures. What is left is the screen it all appears on, and the tax area moving into it.
 
 Read §35 of the specification before the first line of UI. It is binding on the navigation: **one
 legal main-menu entry, one unified workspace, several internal modules.** Not a second tax area
 beside the existing one, and not a legal item per module. Read the `premier-ui-excellence` skill
 before drawing a screen.
 
-Two things, in the order they unblock each other:
+**`LegalBoundaryTest::OUTSIDE_THE_CENTRE` names four tax routes with the reason each is still outside
+the centre, and that list is the work order**: for each, a route inside the centre plus a
+compatibility redirect from the old one, keeping `finance.view_tax` so no existing reader silently
+loses the tax screen. When the list is empty, §3's migration is done.
 
-1. **The Control Tower's figures (§4), and `TaskBoard`'s first caller.** The rule that governs the
-   whole screen: **"No coverage means unknown, not 100% compliance."** A jurisdiction with no pack
-   contributes unknown; an obligation whose applicability is unknown is counted as unknown, not
-   excluded from the denominator. `CoverageIsDerivedTest` holds the coverage half and wants extending
-   to the compliance half. The obligation list's `coverage_note` is the sentence this screen needs as
-   well.
-
-   `TaskBoard` is complete, tested and **called by nothing outside its tests** — §9 of the tracker
-   records that as a limitation and this step is where it closes. Open a task from the **obligation**
-   rather than from a generic route taking a subject id, because `TaskBoard::scopeOf()` can only scope
-   a task whose subject it resolves, and today that means an obligation and nothing else. Read the
-   board on its own route. And whatever presents a task **must call `Task::deadlineAbsence()`**, not
-   `statutoryDueOn()` alone: a null there can mean the caller could not reach the subject, and
-   printing that as "no deadline" is precisely the false clean bill §4 forbids.
-2. **§3's tax migration and the navigation shell.** `LegalBoundaryTest::OUTSIDE_THE_CENTRE` names
-   four tax routes with the reason each is still outside the centre, and **that list is the work
-   order**: a route inside the centre plus a compatibility redirect from the old one, keeping
-   `finance.view_tax` so no existing reader silently loses the tax screen. When the list is empty,
-   §3's migration is done. §35 requires Arabic RTL and English LTR, light and dark, on web and on
-   both handsets — all four, not three.
+§35 requires Arabic RTL and English LTR, light and dark, on web and on both handsets — all four
+renderings, not three. The Control Tower's figures are the screen's content and are already shaped
+for it: **every figure answers `state`, and a renderer that prints `value` without branching on
+`state` will print an empty string where this platform means "not measured".** `Metric` is the
+contract. The two sentences §4 requires on the screen itself —
+`legal.tower_no_coverage_is_not_compliance` and `legal.tower_score_publishes_its_denominator` — are
+already in `lang/{en,ar}/legal.php` and come back in the route's `meta`.
 
 **What the rest of M3b must not do**, from §§2, 7, 9 and 29: present an AI reading as a verified legal
 fact; show a jurisdiction with no pack as compliant; let anything but a person acting on evidence set
 a status to `compliant` — `ObligationRegistry::markCompliant()` is the only path and it states its
-three conditions with reasons; file, submit or send anything to an authority; or build a legal-only
-workflow engine beside the shared one.
+three conditions with reasons; file, submit or send anything to an authority; build a legal-only
+workflow engine beside the shared one; or print a figure's `value` without reading its `state`.
 
 ### What M3b's surface settled, so you do not re-litigate it
 
@@ -375,7 +368,7 @@ field to that payload, decide explicitly which side of the line it is on — not
   carries the same three-valued answer in `changed`. Keep both apart from `false`: "never read" and
   "unchanged" are different answers, and the database now refuses the collapse.
 
-## Twenty-one traps this codebase has already caught
+## Twenty-four traps this codebase has already caught
 
 Worth knowing before you write the next test, because each one lets a suite pass while the code is
 broken:
@@ -529,6 +522,30 @@ docblock that claimed otherwise — `ApprovalScope`'s still says the uncondition
 the task, so the scheduled-run path the lift exists for was never exercised. One check, two different
 lessons; neither visible without looking.
 
+
+**22. `Brick\Math\RoundingMode` is an enum in this version, not a class of constants.**
+`RoundingMode::HalfUp` and `RoundingMode::Down`, never `RoundingMode::HALF_UP`. The fatal is
+immediate and unmistakable, so this costs minutes rather than hours — but it costs them in every
+file that does arithmetic, and `Money` and `MoneySum` are the house convention precisely so most
+code never touches it directly.
+
+**23. Permissions are asked with `$user->hasPermission($key)` and never with Laravel's `can()`.**
+This codebase registers no gate ability by permission key, so `can()` answers **false for everybody**,
+including the owner. A check written that way looks exactly like working authorization: the test
+asserting that a reader *without* the permission is refused passes, and so does every test that never
+checks the other side. What it actually does is withhold the data from the readers who are entitled to
+it. Found in `LegalControlTowerController` by the one test that asserted both sides of the same
+permission in a single case. Assert both sides, always.
+
+**24. A negative check written against text that is not in the file proves nothing, and looks like
+proof.** Three of step 4's twelve breaks came back green because the replacement matched nothing —
+`$user?->hasPermission` where the file says `$request->user()?->hasPermission`, a constant where the
+file says `'yes'`, a direct property write where the file uses `forceFill`. A replacement that matches
+nothing changes nothing and the suite passes for the most boring possible reason, which is
+indistinguishable from "the code is defensive" and from "the tests are weak". **Read the line you mean
+to break, from the file, immediately before you break it** — and if a break comes back green, confirm
+the file actually changed before you record a single word about what it means.
+
 ## Rules that are not negotiable
 
 Taken from the owner's handoff. These are not preferences.
@@ -570,7 +587,7 @@ cd backend && php artisan premier:openapi --check && php artisan premier:metrics
 ```
 
 Baselines to beat, not to match: see the newest row of §2 in `IMPLEMENTATION_TRACKER.md`, which
-records what was executed before each commit. (Backend: 4,971 at M3b step 3; 4,927 at step 2; 4,906 at step 1; 4,879 at M3a; 4,820 at M2c; 4,776 at
+records what was executed before each commit. (Backend: 5,018 at M3b step 4; 4,971 at step 3; 4,927 at step 2; 4,906 at step 1; 4,879 at M3a; 4,820 at M2c; 4,776 at
 M2b; 4,696 at M2a; 4,544 at M1d; 4,535 at M1c; 4,482 at M1b; 4,379 at M1a. Web 503 and Flutter 1,338
 have been flat since M1a.)
 

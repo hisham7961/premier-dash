@@ -76,6 +76,17 @@ final class CoverageIsDerivedTest extends TestCase
      * @var array<string, array{kind: string, times: int, why: string}>
      */
     private const ACCOUNTED_FOR = [
+        'Domain/Legal/ControlTower.php::'
+            ."'coverage_status' => (string) \$j->coverage_status," => [
+                'kind' => 'echoes',
+                'times' => 1,
+                'why' => 'The Control Tower names each jurisdiction in scope that has no published '
+                    .'pack, and carries the word beside it. §4 forbids presenting an unresearched '
+                    .'country as compliant, so the gap has to be legible rather than merely counted: '
+                    .'a reader seeing `unknown` next to a country knows the score excluded it and '
+                    .'knows which country to commission a pack for. Read straight from the column '
+                    .'after the registry derived it; the Tower writes nothing anywhere.',
+            ],
         'Domain/Legal/CountryPackRegistry.php::'
             ."\$jurisdiction->forceFill(['coverage_status' => \$derived])->save();" => [
                 'kind' => 'derives',

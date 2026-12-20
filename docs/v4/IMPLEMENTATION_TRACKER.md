@@ -17,7 +17,7 @@ are the owner's own (§33 of that file), M0 through M10.
 | Branch | `claude/intelligent-wright-6fygyy` |
 | Baseline (verified) | `6818316` — `main` as merged at the owner's instruction |
 | Latest verified SHA on this branch | §2's newest row, which also says what was executed before it |
-| Current milestone | **M1 done; M2 done; M3a done; M3b steps 1 to 3 done** — the obligation schema, the fact→evidence bridge, the applicability engine with its scheduled idempotent run, deadlines derived from reviewed `due_date` rules, the four routes that read and write obligations, and the task half of §7's workflow primitive. **M3b steps 4 and 5 are next**: the Control Tower's figures, and §35's navigation shell with §3's tax migration |
+| Current milestone | **M1 done; M2 done; M3a done; M3b steps 1 to 4 done** — the obligation schema, the fact→evidence bridge, the applicability engine with its scheduled idempotent run, deadlines derived from reviewed `due_date` rules, the four routes that read and write obligations, the task half of §7's workflow primitive, and §4's Control Tower as twenty-three derived figures with the task surface that reads and writes the board. **M3b step 5 is next**: §35's navigation shell with §3's tax migration, which is the first V4 work with a screen |
 | Repository visibility | PUBLIC, and must stay public |
 | Merged to `main` | no, and must not be without the owner's word |
 | Deployed | no, and must not be without the owner's word |
@@ -1066,6 +1066,57 @@ authorisations: nulling a task's jurisdiction loses a filter, where nulling an a
 decision. `JurisdictionRetentionTest` caught the new foreign key the moment it existed and refused to
 pass until both its table and its delete rule were named, which is what that test is for.
 
+### What the whole thing says at a glance — M3b step 4, §4 and §7
+
+`app/Domain/Legal/ControlTower.php` answers §4's dashboard as **twenty-three figures**, and
+`ControlTowerIsDerivedTest` holds that not one of them is stored anywhere. There is no
+`compliance_score` column, no nightly snapshot, no cache. A stored score is a score that goes stale:
+the evaluation re-dates obligations overnight, a reviewer records evidence at noon, an authority
+publishes an amendment — and a number written last Tuesday keeps saying what was true last Tuesday
+while the screen presents it as today's. The same reasoning that makes `jurisdictions.coverage_status`
+a reading of the packs rather than an assertion beside them.
+
+**§4's rule is "no coverage means unknown, not 100% compliance", and it is implemented as three
+outcomes rather than one number.** With no covered jurisdiction in scope the score is
+`unavailable/no_legal_coverage` — the reason exists precisely so this case cannot be rendered as a
+percentage. With coverage but nothing evaluated it is `unavailable/no_obligations_on_record`, which
+is a different sentence to a reader and says which of the two situations they are in. With some of
+the scope covered and some not, **or with any obligation whose applicability is still undecided**,
+it is `estimated`, carrying a basis in both languages naming exactly what it left out. It is `ok`
+only when nothing at all was excluded. A hand-recorded obligation in an unresearched country does
+not make that country covered — a test says so by name, because that is the exact shape of the false
+clean bill §4 forbids.
+
+The score **publishes its denominator**. `meta` carries `numerator`, `denominator`, prose saying what
+each one *is*, the two exclusion counts, the covered and uncovered jurisdiction counts, and the breach
+and at-risk counts. What it deliberately does **not** carry is a weight. The score is one ratio over
+one population, not a blend of weighted sub-scores, and a test pins that: a weighted composite is
+untraceable from the screen back to the rows, and §4 asks for a figure a reader can act on.
+
+**Six of the twenty-three figures are not measurable yet, and each says so rather than returning
+zero.** Three are money — estimated tax liability, potential penalty exposure, the legal cost
+forecast — and three are not: open cases, audit readiness, legal health. Each returns
+`unavailable/not_yet_measured`, because a zero in a money field reads as "you owe nothing" and this
+platform does not know that, and because averaging the two composite scores out of figures that do
+not exist would hide which part is missing — which §4 forbids by name.
+
+The `legal.view_financial_exposure` permission gates the three money figures and **does not reach the
+other three**, which are not money and whose absence tells a reader nothing about the business's
+finances. Where it applies, **the permission answer wins over the measurement state**: a reader
+without it gets `not_permitted`, not a hint about what is or is not yet measured — on the day the tax
+engine lands, the reason they see must not change under them. Withheld figures stay in the response
+**by name** — a figure that vanishes from a payload reads to a client as a figure that is zero.
+
+`app/Http/Controllers/Api/V1/Legal/LegalTaskController.php` is §7's surface, and it gives `TaskBoard`
+its first production caller. Opening a task is `POST obligations/{obligation}/tasks` — on the
+obligation, because a person takes responsibility for a *named duty* and because `scopeOf()` can only
+scope a subject it can resolve. The request **cannot carry a due date**: it accepts `target_on`, which
+is when someone intends to do the work, and the statutory date is read through the subject every
+time. Reading the board is `GET legal/tasks`, its own route, because "what is everyone working on" is
+not a question about one obligation. The presenter always emits **both** `statutory_due_on` and
+`deadline_absence`: a null date can mean the caller could not reach the subject, and printing that as
+"no deadline" is the same false clean bill in a smaller frame.
+
 ## 6. Tests — what was run, and what it said
 
 Everything in this section was executed on this container. Nothing in it is inferred.
@@ -1487,6 +1538,35 @@ never exercised the scheduled-run path the lift exists for.
 `the_nightly_run_opens_one_task_even_though_it_can_see_none` was written for it; with that test in
 place the same break fails, as it should.
 
+### New, written for M3b step 4 (the Control Tower and the task surface)
+
+| File | Tests | What it holds |
+|---|---|---|
+| `tests/Feature/Legal/ControlTowerTest.php` | 21 | §4's rule from every side: no coverage is unknown and emphatically not a hundred per cent; a hand-recorded obligation does not make an unresearched country covered; coverage-but-nothing-evaluated says which of the two it is; a reader entitled to nothing gets unknown rather than an error or a clean bill; a complete score is exact and publishes its denominator; an undecided applicability makes it an estimate; partial coverage names what it left out; the score is one ratio and not a blend of weighted sub-scores; a confirmed breach stays visible whatever the score says; a risk is not a breach; overdue counts only what is applicable, dated, past and unmet; an undated obligation is neither overdue nor due soon; the unmeasurable figures say so rather than returning zero; the money figures are withheld by name without the permission; the permission answer wins over the measurement state; coverage is a ratio of the jurisdictions *in scope*; the uncovered ones are named so a reader can act on them; another company's obligations are not in this reader's figures; and three route tests over the same ground |
+| `tests/Feature/Legal/LegalTaskApiTest.php` | 22 | The four routes: opening a task on an obligation and never with a due date; the board's filters; state, progress and target in one request; assignment; isolation between companies; and that the presenter emits `deadline_absence` beside `statutory_due_on` |
+| `tests/Architecture/ControlTowerIsDerivedTest.php` | 4 | No table stores a legal compliance figure, nothing in the codebase assigns one, the one file that names them writes nothing at all (seven write verbs, checked), and the Tower still publishes the figures this test is about — so the test cannot pass by the figures having quietly disappeared |
+
+`CoverageIsDerivedTest` gained one declaration: the Control Tower reads `jurisdictions.coverage_status`
+and hands it back beside each uncovered country, declared `echoes` with its reason. The declaration is
+pinned in both directions — a negative check confirmed that an actual assignment in that file is still
+caught, and that removing the echo breaks the `times` count rather than passing quietly.
+
+**Negative checks — twelve breaks, twelve caught.** The score computed with no coverage at all (4
+tests failed); a partial score presented as complete (2); the breach figure removed (3); unmeasured
+money reported as zero (18); the exposure permission not checked on the route (1); the permission
+branch removed from `money()` (3); coverage counted over every country known rather than those in
+scope (1); overdue counting obligations of unknown applicability (1); `deadline_absence` dropped from
+the presenter (2); assignment attributed to the assignee rather than the assigner (1); an assignment to
+`coverage_status` added inside `ControlTower` (1); and the declared echo removed (1).
+
+**Three of those breaks first came back green and were wrong, not the tests.** Each had been written
+against text that is not in the file — `$user?->hasPermission` where the code says
+`$request->user()?->hasPermission`, `LegalObligation::APPLICABILITY_YES` where it says `'yes'`, and
+`$task->assigned_by =` where the assignment is inside a `forceFill` array. A replacement that matches
+nothing changes nothing and the suite passes for the most boring possible reason. Re-run against the
+real lines, all three failed the right test. Recorded here because a green negative check is the one
+result that is indistinguishable from a weak test until you check which it is.
+
 ## 7. What M1 still owes
 
 - ~~**The task half of the workflow primitive.**~~ **Closed in M3b step 3.** `tasks`, `Task`,
@@ -1766,6 +1846,49 @@ Added by M2a:
 - **A task's jurisdiction is derived from its subject too**, so the one piece of denormalisation here
   cannot disagree with the thing it was copied from.
 
+### M3b step 4 — the Control Tower and the task surface
+
+- **No compliance figure is stored, and an architecture test holds it.** The alternative — a
+  `compliance_score` column refreshed nightly — is cheaper to read and wrong at every moment between
+  refreshes, with no way for a reader to tell which moment they are in. `ControlTowerIsDerivedTest`
+  checks three things rather than one: no table stores such a figure, nothing anywhere assigns one,
+  and the single file that names them contains none of seven write verbs. Its fourth test asserts the
+  Tower still publishes those figures, so the suite cannot go green by the figures disappearing.
+- **The score has three unavailable-or-estimated outcomes instead of one number.** §4's sentence
+  ("no coverage means unknown, not 100% compliance") is a statement about *meaning*, so it is held in
+  the type rather than in a comment: `no_legal_coverage` and `no_obligations_on_record` are different
+  sentences to a reader and a percentage cannot be rendered from either. Coverage that is partial, or
+  an applicability still undecided, makes the figure `estimated` with a basis in both languages. `ok`
+  is reserved for nothing-excluded, which on a real tenant will be rare and should be.
+- **Three new `Unavailable` reasons rather than reuse of a near-fit.** `no_legal_coverage`,
+  `no_obligations_on_record` and `not_yet_measured`. `data_not_available` would have covered all three
+  and told the reader nothing about which, and these three carry different actions: commission a pack,
+  run the evaluation, wait for a feature. The cost is five hand-written lists kept in step across two
+  languages and three platforms, which `UnavailableReasonCoverageTest` enforces.
+- **The score publishes its denominator and carries no weights.** A weighted composite cannot be
+  traced from the screen back to the rows, and an owner asking "why is it 72%" deserves an answer
+  better than a weighting table. One ratio over one stated population, with both exclusion counts
+  beside it. A test pins the absence of weights, because this is the kind of thing a later change
+  adds in good faith.
+- **The money figures are absent by name, not by omission.** `not_yet_measured` rather than `0.00`,
+  because a zero in a tax-liability field is a claim this platform cannot support, and present-but-
+  withheld rather than removed, because a missing key reads to a client as a zero too. The permission
+  answer deliberately wins over the measurement state: telling a reader without the permission that a
+  figure is "not yet measured" would leak the roadmap, and `not_permitted` is the honest answer to
+  what they asked.
+- **Opening a task lives on the obligation; reading the board lives on its own route.** `scopeOf()`
+  can only scope a subject it can resolve, so a generic task-creation route taking `subject_type` and
+  `subject_id` would be an invitation to pass something it refuses. And "what is everyone working on"
+  is not a question about one obligation, so it is not a sub-resource of one.
+- **The task request cannot carry a due date at all.** It accepts `target_on` — an intention — and
+  the statutory date is read through the subject on every read. The column does not exist on `tasks`
+  and the route does not accept the field, which are two halves of the same decision made in step 3
+  and honoured here.
+- **The presenter always emits `deadline_absence` beside `statutory_due_on`.** A null date has four
+  distinct meanings and one of them is "the caller cannot reach the subject". Printing that as "no
+  deadline" is a false clean bill at the scale of a single row, and the only way a client can
+  distinguish them is if the server says which.
+
 ## 9. Known limitations
 
 - The Legal & Compliance Center has **no user interface yet**, on either Web or Flutter. M1 is the
@@ -1978,13 +2101,11 @@ Added by M2a:
 
 ### M3b step 3 — the task half of the workflow primitive (§7)
 
-1. **Nothing in production opens a task yet.** `TaskBoard` is complete and tested and has no caller
-   outside its own tests. The obligation surface is where a person takes responsibility for a duty and
-   the Control Tower is where the board is read, so the caller arrives with step 4. Until it does,
-   this is a foundation rather than a feature, and it is not claimed as one. `DeadClassTest` passes
-   because the tests reference the class, which is worth knowing rather than relying on.
-2. **Tasks have no HTTP surface.** No routes, no language keys, no OpenAPI entries. Everything above
-   is reachable only from PHP.
+1. ~~**Nothing in production opens a task yet.**~~ **Closed in step 4.** `POST
+   /api/v1/legal/obligations/{obligation}/tasks` is the caller: a person taking responsibility for a
+   named duty, which is the only subject `scopeOf()` can scope.
+2. ~~**Tasks have no HTTP surface.**~~ **Closed in step 4.** Four routes, five language keys in both
+   languages, and OpenAPI entries for each.
 3. **`scopeOf()` knows one kind of subject.** An obligation is legal-entity scoped; anything else is
    refused by name rather than defaulted to `global`, which is the safe direction but means the four
    other task kinds the enum declares — `source_review`, `rule_review`, `registration_renewal`,
@@ -2003,6 +2124,44 @@ Added by M2a:
    is outside its allowlist — as any `ApprovalScope` lift would be. The lift is argued in §5 and held
    by a test, but it is not held by the architecture guard, and widening that guard to cover the two
    model-level scopes is worth doing when a second lift appears.
+
+### M3b step 4 — the Control Tower and the task surface (§4, §7)
+
+1. **Six of §4's twenty-three indicators are not measured.** Three money figures — estimated tax
+   liability, potential penalty exposure, legal cost forecast — and three others: open cases, audit
+   readiness, legal health. Each returns `not_yet_measured`. The figure is honest and the screen will
+   say so, but §4 asks for the numbers and this does not supply them. Penalty exposure needs penalty
+   schedules in the packs; tax liability needs §13's calculation engine; cases need a case register
+   that does not exist; and the two composites are deliberately *not* averaged out of what is
+   available, because an average over three missing inputs hides which three. Nothing is estimated
+   from anything in the meantime.
+2. **Nothing here is cached, by decision, and it has not been measured under load.** The figures are
+   counts and two grouped counts over one tenant's obligations. On a tenant with a hundred thousand
+   obligations that may be slow, and the fix at that point is an index, not a snapshot. No benchmark
+   has been run, and none is claimed.
+3. **The Control Tower has no screen.** It answers a route. §35's navigation shell is step 5 and the
+   figures are shaped for it, but nothing renders them on web or either handset, so §4 is not finished.
+4. **`as_of` is the server's today, not the entity's.** Overdue and due-soon compare against one date
+   for every jurisdiction in scope. An obligation in a zone a day behind can read as overdue for a few
+   hours before it is. The obligation carries `due_timezone` and the honest fix is to compare per
+   entity; it is not done, and the figure's `meta` publishes the `as_of` it used so the discrepancy is
+   at least visible rather than silent.
+5. **`due_soon` is a fixed thirty days.** `DUE_SOON_DAYS` is a constant, not a setting, and
+   jurisdictions differ in how much notice a filing really needs. It is published in the response's
+   `meta` so a client is never guessing which window it is looking at.
+6. **The figures' linked id lists truncate silently.** Each count that carries `obligation_ids` caps
+   the list at fifty (`LINK_LIMIT`) and publishes no flag saying it truncated, so a reader holding
+   fifty ids beside a count of four hundred has to infer the cap from the numbers. The count itself is
+   always exact; it is the list beside it that is partial. (`GET legal/tasks` does paginate — fifty a
+   page, two hundred maximum, with `assignee` and `subject` eager-loaded — so the board itself is not
+   affected.)
+7. **A target that misses its statutory deadline is reported but not counted.** The task presenter
+   emits `target_misses_the_deadline` on every row, so a client can show it — but **no Control Tower
+   figure counts them**, so nothing aggregates "how many duties are we planning to be late for", which
+   is exactly the question §4's dashboard exists to answer. Adding that figure is cheap and was left
+   out deliberately: it is a judgement about what the screen should lead with, and step 5 is where the
+   screen gets designed. Progress likewise feeds nothing downstream; only
+   `ObligationRegistry::markCompliant()` can say a duty is met, and it requires evidence.
 
 ## 10. Outstanding owner decisions
 
@@ -2029,53 +2188,38 @@ Both remain open and must stay in this file until they are met.
 
 ## 12. Exact next implementation step
 
-**M3b, steps 4 and 5.** Steps 1 to 3 are done and pushed. Deadlines come from a reviewed `due_date`
-rule that a filing requirement names in its own outcome. Four routes read and write obligations. The
-task half of §7's workflow primitive exists, with no statutory date of its own and no production
-caller yet.
+**M3b, step 5 — the navigation shell and §3's tax migration.** Steps 1 to 4 are done and pushed.
+Deadlines come from a reviewed `due_date` rule. Four routes read and write obligations. §7's task
+primitive has a production caller and an HTTP surface. §4's Control Tower answers twenty-three
+figures, each carrying its own state and denominator, and stores none of them.
 
 §35 is binding on the navigation and should be read before the first line of UI: **one legal
 main-menu entry, one unified workspace, several internal modules.** Not a second tax area beside the
 existing one, and not a legal item per module.
 
-In the order they unblock each other:
+`LegalBoundaryTest::OUTSIDE_THE_CENTRE` names four tax routes with the reason each is still outside
+the centre, and **that list is the work order**: for each, a route inside the centre plus a
+compatibility redirect from the old one, keeping `finance.view_tax` so no existing reader silently
+loses the tax screen. **When that list is empty, §3's migration is done.**
 
-1. **The Control Tower's figures (§4), and the task surface that belongs with them.** Every count,
-   score and denominator reads `LegalEntity::live()` and the obligation statuses. The rule that
-   governs the whole screen is §4's: **"No coverage means unknown, not 100% compliance."** A
-   jurisdiction with no pack contributes unknown, never a clean bill; an obligation whose
-   applicability is unknown is counted as unknown rather than excluded from the denominator.
-   `CoverageIsDerivedTest` already holds the coverage half of this and will want extending to the
-   compliance half. The obligation list's `coverage_note` is the sentence this screen needs too.
-
-   This step is also where `TaskBoard` gets its first caller, which §9 records as a limitation until
-   it does. Three things to get right. Opening a task belongs on the **obligation** — a person taking
-   responsibility for a named duty — rather than on a task-creation route that takes a subject id,
-   because `scopeOf()` only knows how to scope a task whose subject it can resolve. Reading the board
-   belongs on its own route, because the question "what is everyone working on" is not a question
-   about one obligation. And a presenter must call `Task::deadlineAbsence()` rather than printing
-   `statutoryDueOn()` alone: a null there can mean the caller could not reach the subject, and
-   printing that as "no deadline" is the false clean bill §4 forbids.
-
-2. **The navigation shell and §3's tax migration.** `LegalBoundaryTest::OUTSIDE_THE_CENTRE` names
-   four tax routes with the reason each is still outside the centre, and that list is the work order:
-   a route inside the centre plus a compatibility redirect from the old one, keeping `finance.view_tax`
-   so no existing reader silently loses the tax screen. **When that list is empty, §3's migration is
-   done.** This is also the first V4 work with a screen, so read `premier-ui-excellence` before
-   drawing one, and remember that §35 requires Arabic RTL and English LTR, light and dark, on web and
-   on both handsets.
+This is the first V4 work with a screen, so read the `premier-ui-excellence` skill before drawing
+one. §35 requires Arabic RTL and English LTR, light and dark, on web and on both handsets — four
+renderings of every surface, not one with a direction flag. The Control Tower's figures are the
+screen's content and they are already shaped for it: every figure answers `state`, and a reader that
+prints `value` without branching on `state` will print an empty string where this platform means
+"not measured". `Metric` is the contract; §6's `coverage_note` and `score_note` are the two sentences
+§4 requires on the screen itself, and both are already in `lang/{en,ar}/legal.php`.
 
 What the rest of M3b must not do: present an AI reading as a verified legal fact; show a jurisdiction
 with no pack as compliant; let an obligation's status be set to `compliant` by anything but a person
 acting on evidence — `ObligationRegistry::markCompliant()` is the only path, and it states its three
-conditions with reasons; or copy a statutory date onto anything that can then disagree with the
-obligation.
+conditions with reasons; copy a statutory date onto anything that can then disagree with the
+obligation; or print a figure's `value` without reading its `state`.
 
-The traps that will cost the most time are in `docs/v4/RESUME_HERE.md`, which now lists twenty-one.
-The three newest are what step 3 paid for: a scope context that nobody resolved is scoped to
-*nothing* rather than unscoped, so a bare `Model::query()->count()` in a test answers zero and an
-assertion about rows can pass for the wrong reason; a relation read through a scoped model answers
-null for a caller who cannot reach it, which is not the same as absent and must not be presented as
-such; and a negative check that leaves the suite green can mean the condition is defensive rather than
-that the tests are weak — `whereIn($column, [])` compiles to `0 = 1` here, so prove which it is
-before recording either.
+The traps that will cost the most time are in `docs/v4/RESUME_HERE.md`, which now lists twenty-four.
+The three newest are what step 4 paid for: `Brick\Math\RoundingMode` is an **enum** in this version,
+so `RoundingMode::HalfUp`, never `HALF_UP`; permissions are asked with `$user->hasPermission($key)`
+and **never** with Laravel's `can()`, which registers no ability by that name and so answers false for
+everybody — a check written that way looks like working authorization and is a figure withheld from
+the readers entitled to it; and a negative check written against text that is not in the file leaves
+the suite green and proves nothing, so read the line you mean to break before you record its result.

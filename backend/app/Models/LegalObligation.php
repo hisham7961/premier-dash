@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 
 /**
  * What one legal entity owes in one period, which rule said so, and what has been done about it.
@@ -168,6 +169,21 @@ class LegalObligation extends Model
     public function recorder(): BelongsTo
     {
         return $this->belongsTo(User::class, 'recorded_by');
+    }
+
+    /**
+     * The work opened against this obligation.
+     *
+     * A morph, because a task is about a subject rather than about an obligation specifically — §7's
+     * primitive is shared, and a source review or a licence renewal will hang off this same table.
+     * Scoped twice over: `TaskScope` on the task and `LegalEntityScope` on this obligation, and the
+     * two agree because `TaskBoard::scopeOf()` copies this obligation's entity onto the task.
+     *
+     * @return MorphMany<Task, $this>
+     */
+    public function tasks(): MorphMany
+    {
+        return $this->morphMany(Task::class, 'subject');
     }
 
     /** The law reaches this entity. */
