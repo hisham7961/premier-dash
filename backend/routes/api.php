@@ -50,6 +50,7 @@ use App\Http\Controllers\Api\V1\Legal\LegalObligationController;
 use App\Http\Controllers\Api\V1\Legal\LegalRuleController;
 use App\Http\Controllers\Api\V1\Legal\LegalSourceController;
 use App\Http\Controllers\Api\V1\Legal\LegalTaskController;
+use App\Http\Controllers\Api\V1\Legal\LegalTaxPositionController;
 use App\Http\Controllers\Api\V1\NotificationController;
 use App\Http\Controllers\Api\V1\NotificationRuleController;
 use App\Http\Controllers\Api\V1\OrderController;
@@ -1336,6 +1337,30 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                 // company selector decides which, exactly as it does for every other read.
                 Route::get('control-tower', [LegalControlTowerController::class, 'show'])
                     ->name('control-tower.show');
+
+                /*
+                 * §§10 and 12's tax position: what one entity's books recorded as tax over a
+                 * period, against what an approved rule says it should have been.
+                 *
+                 * Under the entity and not under a company selection, because a tax position is a
+                 * filing position and the entity is what files. `LegalEntityScope` on the model
+                 * decides whether this reader reaches it, so one outside the scope answers 404 —
+                 * the same shape the directory and the obligations use.
+                 *
+                 *   `legal.view`                      reach it at all.
+                 *   `finance.view_tax`                the recorded figures and the sales behind
+                 *                                     them. The same grant that already gates
+                 *                                     these amounts in the report catalogue: a
+                 *                                     legal surface must not be a second, cheaper
+                 *                                     address for them.
+                 *   `legal.view_financial_exposure`   the modelled liability and the gap to the
+                 *                                     record, which is what that grant names.
+                 *
+                 * Neither figure permission is middleware, because a reader holding one of the two
+                 * gets that half and the other named: a figure that vanishes reads as nought.
+                 */
+                Route::get('entities/{entity}/tax-position', [LegalTaxPositionController::class, 'show'])
+                    ->whereNumber('entity')->name('entities.tax-position');
 
                 Route::prefix('tasks')->name('tasks.')->group(function (): void {
                     Route::get('/', [LegalTaskController::class, 'index'])->name('index');

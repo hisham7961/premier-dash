@@ -1342,6 +1342,21 @@ class LegalRepository {
       if (companies.isNotEmpty) 'companies': (companies.toList()..sort()),
     },
   );
+
+  /// The legal entities this reader reaches, for the chooser above a tax position.
+  Future<Map<String, dynamic>> entities() => _api.get('/legal/entities');
+
+  /// One entity's tax position over one filing period.
+  ///
+  /// `from` and `to` are required by the server and are not defaulted anywhere: the first thing
+  /// anybody does with a tax figure is copy it onto a return, and a figure under a period nobody
+  /// chose is the worst thing to copy. The company selection is **not** sent — which companies
+  /// count is the server's answer and not the reader's, and only verified links count.
+  Future<Map<String, dynamic>> taxPosition({
+    required int entityId,
+    required String from,
+    required String to,
+  }) => _api.get('/legal/entities/$entityId/tax-position', query: {'from': from, 'to': to});
 }
 
 class QualityRepository {

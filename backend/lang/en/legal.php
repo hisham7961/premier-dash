@@ -175,6 +175,23 @@ return [
         .'is the truth about it.',
     'tower_no_coverage_is_not_compliance' => 'These figures cover only the jurisdictions a compliance pack has been published for. A country with no pack contributes nothing — it is not counted as compliant.',
     'tower_score_publishes_its_denominator' => 'Every score shows what it was divided by and what it left out. A partial score is marked as an estimate rather than presented as the whole picture.',
+    'tax_position_needs_a_figure_permission' => 'A tax position holds recorded tax and modelled '
+        .'tax, and this account may read neither. Reading what Odoo posted needs permission to '
+        .'view tax; reading what an approved rule says it should have been needs permission to '
+        .'view estimated liability and exposure.',
+    'tax_position_recorded_is_what_odoo_posted' => 'The recorded figures are tax Odoo posted on '
+        .'documents in this period. Nothing here is written back to Odoo and nothing here changes '
+        .'an amount it recorded.',
+    'tax_position_estimate_is_not_a_filing' => 'The estimate is the sales in this period at the '
+        .'rate an approved rule states for each of them. It is this platform’s arithmetic over '
+        .'approved rules, not a return, not an assessment, and not advice.',
+    'tax_position_two_bases_two_sources' => 'There are two bases and they are not the same figure. '
+        .'The taxable base is what Odoo’s own tax rows were computed on, which exists only where a '
+        .'tax applied. The sales base is read from the sale lines and covers the sale whether a '
+        .'tax was charged on it or not, which is why a difference between them is a finding rather '
+        .'than an error.',
+    'tax_position_period_is_too_long' => 'A tax position covers a filing period. Longer than three '
+        .'years is almost always a mistyped year, so it is refused rather than answered slowly.',
     'task_deadline_belongs_to_the_obligation' => 'A task carries the team’s own target. The statutory deadline belongs to the obligation and is shown as the obligation states it.',
     'task_rejected' => 'This task could not be changed. The reasons are listed.',
     'task_not_found' => 'No such task.',

@@ -17,7 +17,7 @@ are the owner's own (§33 of that file), M0 through M10.
 | Branch | `claude/intelligent-wright-6fygyy` |
 | Baseline (verified) | `6818316` — `main` as merged at the owner's instruction |
 | Latest verified SHA on this branch | §2's newest row, which also says what was executed before it |
-| Current milestone | **M1 done; M2 done; M3 done; M4a and M4b done** — the obligation schema, the fact→evidence bridge, the applicability engine with its scheduled idempotent run, deadlines derived from reviewed `due_date` rules, the four routes that read and write obligations, the task half of §7's workflow primitive, §4's Control Tower as twenty-three derived figures with the task surface, §35's navigation shell on the web with §3's tax navigation migrated into it, and **the handset's half of both** — one entry in its menu behind `legal.view`, and §4's Control Tower drawn in all four corners. **M4a** is the tax position: what the ledger recorded against what an approved rule version says it should be, with the gap between them labelled an estimate and never a fact. **M4b** is which rate a given sale falls under — decided by evaluating each rate rule's own approved applicability against what the mirror records about the goods, through a fourth rule-input source and a closed catalogue of what this platform can honestly say about a sale. No rule covering the goods, several that disagree, and a rule that could not be answered are three separate answers, and **none of them is ever closed by choosing a rate.** **Not a V4 milestone, and ahead of them:** §13's P1, the owner-reported invoice-line and quantity defect — **closed** — the data, the line detail and the journal items are all built and verified; and §13's P2, whose blocking half — authorising a host from inside the product, on both screens and on the handset, with the resolved address pinned so a record that changes between the check and the request cannot be reached — is built and verified too; what it still owes is the guided setup flow, as §13 says |
+| Current milestone | **M1 done; M2 done; M3 done; M4's tax half done (M4a, M4b, M4c)** — the obligation schema, the fact→evidence bridge, the applicability engine with its scheduled idempotent run, deadlines derived from reviewed `due_date` rules, the four routes that read and write obligations, the task half of §7's workflow primitive, §4's Control Tower as twenty-three derived figures with the task surface, §35's navigation shell on the web with §3's tax navigation migrated into it, and **the handset's half of both** — one entry in its menu behind `legal.view`, and §4's Control Tower drawn in all four corners. **M4a** is the tax position: what the ledger recorded against what an approved rule version says it should be, with the gap between them labelled an estimate and never a fact. **M4b** is which rate a given sale falls under — decided by evaluating each rate rule's own approved applicability against what the mirror records about the goods, through a fourth rule-input source and a closed catalogue of what this platform can honestly say about a sale. No rule covering the goods, several that disagree, and a rule that could not be answered are three separate answers, and **none of them is ever closed by choosing a rate.** **M4c** puts it on the wire and on both screens: the entity in the path and narrowed by its scope, the filing period required and never defaulted, the recorded half behind `finance.view_tax` and the modelled half behind `legal.view_financial_exposure`, and a reader holding one of the two shown every figure of the other **named** rather than a shorter screen. **Not a V4 milestone, and ahead of them:** §13's P1, the owner-reported invoice-line and quantity defect — **closed** — the data, the line detail and the journal items are all built and verified; and §13's P2, whose blocking half — authorising a host from inside the product, on both screens and on the handset, with the resolved address pinned so a record that changes between the check and the request cannot be reached — is built and verified too; what it still owes is the guided setup flow, as §13 says |
 | Repository visibility | PUBLIC, and must stay public |
 | Merged to `main` | no, and must not be without the owner's word |
 | Deployed | no, and must not be without the owner's word |
@@ -109,7 +109,7 @@ stamp.
 | M1 — shared foundation and legal identity | **done** | identity, the shared approval primitive, the versioned source registry, the Country Builder's administration and the scope guard, all green (§5). The only thing §7 still records is the task half of the workflow primitive, which belongs with M3's obligation tasks |
 | M2 — legal knowledge, Country Builder, research | **done** | M2a: the pack and rule tables, the declarative DSL, the three-valued engine and the outcome contract, with every guard in §7 of `docs/v4/RULE_ENGINE_AND_SOURCE_VERSIONING.md` asserted against Postgres. M2b: both registries, 24 routes across three permission tiers, coverage derived from the packs and held to two writers by `CoverageIsDerivedTest`, and simulation on the wire. M2c: `SourceFetcher` as the only way anything may reach a source URL, two separate authorisations, hand-followed redirects, address checks over v4 and v6, and `legal_source_checks` with a three-valued `changed` the database enforces. §8's semantic diff is **not** built and is recorded in §9 rather than counted here |
 | M3 — obligations, Control Tower, legal navigation | **done** | M3a: `legal_obligations` and `legal_obligation_evidence` with thirteen CHECKs, a two-column foreign key and the evidence trigger; `FactEvidence` turning recorded facts into evidence a rule may read, with a named reason for every gap; `ObligationPeriod`; `ObligationRegistry` as the only writer; `ObligationEngine`; and the daily `premier:evaluate-obligations`, proven idempotent rather than asserted to be. M3b step 1: a filing requirement names the `due_date` rule that dates it (`dated_by`), one regex for a rule key across the pure class and the registry, `DeadlineResolver` evaluating that rule rather than reading its outcome, six anchors resolved and three refused by name, the offset order fixed and tested, no weekend or holiday shift, the zone inherited down the jurisdiction chain, and `legal_obligations_due_date_names_its_rule` making "no date without a rule behind it" a database invariant. Steps 2 to 5c are all done: the obligation surface, §7's task half, §4's Control Tower as twenty-three derived figures, §35's navigation shell on the web with §3's tax navigation migrated into it, and the handset's half of both. What M3 does **not** carry is §8's semantic diff, recorded in §9 |
-| M4 — tax, audit, readiness, filings | **in progress** | §12 is the work order. **M4a done**: `TaxPosition`, recorded tax from `invoice_taxes` against an estimate from an approved rule version, the gap between them returned `estimated` and never `ok`, no estimate where no rule states a rate and none where several do, every estimate naming the rule version and rate it came from, only verified company links counted and the exclusions carried with the answer, nothing stored. `RulesInForce` extracted so one answer to *which rules are in force* serves both engines (§5b). **M4b done**: the rate decision itself — a fourth rule-input source (`sale`) with a closed catalogue of what the mirror can tell a rule about the goods, each rate rule's own approved applicability evaluated against each distinct shape of sale, and the three ways not to decide (no rule, several that disagree, a rule that could not be answered) kept apart and never resolved by picking one. **M4c owes** the HTTP surface and the screens |
+| M4 — tax, audit, readiness, filings | **in progress** | §12 is the work order. **M4a done**: `TaxPosition`, recorded tax from `invoice_taxes` against an estimate from an approved rule version, the gap between them returned `estimated` and never `ok`, no estimate where no rule states a rate and none where several do, every estimate naming the rule version and rate it came from, only verified company links counted and the exclusions carried with the answer, nothing stored. `RulesInForce` extracted so one answer to *which rules are in force* serves both engines (§5b). **M4b done**: the rate decision itself — a fourth rule-input source (`sale`) with a closed catalogue of what the mirror can tell a rule about the goods, each rate rule's own approved applicability evaluated against each distinct shape of sale, and the three ways not to decide (no rule, several that disagree, a rule that could not be answered) kept apart and never resolved by picking one. **M4c done**: `GET legal/entities/{entity}/tax-position` with a `TaxDisclosure` that `TaxPosition::for()` requires and does not default, and the screen on the web and the handset — each with its own filing-period chooser, because a calendar quarter is not an analytics range; §3's one-menu-entry rule put the handset's second module on a strip inside the centre rather than in the menu. **M4 still owes** §10's other tax types (withholding, payroll, customs), §10's registration thresholds, §11's continuous audit, §12's closing workspaces and §13's filing exports |
 | M5 — governance, cross-border, industries, product compliance | not started | |
 | M6 — risk, expansion, simulator, additional modules | not started | |
 | M7 — documents, advisors, correspondence | not started | |
@@ -1407,6 +1407,76 @@ tells a reader whether the gap is in the pack or in the match between the pack a
 - **It reads only customer documents.** Tax paid is still summed from `invoice_taxes` and is not
   classified, because a recoverable input tax is a different question from which rate a sale bore.
 
+### M4c — the tax position on the wire and on both screens, which closes M4's tax half
+
+The engine was M4a and M4b. This is the period, the permission and the sentences.
+
+#### Two grants, two halves, and a reader holding one gets the other named
+
+`legal.view` reaches the route. Beyond that:
+
+| Half | What it is | Grant |
+|---|---|---|
+| recorded | tax Odoo posted, and the sales it was posted against | `finance.view_tax` |
+| modelled | what an approved rule says it should have been | `legal.view_financial_exposure` |
+
+**The recorded half costs the finance grant and not `legal.view`.** §2 is explicit that V4 adds no
+parallel system, and a legal surface serving posted tax to anyone holding `legal.view` would be a
+side door around `finance.view_tax` — which already gates the same amounts in the report catalogue.
+The narrower permission would become decorative, which is the judgement `LedgerDisclosure` records
+at length about income and the profit grant. The modelled half costs the grant whose catalogue
+entry names exactly this figure: *"Modelled statutory tax liability, potential penalty exposure and
+the legal cost forecast. None of these is a posted amount."*
+
+Neither is middleware. A reader holding one of the two gets that half and **every figure of the
+other named**, carrying `not_permitted` and the grant that would open it — because a figure that
+vanishes from a payload reads as a figure that is nought, which is §4's rule about coverage applied
+to money. A reader holding neither is refused outright: a position where every figure is withheld
+answers no question the reader asked, and a 200 with a body of refusals would put an empty tax
+screen in the menu of an account that has no business opening one. The classification goes with the
+recorded half, because it is a decomposition of the ledger — the goods, the customers, the amounts
+— and the refusal is a *state* on it rather than an absence.
+
+`TaxPosition::for()` takes a `TaxDisclosure` and has **no default**, so a caller that forgets gets a
+type error rather than the whole position. The same reason `CompanyContext::$unscoped` defaults to
+false: an unresolved disclosure must close, not open.
+
+#### The entity is in the path and the period is required
+
+A tax position is a filing position: it belongs to the legal person that *files*, not to a
+selection of ERP companies. So the entity is bound from the path and `LegalEntityScope` decides
+whether this reader reaches it — one outside the scope answers **404**, as the directory and the
+obligations do, because a 403 would confirm that an entity with that id exists.
+
+`from` and `to` are required and are never defaulted. The first thing anybody does with a tax figure
+is copy it onto a return, and a figure under a period nobody chose is the worst thing to copy. A
+period longer than three years is refused with its reason rather than answered slowly, which is the
+same judgement `RateDecision`'s shape cap makes about the other axis.
+
+#### A filing period is not an analytics range
+
+Both screens carry **their own** period control rather than the shared filter's: a filing period is
+a calendar quarter or a calendar year, and "last 30 days" is not a period anybody files. The chooser
+offers the last eight quarters and the last three years, and the year is printed as an identifier
+and never grouped — `2026`, not `2,026`, which is what the number formatter does to every other
+figure on the screen and must not do to this one.
+
+#### What both screens draw
+
+The net on record is the one large figure, because it is the only figure on the screen that is a
+measurement rather than an interpretation; the estimate sits under its own heading with the sentence
+saying what it is not. Money is written **in full** and never abbreviated: `18.4K` is not a number
+anybody can copy onto a return or read aloud to an accountant. The three bases are three figures and
+not one with two derivable parts. The group-by-group answer is drawn last, each shape carrying its
+state as a **word** beside a shape rather than a colour, its attributes with "Not recorded" where
+the mirror holds nothing, and the server's own sentence for why no rate was settled.
+
+**§3 held the handset to one menu entry, and that is where the module strip came from.** The spec
+forbids the same subject being reachable from two menu items and `navigation_test` holds the menu
+to it, so a second module could not become a second row in More. It became the first entry on a
+strip inside the centre — which is what §3's "one unified workspace, multiple internal modules"
+asks for, and what M3b's Control Tower deliberately shipped without while only one module existed.
+
 ## 6. Tests — what was run, and what it said
 
 Everything in this section was executed on this container. Nothing in it is inferred.
@@ -2003,6 +2073,59 @@ sides, which is what a real invoice has, and `BuildsASale` exists so no later te
 constructor, for the reason `HostGuard` takes a resolver: the only other way to reach the refusal is
 to write two thousand distinct products, which proves the same thing a hundred times more slowly,
 and a guard nothing exercises is a guard nobody has seen work.
+
+### New, written for M4c (the tax position's surface and its two screens)
+
+Executed, in this order, on a database nothing else was touching:
+
+| Suite | Result |
+|---|---|
+| `vendor/bin/pint --test` | passed |
+| `php artisan test` (whole backend suite) | **5,142 passed, 2 skipped, 0 failed** — 53,189 assertions, 790.40s |
+| `npm test` | **504 passed, 0 failed** |
+| `npm run build` | built |
+| `flutter test` | **+1384 ~1, all passed** |
+| `dart analyze lib/ test/` | clean |
+| `premier:openapi --check` / `premier:metrics-doc --check` / `premier:ai-corpus --check` | all exit 0 |
+
+Backend 5,131 → 5,142; Flutter 1,371 → 1,384. Twenty-four new tests, none removed, none weakened.
+
+| Test | What it holds |
+|---|---|
+| `TaxPositionApiTest` (9, new) | A reader with both grants gets the record, the estimate and the trace, with the three notes the screen prints rather than invents; **the recorded half costs `finance.view_tax` and is withheld by name without it**, the classification going with it and the estimate still readable; the modelled half costs `legal.view_financial_exposure`; **a reader with neither figure grant is refused rather than served a body of refusals**; the route is closed without `legal.view`; **an entity this reader does not reach is not found rather than forbidden**; the period is required, ordered and well-formed, and is never defaulted; a period longer than a filing period is refused with its reason; and **`finance.view_tax` without the `finance.view` it refines reads nothing** |
+| `TaxPositionTest` (+2, amended) | A reader who may not see posted tax gets **every** recorded figure named with the grant that would open it, the classification refused as a state, and the difference withheld for the missing *grant* rather than reported as incomparable; and a reader who may not see modelled tax still sees what Odoo posted |
+| `legal_tax_position_test.dart` (13, new) | The handset, from both sides: the net leads **in full and with its currency**; an estimate is badged and says how much of the period it covers; a difference no rate was settled for carries its reason; **every rate in force is named with its version, whether or not it answered**; a shape no rate was settled on says so and names the attribute as *Not recorded*; rules that agreed are named beside the one recorded; the denominator is published; **the period is a filing period and the year is not a quantity**; the request carries exactly the period shown and **no company selection**; a withheld half is named with its grant and the other stays readable; the whole of it in Arabic with the server's own Arabic reasons; and no legal entity is a different screen rather than a position of nought |
+
+**Five negative checks, five caught:** serving the recorded figures without `finance.view_tax`;
+dropping a withheld figure instead of naming it; defaulting the period to the shared analytics
+range; answering 403 rather than 404 for an entity outside the scope; and comparing the estimate
+against the record while the reader may see only one of them.
+
+**Three defects this found in code already shipped, and all three were real.**
+
+`TaxPosition` returned `net`, the estimate and the difference as bare `BigDecimal`s. A metric
+holding a decimal serialises the **digits and nothing else** — no currency code and no scale — so
+the screen drew a tax figure with no currency beside it, at the engine's six-place working
+precision: `18,450.500000`. They are `Money` now, which rounds to the currency's own scale at the
+edge, which is where rounding belongs. Invisible in the engine's own tests, which asserted the
+string; visible the moment anything drew it.
+
+`finance.view_tax` **refines** `finance.view`, and `grantedPermissionKeys()` drops a refinement
+whose parent is not held. Three API tests granted the child alone and read nothing — the right
+behaviour, found the hard way, and now asserted at this surface rather than left to be
+rediscovered.
+
+And `record_detail_screens.dart`'s invoice line **overflowed by 44 pixels** on a handset, in all
+four corners, because a unit is a name an administrator typed and some of them are sentences. The
+suite never saw it: `screen_shots.dart` is deliberately not a `*_test.dart` file, so a render
+exception in it is only reached by taking the pictures. The unit now gives way with an ellipsis and
+the quantity keeps its width, because the figure is what is being read.
+
+**Rendered and looked at** in all four corners on both clients — the web through
+`tools/screens/shoot.mjs` at desktop and at 414px with no console errors, the handset through
+`test/screen_shots.dart`. Three things were wrong in the first pictures and are fixed: the year
+printed as `2,026`, the refusal sentence printed twice under the estimate group, and every money
+tile abbreviated to `18.4K` on a screen whose figures get copied onto returns.
 
 ### New, written for §13's P1's journal items
 

@@ -17,5 +17,6 @@
  */
 export const LEGAL_MODULES = [
     { to: '/legal', key: 'overview', permission: ['legal.view'], exact: true },
+    { to: '/legal/tax-position', key: 'taxPosition', permission: ['legal.view'], exact: false },
     { to: '/legal/tax', key: 'tax', permission: ['admin.view', 'admin.manage_settings'], exact: false },
 ];

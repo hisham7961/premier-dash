@@ -11523,6 +11523,64 @@
                 }
             }
         },
+        "/api/v1/legal/entities/{entity}/tax-position": {
+            "get": {
+                "operationId": "legalEntitiesTaxPosition",
+                "summary": "§§10 and 12's tax position for one legal entity over one filing period. Recorded tax is what Odoo posted on documents in the period, from invoice_taxes, over the entity's verified company links only; the count of links excluded as merely proposed travels in the basis. The estimate is each shape of sale at the rate an approved rule version states for it, decided by evaluating that rule's own applicability expression against what the mirror records about the goods — never by choosing between several rates. Sales no rule covers, sales several disagreeing rules cover and sales a rule could not be answered about are each left out of the estimate with rate_not_settled and published as base it does not cover, and the estimate says how much of the period it covers. The difference between estimate and record is returned estimated and never ok, and is withheld entirely while any shape of sale is unsettled, because an estimate over part of a period set against tax recorded on all of it is arithmetic about coverage. There are two bases and they are not the same figure: taxable_base is what Odoo's tax rows were computed on and exists only where a tax applied, sales_base is read from the sale lines and covers the sale either way. Recorded figures and the classification need finance.view_tax, the modelled ones legal.view_financial_exposure, and a reader holding one of the two gets the other's figures named as not_permitted rather than absent. from and to are required and are not defaulted: a figure under a period nobody chose is the first thing anyone copies onto a return.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "entity",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view"
+                ],
+                "description": "Requires: legal.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
         "/api/v1/legal/fact-keys": {
             "get": {
                 "operationId": "legalFactKeys",

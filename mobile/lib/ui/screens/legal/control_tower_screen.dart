@@ -47,6 +47,7 @@ import '../../widgets/figure_text.dart';
 import '../../widgets/metrics.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
+import 'legal_modules.dart';
 
 /// The groups, in the order an owner reads them: what needs them, what is owed, then the work.
 ///
@@ -134,6 +135,8 @@ class _ControlTowerScreenState extends State<ControlTowerScreen> {
           widget.auth.api,
         ).controlTower(companies: widget.filters.companyIds.toList()),
         builder: (context, payload, state) => _Body(
+          auth: widget.auth,
+          filters: widget.filters,
           data: mapOf(payload['data']),
           meta: mapOf(payload['meta']),
         ),
@@ -143,8 +146,15 @@ class _ControlTowerScreenState extends State<ControlTowerScreen> {
 }
 
 class _Body extends StatelessWidget {
-  const _Body({required this.data, required this.meta});
+  const _Body({
+    required this.auth,
+    required this.filters,
+    required this.data,
+    required this.meta,
+  });
 
+  final AuthController auth;
+  final FiltersController filters;
   final Map<String, dynamic> data;
   final Map<String, dynamic> meta;
 
@@ -181,6 +191,9 @@ class _Body extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
       children: [
+        // §3: one main-menu entry, one workspace, the modules inside it. The strip draws nothing
+        // while only one is reachable.
+        LegalModuleStrip(current: LegalModule.overview, auth: auth, filters: filters),
         _Score(score: figure('compliance_score')),
         const SizedBox(height: 18),
 

@@ -272,6 +272,22 @@ export const routes = [
         component: () => import('./pages/admin/TaxPage.vue'),
         meta: { permission: admin('admin.manage_settings') },
     },
+    /*
+     * §§10 and 12's tax position, which is a different screen from `/legal/tax` and not a tab of
+     * it: that one is what the owner recorded about each company's tax registration, this one is
+     * what the books recorded as tax over a filing period against what an approved rule says it
+     * should have been. The guard asks for `legal.view` alone because the figures are gated
+     * individually by the server — `finance.view_tax` for the record and
+     * `legal.view_financial_exposure` for the estimate — and a reader holding one of the two has
+     * a screen worth opening. A reader holding neither is refused by the route behind it, which
+     * is where that decision belongs.
+     */
+    {
+        path: '/legal/tax-position',
+        name: 'legal.taxPosition',
+        component: () => import('./pages/legal/TaxPositionPage.vue'),
+        meta: { permission: 'legal.view' },
+    },
 
     /*
      * Where the guard sends a reader who may not open a page. Not the not-found page: a page

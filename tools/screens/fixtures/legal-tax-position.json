@@ -1,0 +1,259 @@
+{
+  "data": {
+    "entity": {
+      "id": 11,
+      "name": "Northbridge Trading FZ-LLC",
+      "country_code": "AE"
+    },
+    "period": {
+      "from": "2026-10-01",
+      "to": "2026-12-31"
+    },
+    "currency": "KWD",
+    "figures": {
+      "tax_collected": {
+        "state": "ok",
+        "value": "18450.500",
+        "currency": "KWD",
+        "decimals": 3,
+        "meta": {}
+      },
+      "tax_paid": {
+        "state": "ok",
+        "value": "6120.250",
+        "currency": "KWD",
+        "decimals": 3,
+        "meta": {}
+      },
+      "tax_net": {
+        "state": "ok",
+        "value": "12330.250",
+        "currency": "KWD",
+        "decimals": 3,
+        "meta": {}
+      },
+      "taxable_base": {
+        "state": "ok",
+        "value": "369010.000",
+        "currency": "KWD",
+        "decimals": 3,
+        "meta": {}
+      },
+      "sales_base": {
+        "state": "ok",
+        "value": "412880.000",
+        "currency": "KWD",
+        "decimals": 3,
+        "meta": {}
+      },
+      "base_at_a_decided_rate": {
+        "state": "ok",
+        "value": "369010.000",
+        "currency": "KWD",
+        "decimals": 3,
+        "meta": {
+          "shapes": 2
+        }
+      },
+      "base_without_a_decided_rate": {
+        "state": "ok",
+        "value": "43870.000",
+        "currency": "KWD",
+        "decimals": 3,
+        "meta": {
+          "shapes": 2
+        }
+      },
+      "tax_estimated": {
+        "state": "estimated",
+        "value": "18450.500",
+        "currency": "KWD",
+        "decimals": 3,
+        "basis": "Each of this period’s sales at the rate the rule approved for it, over 2 of the 4 shapes of sale in the period. No rate was settled on the rest.",
+        "basis_ar": "كل مبيعات هذه الفترة بالنسبة التي اعتمدتها القاعدة لها، على ٢ من أصل ٤ من أشكال البيع في الفترة. ولم تُحدَّد نسبة لما تبقّى.",
+        "meta": {
+          "rates": [
+            {
+              "rule_key": "vat.standard",
+              "rule_version_id": 318,
+              "rate": "5",
+              "base": "350000.000",
+              "lines": 1284
+            },
+            {
+              "rule_key": "vat.zero.export",
+              "rule_version_id": 319,
+              "rate": "0",
+              "base": "19010.000",
+              "lines": 96
+            }
+          ],
+          "shapes_covered": 2,
+          "shapes_in_period": 4,
+          "covers_the_whole_period": false
+        }
+      },
+      "estimate_difference": {
+        "state": "unavailable",
+        "value": null,
+        "reason": "rate_not_settled",
+        "detail": "No rate was settled on 2 of this period’s 4 shapes of sale, so the estimate covers less of the business than the recorded tax does and the two cannot be set against each other.",
+        "detail_ar": "لم تُحدَّد نسبة لـ٢ من أصل ٤ من أشكال البيع في هذه الفترة، فالتقدير يغطّي من النشاط أقل مما تغطّيه الضريبة المسجَّلة، ولا يمكن مقابلة أحدهما بالآخر.",
+        "meta": {
+          "shapes_undecided": 2,
+          "by_reason": {
+            "not_settled": 1,
+            "several_rates_apply": 1
+          }
+        }
+      }
+    },
+    "basis": {
+      "companies_counted": 3,
+      "companies_excluded_unverified": 1,
+      "rates_in_force": [
+        {
+          "rule_key": "vat.standard",
+          "rule_version_id": 318,
+          "rate": "5"
+        },
+        {
+          "rule_key": "vat.zero.export",
+          "rule_version_id": 319,
+          "rate": "0"
+        },
+        {
+          "rule_key": "vat.reduced.food",
+          "rule_version_id": 320,
+          "rate": "2.5"
+        }
+      ],
+      "sale_attributes_read": [
+        "product_category",
+        "customer_country"
+      ],
+      "sale_shapes": 4,
+      "sale_shapes_decided": 2,
+      "sale_shapes_undecided": 2,
+      "undecided_by_reason": {
+        "not_settled": 1,
+        "several_rates_apply": 1
+      }
+    },
+    "classification": {
+      "state": "ok",
+      "reason": null,
+      "reason_ar": null,
+      "shapes": [
+        {
+          "attributes": {
+            "product_category": "All / Saleable / Hardware",
+            "customer_country": "AE"
+          },
+          "lines": 1284,
+          "base": {
+            "state": "ok",
+            "value": "350000.000",
+            "currency": "KWD",
+            "decimals": 3,
+            "meta": {}
+          },
+          "state": "decided",
+          "rule_key": "vat.standard",
+          "rule_version_id": 318,
+          "rate": "5",
+          "agreed_with": [],
+          "gaps": {},
+          "reason": null,
+          "reason_ar": null
+        },
+        {
+          "attributes": {
+            "product_category": "All / Saleable / Hardware",
+            "customer_country": "GB"
+          },
+          "lines": 96,
+          "base": {
+            "state": "ok",
+            "value": "19010.000",
+            "currency": "KWD",
+            "decimals": 3,
+            "meta": {}
+          },
+          "state": "decided",
+          "rule_key": "vat.zero.export",
+          "rule_version_id": 319,
+          "rate": "0",
+          "agreed_with": [
+            "vat.zero.medical"
+          ],
+          "gaps": {},
+          "reason": null,
+          "reason_ar": null
+        },
+        {
+          "attributes": {
+            "product_category": "All / Saleable / Groceries",
+            "customer_country": "AE"
+          },
+          "lines": 412,
+          "base": {
+            "state": "ok",
+            "value": "28600.000",
+            "currency": "KWD",
+            "decimals": 3,
+            "meta": {}
+          },
+          "state": "several_rates_apply",
+          "rule_key": null,
+          "rule_version_id": null,
+          "rate": null,
+          "agreed_with": [],
+          "gaps": {},
+          "reason": "More than one approved rate applies to these goods and they do not agree (vat.standard (5%), vat.reduced.food (2.5%)). Which one governs is a question about the rules, not about the records: a pack whose rates overlap needs the broader rule narrowed to exclude what the other covers.",
+          "reason_ar": "تنطبق أكثر من نسبة معتمدة على هذه السلع وهي غير متفقة. وأيُّها الحاكمة سؤال عن القواعد لا عن السجلات: الحزمة التي تتداخل نِسَبها تحتاج إلى تضييق القاعدة الأوسع لتستثني ما تغطّيه الأخرى."
+        },
+        {
+          "attributes": {
+            "product_category": null,
+            "customer_country": "AE"
+          },
+          "lines": 37,
+          "base": {
+            "state": "ok",
+            "value": "15270.000",
+            "currency": "KWD",
+            "decimals": 3,
+            "meta": {}
+          },
+          "state": "not_settled",
+          "rule_key": null,
+          "rule_version_id": null,
+          "rate": null,
+          "agreed_with": [],
+          "gaps": {
+            "vat.reduced.food": {
+              "attributes": {
+                "where": "nothing_is_recorded_on_the_sale_for_it"
+              },
+              "inputs_unanswered": [
+                "where"
+              ],
+              "evidence_refused": []
+            }
+          },
+          "reason": "No approved rate could be settled for these goods: at least one rule could not be answered from what is recorded about them.",
+          "reason_ar": "تعذّر تحديد نسبة معتمدة لهذه السلع: تعذّرت الإجابة على قاعدة واحدة على الأقل مما هو مسجَّل عنها."
+        }
+      ]
+    }
+  },
+  "meta": {
+    "recorded_note": "الأرقام المسجَّلة هي ضريبة رحَّلها أودو على مستندات هذه الفترة. ولا يُكتب شيء هنا إلى أودو، ولا يغيّر شيء هنا مبلغاً سجَّله.",
+    "estimate_note": "التقدير هو مبيعات هذه الفترة بالنسبة التي تنصّ عليها قاعدة معتمدة لكلٍّ منها. وهو حساب هذا النظام على قواعد معتمدة، وليس إقراراً ولا ربطاً ضريبياً ولا استشارة.",
+    "base_note": "هناك وعاءان وليسا الرقم نفسه. الوعاء الضريبي هو ما احتُسبت عليه صفوف الضريبة في أودو نفسها، وهو لا يوجد إلا حيث طُبِّقت ضريبة. ووعاء المبيعات يُقرأ من سطور البيع ويغطّي البيع سواء فُرضت عليه ضريبة أم لا، ولذلك فالفرق بينهما نتيجةٌ لا خطأ.",
+    "max_shapes": 2000,
+    "may_read_recorded": true,
+    "may_read_modelled": true
+  }
+}

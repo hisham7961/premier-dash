@@ -9,6 +9,7 @@ use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Rules\RulesInForce;
 use App\Domain\Money\CurrencyConverter;
+use App\Domain\Money\Money;
 use App\Domain\Money\MoneySum;
 use App\Models\Invoice;
 use App\Models\LegalEntity;
@@ -94,6 +95,23 @@ final class TaxPosition
         return $metric->state === Metric::OK;
     }
 
+    /**
+     * A figure this reader may not see, named rather than dropped.
+     *
+     * §4's rule about coverage applies to money too: a figure absent from a payload reads as a
+     * figure that is nought, so every figure is returned and the ones that are withheld say which
+     * grant would open them.
+     */
+    private static function withheld(string $permission): Metric
+    {
+        return Metric::unavailable(
+            Unavailable::NOT_PERMITTED,
+            'This figure needs the '.$permission.' permission.',
+            ['permission' => $permission],
+            'يتطلب هذا الرقم صلاحية '.$permission.'.',
+        );
+    }
+
     public function __construct(
         private readonly RulesInForce $rules = new RulesInForce,
         private readonly RateDecision $decision = new RateDecision,
@@ -102,7 +120,7 @@ final class TaxPosition
     /**
      * @return array<string, mixed>
      */
-    public function for(LegalEntity $entity, string $from, string $to): array
+    public function for(LegalEntity $entity, string $from, string $to, TaxDisclosure $disclosure): array
     {
         $companies = $this->verifiedCompanies($entity);
         $proposed = $this->proposedCompanyCount($entity);
@@ -117,6 +135,18 @@ final class TaxPosition
         $classified = $this->classified($decision, $currency);
         $estimated = $this->estimate($classified, $rates, $decision, $currency);
 
+        // Withheld at the end rather than skipped at the start, so that a reader holding one half
+        // still gets the other's shape: the basis counts, the rules in force and the reasons a
+        // shape was not settled are the same answer whoever is asking.
+        if (! $disclosure->recorded) {
+            $collected = self::withheld('finance.view_tax');
+            $paid = self::withheld('finance.view_tax');
+            $base = self::withheld('finance.view_tax');
+            $classified['total'] = self::withheld('finance.view_tax');
+            $classified['covered'] = self::withheld('finance.view_tax');
+            $classified['uncovered'] = self::withheld('finance.view_tax');
+        }
+
         return [
             'entity' => [
                 'id' => (int) $entity->id,
@@ -128,13 +158,22 @@ final class TaxPosition
             'figures' => [
                 'tax_collected' => $collected,
                 'tax_paid' => $paid,
-                'tax_net' => $this->net($collected, $paid, $currency),
+                'tax_net' => $disclosure->recorded
+                    ? $this->net($collected, $paid, $currency)
+                    : self::withheld('finance.view_tax'),
                 'taxable_base' => $base,
                 'sales_base' => $classified['total'],
                 'base_at_a_decided_rate' => $classified['covered'],
                 'base_without_a_decided_rate' => $classified['uncovered'],
-                'tax_estimated' => $estimated,
-                'estimate_difference' => $this->difference($estimated, $collected, $classified, $currency),
+                'tax_estimated' => $disclosure->modelled ? $estimated : self::withheld('legal.view_financial_exposure'),
+                // The gap needs both halves. A reader allowed only one of them cannot be shown it,
+                // and the reason says which grant is missing rather than reporting the two figures
+                // as incomparable — which would be true of the figures and false of the reader.
+                'estimate_difference' => match (true) {
+                    ! $disclosure->modelled => self::withheld('legal.view_financial_exposure'),
+                    ! $disclosure->recorded => self::withheld('finance.view_tax'),
+                    default => $this->difference($estimated, $collected, $classified, $currency),
+                },
             ],
             // What the figures were computed over, so a reader can tell a complete answer from a
             // narrow one. §4's control tower publishes its denominator for the same reason.
@@ -160,8 +199,17 @@ final class TaxPosition
             ],
             // The group-by-group answer, which is what makes the estimate checkable: each distinct
             // shape of sale, what the rules said about it, and the gaps behind any that were not
-            // settled.
-            'classification' => $classified['groups'],
+            // settled. It is a decomposition of the ledger — the goods, the customers, the amounts
+            // — so it costs the same grant the recorded figures do, and the refusal is a state
+            // rather than an absence.
+            'classification' => $disclosure->recorded
+                ? ['state' => 'ok', 'reason' => null, 'reason_ar' => null, 'shapes' => $classified['groups']]
+                : [
+                    'state' => 'not_permitted',
+                    'reason' => 'Seeing which goods fell under which rate needs permission to view tax.',
+                    'reason_ar' => 'يتطلب عرض السلع التي خضعت لكل نسبة صلاحية عرض الضريبة.',
+                    'shapes' => [],
+                ],
         ];
     }
 
@@ -329,9 +377,15 @@ final class TaxPosition
             );
         }
 
+        // `Money` and not a bare `BigDecimal`. A metric holding a decimal serialises the digits
+        // and nothing else — no currency code and no scale — so the screen printed a tax figure
+        // with no currency beside it and at the engine's six-place working precision. Money
+        // rounds to the currency's own scale at the edge, which is where the rounding belongs.
         return Metric::ok(
-            BigDecimal::of($collected->decimal())->minus(BigDecimal::of($paid->decimal())),
-            ['currency' => $currency],
+            Money::of(
+                BigDecimal::of($collected->decimal())->minus(BigDecimal::of($paid->decimal())),
+                $currency,
+            ),
         );
     }
 
@@ -489,19 +543,19 @@ final class TaxPosition
                     'Part of this period\'s sales could not be stated in one currency, so the sales base cannot be totalled.',
                     'تعذّر بيان جزء من مبيعات هذه الفترة بعملة واحدة، فلا يمكن جمع وعاء المبيعات.',
                 )
-                : Metric::ok($total, ['currency' => (string) $currency]),
+                : Metric::ok(Money::of($total, (string) $currency)),
             'covered' => $currency === null
                 ? $refusal(
                     'These figures cannot be stated in one currency.',
                     'لا يمكن بيان هذه الأرقام بعملة واحدة.',
                 )
-                : Metric::ok($covered, ['currency' => $currency, 'shapes' => $decided]),
+                : Metric::ok(Money::of($covered, $currency), ['shapes' => $decided]),
             'uncovered' => $currency === null || ! $uncoveredWhole
                 ? $refusal(
                     'Part of the sales no rate was settled on could not be stated in one currency, so how much is not covered cannot be totalled either.',
                     'تعذّر بيان جزء من المبيعات التي لم تُحدَّد لها نسبة بعملة واحدة، فلا يمكن كذلك جمع ما هو غير مغطّى.',
                 )
-                : Metric::ok($uncovered, ['currency' => $currency, 'shapes' => $undecided]),
+                : Metric::ok(Money::of($uncovered, $currency), ['shapes' => $undecided]),
             'decided' => $decided,
             'undecided' => $undecided,
             'by_reason' => $byReason,
@@ -582,7 +636,7 @@ final class TaxPosition
         $whole = $classified['undecided'] === 0;
 
         return Metric::estimated(
-            $amount,
+            Money::of($amount, $currency),
             $whole
                 ? 'Each of this period\'s sales at the rate the rule approved for it, over all '.$decision['signatures'].' shapes of sale in the period.'
                 : 'Each of this period\'s sales at the rate the rule approved for it, over '.$classified['decided'].' of the '.$decision['signatures'].' shapes of sale in the period. No rate was settled on the rest.',
@@ -637,7 +691,10 @@ final class TaxPosition
         // An estimate less a fact is an estimate: the result can be no more certain than the
         // least certain of its parts, and labelling it `ok` would launder one into the other.
         return Metric::estimated(
-            BigDecimal::of($estimated->decimal())->minus(BigDecimal::of($collected->decimal())),
+            Money::of(
+                BigDecimal::of($estimated->decimal())->minus(BigDecimal::of($collected->decimal())),
+                $currency,
+            ),
             'An estimate less the tax actually recorded. No more certain than the estimate it is derived from, and a difference can come from either side: the estimate is built on the sale lines and the record on Odoo\'s own tax rows.',
             ['currency' => $currency],
             'تقدير ناقص الضريبة المسجَّلة فعلاً. وليس أوثق من التقدير المشتق منه، وقد ينشأ الفرق من أي من الطرفين: التقدير مبني على سطور البيع والمسجَّل على صفوف الضريبة في أودو نفسها.',

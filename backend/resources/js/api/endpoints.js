@@ -417,6 +417,11 @@ export const tax = {
  */
 export const legal = {
     controlTower: (params, signal) => api.get('/legal/control-tower', { params, signal }),
+    entities: (params, signal) => api.get('/legal/entities', { params, signal }),
+    // The filing period is explicit and is never defaulted: the server requires `from` and `to`,
+    // and the screen offers calendar quarters and years rather than the shared analytics range,
+    // because "last 30 days" is not a period anybody files.
+    taxPosition: (entity, params, signal) => api.get(`/legal/entities/${entity}/tax-position`, { params, signal }),
     tasks: (params) => api.get('/legal/tasks', { params }),
     updateTask: (task, payload) => api.patch(`/legal/tasks/${task}`, payload),
     assignTask: (task, payload) => api.post(`/legal/tasks/${task}/assignment`, payload),

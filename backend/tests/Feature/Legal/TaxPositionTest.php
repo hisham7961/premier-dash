@@ -10,6 +10,7 @@ use App\Domain\Legal\Rules\RuleInputs;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Tax\RateDecision;
 use App\Domain\Legal\Tax\SaleAttribute;
+use App\Domain\Legal\Tax\TaxDisclosure;
 use App\Domain\Legal\Tax\TaxPosition;
 use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
@@ -160,7 +161,7 @@ final class TaxPositionTest extends TestCase
 
         // An estimate, never `ok`: it is this platform's arithmetic, not Odoo's record.
         self::assertSame(Metric::ESTIMATED, $figures['tax_estimated']->state);
-        self::assertSame('50.000000', $figures['tax_estimated']->decimal());
+        self::assertSame('50.000', $figures['tax_estimated']->decimal());
 
         // And reproducible: §33 asks for calculations reproducible from approved rule versions,
         // which a figure that does not name its version cannot be. One entry per shape of sale,
@@ -180,7 +181,7 @@ final class TaxPositionTest extends TestCase
         // work out whether anything was left out.
         self::assertTrue($figures['tax_estimated']->meta['covers_the_whole_period']);
         self::assertSame('1000.000', $figures['base_at_a_decided_rate']->decimal());
-        self::assertSame('0', $figures['base_without_a_decided_rate']->decimal());
+        self::assertSame('0.000', $figures['base_without_a_decided_rate']->decimal());
     }
 
     #[Test]
@@ -229,7 +230,7 @@ final class TaxPositionTest extends TestCase
 
         // And the group says which rules overlapped, because the remedy is the curator's: narrow
         // the broader rule to exclude what the other covers.
-        $group = $position['classification'][0];
+        $group = $position['classification']['shapes'][0];
         self::assertSame(RateDecision::SEVERAL_RATES_APPLY, $group['state']);
         self::assertStringContainsString('vat.standard (5%)', (string) $group['reason']);
         self::assertStringContainsString('vat.zero (0%)', (string) $group['reason']);
@@ -275,7 +276,7 @@ final class TaxPositionTest extends TestCase
         // The estimate covers the shape it could place, and says in its own basis how much of the
         // period that is — §4's discipline about publishing a denominator, applied to a figure.
         self::assertSame(Metric::ESTIMATED, $figures['tax_estimated']->state);
-        self::assertSame('50.000000', $figures['tax_estimated']->decimal());
+        self::assertSame('50.000', $figures['tax_estimated']->decimal());
         self::assertFalse($figures['tax_estimated']->meta['covers_the_whole_period']);
         self::assertSame(1, $figures['tax_estimated']->meta['shapes_covered']);
         self::assertSame(2, $figures['tax_estimated']->meta['shapes_in_period']);
@@ -365,7 +366,9 @@ final class TaxPositionTest extends TestCase
 
         $difference = $this->position($entity)['figures']['estimate_difference'];
 
-        self::assertSame('20.000000', $difference->decimal());
+        // Three places, not six. `Money` rounds to the currency's own scale at the edge; the
+        // engine's six-place working precision is not a figure anybody files.
+        self::assertSame('20.000', $difference->decimal());
 
         // An estimate less a fact is an estimate. Labelling it `ok` would launder one into the
         // other, which is the single thing this engine exists to prevent.
@@ -426,12 +429,73 @@ final class TaxPositionTest extends TestCase
         self::assertNotSame('', trim((string) $collected->detailAr));
     }
 
+    // ── Two halves, two grants ────────────────────────────────────────────────────────
+
+    #[Test]
+    public function a_reader_who_may_not_see_posted_tax_gets_every_recorded_figure_named(): void
+    {
+        $entity = $this->entity();
+        $this->link($entity, 'verified');
+        $this->taxLine('out_invoice', base: '1000.000', tax: '50.000');
+        $this->rateRule('5');
+
+        $position = $this->position($entity, [false, true]);
+        $figures = $position['figures'];
+
+        // Named, not absent. A figure that vanishes from a payload reads as a figure that is
+        // nought, which is the mistake §4 forbids about coverage and is no better about tax.
+        foreach (['tax_collected', 'tax_paid', 'tax_net', 'taxable_base', 'sales_base',
+            'base_at_a_decided_rate', 'base_without_a_decided_rate'] as $key) {
+            self::assertSame(Metric::UNAVAILABLE, $figures[$key]->state, $key);
+            self::assertSame(Unavailable::NOT_PERMITTED, $figures[$key]->reason, $key);
+            self::assertSame('finance.view_tax', $figures[$key]->meta['permission'], $key);
+        }
+
+        // The decomposition of the ledger goes with them; the rule-level answer does not.
+        self::assertSame('not_permitted', $position['classification']['state']);
+        self::assertSame([], $position['classification']['shapes']);
+        self::assertSame(['vat.standard'], array_column($position['basis']['rates_in_force'], 'rule_key'));
+        self::assertSame(1, $position['basis']['sale_shapes_decided']);
+
+        // And the difference cannot be shown even though the estimate can: comparing it needs a
+        // figure this reader may not see, and the reason says which grant rather than reporting
+        // the two as incomparable — which would be true of the figures and false of the reader.
+        self::assertSame(Unavailable::NOT_PERMITTED, $figures['estimate_difference']->reason);
+        self::assertSame('finance.view_tax', $figures['estimate_difference']->meta['permission']);
+    }
+
+    #[Test]
+    public function a_reader_who_may_not_see_modelled_tax_still_sees_what_odoo_posted(): void
+    {
+        $entity = $this->entity();
+        $this->link($entity, 'verified');
+        $this->taxLine('out_invoice', base: '1000.000', tax: '50.000');
+        $this->rateRule('5');
+
+        $figures = $this->position($entity, [true, false])['figures'];
+
+        self::assertSame('50.000', $figures['tax_collected']->decimal());
+        self::assertSame('1000.000', $figures['taxable_base']->decimal());
+
+        foreach (['tax_estimated', 'estimate_difference'] as $key) {
+            self::assertSame(Metric::UNAVAILABLE, $figures[$key]->state, $key);
+            self::assertSame(Unavailable::NOT_PERMITTED, $figures[$key]->reason, $key);
+            self::assertSame('legal.view_financial_exposure', $figures[$key]->meta['permission'], $key);
+        }
+    }
+
     // ── Fixtures ──────────────────────────────────────────────────────────────────────
 
     /** @return array<string, mixed> */
-    private function position(LegalEntity $entity): array
+    /** @param  array{0: bool, 1: bool}  $mayRead  recorded, modelled */
+    private function position(LegalEntity $entity, array $mayRead = [true, true]): array
     {
-        return (new TaxPosition)->for($entity, self::FROM, self::TO);
+        return (new TaxPosition)->for(
+            $entity,
+            self::FROM,
+            self::TO,
+            new TaxDisclosure(recorded: $mayRead[0], modelled: $mayRead[1]),
+        );
     }
 
     private function entity(?string $currency = 'KWD'): LegalEntity

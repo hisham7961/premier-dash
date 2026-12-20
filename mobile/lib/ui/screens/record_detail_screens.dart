@@ -1314,15 +1314,24 @@ class _Line extends StatelessWidget {
                         ),
                         // Forty boxes is not forty pieces. The unit carries its own direction:
                         // the figures around it are left-to-right and its name may not be.
+                        //
+                        // `Flexible` with an ellipsis, because a unit is a name an administrator
+                        // typed and some of them are sentences — "Cartons of 12" against a
+                        // five-figure quantity overflowed this row by 44 pixels on a handset, and
+                        // an overflow is content a reader cannot see. The quantity keeps its
+                        // width; the unit gives way, because the figure is what is being read.
                         if (unit != null && unit.isNotEmpty)
-                          Padding(
-                            padding: const EdgeInsets.only(left: 3),
-                            child: Text(
-                              unit,
-                              textDirection: directionOf(unit),
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                fontSize: 11.5,
-                                color: PremierColors.of(context).subtle,
+                          Flexible(
+                            child: Padding(
+                              padding: const EdgeInsets.only(left: 3),
+                              child: Text(
+                                unit,
+                                textDirection: directionOf(unit),
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  fontSize: 11.5,
+                                  color: PremierColors.of(context).subtle,
+                                ),
                               ),
                             ),
                           )
