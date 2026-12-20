@@ -320,7 +320,13 @@ final class CustomerProducts
             // No document date is no conversion date, and the same exclusion the BI engine's
             // own invoice-line source makes. Odoo requires one on a posted invoice, so this is
             // a guard against a half-written mirror rather than a filter anybody meets.
-            ->whereNotNull('invoice_items.invoice_date');
+            ->whereNotNull('invoice_items.invoice_date')
+            // Lines of the document, not every line of the move that happens to name a product.
+            // This screen answers "what does this customer take, and how much of it", so a cost
+            // posting counted here does not add a stray row — it adds to the quantity of the very
+            // product it costs, and the figure stays plausible while being a multiple of the
+            // truth. Qualified because of the join above.
+            ->commercialLines();
 
         if (! $wholeHistory) {
             $query->where('invoice_items.invoice_date', '>=', $context->range->startDate())

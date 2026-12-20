@@ -403,6 +403,10 @@ final class RecordSource
     private function untaxedSales(array $filters): array
     {
         $query = InvoiceItem::query()
+            // "Sales with no tax recorded" must list sales. A cost posting carries no `tax_ids`
+            // by construction, so without this every one of them qualified for a report whose
+            // whole purpose is to separate a tax decision Odoo recorded from the absence of one.
+            ->commercialLines()
             ->whereIn('invoice_items.move_type', Invoice::CUSTOMER_TYPES)
             ->where('invoice_items.move_state', 'posted')
             ->where(fn (Builder $q) => $q

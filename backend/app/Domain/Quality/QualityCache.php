@@ -10,7 +10,7 @@ use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Support\Facades\Cache;
 
 /**
- * The twenty-four mirror checks, remembered — V3 §48.
+ * The mirror checks, remembered — V3 §48.
  *
  * WHY
  * ---
@@ -22,7 +22,7 @@ use Illuminate\Support\Facades\Cache;
  *
  * Four of those seconds were two hundred and eighty-eight queries until this cycle, and that part
  * was removed rather than cached: `MissingCurrencyRates` asked once per currency-month whether a
- * rate existed and now asks once. What is left is twenty-four measured conditions over a whole
+ * rate existed and now asks once. What is left is every measured condition over a whole
  * mirror, which is simply work.
  *
  * THE KEY
@@ -197,7 +197,7 @@ final class QualityCache
      *
      * The Data Quality Center is a page an administrator opens when something looks wrong, which
      * is exactly the moment several people open it at once. Without the lock each of them runs
-     * twenty-four checks over the whole mirror.
+     * every check over the whole mirror.
      *
      * A request never waits indefinitely and never fails because of the lock: if the builder ahead
      * of it takes too long, this request runs the sweep itself.

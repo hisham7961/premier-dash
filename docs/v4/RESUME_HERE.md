@@ -19,7 +19,11 @@ Read this file first. It is short on purpose. The long version is
   Control Tower** — twenty-three figures, each carrying its own state and denominator, not one of them
   stored anywhere. and **§35's navigation shell on the web** with §3's tax navigation
   migrated into it. **Next is not a V4 milestone**: two owner-reported production corrections, §13
-  of the tracker, data integrity first.
+  of the tracker. **P1's data half is done** — the cost of a sale was being mirrored as a second sale
+  of the same goods, so quantities read as a whole multiple of the truth while every monetary total
+  reconciled. Fixed at the mirror, at every reader, and watched by a new Data Quality condition; each
+  protection shown to fail when removed. What P1 still owes is the invoice detail screen. Then P2,
+  Odoo host authorization.
 - **Not merged, not deployed.** Both need the owner's explicit word.
 - **The repository is PUBLIC.** No secrets, no customer data, no production figures.
 - **Odoo is read-only.** V4 writes nothing to Odoo, ever.
@@ -404,7 +408,7 @@ field to that payload, decide explicitly which side of the line it is on — not
   carries the same three-valued answer in `changed`. Keep both apart from `false`: "never read" and
   "unchanged" are different answers, and the database now refuses the collapse.
 
-## Twenty-seven traps this codebase has already caught
+## Twenty-nine traps this codebase has already caught
 
 Worth knowing before you write the next test, because each one lets a suite pass while the code is
 broken:
@@ -610,6 +614,25 @@ ten minutes, before `pgrep -af phpunit` showed the orphan. **Check `pgrep -af "p
 see it empty before starting another suite**, and remember that `php artisan serve`, if you started
 one for screenshots, is also still holding a connection.
 
+**28. A query scope whose first condition is an `or` is grouped for you, so a test asserting the
+grouping proves nothing.** `scopeCommercialLines()` was written with a top-level `->orWhereNull()`,
+which would have leaked past any earlier `where` on the query. A test was written to assert the
+parenthesis — and the negative check came back **green**, because Eloquent wraps the whole set of
+conditions a scope adds whenever one of them is an `or`. The test was proving Laravel's behaviour,
+not the code's. On a **raw** query builder there is no such protection, which is where
+`InvoiceItem::commercialLineCondition()` lives and where the grouping genuinely had to be written by
+hand. Assert a grouping on the path that has no safety net, and distrust a negative check that passes
+when you expected it to fail: it usually means the thing you removed was never load-bearing.
+
+**29. `display_type` is NOT NULL on `account.move.line` from Odoo 16.0 and nullable on
+`sale.order.line`.** They are different fields with the same name: the move line's is a required
+technical field with thirteen values in Odoo 19, the order line's is an optional presentation marker
+with three. So `whereNull` is correct for `sales_order_items` and would be dead weight on
+`invoice_items` — except that this mirror's own rows carry null for everything written before the
+column existed, and Odoo answers `false` for it before 16.0, which `OdooValue::string()` stores as
+null. The rule that follows: **null means "nobody recorded it", never "an ordinary line"**, and a
+check that treats the two alike reports a clean bill where it should report an unknown.
+
 ## Rules that are not negotiable
 
 Taken from the owner's handoff. These are not preferences.
@@ -651,9 +674,9 @@ cd backend && php artisan premier:openapi --check && php artisan premier:metrics
 ```
 
 Baselines to beat, not to match: see the newest row of §2 in `IMPLEMENTATION_TRACKER.md`, which
-records what was executed before each commit. (Backend: 5,018 at M3b step 4; 4,971 at step 3; 4,927 at step 2; 4,906 at step 1; 4,879 at M3a; 4,820 at M2c; 4,776 at
+records what was executed before each commit. (Backend: 5,034 at §13's P1 data half; 5,018 at M3b step 4; 4,971 at step 3; 4,927 at step 2; 4,906 at step 1; 4,879 at M3a; 4,820 at M2c; 4,776 at
 M2b; 4,696 at M2a; 4,544 at M1d; 4,535 at M1c; 4,482 at M1b; 4,379 at M1a. Web 503 and Flutter 1,338
-have been flat since M1a.)
+have been flat since M1a, bar the one web test step 5a added and the Dart label table P1 extended.)
 
 The obligation tests need no network and no pack data: `ObligationEngineTest` builds the whole chain
 — jurisdiction, pack, pack version, rule, rule version, approvals, an accepted source text — because

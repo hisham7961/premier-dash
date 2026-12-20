@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Quality;
 
 /**
- * One of V3 §30's twenty-three monitored conditions, asked the same way every time.
+ * One monitored condition, asked the same way every time.
  *
  * A check returns findings. It returns a {@see Finding::HEALTHY} finding when it looked and found
  * nothing, and a {@see Finding::UNKNOWN} one when it could not look — never an empty list for

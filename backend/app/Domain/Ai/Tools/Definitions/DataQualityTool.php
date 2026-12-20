@@ -17,7 +17,7 @@ use App\Domain\Quality\QualityRegistry;
 use App\Domain\Quality\QualityScope;
 
 /**
- * §30's twenty-four conditions, so the assistant can answer *"is the imported data complete?"*
+ * §30's conditions and the ones added since, so the assistant can answer *"is the imported data complete?"*
  *
  * §41 asks for exactly that question — *"Check whether the sales data imported from Odoo is
  * complete"* — and §30 ends with *"The AI must consume relevant data quality warnings."* Until this
@@ -41,7 +41,7 @@ use App\Domain\Quality\QualityScope;
  *
  * ## No score, and no score invented either
  *
- * `methodology.score` is null on purpose and `why_no_score` says why. A model handed twenty-four
+ * `methodology.score` is null on purpose and `why_no_score` says why. A model handed every
  * boolean-ish conditions will offer a percentage if nobody stops it, and a percentage over
  * conditions of wildly different consequence is a number nobody can act on. The direction forbids
  * computing one.

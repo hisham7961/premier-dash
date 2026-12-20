@@ -188,7 +188,17 @@ final class InvoiceController extends Controller
             $invoice->odoo_connection_id === null ? null : (int) $invoice->odoo_connection_id,
         );
 
+        /*
+         * The lines of the document, which is not every line of the move. Odoo posts the cost of
+         * a sale onto the invoice move itself, carrying the product and the quantity of what was
+         * sold; those are the ledger's record of the sale and belong on `accounting_entry_lines`,
+         * not on the screen a customer's invoice is read from. `removed_at` is excluded for the
+         * same reason the sibling query at the top of this class excludes it: a line Odoo no
+         * longer has is not a line of this invoice.
+         */
         $detail['items'] = $invoice->items()
+            ->commercialLines()
+            ->whereNull('invoice_items.removed_at')
             ->get()
             ->map(fn (InvoiceItem $item): array => [
                 'id' => $item->id,

@@ -9,6 +9,7 @@ use App\Domain\Quality\MirrorCheck;
 use App\Domain\Quality\QualityScope;
 use Brick\Math\BigDecimal;
 use Illuminate\Database\Query\Builder;
+use Illuminate\Database\Query\JoinClause;
 use Illuminate\Support\Collection;
 
 /**
@@ -131,9 +132,11 @@ abstract class IncompleteLines extends MirrorCheck
     private function gaps(QualityScope $scope): Collection
     {
         return $this->documents($scope)
-            ->leftJoin($this->lineTable().' as l', function ($join): void {
+            ->leftJoin($this->lineTable().' as l', function (JoinClause $join): void {
                 $join->on('l.'.$this->lineKey(), '=', 't.id')
                     ->whereNull('l.removed_at');
+
+                $this->narrowLines($join);
             })
             ->leftJoin('currencies as cur', 'cur.code', '=', 't.currency_code')
             ->whereNull('t.removed_at')
@@ -151,6 +154,18 @@ abstract class IncompleteLines extends MirrorCheck
             ->orderByRaw('abs(abs(t.'.$this->totalColumn().') - abs(coalesce(sum(l.price_subtotal), 0))) desc')
             ->limit(500)
             ->get();
+    }
+
+    /**
+     * A further condition on which rows of the line table belong to the document.
+     *
+     * Most line tables hold the document's own lines and nothing else, so this does nothing by
+     * default. One does not: `invoice_items` mirrors `account.move.line`, which carries the
+     * ledger's half of the invoice beside the customer's.
+     */
+    protected function narrowLines(JoinClause $join): void
+    {
+        //
     }
 
     private function documents(QualityScope $scope): Builder

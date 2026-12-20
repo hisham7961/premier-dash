@@ -23,7 +23,7 @@ use App\Models\User;
  * until after they have acted on a figure it explains.
  *
  * {@see StaleData} already answers the first question — how old are these numbers — for every reader
- * and before everything else. This answers the second: of the twenty-four conditions, which ones are
+ * and before everything else. This answers the second: of the measured conditions, which ones are
  * *confirmed* for the companies in scope, and what do they make wrong. Only confirmed findings are
  * carried. Warnings are correct behaviour reported honestly (an optional field Odoo does not expose,
  * a shared customer name) and putting them in front of an owner reading a revenue card would teach

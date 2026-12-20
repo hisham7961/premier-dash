@@ -14,7 +14,8 @@ use Tests\TestCase;
 
 /**
  * V3 §30 lists twenty-four conditions to monitor and §31 lists eight financial figures to
- * reconcile. This asserts that each one has code behind it.
+ * reconcile. This asserts that each one has code behind it, and that anything monitored beyond
+ * §30's twenty-four was added deliberately rather than drifted in.
  *
  * The specification states both lists in prose, which is exactly the shape of requirement that gets
  * two-thirds implemented and reported as done. So the lists are restated here, word for word from
@@ -90,6 +91,25 @@ final class DataQualityCoverageTest extends TestCase
     ];
 
     /**
+     * Conditions the owner asked for after V3, in the order they were asked for.
+     *
+     * §30's list is fixed: its wording is the specification's and a change to it is a change to the
+     * specification. This one is not, and keeping the two apart is what lets the test above compare
+     * §30 to the registry word for word while still letting the registry grow.
+     *
+     *  - *accounting lines mirrored as invoice lines* — the owner reported a production invoice
+     *    showing six lines where two were sold, and asked for "reusable integrity checks" covering
+     *    "misclassification" and "quantity multiplication" in the Data Quality Center rather than
+     *    in a monitor of its own. One check answers both: the misclassification is the cause and the
+     *    multiplied quantity is its only visible effect.
+     *
+     * @var list<string>
+     */
+    private const ADDED_AFTER_V3 = [
+        'accounting lines mirrored as invoice lines',
+    ];
+
+    /**
      * §31, verbatim, the financial half: *"sales totals; invoiced revenue; payments; receivables;
      * payables; taxes; inventory quantities; inventory value where supported."*
      *
@@ -120,20 +140,25 @@ final class DataQualityCoverageTest extends TestCase
         }
 
         self::assertSame(
-            self::CONDITIONS,
+            [...self::CONDITIONS, ...self::ADDED_AFTER_V3],
             $registered,
-            'the registry should list §30\'s conditions in §30\'s own order, so the two can be read side by side',
+            'the registry should list §30\'s conditions first and in §30\'s own order, so the two can '
+            .'be read side by side, and anything added since after them',
         );
     }
 
     #[Test]
-    public function no_check_is_registered_that_the_specification_does_not_name(): void
+    public function no_check_is_registered_that_is_neither_named_nor_declared(): void
     {
+        $allowed = [...self::CONDITIONS, ...self::ADDED_AFTER_V3];
+
         foreach (QualityRegistry::conditions() as $condition) {
             self::assertContains(
                 $condition,
-                self::CONDITIONS,
-                "'{$condition}' is registered and V3 §30 does not name it; either the spec moved or the key is misspelt",
+                $allowed,
+                "'{$condition}' is registered and neither V3 §30 nor ADDED_AFTER_V3 names it; either "
+                .'the spec moved, the key is misspelt, or a condition was added without saying who '
+                .'asked for it',
             );
         }
     }
@@ -156,7 +181,7 @@ final class DataQualityCoverageTest extends TestCase
         }
 
         self::assertSame(array_unique($keys), $keys, 'two checks report the same key');
-        self::assertCount(count(self::CONDITIONS), $keys);
+        self::assertCount(count(self::CONDITIONS) + count(self::ADDED_AFTER_V3), $keys);
     }
 
     #[Test]

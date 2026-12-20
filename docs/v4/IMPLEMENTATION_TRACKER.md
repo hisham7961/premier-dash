@@ -17,13 +17,17 @@ are the owner's own (§33 of that file), M0 through M10.
 | Branch | `claude/intelligent-wright-6fygyy` |
 | Baseline (verified) | `6818316` — `main` as merged at the owner's instruction |
 | Latest verified SHA on this branch | §2's newest row, which also says what was executed before it |
-| Current milestone | **M1 done; M2 done; M3a done; M3b steps 1 to 5a done** — the obligation schema, the fact→evidence bridge, the applicability engine with its scheduled idempotent run, deadlines derived from reviewed `due_date` rules, the four routes that read and write obligations, the task half of §7's workflow primitive, §4's Control Tower as twenty-three derived figures with the task surface, and §35's navigation shell on the web with §3's tax navigation migrated into it. **Next is not a V4 milestone**: two owner-reported production corrections registered in §13 come first, data integrity ahead of Odoo host authorization, as §12 says |
+| Current milestone | **M1 done; M2 done; M3a done; M3b steps 1 to 5a done** — the obligation schema, the fact→evidence bridge, the applicability engine with its scheduled idempotent run, deadlines derived from reviewed `due_date` rules, the four routes that read and write obligations, the task half of §7's workflow primitive, §4's Control Tower as twenty-three derived figures with the task surface, and §35's navigation shell on the web with §3's tax navigation migrated into it. **Not a V4 milestone, and ahead of them:** §13's P1, the owner-reported invoice-line and quantity defect — its data half is **found, fixed and verified**; its presentation half and §13's P2 remain, as §12 says |
 | Repository visibility | PUBLIC, and must stay public |
 | Merged to `main` | no, and must not be without the owner's word |
 | Deployed | no, and must not be without the owner's word |
 
-**Two owner-reported production issues are registered in §13 and are ahead of the remaining
-V4 milestones.** Neither has been investigated yet; §13 records what was reported, not findings.
+**Two owner-reported production issues are registered in §13 and are ahead of the remaining V4
+milestones.** P1, the quantity defect, has been reproduced from synthetic fixtures, traced to its
+cause, corrected at the mirror, at every reader and in the Data Quality Center, and each protection
+shown to fail when removed — §13 records all of it, including the three deployment steps, which are
+**not authorized and have not been run**. What P1 still owes is the invoice detail screen the report
+asks for. P2, Odoo host authorization, has a design but no code.
 
 Documents that exist so far, of §34's fifteen: `docs/specifications/MASTER_V4.md`,
 `docs/IMPLEMENTATION_TRACKER.md` (its §10 is V4's), `docs/v4/REQUIREMENT_COMPLETION_MATRIX.md`
@@ -1643,6 +1647,55 @@ five. The two §4 notes render in the reader's own language, which required a se
 server composes those sentences per request locale, so a single frozen fixture would have shown
 Arabic prose on the English screen.
 
+### New, written for §13's P1 (the invoice-line and quantity defect)
+
+Executed, in this order and on a database nothing else was touching:
+
+| Suite | Result |
+|---|---|
+| `vendor/bin/pint --test` | passed |
+| `php artisan test` (whole backend suite) | **5,034 passed, 2 skipped, 0 failed** — 52,308 assertions, 984.64s |
+| `npm test` | **504 passed, 0 failed** |
+| `npm run build` | built |
+| `flutter test` | **+1338 ~1, all passed** |
+| `premier:openapi --check` / `premier:metrics-doc --check` / `premier:ai-corpus --check` | all exit 0 |
+
+The backend total moves 5,020 → 5,034: fourteen new tests, no test removed and none weakened.
+
+| Test | What it holds |
+|---|---|
+| `CommercialInvoiceLinesTest` (5, new) | The mapper, from a synthetic Odoo payload. One sale of 1,000 units at 5.000 less 20%, costed at 1.500, arriving as three `account.move.line` rows — one `product`, two `cogs`, each carrying quantity 1,000. Holds that the cost entry is not mirrored as a second sale, that a quantity summed over the move is the quantity sold, that **the money was right before this fix and is right after it**, that the domain's `or` is grouped on the raw builder and cannot leak past an earlier `where`, and that a row the mirror cannot classify is still counted |
+| `CommercialQuantityTest` (3, new) | The query engine, over rows inserted as they would have been written *before* the fix. `invoiced_qty` reads 1,000 and not 3,000; `invoiced_revenue` reads 4,000.000 before and after; a null-kind row of 200 units is still counted, giving 1,200 |
+| `DataQualityCenterTest` (6, new) | The twenty-fifth condition. A cost posting reported as **confirmed/high** with the quantity it adds; a fully classified mirror reported **healthy**; a row with no recorded kind reported **unknown and not healthy**, with the two causes told apart by whether any sibling row carries a kind; one company's rows never in another's finding; and the tolerance of `IncompleteInvoiceLines` no longer widened by a cost pair |
+| `DataQualityCoverageTest` (amended) | §30's twenty-four conditions still compared to the registry word for word and in order, with `ADDED_AFTER_V3` declaring anything beyond them and why. A condition added without saying who asked for it now fails |
+
+**Every protection shown to fail when removed** — six negative checks, each run against the test that
+guards it:
+
+| Removed | Result |
+|---|---|
+| `isCommercialLine()` back to the old `line_section`/`line_note` blocklist | 2 failed |
+| the grouping in `commercialLineCondition()` | 1 failed |
+| `commercialLineCondition()` out of `FactSource::INVOICE_LINES` | 2 failed |
+| `narrowLines()` off `IncompleteInvoiceLines` | 1 failed |
+| the unknown branch, so an unrecorded kind passes in silence | 2 failed |
+| the kind test, so `cogs` counts as a line of the document | 2 failed |
+
+**One negative check came back green and that was the finding.** `scopeCommercialLines()` was first
+written with a top-level `->orWhereNull()`, and the test asserting its grouping passed with the
+grouping removed — because Eloquent wraps the conditions a scope adds whenever one is an `or`. The
+test was proving the framework's behaviour, not the code's. It was retargeted at
+`commercialLineCondition()`, the raw-builder path where nothing protects you, and the docblock that
+had given a false reason was corrected. Trap 28 in `RESUME_HERE.md`.
+
+**A test on the handset caught the gap this correction left there.**
+`mobile/test/data_quality_test.dart` reads every quoted array key out of
+`backend/app/Domain/Quality/Checks` and asks for a name in both languages for each, so the new
+evidence keys failed it until they were named in `lib/l10n/strings.dart` and in both web
+dictionaries. It also named three keys that were the check's own internal grouping; rather than
+widen that guard's allowlist with words no reader can see, the grouping was rewritten to carry no
+quoted keys at all.
+
 ## 7. What M1 still owes
 
 - ~~**The task half of the workflow primitive.**~~ **Closed in M3b step 3.** `tasks`, `Task`,
@@ -1994,6 +2047,21 @@ Added by M2a:
 
 ## 9. Known limitations
 
+**Carried over from §13's P1, because this is where a reader looks for them:**
+
+- **Down-payment invoice lines are still counted as goods.** Odoo writes a down payment as a
+  `display_type = 'product'` line at quantity 1.0, and it genuinely belongs to the document. Only
+  `is_downpayment` on the move tells it apart, and this mirror does not request that field. One unit
+  per down-payment invoice, on a service product. Smaller by orders of magnitude than the defect
+  corrected, and a different question.
+- **`InvalidUnitConversions` does not look at `invoice_items`.** It watches `sales_order_items`,
+  `purchase_order_items` and `inventory_movements`. Invoice lines carry `uom_id` and are summed as
+  quantities, so the same condition is expressible there and nothing watches it. Found while tracing
+  P1; not part of it.
+- **The invoice detail screen does not yet carry SKU, unit of measure, discounted unit price, tax or
+  total including tax**, and there is no separate journal-items view. Only the filtering half of that
+  requirement is done. §12 is this.
+
 - The Legal & Compliance Center has **no user interface yet**, on either Web or Flutter. M1 is the
   server-side identity foundation. §3's single main navigation entry arrives in M3 and is finished
   in M9.
@@ -2319,34 +2387,35 @@ Both remain open and must stay in this file until they are met.
 
 ## 12. Exact next implementation step
 
-**P1 in §13 — the invoice-line and quantity-accuracy investigation.** Not a V4 milestone. The owner
-reported two production issues during V4 and directed that both be registered and executed at the
-next safe checkpoint without abandoning work in flight. M3b step 5a was that work in flight; it is
-finished and committed, so this is that checkpoint.
+**§13's P1, the presentation half.** Its data half is done, verified and committed; what the owner's
+report asks for and the screens do not yet show is the rest.
 
-The order is the owner's: data integrity first, because V4's legal and tax intelligence reads the
-same commercial records, and host authorization second.
+Two pieces, in this order:
 
-**Start with evidence, not with a fix.** The first deliverable is a reproducible failing case built
-from synthetic fixtures that reproduces the reported shape — three lines for one product, two
-positive and one negative, one positive cancelled exactly by the negative, monetary subtotals
-correct, quantity counted three times. Then trace where it first goes wrong: the Odoo adapter, the
-sync, the mapper, the schema, the aggregation engine, the API, or only the presentation layer. §13's
-hypothesis list is the owner's and exists to be refuted; confirming one without evidence would be
-exactly the fabrication the handoff forbids.
-
-**What cannot be assumed:** that the defect is in aggregation at all — it may be presentation only;
-that an `account.move.line` carrying a `product_id` is a product sale; that a negative line is a
-return; that the suspected commercial quantities are what the invoice means. Each needs the
-authoritative Odoo records, and this container has no live connection, so anything that genuinely
-requires one is an owner-gated verification step and is recorded as such rather than guessed.
-
-**What must not be committed:** the customer, the invoice number, the host, the database name, the
-prices or the quantities from the report. The repository is public. Fixtures are synthetic.
+1. **The commercial lines of an invoice, in full.** The report asks each line to carry product, SKU,
+   quantity, unit of measure, original unit price, discount percentage, discounted unit price,
+   subtotal excluding tax, tax, and total including tax — *"if a field is unavailable, present an
+   honest unavailable state rather than inventing a value"*. `invoice_items` holds every column this
+   needs: `product_odoo_id` and the `products` row for the SKU, `uom_id`, `discount`, `price_unit`,
+   `price_subtotal`, `price_total`, `tax_odoo_ids`. The discounted unit price and the tax are
+   derived, so both are computed in exact decimals and neither is stored. Arabic RTL and English LTR,
+   light and dark, web and both handsets.
+2. **A journal-items view, apart from the lines.** *"Do not mix accounting entries with commercial
+   product lines."* `accounting_entry_lines` already holds every line of the move, written by the
+   ledger step with an empty domain, so this is a read behind a permission the owner already has —
+   not a new mirror. It is what makes the correction legible: an owner who wondered where the six
+   lines went can see them, in the place where they belong.
 
 Then **P2**, the owner-managed Odoo host authorization, whose constraints are in §13 — above all
 that the allowlist is extended with a secure administrative workflow and is never disabled, and that
-no working connection is disturbed.
+no working connection is disturbed. The design is already established: `HostGuard` reads
+`config('odoo.allowed_hosts')` from the environment and has no interface, while `HostApprovals` is
+already a per-connection database-backed approval with `approveHost`/`revokeHost` routes and a
+section in `OdooPage.vue`. The fix is a second, database-backed source for the first of those,
+**unioned with** the environment variable so existing deployments keep working, reusing the approval
+pattern that exists rather than building a second one. Still unexamined: how the allowlist is cached,
+how the database name is validated and whether it may be omitted for a JSON-2 connection, the
+creation flow in `OdooPage.vue`, and whether the guard runs before a connection row exists.
 
 **V4 resumes after both**, at M3b step 5b/5c: the Flutter half of §35's navigation and the Control
 Tower screen on both handsets. §35 requires Arabic RTL and English LTR, light and dark, on web and
@@ -2364,16 +2433,20 @@ acting on evidence — `ObligationRegistry::markCompliant()` is the only path, a
 conditions with reasons; copy a statutory date onto anything that can then disagree with the
 obligation; or print a figure's `value` without reading its `state`.
 
-The traps that will cost the most time are in `docs/v4/RESUME_HERE.md`, which now lists twenty-seven.
-The newest are what steps 4 and 5a paid for: `Brick\Math\RoundingMode` is an **enum** in this
-version, so `RoundingMode::HalfUp`, never `HALF_UP`; permissions are asked with
-`$user->hasPermission($key)` and **never** with Laravel's `can()`, which registers no ability by that
-name and so answers false for everybody; a negative check written against text that is not in the
-file leaves the suite green and proves nothing; `UiCard` puts its slot inside `card__body`, so a
-`display: grid` class on the component lays out one child and nothing else; concatenating
-translated fragments around a figure renders correctly in English and in the wrong order in Arabic;
-and `pkill -f "artisan test"` leaves the PHPUnit child alive, so the next suite deadlocks against a
-process you believe you killed and reports it as a regression in whatever you last touched.
+The traps that will cost the most time are in `docs/v4/RESUME_HERE.md`, which now lists twenty-nine.
+The newest are what P1 paid for: a scope method that adds an `or` is auto-wrapped by Eloquent, so a
+test asserting the grouping passes whether or not you wrote it — assert it on the raw-builder path,
+where nothing protects you; and `display_type` is NOT NULL in Odoo from 16.0 but nullable on
+`sale.order.line`, so `whereNull` is right for one table and wrong for the other. Before those,
+step 5a's: `Brick\Math\RoundingMode` is an **enum** in this version, so `RoundingMode::HalfUp`,
+never `HALF_UP`; permissions are asked with `$user->hasPermission($key)` and **never** with
+Laravel's `can()`, which registers no ability by that name and so answers false for everybody; a
+negative check written against text that is not in the file leaves the suite green and proves
+nothing; `UiCard` puts its slot inside `card__body`, so a `display: grid` class on the component
+lays out one child and nothing else; concatenating translated fragments around a figure renders
+correctly in English and in the wrong order in Arabic; and `pkill -f "artisan test"` leaves the
+PHPUnit child alive, so the next suite deadlocks against a process you believe you killed and
+reports it as a regression in whatever you last touched.
 
 ## 13. Owner-reported production corrections — the priority queue
 
@@ -2416,6 +2489,68 @@ not scoped per connection; a SQL join multiplying rows; sale-order, invoice and 
 added together as if independent; sign misinterpretation; discount or subtotal arithmetic; failure to
 distinguish refunds, credit notes and cancellations.
 
+#### Root cause — found, reproduced, and failing in a test
+
+This part is no longer a hypothesis. It was established by reading the source and is reproduced by
+`tests/Feature/Sync/CommercialInvoiceLinesTest.php`, which is built from synthetic figures only.
+
+**`App\Domain\Sync\Mappers\InvoiceLineMapper` decides what a sale is by asking the wrong
+question.** It asks Odoo for `account.move.line` rows matching
+`[['product_id','!=',False], ['move_id.move_type','in',<invoice types>]]`, and then in `map()`
+discards only those whose `display_type` is `line_section` or `line_note`. Everything else becomes a
+row in `invoice_items` carrying a quantity, a unit price and a subtotal.
+
+Carrying a product was taken as sufficient evidence of being a sale. **It is not.** Where stock is
+valued at the point of delivery, Odoo posts the cost of the sale onto *the invoice move itself*: a
+debit to Cost of Goods Sold and a credit to Stock Interim. Both halves carry the product, because
+Odoo must record what was costed, and **both carry the quantity**.
+
+So one sale of N units arrives as three rows of N.
+
+**Why money is right and quantity is wrong.** The two cost halves are equal and opposite, so they
+vanish from every monetary total. The revenue figure, the invoice total, the tax base — all correct,
+all still correct today. Quantity is the one column where a cancelling pair does not cancel, because
+both halves carry a *positive* quantity. A `SUM(quantity)` therefore returns a whole multiple of the
+truth: a plausible number, in the right units, with nothing about it that looks like an error.
+
+**Why no test caught it, which matters as much as the defect.** Two independent reasons:
+
+1. `IncompleteInvoiceLines`, the Data Quality Center check that exists precisely to catch invoice
+   lines disagreeing with their invoice, compares **money**. On this data it passes, because the
+   money does reconcile. The check is structurally blind to the one column that is wrong.
+2. `DemoDatasetGenerator` does model cost of goods sold — but as a **separate move**, named
+   `COGS/<invoice>` with `move_type` `entry`. `InvoiceLineMapper::domain()` filters on
+   `move_id.move_type in <invoice types>`, and `entry` is not one, so the demo data cannot produce
+   this shape. Every fixture in the suite describes the arrangement where the cost entry is its own
+   document; the owner's instance uses the arrangement where it is not. **The code path was never
+   exercised, by anything.**
+
+**The reproduction**, three tests, from synthetic data — 1,000 units sold at 5.000 less 20%, costed
+at 1.500:
+
+| Test | Today |
+|---|---|
+| `the_cost_of_goods_sold_entry_is_not_a_second_sale_of_the_same_goods` | **fails** — 3 rows where 1 was sold |
+| `a_quantity_summed_over_the_move_is_the_quantity_sold` | **fails** — 3,000.0 against 1,000.0 |
+| `the_money_was_never_wrong_which_is_why_this_was_not_caught` | **passes** — 4,000.000, correct |
+
+The factor of three matches the owner's report exactly, and so does the signature: two positive
+lines and one negative per product, the negative cancelling one positive, money reconciling.
+
+**No accounting record is lost by fixing this.** The ledger's own step
+(`MapperRegistry`'s `ledger_lines`, `AccountingEntryLineMapper`) reads `account.move.line` with
+`'domain' => []` — every line of every move, unfiltered — so the cost halves are already mirrored
+into `accounting_entry_lines` and stay there. Narrowing `invoice_items` removes a duplicate, not a
+record. This directly satisfies the report's requirement that records needed for financial reporting
+be preserved rather than deleted.
+
+**What this does *not* yet establish**, and must not be written up as though it did: the exact
+`display_type` vocabulary Odoo 19 uses, which decides what the corrected filter should test; whether
+any *other* line kind carrying a product (a down payment, an early-payment-discount line, a rounding
+line) is also being mirrored; the full list of screens and metrics affected; and whether the owner's
+specific invoice is this case rather than one that merely resembles it — that needs the authoritative
+Odoo records, which this container cannot reach.
+
 **What the investigation must produce before any code changes:** a reproducible failing case built
 from synthetic fixtures, and evidence of which stage first goes wrong — adapter, sync, mapper,
 schema, aggregation, API, or presentation. The owner's instruction is explicit that these are
@@ -2442,6 +2577,138 @@ hypotheses and that evidence comes first.
   monitoring system beside it.
 - Regression tests must derive their expected figures independently, and each must be shown to fail
   when its protection is removed.
+
+#### What was corrected
+
+**Commit:** recorded in §2 below. **Branch:** `claude/intelligent-wright-6fygyy`. Nothing merged to
+`main`; nothing deployed.
+
+The correction is one idea applied at three depths, because the owner's report is explicit that *"a
+UI filter that hides the rows while the analytics engine still sums them is not a fix"*.
+
+**1. The mirror stops asking for them.** `InvoiceLineMapper::domain()` gained a third clause,
+`['display_type', 'in', ['product', false]]`. Odoo's own answer to "which lines belong to the
+document" is the domain on `account.move.invoice_line_ids`; this is that domain, less the section,
+sub-section and note markers the mirror has always dropped, plus `false` for an Odoo too old to
+answer. Narrowing the domain rather than filtering after the fact is what makes
+`SyncRunner::markRemoved()` retire the rows already mirrored, and what keeps `CompletenessVerifier`
+honest — it compares rows held against Odoo's `search_count` over this same domain, so a filter
+applied anywhere else would have made the mirror look permanently incomplete.
+
+**2. The mirror records what each row was.** A migration adds `invoice_items.display_type`
+(nullable, indexed with `company_id`), and `InvoiceLineMapper::map()` writes it and returns `null`
+for any row that is not a line of the document. `InvoiceItem::COMMERCIAL_LINE_KINDS` is the single
+declaration of which kinds count, with `scopeCommercialLines()` for Eloquent readers and
+`commercialLineCondition()` for raw ones. **There is deliberately no backfill in the migration**:
+the mirror cannot invent what Odoo said about a row it wrote before it asked, and guessing from the
+sign of a price is exactly what the report forbids.
+
+**3. Every reader that counts a line filters.** `FactSource::INVOICE_LINES` (which is where
+`invoiced_qty` and `returned_qty` come from, and with them the Data Explorer, forecasts, ABC,
+statistics, the returns report and six AI tools), `CustomerProducts`, `InvoiceController::show()`
+and the `untaxed_sales` report definition. This is belt and braces on purpose: the read-side filter
+makes every figure right the moment the code is deployed, before any synchronisation runs, and keeps
+being right if a future mapper change ever reintroduces such a row.
+
+**4. The Data Quality Center answers for it.** A twenty-fifth condition,
+`non_commercial_invoice_lines`, registered as *"accounting lines mirrored as invoice lines"* — the
+owner asked for *"reusable integrity checks"* covering *"misclassification"* and *"quantity
+multiplication"*, *"integrated with the existing Data Quality Center rather than creating a separate
+monitoring system"*. One check answers both, because the misclassification is the cause and the
+multiplied quantity is its only visible effect. It reports three states, and the third is the point:
+
+| What the mirror holds | What the check says |
+|---|---|
+| Every live row carries a kind Odoo counts | healthy |
+| A row carries `cogs`, or any kind Odoo does not count | **confirmed, high** — with the quantity those rows add |
+| A row carries no kind at all | **unknown** — not healthy |
+
+The unknown is not pedantry. `display_type` became required in Odoo 16.0; before that Odoo answers
+`false`, which this mirror stores as null, and *every row written before the migration is null too*.
+So between deploying this correction and running a full synchronisation, a real installation reads
+**unknown for every company** — which is the truth. Reporting it as healthy would tell an owner their
+quantities had been verified when nothing had been looked at. Where some other row in the same
+company does carry a kind, the finding says the rows merely predate the column; where none does, it
+says the two causes cannot be told apart from here.
+
+**5. A check that had been quietly blinded was unblinded.** `IncompleteInvoiceLines` compares the
+money, which reconciles, so the cost rows never moved its comparison — but they were counted, and
+`IncompleteLines::tolerance($decimals, $lines)` scales with that count. Each cost pair widened the
+noise floor by two smallest units of the currency. The join now narrows to commercial lines through
+a `narrowLines()` hook on the base class; the regression test is a five-line invoice with a seven
+-thousandth gap, which the old tolerance (eight thousandths, counting two cost rows) swallowed and
+the new one (six) reports.
+
+#### Verification actually run
+
+| Check | Result |
+|---|---|
+| `CommercialInvoiceLinesTest` (mapper, 5 tests) **before** the fix | **2 failed** — 3 rows where 1 was sold; 3,000.0 against 1,000.0 |
+| `CommercialInvoiceLinesTest` after | **5 passed** |
+| `CommercialQuantityTest` (query engine, 3 tests) after | **3 passed, 12 assertions** |
+| `DataQualityCenterTest` new condition (6 tests) | **6 passed, 37 assertions** |
+| `tests/Feature/Quality` + `DataQualityCoverageTest` | **65 passed** |
+| Full backend suite, read-side filters | **5,028 passed, 2 skipped, 0 failed** (52,262 assertions, 950.57s) |
+| `vendor/bin/pint --test` | passed |
+
+**Each protection shown to bite when removed** — the report requires this explicitly:
+
+| Protection removed | Result |
+|---|---|
+| `isCommercialLine()` back to the old `line_section`/`line_note` blocklist | 2 failed |
+| the raw-builder grouping in `commercialLineCondition()` | 1 failed |
+| `commercialLineCondition()` out of `FactSource::INVOICE_LINES` | 2 failed — 3,000.0 against 1,000.0, and 3,200.0 against 1,200.0 |
+| `narrowLines()` override off `IncompleteInvoiceLines` | 1 failed |
+| the unknown branch, so an unrecorded kind passes in silence | 2 failed |
+| the kind test, so `cogs` counts as a line of the document | 2 failed |
+
+The money test — `the_money_was_never_wrong_which_is_why_this_was_not_caught` — passes before and
+after, by construction. It is the assertion that this correction did not move a figure that was
+already right.
+
+#### Deploying it on the existing installation
+
+Three steps, in order. **None of them is authorized yet** and none has been run anywhere but this
+container's test database.
+
+1. `php artisan migrate` — adds the column and its index. Additive; no data is read or written.
+2. Deploy the code. **Every figure is correct from this moment**, because the readers filter. The
+   Data Quality Center will report *unknown* for each company until step 3, since no existing row
+   carries a kind yet.
+3. **A full synchronisation of the invoice lines step — not an incremental one.** Only a full pass
+   builds the "seen" set that `SyncRunner::markRemoved()` anti-joins against, and only that marks the
+   already-mirrored cost rows `removed_at`. An incremental pass will write `display_type` onto rows
+   it happens to touch and will clear nothing.
+
+What step 3 does and does not do: it sets `removed_at` on rows Odoo no longer returns, and records
+the count in `sync_jobs.records_removed`. **Nothing is deleted.** The same records remain in
+`accounting_entry_lines`, written by the ledger step which reads `account.move.line` with an empty
+domain, and the mark lifts by itself if Odoo ever returns them again. It is reversible and audited,
+which is what the report asks of a historical repair. No separate repair command exists or is needed,
+and none may be run against production without the owner's explicit authorization.
+
+#### Known limitations, stated rather than closed
+
+- **Down-payment lines are still counted.** In Odoo a down payment is a `display_type = 'product'`
+  line carrying the down-payment product at quantity 1.0, and it genuinely belongs to
+  `invoice_line_ids`. Only `is_downpayment` on the move distinguishes it, and this mirror does not
+  request that field. The effect is one unit per down-payment invoice on a service product, which is
+  a far smaller inaccuracy than the one corrected and a different question. Not fixed; recorded.
+- **`InvalidUnitConversions` does not look at `invoice_items`.** It checks `sales_order_items`,
+  `purchase_order_items` and `inventory_movements`. Invoice lines carry `uom_id` and are summed as
+  quantities, so the same condition is expressible there and is not being watched. Adjacent to this
+  defect, found while tracing it, not part of it.
+- **The invoice detail screen is not yet what the owner asked for.** The report asks for SKU, unit of
+  measure, discounted unit price, tax and total inclusive of tax on each commercial line, and a
+  separate journal-items view for authorized readers. `invoice_items` holds every column needed
+  (`product_odoo_id`, `uom_id`, `discount`, `price_unit`, `price_subtotal`, `price_total`,
+  `tax_odoo_ids`), so this is presentation work on both Web and Flutter. Only the filtering half of
+  that requirement is done: the endpoint no longer returns the ledger's rows as invoice lines.
+- **The owner's own invoice has not been verified against Odoo.** Every figure above comes from
+  synthetic fixtures. That the reported factor of three, the sign pattern and the reconciling money
+  all match this defect's signature is strong evidence and is not proof; confirming it needs a read
+  of the authoritative Odoo records, which this container cannot reach and which needs the owner's
+  authorization.
 
 ### P2 — Owner-managed authorization of Odoo hosts
 
