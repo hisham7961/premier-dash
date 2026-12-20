@@ -43,6 +43,7 @@ use App\Http\Controllers\Api\V1\InvoiceController;
 use App\Http\Controllers\Api\V1\KpiDefinitionController;
 use App\Http\Controllers\Api\V1\LedgerController;
 use App\Http\Controllers\Api\V1\Legal\LegalEntityController;
+use App\Http\Controllers\Api\V1\Legal\LegalSourceController;
 use App\Http\Controllers\Api\V1\NotificationController;
 use App\Http\Controllers\Api\V1\NotificationRuleController;
 use App\Http\Controllers\Api\V1\OrderController;
@@ -1060,6 +1061,68 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                             Route::delete('{entity}/companies/{link}', [LegalEntityController::class, 'unlink'])
                                 ->whereNumber('entity')->whereNumber('link')->name('companies.unlink');
                         });
+                    });
+                });
+
+                /*
+                | §8's source registry. Public legal knowledge, so there is no company scope here
+                | and every reader with `legal.view` sees every source — which is correct for a
+                | published law and is the reason nothing private may enter these two tables.
+                |
+                | Three different authorities, because three different things are being decided:
+                |
+                |   `legal.manage_jurisdictions`  describe where a law is published, and record the
+                |                                words. Nothing is in force.
+                |   `legal.approve_rules`        put a version in force, or refuse it, or withdraw
+                |                                one. Everything statutory downstream is computed
+                |                                from what this decides, which is why §8 asks for an
+                |                                approval and not a permission alone.
+                |   `legal.manage_settings`      let this platform read the source over the network.
+                |                                §8: "a separately authorized, allowlisted read-only
+                |                                fetch mechanism". Describing where a law lives is
+                |                                not a decision to go there.
+                */
+                Route::prefix('sources')->name('sources.')->group(function (): void {
+                    Route::get('/', [LegalSourceController::class, 'index'])->name('index');
+                    Route::get('{source}', [LegalSourceController::class, 'show'])
+                        ->whereNumber('source')->name('show');
+
+                    // Shows what the change detector compares, so a reviewer told "this is an
+                    // amendment" can see why. Reads nothing and writes nothing.
+                    Route::post('normalise', [LegalSourceController::class, 'normalise'])->name('normalise');
+
+                    Route::middleware('permission:legal.manage_jurisdictions')->group(function (): void {
+                        Route::post('/', [LegalSourceController::class, 'store'])->name('store');
+                        Route::patch('{source}', [LegalSourceController::class, 'update'])
+                            ->whereNumber('source')->name('update');
+                        Route::post('{source}/versions', [LegalSourceController::class, 'storeVersion'])
+                            ->whereNumber('source')->name('versions.store');
+                    });
+
+                    Route::middleware('permission:legal.approve_rules')->group(function (): void {
+                        Route::post('{source}/review', [LegalSourceController::class, 'review'])
+                            ->whereNumber('source')->name('review');
+                        Route::post('{source}/versions/{version}/acceptance', [LegalSourceController::class, 'requestAcceptance'])
+                            ->whereNumber('source')->whereNumber('version')->name('versions.acceptance');
+                        Route::post('{source}/versions/{version}/reject', [LegalSourceController::class, 'rejectVersion'])
+                            ->whereNumber('source')->whereNumber('version')->name('versions.reject');
+
+                        // Putting words in force, and taking them out of force, are the two acts a
+                        // stolen token must not be enough for: every statutory figure downstream is
+                        // computed from them.
+                        Route::middleware('reauth')->group(function (): void {
+                            Route::post('{source}/versions/{version}/accept', [LegalSourceController::class, 'accept'])
+                                ->whereNumber('source')->whereNumber('version')->name('versions.accept');
+                            Route::post('{source}/versions/{version}/withdraw', [LegalSourceController::class, 'withdrawVersion'])
+                                ->whereNumber('source')->whereNumber('version')->name('versions.withdraw');
+                        });
+                    });
+
+                    // Its own permission and its own re-authentication: this is the moment the
+                    // platform is allowed onto somebody else's network.
+                    Route::middleware(['permission:legal.manage_settings', 'reauth'])->group(function (): void {
+                        Route::put('{source}/fetch-permission', [LegalSourceController::class, 'fetchPermission'])
+                            ->whereNumber('source')->name('fetch-permission');
                     });
                 });
             });

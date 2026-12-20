@@ -78,7 +78,11 @@ final class ModuleBoundaryTest extends TestCase
         'Business' => ['Access', 'Analytics', 'Intelligence', 'Money'],
         'Dashboards' => ['Access', 'Analytics', 'Business', 'Intelligence'],
         'Intelligence' => ['Access', 'Analytics', 'Budgeting', 'Business', 'Money', 'Quality', 'Reporting', 'Tax'],
-        'Legal' => ['Access'],
+        // Legal depends on Approvals, never the reverse. §8 requires that a source version be
+        // accepted on an approval, and §2 forbids a legal-only workflow engine beside the shared
+        // one — so `SourceRegistry` consumes `ApprovalGate`, and `Approvals` knows nothing about
+        // legal sources.
+        'Legal' => ['Access', 'Approvals'],
         'Money' => [],
         'Navigation' => ['Access'],
         'Notifications' => ['Access', 'Analytics', 'Budgeting', 'Intelligence', 'Money'],

@@ -36,6 +36,7 @@ A row is added when a commit is pushed, never in advance of one.
 
 | SHA | What it carries | Executed before it |
 |---|---|---|
+| _pending_ | M1b: the versioned source registry — two tables with two plpgsql triggers and twenty CHECK constraints, `SourceDigest`, `SourceRegistry`, twelve routes across three permission tiers, four new language keys in both languages, and 103 new tests; plus one narrow widening of `Redactor::array()` and two defects it and the architecture tests caught (§6) | backend 4,482 passed / 2 skipped / 0 failed (47,726 assertions, 652s); web 503 passed and built; Flutter 1,338 passed; `pint --test` passed; `premier:openapi --check`, `premier:metrics-doc --check` and `premier:ai-corpus --check` all up to date |
 | `55a8567` | M1a: the legal identity foundation, the shared approval primitive, eleven permissions, five migrations, nine routes, 109 new tests, and six of §34's fifteen documents | backend 4,379 passed / 2 skipped / 0 failed; web 503 passed and built; Flutter 1,338 passed; `pint --test` passed; `premier:openapi --check`, `premier:metrics-doc --check` and `premier:ai-corpus --check` all up to date |
 | `59c594a` | The V4 specification at `docs/specifications/MASTER_V4.md`, redacted; the Flutter V3 closeout (reauthentication sheet, mobile user administration, user creation and editing) | `pint --test` passed; web 503 passed; `npm run build` green; `flutter test` 1,338 passed |
 | `6818316` | V3 baseline merged into `main` | the V3 release gate |
@@ -68,7 +69,7 @@ stamp.
 | Milestone | State | Note |
 |---|---|---|
 | M0 — preflight and V3 completion gate | **done** | §3 above; `docs/v4/ARCHITECTURE_AND_REUSE.md`; the specification saved and redacted |
-| M1 — shared foundation and legal identity | **in progress** | identity and the shared approval primitive are done and green (§5); sources, jurisdiction administration and three named gaps remain (§7, §9) |
+| M1 — shared foundation and legal identity | **in progress** | identity, the shared approval primitive and the versioned source registry are done and green (§5); jurisdiction administration and three named gaps remain (§7, §9) |
 | M2 — legal knowledge, Country Builder, research | not started | |
 | M3 — obligations, Control Tower, legal navigation | not started | |
 | M4 — tax, audit, readiness, filings | not started | |
@@ -99,7 +100,7 @@ So: `legal_entities` is the canonical legal identity, beside `companies`, never 
 `legal_entity_companies` is the audited link between the two. The link is a fact a person
 verifies, not a guess a job makes.
 
-### Tables (5 migrations, all reversible — `migrate:rollback` and re-`migrate` both exercised)
+### Tables (6 migrations, all reversible — `migrate:rollback` and re-`migrate` both exercised)
 
 | Table | What it holds | Scoped how |
 |---|---|---|
@@ -111,6 +112,8 @@ verifies, not a guess a job makes.
 | `legal_entity_facts` | dated legal facts: `fact_key`, a jsonb `value`, provenance, an effective period on the legal clock and a `recorded_at` on the system clock, with supersession | `LegalEntityScope` on `legal_entity_id` |
 | `legal_entity_establishments` | branches, offices, warehouses, with an optional link to a `warehouses` row | `LegalEntityScope` on `legal_entity_id` |
 | `legal_entity_registrations` | registrations with an authority: number, status, period in force, filing period in days | `LegalEntityScope` on `legal_entity_id` |
+| `legal_sources` | §8's registry: one row per place law comes from — kind, authority, URL and the host parsed out of it, `fetch_allowed` (default FALSE), licence permission for the text, monitoring health, and a review state that starts at `proposed` | **not scoped** — a published law is public knowledge about a country, not a fact about anybody's business |
+| `legal_source_versions` | the text itself, versioned: label, article or section, the permitted original text **or** an evidence reference, both digests, translation and interpretation under their own keys, the legal clock (`published_on`, `effective_from`, `effective_to`) kept apart from the system clock (`retrieved_at`, `recorded_at`), verification state and confidence, the supersession chain, and the approval the acceptance was granted on | not scoped, same reason |
 | `approvals` | the shared approval record: operation, payload and its digest, scope, jurisdiction, version, recipient, expiry, single-use claim, idempotency key | `ApprovalScope`, three branches |
 | `approval_events` | every transition, refusals included | not scoped — it carries no company fact and every read goes through its scoped parent |
 
@@ -321,6 +324,89 @@ it answers "which of these may this reader cite", exactly as `CompanyContext` do
 in `Legal` would have made the shared approvals module depend on one of its own callers. `Access`
 gained a class and no dependency; `Approvals` depends on `Access` alone.
 
+### The source registry — M1b, §8
+
+One promise, and everything below is a way of keeping it: **a rule can always name the version of
+the text it came from, and that version cannot have changed since.** §1 forbids fabricating a legal
+obligation and §30 forbids "silent retroactive rewriting of prior filings or decisions"; both reduce
+to that sentence.
+
+**Registering is not accepting, and neither is permission to read.** Three authorities, three
+permissions, because §8 asks for the fetch to be "separately authorized":
+
+| Act | Costs | Re-authentication |
+|---|---|---|
+| Register a source, edit it, record a version of its text | `legal.manage_jurisdictions` | no |
+| Decide the source is trustworthy; ask for, or refuse, an acceptance | `legal.approve_rules` | no |
+| **Put a text in force, or take it out of force** | `legal.approve_rules` | **yes** |
+| **Permit this platform to read the source over the network** | `legal.manage_settings` | **yes** |
+
+`fetch_allowed` is never writable through the registration or update payload — `SourceRegistry`
+hardcodes `false` on create — because a caller that could set it while registering would have given
+itself the fetch permission in the same breath as the claim that a law exists. Moving a source's URL
+to a different host withdraws the permission, since §8's allowlist is a permission for a *host*.
+
+**Immutability is in the database, not in a service.** Two plpgsql triggers on
+`legal_source_versions`:
+
+- `..._accepted_is_frozen`, `BEFORE UPDATE ... WHEN (OLD.status = 'accepted')`, raises if any of
+  twenty-six content columns changes. `status`, `superseded_by_id` and `updated_at` stay writable,
+  because a frozen text may still be superseded and the chain recording which version replaced it
+  has to move.
+- `..._accepted_is_undeletable`, `BEFORE DELETE ... WHEN (OLD.status = 'accepted' AND
+  pg_trigger_depth() = 0)`. The depth test is what separates *editing history in place* from
+  *retiring a source registered by mistake*: a direct `DELETE` is refused, while the cascade from
+  `legal_sources` passes through. Withdrawal is a status change and keeps the words readable, since
+  a rule that cited a version still cites it.
+
+A partial unique index, `..._one_accepted_per_date ON (legal_source_id, effective_from) WHERE status
+= 'accepted'`, refuses two texts claiming to be the law on the same day from the same source — which
+is not a version history but a question nobody downstream could answer, and §9 would have to pick
+one at random to date an obligation from.
+
+**Two digests, because the two questions are different.** `SourceDigest::content()` hashes the bytes;
+`SourceDigest::normalised()` hashes the text after NFKC, the removal of invisible marks, Arabic
+diacritics and tatweel, the folding of Arabic-Indic and Persian digits and Arabic punctuation to
+ASCII, the unification of alef and alef-maksura forms, lowercasing and whitespace collapse. §8 asks
+that meaningful change be detected "by normalized hashes": a reflowed government page must not raise
+a review task, and a rate changing from 5% to 9% must. **Teh marbuta is deliberately not folded to
+heh** — ة and ه distinguish words, and folding them would call two different sentences the same one.
+
+Both digests are computed inside `recordVersion()` and never taken from the caller. §8 asks for a
+checksum, and a checksum somebody else calculated is a claim about a checksum. The caller may still
+*see* what will be compared: `POST /api/v1/legal/sources/normalise` returns both digests and the
+normalised text for any string, at the cost of `legal.view` alone, because a reviewer told "this is
+an amendment" who cannot see what was compared is being handed an oracle.
+
+**Acceptance goes through the shared gate.** `ApprovalOperation::SOURCE_ACCEPT` — `legal.approve_rules`,
+a stated qualification, fourteen days — and the approval's payload names both digests. If the draft
+is edited between the request and the acceptance, the digest moves with it and the approval stops
+matching: that is §4's "changes invalidate approval", working rather than declared. The acceptance
+and the consumption are one transaction, and the predecessor is closed inside it.
+
+`normalise`, the registry and `show` cost `legal.view` and nothing more, which is correct for a
+published law and would not be correct for anything else — so nothing private may enter these two
+tables, and `LegalBoundaryTest::the_public_knowledge_tables_hold_nothing_private` holds them to it.
+
+### One shared helper had to change: `Redactor`
+
+`Redactor::string()` masks any run of 32 or more hex characters, because an opaque blob in an error
+body is usually a key somebody pasted. Every audit row V4 writes carries a digest, so every one of
+them read `[redacted]` — and an audit trail that answers "which text was put in force?" with
+`[redacted]` cannot answer the only question §30's trail exists for.
+
+`Redactor::array()`, which only the audit logger and one sync context use, now passes a short list
+of named digest keys through — `content_digest`, `normalised_digest`, `payload_digest`,
+`subject_version` and four others — **but only when the value is a bare lowercase hex digest and
+nothing else**. The shape test is the control: naming a field `payload_digest` is not enough to
+carry a bearer token, an `sk-` key or a password past the mask, because none of those is a bare run
+of hex. The sensitive-key list is still checked first. `Redactor::string()` is untouched, so every
+free-text error message is masked exactly as before.
+
+Thirteen tests in `tests/Feature/Support/RedactorTest.php` hold both halves of the claim: a secret
+never survives (including one hiding under a digest's name, and a digest under an unlisted key), and
+a named checksum always does.
+
 ## 6. Tests — what was run, and what it said
 
 Everything in this section was executed on this container. Nothing in it is inferred.
@@ -340,6 +426,38 @@ Everything in this section was executed on this container. Nothing in it is infe
 | `tests/Feature/Odoo/ConnectionRetentionTest.php` — 7 further tests on what a connection's removal costs the legal records | **26 passed in total** |
 
 109 test cases in all, every one of them executed.
+
+### New, written for M1b (the source registry)
+
+| Suite | Result |
+|---|---|
+| `tests/Feature/Legal/SourceDigestTest.php` — 36 cases (22 typography data sets, 8 substance data sets, 6 standalone) | **36 passed, 78 assertions** |
+| `tests/Feature/Legal/SourceRegistryTest.php` — 28 tests | **28 passed, 351 assertions** |
+| `tests/Feature/Legal/LegalSourceApiTest.php` — 26 tests | **26 passed, 348 assertions** |
+| `tests/Feature/Support/RedactorTest.php` — 13 tests | **13 passed, 28 assertions** |
+| `tests/Architecture/ModuleBoundaryTest.php` — the map widened to `'Legal' => ['Access', 'Approvals']` | **40 passed, 79 assertions** |
+
+103 further cases, every one of them executed.
+
+**Five findings, each from a test that failed first.** None was a fixture problem:
+
+| Found by | What was actually wrong |
+|---|---|
+| `LegalSourceApiTest` | Every digest in every V4 audit row read `[redacted]` — see the `Redactor` section above. A trail that cannot say which text was put in force cannot answer the one question §30 asks of it |
+| `EagerLoadColumnTest` | `LegalSourceController` eager-loaded `authority:id,name,name_ar,country_code`, and **`legal_authorities` has no `country_code`** — an authority's country comes through its jurisdiction. Postgres answers that select with an error, so `GET sources` and `GET sources/{id}` would have returned 500 **only for sources that actually name an authority**. Every fixture in the API test left `authority_id` null, so Laravel skipped the query and the suite passed. Fixed to `authority:id,jurisdiction_id,name,name_ar`, and `a_source_that_names_a_jurisdiction_and_an_authority_reads_with_both` now exercises it through a request |
+| `PlatformRequirementsTest` | `ext-intl` was declared in `composer.json` and absent from `composer.lock`'s platform block, so `composer install` would not have enforced it and `Normalizer::normalize()` would have been a fatal on a host without intl. `composer update --lock` fixed it; the diff is the platform block and the content hash, no package version moved |
+| `LegalSourceApiTest` | A trailing right-to-left mark is stripped by Laravel's `TrimStrings` before a controller sees it, so a test written with the mark last proved the middleware rather than the normaliser. The mark now sits inside the sentence |
+| `SourceRegistryTest` | `supersedes_id => null` on a row whose `supersedes_id` was already null is no change, so Eloquent sends no UPDATE and the immutability trigger never fired. That case proved nothing until it pointed at a real row |
+
+The first three are the kind of defect that reaches production: a 500 on a code path no fixture
+covered, an unenforced extension requirement, and an audit trail quietly losing its evidence. All
+three were caught by architecture tests that already existed and were doing exactly their job.
+
+`SourceRegistryTest` needed one piece of plumbing worth knowing about: `RefreshDatabase` wraps each
+test in a transaction and PostgreSQL aborts the whole transaction at the first refused statement, so
+a test that checks several refusals in a row gets `SQLSTATE[25P02]` for every one after the first.
+`SourceRegistryTest::refused()` wraps each attempt in a nested transaction — a savepoint — and rolls
+back to it, so each refusal can be read on its own.
 
 ### Existing, re-run to prove nothing regressed
 
@@ -392,10 +510,9 @@ it searched. The list was replaced with the four real names and a test was added
 - **The task half of the workflow primitive.** The approval half is built (§5). Assignment, due
   date and progress are not, and belong with M3's obligation tasks rather than a second table beside
   `approvals`.
-- **Immutable source and evidence records.** `legal_sources` and `legal_source_versions`, with
-  content digests, so a rule can always name the version of the text it came from. M2 cannot start
-  without these.
 - **Jurisdiction and authority administration.** The tables exist; the API to curate them does not.
+  This also closes the missing 422 behind `legal_entities_registration_unique`, which a constraint
+  currently reports as a 500.
 - **`LegalHttpScopeTest`** — the legal twin of `HttpCompanyScopeTest`: an ALLOWED list enumerating
   every deliberate `withoutLegalEntityScope` opt-out, so an accidental one fails the build.
 
@@ -411,6 +528,16 @@ it searched. The list was replaced with the four real names and a test was added
 | Link routes sit behind re-authentication | Linking decides who can see an entity's facts. That is an access change, and access changes ask for the password |
 | Out-of-scope ids answer 404 | A 403 confirms existence |
 | Cross-Odoo consolidation is designed for but **disabled** | The owner's addendum: no automatic consolidation across independent connections until the methodology is approved. Nothing in M1 consolidates anything |
+| A version's immutability is a database trigger, not a service rule | A service rule is bypassed by the next caller; §30's "no silent retroactive rewriting" has to survive a migration script and a console command too |
+| `pg_trigger_depth() = 0` on the undeletable trigger | Separates editing history in place (refused) from retiring a source registered by mistake (the cascade from `legal_sources`, permitted). Without it, an accepted version would make its own source undeletable |
+| Both digests computed inside the registry, never accepted from the caller | A checksum somebody else calculated is a claim about a checksum, and the approval is bound to it |
+| Teh marbuta is **not** folded to heh in normalisation | ة and ه distinguish Arabic words. Folding them would report two different sentences as the same text, which is the one error this function must not make |
+| `fetch_allowed` is unreachable from any create or update payload | Otherwise a caller claims a law exists and authorises the platform onto that host in one request. §8 asks for the fetch to be separately authorised, and separately means a second route, a second permission and a second password |
+| Withdrawal is a status change and the reason goes to the audit log | The accepted row is frozen. Editing it to record why it was withdrawn is exactly the retroactive rewriting §30 forbids, however well meant |
+| `Redactor::array()` lets named digest keys through, on an exact hex shape | An audit trail whose every digest reads `[redacted]` cannot say which text an act was about. The shape test, not the key name, is the control; `Redactor::string()` is unchanged |
+
+The last row is the only change M1b made outside `app/Domain/Legal` and its routes. It is a
+widening of what the audit trail may record, not of what any reader may see.
 
 ## 9. Known limitations
 
@@ -443,6 +570,25 @@ it searched. The list was replaced with the four real names and a test was added
   missing and the erasure path that will need it does not exist. When it is built the options are:
   refuse with a reason naming the rows, or denormalise the name into a `*_by_label` column and then
   null the key. **Not** relaxing the CHECK.
+- **Nothing fetches anything.** `fetch_allowed` is the permission §8 asks for and the only thing M1b
+  does with it is store it. The read-only fetcher — SSRF, redirect, size and TLS controls, the
+  allowlist actually consulted — is M2's, and so is the monitor that would call
+  `SourceRegistry::recordCheck()`. Every source therefore reads `not_monitored` until M2, and
+  `isStale()` returns false where no staleness window was set, which is "nobody decided how often to
+  check" and not "this is current".
+- **Semantic diff is not implemented.** §8 asks for change detection "by normalized hashes **and**
+  semantic diff". The normalised hash is built and tested; the semantic half is not. A change that
+  rewords a rule without changing its wording's normalised form — a renumbered article, a
+  restructured sentence carrying the same obligation — is reported as a change by hash, which is the
+  safe direction, but no diff explains *what* changed. That explanation is M2's.
+- **`SourceRegistry::hasMeaningfullyChanged()` returns `null` where nothing is in force**, and every
+  caller must keep that apart from `false`. "Never read" and "unchanged" are different answers, and
+  collapsing them would report a source nobody has ever accepted as current. One test pins it.
+- **An accepted version's `source_note` cannot record why it was withdrawn.** The column is frozen
+  with the rest of the content, so the reason lives in the audit row for
+  `legal.source_version.withdrawn`. A reader looking only at the table sees a withdrawn version with
+  no reason beside it. That is the correct trade (§30), and it means any UI showing a withdrawal has
+  to read the audit trail to show its reason.
 - Link verification is a two-person act by convention and re-authentication, not yet by the
   four-eyes guard. `ApprovalGate` now has one, and the link routes do not use it: linking is an
   access change rather than an external act, and routing it through an approval would mean an
@@ -474,15 +620,33 @@ Both remain open and must stay in this file until they are met.
 
 ## 12. Exact next implementation step
 
-`legal_sources` and `legal_source_versions` — immutable, content-digested, so a rule can always name
-the version of the text it came from. §9 of the specification lists what a source version must
-carry: authority, URL, document identifier, article or section, the permitted original text or an
-evidence snapshot, original language, translation and interpretation kept **separately** from the
-text, publication date, effective-from and effective-to, jurisdiction, applicability, verification
-and confidence, retrieval time, checksum and reviewer. M2 cannot start without these, and
-`ApprovalOperation::SOURCE_ACCEPT` already exists for the moment one is accepted.
+**The jurisdiction and authority administration API** — the Country Builder's own CRUD, at
+`legal.manage_jurisdictions`. The tables (`jurisdictions`, `legal_authorities`) have existed since
+M1a and nothing can curate them, so every source registered today has to leave `jurisdiction_id` and
+`authority_id` null. §6 of the specification is the scope: country, state, emirate, free zone and
+municipality with a self-referencing parent, fiscal year start, the authorities that issue
+registrations, and `coverage_status` which must stay at `unknown` until M2 puts a sourced, approved
+pack behind it. Build it so that:
 
-Then, in order: the jurisdiction and authority administration API (which also closes the missing 422
-in §9); `LegalHttpScopeTest`; the route-level gate on sensitive fact values.
+- A jurisdiction cannot be its own ancestor, and a child's country must match its parent's.
+- `coverage_status` is not settable by this API. §6 and §8 both insist that a country which exists
+  in the table is not a country that is supported, and the only thing that may move that field is a
+  published pack.
+- Removing a jurisdiction or authority that a source or an entity's registration names is refused
+  with a reason, not cascaded.
+- This also closes the missing 422 behind `legal_entities_registration_unique` (§9 above), which
+  today surfaces as a 500.
+
+Then, in order: `LegalHttpScopeTest`; the route-level gate on sensitive fact values. That finishes
+M1 and M2 can start.
+
+M1b's work, for the record of what is *not* still owed: `legal_sources` and `legal_source_versions`
+are built, immutable and content-digested, so a rule can always name the version of the text it came
+from. **§8** of the specification (not §9 — "Regulatory research and change monitoring"; an earlier
+revision of this file cited the wrong section) lists what a source version must carry: authority,
+URL, document identifier, article or section, the permitted original text or an evidence snapshot,
+original language, translation and interpretation kept **separately** from the text, publication
+date, effective-from and effective-to, jurisdiction, applicability, verification and confidence,
+retrieval time, checksum and reviewer. Every one of those is a column, and §5 above says how.
 
 `docs/v4/RESUME_HERE.md` says the same thing in fewer words, and is the file to read first.

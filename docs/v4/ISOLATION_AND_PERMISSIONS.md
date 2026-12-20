@@ -262,18 +262,38 @@ they hold it themselves.
 
 ## 8. Route gating
 
-Nine routes, all under `api/v1/legal/`:
+Twenty-one routes, all under `api/v1/legal/`:
 
 | Routes | Gate |
 |---|---|
-| all nine | `permission:legal.view` |
+| all twenty-one | `permission:legal.view` |
 | `POST entities`, `PATCH entities/{entity}`, `POST entities/{entity}/facts` | `+ permission:legal.manage_entities` |
 | `POST entities/{entity}/companies`, `PATCH .../companies/{link}`, `DELETE .../companies/{link}` | `+ permission:legal.manage_entities` `+ reauth` |
+| `GET sources`, `GET sources/{source}`, `POST sources/normalise` | nothing further — a published law, and a function over a string the caller already holds |
+| `POST sources`, `PATCH sources/{source}`, `POST sources/{source}/versions` | `+ permission:legal.manage_jurisdictions` |
+| `POST sources/{source}/review`, `POST .../versions/{v}/acceptance`, `POST .../versions/{v}/reject` | `+ permission:legal.approve_rules` |
+| `POST .../versions/{v}/accept`, `POST .../versions/{v}/withdraw` | `+ permission:legal.approve_rules` `+ reauth` |
+| `PUT sources/{source}/fetch-permission` | `+ permission:legal.manage_settings` `+ reauth` |
 
 **Why the link routes ask for the password again.** Linking a legal entity to a company decides
 which readers can see that entity's facts. That is an access change, and access changes in this
 codebase ask for the password — the same `EnsureRecentAuthentication` the user administration routes
 use, with the same 15-minute window from `premier.admin_reauth_window_minutes`.
+
+**Why the source routes split across three permissions.** §8 asks for the fetch to be "separately
+authorized", and the separation is the whole control: describing where a law is published
+(`legal.manage_jurisdictions`), deciding that the source is trustworthy and that a text is in force
+(`legal.approve_rules`), and sending this platform onto somebody else's network
+(`legal.manage_settings`) are three different authorities. A person who may do the first is not
+thereby a person who may do the third. `fetch_allowed` is additionally unreachable from any create
+or update payload, so the only way to set it is the route that costs a password.
+
+Putting a text in force and taking it out of force are the two acts behind `reauth`, because every
+statutory figure downstream is computed from them. **A caution for anyone writing a test here:**
+`Reauthentication::isFresh(null)` returns **true** — a request with no Sanctum token has nothing to
+be stale — so a reauth test written with `actingAs()` passes for the wrong reason.
+`LegalSourceApiTest` uses real bearer tokens with `reauth_confirmed_at` set or deliberately unset,
+and calls `forgetGuards()` between them because Sanctum's guard caches the first user it resolves.
 
 `LegalBoundaryTest` holds three claims about this shape:
 
@@ -336,9 +356,13 @@ Named because §34 asks for the blocked prerequisite, not only the built control
   audit are M7.
 - **No delayed-job revalidation.** §29 asks that permissions be revalidated on every delayed job,
   share, download, export and AI memory retrieval. No V4 job exists yet.
-- **No egress restriction for legal sources.** §29's SSRF and malicious-rule-pack threats arrive with
-  M2's source registry. The environment's network allowlist is the only control today, and it is an
-  environment setting rather than an application one.
+- **No egress restriction for legal sources.** The registry exists (M1b) and **nothing in it fetches
+  anything**: `fetch_allowed` is stored and never consulted. `SourceRegistry::hostOf()` already
+  refuses a URL this platform would never follow — a scheme other than http(s), credentials in the
+  authority (`https://real.host:pass@evil.host/`, which parsers disagree about), a host with no dot,
+  a bare IP address — but that is a registration check, not an egress control. §29's SSRF and
+  malicious-rule-pack threats are M2's, and the environment's network allowlist is the only control
+  today, which is an environment setting rather than an application one.
 - **`legal_entities_registration_unique` has no service-level check.** Two entities claiming one
   registration number in one country are refused by the partial unique index, which surfaces as a
   500 rather than a 422. The index is the control; the message is missing.

@@ -49,7 +49,7 @@ engineer reaching for the shortcut will actually read it.
 
 ## 2. Tables V4 adds
 
-Eight, in five reversible migrations. `migrate`, `migrate:rollback --step=N` and `migrate` again
+Ten, in six reversible migrations. `migrate`, `migrate:rollback --step=N` and `migrate` again
 were all executed; the rollback and re-application are not assertions.
 
 ### 2.1 Public legal knowledge — deliberately not company-scoped
@@ -80,6 +80,60 @@ CHECK constraints: `jurisdictions_level_known`, `jurisdictions_coverage_known`,
 
 The bodies that issue registrations. `unique (jurisdiction_id, code)`. `kind` is checked against a
 closed list (`tax`, `registrar`, `regulator`, `customs`, `labour`, `municipal`, `court`, `other`).
+
+#### `legal_sources` — `2026_12_30_095000`
+
+§8's registry: one row per place law comes from.
+
+| Column | Notes |
+|---|---|
+| `country_code` | NOT NULL, for the reason `legal_entities.country_code` is: a source with no country answers no question |
+| `jurisdiction_id`, `authority_id` | both nullable, `nullOnDelete` — a source can be registered before anybody has built out that country's emirates, and a gazette is a publication rather than an authority |
+| `kind` | the eight §8 names: `official_website`, `tax_authority`, `ministry`, `official_gazette`, `government_api`, `legal_pdf`, `user_supplied`, `expert_rule` |
+| `url`, `fetch_host` | nullable together — an uploaded PDF has no URL. The host is stored rather than parsed on demand, so the allowlist is a column somebody can read instead of a regex somebody has to trust |
+| `fetch_allowed` | `default false`, and **never settable from a create or update payload** |
+| `original_language` | 2 characters, lowercase |
+| `trust_tier` | `official` \| `semi_official` \| `secondary` \| `user_supplied` \| `expert`. §7: an authority publishing its own law is not the same kind of evidence as a consultant's note |
+| `text_is_permitted`, `terms_note` | §8's "terms/licensing respect", recorded where the person who read the licence was, not assumed by whoever fetches next |
+| `monitoring_state`, `staleness_days`, `last_checked_at`, `last_succeeded_at`, `consecutive_failures`, `last_failure_reason` | §8's "Monitor source outages/staleness". Written by M2's monitor; `not_monitored` is the honest default |
+| `review_state`, `reviewed_by`, `reviewed_at`, `review_note` | `proposed` → `accepted` \| `rejected` \| `retired`. Registering is not accepting |
+| `created_by` | |
+
+CHECK constraints: `legal_sources_kind_known`, `_trust_tier_known`, `_monitoring_state_known`,
+`_review_state_known`, `_fetch_names_a_host` (a permitted fetch must have a host),
+`_review_is_attributed`, `_country_is_a_code`, `_language_is_a_code`.
+
+#### `legal_source_versions` — `2026_12_30_095000`
+
+The text itself, versioned. Frozen once accepted — see §2.4's argument about putting a rule in the
+database rather than in a service, which applies here with more force because this is the table §30's
+"no silent retroactive rewriting" is actually about.
+
+| Column group | Columns |
+|---|---|
+| Identity | `legal_source_id` (cascade), `version_label`, `document_identifier`, `article_section` |
+| The words | `original_text` **or** `evidence_reference` — at least one, never neither |
+| The checksums | `content_digest`, `normalised_digest`, both computed in the registry and never accepted from a caller |
+| Rendering and opinion, kept apart from the law | `translation` + `translation_language`, `interpretation` |
+| The **legal** clock | `published_on`, `effective_from`, `effective_to` |
+| The **system** clock | `retrieved_at`, `recorded_at` |
+| Scope of application | `applicability_note`, `exceptions_note` |
+| Evidence weight | `verification_state` (`unverified` \| `machine_checked` \| `human_verified` \| `disputed`), `confidence` |
+| Lifecycle | `status`, `change_kind`, `supersedes_id`, `superseded_by_id`, `approval_id`, `reviewed_by`, `reviewed_at`, `recorded_by`, `source_note` |
+
+CHECK constraints: `legal_source_versions_status_known`, `_change_kind_known`,
+`_verification_known`, `_cites_something`, `_translation_names_its_language`,
+`_confidence_is_a_reading` (a figure only beside `machine_checked`, and only 0–1), `_period_ordered`,
+`_retroactive_is_declared` (effective before publication only as a declared `correction`),
+`_digests_are_lowercase_hex`, `_language_is_a_code`, `_not_own_predecessor`,
+`_acceptance_is_attributed`.
+
+A partial unique index, `legal_source_versions_one_accepted_per_date ON (legal_source_id,
+effective_from) WHERE status = 'accepted'`, and two plpgsql triggers that make the freeze real:
+`..._accepted_is_frozen` (BEFORE UPDATE, refuses any change to twenty-six content columns, permits
+`status`, `superseded_by_id` and `updated_at`) and `..._accepted_is_undeletable` (BEFORE DELETE,
+`WHEN ... AND pg_trigger_depth() = 0`, so a direct delete is refused and the cascade from
+`legal_sources` is not). `down()` drops both triggers, both functions and both tables.
 
 ### 2.2 Legal identity
 
@@ -320,7 +374,7 @@ Named so the shape is visible, not built. None of these tables exists.
 
 | Milestone | Tables |
 |---|---|
-| M2 | `legal_sources`, `legal_source_versions`, `country_packs`, `country_pack_versions`, `legal_rules`, `legal_rule_versions`, `rule_activations` |
+| M2 | `country_packs`, `country_pack_versions`, `legal_rules`, `legal_rule_versions`, `rule_activations` — `legal_sources` and `legal_source_versions` were brought forward into M1b and are built (§2.1) |
 | M3 | `obligations`, `obligation_instances`, `obligation_tasks`, `obligation_evidence`, `legal_calendar_events` |
 | M4 | `tax_computations`, `tax_computation_lines`, `closing_periods`, `closing_checks`, `filings`, `filing_validations`, `filing_submissions` |
 | M5 | `governance_records`, `activity_profiles`, `product_market_compliance`, `intercompany_records` |

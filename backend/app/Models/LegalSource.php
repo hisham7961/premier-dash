@@ -1,0 +1,120 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+/**
+ * One place the law comes from: an authority's site, a gazette, a government API, an uploaded PDF,
+ * a reviewed expert note.
+ *
+ * **Not company-scoped**, for the reason `Jurisdiction` is not: §29 permits public legal knowledge
+ * to be shared "without company facts", and a published law is a fact about a country rather than
+ * about anybody's business. `LegalBoundaryTest::the_public_knowledge_tables_hold_nothing_private`
+ * holds the boundary from the other side, so the exemption cannot be widened by adding a column.
+ *
+ * Registering a source is not authorising a fetch from it. `fetch_allowed` defaults to false and is
+ * §8's allowlist — "a separately authorized, allowlisted read-only fetch mechanism" — and the
+ * database refuses the flag on a row with no host to fetch from. Nothing in M1 fetches anything.
+ */
+class LegalSource extends Model
+{
+    use HasFactory;
+
+    /** The eight kinds §8 names, and no ninth. */
+    public const KINDS = [
+        'official_website', 'tax_authority', 'ministry', 'official_gazette',
+        'government_api', 'legal_pdf', 'user_supplied', 'expert_rule',
+    ];
+
+    /**
+     * What weight a citation from here carries, per §7's hybrid intelligence.
+     *
+     * An authority publishing its own law is not the same kind of evidence as a consultant's note,
+     * and flattening the two would let the second close an obligation as though it were the first.
+     */
+    public const TRUST_TIERS = ['official', 'semi_official', 'secondary', 'user_supplied', 'expert'];
+
+    /** §8's "Monitor source outages/staleness". `not_monitored` is the honest default. */
+    public const MONITORING_STATES = ['not_monitored', 'healthy', 'stale', 'unreachable', 'withdrawn'];
+
+    public const PROPOSED = 'proposed';
+
+    public const ACCEPTED = 'accepted';
+
+    public const REJECTED = 'rejected';
+
+    public const RETIRED = 'retired';
+
+    public const REVIEW_STATES = [self::PROPOSED, self::ACCEPTED, self::REJECTED, self::RETIRED];
+
+    /** The tiers whose text may be relied on without a second source beside it. */
+    public const AUTHORITATIVE_TIERS = ['official', 'semi_official'];
+
+    protected $guarded = ['id'];
+
+    protected function casts(): array
+    {
+        return [
+            'fetch_allowed' => 'boolean',
+            'text_is_permitted' => 'boolean',
+            'staleness_days' => 'integer',
+            'consecutive_failures' => 'integer',
+            'last_checked_at' => 'datetime',
+            'last_succeeded_at' => 'datetime',
+            'reviewed_at' => 'datetime',
+        ];
+    }
+
+    public function jurisdiction(): BelongsTo
+    {
+        return $this->belongsTo(Jurisdiction::class);
+    }
+
+    public function authority(): BelongsTo
+    {
+        return $this->belongsTo(LegalAuthority::class, 'authority_id');
+    }
+
+    public function versions(): HasMany
+    {
+        return $this->hasMany(LegalSourceVersion::class);
+    }
+
+    public function reviewer(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'reviewed_by');
+    }
+
+    public function creator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by');
+    }
+
+    /** Whether a rule may cite this source at all. A proposal has not been accepted by anybody. */
+    public function isCitable(): bool
+    {
+        return $this->review_state === self::ACCEPTED;
+    }
+
+    /**
+     * Whether this source has gone quiet for longer than it was given.
+     *
+     * Returns false where no staleness window was set, because "nobody decided how often this should
+     * be checked" is not the same as "this is current", and reporting the second would be a claim
+     * nobody made. §8 asks that outages and staleness be monitored, not assumed away.
+     */
+    public function isStale(): bool
+    {
+        if ($this->staleness_days === null || $this->last_succeeded_at === null) {
+            return false;
+        }
+
+        return $this->last_succeeded_at->diffInDays(now()) > $this->staleness_days;
+    }
+}
