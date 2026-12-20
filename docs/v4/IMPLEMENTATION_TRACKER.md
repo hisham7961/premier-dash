@@ -17,7 +17,7 @@ are the owner's own (§33 of that file), M0 through M10.
 | Branch | `claude/intelligent-wright-6fygyy` |
 | Baseline (verified) | `6818316` — `main` as merged at the owner's instruction |
 | Latest verified SHA on this branch | `b70cfd5` — M1c, and §2's newest row says what was executed before it |
-| Current milestone | **M1 — shared foundation and legal identity** |
+| Current milestone | **M1 done; M2 — legal knowledge, Country Builder, research — is next** |
 | Repository visibility | PUBLIC, and must stay public |
 | Merged to `main` | no, and must not be without the owner's word |
 | Deployed | no, and must not be without the owner's word |
@@ -70,7 +70,7 @@ stamp.
 | Milestone | State | Note |
 |---|---|---|
 | M0 — preflight and V3 completion gate | **done** | §3 above; `docs/v4/ARCHITECTURE_AND_REUSE.md`; the specification saved and redacted |
-| M1 — shared foundation and legal identity | **in progress** | identity, the shared approval primitive, the versioned source registry and the Country Builder's administration are done and green (§5); two gaps remain (§7) |
+| M1 — shared foundation and legal identity | **done** | identity, the shared approval primitive, the versioned source registry, the Country Builder's administration and the scope guard, all green (§5). The only thing §7 still records is the task half of the workflow primitive, which belongs with M3's obligation tasks |
 | M2 — legal knowledge, Country Builder, research | not started | |
 | M3 — obligations, Control Tower, legal navigation | not started | |
 | M4 — tax, audit, readiness, filings | not started | |
@@ -458,6 +458,39 @@ see, which is precisely the case the 500 was hiding. The problem key names no en
 says nothing about which one — that a number is claimed is what an owner needs; who holds it is a
 company fact §29 does not let a validation message leak.
 
+### Closing M1 — M1d, §§5 and 29
+
+Two items this file had carried since M1a. Checking them is what the milestone was, and both turned
+out to be mis-recorded.
+
+**`LegalEntityScopeOptOutTest`**, not `LegalHttpScopeTest`. Every `withoutLegalEntityScope()` call in
+`app/` is in the domain layer — the directory that writes legal records, the context that derives the
+scope — and there is none in `app/Http` at all. A test walking `app/Http`, as the company twin does,
+would have found nothing and passed for as long as that stayed true, which is the worst kind of
+guard: one reporting a clean tree because it is looking at the wrong half of it. So it walks `app/`,
+and the HTTP layer's emptiness became an assertion instead of an assumption.
+
+An allowlist whose only requirement is "be on the list" excuses the tree rather than describing it,
+so each of the five entries declares a kind the test verifies mechanically: `rechecks` (the method
+asks `allows()` or `isGranted()` about the record in the same method), `creates` (the opt-out is on an
+insert, so no scope could have contained the row), `probes` (an existence check, held to calling
+`exists()` and never `first()`, `get()`, `pluck()` or `value()` — there is no row to leak a field
+from), and `derives` (pinned to `LegalEntityContext`, the one file where checking against the scope
+would be the cycle it exists to break). It fails in both directions, and it was verified to bite: an
+opt-out injected into `JurisdictionController` failed both the allowlist case and the HTTP-layer case,
+and the tree was restored.
+
+`LegalEntityScoped`'s own docblock said the opt-out list "starts at zero". Five of the six call sites
+shipped in the same commit as the trait. That sentence is the reason the test's last case asserts the
+docblock no longer contains it — a reader who believed it would have stopped looking for the grant
+check in exactly the five methods that have one.
+
+**The sensitive-fact gate was already built and already tested.** `presentFact()` has required
+`legal.view_sensitive_parties` since M1a, and `LegalEntityApiTest` proved it through the endpoint:
+masked value, bulleted shape, the protected name absent from the whole payload, and a second reader
+holding the key who reads it. This file said otherwise from M1a to M1c. Verifying the claim rather
+than building to it is what found the defect in §6 — one field on the wrong side of the mask.
+
 ## 6. Tests — what was run, and what it said
 
 Everything in this section was executed on this container. Nothing in it is inferred.
@@ -532,6 +565,24 @@ back to it, so each refusal can be read on its own.
 The first is the kind that reaches production: a 500 on the single most-used read of a new feature,
 invisible to a suite whose fixtures were all one level deep.
 
+### New, written for M1d (closing M1)
+
+| Suite | Result |
+|---|---|
+| `tests/Architecture/LegalEntityScopeOptOutTest.php` — 8 tests | **8 passed, 35 assertions** |
+| `tests/Feature/Legal/LegalEntityApiTest.php` — 1 further test on the note beside a masked fact | **18 passed, 119 assertions** in total |
+
+**One finding, and it is a disclosure:**
+
+| Found by | What was actually wrong |
+|---|---|
+| `LegalEntityApiTest::the_note_beside_a_masked_fact_is_masked_with_it` | **`presentFact()` masked `value` and published `source_note`.** A source note is free text a person types beside the fact, and the natural thing to type beside a shareholding is where it was read and whose it is — so a reader without `legal.view_sensitive_parties` received the protected name one field below a visibly bulleted `value`. §5's masking and §29's "prevent cross-company disclosure" were both defeated by the field next door, on a payload that looked masked. Fixed: the note is masked with the value, and `source_note_masked` is published so a screen can tell "there is no note" from "there is a note you may not read" |
+
+The test was written to fail first and did, on the exact assertion. It is the shape worth noting for
+the rest of V4: the gate was correct, the permission was correct, the test that existed was correct —
+and the disclosure was in a field nobody had classified, because nothing in the design *asks* that
+question of a new field. §9 records that the field list is the control.
+
 ### Existing, re-run to prove nothing regressed
 
 | Command | Result |
@@ -583,13 +634,19 @@ it searched. The list was replaced with the four real names and a test was added
 - **The task half of the workflow primitive.** The approval half is built (§5). Assignment, due
   date and progress are not, and belong with M3's obligation tasks rather than a second table beside
   `approvals`.
-- **`LegalHttpScopeTest`** — the legal twin of `HttpCompanyScopeTest`: an ALLOWED list enumerating
-  every deliberate `withoutLegalEntityScope` opt-out, so an accidental one fails the build. There are
-  six call sites today — five in `LegalEntityDirectory`, one in `LegalEntityContext` — of which M1c
-  added the duplicate-registration query, the one that most needs writing down as deliberate. §12
-  lists all six with their reasons.
-- **The route-level gate on sensitive fact values.** `LegalFactKey::isSensitive()` and
-  `LegalEntityFact::maskedValue()` exist; nothing yet requires `legal.view_sensitive_parties`.
+That is the only thing. The two items this section carried through M1a–M1c are closed in M1d, and
+both were carried wrongly:
+
+- The scope guard is built, as `LegalEntityScopeOptOutTest` rather than `LegalHttpScopeTest` — the
+  legal opt-outs are all in the domain layer and *none* is in `app/Http`, so a test walking `app/Http`
+  would have found nothing and passed forever. It walks `app/`, and the HTTP layer's emptiness is one
+  of its assertions. Verified to bite: an opt-out injected into a controller failed two of its cases.
+- **The route-level gate on sensitive fact values already existed, and was already tested.** This file
+  said "nothing yet requires `legal.view_sensitive_parties` before a sensitive value is returned" from
+  M1a onward. `LegalEntityController::presentFact()` has required it since M1a, and
+  `LegalEntityApiTest` proved it through `GET entities/{id}` — masked value, bulleted shape, the name
+  absent from the whole payload, and a second reader holding the key who sees it. The claim was simply
+  wrong. Checking it is what found the real defect, in §6.
 
 ## 8. Architectural decisions, with their reasons
 
@@ -609,6 +666,8 @@ it searched. The list was replaced with the four real names and a test was added
 | No `reauth` on any jurisdiction route | Re-authentication here guards an access change or an act whose consequence leaves the building. A jurisdiction is neither: it names a place and grants nobody anything, and §29 says in as many words that a "jurisdiction filter is not an authorization grant". The acts that *are* guarded are the ones that put a text or a rule in force |
 | Removal is refused by a model event, not only by the controller | A controller guard holds for one caller. `JurisdictionRetention`'s `deleting` hook holds for a console script, a queued job and a tinker session too — the same shape `ConnectionRetention` already uses |
 | An authority is addressed as `{jurisdiction}/authorities/{authority}` and a mismatch is a 404 | The pair is the identity. A 403 would confirm that the authority exists somewhere else, and an unscoped lookup would let a curator edit another country's registrar through a URL they guessed |
+| A sensitive fact's `source_note` is masked with its `value`, and `source_note_masked` is published | A note typed beside a shareholding names the shareholder. Publishing it while bulleting the value returns the protected name one field lower, on a payload that looks masked. And a null alone cannot say whether there is no note or a note the reader may not have — a screen that cannot tell will show the first |
+| The scope opt-out allowlist requires a *kind* the test can verify, not just an entry | An allowlist whose only requirement is "be on the list" excuses the tree instead of describing it. Four kinds, each with a mechanical check: re-checks the grant here, creates a row no scope could hold, probes existence and cannot return a row, or is the scope's own derivation |
 | The duplicate-registration query is unscoped, and its message names nobody | The index it mirrors is unscoped. The conflicting entity is often one the reader cannot see — precisely the case the 500 was hiding. That a government-issued number is already claimed is what an owner needs to resolve a duplicate; which entity holds it is a company fact §29 keeps out of a validation message |
 | A version's immutability is a database trigger, not a service rule | A service rule is bypassed by the next caller; §30's "no silent retroactive rewriting" has to survive a migration script and a console command too |
 | `pg_trigger_depth() = 0` on the undeletable trigger | Separates editing history in place (refused) from retiring a source registered by mistake (the cascade from `legal_sources`, permitted). Without it, an accepted version would make its own source undeletable |
@@ -647,14 +706,11 @@ widening of what the audit trail may record, not of what any reader may see.
   path. `JurisdictionRetentionTest::nothing_cascades_into_a_jurisdiction_so_its_guard_always_fires`
   is what keeps the rest of it true, and pins every delete rule the refusal was written against. A
   raw `DELETE` in psql bypasses all of it, which no application code does.
-- **A sensitive fact's value is not yet gated at the route.** `LegalFactKey::isSensitive()` and
-  `LegalEntityFact::maskedValue()` exist and six keys are marked sensitive, but nothing yet requires
-  `legal.view_sensitive_parties` before a sensitive value is returned. The permission exists; the
-  enforcement does not.
-- **No `LegalHttpScopeTest`.** `HttpCompanyScopeTest` holds an ALLOWED list of every deliberate
-  company-scope opt-out so an accidental one fails the build. The legal twin does not exist yet.
-  Every `withoutLegalEntityScope()` call today is inside `Domain\Legal` and deliberate, but nothing
-  enforces that.
+- **Masking is per field, and the field list is the control.** `presentFact()` masks `value` and, since
+  M1d, `source_note`. Everything else it returns is metadata about the record rather than the fact: a
+  key, a provenance, two clocks, a confidence. If a field is ever added to that payload, decide
+  explicitly which side of the line it falls on — there is no mechanism that decides for you, and the
+  `source_note` leak is what one field on the wrong side looks like.
 - **Erasing a user is refused while a verified or consumed record bears their name.** `User` is
   soft-deleted everywhere in this codebase, so this does not arise today. But a hard delete — an
   erasure request, a console script, a future purge — is refused by
@@ -714,52 +770,44 @@ Both remain open and must stay in this file until they are met.
 
 ## 12. Exact next implementation step
 
-**`LegalHttpScopeTest`** — the legal twin of `tests/Architecture/HttpCompanyScopeTest.php`. That test
-holds an ALLOWED list naming every place in `app/` that deliberately steps outside the company scope,
-and fails on any opt-out that is not on it, in **both** directions: an unlisted opt-out fails, and so
-does a listed one that no longer exists. Build the same for `withoutLegalEntityScope()`.
+**M2 — legal knowledge, the Country Builder's content, and research.** M1 is finished: identity, the
+approval primitive, the versioned source registry, the jurisdiction and authority administration, and
+the scope guard are all built and green. The registry is empty on purpose, and M2 is what fills it.
 
-There are **six call sites** today, each needing its reason written beside it. (A seventh grep hit,
-`app/Models/Concerns/LegalEntityScoped.php:16`, is the trait's own docblock naming the method — not an
-opt-out. Count call sites, not matches.)
+Build, in this order:
 
-| Where | Why it is deliberate |
-|---|---|
-| `LegalEntityDirectory::problemsWith()` — the duplicate-registration query (M1c, line 121) | The partial unique index it mirrors is unscoped. The conflicting entity is usually one the reader cannot see, which is the case this check exists for |
-| `LegalEntityDirectory::create()` (176) | The entity does not exist yet, so no scope can contain it |
-| `LegalEntityDirectory` — the live-link lookup before linking a company (248) | It answers "does this company already hold a live link?", and the answer must include a link to an entity this reader cannot see, or §5's "do not duplicate a real company" would hold only for entities the reader happens to reach |
-| `LegalEntityDirectory` — the link write (262) | The link is what *creates* the grant; reading through the grant to write it is circular |
-| `LegalEntityDirectory` — the fact write (381) | The entity was authorised by `isGranted()` one step earlier; the scope subquery would re-derive the same answer at the cost of making the insert depend on request state |
-| `LegalEntityContext::grantedIds()` (220) | It is the thing that computes the scope |
+1. **`country_packs` and `country_pack_versions`** — a researched, sourced, reviewed bundle for one
+   jurisdiction, versioned the way `legal_source_versions` is and frozen on acceptance for the same
+   reason. **This is the only thing that may move `jurisdictions.coverage_status`.** Nothing else may
+   learn to, however convenient a backfill would be: §4's "No coverage means unknown, not 100%
+   compliance" is true only while the field that says what is known is moved by the thing that knows.
+2. **`legal_rules` and `legal_rule_versions`** — §7's restricted, validated, declarative rule DSL. No
+   country-specific branches in PHP: a rule is a row, its text is a `legal_source_versions` row it
+   cites, and a rule with no accepted source behind it cannot be activated. That citation requirement
+   is the whole reason the source registry was brought forward into M1b.
+3. **`rule_activations`** — putting a reviewed rule version in force, through `ApprovalOperation` and
+   `legal.approve_rules`, with supersession and rollback. The pattern is `SourceRegistry::accept()`:
+   check the status, check the dates, consume the approval, and close the predecessor inside the same
+   transaction.
+4. **The read-only fetcher behind `fetch_allowed`** — allowlist, SSRF, redirect, size and TLS
+   controls. `PublicUrl::isFollowable()` is the shape rule and `fetch_allowed` is the authorisation;
+   neither is a fetcher. Nothing in the codebase may reach a source URL any other way.
+5. **Monitoring** — `SourceRegistry::recordCheck()` is written and tested and has no caller, so every
+   source reads `not_monitored`. §8's change monitoring is the scheduled half of the fetcher.
 
-Write the list from `grep -rn 'withoutLegalEntityScope' app/`, not from this table, and fail the build
-on a count mismatch rather than trusting either.
+What M2 must not do, from §§1, 4 and 6: seed a jurisdiction nobody has researched; write a rule whose
+source is a model's recollection rather than an accepted `legal_source_versions` row; or let a pack
+reach `verified`, `reviewed` or `active` without a human decision recorded in `approvals`. The three
+states `hasCoverage()` returns true for are the three a figure may be shown against, and §4's rule is
+that there is no fourth.
 
-**Then, and this finishes M1: the route-level gate on sensitive fact values.** `LegalFactKey::isSensitive()`
-marks six keys and `LegalEntityFact::maskedValue()` masks them, but no route requires
-`legal.view_sensitive_parties` before a sensitive value is returned, so the permission exists and the
-enforcement does not. `LegalEntityApiTest` already has the two readers needed to prove it
-(`$plain` and `$trusted`); what it asserts today is that the *model* masks, not that the *endpoint*
-does. After that, M2 can start.
-
-**What M1c leaves for M2, deliberately.** The registry is empty — not one jurisdiction row exists, in
-any environment, and there is no seeder. That is correct: filling it is M2's researched, sourced,
-approved work, and a seeder written now would be this platform asserting facts about countries nobody
-has checked. What M1c built is the thing that lets M2 fill it honestly, and the refusals that keep a
-half-filled row from becoming a fabricated deadline: a fiscal year start is both halves or neither, a
-timezone exists or the row is refused, and `coverage_status` stays at `unknown` until a pack moves it.
-
-M1b's work, for the record of what is *not* still owed: `legal_sources` and `legal_source_versions`
-are built, immutable and content-digested, so a rule can always name the version of the text it came
-from. **§8** of the specification (not §9 — "Regulatory research and change monitoring"; an earlier
-revision of this file cited the wrong section) lists what a source version must carry: authority,
-URL, document identifier, article or section, the permitted original text or an evidence snapshot,
-original language, translation and interpretation kept **separately** from the text, publication
-date, effective-from and effective-to, jurisdiction, applicability, verification and confidence,
-retrieval time, checksum and reviewer. Every one of those is a column, and §5 above says how.
-
-M1c's: the eight jurisdiction and authority routes are built, `coverage_status` is unwritable through
-them, and nothing that a source, a registration or an approval names can be deleted out from under
-it.
+**For the record of what M1 does not still owe.** M1a: `legal_entities` and the identity graph, the
+`approvals` primitive, eleven permissions. M1b: `legal_sources` and `legal_source_versions`, immutable
+and content-digested, so a rule can always name the version of the text it came from. **§8** of the
+specification (not §9 — "Regulatory research and change monitoring"; an earlier revision of this file
+cited the wrong section) lists what a source version must carry, and every item of it is a column.
+M1c: the eight jurisdiction and authority routes, with `coverage_status` unwritable through them and
+nothing a source, a registration or an approval names removable out from under it. M1d: the scope
+opt-out guard, and the `source_note` disclosure it was checking a stale claim that found.
 
 `docs/v4/RESUME_HERE.md` says the same thing in fewer words, and is the file to read first.

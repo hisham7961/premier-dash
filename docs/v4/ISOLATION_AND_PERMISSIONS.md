@@ -240,6 +240,22 @@ A refinement cannot be held without the key it refines: `legal.view_sensitive_pa
 `legal.view` grants nothing, which is how the existing refinement machinery works and why the two
 sensitive-reading keys are modelled that way rather than as independent grants.
 
+### What `legal.view_sensitive_parties` actually masks, field by field
+
+`LegalEntityController::presentFact()` is the only place a fact value leaves this platform, and it
+masks **two** fields for a reader who does not hold the key:
+
+| Field | Masked | Why |
+|---|---|---|
+| `value` | yes — every key kept, every value `•••` | §5's four protected categories. Masked rather than omitted: a shareholder list that vanished would read as a company with no shareholders, which is a false fact rather than a withheld one |
+| `source_note` | yes, and `source_note_masked` says so | Free text somebody typed beside the fact. Beside a shareholding, the natural thing to type is where it was read and whose it is — so publishing it returns the protected name one field below a visibly bulleted `value`. This leaked until M1d |
+| `fact_key`, `sensitive`, `provenance`, `confidence`, the two clocks, `verified_at` | no | Metadata about the record, not about the fact. That somebody recorded a shareholder on a date is what `sensitive: true` already discloses |
+
+**The field list is the control, and nothing enforces it.** Adding a field to that payload means
+deciding explicitly which of those two groups it joins. `source_note` is what one field on the wrong
+side looks like: the gate was right, the permission was right, the test that existed was right, and
+the name came back anyway.
+
 ### No system role receives any of them
 
 Every one of the eleven opens something that did not exist before. Adding them to `admin` or

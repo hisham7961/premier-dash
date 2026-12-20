@@ -149,6 +149,68 @@ final class LegalEntityApiTest extends TestCase
     }
 
     #[Test]
+    public function the_note_beside_a_masked_fact_is_masked_with_it(): void
+    {
+        $this->seedPermissions();
+        [, $first] = $this->seedCompanies();
+        $entity = $this->linkedEntity($first);
+
+        // A source note is free text a person types beside the fact, and the natural thing to type
+        // beside a shareholding is where it was read and whose it is. Masking the value and
+        // publishing the note returns the name one field lower down, which is the whole disclosure
+        // §5 and §29 were protecting — and it would read as working, because the `value` field is
+        // visibly bulleted.
+        $fact = $this->factOn($entity, LegalFactKey::SHAREHOLDER, ['name' => 'Fatima Al-Sabah', 'percentage' => 60]);
+        $fact->forceFill([
+            'source_note' => 'Per the 2026 share register: Fatima Al-Sabah holds 60%.',
+        ])->save();
+
+        $open = $this->factOn($entity, LegalFactKey::LICENSED_ACTIVITY, ['label' => 'General trading']);
+        $open->forceFill(['source_note' => 'Trade licence 12345, renewed in March.'])->save();
+
+        $plain = $this->userWith([Permissions::LEGAL_VIEW], [$first->id]);
+
+        $response = $this->actingAs($plain)->getJson('/api/v1/legal/entities/'.$entity->id)->assertOk();
+        $facts = collect($response->json('data.facts'))->keyBy('fact_key');
+
+        $this->assertNull(
+            $facts[LegalFactKey::SHAREHOLDER]['source_note'],
+            'the note on a masked fact must not be published to a reader who may not read the fact',
+        );
+
+        // Said in the payload, not inferred from a null. "There is no note" and "there is a note you
+        // may not read" are different facts, and a screen that cannot tell them apart will show the
+        // first — which is §4's missing-read-as-nothing, on a smaller scale.
+        $this->assertTrue($facts[LegalFactKey::SHAREHOLDER]['source_note_masked']);
+
+        $this->assertStringNotContainsString(
+            'Al-Sabah',
+            (string) $response->getContent(),
+            'the masked name came back in the response body',
+        );
+        $this->assertStringNotContainsString('share register', (string) $response->getContent());
+
+        // A note on a fact that is not sensitive is untouched — this is a mask, not a blanket.
+        $this->assertSame('Trade licence 12345, renewed in March.', $facts[LegalFactKey::LICENSED_ACTIVITY]['source_note']);
+        $this->assertFalse($facts[LegalFactKey::LICENSED_ACTIVITY]['source_note_masked']);
+
+        // And the reader who holds the key reads both.
+        $trusted = $this->userWith(
+            [Permissions::LEGAL_VIEW, Permissions::LEGAL_VIEW_SENSITIVE_PARTIES],
+            [$first->id],
+        );
+
+        $seen = collect($this->actingAs($trusted)->getJson('/api/v1/legal/entities/'.$entity->id)
+            ->assertOk()->json('data.facts'))->keyBy('fact_key');
+
+        $this->assertSame(
+            'Per the 2026 share register: Fatima Al-Sabah holds 60%.',
+            $seen[LegalFactKey::SHAREHOLDER]['source_note'],
+        );
+        $this->assertFalse($seen[LegalFactKey::SHAREHOLDER]['source_note_masked']);
+    }
+
+    #[Test]
     public function the_narrowed_key_is_worthless_without_its_parent(): void
     {
         $this->seedPermissions();

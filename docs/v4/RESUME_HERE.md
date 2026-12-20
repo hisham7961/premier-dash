@@ -8,19 +8,19 @@ Read this file first. It is short on purpose. The long version is
 - **Branch:** `claude/intelligent-wright-6fygyy`. Never work on `main`.
 - **Baseline:** `6818316`. The V3 release, merged at the owner's instruction.
 - **Latest verified SHA:** `b70cfd5` — M1c, pushed, all four suites green.
-- **Milestone:** M1 — shared foundation and legal identity. Identity, the shared approval primitive,
-  the versioned source registry and the Country Builder's administration are **done and green**; two
-  named gaps remain.
+- **Milestone:** **M1 is done.** Identity, the shared approval primitive, the versioned source
+  registry, the Country Builder's administration and the scope guard are all green. **M2 — legal
+  knowledge, Country Builder content, research — is next.**
 - **Not merged, not deployed.** Both need the owner's explicit word.
 - **The repository is PUBLIC.** No secrets, no customer data, no production figures.
 - **Odoo is read-only.** V4 writes nothing to Odoo, ever.
 
 ## What is already built — do not build it again
 
-M1's identity foundation, the shared approval primitive, the versioned source registry **and** the
-Country Builder's administration. Twelve tables, twelve models, a fail-closed scope for each one that
-needs it, a request-scoped context, a middleware, four service classes, a gate, twenty-nine API
-routes, eleven permissions, and 264 tests that pass. The shape of it:
+All of M1: the identity foundation, the shared approval primitive, the versioned source registry, the
+Country Builder's administration **and** the scope opt-out guard. Twelve tables, twelve models, a
+fail-closed scope for each one that needs it, a request-scoped context, a middleware, four service
+classes, a gate, twenty-nine API routes, eleven permissions, and 273 tests that pass. The shape of it:
 
 ```
 legal_entities            the canonical legal identity — NOT a companies row
@@ -71,34 +71,50 @@ authorisation that can no longer say which jurisdiction it was granted for — a
 
 ## The exact next step
 
-Build **`LegalHttpScopeTest`** — the legal twin of `tests/Architecture/HttpCompanyScopeTest.php`.
-That test holds an ALLOWED list of every place in `app/` that deliberately steps outside the company
-scope and fails in **both** directions: an unlisted opt-out fails, and so does a listed one that no
-longer exists. Do the same for `withoutLegalEntityScope()`.
+**M2 — legal knowledge, the Country Builder's content, and research.** M1 is finished. The jurisdiction
+registry is empty on purpose and M2 is what fills it. In order:
 
-Six call sites today. Build the list from `grep -rn 'withoutLegalEntityScope' app/` and count **call
-sites, not matches** — a seventh hit, `app/Models/Concerns/LegalEntityScoped.php:16`, is the trait's
-own docblock naming the method:
+1. **`country_packs` / `country_pack_versions`** — a researched, sourced, reviewed bundle per
+   jurisdiction, versioned and frozen on acceptance the way `legal_source_versions` is. **The only
+   thing that may move `jurisdictions.coverage_status`.** Nothing else may learn to.
+2. **`legal_rules` / `legal_rule_versions`** — §7's restricted, validated, declarative DSL. No
+   country-specific branch in PHP: a rule is a row that cites an accepted `legal_source_versions` row,
+   and a rule with no accepted source behind it cannot be activated. That citation requirement is why
+   the source registry was brought forward into M1b.
+3. **`rule_activations`** — putting a version in force through `ApprovalOperation` and
+   `legal.approve_rules`, with supersession and rollback. Copy the shape of `SourceRegistry::accept()`:
+   status, dates, consume the approval, close the predecessor, one transaction.
+4. **The read-only fetcher behind `fetch_allowed`** — allowlist, SSRF, redirect, size, TLS.
+   `PublicUrl::isFollowable()` is the shape rule and `fetch_allowed` is the authorisation; neither is a
+   fetcher. Nothing may reach a source URL any other way.
+5. **Monitoring** — `SourceRegistry::recordCheck()` is written, tested and has no caller.
 
-| Where | Why it is deliberate |
-|---|---|
-| `LegalEntityDirectory::problemsWith()` (121) | The duplicate-registration check. The unique index it mirrors is unscoped, and the conflicting entity is usually one the reader cannot see — the case the check exists for |
-| `LegalEntityDirectory::create()` (176) | The entity does not exist yet |
-| `LegalEntityDirectory` — live-link lookup (248) | "Does this company already hold a live link?" must include a link to an entity this reader cannot see, or §5's "do not duplicate a real company" holds only for entities they happen to reach |
-| `LegalEntityDirectory` — the link write (262) | The link *creates* the grant; reading through it to write it is circular |
-| `LegalEntityDirectory` — the fact write (381) | `isGranted()` authorised the entity one step earlier |
-| `LegalEntityContext::grantedIds()` (220) | It computes the scope |
+**What M2 must not do**, from §§1, 4 and 6: seed a jurisdiction nobody has researched; write a rule
+whose source is a model's recollection rather than an accepted source version; or let a pack reach
+`verified`, `reviewed` or `active` without a human decision recorded in `approvals`.
 
-Then: **the route-level gate on sensitive fact values.** `LegalFactKey::isSensitive()` marks six keys
-and `LegalEntityFact::maskedValue()` masks them, but no route requires
-`legal.view_sensitive_parties` before a sensitive value is returned — the permission exists and the
-enforcement does not. `LegalEntityApiTest` already builds the two readers needed (`$plain`,
-`$trusted`); what it proves today is that the *model* masks, not that the *endpoint* does.
+### What M1d found, and the lesson it carries
 
-That finishes M1. **Then M2 may start** — and `legal_sources` / `legal_source_versions` are already
-there for it, which is what M2 needs: a country pack with no sourced text behind it is exactly the
-fabrication §1 forbids. §8 of the specification (not §9 — an earlier revision of this file cited the
-wrong section) lists what a source version carries, and every item of it is a column already.
+M1d was meant to build two things this file had listed since M1a. One of them **already existed**: the
+route-level gate on sensitive fact values has required `legal.view_sensitive_parties` since M1a, and
+`LegalEntityApiTest` already proved it through the endpoint. The note saying otherwise had been copied
+forward for three milestones.
+
+Checking it rather than building to it is what found a real disclosure: `presentFact()` masked `value`
+and published **`source_note`** — free text a person types beside the fact, and the natural thing to
+type beside a shareholding is whose it is. A reader without the permission got the protected name one
+field below a visibly bulleted value. Fixed, with `source_note_masked` published so a screen can tell
+"no note" from "a note you may not read".
+
+**The lesson, and it applies to every remaining milestone: verify a claim in this file before you act
+on it, including a claim that something is missing.** Three stale claims have now been found in one
+session — this one, `LegalEntityScoped`'s "the list starts at zero", and two `Jurisdiction` docblock
+references to tests that never existed. A note that says work remains is as capable of being wrong as
+one that says it is done, and the second kind at least gets checked.
+
+**Masking is per field and the field list is the control.** `presentFact()` masks `value` and
+`source_note`; everything else it returns is metadata about the record, not the fact. If you add a
+field to that payload, decide explicitly which side of the line it is on — nothing decides for you.
 
 ### What M1c left for M2 to build, deliberately
 
@@ -131,7 +147,7 @@ wrong section) lists what a source version carries, and every item of it is a co
 - `hasMeaningfullyChanged()` returns **`null`** where nothing is in force. Keep that apart from
   `false`: "never read" and "unchanged" are different answers.
 
-## Five traps this codebase has already caught
+## Six traps this codebase has already caught
 
 Worth knowing before you write the next test, because each one lets a suite pass while the code is
 broken:
@@ -156,6 +172,10 @@ broken:
 5. **A `static` cache in a test survives `RefreshDatabase`.** PHPUnit keeps one process for the class
    while the tables are emptied between tests, so a cached fixture user outlives its own row and every
    `created_by` after the first test is a foreign key to nothing. Use an instance property.
+6. **A correct masking test proves the field it names and nothing beside it.** `LegalEntityApiTest`
+   asserted the protected name was absent from the shareholder's `value`, and it was — while
+   `source_note`, two fields down, carried the same name in prose. A payload is masked field by field,
+   so when you add one to a response that has a masked field, say which side of the line it is on.
 
 And one of plumbing: `RefreshDatabase` wraps each test in a transaction, and PostgreSQL aborts the
 whole transaction at the first refused statement, so a test checking several refusals gets
@@ -202,10 +222,10 @@ cd mobile && flutter test
 cd backend && php artisan premier:openapi --check && php artisan premier:metrics-doc --check && php artisan premier:ai-corpus --check
 ```
 
-Baselines to beat, not to match, as verified at the M1c commit: **backend 4,535 passed / 2 skipped
-/ 0 failed (48,125 assertions, 495s); web 503 passed and built; Flutter 1,338 passed.**
-`pint --test` passed and all three `--check` commands reported their documents up to date. (At M1b
-the backend figure was 4,482; at M1a, 4,379.)
+Baselines to beat, not to match, as verified at the M1d commit: **backend 4,544 passed / 2 skipped
+/ 0 failed (48,172 assertions, 494s); web 503 passed and built; Flutter 1,338 passed.**
+`pint --test` passed and all three `--check` commands reported their documents up to date. (At M1c
+the backend figure was 4,535; at M1b, 4,482; at M1a, 4,379.)
 
 **Never run two test processes against `premier_dashboard_test` at once.** `RefreshDatabase` issues
 `DROP TABLE … CASCADE`, and a second process — a `--filter` run, or a subagent with a shell —

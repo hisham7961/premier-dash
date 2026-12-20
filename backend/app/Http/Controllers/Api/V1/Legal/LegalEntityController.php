@@ -485,17 +485,34 @@ class LegalEntityController extends Controller
         ];
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * One dated fact, masked for a reader without `legal.view_sensitive_parties`.
+     *
+     * **The note is masked with the value.** `source_note` is free text a person types beside the
+     * fact, and the natural thing to type beside a shareholding is where it was read and whose it
+     * is — so publishing it while bulleting the value returns the protected name one field lower
+     * down, and does it on a payload that visibly looks masked. Everything else here is metadata
+     * about the record rather than the fact: a key, a provenance, two clocks and a confidence
+     * disclose that somebody recorded a shareholder, which is what `sensitive` already says.
+     *
+     * `source_note_masked` is published rather than left to be inferred from a null, because "there
+     * is no note" and "there is a note you may not read" are different facts and a screen that
+     * cannot tell them apart will show the first.
+     *
+     * @return array<string, mixed>
+     */
     private function presentFact(LegalEntityFact $fact, Request $request): array
     {
         $mayRead = $request->user()?->hasPermission(Permissions::LEGAL_VIEW_SENSITIVE_PARTIES) === true;
         $masked = $fact->isSensitive() && ! $mayRead;
+        $noteMasked = $masked && $fact->source_note !== null && $fact->source_note !== '';
 
         return [
             'id' => (int) $fact->id,
             'fact_key' => $fact->fact_key,
             'sensitive' => $fact->isSensitive(),
             'masked' => $masked,
+            'source_note_masked' => $noteMasked,
             'value' => $masked ? $fact->maskedValue() : $fact->value,
             'provenance' => $fact->provenance,
             'confidence' => $fact->confidence,
@@ -505,7 +522,7 @@ class LegalEntityController extends Controller
             // December" rather than picking one and implying it is the other.
             'recorded_at' => $fact->recorded_at?->toIso8601String(),
             'verified_at' => $fact->verified_at?->toIso8601String(),
-            'source_note' => $fact->source_note,
+            'source_note' => $masked ? null : $fact->source_note,
         ];
     }
 }

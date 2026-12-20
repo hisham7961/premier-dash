@@ -15,9 +15,17 @@ use Illuminate\Database\Eloquent\Builder;
  * exception." A model using this trait cannot be queried outside the caller's authorised legal
  * entities unless the query explicitly opts out with `withoutLegalEntityScope()`.
  *
- * The opt-outs are enumerated by `LegalHttpScopeTest`, the way `HttpCompanyScopeTest` enumerates
- * the company ones. Starting that list at zero is the point: the company list reached six before
- * anybody wrote the test, and six is what it costs to add the enforcement after the fact.
+ * The opt-outs are enumerated by `LegalEntityScopeOptOutTest`, the way `HttpCompanyScopeTest`
+ * enumerates the company ones. There are six call sites across five methods, all in the domain
+ * layer — the directory that writes legal records and the context that derives the scope — and
+ * **none in `app/Http`**, which that test asserts rather than assumes. Each entry declares a kind
+ * the test can verify: it re-checks the grant in the same method, it creates a row no scope could
+ * have contained, it is an existence probe that cannot return a row, or it is the derivation of the
+ * scope itself.
+ *
+ * An earlier revision of this docblock said the list started at zero. It did not: five of the six
+ * shipped in the same commit as this trait. The sentence was the kind a reader acts on — it is what
+ * would stop somebody looking for the grant check in the five methods that have one.
  *
  * ## There is no nullable variant
  *
@@ -47,8 +55,10 @@ trait LegalEntityScoped
     }
 
     /**
-     * Escape hatch for scheduled jobs, migrations and the administrative surfaces that resolve a
-     * scope of their own. Every site is listed in `LegalHttpScopeTest` with its reason.
+     * Escape hatch for the domain services that write a legal record or derive the scope itself.
+     * Every site is listed in `LegalEntityScopeOptOutTest` with its kind and its reason, and that
+     * test fails in both directions: an unlisted call site fails the build, and so does a listed one
+     * that no longer exists.
      */
     public function scopeWithoutLegalEntityScope(Builder $query): Builder
     {
