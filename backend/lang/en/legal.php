@@ -61,4 +61,85 @@ return [
     'authority_rejected' => 'The authority was not saved.',
     'authority_is_in_use' => 'This authority cannot be removed while registrations or legal sources '
         .'name it. Each of them would be left with no issuing body at all. Reassign them first.',
+    // --- §6 compliance packs -------------------------------------------------------------------
+    'country_pack_not_found' => 'That compliance pack does not exist.',
+    'country_pack_rejected' => 'The compliance pack was not saved.',
+    'country_pack_holds_nothing_yet' => 'The pack exists but holds nothing. It carries no law until '
+        .'a version is recorded under it, its rules are cited and reviewed, and somebody with the '
+        .'authority to do so publishes it. Until then this country\'s coverage for this topic stays '
+        .'exactly where it was.',
+    'country_pack_coverage_is_derived' => 'Coverage is read from the packs that exist, never typed '
+        .'in. A topic with no published pack reads as unknown, which means nobody has researched it '
+        .'— not that there is nothing to comply with. Packs marked for testing are never counted.',
+    'country_pack_version_not_found' => 'That version does not exist in this pack.',
+    'country_pack_version_rejected' => 'The version was not saved.',
+    'country_pack_version_is_a_draft' => 'The version was recorded as a draft. Nothing in it is '
+        .'shown to anybody as law, and it carries no rules until they are written under it.',
+    'country_pack_version_awaits_approval' => 'This is a request, not a publication. The approval is '
+        .'bound to a checksum of the rules this version actually carries, so if any of them is '
+        .'edited before it is used, it stops matching and the publication is refused — the rules a '
+        .'reviewer saw are the rules that go live, or none do.',
+    'country_pack_version_is_now_live' => 'The pack is published and its rules are in force. The '
+        .'country\'s coverage for this topic was re-derived from what is now held.',
+    'country_pack_version_withdrawal_is_recorded_not_erased' => 'The version was withdrawn, not '
+        .'deleted. Anything already computed from it still cites it; what changes is that nothing '
+        .'new may, and the reason you gave is stored so a reader who notices the coverage drop gets '
+        .'an answer rather than a gap.',
+
+    // --- §7 rules ------------------------------------------------------------------------------
+    'legal_rule_not_found' => 'That rule does not exist in this pack.',
+    'legal_rule_rejected' => 'The rule was not saved.',
+    'legal_rule_version_not_found' => 'That version does not exist for this rule.',
+    'legal_rule_version_rejected' => 'The version was not saved. Every problem found is listed: the '
+        .'expression, the inputs it declares and the outcome it states are all checked together, so '
+        .'you are not asked to fix one and resubmit to learn about the next.',
+    'legal_rule_version_is_a_draft' => 'The version was recorded as a draft. It answers nothing to '
+        .'anybody until it cites an accepted text, is reviewed, and is activated on an approval.',
+    'legal_rule_version_is_a_proposal' => 'This was recorded as a proposal, written by a model and '
+        .'signed for by nobody. It is marked as such everywhere it appears and it cannot be put in '
+        .'force: a person has to read it and take responsibility for it first. The confidence score '
+        .'is how sure the model was, not how likely the law is to say this.',
+    'legal_rule_version_responsibility_is_a_persons' => 'You have taken responsibility for this '
+        .'reading of the law. It is no longer marked as a proposal, the confidence score has been '
+        .'removed with it, and it can now be submitted for approval.',
+    'legal_rule_version_awaits_approval' => 'This is a request, not an activation. The approval is '
+        .'bound to a checksum of the expression, so if the rule is edited before it is used, it '
+        .'stops matching and the activation is refused.',
+    'legal_rule_version_is_now_frozen' => 'The rule is in force and its content can no longer be '
+        .'changed. To change what it says, supersede it with a new version: a figure already '
+        .'computed from this one must still read as having been computed from it.',
+    'legal_rule_simulation_is_not_a_determination' => 'This is what the rule would answer on the '
+        .'evidence you supplied. It is not a determination, nothing was recorded, and it says '
+        .'nothing about whether anybody actually owes anything. An answer of unknown means the rule '
+        .'could not be settled on what it was given — the evidence it lacked is listed — and it is '
+        .'never the same as no.',
+    'legal_rule_grammar_is_closed' => 'These are the only operators, input types and outcome fields '
+        .'a rule may use. The grammar is deliberately small and has no arithmetic, no loops and no '
+        .'way to call anything: a rule is a statement that can be read by a reviewer who does not '
+        .'write software, and checked by one who does.',
+
+    /*
+     * How each step of a verdict was reached, for the trace a reviewer reads.
+     *
+     * Named rather than numbered, because the trace exists to be read by somebody deciding whether
+     * to trust a figure. `no_evidence` and `incomparable` are the two that matter most: both are
+     * reasons an answer is unknown, and a client that rendered either as "does not apply" would be
+     * making exactly the mistake the three-valued logic exists to prevent.
+     */
+    'rule_trace_compared' => 'Compared against the stated figure.',
+    'rule_trace_unknown_comparison' => 'The two could not be compared, so this step is unknown.',
+    'rule_trace_no_evidence' => 'No evidence was supplied for this input, so this step is unknown. '
+        .'It is not a no.',
+    'rule_trace_incomparable' => 'The evidence was supplied but could not be compared with the '
+        .'stated figure — a different unit, or a value of the wrong kind — so this step is unknown.',
+    'rule_trace_membership' => 'Checked whether the value is one of those listed.',
+    'rule_trace_knowledge' => 'Checked only whether the evidence exists at all, not what it says.',
+    'rule_trace_always' => 'This branch always holds.',
+    'rule_trace_negated' => 'The answer below was reversed. An unknown stays unknown.',
+    'rule_trace_settled_by_a_child' => 'One branch settled this on its own.',
+    'rule_trace_a_child_is_unknown' => 'No branch settled it and at least one is unknown, so this '
+        .'is unknown.',
+    'rule_trace_every_child_agrees' => 'Every branch agreed.',
+    'rule_trace_unknown_operator' => 'The stored expression uses something this engine does not '
+        .'know. Nothing was computed from it.',
 ];

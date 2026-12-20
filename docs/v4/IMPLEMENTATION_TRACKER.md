@@ -17,7 +17,7 @@ are the owner's own (§33 of that file), M0 through M10.
 | Branch | `claude/intelligent-wright-6fygyy` |
 | Baseline (verified) | `6818316` — `main` as merged at the owner's instruction |
 | Latest verified SHA on this branch | §2's newest row, which also says what was executed before it |
-| Current milestone | **M1 done; M2a done; M2b — the registry service, the HTTP surface, coverage, the fetcher and monitoring — is next** |
+| Current milestone | **M1 done; M2a done; M2b's registries, HTTP surface and coverage derivation done; the read-only fetcher and change monitoring are what remain of M2** |
 | Repository visibility | PUBLIC, and must stay public |
 | Merged to `main` | no, and must not be without the owner's word |
 | Deployed | no, and must not be without the owner's word |
@@ -37,6 +37,7 @@ A row is added when a commit is pushed, never in advance of one.
 
 | SHA | What it carries | Executed before it |
 |---|---|---|
+| `PENDING` | M2b: `CountryPackRegistry` and `LegalRuleRegistry` as the only writers of the packs and rules, `CountryPackController` and `LegalRuleController` behind 24 routes across three permission tiers with `reauth` on the three acts whose consequence leaves the building, coverage derived from the packs and held to two writers by `CoverageIsDerivedTest`, simulation on the wire, 21 language keys in each language including the twelve trace reasons, 24 OpenAPI descriptions, and 80 new tests (§§6, 7) | backend 4,776 passed / 2 skipped / 0 failed (49,593 assertions, 712s); web 503 passed and built; Flutter 1,338 passed; `pint --test` passed; `premier:openapi --check`, `premier:metrics-doc --check` and `premier:ai-corpus --check` all up to date, and `premier:openapi` itself exits 0; secret and owner-data scans clean |
 | `06a0056` | M2a: the country packs and the rules they carry — five tables with two plpgsql triggers and nineteen CHECK constraints, the restricted declarative DSL (`RuleExpression`), the typed input catalogue (`RuleInputs`), the three-valued engine and its trace (`RuleEvaluator`, `RuleVerdict`), the per-kind outcome contract (`RuleOutcome`), five models, 152 new tests, `JurisdictionRetention` taught about packs, and `LegalBoundaryTest`'s public-knowledge guard widened from two tables to nine (§§6, 7) | backend 4,696 passed / 2 skipped / 0 failed (48,513 assertions, 501s); web 503 passed and built; Flutter 1,338 passed; `pint --test` passed; `premier:openapi --check`, `premier:metrics-doc --check` and `premier:ai-corpus --check` all up to date; migration applied, rolled back and re-applied |
 | `6adb88a` | M1d: closing M1 — `LegalEntityScopeOptOutTest` (eight cases, four verifiable kinds of opt-out, verified to bite), the `LegalEntityScoped` docblock corrected, and the `source_note` disclosure its stale-claim check found (§6) | backend 4,544 passed / 2 skipped / 0 failed (48,172 assertions, 494s); web 503 passed and built; Flutter 1,338 passed; `pint --test` passed; `premier:openapi --check`, `premier:metrics-doc --check` and `premier:ai-corpus --check` all up to date |
 | `b70cfd5` | M1c: the Country Builder's administration — `JurisdictionRegistry`, `JurisdictionRetention`, `PublicUrl`, `LegalServiceProvider`, eight routes, eight language keys in both languages, the duplicate-registration check behind `legal_entities_registration_unique`, and 53 new tests; plus three defects they caught (§6), one of them a 500 on `GET jurisdictions/{id}` for every jurisdiction with a parent | backend 4,535 passed / 2 skipped / 0 failed (48,125 assertions, 495s); web 503 passed and built; Flutter 1,338 passed; `pint --test` passed; `premier:openapi --check`, `premier:metrics-doc --check` and `premier:ai-corpus --check` all up to date |
@@ -74,7 +75,7 @@ stamp.
 |---|---|---|
 | M0 — preflight and V3 completion gate | **done** | §3 above; `docs/v4/ARCHITECTURE_AND_REUSE.md`; the specification saved and redacted |
 | M1 — shared foundation and legal identity | **done** | identity, the shared approval primitive, the versioned source registry, the Country Builder's administration and the scope guard, all green (§5). The only thing §7 still records is the task half of the workflow primitive, which belongs with M3's obligation tasks |
-| M2 — legal knowledge, Country Builder, research | **in progress** | M2a done: the pack and rule tables, the declarative DSL, the three-valued engine and the outcome contract, with every guard in §7 of `docs/v4/RULE_ENGINE_AND_SOURCE_VERSIONING.md` asserted against Postgres. M2b — the registry service, the HTTP surface, coverage derivation, the fetcher and monitoring — is next |
+| M2 — legal knowledge, Country Builder, research | **in progress** | M2a done: the pack and rule tables, the declarative DSL, the three-valued engine and the outcome contract, with every guard in §7 of `docs/v4/RULE_ENGINE_AND_SOURCE_VERSIONING.md` asserted against Postgres. M2b done: both registries, 24 routes across three permission tiers, coverage derived from the packs and held to two writers by `CoverageIsDerivedTest`, and simulation on the wire. What remains of M2 is the read-only fetcher behind `fetch_allowed` and the change monitoring that schedules it — the only part of §8 with no caller |
 | M3 — obligations, Control Tower, legal navigation | not started | |
 | M4 — tax, audit, readiness, filings | not started | |
 | M5 — governance, cross-border, industries, product compliance | not started | |
@@ -574,6 +575,89 @@ by nothing.
 Nothing in M2a is reachable over HTTP. The tables exist, the engine runs and the guards hold; no
 reader can see any of it until M2b.
 
+### The registries, the HTTP surface and coverage — M2b, §§6 and 7
+
+M2a built the tables and the engine and left them unreachable. M2b is the two registry services that
+write them, the HTTP surface that exposes them, and the derivation that makes a country's stated
+coverage a reading of its packs rather than an assertion beside them.
+
+**`CountryPackRegistry`** is the only writer of the four pack tables and the only thing that may move
+`jurisdictions.coverage_status`. `coverageFor()` takes the highest coverage rank across a
+jurisdiction's **real** pack versions — `researched` < `draft` < `verified` < `reviewed` < `active` —
+falling back to `unsupported`, then `unavailable`, then `unknown`. `superseded`, `unavailable` and
+`unsupported` are deliberately absent from the rank table: a superseded pack is history, and the other
+two are findings about a country rather than coverage of it. `refreshCoverage()` writes only when the
+derived value differs, so republishing the same pack does not touch the row or its `updated_at` — the
+audit trail never shows coverage moving on a day it did not.
+
+**`LegalRuleRegistry`** is the only writer of the rules. Every write runs all three validators —
+`RuleInputs::problemsWith()`, then `RuleExpression::problemsWith()` plus a `declared_but_never_read:`
+check, then `RuleOutcome::problemsWith()` — and returns every problem at once. An invalid rule never
+becomes a row: a stored rule the engine throws on is a 500 waiting for whichever unlucky moment
+somebody asks it a question. `write()` computes `expression_digest` itself and refuses one from any
+payload, because §4's "changes invalidate approval" is true only while the digest is of what is
+actually stored.
+
+**Publication and activation are each two requests.** `POST .../publication` and `POST .../activation`
+return an approval to be decided; `POST .../publish` and `POST .../activate` consume it. The approval
+is bound to a digest — of the pack's rules and their expressions for a publication, of the expression
+tree for a rule — so editing either between the two requests makes the approval stop matching and the
+second request fails with `digest_mismatch`. A single endpoint could not do this: there would be
+nothing for the approval to have been granted *before*. `CountryPackApiTest` and `LegalRuleApiTest`
+both drive the invalidation, not only the happy path.
+
+**A model may propose and a person enacts.** `propose()` writes `provenance = ai_proposed` with a
+confidence score; `takeResponsibilityFor()` is the only path to `human`, and it clears the confidence
+with the provenance — a number beside a rule somebody has signed for reads as a measurement of how
+true the law is. Until somebody takes responsibility, three separate routes refuse activation before
+the database would, and `legal_rule_versions_ai_cannot_activate` refuses it after.
+
+**Simulation is available for drafts, on purpose.** `POST .../simulate` runs a version against
+supplied evidence, writes nothing, and returns the verdict beside the version's own status and
+`is_active`. An `unknown` comes back as `unknown` with the evidence it lacked named in `missing` —
+never as a `no`. A threshold nobody supplied a turnover for is not a turnover under the threshold, and
+a client shown `no` would tell somebody they need not register.
+
+**24 routes, under the one `legal/` prefix §35 requires.** Reads cost `legal.view`; drafting costs
+`legal.manage_jurisdictions`; publishing, activating and withdrawing cost `legal.approve_rules`.
+`reauth` sits on exactly three: `packs.versions.publish`, `packs.versions.withdraw` and
+`packs.rules.versions.activate`. The test of which acts carry it is not how destructive they are but
+whether their consequence leaves the building — these are the moments a figure starts, and stops,
+being shown to somebody as the law. Recording a draft is not one of them: a draft is a note.
+
+**The coverage view lists every known topic, including the ones with no pack.** §4 again: a topic
+nobody has researched appears saying so, rather than being absent from a list a reader could mistake
+for complete. A synthetic (`test_only`) pack is returned with `test_only: true`, is never counted
+toward coverage, and reports `has_content: false` even while active.
+
+**`CoverageIsDerivedTest`** (new, `tests/Architecture`) holds the tree to exactly two statements that
+assign `coverage_status`: the `unknown` a new jurisdiction is born with, and the derivation. It walks
+every `.php` under `app/` with comments stripped by `token_get_all()`, collects every line matching
+the assignment shape, and requires each to be declared with a kind the test can verify — `derives`
+(must use `forceFill` in `CountryPackRegistry`), `defaults` (must assign `COVERAGE_UNKNOWN`),
+`validates` (must be presence-only and under `Http/`) or `echoes` (must assign a read of the same
+column). This matters more than usual because `Jurisdiction` is `$guarded = ['id']`: mass assignment
+*can* reach the field, and nothing in the model or the schema stops a third writer. A separate
+assertion pins the difference check that guards the write.
+
+**Two prose claims in `CountryPackRegistry` were wrong and were corrected.** Its class docblock said
+`CoverageIsDerivedTest` "fails the build if a second writer appears" and `refreshCoverage()` called
+itself "the only writer in the codebase" — but the creation default *is* a second writer. Both now say
+two, and name the other.
+
+**21 new language keys in each of `lang/en/legal.php` and `lang/ar/legal.php`,** verified at equal
+count and identical key sets, covering the pack and rule messages and the twelve trace reasons the
+evaluator emits. The two that matter most are `rule_trace_no_evidence` and `rule_trace_incomparable`:
+both are reasons an answer is unknown, and a client rendering either as "does not apply" would make
+exactly the mistake the three-valued logic exists to prevent.
+
+**The OpenAPI generator's status map gained nine entries** — eight 201s and the one 204 from removing
+a citation. `OpenApiResponseContractTest` caught seven of them by reading the controllers, which is
+what that test is for. It also forced a real change: `storeVersion()` and `propose()` originally
+delegated their response to a shared private method, so the 201 was invisible to a scan that reads
+the method a route points at. Both now build their own response, and the shared method hands back the
+row. The status a route answers belongs in the method that route names.
+
 ## 6. Tests — what was run, and what it said
 
 Everything in this section was executed on this container. Nothing in it is inferred.
@@ -694,6 +778,34 @@ case and the end-to-end rule. The file was restored from a copy and re-verified 
 | `CountryPackSchemaTest` (three at once) | A savepoint rolls back fixtures created inside it, so an `approvals` row made within `refused()` was gone by the next statement; the unique index is named `legal_rules_key_unique`, not for its columns; and M1b's undeletable trigger refuses an accepted text **before** the citation's foreign key is reached — the test now asserts both layers, the foreign key on a draft text M1b would have released |
 | `LegalBoundaryTest::every_fact_key_in_the_codebase_is_declared` | `RuleInputsTest` needed an **undeclared** fact key to prove one is refused, written as the literal that guard greps for. Rather than exempt the file — which would put a hole in a guard that exists to catch typos — the key is assembled at run time and the test asserts `LegalFactKey::exists()` is false for it, so it fails loudly if anybody ever declares it |
 
+### New, written for M2b (the registries, the HTTP surface and coverage)
+
+| Suite | Result |
+|---|---|
+| `tests/Feature/Legal/CountryPackRegistryTest.php` — 21 tests | **21 passed, 261 assertions** |
+| `tests/Feature/Legal/LegalRuleRegistryTest.php` — 26 tests | **26 passed, 346 assertions** |
+| `tests/Architecture/CoverageIsDerivedTest.php` — 5 tests | **5 passed, 57 assertions** |
+| `tests/Feature/Legal/CountryPackApiTest.php` — 13 tests | **13 passed, 144 assertions** |
+| `tests/Feature/Legal/LegalRuleApiTest.php` — 15 tests | **15 passed, 176 assertions** |
+
+**Three negative checks, each run by breaking the thing and watching the suite notice.**
+
+| What was broken | What happened |
+|---|---|
+| The `cites_no_accepted_text` guard in `LegalRuleRegistry::activationProblemsWith()` was short-circuited | `LegalRuleRegistryTest::a_rule_cannot_be_activated_without_citing_an_accepted_text` failed. The database trigger `legal_rule_versions_cites_its_source` is the second layer and `CountryPackSchemaTest` already drives it directly, so no duplicate was added |
+| A third writer of `coverage_status` was planted in `JurisdictionRegistry`, then a caller-supplied one (`$row->update(['coverage_status' => $request->input(...)])`) in `CountryPackController` | `CoverageIsDerivedTest` failed both times and named the offending line verbatim. The second is the exact shape the test exists for, and it is caught in the HTTP layer where the risk actually lives |
+| `reauth` was removed from `packs.versions.publish` and `packs.rules.versions.activate` | Both reauth tests failed. Written with real bearer tokens rather than `actingAs()`, for the reason trap 1 records: `Reauthentication::isFresh(null)` is `true`, so an `actingAs()` version would have passed either way |
+
+**Four defects these tests found — two in the tests, one in the code, one in the prose:**
+
+| Found by | What was actually wrong |
+|---|---|
+| `OpenApiDocumentTest` (via `premier:openapi`'s exit code) | **24 routes shipped with no description, and `premier:openapi --check` said the document was up to date.** `--check` compares the committed file to a freshly generated one, and a route with no entry in `GenerateOpenApi::DESCRIPTIONS` still generates — so only the *generate* path exits 1. All 24 descriptions written. Recorded as trap 9 |
+| `OpenApiResponseContractTest` | **Two statuses the server really sends were invisible to the document.** `storeVersion()` and `propose()` delegated their response to a shared private method, so the static scan — which reads the controller method a route points at — found no `201` literal. Fixed in the controller, not the test: both methods now build their own response and the helper hands back the row. Recorded as trap 10 |
+| `CoverageIsDerivedTest`, as first written | **The guard netted eager-load select lists, which cannot write.** An allowlist of `with(['jurisdiction:id,...,coverage_status'])` strings would churn on every column added to a select while catching nothing. Narrowed to the assignment shape — how every write in this codebase is spelled — which both shrank the list and made each entry verifiable by what it assigns |
+| `CoverageIsDerivedTest`, once it passed | **Two prose claims in `CountryPackRegistry` were false.** Its docblock said the test "fails the build if a second writer appears" and `refreshCoverage()` called itself "the only writer in the codebase" — but the `unknown` stamped at creation *is* a second writer. Both corrected to say two, and to name the other |
+| `CountryPackApiTest::the_full_round_trip_moves_the_countrys_coverage` | **My assertion was wrong, not the code.** I expected coverage to stay `unknown` until publication; marking a version `reviewed` legitimately moves it to `reviewed`, which is a true and distinct statement from both "unknown" and "in force". The test now asserts the whole progression — unknown, reviewed, active, unknown again after withdrawal — which is a stronger claim than the one it replaced |
+
 ### Existing, re-run to prove nothing regressed
 
 | Command | Result |
@@ -806,6 +918,15 @@ Added by M2a:
 | `day_of_month` stops at 28 | A statutory "last day of the month" is an anchor with an offset. Writing it as 31 is how a February deadline becomes a date that does not exist |
 | Periods and anchors are closed vocabularies | "Annually", "yearly" and "per year" in three packs are three strings nothing can group, and a coverage report that cannot group them reports three regimes where there is one |
 | `country_packs.jurisdiction_id` restricts, unlike every older legal FK | A body of law belonging to no country is still readable, still cited, and answers for nowhere — worse than a refused delete |
+| Coverage is derived on every publication and withdrawal, never stored by a caller | §4's "No coverage means unknown, not 100% compliance" is true only while the field that says what is known is moved by the thing that knows |
+| `superseded`, `unavailable` and `unsupported` are absent from the coverage rank | A superseded pack is history; the other two are findings *about* a country rather than coverage *of* it. Ranking them would let a failed research attempt raise a country's stated coverage |
+| `refreshCoverage()` writes only on a difference | An unchanged publication that still bumped `updated_at` would show coverage moving on a day it did not, and a reader comparing two reports would hunt a change that never happened |
+| `reviewed` counts as coverage, before anything is published | It is a true and different thing to say from both "unknown" and "in force": somebody has researched and reviewed this country's law. What is not in force is reported separately, by `is_active` on the version |
+| Publication and activation are each two requests, not one | The approval has to be bound to a digest of what exists *before* it is granted. A single endpoint leaves nothing for it to have been granted against, so "changes invalidate approval" could only be a claim |
+| `takeResponsibilityFor()` is its own route, not a flag on activation | Signing for a model's reading of the law is an act with a name and a person attached. A boolean on another request would make it a side effect of something else |
+| A simulation is offered on drafts | Seeing what a rule would answer before it is law is the point of writing it down. It writes nothing, and the verdict is returned beside the version's own status so a draft's answer cannot be read as a determination |
+| `CoverageIsDerivedTest` nets assignments, not every mention of the column | An allowlist of eager-load select lists churns on every column added to a `with()` and catches nothing. The assignment shape is how every write in this codebase is spelled |
+| The 201 lives in the method the route names, not in a shared helper | `OpenApiResponseContractTest` reads the controller method a route points at, so a status behind a delegate is a status the document cannot learn — which is the failure mode that test exists for |
 
 ## 9. Known limitations
 
@@ -890,6 +1011,25 @@ Added by M2a:
   access change rather than an external act, and routing it through an approval would mean an
   entity could not be linked until a second person existed. Recorded as a decision, not an
   oversight.
+- **Evidence for a simulation is supplied by the caller; nothing yet derives it.** `RuleInputs`
+  declares three sources — `fact`, `derived` and `supplied` — and only `supplied` has a path today.
+  A rule declaring a `derived` input (a rolling twelve-month turnover, say) can be written, reviewed
+  and activated, and a simulation of it will answer `unknown` with that input named as missing until
+  the derivation layer exists. That is the honest answer rather than a wrong one, but it means no
+  rule is yet answered from the business's own figures.
+- **`uncite` reports `unknown:legal_source_version_id` as 404 for a citation that exists under a
+  different rule version.** The registry checks whether the pair exists, not whether the text does,
+  so a caller who has the wrong rule and the right text sees the same answer as one who has an
+  invented text. Both are "not here", and distinguishing them would say whether a text exists to a
+  caller who named the wrong rule. Recorded because the status code reads as a stronger claim than
+  the check makes.
+- **A rule's `simulate` endpoint costs `legal.view` alone.** Running a draft against made-up evidence
+  reveals the draft's thresholds to anybody who may read the centre — which they may already read
+  through `rules.show`. It is listed so the decision is visible rather than assumed: if a draft ever
+  needs to be narrower than its pack, the route is where that is enforced.
+- **The pack and rule lists are unpaginated**, like the sources and entities before them. A country
+  has a handful of topics and a pack a handful of rules. A jurisdiction with hundreds of rules would
+  need paging here, with the total, and the Country Builder's coverage view would need it first.
 
 ## 10. Outstanding owner decisions
 
@@ -916,52 +1056,40 @@ Both remain open and must stay in this file until they are met.
 
 ## 12. Exact next implementation step
 
-**M2b — the registry service, the HTTP surface, coverage, the fetcher and monitoring.** M2a is
-finished: the five tables exist, the declarative DSL validates, the three-valued engine runs, the
-outcome contract holds, and every guard listed in §7 of `docs/v4/RULE_ENGINE_AND_SOURCE_VERSIONING.md`
-has been attempted against Postgres and refused. Nothing is reachable over HTTP, so no reader can see
-any of it yet.
+**The read-only fetcher behind `legal_sources.fetch_allowed`, and the change monitoring that
+schedules it.** Everything else in M2 is done: both registries write, 24 routes expose them, coverage
+is derived and held to two writers, and a rule can be simulated on the wire. Two things in §8 still
+have no implementation at all, and they are the same thing twice.
 
-Build, in this order:
+1. **The fetcher.** `PublicUrl::isFollowable()` is the shape rule and `fetch_allowed` is the
+   authorisation; neither is a fetcher, and nothing in the codebase may reach a source URL any other
+   way. It needs: an allowlist checked against the stored `fetch_host` rather than the URL as given,
+   SSRF refusal (no private ranges, no link-local, no redirect that leaves the allowlist), a response
+   size ceiling, a TLS requirement, and a timeout. Every refusal is recorded through
+   `SourceRegistry::recordCheck()`, which is written, tested and still has no caller — which is why
+   every source currently reads `not_monitored`.
+2. **Monitoring.** The scheduled half: walk the sources whose `fetch_allowed` is true and whose
+   `staleness_days` has passed, fetch, normalise with `SourceDigest`, and compare the normalised
+   digest against the stored one. A difference is a *candidate* amendment and nothing more — §8's
+   change detection reports that two texts differ, and deciding that the difference is an amendment
+   is a reading, which needs a person. `recordCheck()` already distinguishes "never checked" from
+   "unchanged", and the caller must keep those apart.
 
-1. **`CountryPackRegistry`** — the only writer of these tables. It creates a pack and a version,
-   validates a rule through `RuleExpression::problemsWith()`, `RuleInputs::problemsWith()` and
-   `RuleOutcome::problemsWith()` **before** storing it, recomputes `expression_digest` on every write
-   rather than accepting one from the caller, and routes activation through `ApprovalGate` under
-   `ApprovalOperation::RULE_ACTIVATE` and `COUNTRY_PACK_PUBLISH`. Both operations are already in the
-   catalogue at `legal.approve_rules`, 14-day TTL, qualified reviewer. The pattern to follow is
-   `SourceRegistry::accept()`: check the status, check the dates, consume the approval and close the
-   predecessor inside one transaction.
-2. **The HTTP surface** — `api/v1/legal/packs` and its versions, rules and rule versions, all reads
-   behind `legal.view`, writes behind `legal.manage_jurisdictions`, activation behind
-   `legal.approve_rules` **and** `reauth`. Plus a simulation endpoint that runs a rule version against
-   supplied evidence and returns the verdict with its trace — which is the first place §9's
-   yes/no/unknown becomes visible to a person.
-3. **Coverage derivation** — the pack registry becomes the only thing that may move
-   `jurisdictions.coverage_status`, so a country's stated coverage is derived from what its packs
-   actually hold. §4's "No coverage means unknown, not 100% compliance" is true only while the field
-   that says what is known is moved by the thing that knows. `JurisdictionRegistry` already refuses
-   `coverage_status` from any payload, and `JurisdictionApiTest` proves it.
-4. **The read-only fetcher behind `fetch_allowed`** — allowlist, SSRF, redirect, size and TLS
-   controls. `PublicUrl::isFollowable()` is the shape rule and `fetch_allowed` is the authorisation;
-   neither is a fetcher. Nothing in the codebase may reach a source URL any other way.
-5. **Monitoring** — `SourceRegistry::recordCheck()` is written and tested and still has no caller, so
-   every source reads `not_monitored`. §8's change monitoring is the scheduled half of the fetcher.
+What the fetcher must not do, from §§1, 8 and 29: follow a URL for a source whose `fetch_allowed` is
+false, whoever asks; treat a fetch as acceptance (a fetched text lands as a draft version and nothing
+more); or write a rule from what it fetched. The fetch is evidence-gathering. Accepting the text is
+`legal.approve_rules` plus an approval plus re-authentication, and it already works.
 
-What M2b must not do, from §§1, 4 and 6: seed a jurisdiction nobody has researched; write a rule whose
-source is a model's recollection rather than an accepted `legal_source_versions` row; or let a pack
-reach `verified`, `reviewed` or `active` without a human decision recorded in `approvals`. The three
-states `hasCoverage()` returns true for are the three a figure may be shown against, and §4's rule is
-that there is no fourth.
+**After M2, M3 — obligations, the Control Tower and the legal navigation entry.** §35 is binding on
+the navigation: one legal main-menu entry, one unified workspace, several internal modules. M1's §7
+still owes the task half of the workflow primitive — assignment, due date, progress — which belongs
+with M3's obligation tasks rather than being built speculatively now.
 
 **For the record of what is already done and must not be rebuilt.** M1a: `legal_entities` and the
 identity graph, the `approvals` primitive, eleven permissions. M1b: `legal_sources` and
 `legal_source_versions`, immutable and content-digested, so a rule can always name the version of the
-text it came from. **§8** of the specification (not §9 — an earlier revision of this file cited the
-wrong section) lists what a source version must carry, and every item of it is a column. M1c: the
-eight jurisdiction and authority routes, with `coverage_status` unwritable through them and nothing a
-source, a registration or an approval names removable out from under it. M1d: the scope opt-out guard,
-and the `source_note` disclosure it found. M2a: the five pack and rule tables, the DSL, the engine,
-the outcome contract, and the guards in §7 of `docs/v4/RULE_ENGINE_AND_SOURCE_VERSIONING.md`.
-
-`docs/v4/RESUME_HERE.md` says the same thing in fewer words, and is the file to read first.
+text it came from. M1c: the Country Builder's jurisdiction and authority administration, and
+`JurisdictionRetention`. M1d: the legal-scope opt-out guard. M2a: the five pack and rule tables, the
+closed DSL, the three-valued engine, the per-kind outcome contract. M2b: `CountryPackRegistry` and
+`LegalRuleRegistry` as the only writers, the HTTP surface, coverage derivation, 21 new language keys in each language
+and `CoverageIsDerivedTest`.

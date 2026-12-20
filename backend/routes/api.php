@@ -42,8 +42,10 @@ use App\Http\Controllers\Api\V1\InventoryController;
 use App\Http\Controllers\Api\V1\InvoiceController;
 use App\Http\Controllers\Api\V1\KpiDefinitionController;
 use App\Http\Controllers\Api\V1\LedgerController;
+use App\Http\Controllers\Api\V1\Legal\CountryPackController;
 use App\Http\Controllers\Api\V1\Legal\JurisdictionController;
 use App\Http\Controllers\Api\V1\Legal\LegalEntityController;
+use App\Http\Controllers\Api\V1\Legal\LegalRuleController;
 use App\Http\Controllers\Api\V1\Legal\LegalSourceController;
 use App\Http\Controllers\Api\V1\NotificationController;
 use App\Http\Controllers\Api\V1\NotificationRuleController;
@@ -1162,6 +1164,122 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                             ->whereNumber('source')->name('fetch-permission');
                     });
                 });
+
+                /*
+                 * §6's compliance packs and §7's rules — what this platform actually holds about a
+                 * country's law, and the statements a statutory figure is computed from.
+                 *
+                 * The same three authorities as the sources, for the same reason:
+                 *
+                 *   `legal.view`                   read the packs, the rules and the grammar. Public
+                 *                                  legal knowledge; nothing here is a company fact.
+                 *   `legal.manage_jurisdictions`   write a draft: create a pack, record a version,
+                 *                                  write a rule, cite a text, move it through review.
+                 *                                  Nothing is in force, and nothing is shown to a
+                 *                                  reader as law.
+                 *   `legal.approve_rules`          publish a pack or put a rule in force, and take
+                 *                                  either back out. Every statutory figure downstream
+                 *                                  is computed from what this decides.
+                 *
+                 * `reauth` sits on exactly four routes, and the test of which is not how destructive
+                 * they are but whether their consequence leaves the building. Publishing a pack and
+                 * activating a rule are the moments a figure starts being shown to somebody as the
+                 * law; withdrawing either is the moment it stops. A stolen token must not be enough
+                 * for any of the four. Recording a draft is not one of them: a draft is a note.
+                 */
+                Route::prefix('packs')->name('packs.')->group(function (): void {
+                    Route::get('/', [CountryPackController::class, 'index'])->name('index');
+                    Route::get('{pack}', [CountryPackController::class, 'show'])
+                        ->whereNumber('pack')->name('show');
+
+                    Route::middleware('permission:legal.manage_jurisdictions')->group(function (): void {
+                        Route::post('/', [CountryPackController::class, 'store'])->name('store');
+                        Route::patch('{pack}', [CountryPackController::class, 'update'])
+                            ->whereNumber('pack')->name('update');
+                        Route::post('{pack}/versions', [CountryPackController::class, 'storeVersion'])
+                            ->whereNumber('pack')->name('versions.store');
+                        Route::post('{pack}/versions/{version}/status', [CountryPackController::class, 'markVersion'])
+                            ->whereNumber('pack')->whereNumber('version')->name('versions.status');
+                    });
+
+                    Route::middleware('permission:legal.approve_rules')->group(function (): void {
+                        Route::post('{pack}/versions/{version}/publication', [CountryPackController::class, 'requestPublication'])
+                            ->whereNumber('pack')->whereNumber('version')->name('versions.publication');
+
+                        Route::middleware('reauth')->group(function (): void {
+                            Route::post('{pack}/versions/{version}/publish', [CountryPackController::class, 'publish'])
+                                ->whereNumber('pack')->whereNumber('version')->name('versions.publish');
+                            Route::post('{pack}/versions/{version}/withdraw', [CountryPackController::class, 'withdrawVersion'])
+                                ->whereNumber('pack')->whereNumber('version')->name('versions.withdraw');
+                        });
+                    });
+
+                    /*
+                     * The rules of a pack. Nested, because a rule key is unique within its pack and
+                     * means nothing outside it: `vat.registration.mandatory_threshold` is a different
+                     * statement in the UAE and in Saudi Arabia, and a flat `/rules/{id}` would invite
+                     * a client to cite one without the other.
+                     */
+                    Route::prefix('{pack}/rules')->name('rules.')->whereNumber('pack')->group(function (): void {
+                        Route::get('/', [LegalRuleController::class, 'index'])->name('index');
+                        Route::get('{rule}', [LegalRuleController::class, 'show'])
+                            ->whereNumber('rule')->name('show');
+
+                        // Reads nothing and writes nothing: it runs a version against evidence the
+                        // caller supplies and says what it would answer. Available for a draft on
+                        // purpose, and never presented as a determination.
+                        Route::post('{rule}/versions/{version}/simulate', [LegalRuleController::class, 'simulate'])
+                            ->whereNumber('rule')->whereNumber('version')->name('versions.simulate');
+
+                        Route::middleware('permission:legal.manage_jurisdictions')->group(function (): void {
+                            Route::post('/', [LegalRuleController::class, 'store'])->name('store');
+                            Route::patch('{rule}', [LegalRuleController::class, 'update'])
+                                ->whereNumber('rule')->name('update');
+                            Route::post('{rule}/versions', [LegalRuleController::class, 'storeVersion'])
+                                ->whereNumber('rule')->name('versions.store');
+                            Route::post('{rule}/versions/{version}/status', [LegalRuleController::class, 'markVersion'])
+                                ->whereNumber('rule')->whereNumber('version')->name('versions.status');
+                            Route::post('{rule}/versions/{version}/citations', [LegalRuleController::class, 'cite'])
+                                ->whereNumber('rule')->whereNumber('version')->name('versions.cite');
+                            Route::delete('{rule}/versions/{version}/citations/{sourceVersion}', [LegalRuleController::class, 'uncite'])
+                                ->whereNumber('rule')->whereNumber('version')->whereNumber('sourceVersion')
+                                ->name('versions.uncite');
+
+                            // A model writing down its reading of the law. It lands as a proposal and
+                            // cannot be activated from here or anywhere else: §7 lets a model propose,
+                            // §29 requires a person to enact, and the database refuses the rest.
+                            Route::post('{rule}/versions/propose', [LegalRuleController::class, 'propose'])
+                                ->whereNumber('rule')->name('versions.propose');
+                        });
+
+                        Route::middleware('permission:legal.approve_rules')->group(function (): void {
+                            // Signing for a model's proposal. Its own route because it is its own act:
+                            // after this the rule reads as a person's, and the confidence score goes.
+                            Route::post('{rule}/versions/{version}/responsibility', [LegalRuleController::class, 'takeResponsibility'])
+                                ->whereNumber('rule')->whereNumber('version')->name('versions.responsibility');
+                            Route::post('{rule}/versions/{version}/activation', [LegalRuleController::class, 'requestActivation'])
+                                ->whereNumber('rule')->whereNumber('version')->name('versions.activation');
+
+                            Route::middleware('reauth')->group(function (): void {
+                                Route::post('{rule}/versions/{version}/activate', [LegalRuleController::class, 'activate'])
+                                    ->whereNumber('rule')->whereNumber('version')->name('versions.activate');
+                            });
+                        });
+                    });
+                });
+
+                // The closed grammar itself: operators, input types, outcome fields per kind. A
+                // catalogue of what a rule may say, not of anybody's data, so it costs nothing beyond
+                // `legal.view`. Flat rather than nested under a pack, because it is the same grammar
+                // for every country and a client needs it before it has chosen one.
+                Route::get('rule-grammar', [LegalRuleController::class, 'grammar'])->name('rule-grammar');
+
+                // What is held for one jurisdiction, topic by topic, including the topics nobody has
+                // researched. §4: no coverage means unknown, not compliance — so an unresearched topic
+                // appears in the list saying so, rather than being absent from a list a reader could
+                // mistake for complete.
+                Route::get('jurisdictions/{jurisdiction}/coverage', [CountryPackController::class, 'coverage'])
+                    ->whereNumber('jurisdiction')->name('jurisdictions.coverage');
             });
 
         /*

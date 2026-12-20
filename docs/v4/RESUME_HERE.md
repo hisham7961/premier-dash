@@ -7,22 +7,26 @@ Read this file first. It is short on purpose. The long version is
 
 - **Branch:** `claude/intelligent-wright-6fygyy`. Never work on `main`.
 - **Baseline:** `6818316`. The V3 release, merged at the owner's instruction.
-- **Latest verified SHA:** `06a0056` — M2a, pushed, all four suites green.
-- **Milestone:** **M1 is done, and so is M2a.** Identity, the shared approval primitive, the versioned
-  source registry, the Country Builder's administration, the scope guard, and now the country packs,
-  the declarative rule DSL and the three-valued engine. **M2b — the registry service, the HTTP
-  surface, coverage, the fetcher and monitoring — is next.**
+- **Latest verified SHA:** see §2 of `IMPLEMENTATION_TRACKER.md`; its newest row also says what was
+  executed before it.
+- **Milestone:** **M1, M2a and most of M2b are done.** Identity, the shared approval primitive, the
+  versioned source registry, the Country Builder's administration, the scope guard, the country packs,
+  the declarative rule DSL, the three-valued engine, and now both registries, 24 routes, coverage
+  derived from the packs, and simulation on the wire. **What remains of M2 is the read-only fetcher
+  behind `fetch_allowed` and the change monitoring that schedules it.**
 - **Not merged, not deployed.** Both need the owner's explicit word.
 - **The repository is PUBLIC.** No secrets, no customer data, no production figures.
 - **Odoo is read-only.** V4 writes nothing to Odoo, ever.
 
 ## What is already built — do not build it again
 
-All of M1 **and** M2a: the identity foundation, the shared approval primitive, the versioned source
-registry, the Country Builder's administration, the scope opt-out guard, and the country packs with
-the rule engine that reads them. Seventeen tables, seventeen models, a fail-closed scope for each one
-that needs it, a request-scoped context, a middleware, four service classes, a gate, four rule
-classes, twenty-nine API routes, eleven permissions. The shape of it:
+All of M1, M2a **and** most of M2b: the identity foundation, the shared approval primitive, the
+versioned source registry, the Country Builder's administration, the scope opt-out guard, the country
+packs with the rule engine that reads them, and now the two registries that write the packs, the HTTP
+surface over them, and coverage derived from what the packs actually hold. Seventeen tables,
+seventeen models, a fail-closed scope for each one that needs it, a request-scoped context, a
+middleware, six service classes, a gate, four rule classes, fifty-three API routes, eleven
+permissions. The shape of it:
 
 ```
 legal_entities            the canonical legal identity — NOT a companies row
@@ -85,32 +89,67 @@ authorisation that can no longer say which jurisdiction it was granted for — a
 
 ## The exact next step
 
-**M2b — the registry service, the HTTP surface, coverage, the fetcher and monitoring.** M2a built the
-tables and the engine; **nothing is reachable over HTTP yet**, so no reader can see any of it. In
-order:
+**The read-only fetcher, and the change monitoring that schedules it.** Everything else in M2 is
+built: both registries write, 24 routes expose them, coverage is derived, a rule can be simulated on
+the wire. Two things in §8 have no implementation at all, and they are the same thing twice.
 
-1. **`CountryPackRegistry`** — the only writer of the pack and rule tables. Validate through
-   `RuleExpression::problemsWith()`, `RuleInputs::problemsWith()` and `RuleOutcome::problemsWith()`
-   **before** storing; recompute `expression_digest` on every write rather than accepting one from the
-   caller; route activation through `ApprovalGate` under `ApprovalOperation::RULE_ACTIVATE` and
-   `COUNTRY_PACK_PUBLISH` (both already in the catalogue at `legal.approve_rules`, 14-day TTL,
-   qualified reviewer). Copy the shape of `SourceRegistry::accept()`: status, dates, consume the
-   approval, close the predecessor, one transaction.
-2. **The HTTP surface** — `api/v1/legal/packs` and its versions, rules and rule versions. Reads behind
-   `legal.view`; writes behind `legal.manage_jurisdictions`; activation behind `legal.approve_rules`
-   **and** `reauth`. Plus a simulation endpoint returning the verdict **with its trace** — the first
-   place §9's yes/no/unknown becomes visible to a person.
-3. **Coverage derivation** — the registry becomes the only thing that may move
-   `jurisdictions.coverage_status`. §4's "No coverage means unknown, not 100% compliance" is true only
-   while the field that says what is known is moved by the thing that knows.
-4. **The read-only fetcher behind `fetch_allowed`** — allowlist, SSRF, redirect, size, TLS.
-   `PublicUrl::isFollowable()` is the shape rule and `fetch_allowed` is the authorisation; neither is a
-   fetcher. Nothing may reach a source URL any other way.
-5. **Monitoring** — `SourceRegistry::recordCheck()` is written, tested and still has no caller.
+1. **The fetcher.** `PublicUrl::isFollowable()` is the shape rule and `legal_sources.fetch_allowed` is
+   the authorisation; **neither is a fetcher**, and nothing in the codebase may reach a source URL any
+   other way. It needs an allowlist checked against the stored `fetch_host` rather than the URL as
+   given, SSRF refusal (no private ranges, no link-local, no redirect leaving the allowlist), a
+   response size ceiling, a TLS requirement, and a timeout. Every outcome goes through
+   `SourceRegistry::recordCheck()`.
+2. **Monitoring.** Walk the sources whose `fetch_allowed` is true and whose `staleness_days` has
+   passed; fetch, normalise with `SourceDigest`, compare the normalised digest to the stored one. A
+   difference is a **candidate** amendment and nothing more — saying that two texts differ is
+   mechanical, deciding the difference *is* an amendment is a reading, and a reading needs a person.
 
-**What M2b must not do**, from §§1, 4 and 6: seed a jurisdiction nobody has researched; write a rule
-whose source is a model's recollection rather than an accepted source version; or let a pack reach
-`verified`, `reviewed` or `active` without a human decision recorded in `approvals`.
+`SourceRegistry::recordCheck()` is written, tested and **still has no caller**, which is why every
+source reads `not_monitored` today. That is the hole to fill, not a bug to hunt.
+
+**What the fetcher must not do**, from §§1, 8 and 29: follow a URL for a source whose `fetch_allowed`
+is false, whoever asks; treat a fetch as acceptance (a fetched text lands as a *draft* version and
+nothing more); or write a rule from what it fetched. The fetch gathers evidence. Accepting the text is
+`legal.approve_rules` plus an approval plus re-authentication, and that already works.
+
+**Then M3 — obligations, the Control Tower, the legal navigation entry.** §35 is binding: one legal
+main-menu entry, one unified workspace, several internal modules. M1 still owes the task half of the
+workflow primitive (assignment, due date, progress), which belongs with M3's obligation tasks rather
+than being built speculatively now.
+
+### What M2b settled, so you do not re-litigate it
+
+- **Coverage is derived, and there are exactly two writers.** The `unknown` a new jurisdiction is born
+  with, and `CountryPackRegistry::refreshCoverage()`. `CoverageIsDerivedTest` fails the build on a
+  third. This matters more than it looks: `Jurisdiction` is `$guarded = ['id']`, so mass assignment
+  *can* reach the field and nothing in the model or the schema stops it. If you add a line that
+  assigns `coverage_status`, that test will tell you — and the answer is almost always to route the
+  change through `refreshCoverage()` instead.
+- **`reviewed` counts as coverage, before anything is published.** Not a bug. It says somebody has
+  researched and reviewed this country's law, which is true and different from both "unknown" and "in
+  force". What is not in force is reported separately, by `is_active` on the version. A test asserts
+  the whole progression, so changing this breaks it loudly.
+- **Publication and activation are each two requests, and must stay two.** The approval has to be
+  bound to a digest of what exists *before* it is granted; a single endpoint leaves nothing for it to
+  have been granted against. Collapsing them would make "changes invalidate approval" a claim rather
+  than a mechanism.
+- **A simulation is offered on drafts, costs `legal.view`, and writes nothing.** Seeing what a rule
+  would answer before it is law is the point of writing it down. The verdict is returned beside the
+  version's own `status` and `is_active` precisely so a draft's answer cannot be read as a
+  determination.
+- **`unknown` is returned as `unknown`, with the evidence it lacked named.** Never as `no`. Evidence
+  in the wrong unit is reported as *refused* rather than compared, for the same reason. If you ever
+  find yourself mapping `unknown` to `false` at any layer, stop.
+- **Nothing derives evidence yet.** `RuleInputs` declares `fact`, `derived` and `supplied`; only
+  `supplied` has a path. A rule declaring a derived input can be written, reviewed and activated, and
+  every simulation of it answers `unknown` with that input named missing. That is honest, and it means
+  no rule is yet answered from the business's own figures. The derivation layer is M3/M4 work.
+- **The 201 lives in the method the route names.** `OpenApiResponseContractTest` reads the controller
+  method a route points at, so a status returned by a shared private helper is invisible to it. Two
+  methods were restructured for this; do not re-collapse them.
+- **Every new route needs a description in `GenerateOpenApi::DESCRIPTIONS`.** `premier:openapi` exits
+  non-zero without one and `OpenApiDocumentTest` fails on that exit code — which is how the 24 new
+  routes were caught. `--check` alone will *not* tell you: it compares the committed file and passes.
 
 ### What M2a settled, so you do not re-litigate it
 
@@ -189,7 +228,7 @@ field to that payload, decide explicitly which side of the line it is on — not
 - `hasMeaningfullyChanged()` returns **`null`** where nothing is in force. Keep that apart from
   `false`: "never read" and "unchanged" are different answers.
 
-## Eight traps this codebase has already caught
+## Ten traps this codebase has already caught
 
 Worth knowing before you write the next test, because each one lets a suite pass while the code is
 broken:
@@ -239,6 +278,19 @@ closes the comment mid-sentence, and the file may still parse — `php -l` passe
 exactly that, because what followed happened to be valid PHP. `pint --test` reported it as a parse
 error. Write out both paths instead.
 
+9. **`premier:openapi --check` passes while `premier:openapi` fails.** `--check` compares the
+   committed document to a freshly generated one; a route with no entry in
+   `GenerateOpenApi::DESCRIPTIONS` still generates, so `--check` reports "up to date" and the
+   *generate* path exits 1. The failure surfaces as `OpenApiDocumentTest` at the line asserting that
+   exit code, which reads like an unrelated document problem. If you add a route, add its
+   description, and run `php artisan premier:openapi --output=/tmp/x.json` to see the complaint.
+
+10. **A status returned from a shared private helper is invisible to the contract test.**
+    `OpenApiResponseContractTest` statically reads the controller method a route points at. Two
+    methods here delegated their `201` to a common `writeVersion()`, so the scan found no literal,
+    the document declared `200`, and nothing complained until the status was declared by hand. Keep
+    the response — and its status — in the method the route names.
+
 ## Rules that are not negotiable
 
 Taken from the owner's handoff. These are not preferences.
@@ -279,10 +331,12 @@ cd mobile && flutter test
 cd backend && php artisan premier:openapi --check && php artisan premier:metrics-doc --check && php artisan premier:ai-corpus --check
 ```
 
-Baselines to beat, not to match, as verified at the M2a commit: **backend 4,696 passed / 2 skipped
-/ 0 failed (48,513 assertions, 501s); web 503 passed and built; Flutter 1,338 passed.**
-`pint --test` passed and all three `--check` commands reported their documents up to date. (At M1d
-the backend figure was 4,544; at M1c, 4,535; at M1b, 4,482; at M1a, 4,379.)
+Baselines to beat, not to match: see the newest row of §2 in `IMPLEMENTATION_TRACKER.md`, which
+records what was executed before each commit. (Backend: 4,696 at M2a; 4,544 at M1d; 4,535 at M1c;
+4,482 at M1b; 4,379 at M1a. Web 503 and Flutter 1,338 have been flat since M1a.)
+
+Add `php artisan premier:openapi --output=/tmp/x.json` to that list when you have added a route: see
+trap 9 for why `--check` alone will not tell you.
 
 **`pint --test` is not optional and not cosmetic.** It is the only check in this list that caught a
 docblock whose `*/` ended it mid-sentence — `php -l` reported that file clean.
