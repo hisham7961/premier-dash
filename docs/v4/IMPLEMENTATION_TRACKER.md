@@ -17,7 +17,7 @@ are the owner's own (§33 of that file), M0 through M10.
 | Branch | `claude/intelligent-wright-6fygyy` |
 | Baseline (verified) | `6818316` — `main` as merged at the owner's instruction |
 | Latest verified SHA on this branch | §2's newest row, which also says what was executed before it |
-| Current milestone | **M1 done; M2 done; M3a done; M3b steps 1 to 5a done** — the obligation schema, the fact→evidence bridge, the applicability engine with its scheduled idempotent run, deadlines derived from reviewed `due_date` rules, the four routes that read and write obligations, the task half of §7's workflow primitive, §4's Control Tower as twenty-three derived figures with the task surface, and §35's navigation shell on the web with §3's tax navigation migrated into it. **Not a V4 milestone, and ahead of them:** §13's P1, the owner-reported invoice-line and quantity defect — its data half is **found, fixed and verified**; its presentation half and §13's P2 remain, as §12 says |
+| Current milestone | **M1 done; M2 done; M3a done; M3b steps 1 to 5a done** — the obligation schema, the fact→evidence bridge, the applicability engine with its scheduled idempotent run, deadlines derived from reviewed `due_date` rules, the four routes that read and write obligations, the task half of §7's workflow primitive, §4's Control Tower as twenty-three derived figures with the task surface, and §35's navigation shell on the web with §3's tax navigation migrated into it. **Not a V4 milestone, and ahead of them:** §13's P1, the owner-reported invoice-line and quantity defect — its data half and the line detail the report asks for are **found, fixed, verified and committed**; a journal-items view and §13's P2 remain, as §12 says |
 | Repository visibility | PUBLIC, and must stay public |
 | Merged to `main` | no, and must not be without the owner's word |
 | Deployed | no, and must not be without the owner's word |
@@ -26,8 +26,9 @@ are the owner's own (§33 of that file), M0 through M10.
 milestones.** P1, the quantity defect, has been reproduced from synthetic fixtures, traced to its
 cause, corrected at the mirror, at every reader and in the Data Quality Center, and each protection
 shown to fail when removed — §13 records all of it, including the three deployment steps, which are
-**not authorized and have not been run**. What P1 still owes is the invoice detail screen the report
-asks for. P2, Odoo host authorization, has a design but no code.
+**not authorized and have not been run**. The invoice line now carries the ten things the report
+asks of it, on the web and on the handset, in both languages and both themes. What P1 still owes is
+the journal-items view. P2, Odoo host authorization, has a design but no code.
 
 Documents that exist so far, of §34's fifteen: `docs/specifications/MASTER_V4.md`,
 `docs/IMPLEMENTATION_TRACKER.md` (its §10 is V4's), `docs/v4/REQUIREMENT_COMPLETION_MATRIX.md`
@@ -1648,6 +1649,46 @@ five. The two §4 notes render in the reader's own language, which required a se
 server composes those sentences per request locale, so a single frozen fixture would have shown
 Arabic prose on the English screen.
 
+### New, written for §13's P1's presentation half (what a line says)
+
+Executed, in this order, on a database nothing else was touching:
+
+| Suite | Result |
+|---|---|
+| `vendor/bin/pint --test` | passed |
+| `php artisan test` (whole backend suite) | **5,048 passed, 2 skipped, 0 failed** — 52,379 assertions, 871.11s |
+| `npm test` | **504 passed, 0 failed** |
+| `npm run build` | built |
+| `flutter test` | **+1348 ~1, all passed** |
+| `premier:openapi --check` / `premier:metrics-doc --check` / `premier:ai-corpus --check` | all exit 0 |
+
+Backend 5,034 → 5,048 and Flutter 1,338 → 1,348. Twenty-four new tests, none removed, none weakened.
+
+| Test | What it holds |
+|---|---|
+| `InvoiceLineDetailTest` (14, new) | The payload. The product's name and reference beside the text it was billed as; the unit from the line, from the product, or stated as absent; `6.000` less 45% is `3.300` and 1,200 × 3.300 is the 3,960.000 Odoo posted; the tax as the difference of two recorded totals; **a line whose `price_total` was never served does not publish its own subtotal as tax**; a credit note's tax carrying its base's sign; a tax named with the rate Odoo recorded; a tax named on the line and absent from the mirror still named, so a line with two does not read as having one; `[]` told from `null`; a deterministic order; and the cost of the sale still absent |
+| `invoice_line_detail_test.dart` (10, new) | The handset. The reference, the unit, the em dash with `No unit recorded` as its accessible name, the discount row drawn only where there is one, the subtotal and tax together, the two tax absences kept apart in words, a withheld tax as a dash and **never as a zero**, and the whole of it in Arabic with the product code still left-to-right |
+
+**Every new protection shown to fail when removed** — six more negative checks:
+
+| Removed | Result |
+|---|---|
+| the handset's "taxes were never read" sentence | failed |
+| the handset's reference | failed |
+| the handset's unit | failed |
+| the withheld tax drawn as `0` instead of `—` | failed |
+| the server's derivation of the price after the discount | failed |
+| the server's sign test, so a negative difference publishes as tax | failed |
+
+**Two defects this round's own checks caught.** A guard on the handset — *no screen may name a
+typeface the app does not ship* — rejected the monospaced reference: this app declares no fonts and
+draws through the platform's face, so a named family is a row of empty boxes on a handset that
+lacks it. And rendering caught what review had not: Odoo names most taxes after their own rate, so
+`VAT 5%` drew as `VAT 5% · 5%`.
+
+A third thing the Dart test suite caught before it was written: `orders.tax` already existed in both
+string tables, and adding it again would have been a duplicate the parity test rejects.
+
 ### New, written for §13's P1 (the invoice-line and quantity defect)
 
 Executed, in this order and on a database nothing else was touching:
@@ -2059,9 +2100,26 @@ Added by M2a:
   `purchase_order_items` and `inventory_movements`. Invoice lines carry `uom_id` and are summed as
   quantities, so the same condition is expressible there and nothing watches it. Found while tracing
   P1; not part of it.
-- **The invoice detail screen does not yet carry SKU, unit of measure, discounted unit price, tax or
-  total including tax**, and there is no separate journal-items view. Only the filtering half of that
-  requirement is done. §12 is this.
+- ~~**The invoice detail screen does not yet carry SKU, unit of measure, discounted unit price, tax
+  or total including tax.**~~ **Closed.** What remains of that requirement is the separate
+  journal-items view, which §12 is now.
+- **Two web pages still throw away a unit the server sends them.** `OrderController::show()` and
+  `PurchaseOrderController::show()` have served `unit`, `unit_basis` and `unit_unavailable_reason`
+  on every line since the sales and purchase line fix, and `OrderDetailPage.vue` and
+  `PurchaseOrderDetailPage.vue` read none of the three — a line of forty cartons reads as forty
+  pieces on both. The handset draws them now, because `_Line` is shared by every record it renders,
+  so the two web pages are the only surfaces left that do not. The invoice page's `#cell-quantity`
+  template is the treatment to copy: `sentence: true` on the column so the cell takes `.figures`
+  and not `.num`, the figure in a `<bdi>`, the unit after it, and an em dash with
+  `t('orders.unitUnknown')` as its title where neither the line nor its product records one. Found
+  while building the invoice line; not part of it.
+- **A comment on the handset states something false about the server.**
+  `mobile/lib/models/odoo_admin.dart:351` says the host-approval rows are *"counted because
+  `ConnectionRetention::holdsData()` counts them"*. `holdsData()` iterates `SCOPED_TABLES` and
+  `odoo_host_approvals` is not in that list — it is in `CONNECTION_RECORD_TABLES`, deliberately,
+  under a docblock explaining that an approved-but-never-synced account must not read as holding
+  data. The count the handset actually parses is `connection_records_total`, which is a different
+  figure. Belongs with §13's P2, which is where that table is being worked on.
 
 - The Legal & Compliance Center has **no user interface yet**, on either Web or Flutter. M1 is the
   server-side identity foundation. §3's single main navigation entry arrives in M3 and is finished
@@ -2388,24 +2446,28 @@ Both remain open and must stay in this file until they are met.
 
 ## 12. Exact next implementation step
 
-**§13's P1, the presentation half.** Its data half is done, verified and committed; what the owner's
-report asks for and the screens do not yet show is the rest.
+**§13's P1's last piece: a journal-items view, apart from the lines.** *"Do not mix accounting
+entries with commercial product lines."* The data half and the line detail are done, verified and
+committed; this is what the report asks for that the screens still do not show.
 
-Two pieces, in this order:
+`accounting_entry_lines` already holds every line of every move, written by the ledger step with an
+empty domain, so this is a read behind a permission and not a new mirror. It is what makes the
+correction legible: an owner who wondered where the six lines went can see them, in the place where
+they belong.
 
-1. **The commercial lines of an invoice, in full.** The report asks each line to carry product, SKU,
-   quantity, unit of measure, original unit price, discount percentage, discounted unit price,
-   subtotal excluding tax, tax, and total including tax — *"if a field is unavailable, present an
-   honest unavailable state rather than inventing a value"*. `invoice_items` holds every column this
-   needs: `product_odoo_id` and the `products` row for the SKU, `uom_id`, `discount`, `price_unit`,
-   `price_subtotal`, `price_total`, `tax_odoo_ids`. The discounted unit price and the tax are
-   derived, so both are computed in exact decimals and neither is stored. Arabic RTL and English LTR,
-   light and dark, web and both handsets.
-2. **A journal-items view, apart from the lines.** *"Do not mix accounting entries with commercial
-   product lines."* `accounting_entry_lines` already holds every line of the move, written by the
-   ledger step with an empty domain, so this is a read behind a permission the owner already has —
-   not a new mirror. It is what makes the correction legible: an owner who wondered where the six
-   lines went can see them, in the place where they belong.
+Four things established by reading the source, so they are not rediscovered:
+
+- `Invoice::ledgerLines()` exists — but **do not use it**. `RelatedDocuments` deliberately does not:
+  its comment calls `invoice_id` *"a cache"* that is empty *"during a partial sync, which is
+  precisely when the cache is empty and the raw fact is not"*, and walks `move_odoo_id` instead.
+  Follow that.
+- `LedgerController` and `LedgerDisclosure` already exist, with segments gated per permission. The
+  view belongs there rather than in a new controller — and note that four places in the repository
+  describe `LedgerDisclosure` as covering five permissions while `segments()` returns six.
+- `AccountingEntryLine` carries scopes for everything this needs: `posted`, `income`, `expense`,
+  `receivable`, `payable`, `liquidity`, `cogs`, `fromCustomer`, `asOf`.
+- `AccountingEntry` has no HTTP endpoint at all; `accounting_entry_lines` reaches a screen today
+  only through the `receivables_ageing` report, behind `finance.view_receivables`.
 
 Then **P2**, the owner-managed Odoo host authorization, whose constraints are in §13 — above all
 that the allowlist is extended with a secure administrative workflow and is never disabled, and that
@@ -2687,6 +2749,48 @@ the count in `sync_jobs.records_removed`. **Nothing is deleted.** The same recor
 domain, and the mark lifts by itself if Odoo ever returns them again. It is reversible and audited,
 which is what the report asks of a historical repair. No separate repair command exists or is needed,
 and none may be run against production without the owner's explicit authorization.
+
+#### The presentation half: what an invoice line now says
+
+The report asks each commercial line to carry ten things — product, reference, quantity, unit,
+unit price, discount, the price after it, net, tax, gross — and adds the condition that decides
+all of them: *"if a field is unavailable, present an honest unavailable state rather than
+inventing a value."*
+
+Four were already served and two more were served and never drawn. The four that were missing are
+the ones that make a line checkable against paper, and three of those are not stored anywhere:
+
+| | Where it comes from |
+|---|---|
+| product name, reference | `products.name` and `products.default_code`, joined — the line's own `name` is the text as it was *billed* and stays beside it, because a line may have been edited after the product was named |
+| unit | the line's `uom_id` where it names one, the product's otherwise — resolved exactly as `OrderController` and `PurchaseOrderController` already resolve it, and always the unit's **own** name, never its category reference, since labelling forty boxes with the reference publishes them as forty pieces |
+| price after the discount | `price_unit` less `discount`, which is the arithmetic Odoo itself used to reach `price_subtotal`. Derived from the discount and not from `price_subtotal / quantity`, which is the same figure wherever both exist and undefined on a line of zero quantity |
+| tax | `price_total` less `price_subtotal` — the difference between two figures Odoo posted, never a rate applied to a base, which §11 forbids and `TaxRate` explains at length |
+| which taxes | resolved from `tax_odoo_ids` through `taxes`, each with `TaxRate::label()`. Not an apportionment of the line's tax between them: that is Odoo's arithmetic |
+
+**The tax has a failure mode worth stating.** `price_total` is *optional* in `ModelRegistry` and the
+column is `default(0)` and not nullable, so an instance that does not serve it leaves a line whose
+total is zero beneath a subtotal that is not — and the difference is then the whole subtotal with
+its sign flipped. A 900.000 sale would print 900.000 of tax. A tax and the base it was charged on
+share a sign; a difference that does not is withheld with a reason and the two figures it was
+derived from are published untouched.
+
+**Three states that would all print as a dash and are not the same fact.** A unit neither the line
+nor its product records; a tax that could not be derived; taxes Odoo recorded as none (`[]`) against
+taxes this mirror never read (`null`). The last pair is the one the migration that added
+`tax_odoo_ids` already warned about: folding null into `[]` turns a gap in our own history into a
+statement about the owner's business. Every surface now keeps them apart in words.
+
+**The lines are ordered.** `invoice_items` has no `sequence` column, so until now the same invoice
+could list its lines differently on two consecutive requests — which, on a document somebody is
+reconciling by eye, reads as rows appearing and disappearing. Ordered by Odoo's own row id, which
+is deterministic; it is not a claim to be the order the document prints in.
+
+Rendered and **looked at** on the web in five configurations — Arabic light, English light, Arabic
+dark, English dark, and a 414px phone — with no console errors in any. The phone falls to a card per
+line, which is what the design standard asks of a table on a handset. One thing the pictures caught
+that review had not: Odoo names most taxes after their own rate, so `VAT 5%` was rendering as
+`VAT 5% · 5%`.
 
 #### Known limitations, stated rather than closed
 

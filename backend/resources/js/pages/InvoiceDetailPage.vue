@@ -10,7 +10,7 @@ import MoneyText from '../components/MoneyText.vue';
 import StateBlock from '../components/StateBlock.vue';
 import DataTable from '../components/DataTable.vue';
 import AlertBanner from '../components/AlertBanner.vue';
-import { moneyDecimals } from '../lib/money.js';
+import { moneyDecimals, formatPercent } from '../lib/money.js';
 import { records } from '../api/endpoints.js';
 import { useResource } from '../composables/useResource.js';
 import { useTerminologyStore } from '../stores/terminology.js';
@@ -79,12 +79,44 @@ const PAYMENT_TONES = {
     reversed: 'neutral',
 };
 
+/*
+ * The ten things the owner asked each line to carry. Four were already here; `discount_percent`
+ * and `total` were served by the endpoint and never drawn, which is its own kind of missing.
+ *
+ * Eight columns and not ten: the product's reference goes under the words the customer read,
+ * because it identifies the same thing, and the unit goes beside the quantity it counts, because
+ * a quantity without its unit means nothing and splitting them makes the eye do the joining.
+ *
+ * `quantity` is `sentence` rather than a bare figure: the cell holds a number and a unit word, so
+ * it takes `.figures` (tabular only) and not `.num` (tabular plus a direction override), which
+ * would force the whole cell left-to-right and put the unit at the wrong end in Arabic.
+ */
 const columns = computed(() => [
-    { key: 'description', label: terminology.term('product', t('orders.product')) },
-    { key: 'quantity', label: t('orders.quantity'), align: 'end', numeric: true },
+    { key: 'description', label: terminology.term('product', t('orders.product')), primary: true, prose: true },
+    { key: 'quantity', label: t('orders.quantity'), align: 'end', numeric: true, sentence: true },
     { key: 'unit_price', label: inCurrency(t('orders.unitPrice')), align: 'end', numeric: true },
+    { key: 'discount_percent', label: t('orders.discount'), align: 'end', numeric: true },
+    { key: 'net_unit_price', label: inCurrency(t('orders.netUnitPrice')), align: 'end', numeric: true },
     { key: 'subtotal', label: inCurrency(t('orders.subtotal')), align: 'end', numeric: true },
+    { key: 'tax', label: inCurrency(t('sales.tax')), align: 'end', numeric: true, sentence: true },
+    { key: 'total', label: inCurrency(t('orders.totalWithTax')), align: 'end', numeric: true },
 ]);
+
+/*
+ * A tax by the name Odoo gave it and the rate Odoo recorded it at — never a rate this page
+ * derived from the amount and the base, which is the one thing §11 forbids. `rate` arrives either
+ * as a percentage or as one of three named absences the whole platform already has words for.
+ */
+const RATE_ABSENT = ['fixed', 'group', 'not_recorded'];
+
+const taxLabel = (tax) => {
+    const name = tax.name ?? t('invoices.taxByOdooId', { id: tax.odoo_id });
+    const rate = RATE_ABSENT.includes(tax.rate) ? t(`status.tax_rate.${tax.rate}`) : tax.rate;
+
+    // Odoo names most taxes after their own rate, so "VAT 5%" would otherwise read "VAT 5% · 5%".
+    // Saying it twice does not make it truer and costs a glance on every line.
+    return name.includes(rate) ? name : t('invoices.taxNamedAtRate', { name, rate });
+};
 
 /* The two currencies only need calling out when they actually differ. */
 const twoCurrencies = computed(
@@ -135,12 +167,34 @@ onMounted(load);
 
             <UiCard :title="t('orders.lines')" padded="false">
                 <DataTable v-if="items.length" :columns="columns" :rows="items" :empty-text="t('table.noResults')">
-                    <template #cell-quantity="{ row }">{{ formatNumber(row.quantity, { locale, decimals: 2 }) }}</template>
+                    <template #cell-description="{ row }">
+                        <bdi>{{ row.description || row.product_name || '\u2014' }}</bdi>
+                        <span v-if="row.sku" class="line__sku">{{ row.sku }}</span>
+                        <span v-if="row.product_name && row.product_name !== row.description" class="line__was"><bdi>{{ row.product_name }}</bdi></span>
+                    </template>
+                    <template #cell-quantity="{ row }">
+                        <bdi>{{ formatNumber(row.quantity, { locale, decimals: 2 }) }}</bdi>
+                        <span v-if="row.unit" class="line__unit"><bdi>{{ row.unit }}</bdi></span>
+                        <span v-else class="line__unit line__unit--missing" :title="t('orders.unitUnknown')">{{ '\u2014' }}</span>
+                    </template>
                     <template #cell-unit_price="{ row }">
                         <MoneyText :value="row.unit_price" :currency="row.currency" :decimals="moneyDecimals(row.currency_decimals, places)" :show-currency="false" />
                     </template>
+                    <template #cell-discount_percent="{ row }">{{ formatPercent(row.discount_percent, { locale }) }}</template>
+                    <template #cell-net_unit_price="{ row }">
+                        <MoneyText :value="row.net_unit_price" :currency="row.currency" :decimals="moneyDecimals(row.currency_decimals, places)" :show-currency="false" />
+                    </template>
                     <template #cell-subtotal="{ row }">
                         <MoneyText :value="row.subtotal" :currency="row.currency" :decimals="moneyDecimals(row.currency_decimals, places)" :show-currency="false" />
+                    </template>
+                    <template #cell-tax="{ row }">
+                        <MoneyText v-if="row.tax !== null" :value="row.tax" :currency="row.currency" :decimals="moneyDecimals(row.currency_decimals, places)" :show-currency="false" />
+                        <span v-else class="line__missing" :title="t(`invoices.taxWithheld.${row.tax_unavailable_reason}`, {}, row.tax_unavailable_reason)">{{ '\u2014' }}</span>
+                        <span v-if="row.taxes === null" class="line__taxes line__taxes--unread">{{ t('status.line_tax_state.unread') }}</span>
+                        <span v-else-if="row.taxes.length" class="line__taxes"><bdi>{{ formatList(row.taxes.map(taxLabel), locale) }}</bdi></span>
+                    </template>
+                    <template #cell-total="{ row }">
+                        <MoneyText :value="row.total" :currency="row.currency" :decimals="moneyDecimals(row.currency_decimals, places)" :show-currency="false" />
                     </template>
                 </DataTable>
                 <StateBlock v-else state="empty" :body="t('table.noResults')" :retryable="false" />
@@ -165,4 +219,23 @@ onMounted(load);
 }
 .facts dd { margin: 0; font-size: 15px; }
 .facts__strong { font-weight: 700; }
+
+/*
+ * What identifies the goods sits under what the customer was told, in the same cell, because they
+ * are two readings of one thing. The reference is monospaced — it is an identifier and not a word
+ * — and the product's name is only drawn where the line's own text does not already say it.
+ */
+.line__sku,
+.line__was,
+.line__unit,
+.line__taxes {
+    display: block;
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 2px;
+}
+.line__sku { font-family: var(--font-mono); }
+.line__unit--missing,
+.line__missing { color: var(--text-subtle); }
+.line__taxes--unread { font-style: italic; }
 </style>

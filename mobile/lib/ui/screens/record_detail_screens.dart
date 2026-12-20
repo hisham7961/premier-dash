@@ -866,7 +866,6 @@ class _Totals extends StatelessWidget {
   }
 }
 
-/// One line of a document: what it was, how many, at what price, for how much.
 /// A statement that something is not available, with the reason underneath.
 ///
 /// Used where a list could have been rendered empty instead. "Nothing was allocated" and
@@ -1051,6 +1050,17 @@ class _Movement extends StatelessWidget {
   }
 }
 
+/// One line of a document: what it was, how many of it, at what price, for how much.
+///
+/// Shared by every record this app draws — orders, invoices, deliveries, purchase orders — so a
+/// field is drawn where the endpoint serves it and silently skipped where it does not. That is
+/// how the invoice's reference, unit, discount and tax arrive on the other three for free, and
+/// why none of them may be assumed present.
+///
+/// Three things here are statements rather than figures, and each has a state that must not be
+/// drawn as a number: a unit neither the line nor its product records, a tax this mirror could
+/// not derive, and taxes it never read. A dash is an answer. A zero is a different answer, and
+/// the wrong one.
 class _Line extends StatelessWidget {
   const _Line({required this.line, this.currency, this.decimals});
 
@@ -1068,6 +1078,26 @@ class _Line extends StatelessWidget {
     final isNote = line['is_note'] == true;
     final description = '${line['description'] ?? line['name'] ?? '—'}';
     final quantity = Metric.from({'state': 'ok', 'value': line['quantity']});
+    final sku = line['sku'] as String?;
+    // The unit the quantity is counted in. Null with a reason beside it is a statement — neither
+    // the line nor its product records one — and reads as a dash rather than as silence; null with
+    // no reason is a document whose endpoint does not serve the field at all.
+    final unit = line['unit'] as String?;
+    final unitMissing = unit == null && line['unit_unavailable_reason'] != null;
+    // What one unit cost after the discount, which is the price the subtotal actually divides by.
+    final netUnitPrice = line['net_unit_price'] ?? line['unit_price'];
+    final discount = Metric.from({'state': 'ok', 'value': line['discount_percent']}).decimal;
+    final discounted = discount != null && !discount.isZero;
+
+    /// A muted line under the figures: a qualification, never a figure of its own.
+    Widget aside(String text) => Text(
+      text,
+      textDirection: directionOf(text),
+      style: theme.textTheme.bodySmall?.copyWith(
+        fontSize: 11,
+        color: PremierColors.of(context).subtle,
+      ),
+    );
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
@@ -1082,6 +1112,24 @@ class _Line extends StatelessWidget {
               fontStyle: isNote ? FontStyle.italic : FontStyle.normal,
             ),
           ),
+          // What identifies the goods, under what the customer was told they were. Left-to-right
+          // because a product code is not translated, and spaced a little because it is an
+          // identifier rather than a word — but NOT monospaced: this app ships no fonts and draws
+          // through the platform's own face, so naming a family gives a row of empty boxes on a
+          // handset that does not have it.
+          if (sku != null && sku.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: 2),
+              child: Text(
+                sku,
+                textDirection: TextDirection.ltr,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  fontSize: 11,
+                  letterSpacing: 0.3,
+                  color: PremierColors.of(context).subtle,
+                ),
+              ),
+            ),
           if (!isNote) ...[
             const SizedBox(height: 4),
             Row(
@@ -1097,9 +1145,37 @@ class _Line extends StatelessWidget {
                           decimals: quantity.displayDecimals,
                           style: theme.textTheme.bodySmall?.copyWith(fontSize: 11.5),
                         ),
+                        // Forty boxes is not forty pieces. The unit carries its own direction:
+                        // the figures around it are left-to-right and its name may not be.
+                        if (unit != null && unit.isNotEmpty)
+                          Padding(
+                            padding: const EdgeInsets.only(left: 3),
+                            child: Text(
+                              unit,
+                              textDirection: directionOf(unit),
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                fontSize: 11.5,
+                                color: PremierColors.of(context).subtle,
+                              ),
+                            ),
+                          )
+                        else if (unitMissing)
+                          Padding(
+                            padding: const EdgeInsets.only(left: 3),
+                            child: Semantics(
+                              label: strings('orders.unitUnknown'),
+                              child: Text(
+                                '—',
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  fontSize: 11.5,
+                                  color: PremierColors.of(context).subtle,
+                                ),
+                              ),
+                            ),
+                          ),
                         Text(' × ', style: theme.textTheme.bodySmall?.copyWith(fontSize: 11.5)),
                         MoneyText(
-                          line['unit_price'],
+                          netUnitPrice,
                           decimals: moneyDecimals([line['currency_decimals'], decimals]),
                           style: theme.textTheme.bodySmall?.copyWith(fontSize: 11.5),
                         ),
@@ -1119,23 +1195,43 @@ class _Line extends StatelessWidget {
                 ),
               ],
             ),
+            // The discount is the whole explanation of a line that looks wrong, so it is drawn
+            // only where there is one — a column of "0%" on a phone is noise, and the price
+            // above already is the price after it.
+            if (discounted)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: aside(
+                  '${strings('orders.unitPrice')} ${_trim(line['unit_price'])}'
+                  ' · ${strings('orders.discount')} ${_trim(line['discount_percent'])}%',
+                ),
+              ),
+            if (line['subtotal'] != null && (line['tax'] != null || line['taxes'] != null))
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: aside(
+                  [
+                    '${strings('orders.subtotal')} ${_trim(line['subtotal'])}',
+                    // Null tax is a figure withheld with a reason, never a zero.
+                    if (line['tax'] != null)
+                      '${strings('orders.tax')} ${_trim(line['tax'])}'
+                    else
+                      '${strings('orders.tax')} —',
+                    // `[]` is a decision Odoo recorded and needs no words; null is a gap in this
+                    // mirror's own history and says so.
+                    if (line['taxes'] == null) strings('status.line_tax_state.unread'),
+                  ].join(' · '),
+                ),
+              ),
             if (line['delivered'] != null || line['invoiced'] != null)
               Padding(
                 padding: const EdgeInsets.only(top: 4),
-                child: Text(
-                  [
-                    if (line['delivered'] != null)
-                      '${strings('orders.delivered')} '
-                          '${_trim(line['delivered'])}',
-                    if (line['invoiced'] != null)
-                      '${strings('orders.invoiced')} '
-                          '${_trim(line['invoiced'])}',
-                  ].join(' · '),
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    fontSize: 11,
-                    color: PremierColors.of(context).subtle,
-                  ),
-                ),
+                child: aside([
+                  if (line['delivered'] != null)
+                    '${strings('orders.delivered')} ${_trim(line['delivered'])}',
+                  if (line['invoiced'] != null)
+                    '${strings('orders.invoiced')} ${_trim(line['invoiced'])}',
+                ].join(' · ')),
               ),
           ],
         ],
