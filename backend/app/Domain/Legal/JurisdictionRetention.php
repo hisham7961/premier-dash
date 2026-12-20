@@ -64,6 +64,7 @@ final class JurisdictionRetention
         'legal_entities',
         'legal_entity_establishments',
         'legal_entity_registrations',
+        'legal_obligations',
     ];
 
     /**

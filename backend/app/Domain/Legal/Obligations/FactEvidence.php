@@ -1,0 +1,421 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Legal\Obligations;
+
+use App\Domain\Legal\LegalFactKey;
+use App\Domain\Legal\Rules\RuleEvaluator;
+use App\Domain\Legal\Rules\RuleInputs;
+use App\Models\LegalEntity;
+use App\Models\LegalEntityFact;
+use Brick\Math\BigDecimal;
+use Brick\Math\Exception\MathException;
+use Carbon\CarbonImmutable;
+
+/**
+ * What this platform actually knows about an entity, in the shape a rule may read.
+ *
+ * {@see RuleInputs} declares where each input comes from - `fact`, `derived` or `supplied` - and this
+ * is the `fact` half: it reads dated rows from `legal_entity_facts` and renders them as evidence for
+ * {@see RuleEvaluator}. The `derived` half belongs to M4's financial engine,
+ * and `supplied` belongs to whoever is asking (a simulator).
+ *
+ * ## An input nobody can answer is left out, deliberately
+ *
+ * The temptation is to fill a gap with a zero, an empty string or a `false`. Every one of those is a
+ * claim: "this entity has no employees" is a different statement from "nobody recorded how many
+ * employees this entity has", and a threshold rule reading the first would answer `no` where the
+ * truth is `unknown`. So a gap is an absence here, the evaluator lists it under `missing`, and the
+ * verdict comes back `unknown` - which §9 requires and §4 repeats ("No coverage means unknown, not
+ * 100% compliance"). Every gap is returned with a named reason, so a screen can say which fact is
+ * wanted instead of showing an unexplained shrug.
+ *
+ * ## Only facts somebody stands behind
+ *
+ * `authoritative()` excludes `ai_proposed`, so an AI's reading of a document cannot answer a rule
+ * that decides an obligation. §7 keeps a proposal apart from a verified fact, and the whole value of
+ * that separation is lost if the engine reads both. A proposal a person verifies becomes `verified`
+ * and is then read like any other fact - the gate is review, not provenance for its own sake.
+ *
+ * ## Which field of a fact answers which input
+ *
+ * A rule input names a `fact_key` but not a field, and {@see RuleInputs} will not accept one: its key
+ * list is closed. So the mapping lives here, in {@see self::ANSWERS}, as a written table rather than a
+ * guess made per call - one field per fact kind and type, chosen because it is the field that
+ * identifies the thing rather than describes it. `licensed_activity` answers a string from `code` and
+ * never from `label`, because comparing a free-text label is the assumed classification §7 forbids.
+ *
+ * ## One row, or several
+ *
+ * Three fact kinds record one state over time - how many employees, which tax classification, which
+ * fiscal period - and for those the newest row in force is the answer. The other fourteen record one
+ * row per thing: four shareholders are four rows. Asking such a kind for a single value is
+ * ambiguous, and answering from the newest row would let "do you sell to Germany?" come back `no`
+ * because Germany was recorded second. So a scalar read of a multi-row kind is answered only when
+ * exactly one row is in force; otherwise it is a gap. Those kinds still answer `integer` - how many -
+ * which is what a threshold on them actually asks.
+ *
+ * A rule that needs "any of ours is in this list" cannot be written at all today: the evaluator's
+ * `in` compares one held value against a list of literals, not a set against a set. That is a limit
+ * of the expression language, recorded in the tracker, not something evidence gathering can paper
+ * over.
+ *
+ * ## The legal clock
+ *
+ * Facts are read as of a date, not as of now. An obligation for Q1 is decided on what was true in Q1,
+ * which is the only way §9's "Preserve obligations already filed under historical versions" can mean
+ * anything: re-running the engine for a past period must give the same answer it gave then, and it
+ * can only do that if both the rule version and the facts are read at that date.
+ */
+final class FactEvidence
+{
+    /**
+     * Fact kinds that record one state over time, where the newest row in force is the answer.
+     *
+     * Everything else records one row per thing. The distinction is the catalogue's, read off what
+     * each kind means: a business has one employee count and several shareholders.
+     *
+     * @var list<string>
+     */
+    public const SINGLE_STATE = [
+        LegalFactKey::EMPLOYEE_COUNT,
+        LegalFactKey::TAX_CLASSIFICATION,
+        LegalFactKey::FISCAL_PERIOD,
+    ];
+
+    /**
+     * The field of each fact kind that answers an input of each type.
+     *
+     * Absence is deliberate: a kind that cannot honestly answer a type is not listed for it, and an
+     * input asking for it gets a named gap. `integer` is absent throughout except where the kind
+     * carries a real count, because for the multi-row kinds the count is the row count, not a field.
+     *
+     * @var array<string, array<string, string>>
+     */
+    private const ANSWERS = [
+        LegalFactKey::SHAREHOLDER => [
+            RuleInputs::STRING => 'name',
+            RuleInputs::DECIMAL => 'percentage',
+            RuleInputs::BOOLEAN => 'is_entity',
+            RuleInputs::COUNTRY_CODE => 'country',
+        ],
+        LegalFactKey::ULTIMATE_BENEFICIAL_OWNER => [
+            RuleInputs::STRING => 'name',
+            RuleInputs::DECIMAL => 'percentage',
+            RuleInputs::COUNTRY_CODE => 'nationality',
+        ],
+        LegalFactKey::DIRECTOR => [
+            RuleInputs::STRING => 'role',
+            RuleInputs::DATE => 'appointed_on',
+            RuleInputs::COUNTRY_CODE => 'nationality',
+        ],
+        LegalFactKey::BANK_ACCOUNT => [
+            RuleInputs::STRING => 'bank_name',
+            RuleInputs::COUNTRY_CODE => 'country',
+        ],
+        LegalFactKey::ACCOUNTING_SOURCE => [
+            RuleInputs::STRING => 'kind',
+        ],
+        LegalFactKey::ASSIGNED_ADVISOR => [
+            RuleInputs::STRING => 'discipline',
+            RuleInputs::DATE => 'engaged_on',
+        ],
+        LegalFactKey::LICENSED_ACTIVITY => [
+            RuleInputs::STRING => 'code',
+        ],
+        LegalFactKey::ACTUAL_ACTIVITY => [
+            RuleInputs::STRING => 'code',
+        ],
+        LegalFactKey::MARKET => [
+            RuleInputs::COUNTRY_CODE => 'country',
+            RuleInputs::DATE => 'since',
+        ],
+        LegalFactKey::CUSTOMER_COUNTRY => [
+            RuleInputs::COUNTRY_CODE => 'country',
+        ],
+        LegalFactKey::SUPPLIER_COUNTRY => [
+            RuleInputs::COUNTRY_CODE => 'country',
+        ],
+        LegalFactKey::EMPLOYEE_COUNT => [
+            RuleInputs::INTEGER => 'count',
+        ],
+        LegalFactKey::TAX_CLASSIFICATION => [
+            RuleInputs::STRING => 'classification',
+            RuleInputs::COUNTRY_CODE => 'jurisdiction_code',
+        ],
+        LegalFactKey::FISCAL_PERIOD => [
+            RuleInputs::INTEGER => 'start_month',
+        ],
+        LegalFactKey::LICENCE => [
+            RuleInputs::STRING => 'label',
+            // `expires_on` rather than `issued_on`: a rule about a licence asks whether it is still
+            // current far more often than when it began, and a kind gets one date here.
+            RuleInputs::DATE => 'expires_on',
+        ],
+        LegalFactKey::CERTIFICATE => [
+            RuleInputs::STRING => 'label',
+            RuleInputs::DATE => 'expires_on',
+        ],
+        LegalFactKey::RELATED_PARTY => [
+            RuleInputs::STRING => 'relationship',
+            RuleInputs::COUNTRY_CODE => 'country',
+        ],
+    ];
+
+    /**
+     * The unit a field is denominated in, where the catalogue's meaning fixes it.
+     *
+     * A `percentage` field is a percentage - that is what the catalogue declares it to be - so
+     * answering a `percent` input from it states the catalogue's meaning rather than assuming one.
+     * No fact kind records a currency amount, so a `currency:AED` input is never answered from a
+     * fact and comes back as a gap. When M4 adds derived figures, they arrive through the `derived`
+     * branch with a unit of their own, not through here.
+     *
+     * @var array<string, string>
+     */
+    private const FIELD_UNITS = [
+        'percentage' => 'percent',
+    ];
+
+    /**
+     * Evidence for a rule's declared inputs, from what is recorded about this entity on a date.
+     *
+     * Returns only the inputs it could answer, and a reason for every one it could not. The caller
+     * passes the first straight to the evaluator, which reports the rest as `missing`, and keeps the
+     * second so a person can be told which fact is wanted.
+     *
+     * @param  array<string, mixed>  $declared  the rule version's `inputs`, as stored
+     * @param  array<string, mixed>  $supplied  values for `supplied` inputs, from a simulator
+     * @return array{0: array<string, mixed>, 1: array<string, string>}
+     */
+    public static function gather(
+        LegalEntity $entity,
+        array $declared,
+        CarbonImmutable $asOf,
+        array $supplied = [],
+    ): array {
+        $evidence = [];
+        $gaps = [];
+
+        foreach ($declared as $name => $input) {
+            if (! is_string($name) || ! is_array($input)) {
+                continue;
+            }
+
+            $source = (string) ($input['source'] ?? '');
+
+            if ($source === RuleInputs::FROM_SUPPLIED) {
+                if (array_key_exists($name, $supplied)) {
+                    $evidence[$name] = $supplied[$name];
+                } else {
+                    $gaps[$name] = 'nobody_supplied_it';
+                }
+
+                continue;
+            }
+
+            if ($source === RuleInputs::FROM_DERIVED) {
+                // M4's financial engine computes these - turnover over a rolling twelve months and
+                // the like. Until it does, the honest answer is that nothing computed it, and a rule
+                // reading it answers `unknown`. Filling it with a figure straight off the mirror
+                // would be a statutory threshold decided by an unapproved calculation.
+                $gaps[$name] = 'nothing_computed_it_yet';
+
+                continue;
+            }
+
+            [$value, $gap] = self::answer($entity, $input, $asOf);
+
+            if ($gap !== null) {
+                $gaps[$name] = $gap;
+
+                continue;
+            }
+
+            $evidence[$name] = $value;
+        }
+
+        return [$evidence, $gaps];
+    }
+
+    /**
+     * One `fact`-sourced input, answered or explained.
+     *
+     * @param  array<string, mixed>  $input
+     * @return array{0: mixed, 1: string|null}
+     */
+    private static function answer(LegalEntity $entity, array $input, CarbonImmutable $asOf): array
+    {
+        $key = (string) ($input['fact_key'] ?? '');
+        $type = (string) ($input['type'] ?? '');
+
+        if ($key === '' || ! LegalFactKey::exists($key)) {
+            // The registry refuses an input of source `fact` with no known key, so this is a row
+            // changed outside it. Reported as a gap rather than thrown: one corrupted input should
+            // make one obligation unknown, not abort an entity's whole evaluation.
+            return [null, 'input_declares_no_known_fact_key'];
+        }
+
+        $facts = self::factsFor($entity, $key, $asOf);
+
+        if ($facts === []) {
+            return [null, 'nobody_recorded_it'];
+        }
+
+        if ($type === RuleInputs::INTEGER && ! isset(self::ANSWERS[$key][RuleInputs::INTEGER])) {
+            // A kind that records one row per thing answers "how many" with how many rows are in
+            // force. Restricted to kinds where a row really is a thing: counting rows of a kind that
+            // records one state over time would count revisions, not things.
+            return in_array($key, self::SINGLE_STATE, true)
+                ? [null, 'the_recorded_fact_does_not_answer_this_input']
+                : [count($facts), null];
+        }
+
+        $field = self::ANSWERS[$key][$type] ?? null;
+
+        if ($field === null) {
+            return [null, 'no_recorded_fact_answers_this_type'];
+        }
+
+        if (! in_array($key, self::SINGLE_STATE, true) && count($facts) > 1) {
+            // Several rows in force and the rule reads one value. Answering from the newest would be
+            // an arbitrary pick presented as the entity's position.
+            return [null, 'the_entity_has_several_and_the_rule_reads_one'];
+        }
+
+        /** @var array<string, mixed> $value */
+        $value = is_array($facts[0]->value) ? $facts[0]->value : [];
+
+        if (! array_key_exists($field, $value) || $value[$field] === null) {
+            // The fact exists and does not carry the field this input needs - an activity with no
+            // code, a licence with no expiry. Kept apart from "nobody recorded it", because one is a
+            // gap in the record and the other a gap in what was recorded.
+            return [null, 'the_recorded_fact_does_not_answer_this_input'];
+        }
+
+        return self::render($type, $field, $value[$field], $input);
+    }
+
+    /**
+     * One field as a value of the declared type, or a gap.
+     *
+     * The shape the evaluator wants is decided by the declaration, not the type: an input with a
+     * declared unit must be answered by `['value' => ..., 'unit' => ...]` and anything else by a bare
+     * scalar. {@see RuleInputs} requires a unit on every `decimal` and forbids one everywhere else,
+     * so those two facts line up exactly.
+     *
+     * @param  array<string, mixed>  $input
+     * @return array{0: mixed, 1: string|null}
+     */
+    private static function render(string $type, string $field, mixed $raw, array $input): array
+    {
+        return match ($type) {
+            RuleInputs::DECIMAL => self::decimal($field, $raw, (string) ($input['unit'] ?? '')),
+            RuleInputs::INTEGER => self::integer($raw),
+            RuleInputs::BOOLEAN => is_bool($raw) ? [$raw, null] : [null, 'the_recorded_fact_does_not_answer_this_input'],
+            RuleInputs::DATE => self::date($raw),
+            RuleInputs::COUNTRY_CODE => self::country($raw),
+            RuleInputs::STRING => is_string($raw) && trim($raw) !== ''
+                ? [trim($raw), null]
+                : [null, 'the_recorded_fact_does_not_answer_this_input'],
+            default => [null, 'no_recorded_fact_answers_this_type'],
+        };
+    }
+
+    /**
+     * An exact decimal with the unit the catalogue fixes for this field.
+     *
+     * The value travels as a string. A float cannot represent 0.1, and a rate of 0.1 is ordinary
+     * law - §7's exact decimals are not a preference here, they are the difference between a
+     * threshold met and a threshold missed.
+     *
+     * @return array{0: mixed, 1: string|null}
+     */
+    private static function decimal(string $field, mixed $raw, string $declaredUnit): array
+    {
+        $unit = self::FIELD_UNITS[$field] ?? null;
+
+        if ($unit === null || $unit !== $declaredUnit) {
+            // Either the field has no fixed unit, or the rule wants a different one. Converting is
+            // not this class's business: a currency threshold answered from a percentage, or a
+            // euro threshold answered from a dirham figure, would be a statutory comparison decided
+            // by an assumption.
+            return [null, 'no_recorded_fact_states_this_unit'];
+        }
+
+        if (is_float($raw)) {
+            return [null, 'the_recorded_figure_is_not_exact'];
+        }
+
+        if (! is_int($raw) && ! is_string($raw)) {
+            return [null, 'the_recorded_fact_does_not_answer_this_input'];
+        }
+
+        try {
+            $decimal = BigDecimal::of(is_int($raw) ? (string) $raw : $raw);
+        } catch (MathException) {
+            return [null, 'the_recorded_fact_does_not_answer_this_input'];
+        }
+
+        return [['value' => (string) $decimal, 'unit' => $unit], null];
+    }
+
+    /** @return array{0: mixed, 1: string|null} */
+    private static function integer(mixed $raw): array
+    {
+        if (is_int($raw)) {
+            return [$raw, null];
+        }
+
+        if (is_string($raw) && preg_match('/^\d{1,9}$/', trim($raw)) === 1) {
+            return [(int) trim($raw), null];
+        }
+
+        return [null, 'the_recorded_fact_does_not_answer_this_input'];
+    }
+
+    /** @return array{0: mixed, 1: string|null} */
+    private static function date(mixed $raw): array
+    {
+        if (is_string($raw) && preg_match('/^\d{4}-\d{2}-\d{2}$/', trim($raw)) === 1) {
+            return [trim($raw), null];
+        }
+
+        return [null, 'the_recorded_fact_does_not_answer_this_input'];
+    }
+
+    /** @return array{0: mixed, 1: string|null} */
+    private static function country(mixed $raw): array
+    {
+        if (is_string($raw) && preg_match('/^[A-Za-z]{2}$/', trim($raw)) === 1) {
+            return [mb_strtoupper(trim($raw)), null];
+        }
+
+        return [null, 'the_recorded_fact_does_not_answer_this_input'];
+    }
+
+    /**
+     * The authoritative facts of one kind in force on a date, newest first.
+     *
+     * This class never drops the scope itself. Read from a request it sees exactly what the
+     * requester may see; read from {@see ObligationEngine}'s scheduled walk it sees everything,
+     * because that walk lifts the scope around itself for the length of one entity. Keeping the lift
+     * at the engine means there is one place to look for it, and a simulator that reaches this class
+     * from a controller cannot quietly read another entity's facts.
+     *
+     * @return list<LegalEntityFact>
+     */
+    private static function factsFor(LegalEntity $entity, string $key, CarbonImmutable $asOf): array
+    {
+        return LegalEntityFact::query()
+            ->where('legal_entity_id', $entity->id)
+            ->ofKind($key)
+            ->authoritative()
+            ->effectiveOn($asOf)
+            ->orderByDesc('effective_from')
+            ->orderByDesc('id')
+            ->get()
+            ->all();
+    }
+}

@@ -7,28 +7,30 @@ Read this file first. It is short on purpose. The long version is
 
 - **Branch:** `claude/intelligent-wright-6fygyy`. Never work on `main`.
 - **Baseline:** `6818316`. The V3 release, merged at the owner's instruction.
-- **Latest verified SHA:** `166aa5e` — M2c, pushed, all four suites green. §2 of
-  `IMPLEMENTATION_TRACKER.md` says what was executed before it.
-- **Milestone:** **M1 and M2 are done — M2a, M2b and M2c.** Identity, the shared approval primitive,
-  the versioned source registry, the Country Builder's administration, the scope guard, the country
-  packs, the declarative rule DSL, the three-valued engine, both pack registries, fifty-six routes,
-  coverage derived from the packs, simulation on the wire, and now the read-only fetcher behind
-  `fetch_allowed` with the change monitoring that schedules it. **M3 — obligations, the Control
-  Tower, and the one legal navigation entry — is next.**
+- **Latest verified SHA:** see §2 of `IMPLEMENTATION_TRACKER.md`, newest row — M3a, pushed, all four
+  suites green. That row also says what was executed before it.
+- **Milestone:** **M1, M2 and M3a are done.** Identity, the shared approval primitive, the versioned
+  source registry, the Country Builder's administration, the scope guard, the country packs, the
+  declarative rule DSL, the three-valued engine, both pack registries, fifty-six routes, coverage
+  derived from the packs, simulation on the wire, the read-only fetcher with its change monitoring,
+  and now **obligations**: what an entity owes, derived from the rules in force and the facts on
+  record, evaluated daily and idempotently. **M3b — deadlines, the obligation HTTP surface, tasks,
+  the Control Tower's figures and §35's navigation entry — is next.**
 - **Not merged, not deployed.** Both need the owner's explicit word.
 - **The repository is PUBLIC.** No secrets, no customer data, no production figures.
 - **Odoo is read-only.** V4 writes nothing to Odoo, ever.
 
 ## What is already built — do not build it again
 
-All of M1 and all of M2: the identity foundation, the shared approval primitive, the versioned source
-registry, the Country Builder's administration, the scope opt-out guard, the country packs with the
-rule engine that reads them, the two registries that write the packs, the HTTP surface over them,
-coverage derived from what the packs actually hold, and the read-only fetcher with the change
-monitoring that schedules it. Eighteen tables, eighteen models, a fail-closed scope for each one that
-needs it, a request-scoped context, a middleware, seven service classes, a gate, four rule classes,
-three fetch classes, a job, a scheduled command, fifty-six API routes, eleven permissions. The shape
-of it:
+All of M1, all of M2 and M3a: the identity foundation, the shared approval primitive, the versioned
+source registry, the Country Builder's administration, the scope opt-out guard, the country packs
+with the rule engine that reads them, the two registries that write the packs, the HTTP surface over
+them, coverage derived from what the packs actually hold, the read-only fetcher with the change
+monitoring that schedules it, and the obligations an entity owes with the engine that derives them.
+Twenty tables, twenty models, a fail-closed scope for each one that needs it, a request-scoped
+context, a middleware, eight service classes, a gate, four rule classes, three fetch classes, four
+obligation classes, two jobs, two scheduled commands, fifty-six API routes, eleven permissions. The
+shape of it:
 
 ```
 legal_entities            the canonical legal identity — NOT a companies row
@@ -54,6 +56,15 @@ legal_rules                   the question, held steady while the answer changes
   └─ legal_rule_versions      the answer in a period: expression + typed inputs + outcome, as jsonb
        └─ legal_rule_version_sources  the citation → legal_source_versions (RESTRICT, not null-out)
 
+legal_obligations             what ONE entity owes, in ONE jurisdiction, for ONE period
+  │                           identity = (entity, jurisdiction, obligation_key, period_key,
+  │                           trigger_key) — §9's dedupe key as a unique index, entity FIRST
+  │                           applicability / compliance_status / lifecycle_state are THREE separate
+  │                           axes and nothing derives one from another
+  └─ legal_obligation_evidence  what proves it was done — joined by a TWO-COLUMN foreign key onto
+                              (id, legal_entity_id), so one entity's receipt cannot reach another's
+                              obligation. A trigger refuses `compliant` with no row here.
+
 approvals                 the shared approval record — payload digest, dual control, expiry, single use
   └─ approval_events             every transition, refusals included
 ```
@@ -63,6 +74,15 @@ The rule engine is four classes under `app/Domain/Legal/Rules/`: `RuleExpression
 PHP float is refused for every one), `RuleEvaluator` + `RuleVerdict` (Kleene's three-valued logic, a
 full trace, units checked and never converted) and `RuleOutcome` (a closed field table per rule kind).
 `docs/v4/RULE_ENGINE_AND_SOURCE_VERSIONING.md` is the full account.
+
+The obligation engine is four classes under `app/Domain/Legal/Obligations/`: `FactEvidence` (recorded
+facts → evidence a rule may read, with a **named reason for every gap** and no zero ever standing in
+for an absence), `ObligationPeriod` (a frequency → a period key a person recognises, and `null` where
+it cannot place one), `ObligationRegistry` (**the only writer** — a filed obligation is frozen, the
+status is the engine's only while the lifecycle is `draft`, and an unchanged obligation is not written
+at all) and `ObligationEngine` (the walk: jurisdictions and their ancestors → real packs active and in
+force → rule versions active and in force → evaluate → write idempotently). `premier:evaluate-obligations`
+queues one `EvaluateLegalObligations` per entity, daily at 03:20.
 
 Scope is `LegalEntityContext` + `LegalEntityScope`: one NOT NULL predicate, fails closed to
 `whereRaw('1 = 0')`, no nullable variant (and an architecture test that fails the build if one
@@ -93,33 +113,80 @@ authorisation that can no longer say which jurisdiction it was granted for — a
 
 ## The exact next step
 
-**M3 — obligations, the Control Tower, and the one legal navigation entry.** M2 is finished. Fifty-six
-`api.v1.legal.*` routes exist and the centre still has no screen, on either Web or Flutter.
+**M3b — deadlines, the obligation surface, tasks, the Control Tower's figures, and §35's navigation
+entry.** M3a is done: the engine derives what every entity owes, daily and idempotently. Two facts
+are the work order. **No obligation has a deadline** — a filing requirement states a form and a
+frequency, never a date, and nothing yet links the `due_date` rule that states one. **No obligation
+can be seen** — fifty-six `api.v1.legal.*` routes exist and not one of them reads an obligation.
 
-Read §35 of the specification before the first line. It is binding on the navigation: **one legal
-main-menu entry, one unified workspace, several internal modules.** Not a second tax area beside the
-existing one, and not a legal item per module.
+Read §35 of the specification before the first line of UI. It is binding on the navigation: **one
+legal main-menu entry, one unified workspace, several internal modules.** Not a second tax area
+beside the existing one, and not a legal item per module.
 
-Three things, in the order they unblock each other:
+Five things, in the order they unblock each other:
 
-1. **Obligations (§9).** What a legal entity owes, derived from the rules a pack holds and the facts
-   the entity has. The three-valued applicability has to survive end to end: an obligation whose
-   applicability is `unknown` appears as unknown, never as absent and never as "does not apply". This
-   is where `RuleEvaluator`'s verdict stops being a simulation and becomes a statement about a real
-   entity — so it is also where `LegalEntityContext` and `ApprovalScope`'s `legal_entity` branch
-   finally earn their keep.
-2. **The task half of the workflow primitive**, which M1's §7 still owes: assignment, due date,
-   progress. Deliberately not built speculatively; it belongs to the obligation tasks and has no other
-   caller.
-3. **§3's tax migration.** `LegalBoundaryTest::OUTSIDE_THE_CENTRE` names four tax routes with the
+1. **Deadlines, from a reviewed `due_date` rule and nothing else.** The arithmetic is already
+   available — `RuleOutcome`'s `due_date` carries `anchor`, `offset_days`, `offset_months`,
+   `day_of_month`, `month_of_year`, `recurs`. The hard part is **which** `due_date` rule dates which
+   filing requirement. `RuleInputs` and `RuleOutcome` both have closed key lists, so this is a
+   reviewed change to one of them or a new table — **not** a naming convention inferred at runtime,
+   because a mis-linked deadline is a statutory date presented as fact. The obligation's `due_basis`
+   must name the version the date came from; `due_timezone` comes from the jurisdiction; and §9's ban
+   on adjusting a deadline by "a generic holiday assumption" means a weekend shift needs its own
+   reviewed rule, not a calendar library.
+2. **The obligation HTTP surface**, under `legal.view` and scoped like every other legal route: a
+   list with filters, one obligation with its evidence and its applicability trace, evidence
+   recording under a write permission, closure with its reason. The three-valued applicability has to
+   survive the presenter — `unknown` appears as unknown, not as a dash and not as absent.
+3. **The task half of the workflow primitive** (M1's §7 still owes it): assignment, due date,
+   progress. Obligation tasks are its only caller, which is why it was not built speculatively.
+4. **The Control Tower's figures (§4).** The rule that governs the whole screen: **"No coverage means
+   unknown, not 100% compliance."** A jurisdiction with no pack contributes unknown; an obligation
+   whose applicability is unknown is counted as unknown, not excluded from the denominator.
+5. **§3's tax migration.** `LegalBoundaryTest::OUTSIDE_THE_CENTRE` names four tax routes with the
    reason each is still outside the centre, and **that list is the work order**: a route inside the
    centre plus a compatibility redirect from the old one, keeping `finance.view_tax` so no existing
    reader silently loses the tax screen. When the list is empty, §3's migration is done.
 
-**What M3 must not do**, from §§2, 7 and 29: present an AI reading as a verified legal fact — the
-distinction is already in the schema and has to survive reaching a screen; file, submit or send
-anything to an authority — a filing needs a person and an approval; or build a legal-only workflow
-engine beside the shared one — `ApprovalGate` is the primitive and `approvals` is the table.
+**What M3b must not do**, from §§2, 7, 9 and 29: invent a deadline where no reviewed rule states one;
+present an AI reading as a verified legal fact; show a jurisdiction with no pack as compliant; let
+anything but a person acting on evidence set a status to `compliant` — the trigger refuses it, but the
+API should refuse it first and say why; file, submit or send anything to an authority; or build a
+legal-only workflow engine beside the shared one.
+
+### What M3a settled, so you do not re-litigate it
+
+- **Three axes, never derived from one another.** `applicability` is what the law says,
+  `compliance_status` is what is true of the work, `lifecycle_state` is where the work has got to.
+  Three CHECKs keep them apart. Do not add a mapping from one to another: `unknown` applicability has
+  no corresponding status except "we do not know", and any mapping would have to invent one.
+- **The dedupe key begins with the legal entity**, and that order is load-bearing. A key beginning
+  with the rule would have made one entity's obligation overwrite another's, by way of the unique
+  index.
+- **`trigger_key` is NOT NULL, default `''`.** A nullable column in a unique index makes every row
+  distinct in PostgreSQL. Do not make it nullable to express "no trigger".
+- **Only three rule kinds create an obligation**: `filing_requirement`, `record_keeping`,
+  `registration_threshold`. A rate, penalty, exemption, due date or bare applicability describes the
+  law, not a duty. Nobody is non-compliant with a rate.
+- **Nothing derived is ever `compliant`.** `statusFor()` answers `pending` for yes, `not_applicable`
+  for no, `unknown` for unknown. A machine finding that a duty applies has established that it is
+  owed, never that it was discharged.
+- **A filed obligation is frozen** — submitted, accepted, rejected, remedied, closed. The engine
+  reports `left_as_filed` and touches nothing. §9's "preserve obligations already filed under
+  historical versions" is one careless `UPDATE` away from being false.
+- **A gap is never a zero.** `FactEvidence` returns only what it could answer, plus a named reason for
+  each input it could not. Do not "helpfully" default an input.
+- **`ai_proposed` facts cannot answer a rule.** The `authoritative()` scope is the gate. A proposal a
+  person verifies becomes `verified` and is then read normally.
+- **A multi-row fact kind answers a scalar only when exactly one row is in force.** Otherwise it is a
+  gap. Picking the newest reads as the entity's position and is not one.
+- **A fiscal year with no `fiscal_period` fact is declined, not assumed to start in January.**
+- **The scope is lifted at `ObligationEngine::evaluateEntity`, `EvaluateLegalObligations::handle` and
+  `EvaluateObligations::handle`, and nowhere else.** All three are listed in
+  `LegalEntityScopeOptOutTest`'s second allowlist with a kind the test can check. If you add a
+  `runUnscoped` caller, list it or the build fails.
+- **`FactEvidence` never lifts the scope itself**, so a simulator reaching it from a controller sees
+  only what the requester may see.
 
 ### What M2c settled, so you do not re-litigate it
 
@@ -263,7 +330,7 @@ field to that payload, decide explicitly which side of the line it is on — not
   carries the same three-valued answer in `changed`. Keep both apart from `false`: "never read" and
   "unchanged" are different answers, and the database now refuses the collapse.
 
-## Twelve traps this codebase has already caught
+## Fifteen traps this codebase has already caught
 
 Worth knowing before you write the next test, because each one lets a suite pass while the code is
 broken:
@@ -341,6 +408,30 @@ error. Write out both paths instead.
     state in the case it did not cover. When a guard reads a value its own caller just wrote, work out
     which value it actually sees.
 
+13. **PostgreSQL's `jsonb` does not preserve key order, so comparing two encodings of "the same"
+    structure reports a difference every time.** `ObligationRegistry` compared a stored
+    `applicability_reason` with a freshly derived one by `json_encode`; the stored copy came back with
+    its keys sorted, so the comparison never matched, every nightly run reported a refresh, and
+    `updated_at` and `determined_at` stopped meaning anything. M3's "scheduled evaluations are
+    idempotent" would have been false in the one way nobody notices, because the data was right and
+    only the write was spurious. Canonicalise both sides first — recursively, with `ksort` so a list
+    keeps the order it was built in. If you need to know *which* column a comparison thinks changed,
+    print it from inside the loop; guessing costs more than the two minutes of instrumentation.
+
+14. **`LegalEntity::live()` filters on status and says nothing about kind.** Not dissolved, not an
+    unfinished draft — that is all it means. A *planned* entity whose status is `active` passes it, so
+    `live()` alone will queue work for a company nobody has formed. Use `registered()` **and**
+    `live()`, and read a scope before trusting its name. (`scopeRegistered` and `scopePlanned` sit
+    directly above `scopeLive` in the model, which is how the wrong assumption survived writing the
+    docblock that stated it.)
+
+15. **Pint's `fully_qualified_strict_types` turns a resolvable docblock reference into a `use`
+    statement — including a test class.** Writing `{@see \Tests\Architecture\...}` in
+    `app/Domain/Access/LegalEntityContext.php` made pint import a test into production code. `pint
+    --test` then passed, because the file was correctly formatted; nothing in the suite objected
+    either. Read the formatter's diff when it touches a file you did not expect, and name a test in
+    backticks rather than with `{@see}`.
+
 ## Rules that are not negotiable
 
 Taken from the owner's handoff. These are not preferences.
@@ -382,9 +473,15 @@ cd backend && php artisan premier:openapi --check && php artisan premier:metrics
 ```
 
 Baselines to beat, not to match: see the newest row of §2 in `IMPLEMENTATION_TRACKER.md`, which
-records what was executed before each commit. (Backend: 4,820 at M2c; 4,776 at M2b; 4,696 at M2a;
-4,544 at M1d; 4,535 at M1c; 4,482 at M1b; 4,379 at M1a. Web 503 and Flutter 1,338 have been flat
-since M1a.)
+records what was executed before each commit. (Backend: 4,879 at M3a; 4,820 at M2c; 4,776 at
+M2b; 4,696 at M2a; 4,544 at M1d; 4,535 at M1c; 4,482 at M1b; 4,379 at M1a. Web 503 and Flutter 1,338
+have been flat since M1a.)
+
+The obligation tests need no network and no pack data: `ObligationEngineTest` builds the whole chain
+— jurisdiction, pack, pack version, rule, rule version, approvals, an accepted source text — because
+nothing shorter produces a rule the engine will read. An active rule version needs a person's
+approval and a cited accepted text, and the database enforces both, so there is no shortcut to
+fixture one.
 
 The fetcher's tests need **no network**: `HostResolver` is bound to a fake and `Http::fake()` stands
 in for the transport. If a run of `SourceFetcherTest` ever makes a real request, something has

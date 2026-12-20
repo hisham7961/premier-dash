@@ -350,9 +350,13 @@ final class LegalEntityContext
      * Run a callback with the scope lifted.
      *
      * For scheduled evaluation and migration only, and every caller is listed in
-     * `LegalHttpScopeTest`. Restores the previous state even if the callback throws, so a failure
-     * inside cannot leave the rest of the request unscoped — which is the mistake this shape exists
-     * to prevent.
+     * `LegalEntityScopeOptOutTest`, which fails on one that is not. Named in backticks rather than
+     * with `{@see}` on purpose: pint's `fully_qualified_strict_types` turns a resolvable reference
+     * into a `use` statement, and production code importing a test class is worse than a reference a
+     * reader has to search for.
+     *
+     * Restores the previous state even if the callback throws, so a failure inside cannot leave the
+     * rest of the request unscoped — which is the mistake this shape exists to prevent.
      */
     public function runUnscoped(callable $callback): mixed
     {

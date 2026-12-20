@@ -17,7 +17,7 @@ are the owner's own (§33 of that file), M0 through M10.
 | Branch | `claude/intelligent-wright-6fygyy` |
 | Baseline (verified) | `6818316` — `main` as merged at the owner's instruction |
 | Latest verified SHA on this branch | §2's newest row, which also says what was executed before it |
-| Current milestone | **M1 done; M2 done — M2a's engine, M2b's registries and HTTP surface, and M2c's read-only fetcher and change monitoring; M3 (obligations, the Control Tower, the legal navigation entry) is next** |
+| Current milestone | **M1 done; M2 done; M3a done — the obligation schema, the fact→evidence bridge, the applicability engine and its scheduled, idempotent run. M3b (deadlines from reviewed `due_date` rules, the obligation HTTP surface, tasks, the Control Tower's figures and §35's navigation shell) is next** |
 | Repository visibility | PUBLIC, and must stay public |
 | Merged to `main` | no, and must not be without the owner's word |
 | Deployed | no, and must not be without the owner's word |
@@ -77,7 +77,7 @@ stamp.
 | M0 — preflight and V3 completion gate | **done** | §3 above; `docs/v4/ARCHITECTURE_AND_REUSE.md`; the specification saved and redacted |
 | M1 — shared foundation and legal identity | **done** | identity, the shared approval primitive, the versioned source registry, the Country Builder's administration and the scope guard, all green (§5). The only thing §7 still records is the task half of the workflow primitive, which belongs with M3's obligation tasks |
 | M2 — legal knowledge, Country Builder, research | **done** | M2a: the pack and rule tables, the declarative DSL, the three-valued engine and the outcome contract, with every guard in §7 of `docs/v4/RULE_ENGINE_AND_SOURCE_VERSIONING.md` asserted against Postgres. M2b: both registries, 24 routes across three permission tiers, coverage derived from the packs and held to two writers by `CoverageIsDerivedTest`, and simulation on the wire. M2c: `SourceFetcher` as the only way anything may reach a source URL, two separate authorisations, hand-followed redirects, address checks over v4 and v6, and `legal_source_checks` with a three-valued `changed` the database enforces. §8's semantic diff is **not** built and is recorded in §9 rather than counted here |
-| M3 — obligations, Control Tower, legal navigation | next | §12 is the work order. §35 binds the navigation: one legal main-menu entry, one unified workspace |
+| M3 — obligations, Control Tower, legal navigation | **in progress — M3a done** | M3a: `legal_obligations` and `legal_obligation_evidence` with thirteen CHECKs, a two-column foreign key and the evidence trigger; `FactEvidence` turning recorded facts into evidence a rule may read, with a named reason for every gap; `ObligationPeriod`; `ObligationRegistry` as the only writer; `ObligationEngine`; and the daily `premier:evaluate-obligations`, proven idempotent rather than asserted to be. M3b is the rest: deadlines from reviewed `due_date` rules, the HTTP surface, tasks, the Control Tower's figures and §35's navigation shell. §12 is the work order |
 | M4 — tax, audit, readiness, filings | not started | |
 | M5 — governance, cross-border, industries, product compliance | not started | |
 | M6 — risk, expansion, simulator, additional modules | not started | |
@@ -776,6 +776,113 @@ a person read a difference. The acknowledgement costs the curator's permission r
 the wire as the three-valued thing it is, with `change_was_answered` beside it so the third state
 cannot be missed by a client.
 
+### What an entity owes, and the engine that works it out — M3a, §9
+
+Three tables' worth of thinking in two tables, one bridge, one calculator, one writer and one engine.
+
+**`legal_obligations`.** What one legal entity owes, in one jurisdiction, for one period. Its identity
+is §9's deduplication key written as a unique index — `(legal_entity_id, jurisdiction_id,
+obligation_key, period_key, trigger_key)` — and that order matters: beginning with the entity is why
+two entities under the same rule for the same quarter are two obligations rather than one overwriting
+the other. `trigger_key` is NOT NULL with a default of `''`, because a nullable column in a unique
+index makes every row distinct in Postgres, which would have turned the whole index into decoration.
+
+Two vocabularies, deliberately separate, with a CHECK each:
+
+- `applicability` — `yes`, `no`, `unknown`, built from `RuleEvaluator::ANSWERS` so the two cannot
+  drift. What the **law** says about this entity.
+- `compliance_status` — compliant, pending, at risk, non-compliant, unknown, not applicable, under
+  review. What is **true of the work**.
+- `lifecycle_state` — draft, assigned, in progress, submitted, accepted, rejected, remedied, closed.
+  Where the work **has got to**.
+
+Nothing derives one from another. Three CHECKs hold the line between them: `not_applicable` is
+refused unless applicability is literally `no`; an applicability of `unknown` may only sit beside a
+status of unknown, under review or pending, so an undecidable obligation can never read as a clean
+bill; and `compliant` must name the rule version it rests on.
+
+**The evidence rule is half in the database.** §9 says compliance "requires evidence", and a CHECK
+cannot count rows in another table — so a trigger does. `premier_obligation_compliant_has_evidence()`
+fires before insert or update when the new status is `compliant` and raises if no evidence row
+exists. Anything that writes the row meets it: a controller, a fixture, a migration, a hand-typed
+`UPDATE` in psql. The test that proves it does exactly that last thing.
+
+**`legal_obligation_evidence`** carries both `legal_obligation_id` and `legal_entity_id`, joined to
+the parent by a hand-written two-column foreign key onto `legal_obligations (id, legal_entity_id)`.
+That is why there is also a second unique index on `(id, legal_entity_id)`, which looks redundant
+beside the primary key and is not: it is what the composite key references. The effect is that one
+entity's filing receipt cannot be attached to another entity's obligation even by a caller who tries.
+
+**`FactEvidence`** is the bridge from `legal_entity_facts` to the shape `RuleEvaluator` reads, and
+almost all of it is about refusing to answer:
+
+- An unanswered input is **absent**, never a zero, an empty string or a `false`. Each of those is a
+  claim, and "this entity has no employees" is a different statement from "nobody recorded how many".
+  Every gap comes back with a named reason — `nobody_recorded_it`, `nothing_computed_it_yet`,
+  `the_entity_has_several_and_the_rule_reads_one` — so a screen can say which fact it wants.
+- `authoritative()` excludes `ai_proposed`, so no AI reading can put an entity under a duty or take
+  it out of one. A proposal a person verifies is read like any other fact; the gate is review.
+- Facts are read **as of a date**, which is what lets a past period be re-evaluated to the answer it
+  gave then.
+- A rule input names a `fact_key` but not a field, and `RuleInputs`' key list is closed, so the
+  field mapping is a written table in `FactEvidence::ANSWERS` — one field per kind and type, chosen
+  as the field that identifies the thing rather than describes it. `licensed_activity` answers from
+  `code`, never from `label`, because comparing free text is the assumed classification §7 forbids.
+- Three fact kinds record one state over time and answer from the newest row in force. The other
+  fourteen record one row per thing, so a **scalar** read of one is answered only when exactly one
+  row is in force. Answering from the newest otherwise would let "do you sell to Germany?" come back
+  `no` because Germany happened to be recorded second.
+- A `decimal` input must declare a unit — `RuleInputs` enforces that — and the only unit any fact
+  field is denominated in is `percent`, on a shareholding. A `currency:AED` input is therefore never
+  answered from a fact; M4's derived figures arrive through the `derived` branch with units of their
+  own. Nothing is converted here, and a figure stored as a float is refused as inexact rather than
+  rounded.
+
+**`ObligationPeriod`** turns a rule's stated frequency into a period key a person recognises —
+`2026-Q4`, `2026-12`, `FY2026` — and refuses where it cannot. A `fiscal_year` is read off the
+entity's own `fiscal_period` fact; with no such fact there is no fiscal year to compute and the
+obligation is **declined, not dated from January**. `rolling_12_months`, `since_inception` and
+`per_transaction` describe measurement rather than a filing window, so they answer `once`: you
+register once, not once per window.
+
+**`ObligationRegistry`** is the only writer, and the three rules that make a nightly run safe live in
+it. A filed obligation — submitted, accepted, rejected, remedied or closed — is **frozen**, so a
+later run cannot rewrite history to say a filed return never applied. The engine owns
+`compliance_status` only while the lifecycle is still `draft`; once somebody picks the work up the
+status is theirs, because a job that reset a reviewer's `under_review` every night would make the
+status worthless. And an obligation whose derivation has not changed is **not written at all**, so
+`updated_at` keeps meaning something. `close()` is the only way to close one, and the database
+refuses a closed obligation with a blank reason.
+
+**`ObligationEngine`** walks the entity's jurisdictions and their ancestors — so a branch in an
+emirate picks up the country's packs — then the real packs whose version is both active and in force,
+then the rule versions that are active and in force, and evaluates each. Only three of the eight rule
+kinds can put anybody under a duty: a filing requirement, a record-keeping duty, a registration
+threshold. A rate, a penalty or an exemption describes the law's shape, and an entity cannot be
+compliant with a rate. Synthetic packs are excluded by `real()`.
+
+**No deadline is invented.** A filing requirement states a form and a frequency, not a date; a
+separate `due_date` rule states that, and matching the two is M3b's work with its own evidence and
+review. So an obligation carries its period and no `due_on`, and
+`legal_obligations_due_date_carries_its_zone` means nothing can slip a bare date in meanwhile.
+
+**The scheduled run.** `premier:evaluate-obligations` chooses the entities — `registered()` **and**
+`live()`, because `live()` filters on status and says nothing about kind, so a planned entity whose
+status is `active` passes it — and queues one `EvaluateLegalObligations` job each. One entity per
+job, so a timeout leaves one entity unevaluated rather than half the estate judged against last
+week's law. Daily at 03:20, `onOneServer`, `withoutOverlapping`.
+
+**The scope lift, and the guard that was missing.** A nightly scan runs as nobody, so
+`LegalEntityScope` would fail closed and the engine would find that every entity owes nothing — a
+false clean bill, which §4 forbids more strongly than it forbids a gap. `LegalEntityContext::
+runUnscoped()` exists for exactly this and its docblock promised that "every caller is listed in
+`LegalHttpScopeTest`" — **a test that was never written**. It is now listed in
+`LegalEntityScopeOptOutTest`, which gained a second allowlist and three tests: every `runUnscoped`
+caller under `app/` is named with its kind and reason, a caller claiming `given_its_subject` really
+is handed one entity (a `LegalEntity` parameter or the id of one), and a caller claiming `enumerates`
+writes nothing at all — no `create`, `update`, `save`, `delete` or `forceFill` — so a scheduled
+enumerator may choose what to look at but never what to change.
+
 ## 6. Tests — what was run, and what it said
 
 Everything in this section was executed on this container. Nothing in it is inferred.
@@ -1003,6 +1110,85 @@ tax route names that do not exist, and the test passed anyway because `tax` was 
 it searched. The list was replaced with the four real names and a test was added —
 `every_exemption_names_a_route_that_exists` — so the list cannot rot again.
 
+### New, written for M3a (obligations and the applicability engine)
+
+| Suite | Result |
+|---|---|
+| `tests/Feature/Legal/FactEvidenceTest.php` — 17 tests | **17 passed, 54 assertions** (first run: 16 passed, 1 failed — the fixture wrote a `verified` fact naming nobody and `legal_entity_facts_verified_is_attributed` refused it, correctly) |
+| `tests/Feature/Legal/ObligationEngineTest.php` — 33 tests | **33 passed, 752 assertions** (first run: 19 passed, 4 failed — one real idempotency defect and three fixture faults, all listed below) |
+| `tests/Architecture/LegalEntityScopeOptOutTest.php` — 5 new tests, 13 in all | **13 passed, 56 assertions** |
+| `tests/Feature/Legal/JurisdictionRetentionTest.php` — the pinned delete-rule map gained one line | passed within the architecture run |
+| `tests/Feature/Legal/LegalEntityIsolationTest.php` — both new scoped models added to its data set, 30 tests in all | **30 passed, 69 assertions** (was 23; the first full-suite run failed here, because `LegalObligation` and `LegalObligationEvidence` carried `LegalEntityScoped` and were not in the data set — the guard working as intended) |
+
+Fifty new feature test cases and five new architecture tests — fifty-five in all. The architecture
+suite went from 245 to **250 passed (5,704 assertions)**.
+The full backend suite, run alone after the isolation-test fix: **4,879 passed, 2 skipped, 0 failed
+(50,936 assertions, 810.72s)** — up from 4,820 at M2c.
+
+**Fourteen negative checks, each run by breaking one guard and confirming a test named it:**
+
+| Guard broken | Result |
+|---|---|
+| `unknown` collapsed into `not_applicable` in `statusFor()` | **2 failed** |
+| The freeze on a filed obligation removed from the registry | **1 failed** |
+| The engine allowed to call an applicable duty `compliant` | **1 failed** |
+| `real()` removed, so synthetic packs became real law | **1 failed** |
+| An unrecorded fact answered with a zero | **3 failed** |
+| `authoritative()` removed, so AI proposals could answer a rule | **1 failed** |
+| A missing `fiscal_period` fact assumed to be January | **1 failed** |
+| A reviewer's status overwritten by the nightly run | **1 failed** |
+| Several rows in force collapsed to an arbitrary one | **1 failed** |
+| The engine removed from the `runUnscoped` allowlist | **1 failed** |
+| Planned entities admitted by the scan | **1 failed** |
+| A failed `--entity` lookup reported as exit 0 | **1 failed** |
+| The job's unique lock stopped naming its entity | **1 failed** |
+| The job's own planned-entity guard removed | **passed — a real coverage gap**, closed by `the_job_refuses_a_planned_entity_even_when_something_queued_one`, after which the same break fails |
+
+That last row is why the negative checks are worth the time: the command filtered planned entities and
+the job's own guard was covered by nothing, so a job dispatched directly — or queued before an entity's
+kind changed — would have recorded an obligation against a company nobody has formed.
+
+**Four defects found and fixed during M3a, three of them by the tests:**
+
+1. **Every nightly run rewrote every obligation.** `ObligationRegistry::sameValue()` compared
+   `applicability_reason` by `json_encode`, and PostgreSQL's `jsonb` does not preserve key order — it
+   stores keys sorted. Identical data came back rearranged, so the comparison always differed,
+   `refreshed` was reported every run and `updated_at` and `determined_at` meant nothing. M3's
+   "scheduled evaluations are idempotent" would have been false in the one way nobody would notice.
+   Both sides are now canonicalised recursively with `ksort` before comparison —
+   `ksort` rather than `sort` so a list keeps the order it was built in. Found by
+   `running_the_engine_again_changes_nothing` on its first run, and diagnosed by printing the column
+   the registry thought had changed.
+2. **`premier:evaluate-obligations` queued planned entities.** `LegalEntity::live()` filters on
+   *status* — not dissolved, not an unfinished draft — and says nothing about *kind*, so a planned
+   entity whose status is `active` passed it, while the command's own docblock said `live()` excluded
+   them. Now `registered()` **and** `live()`, with the docblock saying why neither is enough alone.
+   Found by `the_scan_queues_one_job_for_each_entity_the_law_applies_to`.
+3. **`LegalEntityContext::runUnscoped()` cited a test that did not exist.** Its docblock promised
+   every caller was listed in `LegalHttpScopeTest`. No such file was ever written, so a reader
+   checking the promise would have found nothing and concluded the lift was guarded. It is guarded
+   now, and a test asserts the docblock names a test that exists.
+4. **Pint imported a test class into production code.** Writing the guard's name as `{@see ...}`
+   made it resolvable, and `fully_qualified_strict_types` turned it into
+   `use Tests\Architecture\LegalEntityScopeOptOutTest;` inside `app/Domain/Access`. Caught by
+   reading the formatter's diff rather than by a test; the reference is in backticks now, with the
+   reason written beside it.
+
+**Three fixture faults, fixed in the tests rather than worked around in the code:**
+
+- A `verified` fact naming nobody: the database refused it, and rightly — "somebody checked this"
+  with no somebody is the claim §7's provenance exists to prevent. The fixture now attributes it.
+- An expectation that two entities' ids would come back in the order the test created them, when the
+  helpers create them in the other order. Both sides are sorted now.
+- A test that amended an **active** rule version's dates to put it out of force.
+  `premier_rule_version_is_immutable` refused, which is the whole point of freezing an active
+  version, so the fixture sets the date at creation instead.
+
+One more trap worth recording, found while tidying: removing an apparently redundant
+`$this->entity() instanceof LegalEntity ? ... : ...` from a fixture broke the suite, because the
+discarded call was what created `$this->reader`, read on the next line. The dependency is explicit
+now, on its own line, with a comment saying why.
+
 ## 7. What M1 still owes
 
 - **The task half of the workflow primitive.** The approval half is built (§5). Assignment, due
@@ -1127,6 +1313,77 @@ Added by M2a:
   no text in force. Deciding the difference *is* an amendment goes through `versions.accept`, which
   costs the approval and the password again, and already worked.
 
+### M3a — obligations (§9)
+
+- **Three vocabularies, never derived from one another.** Applicability is what the law says,
+  compliance status is what is true of the work, lifecycle is where the work has got to. The
+  temptation is to compute the status from the applicability; the reason not to is that `unknown`
+  applicability has no corresponding status at all except "we do not know", and any mapping would
+  have to invent one. Three CHECKs keep them apart.
+- **The deduplication key begins with the legal entity.** §9 lists the components and not their
+  order. Beginning with the entity is what makes two entities' identical duties two rows; a key
+  beginning with the rule would have made the second entity's obligation overwrite the first's, and
+  the unique index would have been the thing that did it.
+- **`trigger_key` is NOT NULL with a `''` default.** A nullable column in a unique index makes every
+  row distinct in PostgreSQL, so a nullable `trigger_key` would have left the identity index
+  enforcing nothing while looking as though it enforced everything.
+- **The evidence requirement is a trigger, not a service check.** A CHECK cannot count rows in
+  another table. Putting it in `ObligationRegistry` would have left every other writer — a
+  controller, a fixture, a migration, psql — able to call an obligation compliant with nothing behind
+  it, and §9's "pending approval is not proof of fulfillment" is the sort of rule that has to hold
+  against the careless path as well as the deliberate one.
+- **Evidence carries its entity, and a two-column foreign key.** `legal_obligation_evidence` names
+  both the obligation and the entity, referenced against `legal_obligations (id, legal_entity_id)`,
+  which is why that second unique index exists beside the primary key. It makes attaching one
+  entity's receipt to another entity's obligation a database error rather than a code review.
+- **Only three rule kinds can create an obligation.** Filing requirement, record keeping,
+  registration threshold. A rate, a penalty, an exemption, a due date and a bare applicability
+  describe the law rather than a duty, and nobody can be non-compliant with a rate. The other five
+  are read by M4's calculations and M3b's deadlines.
+- **No deadline is derived in M3a.** A filing requirement states a form and a frequency; the date is
+  a separate `due_date` rule, and linking the two needs its own design, evidence and review. An
+  obligation therefore carries its period and no `due_on`. The alternative — deriving a plausible
+  deadline from the period's end — would have put an invented statutory date on a screen, and §9
+  forbids adjusting a real one on so much as "a generic holiday assumption".
+- **A fiscal year with no `fiscal_period` fact is declined, not assumed.** January is a guess, and a
+  guessed year start carries a guessed year end and a guessed filing deadline behind it.
+- **A scalar read of a multi-row fact kind is refused where several rows are in force.** The
+  alternative is picking the newest, which reads as the entity's position and is not one. The cost is
+  that a rule asking "is any of your markets in this list?" cannot be answered at all today, which is
+  recorded as a limitation rather than worked around, because the fix belongs in the expression
+  language and needs review.
+- **The field a rule input reads is a written table, not a convention.** `RuleInputs`' key list is
+  closed and has no `fact_field`, so either the mapping is written down in one reviewable place or it
+  is guessed per call. `FactEvidence::ANSWERS` is that place.
+- **`compliance_status` is the engine's only while the lifecycle is `draft`.** Applicability is about
+  law and facts and is always refreshed; status is about work, and once someone has picked the work
+  up it is theirs. A nightly job that reset `under_review` to `pending` every night would be
+  reporting its own opinion as the reviewer's.
+- **An unchanged obligation is not written.** Not merely "no duplicate is created" — no `UPDATE` is
+  issued, so `updated_at` and `determined_at` go on meaning what they say. This is the difference
+  between idempotency as a property and idempotency as a claim, and it is what the `jsonb` key-order
+  defect had quietly broken.
+- **The scope is lifted at the engine and the job, never inside `FactEvidence`.** Read from a request,
+  `FactEvidence` sees exactly what the requester may see; read from the scheduled walk it sees
+  everything, because the walk lifts the scope around itself. One place to look for the lift, and a
+  simulator reaching that class from a controller cannot quietly read another entity's facts.
+- **`runUnscoped` now has an allowlist of its own, with two checkable kinds.** `given_its_subject`
+  means the method names one entity the caller chose, so its boundary was decided by whoever chose
+  it. `enumerates` means the method lists entities for a schedule — the one thing that cannot be
+  handed a subject — and is held to writing nothing at all, so it may choose what to look at but
+  never what to change. A method that both enumerated and wrote would be picking its own scope and
+  then acting on it, which neither kind permits.
+- **One job per entity.** The alternative is one job for the estate, which is one timeout away from
+  leaving half the estate evaluated against this week's law and half against last week's.
+- **`$tries = 1` on the evaluation job.** A re-run is free, because the engine writes nothing when
+  nothing has changed, so a retry buys only the chance of racing the next scheduled run.
+- **`legal_obligations.jurisdiction_id` is `RESTRICT`, the second in the schema.** It cannot be
+  nulled — it is part of the identity index — and an obligation detached from the country whose law
+  imposed it would be a duty owed nowhere. The jurisdiction guard refuses the delete and the
+  inventory tells the owner how many obligations are holding it up.
+- **Daily at 03:20, not hourly.** What an entity owes changes when the law changes, a fact is
+  recorded or a period turns over, and none of those happens on the hour.
+
 ## 9. Known limitations
 
 - The Legal & Compliance Center has **no user interface yet**, on either Web or Flutter. M1 is the
@@ -1247,6 +1504,47 @@ Added by M2a:
   has a handful of topics and a pack a handful of rules. A jurisdiction with hundreds of rules would
   need paging here, with the total, and the Country Builder's coverage view would need it first.
 
+### M3a's limitations (§9's obligations)
+
+- **No obligation has a deadline.** M3a derives what is owed and for which period; it does not derive
+  when. A `due_date` rule exists in the DSL and nothing links one to the filing requirement it dates,
+  so `due_on` is null on every obligation the engine writes. The calendar §9 asks for cannot be built
+  until that linkage is designed and reviewed, which is M3b's first job. Nothing invents a date
+  meanwhile, and the `legal_obligations_due_date_carries_its_zone` CHECK is what keeps that true.
+- **There is still no screen.** Fifty-six `api.v1.legal.*` routes exist and obligations have none of
+  them: nothing reads an obligation over HTTP, on Web or Flutter. The engine writes rows a person
+  cannot yet see.
+- **"Is any of ours in this list?" cannot be expressed.** `RuleEvaluator`'s `in` compares one held
+  value against a list of literals, not a set against a set. So a rule like "do you sell to any
+  country outside the GCC?" cannot be written, and the multi-row fact kinds — markets, customer
+  countries, shareholders — answer only "how many". Extending the expression language is the fix and
+  it needs its own review; `FactEvidence` returning an arbitrary row instead would have been worse
+  than the gap.
+- **`derived` inputs are never answered.** Every rule input sourced from a computed figure — turnover
+  over a rolling twelve months, the one a registration threshold actually turns on — comes back as
+  `nothing_computed_it_yet`, so such a rule's verdict is honestly `unknown`. M4's financial engine
+  computes these under its own review. The consequence is worth stating plainly: **a VAT
+  registration threshold cannot be evaluated yet.** The engine will record the obligation as unknown
+  and name the missing input; it will not guess from the accounting mirror.
+- **No currency-denominated fact exists.** Not one of the seventeen fact kinds records a money
+  amount, so a `decimal` input declaring `currency:AED` is never answerable from a fact at all. That
+  is by design — money comes from M4's derived figures with their own units and precision — but it
+  means `FactEvidence`'s decimal path is exercised today only by a shareholding percentage.
+- **The engine evaluates one entity at a time, with no batching.** Each entity's walk re-queries its
+  jurisdictions' packs and rules; two entities in the same jurisdiction repeat that work. Fine at the
+  scale of an owner's estate and wrong at the scale of a tenant with thousands, which this platform
+  is not. Worth a cache keyed by jurisdiction and date if it ever is.
+- **Obligations are generated for the period containing the date asked about, and no other.** A
+  history is not back-filled. An entity onboarded today gets this quarter's obligation, not the
+  sixteen quarters before it, and nothing pretends otherwise. Whether past periods should be
+  generated — and from what date, given that the rule versions covering them may not exist in the
+  pack — is a question for M3b with the calendar.
+- **`premier:evaluate-obligations` has never run against real data**, because no pack, version or
+  rule row exists in any environment. Everything in §6 was proven against fixtures the tests build.
+  The command and its schedule are verified to queue the right entities and to be idempotent; they
+  have not been verified to produce a correct obligation from a real country's law, and cannot be
+  until a researched pack exists.
+
 ## 10. Outstanding owner decisions
 
 Recorded here so that development does not stop on them, as the addendum directs.
@@ -1272,44 +1570,57 @@ Both remain open and must stay in this file until they are met.
 
 ## 12. Exact next implementation step
 
-**M3 — obligations, the Control Tower, and the one legal navigation entry §35 requires.** M2 is
-finished: M2a's engine and tables, M2b's registries, HTTP surface and coverage derivation, and M2c's
-read-only fetcher and change monitoring. Fifty-six `api.v1.legal.*` routes exist and the centre still
-has no screen.
+**M3b — deadlines, the obligation surface, tasks, the Control Tower's figures, and §35's navigation
+entry.** M3a is finished and pushed: the obligation schema with its thirteen CHECKs and its evidence
+trigger, `FactEvidence`, `ObligationPeriod`, `ObligationRegistry`, `ObligationEngine`, and a daily
+`premier:evaluate-obligations` proven idempotent rather than asserted to be. Fifty new tests, ten
+negative checks, four defects found and fixed. **The engine writes obligations that nobody can see
+and that carry no deadline.** Those two facts are M3b's work order.
 
-§35 is binding on the navigation and should be read before the first line of M3 is written: **one
-legal main-menu entry, one unified workspace, several internal modules**. Not a second tax area beside
-the existing one, and not a legal item per module.
+§35 is binding on the navigation and should be read before the first line of UI: **one legal
+main-menu entry, one unified workspace, several internal modules.** Not a second tax area beside the
+existing one, and not a legal item per module.
 
-Three things M3 has to carry, in the order they unblock each other:
+In the order they unblock each other:
 
-1. **Obligations (§9).** What a legal entity owes, derived from the rules a pack holds and the facts
-   the entity has, with the three-valued applicability preserved end to end — an obligation whose
-   applicability is `unknown` must appear as unknown, never as absent and never as "does not apply".
-   This is where `RuleEvaluator`'s verdict stops being a simulation and starts being a statement about
-   a real entity, so it is also where `LegalEntityContext` and `ApprovalScope`'s `legal_entity` branch
-   earn their keep.
-2. **The task half of the workflow primitive**, which M1's §7 still owes: assignment, due date,
-   progress. It was deliberately not built speculatively in M1; it belongs to the obligation tasks and
-   has no other caller.
-3. **§3's tax migration.** `LegalBoundaryTest::OUTSIDE_THE_CENTRE` names four tax routes with the
-   reason each is still outside the centre, and that list is the work order: a route inside the
-   centre plus a compatibility redirect from the old one, keeping `finance.view_tax` so that no
-   existing reader silently loses the tax screen. **When that list is empty, §3's migration is done.**
+1. **Deadlines, from a reviewed `due_date` rule and nothing else (§9).** This is the one piece of
+   M3a deliberately left out, and the hard part is not the arithmetic — `RuleOutcome`'s `due_date`
+   already carries `anchor`, `offset_days`, `offset_months`, `day_of_month`, `month_of_year` and
+   `recurs` — it is deciding **which** `due_date` rule dates which filing requirement. `RuleInputs`
+   and `RuleOutcome` both have closed key lists, so the linkage is a reviewed change to one of them
+   or a new table; a naming convention inferred at runtime is the thing to avoid, because a
+   mis-linked deadline is a statutory date presented as fact. Whatever is chosen, the obligation's
+   `due_basis` must name the rule version the date came from, `due_timezone` comes from the
+   jurisdiction, and §9's prohibition on adjusting a deadline by "a generic holiday assumption"
+   means a weekend or holiday shift needs its own reviewed rule, not a calendar library.
+2. **The obligation HTTP surface**, under `legal.view`, scoped as every other legal route is: a list
+   with the Control Tower's filters, one obligation with its evidence and its applicability trace,
+   evidence recording under a write permission, and closure with its reason. The three-valued
+   applicability has to survive the presenter — an obligation whose applicability is `unknown`
+   appears as unknown, and a status of `unknown` is not rendered as a dash. `OpenApiResponseContractTest`
+   will want every status code these declare, and `GenerateOpenApi::DESCRIPTIONS` an entry each.
+3. **The task half of the workflow primitive**, which M1's §7 still owes: assignment, due date,
+   progress. It was deliberately not built speculatively in M1 and the obligation tasks are its only
+   caller, so it arrives here.
+4. **The Control Tower's figures (§4).** Every count, score and denominator reads
+   `LegalEntity::live()` and the obligation statuses. The rule that governs the whole screen is
+   §4's: **"No coverage means unknown, not 100% compliance."** A jurisdiction with no pack
+   contributes unknown, never a clean bill; an obligation whose applicability is unknown is counted
+   as unknown rather than excluded from the denominator. `CoverageIsDerivedTest` already holds the
+   coverage half of this and will want extending to the compliance half.
+5. **The navigation shell and §3's tax migration.** `LegalBoundaryTest::OUTSIDE_THE_CENTRE` names
+   four tax routes with the reason each is still outside the centre, and that list is the work order:
+   a route inside the centre plus a compatibility redirect from the old one, keeping `finance.view_tax`
+   so no existing reader silently loses the tax screen. **When that list is empty, §3's migration is
+   done.**
 
-What M3 must not do: present an AI reading as a verified legal fact (§7 — the distinction is already
-in the schema and has to survive reaching a screen); file, submit or send anything to an authority
-(§29 — a filing needs a person and an approval); or build a legal-only workflow engine beside the
-shared one (§2 — `ApprovalGate` is the primitive and `approvals` is the table).
+What M3b must not do: invent a deadline where no reviewed rule states one; present an AI reading as a
+verified legal fact; show a jurisdiction with no pack as compliant; or let an obligation's status be
+set to `compliant` by anything but a person acting on evidence — the trigger will refuse it, but the
+API should refuse it first and say why.
 
-**For the record of what is already done and must not be rebuilt.** M1a: `legal_entities` and the
-identity graph, the `approvals` primitive, eleven permissions. M1b: `legal_sources` and
-`legal_source_versions`, immutable and content-digested, so a rule can always name the version of the
-text it came from. M1c: the Country Builder's jurisdiction and authority administration, and
-`JurisdictionRetention`. M1d: the legal-scope opt-out guard. M2a: the five pack and rule tables, the
-closed DSL, the three-valued engine, the per-kind outcome contract. M2b: `CountryPackRegistry` and
-`LegalRuleRegistry` as the only writers, the HTTP surface, coverage derivation, and
-`CoverageIsDerivedTest`. M2c: `SourceFetcher` as the only way anything may reach a source URL, the
-two authorisations, the hand-followed redirects and address checks, `legal_source_checks` with its
-three-valued `changed`, `CheckLegalSource`, `premier:check-legal-sources` and its hourly schedule, and
-the three routes that make the monitoring readable.
+The traps that will cost the most time are in `docs/v4/RESUME_HERE.md`, which now lists fifteen. The
+three newest are the ones M3a paid for: `jsonb` does not preserve key order, so comparing encoded
+JSON reports a change every time; `LegalEntity::live()` filters on status and not on kind; and pint's
+`fully_qualified_strict_types` will turn a `{@see}` reference into a `use` statement, test class
+included.

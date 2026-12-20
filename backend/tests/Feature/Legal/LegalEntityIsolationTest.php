@@ -9,11 +9,14 @@ use App\Domain\Access\LegalEntityContext;
 use App\Domain\Legal\LegalEntityDirectory;
 use App\Domain\Legal\LegalFactKey;
 use App\Models\Company;
+use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
 use App\Models\LegalEntityCompany;
 use App\Models\LegalEntityEstablishment;
 use App\Models\LegalEntityFact;
 use App\Models\LegalEntityRegistration;
+use App\Models\LegalObligation;
+use App\Models\LegalObligationEvidence;
 use App\Models\User;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -53,6 +56,8 @@ final class LegalEntityIsolationTest extends TestCase
         yield 'dated fact' => [LegalEntityFact::class, 'legal_entity_id'];
         yield 'establishment' => [LegalEntityEstablishment::class, 'legal_entity_id'];
         yield 'registration' => [LegalEntityRegistration::class, 'legal_entity_id'];
+        yield 'obligation' => [LegalObligation::class, 'legal_entity_id'];
+        yield 'obligation evidence' => [LegalObligationEvidence::class, 'legal_entity_id'];
     }
 
     #[Test]
@@ -102,6 +107,7 @@ final class LegalEntityIsolationTest extends TestCase
         $this->factFor($entity);
         $this->establishmentFor($entity);
         $this->registrationFor($entity);
+        $this->obligationEvidenceFor($this->obligationFor($entity));
         $this->assertGreaterThan(0, $this->unscopedCount($model), 'the fixture wrote no rows');
 
         // A user with no company access and no direct grant. Not an anonymous caller: the
@@ -126,6 +132,7 @@ final class LegalEntityIsolationTest extends TestCase
             $this->factFor($entity);
             $this->establishmentFor($entity);
             $this->registrationFor($entity);
+            $this->obligationEvidenceFor($this->obligationFor($entity));
         }
 
         $reader = $this->userWith([], [$first->id]);
@@ -630,6 +637,69 @@ final class LegalEntityIsolationTest extends TestCase
             'number' => 'VAT-'.$entity->id,
             'status' => 'active',
         ]);
+    }
+
+    /**
+     * One obligation this entity owes.
+     *
+     * `origin` is `manual` with its provenance stated, because a derived obligation must name the
+     * rule version that decided it and this fixture has no pack behind it — writing one anyway would
+     * mean either a dangling rule id or a CHECK the schema would rightly refuse. The applicability is
+     * `unknown`, which is what an obligation nobody has evaluated honestly says.
+     */
+    private function obligationFor(LegalEntity $entity): LegalObligation
+    {
+        return LegalObligation::query()->withoutLegalEntityScope()->create([
+            'legal_entity_id' => $entity->id,
+            'jurisdiction_id' => $this->jurisdictionForIsolation()->id,
+            'obligation_key' => 'value_added_tax:vat.return',
+            'period_key' => '2026-Q4',
+            'trigger_key' => '',
+            'topic' => 'value_added_tax',
+            'recurrence' => 'periodic',
+            'origin' => LegalObligation::MANUAL,
+            'manual_provenance' => 'Written by the isolation fixture, with no pack behind it.',
+            'applicability' => 'unknown',
+            'compliance_status' => LegalObligation::UNKNOWN,
+            'lifecycle_state' => LegalObligation::DRAFT,
+            'determined_at' => now(),
+        ]);
+    }
+
+    /**
+     * One piece of evidence against that obligation.
+     *
+     * The entity is copied from the obligation rather than passed separately: the composite foreign
+     * key onto `legal_obligations (id, legal_entity_id)` refuses a mismatched pair, which is the
+     * protection this fixture would otherwise be the first thing to work around.
+     */
+    private function obligationEvidenceFor(LegalObligation $obligation): LegalObligationEvidence
+    {
+        return LegalObligationEvidence::query()->withoutLegalEntityScope()->create([
+            'legal_obligation_id' => $obligation->id,
+            'legal_entity_id' => $obligation->legal_entity_id,
+            'kind' => LegalObligationEvidence::DOCUMENT,
+            'reference' => 'ISO-'.$obligation->id,
+            'recorded_at' => now(),
+        ]);
+    }
+
+    /** The one jurisdiction these fixtures hang obligations from. */
+    private function jurisdictionForIsolation(): Jurisdiction
+    {
+        /** @var Jurisdiction $jurisdiction */
+        $jurisdiction = Jurisdiction::query()->firstOrCreate(
+            ['code' => 'AE'],
+            [
+                'level' => 'country',
+                'country_code' => 'AE',
+                'name' => 'United Arab Emirates',
+                'name_ar' => 'الإمارات العربية المتحدة',
+                'coverage_status' => Jurisdiction::COVERAGE_UNKNOWN,
+            ],
+        );
+
+        return $jurisdiction;
     }
 
     /** @param  class-string  $model */

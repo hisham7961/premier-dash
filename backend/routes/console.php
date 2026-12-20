@@ -207,6 +207,17 @@ Schedule::command('premier:check-legal-sources')
     ->onOneServer()
     ->description('Look at the legal sources that are due, and record whether their text has changed');
 
+// Daily rather than hourly: what an entity owes changes when the law changes, a fact is recorded or a
+// period turns over, and none of those happens on the hour. The run is idempotent — an obligation
+// whose derivation has not changed is not written — so a daily pass costs a read per rule and leaves
+// `updated_at` meaning what it says. 03:20 so it does not land on the hour with everything else.
+Schedule::command('premier:evaluate-obligations')
+    ->dailyAt('03:20')
+    ->name('legal-obligation-evaluation')
+    ->withoutOverlapping(30)
+    ->onOneServer()
+    ->description('Work out what each legal entity owes, from the rules in force and the facts on record');
+
 Schedule::command('auth:clear-resets')->daily()->onOneServer();
 Schedule::command('sanctum:prune-expired --hours=24')->daily()->onOneServer();
 Schedule::command('queue:prune-failed --hours=336')->daily()->onOneServer();

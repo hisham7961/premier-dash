@@ -1,0 +1,399 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Legal\Obligations;
+
+use App\Domain\Access\LegalEntityContext;
+use App\Domain\Legal\Rules\RuleEvaluator;
+use App\Domain\Legal\Rules\RuleOutcome;
+use App\Models\CountryPack;
+use App\Models\CountryPackVersion;
+use App\Models\Jurisdiction;
+use App\Models\LegalEntity;
+use App\Models\LegalObligation;
+use App\Models\LegalRule;
+use App\Models\LegalRuleVersion;
+use Carbon\CarbonImmutable;
+
+/**
+ * What a legal entity owes, worked out from the rules in force and the facts on record.
+ *
+ * This is where {@see RuleEvaluator}'s verdict stops being a simulation. Until
+ * now a rule could be evaluated against evidence somebody typed; here it is evaluated against one real
+ * entity's recorded facts, and the answer is written down as something that entity owes.
+ *
+ * ## Three-valued all the way through
+ *
+ * The evaluator answers `yes`, `no` or `unknown`, and all three are written as themselves. §9:
+ * "Use explicit applicability yes/no/unknown and reasons, with no implicit conversion of unknown to
+ * not applicable." An obligation whose applicability is unknown is recorded as unknown, with the
+ * names of the facts nobody has supplied — it is not left out, and it is not called inapplicable. The
+ * database refuses to let it be called compliant either.
+ *
+ * ## Which rules can owe anything
+ *
+ * Of the eight rule kinds, three describe an act somebody must perform: a filing requirement, a
+ * record-keeping duty, a registration threshold. The other five — applicability, rate, exemption, due
+ * date, penalty — describe the law's shape, not a duty, and a rate is not something an entity can be
+ * compliant or non-compliant with. So only the three produce obligations, and the rest are read by
+ * M4's calculations and M3b's deadlines.
+ *
+ * ## No deadline is invented here
+ *
+ * A filing requirement states a form and a frequency. It does not state when the return is due; a
+ * separate `due_date` rule does, and matching the two is work with its own evidence and its own
+ * review, which is M3b. Until then an obligation carries its period and no `due_on`, and the
+ * database's `legal_obligations_due_date_carries_its_zone` CHECK means nothing can slip a bare date
+ * in meanwhile. §9 forbids adjusting a deadline on "a generic holiday assumption"; inventing the
+ * deadline itself would be worse.
+ *
+ * ## Only real law
+ *
+ * `real()` excludes synthetic packs. A pack marked `test_only` exists to prove the engine works and
+ * has no official source behind it, so an obligation derived from one would be exactly the
+ * fabrication §1 forbids — and nobody would have fabricated it on purpose.
+ */
+final class ObligationEngine
+{
+    /**
+     * The rule kinds that can put an entity under a duty.
+     *
+     * @var list<string>
+     */
+    public const OBLIGATION_KINDS = [
+        RuleOutcome::FILING_REQUIREMENT,
+        RuleOutcome::RECORD_KEEPING,
+        RuleOutcome::REGISTRATION_THRESHOLD,
+    ];
+
+    /** The longest an obligation key may be, matching the column. */
+    private const KEY_LIMIT = 128;
+
+    public function __construct(
+        private readonly ObligationRegistry $registry,
+        private readonly LegalEntityContext $context,
+    ) {}
+
+    /**
+     * Work out and record what this entity owes as of a date.
+     *
+     * Safe to call repeatedly: an obligation that already exists and has not changed is reported as
+     * unchanged and not written, and one that has been filed is left exactly as it was.
+     *
+     * @return array{as_of: string, jurisdiction_ids: list<int>, considered: int, recorded: int,
+     *               refreshed: int, unchanged: int, left_as_filed: int,
+     *               declined: list<array{rule: string, jurisdiction_id: int, reason: string}>,
+     *               obligations: list<LegalObligation>}
+     */
+    public function evaluateEntity(LegalEntity $entity, ?CarbonImmutable $asOf = null): array
+    {
+        $asOf = ($asOf ?? CarbonImmutable::now())->startOfDay();
+        $date = $asOf->toDateString();
+
+        /** @var list<int> $jurisdictionIds */
+        $jurisdictionIds = $this->context->runUnscoped(
+            fn (): array => $this->jurisdictionsFor($entity, $asOf),
+        );
+
+        $summary = [
+            'as_of' => $date,
+            'jurisdiction_ids' => $jurisdictionIds,
+            'considered' => 0,
+            'recorded' => 0,
+            'refreshed' => 0,
+            'unchanged' => 0,
+            'left_as_filed' => 0,
+            'declined' => [],
+            'obligations' => [],
+        ];
+
+        // The scheduled evaluation {@see LegalEntityContext::runUnscoped} was written for. A nightly
+        // scan has no signed-in caller, so the scope would fail closed and the engine would decide
+        // that every entity owes nothing — the exact false clean bill §4 forbids. The lift is
+        // bounded to this walk and restored even on a throw, the entity was handed in by the caller
+        // rather than discovered here, and every obligation written carries its `legal_entity_id`,
+        // so each later read of one goes through the scope as normal.
+        $this->context->runUnscoped(function () use ($entity, $jurisdictionIds, $date, $asOf, &$summary): void {
+            foreach ($jurisdictionIds as $jurisdictionId) {
+                foreach ($this->packVersionsFor($jurisdictionId, $date) as [$pack, $packVersion]) {
+                    foreach ($this->ruleVersionsIn($packVersion, $date) as [$rule, $version]) {
+                        $summary['considered']++;
+
+                        $this->consider($entity, $jurisdictionId, $pack, $rule, $version, $asOf, $summary);
+                    }
+                }
+            }
+        });
+
+        return $summary;
+    }
+
+    /**
+     * One rule version, against one entity, recorded or declined.
+     *
+     * @param  array<string, mixed>  $summary
+     */
+    private function consider(
+        LegalEntity $entity,
+        int $jurisdictionId,
+        CountryPack $pack,
+        LegalRule $rule,
+        LegalRuleVersion $version,
+        CarbonImmutable $asOf,
+        array &$summary,
+    ): void {
+        $key = $pack->topic.':'.$rule->key;
+
+        if (mb_strlen($key) > self::KEY_LIMIT) {
+            // Refused rather than truncated. Two obligations whose keys were cut to the same string
+            // would become one row, and an entity would stop owing something without anybody
+            // deciding that it should.
+            $summary['declined'][] = [
+                'rule' => $rule->key,
+                'jurisdiction_id' => $jurisdictionId,
+                'reason' => 'obligation_key_too_long',
+            ];
+
+            return;
+        }
+
+        /** @var array<string, mixed> $outcome */
+        $outcome = is_array($version->outcome) ? $version->outcome : [];
+        $frequency = $this->frequencyOf($rule->kind, $outcome);
+
+        if ($frequency === null) {
+            $summary['declined'][] = [
+                'rule' => $rule->key,
+                'jurisdiction_id' => $jurisdictionId,
+                'reason' => 'the_rule_states_no_period',
+            ];
+
+            return;
+        }
+
+        $period = ObligationPeriod::containing($frequency, $asOf, $entity);
+
+        if ($period === null) {
+            // A fiscal year for an entity whose fiscal period nobody recorded, or a frequency this
+            // platform cannot place on a calendar. Either way there is no window to file for, and
+            // assuming January would be inventing the date the obligation starts.
+            $summary['declined'][] = [
+                'rule' => $rule->key,
+                'jurisdiction_id' => $jurisdictionId,
+                'reason' => 'no_period_could_be_placed',
+            ];
+
+            return;
+        }
+
+        [$evidence, $gaps] = FactEvidence::gather($entity, is_array($version->inputs) ? $version->inputs : [], $asOf);
+        $verdict = $version->evaluate($evidence);
+
+        $recurrence = ObligationPeriod::recurrenceFor($frequency);
+
+        [$obligation, $problems, $what] = $this->registry->deriveOrRefresh(
+            [
+                'legal_entity_id' => $entity->id,
+                'jurisdiction_id' => $jurisdictionId,
+                'obligation_key' => $key,
+                'period_key' => $period->key,
+                'trigger_key' => '',
+            ],
+            [
+                'legal_rule_id' => $rule->id,
+                'recurrence' => ObligationPeriod::recurrenceIsKnown($recurrence) ? $recurrence : 'conditional',
+                'period_start' => $period->start?->toDateString(),
+                'period_end' => $period->end?->toDateString(),
+                'applicability' => $verdict->answer,
+                'applicability_reason' => [
+                    'trace' => $verdict->trace,
+                    'missing' => $verdict->missing,
+                    'refused' => $verdict->refused,
+                    'unused' => $verdict->unused,
+                    'gaps' => $gaps,
+                ],
+                'determined_rule_version_id' => $version->id,
+                'compliance_status' => $this->statusFor($verdict->answer),
+            ],
+            [
+                'topic' => $pack->topic,
+                'lifecycle_state' => LegalObligation::DRAFT,
+            ],
+        );
+
+        if ($problems !== []) {
+            $summary['declined'][] = [
+                'rule' => $rule->key,
+                'jurisdiction_id' => $jurisdictionId,
+                'reason' => $problems[0],
+            ];
+        }
+
+        $summary[$what] = ($summary[$what] ?? 0) + 1;
+
+        if ($obligation instanceof LegalObligation) {
+            $summary['obligations'][] = $obligation;
+        }
+    }
+
+    /**
+     * The status an obligation starts in, given what the law said about it.
+     *
+     * `pending` for a duty that applies: something is owed and nothing proves it was done. Never
+     * `compliant` — §9 is explicit that compliance needs evidence, and a rule reading `yes` is
+     * evidence that the duty exists, not that it was discharged.
+     */
+    private function statusFor(string $answer): string
+    {
+        return match ($answer) {
+            'no' => LegalObligation::NOT_APPLICABLE,
+            'yes' => LegalObligation::PENDING,
+            default => LegalObligation::UNKNOWN,
+        };
+    }
+
+    /**
+     * The period word this rule's outcome states, or null where it states none.
+     *
+     * A filing requirement declares its `frequency`; a registration threshold declares what it is
+     * `measured_over`. A record-keeping duty declares neither — it runs continuously — so it is owed
+     * once and {@see ObligationPeriod::ONCE} says so.
+     *
+     * @param  array<string, mixed>  $outcome
+     */
+    private function frequencyOf(string $kind, array $outcome): ?string
+    {
+        $stated = match ($kind) {
+            RuleOutcome::FILING_REQUIREMENT => $outcome['frequency'] ?? null,
+            RuleOutcome::REGISTRATION_THRESHOLD => $outcome['measured_over'] ?? null,
+            RuleOutcome::RECORD_KEEPING => 'since_inception',
+            default => null,
+        };
+
+        return is_string($stated) && $stated !== '' ? $stated : null;
+    }
+
+    /**
+     * Every jurisdiction this entity answers to on a date, and their ancestors.
+     *
+     * An entity registered in an emirate answers to the emirate and to the country above it, so each
+     * jurisdiction brings its lineage. Establishments count while they are open and registrations
+     * while they are in force: a branch closed last year does not create this year's obligations, and
+     * §9's dates are what decide, not the row's presence.
+     *
+     * @return list<int>
+     */
+    private function jurisdictionsFor(LegalEntity $entity, CarbonImmutable $asOf): array
+    {
+        $date = $asOf->toDateString();
+        $direct = [];
+
+        if ($entity->jurisdiction_id !== null) {
+            $direct[] = (int) $entity->jurisdiction_id;
+        }
+
+        $establishments = $entity->establishments()
+            ->whereNotNull('jurisdiction_id')
+            ->where(fn ($q) => $q->whereNull('opened_on')->orWhereDate('opened_on', '<=', $date))
+            ->where(fn ($q) => $q->whereNull('closed_on')->orWhereDate('closed_on', '>=', $date))
+            ->pluck('jurisdiction_id');
+
+        $registrations = $entity->registrations()
+            ->whereNotNull('jurisdiction_id')
+            ->where('status', 'active')
+            ->where(fn ($q) => $q->whereNull('effective_from')->orWhereDate('effective_from', '<=', $date))
+            ->where(fn ($q) => $q->whereNull('effective_to')->orWhereDate('effective_to', '>=', $date))
+            ->pluck('jurisdiction_id');
+
+        foreach ([$establishments, $registrations] as $set) {
+            foreach ($set as $id) {
+                $direct[] = (int) $id;
+            }
+        }
+
+        $withAncestors = [];
+
+        foreach (array_values(array_unique($direct)) as $id) {
+            $jurisdiction = Jurisdiction::query()->find($id);
+
+            if (! $jurisdiction instanceof Jurisdiction) {
+                continue;
+            }
+
+            foreach ($jurisdiction->lineage() as $node) {
+                $withAncestors[] = (int) $node->id;
+            }
+        }
+
+        return array_values(array_unique($withAncestors));
+    }
+
+    /**
+     * The real packs of a jurisdiction whose active version speaks on a date.
+     *
+     * A pack's version must be `active` *and* in force: activation says the curators stand behind it,
+     * the dates say when it applies. A version activated today that takes effect next quarter says
+     * nothing about this quarter.
+     *
+     * @return list<array{0: CountryPack, 1: CountryPackVersion}>
+     */
+    private function packVersionsFor(int $jurisdictionId, string $date): array
+    {
+        $packs = CountryPack::query()
+            ->real()
+            ->where('jurisdiction_id', $jurisdictionId)
+            ->get();
+
+        $found = [];
+
+        foreach ($packs as $pack) {
+            $version = $pack->versions()
+                ->where('status', CountryPackVersion::ACTIVE)
+                ->whereNotNull('effective_from')
+                ->whereDate('effective_from', '<=', $date)
+                ->where(fn ($q) => $q->whereNull('effective_to')->orWhereDate('effective_to', '>=', $date))
+                ->orderByDesc('effective_from')
+                ->first();
+
+            if ($version instanceof CountryPackVersion) {
+                $found[] = [$pack, $version];
+            }
+        }
+
+        return $found;
+    }
+
+    /**
+     * The rule versions in this pack version that can owe something, in force on a date.
+     *
+     * Only `active` versions, which `inForceOn` narrows further by date. A superseded version is
+     * readable — a filed obligation still names the version it was decided under — but it no longer
+     * decides anything new.
+     *
+     * @return list<array{0: LegalRule, 1: LegalRuleVersion}>
+     */
+    private function ruleVersionsIn(CountryPackVersion $packVersion, string $date): array
+    {
+        $versions = LegalRuleVersion::query()
+            ->where('country_pack_version_id', $packVersion->id)
+            ->where('status', LegalRuleVersion::ACTIVE)
+            ->inForceOn($date)
+            ->with(['rule'])
+            ->get();
+
+        $found = [];
+
+        foreach ($versions as $version) {
+            $rule = $version->rule;
+
+            if (! $rule instanceof LegalRule || ! in_array($rule->kind, self::OBLIGATION_KINDS, true)) {
+                continue;
+            }
+
+            $found[] = [$rule, $version];
+        }
+
+        return $found;
+    }
+}

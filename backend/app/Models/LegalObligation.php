@@ -1,0 +1,220 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Models;
+
+use App\Models\Concerns\LegalEntityScoped;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+/**
+ * What one legal entity owes in one period, which rule said so, and what has been done about it.
+ *
+ * §9's row. Two things about it are worth knowing before reading any code that touches it.
+ *
+ * ## The two axes are separate and neither derives the other
+ *
+ * `compliance_status` answers "where does this stand with the law" — §9's seven values.
+ * `lifecycle_state` answers "where does this stand with us" — §9's eight. A filing that was submitted
+ * and rejected is `submitted` on one axis and `non_compliant` on the other, at the same time, and a
+ * reader that computed either from the other would be unable to say that.
+ *
+ * ## `applicability` is three-valued, and the database spends none of it
+ *
+ * §9 forbids "implicit conversion of unknown to not applicable", and
+ * `legal_obligations_not_applicable_rests_on_a_no` plus
+ * `legal_obligations_unknown_is_not_a_clean_bill` make the conversion unwritable. In code, the trap
+ * is `! $obligation->appliesTo()` — which reads an unknown as a no. Use {@see self::isUnknown()}.
+ */
+class LegalObligation extends Model
+{
+    use LegalEntityScoped;
+
+    /** §9's seven compliance statuses, and no eighth. */
+    public const COMPLIANT = 'compliant';
+
+    public const PENDING = 'pending';
+
+    public const AT_RISK = 'at_risk';
+
+    public const NON_COMPLIANT = 'non_compliant';
+
+    public const UNKNOWN = 'unknown';
+
+    public const NOT_APPLICABLE = 'not_applicable';
+
+    public const UNDER_REVIEW = 'under_review';
+
+    /** @var list<string> */
+    public const STATUSES = [
+        self::COMPLIANT, self::PENDING, self::AT_RISK, self::NON_COMPLIANT,
+        self::UNKNOWN, self::NOT_APPLICABLE, self::UNDER_REVIEW,
+    ];
+
+    /**
+     * The statuses an obligation may hold while its applicability is unknown.
+     *
+     * Each is honest about not knowing. The four that are absent — compliant, not applicable, at
+     * risk, non-compliant — each assert that somebody established something.
+     *
+     * @var list<string>
+     */
+    public const STATUSES_WITHOUT_AN_ANSWER = [self::UNKNOWN, self::UNDER_REVIEW, self::PENDING];
+
+    /** §9's eight lifecycle states. */
+    public const DRAFT = 'draft';
+
+    public const ASSIGNED = 'assigned';
+
+    public const IN_PROGRESS = 'in_progress';
+
+    public const SUBMITTED = 'submitted';
+
+    public const ACCEPTED = 'accepted';
+
+    public const REJECTED = 'rejected';
+
+    public const REMEDIED = 'remedied';
+
+    public const CLOSED = 'closed';
+
+    /** @var list<string> */
+    public const LIFECYCLE_STATES = [
+        self::DRAFT, self::ASSIGNED, self::IN_PROGRESS, self::SUBMITTED,
+        self::ACCEPTED, self::REJECTED, self::REMEDIED, self::CLOSED,
+    ];
+
+    /**
+     * Lifecycle states that mean a person has acted on this and the engine may not overwrite it.
+     *
+     * §9: "Preserve obligations already filed under historical versions." Once somebody has
+     * submitted a filing, re-running the applicability engine must not rewrite the determination
+     * they filed under — the row records what was filed and against which rule version, and that is
+     * the whole of its evidentiary value.
+     *
+     * @var list<string>
+     */
+    public const FILED_STATES = [self::SUBMITTED, self::ACCEPTED, self::REJECTED, self::REMEDIED, self::CLOSED];
+
+    /** §9's six kinds of obligation. */
+    public const RECURRENCES = [
+        'periodic', 'annual', 'rolling_threshold', 'conditional', 'one_off', 'event_driven',
+    ];
+
+    public const DERIVED = 'derived';
+
+    public const MANUAL = 'manual';
+
+    /** @var list<string> */
+    public const ORIGINS = [self::DERIVED, self::MANUAL];
+
+    protected $guarded = ['id'];
+
+    protected function casts(): array
+    {
+        return [
+            'applicability_reason' => 'array',
+            'period_start' => 'date',
+            'period_end' => 'date',
+            'due_on' => 'date',
+            'determined_at' => 'datetime',
+        ];
+    }
+
+    public function legalEntity(): BelongsTo
+    {
+        return $this->belongsTo(LegalEntity::class);
+    }
+
+    public function jurisdiction(): BelongsTo
+    {
+        return $this->belongsTo(Jurisdiction::class);
+    }
+
+    public function rule(): BelongsTo
+    {
+        return $this->belongsTo(LegalRule::class, 'legal_rule_id');
+    }
+
+    public function determinedByVersion(): BelongsTo
+    {
+        return $this->belongsTo(LegalRuleVersion::class, 'determined_rule_version_id');
+    }
+
+    public function evidence(): HasMany
+    {
+        return $this->hasMany(LegalObligationEvidence::class);
+    }
+
+    public function owner(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'owner_id');
+    }
+
+    public function recorder(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'recorded_by');
+    }
+
+    /** The law reaches this entity. */
+    public function appliesTo(): bool
+    {
+        return $this->applicability === 'yes';
+    }
+
+    /**
+     * Nobody could tell whether the law reaches this entity.
+     *
+     * A method of its own because the mistake §9 forbids is easiest to make by writing
+     * `! $obligation->appliesTo()`, which reads an unknown as a no.
+     */
+    public function isUnknown(): bool
+    {
+        return $this->applicability === 'unknown';
+    }
+
+    /** Whether a person has acted on this, so the engine must leave the determination alone. */
+    public function wasFiled(): bool
+    {
+        return in_array($this->lifecycle_state, self::FILED_STATES, true);
+    }
+
+    /**
+     * Whether this is a breach rather than a risk of one.
+     *
+     * §9: "distinguish actual breach from possible risk". `at_risk` is a deadline approaching with
+     * the work unfinished; `non_compliant` is the deadline passed or a filing rejected. Conflating
+     * them turns every approaching deadline into a violation and every violation into a worry.
+     */
+    public function isBreach(): bool
+    {
+        return $this->compliance_status === self::NON_COMPLIANT;
+    }
+
+    /** Which inputs the determination could not read. Empty where it read everything it needed. */
+    public function unreadInputs(): array
+    {
+        $reason = $this->applicability_reason;
+
+        return is_array($reason) && isset($reason['missing']) && is_array($reason['missing'])
+            ? array_values(array_filter($reason['missing'], is_string(...)))
+            : [];
+    }
+
+    /** Obligations whose applicability was decided either way. Never `where('applicability', '!=', 'no')`. */
+    public function scopeDecided(Builder $query): Builder
+    {
+        return $query->whereIn('applicability', ['yes', 'no']);
+    }
+
+    /** Due on or before a date and not yet settled. The calendar's query. */
+    public function scopeDueBy(Builder $query, string $date): Builder
+    {
+        return $query->whereNotNull('due_on')
+            ->whereDate('due_on', '<=', $date)
+            ->whereNotIn('lifecycle_state', [self::CLOSED, self::ACCEPTED]);
+    }
+}

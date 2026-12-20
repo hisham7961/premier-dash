@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
+use App\Domain\Access\LegalEntityContext;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
@@ -90,6 +91,59 @@ final class LegalEntityScopeOptOutTest extends TestCase
 
     /** The kinds an entry may declare. */
     private const KINDS = ['rechecks', 'creates', 'probes', 'derives'];
+
+    /**
+     * Every place under `app/` that lifts the legal-entity scope for a whole callback.
+     *
+     * `withoutLegalEntityScope()` drops the scope for one query, which is why the list above can ask
+     * what that query does. {@see LegalEntityContext::runUnscoped} drops it for
+     * everything a callback touches, directly or through six layers of calls, so no amount of reading
+     * the call site tells you what it reached. That makes it the wider of the two holes and, until
+     * this test existed, the unguarded one: its docblock promised that "every caller is listed in
+     * `LegalHttpScopeTest`", and no such test was ever written.
+     *
+     * Two kinds are checkable, and between them they cover what a scheduled caller legitimately does:
+     *
+     * - **`given_its_subject`** — the method names one entity the caller chose: a `LegalEntity`
+     *   parameter, or the id of one carried on the job. Either way its boundary was decided by
+     *   whoever chose that entity, and the lift reads and writes that entity's rows alone.
+     * - **`enumerates`** — the method lists entities for a schedule, which is the one thing that
+     *   cannot be handed a subject. Held to writing nothing: no `create`, `update`, `save` or
+     *   `delete` in the method, so an enumerator can choose what to look at but never what to
+     *   change. It queues work that derives its own boundary again.
+     *
+     * A method that both enumerated and wrote would be one that picked its own scope and then acted
+     * on it, which is the shape neither kind permits.
+     *
+     * @var array<string, array{kinds: list<string>, why: string}>
+     */
+    private const LIFT_ALLOWED = [
+        'Domain/Legal/Obligations/ObligationEngine.php::evaluateEntity' => [
+            'kinds' => ['given_its_subject'],
+            'why' => 'The scheduled evaluation §9 requires. A nightly scan has no signed-in caller, so '
+                .'the scope would fail closed and every entity would be found to owe nothing — a false '
+                .'clean bill, which §4 forbids more strongly than it forbids a gap. The entity is a '
+                .'parameter, the lift covers one entity\'s walk, and every obligation written carries '
+                .'its `legal_entity_id` so that reading one back is scoped as normal.',
+        ],
+        'Jobs/EvaluateLegalObligations.php::handle' => [
+            'kinds' => ['given_its_subject'],
+            'why' => 'The queue runs as nobody, so the entity this job was handed could not be read '
+                .'at all under the scope. The id came from the command that queued it, the lift covers '
+                .'the lookup alone, and everything the job then decides is decided by the engine '
+                .'against that one entity.',
+        ],
+        'Console/Commands/EvaluateObligations.php::handle' => [
+            'kinds' => ['enumerates'],
+            'why' => 'The schedule has to choose which entities to evaluate, and that choice cannot '
+                .'itself be scoped to a caller who does not exist. It reads ids and queues a job each; '
+                .'the job re-reads the entity and the engine re-derives everything, so nothing here '
+                .'decides what an entity owes.',
+        ],
+    ];
+
+    /** @var list<string> */
+    private const LIFT_KINDS = ['given_its_subject', 'enumerates'];
 
     #[Test]
     public function every_place_that_drops_the_legal_entity_scope_is_named_here(): void
@@ -262,6 +316,152 @@ final class LegalEntityScopeOptOutTest extends TestCase
             'The trait must point at the test that holds the set, so a reader of '
             .'`withoutLegalEntityScope()` can find out what else uses it.',
         );
+    }
+
+    #[Test]
+    public function every_place_that_lifts_the_scope_for_a_callback_is_named_here(): void
+    {
+        $found = array_keys($this->liftSites());
+        $allowed = array_keys(self::LIFT_ALLOWED);
+
+        sort($found);
+        sort($allowed);
+
+        self::assertSame(
+            $allowed,
+            $found,
+            "`runUnscoped()` lifts the scope for everything a callback touches, so each caller is\n"
+            ."listed in this test with its reason. The set has changed.\n"
+            .'Add the new site to `LIFT_ALLOWED`, or remove the call.',
+        );
+    }
+
+    #[Test]
+    public function every_lift_declares_a_kind_this_test_can_check_and_a_reason(): void
+    {
+        foreach (self::LIFT_ALLOWED as $site => $entry) {
+            self::assertNotSame([], $entry['kinds'], $site.' declares no kind');
+            self::assertSame(
+                [],
+                array_diff($entry['kinds'], self::LIFT_KINDS),
+                $site.' declares a kind this test cannot check: '.implode(', ', $entry['kinds']),
+            );
+            self::assertGreaterThan(80, mb_strlen($entry['why']), $site.' gives no real reason');
+        }
+    }
+
+    #[Test]
+    public function a_lift_given_its_subject_really_is_given_one(): void
+    {
+        foreach ($this->liftSitesOfKind('given_its_subject') as $site => $body) {
+            self::assertTrue(
+                str_contains($body, 'LegalEntity $') || str_contains($body, 'legalEntityId'),
+                $site.' claims to be handed its subject but names no single entity — neither a '
+                .'`LegalEntity` parameter nor the id of one. A callback that chooses its own subject '
+                .'with the scope already lifted has no boundary at all; one handed an entity has the '
+                .'boundary of whoever chose it.',
+            );
+        }
+    }
+
+    #[Test]
+    public function an_enumerating_lift_chooses_what_to_look_at_but_never_what_to_change(): void
+    {
+        foreach ($this->liftSitesOfKind('enumerates') as $site => $body) {
+            $flat = $this->normalise($body);
+
+            foreach (['->create(', '->update(', '->delete(', '->save(', '->forceFill('] as $write) {
+                self::assertStringNotContainsString(
+                    str_replace(' ', '', $write),
+                    $flat,
+                    $site.' enumerates with the scope lifted and then writes ('.$write.'). '
+                    .'Choosing your own scope and then acting on it is the shape this kind exists to '
+                    .'forbid: queue the work instead, so its boundary is derived again.',
+                );
+            }
+        }
+    }
+
+    #[Test]
+    public function the_contexts_docblock_points_at_this_test_rather_than_one_that_never_existed(): void
+    {
+        $context = (string) file_get_contents(app_path('Domain/Access/LegalEntityContext.php'));
+
+        self::assertStringNotContainsString(
+            'LegalHttpScopeTest',
+            $context,
+            '`runUnscoped()` promises its callers are listed in `LegalHttpScopeTest`, which does not '
+            .'exist. A reader checking that promise finds nothing and concludes the lift is guarded.',
+        );
+
+        self::assertStringContainsString(
+            'LegalEntityScopeOptOutTest',
+            $context,
+            'The context must point at the test that holds the set of lift sites.',
+        );
+    }
+
+    /**
+     * Lift sites declaring a given kind.
+     *
+     * @return array<string, string>
+     */
+    private function liftSitesOfKind(string $kind): array
+    {
+        $sites = [];
+
+        foreach ($this->liftSites() as $site => $body) {
+            if (in_array($kind, self::LIFT_ALLOWED[$site]['kinds'] ?? [], true)) {
+                $sites[$site] = $body;
+            }
+        }
+
+        self::assertNotSame([], $sites, 'no lift declares `'.$kind.'` — this case is vacuous');
+
+        return $sites;
+    }
+
+    /**
+     * Every `runUnscoped()` call site under `app/`, as `relative/path.php::method` => its source.
+     *
+     * The two context classes declare the method; calling it is what this looks for, so the
+     * declaration itself is not a site.
+     *
+     * @return array<string, string>
+     */
+    private function liftSites(): array
+    {
+        $sites = [];
+        $base = app_path();
+
+        /** @var iterable<\SplFileInfo> $files */
+        $files = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($base));
+
+        foreach ($files as $file) {
+            if (! $file->isFile() || $file->getExtension() !== 'php') {
+                continue;
+            }
+
+            $relative = str_replace($base.'/', '', $file->getPathname());
+
+            if (in_array($relative, ['Domain/Access/LegalEntityContext.php', 'Domain/Access/CompanyContext.php'], true)) {
+                continue;
+            }
+
+            $source = (string) file_get_contents($file->getPathname());
+
+            if (! str_contains($source, 'runUnscoped')) {
+                continue;
+            }
+
+            foreach ($this->methods($source) as $method => $body) {
+                if (str_contains($body, 'runUnscoped')) {
+                    $sites[$relative.'::'.$method] = $body;
+                }
+            }
+        }
+
+        return $sites;
     }
 
     /**

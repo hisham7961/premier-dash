@@ -178,6 +178,13 @@ final class JurisdictionRetentionTest extends TestCase
             'legal_entity_establishments.jurisdiction_id -> jurisdictions' => 'SET NULL',
             'legal_entity_registrations.authority_id -> legal_authorities' => 'SET NULL',
             'legal_entity_registrations.jurisdiction_id -> jurisdictions' => 'SET NULL',
+
+            // The second RESTRICT, and for the same reason as the first. An obligation's jurisdiction
+            // is part of its identity — the unique index that deduplicates obligations is keyed on it
+            // — so the column cannot be nulled, and an obligation detached from the country whose law
+            // imposed it would be a duty owed nowhere. The jurisdiction guard refuses the delete and
+            // the inventory tells the owner how many obligations are holding it up.
+            'legal_obligations.jurisdiction_id -> jurisdictions' => 'RESTRICT',
             'legal_sources.authority_id -> legal_authorities' => 'SET NULL',
             'legal_sources.jurisdiction_id -> jurisdictions' => 'SET NULL',
         ], $rules);
