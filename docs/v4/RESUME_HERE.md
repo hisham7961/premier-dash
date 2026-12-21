@@ -765,6 +765,24 @@ docblock whose `*/` ended it mid-sentence — `php -l` reported that file clean.
 deadlocks against it and leaves hundreds of unrelated failures that look like a regression. One
 suite at a time, and nothing else touching the database while it runs.
 
+## What P2's protocol work changed about running the test suite
+
+Two shared fixtures now write a **verified capability ladder**: `TestCase::readyToSynchronise` and
+`OdooSetupGuideTest::readyForCompanies`. An account that is "fully set up" has been probed and
+passed, because `capabilities_verified` is a prerequisite of synchronisation — before it was, an
+account could reach the end of the setup guide having never discovered a field. A new fixture that
+builds a ready account and omits the ladder is blocked by the preflight, which is the guard working.
+
+`Json2OdooProvider` is now **`LiveOdooProvider`**, and its `name()` returns the protocol in use
+rather than the constant `'json2'`. Anything comparing a stored `full_import_provider` against it
+treats a run over XML-RPC as different provenance from one over JSON-2, which is correct and
+deliberate.
+
+`ProtocolAdapterTest` sets `odoo.allowed_hosts` in `setUp()`, not in a fixture.
+`HostGuard::fromConfig()` reads the allowlist once, when the container builds the guard, so setting
+it after anything has resolved one changes nothing — an hour lost to that is an hour available to
+whoever reads this first.
+
 ## Two things still owed to the owner
 
 Neither blocks development. Both must stay in the tracker until they are met.
