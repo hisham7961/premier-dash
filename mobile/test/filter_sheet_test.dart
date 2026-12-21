@@ -240,7 +240,7 @@ void main() {
     await _openSheet(tester, _oneAccount());
 
     expect(find.text(isolated('Premier Group')), findsNothing);
-    expect(find.widgetWithText(FilterChip, 'Premier Care'), findsOneWidget);
+    expect(find.widgetWithText(FilterChip, 'Cedarline'), findsOneWidget);
     expect(find.widgetWithText(FilterChip, 'Premier Logistics'), findsOneWidget);
     expect(
       find.widgetWithText(TextButton, 'Select all'),
@@ -463,8 +463,8 @@ FiltersController _twoAccounts() => FiltersController()
   ..available = const [
     Company(
       id: 1,
-      name: 'Premier Care',
-      displayName: 'Premier Care',
+      name: 'Cedarline',
+      displayName: 'Cedarline',
       currency: 'KWD',
       connectionId: 7,
       connectionName: 'Premier Group',
@@ -492,8 +492,8 @@ FiltersController _oneAccount() => FiltersController()
   ..available = const [
     Company(
       id: 1,
-      name: 'Premier Care',
-      displayName: 'Premier Care',
+      name: 'Cedarline',
+      displayName: 'Cedarline',
       currency: 'KWD',
       connectionId: 7,
       connectionName: 'Premier Group',
@@ -557,8 +557,8 @@ void _accountParsingTests() {
     test('reads the connection CompanySummaryResource sends', () {
       final company = Company.from(const {
         'id': 4,
-        'name': 'Premier Care',
-        'odoo_name': 'Premier Care Co. W.L.L.',
+        'name': 'Cedarline',
+        'odoo_name': 'Cedarline Co. W.L.L.',
         'currency_code': 'KWD',
         'accent_color': '#1D4ED8',
         'is_active': true,
@@ -702,16 +702,16 @@ void _parsingTests() {
     test('reads the keys CompanySummaryResource actually sends', () {
       final company = Company.from(const {
         'id': 4,
-        'name': 'Premier Care',
-        'odoo_name': 'Premier Care Co. W.L.L.',
+        'name': 'Cedarline',
+        'odoo_name': 'Cedarline Co. W.L.L.',
         'currency_code': 'KWD',
         'accent_color': '#1D4ED8',
         'is_active': true,
       });
 
       expect(company.id, 4);
-      expect(company.displayName, 'Premier Care', reason: 'the owner display override');
-      expect(company.name, 'Premier Care Co. W.L.L.', reason: "Odoo's own name");
+      expect(company.displayName, 'Cedarline', reason: 'the owner display override');
+      expect(company.name, 'Cedarline Co. W.L.L.', reason: "Odoo's own name");
       expect(company.currency, 'KWD', reason: 'the reporting-currency control reads this');
       expect(company.color, '#1D4ED8');
     });
@@ -760,8 +760,8 @@ class _ShellClient extends http.BaseClient {
   static const _granted = [
     {
       'id': 1,
-      'name': 'Premier Care',
-      'odoo_name': 'Premier Care',
+      'name': 'Cedarline',
+      'odoo_name': 'Cedarline',
       'currency_code': 'KWD',
       'is_active': true,
       'odoo_connection': {'id': 7, 'name': 'Premier Group'},

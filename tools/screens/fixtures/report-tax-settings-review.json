@@ -57,15 +57,15 @@
         "rows": [
             {
                 "severity": "low",
-                "company": "Premier Vital Trading FZ",
+                "company": "Cedarline Trading FZ",
                 "finding": "Some taxes have no reporting category yet",
-                "detail": "3 of Premier Vital Trading FZ's taxes have not been assigned a reporting category. Their amounts are reported, grouped as not categorised, until one is chosen."
+                "detail": "3 of Cedarline Trading FZ's taxes have not been assigned a reporting category. Their amounts are reported, grouped as not categorised, until one is chosen."
             },
             {
                 "severity": "low",
-                "company": "Premier Vital Trading FZ",
+                "company": "Cedarline Trading FZ",
                 "finding": "A zero rate has not been distinguished from an exemption",
-                "detail": "1 of Premier Vital Trading FZ's taxes are recorded at exactly zero. Odoo does not distinguish a zero-rated supply from an exempt one, so this report cannot either until the category is chosen."
+                "detail": "1 of Cedarline Trading FZ's taxes are recorded at exactly zero. Odoo does not distinguish a zero-rated supply from an exempt one, so this report cannot either until the category is chosen."
             }
         ],
         "totals": []

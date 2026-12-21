@@ -209,7 +209,7 @@ class _Client extends http.BaseClient {
       'email': 'owner@example.test',
       'permissions': ['inventory.view', 'inventory.view_valuation', 'dashboard.view'],
       'companies': [
-        {'id': 1, 'name': 'Premier Care', 'currency_code': 'KWD', 'accent_color': '#1D4ED8'},
+        {'id': 1, 'name': 'Cedarline', 'currency_code': 'KWD', 'accent_color': '#1D4ED8'},
         {'id': 2, 'name': 'شركة النهضة', 'currency_code': 'AED', 'accent_color': '#B45309'},
       ],
       'must_change_password': false,
@@ -493,7 +493,7 @@ void main() {
       await auth.bootstrap(biometricRequired: false);
       filters = FiltersController()
         ..available = const [
-          Company(id: 1, name: 'Premier Care', displayName: 'Premier Care', color: '#1D4ED8'),
+          Company(id: 1, name: 'Cedarline', displayName: 'Cedarline', color: '#1D4ED8'),
           Company(id: 2, name: 'شركة النهضة', displayName: 'شركة النهضة', color: '#B45309'),
         ];
     }
@@ -592,7 +592,7 @@ void main() {
       // `textContaining`, because the chip pins the company's name inside a first-strong
       // isolate so an Arabic name in an English list keeps its own direction: the rendered
       // string is the name between U+2068 and U+2069, not the bare name.
-      expect(find.textContaining('Premier Care'), findsOneWidget);
+      expect(find.textContaining('Cedarline'), findsOneWidget);
       expect(find.textContaining('شركة النهضة'), findsOneWidget);
     });
 

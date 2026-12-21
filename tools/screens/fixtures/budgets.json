@@ -3,11 +3,11 @@
         {
             "subject": {
                 "company_id": 1,
-                "company": "Premier Care Medical Supplies",
+                "company": "Cedarline Medical Supplies",
                 "measure": "gross_profit",
                 "scope": "company",
                 "member_key": "1",
-                "member_label": "Premier Care Medical Supplies",
+                "member_label": "Cedarline Medical Supplies",
                 "period_type": "month",
                 "fiscal_year": 2026,
                 "direction": "earn",
@@ -180,11 +180,11 @@
         {
             "subject": {
                 "company_id": 1,
-                "company": "Premier Care Medical Supplies",
+                "company": "Cedarline Medical Supplies",
                 "measure": "operating_expenses",
                 "scope": "company",
                 "member_key": "1",
-                "member_label": "Premier Care Medical Supplies",
+                "member_label": "Cedarline Medical Supplies",
                 "period_type": "month",
                 "fiscal_year": 2026,
                 "direction": "spend",
@@ -333,11 +333,11 @@
         {
             "subject": {
                 "company_id": 1,
-                "company": "Premier Care Medical Supplies",
+                "company": "Cedarline Medical Supplies",
                 "measure": "revenue",
                 "scope": "company",
                 "member_key": "1",
-                "member_label": "Premier Care Medical Supplies",
+                "member_label": "Cedarline Medical Supplies",
                 "period_type": "quarter",
                 "fiscal_year": 2026,
                 "direction": "earn",
@@ -501,11 +501,11 @@
         {
             "subject": {
                 "company_id": 1,
-                "company": "Premier Care Medical Supplies",
+                "company": "Cedarline Medical Supplies",
                 "measure": "revenue",
                 "scope": "company",
                 "member_key": "1",
-                "member_label": "Premier Care Medical Supplies",
+                "member_label": "Cedarline Medical Supplies",
                 "period_type": "month",
                 "fiscal_year": 2026,
                 "direction": "earn",

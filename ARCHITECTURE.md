@@ -11,7 +11,7 @@ business records to Odoo.
 ```
                       ┌──────────────────────────────┐
                       │  Odoo 19 Enterprise (SaaS)   │
-                      │  premier-care.odoo.com       │
+                      │  your-company.odoo.example       │
                       │  JSON-2 External API         │
                       └──────────────┬───────────────┘
                                      │ HTTPS, Bearer API key

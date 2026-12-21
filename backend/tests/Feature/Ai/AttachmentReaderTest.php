@@ -528,7 +528,7 @@ final class AttachmentReaderTest extends TestCase
     public function an_ordinary_invoice_is_not_flagged(): void
     {
         $this->assertSame([], Quoted::scan(implode("\n", [
-            'Premier Care Trading — Statement of account',
+            'Cedarline Trading — Statement of account',
             'Invoice INV-2290, due 2026-01-14, 4,120.750 KWD',
             'Please settle the balance due by bank transfer to the account above.',
             'Terms: payment within 30 days of the invoice date.',

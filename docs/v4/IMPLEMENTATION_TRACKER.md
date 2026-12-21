@@ -3510,20 +3510,67 @@ same question already answered the other way elsewhere.
   deliverable, so this is editor work still owed, scoped here against a known gap rather than
   discovered later.
 
-**For the owner's decision, found while scanning M5d's diff and verified across the repository:**
+**The owner's privacy decision, carried out — and the historical exposure, reported separately as
+they asked.**
 
-- **This installation's real Odoo hostname is written into the public repository in at least ten
-  files** — `ARCHITECTURE.md`'s system diagram, `PROJECT_STATUS.md`, four documents under `docs/`,
-  V3's own Arabic owner report, two agent definitions, and `NoLiveOdooHostTest`. It predates this
-  session by a long way and is **deliberate** in at least one place: that architecture test asserts
-  the live host is never contacted, and it needs the string to assert against. It is not a
-  credential and nothing can be done with it alone. It is still, in a repository the handoff says
-  must stay public, a statement of where this business's ERP lives — which is the first thing
-  somebody probing it would otherwise have to find out. **Nothing has been changed**: removing it
-  would break a security test that exists for a good reason, and the call is the owner's. The
-  options, if they want one: keep it (it is public knowledge to anyone who has seen an invoice),
-  replace it with a placeholder everywhere and give `NoLiveOdooHostTest` the real host through the
-  environment instead, or make the repository private — which the handoff currently forbids.
+Every real owner-specific identifier is out of the working tree and replaced by a synthetic
+equivalent. Each one was verified present before it was replaced, and each is now asserted absent by
+`NoLiveOdooHostTest`, which no longer watches four runtime files but **walks the whole repository**:
+
+**The old values are deliberately not written here.** This document is in the public repository and
+is itself in scope; naming them to record that they were removed would undo the removal, and
+`NoLiveOdooHostTest` refused this very table until they came out, which is the guard working. The
+owner knows their own identifiers, and the shape of the mapping is what a reader needs.
+
+| What it was | What it is now | Where it was |
+|---|---|---|
+| The live Odoo tenant | `your-company.odoo.example` | 44 occurrences in 39 files — the architecture diagram, five documents, V3's own Arabic owner report, thirty agent definitions |
+| A staging tenant on Odoo's own hosting | `your-company.odoo.sh` | one test's expectation of hosting detection |
+| The Odoo database name | `your-company-db` | a connection header's expected value, and three documents |
+| The owner's Kuwait company | `Cedarline Medical Supplies` | `DemoDatasetGenerator`'s first `res.company` row, and every fixture derived from it |
+| The owner's UAE company | `Cedarline Trading FZ` | the second, likewise |
+| Both companies' contact addresses | `ops@cedarline.invalid`, `ops@cedarline-trading.invalid` | the same two rows; already on the reserved `.invalid` domain |
+| A brand slug naming the Kuwait company | `cedarline-pharmaceuticals` | one fixture |
+| The production API host | a build-time `--dart-define` | `Env.apiBaseUrl`, **compiled into every build of the Flutter app** |
+
+**The customer names were checked and left alone, with evidence.** Eighty-eight distinct
+customer-like names appear in the screen fixtures, and the Arabic ones read as real people —
+`مريم العنزي`, `لطيفة السالم`, `سارة الشمري` and so on. They are generated:
+`DemoDatasetGenerator` holds the surname list at line 347 and combines it with a given-name list,
+which is also where every English name (`Pearl Bay Polyclinic`, `Gulfline Wellness`, `Orion
+Pharmacy`) comes from. Replacing synthetic names with other synthetic names would be churn across
+forty fixtures and every golden screenshot, for nothing. The generator's author was already careful
+in the ways that matter: `.invalid` email domains, `KW-DEMO-100001` tax numbers, sequential phone
+numbers. The company **names** were the one thing left, and they are the ones replaced above.
+
+**Two identifiers were kept deliberately**, and the reasons are written into `docs/RELEASE.md` where
+somebody preparing a build will read them:
+
+- **`com.premiercare.premier_dashboard`**, the bundle identifier. It is public by construction —
+  visible on both store listings to anybody who opens them — and permanent: changing it after an
+  upload orphans every install and starts a new app. Scrubbing it would cost the owner their app to
+  hide something already on a store page.
+- **The product's own name.** `premier-dash`, `Premier Dashboard`, the `premier:` artisan prefix and
+  the `premier_dashboard` database. That is what this repository *is*; the decision was about
+  identifiers that are unnecessary, and a product cannot be unnamed.
+
+**Historical exposure, which no edit to the tip can undo.** Rewriting history was explicitly not
+authorised and a force-push would be worse than the disclosure, so the git history still holds all of
+it:
+
+| Identifier | Commits that touched it | First appeared |
+|---|---|---|
+| The live Odoo tenant | 2 | 2026-12-18 |
+| The Kuwait company's name | 4 | 2026-12-18 |
+| The production API host | 2 | 2026-12-18 |
+| The staging tenant | 1 | 2026-12-18 |
+
+Anybody who cloned this repository before today has all of it, and so does any fork, any mirror and
+any cache GitHub keeps. What the scrub achieves is that a reader of the repository *as it stands*
+finds none of it, and that nothing puts it back. **What it does not achieve is undisclosure**, and
+saying otherwise would be the fabrication this tracker is written to avoid. If the owner wants the
+history clean the only honest route is a new repository with no history, which is a decision with
+its own costs and is theirs to take.
 
 **Carried over from §13's P1, because this is where a reader looks for them:**
 

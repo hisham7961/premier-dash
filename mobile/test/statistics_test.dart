@@ -112,7 +112,7 @@ void main() {
       final result = AnalysisResult.from(_fixture('panel-company-comparison'));
 
       expect(result.rows, isNotEmpty);
-      // The engine writes `{"company": 1}` and `{"company": "Premier Care…"}`. Reading these
+      // The engine writes `{"company": 1}` and `{"company": "Cedarline…"}`. Reading these
       // as lists printed nothing at all on the web, which is how the bug was found.
       expect(result.rows.first.keys.keys, contains('company'));
       expect(result.rows.first.label, isNotNull);

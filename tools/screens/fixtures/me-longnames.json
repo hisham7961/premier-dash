@@ -60,8 +60,8 @@
     "companies": [
       {
         "id": 1,
-        "name": "Premier Care Medical Supplies and Hospital Equipment Trading Company W.L.L. (Kuwait Branch)",
-        "odoo_name": "Premier Care Medical Supplies and Hospital Equipment Trading Company W.L.L. (Kuwait Branch)",
+        "name": "Cedarline Medical Supplies and Hospital Equipment Trading Company W.L.L. (Kuwait Branch)",
+        "odoo_name": "Cedarline Medical Supplies and Hospital Equipment Trading Company W.L.L. (Kuwait Branch)",
         "currency_code": "KWD",
         "accent_color": null,
         "is_active": true

@@ -1,14 +1,24 @@
 /// Where the app talks to, and how it was built.
 ///
-/// The base URL **is** compiled in: [apiBaseUrl] below names one host and every build of this
-/// app talks to it. This file used to say the opposite — "not compiled in with a default that
-/// points at anything real", and that the owner enters the server once and it is stored on
-/// the device — which stopped being true when the host was fixed. The first-run picker
-/// (`ui/screens/setup_screen.dart`), `AuthController.setServer` and the
+/// The base URL is still compiled in — [apiBaseUrl] names one host and every build of this app
+/// talks to it — but **the host is no longer written in this repository**. It arrives through
+/// `--dart-define=PREMIER_API_BASE=...` at build time, and the default is a reserved
+/// documentation domain that nobody can register. That is the owner's privacy decision applied
+/// to the one identifier in this app that was a real production endpoint in a public
+/// repository; the release command that supplies it is in `docs/RELEASE.md`, and a build that
+/// forgets it reaches a host that does not exist rather than somebody's server.
+///
+/// The default is a *valid* URL on purpose. `bootstrap()` throws on one that is not, and every
+/// test in this suite goes through `bootstrap()` — so an empty default would turn the privacy
+/// change into a suite that cannot run, which is the kind of trade nobody should have to make.
+/// `example.com` is reserved by IANA for documentation, so it names nothing and reaches nothing.
+///
+/// The first-run picker (`ui/screens/setup_screen.dart`), `AuthController.setServer` and the
 /// `premier.server_base` preference all still exist and are all unreachable from the shipped
 /// app: `bootstrap()` attaches [apiBaseUrl] before anything can ask, so `AuthStage.needsServer`
-/// is never entered. Whether the dead path is removed or the host moves to a
-/// `--dart-define` is the owner's call; see FLT-006. Until then this says what the code does.
+/// is never entered. Whether that dead path is removed or revived is still the owner's call and
+/// still FLT-006 — this change does not decide it, because reviving it would mean an empty
+/// default and the suite above.
 library;
 
 class Env {
@@ -22,11 +32,15 @@ class Env {
   /// and is wrong is the worst thing this app can do. Bump this and the backend together.
   static const int contract = 1;
 
-  /// Optional build-time default. Empty means "ask on first launch".
-  // static const String compiledApiBase = String.fromEnvironment('PREMIER_API_BASE');
-  /// Fixed API server for this application.
-
-  static const String apiBaseUrl = 'https://premiercare.work';
+  /// The API server this build talks to.
+  ///
+  /// Supplied at build time. The default names no real host: see this library's own docblock for
+  /// why it is a valid URL rather than an empty string, and `docs/RELEASE.md` for the command a
+  /// release build uses.
+  static const String apiBaseUrl = String.fromEnvironment(
+    'PREMIER_API_BASE',
+    defaultValue: 'https://app.example.com',
+  );
 
   /// Shown in Settings so a tester can say which build they are holding.
   static const String buildFlavour = String.fromEnvironment(

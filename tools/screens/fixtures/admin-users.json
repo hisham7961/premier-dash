@@ -16,11 +16,11 @@
             "companies": [
                 {
                     "id": 1,
-                    "name": "Premier Care Medical Supplies"
+                    "name": "Cedarline Medical Supplies"
                 },
                 {
                     "id": 2,
-                    "name": "Premier Vital Trading FZ"
+                    "name": "Cedarline Trading FZ"
                 }
             ],
             "permission_overrides": [],
@@ -49,7 +49,7 @@
             "companies": [
                 {
                     "id": 1,
-                    "name": "Premier Care Medical Supplies"
+                    "name": "Cedarline Medical Supplies"
                 }
             ],
             "permission_overrides": [
@@ -83,11 +83,11 @@
             "companies": [
                 {
                     "id": 1,
-                    "name": "Premier Care Medical Supplies"
+                    "name": "Cedarline Medical Supplies"
                 },
                 {
                     "id": 2,
-                    "name": "Premier Vital Trading FZ"
+                    "name": "Cedarline Trading FZ"
                 }
             ],
             "permission_overrides": [
@@ -146,12 +146,12 @@
         "companies": [
             {
                 "id": 1,
-                "name": "Premier Care Medical Supplies",
+                "name": "Cedarline Medical Supplies",
                 "display_name_override": null
             },
             {
                 "id": 2,
-                "name": "Premier Vital Trading FZ",
+                "name": "Cedarline Trading FZ",
                 "display_name_override": null
             }
         ]

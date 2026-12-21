@@ -86,7 +86,7 @@ FiltersController _granted(List<Company> companies, {Set<int> selected = const {
       ..companyIds = {...selected};
 
 const _two = [
-  Company(id: 1, name: 'Premier Care', displayName: 'Premier Care', color: '#1D4ED8'),
+  Company(id: 1, name: 'Cedarline', displayName: 'Cedarline', color: '#1D4ED8'),
   Company(id: 2, name: 'شركة النهضة', displayName: 'شركة النهضة', color: '#B45309'),
 ];
 
@@ -219,20 +219,20 @@ void main() {
 
   group('a company with no colour of its own', () {
     test('still gets one, and always the same one', () {
-      final company = _company(7, 'Premier Care');
+      final company = _company(7, 'Cedarline');
 
       expect(fallbackAccents, contains(companyAccent(company)));
-      expect(companyAccent(company), companyAccent(_company(7, 'Premier Care')));
+      expect(companyAccent(company), companyAccent(_company(7, 'Cedarline')));
     });
 
     test('is seeded on the id, so a rename never moves the colour', () {
       // The owner renames a company for display without touching Odoo — `CompanySummaryResource`
       // serves that override as `name`. A colour that moved with the name would undo the one
       // thing the mark is for, which is that the reader has learned it.
-      expect(companyAccent(_company(7, 'Premier Care')), companyAccent(_company(7, 'Care Co')));
+      expect(companyAccent(_company(7, 'Cedarline')), companyAccent(_company(7, 'Care Co')));
       expect(
-        companyAccent(_company(7, 'Premier Care')),
-        isNot(companyAccent(_company(8, 'Premier Care'))),
+        companyAccent(_company(7, 'Cedarline')),
+        isNot(companyAccent(_company(8, 'Cedarline'))),
       );
     });
 
@@ -271,7 +271,7 @@ void main() {
       for (final stored in ['', '  ', 'blue', '#abc', '#12345g', '1D4ED8']) {
         expect(
           fallbackAccents,
-          contains(companyAccent(_company(3, 'Premier Care', color: stored))),
+          contains(companyAccent(_company(3, 'Cedarline', color: stored))),
           reason: '"$stored" should not have been read as a colour',
         );
       }
@@ -355,7 +355,7 @@ void main() {
         ),
       );
 
-      expect(find.text(isolated('Premier Care')), findsOneWidget);
+      expect(find.text(isolated('Cedarline')), findsOneWidget);
     });
 
     testWidgets('prints an Arabic name as its own run', (tester) async {
@@ -423,7 +423,7 @@ void main() {
         ),
       );
 
-      expect(find.bySemanticsLabel('Company: Premier Care'), findsOneWidget);
+      expect(find.bySemanticsLabel('Company: Cedarline'), findsOneWidget);
 
       await _pump(
         tester,
@@ -431,7 +431,7 @@ void main() {
           body: Center(child: CompanyChip(company: _two.first, labelled: false)),
         ),
       );
-      expect(find.bySemanticsLabel('Company: Premier Care'), findsNothing);
+      expect(find.bySemanticsLabel('Company: Cedarline'), findsNothing);
       handle.dispose();
     });
   });
@@ -507,7 +507,7 @@ void main() {
       // The chip rather than the words, so the colour the owner chose is on the control that
       // names it as well as on the rows underneath.
       expect(find.byType(CompanyChip), findsOneWidget);
-      expect(find.text(isolated('Premier Care')), findsOneWidget);
+      expect(find.text(isolated('Cedarline')), findsOneWidget);
     });
 
     testWidgets('falls back to counting when the one company cannot be named', (tester) async {
@@ -626,7 +626,7 @@ void main() {
 
       // `scope.companiesShown` is merged into `strings.dart` by the chair, so the prefix is the
       // key itself here; the company's name is the part this test is about.
-      expect(find.bySemanticsLabel(RegExp('Premier Care')), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp('Cedarline')), findsOneWidget);
       handle.dispose();
     });
 
@@ -781,7 +781,7 @@ void main() {
       );
 
       expect(tester.takeException(), isNull);
-      expect(find.text(isolated('Premier Care')), findsOneWidget);
+      expect(find.text(isolated('Cedarline')), findsOneWidget);
       expect(clippedIn(tester, find.byType(CompanyChip)), isEmpty);
     });
   });
@@ -792,7 +792,7 @@ void main() {
     const payload = {
       'source': {
         'companies': [
-          {'id': 1, 'name': 'Premier Care', 'accent_color': '#1D4ED8'},
+          {'id': 1, 'name': 'Cedarline', 'accent_color': '#1D4ED8'},
           {'id': 2, 'name': 'شركة النهضة', 'accent_color': '#B45309'},
         ],
       },
@@ -801,7 +801,7 @@ void main() {
     test('names every company on the record, from the source block', () {
       final companies = companiesFromSource(payload);
 
-      expect(companies.map((c) => c.displayName), ['Premier Care', 'شركة النهضة']);
+      expect(companies.map((c) => c.displayName), ['Cedarline', 'شركة النهضة']);
       expect(companies.first.color, '#1D4ED8');
     });
 

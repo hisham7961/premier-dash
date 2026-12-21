@@ -76,12 +76,12 @@ final class DemoDatasetGenerator
         $this->out['res.company'] = [
             [
                 'id' => 1,
-                'name' => 'Premier Care Medical Supplies',
+                'name' => 'Cedarline Medical Supplies',
                 'currency_id' => [1, 'KWD'],
                 'country_id' => [114, 'Kuwait'],
                 'parent_id' => false,
                 'vat' => 'KW-DEMO-100001',
-                'email' => 'ops@premier-care.invalid',
+                'email' => 'ops@cedarline.invalid',
                 'phone' => '+965 2222 0001',
                 'sequence' => 1,
                 'active' => true,
@@ -89,12 +89,12 @@ final class DemoDatasetGenerator
             ],
             [
                 'id' => 2,
-                'name' => 'Premier Vital Trading FZ',
+                'name' => 'Cedarline Trading FZ',
                 'currency_id' => [2, 'AED'],
                 'country_id' => [233, 'United Arab Emirates'],
                 'parent_id' => false,
                 'vat' => 'AE-DEMO-200002',
-                'email' => 'ops@premier-vital.invalid',
+                'email' => 'ops@cedarline-trading.invalid',
                 'phone' => '+971 4 555 0002',
                 'sequence' => 2,
                 'active' => true,
@@ -240,7 +240,7 @@ final class DemoDatasetGenerator
     /**
      * The tax configuration, and deliberately not the same one twice.
      *
-     * Kuwait has no value added tax, so Premier Care has no sales taxes at all and its
+     * Kuwait has no value added tax, so Cedarline has no sales taxes at all and its
      * invoices carry none: `amount_tax` is zero because nothing was taxable, not because a
      * rate of zero was applied. The UAE company does charge 5%, and zero-rates its exports —
      * which is a tax, applied, at a rate of zero, and a different statement entirely.

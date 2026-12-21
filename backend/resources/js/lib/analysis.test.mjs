@@ -122,7 +122,7 @@ test('a grouping that carries a real name is never looked up', () => {
     const row = { labels: { customer: 'collected' } };
 
     assert.equal(rowLabel(row, { meta: taxMeta, locale: 'ar' }), 'collected');
-    assert.equal(rowLabel({ labels: { company: 'Premier Care' } }, { meta, locale: 'ar' }), 'Premier Care');
+    assert.equal(rowLabel({ labels: { company: 'Cedarline' } }, { meta, locale: 'ar' }), 'Cedarline');
 });
 
 

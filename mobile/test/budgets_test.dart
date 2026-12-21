@@ -146,7 +146,7 @@ void main() {
       expect(subject.measureText(false), 'Gross profit (orders)');
       expect(subject.measureText(true), 'إجمالي الربح (حسب أوامر البيع)');
       expect(subject.scope, 'company');
-      expect(subject.subjectLabel, 'Premier Care Medical Supplies');
+      expect(subject.subjectLabel, 'Cedarline Medical Supplies');
       expect(subject.direction, 'earn');
       expect(subject.periodType, 'month');
     });

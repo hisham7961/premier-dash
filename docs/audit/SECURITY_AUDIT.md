@@ -202,7 +202,7 @@ DNS rebinding — is still refused.
 ### What is not proven
 
 Every statement above is about the code, verified by tests against the **mock provider**. The
-integration has never spoken to `premier-care.odoo.com`. Three things remain the owner's:
+integration has never spoken to `your-company.odoo.example`. Three things remain the owner's:
 
 - **OWN-02** — create a dedicated integration user whose Odoo access rights are genuinely
   read-only, so layer 4 has something true to confirm.

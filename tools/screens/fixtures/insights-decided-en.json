@@ -37,7 +37,7 @@
             "companies": [
                 {
                     "id": 1,
-                    "name": "Premier Care Medical Supplies"
+                    "name": "Cedarline Medical Supplies"
                 }
             ],
             "connections": [
@@ -101,7 +101,7 @@
             "companies": [
                 {
                     "id": 1,
-                    "name": "Premier Care Medical Supplies"
+                    "name": "Cedarline Medical Supplies"
                 }
             ],
             "connections": [
@@ -163,7 +163,7 @@
             "companies": [
                 {
                     "id": 1,
-                    "name": "Premier Care Medical Supplies"
+                    "name": "Cedarline Medical Supplies"
                 }
             ],
             "connections": [
@@ -225,7 +225,7 @@
             "companies": [
                 {
                     "id": 1,
-                    "name": "Premier Care Medical Supplies"
+                    "name": "Cedarline Medical Supplies"
                 }
             ],
             "connections": [
@@ -282,7 +282,7 @@
             "companies": [
                 {
                     "id": 1,
-                    "name": "Premier Care Medical Supplies"
+                    "name": "Cedarline Medical Supplies"
                 }
             ],
             "connections": [
@@ -339,7 +339,7 @@
             "companies": [
                 {
                     "id": 1,
-                    "name": "Premier Care Medical Supplies"
+                    "name": "Cedarline Medical Supplies"
                 }
             ],
             "connections": [
@@ -396,7 +396,7 @@
             "companies": [
                 {
                     "id": 1,
-                    "name": "Premier Care Medical Supplies"
+                    "name": "Cedarline Medical Supplies"
                 }
             ],
             "connections": [
@@ -413,7 +413,7 @@
             "subject": "gross_profit/company/1",
             "severity": "notable",
             "direction": "down",
-            "title": "Premier Care Medical Supplies: Gross profit (orders) is at 21.7% of budget",
+            "title": "Cedarline Medical Supplies: Gross profit (orders) is at 21.7% of budget",
             "body": "Earned 212,449.360 KWD of 980,000.000 KWD, with 18 of 31 days of the period gone.",
             "method": "The budget set for 2026-12-01 to 2026-12-31, against the same figure measured by the engine the screens use, in KWD. Reported past the half-way point of the period, against an even pace. 2 budget periods crossed a threshold in this range.",
             "action": "Open the budget and compare the pace with the same period last year before moving the plan: an uneven period is not the same as a missed one.",
@@ -453,7 +453,7 @@
             "companies": [
                 {
                     "id": 1,
-                    "name": "Premier Care Medical Supplies"
+                    "name": "Cedarline Medical Supplies"
                 }
             ],
             "connections": [
@@ -470,7 +470,7 @@
             "subject": "revenue/company/1",
             "severity": "notable",
             "direction": "down",
-            "title": "Premier Care Medical Supplies: Revenue (orders) is at 45.8% of budget",
+            "title": "Cedarline Medical Supplies: Revenue (orders) is at 45.8% of budget",
             "body": "Earned 572,027.291 KWD of 1,250,000.000 KWD, with 18 of 31 days of the period gone.",
             "method": "The budget set for 2026-12-01 to 2026-12-31, against the same figure measured by the engine the screens use, in KWD. Reported past the half-way point of the period, against an even pace. 2 budget periods crossed a threshold in this range.",
             "action": "Open the budget and compare the pace with the same period last year before moving the plan: an uneven period is not the same as a missed one.",
@@ -510,7 +510,7 @@
             "companies": [
                 {
                     "id": 1,
-                    "name": "Premier Care Medical Supplies"
+                    "name": "Cedarline Medical Supplies"
                 }
             ],
             "connections": [
@@ -566,7 +566,7 @@
             "companies": [
                 {
                     "id": 1,
-                    "name": "Premier Care Medical Supplies"
+                    "name": "Cedarline Medical Supplies"
                 }
             ],
             "connections": [
@@ -620,7 +620,7 @@
             "companies": [
                 {
                     "id": 1,
-                    "name": "Premier Care Medical Supplies"
+                    "name": "Cedarline Medical Supplies"
                 }
             ],
             "connections": [
@@ -674,7 +674,7 @@
             "companies": [
                 {
                     "id": 1,
-                    "name": "Premier Care Medical Supplies"
+                    "name": "Cedarline Medical Supplies"
                 }
             ],
             "connections": [
@@ -728,7 +728,7 @@
             "companies": [
                 {
                     "id": 1,
-                    "name": "Premier Care Medical Supplies"
+                    "name": "Cedarline Medical Supplies"
                 }
             ],
             "connections": [
@@ -782,7 +782,7 @@
             "companies": [
                 {
                     "id": 1,
-                    "name": "Premier Care Medical Supplies"
+                    "name": "Cedarline Medical Supplies"
                 }
             ],
             "connections": [

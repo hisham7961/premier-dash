@@ -48,13 +48,36 @@ The rest of this document assumes the private routes.
 - [ ] Set the bundle identifier and application id. Currently `com.premiercare.premier_dashboard`
       in `mobile/android/app/build.gradle.kts` and in the Xcode project. Change it once, before
       the first upload; afterwards it is permanent.
+
+      It names the owner's business and it stays. Every other owner-specific identifier was
+      replaced with a synthetic one for the public repository; this one was not, for two reasons.
+      It is **public by construction** — a bundle identifier is visible in both stores to anybody
+      who opens the listing — and it is **permanent**: changing it after an upload orphans every
+      install and starts a new app. So it is a necessary identifier rather than an unnecessary one,
+      and scrubbing it would cost the owner their app to hide something already on a store page.
 - [ ] Set `version:` in `mobile/pubspec.yaml`. The part before `+` is what people see; the part
       after is the build number, and the stores refuse a build number they have seen before.
 - [ ] Produce an app icon. `mobile/assets/` holds a placeholder note, nothing else.
       1024×1024 with no transparency and no rounded corners — both platforms apply their own.
-- [ ] Decide the server address. Either ship it with
-      `--dart-define=PREMIER_API_BASE=https://…`, or leave it out and let the owner type it
-      once on first launch. For two phones, typing it is fine.
+- [ ] **Ship the server address.** `--dart-define=PREMIER_API_BASE=https://…` is now the only
+      way a build learns where to talk. This bullet used to offer a choice — ship it or let the
+      owner type it on first launch — and the second half was not true: `Env.apiBaseUrl` held the
+      production host as a compile-time constant and `bootstrap()` attached it before the first-run
+      picker could be reached, so every build talked to that host and the picker was dead code.
+      The host has been taken out of the repository (the owner's privacy decision) and the define
+      is what puts it back, which is what this document always said.
+
+      A build that forgets the define does not fail at startup. It compiles with
+      `https://app.example.com`, a domain IANA reserves for documentation, so it reaches nothing
+      instead of reaching somebody's server — and the first request says so. The default is a valid
+      URL rather than an empty string because `bootstrap()` throws on an invalid one and the whole
+      Flutter suite goes through `bootstrap()`.
+
+      ```
+      flutter build appbundle --release \
+        --dart-define=PREMIER_API_BASE=https://your-api-host \
+        --dart-define=PREMIER_FLAVOUR=production
+      ```
 - [ ] Confirm `flutter analyze` is clean and `flutter test` passes.
 
 ---
