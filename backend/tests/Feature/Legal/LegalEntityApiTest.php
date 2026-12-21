@@ -126,7 +126,10 @@ final class LegalEntityApiTest extends TestCase
         // Masked, not omitted: the row is there, the shape is there, the name is not. A shareholder
         // list that vanished would read as a company with no shareholders, which is a false fact.
         $this->assertTrue($facts[LegalFactKey::SHAREHOLDER]['masked']);
-        $this->assertSame(['name' => '•••', 'percentage' => '•••'], $facts[LegalFactKey::SHAREHOLDER]['value']);
+        $this->assertSame(
+            ['name' => LegalFactKey::MASK, 'percentage' => LegalFactKey::MASK],
+            $facts[LegalFactKey::SHAREHOLDER]['value'],
+        );
         $this->assertStringNotContainsString(
             'Al-Sabah',
             json_encode($facts->all(), JSON_UNESCAPED_UNICODE) ?: '',

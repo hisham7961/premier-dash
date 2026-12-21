@@ -118,11 +118,41 @@ final class RuleCountComparisonTest extends TestCase
 
         self::assertSame(RuleEvaluator::UNKNOWN, $verdict->answer);
         self::assertSame('an_unrecorded_row_would_change_this', $verdict->trace['reason']);
-        // The count we hold is still shown. The reader is owed what we know as well as why it does
-        // not settle the question.
-        self::assertSame('2', $verdict->trace['evidence']);
+
+        // The count itself is **withheld**, because `shareholder` is one of §5's protected kinds and
+        // a count of an entity's shareholders discloses as surely as one of their names. This test
+        // asserted `'2'` until the owner's evidence-privacy decision; the assertion moved to the
+        // mask rather than being dropped, because what matters is that the key is present and says
+        // *withheld* rather than absent and saying nothing.
+        self::assertSame(LegalFactKey::MASK, $verdict->trace['evidence']);
+        self::assertTrue($verdict->trace['evidence_is_protected']);
+
+        // And the reason is unchanged. A reader is still told exactly why the step did not settle
+        // the question; what they are not told is the figure.
         self::assertSame([], $verdict->refused, 'nothing was wrong with the evidence');
         self::assertSame([], $verdict->missing, 'and nothing was absent');
+    }
+
+    #[Test]
+    public function a_count_of_an_open_kind_is_still_shown(): void
+    {
+        // The other direction, so the mask above is read as the catalogue's judgement and not as
+        // "counts are withheld". `licensed_activity` is a multi-row kind the catalogue calls open,
+        // so its count is a fact about what the business does and is shown in full.
+        $declared = ['holders' => [
+            'type' => RuleInputs::INTEGER,
+            'source' => RuleInputs::FROM_FACT,
+            'fact_key' => LegalFactKey::LICENSED_ACTIVITY,
+        ]];
+
+        $verdict = RuleEvaluator::evaluate(
+            ['compare' => ['input' => 'holders', 'op' => '<', 'value' => 3]],
+            $declared,
+            ['holders' => 2],
+        );
+
+        self::assertSame('2', $verdict->trace['evidence']);
+        self::assertFalse($verdict->trace['evidence_is_protected']);
     }
 
     #[Test]

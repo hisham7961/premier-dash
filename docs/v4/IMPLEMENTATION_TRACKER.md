@@ -3490,20 +3490,23 @@ same question already answered the other way elsewhere.
   placement independently; it does not close the gap. **Fixed as M5c**, in both payloads — the
   same gap existed in `CountryPackRegistry::contentDigest()`, which folded in each rule's
   `expression_digest` and nothing about the declarations it reads.
-- **The scalar trace carries the evidence value, and the trace is persisted and served.**
-  `runCompare()` and `runIn()` write `'evidence' => self::shown($held)` into the leaf, and
-  `ObligationEngine` stores the trace in `legal_obligations.applicability_reason`. A single-row read
-  of `shareholder.name` or `bank_account.bank_name` therefore puts a protected value into a stored
-  trace. M5b's set questions carry counts rather than members for exactly this reason, and M5b
-  refuses a set over a protected kind outright — but the scalar path is older and untouched.
-  **Not fixed**, because withholding it well needs the disclosure decision in §10 (who may read
-  what in the compliance centre) rather than a code change alone. Raised for the owner.
-- **One corrupted stored rule aborts an entity's whole evaluation.** `ObligationEngine` has no
-  `catch` anywhere in the file (verified: zero), and `RuleEvaluator::evaluate()` throws on a
-  declaration or expression that no longer validates. That contradicts `FactEvidence`'s own stated
-  standard — *"one corrupted input should make one obligation unknown, not abort an entity's whole
-  evaluation"* — which is why every M5b refusal is an authoring-time one. **Not fixed**; recorded
-  so the next milestone to touch the engine does it deliberately.
+- **The scalar trace carried the evidence value into a persisted, served trace.** **Fixed** under
+  the owner's evidence-privacy decision. `ProtectedEvidence` classifies from the declaration and
+  `RuleEvaluator` writes `•••` instead of the value, for every reader — masking is not a permission
+  check, because a reader-dependent trace would make a verdict depend on who asked and both §9's
+  re-runnability and `ObligationRegistry`'s idempotence rest on it not doing that. The classification
+  asks `LegalFactKey::isSensitive()` and keeps no list, so it cannot disagree with the mask applied
+  everywhere else, and it covers the integer row count by the same line (a count of an entity's
+  shareholders discloses as surely as a name). Existing rows are redacted by a one-time migration
+  that classifies through the same class and **fails closed** on a leaf it cannot classify. What is
+  lost is stated: for a pre-policy row there is no record of which fact rows were read, and a dump
+  taken earlier still holds the values.
+- **One corrupted stored rule aborted an entity's whole evaluation.** **Fixed** under the owner's
+  fault-isolation decision. The obligation is recorded as `unknown` with a named reason rather than
+  declined, because a declined rule writes no row and a row that is not there is an obligation the
+  Control Tower does not count — §4's false clean bill reached by omission. The reason is a fixed key
+  and never the exception's message, the walk reports `complete` on every line, and `incomplete`
+  names the rules a curator must repair.
 - **Nothing renders a rule trace.** No code in `app/`, `tests/`, `backend/resources/js` or
   `mobile/lib` reads any `rule_trace_*` key. The eighteen sentences in each language file — twelve
   shipped earlier, six added by M5b — are displayed by nothing today. §7 makes the trace a

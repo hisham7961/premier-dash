@@ -166,6 +166,15 @@ final class LegalFactKey
         self::SHARE_CAPITAL,
     ];
 
+    /**
+     * What stands in a protected value's place, everywhere one is withheld.
+     *
+     * One definition, because a reader meeting a masked figure on the entity screen, in a rule's
+     * trace and in an obligation's evidence is meeting one thing — and because a second spelling is
+     * how one of those sites comes to show a value the others hide.
+     */
+    public const MASK = '•••';
+
     /** @return list<string> */
     public static function all(): array
     {

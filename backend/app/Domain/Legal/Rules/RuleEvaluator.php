@@ -116,6 +116,11 @@ final class RuleEvaluator
                 'type' => (string) ($declared[$name]['type'] ?? ''),
                 'value' => self::resolve($name, $declared[$name], $evidence, $missing, $refused),
                 'counts_a_record_that_is_open' => self::countsARecordThatIsOpen($declared[$name]),
+                // Decided from the declaration, once, before anything is read. See
+                // {@see ProtectedEvidence}: the value is never put in the trace for anybody, which
+                // is the only arrangement under which a stored trace is safe to serve, to log, to
+                // export and to hand an assistant.
+                'evidence_is_protected' => ProtectedEvidence::isProtected($declared[$name]),
             ];
         }
 
@@ -418,6 +423,7 @@ final class RuleEvaluator
                 'input' => $name,
                 'op' => $operator,
                 'value' => self::shown($literal),
+                'evidence_is_protected' => (bool) ($resolved[$name]['evidence_is_protected'] ?? false),
             ]);
         }
 
@@ -431,7 +437,7 @@ final class RuleEvaluator
                 'input' => $name,
                 'op' => $operator,
                 'value' => self::shown($literal),
-                'evidence' => self::shown($held),
+                ...self::evidenceShown($name, $resolved, $held),
             ]);
         }
 
@@ -450,7 +456,7 @@ final class RuleEvaluator
                         'input' => $name,
                         'op' => $operator,
                         'value' => self::shown($literal),
-                        'evidence' => self::shown($held),
+                        ...self::evidenceShown($name, $resolved, $held),
                     ]);
                 }
             }
@@ -461,7 +467,7 @@ final class RuleEvaluator
             'input' => $name,
             'op' => $operator,
             'value' => self::shown($literal),
-            'evidence' => self::shown($held),
+            ...self::evidenceShown($name, $resolved, $held),
         ]);
     }
 
@@ -482,6 +488,7 @@ final class RuleEvaluator
                 'reason' => 'no_evidence',
                 'input' => $name,
                 'values' => array_map(self::shown(...), $values),
+                'evidence_is_protected' => (bool) ($resolved[$name]['evidence_is_protected'] ?? false),
             ]);
         }
 
@@ -499,7 +506,7 @@ final class RuleEvaluator
             'reason' => 'membership',
             'input' => $name,
             'values' => array_map(self::shown(...), $values),
-            'evidence' => self::shown($held),
+            ...self::evidenceShown($name, $resolved, $held),
         ]);
     }
 
@@ -694,7 +701,32 @@ final class RuleEvaluator
         return self::leaf(RuleExpression::KNOWN, $path, ($resolved[$name]['value'] ?? null) === null ? self::NO : self::YES, [
             'reason' => 'knowledge',
             'input' => $name,
+            // It never carried a value and still does not, but it names an input — and a reader
+            // asking "what did this rule look at" is owed the same answer here as anywhere else.
+            'evidence_is_protected' => (bool) ($resolved[$name]['evidence_is_protected'] ?? false),
         ]);
+    }
+
+    /**
+     * What a leaf publishes about the evidence it read.
+     *
+     * Always both keys, for whatever the input turned out to be. `evidence_is_protected` is on
+     * every leaf that names an input, true or false — {@see SetCompleteness} states the reason this
+     * module keeps returning to: *"a default is exactly what must not exist here"*. A flag that
+     * appeared only when it was true would be read, by the one reader who matters, as its absence
+     * meaning nothing was protected.
+     *
+     * @param  array<string, mixed>  $resolved
+     * @return array<string, mixed>
+     */
+    private static function evidenceShown(string $name, array $resolved, mixed $held): array
+    {
+        $protected = (bool) ($resolved[$name]['evidence_is_protected'] ?? false);
+
+        return [
+            'evidence' => $protected ? ProtectedEvidence::mask() : self::shown($held),
+            'evidence_is_protected' => $protected,
+        ];
     }
 
     /**

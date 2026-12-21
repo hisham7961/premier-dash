@@ -157,6 +157,6 @@ class LegalEntityFact extends Model
         /** @var array<string, mixed> $value */
         $value = $this->value ?? [];
 
-        return array_map(static fn (): string => '•••', $value);
+        return array_map(static fn (): string => LegalFactKey::MASK, $value);
     }
 }
