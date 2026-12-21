@@ -66,6 +66,25 @@ class LegalEntityFact extends Model
     }
 
     /**
+     * The governance act this fact is recorded as the consequence of.
+     *
+     * §18 asks that ownership and decision history be preserved together, and this is the join
+     * between them: a shareholding that changed because the board resolved to transfer shares names
+     * the resolution that did it. Nullable, because most facts are simply recorded — somebody looked
+     * at a licence and typed what it said — and inventing a decision behind every one of those would
+     * be the fabrication the whole provenance design exists to prevent.
+     *
+     * The reference is on the fact and not on the act because one act causes many facts: a share
+     * transfer moves two shareholdings and a beneficial owner. The database pins it to the same
+     * entity and refuses any change to it once it is set, because a fact whose cause was reassigned
+     * is a rewritten ownership history.
+     */
+    public function causedBy(): BelongsTo
+    {
+        return $this->belongsTo(LegalGovernanceAct::class, 'caused_by_act_id');
+    }
+
+    /**
      * The facts an engine may compute from: observed, asserted or verified. Never a proposal.
      *
      * §7 draws this line and this is where it is drawn in SQL. A caller that wants to *show* a

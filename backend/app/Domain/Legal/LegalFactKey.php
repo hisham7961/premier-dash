@@ -69,6 +69,15 @@ final class LegalFactKey
 
     public const RELATED_PARTY = 'related_party';
 
+    /**
+     * What the company's share capital is, as last recorded.
+     *
+     * Added with §18's governance acts, which need somewhere to put the figure a capital change
+     * changes. One state over time rather than one row per thing: a company has one share capital
+     * and a history of revisions, not several capitals.
+     */
+    public const SHARE_CAPITAL = 'share_capital';
+
     /** Provenances, in the order §5 lists them. See the migration for why they stay apart. */
     public const OBSERVED = 'observed';
 
@@ -125,6 +134,16 @@ final class LegalFactKey
             self::LICENCE => [false, ['label'], ['number', 'authority', 'issued_on', 'expires_on']],
             self::CERTIFICATE => [false, ['label'], ['number', 'authority', 'issued_on', 'expires_on']],
             self::RELATED_PARTY => [false, ['name'], ['relationship', 'country', 'identifier']],
+
+            // Sensitive: the issued capital of a privately held company, beside the ownership
+            // register it is divided by, is the company's valuation arithmetic. Both halves are
+            // masked or neither is worth masking.
+            //
+            // Deliberately absent from `FactEvidence::ANSWERS`: a rule cannot threshold on it yet,
+            // because the figure's unit is the company's own currency and `FIELD_UNITS` fixes one
+            // unit per field. A rule asking for it is answered with a named gap rather than a
+            // figure whose currency nobody checked, which is the whole standard that table holds.
+            self::SHARE_CAPITAL => [true, ['amount', 'currency'], ['class', 'paid_up_amount', 'shares']],
         ];
     }
 
@@ -144,6 +163,7 @@ final class LegalFactKey
         self::EMPLOYEE_COUNT,
         self::TAX_CLASSIFICATION,
         self::FISCAL_PERIOD,
+        self::SHARE_CAPITAL,
     ];
 
     /** @return list<string> */

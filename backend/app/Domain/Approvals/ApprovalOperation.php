@@ -83,6 +83,24 @@ final class ApprovalOperation
     public const CONSOLIDATION_ENABLE = 'legal.consolidation.enable';
 
     /**
+     * §18's two: recording that a body decided something, and recording that an authority
+     * registered it.
+     *
+     * They are two operations and not one because they are two claims. The first says *this is what
+     * our board resolved*; the second says *this is the registrar's certificate and here is its
+     * number*. A single approval covering both would let somebody who may minute a resolution also
+     * attest that the state acted on it.
+     *
+     * Both need a **second person**, which only two other operations on this list do. §18 is the
+     * section whose own sentence says that what happens here does not transfer ownership or dissolve
+     * a company; dual control on the record of a decision about ownership is the smallest thing that
+     * sentence implies. It is not about seniority — the owner is held to it too.
+     */
+    public const GOVERNANCE_ACT_RECORD = 'legal.governance_act.record';
+
+    public const GOVERNANCE_REGISTRATION_ATTEST = 'legal.governance_registration.attest';
+
+    /**
      * Every operation, with the four properties above.
      *
      * @return array<string, array{permission: string, second_person: bool, single_use: bool, ttl_minutes: int|null, qualified_reviewer: bool}>
@@ -165,6 +183,37 @@ final class ApprovalOperation
                 'second_person' => true,
                 'single_use' => false,
                 'ttl_minutes' => null,
+                'qualified_reviewer' => true,
+            ],
+
+            /*
+             * Recording a decision costs the permission that already lets somebody write this
+             * entity's dated facts, because a governance act is the attributed cause of exactly
+             * those facts and a second, parallel grant would be a side door around the first.
+             * `single_use` is true: one approval, one act. `second_person` likewise, for §18's own
+             * reason.
+             */
+            self::GOVERNANCE_ACT_RECORD => [
+                'permission' => Permissions::LEGAL_MANAGE_ENTITIES,
+                'second_person' => true,
+                'single_use' => true,
+                'ttl_minutes' => 60 * 24 * 7,
+                'qualified_reviewer' => false,
+            ],
+
+            /*
+             * Attesting that an authority acted costs `legal.approve_actions`, the grant whose own
+             * description is *"an act with an effect outside this platform"*. That is not quite what
+             * this is — the external act has already happened and this is the record of it — but the
+             * claim is about the outside world either way, and the person who may say *the registrar
+             * issued this certificate* is the person who may deal with the registrar. A qualified
+             * reviewer is required: somebody has to be answerable for having read the instrument.
+             */
+            self::GOVERNANCE_REGISTRATION_ATTEST => [
+                'permission' => Permissions::LEGAL_APPROVE_ACTIONS,
+                'second_person' => true,
+                'single_use' => true,
+                'ttl_minutes' => 60 * 24 * 7,
                 'qualified_reviewer' => true,
             ],
         ];

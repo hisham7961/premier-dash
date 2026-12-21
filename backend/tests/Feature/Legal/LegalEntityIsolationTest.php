@@ -6,6 +6,8 @@ namespace Tests\Feature\Legal;
 
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\LegalEntityContext;
+use App\Domain\Approvals\ApprovalOperation;
+use App\Domain\Legal\Governance\GovernanceActKind;
 use App\Domain\Legal\LegalEntityDirectory;
 use App\Domain\Legal\LegalFactKey;
 use App\Models\Company;
@@ -15,11 +17,14 @@ use App\Models\LegalEntityCompany;
 use App\Models\LegalEntityEstablishment;
 use App\Models\LegalEntityFact;
 use App\Models\LegalEntityRegistration;
+use App\Models\LegalGovernanceAct;
+use App\Models\LegalGovernanceActRegistration;
 use App\Models\LegalObligation;
 use App\Models\LegalObligationEvidence;
 use App\Models\User;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
@@ -58,6 +63,8 @@ final class LegalEntityIsolationTest extends TestCase
         yield 'registration' => [LegalEntityRegistration::class, 'legal_entity_id'];
         yield 'obligation' => [LegalObligation::class, 'legal_entity_id'];
         yield 'obligation evidence' => [LegalObligationEvidence::class, 'legal_entity_id'];
+        yield 'governance act' => [LegalGovernanceAct::class, 'legal_entity_id'];
+        yield 'governance proof' => [LegalGovernanceActRegistration::class, 'legal_entity_id'];
     }
 
     #[Test]
@@ -108,6 +115,7 @@ final class LegalEntityIsolationTest extends TestCase
         $this->establishmentFor($entity);
         $this->registrationFor($entity);
         $this->obligationEvidenceFor($this->obligationFor($entity));
+        $this->governanceProofFor($entity);
         $this->assertGreaterThan(0, $this->unscopedCount($model), 'the fixture wrote no rows');
 
         // A user with no company access and no direct grant. Not an anonymous caller: the
@@ -133,6 +141,7 @@ final class LegalEntityIsolationTest extends TestCase
             $this->establishmentFor($entity);
             $this->registrationFor($entity);
             $this->obligationEvidenceFor($this->obligationFor($entity));
+            $this->governanceProofFor($entity);
         }
 
         $reader = $this->userWith([], [$first->id]);
@@ -626,6 +635,104 @@ final class LegalEntityIsolationTest extends TestCase
             'legal_entity_id' => $entity->id,
             'kind' => 'branch',
             'name' => 'A branch',
+        ]);
+    }
+
+    /**
+     * One governance act of this entity's, and the proof an authority registered it.
+     *
+     * Left `drafted` on purpose. This file is about the scope and nothing else, and a recorded act
+     * needs an approved, consumed approval bound to its content digest — a fixture this test has no
+     * reason to build, and building it would make an isolation test depend on the approval gate.
+     * The proof's own trigger does require a recorded act, so the two are written in order: the act
+     * is recorded through the approval only here, where the proof needs it.
+     */
+    private function governanceActFor(LegalEntity $entity, string $state = 'drafted'): LegalGovernanceAct
+    {
+        $particulars = ['business' => 'A decision of the board'];
+        $digest = GovernanceActKind::digestOf(GovernanceActKind::RESOLUTION_OTHER, 'A resolution', $particulars);
+
+        /** @var LegalGovernanceAct $act */
+        $act = LegalGovernanceAct::query()->withoutLegalEntityScope()->create([
+            'legal_entity_id' => $entity->id,
+            'kind' => GovernanceActKind::RESOLUTION_OTHER,
+            'record_state' => LegalGovernanceAct::DRAFTED,
+            'title' => 'A resolution',
+            'particulars' => $particulars,
+            'content_digest' => $digest,
+            'decision_mode' => 'meeting',
+            'decided_on' => '2026-12-01',
+            'minute_reference' => 'BM-ISO-'.$entity->id,
+        ]);
+
+        if ($state === LegalGovernanceAct::RECORDED) {
+            $approval = $this->governanceApprovalFor(
+                $entity,
+                ApprovalOperation::GOVERNANCE_ACT_RECORD,
+                ['content_digest' => $digest, 'act_kind' => GovernanceActKind::RESOLUTION_OTHER],
+            );
+
+            DB::table('legal_governance_acts')->where('id', $act->id)->update([
+                'record_state' => LegalGovernanceAct::RECORDED,
+                'decided_by_body' => 'board',
+                'recorded_by' => $this->linkVerifier()->id,
+                'approval_id' => $approval,
+            ]);
+
+            $act->refresh();
+        }
+
+        return $act;
+    }
+
+    private function governanceProofFor(LegalEntity $entity): LegalGovernanceActRegistration
+    {
+        $act = $this->governanceActFor($entity, LegalGovernanceAct::RECORDED);
+
+        $approval = $this->governanceApprovalFor(
+            $entity,
+            ApprovalOperation::GOVERNANCE_REGISTRATION_ATTEST,
+            [
+                'content_digest' => (string) $act->content_digest,
+                'legal_governance_act_id' => (string) $act->id,
+            ],
+        );
+
+        /** @var LegalGovernanceActRegistration $proof */
+        $proof = LegalGovernanceActRegistration::query()->withoutLegalEntityScope()->create([
+            'legal_governance_act_id' => $act->id,
+            'legal_entity_id' => $entity->id,
+            'external_party' => 'Department of Economic Development',
+            'requirement' => GovernanceActKind::REGISTRATION_REQUIRED,
+            'outcome' => LegalGovernanceActRegistration::REGISTERED,
+            'filed_on' => '2026-12-02',
+            'registered_on' => '2026-12-04',
+            'authority_reference' => 'CR-ISO-'.$entity->id,
+            'instrument_kind' => 'certificate',
+            'approval_id' => $approval,
+        ]);
+
+        return $proof;
+    }
+
+    /** @param array<string, string> $payload */
+    private function governanceApprovalFor(LegalEntity $entity, string $operation, array $payload): int
+    {
+        return (int) DB::table('approvals')->insertGetId([
+            'operation' => $operation,
+            'scope_kind' => 'legal_entity',
+            'legal_entity_id' => $entity->id,
+            'status' => 'approved',
+            'payload' => json_encode($payload),
+            'payload_digest' => hash('sha256', (string) json_encode($payload)),
+            'requested_by' => $this->linkVerifier()->id,
+            'requested_at' => now(),
+            'decided_by' => $this->linkVerifier()->id,
+            'decided_at' => now(),
+            'consumed_at' => now(),
+            'consumed_by' => $this->linkVerifier()->id,
+            'created_at' => now(),
+            'updated_at' => now(),
         ]);
     }
 

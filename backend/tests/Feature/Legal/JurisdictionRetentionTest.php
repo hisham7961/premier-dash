@@ -179,6 +179,15 @@ final class JurisdictionRetentionTest extends TestCase
             'legal_entity_registrations.authority_id -> legal_authorities' => 'SET NULL',
             'legal_entity_registrations.jurisdiction_id -> jurisdictions' => 'SET NULL',
 
+            // §18's proof that an authority registered a governance act. SET NULL like every other
+            // reference here and deliberately **not** RESTRICT, which the first draft of that
+            // migration used: the counterpart's own name is transcribed into `external_party` and a
+            // registered outcome cannot exist without it, so detaching the foreign key loses this
+            // installation's bookkeeping and not the proof. The owner is told the count instead,
+            // which is why the table is in `AUTHORITY_TABLES` and `RECORD_TABLES` as well.
+            'legal_governance_act_registrations.authority_id -> legal_authorities' => 'SET NULL',
+            'legal_governance_act_registrations.jurisdiction_id -> jurisdictions' => 'SET NULL',
+
             // The second RESTRICT, and for the same reason as the first. An obligation's jurisdiction
             // is part of its identity — the unique index that deduplicates obligations is keyed on it
             // — so the column cannot be nulled, and an obligation detached from the country whose law
@@ -228,7 +237,7 @@ final class JurisdictionRetentionTest extends TestCase
         ]);
 
         self::assertSame(
-            ['registrations' => 0, 'sources' => 0, 'total' => 0],
+            ['registrations' => 0, 'governance_proofs' => 0, 'sources' => 0, 'total' => 0],
             JurisdictionRetention::authorityInventory($authority),
         );
         self::assertFalse(JurisdictionRetention::authorityIsHeldUp($authority));

@@ -238,6 +238,10 @@ return [
         'legal.policy.enforcement_activate' => 'Turn a policy from advisory into enforcing',
         'legal.ai_proposal.accept' => 'Accept a proposal the assistant drafted',
         'legal.consolidation.enable' => 'Enable consolidation across Odoo accounts',
+        // The two claims §18 keeps apart, named apart here too: one is what a body here decided,
+        // the other is what an authority did about it.
+        'legal.governance_act.record' => 'Record a governance decision',
+        'legal.governance_registration.attest' => 'Record that an authority registered an act',
     ],
     'task_deadline_belongs_to_the_obligation' => 'A task carries the team’s own target. The statutory deadline belongs to the obligation and is shown as the obligation states it.',
     'task_rejected' => 'This task could not be changed. The reasons are listed.',

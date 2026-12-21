@@ -17,7 +17,7 @@ are the owner's own (§33 of that file), M0 through M10.
 | Branch | `claude/intelligent-wright-6fygyy` |
 | Baseline (verified) | `6818316` — `main` as merged at the owner's instruction |
 | Latest verified SHA on this branch | §2's newest row, which also says what was executed before it |
-| Current milestone | **M1 done; M2 done; M3 done; M4a–M4e done; M5a–M5c done** — the obligation schema, the fact→evidence bridge, the applicability engine with its scheduled idempotent run, deadlines derived from reviewed `due_date` rules, the four routes that read and write obligations, the task half of §7's workflow primitive, §4's Control Tower as twenty-three derived figures with the task surface, §35's navigation shell on the web with §3's tax navigation migrated into it, and **the handset's half of both** — one entry in its menu behind `legal.view`, and §4's Control Tower drawn in all four corners. **M4a** is the tax position: what the ledger recorded against what an approved rule version says it should be, with the gap between them labelled an estimate and never a fact. **M4b** is which rate a given sale falls under — decided by evaluating each rate rule's own approved applicability against what the mirror records about the goods, through a fourth rule-input source and a closed catalogue of what this platform can honestly say about a sale. No rule covering the goods, several that disagree, and a rule that could not be answered are three separate answers, and **none of them is ever closed by choosing a rate.** **M4c** puts it on the wire and on both screens: the entity in the path and narrowed by its scope, the filing period required and never defaulted, the recorded half behind `finance.view_tax` and the modelled half behind `legal.view_financial_exposure`, and a reader holding one of the two shown every figure of the other **named** rather than a shorter screen. **M4d** answers the `derived` input source that nothing answered before — turnover and purchases, in two readings each, over six windows resolved against the day being asked about — and puts each figure beside the approved registration limit it is measured against, refusing the comparison wherever the figure, the window or the unit is not settled. **M4e** puts that on the wire and on both screens, with the limits and the figure behind different grants because they are different disclosures. **M5a** is not an addition at all: `ApprovalGate::approve()` and `reject()` had no caller and no route, so every act that spends an approval — accepting a source version, publishing a pack, activating a rule — could never succeed, and every engine above the registry would have answered *no approved rule* on every real tenant while passing every test. Four routes close it, and the first test puts a rule version into force **through HTTP alone**. **M5b** gives the grammar its first question about a *set* — `any_in` and `all_in` — and the whole of it is the answer each one withholds: what this platform holds is a lower bound on what exists, so a witness and a counterexample are sound from the record alone while *none of them is* and *all of them are* need somebody's claim that the list is whole, which no recorded fact can make. **M5c** corrects two pieces of shipped code that M5b's design review surfaced and that are the same mistake: the **row count** was a lower bound answered as a figure, so `compare(shareholders, '<', 3)` over two recorded rows asserted that no third row exists that nobody recorded; and **§4's approval binding did not cover the declarations**, in either the rule activation payload or the pack content digest, so a rule's `fact_key` could be changed between approval and activation with every digest the approver signed left identical. **Not a V4 milestone, and ahead of them:** §13's P1, the owner-reported invoice-line and quantity defect — **closed** — the data, the line detail and the journal items are all built and verified; and §13's P2, whose blocking half — authorising a host from inside the product, on both screens and on the handset, with the resolved address pinned so a record that changes between the check and the request cannot be reached — is built and verified too; what it still owes is the guided setup flow, as §13 says |
+| Current milestone | **M1 done; M2 done; M3 done; M4a–M4e done; M5a–M5d done** — the obligation schema, the fact→evidence bridge, the applicability engine with its scheduled idempotent run, deadlines derived from reviewed `due_date` rules, the four routes that read and write obligations, the task half of §7's workflow primitive, §4's Control Tower as twenty-three derived figures with the task surface, §35's navigation shell on the web with §3's tax navigation migrated into it, and **the handset's half of both** — one entry in its menu behind `legal.view`, and §4's Control Tower drawn in all four corners. **M4a** is the tax position: what the ledger recorded against what an approved rule version says it should be, with the gap between them labelled an estimate and never a fact. **M4b** is which rate a given sale falls under — decided by evaluating each rate rule's own approved applicability against what the mirror records about the goods, through a fourth rule-input source and a closed catalogue of what this platform can honestly say about a sale. No rule covering the goods, several that disagree, and a rule that could not be answered are three separate answers, and **none of them is ever closed by choosing a rate.** **M4c** puts it on the wire and on both screens: the entity in the path and narrowed by its scope, the filing period required and never defaulted, the recorded half behind `finance.view_tax` and the modelled half behind `legal.view_financial_exposure`, and a reader holding one of the two shown every figure of the other **named** rather than a shorter screen. **M4d** answers the `derived` input source that nothing answered before — turnover and purchases, in two readings each, over six windows resolved against the day being asked about — and puts each figure beside the approved registration limit it is measured against, refusing the comparison wherever the figure, the window or the unit is not settled. **M4e** puts that on the wire and on both screens, with the limits and the figure behind different grants because they are different disclosures. **M5a** is not an addition at all: `ApprovalGate::approve()` and `reject()` had no caller and no route, so every act that spends an approval — accepting a source version, publishing a pack, activating a rule — could never succeed, and every engine above the registry would have answered *no approved rule* on every real tenant while passing every test. Four routes close it, and the first test puts a rule version into force **through HTTP alone**. **M5b** gives the grammar its first question about a *set* — `any_in` and `all_in` — and the whole of it is the answer each one withholds: what this platform holds is a lower bound on what exists, so a witness and a counterexample are sound from the record alone while *none of them is* and *all of them are* need somebody's claim that the list is whole, which no recorded fact can make. **M5c** corrects two pieces of shipped code that M5b's design review surfaced and that are the same mistake: the **row count** was a lower bound answered as a figure, so `compare(shareholders, '<', 3)` over two recorded rows asserted that no third row exists that nobody recorded; and **§4's approval binding did not cover the declarations**, in either the rule activation payload or the pack content digest, so a rule's `fact_key` could be changed between approval and activation with every digest the approver signed left identical. **M5d** builds §18's spine: two tables, and the local one has **no world column** — what a body decided here cannot be made to read as what an authority did, because the conflating write is a missing-column error. `legal_entities.kind` could be moved from `planned` to `registered` by one PATCH before this, which is the whole of what it took for the record to say a company legally exists. **Not a V4 milestone, and ahead of them:** §13's P1, the owner-reported invoice-line and quantity defect — **closed** — the data, the line detail and the journal items are all built and verified; and §13's P2, whose blocking half — authorising a host from inside the product, on both screens and on the handset, with the resolved address pinned so a record that changes between the check and the request cannot be reached — is built and verified too; what it still owes is the guided setup flow, as §13 says |
 | Repository visibility | PUBLIC, and must stay public |
 | Merged to `main` | no, and must not be without the owner's word |
 | Deployed | no, and must not be without the owner's word |
@@ -1972,6 +1972,112 @@ decision in §10 rather than a code change alone; the second is engine control f
 milestone to touch the engine should change deliberately rather than as a rider on this one.
 
 
+### M5d — a governance act, and the separate proof an authority registered it
+
+§18's own sentence is what this schema exists to make true, and it is in capitals in the
+specification:
+
+> "Local governance workflows and draft resolutions **do not legally incorporate, authorize,
+> transfer ownership or dissolve a company.** Maintain supporting document versions, legal approval
+> gates and proof of external registration. Preserve prior company records and authority changes
+> historically."
+
+That is the governance form of the principle this module already runs on — **this platform's record
+is not the world.** `SetCompleteness` says it of a set of facts, provenance says it of one fact, and
+here it is said of a decision. The failure mode is a schema where *"the board resolved to distribute
+a dividend"* and *"the dividend was lawfully declared"* are the same row, or where a status slides
+from `drafted` to `effective` without anybody naming the external act that made it so. It is easy to
+miss, because the natural schema — one table with a status enum — reads perfectly well.
+
+#### Two tables, and the local one has no world column
+
+`legal_governance_acts` holds what a body decided here. `legal_governance_act_registrations` holds
+what an authority did about it. There is **no `registered_on`, no `authority_id`, no
+`authority_reference`, no `certificate_number`, no `gazette_date`, no `effective_from`, no
+`takes_effect_from`, no `in_force` and no `status`** on the act. The conflating write is not a
+judgement call a reviewer has to catch:
+
+```
+UPDATE legal_governance_acts SET registered_on = '2027-01-04';
+ERROR:  column "registered_on" of relation "legal_governance_acts" does not exist
+```
+
+And `record_state`'s four words — `drafted`, `recorded`, `withdrawn`, `superseded` — **contain no
+word for external effect**. Every one describes the record. Adding `effective` means altering a
+named CHECK in a migration, which is a reviewable act rather than a line in a service.
+
+The absence of `takes_effect_from` is the subtler one. A resolution operating from 1 January changes
+something, and **the thing it changes already carries its own dated effect** — a fact's
+`effective_from`, an establishment's `opened_on`, a registration's `effective_from`. A date on the
+*act* meaning "when it took effect" is exactly the column a later reader turns into
+`effective === true`. `operative_from` and `operative_to` are the instrument's **own term** — how
+long a mandate runs, how long a liquidator is appointed — and are named "operative" for that reason.
+
+#### The world half is four facts about an outside party, not a flag
+
+Saying an authority registered something takes a **date**, a **named counterpart**, a **quoted
+reference** and an **instrument kind**, all four, or the row is refused. The claim is not *set a
+flag*: it is *name the registrar, transcribe their certificate number, and say what the instrument
+is*. A drafting workflow, an import, a nightly job and a model pipeline all have nothing to put in
+any of them.
+
+`requirement` starts at **`unknown`**, and `not_required` must name an approved rule version or a
+written basis. The slide §18 describes needs somebody to assert that no external act was needed;
+this makes that assertion impossible to make silently, and makes the default the safe value — a row
+created and forgotten blocks rather than waves through.
+
+**Several rows per act, deliberately.** A capital increase in the Gulf routinely meets the
+registrar, the licensing authority and sometimes the chamber. One `(authority, date, reference)`
+triple could not record that, and many rows is also what makes the ordinary histories recordable:
+filed, then registered; refused, then re-filed.
+
+#### The two refusals the sentence actually rests on, and the columns they guard
+
+- **`legal_entities.kind` cannot move from `planned` to `registered`** without a *recorded*, dated,
+  unsuperseded `incorporation` act carrying a non-withdrawn registration whose outcome is
+  `registered`. **That is the right column, and it was wide open**: `LegalEntity::STATUSES` has no
+  `registered` — it is a `kind` value — and `LegalEntityDirectory::writable()` lists `kind`, so one
+  PATCH carrying `{"kind":"registered"}` was the whole of what it took for this platform's record to
+  say a company legally exists. `scopeRegistered()` is the denominator every compliance count reads.
+- **`legal_entities.status` cannot move at all** without a recorded `lifecycle_transition` act whose
+  particulars name *this* from-status and *this* to-status; a dissolution additionally needs the
+  registration, because a company is not dissolved because a board resolved to dissolve it. R18.1
+  asks for an append-only attributed lifecycle log and **the log is this table filtered to that
+  kind** — no second events table, and `status` stays the materialised current value, which is §2's
+  rule against a parallel system applied to a history.
+
+A *draft* satisfies neither, a *superseded* act satisfies neither, and a *withdrawn* proof satisfies
+neither. All three were defects in the design's own first draft and all three are tested.
+
+#### Twenty-five act kinds, every one of them gated
+
+`GovernanceActKind` is shaped like `LegalFactKey::catalogue()` so it is read the same way, and
+**unlike `fact_key` it is closed by a database CHECK**. The facts table refuses one for §6's reason —
+a jurisdiction can need a fact nobody anticipated, and adding a country must not mean changing code.
+That argument does not transfer: the *procedure* for a capital increase differs everywhere, the
+*act* is a capital increase everywhere.
+
+**No ungated kind**, including minuting an ordinary board decision. The alternative was considered
+and rejected: one ungated kind carrying free-form particulars is a complete substitute for every
+gated one, and a dividend run's per-holder amounts recorded under a generic "resolution" would
+publish in cleartext to every `legal.view` reader while the identical content under
+`dividend_declaration` was masked. The hole closes only by gating everything.
+
+**Sensitivity is declared, not computed.** Deriving it from the fact keys a kind may cause gets
+`dividend_declaration` exactly wrong and looks principled doing it — it causes no standing fact, and
+its distribution discloses the cap table as surely as the cap table does. Ten of the twenty-five are
+protected while causing no fact at all, pinned as a list so that removing one means saying why.
+
+#### What M5d does not do
+
+No HTTP surface and no screens: this is the schema and the catalogue, the way M4a and M4b were the
+engine and M4c the surface. No registry yet — the one writer — so nothing but a test writes these
+tables today. The individual workflows §18 lists (a dividend run, an M&A, a capital increase's own
+steps) fit on this spine without a second table and are later milestones. `register_attestation`
+exists as a kind and **the seam M5b cut for a completeness attestation is still not built**: a
+recorded fact still cannot claim a register is whole.
+
+
 ## 6. Tests — what was run, and what it said
 
 Everything in this section was executed on this container. Nothing in it is inferred.
@@ -2826,6 +2932,55 @@ the answer that stays right if a `fact_key` is ever allowed on a `supplied` inpu
 hold two shareholders"* states what the record holds, which is a lower bound in exactly the same
 way.
 
+### New, written for M5d (governance acts and their proof)
+
+Executed, in this order, on a database nothing else was touching:
+
+| Suite | Result |
+|---|---|
+| `vendor/bin/pint --test` | passed |
+| `migrate` / `migrate:rollback` / re-`migrate` | all three clean |
+| `php artisan test` (whole backend suite) | **5,315 passed, 2 skipped, 0 failed** — 54,169 assertions |
+| `npm test` | **504 passed, 0 failed** |
+| `premier:openapi --check` / `premier:metrics-doc --check` / `premier:ai-corpus --check` | all exit 0 |
+
+Backend 5,268 → 5,315. Forty-seven new tests, none removed, **none weakened — and four existing
+tests corrected rather than relaxed**, each of which is a coverage guard that fired exactly as
+designed: `SchemaColumnUseTest` found seven columns nothing read, `JurisdictionRetentionTest` found a
+table missing from the retention lists and two new delete rules, and `LegalEntityIsolationTest` found
+two scoped models missing from its data set. No Dart file changed.
+
+| Test | What it holds |
+|---|---|
+| `GovernanceSpineTest` (30, new) | Every guarantee asked of real PostgreSQL, because every mechanism is a CHECK, a trigger or a missing column and a mocked version would be testing the mock. **Nine columns that would let one UPDATE say the world moved are asserted absent**; the state vocabulary is asserted to contain no word for external effect, with a complete row so that only the vocabulary can be what refuses it. Then §18's sentence, four ways: a company is not registered because somebody patched a field (and a draft does not do, and a recorded resolution alone does not do); a **withdrawn proof** stops holding it in existence; a **superseded act** stops holding it; the lifecycle moves only where an act names *this* transition; a dissolution needs the registrar and not only the board; and an entity is not born dissolved — tested **with** its dissolution date, because without one a pre-existing CHECK refuses the row and the test passes without the trigger existing. Then the proof's own demands: four facts and not a flag, `not_required` naming its ground, proof of a draft being proof of nothing. Then the history: a recorded act cannot be rewritten, cannot go back to being a draft, and is withdrawn or superseded rather than deleted while a draft is freely deletable; **deleting a person does not abort on a frozen act they recorded**; a board cannot have decided something tomorrow; an act on one entity can never name another entity's act; a fact can name the decision that caused it and **can never be reattributed**; and reading it back — `standing()`, an act with no term not answering *who held authority that day*, and the fail-closed scope |
+| `GovernanceActCoverageTest` (11, new, architecture) | The catalogue held from outside: the database CHECK refuses exactly the kinds the catalogue does not declare; both vocabularies are in the migration; **no kind may cause a fact the fact catalogue does not declare**; a kind that may cause a protected fact is itself protected; the ten protected kinds that cause no fact are pinned as a list, because that is what computing sensitivity would have got wrong; every kind requires at least one particular, since a kind recording only its own name would have one approval covering every act of it; the digest is stable under key order and moves with the content; particulars are typed per kind, with `per_holder` refused by name; and a kind nobody classified is treated as protected |
+
+**Twenty negative checks, twenty caught — after two rounds of the checks themselves being wrong,
+which is the part worth recording.** The first script renamed each `create trigger`, which still
+creates it, so eighteen checks came back green meaning nothing. The second dropped triggers from the
+live test schema, which `RefreshDatabase` rebuilds per process, so all eighteen came back green
+again. The third neuters the trigger *function* in the migration source, and then thirteen of fifteen
+bit at once.
+
+**The four that still came back green were findings about the tests, and all four are fixed:** the
+record-state test passed because `..._recorded_names_its_decider` refused every non-drafted row
+before the vocabulary was consulted; the born-dissolved test passed because
+`legal_entities_dissolution_agrees` refused it for a missing date; the future-date refusal had **no
+test at all**; and the depth guard on the freeze was claimed to be proven by the entity cascade and
+was not — the cascade's own order can remove the act before anything nulls its columns, so the
+demonstration is now a route with no luck in it: deleting the person who recorded it.
+
+**And one of those four found a defect in the schema this milestone wrote.**
+`..._recorded_names_its_decider` originally required `recorded_by` as well as `decided_by_body`.
+`recorded_by` detaches when a user row is deleted, the CHECK re-evaluates on that UPDATE, and the
+delete is refused — so **a person who had ever recorded an act could never be removed**, with no
+`pg_trigger_depth()` escape available because a CHECK has none. The CHECK now asks for the organ
+alone: the approval names the people and `approvals`' own constraints protect them, while the clerk
+at the keyboard was never the authority §18 asks to preserve. Two further instances of the same class
+were found the same way and fixed in the migration: the entity cascade meeting a `restrict` on the
+proof's approval, and two triggers that read another table re-firing against rows the cascade had
+already removed.
+
 ### New, written for §13's P1's journal items
 
 Executed, in this order, on a database nothing else was touching:
@@ -3353,6 +3508,21 @@ same question already answered the other way elsewhere.
   shipped earlier, six added by M5b — are displayed by nothing today. §7 makes the trace a
   deliverable, so this is editor work still owed, scoped here against a known gap rather than
   discovered later.
+
+**For the owner's decision, found while scanning M5d's diff and verified across the repository:**
+
+- **This installation's real Odoo hostname is written into the public repository in at least ten
+  files** — `ARCHITECTURE.md`'s system diagram, `PROJECT_STATUS.md`, four documents under `docs/`,
+  V3's own Arabic owner report, two agent definitions, and `NoLiveOdooHostTest`. It predates this
+  session by a long way and is **deliberate** in at least one place: that architecture test asserts
+  the live host is never contacted, and it needs the string to assert against. It is not a
+  credential and nothing can be done with it alone. It is still, in a repository the handoff says
+  must stay public, a statement of where this business's ERP lives — which is the first thing
+  somebody probing it would otherwise have to find out. **Nothing has been changed**: removing it
+  would break a security test that exists for a good reason, and the call is the owner's. The
+  options, if they want one: keep it (it is public knowledge to anyone who has seen an invoice),
+  replace it with a placeholder everywhere and give `NoLiveOdooHostTest` the real host through the
+  environment instead, or make the repository private — which the handoff currently forbids.
 
 **Carried over from §13's P1, because this is where a reader looks for them:**
 

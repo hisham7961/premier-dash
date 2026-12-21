@@ -64,6 +64,12 @@ final class JurisdictionRetention
         'legal_entities',
         'legal_entity_establishments',
         'legal_entity_registrations',
+        // §18's proof that an authority registered a governance act. Counted among the records
+        // rather than the authorisations even though it names an approval, because the row is a
+        // transcription of somebody's certificate and the jurisdiction on it is where the registrar
+        // sits. Detaching it loses that and nothing else — the counterpart's own name is
+        // transcribed in `external_party`, which is why a registered outcome cannot do without it.
+        'legal_governance_act_registrations',
         'legal_obligations',
 
         // A task is a record of somebody's work, not of the law, and its jurisdiction is copied from
@@ -100,7 +106,11 @@ final class JurisdictionRetention
      *
      * @var list<string>
      */
-    public const AUTHORITY_TABLES = ['legal_entity_registrations', 'legal_sources'];
+    public const AUTHORITY_TABLES = [
+        'legal_entity_registrations',
+        'legal_governance_act_registrations',
+        'legal_sources',
+    ];
 
     /**
      * What this jurisdiction is holding up: table name to row count, zeroes omitted.
@@ -147,6 +157,7 @@ final class JurisdictionRetention
 
         return [
             'registrations' => $counts['legal_entity_registrations'] ?? 0,
+            'governance_proofs' => $counts['legal_governance_act_registrations'] ?? 0,
             'sources' => $counts['legal_sources'] ?? 0,
             'total' => array_sum($counts),
         ];

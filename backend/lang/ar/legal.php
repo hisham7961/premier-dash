@@ -200,6 +200,8 @@ return [
         'legal.policy.enforcement_activate' => 'تحويل سياسة من إرشادية إلى مُلزِمة',
         'legal.ai_proposal.accept' => 'قبول اقتراح صاغه المساعد',
         'legal.consolidation.enable' => 'تمكين التجميع عبر حسابات أودو',
+        'legal.governance_act.record' => 'تسجيل قرار من قرارات الحوكمة',
+        'legal.governance_registration.attest' => 'تسجيل أن جهة رسمية سجّلت القرار',
     ],
     'task_deadline_belongs_to_the_obligation' => 'تحمل المهمة هدف الفريق نفسه. أما الموعد النظامي فيخص الالتزام ويُعرض كما يذكره الالتزام.',
     'task_rejected' => 'تعذّر تغيير هذه المهمة. الأسباب مذكورة.',
