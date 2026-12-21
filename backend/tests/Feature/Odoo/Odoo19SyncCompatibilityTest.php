@@ -759,9 +759,18 @@ final class Odoo19SyncCompatibilityTest extends TestCase
         }
 
         self::assertNotNull($refused, 'a redirect must not be read as an answer');
-        self::assertSame('redirected', $refused->errorCode);
+
+        /*
+         * And it says WHICH redirect. "A redirect, so probably the key" was true and not
+         * actionable: Odoo sends the login page when it knows the database and will not
+         * authenticate, its database selector when it does not know which database to use, and a
+         * proxy sends you somewhere else entirely — three different things to go and fix. An owner
+         * told to reissue a key while Odoo is asking which database to use reissues keys for ever.
+         */
+        self::assertSame('redirect_to_login', $refused->errorCode);
         self::assertStringContainsString('redirect', $refused->getMessage());
         self::assertStringContainsString('will not authenticate', $refused->getMessage());
+        self::assertStringContainsString('/web/login', $refused->getMessage(), 'and where it pointed');
         self::assertSame(
             SyncFailure::PERMANENT,
             SyncFailure::describe($refused->errorCode)['permanent'] ? SyncFailure::PERMANENT : SyncFailure::TRANSIENT,
@@ -977,7 +986,7 @@ final class Odoo19SyncCompatibilityTest extends TestCase
             ->first();
 
         self::assertNotNull($error, 'a model whose discovery failed must say so where the owner reads');
-        self::assertSame('redirected', $error->error_code);
+        self::assertSame('redirect_to_login', $error->error_code, 'and which redirect it was');
         self::assertSame('discovery', $error->context['stage'] ?? null);
         self::assertStringContainsString('redirect', $error->message);
     }

@@ -14,6 +14,7 @@ use App\Domain\Odoo\Exceptions\OdooTransportException;
 use App\Domain\Odoo\Exceptions\OdooUnavailableException;
 use App\Domain\Odoo\Support\HostGuard;
 use App\Domain\Odoo\Support\OdooErrorDiagnostics;
+use App\Domain\Odoo\Support\RedirectDestination;
 use App\Domain\Support\Redactor;
 use App\Models\OdooConnection;
 use Illuminate\Http\Client\ConnectionException;
@@ -315,15 +316,39 @@ final class OdooClient
          * Permanent, not transient: a login page does not become a field map by being asked again.
          */
         if ($status >= 300 && $status < 400) {
+            /*
+             * And WHERE it tried to send us, because that is the whole diagnosis.
+             *
+             * "A redirect, so probably the key" is true and not actionable. Odoo redirects to its
+             * login page when it knows the database and will not authenticate the request, to its
+             * database selector when it does not know which database to use, and a proxy in front
+             * of it redirects somewhere else entirely. Those are three different things to go and
+             * fix, and the `Location` header is what tells them apart.
+             *
+             * Sanitised before it is stored or shown: a login redirect routinely carries the
+             * original URL in `?redirect=`, a database selector can carry a database name, and an
+             * SSO portal can carry a token. {@see RedirectDestination} keeps the scheme, host and
+             * path and drops the rest.
+             */
+            $destination = RedirectDestination::read(
+                $response->header('Location'),
+                (string) (parse_url($this->connection->base_url ?? '', PHP_URL_HOST) ?: ''),
+            );
+
             throw new OdooRequestException(
-                "Odoo answered {$model}.{$method} with a redirect ({$status}) instead of a result. "
-                .'That is what an Odoo Online database sends a request it will not authenticate, so '
-                .'the API key is most likely not accepted for this database; a proxy in front of '
-                .'Odoo answering instead of Odoo is the other cause. Nothing was read.',
-                'redirected',
+                $destination->explain($model, $method, $status),
+                $destination->kind,
                 [
                     'model' => $model, 'method' => $method, 'http_status' => $status,
-                    'category' => 'redirected', 'retry' => OdooErrorDiagnostics::DETERMINISTIC,
+                    'category' => $destination->kind,
+                    'retry' => OdooErrorDiagnostics::DETERMINISTIC,
+                    // Kept apart from the sentence so a client can act on the shape rather than
+                    // parse prose, and so the Arabic reads as Arabic rather than as a translation
+                    // with a URL glued on.
+                    'redirect_to' => $destination->sanitised,
+                    'redirect_host' => $destination->host,
+                    'redirect_path' => $destination->path,
+                    'message_ar' => $destination->explainAr($model, $method, $status),
                 ],
             );
         }

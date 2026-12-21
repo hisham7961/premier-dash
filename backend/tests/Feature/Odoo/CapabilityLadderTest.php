@@ -104,7 +104,7 @@ final class CapabilityLadderTest extends TestCase
         $ladder = CapabilityLadder::probe($this->refusing(
             new OdooRequestException(
                 'Odoo answered res.company.search_count with a redirect (302) instead of a result.',
-                'redirected',
+                'redirect_to_login',
                 ['model' => 'res.company', 'retry' => OdooErrorDiagnostics::DETERMINISTIC],
             ),
         ));

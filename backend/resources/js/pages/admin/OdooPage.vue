@@ -78,13 +78,32 @@ const key = computed(() => connection.value?.api_key ?? null);
 const health = computed(() => connection.value?.health ?? null);
 
 /*
- * The capability ladder from the last test on this screen, and whether it verified.
+ * The capability ladder, and — the part that matters — WHICH account it belongs to.
  *
- * Null until a test is run here: the stored ladder is on the diagnostics endpoint, and an empty
- * one must not be drawn as a passing one.
+ * The defect this exists to make impossible: `ladder` was a page-level ref set by a test and
+ * never cleared when the account selection changed, so testing a healthy account and then
+ * switching to a failing one drew the healthy account's eight green rungs, its field count, its
+ * company count and its record count under the failing account's name. The owner's screenshot
+ * shows exactly that — a degraded account whose every dataset was failing on a 303, presented as
+ * having verified everything, with the other database's figures.
+ *
+ * That is both halves of what §P2 forbids at once: a connection presented as healthy without its
+ * capabilities having been verified, and one account's figures shown under another's name.
+ *
+ * So the ladder carries the id it came from and is rendered only when that id is the selected
+ * one. A future code path that sets `ladder` and forgets `ladderFor` renders nothing, which is
+ * the right way round: an empty panel asks to be tested, a wrong one is believed.
  */
 const ladder = ref(null);
 const ladderVerified = ref(null);
+const ladderFor = ref(null);
+
+/** The ladder, only if it is this account's. */
+const shownLadder = computed(() => (ladderFor.value === selectedId.value ? ladder.value : null));
+const shownLadderVerified = computed(() => (ladderFor.value === selectedId.value ? ladderVerified.value : null));
+
+/** When it was taken: a ladder from last week is a different fact from one taken now. */
+const ladderCheckedAt = ref(null);
 
 const LADDER_TONES = { passed: 'positive', failed: 'danger', not_attempted: 'neutral' };
 const companies = computed(() => connection.value?.companies ?? []);
@@ -188,7 +207,49 @@ watch(selectedId, (id) => {
     // account's name would be a claim about a database nobody asked about.
     capabilities.data.value = null;
     if (id !== null) capabilities.load();
+
+    /*
+     * And the ladder, which is about this account and nobody else. Cleared first so there is no
+     * frame in which the previous account's rungs sit under this one's name, then replaced by
+     * whatever this account last verified — read from the server rather than remembered here,
+     * because the stored one is the one the badge beside the account name is computed from.
+     */
+    ladder.value = null;
+    ladderVerified.value = null;
+    ladderFor.value = null;
+    ladderCheckedAt.value = null;
+
+    if (id !== null) loadStoredLadder(id);
 });
+
+/**
+ * This account's last verified capabilities, as the server stored them.
+ *
+ * Failure is silent on purpose: the ladder is a detail panel, and a toast saying it could not be
+ * loaded would push a reader towards the thing that is working least. The panel simply stays
+ * empty, which reads as "not tested" — true, and the safe way round.
+ *
+ * @param {number} id
+ */
+async function loadStoredLadder(id) {
+    try {
+        const body = await admin.odooDiagnostics(id);
+
+        // Checked again on arrival: the reader may have moved on while this was in flight, and a
+        // late reply landing under another account's name is the very defect this guards.
+        if (selectedId.value !== id) return;
+
+        ladder.value = body?.data?.capabilities ?? null;
+        ladderVerified.value = body?.data?.capabilities_verified ?? null;
+        ladderCheckedAt.value = body?.data?.capabilities_checked_at ?? null;
+        ladderFor.value = ladder.value ? id : null;
+    } catch {
+        if (selectedId.value !== id) return;
+
+        ladder.value = null;
+        ladderFor.value = null;
+    }
+}
 
 function errorsFrom(cause) {
     if (cause instanceof ApiError && cause.errors) {
@@ -320,6 +381,10 @@ async function testConnection() {
          */
         ladder.value = result.meta?.capabilities ?? null;
         ladderVerified.value = result.meta?.capabilities_verified ?? null;
+        // The account this ladder is about, stamped at the moment it is set rather than inferred
+        // later: a reader who switches account mid-test must not be shown this result.
+        ladderFor.value = ladder.value ? selectedId.value : null;
+        ladderCheckedAt.value = new Date().toISOString();
 
         ui.toast(
             result.meta?.capabilities_verified === false
@@ -626,12 +691,12 @@ onMounted(async () => {
                      over a connection whose field discovery fails is the thing this replaces, so
                      the rungs are drawn and never summarised into one word. -->
                 <UiCard
-                    v-if="ladder"
+                    v-if="shownLadder"
                     :title="t('admin.odoo.capabilityLadder')"
-                    :subtitle="ladderVerified ? t('admin.odoo.capabilityAllVerified') : t('admin.odoo.capabilityNotVerified')"
+                    :subtitle="shownLadderVerified ? t('admin.odoo.capabilityAllVerified') : t('admin.odoo.capabilityNotVerified')"
                 >
                     <ul class="ladder">
-                        <li v-for="rung in ladder" :key="rung.capability">
+                        <li v-for="rung in shownLadder" :key="rung.capability">
                             <StatusChip
                                 :tone="LADDER_TONES[rung.state] ?? 'neutral'"
                                 :label="t(`admin.odoo.capabilityState.${rung.state}`, {}, rung.state)"
