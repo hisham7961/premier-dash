@@ -16,6 +16,8 @@ use App\Models\Company;
 use App\Models\OdooAuthorizedHost;
 use App\Models\OdooConnection;
 use App\Models\SyncCheckpoint;
+use App\Models\SyncError;
+use App\Models\SyncJob;
 use App\Models\SyncRun;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -325,6 +327,67 @@ final class SecondAccountSynchronisationTest extends TestCase
         self::assertTrue($failures[0]['permanent'], 'nobody approving a host does not improve with time');
         self::assertSame('host_authorized', $failures[0]['setup_step']);
         self::assertNotSame('', trim($failures[0]['fix']['ar']));
+    }
+
+    /**
+     * An unclassified failure carries the three facts its own advice points at.
+     *
+     * The owner photographed exactly this state: thirty-three data sets, seventy-eight consecutive
+     * failures each, and a card reading *the cause of this failure has not been classified — look
+     * at the sanitised message and the stage beside this*. Neither was on the screen. A true
+     * sentence that cannot be acted on is the defect this whole module was opened for, in miniature
+     * and written by me.
+     */
+    #[Test]
+    public function the_diagnostics_carry_the_evidence_the_advice_points_at(): void
+    {
+        $job = SyncJob::query()->create([
+            'odoo_connection_id' => $this->second->id,
+            'model' => 'res.partner',
+            'step_key' => 'partners',
+            'mode' => 'discovery',
+            'status' => 'failed',
+            'started_at' => now(),
+        ]);
+
+        SyncError::query()->create([
+            'sync_job_id' => $job->id,
+            'odoo_connection_id' => $this->second->id,
+            'model' => 'res.partner',
+            'severity' => 'error',
+            'error_code' => 'internal_error',
+            'message' => 'Call to a member function name() on null',
+            'context' => ['exception' => 'TypeError', 'stage' => 'discovery', 'retry' => 'deterministic'],
+            'occurred_at' => now(),
+        ]);
+
+        $this->actingAs($this->anOwner())
+            ->getJson('/api/v1/admin/odoo/'.$this->second->id.'/diagnostics')
+            ->assertOk()
+            ->assertJsonPath('data.last_error.exception', 'TypeError')
+            ->assertJsonPath('data.last_error.stage', 'discovery')
+            ->assertJsonPath('data.last_error.error_code', 'internal_error')
+            ->assertJsonPath('data.last_error.message', 'Call to a member function name() on null');
+    }
+
+    /**
+     * A fault in this platform is not weather, and the scheduler should stop asking.
+     *
+     * `unknown` was transient, so a step failing on this platform's own bug was retried every
+     * interval for ever — which is how one account reached seventy-eight consecutive failures per
+     * data set with nothing learned between them.
+     */
+    #[Test]
+    public function this_platforms_own_fault_is_permanent_and_a_failed_mirror_write_is_not(): void
+    {
+        self::assertTrue(SyncFailure::isPermanent('internal_error'));
+        self::assertFalse(SyncFailure::isPermanent('mirror_write_failed'));
+
+        foreach (['internal_error', 'mirror_write_failed'] as $category) {
+            $described = SyncFailure::describe($category);
+            self::assertNotSame('', trim($described['title']['ar']));
+            self::assertNotSame($described['title']['en'], $described['title']['ar']);
+        }
     }
 
     /** It says nothing a key, a header or a response body could hide in. */

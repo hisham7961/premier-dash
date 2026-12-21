@@ -183,6 +183,9 @@ function said(pair) {
     return pair[locale.value === 'ar' ? 'ar' : 'en'] ?? pair.en ?? '';
 }
 
+/* The newest failure this account recorded, as the server redacted it. */
+const lastError = computed(() => payload.value?.last_error ?? null);
+
 const dominantFailure = computed(() => {
     const byCategory = new Map();
 
@@ -479,6 +482,28 @@ onMounted(async () => {
                 <p><strong>{{ said(dominantFailure.title) }}</strong></p>
                 <p class="t-label">{{ t('admin.sync.diagnosis.whatToDo') }}</p>
                 <p>{{ said(dominantFailure.fix) }}</p>
+
+                <!--
+                    The evidence that advice points at. Every category's `fix` ends by naming the
+                    sanitised message and the stage, and until an owner photographed a real account
+                    in this state neither was on this screen — so "the cause has not been classified"
+                    was a true sentence nobody could act on. The three facts are already redacted
+                    where they are stored.
+                -->
+                <dl v-if="lastError" class="evidence">
+                    <div v-if="lastError.exception">
+                        <dt>{{ t('admin.sync.diagnosis.threw') }}</dt><dd><code>{{ lastError.exception }}</code></dd>
+                    </div>
+                    <div v-if="lastError.stage">
+                        <dt>{{ t('admin.sync.diagnosis.stage') }}</dt><dd>{{ lastError.stage }}</dd>
+                    </div>
+                    <div v-if="lastError.model">
+                        <dt>{{ t('admin.sync.step') }}</dt><dd><code>{{ lastError.model }}</code></dd>
+                    </div>
+                    <div v-if="lastError.message" class="evidence__wide">
+                        <dt>{{ t('admin.sync.diagnosis.message') }}</dt><dd>{{ lastError.message }}</dd>
+                    </div>
+                </dl>
             </UiCard>
 
             <UiCard :title="t('admin.sync.step')" padded="false">
@@ -611,4 +636,8 @@ onMounted(async () => {
 .progress progress.failing { accent-color: var(--danger, #b42318); }
 .progress dd.bad { color: var(--danger, #b42318); }
 .warn { margin: 12px 0 0; color: var(--danger, #b42318); }
+.evidence { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px 16px; margin: 12px 0 0; }
+.evidence dt { font-size: 0.8em; color: var(--text-muted, inherit); }
+.evidence dd { margin: 2px 0 0; }
+.evidence__wide { grid-column: 1 / -1; }
 </style>

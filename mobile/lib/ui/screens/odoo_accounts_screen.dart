@@ -837,6 +837,19 @@ class _SyncCard extends StatelessWidget {
     final failures = (answer['failures'] as List<dynamic>? ?? const []);
     final worst = failures.isEmpty ? null : mapOf(failures.first);
 
+    // What threw, where in the step, and what it said — already redacted by the server.
+    //
+    // Every category's advice ends by naming the sanitised message and the stage, and until an
+    // owner photographed a real account in this state neither was on either screen: *the cause of
+    // this failure has not been classified* was a true sentence nobody could act on. Joined into
+    // one line rather than laid out in a grid, because on a phone this is a line to read.
+    final last = mapOf(answer['last_error']);
+    final evidence = [
+      if (last['exception'] != null) '${strings('odoo.diagnosis.threw')}: ${last['exception']}',
+      if (last['stage'] != null) '${strings('odoo.diagnosis.stage')}: ${last['stage']}',
+      if (last['message'] != null) '${last['message']}',
+    ].join(' · ');
+
     return SectionCard(
       title: strings('odoo.sync'),
       child: Column(
@@ -873,6 +886,10 @@ class _SyncCard extends StatelessWidget {
               '${strings('odoo.diagnosis.whatToDo')}: ${_said(context, worst['fix'])}',
               style: text.bodySmall,
             ),
+            if (evidence.isNotEmpty) ...[
+              const SizedBox(height: 6),
+              Text(evidence, style: text.bodySmall?.copyWith(color: colors.muted)),
+            ],
             const SizedBox(height: 12),
           ],
           Text(

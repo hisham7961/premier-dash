@@ -99,6 +99,10 @@ final class SyncFailure
 
         // ── What this platform did with it ────────────────────────────────────────────
         'mapping' => [self::PERMANENT, null],
+        // This platform's own fault, and the distinction matters for retries: a bug does not get
+        // better by being asked again, and a lock might.
+        'internal_error' => [self::PERMANENT, null],
+        'mirror_write_failed' => [self::TRANSIENT, null],
         'unknown' => [self::TRANSIENT, null],
     ];
 

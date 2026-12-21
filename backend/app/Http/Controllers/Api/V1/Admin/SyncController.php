@@ -151,6 +151,21 @@ final class SyncController extends Controller
 
         $stale = array_values(array_filter($steps, static fn (array $s): bool => $s['state'] !== 'fresh'));
 
+        /*
+         * The newest failure's own three facts, which every category's advice points at.
+         *
+         * `the cause of this failure has not been classified — look at the sanitised message and
+         * the stage beside this` was on the owner's screen with neither beside it. The message is
+         * already redacted where it was stored, `exception` is a class basename and `stage` is one
+         * of the runner's own words; none of the three can carry a credential or a record.
+         */
+        $newestError = SyncError::query()
+            ->where('odoo_connection_id', $connection->id)
+            ->whereNull('resolved_at')
+            ->orderByDesc('occurred_at')
+            ->orderByDesc('id')
+            ->first();
+
         return response()->json([
             'data' => [
                 'connection' => [
@@ -171,6 +186,14 @@ final class SyncController extends Controller
                     $connection,
                 ),
                 'historical_import' => $this->historicalImport($steps, $connection, $capabilities),
+                'last_error' => $newestError === null ? null : [
+                    'model' => $newestError->model,
+                    'error_code' => $newestError->error_code,
+                    'message' => $newestError->message,
+                    'stage' => $newestError->context['stage'] ?? null,
+                    'exception' => $newestError->context['exception'] ?? null,
+                    'occurred_at' => $newestError->occurred_at?->toIso8601String(),
+                ],
                 'last_successful_sync_at' => collect($steps)->pluck('last_success_at')->filter()->max(),
             ],
             'meta' => [
