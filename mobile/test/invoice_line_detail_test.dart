@@ -168,9 +168,12 @@ void main() {
       // as pieces, and twenty-three pieces is not twenty-three of whatever this is.
       expect(find.text('—'), findsWidgets);
       expect(
-        tester.widget<Semantics>(
-          find.ancestor(of: find.text('—'), matching: find.byType(Semantics)).first,
-        ).properties.label,
+        tester
+            .widget<Semantics>(
+              find.ancestor(of: find.text('—'), matching: find.byType(Semantics)).first,
+            )
+            .properties
+            .label,
         'No unit recorded',
       );
     });
@@ -182,8 +185,11 @@ void main() {
 
       // 448.450 less 20% is the 358.760 the line is priced at, and both numbers are needed for
       // the subtotal to make sense.
-      expect(text.any((t) => t.contains('Unit price 448.45') && t.contains('Discount 20%')), isTrue,
-          reason: 'the discounted line should state what one unit cost before the discount');
+      expect(
+        text.any((t) => t.contains('Unit price 448.45') && t.contains('Discount 20%')),
+        isTrue,
+        reason: 'the discounted line should state what one unit cost before the discount',
+      );
 
       // And the price it is charged at is the one after the discount, which is what the subtotal
       // divides by: 36 × 358.76 is 12,915.36.
@@ -195,8 +201,11 @@ void main() {
 
       final text = drawn(tester);
 
-      expect(text.any((t) => t.contains('Discount 0')), isFalse,
-          reason: 'a column of zeroes on a phone is noise, and the price above is already net');
+      expect(
+        text.any((t) => t.contains('Discount 0')),
+        isFalse,
+        reason: 'a column of zeroes on a phone is noise, and the price above is already net',
+      );
     });
 
     testWidgets('states the tax beside the net it was charged on', (tester) async {
@@ -204,7 +213,10 @@ void main() {
 
       final text = drawn(tester);
 
-      expect(text.any((t) => t.contains('Subtotal 12,915.36') && t.contains('Tax 645.768')), isTrue);
+      expect(
+        text.any((t) => t.contains('Subtotal 12,915.36') && t.contains('Tax 645.768')),
+        isTrue,
+      );
     });
 
     /// The distinction the whole correction turns on, in the two directions it has.
@@ -216,33 +228,42 @@ void main() {
     });
 
     testWidgets('says nothing of the sort where Odoo charged no tax', (tester) async {
-      await open(tester, items: [
-        {
-          ...(_fixture('invoice')['data'] as Map)['items'][0] as Map<String, dynamic>,
-          // `[]` is a decision Odoo recorded, and a decision needs no apology.
-          'taxes': <dynamic>[],
-          'tax': '0.000000',
-        },
-      ]);
+      await open(
+        tester,
+        items: [
+          {
+            ...(_fixture('invoice')['data'] as Map)['items'][0] as Map<String, dynamic>,
+            // `[]` is a decision Odoo recorded, and a decision needs no apology.
+            'taxes': <dynamic>[],
+            'tax': '0.000000',
+          },
+        ],
+      );
 
       expect(drawn(tester).any((t) => t.contains('Not read by this mirror')), isFalse);
     });
 
     testWidgets('draws a withheld tax as a dash and never as a zero', (tester) async {
-      await open(tester, items: [
-        {
-          ...(_fixture('invoice')['data'] as Map)['items'][0] as Map<String, dynamic>,
-          'tax': null,
-          'tax_unavailable_reason': 'line_total_is_below_its_subtotal',
-          'taxes': <dynamic>[],
-        },
-      ]);
+      await open(
+        tester,
+        items: [
+          {
+            ...(_fixture('invoice')['data'] as Map)['items'][0] as Map<String, dynamic>,
+            'tax': null,
+            'tax_unavailable_reason': 'line_total_is_below_its_subtotal',
+            'taxes': <dynamic>[],
+          },
+        ],
+      );
 
       final text = drawn(tester);
 
       expect(text.any((t) => t.contains('Tax —')), isTrue);
-      expect(text.any((t) => t.contains('Tax 0')), isFalse,
-          reason: 'a figure that could not be derived must not be published as nothing charged');
+      expect(
+        text.any((t) => t.contains('Tax 0')),
+        isFalse,
+        reason: 'a figure that could not be derived must not be published as nothing charged',
+      );
     });
 
     testWidgets('says all of it in Arabic too', (tester) async {
@@ -292,19 +313,25 @@ void main() {
       expect(find.text('Credit'), findsWidgets);
     });
 
-    testWidgets('give the server\'s own refusal rather than a wording of their own', (tester) async {
-      await open(tester, ledger: {
-        'state': 'not_permitted',
-        'reason': 'Reading the journal items behind an invoice needs permission to view expenses.',
-        'reason_ar': 'يتطلب عرض بنود القيد خلف الفاتورة صلاحية عرض المصروفات.',
-        'lines': <dynamic>[],
-        'segments': <dynamic>[],
-        'lines_in_entry': 0,
-        'lines_shown': 0,
-        'balance_shown': null,
-        'currency': null,
-        'partial': false,
-      });
+    testWidgets('give the server\'s own refusal rather than a wording of their own', (
+      tester,
+    ) async {
+      await open(
+        tester,
+        ledger: {
+          'state': 'not_permitted',
+          'reason':
+              'Reading the journal items behind an invoice needs permission to view expenses.',
+          'reason_ar': 'يتطلب عرض بنود القيد خلف الفاتورة صلاحية عرض المصروفات.',
+          'lines': <dynamic>[],
+          'segments': <dynamic>[],
+          'lines_in_entry': 0,
+          'lines_shown': 0,
+          'balance_shown': null,
+          'currency': null,
+          'partial': false,
+        },
+      );
 
       final text = drawn(tester);
 
@@ -316,18 +343,23 @@ void main() {
     });
 
     testWidgets('say the Arabic refusal to an Arabic reader', (tester) async {
-      await open(tester, locale: 'ar', ledger: {
-        'state': 'not_permitted',
-        'reason': 'Reading the journal items behind an invoice needs permission to view expenses.',
-        'reason_ar': 'يتطلب عرض بنود القيد خلف الفاتورة صلاحية عرض المصروفات.',
-        'lines': <dynamic>[],
-        'segments': <dynamic>[],
-        'lines_in_entry': 0,
-        'lines_shown': 0,
-        'balance_shown': null,
-        'currency': null,
-        'partial': false,
-      });
+      await open(
+        tester,
+        locale: 'ar',
+        ledger: {
+          'state': 'not_permitted',
+          'reason':
+              'Reading the journal items behind an invoice needs permission to view expenses.',
+          'reason_ar': 'يتطلب عرض بنود القيد خلف الفاتورة صلاحية عرض المصروفات.',
+          'lines': <dynamic>[],
+          'segments': <dynamic>[],
+          'lines_in_entry': 0,
+          'lines_shown': 0,
+          'balance_shown': null,
+          'currency': null,
+          'partial': false,
+        },
+      );
 
       final text = drawn(tester);
 
@@ -336,9 +368,13 @@ void main() {
     });
 
     testWidgets('are absent entirely where the endpoint sends no such block', (tester) async {
-      await open(tester, ledger: null, items: [
-        {...(_fixture('invoice')['data'] as Map)['items'][0] as Map<String, dynamic>},
-      ]);
+      await open(
+        tester,
+        ledger: null,
+        items: [
+          {...(_fixture('invoice')['data'] as Map)['items'][0] as Map<String, dynamic>},
+        ],
+      );
 
       // The fixture carries one, so this only proves the card follows the data where it is there.
       expect(find.text('Journal items'), findsOneWidget);

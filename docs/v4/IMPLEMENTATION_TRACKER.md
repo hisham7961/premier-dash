@@ -3294,6 +3294,40 @@ could not repair. The message held nothing secret, and the guard is right as a b
 exception message reaching a terminal is the path by which a credential in one gets there. The check
 moved into the command, which now says it in its own words and lists the tables it can repair.
 
+### New, written for §13's P1's downstream half (every reader asking one question)
+
+| File | What changed |
+|---|---|
+| `tests/Architecture/PhysicalQuantityFilterTest.php` | Three tests beyond the companions guard: which files hold a quantity figure at all, that a figure over invoice lines passes the exclusion to its companions, and that the predicate is **called** and not merely mentioned |
+
+**What the sweep found.** Two readers of `invoice_items` quantities, not one: the BI engine's two
+measures and the customer's products tab, which sums the column itself. Both were corrected in the
+commits above. Everything else that touches the table reads rows rather than quantities —
+`untaxedSales` lists documents, `IncompleteInvoiceLines` compares money, `RelatedDocuments` walks
+links, the invoice screen renders one line at a time — and the reports, the forecast, the ABC
+analysis and the assistant all take their quantities from the metric registry, so the registry's fix
+is theirs.
+
+**The guard is the call site, not the query.** `UnitBasis::columns()` is where a quantity becomes a
+figure: it is the only place that decides what a sum of mixed units may be published as. So its call
+sites are the complete list of quantity figures in the application, and the test lists them with the
+table each reads. A fifth figure fails the test, which is the point — somebody has to say which table
+it reads and therefore whether it needs the exclusion.
+
+**A finding against the guard's own first form.** Replacing the predicate's call in `CustomerProducts`
+with the same SQL written out by hand left the test green, because a docblock in that file still said
+the word. A guard a comment can satisfy stops working the moment somebody documents the thing they
+just stopped doing, so the scan now tokenises the file and drops every comment before looking.
+
+**Four negative checks, all four bit:**
+
+| Broken | Result |
+|---|---|
+| the row filter dropped from `CustomerProducts`' companions | 1 failed |
+| a fifth quantity figure added without a decision | 1 failed |
+| the predicate written out by hand instead of called | 1 failed (after the guard was fixed) |
+| a figure listed as reading invoice lines that reads none | 1 failed |
+
 ## 7. What M1 still owes
 
 - ~~**The task half of the workflow primitive.**~~ **Closed in M3b step 3.** `tasks`, `Task`,
@@ -3759,6 +3793,25 @@ its own costs and is theirs to take.
 
 **Carried over from §13's P1, because this is where a reader looks for them:**
 
+- **The same deposit defect is still live on sales order lines.** `sale.order.line` carries an
+  `is_downpayment` of its own, this mirror does not request it, and `sales_order_items` has no column
+  for it. So the home dashboard's `units_sold` and the four order-line quantity metrics —
+  `ordered_qty`, `qty_delivered`, `qty_invoiced` and the undelivered remainder — count a deposit line
+  as one unit of a service product, exactly as the invoice side did. It is the same shape of error
+  and the same fix: the field as an optional request, a nullable column, one predicate, the
+  companions carrying it. It was not done here because the owner's report was about an invoice and
+  because this container cannot verify a second Odoo field's availability against a live instance —
+  the invoice-side claim about where `is_downpayment` lives was wrong once already in this work and
+  was removed rather than guessed at again. `PhysicalQuantityFilterTest::QUANTITY_FIGURES` records
+  that `ProductMetrics` reads `sales_order_items`, so the day the column exists the guard says which
+  figure needs it.
+- **An invoice's own screen shows a quantity the analytics deliberately does not count.** A deposit
+  line renders its quantity of 1, because that is what Odoo's document says and the screen is the
+  document. The dashboard counts nought for it, correctly. An owner reconciling one against the
+  other finds a discrepancy with nothing on the screen to explain it. Closing that means the line
+  payload carrying whether it counts as goods and both clients drawing it — and a field served and
+  never drawn is the defect listed two bullets down about units, so it is recorded here rather than
+  half-done.
 - **The removal ceiling is a share of a table, and a share is a crude measure of belief.** A
   reconciliation that retires a quarter of `invoice_items` because a quarter of the invoices really
   were deleted is refused, and a pass that retires 24% because a company was unticked is not. The

@@ -76,9 +76,8 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
       body: AsyncView<Map<String, dynamic>>(
         key: _view,
         skeleton: const PanelSkeleton(rows: 4),
-        load: () => LegalRepository(
-          widget.auth.api,
-        ).approvals(status: _status == 'all' ? null : _status),
+        load: () =>
+            LegalRepository(widget.auth.api).approvals(status: _status == 'all' ? null : _status),
         builder: (context, payload, state) => _Body(
           auth: widget.auth,
           filters: widget.filters,
@@ -181,11 +180,7 @@ class _Body extends StatelessWidget {
           for (final row in rows.whereType<Map>())
             Padding(
               padding: const EdgeInsets.only(top: 12),
-              child: _Request(
-                auth: auth,
-                row: row.cast<String, dynamic>(),
-                onDecided: onDecided,
-              ),
+              child: _Request(auth: auth, row: row.cast<String, dynamic>(), onDecided: onDecided),
             ),
       ],
     );
@@ -211,12 +206,12 @@ class _Request extends StatelessWidget {
     final mayDecide = row['may_decide'] == true;
     final isMine = row['is_mine'] == true;
 
-    String? when(Object? value) =>
-        value == null ? null : formats.dateTime('$value');
+    String? when(Object? value) => value == null ? null : formats.dateTime('$value');
 
     return SectionCard(
       title: '${row['operation_label'] ?? row['operation']}',
-      subtitle: '${row['subject_type']}'
+      subtitle:
+          '${row['subject_type']}'
           '${row['subject_id'] == null ? '' : ' #${row['subject_id']}'}'
           '${row['subject_version'] == null ? '' : ' ${row['subject_version']}'}',
       child: Column(
@@ -395,10 +390,7 @@ class _DecisionSheetState extends State<_DecisionSheet> {
           note: _note.text.isEmpty ? null : _note.text,
         );
       } else {
-        await repository.withdrawRequest(
-          widget.id,
-          note: _note.text.isEmpty ? null : _note.text,
-        );
+        await repository.withdrawRequest(widget.id, note: _note.text.isEmpty ? null : _note.text);
       }
 
       if (!mounted) return;
@@ -424,12 +416,7 @@ class _DecisionSheetState extends State<_DecisionSheet> {
     final detail = _detail;
 
     return Padding(
-      padding: EdgeInsets.fromLTRB(
-        16,
-        16,
-        16,
-        16 + MediaQuery.viewInsetsOf(context).bottom,
-      ),
+      padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + MediaQuery.viewInsetsOf(context).bottom),
       // A column that sizes to its content, not a scroll view. The app's own scroll behaviour
       // wraps every scrollable in a stretching overscroll indicator, which needs a bounded height
       // of its own, and a sheet route hands its builder an unbounded one — so a scroll view here
@@ -493,9 +480,7 @@ class _DecisionSheetState extends State<_DecisionSheet> {
                 const SizedBox(height: 10),
                 TextField(
                   controller: _qualification,
-                  decoration: InputDecoration(
-                    labelText: strings('legal.approval.qualification'),
-                  ),
+                  decoration: InputDecoration(labelText: strings('legal.approval.qualification')),
                 ),
               ],
 

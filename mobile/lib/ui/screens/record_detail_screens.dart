@@ -341,12 +341,11 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
       return SectionCard(
         title: strings('ledger.items'),
         child: _Unavailable(
-          title: state == 'not_permitted'
-              ? strings('state.forbidden')
-              : strings('state.empty'),
+          title: state == 'not_permitted' ? strings('state.forbidden') : strings('state.empty'),
           // The server's own sentence, already in the reader's language. Restating it here would
           // be a second wording free to drift from the rule it describes.
-          body: '${(strings.locale.languageCode == 'ar' ? ledger['reason_ar'] : ledger['reason']) ?? ledger['reason'] ?? ''}',
+          body:
+              '${(strings.locale.languageCode == 'ar' ? ledger['reason_ar'] : ledger['reason']) ?? ledger['reason'] ?? ''}',
         ),
       );
     }
@@ -358,9 +357,7 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
       );
     }
 
-    final decimals = moneyDecimals([
-      (lines.first as Map)['company_currency_decimals'],
-    ]);
+    final decimals = moneyDecimals([(lines.first as Map)['company_currency_decimals']]);
 
     return SectionCard(
       title: strings('ledger.items'),
@@ -1402,12 +1399,14 @@ class _Line extends StatelessWidget {
             if (line['delivered'] != null || line['invoiced'] != null)
               Padding(
                 padding: const EdgeInsets.only(top: 4),
-                child: aside([
-                  if (line['delivered'] != null)
-                    '${strings('orders.delivered')} ${_trim(line['delivered'])}',
-                  if (line['invoiced'] != null)
-                    '${strings('orders.invoiced')} ${_trim(line['invoiced'])}',
-                ].join(' · ')),
+                child: aside(
+                  [
+                    if (line['delivered'] != null)
+                      '${strings('orders.delivered')} ${_trim(line['delivered'])}',
+                    if (line['invoiced'] != null)
+                      '${strings('orders.invoiced')} ${_trim(line['invoiced'])}',
+                  ].join(' · '),
+                ),
               ),
           ],
         ],

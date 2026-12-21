@@ -122,7 +122,8 @@ Map<String, dynamic> _position({
     'as_of': '2026-12-21',
     'companies_counted': 3,
     'companies_excluded_unverified': 1,
-    'thresholds': thresholds ??
+    'thresholds':
+        thresholds ??
         [
           _row(
             key: 'vat.registration',
@@ -190,9 +191,10 @@ class _Client extends http.BaseClient {
             },
         ],
       },
-      _ => path.endsWith('/thresholds')
-          ? position
-          : {'data': <dynamic>[], 'meta': <String, dynamic>{}},
+      _ =>
+        path.endsWith('/thresholds')
+            ? position
+            : {'data': <dynamic>[], 'meta': <String, dynamic>{}},
     };
 
     return http.StreamedResponse(
@@ -326,26 +328,28 @@ void main() {
     testWidgets('shows the limit, the reason once, and no bar', (tester) async {
       await open(
         tester,
-        _position(thresholds: [
-          _row(
-            key: 'excise.registration',
-            title: 'Excise registration',
-            amount: '15000',
-            measures: null,
-            figure: {
-              'state': 'unavailable',
-              'value': null,
-              'reason': 'data_not_available',
-              'detail': 'This threshold does not say which figure it is measured on.',
-              'detail_ar': 'لا يحدّد هذا الحدّ الرقم الذي يُقاس عليه.',
-              'meta': const <String, dynamic>{},
-            },
-            crossed: null,
-            windowFrom: null,
-            reason: 'This threshold does not say which figure it is measured on.',
-            reasonAr: 'لا يحدّد هذا الحدّ الرقم الذي يُقاس عليه.',
-          ),
-        ]),
+        _position(
+          thresholds: [
+            _row(
+              key: 'excise.registration',
+              title: 'Excise registration',
+              amount: '15000',
+              measures: null,
+              figure: {
+                'state': 'unavailable',
+                'value': null,
+                'reason': 'data_not_available',
+                'detail': 'This threshold does not say which figure it is measured on.',
+                'detail_ar': 'لا يحدّد هذا الحدّ الرقم الذي يُقاس عليه.',
+                'meta': const <String, dynamic>{},
+              },
+              crossed: null,
+              windowFrom: null,
+              reason: 'This threshold does not say which figure it is measured on.',
+              reasonAr: 'لا يحدّد هذا الحدّ الرقم الذي يُقاس عليه.',
+            ),
+          ],
+        ),
       );
 
       expect(hasText(tester, '15,000.000'), isTrue);
@@ -357,10 +361,7 @@ void main() {
 
       // And the sentence once, not twice: the figure cell takes a dash because the row below
       // already carries the words.
-      expect(
-        _texts(tester).where((t) => t.contains('does not say which figure')).length,
-        1,
-      );
+      expect(_texts(tester).where((t) => t.contains('does not say which figure')).length, 1);
     });
   });
 
@@ -379,7 +380,8 @@ void main() {
               crossed: null,
               headroom: null,
               windowFrom: null,
-              reason: 'The limit is shown; what this business has done against it needs '
+              reason:
+                  'The limit is shown; what this business has done against it needs '
                   'permission to view finance.',
               reasonAr: 'الحدّ معروض؛ أما ما حقّقته هذه المنشأة مقابله فيتطلب صلاحية عرض المالية.',
             ),

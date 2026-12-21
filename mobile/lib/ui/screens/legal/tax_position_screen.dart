@@ -91,13 +91,15 @@ class FilingPeriod {
       final first = q * 3 + 1;
       final lastDay = DateTime.utc(y, first + 3, 0).day;
 
-      periods.add(FilingPeriod(
-        key: '$y-Q${q + 1}',
-        from: '$y-${two(first)}-01',
-        to: '$y-${two(first + 2)}-${two(lastDay)}',
-        year: y,
-        quarter: q + 1,
-      ));
+      periods.add(
+        FilingPeriod(
+          key: '$y-Q${q + 1}',
+          from: '$y-${two(first)}-01',
+          to: '$y-${two(first + 2)}-${two(lastDay)}',
+          year: y,
+          quarter: q + 1,
+        ),
+      );
     }
 
     for (var back = 0; back < 3; back++) {
@@ -301,10 +303,7 @@ class _Body extends StatelessWidget {
         ),
         _Why(
           figures: figures,
-          group: const [
-            ('tax_estimated', 'estimated'),
-            ('estimate_difference', 'difference'),
-          ],
+          group: const [('tax_estimated', 'estimated'), ('estimate_difference', 'difference')],
         ),
         if (meta['estimate_note'] != null) ...[
           const SizedBox(height: 8),
@@ -319,7 +318,10 @@ class _Body extends StatelessWidget {
         _Why(figures: figures, group: _coverage),
         const SizedBox(height: 14),
 
-        _RulesAsked(rates: listOf(basis['rates_in_force']), attributes: listOf(basis['sale_attributes_read'])),
+        _RulesAsked(
+          rates: listOf(basis['rates_in_force']),
+          attributes: listOf(basis['sale_attributes_read']),
+        ),
         const SizedBox(height: 14),
 
         _Shapes(classification: classification),
@@ -521,9 +523,7 @@ class _RulesAsked extends StatelessWidget {
               padding: const EdgeInsets.symmetric(vertical: 4),
               child: Row(
                 children: [
-                  Expanded(
-                    child: Text('${row['rule_key']}', style: theme.textTheme.bodyMedium),
-                  ),
+                  Expanded(child: Text('${row['rule_key']}', style: theme.textTheme.bodyMedium)),
                   MoneyText(
                     row['rate'],
                     percent: true,
@@ -591,8 +591,7 @@ class _Shapes extends StatelessWidget {
               strings('legal.tax.noShapes'),
               style: theme.textTheme.bodySmall?.copyWith(color: colors.muted),
             ),
-          for (final shape in shapes.whereType<Map>())
-            _Shape(shape: shape.cast<String, dynamic>()),
+          for (final shape in shapes.whereType<Map>()) _Shape(shape: shape.cast<String, dynamic>()),
         ],
       ),
     );

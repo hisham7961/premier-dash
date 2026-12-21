@@ -50,6 +50,105 @@ final class PhysicalQuantityFilterTest extends TestCase
         );
     }
 
+    /**
+     * Every quantity figure in the application, and which table each one reads.
+     *
+     * `UnitBasis::columns()` is where a quantity becomes a figure — it is the only place that
+     * decides what a sum of mixed units may be reported as — so its call sites are the complete
+     * list of quantity figures, and listing them here is how a fifth one cannot appear without
+     * somebody reading this file. The value is the same as `DataQualityCoverageTest`'s
+     * `UNEXERCISED`: not that the list is right, but that changing it is a decision.
+     *
+     * Keyed by the file, valued by the table its quantity comes from.
+     *
+     * @var array<string, string>
+     */
+    private const QUANTITY_FIGURES = [
+        'app/Domain/Analytics/Kpi/CustomerProducts.php' => 'invoice_items',
+        'app/Domain/Analytics/Kpi/InventoryMetrics.php' => 'inventory_balances',
+        'app/Domain/Analytics/Kpi/ProductMetrics.php' => 'sales_order_items',
+        // The BI engine's own helper, which every metric's companions go through. Which table it
+        // reads depends on the metric, so the test above checks those by their data instead.
+        'app/Domain/Intelligence/MetricRegistry.php' => 'any',
+    ];
+
+    #[Test]
+    public function the_quantity_figures_are_the_ones_this_file_knows_about(): void
+    {
+        $found = [];
+
+        foreach ($this->phpFiles() as $relative => $source) {
+            if (str_contains($source, 'UnitBasis::columns(')) {
+                $found[] = $relative;
+            }
+        }
+
+        sort($found);
+
+        self::assertSame(
+            array_keys(self::QUANTITY_FIGURES),
+            $found,
+            "The set of quantity figures has moved.\n"
+            ."Every one of them reads a table, and a figure over `invoice_items` has to leave down\n"
+            ."payments out of the companions as well as out of the sum — which is a thing somebody\n"
+            .'has to decide, not a thing to be found out from the owner.',
+        );
+    }
+
+    /**
+     * A quantity figure over invoice lines passes the exclusion as its row filter.
+     *
+     * `UnitBasis::columns($quantity, $rows)` takes the caller's own row predicate precisely so
+     * that a figure reading a subset of the table measures its units over that same subset. A
+     * figure over `invoice_items` that leaves it out counts a deposit as a unit shipped in its
+     * converted total, which is the published figure wherever a company bills in more than one
+     * unit. `CustomerProducts` did exactly that until this work.
+     */
+    #[Test]
+    public function a_quantity_figure_over_invoice_lines_passes_the_exclusion_to_its_companions(): void
+    {
+        $checked = 0;
+
+        foreach (self::QUANTITY_FIGURES as $relative => $table) {
+            if ($table !== 'invoice_items') {
+                continue;
+            }
+
+            // Comments stripped, which is not fussiness. The first form of this test passed a
+            // `CustomerProducts` whose call had been replaced by the predicate's text written out
+            // by hand — because a docblock in the same file still said the word. A guard a comment
+            // can satisfy is a guard that stops working the moment somebody documents the thing
+            // they just stopped doing.
+            $source = $this->withoutComments((string) file_get_contents(base_path($relative)));
+
+            self::assertStringContainsString(
+                'physicalQuantityPredicate(',
+                $source,
+                $relative.' takes its quantity from invoice lines and never names the one predicate '
+                .'that tells a deposit from a carton.',
+            );
+
+            $calls = $this->unitBasisCalls($source);
+
+            self::assertNotSame([], $calls,
+                $relative.' calls UnitBasis::columns() and this test could not read the arguments, '
+                .'so the assertion below would have passed over nothing. Its regex reads one line.');
+
+            foreach ($calls as $call) {
+                self::assertStringContainsString(
+                    ',',
+                    $call,
+                    $relative.' calls UnitBasis::columns() with no row filter, so its unit reading '
+                    .'covers rows its own sum leaves out: '.$call,
+                );
+            }
+
+            $checked++;
+        }
+
+        self::assertGreaterThan(0, $checked, 'no figure over invoice lines was checked at all');
+    }
+
     #[Test]
     public function a_measure_that_excludes_a_row_from_its_sum_excludes_it_from_its_companions(): void
     {
@@ -97,5 +196,67 @@ final class PhysicalQuantityFilterTest extends TestCase
             .'in this list, and one leaving it means a quantity measure stopped making the '
             .'exclusion — which is the defect this file is named for.',
         );
+    }
+
+    /**
+     * Every PHP file under `app/`, keyed by its path from the project root.
+     *
+     * @return array<string, string>
+     */
+    private function phpFiles(): array
+    {
+        $files = [];
+        /** @var iterable<\SplFileInfo> $walker */
+        $walker = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(app_path()));
+
+        foreach ($walker as $file) {
+            if (! $file->isFile() || $file->getExtension() !== 'php') {
+                continue;
+            }
+
+            $path = (string) $file->getPathname();
+            $files[ltrim(str_replace(base_path(), '', $path), '/')] = (string) file_get_contents($path);
+        }
+
+        return $files;
+    }
+
+    /**
+     * The file's code with every comment taken out, so a docblock cannot satisfy an assertion.
+     *
+     * Tokenised rather than regexed: `//` inside a string literal and `*` inside a regex pattern
+     * both defeat the textual forms of this, and a guard that can be defeated by a string literal
+     * is one somebody will defeat by accident.
+     */
+    private function withoutComments(string $source): string
+    {
+        $code = '';
+
+        foreach (token_get_all($source) as $token) {
+            if (is_array($token) && in_array($token[0], [T_COMMENT, T_DOC_COMMENT], true)) {
+                continue;
+            }
+
+            $code .= is_array($token) ? $token[1] : $token;
+        }
+
+        return $code;
+    }
+
+    /**
+     * The text inside each `UnitBasis::columns(...)` call, one per occurrence.
+     *
+     * The arguments are on one line at every call site today and the regex says so rather than
+     * pretending to parse PHP: a call written across several lines returns no match here, which
+     * would show as a figure checked without its filter being looked at. That is why the test
+     * above also asserts which files call it at all.
+     *
+     * @return list<string>
+     */
+    private function unitBasisCalls(string $source): array
+    {
+        preg_match_all('/UnitBasis::columns\(([^\n]*?)\)\s*(?:as|\))/', $source, $matches);
+
+        return $matches[1];
     }
 }

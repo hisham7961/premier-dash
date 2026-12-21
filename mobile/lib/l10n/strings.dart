@@ -156,8 +156,7 @@ const Map<String, String> _en = {
   'legal.approval.status': 'Show',
   'legal.approval.waiting': '{n} waiting',
   'legal.approval.none': 'Nothing is waiting',
-  'legal.approval.noneBody':
-      'A request appears here when somebody asks to put a rule in force, publish a pack, accept a source text, or carry out anything else that needs an authorised decision.',
+  'legal.approval.noneBody': 'A request appears here when somebody asks to put a rule in force, publish a pack, accept a source text, or carry out anything else that needs an authorised decision.',
   'legal.approval.look': 'Open',
   'legal.approval.payload': 'What is being decided',
   // Withheld by name. The payload goes to whoever may act on the operation and to the requester
@@ -199,8 +198,7 @@ const Map<String, String> _en = {
   'list.separator': ', ',
   'legal.tax.title': 'Tax position',
   'legal.tax.noEntity': 'No legal entity yet',
-  'legal.tax.noEntityBody':
-      'A tax position belongs to the legal person that files. Register one in the Legal Center and link its companies first.',
+  'legal.tax.noEntityBody': 'A tax position belongs to the legal person that files. Register one in the Legal Center and link its companies first.',
   'legal.tax.entity': 'Legal entity',
   'legal.tax.period': 'Filing period',
   'legal.tax.periodQuarter': 'Q{quarter} {year}',
@@ -246,8 +244,7 @@ const Map<String, String> _en = {
   'nav.thresholds': 'Registration',
   'legal.threshold.title': 'Registration thresholds',
   'legal.threshold.noEntity': 'No legal entity yet',
-  'legal.threshold.noEntityBody':
-      'A threshold is measured against the books of the legal person that registers. Register one in the Legal Center and link its companies first.',
+  'legal.threshold.noEntityBody': 'A threshold is measured against the books of the legal person that registers. Register one in the Legal Center and link its companies first.',
   'legal.threshold.entity': 'Legal entity',
   'legal.threshold.none': 'No threshold on record',
   'legal.threshold.limit': 'Limit',
@@ -805,14 +802,14 @@ const Map<String, String> _en = {
   'metric.reason.no_subscription_source':
       'No subscription records were found in this Odoo database',
   'metric.reason.measured_in_points': 'Change shown in percentage points',
-  'metric.reason.no_legal_coverage': 'No compliance pack covers this scope — compliance is unknown, not complete',
+  'metric.reason.no_legal_coverage':
+      'No compliance pack covers this scope — compliance is unknown, not complete',
   'metric.reason.no_obligations_on_record': 'No obligations worked out for this scope yet',
   'metric.reason.no_rate_rule_in_force':
       'No approved rule states a rate for this tax over this period, so nothing is estimated.',
   'metric.reason.nothing_to_compare':
       'One side of this comparison is not available, so the difference is not a figure.',
-  'metric.reason.rate_not_settled':
-      'Which approved rate these sales fall under was not settled from the records, so nothing is estimated for them.',
+  'metric.reason.rate_not_settled': 'Which approved rate these sales fall under was not settled from the records, so nothing is estimated for them.',
   'metric.reason.not_yet_measured': 'Not measured yet — left empty rather than shown as zero',
   'metric.reason.recurring_amount_not_recorded':
       'This Odoo database keeps the subscriptions but records no monthly amount against them.',
@@ -1494,7 +1491,8 @@ const Map<String, String> _en = {
   'odoo.host.approved': 'Approved',
   'odoo.host.notApproved': 'Not approved',
   'odoo.host.grandfathered': 'Approved by nobody',
-  'odoo.host.webOnly': 'Approving or revoking a host is done on the web, where it asks for your password again.',
+  'odoo.host.webOnly':
+      'Approving or revoking a host is done on the web, where it asks for your password again.',
   'odoo.keyPrivate': 'The key itself is never shown here and is never kept on this phone.',
   'odoo.keyAttention': 'Keys needing attention',
   'odoo.keyAttentionBody':
@@ -2703,8 +2701,7 @@ const Map<String, String> _ar = {
   'legal.approval.status': 'اعرض',
   'legal.approval.waiting': '{n} بانتظار القرار',
   'legal.approval.none': 'لا شيء بانتظار القرار',
-  'legal.approval.noneBody':
-      'يظهر الطلب هنا حين يطلب أحدهم وضع قاعدة موضع التنفيذ، أو نشر حزمة، أو اعتماد نصّ مصدر، أو تنفيذ أي أمر آخر يحتاج قراراً معتمداً.',
+  'legal.approval.noneBody': 'يظهر الطلب هنا حين يطلب أحدهم وضع قاعدة موضع التنفيذ، أو نشر حزمة، أو اعتماد نصّ مصدر، أو تنفيذ أي أمر آخر يحتاج قراراً معتمداً.',
   'legal.approval.look': 'افتح',
   'legal.approval.payload': 'ما يجري البتّ فيه',
   'legal.approval.withheld.the_operation_is_decided_by_somebody_else':
@@ -2721,8 +2718,7 @@ const Map<String, String> _ar = {
   'legal.approval.requestedAt': 'تاريخ الطلب',
   'legal.approval.decidedBy': 'بتّ فيه',
   'legal.approval.expiresAt': 'تنتهي الصلاحية',
-  'legal.approval.needsSomebodyElse':
-      'يحتاج هذا إلى شخص ثانٍ. وأنت من طلبه، فيبتّ فيه غيرك.',
+  'legal.approval.needsSomebodyElse': 'يحتاج هذا إلى شخص ثانٍ. وأنت من طلبه، فيبتّ فيه غيرك.',
   'legal.approval.notYours': 'يتطلب البتّ في هذا صلاحية لا تملكها.',
   'legal.approval.state.pending': 'بانتظار القرار',
   'legal.approval.state.approved': 'موافَق عليه',
@@ -2741,8 +2737,7 @@ const Map<String, String> _ar = {
   'list.separator': '، ',
   'legal.tax.title': 'الموقف الضريبي',
   'legal.tax.noEntity': 'لا كيان قانوني بعد',
-  'legal.tax.noEntityBody':
-      'الموقف الضريبي يخص الشخص الاعتباري الذي يقدّم الإقرار. سجّل كياناً في المركز القانوني واربط شركاته أولاً.',
+  'legal.tax.noEntityBody': 'الموقف الضريبي يخص الشخص الاعتباري الذي يقدّم الإقرار. سجّل كياناً في المركز القانوني واربط شركاته أولاً.',
   'legal.tax.entity': 'الكيان القانوني',
   'legal.tax.period': 'فترة الإقرار',
   'legal.tax.periodQuarter': 'الربع {quarter} {year}',
@@ -2788,8 +2783,7 @@ const Map<String, String> _ar = {
   'nav.thresholds': 'التسجيل',
   'legal.threshold.title': 'حدود التسجيل',
   'legal.threshold.noEntity': 'لا كيان قانوني بعد',
-  'legal.threshold.noEntityBody':
-      'يُقاس الحدّ على دفاتر الشخص الاعتباري الذي يُسجَّل. سجّل كياناً في المركز القانوني واربط شركاته أولاً.',
+  'legal.threshold.noEntityBody': 'يُقاس الحدّ على دفاتر الشخص الاعتباري الذي يُسجَّل. سجّل كياناً في المركز القانوني واربط شركاته أولاً.',
   'legal.threshold.entity': 'الكيان القانوني',
   'legal.threshold.none': 'لا حدّ مسجَّل',
   'legal.threshold.limit': 'الحدّ',
@@ -2825,8 +2819,7 @@ const Map<String, String> _ar = {
   'legal.tower.scope': 'النطاق',
   'legal.tower.notMeasured': 'لم يُقَس بعد',
   'legal.tower.uncovered': 'ولايات قضائية بلا حزمة امتثال',
-  'legal.tower.uncoveredBody':
-      'لا يُدّعى عنها شيء. وهي مستثناة من النسبة لا محسوبة ممتثلة.',
+  'legal.tower.uncoveredBody': 'لا يُدّعى عنها شيء. وهي مستثناة من النسبة لا محسوبة ممتثلة.',
   'legal.tower.noUncovered': 'كل ولاية قضائية ضمن النطاق لها حزمة منشورة.',
   'legal.tower.asOfLine': 'حتى {date}',
   'legal.tower.entities': 'الكيانات القانونية',
@@ -3352,12 +3345,12 @@ const Map<String, String> _ar = {
   'metric.reason.dimension_not_available': 'هذا التجميع غير مستورد من أودو',
   'metric.reason.no_subscription_source': 'لم يُعثر على سجلات اشتراكات في قاعدة بيانات أودو هذه',
   'metric.reason.measured_in_points': 'التغيّر معروض بنقاط مئوية',
-  'metric.reason.no_legal_coverage': 'لا توجد حزمة امتثال تغطي هذا النطاق — الامتثال غير معروف وليس مكتملاً',
+  'metric.reason.no_legal_coverage':
+      'لا توجد حزمة امتثال تغطي هذا النطاق — الامتثال غير معروف وليس مكتملاً',
   'metric.reason.no_obligations_on_record': 'لم تُستخرج التزامات لهذا النطاق بعد',
   'metric.reason.no_rate_rule_in_force':
       'لا توجد قاعدة معتمدة تنصّ على نسبة لهذه الضريبة في هذه الفترة، فلا يُقدَّر شيء.',
-  'metric.reason.nothing_to_compare':
-      'أحد طرفي هذه المقارنة غير متاح، فالفرق ليس رقماً.',
+  'metric.reason.nothing_to_compare': 'أحد طرفي هذه المقارنة غير متاح، فالفرق ليس رقماً.',
   'metric.reason.rate_not_settled':
       'لم تُحدَّد من السجلات النسبة المعتمدة التي تخضع لها هذه المبيعات، فلا يُقدَّر لها شيء.',
   'metric.reason.not_yet_measured': 'لا يُحتسب بعد — يُترك فارغاً بدل عرضه صفراً',

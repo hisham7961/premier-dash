@@ -238,9 +238,10 @@ class _Client extends http.BaseClient {
             },
         ],
       },
-      _ => path.endsWith('/tax-position')
-          ? position
-          : {'data': <dynamic>[], 'meta': <String, dynamic>{}},
+      _ =>
+        path.endsWith('/tax-position')
+            ? position
+            : {'data': <dynamic>[], 'meta': <String, dynamic>{}},
     };
 
     return http.StreamedResponse(

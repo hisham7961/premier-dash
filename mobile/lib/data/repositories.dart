@@ -1338,9 +1338,7 @@ class LegalRepository {
   /// "as at" to choose and the response carries the one it was computed at.
   Future<Map<String, dynamic>> controlTower({List<int> companies = const []}) => _api.get(
     '/legal/control-tower',
-    query: {
-      if (companies.isNotEmpty) 'companies': (companies.toList()..sort()),
-    },
+    query: {if (companies.isNotEmpty) 'companies': (companies.toList()..sort())},
   );
 
   /// The legal entities this reader reaches, for the chooser above a tax position.
@@ -1374,11 +1372,10 @@ class LegalRepository {
     required String seenDigest,
     String? note,
     String? qualification,
-  }) => _api.post('/legal/approvals/$id/approval', body: {
-    'seen_digest': seenDigest,
-    'note': ?note,
-    'qualification': ?qualification,
-  });
+  }) => _api.post(
+    '/legal/approvals/$id/approval',
+    body: {'seen_digest': seenDigest, 'note': ?note, 'qualification': ?qualification},
+  );
 
   Future<Map<String, dynamic>> rejectRequest(int id, {required String seenDigest, String? note}) =>
       _api.post('/legal/approvals/$id/refusal', body: {'seen_digest': seenDigest, 'note': ?note});
