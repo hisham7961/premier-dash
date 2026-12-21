@@ -6,6 +6,7 @@ namespace App\Domain\Legal;
 
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation;
+use App\Domain\Legal\Rules\RuleExpression;
 use App\Models\Approval;
 use App\Models\CountryPack;
 use App\Models\CountryPackVersion;
@@ -406,13 +407,19 @@ final class CountryPackRegistry
         $rules = LegalRuleVersion::query()
             ->where('country_pack_version_id', $version->id)
             ->orderBy('id')
-            ->get(['id', 'legal_rule_id', 'version_label', 'status', 'expression_digest', 'outcome', 'effective_from', 'effective_to']);
+            ->get(['id', 'legal_rule_id', 'version_label', 'status', 'expression_digest', 'inputs', 'outcome', 'effective_from', 'effective_to']);
 
         $material = $rules->map(static fn (LegalRuleVersion $rule): array => [
             'rule_id' => (int) $rule->legal_rule_id,
             'label' => (string) $rule->version_label,
             'status' => (string) $rule->status,
             'expression' => (string) $rule->expression_digest,
+            // The same §4 gap `LegalRuleRegistry::activationPayload()` had, one level up: a
+            // reviewer publishing a pack was approving each rule's expression and not the
+            // declarations it reads, and `inputs` is mutable until a version is active. A rule
+            // whose `fact_key` moved from `licensed_activity` to `actual_activity` asks a different
+            // question of the business while every digest a reviewer saw stays identical.
+            'inputs' => RuleExpression::digest($rule->inputs),
             'outcome' => $rule->outcome,
             'from' => $rule->effective_from?->toDateString(),
             'to' => $rule->effective_to?->toDateString(),

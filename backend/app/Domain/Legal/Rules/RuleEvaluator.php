@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Rules;
 
+use App\Domain\Legal\LegalFactKey;
 use Brick\Math\BigDecimal;
 use Brick\Math\Exception\MathException;
 use InvalidArgumentException;
@@ -107,13 +108,14 @@ final class RuleEvaluator
         $missing = [];
         $refused = [];
 
-        /** @var array<string, array{type: string, value: mixed}> $resolved */
+        /** @var array<string, array{type: string, value: mixed, counts_a_record_that_is_open: bool}> $resolved */
         $resolved = [];
 
         foreach (RuleExpression::inputsRead($expression) as $name) {
             $resolved[$name] = [
                 'type' => (string) ($declared[$name]['type'] ?? ''),
                 'value' => self::resolve($name, $declared[$name], $evidence, $missing, $refused),
+                'counts_a_record_that_is_open' => self::countsARecordThatIsOpen($declared[$name]),
             ];
         }
 
@@ -129,6 +131,114 @@ final class RuleEvaluator
             refused: $refused,
             unused: $unused,
         );
+    }
+
+    /**
+     * One comparison, or `null` when the operator is not one.
+     *
+     * Extracted so that {@see self::runCompare()} can ask the same question of a hypothetical count
+     * as it asks of the recorded one, through the same code. Two spellings of one comparison is how
+     * a bound check comes to disagree with the answer it is guarding.
+     */
+    private static function verdict(string $operator, ?int $comparison): ?bool
+    {
+        if ($comparison === null) {
+            return null;
+        }
+
+        return match ($operator) {
+            '=' => $comparison === 0,
+            '!=' => $comparison !== 0,
+            '<' => $comparison < 0,
+            '<=' => $comparison <= 0,
+            '>' => $comparison > 0,
+            '>=' => $comparison >= 0,
+            default => null,
+        };
+    }
+
+    /**
+     * Whether this input's number is how many rows we hold, rather than a figure somebody recorded.
+     *
+     * `FactEvidence` answers an `integer` input over a multi-row fact kind with the count of rows in
+     * force, because for those kinds a row really is a thing: four shareholders are four rows. The
+     * count is therefore **a lower bound on how many there are**, exactly as a set read is a lower
+     * bound on the set — and a comparison against a lower bound may only be answered where every
+     * larger true value would answer the same way. See {@see self::runCompare()}.
+     *
+     * Decided from the declaration, which carries everything needed: the source, the type and the
+     * fact key. `LegalFactKey` owns the partition, so this asks the catalogue rather than
+     * reimplementing it — and asking the catalogue is also why no declaration had to change and no
+     * stored rule means anything different than it did.
+     *
+     * @param  array<string, mixed>  $declaration
+     */
+    private static function countsARecordThatIsOpen(array $declaration): bool
+    {
+        if (($declaration['type'] ?? '') !== RuleInputs::INTEGER) {
+            return false;
+        }
+
+        // Named by the one thing that makes the number a row count: the declaration points at a
+        // fact kind whose rows are things rather than revisions. The source is not tested
+        // separately, and a negative check is why — `RuleInputs` refuses `fact_key` on any source
+        // but `fact`, so a `source` test could never be what decided this, and an unreachable
+        // condition that a test cannot distinguish is a condition nobody can be sure of.
+        //
+        // It is also the answer that would stay right if `fact_key` were ever allowed on a
+        // `supplied` input to simulate a fact: a caller saying "assume we hold two shareholders"
+        // is stating what the *record* holds, which is a lower bound in exactly the same way. A
+        // caller who means "assume there are exactly two" is stating completeness, and that is
+        // said with a claim rather than by the absence of one.
+        $key = $declaration['fact_key'] ?? null;
+
+        return is_string($key)
+            && LegalFactKey::exists($key)
+            && ! LegalFactKey::recordsOneStateOverTime($key);
+    }
+
+    /**
+     * The values a comparison must agree on before it may be answered from a lower bound.
+     *
+     * We hold `$held` rows and the true number is some `n >= $held`. The answer stands only if the
+     * comparison gives the same verdict for **every** such `n`. Rather than reason operator by
+     * operator — which is where `= k` quietly goes wrong, because `h < k` and `h > k` both make it
+     * false while `h = k` makes it true — this derives the test from the shape of a comparison
+     * itself.
+     *
+     * Every comparison in this grammar is decided by `n <=> k`, so the ray `[held, infinity)` meets
+     * at most three regions, and the verdict is constant on the ray exactly when it agrees across
+     * the regions the ray actually meets:
+     *
+     * - `n > k` — always met, because the ray is unbounded above.
+     * - `n = k` — met when `held <= k`.
+     * - `n < k` — met when `held < k`.
+     *
+     * One representative of each is enough, because the verdict cannot vary within a region.
+     *
+     * @return list<string> the numbers to compare, as strings, so nothing is widened to a float
+     */
+    private static function pointsToAgreeOn(string $held, string $literal): array
+    {
+        try {
+            $h = BigDecimal::of($held);
+            $k = BigDecimal::of($literal);
+        } catch (MathException) {
+            return [];
+        }
+
+        // One past the larger of the two: in the `n > k` region whichever way they compare.
+        $points = [(string) $h->max($k)->plus(1)];
+
+        if ($h->isLessThanOrEqualTo($k)) {
+            $points[] = (string) $k;
+        }
+
+        if ($h->isLessThan($k)) {
+            $points[] = $held;
+        }
+
+        return $points;
     }
 
     /**
@@ -325,15 +435,26 @@ final class RuleEvaluator
             ]);
         }
 
-        $answer = match ($operator) {
-            '=' => $comparison === 0,
-            '!=' => $comparison !== 0,
-            '<' => $comparison < 0,
-            '<=' => $comparison <= 0,
-            '>' => $comparison > 0,
-            '>=' => $comparison >= 0,
-            default => null,
-        };
+        $answer = self::verdict($operator, $comparison);
+
+        // A row count is a lower bound, so the comparison may only be answered where every larger
+        // true count would answer the same way. Without this, `compare(shareholders, '<', 3)` over
+        // two recorded shareholders answers a determinate **yes** — which asserts that no third
+        // shareholder exists that nobody recorded, and is §9's forbidden conversion in the same
+        // place, and for the same reason, as a set operator answering the direction it withholds.
+        if ($answer !== null && ($resolved[$name]['counts_a_record_that_is_open'] ?? false)) {
+            foreach (self::pointsToAgreeOn((string) $held, (string) $literal) as $point) {
+                if (self::verdict($operator, self::compareNumbers($point, $literal)) !== $answer) {
+                    return self::leaf(RuleExpression::COMPARE, $path, self::UNKNOWN, [
+                        'reason' => 'an_unrecorded_row_would_change_this',
+                        'input' => $name,
+                        'op' => $operator,
+                        'value' => self::shown($literal),
+                        'evidence' => self::shown($held),
+                    ]);
+                }
+            }
+        }
 
         return self::leaf(RuleExpression::COMPARE, $path, $answer === null ? self::UNKNOWN : ($answer ? self::YES : self::NO), [
             'reason' => $answer === null ? 'unknown_comparison' : 'compared',

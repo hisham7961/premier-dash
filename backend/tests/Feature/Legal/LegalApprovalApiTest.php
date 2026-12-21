@@ -9,6 +9,7 @@ use App\Domain\Access\Permissions;
 use App\Domain\Approvals\ApprovalDigest;
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation;
+use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Models\Approval;
 use App\Models\Company;
@@ -121,6 +122,70 @@ final class LegalApprovalApiTest extends TestCase
             LegalRuleVersion::ACTIVE,
             LegalRuleVersion::query()->findOrFail($version->id)->status,
             'the whole point: a rule version can reach `active` without anybody touching PHP',
+        );
+    }
+
+    #[Test]
+    public function rewriting_a_rule_declarations_after_the_approval_invalidates_it(): void
+    {
+        // §4: "Bind approvals to exact immutable payload hashes; changes invalidate approval." Until
+        // M5c the binding covered `expression` alone — `expression_digest` is a digest of the
+        // expression, `activationPayload()` carried no digest of `inputs`, and the freeze trigger
+        // protects `inputs` only once a version is already `active`. So a curator could have an
+        // activation approved and then change what the rule asks about the business, with the
+        // digest the approver signed unchanged.
+        $version = $this->approvedRule(
+            $this->jurisdiction,
+            RuleOutcome::RATE,
+            ['rate' => '5', 'unit' => 'percent'],
+            key: 'vat.standard',
+            packCode: 'AE.vat',
+            activate: false,
+            publish: false,
+        );
+        $rule = $version->rule;
+
+        $curator = $this->reader([
+            Permissions::LEGAL_VIEW,
+            Permissions::LEGAL_MANAGE_JURISDICTIONS,
+            Permissions::LEGAL_APPROVE_RULES,
+        ]);
+
+        $this->actingAs($curator)
+            ->postJson("/api/v1/legal/packs/{$rule->country_pack_id}/rules/{$rule->id}/versions/{$version->id}/activation")
+            ->assertSuccessful();
+
+        $pending = $this->actingAs($curator)->getJson('/api/v1/legal/approvals?status=pending')
+            ->assertOk()->json('data');
+
+        $this->actingAs($curator)
+            ->postJson("/api/v1/legal/approvals/{$pending[0]['id']}/approval", [
+                'seen_digest' => $pending[0]['payload_digest'],
+                'qualification' => 'Head of tax, licensed in the United Arab Emirates',
+            ])
+            ->assertOk();
+
+        // The declarations are rewritten to ask about a different fact of the business. The
+        // expression is untouched, so `expression_digest` still matches and `digestMatches()` is
+        // still true — the whole point.
+        $inputs = is_array($version->inputs) ? $version->inputs : [];
+        $first = (string) array_key_first($inputs);
+        $inputs[$first]['fact_key'] = LegalFactKey::ACTUAL_ACTIVITY;
+
+        LegalRuleVersion::query()->whereKey($version->id)->update(['inputs' => $inputs]);
+
+        // And the approval no longer covers it.
+        $this->actingAs($curator)
+            ->postJson(
+                "/api/v1/legal/packs/{$rule->country_pack_id}/rules/{$rule->id}/versions/{$version->id}/activate",
+                ['approval_id' => $pending[0]['id']],
+            )
+            ->assertStatus(422)
+            ->assertJsonFragment(['digest_mismatch']);
+
+        self::assertNotSame(
+            LegalRuleVersion::ACTIVE,
+            LegalRuleVersion::query()->findOrFail($version->id)->status,
         );
     }
 

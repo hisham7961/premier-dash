@@ -17,7 +17,7 @@ are the owner's own (§33 of that file), M0 through M10.
 | Branch | `claude/intelligent-wright-6fygyy` |
 | Baseline (verified) | `6818316` — `main` as merged at the owner's instruction |
 | Latest verified SHA on this branch | §2's newest row, which also says what was executed before it |
-| Current milestone | **M1 done; M2 done; M3 done; M4a–M4e done; M5a–M5b done** — the obligation schema, the fact→evidence bridge, the applicability engine with its scheduled idempotent run, deadlines derived from reviewed `due_date` rules, the four routes that read and write obligations, the task half of §7's workflow primitive, §4's Control Tower as twenty-three derived figures with the task surface, §35's navigation shell on the web with §3's tax navigation migrated into it, and **the handset's half of both** — one entry in its menu behind `legal.view`, and §4's Control Tower drawn in all four corners. **M4a** is the tax position: what the ledger recorded against what an approved rule version says it should be, with the gap between them labelled an estimate and never a fact. **M4b** is which rate a given sale falls under — decided by evaluating each rate rule's own approved applicability against what the mirror records about the goods, through a fourth rule-input source and a closed catalogue of what this platform can honestly say about a sale. No rule covering the goods, several that disagree, and a rule that could not be answered are three separate answers, and **none of them is ever closed by choosing a rate.** **M4c** puts it on the wire and on both screens: the entity in the path and narrowed by its scope, the filing period required and never defaulted, the recorded half behind `finance.view_tax` and the modelled half behind `legal.view_financial_exposure`, and a reader holding one of the two shown every figure of the other **named** rather than a shorter screen. **M4d** answers the `derived` input source that nothing answered before — turnover and purchases, in two readings each, over six windows resolved against the day being asked about — and puts each figure beside the approved registration limit it is measured against, refusing the comparison wherever the figure, the window or the unit is not settled. **M4e** puts that on the wire and on both screens, with the limits and the figure behind different grants because they are different disclosures. **M5a** is not an addition at all: `ApprovalGate::approve()` and `reject()` had no caller and no route, so every act that spends an approval — accepting a source version, publishing a pack, activating a rule — could never succeed, and every engine above the registry would have answered *no approved rule* on every real tenant while passing every test. Four routes close it, and the first test puts a rule version into force **through HTTP alone**. **M5b** gives the grammar its first question about a *set* — `any_in` and `all_in` — and the whole of it is the answer each one withholds: what this platform holds is a lower bound on what exists, so a witness and a counterexample are sound from the record alone while *none of them is* and *all of them are* need somebody's claim that the list is whole, which no recorded fact can make. **Not a V4 milestone, and ahead of them:** §13's P1, the owner-reported invoice-line and quantity defect — **closed** — the data, the line detail and the journal items are all built and verified; and §13's P2, whose blocking half — authorising a host from inside the product, on both screens and on the handset, with the resolved address pinned so a record that changes between the check and the request cannot be reached — is built and verified too; what it still owes is the guided setup flow, as §13 says |
+| Current milestone | **M1 done; M2 done; M3 done; M4a–M4e done; M5a–M5c done** — the obligation schema, the fact→evidence bridge, the applicability engine with its scheduled idempotent run, deadlines derived from reviewed `due_date` rules, the four routes that read and write obligations, the task half of §7's workflow primitive, §4's Control Tower as twenty-three derived figures with the task surface, §35's navigation shell on the web with §3's tax navigation migrated into it, and **the handset's half of both** — one entry in its menu behind `legal.view`, and §4's Control Tower drawn in all four corners. **M4a** is the tax position: what the ledger recorded against what an approved rule version says it should be, with the gap between them labelled an estimate and never a fact. **M4b** is which rate a given sale falls under — decided by evaluating each rate rule's own approved applicability against what the mirror records about the goods, through a fourth rule-input source and a closed catalogue of what this platform can honestly say about a sale. No rule covering the goods, several that disagree, and a rule that could not be answered are three separate answers, and **none of them is ever closed by choosing a rate.** **M4c** puts it on the wire and on both screens: the entity in the path and narrowed by its scope, the filing period required and never defaulted, the recorded half behind `finance.view_tax` and the modelled half behind `legal.view_financial_exposure`, and a reader holding one of the two shown every figure of the other **named** rather than a shorter screen. **M4d** answers the `derived` input source that nothing answered before — turnover and purchases, in two readings each, over six windows resolved against the day being asked about — and puts each figure beside the approved registration limit it is measured against, refusing the comparison wherever the figure, the window or the unit is not settled. **M4e** puts that on the wire and on both screens, with the limits and the figure behind different grants because they are different disclosures. **M5a** is not an addition at all: `ApprovalGate::approve()` and `reject()` had no caller and no route, so every act that spends an approval — accepting a source version, publishing a pack, activating a rule — could never succeed, and every engine above the registry would have answered *no approved rule* on every real tenant while passing every test. Four routes close it, and the first test puts a rule version into force **through HTTP alone**. **M5b** gives the grammar its first question about a *set* — `any_in` and `all_in` — and the whole of it is the answer each one withholds: what this platform holds is a lower bound on what exists, so a witness and a counterexample are sound from the record alone while *none of them is* and *all of them are* need somebody's claim that the list is whole, which no recorded fact can make. **M5c** corrects two pieces of shipped code that M5b's design review surfaced and that are the same mistake: the **row count** was a lower bound answered as a figure, so `compare(shareholders, '<', 3)` over two recorded rows asserted that no third row exists that nobody recorded; and **§4's approval binding did not cover the declarations**, in either the rule activation payload or the pack content digest, so a rule's `fact_key` could be changed between approval and activation with every digest the approver signed left identical. **Not a V4 milestone, and ahead of them:** §13's P1, the owner-reported invoice-line and quantity defect — **closed** — the data, the line detail and the journal items are all built and verified; and §13's P2, whose blocking half — authorising a host from inside the product, on both screens and on the handset, with the resolved address pinned so a record that changes between the check and the request cannot be reached — is built and verified too; what it still owes is the guided setup flow, as §13 says |
 | Repository visibility | PUBLIC, and must stay public |
 | Merged to `main` | no, and must not be without the owner's word |
 | Deployed | no, and must not be without the owner's word |
@@ -115,7 +115,7 @@ stamp.
 | M2 — legal knowledge, Country Builder, research | **done** | M2a: the pack and rule tables, the declarative DSL, the three-valued engine and the outcome contract, with every guard in §7 of `docs/v4/RULE_ENGINE_AND_SOURCE_VERSIONING.md` asserted against Postgres. M2b: both registries, 24 routes across three permission tiers, coverage derived from the packs and held to two writers by `CoverageIsDerivedTest`, and simulation on the wire. M2c: `SourceFetcher` as the only way anything may reach a source URL, two separate authorisations, hand-followed redirects, address checks over v4 and v6, and `legal_source_checks` with a three-valued `changed` the database enforces. §8's semantic diff is **not** built and is recorded in §9 rather than counted here |
 | M3 — obligations, Control Tower, legal navigation | **done** | M3a: `legal_obligations` and `legal_obligation_evidence` with thirteen CHECKs, a two-column foreign key and the evidence trigger; `FactEvidence` turning recorded facts into evidence a rule may read, with a named reason for every gap; `ObligationPeriod`; `ObligationRegistry` as the only writer; `ObligationEngine`; and the daily `premier:evaluate-obligations`, proven idempotent rather than asserted to be. M3b step 1: a filing requirement names the `due_date` rule that dates it (`dated_by`), one regex for a rule key across the pure class and the registry, `DeadlineResolver` evaluating that rule rather than reading its outcome, six anchors resolved and three refused by name, the offset order fixed and tested, no weekend or holiday shift, the zone inherited down the jurisdiction chain, and `legal_obligations_due_date_names_its_rule` making "no date without a rule behind it" a database invariant. Steps 2 to 5c are all done: the obligation surface, §7's task half, §4's Control Tower as twenty-three derived figures, §35's navigation shell on the web with §3's tax navigation migrated into it, and the handset's half of both. What M3 does **not** carry is §8's semantic diff, recorded in §9 |
 | M4 — tax, audit, readiness, filings | **in progress** | §12 is the work order. **M4a done**: `TaxPosition`, recorded tax from `invoice_taxes` against an estimate from an approved rule version, the gap between them returned `estimated` and never `ok`, no estimate where no rule states a rate and none where several do, every estimate naming the rule version and rate it came from, only verified company links counted and the exclusions carried with the answer, nothing stored. `RulesInForce` extracted so one answer to *which rules are in force* serves both engines (§5b). **M4b done**: the rate decision itself — a fourth rule-input source (`sale`) with a closed catalogue of what the mirror can tell a rule about the goods, each rate rule's own approved applicability evaluated against each distinct shape of sale, and the three ways not to decide (no rule, several that disagree, a rule that could not be answered) kept apart and never resolved by picking one. **M4c done**: `GET legal/entities/{entity}/tax-position` with a `TaxDisclosure` that `TaxPosition::for()` requires and does not default, and the screen on the web and the handset — each with its own filing-period chooser, because a calendar quarter is not an analytics range; §3's one-menu-entry rule put the handset's second module on a strip inside the centre rather than in the menu. **M4d done**: `DerivedFigure` and `DerivedFigures`, which answer the `derived` input source nothing answered before — four figures over six windows, in the entity's own currency over verified links only — and `ThresholdPosition`, which puts each figure beside the approved limit it is measured against, refusing a comparison whose figure, window or unit is not settled and never reporting a crossing as an obligation. **M4e done**: `GET legal/entities/{entity}/thresholds`, which takes no period because a threshold has none of its own, with the limits at `legal.view` because an approved limit is public legal knowledge and the figure beside each at `finance.view` because it is this business's turnover — and the crossing withheld with the figure, since one bit saying a business is over a limit is the same disclosure in one character; drawn on the web and the handset, with no bar where nothing was compared. **M4 still owes** §10's other tax types (withholding, payroll, customs), §10's forecast of when a threshold will be crossed, §11's continuous audit, §12's closing workspaces and §13's filing exports |
-| M5 — governance, cross-border, industries, product compliance | **in progress** | **M5a done**, and it repairs a defect rather than adding a feature: `ApprovalGate::approve()` and `reject()` had **no caller in `backend/app` and no route**, while three routed acts spend an approval through `consume()`, which refuses `not_approved` unless the row is approved — so on a real installation a curator could raise a request, watch it sit `pending` for ever, and never put a single rule in force, and every engine reading *active* rule versions would answer "no approved rule" permanently. Four routes now close it: the queue, one request with its payload, and three decisions. The first test drives a rule version to `active` **through HTTP alone**, which could not have been written before this commit. **M5b done**: `any_in` and `all_in`, the `reads: set` declaration, `SetCompleteness` and `HeldSet` — a set travels with the claim that backs it, the claim is a word and never a default, and the per-source restriction is enforced in the **evaluator** as well as in `FactEvidence`, because `simulate()` reaches the evaluator without passing the gatherer. No `none_in`, which `not(any_in)` already is; no migration; no completeness attestation, so a fact-sourced set answers only the direction that creates an obligation and never the one that would excuse an entity from one. **M5 still owes** an ordered quantifier over a set (the UBO and licence-expiry limbs), entity lifecycle events, §15's verified industry activities, obligation merging with provenance, intercompany relationships (whose consolidation half waits on §10's open owner decision), and §16's product compliance |
+| M5 — governance, cross-border, industries, product compliance | **in progress** | **M5a done**, and it repairs a defect rather than adding a feature: `ApprovalGate::approve()` and `reject()` had **no caller in `backend/app` and no route**, while three routed acts spend an approval through `consume()`, which refuses `not_approved` unless the row is approved — so on a real installation a curator could raise a request, watch it sit `pending` for ever, and never put a single rule in force, and every engine reading *active* rule versions would answer "no approved rule" permanently. Four routes now close it: the queue, one request with its payload, and three decisions. The first test drives a rule version to `active` **through HTTP alone**, which could not have been written before this commit. **M5b done**: `any_in` and `all_in`, the `reads: set` declaration, `SetCompleteness` and `HeldSet` — a set travels with the claim that backs it, the claim is a word and never a default, and the per-source restriction is enforced in the **evaluator** as well as in `FactEvidence`, because `simulate()` reaches the evaluator without passing the gatherer. No `none_in`, which `not(any_in)` already is; no migration; no completeness attestation, so a fact-sourced set answers only the direction that creates an obligation and never the one that would excuse an entity from one. **M5c done**: the row count narrowed to the direction a lower bound supports, by a rule derived from the shape of a comparison rather than reasoned operator by operator, and `inputs` folded into both §4 payloads. **M5 still owes** an ordered quantifier over a set (the UBO and licence-expiry limbs), entity lifecycle events, §15's verified industry activities, obligation merging with provenance, intercompany relationships (whose consolidation half waits on §10's open owner decision), and §16's product compliance |
 | M6 — risk, expansion, simulator, additional modules | not started | |
 | M7 — documents, advisors, correspondence | not started | |
 | M8 — AI CLCO, collaboration, continuous monitoring | not started | |
@@ -1881,6 +1881,96 @@ renders a trace node by node** — the eighteen sentences in each language are d
 today. Recorded here so the editor work is scoped against a known gap rather than discovered.
 
 
+### M5c — two corrections to shipped code, both of them the same mistake M5b exists to refuse
+
+Neither of these is M5b's doing. M5b is what made them visible: it had to settle *when may a lower
+bound answer determinately*, and having settled it, found the same question already answered the
+other way two methods along — and §4's approval binding covering less than it reads as covering.
+Both were verified by reading the file before anything was changed.
+
+#### The row count was a lower bound answered as a figure
+
+`FactEvidence` answers an `integer` input over a multi-row fact kind with `count($facts)`, because
+for those kinds a row is a thing: four shareholders are four rows. That number is **a lower bound
+on how many there are**, the same containment a set read has — and it was returned as a bare
+integer and compared exactly. So `compare(shareholders, '<', 3)` over an entity with two recorded
+shareholders answered a determinate **yes**, which asserts that no third shareholder exists that
+nobody recorded. §9's forbidden conversion, in shipped and tested code, beside the operators built
+to refuse it.
+
+**The rule is derived from the shape of a comparison, not reasoned operator by operator.** We hold
+`h` rows and the true count is some `n >= h`; the answer stands only if the comparison gives the
+same verdict for every such `n`. Every comparison in this grammar is decided by `n <=> k`, so the
+ray `[h, ∞)` meets at most three regions and the verdict is constant exactly when it agrees across
+the regions the ray actually meets:
+
+| region | met when |
+|---|---|
+| `n > k` | always — the ray is unbounded above |
+| `n = k` | `h <= k` |
+| `n < k` | `h < k` |
+
+One representative of each is enough, because the verdict cannot vary inside a region. **This is
+not a convenience.** Reasoning operator by operator is where `= k` goes quietly wrong: it is false
+both below and above the literal, so a rule of thumb like *"answer where the verdict matches its
+unbounded value"* passes `< k` and `>= k` and then fabricates `= k` — the held count may be two and
+the true count exactly three. The test drives all six operators at all three positions for that
+reason, and a negative check that narrowed the guard to `<` and `<=` is caught by it.
+
+**What is withheld is exactly the half that would excuse an entity.** Four recorded shareholders
+really are at least four, so a threshold that *creates* an obligation above a number is answered in
+full. *"You have fewer than three, so this does not apply to you"* is the answer that rests on rows
+nobody promised were all of them, and it is now unknown with a named reason. A recorded figure —
+`employee_count` carries a real `count` field and records one state over time — is still compared
+exactly, because a headcount of two is two.
+
+**A negative check found an unreachable condition and the code now says the real reason.** The
+guard originally tested the declared source as well as the fact kind. Removing the source test
+changed nothing any test could see, because `RuleInputs` refuses `fact_key` on any source but
+`fact` — so a source test could never be what decided it. It is gone. What is left names the one
+thing that makes the number a row count, and it is the answer that would still be right if a
+`fact_key` were ever allowed on a `supplied` input to simulate a fact: *"assume we hold two
+shareholders"* states what the record holds, which is a lower bound in exactly the same way.
+
+#### §4's approval binding did not cover the declarations
+
+`expression_digest` is a digest of `expression` alone, and
+`LegalRuleRegistry::activationPayload()` carried `legal_rule_id`, `rule_key`, `version_id`,
+`version_label`, `expression_digest`, `outcome`, the effective dates and the cited source versions
+— and **nothing about `inputs`**. The freeze trigger protects `inputs` only once a version is
+already `active`. So between an approval being granted and the activation being performed, a
+version's declarations could be rewritten: moving one `fact_key` from `licensed_activity` to
+`actual_activity` changes what the rule asks about the business, and M5b's `reads` changes whether
+a node asks about one value or a set — while every digest the approver signed stayed identical.
+
+`ApprovalGate::consume()` recomputes the digest from the payload handed to it, so folding a digest
+of `inputs` into the payload closes it exactly: the activation is refused with `digest_mismatch`
+and the curator asks again. **The same gap existed one level up** and is closed with it —
+`CountryPackRegistry::contentDigest()` folded in each rule's `expression_digest` and nothing about
+the declarations that expression reads, so a reviewer publishing a pack approved the expressions
+and the question each rule asks could then be changed underneath them.
+
+`RuleExpression::digest()` is reused rather than reimplemented, because the two digests must
+canonicalise alike: a second spelling of *sort the keys and hash it* is how one of them comes to
+treat a reordering as a change while the other does not, and then a reviewer is asked to re-approve
+a reformatting.
+
+**This invalidates approvals in flight, and that is the correct failure.** A pending activation or
+publication approval now fails the digest check and has to be asked for again. There are none on a
+fresh installation; on an existing one the refusal is `digest_mismatch`, which is what it should
+say. §4's own words are *"changes invalidate approval"*, and the change here is that more of the
+rule is now part of what was approved.
+
+#### What M5c does not do
+
+`SourceRegistry::acceptancePayload()` was checked and has no such gap: a source version is a
+document, and the payload carries both its digests. The two other §9 findings recorded in §9 —
+the scalar trace carrying an evidence value into a persisted and served trace, and
+`ObligationEngine` having no catch — are **not** fixed here. The first needs the disclosure
+decision in §10 rather than a code change alone; the second is engine control flow that the next
+milestone to touch the engine should change deliberately rather than as a rider on this one.
+
+
 ## 6. Tests — what was run, and what it said
 
 Everything in this section was executed on this container. Nothing in it is inferred.
@@ -2694,6 +2784,47 @@ supersedes the way production supersedes — and the check then bites, dropping 
 exactly the row that was in force then. The test was green for the wrong reason until a negative
 check asked it to be green for the right one.
 
+### New, written for M5c (the row count, and §4's binding)
+
+Executed, in this order, on a database nothing else was touching:
+
+| Suite | Result |
+|---|---|
+| `vendor/bin/pint --test` | passed |
+| `php artisan test` (whole backend suite) | **5,268 passed, 2 skipped, 0 failed** — 53,921 assertions, 771.61s |
+| `npm test` | **504 passed, 0 failed** |
+| `npm run build` | built |
+| `premier:openapi --check` / `premier:metrics-doc --check` / `premier:ai-corpus --check` | all exit 0 |
+
+Backend 5,255 → 5,268. Thirteen new tests, none removed, **none weakened — and one existing test
+re-read rather than changed**: `a_kind_that_records_one_row_per_thing_answers_how_many` asserts the
+shape of the evidence (`['holders' => 3]`) and not a verdict, so the count read still answers and
+the test still holds. What changed is what a *comparison* against it may conclude, which that test
+never asserted. No Dart file changed, so the handset suite did not move.
+
+| Test | What it holds |
+|---|---|
+| `RuleCountComparisonTest` (11, new) | **Every operator at every position of the held count**, worked out from the containment rather than read off the implementation: `>=` and `>` answer from a count at or above the literal and withhold below it; `<` and `<=` answer at or above and withhold below; and **`=` and `!=` withhold everywhere but above**, which is the case a rule of thumb gets wrong, because `= 3` is false at two held and false at four held while the true count may be exactly three. Then: **the direction a threshold actually needs still answers in full** — four recorded shareholders really are at least four — while the direction that would *excuse* an entity is withheld; the trace names `an_unrecorded_row_would_change_this` **and still shows the count**, with nothing refused and nothing missing, because the evidence was fine and the inference was not; a recorded figure (`employee_count`, which carries a real `count` field) is compared exactly; a number naming **no fact kind** is a premise and compared exactly; and the guard asks `LegalFactKey` rather than keeping its own list, asserted over every kind in the catalogue |
+| `LegalApprovalApiTest` (+1) | **Rewriting a rule's declarations after the approval invalidates it.** Drives the whole thing over HTTP — request, approve, then rewrite one `fact_key` from `licensed_activity` to `actual_activity` — and asserts first that `expression_digest` is *unchanged* (which is the point: every digest the approver saw still matches) and then that the activation is refused `digest_mismatch` and the version is not active |
+| `CountryPackRegistryTest` (+1) | The same gap one level up: a pack publication approved, a rule's declarations rewritten underneath it, `expression_digest` again unchanged, `contentDigest()` now different, and `publish()` refusing with `digest_mismatch` |
+
+**Seven negative checks, six caught, and the seventh came back green — which was the finding, for
+the second milestone running.** The six: the lower-bound guard removed entirely; the guard narrowed
+to `<` and `<=` so that `=` fabricates; the `n = k` region dropped from the agreement test; the
+guard widened to a recorded figure; `inputs` dropped from the activation payload; and `inputs`
+dropped from the pack content digest.
+
+**The green one removed a condition rather than adding a test.** The guard originally tested the
+declared *source* as well as the fact kind, and removing the source test changed nothing any test
+could see — because `RuleInputs` refuses `fact_key` on any source but `fact`, so a source test
+could never be what decided it. An unreachable condition that no test can distinguish is a
+condition nobody can be sure of, so it is gone, and the guard now names the one thing that makes
+the number a row count. A replacement check confirms that condition is load-bearing: inverting it
+turns a supplied figure into a narrowed count and the premise test goes red. The code is also now
+the answer that stays right if a `fact_key` is ever allowed on a `supplied` input — *"assume we
+hold two shareholders"* states what the record holds, which is a lower bound in exactly the same
+way.
+
 ### New, written for §13's P1's journal items
 
 Executed, in this order, on a database nothing else was touching:
@@ -3188,8 +3319,8 @@ same question already answered the other way elsewhere.
   prevent, in shipped and tested code. The sound half is genuinely sound — `|H| >= 3` does imply
   `|T| >= 3`, so `>= 3` answering yes and `< 3` answering no are both fine — and the test that pins
   the behaviour (`a_kind_that_records_one_row_per_thing_answers_how_many`) asserts the shape of the
-  evidence rather than a verdict, so correcting it is a correction and not a weakening. **Being
-  fixed as M5c**, with the same machinery, because shipping scrupulous set operators beside a count
+  evidence rather than a verdict, so correcting it is a correction and not a weakening. **Fixed as
+  M5c**, with the same machinery, because shipping scrupulous set operators beside a count
   read that fabricates the same answer would be incoherent.
 - **§4's approval binding does not cover `inputs`.** `expression_digest` is a digest of `expression`
   alone, and `LegalRuleRegistry::activationPayload()` carries `legal_rule_id`, `rule_key`,
@@ -3199,7 +3330,9 @@ same question already answered the other way elsewhere.
   declarations can be rewritten — swapping a `fact_key` from `licensed_activity` to
   `actual_activity` changes what the rule asks while the digest the approver signed is unchanged.
   M5b routed around it by putting the set question inside the expression, which is the right
-  placement independently; it does not close the gap. **Being fixed as M5c.**
+  placement independently; it does not close the gap. **Fixed as M5c**, in both payloads — the
+  same gap existed in `CountryPackRegistry::contentDigest()`, which folded in each rule's
+  `expression_digest` and nothing about the declarations it reads.
 - **The scalar trace carries the evidence value, and the trace is persisted and served.**
   `runCompare()` and `runIn()` write `'evidence' => self::shown($held)` into the leaf, and
   `ObligationEngine` stores the trace in `legal_obligations.applicability_reason`. A single-row read

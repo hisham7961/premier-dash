@@ -9,6 +9,7 @@ use App\Domain\Access\Permissions;
 use App\Domain\Access\ScopeSelection;
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Legal\CountryPackRegistry;
+use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\LegalRuleRegistry;
 use App\Domain\Legal\Rules\RuleExpression;
 use App\Domain\Legal\Rules\RuleInputs;
@@ -241,6 +242,49 @@ final class CountryPackRegistryTest extends TestCase
         $this->registry()->markVersion($version, CountryPackVersion::REVIEWED, $this->curator());
 
         self::assertSame([], $this->registry()->publicationProblemsWith($version->fresh() ?? $version));
+    }
+
+    #[Test]
+    public function rewriting_a_rules_declarations_invalidates_a_pack_approval(): void
+    {
+        // The same §4 gap `LegalRuleRegistry::activationPayload()` had, found with it and closed with
+        // it: `contentDigest()` folded in each rule's `expression_digest` and nothing about the
+        // declarations that expression reads, and `inputs` is mutable until a version is active. So
+        // a reviewer publishing a pack approved the expressions, and the question each rule asks of
+        // the business could then be changed with every digest they saw left identical.
+        [, $version] = $this->packReadyToPublish();
+
+        [$approval, $problems] = $this->registry()->requestPublication($version, $this->curator());
+        self::assertSame([], $problems);
+        self::assertInstanceOf(Approval::class, $approval);
+
+        $decided = $this->decide($approval);
+
+        /** @var LegalRuleVersion $rule */
+        $rule = LegalRuleVersion::query()->where('country_pack_version_id', $version->id)->firstOrFail();
+        $inputs = is_array($rule->inputs) ? $rule->inputs : [];
+
+        self::assertNotSame([], $inputs, 'the fixture must declare an input for this to mean anything');
+
+        $before = $this->registry()->contentDigest($version);
+
+        $first = (string) array_key_first($inputs);
+        $inputs[$first]['fact_key'] = LegalFactKey::ACTUAL_ACTIVITY;
+        LegalRuleVersion::query()->whereKey($rule->id)->update(['inputs' => $inputs]);
+
+        // The expression is untouched, so every digest the reviewer was shown about it still
+        // matches — which is exactly why this had to be folded in.
+        self::assertSame(
+            (string) $rule->expression_digest,
+            (string) (LegalRuleVersion::query()->findOrFail($rule->id)->expression_digest),
+        );
+
+        self::assertNotSame($before, $this->registry()->contentDigest($version->fresh() ?? $version));
+
+        [$published, $publishProblems] = $this->registry()->publish($version, $this->approver(), (int) $decided->id);
+
+        self::assertNull($published);
+        self::assertContains('digest_mismatch', $publishProblems);
     }
 
     #[Test]

@@ -474,6 +474,21 @@ final class LegalRuleRegistry
             'version_id' => (int) $version->id,
             'version_label' => (string) $version->version_label,
             'expression_digest' => (string) $version->expression_digest,
+            // §4 binds an approval to "exact immutable payload hashes; changes invalidate
+            // approval", and until this line it bound the expression alone. `expression_digest`
+            // covers `expression`, and the freeze trigger protects `inputs` only once a version is
+            // already `active` — so between an approval being granted and the activation being
+            // performed, a version's declarations could be rewritten while the digest the approver
+            // signed stayed identical. Swapping one `fact_key` from `licensed_activity` to
+            // `actual_activity` changes what the rule asks about the business; changing a `reads`
+            // changes whether a node asks about one value or a set. Both are the question, not its
+            // formatting.
+            //
+            // `RuleExpression::digest()` is reused rather than reimplemented because the two
+            // digests must canonicalise alike: a second spelling of "sort the keys and hash it" is
+            // how one of them comes to treat a reordering as a change while the other does not, and
+            // then a reviewer is asked to re-approve a reformatting.
+            'inputs_digest' => RuleExpression::digest($version->inputs),
             'outcome' => $version->outcome,
             'effective_from' => $version->effective_from?->toDateString(),
             'effective_to' => $version->effective_to?->toDateString(),

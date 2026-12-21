@@ -84,6 +84,7 @@ final class RuleTraceReasonCoverageTest extends TestCase
             'a_member_is_in_the_list',
             'a_member_is_outside_the_list',
             'always',
+            'an_unrecorded_row_would_change_this',
             'compared',
             'every_child_agrees',
             'every_member_is_in_the_list_and_the_record_is_closed',

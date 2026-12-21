@@ -135,6 +135,11 @@ return [
     'rule_trace_membership' => 'Checked whether the value is one of those listed.',
     'rule_trace_knowledge' => 'Checked only whether the evidence exists at all, not what it says.',
 
+    // A row count is a lower bound too, so a comparison against one has the same asymmetry.
+    'rule_trace_an_unrecorded_row_would_change_this' => 'This compares how many entries are '
+        .'recorded against the stated number, and a single unrecorded entry would give the opposite '
+        .'answer — so this step is unknown rather than settled.',
+
     // The six set-question reasons. The pair that answers from what we hold alone, and the pair
     // that withholds — a reader is owed the difference between "we checked and the answer is no"
     // and "we checked what we have, and nobody has told us it is all of it".
