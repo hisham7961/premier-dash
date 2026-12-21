@@ -36,6 +36,14 @@ class SyncOdooStep implements ShouldBeUnique, ShouldQueue
         public readonly string $stepKey,
         public readonly string $mode = 'incremental',
         public readonly ?int $syncRunId = null,
+        /**
+         * Whether a person authorised this run to retire a large share of a table.
+         *
+         * Carried on the job rather than read from configuration, because it is an authorisation
+         * of one run and not a setting: a value in `config` would still be on tomorrow, which is
+         * exactly what the owner's instruction about historical repairs forbids.
+         */
+        public readonly bool $largeRemovalAuthorised = false,
     ) {
         // This account's own lane, so a long chain on one account does not hold up another.
         $this->onQueue(SyncLane::forId($this->connectionId));
@@ -103,7 +111,13 @@ class SyncOdooStep implements ShouldBeUnique, ShouldQueue
 
             $run?->beat($this->stepKey);
 
-            $job = (new SyncRunner($connection, $provider))->run($this->stepKey, $this->mode, null, $this->syncRunId);
+            $runner = new SyncRunner($connection, $provider);
+
+            if ($this->largeRemovalAuthorised) {
+                $runner->allowLargeRemoval();
+            }
+
+            $job = $runner->run($this->stepKey, $this->mode, null, $this->syncRunId);
 
             if ($run !== null) {
                 SyncRun::query()->whereKey($run->id)->update([

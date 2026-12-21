@@ -3235,6 +3235,65 @@ assertions. `pint --test` passed.
 | leg three (lines across groups) back to sales orders alone | 1 failed |
 | the Arabic noun taken from the wrong table | 2 failed |
 
+### New, written for §13's P1's repair half (safeguards)
+
+| File | What it is |
+|---|---|
+| `database/migrations/2027_01_05_090000_record_what_a_reconciliation_declined_to_retire.php` | `sync_jobs.records_removal_refused`. A pass that refuses a removal writes nought to `records_removed` — truthfully — and an owner reading that column alone could not tell it from a pass with nothing to remove, which is the opposite situation |
+| `app/Domain/Sync/MirrorRepair.php` | Names each retirement pass by its own `removed_at` and restores one, exactly. Dry run by default |
+| `app/Console/Commands/MirrorRepairCommand.php` | `odoo:mirror-repair` — the report, the refusals, and the undo |
+| `tests/Feature/Sync/MirrorRemovalSafeguardTest.php` | Ten tests across both halves |
+
+| File | What changed |
+|---|---|
+| `config/odoo.php` | `max_removal_share` (0.25) and `max_removal_floor` (100) |
+| `app/Domain/Sync/SyncRunner.php` | Counts what a pass would retire *before* writing, refuses past the ceiling, and records the refusal. `allowLargeRemoval()` is the authorisation, for one run |
+| `app/Http/Controllers/Api/V1/Admin/SyncController.php` | `allow_large_removal`, refused on any mode that retires nothing, recorded in the audit trail with who asked |
+| `app/Jobs/{SyncOdooStep,RunOdooSyncCycle}.php` | Carry the authorisation to the runner |
+
+**Why a timestamp and not a journal of marks.** Every row one pass retires carries the same
+`removed_at` to the microsecond, because `markRemoved()` writes one `now()` for the whole statement.
+That makes the timestamp the pass's name, and an undo keyed on it touches that pass's rows and no
+other's — not a row an earlier, correct pass retired, and not one the next step retires a second
+later. A table of marks would be a second copy of a fact the mirror already holds, and the two would
+eventually disagree.
+
+**Why the ceiling is a refusal and not a warning.** The existing guard refused the cliff — a pass that
+brought back nothing at all — which is the right instinct applied to the one case that almost never
+happens. A permission removed from one model, or a company unticked, takes *most* of a table and not
+all of it, sails through that guard, and retires the lot. A warning in a log is read after the
+dashboard has already changed.
+
+**What this deliberately does not do.** It does not delete, and it has no option that marks a record
+as gone: the reverse direction belongs to a synchronisation, which has the source in front of it.
+Restoring a record Odoo really did delete is recoverable — the next pass retires it again — and
+deleting one is not, so the asymmetry is the design.
+
+**Verification.** `tests/Feature/Sync/MirrorRemovalSafeguardTest`: **11 passed**, 46 assertions.
+`tests/Feature/{Sync,Odoo,Admin}` + `tests/Architecture` together: **833 passed, 0 failed**, 21,091
+assertions. `php artisan migrate` applied the new column clean.
+`pint --test` passed; the three `--check` commands exit 0 (the OpenAPI document does not describe
+request bodies for these routes, so there was nothing to regenerate).
+
+**Eight negative checks, all eight bit:**
+
+| Broken | Result |
+|---|---|
+| the ceiling removed entirely | 1 failed |
+| the floor ignored, so an ordinary day is refused | 1 failed |
+| the authorisation ignored, so no pass can ever retire a large share | 1 failed |
+| the undo not scoped to one pass, so it clears every mark on the table | 1 failed |
+| the `--apply` flag ignored, so the dry run writes | 2 failed |
+| the authorisation dropped between the route and the job | 1 failed |
+| the authorisation accepted on a mode that retires nothing | 1 failed |
+| the repair accepting any table name a caller types | 1 failed |
+
+**One finding from the suite.** `ReadOnlyGuaranteeTest` — *"no exception message is kept without
+passing through the redactor"* — caught the command printing `$e->getMessage()` for a table name it
+could not repair. The message held nothing secret, and the guard is right as a blanket rule: a raw
+exception message reaching a terminal is the path by which a credential in one gets there. The check
+moved into the command, which now says it in its own words and lists the tables it can repair.
+
 ## 7. What M1 still owes
 
 - ~~**The task half of the workflow primitive.**~~ **Closed in M3b step 3.** `tasks`, `Task`,
@@ -3699,6 +3758,22 @@ history clean the only honest route is a new repository with no history, which i
 its own costs and is theirs to take.
 
 **Carried over from §13's P1, because this is where a reader looks for them:**
+
+- **The removal ceiling is a share of a table, and a share is a crude measure of belief.** A
+  reconciliation that retires a quarter of `invoice_items` because a quarter of the invoices really
+  were deleted is refused, and a pass that retires 24% because a company was unticked is not. The
+  ceiling buys a pause on the removals large enough to notice, not a judgement about which removals
+  are real — nothing in the mirror can make that judgement, because Odoo's answer is the same either
+  way. What the ceiling does achieve is that the largest mistakes stop being silent.
+- **An undo cannot restore what a pass retired before the ceiling existed.** It can: those rows carry
+  a `removed_at` like any other and `odoo:mirror-repair` lists them. What it cannot do is tell a
+  correct retirement from a mistaken one in that history — the owner decides, with the pass's date,
+  its count and the sync job beside it.
+- **The repair is a console command and has no screen.** An owner who wants to undo a pass needs a
+  shell. The authorisation to *make* a large removal is on the administrative route, where the owner
+  already is; the undo is not, because a screen that restores rows in bulk is a screen that can be
+  pressed by accident. Whether it should have one is a judgement for the owner and is not recorded
+  as a decision in §10, because nothing is blocked on it.
 
 - ~~**Down-payment invoice lines are still counted as goods.**~~ **Closed.** The mirror now requests
   `is_downpayment` on the invoice line as an optional field, stores it as a nullable boolean, and
@@ -4392,9 +4467,26 @@ container's test database.
 What step 3 does and does not do: it sets `removed_at` on rows Odoo no longer returns, and records
 the count in `sync_jobs.records_removed`. **Nothing is deleted.** The same records remain in
 `accounting_entry_lines`, written by the ledger step which reads `account.move.line` with an empty
-domain, and the mark lifts by itself if Odoo ever returns them again. It is reversible and audited,
-which is what the report asks of a historical repair. No separate repair command exists or is needed,
-and none may be run against production without the owner's explicit authorization.
+domain, and the mark lifts by itself if Odoo ever returns them again.
+
+**That was described here as "reversible and audited" and as needing no repair command, and both
+claims were thinner than they read.** A pass marks every record Odoo did not return — correct when
+records were deleted, a catastrophe when the *read* was narrowed instead by a changed domain, a
+permission taken off the integration user, a company unticked in that user's allowed list or a
+filter left on a saved search. From inside the synchroniser those are indistinguishable. Reversible
+meant "fix the cause and run another full pass", which costs a second full read and does nothing at
+all while the cause persists; audited meant a count. So two safeguards were added, and §9 records
+what they are:
+
+- **A share of a table that one pass may retire**, past which it retires **nothing** and reports what
+  it would have done, in `sync_jobs.records_removal_refused`. The refusal is therefore itself the
+  dry run the report asks for: it costs the read and writes none of it. A removal that large is not
+  refused for ever — it is refused until a person authorises that pass, with
+  `allow_large_removal: true` on the administrative route or `--allow-large-removal` on the console.
+  A floor sits under the share so an ordinary Tuesday is not refused.
+- **`odoo:mirror-repair`**, which names each retirement pass by the moment it marked and restores one
+  of them exactly. Dry run unless `--apply`. It restores and never retires, never deletes, and never
+  contacts Odoo.
 
 #### The presentation half: what an invoice line now says
 

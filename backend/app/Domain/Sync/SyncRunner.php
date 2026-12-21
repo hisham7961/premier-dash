@@ -63,6 +63,11 @@ final class SyncRunner
 
     private int $recordsRemoved = 0;
 
+    /** What a pass declined to retire for want of authorisation; see refusesToRetire(). */
+    private int $refusedToRemove = 0;
+
+    private bool $largeRemovalAuthorised = false;
+
     private int $recordsRestored = 0;
 
     private int $pagesProcessed = 0;
@@ -155,7 +160,7 @@ final class SyncRunner
         $this->truncated = false;
         $this->skippedSample = [];
         $this->recordsRead = $this->recordsWritten = $this->recordsSkipped = $this->apiCalls = 0;
-        $this->recordsRemoved = $this->recordsRestored = 0;
+        $this->recordsRemoved = $this->recordsRestored = $this->refusedToRemove = 0;
         $this->recordsFailed = 0;
         $this->failedFrom = null;
         $this->stage = 'start';
@@ -495,10 +500,35 @@ final class SyncRunner
             return;
         }
 
+        // What this pass would retire, counted before anything is written.
+        //
+        // The same anti-join as the update below, asked as a question. It costs one more scan of
+        // a table the update is about to scan anyway, and it is what makes the refusal below
+        // possible: a ceiling applied after the fact is not a ceiling.
+        $wouldRemove = (int) DB::scalar(<<<SQL
+            SELECT count(*) FROM {$table} AS m
+             WHERE m.odoo_connection_id = ?
+               AND m.removed_at IS NULL
+               AND NOT EXISTS (SELECT 1 FROM {$seenTable} AS s WHERE s.odoo_id = m.odoo_id)
+        SQL, [$this->connection->id]);
+
+        $held = (int) DB::table($table)
+            ->where('odoo_connection_id', $this->connection->id)
+            ->whereNull('removed_at')
+            ->count();
+
+        if ($this->refusesToRetire($mapper, $table, $wouldRemove, $held)) {
+            return;
+        }
+
         // Both statements are anti-joins against the scratch table rather than a list of
         // ids, so the number of records read changes how much work Postgres does and not
         // whether it will accept the statement at all. The table names are this class's
         // own: a mapper's table and the scratch table above, never anything a caller chose.
+        //
+        // One `now()` for the whole statement, which is what makes the pass undoable: every row
+        // this pass retires carries the same `removed_at` to the microsecond, so
+        // {@see MirrorRepair} can name exactly this pass's rows and no other's.
         $this->recordsRemoved += DB::update(<<<SQL
             UPDATE {$table} AS m
                SET removed_at = ?
@@ -514,6 +544,67 @@ final class SyncRunner
                AND m.removed_at IS NOT NULL
                AND EXISTS (SELECT 1 FROM {$seenTable} AS s WHERE s.odoo_id = m.odoo_id)
         SQL, [$this->connection->id]);
+    }
+
+    /**
+     * Whether this pass is retiring too much of the table to be believed without authorisation.
+     *
+     * A reconciliation marks every mirrored record Odoo did not return. That is correct when the
+     * records were deleted and a catastrophe when the *read* was narrowed instead — a changed
+     * domain, a permission taken off the integration user, a company unticked, a saved filter.
+     * The two are indistinguishable from here: Odoo answers fewer records, and every one it left
+     * out is, as far as this code can tell, gone.
+     *
+     * `markRemoved()` already refuses the extreme of that — a pass that brought back nothing at
+     * all — and this is the same judgement applied to the slope rather than the cliff. Past a
+     * share of what the table holds *and* past a floor of records, the pass retires nothing and
+     * says what it would have done. The floor matters: a share alone would block a table of eight
+     * records losing three, which is an ordinary Tuesday.
+     *
+     * **Nothing here is permanent.** The refusal is of this pass, not of the removal: an owner who
+     * has established that the records really are gone authorises it with
+     * {@see self::allowLargeRemoval()} and runs the pass again. The counts are logged either way,
+     * so the refusal is itself the dry run — it reports the size of the removal having written
+     * nothing.
+     */
+    private function refusesToRetire(Mapper $mapper, string $table, int $wouldRemove, int $held): bool
+    {
+        if ($this->largeRemovalAuthorised || $wouldRemove === 0) {
+            return false;
+        }
+
+        $floor = (int) config('odoo.max_removal_floor', 100);
+        $share = (float) config('odoo.max_removal_share', 0.25);
+
+        if ($wouldRemove <= $floor || $held === 0 || ($wouldRemove / $held) <= $share) {
+            return false;
+        }
+
+        Log::channel(config('odoo.log_channel', 'stack'))->warning('sync.reconcile_refused_a_large_removal', [
+            'model' => $mapper->model(),
+            'table' => $table,
+            'would_remove' => $wouldRemove,
+            'held' => $held,
+            'share_allowed' => $share,
+            'floor_allowed' => $floor,
+        ]);
+
+        $this->refusedToRemove = $wouldRemove;
+
+        return true;
+    }
+
+    /**
+     * Let this run retire as much of a table as the source says is gone.
+     *
+     * The authorisation the owner's own instruction asks for, spelled as a method rather than a
+     * configuration value so that it is a decision about *this run* and cannot be left switched on.
+     */
+    public function allowLargeRemoval(): self
+    {
+        $this->largeRemovalAuthorised = true;
+
+        return $this;
     }
 
     /**
@@ -1116,6 +1207,10 @@ final class SyncRunner
             'records_skipped' => $this->recordsSkipped,
             'records_removed' => $this->recordsRemoved,
             'records_restored' => $this->recordsRestored,
+            // What the pass declined to retire, kept apart from what it did retire. Nought on
+            // every ordinary pass; a figure here means the mirror still holds those records and
+            // the removal is waiting on somebody's authorisation.
+            'records_removal_refused' => $this->refusedToRemove,
             'records_inserted' => $this->recordsInserted,
             'records_updated' => $this->recordsUpdated,
             'pages_processed' => $this->pagesProcessed,
