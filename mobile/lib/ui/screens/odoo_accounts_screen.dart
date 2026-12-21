@@ -292,6 +292,10 @@ class _OdooAccountsScreenState extends State<OdooAccountsScreen> {
           const SizedBox(height: 14),
           _CompaniesCard(account: selected),
           const SizedBox(height: 14),
+          // The two diagnostic panels together, and this one first: what the account was shown
+          // to be able to do is the question the sync card's failures are answers about.
+          _CapabilityCard(diagnosis: _diagnosis),
+          const SizedBox(height: 14),
           _SyncCard(account: selected, diagnosis: _diagnosis),
           const SizedBox(height: 14),
           _ModelsCard(
@@ -715,6 +719,108 @@ class _HealthCard extends StatelessWidget {
             Text(
               error,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.negative),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// What this account was last SHOWN to be able to do, rung by rung.
+///
+/// The health chip above says one word, and one word is how an account whose every field
+/// discovery failed came to read as sound: `healthy` was written from a probe whose only test
+/// was that nothing threw. The ladder is the evidence behind that word, and it is drawn rather
+/// than summarised — including the rungs that were never reached, which are a third answer and
+/// not a failure.
+///
+/// Read from the diagnostics payload, so it is what the last test recorded and not a fresh call:
+/// a screen that reaches Odoo to draw itself cannot be opened while Odoo is the broken thing.
+class _CapabilityCard extends StatelessWidget {
+  const _CapabilityCard({required this.diagnosis});
+
+  final Map<String, dynamic>? diagnosis;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final formats = Formats(Localizations.localeOf(context).languageCode);
+    final colors = PremierColors.of(context);
+    final theme = Theme.of(context);
+
+    final rungs = (diagnosis?['capabilities'] as List?)?.whereType<Map>().toList() ?? const [];
+    final checkedAt = diagnosis?['capabilities_checked_at'] as String?;
+
+    // Nothing has been asked. Said outright, because an empty ladder drawn as a list of blanks
+    // reads as a list of passes.
+    if (rungs.isEmpty) {
+      return SectionCard(
+        title: strings('odoo.capabilityLadder'),
+        child: Text(
+          strings('odoo.capabilityNeverChecked'),
+          style: theme.textTheme.bodySmall?.copyWith(color: colors.muted),
+        ),
+      );
+    }
+
+    final required = rungs.where((r) => r['required'] == true);
+    final verified = required.every((r) => r['state'] == 'passed');
+
+    return SectionCard(
+      title: strings('odoo.capabilityLadder'),
+      trailing: StatusChip(
+        verified ? strings('odoo.capabilityVerified') : strings('odoo.capabilityNotVerified'),
+        tone: verified ? colors.positive : colors.negative,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (checkedAt != null)
+            Text(
+              strings('odoo.capabilityCheckedAt', {'date': formats.dateTime(checkedAt)}),
+              style: theme.textTheme.bodySmall?.copyWith(color: colors.muted),
+            ),
+          for (final raw in rungs) ...[
+            const SizedBox(height: 10),
+            Builder(
+              builder: (context) {
+                final rung = raw.cast<String, dynamic>();
+                final state = rung['state'] as String?;
+                final title = (rung['title'] as Map?)?.cast<String, dynamic>() ?? const {};
+                final detail = strings.isArabic ? rung['detail_ar'] : rung['detail'];
+
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        StatusChip(
+                          strings.or('odoo.capabilityState.${state ?? 'not_attempted'}', '$state'),
+                          tone: switch (state) {
+                            'passed' => colors.positive,
+                            'failed' => colors.negative,
+                            _ => colors.muted,
+                          },
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            '${strings.isArabic ? title['ar'] : title['en']}',
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    if (detail is String && detail.isNotEmpty) ...[
+                      const SizedBox(height: 3),
+                      Text(detail, style: theme.textTheme.bodySmall?.copyWith(color: colors.muted)),
+                    ],
+                  ],
+                );
+              },
             ),
           ],
         ],

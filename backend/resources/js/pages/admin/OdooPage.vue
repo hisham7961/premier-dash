@@ -76,6 +76,17 @@ const selectedId = ref(null);
 const connection = computed(() => accounts.value.find((account) => account.id === selectedId.value) ?? null);
 const key = computed(() => connection.value?.api_key ?? null);
 const health = computed(() => connection.value?.health ?? null);
+
+/*
+ * The capability ladder from the last test on this screen, and whether it verified.
+ *
+ * Null until a test is run here: the stored ladder is on the diagnostics endpoint, and an empty
+ * one must not be drawn as a passing one.
+ */
+const ladder = ref(null);
+const ladderVerified = ref(null);
+
+const LADDER_TONES = { passed: 'positive', failed: 'danger', not_attempted: 'neutral' };
 const companies = computed(() => connection.value?.companies ?? []);
 
 /* Worth saying only when there is more than one: with one account every figure on the page
@@ -299,7 +310,25 @@ async function testConnection() {
     busy.value = true;
     try {
         const result = await admin.testOdoo(selectedId.value);
-        ui.toast(result.meta?.warning ?? result.meta?.result?.message ?? t('app.saved'), result.meta?.warning ? 'warning' : 'success');
+        /*
+         * What was verified, rung by rung, kept for the panel below.
+         *
+         * The toast used to carry `result.message` alone — "Connected. 0 company(ies) visible" —
+         * which is how an account whose every field discovery failed came to sit under a green
+         * tick. The verdict now comes from the ladder, and the rungs are drawn out rather than
+         * summarised into a word.
+         */
+        ladder.value = result.meta?.capabilities ?? null;
+        ladderVerified.value = result.meta?.capabilities_verified ?? null;
+
+        ui.toast(
+            result.meta?.capabilities_verified === false
+                ? t('admin.odoo.capabilityIncomplete', {
+                    step: t(`admin.odoo.capability.${result.meta?.capabilities_failed_at}`, {}, result.meta?.capabilities_failed_at ?? ''),
+                })
+                : (result.meta?.warning ?? result.meta?.result?.message ?? t('app.saved')),
+            result.meta?.capabilities_verified === false || result.meta?.warning ? 'warning' : 'success',
+        );
         await load();
     } catch (cause) {
         ui.toast(cause.message, 'danger');
@@ -593,6 +622,29 @@ onMounted(async () => {
                     <p v-if="health?.last_error" class="t-body-sm error">{{ health.last_error }}</p>
                 </UiCard>
 
+                <!-- What this connection was shown to be able to do, rung by rung. A green tick
+                     over a connection whose field discovery fails is the thing this replaces, so
+                     the rungs are drawn and never summarised into one word. -->
+                <UiCard
+                    v-if="ladder"
+                    :title="t('admin.odoo.capabilityLadder')"
+                    :subtitle="ladderVerified ? t('admin.odoo.capabilityAllVerified') : t('admin.odoo.capabilityNotVerified')"
+                >
+                    <ul class="ladder">
+                        <li v-for="rung in ladder" :key="rung.capability">
+                            <StatusChip
+                                :tone="LADDER_TONES[rung.state] ?? 'neutral'"
+                                :label="t(`admin.odoo.capabilityState.${rung.state}`, {}, rung.state)"
+                            />
+                            <span class="ladder__name">
+                                {{ locale === 'ar' ? rung.title.ar : rung.title.en }}
+                                <small v-if="rung.required">{{ t('admin.odoo.capabilityRequired') }}</small>
+                            </span>
+                            <span v-if="rung.detail" class="ladder__detail">{{ locale === 'ar' ? rung.detail_ar : rung.detail }}</span>
+                        </li>
+                    </ul>
+                </UiCard>
+
                 <UiCard :title="t('admin.odoo.capabilities')" :subtitle="t('admin.odoo.capabilitiesHint')">
                     <StateBlock v-if="capabilities.isLoading.value" state="loading" :rows="3" />
                     <div v-else class="caps">
@@ -733,6 +785,33 @@ onMounted(async () => {
 }
 .key__status { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
 .key__actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.ladder {
+    display: grid;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.ladder li {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 4px 10px;
+    align-items: baseline;
+}
+.ladder__name {
+    font-weight: 600;
+}
+.ladder__name small {
+    margin-inline-start: 6px;
+    font-weight: 400;
+    color: var(--text-muted);
+}
+.ladder__detail {
+    grid-column: 2;
+    color: var(--text-muted);
+    font-size: 12.5px;
+}
+
 .caps { display: flex; flex-wrap: wrap; gap: 6px; }
 .retire { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
 .muted { margin: 0; color: var(--text-muted); }

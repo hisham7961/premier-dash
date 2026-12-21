@@ -1514,6 +1514,17 @@ const Map<String, String> _en = {
       'and its figures stop moving with it.',
 
   'odoo.health': 'Health',
+  // The evidence behind that one word. A green tick over an account whose every field
+  // discovery failed is what this replaces, so each rung is said separately.
+  'odoo.capabilityLadder': 'What this account has been shown to do',
+  'odoo.capabilityVerified': 'Verified',
+  'odoo.capabilityNotVerified': 'Not verified',
+  'odoo.capabilityNeverChecked':
+      'Nobody has tested this account yet. Run a connection test to find out what it can do.',
+  'odoo.capabilityCheckedAt': 'Tested {date}',
+  'odoo.capabilityState.passed': 'Verified',
+  'odoo.capabilityState.failed': 'Failed',
+  'odoo.capabilityState.not_attempted': 'Not tested',
   'odoo.healthUnchecked': 'Never checked',
   'odoo.healthCheckedAt': 'Checked {date}',
   'odoo.healthFailures': 'Failures in a row',
@@ -4084,6 +4095,15 @@ const Map<String, String> _ar = {
       'وتتوقف أرقامه معه.',
 
   'odoo.health': 'الحالة',
+  'odoo.capabilityLadder': 'ما ثبت أن هذا الحساب يستطيعه',
+  'odoo.capabilityVerified': 'متحقِّق',
+  'odoo.capabilityNotVerified': 'غير متحقِّق',
+  'odoo.capabilityNeverChecked':
+      'لم يختبر أحد هذا الحساب بعد. شغِّل اختبار اتصال لتعرف ما يستطيعه.',
+  'odoo.capabilityCheckedAt': 'اختُبر {date}',
+  'odoo.capabilityState.passed': 'متحقِّقة',
+  'odoo.capabilityState.failed': 'أخفقت',
+  'odoo.capabilityState.not_attempted': 'لم تُختبَر',
   'odoo.healthUnchecked': 'لم يُفحص بعد',
   'odoo.healthCheckedAt': 'فُحص في {date}',
   'odoo.healthFailures': 'إخفاقات متتالية',

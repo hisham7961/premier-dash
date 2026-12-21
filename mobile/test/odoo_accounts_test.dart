@@ -195,6 +195,9 @@ class _Client extends http.BaseClient {
   /// The newest failure's own three facts, as the server redacted them.
   Map<String, dynamic>? lastError;
 
+  /// The capability ladder the last connection test recorded, or null where none has been run.
+  List<Map<String, dynamic>>? ladder;
+
   @override
   Future<http.StreamedResponse> send(http.BaseRequest request) async {
     final path = request.url.path.replaceFirst('/api/v1', '');
@@ -261,6 +264,8 @@ class _Client extends http.BaseClient {
           'last_attempt': null,
           'failures': failures,
           'last_error': lastError,
+          'capabilities': ladder,
+          'capabilities_checked_at': ladder == null ? null : '2026-12-20T09:00:00+00:00',
           'last_successful_connection_at': null,
           'last_successful_sync_at': null,
           'setup': <String, dynamic>{},
@@ -963,6 +968,79 @@ void main() {
 
       expect(find.text('هذا الحساب غير جاهز للمزامنة'), findsNothing);
       expect(_allText(tester).any((text) => text.contains('ما العمل')), isFalse);
+    });
+  });
+
+  /// The owner's screenshot: a green tick, "JSON-2", a verified key, and every field discovery
+  /// failing. The one word was written from a probe whose only test was that nothing threw, so
+  /// the rungs behind it are drawn out — the ones that passed, the one that stopped, and the ones
+  /// that were never reached, which are a third answer and not a failure.
+  group('what an account has been shown to do', () {
+    testWidgets('the rung that stopped it is named, and what follows reads as untested', (
+      tester,
+    ) async {
+      final client = _Client()
+        ..ladder = [
+          {
+            'capability': 'server_reachable',
+            'state': 'passed',
+            'required': true,
+            'title': {'en': 'Server reachable', 'ar': 'الخادم قابل للوصول'},
+            'detail': 'Odoo answered.',
+            'detail_ar': 'أجاب أودو.',
+          },
+          {
+            'capability': 'authentication',
+            'state': 'passed',
+            'required': true,
+            'title': {'en': 'Authentication successful', 'ar': 'نجحت المصادقة'},
+            'detail': null,
+            'detail_ar': null,
+          },
+          {
+            'capability': 'field_discovery',
+            'state': 'failed',
+            'required': true,
+            'title': {'en': 'Field discovery successful', 'ar': 'نجح اكتشاف الحقول'},
+            'detail': 'No field at all.',
+            'detail_ar': 'لا حقل البتة.',
+          },
+          {
+            'capability': 'company_access',
+            'state': 'not_attempted',
+            'required': true,
+            'title': {'en': 'Company access verified', 'ar': 'تحقَّق الوصول إلى الشركات'},
+            'detail': null,
+            'detail_ar': null,
+          },
+        ];
+      final auth = await _session(client);
+
+      await _pump(tester, OdooAccountsScreen(auth: auth), size: const Size(390, 3600));
+
+      expect(find.text('ما ثبت أن هذا الحساب يستطيعه'), findsOneWidget);
+      // Not verified, whatever the health chip above it says.
+      expect(find.text('غير متحقِّق'), findsOneWidget);
+      // Each rung in its own words, including the Arabic sentence the server sent.
+      expect(find.text('نجح اكتشاف الحقول'), findsOneWidget);
+      expect(find.text('لا حقل البتة.'), findsOneWidget);
+      // And the rung below it reads as untested rather than as passed or failed.
+      expect(find.text('لم تُختبَر'), findsWidgets);
+    });
+
+    testWidgets('an account nobody has tested says so rather than drawing a blank ladder', (
+      tester,
+    ) async {
+      final auth = await _session(_Client());
+
+      await _pump(tester, OdooAccountsScreen(auth: auth), size: const Size(390, 3600));
+
+      expect(
+        _allText(tester).any((text) => text.contains('لم يختبر أحد هذا الحساب بعد')),
+        isTrue,
+        reason: 'an empty ladder drawn as a list of blanks reads as a list of passes',
+      );
+      expect(find.text('متحقِّق'), findsNothing);
     });
   });
 }

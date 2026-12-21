@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Api\V1\Admin;
 use App\Domain\Access\AuditLogger;
 use App\Domain\Business\Subscriptions\BillingPeriod;
 use App\Domain\Odoo\CapabilityDiscovery;
+use App\Domain\Odoo\CapabilityLadder;
 use App\Domain\Odoo\ConnectionRetention;
 use App\Domain\Odoo\Exceptions\OdooException;
 use App\Domain\Odoo\Exceptions\UnsafeOdooHostException;
@@ -670,10 +671,25 @@ final class OdooConnectionController extends Controller
             );
         }
 
+        /*
+         * Healthy means the required capabilities were verified, not that one probe returned.
+         *
+         * `testConnection()` answers `ok` when nothing threw, and that was enough to write
+         * `healthy` and a `verified_at`. The owner's second account sat under a green tick, in
+         * JSON-2, "verified", with all thirty-three field discoveries failing — because a
+         * reachable endpoint had been published as a working integration. {@see CapabilityLadder}
+         * asks the eight questions separately and this writes what it answered.
+         */
+        $ladder = CapabilityLadder::probe($provider)
+            ->withSynchronisation($this->hasSynchronised($connection));
+
         $connection->forceFill([
-            'health_state' => 'healthy',
+            'health_state' => $ladder->verified() ? 'healthy' : 'degraded',
             'last_health_check_at' => CarbonImmutable::now(),
             'version_info' => $result,
+            // Kept, because a health tick whose evidence is gone is the tick this replaced.
+            'capability_ladder' => $ladder->toArray(),
+            'capabilities_checked_at' => CarbonImmutable::now(),
             'last_error' => null,
             'consecutive_failures' => 0,
         ])->save();
@@ -686,7 +702,10 @@ final class OdooConnectionController extends Controller
         $identity = ServerIdentity::of($connection->refresh());
 
         $this->audit->log('odoo.connection_tested', $connection, context: [
-            'outcome' => 'succeeded',
+            // Not "succeeded": a probe that answered and a connection that works are two facts,
+            // and the trail has to be able to tell them apart afterwards.
+            'outcome' => $ladder->verified() ? 'verified' : 'incomplete',
+            'failed_at' => $ladder->failedAt(),
             'series' => $identity->series,
             'support' => $identity->support(),
         ]);
@@ -700,6 +719,10 @@ final class OdooConnectionController extends Controller
                     ? null
                     : 'Connected, but Odoo has not yet confirmed that this user cannot write. Run the read-only verification.',
                 'server' => $identity->toArray(),
+                // What was actually shown to work, rung by rung, and which rung stopped it.
+                'capabilities' => $ladder->toArray(),
+                'capabilities_verified' => $ladder->verified(),
+                'capabilities_failed_at' => $ladder->failedAt(),
             ],
         ]);
     }
@@ -872,6 +895,18 @@ final class OdooConnectionController extends Controller
                     'exception' => $newestError->context['exception'] ?? null,
                     'occurred_at' => $newestError->occurred_at?->toIso8601String(),
                 ],
+                /*
+                 * What the connection was last SHOWN to be able to do, read from the record.
+                 *
+                 * Stored rather than probed here: this endpoint is opened to read a diagnosis, and
+                 * a page that reaches Odoo every time it is drawn is a page that cannot be opened
+                 * while Odoo is the thing that is broken. `checked_at` is what makes the answer
+                 * usable — a ladder from three weeks ago is a different fact from one taken now —
+                 * and a connection nobody has asked carries null, which the screens say outright
+                 * instead of drawing an empty ladder as a passing one.
+                 */
+                'capabilities' => $connection->capability_ladder,
+                'capabilities_checked_at' => $connection->capabilities_checked_at?->toIso8601String(),
                 'last_successful_connection_at' => $connection->verified_at?->toIso8601String(),
                 'last_successful_sync_at' => SyncCheckpoint::query()
                     ->where('odoo_connection_id', $connection->id)
@@ -1314,6 +1349,22 @@ final class OdooConnectionController extends Controller
     /**
      * @return array<string, mixed>
      */
+    /**
+     * Whether anything has actually come across from this account.
+     *
+     * A `sync_jobs` row that wrote records, which is a different question from a run that
+     * finished: the owner's second account produced thirty-three finished steps and nought
+     * records. `null` would mean nobody has looked, and here somebody always has — so this is
+     * true or false and never null.
+     */
+    private function hasSynchronised(OdooConnection $connection): bool
+    {
+        return SyncJob::query()
+            ->where('odoo_connection_id', $connection->id)
+            ->where('records_written', '>', 0)
+            ->exists();
+    }
+
     private function present(OdooConnection $connection): array
     {
         return [
