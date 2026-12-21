@@ -100,6 +100,44 @@ final class LegalFactKey
     public const AUTHORITATIVE = [self::OBSERVED, self::ASSERTED, self::VERIFIED];
 
     /**
+     * The facts a legal conclusion may only be drawn from once somebody has verified them.
+     *
+     * §15 asks that applicability resolve "from the verified activity and market facts on the legal
+     * entity", and that an activity "claimed but not verified" yield `unknown` with a stated reason
+     * rather than an answer. These five are the ones it names: what the entity is licensed to do,
+     * what it actually does, and the markets and counterparty countries that decide whose law
+     * applies to it.
+     *
+     * The distinction matters because of what sits on the other side of it. An owner typing
+     * "cosmetics importer" into onboarding is `asserted`: it is the best thing the platform knows
+     * and it is worth recording, but a cosmetics obligation derived from it would be an obligation
+     * resting on a sentence somebody typed. `verified` means a person checked it against the
+     * licence. So an assertion still makes the question *askable* — the obligation is recorded, as
+     * `unknown`, naming what is missing — and never makes it answerable.
+     *
+     * Every other kind keeps the ordinary `AUTHORITATIVE` standard. A recorded employee count or
+     * fiscal period is an administrative fact about the entity rather than a claim about its legal
+     * character, and holding those to verification would make almost every obligation unknown for
+     * almost every entity, which is a different kind of dishonesty.
+     *
+     * Note what this is NOT: a relaxation anywhere. `AI_PROPOSED` is excluded from both lists, and
+     * this one is a strict subset of `AUTHORITATIVE`, which `LegalFactKeyTest` holds it to.
+     */
+    public const NEEDS_VERIFICATION = [
+        self::LICENSED_ACTIVITY,
+        self::ACTUAL_ACTIVITY,
+        self::MARKET,
+        self::CUSTOMER_COUNTRY,
+        self::SUPPLIER_COUNTRY,
+    ];
+
+    /** Whether a legal conclusion from this kind of fact waits for somebody to verify it. */
+    public static function needsVerification(string $key): bool
+    {
+        return in_array($key, self::NEEDS_VERIFICATION, true);
+    }
+
+    /**
      * key => [sensitive, the value's required fields, its optional fields]
      *
      * Shapes are checked rather than coerced. §5 asks to "Validate changes with effective dates,

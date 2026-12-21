@@ -437,6 +437,93 @@ final class ObligationEngineTest extends TestCase
     }
 
     #[Test]
+    public function an_unverified_activity_makes_the_obligation_unknown_and_records_it(): void
+    {
+        /*
+         * R15.7, end to end. An owner has said in onboarding that the business imports cosmetics;
+         * nobody has checked it against the licence. The rule that turns on that activity cannot
+         * be answered — and the obligation is **recorded**, as `unknown`, naming what is missing.
+         *
+         * Recorded rather than declined, because a row that is not there is an obligation the
+         * Control Tower does not count, which is §4's false clean bill reached by omission. And
+         * `unknown` rather than `no`, because the entity may very well owe this: nobody has
+         * established that it does not.
+         */
+        $this->activeFilingRule([
+            'compare' => ['input' => 'activity', 'op' => '=', 'value' => 'cosmetics'],
+        ]);
+        $this->fact(
+            LegalFactKey::ACTUAL_ACTIVITY,
+            ['label' => 'Cosmetics import', 'code' => 'cosmetics'],
+            provenance: LegalFactKey::ASSERTED,
+        );
+
+        $this->engine()->evaluateEntity($this->entity(), $this->asOf());
+
+        $obligation = $this->only();
+
+        self::assertSame('unknown', $obligation->applicability);
+        self::assertSame(LegalObligation::UNKNOWN, $obligation->compliance_status);
+        self::assertNotSame(LegalObligation::NOT_APPLICABLE, $obligation->compliance_status);
+
+        // The reason is machine-readable and names the fact that is missing, so the Control Tower
+        // can send a reader to the person who can verify it rather than to onboarding.
+        self::assertSame(
+            ['activity' => 'recorded_but_not_verified'],
+            $obligation->applicability_reason['gaps'] ?? null,
+        );
+    }
+
+    #[Test]
+    public function the_same_activity_once_verified_answers_the_rule(): void
+    {
+        // The other half, and the reason the first is not simply an obstacle: verification is a
+        // gate, not a wall. The obligation that was unknown becomes owed once a person has checked
+        // the activity, without the rule or the fact changing in any other way.
+        $this->activeFilingRule([
+            'compare' => ['input' => 'activity', 'op' => '=', 'value' => 'cosmetics'],
+        ]);
+        $this->fact(
+            LegalFactKey::ACTUAL_ACTIVITY,
+            ['label' => 'Cosmetics import', 'code' => 'cosmetics'],
+            provenance: LegalFactKey::VERIFIED,
+        );
+
+        $this->engine()->evaluateEntity($this->entity(), $this->asOf());
+
+        $obligation = $this->only();
+
+        self::assertSame('yes', $obligation->applicability);
+        self::assertSame([], $obligation->applicability_reason['gaps'] ?? null);
+    }
+
+    #[Test]
+    public function a_proposed_activity_leaves_the_obligation_unknown_for_a_different_reason(): void
+    {
+        // §7: a model's extraction is read by no engine. The obligation is still recorded and still
+        // unknown, and the reason says nobody recorded the activity — because nobody did. A reader
+        // told it was awaiting verification would go looking for a person who had recorded nothing.
+        $this->activeFilingRule([
+            'compare' => ['input' => 'activity', 'op' => '=', 'value' => 'cosmetics'],
+        ]);
+        $this->fact(
+            LegalFactKey::ACTUAL_ACTIVITY,
+            ['label' => 'Guessed from a PDF', 'code' => 'cosmetics'],
+            provenance: LegalFactKey::AI_PROPOSED,
+        );
+
+        $this->engine()->evaluateEntity($this->entity(), $this->asOf());
+
+        $obligation = $this->only();
+
+        self::assertSame('unknown', $obligation->applicability);
+        self::assertSame(
+            ['activity' => 'nobody_recorded_it'],
+            $obligation->applicability_reason['gaps'] ?? null,
+        );
+    }
+
+    #[Test]
     public function nothing_the_engine_derives_is_ever_called_compliant(): void
     {
         $this->activeFilingRule(['always' => true]);
@@ -1057,21 +1144,70 @@ final class ObligationEngineTest extends TestCase
     }
 
     /** @param  array<string, mixed>  $value */
-    private function fact(string $key, array $value, string $from = '2026-01-01'): LegalEntityFact
-    {
+    private function fact(
+        string $key,
+        array $value,
+        string $from = '2026-01-01',
+        string $provenance = LegalFactKey::OBSERVED,
+    ): LegalEntityFact {
         $entity = $this->entity();
+
+        // `legal_entity_facts_verified_is_attributed` refuses a verified fact that names nobody:
+        // "somebody checked this" with no somebody is the claim §7's provenance exists to stop.
+        $attribution = $provenance === LegalFactKey::VERIFIED
+            ? ['verified_by' => $this->curator()->id, 'verified_at' => now()]
+            : [];
 
         /** @var LegalEntityFact $fact */
         $fact = LegalEntityFact::query()->withoutLegalEntityScope()->create([
             'legal_entity_id' => $entity->id,
             'fact_key' => $key,
             'value' => $value,
-            'provenance' => LegalFactKey::OBSERVED,
+            'provenance' => $provenance,
             'effective_from' => $from,
             'recorded_at' => now(),
+            ...$attribution,
         ]);
 
         return $fact;
+    }
+
+    /**
+     * The inputs an expression needs declared, by the names these tests use.
+     *
+     * `RuleInputs` refuses an input the expression never references and `recordVersion` refuses an
+     * expression that reads an input nothing declares, so the two have to agree. Derived from the
+     * expression rather than passed in, because a test that had to restate its own inputs would
+     * eventually restate them wrongly and fail for a reason that had nothing to do with its point.
+     *
+     * @param  array<string, mixed>  $expression
+     * @return array<string, array<string, mixed>>
+     */
+    private static function inputsFor(array $expression): array
+    {
+        $json = json_encode($expression) ?: '';
+
+        $known = [
+            'staff' => [
+                'type' => RuleInputs::INTEGER,
+                'source' => RuleInputs::FROM_FACT,
+                'fact_key' => LegalFactKey::EMPLOYEE_COUNT,
+            ],
+            // §15's activity question. Read through `code` rather than `label`, the same field the
+            // registry's own keys use: comparing a free-text label is the assumed classification
+            // §7 forbids.
+            'activity' => [
+                'type' => RuleInputs::STRING,
+                'source' => RuleInputs::FROM_FACT,
+                'fact_key' => LegalFactKey::ACTUAL_ACTIVITY,
+            ],
+        ];
+
+        return array_filter(
+            $known,
+            static fn (string $name): bool => str_contains($json, '"'.$name.'"'),
+            ARRAY_FILTER_USE_KEY,
+        );
     }
 
     /**
@@ -1132,13 +1268,7 @@ final class ObligationEngineTest extends TestCase
         [$version, $recordProblems] = $rules->recordVersion($rule, $packVersion, [
             'version_label' => '2026.01',
             'expression' => $expression,
-            'inputs' => str_contains(json_encode($expression) ?: '', '"staff"') ? [
-                'staff' => [
-                    'type' => RuleInputs::INTEGER,
-                    'source' => RuleInputs::FROM_FACT,
-                    'fact_key' => LegalFactKey::EMPLOYEE_COUNT,
-                ],
-            ] : [],
+            'inputs' => self::inputsFor($expression),
             'outcome' => $outcome ?? ['form' => 'VAT-201', 'frequency' => 'quarter'],
             'effective_from' => $effectiveFrom,
         ], $this->curator());
