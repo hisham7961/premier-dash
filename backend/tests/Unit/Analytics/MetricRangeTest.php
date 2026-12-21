@@ -95,7 +95,16 @@ final class MetricRangeTest extends TestCase
 
         self::assertTrue($metric->isEstimated());
         self::assertTrue($metric->isRange());
-        self::assertTrue($metric->isAvailable());
+
+        /*
+         * And yet NOT available, which is the whole reason a fourth state was safe to add.
+         * `isAvailable()` is the question every existing caller asks before reaching for
+         * `$metric->value`, and a range has no value. Answering true here would hand each of them
+         * a null and let it be read as nought — on both clients and in every exporter. So a caller
+         * that has not been taught about bands treats one as nothing to show, and the callers that
+         * have been taught ask `isRange()` instead.
+         */
+        self::assertFalse($metric->isAvailable());
 
         // And an ordinary estimate is not a range.
         self::assertFalse(Metric::estimated(BigDecimal::of('4'), 'b')->isRange());

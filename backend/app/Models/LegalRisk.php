@@ -44,6 +44,8 @@ class LegalRisk extends Model
         return [
             // Exact decimals, never floats. §21's own instruction, and the repository's float ban.
             'penalty_amount' => 'decimal:6',
+            'penalty_low' => 'decimal:6',
+            'penalty_high' => 'decimal:6',
             'financial_impact' => 'decimal:6',
             'confidence' => 'decimal:4',
             'conditions' => 'array',
@@ -71,6 +73,12 @@ class LegalRisk extends Model
     public function ruleVersion(): BelongsTo
     {
         return $this->belongsTo(LegalRuleVersion::class, 'legal_rule_version_id');
+    }
+
+    /** The duty whose breach this penalty punishes — R4.13's "naming the triggering obligation". */
+    public function obligation(): BelongsTo
+    {
+        return $this->belongsTo(LegalObligation::class, 'legal_obligation_id');
     }
 
     /** The text that version cites, where the risk was read from a source rather than a rule. */
@@ -110,6 +118,45 @@ class LegalRisk extends Model
     {
         return $this->penalty_amount !== null
             && in_array((string) $this->penalty_basis, RiskVocabulary::IMPOSED_BASES, true);
+    }
+
+    /**
+     * Whether this penalty is a band the rule gives rather than a single figure — R4.13.
+     *
+     * A band and a point amount are exclusive at the schema, so this and {@see self::hasPenalty()}
+     * answer about the same money without either having to know the other's answer.
+     */
+    public function isPenaltyBand(): bool
+    {
+        return $this->penalty_low !== null && $this->penalty_high !== null;
+    }
+
+    /** Whether any penalty figure is recorded at all, as a point or as a band. */
+    public function hasPenalty(): bool
+    {
+        return $this->penalty_amount !== null || $this->isPenaltyBand();
+    }
+
+    /**
+     * The lowest this penalty could be, and the highest, as decimal strings.
+     *
+     * A point amount answers with itself at both ends: a figure stated exactly is a band of width
+     * nought, and saying so here means every caller works with one shape rather than branching.
+     * Null where nothing is recorded — never '0', which would read as a penalty of nothing.
+     *
+     * @return array{0: string, 1: string}|null
+     */
+    public function penaltyBounds(): ?array
+    {
+        if ($this->isPenaltyBand()) {
+            return [(string) $this->penalty_low, (string) $this->penalty_high];
+        }
+
+        if ($this->penalty_amount === null) {
+            return null;
+        }
+
+        return [(string) $this->penalty_amount, (string) $this->penalty_amount];
     }
 
     /** Whether somebody has established or an authority determined it. Never a suspicion. */

@@ -48,6 +48,7 @@ use App\Http\Controllers\Api\V1\Legal\JurisdictionController;
 use App\Http\Controllers\Api\V1\Legal\LegalApprovalController;
 use App\Http\Controllers\Api\V1\Legal\LegalControlTowerController;
 use App\Http\Controllers\Api\V1\Legal\LegalEntityController;
+use App\Http\Controllers\Api\V1\Legal\LegalRiskController;
 use App\Http\Controllers\Api\V1\Legal\LegalObligationController;
 use App\Http\Controllers\Api\V1\Legal\LegalRuleController;
 use App\Http\Controllers\Api\V1\Legal\LegalSourceController;
@@ -1054,6 +1055,12 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                 Route::get('governance-act-kinds', [GovernanceActController::class, 'kinds'])
                     ->name('governance-act-kinds');
 
+                // And the same for §21's register: the severities, likelihoods, determinations,
+                // penalty bases and remediation moves. A client that hard-codes these is a client
+                // that disagrees with the database the first time one of them changes.
+                Route::get('risk-vocabulary', [LegalRiskController::class, 'vocabulary'])
+                    ->name('risk-vocabulary');
+
                 Route::prefix('entities')->name('entities.')->group(function (): void {
                     Route::get('/', [LegalEntityController::class, 'index'])->name('index');
                     Route::get('{entity}', [LegalEntityController::class, 'show'])
@@ -1067,6 +1074,52 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                         ->whereNumber('entity')->whereNumber('act')->name('governance-acts.show');
                     Route::get('{entity}/governance-standing', [GovernanceActController::class, 'standing'])
                         ->whereNumber('entity')->name('governance-standing');
+
+                    /*
+                    | §21's risk register. `legal.view` opens the register; the money inside it
+                    | needs `legal.view_financial_exposure` and the words need
+                    | `legal.view_sensitive_parties`, both applied in the presenter rather than at
+                    | the route — because a reader without either still has a register to read, and
+                    | a 403 here would tell them nothing they can act on.
+                    |
+                    | The exposure is its own route, not a block on the index: it answers a
+                    | different question ("how much might this cost") under a different gate, and
+                    | folding it into the list would make every list read compute every total.
+                    */
+                    Route::get('{entity}/risks', [LegalRiskController::class, 'index'])
+                        ->whereNumber('entity')->name('risks.index');
+                    Route::get('{entity}/risks/{risk}', [LegalRiskController::class, 'show'])
+                        ->whereNumber('entity')->whereNumber('risk')->name('risks.show');
+                    Route::get('{entity}/penalty-exposure', [LegalRiskController::class, 'exposure'])
+                        ->whereNumber('entity')->name('penalty-exposure');
+
+                    /*
+                    | §21's writes, and NOT inside the `legal.manage_entities` group below.
+                    |
+                    | Recording a risk costs `legal.manage_obligations`, the same key the
+                    | obligations themselves cost: a risk is what an obligation's breach looks
+                    | like, and splitting the two would mean a reader who may record a missed
+                    | filing may not record the penalty it attracts. `legal.manage_entities` is a
+                    | different authority — who the company IS — and a register of findings has no
+                    | business behind it.
+                    |
+                    | A promotion sits on the same key rather than a higher one, deliberately. The
+                    | registry refuses it without linked evidence and a named reviewer, and refuses
+                    | it outright for a risk a model proposed — §33's line, which no permission
+                    | overrides. What gates a promotion is the evidence, not the grant.
+                    */
+                    Route::middleware('permission:legal.manage_obligations')
+                        ->prefix('{entity}/risks')->name('risks.')
+                        ->whereNumber('entity')
+                        ->group(function (): void {
+                            Route::post('/', [LegalRiskController::class, 'store'])->name('store');
+                            Route::post('{risk}/evidence', [LegalRiskController::class, 'attachEvidence'])
+                                ->whereNumber('risk')->name('evidence.store');
+                            Route::post('{risk}/promotion', [LegalRiskController::class, 'promote'])
+                                ->whereNumber('risk')->name('promotion');
+                            Route::post('{risk}/remediation', [LegalRiskController::class, 'moveRemediation'])
+                                ->whereNumber('risk')->name('remediation');
+                        });
 
                     Route::middleware('permission:legal.manage_entities')->group(function (): void {
                         Route::post('/', [LegalEntityController::class, 'store'])->name('store');

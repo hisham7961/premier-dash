@@ -1,0 +1,566 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers\Api\V1\Legal;
+
+use App\Domain\Legal\Risk\PenaltyExposure;
+use App\Domain\Legal\Risk\RiskDisclosure;
+use App\Domain\Legal\Risk\RiskRegister;
+use App\Domain\Legal\Risk\RiskVocabulary;
+use App\Http\Controllers\Controller;
+use App\Models\LegalEntity;
+use App\Models\LegalRisk;
+use App\Models\LegalRiskEvidence;
+use App\Models\User;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+
+/**
+ * §21's risk register on the wire.
+ *
+ * Every write goes through {@see RiskRegister}, which is the only writer of `legal_risks` and the
+ * only place a promotion or a closure is decided. This controller validates shapes, applies §5's
+ * masking and R21.16's exposure gate on the way out, and turns a list of problem keys into a 422 —
+ * it decides nothing.
+ *
+ * ## Two gates, two kinds of harm
+ *
+ * {@see RiskDisclosure} resolves both from the reader once, at the top of each action, and the
+ * presenter takes it rather than the request. A presenter that asked the request would be a
+ * presenter that could be called from a job with no request, which is how a background export
+ * comes to publish what a screen withholds.
+ *
+ * - **The money** needs `legal.view_financial_exposure`. Withheld in place as a named refusal, so
+ *   a client shows "not yours to see" rather than a gap a reader reads as nought.
+ * - **The words** need `legal.view_sensitive_parties`. A risk's title and description are where
+ *   the facts of a dispute live, and those facts name employees, customers and counterparties.
+ *
+ * ## Why the index filters are a closed list
+ *
+ * The same argument as {@see GovernanceActController}: a `?title=` filter is a binary search over
+ * content the reader may not read. Ask it two hundred times and the masking has told you the
+ * title. So the filters are severity, likelihood, determination, remediation state, jurisdiction,
+ * the detection dates and whether the deadline has passed — each validated against the vocabulary
+ * itself, not merely accepted as a parameter name.
+ *
+ * ## What this surface cannot do
+ *
+ * It cannot write a determination: `store` records a suspicion whatever the body says, and the
+ * only way past `possible` is `promotion`, which costs linked evidence and a named reviewer. It
+ * cannot close a risk whose required documents are missing. And nothing here writes to Odoo or to
+ * any authority: §21's register is this platform's record of what it believes, and R21.19 keeps
+ * every act with an effect outside the platform behind `legal.approve_actions`.
+ */
+final class LegalRiskController extends Controller
+{
+    /**
+     * Everything {@see self::present()} reads off a risk.
+     *
+     * Named once and loaded by every action, because the presenter itself queries for nothing: a
+     * presenter that lazy-loads is a presenter whose cost depends on how many rows a screen asked
+     * for, and this repository disables lazy loading outright so it would not merely be slow but
+     * a 500. The column lists are narrow on purpose — a reader of this register is entitled to a
+     * reviewer's name and to nothing else about them.
+     */
+    private const RELATIONS = [
+        'jurisdiction:id,name,name_ar',
+        'ruleVersion:id,legal_rule_id,version_label',
+        'responsible:id,name',
+        'attester:id,name',
+    ];
+
+    public function __construct(
+        private readonly RiskRegister $register,
+        private readonly PenaltyExposure $exposure,
+    ) {}
+
+    /**
+     * The vocabulary a client needs before it can render the register.
+     *
+     * The `fact-keys` and `governance-act-kinds` precedent: a catalogue, not anybody's data, so it
+     * costs `legal.view` alone. A screen cannot draw a severity chip, offer a promotion or grey out
+     * an impossible remediation move without it, and a client that hard-codes these lists is a
+     * client that disagrees with the database the first time one changes.
+     */
+    public function vocabulary(): JsonResponse
+    {
+        return response()->json([
+            'data' => [
+                'severities' => RiskVocabulary::SEVERITIES,
+                'likelihoods' => RiskVocabulary::LIKELIHOODS,
+                'determinations' => RiskVocabulary::DETERMINATIONS,
+                'settled_determinations' => RiskVocabulary::SETTLED,
+                'penalty_bases' => RiskVocabulary::PENALTY_BASES,
+                'imposed_bases' => RiskVocabulary::IMPOSED_BASES,
+                'remediation_states' => RiskVocabulary::REMEDIATION_STATES,
+                'closed_states' => RiskVocabulary::CLOSED_STATES,
+                'remediation_transitions' => RiskVocabulary::TRANSITIONS,
+                'evidence_kinds' => LegalRiskEvidence::KINDS,
+            ],
+            'meta' => [
+                'note' => 'Severity, likelihood and confidence are three independent judgements. '
+                    .'Nothing multiplies them: a critical risk that is unlikely is still critical.',
+                'note_ar' => 'الخطورة والاحتمال والثقة ثلاثة أحكام مستقلة. ولا شيء يضربها ببعضها: '
+                    .'المخاطرة البالغة الخطورة تظل بالغة الخطورة وإن كانت مستبعدة.',
+            ],
+        ]);
+    }
+
+    /**
+     * The register for one entity.
+     *
+     * 404 for an entity out of scope, never 403: a 403 would confirm the entity exists.
+     */
+    public function index(Request $request, LegalEntity $entity): JsonResponse
+    {
+        $data = $request->validate([
+            'severity' => ['sometimes', 'string', 'in:'.implode(',', RiskVocabulary::SEVERITIES)],
+            'likelihood' => ['sometimes', 'string', 'in:'.implode(',', RiskVocabulary::LIKELIHOODS)],
+            'determination' => ['sometimes', 'string', 'in:'.implode(',', RiskVocabulary::DETERMINATIONS)],
+            'remediation_state' => ['sometimes', 'string', 'in:'.implode(',', RiskVocabulary::REMEDIATION_STATES)],
+            'jurisdiction_id' => ['sometimes', 'integer'],
+            'detected_from' => ['sometimes', 'date'],
+            'detected_to' => ['sometimes', 'date'],
+            'overdue' => ['sometimes', 'boolean'],
+            'open' => ['sometimes', 'boolean'],
+        ]);
+
+        $disclosure = $this->disclosure($request);
+
+        $query = LegalRisk::query()
+            ->where('legal_entity_id', $entity->id)
+            ->when($data['severity'] ?? null, fn ($q, $v) => $q->where('severity', $v))
+            ->when($data['likelihood'] ?? null, fn ($q, $v) => $q->where('likelihood', $v))
+            ->when($data['determination'] ?? null, fn ($q, $v) => $q->where('determination', $v))
+            ->when($data['remediation_state'] ?? null, fn ($q, $v) => $q->where('remediation_state', $v))
+            ->when($data['jurisdiction_id'] ?? null, fn ($q, $v) => $q->where('jurisdiction_id', (int) $v))
+            ->when($data['detected_from'] ?? null, fn ($q, $v) => $q->whereDate('detected_on', '>=', $v))
+            ->when($data['detected_to'] ?? null, fn ($q, $v) => $q->whereDate('detected_on', '<=', $v))
+            ->when(
+                array_key_exists('open', $data),
+                fn ($q) => $request->boolean('open')
+                    ? $q->whereNotIn('remediation_state', RiskVocabulary::CLOSED_STATES)
+                    : $q->whereIn('remediation_state', RiskVocabulary::CLOSED_STATES),
+            )
+            ->when(
+                array_key_exists('overdue', $data) && $request->boolean('overdue'),
+                fn ($q) => $q->whereNotNull('statutory_deadline')
+                    ->whereDate('statutory_deadline', '<', now()->toDateString())
+                    ->whereNotIn('remediation_state', RiskVocabulary::CLOSED_STATES),
+            )
+            ->with(self::RELATIONS)
+            ->withCount('evidence')
+            ->orderByRaw($this->severityOrder())
+            ->orderByDesc('detected_on')
+            ->orderByDesc('id');
+
+        $risks = $query->get();
+
+        return response()->json([
+            'data' => $risks->map(fn (LegalRisk $risk) => $this->present($risk, $disclosure))->all(),
+            'meta' => [
+                'legal_entity_id' => (int) $entity->id,
+                'count' => $risks->count(),
+                'may_read_financial_exposure' => $disclosure->exposure,
+                'may_read_parties' => $disclosure->parties,
+
+                // §35, published rather than left to each client to write. A register rendered
+                // without it reads as a schedule of debts.
+                'note' => 'A possible risk is not an established finding, and neither is a penalty '
+                    .'an authority has imposed. Each row says which of the three it is.',
+                'note_ar' => 'المخاطرة المحتملة ليست نتيجةً ثابتة، ولا هي غرامةٌ فرضتها جهة. وكل سطر '
+                    .'يذكر أيَّ الثلاثة هو.',
+            ],
+        ]);
+    }
+
+    /** One risk, with its evidence and the trace of the conditions behind it. */
+    public function show(Request $request, LegalEntity $entity, LegalRisk $risk): JsonResponse
+    {
+        $this->belongsTo($risk, $entity);
+
+        $disclosure = $this->disclosure($request);
+
+        // Route-model binding hands back a bare row, so the presenter's relations are loaded here
+        // rather than reached for inside it.
+        $risk->loadMissing(self::RELATIONS)->loadCount('evidence');
+
+        return response()->json([
+            'data' => [
+                ...$this->present($risk, $disclosure),
+                'conditions' => $risk->conditions,
+                'condition_trace' => $risk->condition_trace,
+                'remediation_plan' => $disclosure->parties ? $risk->remediation_plan : null,
+                'closure_note' => $disclosure->parties ? $risk->closure_note : null,
+                'required_closure_documents' => $risk->required_closure_documents,
+                'evidence' => $risk->evidence()
+                    ->orderBy('id')
+                    ->get()
+                    ->map(fn (LegalRiskEvidence $item) => $this->presentEvidence($item, $disclosure))
+                    ->all(),
+
+                // Which moves are open from here, so a screen greys out the rest rather than
+                // offering one and showing a refusal afterwards.
+                'may_move_to' => array_values(array_filter(
+                    RiskVocabulary::REMEDIATION_STATES,
+                    static fn (string $state): bool => RiskVocabulary::mayMoveTo((string) $risk->remediation_state, $state),
+                )),
+                'may_promote_to' => array_values(array_filter(
+                    RiskVocabulary::DETERMINATIONS,
+                    static fn (string $to): bool => RiskVocabulary::mayPromoteTo((string) $risk->determination, $to),
+                )),
+            ],
+            'meta' => [
+                'legal_entity_id' => (int) $entity->id,
+                'may_read_financial_exposure' => $disclosure->exposure,
+                'may_read_parties' => $disclosure->parties,
+            ],
+        ]);
+    }
+
+    /**
+     * Penalty exposure for one entity over one period — R21.16.
+     *
+     * Its own route rather than a block on the index, because it is a different question with a
+     * different gate: the index answers "what is on the register", this answers "how much might
+     * this cost", and a reader may hold the first and not the second.
+     */
+    public function exposure(Request $request, LegalEntity $entity): JsonResponse
+    {
+        $data = $request->validate([
+            'from' => ['required', 'date'],
+            'to' => ['required', 'date', 'after_or_equal:from'],
+            'jurisdiction_id' => ['sometimes', 'integer'],
+        ]);
+
+        return response()->json([
+            'data' => $this->exposure->for(
+                $entity,
+                (string) $data['from'],
+                (string) $data['to'],
+                $this->disclosure($request),
+                isset($data['jurisdiction_id']) ? (int) $data['jurisdiction_id'] : null,
+            ),
+        ]);
+    }
+
+    public function store(Request $request, LegalEntity $entity): JsonResponse
+    {
+        [$risk, $problems] = $this->register->record(
+            [...$this->riskPayload($request), 'legal_entity_id' => (int) $entity->id],
+            $this->user($request),
+        );
+
+        if ($risk === null) {
+            return $this->refused($problems);
+        }
+
+        return response()->json(['data' => $this->presented($risk, $request)], 201);
+    }
+
+    public function attachEvidence(Request $request, LegalEntity $entity, LegalRisk $risk): JsonResponse
+    {
+        $this->belongsTo($risk, $entity);
+
+        $data = $request->validate([
+            'kind' => ['required', 'string', 'in:'.implode(',', LegalRiskEvidence::KINDS)],
+            'reference' => ['required', 'string', 'max:255'],
+            'description' => ['sometimes', 'nullable', 'string'],
+            'content_digest' => ['sometimes', 'nullable', 'string', 'max:64'],
+            'provenance' => ['required', 'string', 'max:32'],
+            'affects' => ['sometimes', 'array'],
+        ]);
+
+        [$evidence, $problems] = $this->register->attachEvidence($risk, $data, $this->user($request));
+
+        if ($evidence === null) {
+            return $this->refused($problems);
+        }
+
+        return response()->json(
+            ['data' => $this->presentEvidence($evidence, $this->disclosure($request))],
+            201,
+        );
+    }
+
+    /**
+     * Promote a suspicion to a finding, or a finding to a determination — R21.8.
+     *
+     * A noun on the route and a verb here. The registry refuses without linked evidence and a
+     * named reviewer, and refuses a model's proposal outright: §33's line is that an AI reviewer
+     * role is not human legal sign-off, and the way past it is for a person to record the risk
+     * themselves, which changes the provenance too.
+     */
+    public function promote(Request $request, LegalEntity $entity, LegalRisk $risk): JsonResponse
+    {
+        $this->belongsTo($risk, $entity);
+
+        $data = $request->validate([
+            'determination' => ['required', 'string', 'in:'.implode(',', RiskVocabulary::SETTLED)],
+            'determining_document' => ['sometimes', 'nullable', 'string'],
+        ]);
+
+        [$promoted, $problems] = $this->register->promote(
+            $risk,
+            (string) $data['determination'],
+            $this->user($request),
+            isset($data['determining_document']) ? (string) $data['determining_document'] : null,
+        );
+
+        if ($promoted === null) {
+            return $this->refused($problems);
+        }
+
+        return response()->json(['data' => $this->presented($promoted, $request)]);
+    }
+
+    /**
+     * Move the remediation, including to a closed state.
+     *
+     * Closing runs R21.13's gate inside the registry: every required document must be attached and
+     * a reason must be written, and the closure records the digest of the evidence as it stood — so
+     * a closure that no longer matches its evidence is one worth looking at again.
+     */
+    public function moveRemediation(Request $request, LegalEntity $entity, LegalRisk $risk): JsonResponse
+    {
+        $this->belongsTo($risk, $entity);
+
+        $data = $request->validate([
+            'remediation_state' => ['required', 'string', 'in:'.implode(',', RiskVocabulary::REMEDIATION_STATES)],
+            'note' => ['sometimes', 'nullable', 'string'],
+        ]);
+
+        [$moved, $problems] = $this->register->moveRemediation(
+            $risk,
+            (string) $data['remediation_state'],
+            $this->user($request),
+            isset($data['note']) ? (string) $data['note'] : null,
+        );
+
+        if ($moved === null) {
+            return $this->refused($problems);
+        }
+
+        return response()->json(['data' => $this->presented($moved, $request)]);
+    }
+
+    /**
+     * One risk, as a reader of this register sees it.
+     *
+     * Takes a {@see RiskDisclosure} rather than the request, so the same presenter is safe in a job
+     * or an export: a presenter that asks the request is one that answers "nobody" when there is no
+     * request, and a presenter that asks nothing publishes everything.
+     *
+     * @return array<string, mixed>
+     */
+    private function present(LegalRisk $risk, RiskDisclosure $disclosure): array
+    {
+        $penalty = $risk->penaltyBounds();
+
+        return [
+            'id' => (int) $risk->id,
+            'legal_entity_id' => (int) $risk->legal_entity_id,
+            'jurisdiction_id' => $risk->jurisdiction_id === null ? null : (int) $risk->jurisdiction_id,
+            'jurisdiction' => $risk->jurisdiction?->name,
+            'jurisdiction_ar' => $risk->jurisdiction?->name_ar,
+
+            /*
+             * Masked by name, both languages at once. Masking the English title and publishing the
+             * Arabic one returns the protected name one field lower down — on a payload that
+             * visibly looks masked, which is worse than not masking at all.
+             */
+            'title' => $disclosure->parties ? $risk->title : null,
+            'title_ar' => $disclosure->parties ? $risk->title_ar : null,
+            'description' => $disclosure->parties ? $risk->description : null,
+            'description_ar' => $disclosure->parties ? $risk->description_ar : null,
+            'masked' => ! $disclosure->parties,
+
+            // The three independent judgements, never combined into a score.
+            'severity' => (string) $risk->severity,
+            'likelihood' => (string) $risk->likelihood,
+            'confidence' => $risk->confidence === null ? null : (string) $risk->confidence,
+
+            'determination' => (string) $risk->determination,
+            'provenance' => (string) $risk->provenance,
+            'is_settled' => $risk->isSettled(),
+            'attested_by' => $risk->attester?->name,
+            'attested_at' => $risk->attested_at?->toJSON(),
+            'determining_document' => $disclosure->parties ? $risk->determining_document : null,
+
+            // What makes the conduct a violation, pinned at detection.
+            'legal_rule_version_id' => $risk->legal_rule_version_id === null ? null : (int) $risk->legal_rule_version_id,
+            'rule_version_label' => $risk->ruleVersion?->version_label,
+            'legal_source_version_id' => $risk->legal_source_version_id === null ? null : (int) $risk->legal_source_version_id,
+            'source_locator' => $risk->source_locator,
+            'legal_obligation_id' => $risk->legal_obligation_id === null ? null : (int) $risk->legal_obligation_id,
+
+            // ── The money, behind its own grant ──
+            'penalty' => $disclosure->exposure
+                ? [
+                    'amount' => $risk->penalty_amount === null ? null : (string) $risk->penalty_amount,
+                    'low' => $penalty === null ? null : $penalty[0],
+                    'high' => $penalty === null ? null : $penalty[1],
+                    'currency' => $risk->penalty_currency,
+                    'basis' => $risk->penalty_basis,
+                    'is_band' => $risk->isPenaltyBand(),
+                    'is_imposed' => $risk->isImposedPenalty(),
+                    'exclusivity_group' => $risk->penalty_exclusivity_group,
+                    'unavailable_reason' => $risk->amount_unavailable_reason,
+                ]
+                : null,
+            'financial_impact' => $disclosure->exposure && $risk->financial_impact !== null
+                ? [
+                    'amount' => (string) $risk->financial_impact,
+                    'currency' => $risk->financial_impact_currency,
+                ]
+                : null,
+            'exposure_withheld' => ! $disclosure->exposure,
+
+            // ── The dates, kept apart ──
+            'detected_on' => $risk->detected_on?->toDateString(),
+            'statutory_deadline' => $risk->statutory_deadline?->toDateString(),
+            'is_overdue' => $risk->isOverdue(),
+            'recorded_at' => $risk->recorded_at?->toJSON(),
+
+            // ── Remediation ──
+            'remediation_state' => (string) $risk->remediation_state,
+            'is_closed' => $risk->isClosed(),
+            'responsible' => $risk->responsible?->name,
+            'closed_at' => $risk->closed_at?->toJSON(),
+
+            // From `withCount`, never a query of its own: see self::RELATIONS.
+            'evidence_count' => (int) ($risk->evidence_count ?? 0),
+        ];
+    }
+
+    /**
+     * One piece of evidence.
+     *
+     * The reference and the description name what was looked at, so they carry the parties gate
+     * too — a filing receipt's reference is an authority's file number and a correspondence
+     * reference is somebody's letter. The digest and the kind are never masked: they are what make
+     * the set checkable, and neither names anybody.
+     *
+     * @return array<string, mixed>
+     */
+    private function presentEvidence(LegalRiskEvidence $item, RiskDisclosure $disclosure): array
+    {
+        return [
+            'id' => (int) $item->id,
+            'kind' => (string) $item->kind,
+            'reference' => $disclosure->parties ? $item->reference : null,
+            'description' => $disclosure->parties ? $item->description : null,
+            'masked' => ! $disclosure->parties,
+            'content_digest' => $item->content_digest,
+            'provenance' => (string) $item->provenance,
+            'is_independent' => $item->isIndependent(),
+            'affects' => $item->affects,
+            'recorded_at' => $item->recorded_at?->toJSON(),
+        ];
+    }
+
+    /**
+     * What a writer may set.
+     *
+     * A closed list, and `determination`, `remediation_state`, `attested_by`, `closed_by` and the
+     * closure digest are all absent from it: each of those is written by an act that costs
+     * something. The registry refuses them again, so this is the first of two walls rather than
+     * the only one.
+     *
+     * @return array<string, mixed>
+     */
+    private function riskPayload(Request $request): array
+    {
+        return $request->validate([
+            'jurisdiction_id' => ['sometimes', 'nullable', 'integer'],
+            'title' => ['required', 'string', 'max:255'],
+            'title_ar' => ['required', 'string', 'max:255'],
+            'description' => ['required', 'string'],
+            'description_ar' => ['required', 'string'],
+            'severity' => ['required', 'string', 'in:'.implode(',', RiskVocabulary::SEVERITIES)],
+            'likelihood' => ['required', 'string', 'in:'.implode(',', RiskVocabulary::LIKELIHOODS)],
+            'confidence' => ['sometimes', 'nullable', 'numeric', 'between:0,1'],
+            'provenance' => ['required', 'string', 'in:observed,asserted,ai_proposed,verified'],
+            'legal_rule_version_id' => ['sometimes', 'nullable', 'integer'],
+            'legal_source_version_id' => ['sometimes', 'nullable', 'integer'],
+            'legal_obligation_id' => ['sometimes', 'nullable', 'integer'],
+            'source_locator' => ['sometimes', 'nullable', 'string', 'max:255'],
+            'conditions' => ['sometimes', 'array'],
+            'condition_trace' => ['sometimes', 'array'],
+            'penalty_amount' => ['sometimes', 'nullable', 'numeric'],
+            'penalty_low' => ['sometimes', 'nullable', 'numeric'],
+            'penalty_high' => ['sometimes', 'nullable', 'numeric'],
+            'penalty_currency' => ['sometimes', 'nullable', 'string', 'size:3'],
+            'penalty_basis' => ['sometimes', 'nullable', 'string', 'in:'.implode(',', RiskVocabulary::PENALTY_BASES)],
+            'penalty_exclusivity_group' => ['sometimes', 'nullable', 'string', 'max:64'],
+            'financial_impact' => ['sometimes', 'nullable', 'numeric'],
+            'financial_impact_currency' => ['sometimes', 'nullable', 'string', 'size:3'],
+            'amount_unavailable_reason' => ['sometimes', 'nullable', 'string', 'max:64'],
+            'detected_on' => ['required', 'date'],
+            'statutory_deadline' => ['sometimes', 'nullable', 'date'],
+            'responsible_user_id' => ['sometimes', 'nullable', 'integer'],
+            'remediation_plan' => ['sometimes', 'nullable', 'string'],
+            'required_closure_documents' => ['sometimes', 'array'],
+            'required_closure_documents.*' => ['string', 'in:'.implode(',', LegalRiskEvidence::KINDS)],
+        ]);
+    }
+
+    /**
+     * Severity first, as a register is read.
+     *
+     * An owner opening this wants the critical rows at the top, and a text sort puts `critical`
+     * after `none` alphabetically. The order is {@see RiskVocabulary::SEVERITIES}' own, built from
+     * the constant rather than typed again, so a severity added later sorts without a second edit.
+     */
+    private function severityOrder(): string
+    {
+        $cases = [];
+
+        foreach (RiskVocabulary::SEVERITIES as $rank => $severity) {
+            $cases[] = sprintf("when '%s' then %d", $severity, $rank);
+        }
+
+        return 'case severity '.implode(' ', $cases).' else 99 end';
+    }
+
+    /**
+     * Load what the presenter needs, then present — for the write actions, whose model is fresh.
+     *
+     * @return array<string, mixed>
+     */
+    private function presented(LegalRisk $risk, Request $request): array
+    {
+        $risk->loadMissing(self::RELATIONS)->loadCount('evidence');
+
+        return $this->present($risk, $this->disclosure($request));
+    }
+
+    private function disclosure(Request $request): RiskDisclosure
+    {
+        return RiskDisclosure::visibleTo($this->user($request));
+    }
+
+    private function belongsTo(LegalRisk $risk, LegalEntity $entity): void
+    {
+        abort_unless((int) $risk->legal_entity_id === (int) $entity->id, 404);
+    }
+
+    /**
+     * @param  list<string>  $problems
+     */
+    private function refused(array $problems): JsonResponse
+    {
+        // 422 and a list of keys, as every other registry surface in this module answers: the
+        // client renders each against its own dictionary, in the reader's language.
+        return response()->json(['error' => 'unprocessable', 'problems' => $problems], 422);
+    }
+
+    private function user(Request $request): User
+    {
+        /** @var User $user */
+        $user = $request->user();
+
+        return $user;
+    }
+}

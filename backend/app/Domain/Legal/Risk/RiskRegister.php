@@ -6,6 +6,7 @@ namespace App\Domain\Legal\Risk;
 
 use App\Models\LegalRisk;
 use App\Models\LegalRiskEvidence;
+use App\Models\LegalRuleVersion;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
@@ -130,7 +131,66 @@ final class RiskRegister
             }
         }
 
-        if (is_string($basis) && $basis !== '' && ($amount === null || $amount === '')) {
+        $low = array_key_exists('penalty_low', $attributes)
+            ? $attributes['penalty_low']
+            : $existing?->penalty_low;
+
+        $high = array_key_exists('penalty_high', $attributes)
+            ? $attributes['penalty_high']
+            : $existing?->penalty_high;
+
+        $hasLow = $low !== null && $low !== '';
+        $hasHigh = $high !== null && $high !== '';
+
+        /*
+         * ── A band the rule gives (R4.13) ──
+         *
+         * A statute that reads "not less than 1,000 and not more than 5,000" gives no single
+         * figure, and until M6b the register had to record one. The rules below are the same ones
+         * the schema enforces, restated here so a writer gets a named problem rather than a
+         * database error — the house rule throughout this module.
+         */
+        if ($hasLow !== $hasHigh) {
+            // One end is not a band. Whichever end arrived alone, publishing it would be a bound
+            // presented as the amount.
+            $problems[] = 'a_band_has_two_ends';
+        }
+
+        if ($hasLow && $hasHigh && bccomp((string) $low, (string) $high, 6) > 0) {
+            $problems[] = 'a_band_runs_low_to_high';
+        }
+
+        if ($hasLow && $amount !== null && $amount !== '') {
+            // A point or a band, never both: a row carrying both leaves the reader to guess which
+            // one the total used, and the two answers differ.
+            $problems[] = 'a_penalty_is_a_point_or_a_band';
+        }
+
+        if ($hasLow) {
+            if (! is_string($basis) || ! in_array($basis, RiskVocabulary::PENALTY_BASES, true)) {
+                $problems[] = 'a_penalty_says_what_it_rests_on';
+            }
+
+            if (blank($attributes['penalty_currency'] ?? $existing?->penalty_currency)) {
+                $problems[] = 'missing:penalty_currency';
+            }
+
+            if (filled($attributes['amount_unavailable_reason'] ?? null)) {
+                $problems[] = 'a_reason_replaces_a_figure';
+            }
+
+            /*
+             * §35 in its strictest form. An authority that imposed a penalty imposed a number, and
+             * a business that agreed one agreed a number. A band means nobody has decided, so it
+             * can never carry either basis — which is what keeps the roll-up's separation of
+             * imposed from potential answerable for every row.
+             */
+            if (is_string($basis) && in_array($basis, [RiskVocabulary::IMPOSED, RiskVocabulary::AGREED], true)) {
+                $problems[] = 'an_imposed_penalty_is_never_a_band';
+            }
+        }
+
+        if (is_string($basis) && $basis !== '' && ($amount === null || $amount === '') && ! $hasLow) {
             $problems[] = 'a_penalty_basis_has_an_amount';
         }
 
@@ -158,6 +218,7 @@ final class RiskRegister
         /** @var LegalRisk $risk */
         $risk = LegalRisk::query()->create([
             ...$this->writable($attributes),
+            'penalty_exclusivity_group' => $this->exclusivityGroup($attributes),
             'determination' => RiskVocabulary::POSSIBLE,
             'remediation_state' => RiskVocabulary::OPEN,
             'recorded_at' => CarbonImmutable::now(),
@@ -374,6 +435,46 @@ final class RiskRegister
      * @param  array<string, mixed>  $attributes
      * @return array<string, mixed>
      */
+    /**
+     * Which alternatives this penalty competes with — R4.14's *"declared on the rule records"*.
+     *
+     * A curator declares the exclusion once, on the rule, and every risk that rule raises inherits
+     * it. That is the whole point of declaring it there: a group typed afresh on each risk is a
+     * group that will be spelled two ways within a month, and two spellings of one exclusion means
+     * the alternatives are added together — which is the figure R4.14 exists to prevent.
+     *
+     * A group given explicitly wins, for the risk somebody records by hand against no rule at all.
+     *
+     * @param  array<string, mixed>  $attributes
+     */
+    private function exclusivityGroup(array $attributes): ?string
+    {
+        $given = $attributes['penalty_exclusivity_group'] ?? null;
+
+        if (is_string($given) && trim($given) !== '') {
+            return trim($given);
+        }
+
+        $versionId = $attributes['legal_rule_version_id'] ?? null;
+
+        if (! is_numeric($versionId)) {
+            return null;
+        }
+
+        $declared = LegalRuleVersion::query()
+            ->whereKey((int) $versionId)
+            ->with('rule:id,exclusivity_group')
+            ->first()
+            ?->rule
+            ?->exclusivity_group;
+
+        return is_string($declared) && trim($declared) !== '' ? trim($declared) : null;
+    }
+
+    /**
+     * @param  array<string, mixed>  $attributes
+     * @return array<string, mixed>
+     */
     private function writable(array $attributes): array
     {
         $allowed = [
@@ -382,7 +483,8 @@ final class RiskRegister
             'severity', 'likelihood', 'confidence', 'provenance',
             'legal_rule_version_id', 'legal_source_version_id', 'source_locator',
             'conditions', 'condition_trace',
-            'penalty_amount', 'penalty_currency', 'penalty_basis',
+            'penalty_amount', 'penalty_low', 'penalty_high', 'penalty_currency', 'penalty_basis',
+            'penalty_exclusivity_group', 'legal_obligation_id',
             'financial_impact', 'financial_impact_currency', 'amount_unavailable_reason',
             'detected_on', 'statutory_deadline',
             'responsible_user_id', 'remediation_plan', 'required_closure_documents',

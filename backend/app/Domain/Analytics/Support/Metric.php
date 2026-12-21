@@ -157,9 +157,18 @@ final class Metric implements JsonSerializable
         return $compare($a)->isGreaterThan($compare($b)) ? [$b, $a] : [$a, $b];
     }
 
+    /**
+     * Whether there is a single figure to read.
+     *
+     * False for a range as well as for an unavailable figure, which is the whole reason a range
+     * was safe to add: `isAvailable()` is what the existing callers ask before reaching for
+     * `$metric->value`, and a range has no value. A caller that has not been taught about bands
+     * therefore treats one as nothing to show rather than reading null as nought — and
+     * {@see self::isRange()} is how the callers that have been taught read it.
+     */
     public function isAvailable(): bool
     {
-        return $this->state !== self::UNAVAILABLE;
+        return $this->state !== self::UNAVAILABLE && $this->state !== self::RANGE;
     }
 
     /**
