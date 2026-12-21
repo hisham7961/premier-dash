@@ -180,6 +180,10 @@ const routes = {
   // is why this screen could not be photographed at all.
   '**/api/v1/admin/odoo': () => fixture('admin-odoo-accounts.json'),
   '**/api/v1/admin/odoo/*/capabilities': () => fixture('admin-odoo-capabilities.json'),
+  // The account's own diagnosis, including the capability ladder the screen draws. Before the
+  // single-segment pattern below, which does not match a two-segment path but is easy to read as
+  // though it did.
+  '**/api/v1/admin/odoo/*/diagnostics': () => fixture('admin-odoo-diagnostics.json'),
   '**/api/v1/admin/odoo/*': () => fixture('admin-odoo.json'),
   // After `odoo/*`, not before it — the LAST matching pattern wins, as the dashboard rows above
   // say twice. Registered first, this was eaten by `odoo/*` and the authorised-hosts panel asked

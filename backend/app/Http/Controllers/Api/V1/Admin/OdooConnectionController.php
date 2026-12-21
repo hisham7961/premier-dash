@@ -1556,6 +1556,22 @@ final class OdooConnectionController extends Controller
             'base_url' => $connection->base_url,
             'database_name' => $connection->database_name,
             'provider' => $connection->provider,
+
+            /*
+             * P2: which wire this account speaks, what the server said, and what the owner pinned.
+             *
+             * Three fields rather than one, because the state worth seeing is them disagreeing: an
+             * owner who has pinned 17.0 against a server reporting 19.0 has either upgraded Odoo or
+             * made a mistake, and a single value would hide which. `auth_login` is here because it
+             * is not a secret — it is in Odoo's own audit trail — and it has to be correctable
+             * without re-entering the key.
+             */
+            'protocol' => $connection->protocol,
+            'protocol_mode' => $connection->protocol_mode,
+            'detected_protocol' => $connection->detected_protocol,
+            'protocol_detected_at' => $connection->protocol_detected_at?->toIso8601String(),
+            'configured_series' => $connection->configured_series,
+            'auth_login' => $connection->auth_login,
             'is_demo' => $connection->isMock(),
             'is_active' => $connection->is_active,
             'api_key' => [

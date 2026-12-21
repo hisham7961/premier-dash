@@ -39,6 +39,7 @@ import UiButton from '../../components/UiButton.vue';
 import UiModal from '../../components/UiModal.vue';
 import UiField from '../../components/UiField.vue';
 import UiInput from '../../components/UiInput.vue';
+import UiSelect from '../../components/UiSelect.vue';
 import UiSwitch from '../../components/UiSwitch.vue';
 import StatusChip from '../../components/StatusChip.vue';
 import AlertBanner from '../../components/AlertBanner.vue';
@@ -106,6 +107,94 @@ const shownLadderVerified = computed(() => (ladderFor.value === selectedId.value
 const ladderCheckedAt = ref(null);
 
 const LADDER_TONES = { passed: 'positive', failed: 'danger', not_attempted: 'neutral' };
+
+/**
+ * One rung's name, in this locale, from whatever the row carries.
+ *
+ * The server sends `title` as an `{en, ar}` pair and that is preferred. A stored ladder without
+ * one is not a crash: the column is JSON written by the server, and a row from an older version
+ * or from a direct repair can lack it. The dictionary answers from the capability key, and the
+ * key itself is the floor under that — an odd-looking label beats a blank screen.
+ *
+ * @param {{capability: string, title?: {en: string, ar: string}}} rung
+ * @returns {string}
+ */
+function rungTitle(rung) {
+    const pair = rung?.title;
+
+    if (pair && typeof pair === 'object') {
+        const written = locale.value === 'ar' ? pair.ar : pair.en;
+
+        if (typeof written === 'string' && written !== '') return written;
+    }
+
+    return t(`admin.odoo.capability.${rung?.capability}`, {}, rung?.capability ?? '');
+}
+
+/*
+ * P2: which protocol and which Odoo version this account speaks.
+ *
+ * A draft rather than a direct binding to the account, for the reason the settings form is one:
+ * every save reloads the list, and editing the loaded object would leave the screen editing a
+ * stale copy. The empty string is "not set" for the two nullable fields, because a `<select>`
+ * cannot hold null.
+ */
+const protocolDraft = ref({
+    protocol: 'json2',
+    protocol_mode: 'automatic',
+    configured_series: '',
+    hosting_type: '',
+    edition: '',
+    auth_login: '',
+});
+
+const protocolBusy = ref(false);
+const protocolErrors = ref({});
+
+/** The lists the server offers, so the screen cannot drift from the adapters behind them. */
+const protocolChoices = ref(null);
+
+const protocolOptions = computed(() => (protocolChoices.value?.protocols ?? ['json2', 'jsonrpc', 'xmlrpc'])
+    .map((value) => ({ value, label: t(`admin.odoo.protocol.name.${value}`, {}, value) })));
+
+const seriesOptions = computed(() => [
+    // "Follows the server" rather than a blank: an empty row in a version list reads as a version.
+    { value: '', label: t('admin.odoo.protocol.followsTheServer') },
+    ...(protocolChoices.value?.series ?? []).map((value) => ({ value, label: value })),
+]);
+
+const hostingOptions = computed(() => [
+    { value: '', label: t('admin.odoo.protocol.notSaid') },
+    ...(protocolChoices.value?.hosting_types ?? []).map((value) => ({
+        value,
+        label: t(`admin.odoo.protocol.hostingName.${value}`, {}, value),
+    })),
+]);
+
+const editionOptions = computed(() => [
+    { value: '', label: t('admin.odoo.protocol.notSaid') },
+    ...(protocolChoices.value?.editions ?? []).map((value) => ({
+        value,
+        label: t(`admin.odoo.protocol.editionName.${value}`, {}, value),
+    })),
+]);
+
+/*
+ * Whether the chosen protocol authenticates with a login. `execute_kw(db, uid, password, …)`
+ * does; a Bearer key does not, and a field that appeared for JSON-2 would be asking the owner
+ * for something nothing reads.
+ */
+const protocolNeedsLogin = computed(
+    () => protocolDraft.value.protocol === 'jsonrpc' || protocolDraft.value.protocol === 'xmlrpc',
+);
+
+/**
+ * What is wrong with the chosen pairing, as the server last said.
+ *
+ * Shown rather than inferred here: whether `/json/2/` exists in a series is a fact about Odoo,
+ * and a second copy of it in the client would eventually disagree with the one the adapters read.
+ */
+const protocolWarnings = ref([]);
 const companies = computed(() => connection.value?.companies ?? []);
 
 /* Worth saying only when there is more than one: with one account every figure on the page
@@ -219,8 +308,92 @@ watch(selectedId, (id) => {
     ladderFor.value = null;
     ladderCheckedAt.value = null;
 
+    // The protocol draft follows the account too, and its warnings go with it: a warning about
+    // one account's pairing shown under another's name is the same defect as the ladder's.
+    syncProtocolDraft();
+    protocolWarnings.value = [];
+    protocolErrors.value = {};
+
     if (id !== null) loadStoredLadder(id);
 });
+
+/** Fill the protocol draft from the selected account. */
+function syncProtocolDraft() {
+    const account = connection.value;
+
+    protocolDraft.value = {
+        protocol: account?.protocol ?? 'json2',
+        protocol_mode: account?.protocol_mode ?? 'automatic',
+        configured_series: account?.configured_series ?? '',
+        hosting_type: account?.hosting_type ?? '',
+        edition: account?.edition ?? '',
+        auth_login: account?.auth_login ?? '',
+    };
+}
+
+/**
+ * Save the protocol choice, and optionally ask the server which protocols it answers.
+ *
+ * The server decides what is refused and what is merely warned about — whether `/json/2/` exists
+ * in a series is a fact about Odoo, and a second copy of that rule here would eventually disagree
+ * with the one the adapters read. So this sends the choice and renders the answer.
+ *
+ * @param {boolean} detect
+ */
+async function saveProtocol(detect) {
+    if (selectedId.value === null) return;
+
+    protocolBusy.value = true;
+    protocolErrors.value = {};
+
+    try {
+        const body = await admin.setOdooProtocol(selectedId.value, {
+            ...protocolDraft.value,
+            // The empty string is the screen's "not set"; the server's is null.
+            configured_series: protocolDraft.value.configured_series || null,
+            hosting_type: protocolDraft.value.hosting_type || null,
+            edition: protocolDraft.value.edition || null,
+            auth_login: protocolDraft.value.auth_login || null,
+            detect,
+        });
+
+        protocolChoices.value = body?.data ?? null;
+        protocolWarnings.value = body?.meta?.warnings ?? [];
+
+        await load();
+        syncProtocolDraft();
+
+        /*
+         * Said rather than left to be noticed. Switching protocol clears what was verified over
+         * the old one, so the account reads degraded until it is tested again — and an owner who
+         * is not told that will read the degraded badge as a new fault.
+         */
+        if (body?.meta?.must_be_tested_again) {
+            ui.toast(t('admin.odoo.protocol.retestNeeded'), 'warning');
+        } else if (body?.meta?.detection?.switched) {
+            ui.toast(
+                t('admin.odoo.protocol.switchedTo', {
+                    protocol: t(`admin.odoo.protocol.name.${body.meta.detection.detected}`, {}, body.meta.detection.detected),
+                }),
+                'success',
+            );
+        } else {
+            ui.toast(t('app.saved'), 'success');
+        }
+
+        // And the ladder, which the save may have cleared. Re-read rather than guessed at.
+        loadStoredLadder(selectedId.value);
+    } catch (cause) {
+        protocolErrors.value = errorsFrom(cause);
+
+        // The server's own list of what is wrong with the pairing, where it sent one.
+        if (Array.isArray(cause?.body?.problems)) {
+            protocolWarnings.value = cause.body.problems;
+        }
+    } finally {
+        protocolBusy.value = false;
+    }
+}
 
 /**
  * This account's last verified capabilities, as the server stored them.
@@ -603,6 +776,132 @@ onMounted(async () => {
                 </UiCard>
 
                 <!--
+                    P2: which protocol and which Odoo version this account speaks.
+                    ==============================================================
+
+                    The owner's report was that this screen offers no way to choose either, and
+                    the assumption that every Odoo speaks JSON-2 is not a small one: `/json/2/`
+                    arrived in Odoo 19, so against 18 and earlier it is a 404 on every call.
+
+                    Three facts are drawn apart on purpose — what this account speaks, what the
+                    server said about itself, and what the owner pinned — because the state worth
+                    seeing is the three of them disagreeing. One line saying "Odoo 19" would hide
+                    whether that was detected or assumed.
+                -->
+                <UiCard :title="t('admin.odoo.protocol.title')" :subtitle="t('admin.odoo.protocol.hint')">
+                    <AlertBanner
+                        v-if="protocolWarnings.length"
+                        tone="warning"
+                        icon="!"
+                        :title="t('admin.odoo.protocol.warning')"
+                    >
+                        <ul class="protocol__warnings">
+                            <li v-for="warning in protocolWarnings" :key="warning">
+                                {{ t(`admin.odoo.protocol.problem.${warning.split(':')[0]}`, {
+                                    protocol: t(`admin.odoo.protocol.name.${protocolDraft.protocol}`, {}, protocolDraft.protocol),
+                                    series: protocolDraft.configured_series || connection.server?.series || '—',
+                                }, warning) }}
+                            </li>
+                        </ul>
+                    </AlertBanner>
+
+                    <dl class="protocol__facts">
+                        <div>
+                            <dt>{{ t('admin.odoo.protocol.speaking') }}</dt>
+                            <dd>{{ t(`admin.odoo.protocol.name.${connection.protocol ?? 'json2'}`, {}, connection.protocol ?? 'json2') }}</dd>
+                        </div>
+                        <div>
+                            <dt>{{ t('admin.odoo.protocol.detectedProtocol') }}</dt>
+                            <dd>
+                                {{ connection.detected_protocol
+                                    ? t(`admin.odoo.protocol.name.${connection.detected_protocol}`, {}, connection.detected_protocol)
+                                    : t('admin.odoo.protocol.neverProbed') }}
+                            </dd>
+                        </div>
+                        <div>
+                            <dt>{{ t('admin.odoo.protocol.detectedSeries') }}</dt>
+                            <dd>{{ connection.server?.series ?? t('admin.odoo.protocol.neverProbed') }}</dd>
+                        </div>
+                        <div>
+                            <dt>{{ t('admin.odoo.protocol.configuredSeries') }}</dt>
+                            <dd>{{ connection.configured_series ?? t('admin.odoo.protocol.followsTheServer') }}</dd>
+                        </div>
+                    </dl>
+
+                    <div class="form form--protocol">
+                        <UiField :label="t('admin.odoo.protocol.mode')">
+                            <UiSelect
+                                v-model="protocolDraft.protocol_mode"
+                                :options="[
+                                    { value: 'automatic', label: t('admin.odoo.protocol.automatic') },
+                                    { value: 'manual', label: t('admin.odoo.protocol.manual') },
+                                ]"
+                                :disabled="protocolBusy"
+                            />
+                        </UiField>
+                        <UiField
+                            :label="t('admin.odoo.protocol.protocol')"
+                            :error="protocolErrors.protocol"
+                        >
+                            <UiSelect
+                                v-model="protocolDraft.protocol"
+                                :options="protocolOptions"
+                                :disabled="protocolBusy || protocolDraft.protocol_mode === 'automatic'"
+                            />
+                        </UiField>
+                        <UiField
+                            :label="t('admin.odoo.protocol.series')"
+                            :error="protocolErrors.configured_series"
+                        >
+                            <UiSelect
+                                v-model="protocolDraft.configured_series"
+                                :options="seriesOptions"
+                                :disabled="protocolBusy"
+                            />
+                        </UiField>
+                        <UiField :label="t('admin.odoo.protocol.hosting')">
+                            <UiSelect
+                                v-model="protocolDraft.hosting_type"
+                                :options="hostingOptions"
+                                :disabled="protocolBusy"
+                            />
+                        </UiField>
+                        <UiField :label="t('admin.odoo.protocol.edition')">
+                            <UiSelect
+                                v-model="protocolDraft.edition"
+                                :options="editionOptions"
+                                :disabled="protocolBusy"
+                            />
+                        </UiField>
+                        <!--
+                            Shown only for the protocols that need it. `execute_kw` authenticates
+                            with the database name, a login and the key together, and a field that
+                            appeared for JSON-2 would be asking for something nothing reads.
+                        -->
+                        <UiField
+                            v-if="protocolNeedsLogin"
+                            :label="t('admin.odoo.protocol.login')"
+                            :hint="t('admin.odoo.protocol.loginHint')"
+                            :error="protocolErrors.auth_login"
+                        >
+                            <UiInput v-model="protocolDraft.auth_login" />
+                        </UiField>
+                        <div class="form__submit">
+                            <UiButton variant="primary" :loading="protocolBusy" @click="saveProtocol(false)">
+                                {{ t('app.save') }}
+                            </UiButton>
+                            <UiButton variant="ghost" :loading="protocolBusy" @click="saveProtocol(true)">
+                                {{ t('admin.odoo.protocol.detect') }}
+                            </UiButton>
+                        </div>
+                    </div>
+
+                    <p v-if="protocolErrors._" class="t-body-sm error">{{ protocolErrors._ }}</p>
+
+                    <p class="t-body-sm muted">{{ t('admin.odoo.protocol.retestHint') }}</p>
+                </UiCard>
+
+                <!--
                     The account's companies, under the account. This is the "organised" half
                     of the request: a company read out of one Odoo database means nothing
                     without the account it came from, and two databases can hold companies
@@ -702,7 +1001,15 @@ onMounted(async () => {
                                 :label="t(`admin.odoo.capabilityState.${rung.state}`, {}, rung.state)"
                             />
                             <span class="ladder__name">
-                                {{ locale === 'ar' ? rung.title.ar : rung.title.en }}
+                                <!--
+                                    Through the dictionary, not through the row. The stored ladder
+                                    is JSON on the connection, so a row written by an older
+                                    version — or by a repair that filled the column directly —
+                                    need not carry a `title`, and `rung.title.en` on one that does
+                                    not takes the whole screen down. The server still sends the
+                                    pair and it is preferred; this is the floor beneath it.
+                                -->
+                                {{ rungTitle(rung) }}
                                 <small v-if="rung.required">{{ t('admin.odoo.capabilityRequired') }}</small>
                             </span>
                             <span v-if="rung.detail" class="ladder__detail">{{ locale === 'ar' ? rung.detail_ar : rung.detail }}</span>
@@ -850,6 +1157,49 @@ onMounted(async () => {
 }
 .key__status { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
 .key__actions { display: flex; gap: 8px; flex-wrap: wrap; }
+/*
+ * P2's three facts, side by side.
+ *
+ * A definition list rather than a table: four label/value pairs are not rows of anything, and a
+ * table would put a header above values that each mean something different. Side by side because
+ * the point of drawing them apart is to make a disagreement visible at a glance — a pinned
+ * version under a different detected one is the state worth seeing, and stacked lines hide it.
+ */
+.protocol__facts {
+    display: grid;
+    gap: 12px 24px;
+    grid-template-columns: 1fr 1fr;
+    margin: 0 0 16px;
+}
+@media (min-width: 900px) {
+    .protocol__facts { grid-template-columns: repeat(4, 1fr); }
+}
+.protocol__facts dt {
+    margin: 0 0 2px;
+    font-size: 0.8125rem;
+    color: var(--text-muted);
+}
+.protocol__facts dd {
+    margin: 0;
+    font-weight: 600;
+    /* The values are protocol names and version numbers, and they change as the panel is used.
+       Tabular figures keep "19.0" from shifting width against "20.1" on a redraw. */
+    font-variant-numeric: tabular-nums;
+}
+/*
+ * Five selects of equal weight. The page's default form grid leads with a 2fr column, which is
+ * right for an address beside three numbers and wrong here: it gives two short words the widest
+ * column and cuts "JSON-2 (Odoo 19 and later)" off in the next one.
+ */
+@media (min-width: 900px) {
+    .form--protocol { grid-template-columns: repeat(5, 1fr); }
+    .form--protocol .form__submit { grid-column: 1 / -1; gap: 10px; }
+}
+.protocol__warnings {
+    margin: 0;
+    padding-inline-start: 18px;
+}
+
 .ladder {
     display: grid;
     gap: 10px;

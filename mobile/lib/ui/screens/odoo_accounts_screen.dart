@@ -294,6 +294,14 @@ class _OdooAccountsScreenState extends State<OdooAccountsScreen> {
           const SizedBox(height: 14),
           // The two diagnostic panels together, and this one first: what the account was shown
           // to be able to do is the question the sync card's failures are answers about.
+          // P2: which protocol and which Odoo version this account speaks. Read-only here —
+          // choosing one decides how this server talks to somebody else's accounting system,
+          // and that decision costs the password again, which this screen does not ask for.
+          _ProtocolCard(
+            account: selected,
+            diagnosis: _detailsFor == selected.id ? _diagnosis : null,
+          ),
+          const SizedBox(height: 14),
           _CapabilityCard(diagnosis: _diagnosis),
           const SizedBox(height: 14),
           _SyncCard(account: selected, diagnosis: _diagnosis),
@@ -737,6 +745,99 @@ class _HealthCard extends StatelessWidget {
 ///
 /// Read from the diagnostics payload, so it is what the last test recorded and not a fresh call:
 /// a screen that reaches Odoo to draw itself cannot be opened while Odoo is the broken thing.
+/// Which protocol and which Odoo version this account speaks — P2.
+///
+/// The owner's report was that there is no way to see or choose either. The handset shows; the
+/// choosing is on the web, because it costs the password again and this screen is for reading.
+///
+/// Three facts, drawn apart. What the account speaks, what the server answered when it was last
+/// asked, and what the owner pinned — because the state worth seeing is the three disagreeing. A
+/// single line saying "Odoo 19" would hide whether that was detected or assumed.
+class _ProtocolCard extends StatelessWidget {
+  const _ProtocolCard({required this.account, required this.diagnosis});
+
+  final OdooAccount account;
+  final Map<String, dynamic>? diagnosis;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final colors = PremierColors.of(context);
+    final theme = Theme.of(context);
+
+    // The series the server reported about itself, where a test has read one.
+    final detectedSeries = mapOf(diagnosis?['server'])['series'] as String?;
+
+    final rows = <(String, String)>[
+      (
+        strings('odoo.protocol.speaking'),
+        strings.or(
+          'odoo.protocol.name.${account.protocol ?? 'json2'}',
+          account.protocol ?? 'json2',
+        ),
+      ),
+      (
+        strings('odoo.protocol.detectedProtocol'),
+        account.detectedProtocol == null
+            ? strings('odoo.protocol.neverProbed')
+            : strings.or(
+                'odoo.protocol.name.${account.detectedProtocol}',
+                account.detectedProtocol!,
+              ),
+      ),
+      (
+        strings('odoo.protocol.detectedSeries'),
+        detectedSeries ?? strings('odoo.protocol.neverProbed'),
+      ),
+      (
+        strings('odoo.protocol.configuredSeries'),
+        account.configuredSeries ?? strings('odoo.protocol.followsTheServer'),
+      ),
+    ];
+
+    return SectionCard(
+      title: strings('odoo.protocol.title'),
+      subtitle: strings('odoo.protocol.hint'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (final (label, value) in rows)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(label, style: theme.textTheme.bodySmall?.copyWith(color: colors.muted)),
+                  const SizedBox(height: 2),
+                  // Isolated: a protocol name is Latin and a version is a number, and both sit
+                  // inside an Arabic card. Without this the hyphen in `JSON-2` and the dot in
+                  // `19.0` jump to the wrong end of the line.
+                  Directionality(
+                    textDirection: TextDirection.ltr,
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Text(
+                        value,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          fontWeight: FontWeight.w600,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          Text(
+            strings('odoo.protocol.changeOnTheWeb'),
+            style: theme.textTheme.bodySmall?.copyWith(color: colors.muted),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _CapabilityCard extends StatelessWidget {
   const _CapabilityCard({required this.diagnosis});
 

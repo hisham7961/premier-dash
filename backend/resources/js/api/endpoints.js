@@ -336,6 +336,12 @@ export const admin = {
      */
     odooDiagnostics: (id) => api.get(`/admin/odoo/${id}/diagnostics`),
     /*
+     * P2: which protocol and which Odoo version one account speaks, and optionally a probe of
+     * what its server answers. Costs the password again, like the key and the address: it decides
+     * how this server talks to somebody else's accounting system.
+     */
+    setOdooProtocol: (id, payload) => api.post(`/admin/odoo/${id}/protocol`, payload),
+    /*
      * Every connected Odoo account, each with its companies, its own key's expiry and its own
      * outstanding error count. This is what the Integration Center is a list of; the screen
      * used to call `odoo(1)` and could show only the account the installer created.

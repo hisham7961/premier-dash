@@ -72,6 +72,12 @@ Map<String, dynamic> _accountsPayload() => {
         'expired': false,
       },
       'read_only_verified_at': '2026-12-01T09:30:00+00:00',
+      // P2: the three protocol facts, deliberately disagreeing. A pinned version under a
+      // different detected protocol is the state the card exists to make visible.
+      'protocol': 'xmlrpc',
+      'protocol_mode': 'manual',
+      'detected_protocol': 'jsonrpc',
+      'configured_series': '17.0',
       'host': {
         'host': 'books.example.test',
         'approved': true,
@@ -174,7 +180,15 @@ class _FakeStore extends SecureStore {
 /// Records every path asked for, so a test can say what the screen did and not only what it
 /// drew. The whole question here is which account each request named.
 class _Client extends http.BaseClient {
-  _Client({this.permissions = const ['admin.view', 'admin.manage_odoo'], this.connected = true});
+  _Client({
+    this.permissions = const ['admin.view', 'admin.manage_odoo'],
+    this.connected = true,
+    this.accounts,
+  });
+
+  /// The accounts payload to serve, or null for the standard one. A test that needs one field
+  /// different should not have to restate the whole fixture.
+  final Map<String, dynamic>? accounts;
 
   final List<String> paths = [];
   final List<Map<String, dynamic>> bodies = [];
@@ -229,7 +243,7 @@ class _Client extends http.BaseClient {
       status = 201;
     } else if (path == '/admin/odoo') {
       body = connected
-          ? _accountsPayload()
+          ? (accounts ?? _accountsPayload())
           : {
               'data': <dynamic>[],
               'meta': {'total': 0, 'active': 0, 'note': null},
@@ -1041,6 +1055,72 @@ void main() {
         reason: 'an empty ladder drawn as a list of blanks reads as a list of passes',
       );
       expect(find.text('متحقِّق'), findsNothing);
+    });
+  });
+
+  group('protocol and version', () {
+    testWidgets('the three facts are drawn apart so a disagreement is visible', (tester) async {
+      /*
+       * P2. The owner's report was that there is no way to see which protocol an account speaks
+       * or which Odoo it is talking to. One line saying "Odoo 17" would hide whether that was
+       * detected or pinned — and this account is pinned to 17.0 while the server answered a
+       * different protocol from the one it is set to, which is exactly the state worth seeing.
+       */
+      final auth = await _session(_Client());
+
+      await _pump(tester, OdooAccountsScreen(auth: auth), size: const Size(390, 4200));
+
+      expect(find.text('البروتوكول والإصدار'), findsOneWidget);
+
+      final texts = _allText(tester);
+
+      expect(texts.any((text) => text.contains('يتحدث الآن')), isTrue);
+      expect(texts.any((text) => text.contains('البروتوكول الذي أجاب به الخادم')), isTrue);
+      expect(texts.any((text) => text.contains('الإصدار الذي ثبّتّه')), isTrue);
+
+      // What it speaks and what answered are both named, and they are not the same.
+      expect(find.text('XML-RPC'), findsOneWidget);
+      expect(find.text('JSON-RPC'), findsOneWidget);
+      expect(find.text('17.0'), findsOneWidget);
+    });
+
+    testWidgets('a protocol name is one left-to-right run inside the Arabic card', (tester) async {
+      // `JSON-RPC` is Latin with a hyphen and `17.0` is a number with a dot, both inside an
+      // Arabic card. Without isolation the hyphen and the dot jump to the wrong end, which looks
+      // like a bug and sometimes is a different value.
+      final auth = await _session(_Client());
+
+      await _pump(tester, OdooAccountsScreen(auth: auth), size: const Size(390, 4200));
+
+      final run = tester.widget<Directionality>(
+        find.ancestor(of: find.text('XML-RPC'), matching: find.byType(Directionality)).first,
+      );
+
+      expect(run.textDirection, TextDirection.ltr);
+    });
+
+    testWidgets('an account nobody has asked says so rather than naming a protocol', (
+      tester,
+    ) async {
+      // Null is "not asked yet", not a protocol. Drawing a default in its place would be this
+      // screen claiming a probe nobody ran.
+      final payload = _accountsPayload();
+      final account = (payload['data'] as List).cast<Map<String, dynamic>>().first;
+
+      // Removed rather than set to null: the map is `Map<String, dynamic>` at the top and its
+      // literal values make its inferred value type non-nullable, so assigning null throws
+      // before the screen is ever built.
+      account.remove('detected_protocol');
+      account.remove('configured_series');
+
+      final auth = await _session(_Client(accounts: payload));
+
+      await _pump(tester, OdooAccountsScreen(auth: auth), size: const Size(390, 4200));
+
+      final texts = _allText(tester);
+
+      expect(texts.any((text) => text.contains('لم يُسأل بعد')), isTrue);
+      expect(texts.any((text) => text.contains('اتبع الخادم')), isTrue);
     });
   });
 }
