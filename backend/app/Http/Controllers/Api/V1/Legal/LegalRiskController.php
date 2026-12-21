@@ -137,6 +137,15 @@ final class LegalRiskController extends Controller
             'detected_to' => ['sometimes', 'date'],
             'overdue' => ['sometimes', 'boolean'],
             'open' => ['sometimes', 'boolean'],
+
+            /*
+             * R21.19. `true` is the authoritative register — what a figure may be drawn from —
+             * and `false` is the review queue of what a model has put forward. Neither is the
+             * default: the register lists both, marked, because a queue nobody can open is a queue
+             * nothing ever leaves, and a reader who did not ask the question should see everything
+             * that has been recorded.
+             */
+            'authoritative' => ['sometimes', 'boolean'],
         ]);
 
         $disclosure = $this->disclosure($request);
@@ -157,6 +166,10 @@ final class LegalRiskController extends Controller
                     : $q->whereIn('remediation_state', RiskVocabulary::CLOSED_STATES),
             )
             ->when(
+                array_key_exists('authoritative', $data),
+                fn ($q) => $request->boolean('authoritative') ? $q->authoritative() : $q->proposals(),
+            )
+            ->when(
                 array_key_exists('overdue', $data) && $request->boolean('overdue'),
                 fn ($q) => $q->whereNotNull('statutory_deadline')
                     ->whereDate('statutory_deadline', '<', now()->toDateString())
@@ -175,6 +188,7 @@ final class LegalRiskController extends Controller
             'meta' => [
                 'legal_entity_id' => (int) $entity->id,
                 'count' => $risks->count(),
+                'proposals' => $risks->filter(static fn (LegalRisk $risk): bool => $risk->isProposal())->count(),
                 'may_read_financial_exposure' => $disclosure->exposure,
                 'may_read_parties' => $disclosure->parties,
 
@@ -204,6 +218,11 @@ final class LegalRiskController extends Controller
                 ...$this->present($risk, $disclosure),
                 'conditions' => $risk->conditions,
                 'condition_trace' => $risk->condition_trace,
+
+                // R21.22: what a generated narrative quoted, and from where — stored rather than
+                // interpolated into the prose, because a citation inside prose is one nothing can
+                // check. Behind the parties gate: a quoted passage is a passage of a document.
+                'citations' => $disclosure->parties ? ($risk->citations ?? []) : null,
                 'remediation_plan' => $disclosure->parties ? $risk->remediation_plan : null,
                 'closure_note' => $disclosure->parties ? $risk->closure_note : null,
                 'required_closure_documents' => $risk->required_closure_documents,
@@ -609,6 +628,13 @@ final class LegalRiskController extends Controller
 
             'determination' => (string) $risk->determination,
             'provenance' => (string) $risk->provenance,
+
+            /*
+             * R21.19's "marked draft". Published as its own boolean rather than left to each client
+             * to derive from the provenance string, because a client that forgets shows a model's
+             * reading beside a reviewer's finding with nothing between them.
+             */
+            'is_proposal' => $risk->isProposal(),
             'is_settled' => $risk->isSettled(),
             'attested_by' => $risk->attester?->name,
             'attested_at' => $risk->attested_at?->toJSON(),
@@ -714,6 +740,7 @@ final class LegalRiskController extends Controller
             'source_locator' => ['sometimes', 'nullable', 'string', 'max:255'],
             'conditions' => ['sometimes', 'array'],
             'condition_trace' => ['sometimes', 'array'],
+            'citations' => ['sometimes', 'array'],
             'penalty_amount' => ['sometimes', 'nullable', 'numeric'],
             'penalty_low' => ['sometimes', 'nullable', 'numeric'],
             'penalty_high' => ['sometimes', 'nullable', 'numeric'],

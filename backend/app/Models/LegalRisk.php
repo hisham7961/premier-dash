@@ -7,6 +7,7 @@ namespace App\Models;
 use App\Domain\Legal\Risk\RiskVocabulary;
 use App\Models\Concerns\LegalEntityScoped;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -49,6 +50,7 @@ class LegalRisk extends Model
             'financial_impact' => 'decimal:6',
             'confidence' => 'decimal:4',
             'conditions' => 'array',
+            'citations' => 'array',
             'condition_trace' => 'array',
             'required_closure_documents' => 'array',
             'detected_on' => 'date',
@@ -157,6 +159,43 @@ class LegalRisk extends Model
         }
 
         return [(string) $this->penalty_amount, (string) $this->penalty_amount];
+    }
+
+    /**
+     * The risks a figure, a total or a report may be drawn from — R21.19.
+     *
+     * *"A draft or AI-produced risk narrative … is excluded from authoritative reads."* The same
+     * line {@see LegalEntityFact::authoritative()} draws, in the same words, because it is the same
+     * rule: what a model proposed is a proposal until a person says otherwise, and every figure in
+     * this module is computed off this scope rather than off the table.
+     *
+     * Not a default scope. A compliance officer has to be able to SEE the proposals — a review
+     * queue nobody can open is a queue nothing leaves — so the register lists them, marked, and
+     * every figure leaves them out.
+     *
+     * @param  Builder<LegalRisk>  $query
+     * @return Builder<LegalRisk>
+     */
+    public function scopeAuthoritative(Builder $query): Builder
+    {
+        return $query->where('provenance', '<>', 'ai_proposed');
+    }
+
+    /**
+     * What a model has put forward and nobody has yet confirmed.
+     *
+     * @param  Builder<LegalRisk>  $query
+     * @return Builder<LegalRisk>
+     */
+    public function scopeProposals(Builder $query): Builder
+    {
+        return $query->where('provenance', 'ai_proposed');
+    }
+
+    /** Whether this row is a model's proposal rather than somebody's finding. */
+    public function isProposal(): bool
+    {
+        return (string) $this->provenance === 'ai_proposed';
     }
 
     /** Whether somebody has established or an authority determined it. Never a suspicion. */

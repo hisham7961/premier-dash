@@ -18,6 +18,7 @@ use App\Models\Task;
 use App\Models\User;
 use App\Models\UserLegalEntityAccess;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
@@ -39,6 +40,8 @@ final class LegalRiskApiTest extends TestCase
 
     /** @var array<string, User> */
     private array $readers = [];
+
+    private ?int $citedVersion = null;
 
     #[Test]
     public function the_vocabulary_costs_nothing_beyond_the_centre_itself(): void
@@ -913,6 +916,96 @@ final class LegalRiskApiTest extends TestCase
             ->assertNotFound();
     }
 
+    #[Test]
+    public function a_models_proposal_is_in_the_register_marked_and_counted_apart(): void
+    {
+        /*
+         * R21.19, both halves at once. The proposal is listed — a review queue nobody can open is
+         * a queue nothing leaves — and it is marked, counted apart, and filterable, so no screen
+         * can show a model's reading beside a reviewer's finding with nothing between them.
+         */
+        $observed = $this->risk();
+        $proposed = $this->risk([
+            'provenance' => 'ai_proposed',
+            'legal_rule_version_id' => $this->citedRuleVersion(),
+            'title' => 'A model read this out of a notice',
+            'title_ar' => 'قرأ نموذجٌ هذا من إشعار',
+        ]);
+
+        $all = $this->actingAs($this->fullReader())->getJson($this->url());
+
+        $all->assertOk()->assertJsonCount(2, 'data');
+        self::assertSame(1, $all->json('meta.proposals'));
+
+        $marked = collect($all->json('data'))->keyBy('id');
+
+        self::assertTrue($marked[$proposed->id]['is_proposal']);
+        self::assertFalse($marked[$observed->id]['is_proposal']);
+
+        // And either question can be asked on its own.
+        $this->actingAs($this->fullReader())
+            ->getJson($this->url().'?authoritative=1')
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.id', (int) $observed->id);
+
+        $this->actingAs($this->fullReader())
+            ->getJson($this->url().'?authoritative=0')
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.id', (int) $proposed->id);
+    }
+
+    #[Test]
+    public function the_heatmap_counts_a_models_proposals_apart_from_findings(): void
+    {
+        // A grid that mixes them overstates what is known, and a heatmap is read as what is known.
+        $this->risk(['severity' => RiskVocabulary::CRITICAL]);
+        $this->risk([
+            'severity' => RiskVocabulary::CRITICAL,
+            'provenance' => 'ai_proposed',
+            'legal_rule_version_id' => $this->citedRuleVersion(),
+        ]);
+
+        $response = $this->actingAs($this->fullReader())
+            ->getJson($this->heatmapUrl().'?from=2026-10-01&to=2026-12-31');
+
+        $response->assertOk();
+
+        self::assertSame(1, $response->json('data.cells.0.count'));
+        self::assertSame(1, $response->json('data.cells.0.proposed'));
+        self::assertSame(1, $response->json('data.counted'));
+        self::assertSame(1, $response->json('data.proposed'));
+    }
+
+    #[Test]
+    public function the_api_refuses_a_model_a_penalty_an_authority_imposed(): void
+    {
+        // R21.22 through the route: the named refusal, not a constraint violation.
+        $this->seedCurrency();
+
+        $refused = $this->actingAs($this->writer())->postJson($this->url(), [
+            ...$this->payload(),
+            'provenance' => 'ai_proposed',
+            'legal_rule_version_id' => $this->citedRuleVersion(),
+            'penalty_amount' => '5000.000',
+            'penalty_currency' => 'KWD',
+            'penalty_basis' => RiskVocabulary::IMPOSED,
+        ]);
+
+        $refused->assertStatus(422);
+        self::assertContains('a_proposal_is_never_an_imposed_penalty', $refused->json('problems'));
+
+        // And a proposal that cites nothing at all is refused by name too.
+        $uncited = $this->actingAs($this->writer())->postJson($this->url(), [
+            ...$this->payload(),
+            'provenance' => 'ai_proposed',
+        ]);
+
+        $uncited->assertStatus(422);
+        self::assertContains('a_proposal_says_what_it_read', $uncited->json('problems'));
+    }
+
     // ── fixtures ──────────────────────────────────────────────────────────────────────────────
 
     private function url(): string
@@ -978,6 +1071,60 @@ final class LegalRiskApiTest extends TestCase
         ]);
 
         cache()->forget('currency_codes');
+    }
+
+    /**
+     * A rule version a proposal can cite — R21.22 requires one.
+     *
+     * Left a draft: activation needs a cited source, and what these cases are about is what a model
+     * may write, not the publication workflow.
+     */
+    private function citedRuleVersion(): int
+    {
+        if ($this->citedVersion !== null) {
+            return $this->citedVersion;
+        }
+
+        $packId = (int) DB::table('country_packs')->insertGetId([
+            'jurisdiction_id' => $this->jurisdiction()->id,
+            'topic' => 'penalties',
+            'code' => 'KW.vat.penalties',
+            'title' => 'Kuwait VAT penalties',
+            'title_ar' => 'غرامات ضريبة القيمة المضافة في الكويت',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        $packVersionId = (int) DB::table('country_pack_versions')->insertGetId([
+            'country_pack_id' => $packId,
+            'version_label' => '1.0.0',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        $ruleId = (int) DB::table('legal_rules')->insertGetId([
+            'country_pack_id' => $packId,
+            'key' => 'late_filing_penalty',
+            'kind' => 'penalty',
+            'title' => 'Penalty for filing the return late',
+            'title_ar' => 'غرامة تأخير تقديم الإقرار',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        return $this->citedVersion = (int) DB::table('legal_rule_versions')->insertGetId([
+            'legal_rule_id' => $ruleId,
+            'country_pack_version_id' => $packVersionId,
+            'version_label' => '1.0.0',
+            'status' => 'draft',
+            'expression' => json_encode(['all' => []]),
+            'expression_digest' => hash('sha256', 'late_filing_penalty'),
+            'inputs' => json_encode([]),
+            'outcome' => json_encode(['penalty' => 'fixed']),
+            'provenance' => 'human',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
     }
 
     private function jurisdiction(): Jurisdiction

@@ -174,7 +174,16 @@ final class PenaltyExposureTest extends TestCase
          * silent exclusion is how a register comes to under-report without anybody noticing.
          */
         $this->penalty('400.000');
-        $this->penalty('5000.000', provenance: 'ai_proposed');
+
+        // A proposal cites what it read — R21.22 — and may carry only a modelled basis, so the
+        // fixture has to be a legal proposal rather than an impossible one.
+        $this->risk([
+            'penalty_amount' => '5000.000',
+            'penalty_currency' => 'KWD',
+            'penalty_basis' => RiskVocabulary::ESTIMATED_FROM_A_RULE,
+            'provenance' => 'ai_proposed',
+            'legal_rule_version_id' => $this->ruleVersionDeclaring('late_filing_q3'),
+        ]);
 
         $answer = $this->exposure();
 

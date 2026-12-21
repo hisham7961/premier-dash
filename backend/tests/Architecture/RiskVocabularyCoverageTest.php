@@ -154,7 +154,10 @@ final class RiskVocabularyCoverageTest extends TestCase
             'a_penalty_is_a_point_or_a_band',
             'an_imposed_penalty_is_never_a_band',
             'nothing_evidences_this_risk',
-            'a_proposal_is_never_established',
+            'a_proposal_is_never_promoted',
+            'a_proposal_is_never_an_imposed_penalty',
+            'a_proposal_cites_no_determining_document',
+            'a_proposal_says_what_it_read',
             'missing_determining_document',
         ];
 

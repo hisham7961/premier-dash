@@ -372,6 +372,10 @@ export default {
                 cancelled: 'Cancelled',
             },
             problem: {
+                a_proposal_is_never_an_imposed_penalty: 'A model may propose a penalty a rule implies. It may not record one an authority imposed or the business agreed — nobody here has spoken to them.',
+                a_proposal_cites_no_determining_document: 'A model that read a decision has read a document, not received one.',
+                a_proposal_says_what_it_read: 'A proposal names the rule version it applied or the text it read, so the claim can be checked.',
+                a_proposal_is_never_promoted: 'A risk a model proposed stays a proposal. Record it yourself to establish it.',
                 a_penalty_says_what_it_rests_on: 'A penalty amount needs a basis saying what it rests on.',
                 a_penalty_basis_has_an_amount: 'A basis with no amount beside it rests on nothing.',
                 a_reason_replaces_a_figure: 'A reason why there is no figure cannot sit beside a figure.',
@@ -380,7 +384,6 @@ export default {
                 a_penalty_is_a_point_or_a_band: 'A penalty is one figure or a band between two, never both.',
                 an_imposed_penalty_is_never_a_band: 'An authority that imposed a penalty imposed a number, so an imposed or agreed penalty cannot be a band.',
                 nothing_evidences_this_risk: 'Nothing is attached that evidences this risk.',
-                a_proposal_is_never_established: 'A risk a model proposed stays a proposal. Record it yourself to establish it.',
                 missing_determining_document: 'A determination names the authority\u2019s own document.',
                 'missing:closure_note': 'Say why it is being closed.',
                 'missing:penalty_currency': 'A penalty amount needs its currency.',

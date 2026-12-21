@@ -111,13 +111,13 @@ final class PenaltyExposure
         $risks = $this->risks($entity, $from, $to, $jurisdictionId);
 
         $excluded = [
-            'unverified' => $risks->filter(static fn (LegalRisk $r): bool => $r->provenance === 'ai_proposed')->count(),
+            'unverified' => $risks->filter(static fn (LegalRisk $r): bool => $r->isProposal())->count(),
             'closed' => $risks->filter(static fn (LegalRisk $r): bool => $r->isClosed())->count(),
             'no_amount' => $this->reasonsForNoAmount($risks),
             'mutually_exclusive' => [],
         ];
 
-        $counted = $risks->reject(static fn (LegalRisk $r): bool => $r->provenance === 'ai_proposed' || $r->isClosed());
+        $counted = $risks->reject(static fn (LegalRisk $r): bool => $r->isProposal() || $r->isClosed());
 
         if ($currency === null) {
             // No single currency to state a total in. An entity whose verified companies disagree

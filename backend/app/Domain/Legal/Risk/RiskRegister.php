@@ -116,9 +116,68 @@ final class RiskRegister
             $problems[] = 'missing:detected_on';
         }
 
-        $problems = [...$problems, ...$this->moneyProblems($attributes, $existing)];
+        $problems = [
+            ...$problems,
+            ...$this->moneyProblems($attributes, $existing),
+            ...$this->proposalProblems($attributes, $existing),
+        ];
 
         return array_values(array_unique($problems));
+    }
+
+    /**
+     * What a model may not write — §33, §35, R21.19 and R21.22, before the database sees it.
+     *
+     * A model may propose a risk. It may not say an authority imposed a penalty, it may not hand
+     * over an authority's determining document, and it may not make a legal claim with nothing
+     * behind it. Each of those is a CHECK as well; these are the named refusals in front of them,
+     * so a writer reads why rather than meeting a constraint violation.
+     *
+     * A person's risk is held to none of this. A compliance officer who knows a return was filed
+     * late does not need a citation to say so, and asking for one would get a placeholder typed.
+     *
+     * @param  array<string, mixed>  $attributes
+     * @return list<string>
+     */
+    private function proposalProblems(array $attributes, ?LegalRisk $existing): array
+    {
+        $provenance = $attributes['provenance'] ?? $existing?->provenance;
+
+        if ((string) $provenance !== 'ai_proposed') {
+            return [];
+        }
+
+        $problems = [];
+
+        $basis = array_key_exists('penalty_basis', $attributes)
+            ? $attributes['penalty_basis']
+            : $existing?->penalty_basis;
+
+        if (is_string($basis) && ! in_array($basis, [RiskVocabulary::ESTIMATED_FROM_A_RULE, RiskVocabulary::ASSUMED], true)) {
+            /*
+             * §35 and R21.22 together. `actual` means an authority imposed the amount and
+             * `confirmed` means the business agreed it; both are statements about what somebody
+             * outside this platform did, and a model has not spoken to them. Without this, a figure
+             * a model read out of a document could reach the one total in this module published as
+             * a liability rather than an estimate.
+             */
+            $problems[] = 'a_proposal_is_never_an_imposed_penalty';
+        }
+
+        if (filled($attributes['determining_document'] ?? $existing?->determining_document)) {
+            $problems[] = 'a_proposal_cites_no_determining_document';
+        }
+
+        $citesRule = filled($attributes['legal_rule_version_id'] ?? $existing?->legal_rule_version_id);
+        $citesText = filled($attributes['legal_source_version_id'] ?? $existing?->legal_source_version_id);
+
+        if (! $citesRule && ! $citesText) {
+            // R21.22: a generated sentence carries its sources. A proposal that cites nothing is a
+            // legal claim with no way to check it.
+            $problems[] = 'a_proposal_says_what_it_read';
+        }
+
+        return $problems;
     }
 
     /**
@@ -584,7 +643,7 @@ final class RiskRegister
             'title', 'title_ar', 'description', 'description_ar',
             'severity', 'likelihood', 'confidence', 'provenance',
             'legal_rule_version_id', 'legal_source_version_id', 'source_locator',
-            'conditions', 'condition_trace',
+            'conditions', 'condition_trace', 'citations',
             'penalty_amount', 'penalty_low', 'penalty_high', 'penalty_currency', 'penalty_basis',
             'penalty_exclusivity_group', 'legal_obligation_id',
             'financial_impact', 'financial_impact_currency', 'amount_unavailable_reason',

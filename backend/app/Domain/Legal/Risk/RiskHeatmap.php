@@ -76,7 +76,14 @@ final class RiskHeatmap
             ->select([
                 'severity',
                 $column.' as axis',
-                DB::raw('count(*) as total'),
+                /*
+                 * R21.19: a count that mixes a model's proposals with a reviewer's findings
+                 * overstates what is known, and a heatmap is read as what is known. So `total`
+                 * counts the authoritative rows and `proposed` counts the rest beside it — both
+                 * published, neither folded into the other.
+                 */
+                DB::raw("count(*) filter (where provenance <> 'ai_proposed') as total"),
+                DB::raw("count(*) filter (where provenance = 'ai_proposed') as proposed"),
 
                 /*
                  * Overdue counted in the same pass rather than in a second query. Two queries over
@@ -94,6 +101,7 @@ final class RiskHeatmap
 
         $cells = [];
         $total = 0;
+        $proposed = 0;
         $overdue = 0;
 
         foreach ($rows as $row) {
@@ -103,6 +111,7 @@ final class RiskHeatmap
                 'severity' => (string) $row->severity,
                 'axis' => $axis,
                 'count' => (int) $row->total,
+                'proposed' => (int) $row->proposed,
                 'overdue' => (int) $row->overdue,
                 'settled' => (int) $row->settled,
 
@@ -123,6 +132,7 @@ final class RiskHeatmap
             ];
 
             $total += (int) $row->total;
+            $proposed += (int) $row->proposed;
             $overdue += (int) $row->overdue;
         }
 
@@ -140,6 +150,7 @@ final class RiskHeatmap
 
             'cells' => $cells,
             'counted' => $total,
+            'proposed' => $proposed,
             'overdue' => $overdue,
 
             /*

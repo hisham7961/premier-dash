@@ -370,6 +370,10 @@ export default {
                 cancelled: 'ملغى',
             },
             problem: {
+                a_proposal_is_never_an_imposed_penalty: 'قد يقترح النموذج غرامةً تستلزمها قاعدة. ولا يسجّل غرامةً فرضتها جهة أو اتفقت عليها المنشأة — فلم يخاطبها أحد هنا.',
+                a_proposal_cites_no_determining_document: 'النموذج الذي قرأ قراراً قد قرأ مستنداً، ولم يتسلّمه.',
+                a_proposal_says_what_it_read: 'الاقتراح يسمّي إصدار القاعدة الذي طبّقه أو النصّ الذي قرأه، كي يمكن التحقّق من الدعوى.',
+                a_proposal_is_never_promoted: 'المخاطرة التي اقترحها نموذج تبقى اقتراحاً. سجّلها بنفسك لإثباتها.',
                 a_penalty_says_what_it_rests_on: 'مبلغ الغرامة يحتاج أساساً يبيّن على أي شيء يقوم.',
                 a_penalty_basis_has_an_amount: 'أساسٌ بلا مبلغ إلى جانبه لا يقوم على شيء.',
                 a_reason_replaces_a_figure: 'سبب غياب الرقم لا يجتمع مع رقم.',
@@ -378,7 +382,6 @@ export default {
                 a_penalty_is_a_point_or_a_band: 'الغرامة رقم واحد أو نطاق بين رقمين، لا الاثنان معاً.',
                 an_imposed_penalty_is_never_a_band: 'الجهة التي فرضت غرامةً فرضت رقماً، فلا تكون الغرامة المفروضة أو المتفق عليها نطاقاً.',
                 nothing_evidences_this_risk: 'لم يُرفَق ما يُثبت هذه المخاطرة.',
-                a_proposal_is_never_established: 'المخاطرة التي اقترحها نموذج تبقى اقتراحاً. سجّلها بنفسك لإثباتها.',
                 missing_determining_document: 'القرار يذكر مستند الجهة نفسه.',
                 'missing:closure_note': 'اذكر سبب الإغلاق.',
                 'missing:penalty_currency': 'مبلغ الغرامة يحتاج عملته.',
