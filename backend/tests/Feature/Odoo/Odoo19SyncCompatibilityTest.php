@@ -7,11 +7,14 @@ namespace Tests\Feature\Odoo;
 use App\Domain\Analytics\Support\UnitBasis;
 use App\Domain\Odoo\CapabilityDiscovery;
 use App\Domain\Odoo\Contracts\OdooProvider;
+use App\Domain\Odoo\Exceptions\OdooException;
 use App\Domain\Odoo\ModelRegistry;
 use App\Domain\Odoo\Support\OdooErrorDiagnostics;
 use App\Domain\Sync\DataSource;
 use App\Domain\Sync\PostSyncPasses;
+use App\Domain\Sync\SyncFailure;
 use App\Domain\Sync\SyncRunner;
+use App\Jobs\RefreshOdooCapabilities;
 use App\Jobs\RunOdooSyncCycle;
 use App\Jobs\RunPostSyncPasses;
 use App\Jobs\SyncOdooStep;
@@ -721,6 +724,263 @@ final class Odoo19SyncCompatibilityTest extends TestCase
     }
 
     // ── Helpers ───────────────────────────────────────────────────────────────────────
+
+    // ── A redirect is not a result ─────────────────────────────────────────────────────
+
+    /**
+     * The owner's second account, reproduced from the one thing that explains every symptom.
+     *
+     * `allow_redirects` is false on every Odoo request — deliberately, because following one could
+     * leave the allowlisted host — so a 3xx arrives at `interpret()` as the response. Nothing below
+     * 400 was handled, so it fell through to the success path and `$response->json()` answered
+     * `null`. Then every caller turned that null into an answer of its own.
+     *
+     * An Odoo Online database answers a request it will not authenticate by redirecting to its
+     * login page. So an account whose key that database does not accept reported, all at once: a
+     * connection test saying *"Connected. 0 company(ies) visible"*, a health state of **healthy**,
+     * and thirty-three datasets failing with *"Odoo returned no field definitions"*. One missing
+     * branch, every symptom.
+     */
+    #[Test]
+    public function a_login_redirect_is_refused_rather_than_read_as_an_empty_answer(): void
+    {
+        $this->fakeOdoo([
+            'account.move/fields_get' => fn (): mixed => Http::response('', 303, [
+                'Location' => self::BASE.'/web/login',
+            ]),
+        ]);
+
+        $refused = null;
+
+        try {
+            app(OdooProvider::class)->fieldsGet('account.move');
+        } catch (OdooException $e) {
+            $refused = $e;
+        }
+
+        self::assertNotNull($refused, 'a redirect must not be read as an answer');
+        self::assertSame('redirected', $refused->errorCode);
+        self::assertStringContainsString('redirect', $refused->getMessage());
+        self::assertStringContainsString('will not authenticate', $refused->getMessage());
+        self::assertSame(
+            SyncFailure::PERMANENT,
+            SyncFailure::describe($refused->errorCode)['permanent'] ? SyncFailure::PERMANENT : SyncFailure::TRANSIENT,
+            'a login page does not become a field map by being asked again',
+        );
+    }
+
+    /**
+     * The same redirect on a count, which is how the connection reported itself healthy.
+     *
+     * `is_numeric(null)` is false and the answer was `0`. Nought is a real answer and this was not
+     * one: an integration user that can see no company cannot mirror anything, and "Connected. 0
+     * company(ies) visible" is a sentence nobody would write on purpose.
+     */
+    #[Test]
+    public function a_redirect_on_a_count_is_not_nought(): void
+    {
+        $this->fakeOdoo([
+            'res.company/search_count' => fn (): mixed => Http::response('', 302, [
+                'Location' => self::BASE.'/odoo',
+            ]),
+        ]);
+
+        $this->expectException(OdooException::class);
+
+        app(OdooProvider::class)->searchCount('res.company', []);
+    }
+
+    /** And on a read, where an empty page would be records this platform invented. */
+    #[Test]
+    public function a_redirect_on_a_read_is_not_an_empty_page(): void
+    {
+        $this->fakeOdoo([
+            'res.partner/search_read' => fn (): mixed => Http::response('', 307, [
+                'Location' => self::BASE.'/web/login',
+            ]),
+        ]);
+
+        $this->expectException(OdooException::class);
+
+        app(OdooProvider::class)->searchRead('res.partner', [], ['id'], 0, 10);
+    }
+
+    /**
+     * A 200 carrying a proxy's HTML is not a result either, and for the same reason.
+     *
+     * A load balancer or a maintenance page can answer 200 with a page. `$response->json()` is
+     * null for that exactly as it is for a redirect, with the same consequence one layer down.
+     */
+    #[Test]
+    public function a_two_hundred_that_is_not_json_is_not_an_answer(): void
+    {
+        $this->fakeOdoo([
+            'account.move/fields_get' => fn (): mixed => Http::response(
+                '<html><body>Service temporarily unavailable</body></html>',
+                200,
+                ['Content-Type' => 'text/html'],
+            ),
+        ]);
+
+        $refused = null;
+
+        try {
+            app(OdooProvider::class)->fieldsGet('account.move');
+        } catch (OdooException $e) {
+            $refused = $e;
+        }
+
+        self::assertNotNull($refused);
+        self::assertStringContainsString('not JSON', $refused->getMessage());
+        self::assertStringContainsString('proxy', $refused->getMessage());
+    }
+
+    /**
+     * The provider's own refusals, which the client's 3xx branch now stands in front of.
+     *
+     * Both are defence in depth and both need a test of their own, because a guard whose only
+     * witness is another guard is a guard nobody has watched work. Driven with a 200 carrying
+     * valid JSON of the wrong shape, which the client passes through by design — Odoo's answer, in
+     * a shape this platform does not recognise.
+     */
+    #[Test]
+    public function a_field_map_that_is_not_a_map_is_refused_rather_than_emptied(): void
+    {
+        $this->fakeOdoo([
+            'account.move/fields_get' => fn (): mixed => Http::response('7', 200, ['Content-Type' => 'application/json']),
+        ]);
+
+        $refused = null;
+
+        try {
+            app(OdooProvider::class)->fieldsGet('account.move');
+        } catch (OdooException $e) {
+            $refused = $e;
+        }
+
+        self::assertNotNull($refused, 'an answer that is not a field map is not an empty field map');
+        self::assertSame('not_a_field_map', $refused->errorCode);
+    }
+
+    #[Test]
+    public function a_count_that_is_not_a_number_is_refused_rather_than_zeroed(): void
+    {
+        $this->fakeOdoo([
+            'res.company/search_count' => fn (): mixed => Http::response('{"companies":[]}', 200, ['Content-Type' => 'application/json']),
+        ]);
+
+        $refused = null;
+
+        try {
+            app(OdooProvider::class)->searchCount('res.company', []);
+        } catch (OdooException $e) {
+            $refused = $e;
+        }
+
+        self::assertNotNull($refused, 'nought is a real answer and this is not one');
+        self::assertSame('not_a_count', $refused->errorCode);
+    }
+
+    /**
+     * An empty field map that Odoo really did send is still reported as Odoo's own answer.
+     *
+     * The correction must not turn every empty answer into a transport failure: a model that
+     * genuinely exposes no field to this integration user is a different fact from a server that
+     * never answered, and `CapabilityDiscovery` has its own sentence for it.
+     */
+    #[Test]
+    public function an_empty_field_map_odoo_really_sent_is_still_odoos_own_answer(): void
+    {
+        $this->fakeOdoo([
+            'account.move/fields_get' => fn (): array => [],
+        ]);
+
+        self::assertSame([], app(OdooProvider::class)->fieldsGet('account.move'));
+    }
+
+    /**
+     * The other protocol's envelope is diagnosed, not unwrapped and not emptied.
+     *
+     * This platform posts to `/json/2/`, whose body is the result. Odoo's older `/jsonrpc`
+     * endpoint — and a gateway that translates one for the other — answers
+     * `{"jsonrpc": …, "id": …, "result": …}` instead, which used to reach `searchRead` as an
+     * associative array and fall out of its `default` arm as an empty page.
+     *
+     * The repository's own `HostApprovalTest` faked that envelope and passed, which is how long
+     * a fabricated empty answer can hide a protocol disagreement. Diagnosed rather than
+     * unwrapped: silently accepting it would hide which endpoint a deployment answers on.
+     */
+    #[Test]
+    public function a_jsonrpc_envelope_is_refused_rather_than_read_as_a_page(): void
+    {
+        $this->fakeOdoo([
+            'res.partner/search_read' => fn (): mixed => Http::response(
+                ['jsonrpc' => '2.0', 'id' => 1, 'result' => []], 200,
+            ),
+        ]);
+
+        $refused = null;
+
+        try {
+            app(OdooProvider::class)->searchRead('res.partner', [], ['id'], 0, 1);
+        } catch (OdooException $e) {
+            $refused = $e;
+        }
+
+        self::assertNotNull($refused, 'an envelope of the other protocol is not a page of records');
+        self::assertSame('jsonrpc_envelope', $refused->errorCode);
+        self::assertStringContainsString('/json/2/', $refused->getMessage());
+    }
+
+    /**
+     * A model whose fields really are named like an envelope's keys is not mistaken for one.
+     *
+     * The guard above reads the body's keys, so it has to be strict enough that a real answer
+     * carrying a field called `result` still arrives. `fields_get` returns every field of the
+     * model, so a real one never has only those four keys — and the test says so rather than
+     * leaving the next reader to reason it out.
+     */
+    #[Test]
+    public function a_real_answer_that_happens_to_carry_a_result_field_still_arrives(): void
+    {
+        $this->fakeOdoo([
+            'account.move/fields_get' => fn (): array => [
+                'result' => ['string' => 'Result', 'type' => 'char'],
+                'name' => ['string' => 'Number', 'type' => 'char'],
+            ],
+        ]);
+
+        self::assertArrayHasKey('result', app(OdooProvider::class)->fieldsGet('account.move'));
+    }
+
+    /**
+     * A failed discovery leaves a row the owner can read, not a line on a log channel.
+     *
+     * `RefreshOdooCapabilities` answered a failed model with one `Log::channel('odoo')` line and
+     * nothing else, so a run could report *33 of 33 failed* with the reason for every one of
+     * them nowhere in the product. That is what the owner's second account did. `sync_errors` is
+     * where every other failure in this module already goes, and both the Integration Center and
+     * the diagnostics endpoint read it.
+     */
+    #[Test]
+    public function a_discovery_that_fails_records_what_odoo_said_against_the_model(): void
+    {
+        $this->fakeOdoo([
+            'account.move/fields_get' => fn (): mixed => Http::response('', 302, ['Location' => '/web/login']),
+        ]);
+
+        (new RefreshOdooCapabilities($this->connection->id))->handle(app(OdooProvider::class));
+
+        $error = SyncError::query()
+            ->where('odoo_connection_id', $this->connection->id)
+            ->where('model', 'account.move')
+            ->first();
+
+        self::assertNotNull($error, 'a model whose discovery failed must say so where the owner reads');
+        self::assertSame('redirected', $error->error_code);
+        self::assertSame('discovery', $error->context['stage'] ?? null);
+        self::assertStringContainsString('redirect', $error->message);
+    }
 
     private function runner(): SyncRunner
     {

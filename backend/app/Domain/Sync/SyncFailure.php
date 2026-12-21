@@ -90,6 +90,14 @@ final class SyncFailure
         'server_busy' => [self::TRANSIENT, null],
         'server_unavailable' => [self::TRANSIENT, null],
         'unavailable' => [self::TRANSIENT, null],
+        // The server answered, with something that is not a result. Each one used to become a
+        // fabricated answer — nought records, an empty page, an empty field map.
+        'redirected' => [self::PERMANENT, OdooSetupGuide::CREDENTIAL],
+        // The other protocol's shape, which used to become an empty page the same way.
+        'jsonrpc_envelope' => [self::PERMANENT, OdooSetupGuide::HOST_AUTHORIZED],
+        'not_a_field_map' => [self::PERMANENT, null],
+        'not_a_count' => [self::PERMANENT, null],
+        'not_a_page' => [self::PERMANENT, null],
         'endpoint_missing' => [self::PERMANENT, OdooSetupGuide::CAPABILITIES],
         'invalid_field' => [self::PERMANENT, OdooSetupGuide::CAPABILITIES],
         'invalid_order' => [self::PERMANENT, null],

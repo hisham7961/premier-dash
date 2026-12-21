@@ -13,6 +13,7 @@ use App\Domain\Support\Redactor;
 use App\Domain\Sync\SyncCursors;
 use App\Domain\Sync\SyncLane;
 use App\Models\OdooConnection;
+use App\Models\SyncError;
 use App\Models\SyncRun;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -82,8 +83,42 @@ class RefreshOdooCapabilities implements ShouldBeUnique, ShouldQueue
 
             try {
                 $discovery->discover($model);
-            } catch (OdooException $e) {
+            } catch (\Throwable $e) {
                 $failed++;
+
+                /*
+                 * Recorded where the owner can read it, not only logged.
+                 *
+                 * This job used to answer a failed refresh with one line on the `odoo` channel —
+                 * a channel the owner has no access to — so a discovery run could report *33 of 33
+                 * failed* with the reason for every one of them nowhere in the product. The owner's
+                 * second account did exactly that, and what Odoo had actually said about each of
+                 * the thirty-three models was thrown away thirty-three times.
+                 *
+                 * `sync_errors` is where every other failure in this module already goes, which is
+                 * where the Integration Center reads from and what the diagnostics endpoint
+                 * surfaces. One row per model, redacted the same way.
+                 *
+                 * And `\Throwable`, not `OdooException`: the narrower catch let anything else
+                 * abandon the loop halfway, leaving the run `queued` for ever with no row saying
+                 * why — a worse outcome than the failure it was handling.
+                 */
+                $odoo = $e instanceof OdooException;
+
+                SyncError::create([
+                    'odoo_connection_id' => $connection->id,
+                    'model' => $model,
+                    'severity' => $odoo && in_array($e->errorCode, ['auth', 'permission'], true) ? 'critical' : 'error',
+                    'error_code' => mb_substr($odoo ? $e->errorCode : 'internal_error', 0, 48),
+                    'message' => Redactor::string($e->getMessage()),
+                    'context' => Redactor::array([
+                        ...($odoo ? $e->context : ['exception' => class_basename($e)]),
+                        'stage' => 'discovery',
+                        'model' => $model,
+                    ]),
+                    'occurred_at' => now(),
+                ]);
+
                 Log::channel('odoo')->warning('capabilities.refresh_failed', [
                     'model' => $model,
                     'error' => Redactor::string($e->getMessage()),

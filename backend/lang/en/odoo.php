@@ -133,6 +133,26 @@ return [
             'title' => 'Odoo could not be reached',
             'fix' => 'Try again, and check that the server is up. Nothing was read, nothing was written, and the mirror is exactly as it was.',
         ],
+        'redirected' => [
+            'title' => 'Odoo sent a redirect instead of an answer',
+            'fix' => 'Install a current API key for this account, and check the server address. An Odoo Online database answers a request it will not authenticate by redirecting to its login page, which is what this is; a proxy in front of Odoo answering instead of Odoo is the other cause. Nothing was read and nothing is assumed from it.',
+        ],
+        'jsonrpc_envelope' => [
+            'title' => 'Odoo answered in the other protocol',
+            'fix' => 'Check the server address for this account: it should be the database\'s own address, with no path and no gateway in front rewriting it. This platform posts to /json/2/, whose reply is the result itself, and what came back was a JSON-RPC envelope — the shape of the older /jsonrpc endpoint. Nothing was read, and an empty page was not invented in its place.',
+        ],
+        'not_a_field_map' => [
+            'title' => 'Odoo answered, with something that is not a field map',
+            'fix' => 'Report it with the message and the stage beside this. The server replied to a request for a model\'s fields with a shape this platform does not recognise, and nothing about the model is assumed from it — an empty field map would say Odoo had answered and said nothing, which is a different and untrue thing.',
+        ],
+        'not_a_count' => [
+            'title' => 'Odoo answered, with something that is not a number',
+            'fix' => 'Report it with the message and the stage beside this. How many records there are is not known, and it is not nought: reading one as the other is how a connection can look healthy while nothing has been read.',
+        ],
+        'not_a_page' => [
+            'title' => 'Odoo answered, with something that is not a page of records',
+            'fix' => 'Report it with the message and the stage beside this. What the model holds is not known, and it is not nothing — an empty page in its place would be a page of records this platform invented.',
+        ],
         'endpoint_missing' => [
             'title' => 'This Odoo does not offer the external API for that request',
             'fix' => 'Check that the External API is enabled for this database and that its version is one this platform reads. A module that is not installed disables its feature here rather than being reported as an error.',
