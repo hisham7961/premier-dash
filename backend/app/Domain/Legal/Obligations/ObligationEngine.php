@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Obligations;
 
 use App\Domain\Access\LegalEntityContext;
+use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Rules\RuleEvaluator;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Rules\RulesInForce;
@@ -14,6 +15,7 @@ use App\Models\CountryPackVersion;
 use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
 use App\Models\LegalObligation;
+use App\Models\LegalObligationContribution;
 use App\Models\LegalRule;
 use App\Models\LegalRuleVersion;
 use Carbon\CarbonImmutable;
@@ -117,6 +119,14 @@ final class ObligationEngine
             // obligation at all: a caller fixing a corrupted rule wants exactly this list, and a
             // caller counting what an entity owes must not read it as nothing.
             'incomplete' => [],
+            // §15's exceptions: how many approved exemptions were recorded against an obligation
+            // this walk. Counted rather than inferred from the obligations, because an exemption
+            // that found nothing to exempt is a thing a curator wants to see.
+            'exempted' => 0,
+            // §15's R15.12: obligations closed because a merge superseded the key they were
+            // recorded under. Listed rather than counted, because a reader asking why a filing
+            // disappeared from their list is asking exactly which row went where.
+            'merged' => [],
             'obligations' => [],
         ];
 
@@ -149,6 +159,23 @@ final class ObligationEngine
 
                         $this->consider($entity, $jurisdiction, $pack, $rule, $version, $asOf, $summary);
                     }
+
+                    /*
+                     * §15's exceptions, after this pack's duties and never before them — an
+                     * exemption needs the obligation it exempts to exist, and a walk in rule-id
+                     * order would otherwise let the answer depend on which rule a curator wrote
+                     * first.
+                     *
+                     * Within the pack, because an obligation's key is `topic:identity` and a
+                     * jurisdiction has one pack per topic (`country_packs_one_per_topic`). An
+                     * exemption in another pack is about another topic, so it could not name this
+                     * obligation even if it tried.
+                     */
+                    foreach ($this->exemptionVersionsIn($packVersion, $date) as [$rule, $version]) {
+                        $summary['considered']++;
+
+                        $this->considerExemption($entity, $pack, $rule, $version, $asOf, $summary);
+                    }
                 }
             }
         });
@@ -176,7 +203,41 @@ final class ObligationEngine
         array &$summary,
     ): void {
         $jurisdictionId = (int) $jurisdiction->id;
-        $key = $pack->topic.':'.$rule->key;
+
+        /*
+         * §15's merge, and the whole of it. A trading-and-cosmetics business files one monthly VAT
+         * return, not two — so a pack's general VAT rule and its cosmetics-sector rule reach the
+         * same obligation when a curator has said they are the same filing, by giving both the same
+         * `obligation_identity`. Two rules merge because a person said so; never because their
+         * titles are close or a model scored them alike (§15, §35).
+         *
+         * A rule that declares nothing is its own identity, which is what every rule meant before
+         * this existed, so no obligation already recorded changes key.
+         */
+        $identity = is_string($rule->obligation_identity) && $rule->obligation_identity !== ''
+            ? $rule->obligation_identity
+            : $rule->key;
+
+        $key = $pack->topic.':'.$identity;
+
+        /*
+         * §15's R15.12, lazily. A rule whose declared identity is not its own key used to produce an
+         * obligation under `topic:key`, and that row is now nobody's: the merged obligation under
+         * `topic:identity` is what the next scan refreshes, and the old one would sit open for ever
+         * as a draft the Control Tower counts.
+         *
+         * Closed with a reason, not deleted and not re-keyed: §9 provides for closure and requires
+         * the status to be reproducible, a deleted row reproduces nothing, and re-keying one would
+         * say it had always belonged to the other rule. A filed one is left exactly as it is — it
+         * was owed when it was filed.
+         *
+         * Here rather than where the merge is approved, and per entity rather than across all of
+         * them, because this walk is already authorised for this entity. Approving a merge is a
+         * decision about rules; it does not come with access to every legal person's obligations.
+         */
+        if ($identity !== $rule->key) {
+            $this->closeSuperseded($entity, $jurisdictionId, $pack->topic.':'.$rule->key, $key, $summary);
+        }
 
         if (mb_strlen($key) > self::KEY_LIMIT) {
             // Refused rather than truncated. Two obligations whose keys were cut to the same string
@@ -311,6 +372,21 @@ final class ObligationEngine
                 'topic' => $pack->topic,
                 'lifecycle_state' => LegalObligation::DRAFT,
             ],
+            // §15's R15.10: this rule's own line on the merged row — its version, what it answered
+            // on its own, and the activity of the entity's it read to get there.
+            [
+                'legal_rule_id' => $rule->id,
+                'legal_rule_version_id' => $version->id,
+                'activity_code' => $this->activityRead($version, $evidence),
+                'applicability' => $verdict->answer,
+                'applicability_reason' => [
+                    'trace' => $verdict->trace,
+                    'missing' => $verdict->missing,
+                    'refused' => $verdict->refused,
+                    'unused' => $verdict->unused,
+                    'gaps' => $gaps,
+                ],
+            ],
         );
 
         if ($problems !== []) {
@@ -335,13 +411,254 @@ final class ObligationEngine
      * `compliant` — §9 is explicit that compliance needs evidence, and a rule reading `yes` is
      * evidence that the duty exists, not that it was discharged.
      */
+    /**
+     * Close this entity's obligations under a key a merge has superseded — §15's R15.12.
+     *
+     * @param  array<string, mixed>  $summary
+     */
+    private function closeSuperseded(
+        LegalEntity $entity,
+        int $jurisdictionId,
+        string $supersededKey,
+        string $mergedKey,
+        array &$summary,
+    ): void {
+        $rows = LegalObligation::query()
+            ->where('legal_entity_id', $entity->id)
+            ->where('jurisdiction_id', $jurisdictionId)
+            ->where('obligation_key', $supersededKey)
+            ->whereNotIn('lifecycle_state', [...LegalObligation::FILED_STATES, LegalObligation::CLOSED])
+            ->get();
+
+        foreach ($rows as $row) {
+            $row->forceFill([
+                'lifecycle_state' => LegalObligation::CLOSED,
+                'closure_reason' => 'Merged into '.$mergedKey.'.',
+            ])->save();
+
+            $summary['merged'][] = [
+                'from' => $supersededKey,
+                'into' => $mergedKey,
+                'obligation_id' => (int) $row->id,
+            ];
+        }
+    }
+
+    /**
+     * Exemption versions in force in this pack version, newest of each rule.
+     *
+     * @return list<array{0: LegalRule, 1: LegalRuleVersion}>
+     */
+    private function exemptionVersionsIn(CountryPackVersion $packVersion, string $date): array
+    {
+        return (new RulesInForce)->ruleVersionsIn($packVersion, $date, [RuleOutcome::EXEMPTION]);
+    }
+
+    /**
+     * One approved exemption, against the obligation it names — §15's R15.11.
+     *
+     * An exemption rule declares, in `obligation_identity`, which filing it exempts — the same
+     * declaration two rules use to say they ask for the same filing, read the other way round. A
+     * rule that declares none exempts nothing in particular and is left to M4's calculations, which
+     * is what every exemption rule did before this existed.
+     *
+     * Three things this will not do:
+     *
+     * 1. **Delete anything.** R15.11 is explicit, and §9 requires an obligation's status to be
+     *    reproducible. The obligation stays and reads `exempt`, with the exception row beside it.
+     * 2. **Act on an exemption it could not evaluate.** An `unknown` from an exemption rule is a
+     *    rule whose own inputs are missing; treating that as an exemption would be inventing a
+     *    permission not to file. Only a `yes` records anything.
+     * 3. **Let a partial exemption suppress a filing.** An exemption that lowers a rate leaves a
+     *    return to file. `is_full` is recorded as the rule states it and only a full one moves the
+     *    applicability.
+     *
+     * @param  array<string, mixed>  $summary
+     */
+    private function considerExemption(
+        LegalEntity $entity,
+        CountryPack $pack,
+        LegalRule $rule,
+        LegalRuleVersion $version,
+        CarbonImmutable $asOf,
+        array &$summary,
+    ): void {
+        $identity = is_string($rule->obligation_identity) ? trim($rule->obligation_identity) : '';
+
+        if ($identity === '') {
+            $summary['declined'][] = [
+                'rule' => $rule->key,
+                'jurisdiction_id' => (int) $pack->jurisdiction_id,
+                'reason' => 'the_exemption_names_no_obligation',
+            ];
+
+            return;
+        }
+
+        /** @var array<string, mixed> $outcome */
+        $outcome = is_array($version->outcome) ? $version->outcome : [];
+        $scope = trim((string) ($outcome['scope'] ?? ''));
+
+        if ($scope === '') {
+            // `RuleOutcome` requires it, so this is a row changed outside the registry. Declined
+            // rather than stored blank: the database refuses a blank scope, and an exemption whose
+            // own statement of what it covers is empty is not one a reader can check.
+            $summary['declined'][] = [
+                'rule' => $rule->key,
+                'jurisdiction_id' => (int) $pack->jurisdiction_id,
+                'reason' => 'the_exemption_states_no_scope',
+            ];
+
+            return;
+        }
+
+        [$evidence, $gaps] = FactEvidence::gather($entity, is_array($version->inputs) ? $version->inputs : [], $asOf);
+
+        try {
+            $verdict = $version->evaluate($evidence);
+        } catch (Throwable $corrupted) {
+            /*
+             * A corrupted exemption records nothing and is reported. It cannot be recorded as an
+             * exemption — that would be a permission not to file, invented from a rule nobody can
+             * read — and it cannot be ignored either, because the obligation it would have exempted
+             * is about to look simply owed.
+             */
+            $summary['incomplete'][] = [
+                'rule' => $rule->key,
+                'jurisdiction_id' => (int) $pack->jurisdiction_id,
+                'reason' => RuleVerdict::COULD_NOT_BE_EVALUATED,
+                'exception' => $corrupted::class,
+            ];
+
+            Log::warning('A stored exemption could not be evaluated and was not applied.', [
+                'legal_entity_id' => (int) $entity->id,
+                'legal_rule_id' => (int) $rule->id,
+                'legal_rule_version_id' => (int) $version->id,
+                'rule_key' => $rule->key,
+                // The class, never the message: a message that quoted a value would put it in a log.
+                'exception' => $corrupted::class,
+            ]);
+
+            return;
+        }
+
+        if (! $verdict->isYes()) {
+            // Nothing to record, and nothing wrong. Most entities are not exempt from most things,
+            // and an exemption that answered `no` has said so rather than failed.
+            return;
+        }
+
+        [, $problems, $what] = $this->registry->exempt(
+            [
+                'legal_entity_id' => $entity->id,
+                'jurisdiction_id' => (int) $pack->jurisdiction_id,
+                'obligation_key' => $pack->topic.':'.$identity,
+            ],
+            [
+                'legal_rule_id' => $rule->id,
+                'legal_rule_version_id' => $version->id,
+                'scope' => $scope,
+                // Stated by the rule. Absent means partial: `RuleOutcome` has `full` as optional,
+                // and a rule that did not say it removes the duty has not said it.
+                'is_full' => ($outcome['full'] ?? null) === true,
+                'effective_from' => $version->effective_from?->toDateString(),
+                'effective_to' => $version->effective_to?->toDateString(),
+                'activity_code' => $this->activityRead($version, $evidence),
+            ],
+        );
+
+        if ($problems !== []) {
+            $summary['declined'][] = [
+                'rule' => $rule->key,
+                'jurisdiction_id' => (int) $pack->jurisdiction_id,
+                'reason' => $problems[0],
+            ];
+
+            return;
+        }
+
+        if ($what !== 'unchanged') {
+            $summary['exempted']++;
+        }
+
+        // An exemption whose inputs were not all answered still applied, because the expression
+        // reached `yes` without them. Reported so a curator can see what it decided on.
+        if ($gaps !== []) {
+            $summary['incomplete'][] = [
+                'rule' => $rule->key,
+                'jurisdiction_id' => (int) $pack->jurisdiction_id,
+                'reason' => 'the_exemption_applied_with_gaps',
+                'gaps' => array_keys($gaps),
+            ];
+        }
+    }
+
+    /**
+     * Which of the entity's activities this rule read to reach its answer — §15's R15.10.
+     *
+     * Derived from what the rule actually asked for and what the entity actually had, rather than
+     * declared: the version's own inputs say which of them read an activity fact, and the evidence
+     * says what those reads came back with. A rule that reads no activity fact contributes under no
+     * activity at all — a general VAT rule applies whatever the business does, and saying it came
+     * in through an activity would be inventing a reason it is owed.
+     *
+     * One code, because a contribution line is one (rule, activity) pair and the unique index says
+     * so. Where a rule reads a *set* of activities the line names the first in sorted order and the
+     * trace carries the rest; splitting one rule's single verdict across several lines would claim
+     * it answered separately for each, which it did not. This is an honest simplification and is
+     * written down as one.
+     *
+     * @param  array<string, mixed>  $evidence
+     */
+    private function activityRead(LegalRuleVersion $version, array $evidence): string
+    {
+        $inputs = is_array($version->inputs) ? $version->inputs : [];
+        $codes = [];
+
+        foreach ($inputs as $name => $input) {
+            if (! is_string($name) || ! is_array($input)) {
+                continue;
+            }
+
+            $factKey = (string) ($input['fact_key'] ?? '');
+
+            if (! in_array($factKey, [LegalFactKey::LICENSED_ACTIVITY, LegalFactKey::ACTUAL_ACTIVITY], true)) {
+                continue;
+            }
+
+            $answered = $evidence[$name] ?? null;
+
+            // A set read arrives as `HeldSet::toEvidence()`: members and a completeness claim.
+            if (is_array($answered) && isset($answered['members']) && is_array($answered['members'])) {
+                foreach ($answered['members'] as $member) {
+                    if (is_string($member) && $member !== '') {
+                        $codes[$member] = true;
+                    }
+                }
+
+                continue;
+            }
+
+            if (is_string($answered) && $answered !== '') {
+                $codes[$answered] = true;
+            }
+        }
+
+        if ($codes === []) {
+            return LegalObligationContribution::NO_ACTIVITY;
+        }
+
+        $all = array_keys($codes);
+        sort($all);
+
+        return mb_substr($all[0], 0, 64);
+    }
+
     private function statusFor(string $answer): string
     {
-        return match ($answer) {
-            'no' => LegalObligation::NOT_APPLICABLE,
-            'yes' => LegalObligation::PENDING,
-            default => LegalObligation::UNKNOWN,
-        };
+        // {@see ObligationMerge} owns the mapping, because §15's merge can change the answer after
+        // this rule alone has implied a status and the two must not be able to disagree.
+        return ObligationMerge::statusFor($answer);
     }
 
     /**

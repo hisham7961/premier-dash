@@ -11,7 +11,9 @@ use App\Domain\Odoo\Exceptions\OdooException;
 use App\Domain\Odoo\Exceptions\OdooPermissionException;
 use App\Domain\Odoo\Exceptions\OdooTransportException;
 use App\Domain\Odoo\Exceptions\UnsafeOdooHostException;
+use App\Domain\Odoo\Support\RedirectDestination;
 use App\Domain\Support\Redactor;
+use App\Models\OdooConnection;
 
 /**
  * What a connection has actually been shown to be able to do, rung by rung.
@@ -322,6 +324,76 @@ final class CapabilityLadder
     }
 
     /**
+     * Whether an account's STORED ladder shows every required rung passed.
+     *
+     * Read from the column rather than probed, because the callers are a preflight and a screen: a
+     * check that reached Odoo to find out whether Odoo can be reached would fail for the reason it
+     * exists to report, and would do it thirty times a cycle.
+     *
+     * **False when there is no ladder at all.** A connection nobody has probed has not been shown
+     * able to do anything, and treating silence as a pass is the direction that ends with an
+     * account being handed thirty datasets it cannot read one record for.
+     */
+    public static function storedIsVerified(OdooConnection $connection): bool
+    {
+        $stored = $connection->capability_ladder;
+
+        if (! is_array($stored) || $stored === []) {
+            return false;
+        }
+
+        $passed = [];
+
+        foreach ($stored as $rung) {
+            if (! is_array($rung)) {
+                continue;
+            }
+
+            $capability = (string) ($rung['capability'] ?? '');
+
+            if (in_array($capability, self::REQUIRED, true) && ($rung['state'] ?? null) === self::PASSED) {
+                $passed[] = $capability;
+            }
+        }
+
+        // Present as well as passed: a ladder carrying only the two rungs that passed would
+        // otherwise read as a complete one.
+        return array_diff(self::REQUIRED, $passed) === [];
+    }
+
+    /**
+     * The first required rung an account's stored ladder did not pass, or null.
+     *
+     * The reason a preflight gives, so an owner is sent to the step that failed rather than to the
+     * end of a list. Null where the ladder is whole, and null also where there is none — the caller
+     * says "not probed" in that case, which is a different sentence from "failed at X".
+     */
+    public static function storedFailedAt(OdooConnection $connection): ?string
+    {
+        $stored = $connection->capability_ladder;
+
+        if (! is_array($stored) || $stored === []) {
+            return null;
+        }
+
+        $states = [];
+
+        foreach ($stored as $rung) {
+            if (is_array($rung) && isset($rung['capability'])) {
+                $states[(string) $rung['capability']] = $rung['state'] ?? null;
+            }
+        }
+
+        foreach (self::REQUIRED as $required) {
+            if (($states[$required] ?? null) !== self::PASSED) {
+                return $required;
+            }
+        }
+
+        return null;
+    }
+
+    /**
      * Which rung an exception belongs to.
      *
      * Reachability and authentication are told apart by what failed, not by what the message
@@ -340,9 +412,27 @@ final class CapabilityLadder
             return self::AUTHENTICATION;
         }
 
-        // A redirect is Odoo declining to authenticate the request, which is the owner's own
-        // case; `not_configured` is this platform having nothing to send.
-        return in_array($e->errorCode, ['redirected', 'auth', 'permission', 'not_configured'], true)
+        /*
+         * A redirect is Odoo declining to serve the request, and every kind of it fails here, at
+         * authentication — including the database selector. That one is not a *credential* problem
+         * and its advice says so, but the rung it fails at is the same: the request was never
+         * authenticated, so nothing below this rung has been established and the ladder must not
+         * claim otherwise. Where the fix lies is `SyncFailure`'s business, not this ladder's.
+         *
+         * `redirect_to_another_host` too. Something answered at the address, which is why
+         * `REACHABLE` is still marked passed below — but what answered was not Odoo, and an
+         * authentication nobody performed is not an authentication that succeeded.
+         *
+         * `not_configured` is this platform having nothing to send.
+         */
+        $authentication = [
+            'auth', 'permission', 'not_configured',
+            ...RedirectDestination::ALL,
+            // Rows written before the destination was read.
+            'redirected',
+        ];
+
+        return in_array($e->errorCode, $authentication, true)
             ? self::AUTHENTICATION
             : self::REACHABLE;
     }

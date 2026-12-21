@@ -6,7 +6,9 @@ namespace App\Domain\Legal\Obligations;
 
 use App\Domain\Legal\SourceRegistry;
 use App\Models\LegalObligation;
+use App\Models\LegalObligationContribution;
 use App\Models\LegalObligationEvidence;
+use App\Models\LegalObligationException;
 use App\Models\LegalSourceVersion;
 use App\Models\User;
 use Carbon\CarbonImmutable;
@@ -78,15 +80,32 @@ final class ObligationRegistry
      * §9's deduplication key, and the unique index over them is what makes this idempotent rather
      * than merely careful.
      *
+     * ## When several rules ask for the same thing
+     *
+     * §15's merge. `$contribution` is this rule's own line — its version, its answer, the activity
+     * it read — and when one is given, the obligation's applicability is **not** this rule's answer
+     * but the combination of every line recorded against the row, by {@see ObligationMerge}. The
+     * line is written and the combination taken inside the same transaction, so the moment where
+     * the row says only what the last rule said is never visible to a reader.
+     *
+     * Without a `$contribution` the method behaves as it always did, which is what a manual
+     * obligation needs: nobody's rule produced it, so there is no line to record and no merge to
+     * take.
+     *
      * @param  array<string, mixed>  $identity  the five identity columns
      * @param  array<string, mixed>  $derived  the columns a re-run may refresh
      * @param  array<string, mixed>  $onCreate  columns set once, at creation
+     * @param  array<string, mixed>|null  $contribution  this rule's own line, for a merged obligation
      * @return array{0: LegalObligation|null, 1: list<string>, 2: string} the row, any problems, and
      *                                                                    what happened to it
      */
-    public function deriveOrRefresh(array $identity, array $derived, array $onCreate = []): array
-    {
-        return DB::transaction(function () use ($identity, $derived, $onCreate): array {
+    public function deriveOrRefresh(
+        array $identity,
+        array $derived,
+        array $onCreate = [],
+        ?array $contribution = null,
+    ): array {
+        return DB::transaction(function () use ($identity, $derived, $onCreate, $contribution): array {
             $existing = LegalObligation::query()
                 ->where($identity)
                 ->lockForUpdate()
@@ -99,13 +118,78 @@ final class ObligationRegistry
                 $obligation->determined_at = CarbonImmutable::now();
                 $obligation->save();
 
+                // One rule so far, so the merge cannot change the answer — but the line still has
+                // to exist, or the second rule to arrive would merge against nothing and the first
+                // rule's provenance would be lost the moment it stopped being the only one.
+                if ($contribution !== null) {
+                    $this->contribute($obligation, $contribution);
+                }
+
                 return [$obligation, [], 'recorded'];
             }
 
             if (in_array($existing->lifecycle_state, LegalObligation::FILED_STATES, true)) {
-                // Frozen. The caller reports this as a skip and names the state, so a change in the
-                // law against a filed obligation is visible rather than silently applied.
+                /*
+                 * Frozen, and the line is not written either. §9 preserves an obligation filed
+                 * under a historical version, and a new contribution would change what the filed
+                 * row rests on — which is the same rewriting of history by another door. The caller
+                 * reports this as a skip and names the state.
+                 */
                 return [$existing, ['already_filed:'.$existing->lifecycle_state], 'left_as_filed'];
+            }
+
+            if ($contribution !== null) {
+                $this->contribute($existing, $contribution);
+
+                [$answer, $deciding] = ObligationMerge::decide(
+                    LegalObligationContribution::query()
+                        ->where('legal_obligation_id', $existing->id)
+                        ->get(),
+                );
+
+                /*
+                 * §15's exceptions, applied here rather than only where they are written.
+                 *
+                 * The duty rule still says the filing is required, and on the next nightly scan it
+                 * would say so again — so without this the merge would quietly refresh an exempt
+                 * obligation back to `yes` and the exemption would last exactly until the next run.
+                 * Deciding it in the one place that writes the applicability also means the order
+                 * the engine walks rules in cannot change the answer.
+                 */
+                if ($this->standsFullyExempt($existing)) {
+                    $answer = 'exempt';
+                }
+
+                $derived['applicability'] = $answer;
+                $derived['compliance_status'] = $answer === 'exempt'
+                    ? LegalObligation::NOT_APPLICABLE
+                    : ObligationMerge::statusFor($answer);
+
+                if ($deciding instanceof LegalObligationContribution) {
+                    // The row cites the rule whose answer it actually is. An obligation reading
+                    // `yes` whose cited version answered `no` would be unexplainable.
+                    $derived['legal_rule_id'] = $deciding->legal_rule_id;
+                    $derived['determined_rule_version_id'] = $deciding->legal_rule_version_id;
+
+                    /*
+                     * And the reason is that rule's reason — except for why there is no deadline,
+                     * which is a property of the obligation rather than of anybody's verdict. A
+                     * record-keeping duty has no date because of what kind of duty it is, and the
+                     * rule that decided it applies has nothing to say about that.
+                     *
+                     * Keeping the caller's value for that one key is also what makes a re-run
+                     * idempotent: drop it and every scan would find the stored reason and the
+                     * merged reason differing by exactly this, and report a refresh for ever.
+                     */
+                    $reason = is_array($deciding->applicability_reason) ? $deciding->applicability_reason : [];
+                    $caller = is_array($derived['applicability_reason'] ?? null) ? $derived['applicability_reason'] : [];
+
+                    if (array_key_exists('deadline', $caller)) {
+                        $reason['deadline'] = $caller['deadline'];
+                    }
+
+                    $derived['applicability_reason'] = $reason;
+                }
             }
 
             $changes = [];
@@ -173,6 +257,136 @@ final class ObligationRegistry
      *
      * @return array{0: bool, 1: list<string>}
      */
+    /**
+     * Record an approved exemption against the obligation it names — §15's R15.11.
+     *
+     * The obligation is looked up rather than created: an exemption from a filing nothing requires
+     * is not an obligation, and writing one so that there is something to exempt would put a duty
+     * on screen that no rule asked for.
+     *
+     * A **full** exemption moves the applicability to `exempt` and the status to `not_applicable`.
+     * Deliberately not to `no`: `no` means the law does not reach this entity, `exempt` means it
+     * does and then lets it go, and an auditor asks about the second. A **partial** one is recorded
+     * and changes nothing — an exemption that lowers a rate still leaves a return to file.
+     *
+     * The row is never deleted and the obligation never is either. R15.11 says so outright, and §9
+     * requires the status to be reproducible from what is stored.
+     *
+     * @param  array<string, mixed>  $identity  entity, jurisdiction and obligation key
+     * @param  array<string, mixed>  $exemption  the rule, its version, scope, fullness and period
+     * @return array{0: LegalObligation|null, 1: list<string>, 2: string}
+     */
+    public function exempt(array $identity, array $exemption): array
+    {
+        return DB::transaction(function () use ($identity, $exemption): array {
+            $obligation = LegalObligation::query()
+                ->where($identity)
+                ->lockForUpdate()
+                ->first();
+
+            if (! $obligation instanceof LegalObligation) {
+                // Reported, not invented. A curator who wrote an exemption against an identity no
+                // rule produces has made a typo, and the honest answer is to say which.
+                return [null, ['no_obligation_answers_to:'.($identity['obligation_key'] ?? '')], 'declined'];
+            }
+
+            if (in_array($obligation->lifecycle_state, LegalObligation::FILED_STATES, true)) {
+                /*
+                 * A return that has been filed was owed when it was filed. An exemption arriving
+                 * afterwards does not unfile it, and rewriting the row would say the filing had
+                 * never been due — §9's preserved history, broken from the other direction.
+                 */
+                return [$obligation, ['already_filed:'.$obligation->lifecycle_state], 'left_as_filed'];
+            }
+
+            $row = LegalObligationException::query()->updateOrCreate(
+                [
+                    'legal_obligation_id' => $obligation->id,
+                    'legal_rule_id' => $exemption['legal_rule_id'],
+                    'activity_code' => $exemption['activity_code'] ?? LegalObligationException::NO_ACTIVITY,
+                ],
+                [
+                    'legal_entity_id' => $obligation->legal_entity_id,
+                    'legal_rule_version_id' => $exemption['legal_rule_version_id'],
+                    'scope' => $exemption['scope'],
+                    'is_full' => $exemption['is_full'],
+                    'effective_from' => $exemption['effective_from'],
+                    'effective_to' => $exemption['effective_to'],
+                    'determined_at' => CarbonImmutable::now(),
+                ],
+            );
+
+            if (! $row->is_full) {
+                // Recorded, and the duty stays exactly where it was. Nothing anywhere lets a
+                // partial exemption suppress a filing.
+                return [$obligation->fresh(), [], $row->wasRecentlyCreated ? 'recorded' : 'unchanged'];
+            }
+
+            if ($obligation->applicability === 'exempt'
+                && $obligation->compliance_status === LegalObligation::NOT_APPLICABLE) {
+                return [$obligation, [], 'unchanged'];
+            }
+
+            // The status follows the law only while nobody has picked the work up, exactly as in
+            // `deriveOrRefresh`. A reviewer looking at this obligation keeps their own status; the
+            // applicability is a statement about law and facts and is always current.
+            $changes = ['applicability' => 'exempt', 'determined_at' => CarbonImmutable::now()];
+
+            if ($obligation->lifecycle_state === LegalObligation::DRAFT) {
+                $changes['compliance_status'] = LegalObligation::NOT_APPLICABLE;
+            }
+
+            $obligation->forceFill($changes)->save();
+
+            return [$obligation->fresh(), [], 'refreshed'];
+        });
+    }
+
+    /**
+     * Whether a full exemption stands against this obligation — §15's R15.11.
+     *
+     * Asked of the database rather than of a column, because the trigger
+     * `legal_obligations_exempt_rests_on_an_exception` asks the same question and the two must not
+     * be able to disagree: a cached flag that said yes where the trigger said no would turn every
+     * refresh of that obligation into a 500.
+     */
+    private function standsFullyExempt(LegalObligation $obligation): bool
+    {
+        return LegalObligationException::query()
+            ->where('legal_obligation_id', $obligation->id)
+            ->where('is_full', true)
+            ->exists();
+    }
+
+    /**
+     * Write or refresh one rule's line against an obligation — §15's R15.10.
+     *
+     * Keyed on obligation, rule and activity, which is the unique index: re-running the engine
+     * refreshes the line rather than adding another, and a rule that reads two of the entity's
+     * activities keeps one line per activity because each is a separate reason the filing is owed.
+     *
+     * @param  array<string, mixed>  $contribution
+     */
+    private function contribute(LegalObligation $obligation, array $contribution): void
+    {
+        LegalObligationContribution::query()->updateOrCreate(
+            [
+                'legal_obligation_id' => $obligation->id,
+                'legal_rule_id' => $contribution['legal_rule_id'],
+                'activity_code' => $contribution['activity_code'] ?? LegalObligationContribution::NO_ACTIVITY,
+            ],
+            [
+                // Denormalised for the scope, and the composite foreign key refuses a value that
+                // disagrees with the obligation's own.
+                'legal_entity_id' => $obligation->legal_entity_id,
+                'legal_rule_version_id' => $contribution['legal_rule_version_id'],
+                'applicability' => $contribution['applicability'],
+                'applicability_reason' => $contribution['applicability_reason'] ?? [],
+                'determined_at' => CarbonImmutable::now(),
+            ],
+        );
+    }
+
     public function markCompliant(LegalObligation $obligation, ?User $by = null): array
     {
         if ($obligation->compliance_status === LegalObligation::COMPLIANT) {

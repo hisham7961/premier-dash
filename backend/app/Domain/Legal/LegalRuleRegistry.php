@@ -100,6 +100,33 @@ final class LegalRuleRegistry
             }
         }
 
+        /*
+         * §15's merge identity, declared by the curator. Two rules that carry the same one reach the
+         * same obligation, so getting it wrong merges two different filings into one row or splits
+         * one into two — which is why it is validated as strictly as the key and may not be changed
+         * once the rule has been in force.
+         */
+        $declared = $attributes['obligation_identity'] ?? $existing?->obligation_identity;
+
+        if ($declared !== null && $declared !== '') {
+            if (! is_string($declared) || preg_match(self::KEY_SHAPE, $declared) !== 1 || mb_strlen($declared) > 96) {
+                $problems[] = 'malformed:obligation_identity';
+            }
+        }
+
+        if ($existing !== null
+            && array_key_exists('obligation_identity', $attributes)
+            && ($attributes['obligation_identity'] ?: null) !== ($existing->obligation_identity ?: null)
+            && $existing->versions()->whereIn('status', LegalRuleVersion::READABLE)->exists()) {
+            /*
+             * Obligations already recorded carry the key this identity produced. Changing it would
+             * leave them keyed under an identity no rule declares any more, and §9 requires an
+             * obligation already filed to keep the identity it was filed under. The same reasoning,
+             * and the same refusal, as renaming a key that has been in force.
+             */
+            $problems[] = 'an_identity_in_force_cannot_be_changed';
+        }
+
         $kind = $attributes['kind'] ?? $existing?->kind;
 
         if (! is_string($kind) || ! in_array($kind, LegalRule::KINDS, true)) {
@@ -140,6 +167,10 @@ final class LegalRuleRegistry
             'country_pack_id' => $pack->id,
             'key' => (string) $attributes['key'],
             'kind' => (string) $attributes['kind'],
+            // Null, not the empty string: null means "this rule is its own identity", and the CHECK
+            // on the column refuses a blank one precisely so that a forgotten declaration cannot
+            // merge every such rule into a single obligation.
+            'obligation_identity' => ($attributes['obligation_identity'] ?? null) ?: null,
             'title' => trim((string) $attributes['title']),
             'title_ar' => trim((string) $attributes['title_ar']),
             'notes' => $this->textOrNull($attributes['notes'] ?? null),
@@ -177,6 +208,12 @@ final class LegalRuleRegistry
 
         if (array_key_exists('notes', $attributes)) {
             $writable['notes'] = $this->textOrNull($attributes['notes']);
+        }
+
+        if (array_key_exists('obligation_identity', $attributes)) {
+            // Blank means "its own identity" and is stored as null, never as ''. The validator above
+            // has already refused a change to one that has been in force.
+            $writable['obligation_identity'] = ($attributes['obligation_identity'] ?: null);
         }
 
         if ($writable !== []) {

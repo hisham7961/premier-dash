@@ -420,6 +420,173 @@ final class LegalObligationApiTest extends TestCase
         self::assertSame('compare staff >= 50 → yes', $body['applicability_reason']['trace'][0]);
     }
 
+    #[Test]
+    public function a_merged_obligation_names_every_rule_that_asked_for_it_on_the_wire(): void
+    {
+        /*
+         * R15.10's acceptance: "The obligation detail payload returns a list of contributing rules,
+         * each with its rule version, source and activity, for a merged obligation."
+         *
+         * Two rules asked for this filing: the pack's general rule, which reads no activity, and a
+         * cosmetics-sector rule, which reads one. The payload says so line by line — collapsing
+         * them into one unattributed row is the thing §15 forbids, and a reader could then not tell
+         * a filing two laws agree on from one resting on a single leg.
+         */
+        [$reader, $obligation] = $this->readerWithObligation(['applicability' => 'yes']);
+
+        $general = $this->aRuleVersion();
+        $cosmetics = $this->aRuleVersion('vat.return.cosmetics');
+
+        foreach ([[$general, ''], [$cosmetics, 'cosmetics']] as [$versionId, $activity]) {
+            DB::table('legal_obligation_contributions')->insert([
+                'legal_obligation_id' => $obligation->id,
+                'legal_entity_id' => $obligation->legal_entity_id,
+                'legal_rule_id' => (int) DB::table('legal_rule_versions')
+                    ->where('id', $versionId)
+                    ->value('legal_rule_id'),
+                'legal_rule_version_id' => $versionId,
+                'activity_code' => $activity,
+                'applicability' => 'yes',
+                'applicability_reason' => json_encode(['trace' => ['→ yes'], 'gaps' => []]),
+                'determined_at' => now(),
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+        }
+
+        $response = $this->actingAs($reader)
+            ->getJson('/api/v1/legal/obligations/'.$obligation->id)
+            ->assertOk();
+
+        $lines = $response->json('data.contributions');
+
+        self::assertCount(2, $lines);
+        self::assertSame(['', 'cosmetics'], collect($lines)->pluck('activity_code')->sort()->values()->all());
+
+        foreach ($lines as $line) {
+            self::assertSame('yes', $line['applicability']);
+            self::assertNotNull($line['rule'], 'a line with no rule names nothing');
+            self::assertNotNull($line['rule_version'], 'and a line with no version cites nothing');
+            self::assertArrayHasKey('sources', $line);
+            self::assertArrayHasKey('trace', $line['applicability_reason']);
+        }
+
+        // §15: "the merged obligation records every contributing activity". The general rule read
+        // none and is not reported as having contributed an empty one.
+        self::assertSame(['cosmetics'], $response->json('meta.contributing_activities'));
+
+        // And the order the lines combine in, so a client can explain the obligation's own answer
+        // rather than guessing which line it came from.
+        self::assertSame(['yes', 'unknown', 'no'], $response->json('meta.merge_precedence'));
+    }
+
+    #[Test]
+    public function an_unmerged_obligation_still_answers_with_an_empty_list(): void
+    {
+        // A manual obligation, or one from a single rule recorded before §15's merge existed. An
+        // absent key would make a client guess; an empty list says there is nothing to show.
+        [$reader, $obligation] = $this->readerWithObligation();
+
+        $body = $this->actingAs($reader)
+            ->getJson('/api/v1/legal/obligations/'.$obligation->id)
+            ->assertOk();
+
+        self::assertSame([], $body->json('data.contributions'));
+        self::assertSame([], $body->json('meta.contributing_activities'));
+    }
+
+    #[Test]
+    public function the_matrix_shows_a_reader_only_their_own_entities_rows(): void
+    {
+        /*
+         * R15.13's acceptance, and §35's "strict company and connection isolation everywhere". Two
+         * readers, each reaching one entity; each sees their own row and no counterparty row.
+         *
+         * Scoped by `LegalEntityScope` on the obligation rather than by a clause in the matrix, so
+         * an obligation belonging to an entity this reader does not reach was never in the query.
+         */
+        [$mine, $obligation] = $this->readerWithObligation(['applicability' => 'yes']);
+        [$theirs] = $this->readerWithObligation(['applicability' => 'yes']);
+
+        $body = $this->actingAs($mine)
+            ->getJson('/api/v1/legal/obligations/matrix')
+            ->assertOk();
+
+        $rows = $body->json('data');
+
+        self::assertNotSame([], $rows, 'the reader sees their own entity');
+        self::assertSame(
+            [(int) $obligation->legal_entity_id],
+            collect($rows)->pluck('legal_entity_id')->unique()->values()->all(),
+            'and nobody else',
+        );
+
+        // The other reader sees their own and not this one's.
+        $others = $this->actingAs($theirs)
+            ->getJson('/api/v1/legal/obligations/matrix')
+            ->assertOk()
+            ->json('data');
+
+        self::assertNotContains(
+            (int) $obligation->legal_entity_id,
+            collect($others)->pluck('legal_entity_id')->all(),
+        );
+    }
+
+    #[Test]
+    public function the_matrix_is_refused_without_legal_view(): void
+    {
+        [$reader] = $this->readerWithObligation();
+
+        // A real reader with every other legal permission and not this one, rather than a bare
+        // factory user: the question is whether the route's own guard holds, not whether an
+        // unconfigured account can reach anything.
+        $stranger = $this->userWith([Permissions::LEGAL_MANAGE_OBLIGATIONS]);
+
+        $this->actingAs($stranger)->getJson('/api/v1/legal/obligations/matrix')->assertForbidden();
+        $this->actingAs($reader)->getJson('/api/v1/legal/obligations/matrix')->assertOk();
+    }
+
+    #[Test]
+    public function a_row_keeps_its_activity_and_its_unknowns_are_counted_not_rounded(): void
+    {
+        /*
+         * §15's per-(jurisdiction, activity) grid, and §9's rule drawn on it. An unknown is counted
+         * under its own name — a matrix that showed a jurisdiction as settled because its unknowns
+         * had been rounded away would be §4's false clean bill drawn as a grid.
+         */
+        [$reader, $obligation] = $this->readerWithObligation(['applicability' => 'unknown']);
+
+        $version = $this->aRuleVersion();
+
+        DB::table('legal_obligation_contributions')->insert([
+            'legal_obligation_id' => $obligation->id,
+            'legal_entity_id' => $obligation->legal_entity_id,
+            'legal_rule_id' => (int) DB::table('legal_rule_versions')->where('id', $version)->value('legal_rule_id'),
+            'legal_rule_version_id' => $version,
+            'activity_code' => 'cosmetics',
+            'applicability' => 'unknown',
+            'applicability_reason' => json_encode([]),
+            'determined_at' => now(),
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        $body = $this->actingAs($reader)
+            ->getJson('/api/v1/legal/obligations/matrix')
+            ->assertOk();
+
+        $row = collect($body->json('data'))->firstWhere('activity_code', 'cosmetics');
+
+        self::assertNotNull($row, 'the activity a contributing rule read is on the row');
+        self::assertSame(1, $row['counts']['unknown']);
+        self::assertSame(0, $row['counts']['no']);
+        self::assertFalse($row['applies_regardless_of_activity']);
+
+        // And the order a reader should read the answers in, so a client does not invent one.
+        self::assertSame(['yes', 'unknown', 'exempt', 'no'], $body->json('meta.answers'));
+    }
+
     // ---------------------------------------------------------------- fixture
 
     /**
@@ -496,30 +663,43 @@ final class LegalObligationApiTest extends TestCase
      * Built with raw inserts rather than the registry: these tests are about the presenter, and the
      * registry's whole approval chain is exercised by `DeadlineResolverTest`.
      */
-    private function aRuleVersion(): int
+    private function aRuleVersion(string $ruleKey = 'vat.return.due'): int
     {
-        $packId = DB::table('country_packs')->insertGetId([
-            'jurisdiction_id' => $this->jurisdiction()->id,
-            'topic' => 'value_added_tax',
-            'code' => 'AE.vat',
-            'title' => 'Value added tax',
-            'title_ar' => 'ضريبة القيمة المضافة',
-            'test_only' => false,
-            'created_at' => now(),
-            'updated_at' => now(),
-        ]);
+        /*
+         * One pack per (jurisdiction, topic) — `country_packs_one_per_topic` says so — so a second
+         * rule goes into the *same* VAT pack rather than a second one. That is also the real shape
+         * §15's merge takes: a jurisdiction's VAT pack carrying both a general rule and a
+         * sector-specific one, each asking for the same return.
+         */
+        $packId = (int) (DB::table('country_packs')
+            ->where('jurisdiction_id', $this->jurisdiction()->id)
+            ->where('topic', 'value_added_tax')
+            ->value('id')
+            ?? DB::table('country_packs')->insertGetId([
+                'jurisdiction_id' => $this->jurisdiction()->id,
+                'topic' => 'value_added_tax',
+                'code' => 'AE.vat',
+                'title' => 'Value added tax',
+                'title_ar' => 'ضريبة القيمة المضافة',
+                'test_only' => false,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]));
 
-        $packVersionId = DB::table('country_pack_versions')->insertGetId([
-            'country_pack_id' => $packId,
-            'version_label' => '2026.01',
-            'status' => 'draft',
-            'created_at' => now(),
-            'updated_at' => now(),
-        ]);
+        $packVersionId = (int) (DB::table('country_pack_versions')
+            ->where('country_pack_id', $packId)
+            ->value('id')
+            ?? DB::table('country_pack_versions')->insertGetId([
+                'country_pack_id' => $packId,
+                'version_label' => '2026.01',
+                'status' => 'draft',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]));
 
         $ruleId = DB::table('legal_rules')->insertGetId([
             'country_pack_id' => $packId,
-            'key' => 'vat.return.due',
+            'key' => $ruleKey,
             'kind' => 'due_date',
             'title' => 'When the return is due',
             'title_ar' => 'موعد استحقاق الإقرار',

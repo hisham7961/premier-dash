@@ -210,8 +210,8 @@ final class FactEvidenceTest extends TestCase
     #[Test]
     public function several_rows_in_force_do_not_become_one_arbitrary_answer(): void
     {
-        $this->fact(LegalFactKey::CUSTOMER_COUNTRY, ['country' => 'DE']);
-        $this->fact(LegalFactKey::CUSTOMER_COUNTRY, ['country' => 'FR']);
+        $this->fact(LegalFactKey::CUSTOMER_COUNTRY, ['country' => 'DE'], provenance: LegalFactKey::VERIFIED);
+        $this->fact(LegalFactKey::CUSTOMER_COUNTRY, ['country' => 'FR'], provenance: LegalFactKey::VERIFIED);
 
         [$evidence, $gaps] = $this->gather([
             'sells_to' => [
@@ -231,7 +231,7 @@ final class FactEvidenceTest extends TestCase
     #[Test]
     public function one_row_in_force_is_not_ambiguous_and_does_answer(): void
     {
-        $this->fact(LegalFactKey::CUSTOMER_COUNTRY, ['country' => 'de']);
+        $this->fact(LegalFactKey::CUSTOMER_COUNTRY, ['country' => 'de'], provenance: LegalFactKey::VERIFIED);
 
         [$evidence, $gaps] = $this->gather([
             'sells_to' => [
@@ -364,7 +364,7 @@ final class FactEvidenceTest extends TestCase
         // The catalogue makes `code` optional on an activity, so this is a real shape, not a broken
         // one. The rule still cannot be answered, and the reason has to tell them apart: one is a gap
         // in the record, the other a gap in what was recorded.
-        $this->fact(LegalFactKey::LICENSED_ACTIVITY, ['label' => 'General trading']);
+        $this->fact(LegalFactKey::LICENSED_ACTIVITY, ['label' => 'General trading'], provenance: LegalFactKey::VERIFIED);
 
         [, $gaps] = $this->gather([
             'activity' => [
@@ -477,6 +477,173 @@ final class FactEvidenceTest extends TestCase
         );
     }
 
+    // ------------------------------------- §15: what a legal conclusion may rest on
+
+    #[Test]
+    public function an_activity_the_owner_claimed_and_nobody_verified_is_not_an_answer(): void
+    {
+        // R15.7. An owner typing "cosmetics importer" into onboarding is worth recording and is not
+        // a finding. A cosmetics obligation derived from it would be an obligation resting on a
+        // sentence somebody typed, with nothing on screen saying so.
+        $this->fact(
+            LegalFactKey::ACTUAL_ACTIVITY,
+            ['label' => 'Cosmetics import', 'code' => 'cosmetics'],
+            provenance: LegalFactKey::ASSERTED,
+        );
+
+        [$evidence, $gaps] = $this->gather([
+            'activity' => [
+                'type' => RuleInputs::STRING,
+                'source' => RuleInputs::FROM_FACT,
+                'fact_key' => LegalFactKey::ACTUAL_ACTIVITY,
+            ],
+        ]);
+
+        self::assertSame([], $evidence);
+        self::assertSame(['activity' => 'recorded_but_not_verified'], $gaps);
+    }
+
+    #[Test]
+    public function an_observed_activity_is_still_not_a_verified_one(): void
+    {
+        // `observed` is the ordinary standard everywhere else in this file and is not enough here.
+        // §15 asks for verified activity and market facts by name, and "we saw this in the mirror"
+        // is not somebody checking it against the licence.
+        $this->fact(LegalFactKey::MARKET, ['country' => 'SA'], provenance: LegalFactKey::OBSERVED);
+
+        [, $gaps] = $this->gather([
+            'market' => [
+                'type' => RuleInputs::COUNTRY_CODE,
+                'source' => RuleInputs::FROM_FACT,
+                'fact_key' => LegalFactKey::MARKET,
+            ],
+        ]);
+
+        self::assertSame(['market' => 'recorded_but_not_verified'], $gaps);
+    }
+
+    #[Test]
+    public function one_unverified_activity_makes_the_whole_set_unknown(): void
+    {
+        /*
+         * The half-verified case, and the reason the check is asked of the kind rather than of
+         * what survived the filter. Were it the other way round, this rule would be handed
+         * `['trading']`, "is any of this entity's activities a cosmetics activity?" would come
+         * back **no**, and that no would have been reached by ignoring what the owner told us —
+         * §9's forbidden conversion of unknown into not-applicable, arrived at quietly.
+         */
+        $this->fact(
+            LegalFactKey::LICENSED_ACTIVITY,
+            ['label' => 'General trading', 'code' => 'trading'],
+            provenance: LegalFactKey::VERIFIED,
+        );
+        $this->fact(
+            LegalFactKey::LICENSED_ACTIVITY,
+            ['label' => 'Cosmetics import', 'code' => 'cosmetics'],
+            provenance: LegalFactKey::ASSERTED,
+        );
+
+        [$evidence, $gaps] = $this->gather([
+            'activities' => [
+                'type' => RuleInputs::STRING,
+                'source' => RuleInputs::FROM_FACT,
+                'fact_key' => LegalFactKey::LICENSED_ACTIVITY,
+                'reads' => RuleInputs::READS_SET,
+            ],
+        ]);
+
+        self::assertSame([], $evidence);
+        self::assertSame(['activities' => 'recorded_but_not_verified'], $gaps);
+    }
+
+    #[Test]
+    public function nothing_recorded_and_nothing_verified_are_different_gaps(): void
+    {
+        // One sends a reader to onboarding, the other to the person who can check the licence.
+        // Collapsing them would hide work that is nearly done behind work that has not started.
+        [, $nothing] = $this->gather([
+            'activity' => [
+                'type' => RuleInputs::STRING,
+                'source' => RuleInputs::FROM_FACT,
+                'fact_key' => LegalFactKey::ACTUAL_ACTIVITY,
+            ],
+        ]);
+
+        self::assertSame(['activity' => 'nobody_recorded_it'], $nothing);
+    }
+
+    #[Test]
+    public function a_proposal_alone_is_not_something_awaiting_verification(): void
+    {
+        /*
+         * §7 keeps the AI's extractions out of every engine read, and that holds for this reason
+         * too. "Recorded, awaiting verification" would send a reader looking for the person who
+         * recorded it, and there is none: a model read a PDF. The honest answer is that nobody
+         * recorded it, which is what the review queue is for.
+         */
+        $this->fact(
+            LegalFactKey::ACTUAL_ACTIVITY,
+            ['label' => 'Guessed from a PDF', 'code' => 'cosmetics'],
+            provenance: LegalFactKey::AI_PROPOSED,
+        );
+
+        [, $gaps] = $this->gather([
+            'activity' => [
+                'type' => RuleInputs::STRING,
+                'source' => RuleInputs::FROM_FACT,
+                'fact_key' => LegalFactKey::ACTUAL_ACTIVITY,
+            ],
+        ]);
+
+        self::assertSame(['activity' => 'nobody_recorded_it'], $gaps);
+    }
+
+    #[Test]
+    public function an_administrative_fact_is_not_held_to_verification(): void
+    {
+        /*
+         * The other side of the line, and the reason it is drawn where it is. An employee count or
+         * a fiscal period is an administrative fact about the entity rather than a claim about its
+         * legal character; holding every kind to verification would make almost every obligation
+         * unknown for almost every entity, which is a different kind of dishonesty.
+         */
+        $this->fact(LegalFactKey::EMPLOYEE_COUNT, ['count' => 42], provenance: LegalFactKey::ASSERTED);
+
+        [$evidence, $gaps] = $this->gather([
+            'staff' => [
+                'type' => RuleInputs::INTEGER,
+                'source' => RuleInputs::FROM_FACT,
+                'fact_key' => LegalFactKey::EMPLOYEE_COUNT,
+            ],
+        ]);
+
+        self::assertSame(['staff' => 42], $evidence);
+        self::assertSame([], $gaps);
+    }
+
+    #[Test]
+    public function a_claim_that_has_since_been_verified_answers(): void
+    {
+        // The gate is verification, not permanence. An activity asserted in onboarding and checked
+        // by a person afterwards is a verified activity, and the obligation it brings in is owed.
+        $this->fact(
+            LegalFactKey::ACTUAL_ACTIVITY,
+            ['label' => 'Cosmetics import', 'code' => 'cosmetics'],
+            provenance: LegalFactKey::VERIFIED,
+        );
+
+        [$evidence, $gaps] = $this->gather([
+            'activity' => [
+                'type' => RuleInputs::STRING,
+                'source' => RuleInputs::FROM_FACT,
+                'fact_key' => LegalFactKey::ACTUAL_ACTIVITY,
+            ],
+        ]);
+
+        self::assertSame(['activity' => 'cosmetics'], $evidence);
+        self::assertSame([], $gaps);
+    }
+
     // ------------------------------------------------------------------ read as a set
 
     #[Test]
@@ -486,9 +653,9 @@ final class FactEvidenceTest extends TestCase
         // rows answers `the_entity_has_several_and_the_rule_reads_one`, which is right — the
         // alternative is picking one — and left "is any of this entity's activities in Schedule 2?"
         // unwritable.
-        $this->fact(LegalFactKey::LICENSED_ACTIVITY, ['label' => 'Retail trade', 'code' => 'retail']);
-        $this->fact(LegalFactKey::LICENSED_ACTIVITY, ['label' => 'Freight forwarding', 'code' => 'logistics']);
-        $this->fact(LegalFactKey::LICENSED_ACTIVITY, ['label' => 'Date farming', 'code' => 'farming']);
+        $this->fact(LegalFactKey::LICENSED_ACTIVITY, ['label' => 'Retail trade', 'code' => 'retail'], provenance: LegalFactKey::VERIFIED);
+        $this->fact(LegalFactKey::LICENSED_ACTIVITY, ['label' => 'Freight forwarding', 'code' => 'logistics'], provenance: LegalFactKey::VERIFIED);
+        $this->fact(LegalFactKey::LICENSED_ACTIVITY, ['label' => 'Date farming', 'code' => 'farming'], provenance: LegalFactKey::VERIFIED);
 
         [$evidence, $gaps] = $this->gather([
             'activities' => [
@@ -528,8 +695,8 @@ final class FactEvidenceTest extends TestCase
         // AND `effective_to`, in one update. A fixture that writes only the date passes whether or
         // not `->current()` is composed into the query, so it asserts the right answer while
         // proving nothing — which is what the negative check for this test found.
-        $closed = $this->fact(LegalFactKey::MARKET, ['country' => 'AE'], from: '2026-01-01');
-        $opened = $this->fact(LegalFactKey::MARKET, ['country' => 'SA'], from: '2026-07-01');
+        $closed = $this->fact(LegalFactKey::MARKET, ['country' => 'AE'], from: '2026-01-01', provenance: LegalFactKey::VERIFIED);
+        $opened = $this->fact(LegalFactKey::MARKET, ['country' => 'SA'], from: '2026-07-01', provenance: LegalFactKey::VERIFIED);
 
         LegalEntityFact::query()->withoutLegalEntityScope()->whereKey($closed->id)->update([
             'superseded_by_id' => $opened->id,
@@ -576,8 +743,8 @@ final class FactEvidenceTest extends TestCase
         // What the scalar path does with one unrenderable row, for the same reason: an activity
         // with no code dropped from the set would let a rule answer over the rows that happened to
         // be complete and call that the entity.
-        $this->fact(LegalFactKey::LICENSED_ACTIVITY, ['label' => 'Retail trade', 'code' => 'retail']);
-        $this->fact(LegalFactKey::LICENSED_ACTIVITY, ['label' => 'Something nobody coded']);
+        $this->fact(LegalFactKey::LICENSED_ACTIVITY, ['label' => 'Retail trade', 'code' => 'retail'], provenance: LegalFactKey::VERIFIED);
+        $this->fact(LegalFactKey::LICENSED_ACTIVITY, ['label' => 'Something nobody coded'], provenance: LegalFactKey::VERIFIED);
 
         [$evidence, $gaps] = $this->gather([
             'activities' => [
@@ -598,7 +765,7 @@ final class FactEvidenceTest extends TestCase
         // `authoritative()` unchanged on the set read. §7 keeps a proposal apart from a verified
         // fact, and the whole value of that separation is lost if a set reads both — a model's
         // extraction would silently become a member a statutory test is decided on.
-        $this->fact(LegalFactKey::LICENSED_ACTIVITY, ['label' => 'Retail trade', 'code' => 'retail']);
+        $this->fact(LegalFactKey::LICENSED_ACTIVITY, ['label' => 'Retail trade', 'code' => 'retail'], provenance: LegalFactKey::VERIFIED);
         $this->fact(
             LegalFactKey::LICENSED_ACTIVITY,
             ['label' => 'Guessed from a PDF', 'code' => 'logistics'],
@@ -623,7 +790,7 @@ final class FactEvidenceTest extends TestCase
         // The end-to-end property, through the real gatherer and the real evaluator: no arrangement
         // of recorded facts makes `any_in` answer no or `all_in` answer yes, because no recorded
         // fact can carry the claim either of those answers rests on.
-        $this->fact(LegalFactKey::LICENSED_ACTIVITY, ['label' => 'Date farming', 'code' => 'farming']);
+        $this->fact(LegalFactKey::LICENSED_ACTIVITY, ['label' => 'Date farming', 'code' => 'farming'], provenance: LegalFactKey::VERIFIED);
 
         $declared = [
             'activities' => [

@@ -46,6 +46,15 @@ final class ApprovalOperation
     /** Activate a version of a legal rule, so that it starts producing obligations. */
     public const RULE_ACTIVATE = 'legal.rule_version.activate';
 
+    /**
+     * Declare that two rules ask for the same filing, so their obligations become one.
+     *
+     * §15: "do not treat similar rules as identical without review". The approval is the review —
+     * merging hides a filing if the rules are not the same, and duplicating one if they are, and a
+     * resemblance cannot tell which. A model may propose the pair; only this decides it.
+     */
+    public const RULE_MERGE = 'legal.rule.merge';
+
     /** Accept a researched version of an official source as the text a rule may cite. */
     public const SOURCE_ACCEPT = 'legal.source_version.accept';
 
@@ -128,6 +137,16 @@ final class ApprovalOperation
                 'permission' => Permissions::LEGAL_APPROVE_RULES,
                 'second_person' => false,
                 'single_use' => false,
+                'ttl_minutes' => 60 * 24 * 14,
+                'qualified_reviewer' => true,
+            ],
+            self::RULE_MERGE => [
+                'permission' => Permissions::LEGAL_APPROVE_RULES,
+                // A second person, unlike activating a single rule version. Activating says what
+                // one rule requires; this says two rules are one question, and getting it wrong
+                // removes a filing from every entity in the jurisdiction at once.
+                'second_person' => true,
+                'single_use' => true,
                 'ttl_minutes' => 60 * 24 * 14,
                 'qualified_reviewer' => true,
             ],
