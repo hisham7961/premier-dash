@@ -101,6 +101,22 @@ final class ApprovalOperation
     public const GOVERNANCE_REGISTRATION_ATTEST = 'legal.governance_registration.attest';
 
     /**
+     * Taking either one back, which the database gates on the way in and not on the way out.
+     *
+     * `premier_governance_act_approval_is_real` and `premier_act_registration_approval_is_real`
+     * demand a second person to put a decision or a certificate on the record, and nothing at all
+     * to remove one. So without these two, one person could withdraw what two people recorded —
+     * and a withdrawal of the proof is the write that can leave `legal_entities.kind` reading
+     * `registered` with nothing behind it.
+     *
+     * Each costs what making the claim cost. Retracting *the registrar issued this certificate*
+     * is a statement about the outside world in the same way asserting it was.
+     */
+    public const GOVERNANCE_ACT_WITHDRAW = 'legal.governance_act.withdraw';
+
+    public const GOVERNANCE_REGISTRATION_WITHDRAW = 'legal.governance_registration.withdraw';
+
+    /**
      * Every operation, with the four properties above.
      *
      * @return array<string, array{permission: string, second_person: bool, single_use: bool, ttl_minutes: int|null, qualified_reviewer: bool}>
@@ -210,6 +226,23 @@ final class ApprovalOperation
              * reviewer is required: somebody has to be answerable for having read the instrument.
              */
             self::GOVERNANCE_REGISTRATION_ATTEST => [
+                'permission' => Permissions::LEGAL_APPROVE_ACTIONS,
+                'second_person' => true,
+                'single_use' => true,
+                'ttl_minutes' => 60 * 24 * 7,
+                'qualified_reviewer' => true,
+            ],
+
+            // Each the exact inverse of the one above it, and priced the same. A withdrawal that
+            // cost less than the record would make the record worth less than it looks.
+            self::GOVERNANCE_ACT_WITHDRAW => [
+                'permission' => Permissions::LEGAL_MANAGE_ENTITIES,
+                'second_person' => true,
+                'single_use' => true,
+                'ttl_minutes' => 60 * 24 * 7,
+                'qualified_reviewer' => false,
+            ],
+            self::GOVERNANCE_REGISTRATION_WITHDRAW => [
                 'permission' => Permissions::LEGAL_APPROVE_ACTIONS,
                 'second_person' => true,
                 'single_use' => true,

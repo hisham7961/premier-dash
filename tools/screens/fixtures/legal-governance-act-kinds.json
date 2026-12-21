@@ -1,0 +1,128 @@
+{
+  "data": [
+    {
+      "key": "incorporation",
+      "sensitive": true,
+      "required_particulars": [
+        "jurisdiction",
+        "entity_form"
+      ],
+      "optional_particulars": [
+        "capital",
+        "currency",
+        "founders_note"
+      ],
+      "may_cause": [],
+      "default_requirement": "required"
+    },
+    {
+      "key": "share_transfer",
+      "sensitive": true,
+      "required_particulars": [
+        "shares_transferred"
+      ],
+      "optional_particulars": [
+        "class",
+        "consideration",
+        "currency"
+      ],
+      "may_cause": [
+        "shareholder",
+        "ultimate_beneficial_owner"
+      ],
+      "default_requirement": "required"
+    },
+    {
+      "key": "name_change",
+      "sensitive": false,
+      "required_particulars": [
+        "previous_name",
+        "new_name"
+      ],
+      "optional_particulars": [
+        "previous_name_ar",
+        "new_name_ar"
+      ],
+      "may_cause": [],
+      "default_requirement": "required"
+    },
+    {
+      "key": "delegation_of_authority",
+      "sensitive": true,
+      "required_particulars": [
+        "scope"
+      ],
+      "optional_particulars": [
+        "limit_amount",
+        "limit_currency",
+        "instrument"
+      ],
+      "may_cause": [],
+      "default_requirement": "unknown"
+    },
+    {
+      "key": "resolution_other",
+      "sensitive": false,
+      "required_particulars": [
+        "business"
+      ],
+      "optional_particulars": [],
+      "may_cause": [],
+      "default_requirement": "unknown"
+    }
+  ],
+  "meta": {
+    "bodies": [
+      "board",
+      "shareholders_ordinary",
+      "shareholders_extraordinary",
+      "sole_owner",
+      "manager",
+      "partners",
+      "liquidator",
+      "delegate",
+      "court",
+      "authority"
+    ],
+    "decision_modes": [
+      "meeting",
+      "written_resolution",
+      "sole_owner_decision",
+      "delegated_decision",
+      "not_a_decision"
+    ],
+    "record_states": [
+      "drafted",
+      "recorded",
+      "withdrawn",
+      "superseded"
+    ],
+    "outcomes": [
+      "not_filed",
+      "filed",
+      "registered",
+      "refused",
+      "withdrawn"
+    ],
+    "instruments": [
+      "certificate",
+      "gazette_notice",
+      "registry_extract",
+      "stamped_filing",
+      "licence",
+      "receipt",
+      "letter",
+      "other"
+    ],
+    "requirements": [
+      "required",
+      "not_required",
+      "unknown"
+    ],
+    "sensitive_kinds": [
+      "incorporation",
+      "share_transfer",
+      "delegation_of_authority"
+    ]
+  }
+}

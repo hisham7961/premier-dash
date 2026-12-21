@@ -650,7 +650,12 @@ final class LegalEntityIsolationTest extends TestCase
     private function governanceActFor(LegalEntity $entity, string $state = 'drafted'): LegalGovernanceAct
     {
         $particulars = ['business' => 'A decision of the board'];
-        $digest = GovernanceActKind::digestOf(GovernanceActKind::RESOLUTION_OTHER, 'A resolution', $particulars);
+        $digest = GovernanceActKind::digestOf([
+            'legal_entity_id' => $entity->id,
+            'kind' => GovernanceActKind::RESOLUTION_OTHER,
+            'title' => 'A resolution',
+            'particulars' => $particulars,
+        ]);
 
         /** @var LegalGovernanceAct $act */
         $act = LegalGovernanceAct::query()->withoutLegalEntityScope()->create([

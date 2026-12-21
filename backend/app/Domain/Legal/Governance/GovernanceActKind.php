@@ -325,22 +325,101 @@ final class GovernanceActKind
     }
 
     /**
+     * Every column the freeze protects that a person writes, which is what the approval signs.
+     *
+     * Three of the twenty columns `premier_governance_act_is_frozen` guards are written BY the
+     * recording — `approval_id`, `recorded_by`, `recorded_at` — so they cannot be in a digest
+     * signed before it. These are the other seventeen, and `GovernanceDigestCoverageTest` asserts
+     * that this list plus those three is exactly the trigger's set, so a column added to the
+     * freeze and not to this list fails rather than quietly escaping the signature.
+     *
+     * @var list<string>
+     */
+    public const SIGNED_COLUMNS = [
+        'legal_entity_id',
+        'kind',
+        'title',
+        'title_ar',
+        'particulars',
+        'decided_by_body',
+        'body_detail',
+        'decision_mode',
+        'decided_on',
+        'decided_on_is_unknown',
+        'operative_from',
+        'operative_to',
+        'minute_reference',
+        'subject_type',
+        'subject_id',
+        'authorising_act_id',
+        'supersedes_act_id',
+    ];
+
+    /**
      * The digest an approval for this act is bound to.
      *
-     * §4's "exact immutable payload hashes" applied to the act's own content. Canonicalised by
-     * sorting the particulars' keys, so re-encoding the same decision does not invalidate the
-     * approval a reviewer already granted — the judgement `RuleExpression::digest()` makes, for the
-     * same reason.
+     * §4's "exact immutable payload hashes" applied to the whole of what gets frozen. Canonicalised
+     * by sorting keys, so re-encoding the same decision does not invalidate the approval a reviewer
+     * already granted — the judgement `RuleExpression::digest()` makes, for the same reason.
      *
-     * @param  array<string, mixed>  $particulars
+     * ## Why it covers more than the content
+     *
+     * It used to be kind, title and particulars alone, and the freeze protects twenty columns. So
+     * there was a sequence that got a different decision past both triggers: draft an act, raise
+     * the approval, then move `decided_on` from this week to last March and `decided_by_body` from
+     * the manager to an extraordinary general meeting, then record. Neither column was in the
+     * digest, `premier_governance_act_approval_is_real` compares only the digest and the kind, and
+     * the approver had signed a different decision from the one now on file — in a table whose
+     * whole purpose is that what was decided cannot be rewritten afterwards.
+     *
+     * One digest over everything a person writes and the freeze then protects. **An approval signs
+     * the whole of what gets frozen, or it signs nothing.**
+     *
+     * A date is normalised to `Y-m-d` and a boolean to a boolean, so the same act digests the same
+     * whether its columns arrive from a request body or from a `Model`'s casts.
+     *
+     * @param  array<string, mixed>  $act  the columns of {@see self::SIGNED_COLUMNS}; absent keys
+     *                                     digest as null, which is what the column holds
      */
-    public static function digestOf(string $kind, string $title, array $particulars): string
+    public static function digestOf(array $act): string
     {
-        ksort($particulars);
+        $signed = [];
+
+        foreach (self::SIGNED_COLUMNS as $column) {
+            $signed[$column] = self::canonical($act[$column] ?? null);
+        }
+
+        ksort($signed);
 
         return hash('sha256', (string) json_encode(
-            ['kind' => $kind, 'title' => $title, 'particulars' => $particulars],
+            $signed,
             JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES,
         ));
+    }
+
+    /**
+     * One value, in the one form it digests as.
+     *
+     * A `CarbonImmutable` from a cast and the `'2026-03-04'` a request body carries are the same
+     * date and have to hash the same; so are `'1'` and `true` for a flag the database stores as a
+     * boolean. Particulars are sorted for the reason the whole payload is.
+     */
+    private static function canonical(mixed $value): mixed
+    {
+        if ($value instanceof \DateTimeInterface) {
+            return $value->format('Y-m-d');
+        }
+
+        if (is_array($value)) {
+            ksort($value);
+
+            return array_map(static fn (mixed $each): mixed => self::canonical($each), $value);
+        }
+
+        if (is_bool($value)) {
+            return $value;
+        }
+
+        return $value === null ? null : (string) $value;
     }
 }

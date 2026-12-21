@@ -432,6 +432,49 @@ export const legal = {
     // No period. A threshold has none of its own: each rule states its window and the only
     // question is as at when, which is now — the same reason the Control Tower takes none.
     thresholds: (entity, signal) => api.get(`/legal/entities/${entity}/thresholds`, { signal }),
+
+    /*
+     * §18's register. The nouns ask and the verbs act — `recording` raises the approval a second
+     * person decides, `record` spends it — and the two answer different status codes, so a screen
+     * that reads both as success would tell the owner their act was recorded when it is waiting.
+     */
+    governanceActKinds: (signal) => api.get('/legal/governance-act-kinds', { signal }),
+    governanceActs: (entity, params, signal) =>
+        api.get(`/legal/entities/${entity}/governance-acts`, { params, signal }),
+    governanceAct: (entity, act, signal) =>
+        api.get(`/legal/entities/${entity}/governance-acts/${act}`, { signal }),
+    governanceStanding: (entity, signal) =>
+        api.get(`/legal/entities/${entity}/governance-standing`, { signal }),
+    draftGovernanceAct: (entity, payload) =>
+        api.post(`/legal/entities/${entity}/governance-acts`, payload),
+    reviseGovernanceAct: (entity, act, payload) =>
+        api.patch(`/legal/entities/${entity}/governance-acts/${act}`, payload),
+    discardGovernanceAct: (entity, act) =>
+        api.delete(`/legal/entities/${entity}/governance-acts/${act}`),
+    requestGovernanceRecording: (entity, act) =>
+        api.post(`/legal/entities/${entity}/governance-acts/${act}/recording`, {}),
+    recordGovernanceAct: (entity, act, payload) =>
+        api.post(`/legal/entities/${entity}/governance-acts/${act}/record`, payload),
+    requestGovernanceWithdrawal: (entity, act, payload) =>
+        api.post(`/legal/entities/${entity}/governance-acts/${act}/withdrawal`, payload),
+    withdrawGovernanceAct: (entity, act, payload) =>
+        api.post(`/legal/entities/${entity}/governance-acts/${act}/withdraw`, payload),
+    supersedeGovernanceAct: (entity, act, payload) =>
+        api.post(`/legal/entities/${entity}/governance-acts/${act}/supersession`, payload),
+    requestGovernanceAttestation: (entity, act, payload) =>
+        api.post(`/legal/entities/${entity}/governance-acts/${act}/registrations/attestation`, payload),
+    attestGovernanceAct: (entity, act, payload) =>
+        api.post(`/legal/entities/${entity}/governance-acts/${act}/registrations/attest`, payload),
+    requestGovernanceProofWithdrawal: (entity, act, registration, payload) =>
+        api.post(
+            `/legal/entities/${entity}/governance-acts/${act}/registrations/${registration}/withdrawal`,
+            payload,
+        ),
+    withdrawGovernanceProof: (entity, act, registration, payload) =>
+        api.post(
+            `/legal/entities/${entity}/governance-acts/${act}/registrations/${registration}/withdraw`,
+            payload,
+        ),
     tasks: (params) => api.get('/legal/tasks', { params }),
     updateTask: (task, payload) => api.patch(`/legal/tasks/${task}`, payload),
     assignTask: (task, payload) => api.post(`/legal/tasks/${task}/assignment`, payload),

@@ -43,6 +43,7 @@ use App\Http\Controllers\Api\V1\InvoiceController;
 use App\Http\Controllers\Api\V1\KpiDefinitionController;
 use App\Http\Controllers\Api\V1\LedgerController;
 use App\Http\Controllers\Api\V1\Legal\CountryPackController;
+use App\Http\Controllers\Api\V1\Legal\GovernanceActController;
 use App\Http\Controllers\Api\V1\Legal\JurisdictionController;
 use App\Http\Controllers\Api\V1\Legal\LegalApprovalController;
 use App\Http\Controllers\Api\V1\Legal\LegalControlTowerController;
@@ -1046,10 +1047,25 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                 // catalogue, not of anybody's data, so it costs nothing beyond `legal.view`.
                 Route::get('fact-keys', [LegalEntityController::class, 'factKeys'])->name('fact-keys');
 
+                // The same precedent for §18's twenty-five kinds: what each one requires, which of
+                // them are masked, and the five vocabularies a form needs. A client cannot render
+                // the form without it, and a screen needs it to name a masked act by its kind.
+                Route::get('governance-act-kinds', [GovernanceActController::class, 'kinds'])
+                    ->name('governance-act-kinds');
+
                 Route::prefix('entities')->name('entities.')->group(function (): void {
                     Route::get('/', [LegalEntityController::class, 'index'])->name('index');
                     Route::get('{entity}', [LegalEntityController::class, 'show'])
                         ->whereNumber('entity')->name('show');
+
+                    // The register, and the one read that turns a database refusal into a sentence
+                    // before a PATCH meets it. `legal.view`, like every other read here.
+                    Route::get('{entity}/governance-acts', [GovernanceActController::class, 'index'])
+                        ->whereNumber('entity')->name('governance-acts.index');
+                    Route::get('{entity}/governance-acts/{act}', [GovernanceActController::class, 'show'])
+                        ->whereNumber('entity')->whereNumber('act')->name('governance-acts.show');
+                    Route::get('{entity}/governance-standing', [GovernanceActController::class, 'standing'])
+                        ->whereNumber('entity')->name('governance-standing');
 
                     Route::middleware('permission:legal.manage_entities')->group(function (): void {
                         Route::post('/', [LegalEntityController::class, 'store'])->name('store');
@@ -1058,6 +1074,64 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
 
                         Route::post('{entity}/facts', [LegalEntityController::class, 'recordFact'])
                             ->whereNumber('entity')->name('facts.store');
+
+                        /*
+                        | §18's register, as M5e builds it. Every write goes through
+                        | `GovernanceRegistry`, which is the only writer of the two tables.
+                        |
+                        | The nouns ask and the verbs act — `recording` raises the approval and
+                        | `record` spends it, the `activation`/`activate` pattern M5c settled on.
+                        | Asking costs `legal.manage_entities`, because asking is cheap and the
+                        | answer is somebody else's; the operations' own permissions are what
+                        | deciding costs.
+                        |
+                        | `reauth` sits on exactly two of them, and the line is where §18 draws it:
+                        | writing or retracting the PROOF an authority acted. That is the single row
+                        | that lets this platform's record say a company legally exists or has been
+                        | dissolved. A recorded act does not, by §18's own sentence, so recording one
+                        | does not take a password — and an approval plus a second person is in any
+                        | case stronger than a password typed again.
+                        */
+                        Route::prefix('{entity}/governance-acts')->name('governance-acts.')
+                            ->whereNumber('entity')
+                            ->group(function (): void {
+                                Route::post('/', [GovernanceActController::class, 'store'])->name('store');
+                                Route::patch('{act}', [GovernanceActController::class, 'update'])
+                                    ->whereNumber('act')->name('update');
+                                Route::delete('{act}', [GovernanceActController::class, 'destroy'])
+                                    ->whereNumber('act')->name('destroy');
+
+                                Route::post('{act}/recording', [GovernanceActController::class, 'requestRecording'])
+                                    ->whereNumber('act')->name('recording');
+                                Route::post('{act}/record', [GovernanceActController::class, 'record'])
+                                    ->whereNumber('act')->name('record');
+
+                                Route::post('{act}/withdrawal', [GovernanceActController::class, 'requestWithdrawal'])
+                                    ->whereNumber('act')->name('withdrawal');
+                                Route::post('{act}/withdraw', [GovernanceActController::class, 'withdraw'])
+                                    ->whereNumber('act')->name('withdraw');
+
+                                Route::post('{act}/supersession', [GovernanceActController::class, 'supersede'])
+                                    ->whereNumber('act')->name('supersede');
+
+                                Route::post('{act}/registrations/attestation', [GovernanceActController::class, 'requestAttestation'])
+                                    ->whereNumber('act')->name('registrations.attestation');
+
+                                // The two that need `legal.approve_actions` and a password: this is
+                                // the claim that an authority acted.
+                                Route::middleware(['permission:legal.approve_actions', 'reauth'])->group(function (): void {
+                                    Route::post('{act}/registrations/attest', [GovernanceActController::class, 'attest'])
+                                        ->whereNumber('act')->name('registrations.attest');
+                                    Route::post('{act}/registrations/{registration}/withdraw', [GovernanceActController::class, 'withdrawProof'])
+                                        ->whereNumber('act')->whereNumber('registration')
+                                        ->name('registrations.withdraw');
+                                });
+
+                                Route::post('{act}/registrations/{registration}/withdrawal', [GovernanceActController::class, 'requestProofWithdrawal'])
+                                    ->whereNumber('act')->whereNumber('registration')
+                                    ->middleware('permission:legal.approve_actions')
+                                    ->name('registrations.withdrawal');
+                            });
 
                         // Linking changes what evidence this entity may draw on, and through the
                         // derived grant it changes who reaches the entity. Both sides of a link are

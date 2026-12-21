@@ -187,17 +187,20 @@ final class GovernanceActCoverageTest extends TestCase
     {
         // The property §4's binding rests on, and the reason the particulars are sorted: a reviewer
         // is never asked to re-approve a re-encoding, and is always asked to re-approve a change.
-        $one = GovernanceActKind::digestOf('share_transfer', 'Transfer of 400 shares', [
-            'shares_transferred' => '400',
-            'consideration' => '1000000',
+        $act = [
+            'kind' => 'share_transfer',
+            'title' => 'Transfer of 400 shares',
+            'particulars' => ['shares_transferred' => '400', 'consideration' => '1000000'],
+        ];
+
+        $one = GovernanceActKind::digestOf($act);
+        $reordered = GovernanceActKind::digestOf([
+            ...$act,
+            'particulars' => ['consideration' => '1000000', 'shares_transferred' => '400'],
         ]);
-        $reordered = GovernanceActKind::digestOf('share_transfer', 'Transfer of 400 shares', [
-            'consideration' => '1000000',
-            'shares_transferred' => '400',
-        ]);
-        $changed = GovernanceActKind::digestOf('share_transfer', 'Transfer of 400 shares', [
-            'shares_transferred' => '500',
-            'consideration' => '1000000',
+        $changed = GovernanceActKind::digestOf([
+            ...$act,
+            'particulars' => ['shares_transferred' => '500', 'consideration' => '1000000'],
         ]);
 
         self::assertSame($one, $reordered);
