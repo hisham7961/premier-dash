@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use App\Domain\Legal\Rules\RuleEvaluator;
+use App\Domain\Legal\Rules\RuleVerdict;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
@@ -33,9 +34,14 @@ final class RuleTraceReasonCoverageTest extends TestCase
     /** @return list<string> */
     private function reasonsTheEngineCanEmit(): array
     {
-        $source = (string) file_get_contents(
-            (string) (new ReflectionClass(RuleEvaluator::class))->getFileName()
-        );
+        // Two classes, not one. `RuleEvaluator` builds every trace a rule produces, and
+        // `RuleVerdict` builds the one a rule that could not be run produces — which the first
+        // version of this file did not read, so that reason had no sentence and nothing said so.
+        $source = '';
+
+        foreach ([RuleEvaluator::class, RuleVerdict::class] as $class) {
+            $source .= (string) file_get_contents((string) (new ReflectionClass($class))->getFileName());
+        }
 
         // A reason is written three ways in this engine and all three must be found, or the test
         // holds less than it claims to: a plain `'reason' => 'compared'`, a ternary
@@ -60,6 +66,34 @@ final class RuleTraceReasonCoverageTest extends TestCase
 
             foreach ($found[1] as $reason) {
                 $reasons[] = $reason;
+            }
+
+            // A reason may be written as a constant rather than a literal, and `RuleVerdict` writes
+            // one that way. The first version of this read literals only, so that reason had no
+            // sentence and this test passed anyway — which is the failure mode the whole file exists
+            // to prevent, found in the file itself.
+            preg_match_all('/(?:self|RuleVerdict|RuleEvaluator)::([A-Z][A-Z0-9_]*)/', $span, $named);
+
+            foreach ($named[1] as $constant) {
+                // The three answers are never reasons. They appear inside a reason's own expression
+                // — `runBranch()` asks `$answer === self::UNKNOWN` to choose between two reasons —
+                // and reading them as reasons would demand sentences for `yes`, `no` and `unknown`
+                // that nothing would ever display.
+                if (in_array($constant, ['YES', 'NO', 'UNKNOWN', 'ANSWERS'], true)) {
+                    continue;
+                }
+
+                foreach ([RuleVerdict::class, RuleEvaluator::class] as $class) {
+                    if (defined($class.'::'.$constant)) {
+                        $value = constant($class.'::'.$constant);
+
+                        if (is_string($value)) {
+                            $reasons[] = $value;
+                        }
+
+                        break;
+                    }
+                }
             }
         }
 
@@ -97,6 +131,9 @@ final class RuleTraceReasonCoverageTest extends TestCase
             'no_member_is_in_the_list_and_the_record_is_closed',
             'no_member_is_in_the_list_but_the_record_is_open',
             'settled_by_a_child',
+            // Declared in `RuleVerdict` rather than in an arm of the evaluator, which is exactly
+            // what reading both classes is here to notice.
+            'the_stored_rule_could_not_be_evaluated',
             'unknown_comparison',
             'unknown_operator',
         ], $this->reasonsTheEngineCanEmit());

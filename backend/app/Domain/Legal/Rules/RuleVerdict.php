@@ -32,6 +32,43 @@ final readonly class RuleVerdict
         public array $unused = [],
     ) {}
 
+    /**
+     * The reason an obligation is unknown because its rule could not be run at all.
+     *
+     * Distinct from every other reason in `refused`, which are about *evidence*: this one is about
+     * the rule. It is a fixed key and never an exception message, because a message names the
+     * validation problems and a future one could quote a value — and this string is stored in
+     * `legal_obligations.applicability_reason`, which ordinary API responses serve.
+     */
+    public const COULD_NOT_BE_EVALUATED = 'the_stored_rule_could_not_be_evaluated';
+
+    /**
+     * An unknown verdict for a rule that threw.
+     *
+     * §9 forbids converting unknown to not-applicable, and the conversion this prevents is the
+     * quietest kind: a rule that cannot run produces no obligation at all, the entity's list comes
+     * back shorter, and nothing anywhere says a duty went uncounted. `unknown` with a stated reason
+     * is the honest answer, and `ObligationEngine` records the obligation rather than declining it,
+     * so that the row exists to be counted.
+     *
+     * The trace is deliberately not an empty array: a reader opening this obligation is owed the
+     * same shape they get everywhere else, with the one node saying what happened.
+     */
+    public static function couldNotBeEvaluated(): self
+    {
+        return new self(
+            answer: RuleEvaluator::UNKNOWN,
+            trace: [
+                'op' => '',
+                'path' => 'expression',
+                'answer' => RuleEvaluator::UNKNOWN,
+                'reason' => self::COULD_NOT_BE_EVALUATED,
+                'children' => [],
+            ],
+            refused: [self::COULD_NOT_BE_EVALUATED],
+        );
+    }
+
     public function isYes(): bool
     {
         return $this->answer === RuleEvaluator::YES;

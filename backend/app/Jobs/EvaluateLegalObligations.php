@@ -96,6 +96,23 @@ class EvaluateLegalObligations implements ShouldBeUnique, ShouldQueue
             ]);
         }
 
+        if ($summary['incomplete'] !== []) {
+            // A rule that could not be run at all, which is a different thing from a rule that
+            // declined to produce an obligation: its obligation **is** recorded, as unknown, so a
+            // curator has something to open — and this line is how they learn the rule needs
+            // repairing. A warning rather than info, because what is wrong is a stored rule and not
+            // a gap in somebody's facts.
+            //
+            // The exception's class travels; its message does not. A message names the validation
+            // problems and a future one could quote a value, and a log is the last place to find
+            // that out.
+            Log::warning('legal.obligations_incomplete', [
+                'legal_entity_id' => $entity->id,
+                'as_of' => $summary['as_of'],
+                'incomplete' => $summary['incomplete'],
+            ]);
+        }
+
         Log::info('legal.obligations_evaluated', [
             'legal_entity_id' => $entity->id,
             'as_of' => $summary['as_of'],
@@ -104,6 +121,10 @@ class EvaluateLegalObligations implements ShouldBeUnique, ShouldQueue
             'refreshed' => $summary['refreshed'],
             'unchanged' => $summary['unchanged'],
             'left_as_filed' => $summary['left_as_filed'],
+            // Stated on every line, not only on the bad ones: a reader scanning these is asking
+            // whether this entity's position is fully known, and a flag that appears only when the
+            // answer is no is a flag that has to be noticed to be read.
+            'complete' => $summary['complete'],
         ]);
     }
 }

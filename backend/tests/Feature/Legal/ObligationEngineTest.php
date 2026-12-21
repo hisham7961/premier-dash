@@ -17,6 +17,7 @@ use App\Domain\Legal\Obligations\ObligationPeriod;
 use App\Domain\Legal\Obligations\ObligationRegistry;
 use App\Domain\Legal\Rules\RuleInputs;
 use App\Domain\Legal\Rules\RuleOutcome;
+use App\Domain\Legal\Rules\RuleVerdict;
 use App\Jobs\EvaluateLegalObligations;
 use App\Models\Approval;
 use App\Models\CountryPack;
@@ -39,6 +40,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
+use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
@@ -98,6 +100,173 @@ final class ObligationEngineTest extends TestCase
         // obligation says which period it covers and nothing about when it is due.
         self::assertNull($obligation->due_on);
         self::assertNull($obligation->due_timezone);
+    }
+
+    // ------------------------------------------------------------------ one bad rule, isolated
+
+    /**
+     * Corrupt a stored active rule version the only way the product cannot: straight past the
+     * registry and past the freeze trigger.
+     *
+     * `premier_rule_version_is_immutable()` refuses an UPDATE to an active version's `expression`,
+     * which is the whole point of it — so this drops the trigger for one statement and restores it.
+     * That is not a hole in the product: it is how a row gets into the state `RuleEvaluator`'s own
+     * docblock describes as *"changed outside the registry"*, which is the only state these tests
+     * are about. A disk fault, a hand-edited backup and a bad restore all reach the same place.
+     *
+     * @param  array<string, mixed>  $expression
+     */
+    private function corrupt(LegalRuleVersion $version, array $expression): void
+    {
+        DB::unprepared('alter table legal_rule_versions disable trigger legal_rule_versions_active_is_frozen');
+
+        try {
+            DB::table('legal_rule_versions')->where('id', $version->id)
+                ->update(['expression' => json_encode($expression)]);
+        } finally {
+            DB::unprepared('alter table legal_rule_versions enable trigger legal_rule_versions_active_is_frozen');
+        }
+    }
+
+    #[Test]
+    public function one_corrupted_rule_does_not_abort_the_entity_whole_evaluation(): void
+    {
+        // The defect, and the only test that would have caught it. Before this,
+        // `ObligationEngine` had no `catch` anywhere in the file and `RuleEvaluator::evaluate()`
+        // throws on a stored rule that no longer validates — so one corrupted row unwound
+        // `evaluateEntity()` entirely and **every obligation after it, in every jurisdiction, was
+        // never evaluated at all**. Nothing was recorded for them, so the entity's list came back
+        // shorter and cleaner than the truth, which is §4's false clean bill reached by omission.
+        $broken = $this->activeFilingRule(
+            ['compare' => ['input' => 'staff', 'op' => '>=', 'value' => 1]],
+            ruleOverrides: ['key' => 'vat.return'],
+        );
+
+        $sound = $this->activeFilingRule(
+            ['compare' => ['input' => 'staff', 'op' => '>=', 'value' => 1]],
+            packOverrides: ['code' => 'AE.wht', 'topic' => 'withholding_tax', 'title' => 'Withholding tax'],
+            ruleOverrides: ['key' => 'wht.return'],
+        );
+
+        $this->fact(LegalFactKey::EMPLOYEE_COUNT, ['count' => 7]);
+
+        $this->corrupt($broken, ['compare' => ['input' => 'nobody_declared_this', 'op' => '>=', 'value' => 1]]);
+
+        $summary = $this->engine()->evaluateEntity($this->entity(), $this->asOf());
+
+        // Both rules were considered, and the sound one produced its obligation.
+        self::assertSame(2, $summary['considered']);
+        self::assertFalse($summary['complete'], 'the walk did not cover everything and says so');
+
+        $keys = $this->obligations()->pluck('obligation_key')->sort()->values()->all();
+
+        self::assertSame(['value_added_tax:vat.return', 'withholding_tax:wht.return'], $keys);
+
+        /** @var LegalObligation $good */
+        $good = $this->obligations()->where('obligation_key', 'withholding_tax:wht.return')->firstOrFail();
+
+        self::assertSame('yes', $good->applicability, 'the sound rule was answered in full');
+        self::assertSame(LegalObligation::PENDING, $good->compliance_status);
+
+        self::assertNotNull($sound->id);
+    }
+
+    #[Test]
+    public function a_corrupted_rule_obligation_is_recorded_unknown_rather_than_left_out(): void
+    {
+        // Recorded, not declined. A declined rule writes no row, and a row that is not there is an
+        // obligation the Control Tower does not count — so the silent omission would survive the
+        // fix. §9 forbids converting unknown to not-applicable and this is the quietest form of it.
+        $version = $this->activeFilingRule(['compare' => ['input' => 'staff', 'op' => '>=', 'value' => 1]]);
+        $this->fact(LegalFactKey::EMPLOYEE_COUNT, ['count' => 7]);
+
+        $this->corrupt($version, ['compare' => ['input' => 'nobody_declared_this', 'op' => '>=', 'value' => 1]]);
+
+        $summary = $this->engine()->evaluateEntity($this->entity(), $this->asOf());
+
+        $obligation = $this->only();
+
+        self::assertSame('unknown', $obligation->applicability);
+        self::assertSame(LegalObligation::UNKNOWN, $obligation->compliance_status, 'never compliant');
+        self::assertFalse($obligation->appliesTo(), 'and not applicable either, which is the point');
+
+        // The reason is in the trace a reader opens, in the shape every other trace has.
+        $reason = is_array($obligation->applicability_reason) ? $obligation->applicability_reason : [];
+
+        self::assertSame(
+            RuleVerdict::COULD_NOT_BE_EVALUATED,
+            $reason['trace']['reason'] ?? null,
+        );
+        self::assertSame([RuleVerdict::COULD_NOT_BE_EVALUATED], $reason['refused'] ?? null);
+
+        // And the walk names the rule, so a curator can fix that one and re-run.
+        self::assertCount(1, $summary['incomplete']);
+        self::assertSame('vat.return', $summary['incomplete'][0]['rule']);
+        self::assertSame(RuleVerdict::COULD_NOT_BE_EVALUATED, $summary['incomplete'][0]['reason']);
+    }
+
+    #[Test]
+    public function the_recorded_reason_carries_no_exception_message(): void
+    {
+        // Privacy-safe by construction. The exception's message names the validation problems, and a
+        // future one could quote a value — while this string is stored in
+        // `legal_obligations.applicability_reason`, which ordinary API responses serve. The class is
+        // recorded in the walk's own summary for a curator; the message is recorded nowhere.
+        $version = $this->activeFilingRule(['compare' => ['input' => 'staff', 'op' => '>=', 'value' => 1]]);
+        $this->fact(LegalFactKey::EMPLOYEE_COUNT, ['count' => 7]);
+
+        $this->corrupt($version, ['compare' => ['input' => 'a_telling_input_name', 'op' => '>=', 'value' => 1]]);
+
+        $summary = $this->engine()->evaluateEntity($this->entity(), $this->asOf());
+
+        $stored = (string) json_encode($this->only()->applicability_reason);
+
+        self::assertStringNotContainsString('a_telling_input_name', $stored);
+        self::assertStringNotContainsString('Refusing to evaluate', $stored);
+        self::assertStringNotContainsString('undeclared_input', $stored);
+
+        // The summary names the exception's class and not its message either.
+        self::assertSame(InvalidArgumentException::class, $summary['incomplete'][0]['exception']);
+        self::assertArrayNotHasKey('message', $summary['incomplete'][0]);
+    }
+
+    #[Test]
+    public function fixing_the_rule_and_running_again_replaces_the_unknown(): void
+    {
+        // The controlled retry. The walk is keyed by entity, jurisdiction, obligation key and
+        // period, so re-running after a curator repairs the rule refreshes the same row rather than
+        // leaving an unknown beside a new answer — which is what `deriveOrRefresh` is for.
+        $version = $this->activeFilingRule(['compare' => ['input' => 'staff', 'op' => '>=', 'value' => 1]]);
+        $this->fact(LegalFactKey::EMPLOYEE_COUNT, ['count' => 7]);
+
+        $this->corrupt($version, ['compare' => ['input' => 'nobody_declared_this', 'op' => '>=', 'value' => 1]]);
+        $this->engine()->evaluateEntity($this->entity(), $this->asOf());
+
+        self::assertSame('unknown', $this->only()->applicability);
+
+        $this->corrupt($version, ['compare' => ['input' => 'staff', 'op' => '>=', 'value' => 1]]);
+
+        $again = $this->engine()->evaluateEntity($this->entity(), $this->asOf());
+
+        self::assertTrue($again['complete'], 'the walk now covers everything');
+        self::assertSame([], $again['incomplete']);
+        self::assertSame(1, $this->obligations()->count(), 'the same row, refreshed');
+        self::assertSame('yes', $this->only()->applicability);
+    }
+
+    #[Test]
+    public function a_walk_with_nothing_wrong_says_it_is_complete(): void
+    {
+        // The other side of the flag, so that `complete` is read as a fact about the walk rather
+        // than as a field nobody sets.
+        $this->activeFilingRule(['compare' => ['input' => 'staff', 'op' => '>=', 'value' => 1]]);
+        $this->fact(LegalFactKey::EMPLOYEE_COUNT, ['count' => 7]);
+
+        $summary = $this->engine()->evaluateEntity($this->entity(), $this->asOf());
+
+        self::assertTrue($summary['complete']);
+        self::assertSame([], $summary['declined']);
+        self::assertSame([], $summary['incomplete']);
     }
 
     #[Test]

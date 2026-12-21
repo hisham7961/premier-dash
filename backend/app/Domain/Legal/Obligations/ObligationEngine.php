@@ -8,6 +8,7 @@ use App\Domain\Access\LegalEntityContext;
 use App\Domain\Legal\Rules\RuleEvaluator;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Rules\RulesInForce;
+use App\Domain\Legal\Rules\RuleVerdict;
 use App\Models\CountryPack;
 use App\Models\CountryPackVersion;
 use App\Models\Jurisdiction;
@@ -16,6 +17,8 @@ use App\Models\LegalObligation;
 use App\Models\LegalRule;
 use App\Models\LegalRuleVersion;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\Log;
+use Throwable;
 
 /**
  * What a legal entity owes, worked out from the rules in force and the facts on record.
@@ -86,6 +89,8 @@ final class ObligationEngine
      * @return array{as_of: string, jurisdiction_ids: list<int>, considered: int, recorded: int,
      *               refreshed: int, unchanged: int, left_as_filed: int,
      *               declined: list<array{rule: string, jurisdiction_id: int, reason: string}>,
+     *               incomplete: list<array{rule: string, jurisdiction_id: int, reason: string, exception: string}>,
+     *               complete: bool,
      *               obligations: list<LegalObligation>}
      */
     public function evaluateEntity(LegalEntity $entity, ?CarbonImmutable $asOf = null): array
@@ -107,6 +112,11 @@ final class ObligationEngine
             'unchanged' => 0,
             'left_as_filed' => 0,
             'declined' => [],
+            // Rules whose obligation was recorded as unknown because the rule itself could not be
+            // evaluated. Kept apart from `declined`, which is about rules that could not produce an
+            // obligation at all: a caller fixing a corrupted rule wants exactly this list, and a
+            // caller counting what an entity owes must not read it as nothing.
+            'incomplete' => [],
             'obligations' => [],
         ];
 
@@ -142,6 +152,11 @@ final class ObligationEngine
                 }
             }
         });
+
+        // Stated rather than left to be derived from two list lengths. A caller that wants to know
+        // whether this entity's position is fully known is asking one question, and a caller that
+        // forgets to ask it reads a partial walk as a complete one.
+        $summary['complete'] = $summary['declined'] === [] && $summary['incomplete'] === [];
 
         return $summary;
     }
@@ -206,7 +221,53 @@ final class ObligationEngine
         }
 
         [$evidence, $gaps] = FactEvidence::gather($entity, is_array($version->inputs) ? $version->inputs : [], $asOf);
-        $verdict = $version->evaluate($evidence);
+
+        /*
+         * One corrupted rule makes one obligation unknown. It does not abort the entity's walk.
+         *
+         * `RuleEvaluator::evaluate()` throws when the stored expression or declarations no longer
+         * validate — which means the row was changed outside the registry, and the engine's own
+         * docblock calls that corruption rather than an unanswered question. Until this was fixed
+         * there was no `catch` anywhere in this file, so that throw unwound `evaluateEntity()`
+         * entirely: **every obligation after the corrupted rule, in every jurisdiction, was simply
+         * never evaluated** — and because nothing was recorded for them, the entity's obligation
+         * list came back shorter and cleaner than the truth. `FactEvidence` already states the
+         * standard this did not meet: *"one corrupted input should make one obligation unknown, not
+         * abort an entity's whole evaluation."*
+         *
+         * The obligation is still **recorded**, with `unknown` applicability and a named reason, and
+         * not merely declined. A declined rule writes no row, and a row that is not there is an
+         * obligation the Control Tower does not count — which is §4's false clean bill reached by
+         * omission rather than by a wrong answer. By this point in `consider()` the period has been
+         * placed, so a row is constructible; the earlier declines happen before that and have no row
+         * to write.
+         *
+         * The reason recorded is a **fixed key and the exception's class**, never its message. That
+         * message names the validation problems, and a future one could quote a value; a stored,
+         * served trace is the last place to find out. Same for the log line.
+         */
+        try {
+            $verdict = $version->evaluate($evidence);
+        } catch (Throwable $corrupted) {
+            $verdict = RuleVerdict::couldNotBeEvaluated();
+
+            $summary['incomplete'][] = [
+                'rule' => $rule->key,
+                'jurisdiction_id' => $jurisdictionId,
+                'reason' => RuleVerdict::COULD_NOT_BE_EVALUATED,
+                'exception' => $corrupted::class,
+            ];
+
+            Log::warning('A stored rule could not be evaluated and its obligation is unknown.', [
+                'legal_entity_id' => (int) $entity->id,
+                'legal_rule_id' => (int) $rule->id,
+                'legal_rule_version_id' => (int) $version->id,
+                'rule_key' => $rule->key,
+                'jurisdiction_id' => $jurisdictionId,
+                // The class, never the message: a message that quoted a value would put it in a log.
+                'exception' => $corrupted::class,
+            ]);
+        }
 
         $recurrence = ObligationPeriod::recurrenceFor($frequency);
 

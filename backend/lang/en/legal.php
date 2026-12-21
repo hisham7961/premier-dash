@@ -135,6 +135,11 @@ return [
     'rule_trace_membership' => 'Checked whether the value is one of those listed.',
     'rule_trace_knowledge' => 'Checked only whether the evidence exists at all, not what it says.',
 
+    // The rule itself could not be run. Not a gap in the evidence — a gap in the rule.
+    'rule_trace_the_stored_rule_could_not_be_evaluated' => 'This rule could not be run at all: what '
+        .'is stored for it is no longer a valid rule, so nothing about this obligation has been '
+        .'decided. It is unknown rather than settled, and a curator has been told.',
+
     // A row count is a lower bound too, so a comparison against one has the same asymmetry.
     'rule_trace_an_unrecorded_row_would_change_this' => 'This compares how many entries are '
         .'recorded against the stated number, and a single unrecorded entry would give the opposite '
