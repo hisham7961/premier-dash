@@ -116,4 +116,44 @@ final class DemoDatasetConsistencyTest extends TestCase
             }
         }
     }
+
+    /**
+     * An invoice line of this dataset says what kind of line it is.
+     *
+     * Every line carried `display_type => false`, which is what an Odoo before 17 sends and which
+     * the mirror stores as null. Null means *the instance said nothing* rather than *an ordinary
+     * line*, so every quantity read off the demo dataset was refused as unclassified — the demo
+     * account looked exactly like a mirror written before the field was requested, which is the
+     * state the owner's real account was in. Nothing failed: the figures simply went away.
+     */
+    #[Test]
+    public function an_invoice_line_of_this_dataset_says_what_kind_of_line_it_is(): void
+    {
+        $store = new FixtureStore($this->path);
+        (new DemoDatasetGenerator($store, months: 2))->generate();
+
+        $product = 0;
+        $unclassified = [];
+
+        foreach ($store->records('account.move.line') as $line) {
+            $kind = $line['display_type'] ?? false;
+            $hasProduct = ($line['product_id'] ?? false) !== false;
+            $hasQuantity = ($line['quantity'] ?? '0') !== '0';
+
+            if ($kind === 'product') {
+                $product++;
+
+                continue;
+            }
+
+            // A line with a product AND a quantity is a sale, whatever else it is: those are the
+            // rows every quantity measure counts, and one of them saying nothing is the defect.
+            if ($hasProduct && $hasQuantity) {
+                $unclassified[] = $line['id'];
+            }
+        }
+
+        self::assertGreaterThan(0, $product, 'the dataset has no product lines at all to check');
+        self::assertSame([], $unclassified, 'these lines carry a product and a quantity and no kind');
+    }
 }
