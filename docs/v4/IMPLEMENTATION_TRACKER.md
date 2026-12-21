@@ -17,7 +17,7 @@ are the owner's own (§33 of that file), M0 through M10.
 | Branch | `claude/intelligent-wright-6fygyy` |
 | Baseline (verified) | `6818316` — `main` as merged at the owner's instruction |
 | Latest verified SHA on this branch | §2's newest row, which also says what was executed before it |
-| Current milestone | **M1 done; M2 done; M3 done; M4a–M4e done** — the obligation schema, the fact→evidence bridge, the applicability engine with its scheduled idempotent run, deadlines derived from reviewed `due_date` rules, the four routes that read and write obligations, the task half of §7's workflow primitive, §4's Control Tower as twenty-three derived figures with the task surface, §35's navigation shell on the web with §3's tax navigation migrated into it, and **the handset's half of both** — one entry in its menu behind `legal.view`, and §4's Control Tower drawn in all four corners. **M4a** is the tax position: what the ledger recorded against what an approved rule version says it should be, with the gap between them labelled an estimate and never a fact. **M4b** is which rate a given sale falls under — decided by evaluating each rate rule's own approved applicability against what the mirror records about the goods, through a fourth rule-input source and a closed catalogue of what this platform can honestly say about a sale. No rule covering the goods, several that disagree, and a rule that could not be answered are three separate answers, and **none of them is ever closed by choosing a rate.** **M4c** puts it on the wire and on both screens: the entity in the path and narrowed by its scope, the filing period required and never defaulted, the recorded half behind `finance.view_tax` and the modelled half behind `legal.view_financial_exposure`, and a reader holding one of the two shown every figure of the other **named** rather than a shorter screen. **M4d** answers the `derived` input source that nothing answered before — turnover and purchases, in two readings each, over six windows resolved against the day being asked about — and puts each figure beside the approved registration limit it is measured against, refusing the comparison wherever the figure, the window or the unit is not settled. **M4e** puts that on the wire and on both screens, with the limits and the figure behind different grants because they are different disclosures. **Not a V4 milestone, and ahead of them:** §13's P1, the owner-reported invoice-line and quantity defect — **closed** — the data, the line detail and the journal items are all built and verified; and §13's P2, whose blocking half — authorising a host from inside the product, on both screens and on the handset, with the resolved address pinned so a record that changes between the check and the request cannot be reached — is built and verified too; what it still owes is the guided setup flow, as §13 says |
+| Current milestone | **M1 done; M2 done; M3 done; M4a–M4e done; M5a done** — the obligation schema, the fact→evidence bridge, the applicability engine with its scheduled idempotent run, deadlines derived from reviewed `due_date` rules, the four routes that read and write obligations, the task half of §7's workflow primitive, §4's Control Tower as twenty-three derived figures with the task surface, §35's navigation shell on the web with §3's tax navigation migrated into it, and **the handset's half of both** — one entry in its menu behind `legal.view`, and §4's Control Tower drawn in all four corners. **M4a** is the tax position: what the ledger recorded against what an approved rule version says it should be, with the gap between them labelled an estimate and never a fact. **M4b** is which rate a given sale falls under — decided by evaluating each rate rule's own approved applicability against what the mirror records about the goods, through a fourth rule-input source and a closed catalogue of what this platform can honestly say about a sale. No rule covering the goods, several that disagree, and a rule that could not be answered are three separate answers, and **none of them is ever closed by choosing a rate.** **M4c** puts it on the wire and on both screens: the entity in the path and narrowed by its scope, the filing period required and never defaulted, the recorded half behind `finance.view_tax` and the modelled half behind `legal.view_financial_exposure`, and a reader holding one of the two shown every figure of the other **named** rather than a shorter screen. **M4d** answers the `derived` input source that nothing answered before — turnover and purchases, in two readings each, over six windows resolved against the day being asked about — and puts each figure beside the approved registration limit it is measured against, refusing the comparison wherever the figure, the window or the unit is not settled. **M4e** puts that on the wire and on both screens, with the limits and the figure behind different grants because they are different disclosures. **M5a** is not an addition at all: `ApprovalGate::approve()` and `reject()` had no caller and no route, so every act that spends an approval — accepting a source version, publishing a pack, activating a rule — could never succeed, and every engine above the registry would have answered *no approved rule* on every real tenant while passing every test. Four routes close it, and the first test puts a rule version into force **through HTTP alone**. **Not a V4 milestone, and ahead of them:** §13's P1, the owner-reported invoice-line and quantity defect — **closed** — the data, the line detail and the journal items are all built and verified; and §13's P2, whose blocking half — authorising a host from inside the product, on both screens and on the handset, with the resolved address pinned so a record that changes between the check and the request cannot be reached — is built and verified too; what it still owes is the guided setup flow, as §13 says |
 | Repository visibility | PUBLIC, and must stay public |
 | Merged to `main` | no, and must not be without the owner's word |
 | Deployed | no, and must not be without the owner's word |
@@ -113,7 +113,7 @@ stamp.
 | M2 — legal knowledge, Country Builder, research | **done** | M2a: the pack and rule tables, the declarative DSL, the three-valued engine and the outcome contract, with every guard in §7 of `docs/v4/RULE_ENGINE_AND_SOURCE_VERSIONING.md` asserted against Postgres. M2b: both registries, 24 routes across three permission tiers, coverage derived from the packs and held to two writers by `CoverageIsDerivedTest`, and simulation on the wire. M2c: `SourceFetcher` as the only way anything may reach a source URL, two separate authorisations, hand-followed redirects, address checks over v4 and v6, and `legal_source_checks` with a three-valued `changed` the database enforces. §8's semantic diff is **not** built and is recorded in §9 rather than counted here |
 | M3 — obligations, Control Tower, legal navigation | **done** | M3a: `legal_obligations` and `legal_obligation_evidence` with thirteen CHECKs, a two-column foreign key and the evidence trigger; `FactEvidence` turning recorded facts into evidence a rule may read, with a named reason for every gap; `ObligationPeriod`; `ObligationRegistry` as the only writer; `ObligationEngine`; and the daily `premier:evaluate-obligations`, proven idempotent rather than asserted to be. M3b step 1: a filing requirement names the `due_date` rule that dates it (`dated_by`), one regex for a rule key across the pure class and the registry, `DeadlineResolver` evaluating that rule rather than reading its outcome, six anchors resolved and three refused by name, the offset order fixed and tested, no weekend or holiday shift, the zone inherited down the jurisdiction chain, and `legal_obligations_due_date_names_its_rule` making "no date without a rule behind it" a database invariant. Steps 2 to 5c are all done: the obligation surface, §7's task half, §4's Control Tower as twenty-three derived figures, §35's navigation shell on the web with §3's tax navigation migrated into it, and the handset's half of both. What M3 does **not** carry is §8's semantic diff, recorded in §9 |
 | M4 — tax, audit, readiness, filings | **in progress** | §12 is the work order. **M4a done**: `TaxPosition`, recorded tax from `invoice_taxes` against an estimate from an approved rule version, the gap between them returned `estimated` and never `ok`, no estimate where no rule states a rate and none where several do, every estimate naming the rule version and rate it came from, only verified company links counted and the exclusions carried with the answer, nothing stored. `RulesInForce` extracted so one answer to *which rules are in force* serves both engines (§5b). **M4b done**: the rate decision itself — a fourth rule-input source (`sale`) with a closed catalogue of what the mirror can tell a rule about the goods, each rate rule's own approved applicability evaluated against each distinct shape of sale, and the three ways not to decide (no rule, several that disagree, a rule that could not be answered) kept apart and never resolved by picking one. **M4c done**: `GET legal/entities/{entity}/tax-position` with a `TaxDisclosure` that `TaxPosition::for()` requires and does not default, and the screen on the web and the handset — each with its own filing-period chooser, because a calendar quarter is not an analytics range; §3's one-menu-entry rule put the handset's second module on a strip inside the centre rather than in the menu. **M4d done**: `DerivedFigure` and `DerivedFigures`, which answer the `derived` input source nothing answered before — four figures over six windows, in the entity's own currency over verified links only — and `ThresholdPosition`, which puts each figure beside the approved limit it is measured against, refusing a comparison whose figure, window or unit is not settled and never reporting a crossing as an obligation. **M4e done**: `GET legal/entities/{entity}/thresholds`, which takes no period because a threshold has none of its own, with the limits at `legal.view` because an approved limit is public legal knowledge and the figure beside each at `finance.view` because it is this business's turnover — and the crossing withheld with the figure, since one bit saying a business is over a limit is the same disclosure in one character; drawn on the web and the handset, with no bar where nothing was compared. **M4 still owes** §10's other tax types (withholding, payroll, customs), §10's forecast of when a threshold will be crossed, §11's continuous audit, §12's closing workspaces and §13's filing exports |
-| M5 — governance, cross-border, industries, product compliance | not started | |
+| M5 — governance, cross-border, industries, product compliance | **in progress** | **M5a done**, and it repairs a defect rather than adding a feature: `ApprovalGate::approve()` and `reject()` had **no caller in `backend/app` and no route**, while three routed acts spend an approval through `consume()`, which refuses `not_approved` unless the row is approved — so on a real installation a curator could raise a request, watch it sit `pending` for ever, and never put a single rule in force, and every engine reading *active* rule versions would answer "no approved rule" permanently. Four routes now close it: the queue, one request with its payload, and three decisions. The first test drives a rule version to `active` **through HTTP alone**, which could not have been written before this commit. **M5 still owes** `any_of` and `none_of` so a rule may ask a question of a set, entity lifecycle events, §15's verified industry activities, obligation merging with provenance, intercompany relationships (whose consolidation half waits on §10's open owner decision), and §16's product compliance |
 | M6 — risk, expansion, simulator, additional modules | not started | |
 | M7 — documents, advisors, correspondence | not started | |
 | M8 — AI CLCO, collaboration, continuous monitoring | not started | |
@@ -1649,6 +1649,73 @@ each date separately leaves the *order* of the two to the paragraph's direction.
 around the whole range fixes it, and on the web it goes on the run rather than the cell, so the
 one left-to-right thing in the row is not also the only thing not lined up with the rest.
 
+## 5c. What M5 has built so far
+
+### M5a — an approval can be decided, which repairs a defect that made the engine inert
+
+**This is not a feature. It is the repair of a defect that shipped in M1 and has been there since.**
+
+`ApprovalGate` could raise a request, approve it, reject it, withdraw it, supersede it and spend
+it, with the digest check, the expiry, the single use and the second person all enforced inside
+it. **Nothing ever called `approve()` or `reject()`, and no route reached them.** Three routes
+already spend an approval —
+
+- `legal.sources.versions.accept`, through `SourceRegistry`,
+- `legal.packs.versions.publish`, through `CountryPackRegistry`,
+- `legal.rules.versions.activate`, through `LegalRuleRegistry`
+
+— and `ApprovalGate::consume()` refuses with `not_approved` unless the row is approved. So on a
+real installation a curator could raise a request, watch it sit `pending` for ever, and **never
+put a single rule in force**. Every engine built on top of the rule registry reads only *active*
+rule versions: the obligation engine, the deadline resolver, M4a's tax position, M4b's rate
+decision, M4d's registration thresholds. All of them would have answered "no approved rule" on
+every real tenant, permanently, while passing every test.
+
+**Why the suite was green.** `tests/Support/BuildsAnApprovedRule::decideApproval()` calls
+`ApprovalGate::approve()` from PHP. No HTTP caller could. The fixture was reaching through a door
+that did not exist in the product — which is the general lesson, and the reason M5a's first test
+is deliberately end to end and goes **through HTTP only**: request activation, see it in the
+queue, decide it, spend it, and watch the rule version reach `active`. That test could not have
+been written before this commit.
+
+#### Four routes, and the authority is the operation's own
+
+`GET legal/approvals` is the queue, `GET legal/approvals/{id}` one request with its payload, and
+three posts decide: `approval`, `refusal`, `withdrawal`.
+
+**Deciding carries no route permission at all**, deliberately. The authority an approval needs is
+the one its *operation* names — `ApprovalOperation::permissionFor()`, eleven operations against
+four different permissions — and a middleware on the route would be a second, coarser gate that
+could only ever disagree with it, and would have to be widened to the union of all four to let
+anybody through. Reading costs `legal.view`: seeing that something needs a decision is not
+deciding it.
+
+**The digest is a parameter and not a lookup.** A decider sends back the digest the screen
+showed them. If the payload changed between the screen being drawn and the button being pressed,
+the digests differ and the decision is refused — §4's *"changes invalidate approval"*. Reading it
+from the row would compare the payload with itself and prove nothing, which is why `show` returns
+the payload **in full** beside its hash: a decision recorded against something the decider could
+not read is exactly what the digest exists to prevent.
+
+**`may_decide` is per row, not per reader.** Two operations need a second person, and for those
+the requester may not decide their own request however senior they are — the owner included,
+because dual control is not about authority. Both clients draw their buttons from the server's
+own per-row answer, because a button the gate will refuse teaches a reader the product is broken
+rather than that the rule is deliberate.
+
+**Approving does not perform the act**, and both screens say so in the server's own sentence. §4
+is explicit that approval "is necessary but not sufficient"; keeping them apart is what makes the
+second digest check, at spend time, mean anything.
+
+#### What M5a changed outside itself
+
+**`ApiException` gained `problems`.** The gate answers a refusal with its own machine keys —
+`not_pending`, `digest_mismatch`, `needs_a_second_person` — and the handset's client parsed only
+`message` and `errors`, which is a *validation* shape. A screen with the generic message and
+nothing to say why is a screen that cannot tell a reader which rule turned them down, so the keys
+are carried through and each client turns them into a sentence out of its own dictionary.
+
+
 ## 6. Tests — what was run, and what it said
 
 Everything in this section was executed on this container. Nothing in it is inferred.
@@ -2382,6 +2449,43 @@ refusal twice; and capping the percentage along with the bar.
 a dinar limit printed to two decimals because the statute's own number carries no decimal point,
 a negative figure under a label promising room left, and an Arabic window that read from its end
 to its start.
+
+### New, written for M5a (deciding an approval)
+
+Executed, in this order, on a database nothing else was touching:
+
+| Suite | Result |
+|---|---|
+| `vendor/bin/pint --test` | passed |
+| `php artisan test` (whole backend suite) | **5,197 passed, 2 skipped, 0 failed** — 53,679 assertions, 799.52s |
+| `npm test` | **504 passed, 0 failed** |
+| `npm run build` | built |
+| `flutter test` | **+1403 ~1, all passed** |
+| `dart analyze lib/ test/` | clean |
+| `premier:openapi --check` / `premier:metrics-doc --check` / `premier:ai-corpus --check` | all exit 0 |
+
+Backend 5,187 → 5,197; Flutter 1,394 → 1,403. Nineteen new tests, none removed, none weakened.
+
+| Test | What it holds |
+|---|---|
+| `LegalApprovalApiTest` (10, new) | **`a_rule_can_now_be_put_in_force_through_http_alone`** is the headline and the proof the defect is gone: a reviewed, cited, unpublished rule version; activation requested over HTTP; the request found in the queue with `may_decide` true; approved against the digest the queue returned; the act performed naming the approval it spends; and the version asserted `active` — *"the whole point: a rule version can reach `active` without anybody touching PHP"*. Then: a decision against a digest the decider never saw is refused with `digest_mismatch`; **the authority is the operation's own and not the route's** — a reader holding `legal.view` and the wrong decide permission is refused `not_permitted` with 403 and sees `meta.may_decide` empty; an operation needing two people refuses the person who asked, **and says so in the row before the button is drawn**; one needing a qualified reviewer refuses a bare approval; a decided request cannot be decided again (`not_pending`); a withdrawal needs no digest because it claims nothing about the payload; `show` returns the payload the decision is about **and its history**; the queue is scoped and **an id alone is not an authority** — an approval outside the reader's scope answers 404 and not 403, because it is never in the query; and **approving does not perform the act** |
+| `legal_approvals_test.dart` (9, new) | The handset, from both sides. The queue: what is waiting, each operation under the server's own label, **and the sentence that approving is not acting**; no decision offered on a row the gate would refuse; a reader whose authority is somebody else's entirely told so rather than shown dead buttons; and an empty queue as a sentence and not a blank screen. Deciding: the payload shown **before** the buttons; **the digest the screen rendered is the one it sends back**; a qualification asked for only where the operation needs one; and **a refusal names the rule that turned it down**, out of the client's own dictionary rather than the server's prose. And the whole of it in Arabic, with the state and the refusal in the reader's own language |
+
+**Seven negative checks, seven caught.** Six against the backend — turning the gate's
+`not_permitted` into a 422 like any other refusal; letting `may_decide` ignore whether the
+reader raised the request; reading the digest from the row instead of from the decider;
+withholding the payload from `show` while still returning its hash; dropping the stated
+qualification on the way to the gate; and removing `ApprovalScope` from the model. One against
+the handset: dropping the `problems` parsing from `ApiException`, which left the screen with a
+generic message and no way to name the rule — caught by *"a refusal names the rule that turned
+it down"*.
+
+**Rendered and looked at** in all four corners on both clients — the web through
+`tools/screens/shoot.mjs` with no console errors, the handset through `test/screen_shots.dart`.
+One thing was wrong in the first drawing and is fixed: the decision sheet threw *"Vertical
+viewport was given unbounded height"*, because `PanelSkeleton` defaults to `scrollable: true`
+and its own docblock says to pass `false` inside something that already scrolls. The sheet now
+also bounds its own height on the route rather than inside the builder.
 
 ### New, written for §13's P1's journal items
 

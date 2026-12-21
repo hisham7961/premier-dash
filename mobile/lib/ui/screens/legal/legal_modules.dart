@@ -18,12 +18,13 @@ import 'package:material_ui/material_ui.dart';
 import '../../../l10n/strings.dart';
 import '../../../state/app_state.dart';
 import '../../../theme/app_theme.dart';
+import 'approvals_screen.dart';
 import 'control_tower_screen.dart';
 import 'tax_position_screen.dart';
 import 'thresholds_screen.dart';
 
 /// Which module a screen is, so the strip can mark the one the reader is standing on.
-enum LegalModule { overview, taxPosition, thresholds }
+enum LegalModule { overview, approvals, taxPosition, thresholds }
 
 class LegalModuleStrip extends StatelessWidget {
   const LegalModuleStrip({
@@ -48,6 +49,7 @@ class LegalModuleStrip extends StatelessWidget {
 
     return const [
       (LegalModule.overview, 'nav.legal'),
+      (LegalModule.approvals, 'nav.approvals'),
       (LegalModule.taxPosition, 'nav.taxPosition'),
       (LegalModule.thresholds, 'nav.thresholds'),
     ];
@@ -68,6 +70,7 @@ class LegalModuleStrip extends StatelessWidget {
             now: DateTime.now(),
             filters: filters,
           ),
+          LegalModule.approvals => ApprovalsScreen(auth: auth, filters: filters),
           LegalModule.thresholds => ThresholdsScreen(auth: auth, filters: filters),
         },
       ),

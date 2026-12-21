@@ -18,6 +18,7 @@ class ApiException implements Exception {
     required this.code,
     required this.message,
     this.errors = const {},
+    this.problems = const [],
     this.serverContract,
     this.reauthWindowMinutes,
   });
@@ -26,6 +27,15 @@ class ApiException implements Exception {
   final String code;
   final String message;
   final Map<String, List<String>> errors;
+
+  /// Machine keys a refusal names, when the server lists them.
+  ///
+  /// Distinct from [errors], which is field-to-message and is a *validation* shape. These are the
+  /// reasons a domain gate turned an act down — `not_pending`, `digest_mismatch`,
+  /// `needs_a_second_person` — and the whole reason they are keys rather than sentences is that a
+  /// client is meant to act on them and a test is meant to assert on them. Dropping them here
+  /// would leave a screen with only the generic message and nothing to say *why*.
+  final List<String> problems;
 
   /// Only set on a contract refusal: the number the server said it serves.
   final int? serverContract;
@@ -486,6 +496,9 @@ class ApiClient {
       });
     }
 
+    final rawProblems = payload['problems'];
+    final problems = rawProblems is List ? rawProblems.map((p) => '$p').toList() : const <String>[];
+
     final contract = payload['contract'];
 
     return ApiException(
@@ -493,6 +506,7 @@ class ApiClient {
       code: '${payload['error'] ?? payload['code'] ?? 'http_${response.statusCode}'}',
       message: '${payload['message'] ?? payload['error'] ?? 'HTTP ${response.statusCode}'}',
       errors: errors,
+      problems: problems,
       serverContract: contract is Map ? int.tryParse('${contract['server']}') : null,
       // `window_minutes` arrives on a `reauth_required` refusal and is the one thing the
       // prompt can tell the reader that is true of this deployment rather than guessed.

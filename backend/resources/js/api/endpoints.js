@@ -418,6 +418,13 @@ export const tax = {
 export const legal = {
     controlTower: (params, signal) => api.get('/legal/control-tower', { params, signal }),
     entities: (params, signal) => api.get('/legal/entities', { params, signal }),
+    // The decision surface. `seenDigest` is echoed back from what the screen rendered, never
+    // read from the row: reading it from the row would compare the payload with itself.
+    approvals: (params, signal) => api.get('/legal/approvals', { params, signal }),
+    approval: (id, signal) => api.get(`/legal/approvals/${id}`, { signal }),
+    approveRequest: (id, payload) => api.post(`/legal/approvals/${id}/approval`, payload),
+    rejectRequest: (id, payload) => api.post(`/legal/approvals/${id}/refusal`, payload),
+    withdrawRequest: (id, payload) => api.post(`/legal/approvals/${id}/withdrawal`, payload),
     // The filing period is explicit and is never defaulted: the server requires `from` and `to`,
     // and the screen offers calendar quarters and years rather than the shared analytics range,
     // because "last 30 days" is not a period anybody files.

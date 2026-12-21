@@ -293,6 +293,10 @@ const routes = {
   // One pattern, not two: a trailing `*` matches the bare path as well as a query, and a
   // second exact entry registered after it would quietly win over a `fixtures` swap.
   '**/api/v1/legal/control-tower*': () => fixture('legal-control-tower.json'),
+  '**/api/v1/legal/approvals': (url, request) =>
+    fixture(request?.headers()['x-locale'] === 'ar' ? 'legal-approvals.json' : 'legal-approvals-en.json'),
+  '**/api/v1/legal/approvals?*': (url, request) =>
+    fixture(request?.headers()['x-locale'] === 'ar' ? 'legal-approvals.json' : 'legal-approvals-en.json'),
   '**/api/v1/legal/entities': () => fixture('legal-entities.json'),
   '**/api/v1/legal/entities?*': () => fixture('legal-entities.json'),
   // Registered after the two above, because the first pattern that matches answers: a bare

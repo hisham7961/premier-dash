@@ -44,6 +44,7 @@ use App\Http\Controllers\Api\V1\KpiDefinitionController;
 use App\Http\Controllers\Api\V1\LedgerController;
 use App\Http\Controllers\Api\V1\Legal\CountryPackController;
 use App\Http\Controllers\Api\V1\Legal\JurisdictionController;
+use App\Http\Controllers\Api\V1\Legal\LegalApprovalController;
 use App\Http\Controllers\Api\V1\Legal\LegalControlTowerController;
 use App\Http\Controllers\Api\V1\Legal\LegalEntityController;
 use App\Http\Controllers\Api\V1\Legal\LegalObligationController;
@@ -1332,6 +1333,41 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                         Route::post('{obligation}/tasks', [LegalTaskController::class, 'store'])
                             ->whereNumber('obligation')->name('tasks.store');
                     });
+                });
+
+                /*
+                 * §4's "an authorized human approval", and the half of §29's approval primitive
+                 * that was never reachable.
+                 *
+                 * `ApprovalGate` has been able to approve, reject and withdraw since M1 and
+                 * **nothing called any of them**. Three routes already spend an approval —
+                 * `sources.versions.accept`, `packs.versions.publish`, `rules.versions.activate` —
+                 * and `consume()` refuses unless the row is approved, so on a real installation a
+                 * curator could raise a request, watch it sit pending for ever, and never put a
+                 * rule in force. These four routes are the missing half.
+                 *
+                 *   `legal.view`   read the queue and one request with its payload. Reading what
+                 *                  is waiting is not deciding it, and a reader who may open the
+                 *                  centre may see that something needs a decision.
+                 *
+                 * Deciding costs **no route permission at all**, deliberately: the authority an
+                 * approval needs is the one its *operation* names, which `ApprovalGate::mayDecide`
+                 * reads from `ApprovalOperation::permissionFor()`. A middleware here would be a
+                 * second, coarser gate that could only ever disagree with it — and would have to
+                 * be widened to the union of eleven permissions to let anyone through, which is
+                 * the opposite of what it looks like.
+                 */
+                Route::prefix('approvals')->name('approvals.')->group(function (): void {
+                    Route::get('/', [LegalApprovalController::class, 'index'])->name('index');
+                    Route::get('{approval}', [LegalApprovalController::class, 'show'])
+                        ->whereNumber('approval')->name('show');
+
+                    Route::post('{approval}/approval', [LegalApprovalController::class, 'approve'])
+                        ->whereNumber('approval')->name('approve');
+                    Route::post('{approval}/refusal', [LegalApprovalController::class, 'reject'])
+                        ->whereNumber('approval')->name('reject');
+                    Route::post('{approval}/withdrawal', [LegalApprovalController::class, 'withdraw'])
+                        ->whereNumber('approval')->name('withdraw');
                 });
 
                 // §4's Control Tower. One route for the group view and the company view both: the

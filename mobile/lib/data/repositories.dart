@@ -1358,6 +1358,34 @@ class LegalRepository {
     required String to,
   }) => _api.get('/legal/entities/$entityId/tax-position', query: {'from': from, 'to': to});
 
+  /// The approval queue: what is waiting for a decision, and what was decided.
+  ///
+  /// Scoped by `ApprovalScope` on the server, which is three branches rather than one predicate,
+  /// so a company-scoped request is in the queue only while its company is in the selection.
+  Future<Map<String, dynamic>> approvals({String? status}) =>
+      _api.get('/legal/approvals', query: {'status': ?status});
+
+  Future<Map<String, dynamic>> approval(int id) => _api.get('/legal/approvals/$id');
+
+  /// Decide. `seenDigest` is echoed back from what the screen rendered and is never read from the
+  /// row: reading it from the row would compare the payload with itself and prove nothing.
+  Future<Map<String, dynamic>> approveRequest(
+    int id, {
+    required String seenDigest,
+    String? note,
+    String? qualification,
+  }) => _api.post('/legal/approvals/$id/approval', body: {
+    'seen_digest': seenDigest,
+    'note': ?note,
+    'qualification': ?qualification,
+  });
+
+  Future<Map<String, dynamic>> rejectRequest(int id, {required String seenDigest, String? note}) =>
+      _api.post('/legal/approvals/$id/refusal', body: {'seen_digest': seenDigest, 'note': ?note});
+
+  Future<Map<String, dynamic>> withdrawRequest(int id, {String? note}) =>
+      _api.post('/legal/approvals/$id/withdrawal', body: {'note': ?note});
+
   /// Where one entity stands against each registration threshold in force, as at today.
   ///
   /// No period is sent. A threshold has none of its own: each rule states its window and the only

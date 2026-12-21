@@ -165,6 +165,22 @@ return [
         .'أمور تُقرَّر من أدلة لا تجمعها هذه الشاشة.',
     'threshold_has_no_forecast' => 'لا يُذكر تاريخ لبلوغ الحدّ. فالتوقّع يحتاج إلى افتراضات '
         .'وتغطية لا يملكها هذا النظام، والتاريخ الذي يخترعه هو ما ستبني عليه المنشأة قرار تسجيلها.',
+    'approval_is_necessary_but_not_sufficient' => 'الموافقة على الطلب تمنح صلاحية تنفيذه، ولا '
+        .'تنفّذه. فالتنفيذ يتم منفصلاً ويستهلك الموافقة، ويُعاد التحقق من المحتوى في تلك اللحظة.',
+    'approval_rejected' => 'تعذّر تسجيل هذا القرار. الأسباب مذكورة.',
+    'approval_operation' => [
+        'legal.rule_version.activate' => 'وضع نسخة قاعدة مراجَعة موضع التنفيذ',
+        'legal.source_version.accept' => 'اعتماد نسخة مصدر كنصّ يجوز للقاعدة الاستشهاد به',
+        'legal.country_pack.publish' => 'نشر نسخة حزمة دولة',
+        'legal.obligation.close' => 'إغلاق التزام',
+        'legal.filing.submit_external' => 'تقديم إقرار إلى جهة',
+        'legal.correspondence.send' => 'إرسال مراسلة إلى جهة',
+        'legal.document.share_external' => 'مشاركة مستند خارج هذا النظام',
+        'legal.payment.authorise' => 'اعتماد دفعة',
+        'legal.policy.enforcement_activate' => 'تحويل سياسة من إرشادية إلى مُلزِمة',
+        'legal.ai_proposal.accept' => 'قبول اقتراح صاغه المساعد',
+        'legal.consolidation.enable' => 'تمكين التجميع عبر حسابات أودو',
+    ],
     'task_deadline_belongs_to_the_obligation' => 'تحمل المهمة هدف الفريق نفسه. أما الموعد النظامي فيخص الالتزام ويُعرض كما يذكره الالتزام.',
     'task_rejected' => 'تعذّر تغيير هذه المهمة. الأسباب مذكورة.',
     'task_not_found' => 'لا توجد مهمة بهذا المعرّف.',

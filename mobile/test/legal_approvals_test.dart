@@ -1,0 +1,336 @@
+/// The approval queue on a handset — V4 §4.
+///
+/// Every test here asks whether one of four things still holds.
+///
+/// **A button the gate will refuse is worse than no button.** The server answers `may_decide`
+/// per row, because an operation needing a second person cannot be decided by whoever raised it;
+/// a screen that drew from the reader's permissions instead would offer an act that fails.
+///
+/// **A decision carries the digest the screen rendered.** Not one looked up afterwards: that
+/// would compare the payload with itself and prove nothing.
+///
+/// **A refusal says which rule turned it down**, in the server's own machine keys, because a
+/// sentence composed on the client is a second vocabulary that can only drift.
+///
+/// **Approving is not acting**, and the sentence saying so is on the screen rather than in a
+/// document somebody has to find.
+library;
+
+import 'dart:convert';
+
+import 'package:flutter_localizations/flutter_localizations.dart'
+    hide GlobalCupertinoLocalizations, GlobalMaterialLocalizations;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:material_ui/material_ui.dart';
+import 'package:premier_dashboard/core/api_client.dart' show contractHeader;
+import 'package:premier_dashboard/core/env.dart';
+import 'package:premier_dashboard/core/secure_store.dart';
+import 'package:premier_dashboard/l10n/strings.dart';
+import 'package:premier_dashboard/state/app_state.dart';
+import 'package:premier_dashboard/theme/app_theme.dart';
+import 'package:premier_dashboard/ui/screens/legal/approvals_screen.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+class _FakeStore extends SecureStore {
+  @override
+  Future<String?> readToken() async => 'fixture-token';
+
+  @override
+  Future<void> writeToken(String token) async {}
+
+  @override
+  Future<void> clearToken() async {}
+
+  @override
+  Future<String?> readDeviceId() async => 'fixture-device';
+
+  @override
+  Future<void> writeDeviceId(String id) async {}
+}
+
+const _digest = 'a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90';
+
+Map<String, dynamic> _row({
+  int id = 41,
+  String operation = 'legal.rule_version.activate',
+  String label = 'Put a reviewed rule version in force',
+  String status = 'pending',
+  bool mayDecide = true,
+  bool isMine = false,
+  bool secondPerson = false,
+  bool qualified = true,
+  String? requestNote,
+  String? decidedBy,
+}) => {
+  'id': id,
+  'operation': operation,
+  'operation_label': label,
+  'subject_type': 'legal_rule_version',
+  'subject_id': 318,
+  'subject_version': '2026.01.1',
+  'scope_kind': 'global',
+  'company_id': null,
+  'legal_entity_id': null,
+  'status': status,
+  'payload_digest': _digest,
+  'requested_by': 'Rawan Al-Saleh',
+  'requested_at': '2026-12-21T09:12:00+03:00',
+  'request_note': requestNote,
+  'decided_by': decidedBy,
+  'decided_at': decidedBy == null ? null : '2026-12-21T11:40:00+03:00',
+  'decision_note': null,
+  'decider_qualification': null,
+  'expires_at': null,
+  'consumed_at': null,
+  'needs_a_second_person': secondPerson,
+  'needs_a_stated_qualification': qualified,
+  'may_decide': mayDecide && status == 'pending',
+  'is_mine': isMine,
+};
+
+Map<String, dynamic> _queue(List<Map<String, dynamic>> rows) => {
+  'data': rows,
+  'meta': {
+    'statuses': const ['pending', 'approved', 'rejected', 'withdrawn', 'superseded'],
+    'operations': const <dynamic>[],
+    'pending': rows.where((r) => r['status'] == 'pending').length,
+    'may_decide': const ['legal.rule_version.activate'],
+    'note': 'Approving a request grants the authority to carry it out. It does not carry it out.',
+  },
+};
+
+class _Client extends http.BaseClient {
+  _Client(this.queue, {this.refusal = const []});
+
+  final Map<String, dynamic> queue;
+
+  /// The machine keys a decision is turned down with, when the fixture refuses one.
+  final List<String> refusal;
+
+  final posts = <String, Map<String, dynamic>>{};
+
+  @override
+  Future<http.StreamedResponse> send(http.BaseRequest request) async {
+    final path = request.url.path.replaceFirst('/api/v1', '');
+
+    if (request.method == 'POST' && path.startsWith('/legal/approvals/')) {
+      final body = request is http.Request && request.body.isNotEmpty
+          ? jsonDecode(request.body) as Map<String, dynamic>
+          : <String, dynamic>{};
+      posts[path] = body;
+
+      if (refusal.isNotEmpty) {
+        return _answer(
+          {'message': 'This decision could not be recorded.', 'problems': refusal},
+          request,
+          422,
+        );
+      }
+
+      return _answer({'data': _row(status: 'approved', mayDecide: false)}, request);
+    }
+
+    final body = switch (path) {
+      '/auth/me' => {
+        'data': {
+          'id': 1,
+          'name': 'Owner',
+          'email': 'owner@example.test',
+          'locale': 'ar',
+          'permissions': const ['legal.view'],
+          'companies': <dynamic>[],
+        },
+      },
+      '/companies' => {'data': <dynamic>[]},
+      '/legal/approvals' => queue,
+      _ => path.startsWith('/legal/approvals/')
+          ? {
+              'data': {
+                ...(queue['data'] as List).first as Map<String, dynamic>,
+                'payload': {'rate': '5', 'unit': 'percent'},
+                'events': [
+                  {
+                    'action': 'requested',
+                    'from_status': null,
+                    'to_status': 'pending',
+                    'actor': 'Rawan Al-Saleh',
+                    'note': null,
+                    'at': '2026-12-21T09:12:00+03:00',
+                  },
+                ],
+              },
+            }
+          : {'data': <dynamic>[], 'meta': <String, dynamic>{}},
+    };
+
+    return _answer(body, request);
+  }
+
+  http.StreamedResponse _answer(Map<String, dynamic> body, http.BaseRequest request, [int code = 200]) =>
+      http.StreamedResponse(
+        Stream.value(utf8.encode(jsonEncode(body))),
+        code,
+        headers: {
+          'content-type': 'application/json',
+          contractHeader.toLowerCase(): '${Env.contract}',
+        },
+        request: request,
+      );
+}
+
+String plain(String value) => value.replaceAll('\u2066', '').replaceAll('\u2069', '');
+
+Iterable<String> _texts(WidgetTester tester) => tester
+    .widgetList<Text>(find.byType(Text))
+    .map((widget) => plain(widget.data ?? widget.textSpan?.toPlainText() ?? ''));
+
+bool hasText(WidgetTester tester, String needle) =>
+    _texts(tester).any((text) => text.contains(needle));
+
+void main() {
+  Future<_Client> open(
+    WidgetTester tester,
+    Map<String, dynamic> queue, {
+    String locale = 'en',
+    List<String> refusal = const [],
+  }) async {
+    SharedPreferences.setMockInitialValues({
+      'premier.server_base': 'https://fixtures.test/api/v1',
+      'premier.locale': locale,
+    });
+
+    final client = _Client(queue, refusal: refusal);
+    final auth = AuthController(store: _FakeStore(), httpClient: client);
+    await auth.bootstrap(biometricRequired: false);
+
+    tester.view.physicalSize = const Size(900, 3600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light(),
+        locale: Locale(locale),
+        supportedLocales: const [Locale('ar'), Locale('en')],
+        localizationsDelegates: const [
+          Strings.delegate,
+          ...GlobalMaterialLocalizations.delegates,
+          GlobalWidgetsLocalizations.delegate,
+        ],
+        home: ApprovalsScreen(auth: auth, filters: FiltersController()),
+      ),
+    );
+
+    for (var i = 0; i < 14; i++) {
+      await tester.pump(const Duration(milliseconds: 120));
+    }
+
+    return client;
+  }
+
+  group('The queue', () {
+    testWidgets('shows what is waiting and says that approving is not acting', (tester) async {
+      await open(tester, _queue([_row(requestNote: 'Checked against the gazette.')]));
+
+      expect(find.text('Put a reviewed rule version in force'), findsOneWidget);
+      expect(find.text('Waiting'), findsWidgets);
+      expect(hasText(tester, '1 waiting'), isTrue);
+
+      // The server's own sentence, printed rather than composed: a reader who approves a rule
+      // version and then wonders why it is not in force has been failed by this screen.
+      expect(hasText(tester, 'does not carry it out'), isTrue);
+      expect(hasText(tester, 'Checked against the gazette'), isTrue);
+    });
+
+    testWidgets('offers no decision on a row the gate would refuse', (tester) async {
+      await open(tester, _queue([
+        _row(mayDecide: false, isMine: true, secondPerson: true, qualified: false),
+      ]));
+
+      // The sentence the server's per-row answer implies, and no Open button to a sheet whose
+      // buttons would all be absent.
+      expect(hasText(tester, 'needs a second person'), isTrue);
+      expect(find.text('Open'), findsOneWidget, reason: 'their own request can still be withdrawn');
+    });
+
+    testWidgets('says so when the authority is somebody else entirely', (tester) async {
+      await open(tester, _queue([_row(mayDecide: false)]));
+
+      expect(hasText(tester, 'needs an authority you do not hold'), isTrue);
+      expect(find.text('Open'), findsNothing);
+    });
+
+    testWidgets('an empty queue is a sentence, not a blank screen', (tester) async {
+      await open(tester, _queue(const []));
+
+      expect(find.text('Nothing is waiting'), findsOneWidget);
+      expect(hasText(tester, 'needs an authorised decision'), isTrue);
+    });
+  });
+
+  group('Deciding', () {
+    testWidgets('shows the payload before the buttons', (tester) async {
+      await open(tester, _queue([_row()]));
+
+      await tester.tap(find.text('Open'));
+      await tester.pumpAndSettle();
+
+      // The digest check only means anything if the decider saw what they are deciding.
+      expect(find.text('What is being decided'), findsOneWidget);
+      expect(hasText(tester, 'rate: 5'), isTrue);
+      expect(find.text('Approve'), findsOneWidget);
+      expect(find.text('Refuse'), findsOneWidget);
+    });
+
+    testWidgets('sends back the digest the screen rendered', (tester) async {
+      final client = await open(tester, _queue([_row()]));
+
+      await tester.tap(find.text('Open'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Approve'));
+      await tester.pumpAndSettle();
+
+      final body = client.posts['/legal/approvals/41/approval'];
+
+      expect(body, isNotNull);
+      expect(body!['seen_digest'], _digest);
+    });
+
+    testWidgets('asks for a qualification only where the operation needs one', (tester) async {
+      await open(tester, _queue([_row(qualified: false)]));
+
+      await tester.tap(find.text('Open'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Your qualification to decide this'), findsNothing);
+      expect(find.text('Note'), findsOneWidget);
+    });
+
+    testWidgets('a refusal names the rule that turned it down', (tester) async {
+      await open(
+        tester,
+        _queue([_row()]),
+        refusal: const ['digest_mismatch'],
+      );
+
+      await tester.tap(find.text('Open'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Approve'));
+      await tester.pumpAndSettle();
+
+      // The gate's own machine key, turned into the reader's language by the dictionary rather
+      // than by a sentence composed where the request was made.
+      expect(hasText(tester, 'changed after this screen was drawn'), isTrue);
+    });
+  });
+
+  group('In Arabic', () {
+    testWidgets("the state and the refusal are the reader's own language", (tester) async {
+      await open(tester, _queue([_row(mayDecide: false)]), locale: 'ar');
+
+      expect(find.text('بانتظار القرار'), findsWidgets);
+      expect(hasText(tester, 'لا تملكها'), isTrue);
+    });
+  });
+}

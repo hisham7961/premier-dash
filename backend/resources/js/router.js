@@ -289,6 +289,18 @@ export const routes = [
         meta: { permission: 'legal.view' },
     },
     /*
+     * §4's approval queue. `legal.view` alone opens it: reading what is waiting is not deciding
+     * it, and a reader who may open the centre may see that something needs a decision. The
+     * authority to decide is the one each operation names, which the server checks per request —
+     * a route guard here would be a second, coarser gate that could only disagree with it.
+     */
+    {
+        path: '/legal/approvals',
+        name: 'legal.approvals',
+        component: () => import('./pages/legal/ApprovalsPage.vue'),
+        meta: { permission: 'legal.view' },
+    },
+    /*
      * §10's registration thresholds. `legal.view` alone, because the limits themselves are
      * public legal knowledge already readable through the rule registry; the figure beside each
      * costs `finance.view` and the server withholds it by name, so a reader without it still has

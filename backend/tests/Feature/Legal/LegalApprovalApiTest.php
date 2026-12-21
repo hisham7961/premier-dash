@@ -1,0 +1,402 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature\Legal;
+
+use App\Domain\Access\CompanyContext;
+use App\Domain\Access\Permissions;
+use App\Domain\Approvals\ApprovalDigest;
+use App\Domain\Approvals\ApprovalGate;
+use App\Domain\Approvals\ApprovalOperation;
+use App\Domain\Legal\Rules\RuleOutcome;
+use App\Models\Approval;
+use App\Models\Company;
+use App\Models\Jurisdiction;
+use App\Models\LegalRuleVersion;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\Test;
+use Tests\Support\BuildsAnApprovedRule;
+use Tests\TestCase;
+
+/**
+ * Deciding an approval — V4 §4, and the repair of a defect that made the whole legal engine inert.
+ *
+ * `ApprovalGate` could approve, reject and withdraw from the day M1 landed, and **nothing called
+ * any of them**. Three routes spend an approval — accept a source version, publish a pack
+ * version, activate a rule version — and `consume()` refuses with `not_approved` unless the row
+ * is approved. So on a real installation a curator raised a request, watched it sit `pending`,
+ * and never put a rule in force; and every engine built above the registry reads only *active*
+ * versions, so obligations, deadlines, the tax position, the rate decision and the registration
+ * thresholds would all have answered "no approved rule" for ever.
+ *
+ * The first test here is the one that was impossible before, and it is deliberately end to end:
+ * raise, decide, spend, and watch the rule become active **through HTTP only**. Every other
+ * fixture in this suite reaches into the gate from PHP, which no HTTP caller can do — which is
+ * precisely why the suite was green while the product was broken.
+ *
+ * The rest hold §4's four properties: the digest invalidates a stale decision, the authority is
+ * the operation's own and not the route's, a decision is a transition and not an edit, and
+ * approving is not acting.
+ */
+final class LegalApprovalApiTest extends TestCase
+{
+    use BuildsAnApprovedRule, RefreshDatabase;
+
+    private Company $company;
+
+    private Jurisdiction $jurisdiction;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->seedPermissions();
+        [, $company] = $this->seedCompanies();
+        $this->company = $company;
+
+        $this->jurisdiction = Jurisdiction::query()->create([
+            'code' => 'AE',
+            'level' => 'country',
+            'country_code' => 'AE',
+            'name' => 'United Arab Emirates',
+            'name_ar' => 'الإمارات العربية المتحدة',
+            'coverage_status' => Jurisdiction::COVERAGE_UNKNOWN,
+        ]);
+    }
+
+    #[Test]
+    public function a_rule_can_now_be_put_in_force_through_http_alone(): void
+    {
+        // Reviewed and cited and nothing more: the state the product could never get out of.
+        $version = $this->approvedRule(
+            $this->jurisdiction,
+            RuleOutcome::RATE,
+            ['rate' => '5', 'unit' => 'percent'],
+            key: 'vat.standard',
+            packCode: 'AE.vat',
+            activate: false,
+            publish: false,
+        );
+        $rule = $version->rule;
+
+        $curator = $this->reader([
+            Permissions::LEGAL_VIEW,
+            Permissions::LEGAL_MANAGE_JURISDICTIONS,
+            Permissions::LEGAL_APPROVE_RULES,
+        ]);
+
+        // The curator asks for activation. Before this milestone the story stopped here for ever.
+        $this->actingAs($curator)
+            ->postJson("/api/v1/legal/packs/{$rule->country_pack_id}/rules/{$rule->id}/versions/{$version->id}/activation")
+            ->assertSuccessful();
+
+        $pending = $this->actingAs($curator)->getJson('/api/v1/legal/approvals?status=pending')
+            ->assertOk()->json('data');
+
+        self::assertCount(1, $pending, 'the activation request should be waiting in the queue');
+        self::assertSame(ApprovalOperation::RULE_ACTIVATE, $pending[0]['operation']);
+        self::assertTrue($pending[0]['may_decide']);
+
+        // The decision, against the digest the queue showed.
+        $this->actingAs($curator)
+            ->postJson("/api/v1/legal/approvals/{$pending[0]['id']}/approval", [
+                'seen_digest' => $pending[0]['payload_digest'],
+                'qualification' => 'Head of tax, licensed in the United Arab Emirates',
+            ])
+            ->assertOk()
+            ->assertJsonPath('data.status', Approval::APPROVED);
+
+        // And only now can the act be performed, naming the approval it spends. This is the
+        // request that answered `not_approved` for ever.
+        $this->actingAs($curator)
+            ->postJson(
+                "/api/v1/legal/packs/{$rule->country_pack_id}/rules/{$rule->id}/versions/{$version->id}/activate",
+                ['approval_id' => $pending[0]['id']],
+            )
+            ->assertSuccessful();
+
+        self::assertSame(
+            LegalRuleVersion::ACTIVE,
+            LegalRuleVersion::query()->findOrFail($version->id)->status,
+            'the whole point: a rule version can reach `active` without anybody touching PHP',
+        );
+    }
+
+    #[Test]
+    public function a_decision_against_a_payload_the_decider_never_saw_is_refused(): void
+    {
+        $approver = $this->reader([Permissions::LEGAL_VIEW, Permissions::LEGAL_APPROVE_RULES]);
+        $approval = $this->pendingApproval($approver);
+
+        // §4: "changes invalidate approval". A digest from a screen drawn before the payload was
+        // corrected names a thing this request no longer is.
+        $this->actingAs($approver)
+            ->postJson("/api/v1/legal/approvals/{$approval->id}/approval", [
+                'seen_digest' => str_repeat('a', 64),
+                'qualification' => 'Head of tax',
+            ])
+            ->assertStatus(422)
+            ->assertJsonPath('problems.0', 'digest_mismatch');
+
+        self::assertSame(
+            Approval::PENDING,
+            Approval::query()->findOrFail($approval->id)->status,
+            'a refused decision leaves the request where it was',
+        );
+    }
+
+    #[Test]
+    public function the_authority_is_the_operations_own_and_not_the_routes(): void
+    {
+        $approver = $this->reader([Permissions::LEGAL_VIEW, Permissions::LEGAL_APPROVE_RULES]);
+        $approval = $this->pendingApproval($approver);
+
+        // A reader who may open the centre and may not activate rules. The route carries no
+        // permission of its own, deliberately — a middleware here would be a second, coarser gate
+        // that could only disagree with `ApprovalOperation::permissionFor()`.
+        $bystander = $this->reader([Permissions::LEGAL_VIEW]);
+
+        $this->actingAs($bystander)
+            ->postJson("/api/v1/legal/approvals/{$approval->id}/approval", [
+                'seen_digest' => $approval->payload_digest,
+                'qualification' => 'Head of tax',
+            ])
+            ->assertForbidden()
+            ->assertJsonPath('problems.0', 'not_permitted');
+
+        // And the queue tells them so rather than hiding the row: something is waiting, and it is
+        // not theirs to decide.
+        $body = $this->actingAs($bystander)->getJson('/api/v1/legal/approvals')->assertOk()->json();
+
+        self::assertCount(1, $body['data']);
+        self::assertFalse($body['data'][0]['may_decide']);
+        self::assertSame([], $body['meta']['may_decide']);
+    }
+
+    #[Test]
+    public function an_operation_that_needs_two_people_refuses_the_person_who_asked(): void
+    {
+        // `enforcement_activate` is one of the two operations declared `second_person`. The owner
+        // is not exempt: dual control is not about authority, it is about a second pair of eyes.
+        $owner = $this->userWith([], [(int) $this->company->id], isOwner: true);
+
+        $approval = $this->raise($owner, ApprovalOperation::ENFORCEMENT_ACTIVATE);
+
+        $this->actingAs($owner)
+            ->postJson("/api/v1/legal/approvals/{$approval->id}/approval", [
+                'seen_digest' => $approval->payload_digest,
+            ])
+            ->assertStatus(422)
+            ->assertJsonPath('problems.0', 'needs_a_second_person');
+
+        // And the queue said so before they pressed it.
+        $row = $this->actingAs($owner)->getJson('/api/v1/legal/approvals')->assertOk()->json('data.0');
+
+        self::assertTrue($row['needs_a_second_person']);
+        self::assertTrue($row['is_mine']);
+        self::assertFalse($row['may_decide'], 'a client must not draw a button the gate will refuse');
+    }
+
+    #[Test]
+    public function an_operation_that_needs_a_qualified_reviewer_refuses_a_bare_approval(): void
+    {
+        $approver = $this->reader([Permissions::LEGAL_VIEW, Permissions::LEGAL_APPROVE_RULES]);
+        $approval = $this->pendingApproval($approver);
+
+        $this->actingAs($approver)
+            ->postJson("/api/v1/legal/approvals/{$approval->id}/approval", [
+                'seen_digest' => $approval->payload_digest,
+            ])
+            ->assertStatus(422)
+            ->assertJsonPath('problems.0', 'needs_a_stated_qualification');
+    }
+
+    #[Test]
+    public function a_decided_request_cannot_be_decided_again(): void
+    {
+        $approver = $this->reader([Permissions::LEGAL_VIEW, Permissions::LEGAL_APPROVE_RULES]);
+        $approval = $this->pendingApproval($approver);
+
+        $this->actingAs($approver)
+            ->postJson("/api/v1/legal/approvals/{$approval->id}/refusal", [
+                'seen_digest' => $approval->payload_digest,
+                'note' => 'The citation does not support the rate.',
+            ])
+            ->assertOk()
+            ->assertJsonPath('data.status', Approval::REJECTED);
+
+        // A decision is a transition, not an edit. Changing one's mind raises a new request.
+        $this->actingAs($approver)
+            ->postJson("/api/v1/legal/approvals/{$approval->id}/approval", [
+                'seen_digest' => $approval->payload_digest,
+                'qualification' => 'Head of tax',
+            ])
+            ->assertStatus(422)
+            ->assertJsonPath('problems.0', 'not_pending');
+    }
+
+    #[Test]
+    public function the_request_can_be_taken_back_without_a_digest(): void
+    {
+        $approver = $this->reader([Permissions::LEGAL_VIEW, Permissions::LEGAL_APPROVE_RULES]);
+        $approval = $this->pendingApproval($approver);
+
+        // Withdrawing makes no claim about what the payload said, so it needs no digest.
+        $this->actingAs($approver)
+            ->postJson("/api/v1/legal/approvals/{$approval->id}/withdrawal", ['note' => 'Raised in error.'])
+            ->assertOk()
+            ->assertJsonPath('data.status', Approval::WITHDRAWN);
+    }
+
+    #[Test]
+    public function one_request_shows_the_payload_it_is_a_decision_about_and_its_history(): void
+    {
+        $approver = $this->reader([Permissions::LEGAL_VIEW, Permissions::LEGAL_APPROVE_RULES]);
+        $approval = $this->pendingApproval($approver);
+
+        $body = $this->actingAs($approver)
+            ->getJson("/api/v1/legal/approvals/{$approval->id}")
+            ->assertOk()->json('data');
+
+        // A decision recorded against something the decider could not read is the thing the
+        // digest exists to prevent, so the payload is returned in full beside the hash of it.
+        self::assertIsArray($body['payload']);
+        self::assertSame(ApprovalDigest::of($body['payload']), $body['payload_digest']);
+
+        // The first event is the request, and it names whoever raised it — not the reader
+        // looking at it now, who in this fixture is a different person entirely.
+        self::assertSame('requested', $body['events'][0]['action']);
+        self::assertSame(
+            (string) User::query()->findOrFail($approval->requested_by)->name,
+            $body['events'][0]['actor'],
+        );
+    }
+
+    #[Test]
+    public function the_queue_is_scoped_and_an_id_alone_is_not_an_authority(): void
+    {
+        $other = Company::query()->create([
+            'odoo_connection_id' => $this->company->odoo_connection_id,
+            'odoo_id' => 9_201,
+            'name' => 'Another Company',
+            'currency_code' => 'KWD',
+            'country_code' => 'KW',
+            'is_active' => true,
+            'sequence' => 9,
+        ]);
+
+        $approver = $this->reader([Permissions::LEGAL_VIEW, Permissions::LEGAL_APPROVE_RULES]);
+
+        // Raised by somebody who does hold the other company. The gate refuses a request naming a
+        // company the *requester* cannot reach — `unknown:company` — so a scoped fixture has to
+        // come from inside that scope, which is itself the first half of the property.
+        $insider = $this->userWith(
+            [Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_OBLIGATIONS],
+            [(int) $other->id],
+        );
+
+        app(CompanyContext::class)->resolve($insider);
+
+        $elsewhere = $this->raise(
+            $insider,
+            ApprovalOperation::OBLIGATION_CLOSE,
+            ['company_id' => (int) $other->id],
+        );
+
+        $body = $this->actingAs($approver)->getJson('/api/v1/legal/approvals')->assertOk()->json();
+
+        self::assertSame([], $body['data'], 'a company-scoped request outside the selection is not in the queue');
+
+        // And it cannot be reached by guessing its id: the scope is on the model, so the row was
+        // never in the query and binding answers 404 rather than 403.
+        $this->actingAs($approver)
+            ->getJson("/api/v1/legal/approvals/{$elsewhere->id}")
+            ->assertNotFound();
+    }
+
+    #[Test]
+    public function approving_does_not_perform_the_act(): void
+    {
+        $version = $this->approvedRule(
+            $this->jurisdiction,
+            RuleOutcome::RATE,
+            ['rate' => '5', 'unit' => 'percent'],
+            key: 'vat.standard',
+            packCode: 'AE.vat',
+            activate: false,
+            publish: false,
+        );
+        $rule = $version->rule;
+
+        $curator = $this->reader([
+            Permissions::LEGAL_VIEW,
+            Permissions::LEGAL_MANAGE_JURISDICTIONS,
+            Permissions::LEGAL_APPROVE_RULES,
+        ]);
+
+        $this->actingAs($curator)
+            ->postJson("/api/v1/legal/packs/{$rule->country_pack_id}/rules/{$rule->id}/versions/{$version->id}/activation")
+            ->assertSuccessful();
+
+        $pending = $this->actingAs($curator)->getJson('/api/v1/legal/approvals?status=pending')
+            ->assertOk()->json('data.0');
+
+        $this->actingAs($curator)
+            ->postJson("/api/v1/legal/approvals/{$pending['id']}/approval", [
+                'seen_digest' => $pending['payload_digest'],
+                'qualification' => 'Head of tax',
+            ])
+            ->assertOk();
+
+        // §4: approval "is necessary but not sufficient". The rule is not in force until somebody
+        // activates it, and keeping the two apart is what makes the digest check at spend time
+        // mean anything.
+        self::assertNotSame(
+            LegalRuleVersion::ACTIVE,
+            LegalRuleVersion::query()->findOrFail($version->id)->status,
+            'approving a rule version must not activate it',
+        );
+    }
+
+    // ── Fixtures ──────────────────────────────────────────────────────────────────────
+
+    /**
+     * @param  list<string>  $permissions
+     */
+    private function reader(array $permissions): User
+    {
+        return $this->userWith($permissions, [(int) $this->company->id]);
+    }
+
+    /** A pending rule-activation request, raised by somebody other than the approver. */
+    private function pendingApproval(User $approver): Approval
+    {
+        $requester = $this->reader([Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_JURISDICTIONS]);
+
+        return $this->raise($requester, ApprovalOperation::RULE_ACTIVATE);
+    }
+
+    /**
+     * @param  array<string, mixed>  $overrides
+     */
+    private function raise(User $by, string $operation, array $overrides = []): Approval
+    {
+        [$row, $problems] = app(ApprovalGate::class)->request(
+            $operation,
+            $by,
+            ['rate' => '5', 'unit' => 'percent'],
+            $overrides['company_id'] ?? null,
+            $overrides['legal_entity_id'] ?? null,
+            null,
+            'legal_rule_version',
+            1,
+        );
+
+        self::assertSame([], $problems, 'the fixture could not raise its request');
+        self::assertInstanceOf(Approval::class, $row);
+
+        return $row;
+    }
+}

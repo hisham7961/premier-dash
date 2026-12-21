@@ -199,6 +199,23 @@ return [
     'threshold_has_no_forecast' => 'No date is given for when a limit will be reached. A '
         .'projection needs assumptions and coverage this platform does not have, and a date it '
         .'invented is what a business would plan a registration around.',
+    'approval_is_necessary_but_not_sufficient' => 'Approving a request grants the authority to '
+        .'carry it out. It does not carry it out: the act is performed separately and spends the '
+        .'approval, and the payload is checked again at that moment.',
+    'approval_rejected' => 'This decision could not be recorded. The reasons are listed.',
+    'approval_operation' => [
+        'legal.rule_version.activate' => 'Put a reviewed rule version in force',
+        'legal.source_version.accept' => 'Accept a source version as the text a rule may cite',
+        'legal.country_pack.publish' => 'Publish a country pack version',
+        'legal.obligation.close' => 'Close an obligation',
+        'legal.filing.submit_external' => 'Submit a filing to an authority',
+        'legal.correspondence.send' => 'Send correspondence to an authority',
+        'legal.document.share_external' => 'Share a document outside this installation',
+        'legal.payment.authorise' => 'Authorise a payment',
+        'legal.policy.enforcement_activate' => 'Turn a policy from advisory into enforcing',
+        'legal.ai_proposal.accept' => 'Accept a proposal the assistant drafted',
+        'legal.consolidation.enable' => 'Enable consolidation across Odoo accounts',
+    ],
     'task_deadline_belongs_to_the_obligation' => 'A task carries the team’s own target. The statutory deadline belongs to the obligation and is shown as the obligation states it.',
     'task_rejected' => 'This task could not be changed. The reasons are listed.',
     'task_not_found' => 'No such task.',

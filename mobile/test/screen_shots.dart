@@ -43,6 +43,7 @@ import 'package:premier_dashboard/ui/screens/analytics_screens.dart';
 import 'package:premier_dashboard/ui/screens/exports_screen.dart';
 import 'package:premier_dashboard/ui/screens/list_screens.dart';
 import 'package:premier_dashboard/ui/screens/logistics_screens.dart';
+import 'package:premier_dashboard/ui/screens/legal/approvals_screen.dart';
 import 'package:premier_dashboard/ui/screens/legal/control_tower_screen.dart';
 import 'package:premier_dashboard/ui/screens/legal/tax_position_screen.dart';
 import 'package:premier_dashboard/ui/screens/legal/thresholds_screen.dart';
@@ -157,6 +158,7 @@ String? _fixtureFor(String path, [String locale = 'en']) {
     // writes the reason a figure is unavailable in the reader's own language, and one frozen
     // answer would show Arabic prose under English chrome.
     '/legal/control-tower': language == 'ar' ? 'legal-control-tower' : 'legal-control-tower-en',
+    '/legal/approvals': language == 'ar' ? 'legal-approvals' : 'legal-approvals-en',
     '/legal/entities': 'legal-entities',
     '/ai/conversations/ask': 'ai-ask-$language',
     '/ai/conversations/voice/transcribe': 'ai-transcript-$language',
@@ -1071,6 +1073,20 @@ void main() {
         tester,
         'legal-thresholds',
         ThresholdsScreen(auth: auth, filters: filters),
+        locale: theme.locale,
+        brightness: theme.brightness,
+      );
+    });
+
+    /// §4's approval queue, in all four corners. The fixture holds a request waiting, one the
+    /// reader may not decide, one needing a second person they themselves raised, and two already
+    /// decided — the five states a row can be in, because whether they read as one list or as
+    /// five unrelated things is not a thing any assertion can settle.
+    testWidgets('legal approvals ($suffix)', (tester) async {
+      await shoot(
+        tester,
+        'legal-approvals',
+        ApprovalsScreen(auth: auth, filters: filters),
         locale: theme.locale,
         brightness: theme.brightness,
       );
