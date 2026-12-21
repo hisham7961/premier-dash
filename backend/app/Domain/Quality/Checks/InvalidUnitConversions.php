@@ -7,6 +7,8 @@ namespace App\Domain\Quality\Checks;
 use App\Domain\Quality\Finding;
 use App\Domain\Quality\MirrorCheck;
 use App\Domain\Quality\QualityScope;
+use App\Models\InvoiceItem;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -33,10 +35,37 @@ use Illuminate\Support\Facades\DB;
  *
  * Only units that documents actually use are reported. A catalogue of unused units with odd
  * definitions is not costing the owner a figure, and listing them would bury the ones that are.
+ *
+ * ## Which lines count as a document
+ *
+ * Every mirrored line table that carries a unit and is summed as a quantity: sales order lines,
+ * **invoice lines**, purchase order lines and stock moves. {@see self::LINE_TABLES} is that list and
+ * all three legs read it, which is the whole reason it exists.
+ *
+ * Two of the three legs used to read `sales_order_items` alone. So a unit with no convertible
+ * reference used only on invoices was not reported as in use, and a line measured outside its
+ * product's group was reported on a sales order and not on the invoice raised from it — while
+ * `invoiced_qty` and `returned_qty` sum `invoice_items.quantity` and ask `UnitBasis` the same
+ * question about it. The condition was expressible there and nothing watched it; the owner reported
+ * the gap against §13's P1 and this is its closure.
  */
 final class InvalidUnitConversions extends MirrorCheck
 {
     private const EXAMPLES = 10;
+
+    /**
+     * The mirrored line tables that carry a unit and are summed as a quantity.
+     *
+     * In the order an owner meets them: a sale is quoted, invoiced, bought in and moved. Every leg
+     * of this check reads this list rather than naming tables of its own, so a table added to the
+     * mirror is watched by all three or by none, and never by one.
+     */
+    private const LINE_TABLES = [
+        'sales_order_items',
+        'invoice_items',
+        'purchase_order_items',
+        'inventory_movements',
+    ];
 
     public function key(): string
     {
@@ -50,7 +79,12 @@ final class InvalidUnitConversions extends MirrorCheck
 
     public function affectedMetrics(): array
     {
-        return ['qty_delivered', 'stock_quantity', 'purchase_qty_received', 'average_selling_price'];
+        return [
+            'qty_delivered', 'stock_quantity', 'purchase_qty_received', 'average_selling_price',
+            // The invoice-line quantities, which ask `UnitBasis` the same question and were not
+            // named here while this check did not look at `invoice_items`.
+            'invoiced_qty', 'returned_qty',
+        ];
     }
 
     protected function label(): string
@@ -131,12 +165,21 @@ final class InvalidUnitConversions extends MirrorCheck
                     ->orWhereNull('u.factor_inv')
                     ->orWhere('u.factor_inv', '<=', 0);
             })
-            ->whereExists(function ($query) use ($scope): void {
-                $query->selectRaw('1')
-                    ->from('sales_order_items as l')
-                    ->whereColumn('l.uom_id', 'u.id')
-                    ->whereIn('l.company_id', $scope->companyIds)
-                    ->whereNull('l.removed_at');
+            ->where(function ($outer) use ($scope): void {
+                // In use on any of them. One `whereExists` per table rather than a union, because
+                // the question is "is this unit used at all" and the first table that answers yes
+                // ends it — PostgreSQL stops at the first matching row of each subquery.
+                foreach (self::LINE_TABLES as $table) {
+                    $outer->orWhereExists(function ($query) use ($scope, $table): void {
+                        $query->selectRaw('1')
+                            ->from($table.' as l')
+                            ->whereColumn('l.uom_id', 'u.id')
+                            ->whereIn('l.company_id', $scope->companyIds)
+                            ->whereNull('l.removed_at');
+
+                        self::narrowToLinesOfTheDocument($query, $table, 'l');
+                    });
+                }
             })
             ->select('u.id', 'u.odoo_connection_id', 'u.name', 'u.unit_group', 'u.factor_inv')
             ->orderBy('u.name')
@@ -195,12 +238,17 @@ final class InvalidUnitConversions extends MirrorCheck
     {
         $findings = [];
 
-        foreach (['sales_order_items' => 'sales order', 'purchase_order_items' => 'purchase order',
-            'inventory_movements' => 'stock move'] as $table => $noun) {
-            $rows = $scope->table($table)
+        foreach (self::LINE_TABLES as $table) {
+            [$noun, , $nounAr] = self::nouns($table);
+
+            $query = $scope->table($table)
                 ->whereNull('t.removed_at')
                 ->whereNotNull('t.uom_odoo_id')
-                ->whereNull('t.uom_id')
+                ->whereNull('t.uom_id');
+
+            self::narrowToLinesOfTheDocument($query, $table);
+
+            $rows = $query
                 ->selectRaw('t.company_id, count(*) as lines, count(distinct t.uom_odoo_id) as units')
                 ->groupBy('t.company_id')
                 ->get();
@@ -214,9 +262,7 @@ final class InvalidUnitConversions extends MirrorCheck
                     [
                         'en' => $row->units.' unit'.((int) $row->units === 1 ? '' : 's')
                             .' used on '.$noun.' lines are not mirrored',
-                        'ar' => $row->units.' وحدة مستعمَلة في سطور '.($noun === 'sales order'
-                            ? 'طلبات البيع' : ($noun === 'purchase order' ? 'طلبات الشراء' : 'حركات المخزون'))
-                            .' غير منسوخة',
+                        'ar' => $row->units.' وحدة مستعمَلة في سطور '.$nounAr.' غير منسوخة',
                     ],
                     [
                         'en' => 'The quantity on '.$row->lines.' line'.((int) $row->lines === 1 ? '' : 's')
@@ -242,52 +288,108 @@ final class InvalidUnitConversions extends MirrorCheck
      */
     private function linesAcrossGroups(QualityScope $scope, ?string $verifiedAt): array
     {
-        $rows = $scope->table('sales_order_items')
-            ->join('units_of_measure as lu', 'lu.id', '=', 't.uom_id')
-            ->join('products as p', 'p.id', '=', 't.product_id')
-            ->join('units_of_measure as pu', 'pu.id', '=', 'p.uom_id')
-            ->whereNull('t.removed_at')
-            ->whereNotNull('lu.unit_group')
-            ->whereNotNull('pu.unit_group')
-            ->whereColumn('lu.unit_group', '!=', 'pu.unit_group')
-            ->selectRaw('t.company_id, count(*) as lines, count(distinct t.product_id) as products,
-                min(lu.name) as line_unit, min(pu.name) as product_unit')
-            ->groupBy('t.company_id')
-            ->get();
-
         $findings = [];
 
-        foreach ($rows as $row) {
-            $companyId = (int) $row->company_id;
-            $connectionId = $scope->connectionOf($companyId);
+        foreach (self::LINE_TABLES as $table) {
+            [, $lineNoun, , $lineNounAr] = self::nouns($table);
 
-            $findings[] = $this->confirmed(
-                Finding::HIGH,
-                [
-                    'en' => $row->lines.' order line'.((int) $row->lines === 1 ? '' : 's')
-                        .' are measured in a unit their product cannot convert to',
-                    'ar' => $row->lines.' سطر طلب مقاسٌ بوحدة لا يستطيع منتجه التحويل إليها',
-                ],
-                [
-                    'en' => 'The line and its product belong to different conversion groups, so a '
-                        .'quantity summed over them adds unlike things. Odoo normally prevents this; '
-                        .'a product whose unit was changed after the line was written can leave it '
-                        .'behind. The quantity figure refuses rather than adding them.',
-                    'ar' => 'ينتمي السطر ومنتجه إلى مجموعتَي تحويل مختلفتين، فالكمية المجموعة عليهما '
-                        .'تضمّ أشياء غير متجانسة. ويمنع أودو هذا عادةً؛ وقد يخلّفه منتجٌ غُيّرت وحدته '
-                        .'بعد كتابة السطر. ويرفض رقم الكمية بدل أن يجمعها.',
-                ],
-                [
-                    'lines' => (int) $row->lines,
-                    'products' => (int) $row->products,
-                    'example_line_unit' => (string) $row->line_unit,
-                    'example_product_unit' => (string) $row->product_unit,
-                ],
-                $connectionId, $connectionId === null ? null : $scope->connectionName($connectionId),
-                $companyId, $scope->companyName($companyId), $verifiedAt,
-            );
+            $query = $scope->table($table)
+                ->join('units_of_measure as lu', 'lu.id', '=', 't.uom_id')
+                ->join('products as p', 'p.id', '=', 't.product_id')
+                ->join('units_of_measure as pu', 'pu.id', '=', 'p.uom_id')
+                ->whereNull('t.removed_at')
+                ->whereNotNull('lu.unit_group')
+                ->whereNotNull('pu.unit_group')
+                ->whereColumn('lu.unit_group', '!=', 'pu.unit_group');
+
+            self::narrowToLinesOfTheDocument($query, $table);
+
+            $rows = $query
+                ->selectRaw('t.company_id, count(*) as lines, count(distinct t.product_id) as products,
+                    min(lu.name) as line_unit, min(pu.name) as product_unit')
+                ->groupBy('t.company_id')
+                ->get();
+
+            foreach ($rows as $row) {
+                $companyId = (int) $row->company_id;
+                $connectionId = $scope->connectionOf($companyId);
+
+                $findings[] = $this->confirmed(
+                    Finding::HIGH,
+                    [
+                        'en' => $row->lines.' '.$lineNoun.((int) $row->lines === 1 ? '' : 's')
+                            .' are measured in a unit their product cannot convert to',
+                        'ar' => $row->lines.' '.$lineNounAr.' مقاسٌ بوحدة لا يستطيع منتجه التحويل إليها',
+                    ],
+                    [
+                        'en' => 'The line and its product belong to different conversion groups, so a '
+                            .'quantity summed over them adds unlike things. Odoo normally prevents this; '
+                            .'a product whose unit was changed after the line was written can leave it '
+                            .'behind. The quantity figure refuses rather than adding them.',
+                        'ar' => 'ينتمي السطر ومنتجه إلى مجموعتَي تحويل مختلفتين، فالكمية المجموعة عليهما '
+                            .'تضمّ أشياء غير متجانسة. ويمنع أودو هذا عادةً؛ وقد يخلّفه منتجٌ غُيّرت وحدته '
+                            .'بعد كتابة السطر. ويرفض رقم الكمية بدل أن يجمعها.',
+                    ],
+                    [
+                        'table' => $table,
+                        'lines' => (int) $row->lines,
+                        'products' => (int) $row->products,
+                        'example_line_unit' => (string) $row->line_unit,
+                        'example_product_unit' => (string) $row->product_unit,
+                    ],
+                    $connectionId, $connectionId === null ? null : $scope->connectionName($connectionId),
+                    $companyId, $scope->companyName($companyId), $verifiedAt,
+                );
+            }
         }
 
         return $findings;
+    }
+
+    /**
+     * Rows of `invoice_items` that Odoo does not count as lines of the document, left out.
+     *
+     * `invoice_items` is built from `account.move.line` and an installation that has not had a full
+     * synchronisation since the correction still holds the ledger's own rows in it. A cost posting
+     * reported here as "a line measured in a unit its product cannot convert to" would be a second
+     * finding about a row {@see NonCommercialInvoiceLines} already reports, with the same remedy,
+     * and the one an owner acted on would be the wrong one. The other three tables hold only lines
+     * of their document, so there is nothing to narrow.
+     */
+    private static function narrowToLinesOfTheDocument(Builder $query, string $table, string $alias = 't'): void
+    {
+        if ($table === 'invoice_items') {
+            InvoiceItem::commercialLineCondition($query, $alias.'.display_type');
+        }
+    }
+
+    /**
+     * What to call a table's lines, in both languages: the document's name, then one line of it.
+     *
+     * A list and not a keyed array, deliberately. `mobile/test/data_quality_test.dart` reads every
+     * `'key' =>` out of this directory and demands a name for it in both of the handset's language
+     * tables, because a key that reaches an Arabic row with no Arabic name is the defect that guard
+     * exists for. Keying these by table name would put four table names into a reader-facing
+     * dictionary for something no reader can ever see, which is its own small untruth. Four
+     * positions with a docblock cost less than that.
+     *
+     * @return array{0: string, 1: string, 2: string, 3: string} the document in English, one line of
+     *                                                           it in English, then both in Arabic
+     */
+    private static function nouns(string $table): array
+    {
+        if ($table === 'sales_order_items') {
+            return ['sales order', 'order line', 'طلبات البيع', 'سطر طلب'];
+        }
+
+        if ($table === 'invoice_items') {
+            return ['invoice', 'invoice line', 'الفواتير', 'سطر فاتورة'];
+        }
+
+        if ($table === 'purchase_order_items') {
+            return ['purchase order', 'purchase line', 'طلبات الشراء', 'سطر طلب شراء'];
+        }
+
+        return ['stock move', 'stock move', 'حركات المخزون', 'حركة مخزون'];
     }
 }

@@ -693,6 +693,102 @@ final class DataQualityCenterTest extends TestCase
         self::assertGreaterThan(0, $unused);
     }
 
+    /**
+     * The same unit defect, on the table P1 found nothing watching.
+     *
+     * Two of this check's three legs read `sales_order_items` alone, so a unit with no convertible
+     * reference used only on invoices was reported as *not in use* — while `invoiced_qty` and
+     * `returned_qty` sum `invoice_items.quantity` and ask `UnitBasis` the very same question about
+     * it. A sale that is invoiced without an order, or whose order lines were never mirrored, got
+     * no warning at all.
+     */
+    #[Test]
+    public function a_unit_with_no_conversion_group_used_only_on_an_invoice_is_reported(): void
+    {
+        $unit = $this->unit('Crate', group: null);
+        $product = $this->product('UOM-INV-1', 'Crated thing');
+
+        $invoice = $this->invoice($this->first->id, '100.000', '0');
+        $this->invoiceLine($invoice, '100.000', 'product', '10', productId: $product, uomId: $unit);
+
+        $findings = (new InvalidUnitConversions)->run($this->scope());
+        $unusable = array_values(array_filter($findings, fn (Finding $f) => isset($f->evidence['units'])));
+
+        self::assertCount(1, $unusable, 'an invoice is a document and its unit is in use');
+        self::assertSame('no_group', $unusable[0]->evidence['examples'][0]['why']);
+        self::assertSame('Crate', $unusable[0]->evidence['examples'][0]['unit']);
+    }
+
+    #[Test]
+    public function an_invoice_line_whose_unit_was_never_mirrored_is_reported(): void
+    {
+        $product = $this->product('UOM-INV-2', 'Thing in an unknown unit');
+
+        $invoice = $this->invoice($this->first->id, '100.000', '0');
+        // Odoo named a unit; the units lane has not written it. The quantity is known and what it
+        // counts is not.
+        $this->invoiceLine($invoice, '100.000', 'product', '10', productId: $product, uomOdooId: 4_242);
+
+        $findings = (new InvalidUnitConversions)->run($this->scope());
+        $unmirrored = array_values(array_filter(
+            $findings,
+            fn (Finding $f) => ($f->evidence['table'] ?? null) === 'invoice_items' && isset($f->evidence['units']),
+        ));
+
+        self::assertCount(1, $unmirrored);
+        self::assertSame(Finding::CONFIRMED, $unmirrored[0]->state);
+        self::assertSame(1, $unmirrored[0]->evidence['lines']);
+        self::assertSame($this->first->id, $unmirrored[0]->companyId);
+        self::assertStringContainsString('invoice lines are not mirrored', $unmirrored[0]->title['en']);
+        self::assertStringContainsString('الفواتير', $unmirrored[0]->title['ar']);
+    }
+
+    #[Test]
+    public function an_invoice_line_measured_outside_its_products_group_is_reported(): void
+    {
+        $weight = $this->unit('Kilogram', group: 'category:2');
+        $volume = $this->unit('Litre', group: 'category:3');
+        $product = $this->product('UOM-INV-3', 'Sold by weight', uomId: $weight);
+
+        $invoice = $this->invoice($this->first->id, '100.000', '0');
+        $this->invoiceLine($invoice, '100.000', 'product', '10', productId: $product, uomId: $volume);
+
+        $findings = (new InvalidUnitConversions)->run($this->scope());
+        $mixed = array_values(array_filter($findings, fn (Finding $f) => isset($f->evidence['example_line_unit'])));
+
+        self::assertCount(1, $mixed);
+        self::assertSame(Finding::HIGH, $mixed[0]->severity);
+        self::assertSame('invoice_items', $mixed[0]->evidence['table']);
+        self::assertSame('Litre', $mixed[0]->evidence['example_line_unit']);
+        self::assertSame('Kilogram', $mixed[0]->evidence['example_product_unit']);
+        self::assertStringContainsString('invoice line', $mixed[0]->title['en']);
+        self::assertStringContainsString('سطر فاتورة', $mixed[0]->title['ar']);
+    }
+
+    /**
+     * A cost posting still in the mirror is the other check's finding, not this one's.
+     *
+     * It carries the revenue line's product and its own account's unit, so it can sit outside that
+     * product's conversion group as easily as a real line can. Reported here it would be a second
+     * finding about one row with the same remedy as the first, and the one an owner acted on would
+     * be the wrong one.
+     */
+    #[Test]
+    public function an_accounting_row_is_not_reported_as_an_invoice_line_measured_wrongly(): void
+    {
+        $weight = $this->unit('Kilogram', group: 'category:2');
+        $volume = $this->unit('Litre', group: 'category:3');
+        $product = $this->product('UOM-INV-4', 'Sold by weight', uomId: $weight);
+
+        $invoice = $this->invoice($this->first->id, '100.000', '0');
+        $this->invoiceLine($invoice, '40.000', 'cogs', '10', productId: $product, uomId: $volume);
+
+        $findings = (new InvalidUnitConversions)->run($this->scope());
+
+        self::assertCount(1, $findings);
+        self::assertSame(Finding::HEALTHY, $findings[0]->state);
+    }
+
     #[Test]
     public function stock_in_an_internal_location_with_no_warehouse_is_reported(): void
     {
@@ -1207,12 +1303,13 @@ final class DataQualityCenterTest extends TestCase
         ]);
     }
 
-    private function product(string $code, string $name): int
+    private function product(string $code, string $name, ?int $uomId = null): int
     {
         return DB::table('products')->insertGetId([
             'odoo_connection_id' => $this->connection->id,
             'odoo_id' => random_int(100_000, 999_999),
             'company_id' => null,
+            'uom_id' => $uomId,
             'name' => $name,
             'default_code' => $code,
             'product_type' => 'consu',
@@ -1419,6 +1516,9 @@ final class DataQualityCenterTest extends TestCase
         string $quantity = '1',
         ?bool $isDownPayment = null,
         int $sign = 1,
+        ?int $productId = null,
+        ?int $uomId = null,
+        ?int $uomOdooId = null,
     ): void {
         $invoice = DB::table('invoices')->where('id', $invoiceId)->first();
 
@@ -1428,6 +1528,9 @@ final class DataQualityCenterTest extends TestCase
             'invoice_id' => $invoiceId,
             'move_odoo_id' => $invoice->odoo_id,
             'company_id' => $invoice->company_id,
+            'product_id' => $productId,
+            'uom_id' => $uomId,
+            'uom_odoo_id' => $uomOdooId ?? ($uomId === null ? null : 1),
             'name' => 'A line',
             'display_type' => $displayType,
             'quantity' => $quantity,
