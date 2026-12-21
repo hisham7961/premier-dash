@@ -4806,8 +4806,108 @@ out. **This screen could not be photographed at all** until a fixture row for th
   nonetheless right for the question the card asks (*does this account hold anything*), since removal
   takes all three, so the behaviour is unchanged and the comments now say what is true.
 
+### P2's second report — a newly added account failed every dataset
+
+**Reported.** A second, independent Odoo account was added beside the working one. All thirty
+synchronisation datasets failed, zero records were imported, five errors were shown against each
+dataset, and — the owner's own sentence — *"no actionable error explanation visible to the owner"*.
+The first account was to remain unaffected.
+
+#### What every dataset failing at once actually tells you
+
+It is not thirty faults. Thirty datasets go through **one** host, **one** key, **one** company scope
+and **one** field map, so when every one of them fails the cause is something they share. The
+platform's answer was to try all thirty anyway and report a count, which is the defect underneath
+the defect: whatever the shared cause turns out to be, an owner was going to be shown thirty
+failures and no cause.
+
+So the corrections below are of two kinds, and they are worth keeping apart. The first kind makes
+the cause **visible** — those are certain, verified here, and would have answered this report
+whatever the cause was. The second kind is a candidate cause, and this container cannot confirm
+which one it was: there is no live account here, and claiming one from a mocked test would be the
+fabrication this tracker exists to avoid.
+
+#### The five code-level findings, each verifiable without a live account
+
+1. **Nothing checked a single prerequisite before queueing thirty datasets.**
+   `RunOdooSyncCycle::handle()` built the chain and dispatched it; neither the host allowlist, the
+   per-account approval, the key, the recorded verification, the capabilities nor the company
+   selection was consulted. `OdooSetupGuide` — built for P2's first half — already knew all eleven
+   and was used by nothing but a screen.
+2. **Every transport failure was reported as a timeout.** Guzzle raises one `ConnectionException`
+   for an address that does not resolve, a connection refused, a certificate that does not verify
+   and a request that genuinely ran out of time; `OdooClient` turned all four into
+   `OdooTimeoutException`, which is `retryable: true`. So a **new account on a new address whose
+   name does not resolve** — a typo, a tenant that does not exist — was reported to its owner as
+   *the server did not answer in time*, and retried, thirty times over. This is the finding that
+   fits the report most closely and is still a candidate rather than a conclusion.
+3. **A failed step counted as a step done.** `steps_done` is incremented for every step that
+   finishes, failures included, so a run in which all thirty failed reported thirty of thirty — and
+   a client drawing a bar from `steps_done / steps_total` drew a full one. The run's own *status* was
+   already honest (`failed`), which is why this was invisible from the data and plain on the screen.
+4. **A failure's token was the whole explanation.** `sync_checkpoints.last_error_code` carries
+   `unsafe_host`, `auth`, `invalid_field`; nothing turned one into what happened, whether it would
+   happen again, or what to do.
+5. **The circuit breaker's threshold is five.** After five transport-class failures a connection
+   stops being called and the remaining datasets fail with `circuit_open` — a second cause stacked
+   on the first, and the one most likely to be the only thing an owner sees. It is also the most
+   plausible reading of *"five errors per dataset"*, though the count could equally be five runs.
+
+#### What was corrected
+
+| File | What it is |
+|---|---|
+| `app/Domain/Sync/SyncFailure.php` | Twenty-six failure categories. Each says whether it recurs however many times it is tried, and names the setup step that answers it where the guided setup has one |
+| `app/Domain/Odoo/Exceptions/OdooTransportException.php` | The four transport failures told apart, by cURL's own error numbers with a phrase fallback. `dns_failure` and `tls_failure` are **not** retried |
+| `lang/{en,ar}/odoo.php` | A title and a corrective action for each of the twenty-six, in both languages. Neither names a host, a key, a database or anything Odoo said about a record |
+| `database/migrations/2027_01_06_090000_say_which_setup_step_stopped_a_synchronisation.php` | `sync_runs.blocked_by_step` and `blocked_reason` — a run that never began has no jobs to carry its reason |
+| `tests/Feature/Odoo/SecondAccountSynchronisationTest.php` | Twelve tests over two synthetic accounts with overlapping Odoo ids |
+| `tests/Architecture/SyncFailureCoverageTest.php` | The taxonomy is exhaustive, read out of the exceptions and the classifier rather than listed twice |
+
+| File | What changed |
+|---|---|
+| `app/Domain/Odoo/OdooSetupGuide.php` | `blockingSynchronisation()` — the preflight. Reads only what is on record and contacts nothing, which it must: a preflight that made a live call would fail for the reasons it exists to report |
+| `app/Jobs/RunOdooSyncCycle.php` | Asks it before queueing anything. A blocked account fails its run with the step and the reason and dispatches no dataset |
+| `app/Http/Controllers/Api/V1/Admin/SyncController.php` | The owner's own button answers 422 with the step, the reason, the route that advances it and the whole guide; each step carries its failure in words; the run carries `steps_succeeded` and `anything_synchronised` beside `steps_done` |
+| `app/Domain/Odoo/OdooClient.php` | Classifies the transport failure from the **redacted** message — the cause survives redaction, so the raw text is never held |
+| `tests/TestCase.php` | `readyToSynchronise()`: the columns a real setup writes, so a test driving the real path is the account a real owner would have |
+
+**The demo dataset is exempt, deliberately.** It reads fixtures shipped with this application: no
+address is contacted and no key is sent, so every step the guide checks is a question about
+something that does not happen. `ACTIVATED` still reports a demo account as *not set up* — an owner
+looking at demo figures should be told they are demo figures — because whether an account is set up
+and whether a synchronisation may be attempted are different questions.
+
+**One behaviour change worth stating.** `setApiKey()` clears `verified_at` — a replaced key has
+never been proven against the server — so after a key rotation the preflight now stops a
+synchronisation until the connection is tested again. The key-install screen already lists *"test
+the connection"* among its next steps, so this enforces what the product already instructed; what
+it replaces is a nightly cycle failing thirty datasets with authentication errors.
+
+#### What is still needed to name the actual cause
+
+The corrections above make the cause visible on the next attempt, whatever it is. Naming *this*
+occurrence needs evidence this container does not have, and the owner's own instruction allows
+asking for it rather than guessing:
+
+1. **The first failure of the first run, in full.** From the Integration Center's error list for
+   that account, or `sync_errors` ordered by id ascending, limit 1: its `error_code`, `context`
+   (which carries the stage and the sanitised Odoo message) and `created_at`. The *first* one — the
+   later failures are mostly consequences of it, and `circuit_open` will dominate them.
+2. **The account's own setup state**, which the new diagnostics now answer in one call:
+   `GET /api/v1/admin/odoo/{connection}/setup`. If `next` is `host_authorized` or `host_approved`,
+   the cause is settled and the preflight would have said so in one line.
+3. **Whether the address resolves from the server**, which separates finding 2's `dns_failure` from
+   everything else. One line on the application host, and nothing about it is sensitive to publish
+   in redacted form.
+
+Until one of those arrives, this tracker records a defect in how failures were reported — fixed —
+and a candidate cause — not confirmed. No live synchronisation is claimed to have succeeded.
+
 ### What is not yet true of either
 
-Neither has been investigated. No root cause is known for P1. No design exists for P2. No code has
-been written for either. The deployment instructions each will need are owed when the corrections
-exist, not before.
+P1 is closed: its root cause was found, reproduced and corrected, and its four remaining
+limitations are closed above. P2's first half — the guided setup and owner-managed host
+authorisation — is built; its second half above makes a failing account explain itself, and the
+actual cause of the owner's second account awaits the evidence named above. Deployment
+instructions for both are in §15.

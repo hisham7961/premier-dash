@@ -10,7 +10,7 @@ use App\Domain\Odoo\Exceptions\OdooNotConfiguredException;
 use App\Domain\Odoo\Exceptions\OdooPermissionException;
 use App\Domain\Odoo\Exceptions\OdooRateLimitException;
 use App\Domain\Odoo\Exceptions\OdooRequestException;
-use App\Domain\Odoo\Exceptions\OdooTimeoutException;
+use App\Domain\Odoo\Exceptions\OdooTransportException;
 use App\Domain\Odoo\Exceptions\OdooUnavailableException;
 use App\Domain\Odoo\Support\HostGuard;
 use App\Domain\Odoo\Support\OdooErrorDiagnostics;
@@ -192,8 +192,19 @@ final class OdooClient
                 ])
                 ->post($url, $payload);
         } catch (ConnectionException $e) {
-            throw new OdooTimeoutException(
-                'Could not reach Odoo: '.Redactor::string($e->getMessage()),
+            // Guzzle raises one exception for every failure below the HTTP conversation, and the
+            // cause survives only in its message. Reading it apart is what lets a name that does
+            // not resolve be reported as a typo in the address rather than as a slow server — and
+            // what stops a permanent fault being retried once per dataset, thirty times over.
+            // Redacted first and classified from the redacted form, not from the raw message.
+            // The cause survives redaction — cURL's "error N:" marker is not a credential — so
+            // nothing is gained by holding the raw text, and `ReadOnlyGuaranteeTest` is right that
+            // holding it at all is how one eventually reaches a log.
+            $message = Redactor::string($e->getMessage());
+
+            throw new OdooTransportException(
+                'Could not reach Odoo: '.$message,
+                OdooTransportException::classify($message),
                 ['url' => $this->safeUrlForLog($url)],
                 $e,
             );

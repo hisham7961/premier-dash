@@ -7,8 +7,10 @@ namespace App\Http\Controllers\Api\V1\Admin;
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Odoo\CapabilityDiscovery;
+use App\Domain\Odoo\OdooSetupGuide;
 use App\Domain\Sync\CompletenessVerifier;
 use App\Domain\Sync\MapperRegistry;
+use App\Domain\Sync\SyncFailure;
 use App\Http\Controllers\Controller;
 use App\Jobs\RefreshOdooCapabilities;
 use App\Jobs\RunOdooSyncCycle;
@@ -100,6 +102,13 @@ final class SyncController extends Controller
                 'last_run_stage' => $latest[$checkpoint->step_key]?->stage ?? null,
                 'last_failure_kind' => $checkpoint->last_failure_kind,
                 'last_error_code' => $checkpoint->last_error_code,
+                // The same token, said in words: what it was, whether it will happen again
+                // however many times it is tried, what to do about it, and the setup step that
+                // answers it where the guided setup has one. A reader given `unsafe_host` and
+                // nothing else learns that something called a host is unsafe.
+                'last_failure' => $checkpoint->last_error_code === null
+                    ? null
+                    : SyncFailure::describe($checkpoint->last_error_code),
                 // Distinct records the mirror holds for this step right now — NOT the
                 // cumulative number of writes, which counts every re-read again.
                 'unique_records' => $unique[$checkpoint->step_key] ?? null,
@@ -137,6 +146,7 @@ final class SyncController extends Controller
                 'error_summary' => $job->error_summary,
                 'stage' => $job->stage,
                 'provider' => $job->provider,
+                'records_removal_refused' => $job->records_removal_refused,
             ])->all();
 
         $stale = array_values(array_filter($steps, static fn (array $s): bool => $s['state'] !== 'fresh'));
@@ -306,6 +316,21 @@ final class SyncController extends Controller
             return response()->json([
                 'error' => 'confirmation_required',
                 'message' => 'A full read of every model is heavy. Confirm it explicitly (confirm: true).',
+            ], 422);
+        }
+
+        // The same preflight the scheduler runs, answered here as a refusal rather than as thirty
+        // failures. An owner who presses Sync on an account whose address nobody has approved gets
+        // the step, the reason and the route that advances it — not a queued run, a green-looking
+        // progress bar and thirty datasets reporting a host they have never heard of.
+        if (($blocking = OdooSetupGuide::blockingSynchronisation($connection)) !== null) {
+            return response()->json([
+                'error' => 'setup_incomplete',
+                'message' => 'This account is not ready to synchronise yet.',
+                'blocked_by_step' => $blocking['key'],
+                'reason' => $blocking['reason'],
+                'action' => $blocking['action'],
+                'setup' => OdooSetupGuide::for($connection),
             ], 422);
         }
 
@@ -847,6 +872,23 @@ final class SyncController extends Controller
             'records_updated' => (int) ($totals->updated ?? 0),
             'records_skipped' => (int) ($totals->skipped ?? 0),
             'pages_processed' => (int) ($totals->pages ?? 0),
+            /*
+             * Processed is not succeeded, and this is where the two were conflated.
+             *
+             * `steps_done` counts the steps that finished, failures included — which is the right
+             * measure of progress through a queue and the wrong thing to draw a bar from on its
+             * own. A run in which all thirty datasets failed reported thirty of thirty done, and
+             * the owner read a full bar on an account that had imported nothing.
+             *
+             * So the run says how many of those actually succeeded, as its own figure, and says
+             * whether anything at all came across. A client that draws `steps_done` now has
+             * `steps_succeeded` beside it and no excuse.
+             */
+            'steps_succeeded' => max(0, (int) $run->steps_done - (int) $run->steps_failed),
+            'anything_synchronised' => ((int) ($totals->inserted ?? 0) + (int) ($totals->updated ?? 0)) > 0,
+            // Why it never began, where it never began. Null on every run that ran.
+            'blocked_by_step' => $run->blocked_by_step,
+            'blocked_reason' => $run->blocked_reason,
             'current_job' => $current === null ? null : [
                 'step_key' => $current->step_key,
                 'model' => $current->model,

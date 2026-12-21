@@ -1557,6 +1557,23 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                          */
                         Route::get('setup', [OdooConnectionController::class, 'setup'])->name('setup');
 
+                        /*
+                         * §13's P2's second report: why this account is not synchronising, in one
+                         * call.
+                         *
+                         * The owner added a second account, watched thirty datasets fail and had
+                         * nothing to read but counts. Everything needed to answer that already
+                         * existed and was spread across four screens — the setup guide, the sync
+                         * health, the error list and the connection itself — so the owner's
+                         * question, *what is wrong with this account*, had no endpoint.
+                         *
+                         * A **read**, and a read of the record only: it contacts no Odoo host,
+                         * because the one thing an account in this state cannot do is answer. The
+                         * live call is `test`, next door, and an owner who needs one is told so by
+                         * the step this names.
+                         */
+                        Route::get('diagnostics', [OdooConnectionController::class, 'diagnostics'])->name('diagnostics');
+
                         // Whether this database records subscriptions at all, and the probe that
                         // asks it. Read and probe are separate verbs because the probe reaches
                         // the Odoo host and the report does not.

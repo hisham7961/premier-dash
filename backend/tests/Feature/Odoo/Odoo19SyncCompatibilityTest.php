@@ -94,6 +94,15 @@ final class Odoo19SyncCompatibilityTest extends TestCase
         $this->connection->setApiKey(self::KEY);
         $this->connection->save();
 
+        // An account a real owner would have: the address on this installation's list and approved
+        // for this account, a live call recorded, read-only access confirmed, a company selected.
+        // Without it the preflight refuses to queue a cycle at all, which is what it is for.
+        //
+        // After the key, not before: `setApiKey()` clears `verified_at`, deliberately — a replaced
+        // key has never been proven against the server — so installing one and then claiming the
+        // account is verified is the order a real setup follows too.
+        $this->connection = $this->readyToSynchronise($this->connection->refresh());
+
         // The destination is approved for this account, which is what the owner does in the
         // Integration Center; `HostApprovalTest` covers what happens when it is not.
         $this->approveHost($this->connection);

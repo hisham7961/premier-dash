@@ -1,0 +1,174 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Sync;
+
+use App\Domain\Odoo\Exceptions\OdooTransportException;
+use App\Domain\Odoo\OdooSetupGuide;
+
+/**
+ * What went wrong with a synchronisation, in words an owner can act on.
+ *
+ * Every failure this platform records already carries a machine token — `auth`, `unsafe_host`,
+ * `invalid_field`, `circuit_open` — written to `sync_checkpoints.last_error_code`,
+ * `sync_errors.error_code` and `sync_jobs.stage`. Those tokens are exact and they are the right
+ * thing to store. What they are not is an answer: an owner looking at thirty datasets that all
+ * failed learns from `unsafe_host` only that something called a host is unsafe, and nothing at all
+ * about which of the eleven setup steps they have not done.
+ *
+ * This class is the one place that turns a token into three things: whether it will happen again
+ * on the next attempt however many times it is tried, what it means, and what to do about it. Each
+ * is stated once and in both languages, so the handset, the dashboard and the console cannot
+ * disagree about what a failure means — which they did, by each writing its own sentence.
+ *
+ * ## Permanent against transient, and why it decides retries
+ *
+ * A configuration error does not get better by being asked again. A host nobody has approved is
+ * not approved on the second attempt or the thirtieth, and a scheduler that keeps trying turns one
+ * unanswered question into a log nobody can read. So `PERMANENT` is not advice: it is what
+ * `RunOdooSyncCycle` reads to decide whether to queue anything at all, and what
+ * `SyncCheckpoint::isDue()` already reads under its older name `deterministic`.
+ *
+ * The categories here are deliberately wider than the exception classes that produce them, because
+ * the useful distinction is not always the one the code throws. Every transport failure — a name
+ * that does not resolve, a connection refused, a certificate that does not verify and a request
+ * that genuinely ran out of time — reached this platform as one Guzzle exception and was reported
+ * as a timeout, and those four send an owner to four different places.
+ * {@see OdooTransportException} tells them apart; this says what each
+ * one means.
+ *
+ * ## What is deliberately not here
+ *
+ * A sentence naming the host, the database, the key or anything Odoo said about a record. The
+ * corrective actions are written to be true of any account, because they are read on a screen, put
+ * in a log and shown to whoever is helping. The particulars stay in the sanitised fields beside
+ * them, which have their own redaction.
+ */
+final class SyncFailure
+{
+    /** It will fail the same way next time: a person has to change something. */
+    public const PERMANENT = 'permanent';
+
+    /** It may well work on the next attempt, so the schedule is the remedy. */
+    public const TRANSIENT = 'transient';
+
+    /**
+     * Every failure the platform can record, and what it is.
+     *
+     * The key is the token stored against the failure. The value says whether it is permanent,
+     * and which step of {@see OdooSetupGuide} answers it where one does — a category that names a
+     * setup step is one the guided setup can walk somebody through, and the clients offer that
+     * step's own action rather than a sentence telling the owner to go and find it.
+     *
+     * Ordered by where the failure happens: before a request is sent, while sending it, in what
+     * Odoo answered, and in what this platform did with the answer.
+     *
+     * @var array<string, array{0: string, 1: ?string}>
+     */
+    public const CATEGORIES = [
+        // ── Before anything is sent ────────────────────────────────────────────────────
+        'not_configured' => [self::PERMANENT, OdooSetupGuide::CREDENTIAL],
+        'unsafe_host' => [self::PERMANENT, OdooSetupGuide::HOST_AUTHORIZED],
+        'host_not_approved' => [self::PERMANENT, OdooSetupGuide::HOST_APPROVED],
+        'forbidden_method' => [self::PERMANENT, null],
+        'circuit_open' => [self::TRANSIENT, null],
+
+        // ── Getting there ─────────────────────────────────────────────────────────────
+        'dns_failure' => [self::PERMANENT, null],
+        'tls_failure' => [self::PERMANENT, null],
+        'connection_refused' => [self::TRANSIENT, null],
+        'timeout' => [self::TRANSIENT, null],
+        'network_failure' => [self::TRANSIENT, null],
+
+        // ── What Odoo answered ────────────────────────────────────────────────────────
+        'auth' => [self::PERMANENT, OdooSetupGuide::CREDENTIAL],
+        'database_unknown' => [self::PERMANENT, OdooSetupGuide::DATABASE_NAME],
+        'permission' => [self::PERMANENT, null],
+        'company_scope' => [self::PERMANENT, OdooSetupGuide::COMPANIES_SELECTED],
+        'rate_limit' => [self::TRANSIENT, null],
+        'server_busy' => [self::TRANSIENT, null],
+        'server_unavailable' => [self::TRANSIENT, null],
+        'unavailable' => [self::TRANSIENT, null],
+        'endpoint_missing' => [self::PERMANENT, OdooSetupGuide::CAPABILITIES],
+        'invalid_field' => [self::PERMANENT, OdooSetupGuide::CAPABILITIES],
+        'invalid_order' => [self::PERMANENT, null],
+        'invalid_domain' => [self::PERMANENT, null],
+        'odoo_orm_error' => [self::PERMANENT, null],
+        'odoo_server_error' => [self::PERMANENT, null],
+
+        // ── What this platform did with it ────────────────────────────────────────────
+        'mapping' => [self::PERMANENT, null],
+        'unknown' => [self::TRANSIENT, null],
+    ];
+
+    /**
+     * The categories that mean *the account is not set up*, in the order an owner meets them.
+     *
+     * Separated because they have a remedy the others do not: the guided setup. A failure in this
+     * list is not a fault in Odoo, in the network or in this platform — it is a step nobody has
+     * done yet, and saying so is more useful than any diagnosis.
+     *
+     * @return list<string>
+     */
+    public static function setupCategories(): array
+    {
+        return array_keys(array_filter(
+            self::CATEGORIES,
+            static fn (array $entry): bool => $entry[1] !== null,
+        ));
+    }
+
+    public static function known(string $category): bool
+    {
+        return isset(self::CATEGORIES[$category]);
+    }
+
+    /**
+     * Whether this failure will happen again however many times it is tried.
+     *
+     * An unknown token answers *transient*, which is the safe direction: a failure nobody has
+     * classified is retried, and a retry costs a request. Answering *permanent* would stop a
+     * schedule for a reason nobody has written down.
+     */
+    public static function isPermanent(?string $category): bool
+    {
+        return $category !== null
+            && (self::CATEGORIES[$category][0] ?? self::TRANSIENT) === self::PERMANENT;
+    }
+
+    /** The setup step that answers this failure, where the guided setup has one. */
+    public static function setupStep(?string $category): ?string
+    {
+        return $category === null ? null : (self::CATEGORIES[$category][1] ?? null);
+    }
+
+    /**
+     * One failure, said in full: what it is, whether it recurs, and what to do.
+     *
+     * The sentences come from `lang/{en,ar}/odoo.php` rather than from this file, because they are
+     * read by people and are edited as prose. An unknown category still answers — with the
+     * unknown entry's own words and no invented reassurance — so a token this class has never seen
+     * reaches a screen as "something failed and we cannot say what" rather than as a blank.
+     *
+     * @return array{category: string, permanent: bool, title: array{en: string, ar: string}, fix: array{en: string, ar: string}, setup_step: ?string}
+     */
+    public static function describe(?string $category): array
+    {
+        $key = $category !== null && self::known($category) ? $category : 'unknown';
+
+        return [
+            'category' => $key,
+            'permanent' => self::isPermanent($key),
+            'title' => [
+                'en' => (string) trans('odoo.failure.'.$key.'.title', [], 'en'),
+                'ar' => (string) trans('odoo.failure.'.$key.'.title', [], 'ar'),
+            ],
+            'fix' => [
+                'en' => (string) trans('odoo.failure.'.$key.'.fix', [], 'en'),
+                'ar' => (string) trans('odoo.failure.'.$key.'.fix', [], 'ar'),
+            ],
+            'setup_step' => self::setupStep($key),
+        ];
+    }
+}

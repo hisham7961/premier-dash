@@ -1559,6 +1559,66 @@
                 "x-rate-limit": "api"
             }
         },
+        "/api/v1/admin/odoo/{connection}/diagnostics": {
+            "get": {
+                "operationId": "adminOdooDiagnostics",
+                "summary": "Why this account is not synchronising, from the record alone and without contacting Odoo: the setup step standing in the way if one is, the last attempt with the stage it reached, the failures its datasets are currently sitting on grouped by cause, and when it last connected and last synchronised. Each failure says whether it will recur however many times it is tried and what to do about it. Carries no key, no authorization header, no response body and no record contents.",
+                "tags": [
+                    "Odoo connection"
+                ],
+                "parameters": [
+                    {
+                        "name": "connection",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "admin.view",
+                    "admin.manage_odoo"
+                ],
+                "description": "Requires: admin.view, admin.manage_odoo. The owner account holds every permission implicitly. A confirmed second factor is required, including for the owner.",
+                "x-requires-two-factor": true,
+                "x-rate-limit": "api"
+            }
+        },
         "/api/v1/admin/odoo/{connection}/host-approval": {
             "post": {
                 "operationId": "adminOdooHostApprove",
