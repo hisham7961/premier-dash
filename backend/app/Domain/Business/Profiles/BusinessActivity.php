@@ -30,6 +30,26 @@ namespace App\Domain\Business\Profiles;
  * report must not stop working because the owner reclassified the business — and the answer
  * says it was outside the profile. Permissions and company scope are the boundary; this is the
  * shape of the product.
+ *
+ * ## The legal dimension — V4 §15
+ *
+ * V4 asks that compliance vary by what a company actually does, and binds that to this machinery
+ * rather than to a parallel industry-profile table: *"add legal compliance activity tags to the
+ * existing business-profile system"*. So an activity also declares the topics of law it brings
+ * into play, the Legal Center sections it opens, and the words its legal screens should use.
+ *
+ * An **obligation family** is what §15 calls a topic of law. That vocabulary already exists:
+ * every obligation carries `legal_obligations.topic`, whose closed list is `CountryPack::TOPICS`.
+ * So an activity names families out of that one list rather than opening a second — §15's word
+ * and the column's word are the same thing.
+ *
+ * **What `obligationFamilies` is NOT.** It is not a statement that the activity is subject to those laws
+ * in any jurisdiction. It is a statement that those topics are worth researching for a company
+ * that does this — the question an owner should be asked, not the answer. Applicability is
+ * decided by approved rules evaluated against the entity's own verified facts, and §15 is
+ * explicit that it must be resolved from the legal entity's facts and never from this profile:
+ * a cosmetics importer in a country with no researched cosmetics rules is `unknown`, not
+ * `not applicable`, and nothing here may turn that round.
  */
 final class BusinessActivity
 {
@@ -41,6 +61,17 @@ final class BusinessActivity
      * @param  list<string>  $agents  AI specialist keys from `AgentRegistry`, most relevant first.
      * @param  array<string, string>  $terminology  Term key → the word this business uses, English.
      * @param  array<string, string>  $terminologyAr  The same, Arabic.
+     * @param  list<string>  $obligationFamilies  Topics from `CountryPack::TOPICS` worth
+     *                                            researching for this activity. A question,
+     *                                            never a conclusion.
+     * @param  list<string>  $legalSections  Legal Center modules this activity opens, by the key
+     *                                       `legalModules.js` and `LegalModule` both use.
+     * @param  array<string, string>  $legalTerminology  Term key → the word this activity's legal
+     *                                                   screens use, English. A key here must be
+     *                                                   one both clients resolve, so a word
+     *                                                   arrives with the screen that renders it
+     *                                                   and never before.
+     * @param  array<string, string>  $legalTerminologyAr  The same, Arabic.
      */
     public function __construct(
         public readonly string $key,
@@ -55,6 +86,10 @@ final class BusinessActivity
         public readonly array $agents,
         public readonly array $terminology = [],
         public readonly array $terminologyAr = [],
+        public readonly array $obligationFamilies = [],
+        public readonly array $legalSections = [],
+        public readonly array $legalTerminology = [],
+        public readonly array $legalTerminologyAr = [],
     ) {}
 
     /** @return array<string, mixed> */
@@ -73,6 +108,10 @@ final class BusinessActivity
             'agents' => $this->agents,
             'terminology' => $this->terminology,
             'terminology_ar' => $this->terminologyAr,
+            'obligation_families' => $this->obligationFamilies,
+            'legal_sections' => $this->legalSections,
+            'legal_terminology' => $this->legalTerminology,
+            'legal_terminology_ar' => $this->legalTerminologyAr,
         ];
     }
 }
