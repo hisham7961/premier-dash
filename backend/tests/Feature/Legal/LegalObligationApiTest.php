@@ -495,6 +495,98 @@ final class LegalObligationApiTest extends TestCase
         self::assertSame([], $body->json('meta.contributing_activities'));
     }
 
+    #[Test]
+    public function the_matrix_shows_a_reader_only_their_own_entities_rows(): void
+    {
+        /*
+         * R15.13's acceptance, and §35's "strict company and connection isolation everywhere". Two
+         * readers, each reaching one entity; each sees their own row and no counterparty row.
+         *
+         * Scoped by `LegalEntityScope` on the obligation rather than by a clause in the matrix, so
+         * an obligation belonging to an entity this reader does not reach was never in the query.
+         */
+        [$mine, $obligation] = $this->readerWithObligation(['applicability' => 'yes']);
+        [$theirs] = $this->readerWithObligation(['applicability' => 'yes']);
+
+        $body = $this->actingAs($mine)
+            ->getJson('/api/v1/legal/obligations/matrix')
+            ->assertOk();
+
+        $rows = $body->json('data');
+
+        self::assertNotSame([], $rows, 'the reader sees their own entity');
+        self::assertSame(
+            [(int) $obligation->legal_entity_id],
+            collect($rows)->pluck('legal_entity_id')->unique()->values()->all(),
+            'and nobody else',
+        );
+
+        // The other reader sees their own and not this one's.
+        $others = $this->actingAs($theirs)
+            ->getJson('/api/v1/legal/obligations/matrix')
+            ->assertOk()
+            ->json('data');
+
+        self::assertNotContains(
+            (int) $obligation->legal_entity_id,
+            collect($others)->pluck('legal_entity_id')->all(),
+        );
+    }
+
+    #[Test]
+    public function the_matrix_is_refused_without_legal_view(): void
+    {
+        [$reader] = $this->readerWithObligation();
+
+        // A real reader with every other legal permission and not this one, rather than a bare
+        // factory user: the question is whether the route's own guard holds, not whether an
+        // unconfigured account can reach anything.
+        $stranger = $this->userWith([Permissions::LEGAL_MANAGE_OBLIGATIONS]);
+
+        $this->actingAs($stranger)->getJson('/api/v1/legal/obligations/matrix')->assertForbidden();
+        $this->actingAs($reader)->getJson('/api/v1/legal/obligations/matrix')->assertOk();
+    }
+
+    #[Test]
+    public function a_row_keeps_its_activity_and_its_unknowns_are_counted_not_rounded(): void
+    {
+        /*
+         * §15's per-(jurisdiction, activity) grid, and §9's rule drawn on it. An unknown is counted
+         * under its own name — a matrix that showed a jurisdiction as settled because its unknowns
+         * had been rounded away would be §4's false clean bill drawn as a grid.
+         */
+        [$reader, $obligation] = $this->readerWithObligation(['applicability' => 'unknown']);
+
+        $version = $this->aRuleVersion();
+
+        DB::table('legal_obligation_contributions')->insert([
+            'legal_obligation_id' => $obligation->id,
+            'legal_entity_id' => $obligation->legal_entity_id,
+            'legal_rule_id' => (int) DB::table('legal_rule_versions')->where('id', $version)->value('legal_rule_id'),
+            'legal_rule_version_id' => $version,
+            'activity_code' => 'cosmetics',
+            'applicability' => 'unknown',
+            'applicability_reason' => json_encode([]),
+            'determined_at' => now(),
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        $body = $this->actingAs($reader)
+            ->getJson('/api/v1/legal/obligations/matrix')
+            ->assertOk();
+
+        $row = collect($body->json('data'))->firstWhere('activity_code', 'cosmetics');
+
+        self::assertNotNull($row, 'the activity a contributing rule read is on the row');
+        self::assertSame(1, $row['counts']['unknown']);
+        self::assertSame(0, $row['counts']['no']);
+        self::assertFalse($row['applies_regardless_of_activity']);
+
+        // And the order a reader should read the answers in, so a client does not invent one.
+        self::assertSame(['yes', 'unknown', 'exempt', 'no'], $body->json('meta.answers'));
+    }
+
     // ---------------------------------------------------------------- fixture
 
     /**

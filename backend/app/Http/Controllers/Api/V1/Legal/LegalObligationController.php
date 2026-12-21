@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1\Legal;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Legal\Obligations\ApplicabilityMatrix;
 use App\Domain\Legal\Obligations\ObligationMerge;
 use App\Domain\Legal\Obligations\ObligationRegistry;
 use App\Http\Controllers\Controller;
@@ -277,6 +278,51 @@ class LegalObligationController extends Controller
                 // The trace is the rule's own reasoning, not a conclusion about the entity. Said here
                 // so a client does not present a `missing` input as a fact about the company.
                 'trace_note' => __('legal.obligation_trace_explains_the_rule'),
+            ],
+        ]);
+    }
+
+    /**
+     * What applies, per jurisdiction and per activity — §15's R15.13.
+     *
+     * The question an owner of several businesses in several countries actually asks: what does
+     * each thing I do, in each place I do it, make me owe? A flat list of a hundred obligations
+     * across four countries and three activities is a spreadsheet rather than an answer.
+     *
+     * Scoped by `LegalEntityScope` on the obligation, not by a clause here: an obligation belonging
+     * to an entity this reader does not reach was never in the query. §29 — a jurisdiction filter
+     * is not an authorization grant — so narrowing by jurisdiction narrows what is shown and never
+     * widens who may see it.
+     */
+    public function matrix(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'legal_entity_ids' => ['sometimes', 'array', 'max:100'],
+            'legal_entity_ids.*' => ['integer'],
+            'jurisdiction_ids' => ['sometimes', 'array', 'max:100'],
+            'jurisdiction_ids.*' => ['integer'],
+        ]);
+
+        $entityIds = array_values(array_map('intval', $data['legal_entity_ids'] ?? []));
+        $jurisdictionIds = array_values(array_map('intval', $data['jurisdiction_ids'] ?? []));
+
+        $matrix = new ApplicabilityMatrix;
+        $rows = $matrix->rows($entityIds, $jurisdictionIds);
+
+        return response()->json([
+            'data' => $rows,
+            'meta' => [
+                'answers' => ApplicabilityMatrix::ANSWERS,
+                /*
+                 * R15.7, on the matrix. An activity with nothing researched against it is `unknown`
+                 * with a stated reason, not an empty cell: a cosmetics importer in a country whose
+                 * pack carries no cosmetics rules owes nothing *known*, which is a different
+                 * sentence from owing nothing.
+                 */
+                'activities_with_nothing_researched' => $matrix->activitiesWithNothingResearched($entityIds, $rows),
+                // Said rather than left to be inferred from a count of zero, which is what §9's
+                // "no implicit conversion of unknown to not applicable" comes down to on a grid.
+                'empty_note' => __('legal.obligation_list_is_what_is_known'),
             ],
         ]);
     }

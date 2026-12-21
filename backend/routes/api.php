@@ -1424,6 +1424,12 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                  */
                 Route::prefix('obligations')->name('obligations.')->group(function (): void {
                     Route::get('/', [LegalObligationController::class, 'index'])->name('index');
+
+                    /*
+                     * §15's R15.13: what applies per jurisdiction and per activity. Before
+                     * `{obligation}`, so the literal segment is not read as an id.
+                     */
+                    Route::get('matrix', [LegalObligationController::class, 'matrix'])->name('matrix');
                     Route::get('{obligation}', [LegalObligationController::class, 'show'])
                         ->whereNumber('obligation')->name('show');
 

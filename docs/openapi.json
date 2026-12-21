@@ -13715,6 +13715,53 @@
                 "x-rate-limit": "api"
             }
         },
+        "/api/v1/legal/obligations/matrix": {
+            "get": {
+                "operationId": "legalObligationsMatrix",
+                "summary": "What applies, per jurisdiction and per activity — §15's matrix. The question an owner of several businesses in several countries actually asks: what does each thing I do, in each place I do it, make me owe? Every row comes from obligations the engine derived and the contributions behind them, and the activity on a row is the activity a contributing rule actually read from a verified fact — never the dashboard business profile. A row with no activity is the honest one for everything owed regardless: a general return is owed whatever the business does. Unknowns are counted under their own name and never folded into anything else, and an activity with no approved rules naming it is reported with a stated reason rather than left out, because an empty cell reads as nothing owed and that is a different sentence. Scoped by the obligation, so a jurisdiction filter narrows what is shown and never widens who may see it.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view"
+                ],
+                "description": "Requires: legal.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
         "/api/v1/legal/obligations/{obligation}": {
             "get": {
                 "operationId": "legalObligationsShow",
