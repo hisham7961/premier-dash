@@ -3,37 +3,41 @@
 Read this file first. It is short on purpose. The long version is
 `docs/v4/IMPLEMENTATION_TRACKER.md`; the scope is `docs/specifications/MASTER_V4.md`.
 
-## The state, in six lines
+## The state
 
 - **Branch:** `claude/intelligent-wright-6fygyy`. Never work on `main`.
 - **Baseline:** `6818316`. The V3 release, merged at the owner's instruction.
-- **Latest verified SHA:** see §2 of `IMPLEMENTATION_TRACKER.md`, newest row — M3b step 5a, pushed,
-  all four suites green. §2 of `IMPLEMENTATION_TRACKER.md` says what was executed before it.
-- **Milestone:** **M1, M2, M3a and M3b's first four steps are done.** Identity, the shared approval
-  primitive, the versioned source registry, the Country Builder's administration, the scope guard, the
-  country packs, the declarative rule DSL, the three-valued engine, both pack registries, sixty-five
-  routes, coverage derived from the packs, simulation on the wire, the read-only fetcher with its
-  change monitoring, **obligations** (what an entity owes, derived from the rules in force and the
-  facts on record, evaluated daily and idempotently, each deadline traced to the reviewed rule that
-  states it), **§7's workflow primitive** with a production caller and an HTTP surface, and **§4's
-  Control Tower** — twenty-three figures, each carrying its own state and denominator, not one of them
-  stored anywhere. and **§35's navigation shell on the web** with §3's tax navigation
-  migrated into it. **Next is not a V4 milestone**: two owner-reported production corrections, §13
-  of the tracker. **P1's data half is done** — the cost of a sale was being mirrored as a second sale
-  of the same goods, so quantities read as a whole multiple of the truth while every monetary total
-  reconciled. Fixed at the mirror, at every reader, and watched by a new Data Quality condition; each
-  protection shown to fail when removed. The invoice line now carries all ten things the report asks
-  of it — reference, unit, the price after the discount and the tax among them — on the web and on
-  the handset, and the ledger's own record of the invoice sits beside them in a card of its own,
-  saying how many rows of the entry it is not allowed to show. **P1 is closed.** **P2's blocking half
-  is built**: an owner can authorise an Odoo host from a screen rather than a server environment
-  variable, and approve it for the account — the two things that blocked them. The guard's five
-  clauses are untouched; authorising answers the name and nothing else. **The rebinding window is
-  closed too**: the guard returns the addresses it judged and the client pins to them. What P2
-  still owes is the handset's two screens and the guided flow's remaining steps.
+- **Latest verified SHA:** `9c532d2`. §2 of `IMPLEMENTATION_TRACKER.md` says what was executed
+  before each commit.
+- **Done:** M0, M1, M2, M3, **M4a–M4e**, **M5a–M5d**, and all three of the owner's standing
+  decisions (hostname privacy, evidence privacy, obligation-engine fault isolation). §13's P1 is
+  closed; P2's blocking half is built.
+- **Next:** **M5e** — the governance registry (the one writer for `legal_governance_acts` and their
+  registrations), its HTTP surface and its two screens. M5d built the schema and the catalogue and
+  deliberately stopped there, the way M4a/M4b were the engine and M4c the surface, so **nothing but
+  a test writes those two tables today**.
+- **Then:** M5's remainder (§15's verified industry activities, obligation merging with provenance,
+  intercompany relationships whose consolidation half waits on §10's open owner decision, §16's
+  product compliance), then M6–M10, P1's adjacent limitations, P2's guided setup flow, and the
+  matrix's 878 dispositions.
 - **Not merged, not deployed.** Both need the owner's explicit word.
-- **The repository is PUBLIC.** No secrets, no customer data, no production figures.
+- **The repository is PUBLIC**, and now carries no owner-specific identifier: see §9 of the tracker
+  for the mapping, the two that were kept deliberately, and the historical exposure that no edit to
+  the tip can undo.
 - **Odoo is read-only.** V4 writes nothing to Odoo, ever.
+
+## Testing cadence, as the owner set it
+
+Targeted tests after each task — the modified functionality, its dependencies, the relevant
+authorization and isolation tests, and the formatting and static checks. The **full regression suite
+at the completion of each major milestone**, not after every sub-milestone or correction. Deep
+adversarial and negative-control work is reserved for the high-risk list: financial and tax
+calculations, company and Odoo connection isolation, authentication and authorization, legal
+approval integrity, legal rule evaluation, sensitive evidence handling, AI privacy, and production
+data migrations. Frontend suites run when frontend code changes. Full release verification happens
+once, in M10.
+
+Never weaken, disable or delete a test to go faster, and never report an unexecuted test as passed.
 
 ## What is already built — do not build it again
 
