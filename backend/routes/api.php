@@ -54,6 +54,7 @@ use App\Http\Controllers\Api\V1\Legal\LegalSourceController;
 use App\Http\Controllers\Api\V1\Legal\LegalTaskController;
 use App\Http\Controllers\Api\V1\Legal\LegalTaxPositionController;
 use App\Http\Controllers\Api\V1\Legal\LegalThresholdController;
+use App\Http\Controllers\Api\V1\Legal\RuleMergeReviewController;
 use App\Http\Controllers\Api\V1\NotificationController;
 use App\Http\Controllers\Api\V1\NotificationRuleController;
 use App\Http\Controllers\Api\V1\OrderController;
@@ -1316,6 +1317,38 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                                 ->whereNumber('pack')->whereNumber('version')->name('versions.publish');
                             Route::post('{pack}/versions/{version}/withdraw', [CountryPackController::class, 'withdrawVersion'])
                                 ->whereNumber('pack')->whereNumber('version')->name('versions.withdraw');
+                        });
+                    });
+
+                    /*
+                     * §15's R15.12: proposals that two of a pack's rules ask for the same filing.
+                     *
+                     * Raising one is curation and sits with the rest of it. Deciding one is an
+                     * approval, because approving removes a filing from every entity in the
+                     * jurisdiction at once — so it carries `legal.approve_rules` and a password
+                     * reconfirmation. Rejecting carries neither: a reviewer declining to merge is
+                     * leaving the law as they found it, and making that expensive would push people
+                     * towards the decision that has consequences.
+                     */
+                    Route::prefix('{pack}/merge-reviews')->name('merge-reviews.')->whereNumber('pack')->group(function (): void {
+                        Route::get('/', [RuleMergeReviewController::class, 'index'])->name('index');
+
+                        Route::middleware('permission:legal.manage_jurisdictions')->group(function (): void {
+                            Route::post('/', [RuleMergeReviewController::class, 'store'])->name('store');
+                            Route::post('{review}/withdraw', [RuleMergeReviewController::class, 'withdraw'])
+                                ->whereNumber('review')->name('withdraw');
+                        });
+
+                        Route::middleware('permission:legal.approve_rules')->group(function (): void {
+                            Route::post('{review}/decision', [RuleMergeReviewController::class, 'requestDecision'])
+                                ->whereNumber('review')->name('decision');
+                            Route::post('{review}/reject', [RuleMergeReviewController::class, 'reject'])
+                                ->whereNumber('review')->name('reject');
+
+                            Route::middleware('reauth')->group(function (): void {
+                                Route::post('{review}/approve', [RuleMergeReviewController::class, 'approve'])
+                                    ->whereNumber('review')->name('approve');
+                            });
                         });
                     });
 

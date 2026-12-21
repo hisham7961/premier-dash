@@ -123,6 +123,10 @@ final class ObligationEngine
             // this walk. Counted rather than inferred from the obligations, because an exemption
             // that found nothing to exempt is a thing a curator wants to see.
             'exempted' => 0,
+            // §15's R15.12: obligations closed because a merge superseded the key they were
+            // recorded under. Listed rather than counted, because a reader asking why a filing
+            // disappeared from their list is asking exactly which row went where.
+            'merged' => [],
             'obligations' => [],
         ];
 
@@ -215,6 +219,25 @@ final class ObligationEngine
             : $rule->key;
 
         $key = $pack->topic.':'.$identity;
+
+        /*
+         * §15's R15.12, lazily. A rule whose declared identity is not its own key used to produce an
+         * obligation under `topic:key`, and that row is now nobody's: the merged obligation under
+         * `topic:identity` is what the next scan refreshes, and the old one would sit open for ever
+         * as a draft the Control Tower counts.
+         *
+         * Closed with a reason, not deleted and not re-keyed: §9 provides for closure and requires
+         * the status to be reproducible, a deleted row reproduces nothing, and re-keying one would
+         * say it had always belonged to the other rule. A filed one is left exactly as it is — it
+         * was owed when it was filed.
+         *
+         * Here rather than where the merge is approved, and per entity rather than across all of
+         * them, because this walk is already authorised for this entity. Approving a merge is a
+         * decision about rules; it does not come with access to every legal person's obligations.
+         */
+        if ($identity !== $rule->key) {
+            $this->closeSuperseded($entity, $jurisdictionId, $pack->topic.':'.$rule->key, $key, $summary);
+        }
 
         if (mb_strlen($key) > self::KEY_LIMIT) {
             // Refused rather than truncated. Two obligations whose keys were cut to the same string
@@ -388,6 +411,39 @@ final class ObligationEngine
      * `compliant` — §9 is explicit that compliance needs evidence, and a rule reading `yes` is
      * evidence that the duty exists, not that it was discharged.
      */
+    /**
+     * Close this entity's obligations under a key a merge has superseded — §15's R15.12.
+     *
+     * @param  array<string, mixed>  $summary
+     */
+    private function closeSuperseded(
+        LegalEntity $entity,
+        int $jurisdictionId,
+        string $supersededKey,
+        string $mergedKey,
+        array &$summary,
+    ): void {
+        $rows = LegalObligation::query()
+            ->where('legal_entity_id', $entity->id)
+            ->where('jurisdiction_id', $jurisdictionId)
+            ->where('obligation_key', $supersededKey)
+            ->whereNotIn('lifecycle_state', [...LegalObligation::FILED_STATES, LegalObligation::CLOSED])
+            ->get();
+
+        foreach ($rows as $row) {
+            $row->forceFill([
+                'lifecycle_state' => LegalObligation::CLOSED,
+                'closure_reason' => 'Merged into '.$mergedKey.'.',
+            ])->save();
+
+            $summary['merged'][] = [
+                'from' => $supersededKey,
+                'into' => $mergedKey,
+                'obligation_id' => (int) $row->id,
+            ];
+        }
+    }
+
     /**
      * Exemption versions in force in this pack version, newest of each rule.
      *
