@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Risk;
 
+use App\Domain\Access\AuditLogger;
 use App\Models\LegalRisk;
 use App\Models\LegalRiskEvidence;
 use App\Models\LegalRuleVersion;
@@ -43,6 +44,34 @@ use Illuminate\Support\Facades\DB;
  */
 final class RiskRegister
 {
+    /**
+     * The actions this register writes to the audit log — R21.14.
+     *
+     * One per act rather than a single `risk_changed`, because the history is read by somebody
+     * asking *what happened to this risk*, and "changed" answers nothing. The names are the family
+     * both client dictionaries translate, held to this list by `RiskVocabularyCoverageTest`.
+     */
+    public const RECORDED = 'legal.risk_recorded';
+
+    public const EVIDENCE_ATTACHED = 'legal.risk_evidence_attached';
+
+    public const PROMOTED = 'legal.risk_promoted';
+
+    public const REMEDIATION_MOVED = 'legal.risk_remediation_moved';
+
+    public const CLOSED = 'legal.risk_closed';
+
+    /** Every action above, for the dictionaries and for a reader filtering the history. */
+    public const ACTIONS = [
+        self::RECORDED,
+        self::EVIDENCE_ATTACHED,
+        self::PROMOTED,
+        self::REMEDIATION_MOVED,
+        self::CLOSED,
+    ];
+
+    public function __construct(private readonly AuditLogger $audit = new AuditLogger) {}
+
     /**
      * What is wrong with this risk, or an empty list.
      *
@@ -225,6 +254,28 @@ final class RiskRegister
             'recorded_by' => $by?->id,
         ]);
 
+        /*
+         * R21.14's append-only history starts here. What is written is deliberately the shape of
+         * the claim and NOT its words: the title and description name people and are gated behind
+         * `legal.view_sensitive_parties`, and the audit log has no notion of that grant — so
+         * recording them here would make the history a side door around the masking. The same goes
+         * for the money, which `legal.view_financial_exposure` gates. What a reader of the history
+         * gets is which claim was made, how severe, how likely, and when it was found.
+         */
+        $this->audit->log(self::RECORDED, $risk, [
+            'severity' => ['from' => null, 'to' => (string) $risk->severity],
+            'likelihood' => ['from' => null, 'to' => (string) $risk->likelihood],
+            'determination' => ['from' => null, 'to' => (string) $risk->determination],
+            'provenance' => ['from' => null, 'to' => (string) $risk->provenance],
+            'detected_on' => ['from' => null, 'to' => $risk->detected_on?->toDateString()],
+        ], [
+            'legal_entity_id' => (int) $risk->legal_entity_id,
+            'jurisdiction_id' => $risk->jurisdiction_id === null ? null : (int) $risk->jurisdiction_id,
+
+            // Whether there is a penalty, never how much: the figure is gated and this log is not.
+            'has_penalty' => $risk->hasPenalty(),
+        ], $by);
+
         return [$risk, []];
     }
 
@@ -277,6 +328,19 @@ final class RiskRegister
             'recorded_by' => $by?->id,
         ]);
 
+        $this->audit->log(self::EVIDENCE_ATTACHED, $risk, [
+            'evidence' => ['from' => null, 'to' => (string) $kind],
+        ], [
+            'legal_risk_evidence_id' => (int) $evidence->id,
+            'legal_entity_id' => (int) $risk->legal_entity_id,
+
+            // The digest, never the reference: a filing receipt's reference is an authority's own
+            // file number and carries the parties gate, while a hash names nobody and is what
+            // makes the set checkable a year later.
+            'content_digest' => $evidence->content_digest,
+            'provenance' => (string) $evidence->provenance,
+        ], $by);
+
         return [$evidence, []];
     }
 
@@ -323,12 +387,26 @@ final class RiskRegister
             return [null, ['missing:determining_document']];
         }
 
+        // Read before the write, because the history's whole value is the pair.
+        $was = (string) $risk->determination;
+
         $risk->forceFill(array_filter([
             'determination' => $to,
             'attested_by' => $by->id,
             'attested_at' => CarbonImmutable::now(),
             'determining_document' => $determiningDocument,
         ], static fn (mixed $value): bool => $value !== null))->save();
+
+        $this->audit->log(self::PROMOTED, $risk, [
+            'determination' => ['from' => $was, 'to' => $to],
+        ], [
+            'legal_entity_id' => (int) $risk->legal_entity_id,
+            'attested_by' => (int) $by->id,
+
+            // That a document was cited, not what it says — the citation may name a counterparty.
+            'cites_a_determining_document' => filled($determiningDocument),
+            'evidence_count' => $risk->evidence()->count(),
+        ], $by);
 
         return [$risk->fresh(), []];
     }
@@ -351,6 +429,10 @@ final class RiskRegister
         }
 
         $risk->forceFill(['remediation_state' => $to])->save();
+
+        $this->audit->log(self::REMEDIATION_MOVED, $risk, [
+            'remediation_state' => ['from' => $from, 'to' => $to],
+        ], ['legal_entity_id' => (int) $risk->legal_entity_id], $by);
 
         return [$risk->fresh(), []];
     }
@@ -387,15 +469,35 @@ final class RiskRegister
             return [null, ['missing:closure_note']];
         }
 
+        $from = (string) $risk->remediation_state;
+
         return [
-            DB::transaction(function () use ($risk, $to, $by, $note): LegalRisk {
+            DB::transaction(function () use ($risk, $to, $by, $note, $from): LegalRisk {
+                $digest = $this->evidenceDigest($risk);
+
                 $risk->forceFill([
                     'remediation_state' => $to,
                     'closed_by' => $by->id,
                     'closed_at' => CarbonImmutable::now(),
                     'closure_note' => $note,
-                    'closure_evidence_digest' => $this->evidenceDigest($risk),
+                    'closure_evidence_digest' => $digest,
                 ])->save();
+
+                /*
+                 * Inside the transaction, so a closure and its history entry stand or fall
+                 * together. The note is NOT recorded — it is the one piece of free text a closer
+                 * writes, and free text about a dispute names people. The digest is, because it is
+                 * what a later reader checks the closure against.
+                 */
+                $this->audit->log(self::CLOSED, $risk, [
+                    'remediation_state' => ['from' => $from, 'to' => $to],
+                ], [
+                    'legal_entity_id' => (int) $risk->legal_entity_id,
+                    'closed_by' => (int) $by->id,
+                    'closure_evidence_digest' => $digest,
+                    'evidence_count' => $risk->evidence()->count(),
+                    'has_closure_note' => filled($note),
+                ], $by);
 
                 return $risk->fresh() ?? $risk;
             }),

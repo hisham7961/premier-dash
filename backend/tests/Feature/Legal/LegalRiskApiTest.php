@@ -9,6 +9,7 @@ use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\Risk\RiskRegister;
 use App\Domain\Legal\Risk\RiskVocabulary;
+use App\Models\Currency;
 use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
 use App\Models\LegalRisk;
@@ -287,6 +288,8 @@ final class LegalRiskApiTest extends TestCase
     {
         // R4.13 and §35's strictest line. A statute may state a band; an authority that imposed a
         // penalty imposed a number.
+        $this->seedCurrency();
+
         $accepted = $this->actingAs($this->writer())->postJson($this->url(), [
             ...$this->payload(),
             'penalty_low' => '1000.000',
@@ -454,11 +457,293 @@ final class LegalRiskApiTest extends TestCase
             ->assertStatus(422);
     }
 
+    #[Test]
+    public function the_heatmap_counts_each_cell_and_hands_back_the_filter_that_opens_it(): void
+    {
+        // R21.15. The cell's filter, pasted into the register, must return exactly the rows the
+        // cell counted — otherwise a drill-down shows a different number from the thing clicked.
+        $this->risk(['severity' => RiskVocabulary::CRITICAL, 'likelihood' => RiskVocabulary::ALMOST_CERTAIN]);
+        $this->risk(['severity' => RiskVocabulary::CRITICAL, 'likelihood' => RiskVocabulary::ALMOST_CERTAIN]);
+        $this->risk(['severity' => RiskVocabulary::LOW, 'likelihood' => RiskVocabulary::RARE]);
+
+        $response = $this->actingAs($this->fullReader())
+            ->getJson($this->heatmapUrl().'?from=2026-10-01&to=2026-12-31');
+
+        $response->assertOk();
+
+        $cells = collect($response->json('data.cells'))->keyBy(
+            static fn (array $cell): string => $cell['severity'].'/'.$cell['axis'],
+        );
+
+        self::assertSame(2, $cells['critical/almost_certain']['count']);
+        self::assertSame(1, $cells['low/rare']['count']);
+        self::assertSame(3, $response->json('data.counted'));
+
+        // Both axes travel, so a client draws the whole grid rather than inferring it.
+        self::assertSame(RiskVocabulary::SEVERITIES, $response->json('data.severities'));
+        self::assertCount(count(RiskVocabulary::LIKELIHOODS), $response->json('data.axis_values'));
+
+        // And the drill-down holds: the filter returns the rows the cell counted.
+        $filter = $cells['critical/almost_certain']['filter'];
+
+        self::assertSame(RiskVocabulary::CRITICAL, $filter['severity']);
+        self::assertSame(RiskVocabulary::ALMOST_CERTAIN, $filter['likelihood']);
+        self::assertSame('2026-10-01', $filter['detected_from']);
+
+        $drilled = $this->actingAs($this->fullReader())
+            ->getJson($this->url().'?'.http_build_query($filter));
+
+        $drilled->assertOk()->assertJsonCount(2, 'data');
+    }
+
+    #[Test]
+    public function an_empty_cell_is_absent_rather_than_a_count_of_nothing(): void
+    {
+        /*
+         * §4's rule about coverage, applied to a grid. A heatmap full of noughts reads as a
+         * business with nothing wrong, and this register cannot support that claim: it shows what
+         * has been worked out, and what nobody has looked at is not on it at all.
+         */
+        $this->risk(['severity' => RiskVocabulary::CRITICAL, 'likelihood' => RiskVocabulary::RARE]);
+
+        $response = $this->actingAs($this->fullReader())
+            ->getJson($this->heatmapUrl().'?from=2026-10-01&to=2026-12-31');
+
+        $response->assertOk()->assertJsonCount(1, 'data.cells');
+
+        self::assertStringContainsString('not the same as nothing being wrong', (string) $response->json('data.note'));
+        self::assertNotSame('', trim((string) $response->json('data.note_ar')));
+    }
+
+    #[Test]
+    public function a_reader_outside_the_scope_gets_no_cells_rather_than_a_clean_grid(): void
+    {
+        // R21.15's own test, verbatim. A grid of noughts would tell a reader both that the entity
+        // exists and that it is in order, neither of which they are entitled to be told.
+        $this->risk();
+
+        /** @var LegalEntity $theirs */
+        $theirs = LegalEntity::query()->withoutLegalEntityScope()->create([
+            'name' => 'Someone Else Holdings',
+            'name_ar' => 'شركة أخرى',
+            'country_code' => 'KW',
+            'status' => 'active',
+        ]);
+
+        $this->actingAs($this->fullReader())
+            ->getJson('/api/v1/legal/entities/'.$theirs->id.'/risk-heatmap?from=2026-10-01&to=2026-12-31')
+            ->assertNotFound();
+    }
+
+    #[Test]
+    public function the_heatmap_counts_overdue_rows_in_the_same_pass(): void
+    {
+        // Two queries over one grid is how a cell's count and its overdue count come to disagree,
+        // and the disagreement shows on screen as an overdue count larger than the cell.
+        $this->risk(['statutory_deadline' => '2026-11-10']);
+        $this->risk(['statutory_deadline' => '2027-11-10']);
+
+        $response = $this->actingAs($this->fullReader())
+            ->getJson($this->heatmapUrl().'?from=2026-10-01&to=2026-12-31');
+
+        $response->assertOk();
+
+        self::assertSame(2, $response->json('data.cells.0.count'));
+        self::assertSame(1, $response->json('data.cells.0.overdue'));
+        self::assertSame(1, $response->json('data.overdue'));
+    }
+
+    #[Test]
+    public function the_heatmap_refuses_an_axis_it_cannot_draw(): void
+    {
+        $this->actingAs($this->fullReader())
+            ->getJson($this->heatmapUrl().'?from=2026-10-01&to=2026-12-31&against=penalty_amount')
+            ->assertStatus(422);
+
+        $this->actingAs($this->fullReader())
+            ->getJson($this->heatmapUrl().'?from=2026-10-01&to=2026-12-31&against=jurisdiction')
+            ->assertOk();
+    }
+
+    #[Test]
+    public function every_act_on_a_risk_leaves_a_line_in_its_history(): void
+    {
+        // R21.14. Each act is named for itself rather than logged as "changed", because the
+        // history is read by somebody asking what happened and "changed" answers nothing.
+        $risk = $this->risk();
+
+        $this->actingAs($this->writer())->postJson($this->url().'/'.$risk->id.'/evidence', [
+            'kind' => LegalRiskEvidence::FILING_RECEIPT,
+            'reference' => 'VAT-201-2026-Q3',
+            'provenance' => 'the authority portal',
+        ])->assertCreated();
+
+        $this->actingAs($this->writer())->postJson($this->url().'/'.$risk->id.'/promotion', [
+            'determination' => RiskVocabulary::ESTABLISHED,
+        ])->assertOk();
+
+        $this->actingAs($this->writer())->postJson($this->url().'/'.$risk->id.'/remediation', [
+            'remediation_state' => RiskVocabulary::IN_HAND,
+        ])->assertOk();
+
+        $response = $this->actingAs($this->fullReader())
+            ->getJson($this->url().'/'.$risk->id.'/history');
+
+        $response->assertOk();
+
+        self::assertSame([
+            RiskRegister::REMEDIATION_MOVED,
+            RiskRegister::PROMOTED,
+            RiskRegister::EVIDENCE_ATTACHED,
+            RiskRegister::RECORDED,
+        ], array_column($response->json('data'), 'action'));
+
+        // The field-level pair, which is what makes a trail readable.
+        $promotion = collect($response->json('data'))
+            ->firstWhere('action', RiskRegister::PROMOTED);
+
+        self::assertSame(RiskVocabulary::POSSIBLE, $promotion['changes']['determination']['from']);
+        self::assertSame(RiskVocabulary::ESTABLISHED, $promotion['changes']['determination']['to']);
+        self::assertNotNull($promotion['actor']);
+        self::assertNotNull($promotion['at']);
+    }
+
+    #[Test]
+    public function the_history_carries_neither_the_words_of_a_risk_nor_its_figures(): void
+    {
+        /*
+         * The audit table has no notion of either narrower grant, so the acts that write it record
+         * the shape of each change and never its words. Without that, the history would be a side
+         * door around both the party masking and the exposure gate — readable, on this evidence, by
+         * anybody holding legal.view.
+         */
+        $risk = $this->risk([
+            'penalty_amount' => '750.000',
+            'penalty_currency' => 'KWD',
+            'penalty_basis' => RiskVocabulary::ESTIMATED_FROM_A_RULE,
+        ]);
+
+        $response = $this->actingAs($this->readerWith([Permissions::LEGAL_VIEW]))
+            ->getJson($this->url().'/'.$risk->id.'/history');
+
+        $response->assertOk();
+
+        $body = (string) $response->getContent();
+
+        self::assertStringNotContainsString('750', $body);
+        self::assertStringNotContainsString('filed late', $body);
+        self::assertStringNotContainsString('قُدِّم', $body);
+
+        // What it does carry: that there is a penalty, not how much.
+        self::assertTrue($response->json('data.0.context.has_penalty'));
+    }
+
+    #[Test]
+    public function the_history_of_another_entitys_risk_is_not_reachable(): void
+    {
+        // `audit_logs` carries no legal_entity_id of its own, so the only thing standing between a
+        // reader and any entity's trail is that the risk is resolved through its scoped model
+        // first. This is the case that proves it.
+        $this->risk();
+
+        /** @var LegalEntity $theirs */
+        $theirs = LegalEntity::query()->withoutLegalEntityScope()->create([
+            'name' => 'Someone Else Holdings',
+            'name_ar' => 'شركة أخرى',
+            'country_code' => 'KW',
+            'status' => 'active',
+        ]);
+
+        $strayId = (int) LegalRisk::query()->withoutLegalEntityScope()->insertGetId([
+            'legal_entity_id' => $theirs->id,
+            'title' => 'Not yours',
+            'title_ar' => 'ليست لك',
+            'description' => 'A risk belonging to another legal person.',
+            'description_ar' => 'مخاطرة تخص شخصاً اعتبارياً آخر.',
+            'severity' => RiskVocabulary::HIGH,
+            'likelihood' => RiskVocabulary::LIKELY,
+            'provenance' => 'observed',
+            'determination' => RiskVocabulary::POSSIBLE,
+            'remediation_state' => RiskVocabulary::OPEN,
+            'detected_on' => '2026-11-01',
+            'recorded_at' => now(),
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        $this->actingAs($this->fullReader())
+            ->getJson($this->url().'/'.$strayId.'/history')
+            ->assertNotFound();
+    }
+
+    #[Test]
+    public function one_entitys_risk_is_not_reachable_through_another_entity_the_reader_also_holds(): void
+    {
+        /*
+         * The case the scope alone does not catch, and the reason `belongsTo()` exists.
+         *
+         * Route-model binding resolves `{risk}` through `LegalEntityScope`, so a risk belonging to
+         * an entity the reader cannot see 404s before any controller code runs. But a reader with
+         * two entities passes that test for BOTH of them — so pairing entity A's id in the path
+         * with a risk of entity B would bind, and without the pair check it would answer. On a
+         * screen that shows one entity at a time, that is one entity's compliance history served
+         * under another's name.
+         *
+         * Negative check 164 proved the point: removing the guard left every other case green.
+         */
+        $mine = $this->risk();
+
+        /** @var LegalEntity $second */
+        $second = LegalEntity::query()->withoutLegalEntityScope()->create([
+            'name' => 'Cedarline Logistics WLL',
+            'name_ar' => 'سيدارلاين للخدمات اللوجستية',
+            'country_code' => 'KW',
+            'status' => 'active',
+            'functional_currency' => 'KWD',
+        ]);
+
+        // The same reader holds both, which is what makes this different from the scope cases.
+        UserLegalEntityAccess::query()->create([
+            'user_id' => $this->fullReader()->id,
+            'legal_entity_id' => $second->id,
+        ]);
+
+        app(LegalEntityContext::class)->resolve($this->fullReader()->fresh());
+
+        [$theirs, $problems] = app(RiskRegister::class)->record([
+            ...$this->payload(),
+            'legal_entity_id' => (int) $second->id,
+            'title' => 'A risk of the second company',
+            'title_ar' => 'مخاطرة على الشركة الثانية',
+        ], $this->fullReader());
+
+        self::assertSame([], $problems, var_export($problems, true));
+        self::assertInstanceOf(LegalRisk::class, $theirs);
+        self::assertNotSame((int) $mine->id, (int) $theirs->id);
+
+        // Both are readable under their own entity.
+        $this->actingAs($this->fullReader())
+            ->getJson('/api/v1/legal/entities/'.$second->id.'/risks/'.$theirs->id)
+            ->assertOk();
+
+        // And neither is readable under the other's.
+        foreach (['', '/history'] as $suffix) {
+            $this->actingAs($this->fullReader())
+                ->getJson($this->url().'/'.$theirs->id.$suffix)
+                ->assertNotFound();
+        }
+    }
+
     // ── fixtures ──────────────────────────────────────────────────────────────────────────────
 
     private function url(): string
     {
         return '/api/v1/legal/entities/'.$this->entity()->id.'/risks';
+    }
+
+    private function heatmapUrl(): string
+    {
+        return '/api/v1/legal/entities/'.$this->entity()->id.'/risk-heatmap';
     }
 
     private function exposureUrl(): string
@@ -494,6 +779,26 @@ final class LegalRiskApiTest extends TestCase
         self::assertInstanceOf(LegalRisk::class, $risk);
 
         return $risk;
+    }
+
+    /**
+     * The currencies a penalty may be recorded in.
+     *
+     * `Currency::codeRules()` checks a code against what this installation has actually
+     * synchronised, so a fixture that posts a penalty needs the currency on the books. Which is
+     * the rule's whole point: a penalty in a currency nothing can price is a figure no roll-up can
+     * ever total.
+     */
+    private function seedCurrency(string $code = 'KWD', int $decimals = 3): void
+    {
+        Currency::query()->firstOrCreate(['code' => $code], [
+            'name' => $code,
+            'symbol' => $code,
+            'decimal_places' => $decimals,
+            'is_active' => true,
+        ]);
+
+        cache()->forget('currency_codes');
     }
 
     private function jurisdiction(): Jurisdiction

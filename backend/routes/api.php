@@ -1092,6 +1092,18 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                         ->whereNumber('entity')->whereNumber('risk')->name('risks.show');
                     Route::get('{entity}/penalty-exposure', [LegalRiskController::class, 'exposure'])
                         ->whereNumber('entity')->name('penalty-exposure');
+                    Route::get('{entity}/risk-heatmap', [LegalRiskController::class, 'heatmap'])
+                        ->whereNumber('entity')->name('risk-heatmap');
+
+                    /*
+                    | One risk's trail. Not behind `admin.view_audit_log`: that key opens every
+                    | subject in the platform, and a compliance officer reading one risk's history
+                    | should not need it. What makes this safe to serve on `legal.view` is that the
+                    | acts writing the trail record the shape of each change and never its words,
+                    | so there is nothing in it that either narrower grant gates.
+                    */
+                    Route::get('{entity}/risks/{risk}/history', [LegalRiskController::class, 'history'])
+                        ->whereNumber('entity')->whereNumber('risk')->name('risks.history');
 
                     /*
                     | §21's writes, and NOT inside the `legal.manage_entities` group below.

@@ -13069,6 +13069,64 @@
                 "x-rate-limit": "api"
             }
         },
+        "/api/v1/legal/entities/{entity}/risk-heatmap": {
+            "get": {
+                "operationId": "legalEntitiesRiskHeatmap",
+                "summary": "The risk matrix for one legal entity over a period, counted server-side: severity against likelihood, jurisdiction, determination or remediation state, each cell carrying its count, how many of them are overdue, how many are past being a suspicion, and the filter that drills into exactly those rows on the register. Counted here rather than on a client because a client counts the rows it was allowed, which is a different number from the rows there are, and nothing on the page would say which it was showing. Only cells holding at least one risk are returned, with both axes published beside them: a grid full of noughts reads as a business with nothing wrong, and an absence of findings is not a finding of compliance. A reader outside the entity's scope reaches no rows and therefore no cells, rather than a clean grid that would tell them the entity exists and is in order.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "entity",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view"
+                ],
+                "description": "Requires: legal.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
         "/api/v1/legal/entities/{entity}/risks": {
             "get": {
                 "operationId": "legalEntitiesRisksIndex",
@@ -13321,6 +13379,72 @@
                         }
                     }
                 }
+            }
+        },
+        "/api/v1/legal/entities/{entity}/risks/{risk}/history": {
+            "get": {
+                "operationId": "legalEntitiesRisksHistory",
+                "summary": "Everything that has happened to one risk: which claim was made, each promotion, each remediation move and the closure, with who did it and when. Append-only by construction — the audit model throws on both update and delete, and no route in the platform writes to this table — so it is the register's own trail rather than a second copy that could drift from it. It deliberately holds no title, description, penalty figure or closure note: the register's two narrower grants do not exist in the audit table, so the acts that write the trail record the shape of each change and never its words. Served on legal.view rather than on the administrative audit-log permission, which opens every subject in the platform; what makes that safe is both that narrowness and that the risk is resolved through its scoped model before the trail is read.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "entity",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "risk",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view"
+                ],
+                "description": "Requires: legal.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
             }
         },
         "/api/v1/legal/entities/{entity}/risks/{risk}/promotion": {

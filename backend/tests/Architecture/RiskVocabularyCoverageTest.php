@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture;
 
+use App\Domain\Legal\Risk\RiskRegister;
 use App\Domain\Legal\Risk\RiskVocabulary;
 use App\Models\LegalRiskEvidence;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -164,6 +165,39 @@ final class RiskVocabularyCoverageTest extends TestCase
                     $section,
                     $relative.' has no sentence for the refusal "'.$key.'", so a writer is shown a '
                         .'machine key and cannot tell what to change.',
+                );
+            }
+        }
+    }
+
+    /**
+     * Every act the register writes to the trail has a name a reader of the history sees.
+     *
+     * The history renders each entry through `` t(`admin.audit.actions.${family}.${rest}`) ``, built
+     * from the action the server sent, so an act added to {@see RiskRegister::ACTIONS} and not to
+     * the dictionaries prints `legal.risk_promoted` on screen in both languages — which is how the
+     * governance register shipped its first render.
+     */
+    #[Test]
+    public function every_act_the_register_records_is_named_in_both_languages(): void
+    {
+        foreach (self::WEB as $relative) {
+            $contents = $this->read($relative);
+
+            foreach (RiskRegister::ACTIONS as $action) {
+                [$family, $rest] = explode('.', $action, 2);
+
+                self::assertSame(
+                    'legal',
+                    $family,
+                    'the dictionaries file these under a `legal` family; "'.$action.'" would land elsewhere',
+                );
+
+                self::assertStringContainsString(
+                    sprintf('                    %s: ', $rest),
+                    $contents,
+                    $relative.' has no name for the audit action "'.$action.'", so the history '
+                        .'prints the machine key.',
                 );
             }
         }

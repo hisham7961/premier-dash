@@ -3332,6 +3332,13 @@ export default {
                     downloaded: 'تنزيل تقرير',
                     failed: 'فشل توليد تقرير',
                 },
+                legal: {
+                    risk_recorded: 'سُجِّلت مخاطرة',
+                    risk_evidence_attached: 'أُرفق دليل بمخاطرة',
+                    risk_promoted: 'رُقِّيت مخاطرة',
+                    risk_remediation_moved: 'نُقلت معالجة مخاطرة',
+                    risk_closed: 'أُغلقت مخاطرة',
+                },
                 notifications: {
                     rule_created: 'إنشاء قاعدة تنبيه',
                     rule_deleted: 'حذف قاعدة تنبيه',

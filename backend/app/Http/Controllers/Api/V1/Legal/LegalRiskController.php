@@ -6,9 +6,12 @@ namespace App\Http\Controllers\Api\V1\Legal;
 
 use App\Domain\Legal\Risk\PenaltyExposure;
 use App\Domain\Legal\Risk\RiskDisclosure;
+use App\Domain\Legal\Risk\RiskHeatmap;
 use App\Domain\Legal\Risk\RiskRegister;
 use App\Domain\Legal\Risk\RiskVocabulary;
 use App\Http\Controllers\Controller;
+use App\Models\AuditLog;
+use App\Models\Currency;
 use App\Models\LegalEntity;
 use App\Models\LegalRisk;
 use App\Models\LegalRiskEvidence;
@@ -73,6 +76,7 @@ final class LegalRiskController extends Controller
     public function __construct(
         private readonly RiskRegister $register,
         private readonly PenaltyExposure $exposure,
+        private readonly RiskHeatmap $heatmap,
     ) {}
 
     /**
@@ -242,6 +246,112 @@ final class LegalRiskController extends Controller
                 $this->disclosure($request),
                 isset($data['jurisdiction_id']) ? (int) $data['jurisdiction_id'] : null,
             ),
+        ]);
+    }
+
+    /**
+     * The risk matrix — R21.15.
+     *
+     * Counted server-side, so the total under the grid is the same number the index gives the same
+     * reader. `legal.view` alone: a heatmap of counts discloses neither the money nor the words,
+     * and withholding the shape of a register from somebody who may read the register would leave
+     * them paging through a list to find out how bad it is.
+     */
+    public function heatmap(Request $request, LegalEntity $entity): JsonResponse
+    {
+        $data = $request->validate([
+            'from' => ['required', 'date'],
+            'to' => ['required', 'date', 'after_or_equal:from'],
+            'against' => ['sometimes', 'string', 'in:'.implode(',', RiskHeatmap::AGAINST)],
+            'open' => ['sometimes', 'boolean'],
+        ]);
+
+        return response()->json([
+            'data' => $this->heatmap->for(
+                $entity,
+                (string) $data['from'],
+                (string) $data['to'],
+                (string) ($data['against'] ?? 'likelihood'),
+                $request->boolean('open'),
+            ),
+        ]);
+    }
+
+    /**
+     * Everything that has happened to one risk — R21.14.
+     *
+     * Read out of `audit_logs`, which is append-only by construction: `AuditLog::booted()` throws
+     * on both `updating` and `deleting`, and no route in the platform writes to it. So the history
+     * is not a second copy of the truth that could drift from the register — it is the register's
+     * own trail, and nothing here can edit it.
+     *
+     * ## Why this route and not the admin audit log
+     *
+     * `admin.view_audit_log` is a different authority: it opens every subject in the platform, and
+     * a compliance officer reading one risk's history should not need it. So this reads the same
+     * table filtered to one subject — and the filtering is safe precisely because the subject was
+     * resolved through the scoped model first. `audit_logs` carries no `legal_entity_id` of its
+     * own, so a route that took a risk id straight off the URL would read any entity's history.
+     *
+     * Two guards, and each catches what the other does not. Route-model binding resolves `{risk}`
+     * through `LegalEntityScope`, which refuses a risk of an entity this reader cannot see.
+     * {@see self::belongsTo()} refuses a risk of an entity they CAN see but which is not the one in
+     * the path — a reader holding two entities passes the scope for both, so without the pair check
+     * one entity's history would be served under the other's name.
+     *
+     * ## What the entries do not contain
+     *
+     * No title, no description, no penalty figure, no closure note. The register's two gates do
+     * not exist in this table, so the acts that write it record the shape of each change and never
+     * its words — see {@see RiskRegister::RECORDED} and the acts beside it. That is why this route
+     * needs neither gate: there is nothing gated in what it returns.
+     */
+    public function history(Request $request, LegalEntity $entity, LegalRisk $risk): JsonResponse
+    {
+        $this->belongsTo($risk, $entity);
+
+        $entries = AuditLog::query()
+            ->where('subject_type', LegalRisk::class)
+            ->where('subject_id', (string) $risk->id)
+            ->whereIn('action', RiskRegister::ACTIONS)
+            ->orderByDesc('id')
+            ->get(['id', 'action', 'user_id', 'actor_label', 'changes', 'context', 'created_at']);
+
+        return response()->json([
+            'data' => $entries->map(static fn (AuditLog $entry): array => [
+                'id' => (int) $entry->id,
+                'action' => (string) $entry->action,
+
+                /*
+                 * The label the logger stored at the time, not a join to `users`. A reader of a
+                 * history is asking who did this *then*, and a renamed or deactivated user would
+                 * otherwise quietly change what the record says happened.
+                 */
+                'actor' => $entry->actor_label,
+                'actor_id' => $entry->user_id === null ? null : (int) $entry->user_id,
+                'changes' => $entry->changes ?? [],
+                'context' => $entry->context ?? [],
+                'at' => $entry->created_at?->toJSON(),
+            ])->all(),
+            'meta' => [
+                'legal_entity_id' => (int) $entity->id,
+                'legal_risk_id' => (int) $risk->id,
+                'count' => $entries->count(),
+                'actions' => RiskRegister::ACTIONS,
+
+                /*
+                 * Said rather than assumed. A history that began when the register did cannot show
+                 * what happened to a risk before that, and an owner reading a short trail should
+                 * know whether it is short because little happened or because the trail starts
+                 * late.
+                 */
+                'note' => 'This trail is append-only and cannot be edited or deleted. It records '
+                    .'what changed and who changed it, and deliberately not the words of a risk or '
+                    .'its figures, which are read on the risk itself under their own permissions.',
+                'note_ar' => 'هذا الأثر يُضاف إليه فقط ولا يُعدَّل ولا يُحذف. يسجّل ما تغيّر ومَن '
+                    .'غيّره، ولا يسجّل عمداً نصّ المخاطرة ولا أرقامها، فتلك تُقرأ على المخاطرة نفسها '
+                    .'بصلاحياتها.',
+            ],
         ]);
     }
 
@@ -491,11 +601,14 @@ final class LegalRiskController extends Controller
             'penalty_amount' => ['sometimes', 'nullable', 'numeric'],
             'penalty_low' => ['sometimes', 'nullable', 'numeric'],
             'penalty_high' => ['sometimes', 'nullable', 'numeric'],
-            'penalty_currency' => ['sometimes', 'nullable', 'string', 'size:3'],
+            // Not a three-letter shape rule: `Currency::codeRules()` also checks the code is one
+            // this installation has actually synchronised, so a penalty cannot be recorded in a
+            // currency nothing can price. `CurrencyMembershipTest` holds every such field to it.
+            'penalty_currency' => ['sometimes', 'nullable', ...Currency::codeRules()],
             'penalty_basis' => ['sometimes', 'nullable', 'string', 'in:'.implode(',', RiskVocabulary::PENALTY_BASES)],
             'penalty_exclusivity_group' => ['sometimes', 'nullable', 'string', 'max:64'],
             'financial_impact' => ['sometimes', 'nullable', 'numeric'],
-            'financial_impact_currency' => ['sometimes', 'nullable', 'string', 'size:3'],
+            'financial_impact_currency' => ['sometimes', 'nullable', ...Currency::codeRules()],
             'amount_unavailable_reason' => ['sometimes', 'nullable', 'string', 'max:64'],
             'detected_on' => ['required', 'date'],
             'statutory_deadline' => ['sometimes', 'nullable', 'date'],

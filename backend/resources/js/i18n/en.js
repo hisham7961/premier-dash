@@ -3216,6 +3216,13 @@ export default {
                     downloaded: 'Report downloaded',
                     failed: 'Report failed',
                 },
+                legal: {
+                    risk_recorded: 'Risk recorded',
+                    risk_evidence_attached: 'Evidence attached to a risk',
+                    risk_promoted: 'Risk promoted',
+                    risk_remediation_moved: 'Risk remediation moved',
+                    risk_closed: 'Risk closed',
+                },
                 notifications: {
                     rule_created: 'Alert rule created',
                     rule_deleted: 'Alert rule deleted',
