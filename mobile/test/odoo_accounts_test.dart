@@ -192,6 +192,9 @@ class _Client extends http.BaseClient {
   /// What the diagnosis says the data sets are failing on, grouped as the server groups them.
   List<Map<String, dynamic>> failures = const [];
 
+  /// The newest failure's own three facts, as the server redacted them.
+  Map<String, dynamic>? lastError;
+
   @override
   Future<http.StreamedResponse> send(http.BaseRequest request) async {
     final path = request.url.path.replaceFirst('/api/v1', '');
@@ -257,6 +260,7 @@ class _Client extends http.BaseClient {
                 },
           'last_attempt': null,
           'failures': failures,
+          'last_error': lastError,
           'last_successful_connection_at': null,
           'last_successful_sync_at': null,
           'setup': <String, dynamic>{},
@@ -911,6 +915,44 @@ void main() {
         _allText(tester).any((text) => text.contains('24')),
         isTrue,
         reason: 'how many data sets are on this one cause',
+      );
+    });
+
+    /// The owner photographed exactly this: the advice said *look at the sanitised message and
+    /// the stage beside this*, and neither was beside it.
+    testWidgets('an unclassified failure shows what threw, where, and what it said', (
+      tester,
+    ) async {
+      final client = _Client()
+        ..failures = [
+          {
+            'category': 'internal_error',
+            'permanent': true,
+            'datasets': 33,
+            'title': {'en': 'This platform failed', 'ar': 'أخفقت هذه المنصّة أثناء القراءة'},
+            'fix': {'en': 'Report it.', 'ar': 'أبلغ عنه مع الرسالة والمرحلة.'},
+            'setup_step': null,
+          },
+        ]
+        ..lastError = {
+          'model': 'res.partner',
+          'error_code': 'internal_error',
+          'message': 'Call to a member function name() on null',
+          'stage': 'discovery',
+          'exception': 'TypeError',
+          'occurred_at': '2026-12-21T17:58:00+00:00',
+        };
+      final auth = await _session(client);
+
+      await _pump(tester, OdooAccountsScreen(auth: auth), size: const Size(390, 3200));
+
+      final texts = _allText(tester);
+      expect(texts.any((text) => text.contains('TypeError')), isTrue, reason: 'what threw');
+      expect(texts.any((text) => text.contains('discovery')), isTrue, reason: 'where in the step');
+      expect(
+        texts.any((text) => text.contains('Call to a member function name() on null')),
+        isTrue,
+        reason: 'what it said, as the server redacted it',
       );
     });
 

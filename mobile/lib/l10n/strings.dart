@@ -1524,6 +1524,8 @@ const Map<String, String> _en = {
   'odoo.diagnosis.blocked': 'This account is not ready to synchronise',
   'odoo.diagnosis.nextStep': 'Next step',
   'odoo.diagnosis.whatToDo': 'What to do',
+  'odoo.diagnosis.threw': 'What threw',
+  'odoo.diagnosis.stage': 'Where in the step',
   'odoo.diagnosis.nDatasets': '{n} data sets are failing on this',
   'odoo.diagnosis.nDatasetsOne': '1 data set is failing on this',
 
@@ -4092,6 +4094,8 @@ const Map<String, String> _ar = {
   'odoo.diagnosis.blocked': 'هذا الحساب غير جاهز للمزامنة',
   'odoo.diagnosis.nextStep': 'الخطوة التالية',
   'odoo.diagnosis.whatToDo': 'ما العمل',
+  'odoo.diagnosis.threw': 'ما الذي أُلقي',
+  'odoo.diagnosis.stage': 'أين من الخطوة',
   'odoo.diagnosis.nDatasets': '{n} مجموعات بيانات تُخفق على هذا',
   'odoo.diagnosis.nDatasetsOne': 'مجموعة بيانات واحدة تُخفق على هذا',
   'odoo.diagnosis.nDatasetsTwo': 'مجموعتا بيانات تُخفقان على هذا',

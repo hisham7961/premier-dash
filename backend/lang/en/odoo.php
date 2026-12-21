@@ -161,6 +161,14 @@ return [
             'title' => 'A record Odoo returned could not be stored',
             'fix' => 'Nothing on the server. A record came across in a shape this platform did not expect; it is recorded with the record\'s id and nothing else in the dataset is affected. Report it — the other records of that dataset are already stored.',
         ],
+        'internal_error' => [
+            'title' => 'This platform failed while reading, not Odoo',
+            'fix' => 'Report it with the message and the stage beside this. The request did not fail at Odoo\'s end — something here threw while talking to it or while storing what came back — so there is nothing to change on the server, and retrying will not help. Nothing was written and the mirror is exactly as it was.',
+        ],
+        'mirror_write_failed' => [
+            'title' => 'A record could not be stored here',
+            'fix' => 'Try again. Odoo answered and this platform could not write what it said into its own database — usually a lock or a moment of contention. Nothing is lost: the next run reads the same window again and nothing between is skipped.',
+        ],
         'unknown' => [
             'title' => 'The cause of this failure has not been classified',
             'fix' => 'Look at the sanitised message and the stage beside this. A failure with no category is one this platform has not seen before, and it is reported as unclassified rather than guessed at.',

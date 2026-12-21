@@ -24,21 +24,21 @@
                 "cursor_write_date": "2026-12-13T18:26:07+00:00",
                 "backfill_complete": true,
                 "coverage": "failed",
-                "last_error_code": "unsafe_host",
+                "last_error_code": "internal_error",
                 "last_failure_kind": "deterministic",
                 "unique_records": 0,
                 "last_failure": {
-                    "category": "unsafe_host",
+                    "category": "internal_error",
                     "permanent": true,
                     "title": {
-                        "en": "The server address is not authorised on this installation",
-                        "ar": "عنوان الخادم غير مُصرَّح به على هذا التنصيب"
+                        "en": "This platform failed while reading, not Odoo",
+                        "ar": "أخفقت هذه المنصّة أثناء القراءة، لا أودو"
                     },
                     "fix": {
-                        "en": "Authorise that address in the Odoo accounts screen. This installation only reaches addresses somebody has put on its list, which is what stops a mistyped or substituted address being contacted at all.",
-                        "ar": "صرِّح بالعنوان من شاشة حسابات أودو. فهذا التنصيب لا يصل إلا إلى عناوين وضعها أحدهم على قائمته، وهو ما يمنع الاتصال أصلًا بعنوانٍ كُتب خطأً أو استُبدل."
+                        "en": "Report it with the message and the stage beside this. The request did not fail at Odoo's end — something here threw while talking to it or while storing what came back — so there is nothing to change on the server, and retrying will not help. Nothing was written and the mirror is exactly as it was.",
+                        "ar": "أبلغ عنه مع الرسالة والمرحلة بجانب هذا. فالطلب لم يُخفق عند أودو — بل ألقى شيءٌ هنا خطأً أثناء محادثته أو أثناء حفظ ما عاد به — فلا شيء تغيّره على الخادم، ولن تنفع إعادة المحاولة. ولم يُكتب شيء، والنسخة المرآة كما كانت تمامًا."
                     },
-                    "setup_step": "host_authorized"
+                    "setup_step": null
                 }
             },
             {
@@ -54,21 +54,21 @@
                 "cursor_write_date": "2026-12-13T18:26:04+00:00",
                 "backfill_complete": true,
                 "coverage": "failed",
-                "last_error_code": "unsafe_host",
+                "last_error_code": "internal_error",
                 "last_failure_kind": "deterministic",
                 "unique_records": 0,
                 "last_failure": {
-                    "category": "unsafe_host",
+                    "category": "internal_error",
                     "permanent": true,
                     "title": {
-                        "en": "The server address is not authorised on this installation",
-                        "ar": "عنوان الخادم غير مُصرَّح به على هذا التنصيب"
+                        "en": "This platform failed while reading, not Odoo",
+                        "ar": "أخفقت هذه المنصّة أثناء القراءة، لا أودو"
                     },
                     "fix": {
-                        "en": "Authorise that address in the Odoo accounts screen. This installation only reaches addresses somebody has put on its list, which is what stops a mistyped or substituted address being contacted at all.",
-                        "ar": "صرِّح بالعنوان من شاشة حسابات أودو. فهذا التنصيب لا يصل إلا إلى عناوين وضعها أحدهم على قائمته، وهو ما يمنع الاتصال أصلًا بعنوانٍ كُتب خطأً أو استُبدل."
+                        "en": "Report it with the message and the stage beside this. The request did not fail at Odoo's end — something here threw while talking to it or while storing what came back — so there is nothing to change on the server, and retrying will not help. Nothing was written and the mirror is exactly as it was.",
+                        "ar": "أبلغ عنه مع الرسالة والمرحلة بجانب هذا. فالطلب لم يُخفق عند أودو — بل ألقى شيءٌ هنا خطأً أثناء محادثته أو أثناء حفظ ما عاد به — فلا شيء تغيّره على الخادم، ولن تنفع إعادة المحاولة. ولم يُكتب شيء، والنسخة المرآة كما كانت تمامًا."
                     },
-                    "setup_step": "host_authorized"
+                    "setup_step": null
                 }
             },
             {
@@ -84,21 +84,21 @@
                 "cursor_write_date": "2026-12-13T18:26:04+00:00",
                 "backfill_complete": true,
                 "coverage": "failed",
-                "last_error_code": "unsafe_host",
+                "last_error_code": "internal_error",
                 "last_failure_kind": "deterministic",
                 "unique_records": 0,
                 "last_failure": {
-                    "category": "unsafe_host",
+                    "category": "internal_error",
                     "permanent": true,
                     "title": {
-                        "en": "The server address is not authorised on this installation",
-                        "ar": "عنوان الخادم غير مُصرَّح به على هذا التنصيب"
+                        "en": "This platform failed while reading, not Odoo",
+                        "ar": "أخفقت هذه المنصّة أثناء القراءة، لا أودو"
                     },
                     "fix": {
-                        "en": "Authorise that address in the Odoo accounts screen. This installation only reaches addresses somebody has put on its list, which is what stops a mistyped or substituted address being contacted at all.",
-                        "ar": "صرِّح بالعنوان من شاشة حسابات أودو. فهذا التنصيب لا يصل إلا إلى عناوين وضعها أحدهم على قائمته، وهو ما يمنع الاتصال أصلًا بعنوانٍ كُتب خطأً أو استُبدل."
+                        "en": "Report it with the message and the stage beside this. The request did not fail at Odoo's end — something here threw while talking to it or while storing what came back — so there is nothing to change on the server, and retrying will not help. Nothing was written and the mirror is exactly as it was.",
+                        "ar": "أبلغ عنه مع الرسالة والمرحلة بجانب هذا. فالطلب لم يُخفق عند أودو — بل ألقى شيءٌ هنا خطأً أثناء محادثته أو أثناء حفظ ما عاد به — فلا شيء تغيّره على الخادم، ولن تنفع إعادة المحاولة. ولم يُكتب شيء، والنسخة المرآة كما كانت تمامًا."
                     },
-                    "setup_step": "host_authorized"
+                    "setup_step": null
                 }
             },
             {
@@ -114,21 +114,21 @@
                 "cursor_write_date": "2026-12-13T18:26:04+00:00",
                 "backfill_complete": true,
                 "coverage": "failed",
-                "last_error_code": "unsafe_host",
+                "last_error_code": "internal_error",
                 "last_failure_kind": "deterministic",
                 "unique_records": 0,
                 "last_failure": {
-                    "category": "unsafe_host",
+                    "category": "internal_error",
                     "permanent": true,
                     "title": {
-                        "en": "The server address is not authorised on this installation",
-                        "ar": "عنوان الخادم غير مُصرَّح به على هذا التنصيب"
+                        "en": "This platform failed while reading, not Odoo",
+                        "ar": "أخفقت هذه المنصّة أثناء القراءة، لا أودو"
                     },
                     "fix": {
-                        "en": "Authorise that address in the Odoo accounts screen. This installation only reaches addresses somebody has put on its list, which is what stops a mistyped or substituted address being contacted at all.",
-                        "ar": "صرِّح بالعنوان من شاشة حسابات أودو. فهذا التنصيب لا يصل إلا إلى عناوين وضعها أحدهم على قائمته، وهو ما يمنع الاتصال أصلًا بعنوانٍ كُتب خطأً أو استُبدل."
+                        "en": "Report it with the message and the stage beside this. The request did not fail at Odoo's end — something here threw while talking to it or while storing what came back — so there is nothing to change on the server, and retrying will not help. Nothing was written and the mirror is exactly as it was.",
+                        "ar": "أبلغ عنه مع الرسالة والمرحلة بجانب هذا. فالطلب لم يُخفق عند أودو — بل ألقى شيءٌ هنا خطأً أثناء محادثته أو أثناء حفظ ما عاد به — فلا شيء تغيّره على الخادم، ولن تنفع إعادة المحاولة. ولم يُكتب شيء، والنسخة المرآة كما كانت تمامًا."
                     },
-                    "setup_step": "host_authorized"
+                    "setup_step": null
                 }
             },
             {
@@ -144,21 +144,21 @@
                 "cursor_write_date": "2026-12-13T18:26:04+00:00",
                 "backfill_complete": true,
                 "coverage": "failed",
-                "last_error_code": "unsafe_host",
+                "last_error_code": "internal_error",
                 "last_failure_kind": "deterministic",
                 "unique_records": 0,
                 "last_failure": {
-                    "category": "unsafe_host",
+                    "category": "internal_error",
                     "permanent": true,
                     "title": {
-                        "en": "The server address is not authorised on this installation",
-                        "ar": "عنوان الخادم غير مُصرَّح به على هذا التنصيب"
+                        "en": "This platform failed while reading, not Odoo",
+                        "ar": "أخفقت هذه المنصّة أثناء القراءة، لا أودو"
                     },
                     "fix": {
-                        "en": "Authorise that address in the Odoo accounts screen. This installation only reaches addresses somebody has put on its list, which is what stops a mistyped or substituted address being contacted at all.",
-                        "ar": "صرِّح بالعنوان من شاشة حسابات أودو. فهذا التنصيب لا يصل إلا إلى عناوين وضعها أحدهم على قائمته، وهو ما يمنع الاتصال أصلًا بعنوانٍ كُتب خطأً أو استُبدل."
+                        "en": "Report it with the message and the stage beside this. The request did not fail at Odoo's end — something here threw while talking to it or while storing what came back — so there is nothing to change on the server, and retrying will not help. Nothing was written and the mirror is exactly as it was.",
+                        "ar": "أبلغ عنه مع الرسالة والمرحلة بجانب هذا. فالطلب لم يُخفق عند أودو — بل ألقى شيءٌ هنا خطأً أثناء محادثته أو أثناء حفظ ما عاد به — فلا شيء تغيّره على الخادم، ولن تنفع إعادة المحاولة. ولم يُكتب شيء، والنسخة المرآة كما كانت تمامًا."
                     },
-                    "setup_step": "host_authorized"
+                    "setup_step": null
                 }
             },
             {
@@ -174,21 +174,21 @@
                 "cursor_write_date": "2026-12-13T18:26:15+00:00",
                 "backfill_complete": true,
                 "coverage": "failed",
-                "last_error_code": "unsafe_host",
+                "last_error_code": "internal_error",
                 "last_failure_kind": "deterministic",
                 "unique_records": 0,
                 "last_failure": {
-                    "category": "unsafe_host",
+                    "category": "internal_error",
                     "permanent": true,
                     "title": {
-                        "en": "The server address is not authorised on this installation",
-                        "ar": "عنوان الخادم غير مُصرَّح به على هذا التنصيب"
+                        "en": "This platform failed while reading, not Odoo",
+                        "ar": "أخفقت هذه المنصّة أثناء القراءة، لا أودو"
                     },
                     "fix": {
-                        "en": "Authorise that address in the Odoo accounts screen. This installation only reaches addresses somebody has put on its list, which is what stops a mistyped or substituted address being contacted at all.",
-                        "ar": "صرِّح بالعنوان من شاشة حسابات أودو. فهذا التنصيب لا يصل إلا إلى عناوين وضعها أحدهم على قائمته، وهو ما يمنع الاتصال أصلًا بعنوانٍ كُتب خطأً أو استُبدل."
+                        "en": "Report it with the message and the stage beside this. The request did not fail at Odoo's end — something here threw while talking to it or while storing what came back — so there is nothing to change on the server, and retrying will not help. Nothing was written and the mirror is exactly as it was.",
+                        "ar": "أبلغ عنه مع الرسالة والمرحلة بجانب هذا. فالطلب لم يُخفق عند أودو — بل ألقى شيءٌ هنا خطأً أثناء محادثته أو أثناء حفظ ما عاد به — فلا شيء تغيّره على الخادم، ولن تنفع إعادة المحاولة. ولم يُكتب شيء، والنسخة المرآة كما كانت تمامًا."
                     },
-                    "setup_step": "host_authorized"
+                    "setup_step": null
                 }
             },
             {
@@ -204,21 +204,21 @@
                 "cursor_write_date": "2026-12-13T18:26:06+00:00",
                 "backfill_complete": true,
                 "coverage": "failed",
-                "last_error_code": "unsafe_host",
+                "last_error_code": "internal_error",
                 "last_failure_kind": "deterministic",
                 "unique_records": 0,
                 "last_failure": {
-                    "category": "unsafe_host",
+                    "category": "internal_error",
                     "permanent": true,
                     "title": {
-                        "en": "The server address is not authorised on this installation",
-                        "ar": "عنوان الخادم غير مُصرَّح به على هذا التنصيب"
+                        "en": "This platform failed while reading, not Odoo",
+                        "ar": "أخفقت هذه المنصّة أثناء القراءة، لا أودو"
                     },
                     "fix": {
-                        "en": "Authorise that address in the Odoo accounts screen. This installation only reaches addresses somebody has put on its list, which is what stops a mistyped or substituted address being contacted at all.",
-                        "ar": "صرِّح بالعنوان من شاشة حسابات أودو. فهذا التنصيب لا يصل إلا إلى عناوين وضعها أحدهم على قائمته، وهو ما يمنع الاتصال أصلًا بعنوانٍ كُتب خطأً أو استُبدل."
+                        "en": "Report it with the message and the stage beside this. The request did not fail at Odoo's end — something here threw while talking to it or while storing what came back — so there is nothing to change on the server, and retrying will not help. Nothing was written and the mirror is exactly as it was.",
+                        "ar": "أبلغ عنه مع الرسالة والمرحلة بجانب هذا. فالطلب لم يُخفق عند أودو — بل ألقى شيءٌ هنا خطأً أثناء محادثته أو أثناء حفظ ما عاد به — فلا شيء تغيّره على الخادم، ولن تنفع إعادة المحاولة. ولم يُكتب شيء، والنسخة المرآة كما كانت تمامًا."
                     },
-                    "setup_step": "host_authorized"
+                    "setup_step": null
                 }
             },
             {
@@ -234,21 +234,21 @@
                 "cursor_write_date": "2026-12-13T18:26:04+00:00",
                 "backfill_complete": true,
                 "coverage": "failed",
-                "last_error_code": "unsafe_host",
+                "last_error_code": "internal_error",
                 "last_failure_kind": "deterministic",
                 "unique_records": 0,
                 "last_failure": {
-                    "category": "unsafe_host",
+                    "category": "internal_error",
                     "permanent": true,
                     "title": {
-                        "en": "The server address is not authorised on this installation",
-                        "ar": "عنوان الخادم غير مُصرَّح به على هذا التنصيب"
+                        "en": "This platform failed while reading, not Odoo",
+                        "ar": "أخفقت هذه المنصّة أثناء القراءة، لا أودو"
                     },
                     "fix": {
-                        "en": "Authorise that address in the Odoo accounts screen. This installation only reaches addresses somebody has put on its list, which is what stops a mistyped or substituted address being contacted at all.",
-                        "ar": "صرِّح بالعنوان من شاشة حسابات أودو. فهذا التنصيب لا يصل إلا إلى عناوين وضعها أحدهم على قائمته، وهو ما يمنع الاتصال أصلًا بعنوانٍ كُتب خطأً أو استُبدل."
+                        "en": "Report it with the message and the stage beside this. The request did not fail at Odoo's end — something here threw while talking to it or while storing what came back — so there is nothing to change on the server, and retrying will not help. Nothing was written and the mirror is exactly as it was.",
+                        "ar": "أبلغ عنه مع الرسالة والمرحلة بجانب هذا. فالطلب لم يُخفق عند أودو — بل ألقى شيءٌ هنا خطأً أثناء محادثته أو أثناء حفظ ما عاد به — فلا شيء تغيّره على الخادم، ولن تنفع إعادة المحاولة. ولم يُكتب شيء، والنسخة المرآة كما كانت تمامًا."
                     },
-                    "setup_step": "host_authorized"
+                    "setup_step": null
                 }
             },
             {
@@ -264,21 +264,21 @@
                 "cursor_write_date": "2026-12-13T18:26:07+00:00",
                 "backfill_complete": true,
                 "coverage": "failed",
-                "last_error_code": "unsafe_host",
+                "last_error_code": "internal_error",
                 "last_failure_kind": "deterministic",
                 "unique_records": 0,
                 "last_failure": {
-                    "category": "unsafe_host",
+                    "category": "internal_error",
                     "permanent": true,
                     "title": {
-                        "en": "The server address is not authorised on this installation",
-                        "ar": "عنوان الخادم غير مُصرَّح به على هذا التنصيب"
+                        "en": "This platform failed while reading, not Odoo",
+                        "ar": "أخفقت هذه المنصّة أثناء القراءة، لا أودو"
                     },
                     "fix": {
-                        "en": "Authorise that address in the Odoo accounts screen. This installation only reaches addresses somebody has put on its list, which is what stops a mistyped or substituted address being contacted at all.",
-                        "ar": "صرِّح بالعنوان من شاشة حسابات أودو. فهذا التنصيب لا يصل إلا إلى عناوين وضعها أحدهم على قائمته، وهو ما يمنع الاتصال أصلًا بعنوانٍ كُتب خطأً أو استُبدل."
+                        "en": "Report it with the message and the stage beside this. The request did not fail at Odoo's end — something here threw while talking to it or while storing what came back — so there is nothing to change on the server, and retrying will not help. Nothing was written and the mirror is exactly as it was.",
+                        "ar": "أبلغ عنه مع الرسالة والمرحلة بجانب هذا. فالطلب لم يُخفق عند أودو — بل ألقى شيءٌ هنا خطأً أثناء محادثته أو أثناء حفظ ما عاد به — فلا شيء تغيّره على الخادم، ولن تنفع إعادة المحاولة. ولم يُكتب شيء، والنسخة المرآة كما كانت تمامًا."
                     },
-                    "setup_step": "host_authorized"
+                    "setup_step": null
                 }
             },
             {
@@ -294,21 +294,21 @@
                 "cursor_write_date": "2026-12-13T18:26:04+00:00",
                 "backfill_complete": true,
                 "coverage": "failed",
-                "last_error_code": "unsafe_host",
+                "last_error_code": "internal_error",
                 "last_failure_kind": "deterministic",
                 "unique_records": 0,
                 "last_failure": {
-                    "category": "unsafe_host",
+                    "category": "internal_error",
                     "permanent": true,
                     "title": {
-                        "en": "The server address is not authorised on this installation",
-                        "ar": "عنوان الخادم غير مُصرَّح به على هذا التنصيب"
+                        "en": "This platform failed while reading, not Odoo",
+                        "ar": "أخفقت هذه المنصّة أثناء القراءة، لا أودو"
                     },
                     "fix": {
-                        "en": "Authorise that address in the Odoo accounts screen. This installation only reaches addresses somebody has put on its list, which is what stops a mistyped or substituted address being contacted at all.",
-                        "ar": "صرِّح بالعنوان من شاشة حسابات أودو. فهذا التنصيب لا يصل إلا إلى عناوين وضعها أحدهم على قائمته، وهو ما يمنع الاتصال أصلًا بعنوانٍ كُتب خطأً أو استُبدل."
+                        "en": "Report it with the message and the stage beside this. The request did not fail at Odoo's end — something here threw while talking to it or while storing what came back — so there is nothing to change on the server, and retrying will not help. Nothing was written and the mirror is exactly as it was.",
+                        "ar": "أبلغ عنه مع الرسالة والمرحلة بجانب هذا. فالطلب لم يُخفق عند أودو — بل ألقى شيءٌ هنا خطأً أثناء محادثته أو أثناء حفظ ما عاد به — فلا شيء تغيّره على الخادم، ولن تنفع إعادة المحاولة. ولم يُكتب شيء، والنسخة المرآة كما كانت تمامًا."
                     },
-                    "setup_step": "host_authorized"
+                    "setup_step": null
                 }
             },
             {
@@ -324,21 +324,21 @@
                 "cursor_write_date": "2026-12-13T18:26:04+00:00",
                 "backfill_complete": true,
                 "coverage": "failed",
-                "last_error_code": "unsafe_host",
+                "last_error_code": "internal_error",
                 "last_failure_kind": "deterministic",
                 "unique_records": 0,
                 "last_failure": {
-                    "category": "unsafe_host",
+                    "category": "internal_error",
                     "permanent": true,
                     "title": {
-                        "en": "The server address is not authorised on this installation",
-                        "ar": "عنوان الخادم غير مُصرَّح به على هذا التنصيب"
+                        "en": "This platform failed while reading, not Odoo",
+                        "ar": "أخفقت هذه المنصّة أثناء القراءة، لا أودو"
                     },
                     "fix": {
-                        "en": "Authorise that address in the Odoo accounts screen. This installation only reaches addresses somebody has put on its list, which is what stops a mistyped or substituted address being contacted at all.",
-                        "ar": "صرِّح بالعنوان من شاشة حسابات أودو. فهذا التنصيب لا يصل إلا إلى عناوين وضعها أحدهم على قائمته، وهو ما يمنع الاتصال أصلًا بعنوانٍ كُتب خطأً أو استُبدل."
+                        "en": "Report it with the message and the stage beside this. The request did not fail at Odoo's end — something here threw while talking to it or while storing what came back — so there is nothing to change on the server, and retrying will not help. Nothing was written and the mirror is exactly as it was.",
+                        "ar": "أبلغ عنه مع الرسالة والمرحلة بجانب هذا. فالطلب لم يُخفق عند أودو — بل ألقى شيءٌ هنا خطأً أثناء محادثته أو أثناء حفظ ما عاد به — فلا شيء تغيّره على الخادم، ولن تنفع إعادة المحاولة. ولم يُكتب شيء، والنسخة المرآة كما كانت تمامًا."
                     },
-                    "setup_step": "host_authorized"
+                    "setup_step": null
                 }
             },
             {
@@ -354,21 +354,21 @@
                 "cursor_write_date": "2026-12-13T18:26:04+00:00",
                 "backfill_complete": true,
                 "coverage": "failed",
-                "last_error_code": "unsafe_host",
+                "last_error_code": "internal_error",
                 "last_failure_kind": "deterministic",
                 "unique_records": 0,
                 "last_failure": {
-                    "category": "unsafe_host",
+                    "category": "internal_error",
                     "permanent": true,
                     "title": {
-                        "en": "The server address is not authorised on this installation",
-                        "ar": "عنوان الخادم غير مُصرَّح به على هذا التنصيب"
+                        "en": "This platform failed while reading, not Odoo",
+                        "ar": "أخفقت هذه المنصّة أثناء القراءة، لا أودو"
                     },
                     "fix": {
-                        "en": "Authorise that address in the Odoo accounts screen. This installation only reaches addresses somebody has put on its list, which is what stops a mistyped or substituted address being contacted at all.",
-                        "ar": "صرِّح بالعنوان من شاشة حسابات أودو. فهذا التنصيب لا يصل إلا إلى عناوين وضعها أحدهم على قائمته، وهو ما يمنع الاتصال أصلًا بعنوانٍ كُتب خطأً أو استُبدل."
+                        "en": "Report it with the message and the stage beside this. The request did not fail at Odoo's end — something here threw while talking to it or while storing what came back — so there is nothing to change on the server, and retrying will not help. Nothing was written and the mirror is exactly as it was.",
+                        "ar": "أبلغ عنه مع الرسالة والمرحلة بجانب هذا. فالطلب لم يُخفق عند أودو — بل ألقى شيءٌ هنا خطأً أثناء محادثته أو أثناء حفظ ما عاد به — فلا شيء تغيّره على الخادم، ولن تنفع إعادة المحاولة. ولم يُكتب شيء، والنسخة المرآة كما كانت تمامًا."
                     },
-                    "setup_step": "host_authorized"
+                    "setup_step": null
                 }
             },
             {
@@ -384,21 +384,21 @@
                 "cursor_write_date": "2026-12-13T18:26:17+00:00",
                 "backfill_complete": true,
                 "coverage": "failed",
-                "last_error_code": "unsafe_host",
+                "last_error_code": "internal_error",
                 "last_failure_kind": "deterministic",
                 "unique_records": 0,
                 "last_failure": {
-                    "category": "unsafe_host",
+                    "category": "internal_error",
                     "permanent": true,
                     "title": {
-                        "en": "The server address is not authorised on this installation",
-                        "ar": "عنوان الخادم غير مُصرَّح به على هذا التنصيب"
+                        "en": "This platform failed while reading, not Odoo",
+                        "ar": "أخفقت هذه المنصّة أثناء القراءة، لا أودو"
                     },
                     "fix": {
-                        "en": "Authorise that address in the Odoo accounts screen. This installation only reaches addresses somebody has put on its list, which is what stops a mistyped or substituted address being contacted at all.",
-                        "ar": "صرِّح بالعنوان من شاشة حسابات أودو. فهذا التنصيب لا يصل إلا إلى عناوين وضعها أحدهم على قائمته، وهو ما يمنع الاتصال أصلًا بعنوانٍ كُتب خطأً أو استُبدل."
+                        "en": "Report it with the message and the stage beside this. The request did not fail at Odoo's end — something here threw while talking to it or while storing what came back — so there is nothing to change on the server, and retrying will not help. Nothing was written and the mirror is exactly as it was.",
+                        "ar": "أبلغ عنه مع الرسالة والمرحلة بجانب هذا. فالطلب لم يُخفق عند أودو — بل ألقى شيءٌ هنا خطأً أثناء محادثته أو أثناء حفظ ما عاد به — فلا شيء تغيّره على الخادم، ولن تنفع إعادة المحاولة. ولم يُكتب شيء، والنسخة المرآة كما كانت تمامًا."
                     },
-                    "setup_step": "host_authorized"
+                    "setup_step": null
                 }
             },
             {
@@ -414,21 +414,21 @@
                 "cursor_write_date": "2026-12-13T18:26:04+00:00",
                 "backfill_complete": true,
                 "coverage": "failed",
-                "last_error_code": "unsafe_host",
+                "last_error_code": "internal_error",
                 "last_failure_kind": "deterministic",
                 "unique_records": 0,
                 "last_failure": {
-                    "category": "unsafe_host",
+                    "category": "internal_error",
                     "permanent": true,
                     "title": {
-                        "en": "The server address is not authorised on this installation",
-                        "ar": "عنوان الخادم غير مُصرَّح به على هذا التنصيب"
+                        "en": "This platform failed while reading, not Odoo",
+                        "ar": "أخفقت هذه المنصّة أثناء القراءة، لا أودو"
                     },
                     "fix": {
-                        "en": "Authorise that address in the Odoo accounts screen. This installation only reaches addresses somebody has put on its list, which is what stops a mistyped or substituted address being contacted at all.",
-                        "ar": "صرِّح بالعنوان من شاشة حسابات أودو. فهذا التنصيب لا يصل إلا إلى عناوين وضعها أحدهم على قائمته، وهو ما يمنع الاتصال أصلًا بعنوانٍ كُتب خطأً أو استُبدل."
+                        "en": "Report it with the message and the stage beside this. The request did not fail at Odoo's end — something here threw while talking to it or while storing what came back — so there is nothing to change on the server, and retrying will not help. Nothing was written and the mirror is exactly as it was.",
+                        "ar": "أبلغ عنه مع الرسالة والمرحلة بجانب هذا. فالطلب لم يُخفق عند أودو — بل ألقى شيءٌ هنا خطأً أثناء محادثته أو أثناء حفظ ما عاد به — فلا شيء تغيّره على الخادم، ولن تنفع إعادة المحاولة. ولم يُكتب شيء، والنسخة المرآة كما كانت تمامًا."
                     },
-                    "setup_step": "host_authorized"
+                    "setup_step": null
                 }
             },
             {
@@ -444,21 +444,21 @@
                 "cursor_write_date": "2026-12-13T18:26:04+00:00",
                 "backfill_complete": true,
                 "coverage": "failed",
-                "last_error_code": "unsafe_host",
+                "last_error_code": "internal_error",
                 "last_failure_kind": "deterministic",
                 "unique_records": 0,
                 "last_failure": {
-                    "category": "unsafe_host",
+                    "category": "internal_error",
                     "permanent": true,
                     "title": {
-                        "en": "The server address is not authorised on this installation",
-                        "ar": "عنوان الخادم غير مُصرَّح به على هذا التنصيب"
+                        "en": "This platform failed while reading, not Odoo",
+                        "ar": "أخفقت هذه المنصّة أثناء القراءة، لا أودو"
                     },
                     "fix": {
-                        "en": "Authorise that address in the Odoo accounts screen. This installation only reaches addresses somebody has put on its list, which is what stops a mistyped or substituted address being contacted at all.",
-                        "ar": "صرِّح بالعنوان من شاشة حسابات أودو. فهذا التنصيب لا يصل إلا إلى عناوين وضعها أحدهم على قائمته، وهو ما يمنع الاتصال أصلًا بعنوانٍ كُتب خطأً أو استُبدل."
+                        "en": "Report it with the message and the stage beside this. The request did not fail at Odoo's end — something here threw while talking to it or while storing what came back — so there is nothing to change on the server, and retrying will not help. Nothing was written and the mirror is exactly as it was.",
+                        "ar": "أبلغ عنه مع الرسالة والمرحلة بجانب هذا. فالطلب لم يُخفق عند أودو — بل ألقى شيءٌ هنا خطأً أثناء محادثته أو أثناء حفظ ما عاد به — فلا شيء تغيّره على الخادم، ولن تنفع إعادة المحاولة. ولم يُكتب شيء، والنسخة المرآة كما كانت تمامًا."
                     },
-                    "setup_step": "host_authorized"
+                    "setup_step": null
                 }
             },
             {
@@ -474,21 +474,21 @@
                 "cursor_write_date": "2026-12-13T18:26:06+00:00",
                 "backfill_complete": true,
                 "coverage": "failed",
-                "last_error_code": "unsafe_host",
+                "last_error_code": "internal_error",
                 "last_failure_kind": "deterministic",
                 "unique_records": 0,
                 "last_failure": {
-                    "category": "unsafe_host",
+                    "category": "internal_error",
                     "permanent": true,
                     "title": {
-                        "en": "The server address is not authorised on this installation",
-                        "ar": "عنوان الخادم غير مُصرَّح به على هذا التنصيب"
+                        "en": "This platform failed while reading, not Odoo",
+                        "ar": "أخفقت هذه المنصّة أثناء القراءة، لا أودو"
                     },
                     "fix": {
-                        "en": "Authorise that address in the Odoo accounts screen. This installation only reaches addresses somebody has put on its list, which is what stops a mistyped or substituted address being contacted at all.",
-                        "ar": "صرِّح بالعنوان من شاشة حسابات أودو. فهذا التنصيب لا يصل إلا إلى عناوين وضعها أحدهم على قائمته، وهو ما يمنع الاتصال أصلًا بعنوانٍ كُتب خطأً أو استُبدل."
+                        "en": "Report it with the message and the stage beside this. The request did not fail at Odoo's end — something here threw while talking to it or while storing what came back — so there is nothing to change on the server, and retrying will not help. Nothing was written and the mirror is exactly as it was.",
+                        "ar": "أبلغ عنه مع الرسالة والمرحلة بجانب هذا. فالطلب لم يُخفق عند أودو — بل ألقى شيءٌ هنا خطأً أثناء محادثته أو أثناء حفظ ما عاد به — فلا شيء تغيّره على الخادم، ولن تنفع إعادة المحاولة. ولم يُكتب شيء، والنسخة المرآة كما كانت تمامًا."
                     },
-                    "setup_step": "host_authorized"
+                    "setup_step": null
                 }
             },
             {
@@ -504,21 +504,21 @@
                 "cursor_write_date": "2026-12-13T18:26:06+00:00",
                 "backfill_complete": true,
                 "coverage": "failed",
-                "last_error_code": "unsafe_host",
+                "last_error_code": "internal_error",
                 "last_failure_kind": "deterministic",
                 "unique_records": 0,
                 "last_failure": {
-                    "category": "unsafe_host",
+                    "category": "internal_error",
                     "permanent": true,
                     "title": {
-                        "en": "The server address is not authorised on this installation",
-                        "ar": "عنوان الخادم غير مُصرَّح به على هذا التنصيب"
+                        "en": "This platform failed while reading, not Odoo",
+                        "ar": "أخفقت هذه المنصّة أثناء القراءة، لا أودو"
                     },
                     "fix": {
-                        "en": "Authorise that address in the Odoo accounts screen. This installation only reaches addresses somebody has put on its list, which is what stops a mistyped or substituted address being contacted at all.",
-                        "ar": "صرِّح بالعنوان من شاشة حسابات أودو. فهذا التنصيب لا يصل إلا إلى عناوين وضعها أحدهم على قائمته، وهو ما يمنع الاتصال أصلًا بعنوانٍ كُتب خطأً أو استُبدل."
+                        "en": "Report it with the message and the stage beside this. The request did not fail at Odoo's end — something here threw while talking to it or while storing what came back — so there is nothing to change on the server, and retrying will not help. Nothing was written and the mirror is exactly as it was.",
+                        "ar": "أبلغ عنه مع الرسالة والمرحلة بجانب هذا. فالطلب لم يُخفق عند أودو — بل ألقى شيءٌ هنا خطأً أثناء محادثته أو أثناء حفظ ما عاد به — فلا شيء تغيّره على الخادم، ولن تنفع إعادة المحاولة. ولم يُكتب شيء، والنسخة المرآة كما كانت تمامًا."
                     },
-                    "setup_step": "host_authorized"
+                    "setup_step": null
                 }
             },
             {
@@ -534,21 +534,21 @@
                 "cursor_write_date": "2026-12-13T18:26:17+00:00",
                 "backfill_complete": true,
                 "coverage": "failed",
-                "last_error_code": "unsafe_host",
+                "last_error_code": "internal_error",
                 "last_failure_kind": "deterministic",
                 "unique_records": 0,
                 "last_failure": {
-                    "category": "unsafe_host",
+                    "category": "internal_error",
                     "permanent": true,
                     "title": {
-                        "en": "The server address is not authorised on this installation",
-                        "ar": "عنوان الخادم غير مُصرَّح به على هذا التنصيب"
+                        "en": "This platform failed while reading, not Odoo",
+                        "ar": "أخفقت هذه المنصّة أثناء القراءة، لا أودو"
                     },
                     "fix": {
-                        "en": "Authorise that address in the Odoo accounts screen. This installation only reaches addresses somebody has put on its list, which is what stops a mistyped or substituted address being contacted at all.",
-                        "ar": "صرِّح بالعنوان من شاشة حسابات أودو. فهذا التنصيب لا يصل إلا إلى عناوين وضعها أحدهم على قائمته، وهو ما يمنع الاتصال أصلًا بعنوانٍ كُتب خطأً أو استُبدل."
+                        "en": "Report it with the message and the stage beside this. The request did not fail at Odoo's end — something here threw while talking to it or while storing what came back — so there is nothing to change on the server, and retrying will not help. Nothing was written and the mirror is exactly as it was.",
+                        "ar": "أبلغ عنه مع الرسالة والمرحلة بجانب هذا. فالطلب لم يُخفق عند أودو — بل ألقى شيءٌ هنا خطأً أثناء محادثته أو أثناء حفظ ما عاد به — فلا شيء تغيّره على الخادم، ولن تنفع إعادة المحاولة. ولم يُكتب شيء، والنسخة المرآة كما كانت تمامًا."
                     },
-                    "setup_step": "host_authorized"
+                    "setup_step": null
                 }
             },
             {
@@ -564,21 +564,21 @@
                 "cursor_write_date": "2026-12-13T18:26:17+00:00",
                 "backfill_complete": true,
                 "coverage": "failed",
-                "last_error_code": "unsafe_host",
+                "last_error_code": "internal_error",
                 "last_failure_kind": "deterministic",
                 "unique_records": 0,
                 "last_failure": {
-                    "category": "unsafe_host",
+                    "category": "internal_error",
                     "permanent": true,
                     "title": {
-                        "en": "The server address is not authorised on this installation",
-                        "ar": "عنوان الخادم غير مُصرَّح به على هذا التنصيب"
+                        "en": "This platform failed while reading, not Odoo",
+                        "ar": "أخفقت هذه المنصّة أثناء القراءة، لا أودو"
                     },
                     "fix": {
-                        "en": "Authorise that address in the Odoo accounts screen. This installation only reaches addresses somebody has put on its list, which is what stops a mistyped or substituted address being contacted at all.",
-                        "ar": "صرِّح بالعنوان من شاشة حسابات أودو. فهذا التنصيب لا يصل إلا إلى عناوين وضعها أحدهم على قائمته، وهو ما يمنع الاتصال أصلًا بعنوانٍ كُتب خطأً أو استُبدل."
+                        "en": "Report it with the message and the stage beside this. The request did not fail at Odoo's end — something here threw while talking to it or while storing what came back — so there is nothing to change on the server, and retrying will not help. Nothing was written and the mirror is exactly as it was.",
+                        "ar": "أبلغ عنه مع الرسالة والمرحلة بجانب هذا. فالطلب لم يُخفق عند أودو — بل ألقى شيءٌ هنا خطأً أثناء محادثته أو أثناء حفظ ما عاد به — فلا شيء تغيّره على الخادم، ولن تنفع إعادة المحاولة. ولم يُكتب شيء، والنسخة المرآة كما كانت تمامًا."
                     },
-                    "setup_step": "host_authorized"
+                    "setup_step": null
                 }
             },
             {
@@ -594,21 +594,21 @@
                 "cursor_write_date": "2026-12-13T18:26:04+00:00",
                 "backfill_complete": true,
                 "coverage": "failed",
-                "last_error_code": "unsafe_host",
+                "last_error_code": "internal_error",
                 "last_failure_kind": "deterministic",
                 "unique_records": 0,
                 "last_failure": {
-                    "category": "unsafe_host",
+                    "category": "internal_error",
                     "permanent": true,
                     "title": {
-                        "en": "The server address is not authorised on this installation",
-                        "ar": "عنوان الخادم غير مُصرَّح به على هذا التنصيب"
+                        "en": "This platform failed while reading, not Odoo",
+                        "ar": "أخفقت هذه المنصّة أثناء القراءة، لا أودو"
                     },
                     "fix": {
-                        "en": "Authorise that address in the Odoo accounts screen. This installation only reaches addresses somebody has put on its list, which is what stops a mistyped or substituted address being contacted at all.",
-                        "ar": "صرِّح بالعنوان من شاشة حسابات أودو. فهذا التنصيب لا يصل إلا إلى عناوين وضعها أحدهم على قائمته، وهو ما يمنع الاتصال أصلًا بعنوانٍ كُتب خطأً أو استُبدل."
+                        "en": "Report it with the message and the stage beside this. The request did not fail at Odoo's end — something here threw while talking to it or while storing what came back — so there is nothing to change on the server, and retrying will not help. Nothing was written and the mirror is exactly as it was.",
+                        "ar": "أبلغ عنه مع الرسالة والمرحلة بجانب هذا. فالطلب لم يُخفق عند أودو — بل ألقى شيءٌ هنا خطأً أثناء محادثته أو أثناء حفظ ما عاد به — فلا شيء تغيّره على الخادم، ولن تنفع إعادة المحاولة. ولم يُكتب شيء، والنسخة المرآة كما كانت تمامًا."
                     },
-                    "setup_step": "host_authorized"
+                    "setup_step": null
                 }
             },
             {
@@ -624,21 +624,21 @@
                 "cursor_write_date": "2026-12-13T18:26:04+00:00",
                 "backfill_complete": true,
                 "coverage": "failed",
-                "last_error_code": "unsafe_host",
+                "last_error_code": "internal_error",
                 "last_failure_kind": "deterministic",
                 "unique_records": 0,
                 "last_failure": {
-                    "category": "unsafe_host",
+                    "category": "internal_error",
                     "permanent": true,
                     "title": {
-                        "en": "The server address is not authorised on this installation",
-                        "ar": "عنوان الخادم غير مُصرَّح به على هذا التنصيب"
+                        "en": "This platform failed while reading, not Odoo",
+                        "ar": "أخفقت هذه المنصّة أثناء القراءة، لا أودو"
                     },
                     "fix": {
-                        "en": "Authorise that address in the Odoo accounts screen. This installation only reaches addresses somebody has put on its list, which is what stops a mistyped or substituted address being contacted at all.",
-                        "ar": "صرِّح بالعنوان من شاشة حسابات أودو. فهذا التنصيب لا يصل إلا إلى عناوين وضعها أحدهم على قائمته، وهو ما يمنع الاتصال أصلًا بعنوانٍ كُتب خطأً أو استُبدل."
+                        "en": "Report it with the message and the stage beside this. The request did not fail at Odoo's end — something here threw while talking to it or while storing what came back — so there is nothing to change on the server, and retrying will not help. Nothing was written and the mirror is exactly as it was.",
+                        "ar": "أبلغ عنه مع الرسالة والمرحلة بجانب هذا. فالطلب لم يُخفق عند أودو — بل ألقى شيءٌ هنا خطأً أثناء محادثته أو أثناء حفظ ما عاد به — فلا شيء تغيّره على الخادم، ولن تنفع إعادة المحاولة. ولم يُكتب شيء، والنسخة المرآة كما كانت تمامًا."
                     },
-                    "setup_step": "host_authorized"
+                    "setup_step": null
                 }
             },
             {
@@ -654,21 +654,21 @@
                 "cursor_write_date": "2026-12-13T18:26:17+00:00",
                 "backfill_complete": true,
                 "coverage": "failed",
-                "last_error_code": "unsafe_host",
+                "last_error_code": "internal_error",
                 "last_failure_kind": "deterministic",
                 "unique_records": 0,
                 "last_failure": {
-                    "category": "unsafe_host",
+                    "category": "internal_error",
                     "permanent": true,
                     "title": {
-                        "en": "The server address is not authorised on this installation",
-                        "ar": "عنوان الخادم غير مُصرَّح به على هذا التنصيب"
+                        "en": "This platform failed while reading, not Odoo",
+                        "ar": "أخفقت هذه المنصّة أثناء القراءة، لا أودو"
                     },
                     "fix": {
-                        "en": "Authorise that address in the Odoo accounts screen. This installation only reaches addresses somebody has put on its list, which is what stops a mistyped or substituted address being contacted at all.",
-                        "ar": "صرِّح بالعنوان من شاشة حسابات أودو. فهذا التنصيب لا يصل إلا إلى عناوين وضعها أحدهم على قائمته، وهو ما يمنع الاتصال أصلًا بعنوانٍ كُتب خطأً أو استُبدل."
+                        "en": "Report it with the message and the stage beside this. The request did not fail at Odoo's end — something here threw while talking to it or while storing what came back — so there is nothing to change on the server, and retrying will not help. Nothing was written and the mirror is exactly as it was.",
+                        "ar": "أبلغ عنه مع الرسالة والمرحلة بجانب هذا. فالطلب لم يُخفق عند أودو — بل ألقى شيءٌ هنا خطأً أثناء محادثته أو أثناء حفظ ما عاد به — فلا شيء تغيّره على الخادم، ولن تنفع إعادة المحاولة. ولم يُكتب شيء، والنسخة المرآة كما كانت تمامًا."
                     },
-                    "setup_step": "host_authorized"
+                    "setup_step": null
                 }
             },
             {
@@ -684,21 +684,21 @@
                 "cursor_write_date": "2026-12-13T18:26:17+00:00",
                 "backfill_complete": true,
                 "coverage": "failed",
-                "last_error_code": "unsafe_host",
+                "last_error_code": "internal_error",
                 "last_failure_kind": "deterministic",
                 "unique_records": 0,
                 "last_failure": {
-                    "category": "unsafe_host",
+                    "category": "internal_error",
                     "permanent": true,
                     "title": {
-                        "en": "The server address is not authorised on this installation",
-                        "ar": "عنوان الخادم غير مُصرَّح به على هذا التنصيب"
+                        "en": "This platform failed while reading, not Odoo",
+                        "ar": "أخفقت هذه المنصّة أثناء القراءة، لا أودو"
                     },
                     "fix": {
-                        "en": "Authorise that address in the Odoo accounts screen. This installation only reaches addresses somebody has put on its list, which is what stops a mistyped or substituted address being contacted at all.",
-                        "ar": "صرِّح بالعنوان من شاشة حسابات أودو. فهذا التنصيب لا يصل إلا إلى عناوين وضعها أحدهم على قائمته، وهو ما يمنع الاتصال أصلًا بعنوانٍ كُتب خطأً أو استُبدل."
+                        "en": "Report it with the message and the stage beside this. The request did not fail at Odoo's end — something here threw while talking to it or while storing what came back — so there is nothing to change on the server, and retrying will not help. Nothing was written and the mirror is exactly as it was.",
+                        "ar": "أبلغ عنه مع الرسالة والمرحلة بجانب هذا. فالطلب لم يُخفق عند أودو — بل ألقى شيءٌ هنا خطأً أثناء محادثته أو أثناء حفظ ما عاد به — فلا شيء تغيّره على الخادم، ولن تنفع إعادة المحاولة. ولم يُكتب شيء، والنسخة المرآة كما كانت تمامًا."
                     },
-                    "setup_step": "host_authorized"
+                    "setup_step": null
                 }
             },
             {
@@ -714,21 +714,21 @@
                 "cursor_write_date": "2026-12-13T18:26:04+00:00",
                 "backfill_complete": true,
                 "coverage": "failed",
-                "last_error_code": "unsafe_host",
+                "last_error_code": "internal_error",
                 "last_failure_kind": "deterministic",
                 "unique_records": 0,
                 "last_failure": {
-                    "category": "unsafe_host",
+                    "category": "internal_error",
                     "permanent": true,
                     "title": {
-                        "en": "The server address is not authorised on this installation",
-                        "ar": "عنوان الخادم غير مُصرَّح به على هذا التنصيب"
+                        "en": "This platform failed while reading, not Odoo",
+                        "ar": "أخفقت هذه المنصّة أثناء القراءة، لا أودو"
                     },
                     "fix": {
-                        "en": "Authorise that address in the Odoo accounts screen. This installation only reaches addresses somebody has put on its list, which is what stops a mistyped or substituted address being contacted at all.",
-                        "ar": "صرِّح بالعنوان من شاشة حسابات أودو. فهذا التنصيب لا يصل إلا إلى عناوين وضعها أحدهم على قائمته، وهو ما يمنع الاتصال أصلًا بعنوانٍ كُتب خطأً أو استُبدل."
+                        "en": "Report it with the message and the stage beside this. The request did not fail at Odoo's end — something here threw while talking to it or while storing what came back — so there is nothing to change on the server, and retrying will not help. Nothing was written and the mirror is exactly as it was.",
+                        "ar": "أبلغ عنه مع الرسالة والمرحلة بجانب هذا. فالطلب لم يُخفق عند أودو — بل ألقى شيءٌ هنا خطأً أثناء محادثته أو أثناء حفظ ما عاد به — فلا شيء تغيّره على الخادم، ولن تنفع إعادة المحاولة. ولم يُكتب شيء، والنسخة المرآة كما كانت تمامًا."
                     },
-                    "setup_step": "host_authorized"
+                    "setup_step": null
                 }
             }
         ],
@@ -1048,13 +1048,13 @@
         ],
         "last_run": {
             "id": 412,
-            "mode": "initial",
+            "mode": "discovery",
             "scope": "all",
             "status": "failed",
             "current_step": null,
-            "steps_total": 0,
-            "steps_done": 0,
-            "steps_failed": 0,
+            "steps_total": 33,
+            "steps_done": 33,
+            "steps_failed": 33,
             "started_at": "2026-12-21T09:14:02+00:00",
             "heartbeat_at": "2026-12-21T09:14:02+00:00",
             "finished_at": "2026-12-21T09:14:02+00:00",
@@ -1065,20 +1065,22 @@
             "pages_processed": 0,
             "steps_succeeded": 0,
             "anything_synchronised": false,
-            "blocked_by_step": "host_authorized",
-            "blocked_reason": "the_host_is_not_on_this_installations_list",
-            "blocked_by_step_title": {
-                "en": "Authorise the server address",
-                "ar": "صرِّح بعنوان الخادم"
-            },
-            "blocked_reason_text": {
-                "en": "This installation has not been told it may reach that address. Authorise it here — no server file needs editing.",
-                "ar": "لم يُبلَّغ هذا التنصيب بأنه يجوز له الوصول إلى ذلك العنوان. صرِّح به من هنا — ولا حاجة إلى تحرير أي ملف على الخادم."
-            },
+            "blocked_by_step": null,
+            "blocked_reason": null,
+            "blocked_by_step_title": null,
+            "blocked_reason_text": null,
             "current_job": null
         },
         "active_run": null,
-        "last_successful_sync_at": null
+        "last_successful_sync_at": null,
+        "last_error": {
+            "model": "res.partner",
+            "error_code": "internal_error",
+            "message": "Call to a member function name() on null",
+            "stage": "discovery",
+            "exception": "TypeError",
+            "occurred_at": "2026-12-21T09:14:02+00:00"
+        }
     },
     "meta": {
         "registered_steps": 24,

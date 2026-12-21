@@ -4952,8 +4952,53 @@ asking for it rather than guessing:
    everything else. One line on the application host, and nothing about it is sensitive to publish
    in redacted form.
 
-Until one of those arrives, this tracker records a defect in how failures were reported — fixed —
-and a candidate cause — not confirmed. No live synchronisation is claimed to have succeeded.
+#### The owner sent the evidence, and it named a third defect
+
+A screenshot of the **new** diagnostics running against the real second account. What it says:
+
+| | |
+|---|---|
+| Last run | field discovery, **failed** |
+| Data sets | **0 of 33 succeeded, 33 failed**, nothing imported |
+| The honest sentence | *"This run processed every data set and brought nothing across. Processing finished; synchronisation did not."* — drawn, and correct |
+| Errors per data set | **78–79 consecutive**, not the five of the first report |
+| The account | healthy, live JSON-2, a key with **one day left** |
+| The cause | **`unknown` — "the cause of this failure has not been classified"**, and reported as *may work on the next attempt* |
+
+So the preflight passed it, which means the account's eleven setup steps are all done and the
+failure is at request time. And the category is `unknown`, which is `SyncRunner`'s
+`catch (\Throwable)` arm: **something that is not an `OdooException` is thrown on every data set**,
+in about 700 ms each — long enough to be a round trip, so the request goes out and something here
+throws on the way back.
+
+**Two defects in what I had just built.**
+
+1. **`unknown` was transient, so a fault in this platform was retried for ever.** That is how one
+   account reached seventy-eight consecutive failures per data set with nothing learned between
+   them. Anything that is not an `OdooException` is this platform's own fault, not Odoo's, and a bug
+   does not get better by being asked again. Two new categories: `internal_error` (**permanent** —
+   the scheduler stops asking) and `mirror_write_failed` for the one case that genuinely might work
+   next time, a write against our own database.
+2. **The advice pointed at evidence that was not on the screen.** Every category's `fix` ends by
+   naming the sanitised message and the stage; `unknown`'s says so in as many words. Neither was
+   published. `sync_errors` has held all three facts since M1 — `message` (redacted where stored),
+   `context.stage`, and `context.exception`, the class basename, which for an unclassified failure
+   is the single most diagnostic thing there is. The diagnostics endpoint and the health payload now
+   carry them and both screens draw them: *What threw: `TypeError` · Where in the step: `discovery`
+   · Data set: `res.partner` · What it said: …*.
+
+A true sentence nobody can act on is the defect this whole module was opened for, written by me, one
+level down. **Rendered and looked at** in Arabic and English, light and dark, against a fixture of
+exactly the state the owner photographed.
+
+#### What is still needed to name the actual cause
+
+The owner's screenshot answers the second of the three questions below — the setup is complete — and
+narrows the first to a class name. The remaining ask is one line:
+
+Until one of those arrives, this tracker records a defect in how failures were reported — fixed
+twice now — and a candidate cause — not confirmed. No live synchronisation is claimed to have
+succeeded.
 
 ### What is not yet true of either
 

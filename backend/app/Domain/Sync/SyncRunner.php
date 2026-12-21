@@ -21,6 +21,7 @@ use App\Models\SyncCheckpoint;
 use App\Models\SyncError;
 use App\Models\SyncJob;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
@@ -225,9 +226,29 @@ final class SyncRunner
             $this->finish($job, $this->recordsWritten > 0 ? 'partial' : 'failed', $startedAt, Redactor::string($e->getMessage()));
             $this->bumpFailure($stepKey, self::failureKind($e), $e->errorCode);
         } catch (\Throwable $e) {
-            $this->recordError($job, $model, 'unknown', $e);
+            /*
+             * Not an `OdooException`, which means Odoo is not the one refusing: something in this
+             * platform threw while talking to it or while writing what came back.
+             *
+             * Reported as `unknown` and retried for ever until the owner's second account showed
+             * what that costs — thirty-three datasets, seventy-eight consecutive failures each, and
+             * a screen whose honest answer was *the cause of this failure has not been classified*.
+             * The failure was unclassifiable; the *class* of it never was. A fault in this code
+             * does not get better by being asked again, and the scheduler should stop asking.
+             *
+             * One exception, and it is the one that genuinely might: a write this platform could
+             * not make against its own mirror — a lock, a deadlock, a disk — may well work on the
+             * next pass, so it keeps the transient reading it has always had.
+             */
+            $internal = ! $e instanceof QueryException;
+
+            $this->recordError($job, $model, $internal ? 'internal_error' : 'mirror_write_failed', $e);
             $this->finish($job, $this->recordsWritten > 0 ? 'partial' : 'failed', $startedAt, Redactor::string($e->getMessage()));
-            $this->bumpFailure($stepKey, OdooErrorDiagnostics::TRANSIENT, 'unknown');
+            $this->bumpFailure(
+                $stepKey,
+                $internal ? OdooErrorDiagnostics::DETERMINISTIC : OdooErrorDiagnostics::TRANSIENT,
+                $internal ? 'internal_error' : 'mirror_write_failed',
+            );
         }
 
         return $job->refresh();

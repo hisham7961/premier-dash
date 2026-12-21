@@ -801,6 +801,15 @@ final class OdooConnectionController extends Controller
             ])
             ->all();
 
+        // The newest failure this account recorded, for the three facts every category's advice
+        // points at and nothing published.
+        $newestError = SyncError::query()
+            ->where('odoo_connection_id', $connection->id)
+            ->whereNull('resolved_at')
+            ->orderByDesc('occurred_at')
+            ->orderByDesc('id')
+            ->first();
+
         return response()->json([
             'data' => [
                 'connection' => [
@@ -839,6 +848,30 @@ final class OdooConnectionController extends Controller
                     'error_summary' => $latest->error_summary,
                 ],
                 'failures' => $byCategory,
+                /*
+             * The evidence the advice points at.
+             *
+             * Every category's `fix` ends by telling the reader to look at the sanitised message
+             * and the stage beside it, and until the owner photographed a real account in this
+             * state nothing put either on a screen. `unknown` and `internal_error` are the two that
+             * are useless without it — *the cause has not been classified* is a true sentence and
+             * an unusable one — so the newest error's own three facts travel with the diagnosis.
+             *
+             * All three are already redacted where they were stored: `message` through
+             * `Redactor::string()`, `context` through `Redactor::array()`. `exception` is a class
+             * basename and `stage` is one of this runner's own words.
+             */
+                'last_error' => $newestError === null ? null : [
+                    'model' => $newestError->model,
+                    'error_code' => $newestError->error_code,
+                    'severity' => $newestError->severity,
+                    'message' => $newestError->message,
+                    'stage' => $newestError->context['stage'] ?? null,
+                    // What threw, where Odoo was not the one refusing. The single most diagnostic fact
+                    // about an unclassified failure, and it was already being stored.
+                    'exception' => $newestError->context['exception'] ?? null,
+                    'occurred_at' => $newestError->occurred_at?->toIso8601String(),
+                ],
                 'last_successful_connection_at' => $connection->verified_at?->toIso8601String(),
                 'last_successful_sync_at' => SyncCheckpoint::query()
                     ->where('odoo_connection_id', $connection->id)
