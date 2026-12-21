@@ -288,6 +288,18 @@ export const routes = [
         component: () => import('./pages/legal/TaxPositionPage.vue'),
         meta: { permission: 'legal.view' },
     },
+    /*
+     * §10's registration thresholds. `legal.view` alone, because the limits themselves are
+     * public legal knowledge already readable through the rule registry; the figure beside each
+     * costs `finance.view` and the server withholds it by name, so a reader without it still has
+     * a screen worth opening — which limits exist, and what each says.
+     */
+    {
+        path: '/legal/thresholds',
+        name: 'legal.thresholds',
+        component: () => import('./pages/legal/ThresholdsPage.vue'),
+        meta: { permission: 'legal.view' },
+    },
 
     /*
      * Where the guard sends a reader who may not open a page. Not the not-found page: a page

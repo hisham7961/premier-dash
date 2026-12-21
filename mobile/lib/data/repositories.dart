@@ -1357,6 +1357,13 @@ class LegalRepository {
     required String from,
     required String to,
   }) => _api.get('/legal/entities/$entityId/tax-position', query: {'from': from, 'to': to});
+
+  /// Where one entity stands against each registration threshold in force, as at today.
+  ///
+  /// No period is sent. A threshold has none of its own: each rule states its window and the only
+  /// question is *as at when*, which is now — the same reason the Control Tower takes none.
+  Future<Map<String, dynamic>> thresholds({required int entityId}) =>
+      _api.get('/legal/entities/$entityId/thresholds');
 }
 
 class QualityRepository {

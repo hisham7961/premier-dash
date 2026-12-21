@@ -297,6 +297,8 @@ const routes = {
   '**/api/v1/legal/entities?*': () => fixture('legal-entities.json'),
   // Registered after the two above, because the first pattern that matches answers: a bare
   // `entities*` would otherwise swallow the tax position's own URL.
+  '**/api/v1/legal/entities/*/thresholds*': (url, request) =>
+    fixture(request?.headers()['x-locale'] === 'ar' ? 'legal-thresholds.json' : 'legal-thresholds-en.json'),
   '**/api/v1/legal/entities/*/tax-position*': (url, request) =>
     fixture(request?.headers()['x-locale'] === 'ar' ? 'legal-tax-position.json' : 'legal-tax-position-en.json'),
   '**/api/v1/analytics/forecast*': () => fixture('analytics-forecast.json'),

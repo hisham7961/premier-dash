@@ -13,6 +13,7 @@ use App\Domain\Legal\Rules\RuleExpression;
 use App\Domain\Legal\Rules\RuleInputs;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Rules\RulesInForce;
+use App\Domain\Money\CurrencyPrecision;
 use App\Models\LegalEntity;
 use App\Models\LegalRule;
 use App\Models\LegalRuleVersion;
@@ -65,6 +66,26 @@ final class ThresholdPosition
     ) {}
 
     /**
+     * A figure this reader may not see, named rather than dropped.
+     *
+     * An approved limit is public legal knowledge — it is already readable through the rule
+     * registry — and the business's own turnover is not. So a reader holding `legal.view` alone
+     * sees which limits exist and what they say, and the figure beside each is withheld with the
+     * grant that would open it. That is a screen worth opening and it leaks nothing: `crossed`
+     * goes with the figure, because a single bit saying *this business is over 375,000* is the
+     * same disclosure in one character.
+     */
+    private static function withheld(): Metric
+    {
+        return Metric::unavailable(
+            Unavailable::NOT_PERMITTED,
+            'This figure needs the finance.view permission.',
+            ['permission' => 'finance.view'],
+            'يتطلب هذا الرقم صلاحية finance.view.',
+        );
+    }
+
+    /**
      * Every threshold in force for this entity's jurisdiction, with where it stands.
      *
      * @return array{
@@ -77,7 +98,7 @@ final class ThresholdPosition
      *     problem_ar: ?string,
      * }
      */
-    public function for(LegalEntity $entity, CarbonImmutable $asOf): array
+    public function for(LegalEntity $entity, CarbonImmutable $asOf, bool $mayReadFigures = true): array
     {
         $companies = EntityBooks::verifiedCompanies($entity);
 
@@ -109,7 +130,18 @@ final class ThresholdPosition
         $thresholds = [];
 
         foreach ($inForce as [$rule, $version]) {
-            $thresholds[] = $this->stand($rule, $version, $entity, $asOf);
+            $row = $this->stand($rule, $version, $entity, $asOf);
+
+            if (! $mayReadFigures) {
+                $row['figure'] = self::withheld();
+                $row['crossed'] = null;
+                $row['headroom'] = null;
+                $row['window_from'] = null;
+                $row['reason'] = 'The limit is shown; what this business has done against it needs permission to view finance.';
+                $row['reason_ar'] = 'الحدّ معروض؛ أما ما حقّقته هذه المنشأة مقابله فيتطلب صلاحية عرض المالية.';
+            }
+
+            $thresholds[] = $row;
         }
 
         return $answer + [
@@ -136,6 +168,9 @@ final class ThresholdPosition
     ): array {
         $outcome = (array) ($version->outcome ?? []);
 
+        $unit = isset($outcome['unit']) ? (string) $outcome['unit'] : '';
+        $currency = str_starts_with($unit, 'currency:') ? substr($unit, 9) : null;
+
         $row = [
             'rule_key' => (string) $rule->key,
             'rule_version_id' => (int) $version->id,
@@ -143,6 +178,11 @@ final class ThresholdPosition
             'title_ar' => $rule->title_ar,
             'amount' => isset($outcome['amount']) ? (string) $outcome['amount'] : null,
             'unit' => isset($outcome['unit']) ? (string) $outcome['unit'] : null,
+            // The limit is the statute's own number, stored as the curator typed it — `375000`,
+            // with no decimal point. A client that guessed its scale from the digits would print
+            // a dinar limit to two places, so the currency and its scale travel with it.
+            'currency' => $currency,
+            'decimals' => $currency === null ? null : CurrencyPrecision::for($currency),
             'measured_over' => isset($outcome['measured_over']) ? (string) $outcome['measured_over'] : null,
             'basis' => $outcome['basis'] ?? null,
             'measures' => null,

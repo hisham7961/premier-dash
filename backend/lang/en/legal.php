@@ -192,6 +192,13 @@ return [
         .'than an error.',
     'tax_position_period_is_too_long' => 'A tax position covers a filing period. Longer than three '
         .'years is almost always a mistyped year, so it is refused rather than answered slowly.',
+    'threshold_crossing_is_not_an_obligation' => 'A figure over a limit means the figure is over '
+        .'the limit. Whether this business must register depends on its residency, its activities '
+        .'and the exemptions that apply to it, which are decided from evidence this screen does '
+        .'not gather.',
+    'threshold_has_no_forecast' => 'No date is given for when a limit will be reached. A '
+        .'projection needs assumptions and coverage this platform does not have, and a date it '
+        .'invented is what a business would plan a registration around.',
     'task_deadline_belongs_to_the_obligation' => 'A task carries the team’s own target. The statutory deadline belongs to the obligation and is shown as the obligation states it.',
     'task_rejected' => 'This task could not be changed. The reasons are listed.',
     'task_not_found' => 'No such task.',

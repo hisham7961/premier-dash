@@ -422,6 +422,9 @@ export const legal = {
     // and the screen offers calendar quarters and years rather than the shared analytics range,
     // because "last 30 days" is not a period anybody files.
     taxPosition: (entity, params, signal) => api.get(`/legal/entities/${entity}/tax-position`, { params, signal }),
+    // No period. A threshold has none of its own: each rule states its window and the only
+    // question is as at when, which is now — the same reason the Control Tower takes none.
+    thresholds: (entity, signal) => api.get(`/legal/entities/${entity}/thresholds`, { signal }),
     tasks: (params) => api.get('/legal/tasks', { params }),
     updateTask: (task, payload) => api.patch(`/legal/tasks/${task}`, payload),
     assignTask: (task, payload) => api.post(`/legal/tasks/${task}/assignment`, payload),

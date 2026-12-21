@@ -17,7 +17,7 @@ are the owner's own (§33 of that file), M0 through M10.
 | Branch | `claude/intelligent-wright-6fygyy` |
 | Baseline (verified) | `6818316` — `main` as merged at the owner's instruction |
 | Latest verified SHA on this branch | §2's newest row, which also says what was executed before it |
-| Current milestone | **M1 done; M2 done; M3 done; M4a–M4d done** — the obligation schema, the fact→evidence bridge, the applicability engine with its scheduled idempotent run, deadlines derived from reviewed `due_date` rules, the four routes that read and write obligations, the task half of §7's workflow primitive, §4's Control Tower as twenty-three derived figures with the task surface, §35's navigation shell on the web with §3's tax navigation migrated into it, and **the handset's half of both** — one entry in its menu behind `legal.view`, and §4's Control Tower drawn in all four corners. **M4a** is the tax position: what the ledger recorded against what an approved rule version says it should be, with the gap between them labelled an estimate and never a fact. **M4b** is which rate a given sale falls under — decided by evaluating each rate rule's own approved applicability against what the mirror records about the goods, through a fourth rule-input source and a closed catalogue of what this platform can honestly say about a sale. No rule covering the goods, several that disagree, and a rule that could not be answered are three separate answers, and **none of them is ever closed by choosing a rate.** **M4c** puts it on the wire and on both screens: the entity in the path and narrowed by its scope, the filing period required and never defaulted, the recorded half behind `finance.view_tax` and the modelled half behind `legal.view_financial_exposure`, and a reader holding one of the two shown every figure of the other **named** rather than a shorter screen. **M4d** answers the `derived` input source that nothing answered before — turnover and purchases, in two readings each, over six windows resolved against the day being asked about — and puts each figure beside the approved registration limit it is measured against, refusing the comparison wherever the figure, the window or the unit is not settled. **Not a V4 milestone, and ahead of them:** §13's P1, the owner-reported invoice-line and quantity defect — **closed** — the data, the line detail and the journal items are all built and verified; and §13's P2, whose blocking half — authorising a host from inside the product, on both screens and on the handset, with the resolved address pinned so a record that changes between the check and the request cannot be reached — is built and verified too; what it still owes is the guided setup flow, as §13 says |
+| Current milestone | **M1 done; M2 done; M3 done; M4a–M4e done** — the obligation schema, the fact→evidence bridge, the applicability engine with its scheduled idempotent run, deadlines derived from reviewed `due_date` rules, the four routes that read and write obligations, the task half of §7's workflow primitive, §4's Control Tower as twenty-three derived figures with the task surface, §35's navigation shell on the web with §3's tax navigation migrated into it, and **the handset's half of both** — one entry in its menu behind `legal.view`, and §4's Control Tower drawn in all four corners. **M4a** is the tax position: what the ledger recorded against what an approved rule version says it should be, with the gap between them labelled an estimate and never a fact. **M4b** is which rate a given sale falls under — decided by evaluating each rate rule's own approved applicability against what the mirror records about the goods, through a fourth rule-input source and a closed catalogue of what this platform can honestly say about a sale. No rule covering the goods, several that disagree, and a rule that could not be answered are three separate answers, and **none of them is ever closed by choosing a rate.** **M4c** puts it on the wire and on both screens: the entity in the path and narrowed by its scope, the filing period required and never defaulted, the recorded half behind `finance.view_tax` and the modelled half behind `legal.view_financial_exposure`, and a reader holding one of the two shown every figure of the other **named** rather than a shorter screen. **M4d** answers the `derived` input source that nothing answered before — turnover and purchases, in two readings each, over six windows resolved against the day being asked about — and puts each figure beside the approved registration limit it is measured against, refusing the comparison wherever the figure, the window or the unit is not settled. **M4e** puts that on the wire and on both screens, with the limits and the figure behind different grants because they are different disclosures. **Not a V4 milestone, and ahead of them:** §13's P1, the owner-reported invoice-line and quantity defect — **closed** — the data, the line detail and the journal items are all built and verified; and §13's P2, whose blocking half — authorising a host from inside the product, on both screens and on the handset, with the resolved address pinned so a record that changes between the check and the request cannot be reached — is built and verified too; what it still owes is the guided setup flow, as §13 says |
 | Repository visibility | PUBLIC, and must stay public |
 | Merged to `main` | no, and must not be without the owner's word |
 | Deployed | no, and must not be without the owner's word |
@@ -111,7 +111,7 @@ stamp.
 | M1 — shared foundation and legal identity | **done** | identity, the shared approval primitive, the versioned source registry, the Country Builder's administration and the scope guard, all green (§5). The only thing §7 still records is the task half of the workflow primitive, which belongs with M3's obligation tasks |
 | M2 — legal knowledge, Country Builder, research | **done** | M2a: the pack and rule tables, the declarative DSL, the three-valued engine and the outcome contract, with every guard in §7 of `docs/v4/RULE_ENGINE_AND_SOURCE_VERSIONING.md` asserted against Postgres. M2b: both registries, 24 routes across three permission tiers, coverage derived from the packs and held to two writers by `CoverageIsDerivedTest`, and simulation on the wire. M2c: `SourceFetcher` as the only way anything may reach a source URL, two separate authorisations, hand-followed redirects, address checks over v4 and v6, and `legal_source_checks` with a three-valued `changed` the database enforces. §8's semantic diff is **not** built and is recorded in §9 rather than counted here |
 | M3 — obligations, Control Tower, legal navigation | **done** | M3a: `legal_obligations` and `legal_obligation_evidence` with thirteen CHECKs, a two-column foreign key and the evidence trigger; `FactEvidence` turning recorded facts into evidence a rule may read, with a named reason for every gap; `ObligationPeriod`; `ObligationRegistry` as the only writer; `ObligationEngine`; and the daily `premier:evaluate-obligations`, proven idempotent rather than asserted to be. M3b step 1: a filing requirement names the `due_date` rule that dates it (`dated_by`), one regex for a rule key across the pure class and the registry, `DeadlineResolver` evaluating that rule rather than reading its outcome, six anchors resolved and three refused by name, the offset order fixed and tested, no weekend or holiday shift, the zone inherited down the jurisdiction chain, and `legal_obligations_due_date_names_its_rule` making "no date without a rule behind it" a database invariant. Steps 2 to 5c are all done: the obligation surface, §7's task half, §4's Control Tower as twenty-three derived figures, §35's navigation shell on the web with §3's tax navigation migrated into it, and the handset's half of both. What M3 does **not** carry is §8's semantic diff, recorded in §9 |
-| M4 — tax, audit, readiness, filings | **in progress** | §12 is the work order. **M4a done**: `TaxPosition`, recorded tax from `invoice_taxes` against an estimate from an approved rule version, the gap between them returned `estimated` and never `ok`, no estimate where no rule states a rate and none where several do, every estimate naming the rule version and rate it came from, only verified company links counted and the exclusions carried with the answer, nothing stored. `RulesInForce` extracted so one answer to *which rules are in force* serves both engines (§5b). **M4b done**: the rate decision itself — a fourth rule-input source (`sale`) with a closed catalogue of what the mirror can tell a rule about the goods, each rate rule's own approved applicability evaluated against each distinct shape of sale, and the three ways not to decide (no rule, several that disagree, a rule that could not be answered) kept apart and never resolved by picking one. **M4c done**: `GET legal/entities/{entity}/tax-position` with a `TaxDisclosure` that `TaxPosition::for()` requires and does not default, and the screen on the web and the handset — each with its own filing-period chooser, because a calendar quarter is not an analytics range; §3's one-menu-entry rule put the handset's second module on a strip inside the centre rather than in the menu. **M4d done**: `DerivedFigure` and `DerivedFigures`, which answer the `derived` input source nothing answered before — four figures over six windows, in the entity's own currency over verified links only — and `ThresholdPosition`, which puts each figure beside the approved limit it is measured against, refusing a comparison whose figure, window or unit is not settled and never reporting a crossing as an obligation. **M4e owes** the HTTP surface and the screens for thresholds. **M4 still owes** §10's other tax types (withholding, payroll, customs), §10's forecast of when a threshold will be crossed, §11's continuous audit, §12's closing workspaces and §13's filing exports |
+| M4 — tax, audit, readiness, filings | **in progress** | §12 is the work order. **M4a done**: `TaxPosition`, recorded tax from `invoice_taxes` against an estimate from an approved rule version, the gap between them returned `estimated` and never `ok`, no estimate where no rule states a rate and none where several do, every estimate naming the rule version and rate it came from, only verified company links counted and the exclusions carried with the answer, nothing stored. `RulesInForce` extracted so one answer to *which rules are in force* serves both engines (§5b). **M4b done**: the rate decision itself — a fourth rule-input source (`sale`) with a closed catalogue of what the mirror can tell a rule about the goods, each rate rule's own approved applicability evaluated against each distinct shape of sale, and the three ways not to decide (no rule, several that disagree, a rule that could not be answered) kept apart and never resolved by picking one. **M4c done**: `GET legal/entities/{entity}/tax-position` with a `TaxDisclosure` that `TaxPosition::for()` requires and does not default, and the screen on the web and the handset — each with its own filing-period chooser, because a calendar quarter is not an analytics range; §3's one-menu-entry rule put the handset's second module on a strip inside the centre rather than in the menu. **M4d done**: `DerivedFigure` and `DerivedFigures`, which answer the `derived` input source nothing answered before — four figures over six windows, in the entity's own currency over verified links only — and `ThresholdPosition`, which puts each figure beside the approved limit it is measured against, refusing a comparison whose figure, window or unit is not settled and never reporting a crossing as an obligation. **M4e done**: `GET legal/entities/{entity}/thresholds`, which takes no period because a threshold has none of its own, with the limits at `legal.view` because an approved limit is public legal knowledge and the figure beside each at `finance.view` because it is this business's turnover — and the crossing withheld with the figure, since one bit saying a business is over a limit is the same disclosure in one character; drawn on the web and the handset, with no bar where nothing was compared. **M4 still owes** §10's other tax types (withholding, payroll, customs), §10's forecast of when a threshold will be crossed, §11's continuous audit, §12's closing workspaces and §13's filing exports |
 | M5 — governance, cross-border, industries, product compliance | not started | |
 | M6 — risk, expansion, simulator, additional modules | not started | |
 | M7 — documents, advisors, correspondence | not started | |
@@ -1579,6 +1579,75 @@ rounded is the one case where being nearly right is being wrong.
 - **It reads four figures.** §10's list runs to payroll, customs, digital services and more;
   those are not in the mirror in a form this can add up, and nothing here pretends otherwise.
 
+### M4e — registration thresholds on the wire and on both screens, which closes M4's threshold half
+
+The comparison is M4d's. This is the date, the permission and the sentences.
+
+#### Two grants, and the split is **not** the tax position's
+
+`legal.view` reaches the route **and the limits**, because an approved limit is public legal
+knowledge: it is already readable through the rule registry, and a reader who may open the
+compliance centre may see what the law says. The **figure** beside each limit is this business's
+own turnover, which is a finance disclosure, so it costs `finance.view` — and `crossed` goes with
+it, because a single bit saying *this business is over 375,000* is the same disclosure in one
+character. The window the figure was measured over goes with it too.
+
+That is deliberately a different split from the tax position's, which uses `finance.view_tax`:
+there the recorded figure *is* posted tax, and here it is turnover. **Each surface costs what the
+figure it serves costs elsewhere**, which is the whole of §2's rule against a parallel system
+applied to permissions rather than to code.
+
+A reader holding `legal.view` alone therefore gets a screen worth opening — which limits exist,
+what each measures and over what window — and no figure. That is a real audience: a compliance
+reader who is not a finance reader.
+
+#### No period, because a threshold has none
+
+The tax position takes a filing period and refuses to default it. A threshold is not *of* a
+period: each rule states its own window — twelve rolling months, a fiscal year — and the only
+question a caller could ask is *as at when*, which is today. So the route takes nothing, §4's
+Control Tower being the precedent, and a caller that offers a period is answered the same way
+rather than refused, because there is nothing it could have meant.
+
+#### What the screens must never say, and do not
+
+**Registered. Must register. Liable.** A figure over a limit means the figure is over the limit,
+and nothing more: whether the business must register depends on its residency, its activities and
+the exemptions that apply to it, which the obligation engine decides from evidence these screens
+do not gather. Both clients print the server's sentence rather than composing a shorter one, and
+the handset test asserts the three forbidden words are nowhere on the screen.
+
+**When you will cross it.** The absence is stated rather than left for a reader to notice.
+
+#### Three states a row can be in, and the third is why there is no bar
+
+Over the limit, under it, and **not compared** — the last where the rule does not say which figure
+it measures, or its limit is in another currency, or the window cannot be placed. That row shows
+the limit, the reason **once**, and no progress bar: one drawn at nought would say the business is
+comfortably clear of a limit nobody compared it against. The figure's cell takes a dash where the
+row already carries the sentence, because the server sends the same words in both places and
+printing them twice makes one refusal look like two separate problems.
+
+**The bar's width is capped and the percentage beside it is not.** A business at 220% of a limit
+fills the bar and reads 220%: a bar that stops at the end, with a figure that stops with it, tells
+a reader they are *at* the limit when they are twice past it.
+
+#### Three things the pictures found
+
+**A dinar limit printed to two decimals.** The limit is the statute's own number, stored as the
+curator typed it — `375000`, with no decimal point — and a client that guesses its scale from the
+digits gets two places. The currency and its scale now travel with the row, from
+`CurrencyPrecision`, which is where that answer already lives.
+
+**"Room left: −37,880."** A negative headroom under a label that promises room is a subtraction
+the reader has to perform. The label follows the sign — *Over by* — and the figure keeps its own
+sign beside it.
+
+**A window that read from its end to its start.** `2026-12-21 → 2025-12-21` in Arabic: isolating
+each date separately leaves the *order* of the two to the paragraph's direction. One isolate
+around the whole range fixes it, and on the web it goes on the run rather than the cell, so the
+one left-to-right thing in the row is not also the only thing not lined up with the rest.
+
 ## 6. Tests — what was run, and what it said
 
 Everything in this section was executed on this container. Nothing in it is inferred.
@@ -2279,6 +2348,39 @@ fixture now resolves the scope as `FactEvidenceTest` does. And two tests pinned 
 `registration_threshold` field list, which legitimately gained `measures`; both were updated, and
 the API test now also holds the grammar endpoint to publishing the figure catalogue, so a curator's
 editor needs no second list.
+
+### New, written for M4e (the threshold surface and its two screens)
+
+Executed, in this order, on a database nothing else was touching:
+
+| Suite | Result |
+|---|---|
+| `vendor/bin/pint --test` | passed |
+| `php artisan test` (whole backend suite) | **5,187 passed, 2 skipped, 0 failed** — 53,572 assertions, 1232.65s |
+| `npm test` | **504 passed, 0 failed** |
+| `npm run build` | built |
+| `flutter test` | **+1394 ~1, all passed** |
+| `dart analyze lib/ test/` | clean |
+| `premier:openapi --check` / `premier:metrics-doc --check` / `premier:ai-corpus --check` | all exit 0 |
+
+Backend 5,181 → 5,187; Flutter 1,384 → 1,394. Sixteen new tests, none removed, none weakened.
+
+| Test | What it holds |
+|---|---|
+| `ThresholdApiTest` (6, new) | A finance reader gets the limit, the figure and the headroom with both notes; **a reader without finance gets the limit and not what the business has done against it** — the figure withheld by name and `crossed`, `headroom` and the window withheld with it; the route is closed without `legal.view`; an entity this reader does not reach is **not found** rather than forbidden; no threshold rule is a sentence and not an empty list; and **the route takes no period and ignores one offered** |
+| `ThresholdPositionTest` (+1, amended) | The key list gained `currency` and `decimals`, and still holds the property it was written for: **not one key says registered or must-register** |
+| `legal_thresholds_test.dart` (10, new) | The handset, from both sides: a row puts the limit beside what the business has done, **the bar's width is capped and the percentage beside it is not**; the gap is labelled by its sign rather than printed as a negative room left; the figure is named from the server's own catalogue; **the window prints as one left-to-right run**; the server's sentence about crossing is printed rather than composed and **the three forbidden words are nowhere on the screen**; a row with no comparison shows the limit, the reason **once** and no bar; a reader without finance sees neither the figure nor the crossing; the whole of it in Arabic; no legal entity is a different screen; and the request carries no period and no company selection |
+
+**Five negative checks, five caught:** serving turnover without `finance.view`; keeping the
+crossing when the figure is withheld; drawing a bar where nothing was compared; printing the
+refusal twice; and capping the percentage along with the bar.
+
+**Rendered and looked at** in all four corners on both clients — the web through
+`tools/screens/shoot.mjs` at desktop and at 414px with no console errors, the handset through
+`test/screen_shots.dart`. Three things were wrong in the first pictures and all three are fixed:
+a dinar limit printed to two decimals because the statute's own number carries no decimal point,
+a negative figure under a label promising room left, and an Arabic window that read from its end
+to its start.
 
 ### New, written for §13's P1's journal items
 

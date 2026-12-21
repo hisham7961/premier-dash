@@ -11581,6 +11581,64 @@
                 "x-rate-limit": "api"
             }
         },
+        "/api/v1/legal/entities/{entity}/thresholds": {
+            "get": {
+                "operationId": "legalEntitiesThresholds",
+                "summary": "§10's registration thresholds for one legal entity, as at today. No period is taken: each approved rule states its own window — twelve rolling months, a fiscal year — and the only question a caller could ask is as at when. Each row carries the limit, the window, the figure it is measured on and a signed headroom, and names the approved rule version it came from. The comparison is refused rather than coerced wherever one of three things is not settled: which figure (the threshold's own measures field, or the single derived figure its rule reads, and never a guess), which window, or which unit — a limit in dirhams against turnover in dinars is not converted, because the rate would have to be chosen for a date and a source neither the rule nor the figure names. Nothing in the answer says registered or must-register: a figure over a limit means the figure is over the limit, and whether the business must register depends on residency, activity and exemptions that the obligation engine decides from evidence this route does not gather. No forecast of when a limit will be reached is given. legal.view reaches the limits, which are public legal knowledge already readable through the rule registry; the figure and the crossing cost finance.view, because one bit saying a business is over a limit is the same disclosure in one character.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "entity",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view"
+                ],
+                "description": "Requires: legal.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
         "/api/v1/legal/fact-keys": {
             "get": {
                 "operationId": "legalFactKeys",

@@ -51,6 +51,7 @@ use App\Http\Controllers\Api\V1\Legal\LegalRuleController;
 use App\Http\Controllers\Api\V1\Legal\LegalSourceController;
 use App\Http\Controllers\Api\V1\Legal\LegalTaskController;
 use App\Http\Controllers\Api\V1\Legal\LegalTaxPositionController;
+use App\Http\Controllers\Api\V1\Legal\LegalThresholdController;
 use App\Http\Controllers\Api\V1\NotificationController;
 use App\Http\Controllers\Api\V1\NotificationRuleController;
 use App\Http\Controllers\Api\V1\OrderController;
@@ -1361,6 +1362,26 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                  */
                 Route::get('entities/{entity}/tax-position', [LegalTaxPositionController::class, 'show'])
                     ->whereNumber('entity')->name('entities.tax-position');
+
+                /*
+                 * §10's registration thresholds: where this entity's books stand against each
+                 * approved limit in force, as at today.
+                 *
+                 * No period is taken. Each rule states its own window and the only question a
+                 * caller could ask is *as at when*, which is now — §4's Control Tower is the
+                 * precedent, and a route that accepted a period would imply one these figures do
+                 * not have.
+                 *
+                 *   `legal.view`     the limits themselves, which are public legal knowledge and
+                 *                    already readable through the rule registry.
+                 *   `finance.view`   the figure beside each, which is this business's turnover.
+                 *                    `crossed` goes with it: one bit saying a business is over a
+                 *                    limit is the same disclosure in one character.
+                 *
+                 * Not middleware, because the limits are worth a screen on their own.
+                 */
+                Route::get('entities/{entity}/thresholds', [LegalThresholdController::class, 'show'])
+                    ->whereNumber('entity')->name('entities.thresholds');
 
                 Route::prefix('tasks')->name('tasks.')->group(function (): void {
                     Route::get('/', [LegalTaskController::class, 'index'])->name('index');

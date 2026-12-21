@@ -45,6 +45,7 @@ import 'package:premier_dashboard/ui/screens/list_screens.dart';
 import 'package:premier_dashboard/ui/screens/logistics_screens.dart';
 import 'package:premier_dashboard/ui/screens/legal/control_tower_screen.dart';
 import 'package:premier_dashboard/ui/screens/legal/tax_position_screen.dart';
+import 'package:premier_dashboard/ui/screens/legal/thresholds_screen.dart';
 import 'package:premier_dashboard/ui/screens/login_screen.dart';
 import 'package:premier_dashboard/ui/screens/lock_screen.dart';
 import 'package:premier_dashboard/ui/screens/notifications_screen.dart';
@@ -169,6 +170,10 @@ String? _fixtureFor(String path, [String locale = 'en']) {
   // Arabic prose under English chrome.
   if (path.startsWith('/legal/entities/') && path.endsWith('/tax-position')) {
     return language == 'ar' ? 'legal-tax-position' : 'legal-tax-position-en';
+  }
+
+  if (path.startsWith('/legal/entities/') && path.endsWith('/thresholds')) {
+    return language == 'ar' ? 'legal-thresholds' : 'legal-thresholds-en';
   }
 
   // One recorded answer per declared panel. A panel with none photographs its empty state,
@@ -1052,6 +1057,20 @@ void main() {
         tester,
         'legal-tax-position',
         TaxPositionScreen(auth: auth, filters: filters, now: DateTime.utc(2026, 11, 15)),
+        locale: theme.locale,
+        brightness: theme.brightness,
+      );
+    });
+
+    /// §10's registration thresholds, in all four corners. The fixture holds all three states a
+    /// row can be in — over a limit, under one, and not compared at all — because whether those
+    /// three read as one honest answer or as a screen that failed is not a thing any assertion
+    /// can settle.
+    testWidgets('legal thresholds ($suffix)', (tester) async {
+      await shoot(
+        tester,
+        'legal-thresholds',
+        ThresholdsScreen(auth: auth, filters: filters),
         locale: theme.locale,
         brightness: theme.brightness,
       );
