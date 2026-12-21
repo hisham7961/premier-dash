@@ -4863,6 +4863,7 @@ fabrication this tracker exists to avoid.
 | `database/migrations/2027_01_06_090000_say_which_setup_step_stopped_a_synchronisation.php` | `sync_runs.blocked_by_step` and `blocked_reason` — a run that never began has no jobs to carry its reason |
 | `tests/Feature/Odoo/SecondAccountSynchronisationTest.php` | Twelve tests over two synthetic accounts with overlapping Odoo ids |
 | `tests/Architecture/SyncFailureCoverageTest.php` | The taxonomy is exhaustive, read out of the exceptions and the classifier rather than listed twice |
+| `GET admin/odoo/{connection}/diagnostics` | *What is wrong with this account*, in one call and without contacting anything: the step in the way, the last attempt with the stage it reached, the data sets grouped by what they are failing on, and when the account last connected and last synchronised |
 
 | File | What changed |
 |---|---|
@@ -4877,6 +4878,56 @@ address is contacted and no key is sent, so every step the guide checks is a que
 something that does not happen. `ACTIVATED` still reports a demo account as *not set up* — an owner
 looking at demo figures should be told they are demo figures — because whether an account is set up
 and whether a synchronisation may be attempted are different questions.
+
+#### What the two screens say now
+
+| Surface | What changed |
+|---|---|
+| `resources/js/pages/admin/SyncPage.vue` | A banner when the run never began, naming the step and what it means; one card saying the cause the most data sets share, how many are on it, whether it will fix itself and what to do; a column on the data-set table saying what each is failing on rather than only counting; and a progress bar drawn from the data sets that **succeeded**, hidden entirely when none was attempted |
+| `mobile/lib/ui/screens/odoo_accounts_screen.dart` | The same two answers on the handset's synchronisation card, above the error count it used to show alone |
+| `resources/js/i18n/{en,ar}.js`, `mobile/lib/l10n/strings.dart` | The new strings, both languages on both surfaces |
+| `tools/screens/fixtures/admin-sync-status-blocked.json` | A captured report of exactly the owner's situation — every data set failing on one cause, a run blocked before it began — so the screen can be photographed in that state rather than only in a healthy one |
+
+**The sentences travel in both languages, not the reader's.** `last_failure`, `blocked_by_step_title`
+and `blocked_reason_text` are each `{en, ar}` pairs. This payload is read by two clients and is
+cached and re-read, so a sentence resolved against whichever locale the request carried would be the
+wrong one as soon as either happened — which the first screenshot showed, with English inside an
+Arabic page.
+
+**Rendered and looked at**, Arabic and English, light and dark, with no console errors: the blocked
+banner, the one-cause card and the per-data-set column all read in the reader's own language, and
+the bar no longer fills on a run that imported nothing.
+
+#### Verification
+
+| Suite | Result |
+|---|---|
+| `tests/Feature/Odoo/SecondAccountSynchronisationTest` | **15 passed**, 240 assertions |
+| `tests/Architecture/SyncFailureCoverageTest` | **5 passed** |
+| `tests/Architecture` + `tests/Feature/{Odoo,Sync,Admin}` | **856 passed, 0 failed**, 21,398 assertions |
+| the same after the client half | **762 passed, 0 failed**, 20,566 assertions |
+| `npm test` / `npm run build` | **504 passed**, built |
+| `flutter test` / `dart format` / `dart analyze` | **1,407 passed**, clean, clean |
+| `pint --test`, `premier:openapi --check`, `premier:metrics-doc --check`, `premier:ai-corpus --check` | all pass; the OpenAPI document regenerated for the diagnostics route |
+
+Both migrations applied clean.
+
+**Eight negative checks, all eight bit:**
+
+| Broken | Result |
+|---|---|
+| the preflight removed from the scheduled cycle | 2 failed |
+| the preflight removed from the owner's own button | 1 failed |
+| the demo exemption dropped, so the demo dataset is blocked | 1 failed |
+| every transport failure called a timeout again | 1 failed |
+| a permanent transport failure retried again | 1 failed |
+| a category dropped from the taxonomy | 2 failed |
+| an Arabic sentence left as the English one | 1 failed |
+| the diagnostics carrying the encrypted key | 1 failed |
+
+**One finding from the suite.** `ModuleBoundaryTest` caught `app/Domain/Odoo` importing `Sync`: pint
+had turned a `{@see}` docblock reference into a `use`, and the dependency runs the other way — the
+sync module reads the Odoo module. Reworded to prose. Trap 15, for the third time.
 
 **One behaviour change worth stating.** `setApiKey()` clears `verified_at` — a replaced key has
 never been proven against the server — so after a key rotation the preflight now stops a
