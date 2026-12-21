@@ -209,6 +209,17 @@ export default {
             noneBody: 'A request appears here when somebody asks to put a rule in force, publish a pack, accept a source text, or carry out anything else that needs an authorised decision.',
             look: 'Open',
             payload: 'What is being decided',
+            // Withheld by name. The payload goes to whoever may act on it — the operation's own
+            // decider, and the requester who wrote it — and not to everybody who may open the
+            // centre, because reading what a decision is about is not the same as seeing that one
+            // is waiting.
+            withheld: {
+                the_operation_is_decided_by_somebody_else:
+                    'This request is decided by somebody holding a permission you do not, so what '
+                    + 'it contains is not shown here. You can still see that it is waiting, who '
+                    + 'asked for it and what for.',
+                unknown: 'What this request contains is not shown here.',
+            },
             history: 'History',
             note: 'Note',
             qualification: 'Your qualification to decide this',

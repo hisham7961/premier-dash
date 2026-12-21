@@ -340,6 +340,95 @@ final class LegalApprovalApiTest extends TestCase
     }
 
     #[Test]
+    public function the_payload_goes_to_whoever_may_act_on_it_and_not_to_everyone_who_may_look(): void
+    {
+        // Found by the design review for the governance acts, in code this milestone's predecessor
+        // shipped. `show` served the payload in full behind `legal.view`, and M5a's own reason for
+        // putting the queue there — *seeing that something needs a decision is not deciding it* —
+        // says nothing about reading what the decision is **about**. Eight of the eleven operations
+        // have no caller yet and they include authorising a payment, sharing a document outside the
+        // organisation and sending correspondence; their payloads will name a payee, an instrument
+        // and a recipient, all of which §5 masks everywhere else.
+        $version = $this->approvedRule(
+            $this->jurisdiction,
+            RuleOutcome::RATE,
+            ['rate' => '5', 'unit' => 'percent'],
+            key: 'vat.standard',
+            packCode: 'AE.vat',
+            activate: false,
+            publish: false,
+        );
+        $rule = $version->rule;
+
+        $curator = $this->reader([
+            Permissions::LEGAL_VIEW,
+            Permissions::LEGAL_MANAGE_JURISDICTIONS,
+            Permissions::LEGAL_APPROVE_RULES,
+        ]);
+
+        $this->actingAs($curator)
+            ->postJson("/api/v1/legal/packs/{$rule->country_pack_id}/rules/{$rule->id}/versions/{$version->id}/activation")
+            ->assertSuccessful();
+
+        $id = (int) $this->actingAs($curator)->getJson('/api/v1/legal/approvals?status=pending')
+            ->assertOk()->json('data.0.id');
+
+        // The decider, who is also the requester here, reads it whole: without the payload the
+        // digest they echo back would be a hash of something they never saw.
+        $mine = $this->actingAs($curator)->getJson("/api/v1/legal/approvals/{$id}")->assertOk();
+        self::assertNotNull($mine->json('data.payload'));
+        self::assertNull($mine->json('data.payload_withheld_because'));
+
+        // A reader who may open the centre and nothing more sees the request and not its contents —
+        // withheld by name rather than absent, so it reads as withheld and not as a request about
+        // nothing.
+        $onlooker = $this->reader([Permissions::LEGAL_VIEW]);
+
+        $theirs = $this->actingAs($onlooker)->getJson("/api/v1/legal/approvals/{$id}")->assertOk();
+
+        self::assertNull($theirs->json('data.payload'));
+        self::assertSame(
+            'the_operation_is_decided_by_somebody_else',
+            $theirs->json('data.payload_withheld_because'),
+        );
+
+        // What they do still see is that something is waiting, who asked and what for — which is
+        // the whole of what `legal.view` was given the queue for.
+        self::assertSame(ApprovalOperation::RULE_ACTIVATE, $theirs->json('data.operation'));
+        self::assertSame(Approval::PENDING, $theirs->json('data.status'));
+        self::assertNotNull($theirs->json('data.payload_digest'));
+        self::assertFalse($theirs->json('data.may_decide'));
+    }
+
+    #[Test]
+    public function the_requester_reads_their_own_payload_even_when_a_second_person_must_decide(): void
+    {
+        // The second-person rule governs deciding, not reading. A requester who may not decide
+        // their own request wrote it, and withholding it from them would withhold their own words.
+        $operation = collect(ApprovalOperation::keys())
+            ->first(static fn (string $key): bool => ApprovalOperation::needsASecondPerson($key));
+
+        self::assertIsString($operation, 'at least one operation must need a second person');
+
+        $requester = $this->reader([Permissions::LEGAL_VIEW]);
+
+        [$row] = app(ApprovalGate::class)->request(
+            $operation,
+            $requester,
+            ['subject' => 'a payload only its author and its decider may read'],
+        );
+
+        self::assertInstanceOf(Approval::class, $row);
+
+        $seen = $this->actingAs($requester)->getJson("/api/v1/legal/approvals/{$row->id}")->assertOk();
+
+        self::assertNotNull($seen->json('data.payload'));
+        self::assertTrue($seen->json('data.is_mine'));
+        // And still cannot decide it, which is the distinction.
+        self::assertFalse($seen->json('data.may_decide'));
+    }
+
+    #[Test]
     public function the_queue_is_scoped_and_an_id_alone_is_not_an_authority(): void
     {
         $other = Company::query()->create([

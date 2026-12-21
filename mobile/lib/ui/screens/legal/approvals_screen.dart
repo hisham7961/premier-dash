@@ -451,22 +451,36 @@ class _DecisionSheetState extends State<_DecisionSheet> {
               // is a viewport with no height to lay out in.
               const PanelSkeleton(rows: 2, panel: false, scrollable: false)
             else ...[
-              // The payload, as it is. The digest check only means anything if the decider saw
-              // what they are deciding.
+              // The payload, as it is — the digest check only means anything if the decider saw
+              // what they are deciding. Or, where the server withheld it, the reason it did: the
+              // payload goes to whoever may act on the operation and to the requester who wrote
+              // it, and a reader who saw an empty box here would read a request about nothing.
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  border: Border.all(color: colors.muted.withValues(alpha: 0.28)),
+                  border: Border.all(
+                    color: colors.muted.withValues(alpha: 0.28),
+                    // Dashed is not a border style Flutter draws, so the withheld state says so in
+                    // words and in a fainter hand instead of in the edge.
+                  ),
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: Directionality(
-                  textDirection: TextDirection.ltr,
-                  child: Text(
-                    _payloadText(detail['payload']),
-                    style: theme.textTheme.bodySmall,
-                  ),
-                ),
+                child: detail['payload'] == null
+                    ? Text(
+                        strings(
+                          'legal.approval.withheld.'
+                          '${detail['payload_withheld_because'] ?? 'unknown'}',
+                        ),
+                        style: theme.textTheme.bodySmall?.copyWith(color: colors.muted),
+                      )
+                    : Directionality(
+                        textDirection: TextDirection.ltr,
+                        child: Text(
+                          _payloadText(detail['payload']),
+                          style: theme.textTheme.bodySmall,
+                        ),
+                      ),
               ),
               const SizedBox(height: 14),
 

@@ -178,7 +178,17 @@ async function decide(action) {
           </div>
 
           <p class="approval-detail__label">{{ t('legal.approval.payload') }}</p>
-          <pre class="approval-detail__payload">{{ payloadText }}</pre>
+          <pre v-if="payloadText" class="approval-detail__payload">{{ payloadText }}</pre>
+          <!--
+            Withheld by name, not absent. The server serves the payload to whoever may act on it —
+            the operation's own decider, and the requester who wrote it — and withholds it from
+            everybody else who may open the centre. A reader who saw nothing here would read a
+            request about nothing; a reader who sees this knows there is something and that it is
+            not theirs to read.
+          -->
+          <p v-else class="approval-detail__withheld">
+            {{ t(`legal.approval.withheld.${current.payload_withheld_because ?? 'unknown'}`) }}
+          </p>
 
           <p class="approval-detail__label">{{ t('legal.approval.history') }}</p>
           <ul class="approval-detail__events">
@@ -456,6 +466,22 @@ async function decide(action) {
     color: var(--text-muted);
     font-size: 12.5px;
     font-weight: 600;
+}
+
+/*
+ * A dashed border rather than a solid one, which is the only difference from the payload block
+ * beside it: same place, same surface, and the broken edge says the content is not there rather
+ * than that the block is a different kind of thing.
+ */
+.approval-detail__withheld {
+    margin: 0;
+    padding: 12px 14px;
+    border: 1px dashed var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface-sunken);
+    color: var(--text-muted);
+    font-size: 13px;
+    line-height: 1.6;
 }
 
 .approval-detail__payload {

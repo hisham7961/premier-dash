@@ -105,15 +105,44 @@ class LegalApprovalController extends Controller
     /**
      * One request, with the payload a decider is deciding on and the digest of it.
      *
-     * The payload is returned in full. A decision recorded against something the decider could
-     * not read is the thing §4's digest exists to prevent, and showing a hash without the text it
-     * hashes would be exactly that.
+     * ## Who may read the payload, and why it is not everyone who may read the queue
+     *
+     * The payload goes **in full** to somebody who is entitled to act on it. A decision recorded
+     * against something the decider could not read is the thing §4's digest exists to prevent, and
+     * showing a hash without the text it hashes would be exactly that. So the decider sees it, and
+     * so does the requester — they asked for it, and a second-person rule that stops them deciding
+     * their own request does not stop them seeing what they wrote.
+     *
+     * Everybody else who may open the centre sees the request **without** it. M5a put reading the
+     * queue behind `legal.view` on the principle that *seeing that something needs a decision is
+     * not deciding it* — and reading what the decision is **about** is not the same thing as either.
+     * Eleven operations exist and three have a caller; the eight waiting include authorising a
+     * payment, sharing a document outside the organisation and sending correspondence, and their
+     * payloads will name a payee, an instrument and a recipient. §5's protected kinds are masked
+     * behind `legal.view_sensitive_parties` everywhere else they appear, and a payload served
+     * through here would be a side door around that mask rather than a view of it.
+     *
+     * Nothing leaks today: the three live operations carry rule, pack and source identifiers,
+     * labels, digests, dates and citations — public legal knowledge, readable through the registry
+     * already. This is closed while it is still latent, which is the only time it is cheap.
      */
     public function show(Request $request, Approval $approval): JsonResponse
     {
+        $user = $request->user();
+
+        // The operation's own authority, not the route's — the same source `may_decide` reads, and
+        // deliberately *without* the second-person rule, which governs deciding and not reading.
+        $mayRead = $user !== null
+            && ($this->gate->mayDecide($user, $approval->operation)
+                || (int) $approval->requested_by === (int) $user->id);
+
         return response()->json([
-            'data' => $this->present($approval, $request->user()) + [
-                'payload' => $approval->payload,
+            'data' => $this->present($approval, $user) + [
+                'payload' => $mayRead ? $approval->payload : null,
+                // Named rather than absent, for the reason a withheld figure is named everywhere
+                // else in this product: a payload that simply vanished would read as a request
+                // about nothing.
+                'payload_withheld_because' => $mayRead ? null : 'the_operation_is_decided_by_somebody_else',
                 'events' => ApprovalEvent::query()
                     ->where('approval_id', $approval->id)
                     ->with('actor:id,name')

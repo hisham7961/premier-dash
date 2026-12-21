@@ -101,12 +101,15 @@ Map<String, dynamic> _queue(List<Map<String, dynamic>> rows) => {
 };
 
 class _Client extends http.BaseClient {
-  _Client(this.queue, {this.refusal = const []});
+  _Client(this.queue, {this.refusal = const [], this.withheld = false});
 
   final Map<String, dynamic> queue;
 
   /// The machine keys a decision is turned down with, when the fixture refuses one.
   final List<String> refusal;
+
+  /// Whether the server withholds the payload from this reader.
+  final bool withheld;
 
   final posts = <String, Map<String, dynamic>>{};
 
@@ -148,7 +151,9 @@ class _Client extends http.BaseClient {
           ? {
               'data': {
                 ...(queue['data'] as List).first as Map<String, dynamic>,
-                'payload': {'rate': '5', 'unit': 'percent'},
+                'payload': withheld ? null : {'rate': '5', 'unit': 'percent'},
+                'payload_withheld_because':
+                    withheld ? 'the_operation_is_decided_by_somebody_else' : null,
                 'events': [
                   {
                     'action': 'requested',
@@ -194,13 +199,14 @@ void main() {
     Map<String, dynamic> queue, {
     String locale = 'en',
     List<String> refusal = const [],
+    bool withheld = false,
   }) async {
     SharedPreferences.setMockInitialValues({
       'premier.server_base': 'https://fixtures.test/api/v1',
       'premier.locale': locale,
     });
 
-    final client = _Client(queue, refusal: refusal);
+    final client = _Client(queue, refusal: refusal, withheld: withheld);
     final auth = AuthController(store: _FakeStore(), httpClient: client);
     await auth.bootstrap(biometricRequired: false);
 
@@ -305,6 +311,25 @@ void main() {
 
       expect(find.text('Your qualification to decide this'), findsNothing);
       expect(find.text('Note'), findsOneWidget);
+    });
+
+    testWidgets('says why, where the payload is not this reader to see', (tester) async {
+      // The server serves a payload to whoever may act on the operation and to the requester who
+      // wrote it, and withholds it from everybody else who may open the centre. An empty box would
+      // read as a request about nothing, so the reason stands in the payload's own place.
+      await open(tester, _queue([_row()]), withheld: true);
+
+      await tester.tap(find.text('Open'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('What is being decided'), findsOneWidget);
+      expect(
+        hasText(tester, 'holding a permission you do not'),
+        isTrue,
+        reason: 'the reason stands where the payload would have been',
+      );
+      // And nothing is invented in its place.
+      expect(hasText(tester, 'rate: 5'), isFalse);
     });
 
     testWidgets('a refusal names the rule that turned it down', (tester) async {
