@@ -5188,3 +5188,57 @@ calls and the component does not import.
 
 **Verification.** Eighteen negative checks, each reverting one correction and watching its guard
 fail, then restoring it. Targeted suites green; `pint --test` clean.
+
+---
+
+## M5e — the governance registry and its surface — **done**
+
+Built from a judged design: three independent designs (minimal, spec-led,
+adversarial) scored by four judges (database, authority, reader, fit), all four of
+whom recommended the adversarial spine with grafts from the other two.
+
+**The digest was the hole every judge found.** `GovernanceActKind::digestOf()`
+covered kind, title and particulars — three of the twenty columns
+`premier_governance_act_is_frozen` protects. So this sequence got a different decision past both
+triggers: draft, raise the approval, move `decided_on` from this week to last March and
+`decided_by_body` from the manager to an extraordinary general meeting, record. It now covers
+every frozen column a person writes, and `GovernanceDigestCoverageTest` reads the trigger out of
+the migration so the two sets cannot drift.
+
+**A live trap in M5d's own schema.**
+`premier_act_registration_attests_a_recorded_act` fired `before insert OR UPDATE` and demanded a
+`recorded` act, while the only UPDATE the proof's freeze permits is a withdrawal — so once a
+correction superseded the act, its proofs could never be retracted. On an incorporation act: the
+one row that lets the record say a company legally exists, standing for ever because somebody
+corrected the minute. Proven with a failing test first, then narrowed to the insert.
+
+| Piece | What it is |
+|---|---|
+| `GovernanceRegistry` | The only writer of both tables, and the only place an approval for one is composed. 25 methods, every CHECK and trigger restated as an actionable key, plus the four things no constraint can ask. Stays inside `LegalEntityScope`. |
+| Two new operations | `legal.governance_act.withdraw` and `legal.governance_registration.withdraw`. The database gates recording and gates nothing on the way out, so without these one person could take back what two people recorded. |
+| Payload shape | Identifiers and digests, never the act's words: `approvals.payload` is read by a queue with no notion of `legal.view_sensitive_parties`. The act id is in it although the trigger does not read it, because the trigger cannot tell two identical drafts apart. |
+| 17 routes | Nouns ask (202) and verbs act (200/201). `reauth` on exactly two: writing or retracting the proof. The index filters on shape and refuses one over a masked field. |
+| Two readiness reads | `existenceReadiness()` answers `ready` and `supported` separately — they part company for a registered entity whose proof was withdrawn, which is the only place that is ever said. |
+| Both screens | §18's sentence in both languages, and four UI truths held by tests. |
+
+**The four UI truths**, each a way the screen could have lied while every test stayed green:
+
+1. `recorded` is **not** «مسجَّل» — that is the word for *registered with an authority*, so the
+   separation would hold in English and vanish in Arabic. The four words are «مسوّدة», «مُدوَّن في
+   هذه المنصة», «مسحوب», «مُستبدَل».
+2. No proof row renders **"no authority record is held here"**, never "not registered".
+3. `requirement: unknown` renders **"nobody has determined whether this needs registering"**,
+   never "not required".
+4. `operative_from` is labelled **the instrument's own term**, never "in effect from" — M5d
+   refused that column, and the label would rebuild it where no CHECK can object.
+
+**Rendering found two defects source review did not.** The act kinds printed as raw machine keys
+on an Arabic screen (`i18n.test.mjs` reads literal keys and cannot see a template literal), and
+`body` was declared twice in the dictionary so the label resolved to an object.
+`GovernanceVocabularyCoverageTest` walks from the server's five vocabularies to both dictionaries
+and reads the one Arabic entry rather than counting it.
+
+**Verified:** 1,578 backend tests across Legal, Architecture, Access and Api; 1,425 Flutter;
+507 node; the page photographed in Arabic, English and dark with no console error. Twenty-one
+negative checks across the five commits.
+
