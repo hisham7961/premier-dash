@@ -278,10 +278,29 @@ final class SyncController extends Controller
             'failed_only' => ['sometimes', 'boolean'],
             // The heavy modes read every record Odoo holds. Asked for explicitly, every time.
             'confirm' => ['sometimes', 'boolean'],
+            // Authorise this run to retire a large share of a table. A reconciliation marks every
+            // mirrored record Odoo did not return, and a read narrowed by a changed domain or a
+            // permission looks exactly like a mass deletion from in here — so past a share of the
+            // table the pass retires nothing until a person says to. This is that person saying so,
+            // for this run only. Nothing is deleted and nothing is written to Odoo; a pass can be
+            // put back with `odoo:mirror-repair`.
+            'allow_large_removal' => ['sometimes', 'boolean'],
         ]);
 
         $mode = $data['mode'] ?? 'incremental';
         $failedOnly = (bool) ($data['failed_only'] ?? false);
+        $allowLargeRemoval = (bool) ($data['allow_large_removal'] ?? false);
+
+        // Only a reconciliation retires anything, so the authorisation is refused rather than
+        // ignored anywhere else: silently accepting it on an incremental run would teach a caller
+        // that sending it is harmless, and the next caller would send it with the mode that bites.
+        if ($allowLargeRemoval && $mode !== 'reconcile') {
+            return response()->json([
+                'error' => 'not_a_reconciliation',
+                'message' => 'Only a reconciliation retires mirrored records, so only a '
+                    .'reconciliation can be authorised to retire a large share of a table.',
+            ], 422);
+        }
 
         if (! $failedOnly && $mode !== 'incremental' && ! ($data['confirm'] ?? false)) {
             return response()->json([
@@ -324,6 +343,7 @@ final class SyncController extends Controller
             onlyDue: $failedOnly ? false : ($data['only_due'] ?? ($mode === 'incremental')),
             failedOnly: $failedOnly,
             syncRunId: $run->id,
+            largeRemovalAuthorised: $allowLargeRemoval,
         );
 
         if (! $this->dispatched($cycle)) {
@@ -337,6 +357,10 @@ final class SyncController extends Controller
                 'steps' => $steps ?? 'all',
                 'mode' => $mode,
                 'run' => $run->id,
+                // Who authorised a large removal, and when, is the record the owner's instruction
+                // about historical repairs asks for. It is in the audit trail and not only in the
+                // sync job, because the job says what happened and this says who asked for it.
+                'large_removal_authorised' => $allowLargeRemoval,
             ]);
         }
 

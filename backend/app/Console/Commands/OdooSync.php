@@ -28,6 +28,7 @@ class OdooSync extends Command
                             {--mode=incremental : initial|incremental|backfill|reconcile}
                             {--pages= : Stop after this many pages per step (for smoke tests)}
                             {--skip-post : Skip the post-sync passes}
+                            {--allow-large-removal : Authorise a reconciliation to retire a large share of a table (LOCAL ONLY — never touches Odoo)}
                             {--reset-mirror : Delete this connection\'s mirrored rows first (LOCAL ONLY — never touches Odoo)}';
 
     protected $description = 'Synchronise Odoo data into the local mirror';
@@ -92,6 +93,18 @@ class OdooSync extends Command
         $this->newLine();
 
         $runner = new SyncRunner($connection, $provider);
+
+        if ($this->option('allow-large-removal')) {
+            // The owner's own instruction is that a historical repair is not executed against
+            // production without explicit authorisation. A reconciliation that retires most of a
+            // table is such a repair whether or not anybody called it one, so it is refused until
+            // this flag is typed — by a person, for this run, naming this account.
+            $this->warn('Large removals are authorised for this run. A reconciliation may retire '
+                .'any share of a table that Odoo no longer returns. Nothing is deleted and nothing '
+                .'is written to Odoo; `odoo:mirror-repair` can put a pass back.');
+            $runner->allowLargeRemoval();
+        }
+
         $rows = [];
         $failed = 0;
 

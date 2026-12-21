@@ -134,6 +134,30 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | How much of a table one reconciliation pass may retire
+    |--------------------------------------------------------------------------
+    | A reconciliation pass marks every mirrored record Odoo did not return. That is the right
+    | behaviour when records really were deleted, and a catastrophe when the read was narrowed
+    | by something else — a changed domain, a permission removed from the integration user, a
+    | company unticked, a filter left on a saved search. Both look identical from here: Odoo
+    | answers fewer records and every one it leaves out is, as far as this code can tell, gone.
+    |
+    | So a single pass that would retire more than `max_removal_share` of what the table holds,
+    | AND more than `max_removal_floor` records, retires nothing. It reports what it would have
+    | done and leaves the mirror exactly as it was. The floor is there because a share alone
+    | would block a table of eight records losing three of them, which is ordinary.
+    |
+    | A removal that large is not refused for ever: it is refused until somebody authorises that
+    | particular pass, which is what `SyncRunner::allowLargeRemoval()` and the console command's
+    | `--allow-large-removal` are for. The owner's own instruction is that a historical repair is
+    | not executed against production without explicit authorisation, and this is where a mirror
+    | repair meets it.
+    */
+    'max_removal_share' => (float) env('SYNC_MAX_REMOVAL_SHARE', 0.25),
+    'max_removal_floor' => (int) env('SYNC_MAX_REMOVAL_FLOOR', 100),
+
+    /*
+    |--------------------------------------------------------------------------
     | Models
     |--------------------------------------------------------------------------
     | 'required' models must be present for the platform to function.

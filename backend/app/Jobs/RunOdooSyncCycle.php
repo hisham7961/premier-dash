@@ -47,6 +47,8 @@ class RunOdooSyncCycle implements ShouldBeUnique, ShouldQueue
         public readonly bool $onlyDue = true,
         public readonly bool $failedOnly = false,
         public readonly ?int $syncRunId = null,
+        /** Authorisation for this cycle to retire a large share of a table; see SyncOdooStep. */
+        public readonly bool $largeRemovalAuthorised = false,
     ) {
         // This account's own lane, so a long chain on one account does not hold up another.
         $this->onQueue(SyncLane::forId($this->connectionId));
@@ -193,7 +195,7 @@ class RunOdooSyncCycle implements ShouldBeUnique, ShouldQueue
         $run?->beat();
 
         $jobs = array_map(
-            fn (string $key) => new SyncOdooStep($connection->id, $key, $this->failedOnly ? self::retryMode($connection, $key) : $this->mode, $this->syncRunId),
+            fn (string $key) => new SyncOdooStep($connection->id, $key, $this->failedOnly ? self::retryMode($connection, $key) : $this->mode, $this->syncRunId, $this->largeRemovalAuthorised),
             $keys,
         );
 
