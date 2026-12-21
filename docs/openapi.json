@@ -11934,7 +11934,7 @@
         "/api/v1/legal/entities/{entity}/governance-acts": {
             "get": {
                 "operationId": "legalEntitiesGovernanceActsIndex",
-                "summary": "UNDOCUMENTED — add a description in GenerateOpenApi.",
+                "summary": "The governance register for one legal entity: what its bodies decided, each with the separate record of what an authority did about it. Filters are the shape of an act — its kind, its state, the decision dates, whether a proof stands — and deliberately nothing over a title or particulars, because a filter over a masked field is a binary search through content the reader may not read. An act of a sensitive kind returns its shape and not its words.",
                 "tags": [
                     "Analytics"
                 ],
@@ -11990,7 +11990,7 @@
             },
             "post": {
                 "operationId": "legalEntitiesGovernanceActsStore",
-                "summary": "UNDOCUMENTED — add a description in GenerateOpenApi.",
+                "summary": "Draft a governance act. A draft is freely editable, authorises nothing and needs no approval; it is the record of a decision being written down, not the decision. Every refusal the database would raise comes back as a key naming what is wrong rather than as a constraint violation.",
                 "tags": [
                     "Analytics"
                 ],
@@ -12052,7 +12052,7 @@
         "/api/v1/legal/entities/{entity}/governance-acts/{act}": {
             "get": {
                 "operationId": "legalEntitiesGovernanceActsShow",
-                "summary": "UNDOCUMENTED — add a description in GenerateOpenApi.",
+                "summary": "One governance act with its proofs, its supersession chain in both directions, the act that authorised it and the approval that recorded it. Masked for a reader without legal.view_sensitive_parties, both titles together: publishing the Arabic title while withholding the English one would return the protected name a field lower down.",
                 "tags": [
                     "Analytics"
                 ],
@@ -12116,7 +12116,7 @@
             },
             "patch": {
                 "operationId": "legalEntitiesGovernanceActsUpdate",
-                "summary": "UNDOCUMENTED — add a description in GenerateOpenApi.",
+                "summary": "Revise a draft. Any pending request to record what it used to say is superseded in the same transaction, because a decider must not be able to approve a description of something that no longer exists.",
                 "tags": [
                     "Analytics"
                 ],
@@ -12184,7 +12184,7 @@
             },
             "delete": {
                 "operationId": "legalEntitiesGovernanceActsDestroy",
-                "summary": "UNDOCUMENTED — add a description in GenerateOpenApi.",
+                "summary": "Discard a draft, and nothing else. A recorded act is never deleted — §18 asks that prior company records be preserved — so it is withdrawn or superseded instead, both of which leave it readable.",
                 "tags": [
                     "Analytics"
                 ],
@@ -12241,7 +12241,7 @@
         "/api/v1/legal/entities/{entity}/governance-acts/{act}/record": {
             "post": {
                 "operationId": "legalEntitiesGovernanceActsRecord",
-                "summary": "UNDOCUMENTED — add a description in GenerateOpenApi.",
+                "summary": "Spend an approved request and record the act. One way: a recorded act is frozen in every substantive column, and the approval signs the whole of what gets frozen, so a decision changed after the approval cannot be recorded on it. Recording is this platform writing down what a body decided; by §18 it incorporates nothing, authorises nothing, transfers no ownership and dissolves nothing.",
                 "tags": [
                     "Analytics"
                 ],
@@ -12311,7 +12311,7 @@
         "/api/v1/legal/entities/{entity}/governance-acts/{act}/recording": {
             "post": {
                 "operationId": "legalEntitiesGovernanceActsRecording",
-                "summary": "UNDOCUMENTED — add a description in GenerateOpenApi.",
+                "summary": "Raise the approval to record this act. A second person decides it in the approvals queue. The request carries identifiers and digests and never the act's own words, so the queue cannot become a way around the masking of sensitive parties; the decider reads the act on its own screen, where the masking applies.",
                 "tags": [
                     "Analytics"
                 ],
@@ -12381,7 +12381,7 @@
         "/api/v1/legal/entities/{entity}/governance-acts/{act}/registrations/attest": {
             "post": {
                 "operationId": "legalEntitiesGovernanceActsRegistrationsAttest",
-                "summary": "UNDOCUMENTED — add a description in GenerateOpenApi.",
+                "summary": "Write the proof. This is the only row in the platform that lets its record say a company legally exists or has been dissolved, which is why it costs a second person, the authority to act outside this platform, and a password typed again. A recorded act does not say that and never will.",
                 "tags": [
                     "Analytics"
                 ],
@@ -12453,7 +12453,7 @@
         "/api/v1/legal/entities/{entity}/governance-acts/{act}/registrations/attestation": {
             "post": {
                 "operationId": "legalEntitiesGovernanceActsRegistrationsAttestation",
-                "summary": "UNDOCUMENTED — add a description in GenerateOpenApi.",
+                "summary": "Raise the approval to transcribe a proof that an authority acted — a certificate, a gazette notice, a registry extract. The proof is immutable from birth, so everything it will ever say is in this request and there is nothing to revise afterwards. Saying an authority registered something takes a date, a named counterpart, a quoted reference and an instrument kind: four facts about an outside party, not a flag.",
                 "tags": [
                     "Analytics"
                 ],
@@ -12523,7 +12523,7 @@
         "/api/v1/legal/entities/{entity}/governance-acts/{act}/registrations/{registration}/withdraw": {
             "post": {
                 "operationId": "legalEntitiesGovernanceActsRegistrationsWithdraw",
-                "summary": "UNDOCUMENTED — add a description in GenerateOpenApi.",
+                "summary": "Retract a transcribed proof, keeping it readable with its reason. Where it was the last standing proof behind the company's recorded existence, the response says so: the entity's recorded kind is not taken back by this and nothing recomputes it, so the owner is told rather than stopped.",
                 "tags": [
                     "Analytics"
                 ],
@@ -12603,7 +12603,7 @@
         "/api/v1/legal/entities/{entity}/governance-acts/{act}/registrations/{registration}/withdrawal": {
             "post": {
                 "operationId": "legalEntitiesGovernanceActsRegistrationsWithdrawal",
-                "summary": "UNDOCUMENTED — add a description in GenerateOpenApi.",
+                "summary": "Raise the approval to retract a transcription — a mistyped certificate number, a filing read from the wrong document. Retracting the claim that an authority acted costs what making it cost.",
                 "tags": [
                     "Analytics"
                 ],
@@ -12682,7 +12682,7 @@
         "/api/v1/legal/entities/{entity}/governance-acts/{act}/supersession": {
             "post": {
                 "operationId": "legalEntitiesGovernanceActsSupersede",
-                "summary": "UNDOCUMENTED — add a description in GenerateOpenApi.",
+                "summary": "Mark a recorded act superseded by one that replaces it. No approval of its own: the replacement's own recording approval is the second person on the correction. The replacement must already be recorded and must already name the act it supersedes, because that column is frozen once recorded.",
                 "tags": [
                     "Analytics"
                 ],
@@ -12752,7 +12752,7 @@
         "/api/v1/legal/entities/{entity}/governance-acts/{act}/withdraw": {
             "post": {
                 "operationId": "legalEntitiesGovernanceActsWithdraw",
-                "summary": "UNDOCUMENTED — add a description in GenerateOpenApi.",
+                "summary": "Withdraw an act, keeping it readable with its reason, the person and the moment. A draft needs no approval, because abandoning a note nobody has signed is not a correction of the record; a recorded act needs one.",
                 "tags": [
                     "Analytics"
                 ],
@@ -12822,7 +12822,7 @@
         "/api/v1/legal/entities/{entity}/governance-acts/{act}/withdrawal": {
             "post": {
                 "operationId": "legalEntitiesGovernanceActsWithdrawal",
-                "summary": "UNDOCUMENTED — add a description in GenerateOpenApi.",
+                "summary": "Raise the approval to take a recorded act back, with the reason it is being taken back. The database gates recording and gates nothing on the way out, so without this one person could remove what two people put on the record.",
                 "tags": [
                     "Analytics"
                 ],
@@ -12892,7 +12892,7 @@
         "/api/v1/legal/entities/{entity}/governance-standing": {
             "get": {
                 "operationId": "legalEntitiesGovernanceStanding",
-                "summary": "UNDOCUMENTED — add a description in GenerateOpenApi.",
+                "summary": "What the database would refuse about this entity's standing, said before it refuses it. Answers whether an authority's record stands behind the company's existence — as two separate facts, whether it may be recorded as registered and whether what the record already says still stands — and, for every lifecycle status this entity could move to, whether a recorded act names that move.",
                 "tags": [
                     "Analytics"
                 ],
@@ -13113,7 +13113,7 @@
         "/api/v1/legal/governance-act-kinds": {
             "get": {
                 "operationId": "legalGovernanceActKinds",
-                "summary": "UNDOCUMENTED — add a description in GenerateOpenApi.",
+                "summary": "The catalogue of governance act kinds — what each one requires, which of them name parties and are therefore masked, the bodies that may decide, the decision modes, the record states, the registration outcomes and instruments. A vocabulary rather than anybody's data, so a client can render a form and a screen can name a masked act by its kind.",
                 "tags": [
                     "Analytics"
                 ],
