@@ -312,6 +312,19 @@ export const routes = [
         component: () => import('./pages/legal/ThresholdsPage.vue'),
         meta: { permission: 'legal.view' },
     },
+    /*
+     * §18's governance register. `legal.view` alone opens it, as every other read in the centre
+     * does: the server masks the twelve sensitive kinds by `legal.view_sensitive_parties` and gates
+     * every write by its own permission, so a reader with `legal.view` has a screen worth opening —
+     * the register, the dates, and what stands behind the company's existence. A route guard asking
+     * for more would be a second, coarser gate that could only disagree with the server's.
+     */
+    {
+        path: '/legal/governance',
+        name: 'legal.governance',
+        component: () => import('./pages/legal/GovernancePage.vue'),
+        meta: { permission: 'legal.view' },
+    },
 
     /*
      * Where the guard sends a reader who may not open a page. Not the not-found page: a page

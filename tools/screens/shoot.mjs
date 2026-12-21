@@ -299,6 +299,12 @@ const routes = {
     fixture(request?.headers()['x-locale'] === 'ar' ? 'legal-approvals.json' : 'legal-approvals-en.json'),
   '**/api/v1/legal/entities': () => fixture('legal-entities.json'),
   '**/api/v1/legal/entities?*': () => fixture('legal-entities.json'),
+  // §18's register. The two entity-scoped reads are matched before the generic entity routes
+  // above would swallow them, which is the same ordering note as the comment above this block.
+  '**/api/v1/legal/governance-act-kinds': () => fixture('legal-governance-act-kinds.json'),
+  '**/api/v1/legal/entities/*/governance-acts': () => fixture('legal-governance-acts.json'),
+  '**/api/v1/legal/entities/*/governance-acts?*': () => fixture('legal-governance-acts.json'),
+  '**/api/v1/legal/entities/*/governance-standing': () => fixture('legal-governance-standing.json'),
   // Registered after the two above, because the first pattern that matches answers: a bare
   // `entities*` would otherwise swallow the tax position's own URL.
   '**/api/v1/legal/entities/*/thresholds*': (url, request) =>

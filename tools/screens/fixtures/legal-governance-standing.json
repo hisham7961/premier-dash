@@ -1,0 +1,53 @@
+{
+  "data": {
+    "existence": {
+      "ready": true,
+      "supported": true,
+      "act_id": 1,
+      "proof_id": 7,
+      "problems": []
+    },
+    "lifecycle": {
+      "draft": {
+        "ready": false,
+        "act_id": null,
+        "problems": [
+          "no_lifecycle_act_for_this_move"
+        ]
+      },
+      "dormant": {
+        "ready": false,
+        "act_id": null,
+        "problems": [
+          "no_lifecycle_act_for_this_move"
+        ]
+      },
+      "suspended": {
+        "ready": false,
+        "act_id": null,
+        "problems": [
+          "no_lifecycle_act_for_this_move"
+        ]
+      },
+      "liquidating": {
+        "ready": true,
+        "act_id": 9,
+        "problems": []
+      },
+      "dissolved": {
+        "ready": false,
+        "act_id": 9,
+        "problems": [
+          "a_dissolution_needs_the_registrar_and_not_only_the_board"
+        ]
+      }
+    }
+  },
+  "meta": {
+    "legal_entity_id": 11,
+    "kind": "registered",
+    "status": "active",
+    "note": "Local governance workflows and draft resolutions do not legally incorporate, authorize, transfer ownership or dissolve a company.",
+    "note_ar": "إجراءات الحوكمة المحلية ومسودات القرارات لا تؤسّس شركةً قانونياً ولا تفوّض ولا تنقل ملكيةً ولا تحلّ شركة."
+  }
+}

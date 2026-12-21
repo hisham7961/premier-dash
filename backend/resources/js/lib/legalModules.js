@@ -20,5 +20,6 @@ export const LEGAL_MODULES = [
     { to: '/legal/approvals', key: 'approvals', permission: ['legal.view'], exact: false },
     { to: '/legal/tax-position', key: 'taxPosition', permission: ['legal.view'], exact: false },
     { to: '/legal/thresholds', key: 'thresholds', permission: ['legal.view'], exact: false },
+    { to: '/legal/governance', key: 'governance', permission: ['legal.view'], exact: false },
     { to: '/legal/tax', key: 'tax', permission: ['admin.view', 'admin.manage_settings'], exact: false },
 ];
