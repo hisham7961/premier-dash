@@ -25,6 +25,7 @@ use App\Models\LegalGovernanceActRegistration;
 use App\Models\LegalObligation;
 use App\Models\LegalObligationContribution;
 use App\Models\LegalObligationEvidence;
+use App\Models\LegalObligationException;
 use App\Models\LegalRule;
 use App\Models\LegalRuleVersion;
 use App\Models\User;
@@ -70,6 +71,7 @@ final class LegalEntityIsolationTest extends TestCase
         yield 'obligation' => [LegalObligation::class, 'legal_entity_id'];
         yield 'obligation evidence' => [LegalObligationEvidence::class, 'legal_entity_id'];
         yield 'obligation contribution' => [LegalObligationContribution::class, 'legal_entity_id'];
+        yield 'obligation exception' => [LegalObligationException::class, 'legal_entity_id'];
         yield 'governance act' => [LegalGovernanceAct::class, 'legal_entity_id'];
         yield 'governance proof' => [LegalGovernanceActRegistration::class, 'legal_entity_id'];
     }
@@ -124,6 +126,7 @@ final class LegalEntityIsolationTest extends TestCase
         $obligation = $this->obligationFor($entity);
         $this->obligationEvidenceFor($obligation);
         $this->obligationContributionFor($obligation);
+        $this->obligationExceptionFor($obligation);
         $this->governanceProofFor($entity);
         $this->assertGreaterThan(0, $this->unscopedCount($model), 'the fixture wrote no rows');
 
@@ -152,6 +155,7 @@ final class LegalEntityIsolationTest extends TestCase
             $obligation = $this->obligationFor($entity);
             $this->obligationEvidenceFor($obligation);
             $this->obligationContributionFor($obligation);
+            $this->obligationExceptionFor($obligation);
             $this->governanceProofFor($entity);
         }
 
@@ -826,6 +830,30 @@ final class LegalEntityIsolationTest extends TestCase
             'legal_rule_version_id' => $version->id,
             'activity_code' => 'trading',
             'applicability' => 'unknown',
+            'determined_at' => now(),
+        ]);
+    }
+
+    /**
+     * One approved exemption standing against that obligation — §15's R15.11.
+     *
+     * Partial, so the fixture does not have to satisfy
+     * `legal_obligations_exempt_rests_on_an_exception` by also moving the obligation's
+     * applicability. This suite is about scope, not about what an exemption does.
+     */
+    private function obligationExceptionFor(LegalObligation $obligation): LegalObligationException
+    {
+        $version = $this->ruleVersionForIsolation();
+
+        return LegalObligationException::query()->withoutLegalEntityScope()->create([
+            'legal_obligation_id' => $obligation->id,
+            'legal_entity_id' => $obligation->legal_entity_id,
+            'legal_rule_id' => $version->legal_rule_id,
+            'legal_rule_version_id' => $version->id,
+            'scope' => 'Written by the isolation fixture',
+            'is_full' => false,
+            'effective_from' => '2026-01-01',
+            'activity_code' => 'trading',
             'determined_at' => now(),
         ]);
     }

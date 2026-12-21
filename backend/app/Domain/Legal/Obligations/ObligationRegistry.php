@@ -8,6 +8,7 @@ use App\Domain\Legal\SourceRegistry;
 use App\Models\LegalObligation;
 use App\Models\LegalObligationContribution;
 use App\Models\LegalObligationEvidence;
+use App\Models\LegalObligationException;
 use App\Models\LegalSourceVersion;
 use App\Models\User;
 use Carbon\CarbonImmutable;
@@ -146,8 +147,23 @@ final class ObligationRegistry
                         ->get(),
                 );
 
+                /*
+                 * §15's exceptions, applied here rather than only where they are written.
+                 *
+                 * The duty rule still says the filing is required, and on the next nightly scan it
+                 * would say so again — so without this the merge would quietly refresh an exempt
+                 * obligation back to `yes` and the exemption would last exactly until the next run.
+                 * Deciding it in the one place that writes the applicability also means the order
+                 * the engine walks rules in cannot change the answer.
+                 */
+                if ($this->standsFullyExempt($existing)) {
+                    $answer = 'exempt';
+                }
+
                 $derived['applicability'] = $answer;
-                $derived['compliance_status'] = ObligationMerge::statusFor($answer);
+                $derived['compliance_status'] = $answer === 'exempt'
+                    ? LegalObligation::NOT_APPLICABLE
+                    : ObligationMerge::statusFor($answer);
 
                 if ($deciding instanceof LegalObligationContribution) {
                     // The row cites the rule whose answer it actually is. An obligation reading
@@ -241,6 +257,107 @@ final class ObligationRegistry
      *
      * @return array{0: bool, 1: list<string>}
      */
+    /**
+     * Record an approved exemption against the obligation it names — §15's R15.11.
+     *
+     * The obligation is looked up rather than created: an exemption from a filing nothing requires
+     * is not an obligation, and writing one so that there is something to exempt would put a duty
+     * on screen that no rule asked for.
+     *
+     * A **full** exemption moves the applicability to `exempt` and the status to `not_applicable`.
+     * Deliberately not to `no`: `no` means the law does not reach this entity, `exempt` means it
+     * does and then lets it go, and an auditor asks about the second. A **partial** one is recorded
+     * and changes nothing — an exemption that lowers a rate still leaves a return to file.
+     *
+     * The row is never deleted and the obligation never is either. R15.11 says so outright, and §9
+     * requires the status to be reproducible from what is stored.
+     *
+     * @param  array<string, mixed>  $identity  entity, jurisdiction and obligation key
+     * @param  array<string, mixed>  $exemption  the rule, its version, scope, fullness and period
+     * @return array{0: LegalObligation|null, 1: list<string>, 2: string}
+     */
+    public function exempt(array $identity, array $exemption): array
+    {
+        return DB::transaction(function () use ($identity, $exemption): array {
+            $obligation = LegalObligation::query()
+                ->where($identity)
+                ->lockForUpdate()
+                ->first();
+
+            if (! $obligation instanceof LegalObligation) {
+                // Reported, not invented. A curator who wrote an exemption against an identity no
+                // rule produces has made a typo, and the honest answer is to say which.
+                return [null, ['no_obligation_answers_to:'.($identity['obligation_key'] ?? '')], 'declined'];
+            }
+
+            if (in_array($obligation->lifecycle_state, LegalObligation::FILED_STATES, true)) {
+                /*
+                 * A return that has been filed was owed when it was filed. An exemption arriving
+                 * afterwards does not unfile it, and rewriting the row would say the filing had
+                 * never been due — §9's preserved history, broken from the other direction.
+                 */
+                return [$obligation, ['already_filed:'.$obligation->lifecycle_state], 'left_as_filed'];
+            }
+
+            $row = LegalObligationException::query()->updateOrCreate(
+                [
+                    'legal_obligation_id' => $obligation->id,
+                    'legal_rule_id' => $exemption['legal_rule_id'],
+                    'activity_code' => $exemption['activity_code'] ?? LegalObligationException::NO_ACTIVITY,
+                ],
+                [
+                    'legal_entity_id' => $obligation->legal_entity_id,
+                    'legal_rule_version_id' => $exemption['legal_rule_version_id'],
+                    'scope' => $exemption['scope'],
+                    'is_full' => $exemption['is_full'],
+                    'effective_from' => $exemption['effective_from'],
+                    'effective_to' => $exemption['effective_to'],
+                    'determined_at' => CarbonImmutable::now(),
+                ],
+            );
+
+            if (! $row->is_full) {
+                // Recorded, and the duty stays exactly where it was. Nothing anywhere lets a
+                // partial exemption suppress a filing.
+                return [$obligation->fresh(), [], $row->wasRecentlyCreated ? 'recorded' : 'unchanged'];
+            }
+
+            if ($obligation->applicability === 'exempt'
+                && $obligation->compliance_status === LegalObligation::NOT_APPLICABLE) {
+                return [$obligation, [], 'unchanged'];
+            }
+
+            // The status follows the law only while nobody has picked the work up, exactly as in
+            // `deriveOrRefresh`. A reviewer looking at this obligation keeps their own status; the
+            // applicability is a statement about law and facts and is always current.
+            $changes = ['applicability' => 'exempt', 'determined_at' => CarbonImmutable::now()];
+
+            if ($obligation->lifecycle_state === LegalObligation::DRAFT) {
+                $changes['compliance_status'] = LegalObligation::NOT_APPLICABLE;
+            }
+
+            $obligation->forceFill($changes)->save();
+
+            return [$obligation->fresh(), [], 'refreshed'];
+        });
+    }
+
+    /**
+     * Whether a full exemption stands against this obligation — §15's R15.11.
+     *
+     * Asked of the database rather than of a column, because the trigger
+     * `legal_obligations_exempt_rests_on_an_exception` asks the same question and the two must not
+     * be able to disagree: a cached flag that said yes where the trigger said no would turn every
+     * refresh of that obligation into a 500.
+     */
+    private function standsFullyExempt(LegalObligation $obligation): bool
+    {
+        return LegalObligationException::query()
+            ->where('legal_obligation_id', $obligation->id)
+            ->where('is_full', true)
+            ->exists();
+    }
+
     /**
      * Write or refresh one rule's line against an obligation — §15's R15.10.
      *

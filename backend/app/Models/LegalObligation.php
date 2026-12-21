@@ -170,6 +170,18 @@ class LegalObligation extends Model
      * single leg. {@see ObligationMerge} combines them into the
      * applicability this row carries.
      */
+    /**
+     * The approved exemptions standing against it — §15's R15.11.
+     *
+     * An obligation reading `exempt` has a full one of these behind it; the trigger
+     * `legal_obligations_exempt_rests_on_an_exception` refuses the word without one. A partial
+     * exemption is recorded here and leaves the duty exactly where it is.
+     */
+    public function exceptions(): HasMany
+    {
+        return $this->hasMany(LegalObligationException::class, 'legal_obligation_id');
+    }
+
     public function contributions(): HasMany
     {
         return $this->hasMany(LegalObligationContribution::class, 'legal_obligation_id');

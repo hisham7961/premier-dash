@@ -119,6 +119,10 @@ final class ObligationEngine
             // obligation at all: a caller fixing a corrupted rule wants exactly this list, and a
             // caller counting what an entity owes must not read it as nothing.
             'incomplete' => [],
+            // §15's exceptions: how many approved exemptions were recorded against an obligation
+            // this walk. Counted rather than inferred from the obligations, because an exemption
+            // that found nothing to exempt is a thing a curator wants to see.
+            'exempted' => 0,
             'obligations' => [],
         ];
 
@@ -150,6 +154,23 @@ final class ObligationEngine
                         $summary['considered']++;
 
                         $this->consider($entity, $jurisdiction, $pack, $rule, $version, $asOf, $summary);
+                    }
+
+                    /*
+                     * §15's exceptions, after this pack's duties and never before them — an
+                     * exemption needs the obligation it exempts to exist, and a walk in rule-id
+                     * order would otherwise let the answer depend on which rule a curator wrote
+                     * first.
+                     *
+                     * Within the pack, because an obligation's key is `topic:identity` and a
+                     * jurisdiction has one pack per topic (`country_packs_one_per_topic`). An
+                     * exemption in another pack is about another topic, so it could not name this
+                     * obligation even if it tried.
+                     */
+                    foreach ($this->exemptionVersionsIn($packVersion, $date) as [$rule, $version]) {
+                        $summary['considered']++;
+
+                        $this->considerExemption($entity, $pack, $rule, $version, $asOf, $summary);
                     }
                 }
             }
@@ -367,6 +388,155 @@ final class ObligationEngine
      * `compliant` — §9 is explicit that compliance needs evidence, and a rule reading `yes` is
      * evidence that the duty exists, not that it was discharged.
      */
+    /**
+     * Exemption versions in force in this pack version, newest of each rule.
+     *
+     * @return list<array{0: LegalRule, 1: LegalRuleVersion}>
+     */
+    private function exemptionVersionsIn(CountryPackVersion $packVersion, string $date): array
+    {
+        return (new RulesInForce)->ruleVersionsIn($packVersion, $date, [RuleOutcome::EXEMPTION]);
+    }
+
+    /**
+     * One approved exemption, against the obligation it names — §15's R15.11.
+     *
+     * An exemption rule declares, in `obligation_identity`, which filing it exempts — the same
+     * declaration two rules use to say they ask for the same filing, read the other way round. A
+     * rule that declares none exempts nothing in particular and is left to M4's calculations, which
+     * is what every exemption rule did before this existed.
+     *
+     * Three things this will not do:
+     *
+     * 1. **Delete anything.** R15.11 is explicit, and §9 requires an obligation's status to be
+     *    reproducible. The obligation stays and reads `exempt`, with the exception row beside it.
+     * 2. **Act on an exemption it could not evaluate.** An `unknown` from an exemption rule is a
+     *    rule whose own inputs are missing; treating that as an exemption would be inventing a
+     *    permission not to file. Only a `yes` records anything.
+     * 3. **Let a partial exemption suppress a filing.** An exemption that lowers a rate leaves a
+     *    return to file. `is_full` is recorded as the rule states it and only a full one moves the
+     *    applicability.
+     *
+     * @param  array<string, mixed>  $summary
+     */
+    private function considerExemption(
+        LegalEntity $entity,
+        CountryPack $pack,
+        LegalRule $rule,
+        LegalRuleVersion $version,
+        CarbonImmutable $asOf,
+        array &$summary,
+    ): void {
+        $identity = is_string($rule->obligation_identity) ? trim($rule->obligation_identity) : '';
+
+        if ($identity === '') {
+            $summary['declined'][] = [
+                'rule' => $rule->key,
+                'jurisdiction_id' => (int) $pack->jurisdiction_id,
+                'reason' => 'the_exemption_names_no_obligation',
+            ];
+
+            return;
+        }
+
+        /** @var array<string, mixed> $outcome */
+        $outcome = is_array($version->outcome) ? $version->outcome : [];
+        $scope = trim((string) ($outcome['scope'] ?? ''));
+
+        if ($scope === '') {
+            // `RuleOutcome` requires it, so this is a row changed outside the registry. Declined
+            // rather than stored blank: the database refuses a blank scope, and an exemption whose
+            // own statement of what it covers is empty is not one a reader can check.
+            $summary['declined'][] = [
+                'rule' => $rule->key,
+                'jurisdiction_id' => (int) $pack->jurisdiction_id,
+                'reason' => 'the_exemption_states_no_scope',
+            ];
+
+            return;
+        }
+
+        [$evidence, $gaps] = FactEvidence::gather($entity, is_array($version->inputs) ? $version->inputs : [], $asOf);
+
+        try {
+            $verdict = $version->evaluate($evidence);
+        } catch (Throwable $corrupted) {
+            /*
+             * A corrupted exemption records nothing and is reported. It cannot be recorded as an
+             * exemption — that would be a permission not to file, invented from a rule nobody can
+             * read — and it cannot be ignored either, because the obligation it would have exempted
+             * is about to look simply owed.
+             */
+            $summary['incomplete'][] = [
+                'rule' => $rule->key,
+                'jurisdiction_id' => (int) $pack->jurisdiction_id,
+                'reason' => RuleVerdict::COULD_NOT_BE_EVALUATED,
+                'exception' => $corrupted::class,
+            ];
+
+            Log::warning('A stored exemption could not be evaluated and was not applied.', [
+                'legal_entity_id' => (int) $entity->id,
+                'legal_rule_id' => (int) $rule->id,
+                'legal_rule_version_id' => (int) $version->id,
+                'rule_key' => $rule->key,
+                // The class, never the message: a message that quoted a value would put it in a log.
+                'exception' => $corrupted::class,
+            ]);
+
+            return;
+        }
+
+        if (! $verdict->isYes()) {
+            // Nothing to record, and nothing wrong. Most entities are not exempt from most things,
+            // and an exemption that answered `no` has said so rather than failed.
+            return;
+        }
+
+        [, $problems, $what] = $this->registry->exempt(
+            [
+                'legal_entity_id' => $entity->id,
+                'jurisdiction_id' => (int) $pack->jurisdiction_id,
+                'obligation_key' => $pack->topic.':'.$identity,
+            ],
+            [
+                'legal_rule_id' => $rule->id,
+                'legal_rule_version_id' => $version->id,
+                'scope' => $scope,
+                // Stated by the rule. Absent means partial: `RuleOutcome` has `full` as optional,
+                // and a rule that did not say it removes the duty has not said it.
+                'is_full' => ($outcome['full'] ?? null) === true,
+                'effective_from' => $version->effective_from?->toDateString(),
+                'effective_to' => $version->effective_to?->toDateString(),
+                'activity_code' => $this->activityRead($version, $evidence),
+            ],
+        );
+
+        if ($problems !== []) {
+            $summary['declined'][] = [
+                'rule' => $rule->key,
+                'jurisdiction_id' => (int) $pack->jurisdiction_id,
+                'reason' => $problems[0],
+            ];
+
+            return;
+        }
+
+        if ($what !== 'unchanged') {
+            $summary['exempted']++;
+        }
+
+        // An exemption whose inputs were not all answered still applied, because the expression
+        // reached `yes` without them. Reported so a curator can see what it decided on.
+        if ($gaps !== []) {
+            $summary['incomplete'][] = [
+                'rule' => $rule->key,
+                'jurisdiction_id' => (int) $pack->jurisdiction_id,
+                'reason' => 'the_exemption_applied_with_gaps',
+                'gaps' => array_keys($gaps),
+            ];
+        }
+    }
+
     /**
      * Which of the entity's activities this rule read to reach its answer — §15's R15.10.
      *

@@ -11,6 +11,7 @@ use App\Http\Controllers\Controller;
 use App\Models\LegalObligation;
 use App\Models\LegalObligationContribution;
 use App\Models\LegalObligationEvidence;
+use App\Models\LegalObligationException;
 use App\Models\LegalRuleVersion;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -153,6 +154,12 @@ class LegalObligationController extends Controller
                     'ruleVersion.citations:id,legal_rule_version_id,legal_source_version_id,article_note',
                     'ruleVersion.citations.sourceVersion:id,legal_source_id,version_label,status',
                 ])->orderBy('id'),
+                // §15's R15.11: the approved exemptions standing against it. An exempt obligation
+                // stays on record and this is what says why.
+                'exceptions' => fn ($q) => $q->with([
+                    'rule:id,key,obligation_identity,kind,title,title_ar',
+                    'ruleVersion:id,legal_rule_id,version_label,status,effective_from,effective_to',
+                ])->orderBy('id'),
             ])
             ->whereKey($obligation)
             ->first();
@@ -198,6 +205,31 @@ class LegalObligationController extends Controller
                  * and the obligation's own `applicability` above is the combination, never one
                  * line's answer.
                  */
+                /*
+                 * §15's exceptions. The obligation is present and reads `exempt`; these say what
+                 * let it go, at which version, and for how long. A partial one is here too and
+                 * leaves the duty exactly where it was — `is_full` is the whole difference, and a
+                 * client that ignored it would tell an owner they need not file.
+                 */
+                'exceptions' => $row->exceptions
+                    ->map(fn (LegalObligationException $e): array => [
+                        'id' => (int) $e->id,
+                        'rule' => $e->rule === null ? null : [
+                            'id' => (int) $e->rule->id,
+                            'key' => $e->rule->key,
+                            'title' => $e->rule->title,
+                            'title_ar' => $e->rule->title_ar,
+                        ],
+                        'rule_version' => $this->presentVersion($e->ruleVersion),
+                        'scope' => $e->scope,
+                        'is_full' => $e->is_full,
+                        'effective_from' => $e->effective_from?->toDateString(),
+                        'effective_to' => $e->effective_to?->toDateString(),
+                        'activity_code' => $e->activity_code,
+                        'determined_at' => $e->determined_at?->toJSON(),
+                    ])
+                    ->values()
+                    ->all(),
                 'contributions' => $row->contributions
                     ->map(fn (LegalObligationContribution $line): array => [
                         'id' => (int) $line->id,

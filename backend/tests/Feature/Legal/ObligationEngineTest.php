@@ -882,6 +882,259 @@ final class ObligationEngineTest extends TestCase
         );
     }
 
+    // ------------------------------------------ §15: an exemption is a record, not a deletion
+
+    #[Test]
+    public function an_approved_exemption_leaves_the_obligation_on_record_and_says_why(): void
+    {
+        /*
+         * R15.11's acceptance: "activity A's rule requires a filing and activity B's approved
+         * exemption removes it shows the obligation present with an `exempt` applicability and a
+         * linked exception record naming the exempting rule version and its effective period; no
+         * code path deletes the obligation row."
+         *
+         * The deletion is the thing being ruled out. Not writing the obligation at all would make
+         * every screen right about what is owed and unable to say why, and a reader asking "do we
+         * file a VAT return?" would get silence rather than "no, and here is the rule".
+         */
+        [, $exemption] = $this->activeFilingRules([
+            [
+                'expression' => ['compare' => ['input' => 'staff', 'op' => '>=', 'value' => 1]],
+                'ruleOverrides' => ['key' => 'vat.return.general', 'obligation_identity' => 'vat.return'],
+            ],
+            [
+                'expression' => ['compare' => ['input' => 'activity', 'op' => '=', 'value' => 'cosmetics']],
+                'ruleOverrides' => [
+                    'key' => 'vat.return.exempt',
+                    'kind' => RuleOutcome::EXEMPTION,
+                    'obligation_identity' => 'vat.return',
+                    'title' => 'Cosmetics importers do not file',
+                ],
+                'outcome' => ['scope' => 'Cosmetics importers in the free zone', 'full' => true],
+            ],
+        ]);
+
+        $this->fact(LegalFactKey::EMPLOYEE_COUNT, ['count' => 7]);
+        $this->fact(
+            LegalFactKey::ACTUAL_ACTIVITY,
+            ['label' => 'Cosmetics import', 'code' => 'cosmetics'],
+            provenance: LegalFactKey::VERIFIED,
+        );
+
+        $summary = $this->engine()->evaluateEntity($this->entity(), $this->asOf());
+
+        self::assertSame(1, $summary['exempted']);
+        self::assertSame(1, $this->obligations()->count(), 'the obligation is on record, not deleted');
+
+        $obligation = $this->only();
+
+        self::assertSame('exempt', $obligation->applicability);
+        self::assertSame(LegalObligation::NOT_APPLICABLE, $obligation->compliance_status);
+
+        // `exempt` and not `no`: the law does reach this entity and then lets it go, which is a
+        // thing an auditor asks about and a thing that stops being true when the exemption lapses.
+        self::assertNotSame('no', $obligation->applicability);
+
+        $exception = $obligation->exceptions()->first();
+
+        self::assertNotNull($exception);
+        self::assertSame((int) $exemption->id, (int) $exception->legal_rule_version_id);
+        self::assertSame('Cosmetics importers in the free zone', $exception->scope);
+        self::assertTrue($exception->is_full);
+        self::assertSame('2026-01-01', $exception->effective_from?->toDateString());
+        self::assertSame('cosmetics', $exception->activity_code);
+
+        // And the duty rule's own line is still there, still saying the filing is required. The
+        // obligation is exempt from something, which is not the same as never having been owed.
+        self::assertSame(['yes'], $obligation->contributions()->pluck('applicability')->all());
+    }
+
+    #[Test]
+    public function a_later_scan_does_not_quietly_un_exempt_the_obligation(): void
+    {
+        // The defect this would have had. The duty rule still says the filing is required and on the
+        // next nightly scan says so again, so an exemption applied only where it is written would
+        // last exactly until the next run.
+        $this->exemptedReturn();
+
+        $this->engine()->evaluateEntity($this->entity(), $this->asOf());
+        self::assertSame('exempt', $this->only()->applicability);
+
+        $second = $this->engine()->evaluateEntity($this->entity(), $this->asOf());
+
+        self::assertSame('exempt', $this->only()->applicability);
+        self::assertSame(0, $second['refreshed'], 'and the second scan wrote nothing at all');
+    }
+
+    #[Test]
+    public function a_partial_exemption_still_leaves_a_return_to_file(): void
+    {
+        /*
+         * The one mistake this table exists to make impossible. An exemption that lowers a rate is
+         * worth recording and does not remove the duty — a reader should know it is there, and
+         * `is_full = false` must never suppress a filing.
+         */
+        $this->exemptedReturn(outcome: [
+            'scope' => 'Reduced rate for cosmetics',
+            'full' => false,
+            'rate' => '0.02',
+            'unit' => 'percent',
+        ]);
+
+        $this->engine()->evaluateEntity($this->entity(), $this->asOf());
+
+        $obligation = $this->only();
+
+        self::assertSame('yes', $obligation->applicability, 'the return is still owed');
+        self::assertSame(LegalObligation::PENDING, $obligation->compliance_status);
+
+        $exception = $obligation->exceptions()->first();
+
+        self::assertNotNull($exception, 'and the partial exemption is on record all the same');
+        self::assertFalse($exception->is_full);
+    }
+
+    #[Test]
+    public function an_exemption_that_could_not_be_evaluated_is_not_a_permission_not_to_file(): void
+    {
+        // A corrupted exemption records nothing and is reported. Applying it would be inventing a
+        // permission not to file out of a rule nobody can read; ignoring it silently would leave
+        // the obligation looking simply owed with no sign that something went wrong.
+        $exemption = $this->exemptedReturn();
+
+        $this->corrupt($exemption, ['compare' => ['input' => 'nobody_declared_this', 'op' => '=', 'value' => 'x']]);
+
+        $summary = $this->engine()->evaluateEntity($this->entity(), $this->asOf());
+
+        self::assertSame(0, $summary['exempted']);
+        self::assertSame('yes', $this->only()->applicability);
+        self::assertSame(0, $this->only()->exceptions()->count());
+        self::assertSame(
+            [RuleVerdict::COULD_NOT_BE_EVALUATED],
+            array_column($summary['incomplete'], 'reason'),
+        );
+    }
+
+    #[Test]
+    public function an_exemption_the_entity_does_not_meet_records_nothing(): void
+    {
+        // Most entities are not exempt from most things. An exemption that answered `no` has said
+        // so rather than failed, and nothing is written or reported.
+        $this->exemptedReturn(activityCode: 'trading');
+
+        $summary = $this->engine()->evaluateEntity($this->entity(), $this->asOf());
+
+        self::assertSame(0, $summary['exempted']);
+        self::assertSame([], $summary['declined']);
+        self::assertSame('yes', $this->only()->applicability);
+        self::assertSame(0, $this->only()->exceptions()->count());
+    }
+
+    #[Test]
+    public function an_exemption_naming_an_obligation_nothing_produces_is_declined_by_name(): void
+    {
+        // A curator's typo, reported rather than invented. Writing the obligation so that there is
+        // something to exempt would put a duty on screen that no rule asked for.
+        $this->activeFilingRules([
+            [
+                'expression' => ['compare' => ['input' => 'activity', 'op' => '=', 'value' => 'cosmetics']],
+                'ruleOverrides' => [
+                    'key' => 'vat.return.exempt',
+                    'kind' => RuleOutcome::EXEMPTION,
+                    'obligation_identity' => 'vat.retrun',
+                ],
+                'outcome' => ['scope' => 'Cosmetics importers', 'full' => true],
+            ],
+        ]);
+
+        $this->fact(
+            LegalFactKey::ACTUAL_ACTIVITY,
+            ['label' => 'Cosmetics import', 'code' => 'cosmetics'],
+            provenance: LegalFactKey::VERIFIED,
+        );
+
+        $summary = $this->engine()->evaluateEntity($this->entity(), $this->asOf());
+
+        self::assertSame(0, $this->obligations()->count());
+        self::assertSame(
+            ['no_obligation_answers_to:value_added_tax:vat.retrun'],
+            array_column($summary['declined'], 'reason'),
+        );
+    }
+
+    #[Test]
+    public function an_exemption_naming_no_obligation_at_all_is_declined(): void
+    {
+        // An exemption rule that declares no identity exempts nothing in particular, which is what
+        // every exemption rule did before §15's merge existed. Said out loud rather than skipped.
+        $this->activeFilingRules([
+            [
+                'expression' => ['always' => true],
+                'ruleOverrides' => ['key' => 'vat.rate.exempt', 'kind' => RuleOutcome::EXEMPTION],
+                'outcome' => ['scope' => 'Something M4 reads', 'full' => true],
+            ],
+        ]);
+
+        $summary = $this->engine()->evaluateEntity($this->entity(), $this->asOf());
+
+        self::assertSame(
+            ['the_exemption_names_no_obligation'],
+            array_column($summary['declined'], 'reason'),
+        );
+    }
+
+    #[Test]
+    public function a_filed_return_is_not_unfiled_by_an_exemption(): void
+    {
+        /*
+         * A return that has been filed was owed when it was filed. §9's preserved history, from the
+         * other direction: rewriting the row would say the filing had never been due, and a reader
+         * would be looking at a submitted return against an obligation that reads as exempt.
+         *
+         * Both rules exist from the start, because a published pack version is frozen. What arrives
+         * late is the fact — the entity traded, filed its return, and only afterwards was its
+         * cosmetics activity verified.
+         */
+        $this->exemptedReturn(activityCode: 'trading');
+
+        $this->engine()->evaluateEntity($this->entity(), $this->asOf());
+
+        $filed = $this->only();
+
+        self::assertSame('yes', $filed->applicability, 'the exemption did not apply to a trader');
+
+        $this->obligations()->whereKey($filed->id)->update(['lifecycle_state' => LegalObligation::SUBMITTED]);
+
+        /*
+         * The trading activity is closed as the cosmetics one opens, rather than both standing at
+         * once. With two in force the rule reads `the_entity_has_several_and_the_rule_reads_one` and
+         * the exemption answers `unknown`, which would make this case pass without the exemption
+         * ever having been refused — the negative check for it found exactly that.
+         */
+        LegalEntityFact::query()->withoutLegalEntityScope()
+            ->where('fact_key', LegalFactKey::ACTUAL_ACTIVITY)
+            ->update(['effective_to' => '2026-06-30']);
+
+        $this->fact(
+            LegalFactKey::ACTUAL_ACTIVITY,
+            ['label' => 'Cosmetics import', 'code' => 'cosmetics'],
+            from: '2026-07-01',
+            provenance: LegalFactKey::VERIFIED,
+        );
+
+        $summary = $this->engine()->evaluateEntity($this->entity(), $this->asOf());
+
+        self::assertSame('yes', $this->only()->applicability, 'the filed return still reads as owed');
+        self::assertSame(0, $this->only()->exceptions()->count(), 'and took no exemption on record');
+
+        // Twice: once for the duty rule's refresh and once for the exemption, both refused by the
+        // filed row. The exemption really did reach it rather than gapping out on the way.
+        self::assertSame(
+            ['already_filed:'.LegalObligation::SUBMITTED, 'already_filed:'.LegalObligation::SUBMITTED],
+            array_column($summary['declined'], 'reason'),
+        );
+    }
+
     #[Test]
     public function nothing_the_engine_derives_is_ever_called_compliant(): void
     {
@@ -1654,7 +1907,14 @@ final class ObligationEngineTest extends TestCase
                 'version_label' => '2026.01',
                 'expression' => $expression,
                 'inputs' => self::inputsFor($expression),
-                'outcome' => $spec['outcome'] ?? ['form' => 'VAT-201', 'frequency' => 'quarter'],
+                // An exemption states a scope rather than a form and a frequency; the spec says
+                // which kind of rule this is, and the default is the filing requirement every other
+                // caller wants.
+                'outcome' => $spec['outcome'] ?? (
+                    ($spec['ruleOverrides']['kind'] ?? null) === RuleOutcome::EXEMPTION
+                        ? ['scope' => 'Stated by the fixture', 'full' => true]
+                        : ['form' => 'VAT-201', 'frequency' => 'quarter']
+                ),
                 'effective_from' => $spec['effectiveFrom'] ?? '2026-01-01',
             ], $this->curator());
 
@@ -1685,6 +1945,42 @@ final class ObligationEngineTest extends TestCase
         $this->publish($packVersion);
 
         return $active;
+    }
+
+    /**
+     * A VAT return the general rule requires and a cosmetics exemption lets go of.
+     *
+     * Returns the exemption's version, so a test can corrupt it. Both rules go into one pack in one
+     * call, because publishing a pack version freezes it.
+     *
+     * @param  array<string, mixed>|null  $outcome
+     */
+    private function exemptedReturn(?array $outcome = null, string $activityCode = 'cosmetics'): LegalRuleVersion
+    {
+        [, $exemption] = $this->activeFilingRules([
+            [
+                'expression' => ['compare' => ['input' => 'staff', 'op' => '>=', 'value' => 1]],
+                'ruleOverrides' => ['key' => 'vat.return.general', 'obligation_identity' => 'vat.return'],
+            ],
+            [
+                'expression' => ['compare' => ['input' => 'activity', 'op' => '=', 'value' => 'cosmetics']],
+                'ruleOverrides' => [
+                    'key' => 'vat.return.exempt',
+                    'kind' => RuleOutcome::EXEMPTION,
+                    'obligation_identity' => 'vat.return',
+                ],
+                'outcome' => $outcome ?? ['scope' => 'Cosmetics importers', 'full' => true],
+            ],
+        ]);
+
+        $this->fact(LegalFactKey::EMPLOYEE_COUNT, ['count' => 7]);
+        $this->fact(
+            LegalFactKey::ACTUAL_ACTIVITY,
+            ['label' => 'What this entity does', 'code' => $activityCode],
+            provenance: LegalFactKey::VERIFIED,
+        );
+
+        return $exemption;
     }
 
     private function publish(CountryPackVersion $version): void
