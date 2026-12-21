@@ -766,6 +766,55 @@ final class GovernanceSpineTest extends TestCase
         self::assertFalse($standing(), 'a withdrawn proof is not proof');
     }
 
+    /**
+     * A proof can be retracted after its act has been superseded.
+     *
+     * `premier_act_registration_attests_a_recorded_act` fires `before insert OR update` and demands
+     * that the act be `recorded`. The only UPDATE the proof's own freeze permits is a withdrawal —
+     * so once a correction superseded the act, or the act was withdrawn, its proofs could never be
+     * retracted at all. On an incorporation act that is the worst case available: the one row that
+     * lets this platform's record say a company exists, un-retractable, because the decision behind
+     * it was corrected.
+     *
+     * The insert still demands a recorded act. Nothing else sensible is possible: an authority
+     * cannot have registered a decision this platform has not recorded. But an act superseded
+     * afterwards says nothing about whether the registrar acted, and it certainly does not make a
+     * mistranscribed certificate number true for ever.
+     */
+    #[Test]
+    public function a_proof_of_a_superseded_act_can_still_be_withdrawn(): void
+    {
+        $entity = $this->entity();
+
+        $act = $this->act($entity->id, 'incorporation');
+        $this->record($act, $entity->id);
+        $registration = $this->registration($act, $entity->id);
+
+        // The correction: a second act, recorded, naming the first.
+        $correction = $this->act($entity->id, 'incorporation', minute: 'BM-CORRECTION');
+        DB::table('legal_governance_acts')->where('id', $correction)->update(['supersedes_act_id' => $act]);
+        $this->record($correction, $entity->id);
+
+        DB::table('legal_governance_acts')->where('id', $act)->update([
+            'record_state' => 'superseded',
+            'superseded_by_act_id' => $correction,
+            'settled_reason' => 'The first minute named the wrong share class.',
+            'settled_by' => $this->user()->id,
+            'settled_at' => now(),
+        ]);
+
+        DB::table('legal_governance_act_registrations')->where('id', $registration)->update([
+            'withdrawn_at' => now(),
+            'withdrawn_by' => $this->user()->id,
+            'withdrawal_reason' => 'The certificate number was transcribed from the wrong filing.',
+        ]);
+
+        self::assertNotNull(
+            DB::table('legal_governance_act_registrations')->where('id', $registration)->value('withdrawn_at'),
+            'a proof on a superseded act could not be retracted, which leaves a false record standing for ever',
+        );
+    }
+
     #[Test]
     public function a_fact_can_name_the_decision_that_caused_it_and_can_never_be_reattributed(): void
     {

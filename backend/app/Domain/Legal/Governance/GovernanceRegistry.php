@@ -9,6 +9,7 @@ use App\Domain\Approvals\ApprovalOperation;
 use App\Models\Approval;
 use App\Models\LegalEntity;
 use App\Models\LegalGovernanceAct;
+use App\Models\LegalGovernanceActRegistration;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
@@ -567,6 +568,545 @@ final class GovernanceRegistry
         return [$act->fresh(), []];
     }
 
+    // ── The proof an authority acted ─────────────────────────────────────────────────────
+
+    /**
+     * What an approval to transcribe a proof is bound to.
+     *
+     * The first three keys are what `premier_act_registration_approval_is_real` reads. The rest are
+     * here because the row is **immutable from birth** — the only columns a later write may touch
+     * are the withdrawal's three — so everything it will ever say has to be in front of the second
+     * person before it exists. There is no draft proof to revise.
+     *
+     * `external_party` and `authority_reference` are a counterpart's name and a certificate number,
+     * which is the one case where the payload does carry words: they are the whole claim, the
+     * decider has to read them to decide, and they are not what §5 masks. The act's own title and
+     * particulars stay out, exactly as in {@see self::recordingPayload()}.
+     *
+     * @param  array<string, mixed>  $attributes
+     * @return array<string, mixed>
+     */
+    public function attestationPayload(LegalGovernanceAct $act, array $attributes): array
+    {
+        $text = static fn (string $key): ?string => ($attributes[$key] ?? null) === null
+            || trim((string) $attributes[$key]) === ''
+                ? null
+                : trim((string) $attributes[$key]);
+
+        $date = static fn (string $key): ?string => ($attributes[$key] ?? null) === null
+            || trim((string) $attributes[$key]) === ''
+                ? null
+                : CarbonImmutable::parse((string) $attributes[$key])->toDateString();
+
+        $id = static fn (string $key): ?int => ($attributes[$key] ?? null) === null
+            ? null
+            : (int) $attributes[$key];
+
+        return [
+            'legal_governance_act_id' => (int) $act->id,
+            'legal_entity_id' => (int) $act->legal_entity_id,
+            'content_digest' => (string) $act->content_digest,
+            'outcome' => (string) ($attributes['outcome'] ?? ''),
+            'external_party' => $text('external_party'),
+            'authority_id' => $id('authority_id'),
+            'jurisdiction_id' => $id('jurisdiction_id'),
+            'requirement' => (string) ($attributes['requirement'] ?? GovernanceActKind::REGISTRATION_UNKNOWN),
+            'requirement_rule_version_id' => $id('requirement_rule_version_id'),
+            'requirement_basis' => $text('requirement_basis'),
+            'filed_on' => $date('filed_on'),
+            'registered_on' => $date('registered_on'),
+            'authority_reference' => $text('authority_reference'),
+            'instrument_kind' => $text('instrument_kind'),
+            'evidence_reference' => $text('evidence_reference'),
+            'legal_entity_registration_id' => $id('legal_entity_registration_id'),
+            'legal_entity_establishment_id' => $id('legal_entity_establishment_id'),
+            'supersedes_registration_id' => $id('supersedes_registration_id'),
+        ];
+    }
+
+    /**
+     * Every CHECK on the proof table, plus the three things no constraint can ask.
+     *
+     * @param  array<string, mixed>  $attributes
+     * @return list<string>
+     */
+    public function attestationProblemsWith(LegalGovernanceAct $act, array $attributes): array
+    {
+        $problems = [];
+
+        if ($act->record_state !== LegalGovernanceAct::RECORDED) {
+            // `premier_act_registration_attests_a_recorded_act`, on the insert. An authority cannot
+            // have registered a decision this platform has not recorded.
+            $problems[] = 'act_is_not_recorded';
+        }
+
+        $payload = $this->attestationPayload($act, $attributes);
+        $outcome = (string) $payload['outcome'];
+
+        if (! in_array($outcome, LegalGovernanceActRegistration::OUTCOMES, true)) {
+            $problems[] = 'unknown:outcome';
+        }
+
+        if ($payload['instrument_kind'] !== null
+            && ! in_array($payload['instrument_kind'], LegalGovernanceActRegistration::INSTRUMENTS, true)) {
+            $problems[] = 'unknown:instrument_kind';
+        }
+
+        if (! in_array($payload['requirement'], GovernanceActKind::REQUIREMENTS, true)) {
+            $problems[] = 'unknown:requirement';
+        }
+
+        $provenance = (string) ($attributes['provenance'] ?? 'asserted');
+
+        if (! in_array($provenance, ['observed', 'asserted', 'ai_proposed', 'verified'], true)) {
+            $problems[] = 'unknown:provenance';
+        }
+
+        /*
+         * A person is not a model. `ai_proposed` carries a confidence and means a pipeline put this
+         * forward for review; a person writing it would be claiming their own reading was a
+         * proposal, and the screens then present it with a confidence nobody computed.
+         */
+        if ($provenance === 'ai_proposed') {
+            $problems[] = 'not_recordable_by_a_person:ai_proposed';
+        }
+
+        $problems = [
+            ...$problems,
+            ...$this->outcomeProblems($outcome, $payload),
+            ...$this->proofReferenceProblems($act, $payload),
+        ];
+
+        return array_values(array_unique($problems));
+    }
+
+    /**
+     * Raise the approval to transcribe a proof.
+     *
+     * Asking costs `legal.manage_entities` and deciding costs the operation's own
+     * `legal.approve_actions` with a qualified reviewer, which is §18's line: the person who may
+     * say *the registrar issued this certificate* is the person who may deal with the registrar.
+     *
+     * @param  array<string, mixed>  $attributes
+     * @return array{0: ?Approval, 1: list<string>}
+     */
+    public function requestAttestation(LegalGovernanceAct $act, array $attributes, User $by): array
+    {
+        $problems = $this->attestationProblemsWith($act, $attributes);
+
+        if ($problems !== []) {
+            return [null, $problems];
+        }
+
+        $payload = $this->attestationPayload($act, $attributes);
+
+        return $this->approvals->request(
+            ApprovalOperation::GOVERNANCE_REGISTRATION_ATTEST,
+            $by,
+            $payload,
+            legalEntityId: (int) $act->legal_entity_id,
+            subjectType: 'legal_governance_act',
+            subjectId: (int) $act->id,
+            subjectVersion: (string) $act->content_digest,
+            idempotencyKey: 'governance_act:'.$act->id.':attest:'.hash('sha256', (string) json_encode($payload)),
+        );
+    }
+
+    /**
+     * Write the proof.
+     *
+     * The approval is consumed BEFORE the insert, because the insert trigger demands
+     * `consumed_at is not null` — the row cannot exist until the approval is spent, which is the
+     * opposite order from everything else in this class and is the trigger's own requirement.
+     *
+     * @param  array<string, mixed>  $attributes
+     * @return array{0: ?LegalGovernanceActRegistration, 1: list<string>}
+     */
+    public function attest(
+        LegalGovernanceAct $act,
+        array $attributes,
+        User $by,
+        int $approvalId,
+    ): array {
+        $problems = $this->attestationProblemsWith($act, $attributes);
+
+        if ($problems !== []) {
+            return [null, $problems];
+        }
+
+        $payload = $this->attestationPayload($act, $attributes);
+
+        [$consumed, $approvalProblems] = $this->approvals->consume(
+            $approvalId,
+            $by,
+            $payload,
+            reference: 'legal_governance_act:'.$act->id.':registration',
+        );
+
+        if ($consumed === null) {
+            return [null, $approvalProblems];
+        }
+
+        /** @var LegalGovernanceActRegistration $proof */
+        $proof = LegalGovernanceActRegistration::query()->create([
+            'legal_governance_act_id' => (int) $act->id,
+            'legal_entity_id' => (int) $act->legal_entity_id,
+            'authority_id' => $payload['authority_id'],
+            'external_party' => $payload['external_party'],
+            'jurisdiction_id' => $payload['jurisdiction_id'],
+            'requirement' => $payload['requirement'],
+            'requirement_rule_version_id' => $payload['requirement_rule_version_id'],
+            'requirement_basis' => $payload['requirement_basis'],
+            'outcome' => $payload['outcome'],
+            'filed_on' => $payload['filed_on'],
+            'registered_on' => $payload['registered_on'],
+            'authority_reference' => $payload['authority_reference'],
+            'instrument_kind' => $payload['instrument_kind'],
+            'evidence_reference' => $payload['evidence_reference'],
+            'legal_entity_registration_id' => $payload['legal_entity_registration_id'],
+            'legal_entity_establishment_id' => $payload['legal_entity_establishment_id'],
+            'supersedes_registration_id' => $payload['supersedes_registration_id'],
+            'provenance' => (string) ($attributes['provenance'] ?? 'asserted'),
+            'approval_id' => $consumed->id,
+            'recorded_by' => $by->id,
+            'recorded_at' => CarbonImmutable::now(),
+        ]);
+
+        return [$proof, []];
+    }
+
+    /**
+     * What stands between this proof and being retracted.
+     *
+     * `this_is_the_last_proof_holding_the_entity_in_existence` is **reported and does not block**. A
+     * false record has to be correctable, and the honest answer is to let it through and then say
+     * so: `premier_entity_legal_existence_names_an_act` fires only on `planned → registered` and
+     * never again, so withdrawing the proof does not take `legal_entities.kind` back and nothing
+     * recomputes it. The owner has to be told, not stopped.
+     *
+     * @return list<string>
+     */
+    public function proofWithdrawalProblemsWith(LegalGovernanceActRegistration $proof, string $reason): array
+    {
+        $problems = [];
+
+        if ($proof->withdrawn_at !== null) {
+            $problems[] = 'already_withdrawn';
+        }
+
+        $reason = trim($reason);
+
+        if ($reason === '') {
+            $problems[] = 'missing:reason';
+        } elseif (mb_strlen($reason) < self::REASON_FLOOR) {
+            $problems[] = 'reason_is_too_short';
+        }
+
+        return $problems;
+    }
+
+    /**
+     * Whether this is the only standing proof that an authority registered this entity's existence.
+     *
+     * Not a refusal. The sentence a screen prints beside the confirmation, because the state it
+     * leaves behind — `kind` reading `registered` with nothing behind it — is one nothing else in
+     * this platform will ever mention.
+     */
+    public function isLastProofOfExistence(LegalGovernanceActRegistration $proof): bool
+    {
+        if (! $proof->isStanding()) {
+            return false;
+        }
+
+        /** @var LegalGovernanceAct|null $act */
+        $act = LegalGovernanceAct::query()->find($proof->legal_governance_act_id);
+
+        if ($act === null || $act->kind !== GovernanceActKind::INCORPORATION) {
+            return false;
+        }
+
+        $entity = LegalEntity::query()->find($proof->legal_entity_id);
+
+        if ($entity === null || $entity->kind !== LegalEntity::KIND_REGISTERED) {
+            return false;
+        }
+
+        return ! LegalGovernanceActRegistration::query()
+            ->where('legal_entity_id', $proof->legal_entity_id)
+            ->whereKeyNot($proof->id)
+            ->standing()
+            ->whereIn(
+                'legal_governance_act_id',
+                LegalGovernanceAct::query()
+                    ->where('legal_entity_id', $proof->legal_entity_id)
+                    ->where('kind', GovernanceActKind::INCORPORATION)
+                    ->select('id'),
+            )
+            ->exists();
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function proofWithdrawalPayload(LegalGovernanceActRegistration $proof, string $reason): array
+    {
+        return [
+            'legal_governance_act_registration_id' => (int) $proof->id,
+            'legal_governance_act_id' => (int) $proof->legal_governance_act_id,
+            'legal_entity_id' => (int) $proof->legal_entity_id,
+            'outcome' => (string) $proof->outcome,
+            'authority_reference' => $proof->authority_reference,
+            'reason_digest' => hash('sha256', trim($reason)),
+        ];
+    }
+
+    /**
+     * Raise an approval to retract a transcription.
+     *
+     * Retracting the claim that an authority acted costs what making it cost. The schema was frozen
+     * before anybody asked for this, so the registry is the only place it can be charged.
+     *
+     * @return array{0: ?Approval, 1: list<string>}
+     */
+    public function requestProofWithdrawal(
+        LegalGovernanceActRegistration $proof,
+        string $reason,
+        User $by,
+    ): array {
+        $problems = $this->proofWithdrawalProblemsWith($proof, $reason);
+
+        if ($problems !== []) {
+            return [null, $problems];
+        }
+
+        return $this->approvals->request(
+            ApprovalOperation::GOVERNANCE_REGISTRATION_WITHDRAW,
+            $by,
+            $this->proofWithdrawalPayload($proof, $reason),
+            legalEntityId: (int) $proof->legal_entity_id,
+            subjectType: 'legal_governance_act_registration',
+            subjectId: (int) $proof->id,
+            idempotencyKey: 'governance_registration:'.$proof->id.':withdraw:'.hash('sha256', trim($reason)),
+        );
+    }
+
+    /**
+     * Retract it, writing the only three columns a later write may touch.
+     *
+     * @return array{0: ?LegalGovernanceActRegistration, 1: list<string>, 2: list<string>}
+     *                                                                                     the third is what the owner has to be told
+     *                                                                                     and was not stopped by
+     */
+    public function withdrawProof(
+        LegalGovernanceActRegistration $proof,
+        string $reason,
+        User $by,
+        int $approvalId,
+    ): array {
+        $problems = $this->proofWithdrawalProblemsWith($proof, $reason);
+
+        if ($problems !== []) {
+            return [null, $problems, []];
+        }
+
+        // Read before the write, because afterwards it is no longer standing and the answer would
+        // always be false.
+        $notices = $this->isLastProofOfExistence($proof)
+            ? ['this_is_the_last_proof_holding_the_entity_in_existence']
+            : [];
+
+        [$consumed, $approvalProblems] = $this->approvals->consume(
+            $approvalId,
+            $by,
+            $this->proofWithdrawalPayload($proof, $reason),
+            reference: 'legal_governance_act_registration:'.$proof->id.':withdrawal',
+        );
+
+        if ($consumed === null) {
+            return [null, $approvalProblems, []];
+        }
+
+        $proof->forceFill([
+            'withdrawn_at' => CarbonImmutable::now(),
+            'withdrawn_by' => $by->id,
+            'withdrawal_reason' => trim($reason),
+        ])->save();
+
+        return [$proof->fresh(), [], $notices];
+    }
+
+    // ── What the database would refuse, said before it refuses it ────────────────────────
+
+    /**
+     * What `premier_entity_legal_existence_names_an_act` would say, before anybody PATCHes `kind`.
+     *
+     * Two answers, not one, and the difference is load-bearing. **`ready`** is about the transition:
+     * may this entity move from `planned` to `registered` now. **`supported`** is about the state:
+     * does what the record currently says still stand behind it. The trigger fires only on
+     * `planned → registered` and never again, so once `kind` is `registered`, withdrawing the proof
+     * does not take it back and nothing recomputes — `supported: false` is the only place in this
+     * platform that is ever said.
+     *
+     * The problems are the trigger's own six conditions, each named. Without them the owner meets a
+     * raw `check_violation` on a PATCH and nothing in its message says the word governance.
+     *
+     * @return array{ready: bool, supported: bool, act_id: ?int, proof_id: ?int, problems: list<string>}
+     */
+    public function existenceReadiness(LegalEntity $entity): array
+    {
+        /** @var list<LegalGovernanceAct> $acts */
+        $acts = LegalGovernanceAct::query()
+            ->where('legal_entity_id', $entity->id)
+            ->where('kind', GovernanceActKind::INCORPORATION)
+            ->orderBy('id')
+            ->get()
+            ->all();
+
+        if ($acts === []) {
+            return $this->existence(false, null, null, ['no_incorporation_act']);
+        }
+
+        $problems = [];
+
+        foreach ($acts as $act) {
+            $actProblems = [];
+
+            if ($act->record_state === LegalGovernanceAct::DRAFTED) {
+                $actProblems[] = 'the_incorporation_act_is_still_a_draft';
+            }
+
+            if ($act->record_state === LegalGovernanceAct::WITHDRAWN) {
+                $actProblems[] = 'the_incorporation_act_was_withdrawn';
+            }
+
+            if ($act->superseded_by_act_id !== null) {
+                $actProblems[] = 'the_incorporation_act_has_been_superseded';
+            }
+
+            if ($act->decided_on === null) {
+                $actProblems[] = 'the_incorporation_act_has_no_decision_date';
+            }
+
+            /** @var LegalGovernanceActRegistration|null $proof */
+            $proof = LegalGovernanceActRegistration::query()
+                ->where('legal_governance_act_id', $act->id)
+                ->standing()
+                ->orderBy('id')
+                ->first();
+
+            if ($proof === null) {
+                $withdrawn = LegalGovernanceActRegistration::query()
+                    ->where('legal_governance_act_id', $act->id)
+                    ->where('outcome', LegalGovernanceActRegistration::REGISTERED)
+                    ->whereNotNull('withdrawn_at')
+                    ->exists();
+
+                $actProblems[] = $withdrawn ? 'the_proof_was_withdrawn' : 'no_authority_has_registered_it';
+            }
+
+            if ($actProblems === []) {
+                // One act that satisfies every condition is what the trigger asks for.
+                return $this->existence(true, (int) $act->id, (int) $proof?->id, []);
+            }
+
+            $problems = [...$problems, ...$actProblems];
+        }
+
+        return $this->existence(false, (int) $acts[0]->id, null, array_values(array_unique($problems)));
+    }
+
+    /**
+     * The same for `premier_entity_lifecycle_follows_an_act`.
+     *
+     * A move needs a recorded `lifecycle_transition` act whose particulars name THIS from-status and
+     * THIS to-status — not merely a lifecycle act — and a dissolution needs the registration as
+     * well. The particulars are matched as the trigger matches them, by `from_status` and
+     * `to_status`, because a mismatch there is the one failure whose cause is invisible on the
+     * screen: the act exists, it is recorded, and it is about a different move.
+     *
+     * @return array{ready: bool, act_id: ?int, problems: list<string>}
+     */
+    public function lifecycleReadiness(LegalEntity $entity, string $toStatus): array
+    {
+        /** @var list<LegalGovernanceAct> $acts */
+        $acts = LegalGovernanceAct::query()
+            ->where('legal_entity_id', $entity->id)
+            ->where('kind', GovernanceActKind::LIFECYCLE_TRANSITION)
+            ->where('particulars->from_status', (string) $entity->status)
+            ->where('particulars->to_status', $toStatus)
+            ->orderBy('id')
+            ->get()
+            ->all();
+
+        if ($acts === []) {
+            return ['ready' => false, 'act_id' => null, 'problems' => ['no_lifecycle_act_for_this_move']];
+        }
+
+        $problems = [];
+
+        foreach ($acts as $act) {
+            $actProblems = [];
+
+            if ($act->record_state === LegalGovernanceAct::DRAFTED) {
+                $actProblems[] = 'the_lifecycle_act_is_still_a_draft';
+            }
+
+            if ($act->record_state === LegalGovernanceAct::WITHDRAWN) {
+                $actProblems[] = 'the_lifecycle_act_was_withdrawn';
+            }
+
+            if ($act->superseded_by_act_id !== null) {
+                $actProblems[] = 'the_lifecycle_act_has_been_superseded';
+            }
+
+            if ($act->decided_on === null) {
+                $actProblems[] = 'the_lifecycle_act_has_no_decision_date';
+            }
+
+            // A dissolution takes the registrar as well as the board: a company is not dissolved
+            // because its own shareholders said so.
+            if ($toStatus === 'dissolved') {
+                $registered = LegalGovernanceActRegistration::query()
+                    ->where('legal_governance_act_id', $act->id)
+                    ->standing()
+                    ->exists();
+
+                if (! $registered) {
+                    $actProblems[] = 'a_dissolution_needs_the_registrar_and_not_only_the_board';
+                }
+            }
+
+            if ($actProblems === []) {
+                return ['ready' => true, 'act_id' => (int) $act->id, 'problems' => []];
+            }
+
+            $problems = [...$problems, ...$actProblems];
+        }
+
+        return [
+            'ready' => false,
+            'act_id' => (int) $acts[0]->id,
+            'problems' => array_values(array_unique($problems)),
+        ];
+    }
+
+    /**
+     * @param  list<string>  $problems
+     * @return array{ready: bool, supported: bool, act_id: ?int, proof_id: ?int, problems: list<string>}
+     */
+    private function existence(bool $ready, ?int $actId, ?int $proofId, array $problems): array
+    {
+        return [
+            'ready' => $ready,
+            // The same question asked of the state rather than of the transition. They part company
+            // exactly once: a registered entity whose proof has since been withdrawn.
+            'supported' => $ready,
+            'act_id' => $actId,
+            'proof_id' => $proofId,
+            'problems' => $problems,
+        ];
+    }
+
     // ── The gates' own parts ──────────────────────────────────────────────────────────────
 
     /**
@@ -796,6 +1336,129 @@ final class GovernanceRegistry
         if (($from !== null && $on->lessThan($from->startOfDay()))
             || ($to !== null && $on->greaterThan($to->endOfDay()))) {
             $problems[] = 'the_authorising_act_was_not_operative_on_that_date';
+        }
+
+        return $problems;
+    }
+
+    /**
+     * The four conditions on `registered` and the three on the lesser outcomes.
+     *
+     * `registration_names_its_authority_and_reference` is the central constraint of the proof table:
+     * saying the world moved takes a date, a named counterpart, a quoted reference and an instrument
+     * kind — four facts about an outside party, not a flag. A drafting workflow, an import, a
+     * nightly job and a model pipeline have nothing to put in any of them, which is the point.
+     *
+     * `filing_is_dated` and `refusal_is_dated` are the coupling no design noticed: a `registered`
+     * proof needs BOTH `filed_on` and `registered_on`, because a registration that was never filed
+     * is not a registration. An imported history holding only the certificate has to invent a filing
+     * date or be refused — refused, and told which date is missing, because inventing it would put a
+     * date on the record that nobody read off an instrument.
+     *
+     * @param  array<string, mixed>  $payload
+     * @return list<string>
+     */
+    private function outcomeProblems(string $outcome, array $payload): array
+    {
+        $problems = [];
+
+        if ($outcome === LegalGovernanceActRegistration::REGISTERED) {
+            foreach ([
+                'registered_on' => 'missing:registered_on',
+                'external_party' => 'missing:external_party',
+                'authority_reference' => 'missing:authority_reference',
+                'instrument_kind' => 'missing:instrument_kind',
+            ] as $column => $key) {
+                if ($payload[$column] === null) {
+                    $problems[] = $key;
+                }
+            }
+        }
+
+        if ($outcome !== LegalGovernanceActRegistration::NOT_FILED && $payload['filed_on'] === null) {
+            $problems[] = 'missing:filed_on';
+        }
+
+        if ($outcome !== LegalGovernanceActRegistration::NOT_FILED && $payload['external_party'] === null) {
+            $problems[] = 'missing:external_party';
+        }
+
+        if ($payload['authority_reference'] !== null && $outcome !== LegalGovernanceActRegistration::REGISTERED) {
+            $problems[] = 'reference_needs_a_registered_outcome';
+        }
+
+        if ($payload['registered_on'] !== null && $outcome !== LegalGovernanceActRegistration::REGISTERED) {
+            $problems[] = 'reference_needs_a_registered_outcome';
+        }
+
+        // `not_required_states_why`: an assertion names its ground, as a cited rule version or in
+        // words. "No registration is needed" with neither is an opinion with no author.
+        if ($payload['requirement'] === GovernanceActKind::REGISTRATION_NOT_REQUIRED
+            && $payload['requirement_rule_version_id'] === null
+            && $payload['requirement_basis'] === null) {
+            $problems[] = 'not_required_states_no_ground';
+        }
+
+        return $problems;
+    }
+
+    /**
+     * The rows this proof points at, each checked on the entity as well as the id.
+     *
+     * And the one thing no constraint can ask: that a second standing `registered` proof from the
+     * same counterpart names the one it supersedes. Two certificates from one registrar for one act,
+     * both standing, is a record that cannot be read — and the schema cannot express it, because
+     * "the same counterpart" is a name in a text column.
+     *
+     * @param  array<string, mixed>  $payload
+     * @return list<string>
+     */
+    private function proofReferenceProblems(LegalGovernanceAct $act, array $payload): array
+    {
+        $problems = [];
+        $entityId = (int) $act->legal_entity_id;
+
+        foreach ([
+            'legal_entity_registration_id' => ['legal_entity_registrations', 'unknown:entity_registration'],
+            'legal_entity_establishment_id' => ['legal_entity_establishments', 'unknown:establishment'],
+        ] as $column => [$table, $key]) {
+            if ($payload[$column] === null) {
+                continue;
+            }
+
+            $exists = DB::table($table)
+                ->where('id', $payload[$column])
+                ->where('legal_entity_id', $entityId)
+                ->exists();
+
+            if (! $exists) {
+                $problems[] = $key;
+            }
+        }
+
+        if ($payload['supersedes_registration_id'] !== null) {
+            $exists = LegalGovernanceActRegistration::query()
+                ->where('legal_entity_id', $entityId)
+                ->whereKey($payload['supersedes_registration_id'])
+                ->exists();
+
+            if (! $exists) {
+                $problems[] = 'unknown:superseded_registration';
+            }
+        }
+
+        if ($payload['outcome'] === LegalGovernanceActRegistration::REGISTERED
+            && $payload['external_party'] !== null
+            && $payload['supersedes_registration_id'] === null) {
+            $standing = LegalGovernanceActRegistration::query()
+                ->where('legal_governance_act_id', $act->id)
+                ->where('external_party', $payload['external_party'])
+                ->standing()
+                ->exists();
+
+            if ($standing) {
+                $problems[] = 'another_proof_from_this_counterpart_stands';
+            }
         }
 
         return $problems;

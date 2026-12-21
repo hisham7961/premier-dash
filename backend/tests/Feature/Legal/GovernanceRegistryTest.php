@@ -13,6 +13,7 @@ use App\Domain\Legal\Governance\GovernanceRegistry;
 use App\Models\Approval;
 use App\Models\LegalEntity;
 use App\Models\LegalGovernanceAct;
+use App\Models\LegalGovernanceActRegistration;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\Test;
@@ -56,8 +57,16 @@ final class GovernanceRegistryTest extends TestCase
             'country_code' => 'AE',
         ]);
 
-        $this->clerk = $this->reader([Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_ENTITIES]);
-        $this->decider = $this->reader([Permissions::LEGAL_VIEW, Permissions::LEGAL_MANAGE_ENTITIES]);
+        // `legal.approve_actions` as well: attesting and retracting a proof are priced at the
+        // grant whose own description is "an act with an effect outside this platform".
+        $grants = [
+            Permissions::LEGAL_VIEW,
+            Permissions::LEGAL_MANAGE_ENTITIES,
+            Permissions::LEGAL_APPROVE_ACTIONS,
+        ];
+
+        $this->clerk = $this->reader($grants);
+        $this->decider = $this->reader($grants);
 
         $this->registry = app(GovernanceRegistry::class);
         $this->asReader($this->clerk);
@@ -534,6 +543,326 @@ final class GovernanceRegistryTest extends TestCase
         self::assertSame($reason, $superseded->settled_reason);
     }
 
+    // ── The proof an authority acted ─────────────────────────────────────────────────────
+
+    /**
+     * Saying the world moved takes four facts about an outside party, not a flag.
+     *
+     * `registration_names_its_authority_and_reference` is the central constraint of the proof
+     * table. The registry names each missing one rather than letting the insert fail with the
+     * constraint's own name, because *which* of the four is missing is the only actionable part.
+     */
+    #[Test]
+    public function a_registered_outcome_with_no_certificate_names_every_missing_fact(): void
+    {
+        $act = $this->recorded($this->incorporation());
+
+        $problems = $this->registry->attestationProblemsWith($act, ['outcome' => 'registered']);
+
+        foreach ([
+            'missing:registered_on',
+            'missing:external_party',
+            'missing:authority_reference',
+            'missing:instrument_kind',
+            'missing:filed_on',
+        ] as $expected) {
+            self::assertContains($expected, $problems);
+        }
+    }
+
+    /**
+     * A registration that was never filed is not a registration.
+     *
+     * `filing_is_dated` and the registered outcome's own four conditions couple: a `registered`
+     * proof needs BOTH dates. An imported history holding only the certificate is refused and told
+     * which date is missing, rather than having one invented for it.
+     */
+    #[Test]
+    public function a_certificate_with_no_filing_date_is_refused_rather_than_dated_for_us(): void
+    {
+        $act = $this->recorded($this->incorporation());
+
+        $problems = $this->registry->attestationProblemsWith($act, [
+            ...$this->certificate(),
+            'filed_on' => null,
+        ]);
+
+        self::assertSame(['missing:filed_on'], $problems);
+    }
+
+    #[Test]
+    public function a_person_cannot_write_a_proof_as_a_model_proposal(): void
+    {
+        $act = $this->recorded($this->incorporation());
+
+        $problems = $this->registry->attestationProblemsWith($act, [
+            ...$this->certificate(),
+            'provenance' => 'ai_proposed',
+        ]);
+
+        self::assertContains('not_recordable_by_a_person:ai_proposed', $problems);
+    }
+
+    #[Test]
+    public function a_proof_cannot_be_written_against_a_draft(): void
+    {
+        $draft = $this->draftOf($this->incorporation());
+
+        self::assertContains(
+            'act_is_not_recorded',
+            $this->registry->attestationProblemsWith($draft, $this->certificate()),
+        );
+    }
+
+    #[Test]
+    public function a_second_person_transcribes_the_certificate(): void
+    {
+        $act = $this->recorded($this->incorporation());
+
+        [$approval, $problems] = $this->registry->requestAttestation($act, $this->certificate(), $this->clerk);
+
+        self::assertSame([], $problems);
+        self::assertNotNull($approval);
+        self::assertSame(ApprovalOperation::GOVERNANCE_REGISTRATION_ATTEST, $approval->operation);
+
+        $this->decide($approval, qualification: 'company secretary');
+
+        [$proof, $writeProblems] = $this->registry->attest(
+            $act,
+            $this->certificate(),
+            $this->clerk,
+            (int) $approval->id,
+        );
+
+        self::assertSame([], $writeProblems);
+        self::assertNotNull($proof);
+        self::assertSame('registered', $proof->outcome);
+        self::assertSame('CR-2026-88421', $proof->authority_reference);
+        self::assertTrue($proof->isStanding());
+    }
+
+    /**
+     * Two standing certificates from one registrar for one act is a record nobody can read.
+     *
+     * No constraint can say this: "the same counterpart" is a name in a text column. A second one
+     * has to name the row it replaces, which is what `supersedes_registration_id` is for.
+     */
+    #[Test]
+    public function a_second_certificate_from_the_same_registrar_must_name_the_one_it_replaces(): void
+    {
+        $act = $this->recorded($this->incorporation());
+        $first = $this->proofOn($act);
+
+        $problems = $this->registry->attestationProblemsWith($act, [
+            ...$this->certificate(),
+            'authority_reference' => 'CR-2026-88422',
+        ]);
+
+        self::assertContains('another_proof_from_this_counterpart_stands', $problems);
+
+        // Naming the one it replaces is accepted.
+        self::assertNotContains(
+            'another_proof_from_this_counterpart_stands',
+            $this->registry->attestationProblemsWith($act, [
+                ...$this->certificate(),
+                'authority_reference' => 'CR-2026-88422',
+                'supersedes_registration_id' => $first->id,
+            ]),
+        );
+    }
+
+    /**
+     * Retracting a transcription costs what making it cost, and says what it leaves behind.
+     *
+     * `premier_entity_legal_existence_names_an_act` fires only on `planned → registered` and never
+     * again, so withdrawing the last standing proof does not take `legal_entities.kind` back and
+     * nothing recomputes it. That is reported and does not block: a false record has to be
+     * correctable, and the honest answer is to let it through and then say so.
+     */
+    #[Test]
+    public function withdrawing_the_last_proof_is_allowed_and_says_what_it_leaves_behind(): void
+    {
+        $act = $this->recorded($this->incorporation());
+        $proof = $this->proofOn($act);
+
+        // The entity reads as registered, which is the state the notice is about.
+        $this->entity->forceFill(['kind' => LegalEntity::KIND_REGISTERED])->save();
+
+        self::assertTrue($this->registry->isLastProofOfExistence($proof->fresh()));
+
+        $reason = 'The certificate number was transcribed from the wrong filing.';
+
+        [$approval] = $this->registry->requestProofWithdrawal($proof, $reason, $this->clerk);
+        self::assertNotNull($approval);
+
+        $this->decide($approval, qualification: 'company secretary');
+
+        [$withdrawn, $problems, $notices] = $this->registry->withdrawProof(
+            $proof,
+            $reason,
+            $this->clerk,
+            (int) $approval->id,
+        );
+
+        self::assertSame([], $problems);
+        self::assertNotNull($withdrawn);
+        self::assertNotNull($withdrawn->withdrawn_at);
+        self::assertSame(['this_is_the_last_proof_holding_the_entity_in_existence'], $notices);
+    }
+
+    #[Test]
+    public function a_proof_cannot_be_withdrawn_twice(): void
+    {
+        $act = $this->recorded($this->incorporation());
+        $proof = $this->proofOn($act);
+        $reason = 'The certificate number was transcribed from the wrong filing.';
+
+        [$approval] = $this->registry->requestProofWithdrawal($proof, $reason, $this->clerk);
+        self::assertNotNull($approval);
+        $this->decide($approval, qualification: 'company secretary');
+        $this->registry->withdrawProof($proof, $reason, $this->clerk, (int) $approval->id);
+
+        self::assertSame(
+            ['already_withdrawn'],
+            $this->registry->proofWithdrawalProblemsWith($proof->fresh(), $reason),
+        );
+    }
+
+    // ── What the database would refuse, said first ───────────────────────────────────────
+
+    /**
+     * An entity with nothing behind it is told what is missing, in order.
+     *
+     * `premier_entity_legal_existence_names_an_act` raises a `check_violation` whose message says
+     * nothing about governance. These are its own six conditions, each named, so the owner reads
+     * *no incorporation act* rather than a constraint name.
+     */
+    #[Test]
+    public function an_entity_with_no_incorporation_act_is_told_so_before_it_asks(): void
+    {
+        $readiness = $this->registry->existenceReadiness($this->entity);
+
+        self::assertFalse($readiness['ready']);
+        self::assertSame(['no_incorporation_act'], $readiness['problems']);
+    }
+
+    #[Test]
+    public function a_draft_incorporation_act_is_not_enough_and_says_which_step_is_missing(): void
+    {
+        $this->draftOf($this->incorporation());
+
+        $readiness = $this->registry->existenceReadiness($this->entity);
+
+        self::assertFalse($readiness['ready']);
+        self::assertContains('the_incorporation_act_is_still_a_draft', $readiness['problems']);
+        self::assertContains('no_authority_has_registered_it', $readiness['problems']);
+    }
+
+    #[Test]
+    public function a_recorded_act_with_a_standing_proof_is_ready(): void
+    {
+        $act = $this->recorded($this->incorporation());
+        $proof = $this->proofOn($act);
+
+        $readiness = $this->registry->existenceReadiness($this->entity);
+
+        self::assertTrue($readiness['ready']);
+        self::assertTrue($readiness['supported']);
+        self::assertSame((int) $act->id, $readiness['act_id']);
+        self::assertSame((int) $proof->id, $readiness['proof_id']);
+        self::assertSame([], $readiness['problems']);
+    }
+
+    /**
+     * A registered entity whose proof was withdrawn is the one case `supported` exists for.
+     *
+     * The trigger fires on `planned → registered` and never again, so `legal_entities.kind` still
+     * reads `registered` and nothing recomputes it. This read is the only place that is ever said.
+     */
+    #[Test]
+    public function an_entity_whose_proof_was_withdrawn_is_no_longer_supported(): void
+    {
+        $act = $this->recorded($this->incorporation());
+        $proof = $this->proofOn($act);
+        $this->entity->forceFill(['kind' => LegalEntity::KIND_REGISTERED])->save();
+
+        $reason = 'The certificate number was transcribed from the wrong filing.';
+        [$approval] = $this->registry->requestProofWithdrawal($proof, $reason, $this->clerk);
+        self::assertNotNull($approval);
+        $this->decide($approval, qualification: 'company secretary');
+        $this->registry->withdrawProof($proof, $reason, $this->clerk, (int) $approval->id);
+
+        $readiness = $this->registry->existenceReadiness($this->entity->fresh());
+
+        self::assertFalse($readiness['supported'], 'the record still says registered with nothing behind it');
+        self::assertContains('the_proof_was_withdrawn', $readiness['problems']);
+    }
+
+    /**
+     * A lifecycle act about a different move does not authorise this one.
+     *
+     * The trigger matches `particulars->>'from_status'` and `particulars->>'to_status'` against the
+     * actual move. An act that exists, is recorded and is about something else is the one failure
+     * whose cause is invisible on a screen, which is why the read matches the same way.
+     */
+    #[Test]
+    public function a_lifecycle_act_for_another_move_does_not_make_this_one_ready(): void
+    {
+        $this->recorded([
+            'kind' => GovernanceActKind::LIFECYCLE_TRANSITION,
+            'title' => 'Resolution to suspend operations',
+            'particulars' => ['from_status' => 'active', 'to_status' => 'suspended'],
+        ]);
+
+        $readiness = $this->registry->lifecycleReadiness($this->entity, 'dissolved');
+
+        self::assertFalse($readiness['ready']);
+        self::assertSame(['no_lifecycle_act_for_this_move'], $readiness['problems']);
+    }
+
+    /** And a dissolution takes the registrar, not only the board. */
+    #[Test]
+    public function a_dissolution_needs_the_registrar_as_well_as_the_resolution(): void
+    {
+        /*
+         * A second entity, born active.
+         *
+         * `premier_entity_lifecycle_follows_an_act` fires on any `status` UPDATE, so moving the
+         * shared fixture from `draft` to `active` needs its own recorded act — the trigger doing
+         * its job, and not what this test is about. An insert is not gated, which is the point: a
+         * status is only governed once the record claims the company has one.
+         */
+        $active = LegalEntity::query()->withoutLegalEntityScope()->create([
+            'name' => 'Premier Trading',
+            'kind' => LegalEntity::KIND_PLANNED,
+            'status' => 'active',
+            'country_code' => 'AE',
+        ]);
+
+        $this->clerk->legalEntities()->attach($active->id);
+        $this->decider->legalEntities()->attach($active->id);
+        $this->asReader($this->clerk->fresh());
+
+        $act = $this->recordedFor($active, [
+            'kind' => GovernanceActKind::LIFECYCLE_TRANSITION,
+            'title' => 'Resolution to dissolve the company',
+            'particulars' => ['from_status' => 'active', 'to_status' => 'dissolved'],
+        ]);
+
+        $readiness = $this->registry->lifecycleReadiness($active->fresh(), 'dissolved');
+
+        self::assertFalse($readiness['ready']);
+        self::assertSame(
+            ['a_dissolution_needs_the_registrar_and_not_only_the_board'],
+            $readiness['problems'],
+        );
+
+        // With the registrar's own proof on the same act, it is ready.
+        $this->proofOn($act);
+
+        self::assertTrue($this->registry->lifecycleReadiness($active->fresh(), 'dissolved')['ready']);
+    }
+
     // ── Fixtures ─────────────────────────────────────────────────────────────────────────
 
     /** @return array<string, mixed> */
@@ -562,6 +891,31 @@ final class GovernanceRegistryTest extends TestCase
         self::assertNotNull($act);
 
         return $act;
+    }
+
+    /** The same as {@see self::recorded()}, for an entity other than the shared fixture. */
+    private function recordedFor(LegalEntity $entity, array $overrides = []): LegalGovernanceAct
+    {
+        [$act, $problems] = $this->registry->draft(
+            $entity->id,
+            [...$this->resolution(), ...$overrides],
+            $this->clerk,
+        );
+
+        self::assertSame([], $problems, 'the fixture itself was refused: '.implode(', ', $problems));
+        self::assertNotNull($act);
+
+        [$approval] = $this->registry->requestRecording($act, $this->clerk);
+        self::assertNotNull($approval);
+
+        $this->decide($approval);
+
+        [$recorded, $recordProblems] = $this->registry->record($act, $this->clerk, (int) $approval->id);
+
+        self::assertSame([], $recordProblems, 'the recorded fixture was refused: '.implode(', ', $recordProblems));
+        self::assertNotNull($recorded);
+
+        return $recorded;
     }
 
     /**
@@ -596,7 +950,7 @@ final class GovernanceRegistryTest extends TestCase
      * row would compare the payload with itself, and the whole point is that a payload changed
      * since the decider read it invalidates their decision.
      */
-    private function decide(Approval $approval): Approval
+    private function decide(Approval $approval, ?string $qualification = null): Approval
     {
         $this->asReader($this->decider);
 
@@ -604,6 +958,8 @@ final class GovernanceRegistryTest extends TestCase
             (int) $approval->id,
             $this->decider,
             (string) $approval->payload_digest,
+            null,
+            $qualification,
         );
 
         self::assertSame([], $problems, 'the decision itself was refused: '.implode(', ', $problems));
@@ -626,6 +982,62 @@ final class GovernanceRegistryTest extends TestCase
     {
         $this->actingAs($user);
         app(LegalEntityContext::class)->resolve($user->fresh());
+    }
+
+    /**
+     * The act a company's existence hangs on, with the two particulars its kind requires.
+     *
+     * @return array<string, mixed>
+     */
+    private function incorporation(): array
+    {
+        return [
+            'kind' => GovernanceActKind::INCORPORATION,
+            'title' => 'Incorporation of Premier Holding',
+            'particulars' => ['jurisdiction' => 'Dubai', 'entity_form' => 'LLC'],
+        ];
+    }
+
+    /**
+     * A registrar's certificate, as the four conditions on `registered` require it.
+     *
+     * @return array<string, mixed>
+     */
+    private function certificate(): array
+    {
+        return [
+            'outcome' => 'registered',
+            'external_party' => 'Department of Economic Development',
+            'requirement' => 'required',
+            'filed_on' => '2026-03-10',
+            'registered_on' => '2026-03-18',
+            'authority_reference' => 'CR-2026-88421',
+            'instrument_kind' => 'certificate',
+            'provenance' => 'asserted',
+        ];
+    }
+
+    /** A standing proof on this act, through the real sequence. */
+    private function proofOn(LegalGovernanceAct $act): LegalGovernanceActRegistration
+    {
+        [$approval, $problems] = $this->registry->requestAttestation($act, $this->certificate(), $this->clerk);
+
+        self::assertSame([], $problems, 'the proof fixture was refused: '.implode(', ', $problems));
+        self::assertNotNull($approval);
+
+        $this->decide($approval, qualification: 'company secretary');
+
+        [$proof, $writeProblems] = $this->registry->attest(
+            $act,
+            $this->certificate(),
+            $this->clerk,
+            (int) $approval->id,
+        );
+
+        self::assertSame([], $writeProblems, 'the proof fixture was refused: '.implode(', ', $writeProblems));
+        self::assertNotNull($proof);
+
+        return $proof;
     }
 
     /** @param list<string> $permissions */
