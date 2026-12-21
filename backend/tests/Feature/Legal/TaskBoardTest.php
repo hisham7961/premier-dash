@@ -12,6 +12,7 @@ use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
 use App\Models\LegalEntityCompany;
 use App\Models\LegalObligation;
+use App\Models\LegalRisk;
 use App\Models\Scopes\TaskScope;
 use App\Models\Task;
 use App\Models\User;
@@ -725,6 +726,132 @@ final class TaskBoardTest extends TestCase
     // ---------------------------------------------------------------------------------------
     // Fixture
     // ---------------------------------------------------------------------------------------
+
+    #[Test]
+    public function a_corrective_action_is_refused_by_the_board_itself_when_nobody_is_named(): void
+    {
+        /*
+         * R21.11, at the engine rather than only at the request. Three walls stand between an
+         * unnamed corrective action and the database, and this is the middle one: the controller's
+         * `required` rule catches a request, `tasks_a_corrective_action_names_somebody` catches
+         * anything that reaches the insert, and this catches every caller in between — a job, a
+         * command, a future surface. Negative check 166 is why it is written: removing the guard
+         * left the API tests green, because the request rule answered first.
+         */
+        [$risk] = $this->aRisk();
+
+        [$task, $problems] = $this->board()->openFor($risk, Task::RISK_CORRECTIVE_ACTION, [
+            'title' => 'Amend and refile the return',
+        ]);
+
+        self::assertNull($task);
+        self::assertSame(['this_kind_names_somebody:risk_corrective_action'], $problems);
+        self::assertSame(0, $this->taskCount());
+    }
+
+    #[Test]
+    public function a_corrective_action_is_assigned_in_the_same_write_that_opens_it(): void
+    {
+        // A CHECK cannot be deferred in PostgreSQL, so a row that exists unassigned for the length
+        // of a transaction does not exist at all. All three attribution columns land together.
+        [$risk, , $user] = $this->aRisk();
+
+        [$task, $problems] = $this->board()->openCorrectiveAction(
+            $risk,
+            ['title' => 'Amend and refile the return'],
+            $user,
+            $user,
+        );
+
+        self::assertSame([], $problems);
+        self::assertSame((int) $user->id, (int) $task?->assigned_to);
+        self::assertSame((int) $user->id, (int) $task?->assigned_by);
+        self::assertNotNull($task?->assigned_at);
+    }
+
+    #[Test]
+    public function a_risk_may_hold_several_live_corrective_actions_and_one_filing_task(): void
+    {
+        /*
+         * The index still guarantees what it guaranteed. Only the one kind nothing opens on a
+         * schedule is exempt, so a second corrective action is a second row while a second task of
+         * any other kind is still the first one handed back.
+         */
+        [$risk, , $user] = $this->aRisk();
+
+        foreach (['Amend the return', 'Pay the penalty'] as $title) {
+            [$task, $problems] = $this->board()->openCorrectiveAction($risk, ['title' => $title], $user, $user);
+
+            self::assertSame([], $problems);
+            self::assertInstanceOf(Task::class, $task);
+        }
+
+        self::assertSame(2, $this->taskCount());
+
+        // And the general kind on the same subject is still idempotent.
+        [$first] = $this->board()->openFor($risk, Task::GENERAL, ['title' => 'Look into it']);
+        [$second] = $this->board()->openFor($risk, Task::GENERAL, ['title' => 'Look into it again']);
+
+        self::assertSame((int) $first?->id, (int) $second?->id);
+        self::assertSame(3, $this->taskCount());
+    }
+
+    #[Test]
+    public function a_task_on_a_risk_reads_the_risks_statutory_deadline_through_the_subject(): void
+    {
+        // `Task` has no `due_on` and this does not invent one. The date is read through the
+        // subject, so a deadline that moves moves everywhere at once.
+        [$risk, , $user] = $this->aRisk(['statutory_deadline' => '2027-01-31']);
+
+        [$task] = $this->board()->openCorrectiveAction($risk, ['title' => 'Amend the return'], $user, $user);
+
+        self::assertSame('2027-01-31', $task?->statutoryDueOn());
+        self::assertNull($task?->deadlineAbsence());
+
+        $risk->forceFill(['statutory_deadline' => null])->save();
+
+        $fresh = $task?->fresh();
+        $fresh?->setRelation('subject', $risk->fresh());
+
+        self::assertNull($fresh?->statutoryDueOn());
+        self::assertSame(Task::DEADLINE_UNDATED, $fresh?->deadlineAbsence());
+    }
+
+    /**
+     * A risk in a resolved scope, with the reader who may work on it.
+     *
+     * @param  array<string, mixed>  $overrides
+     * @return array{0: LegalRisk, 1: LegalEntity, 2: User}
+     */
+    private function aRisk(array $overrides = []): array
+    {
+        [$connection, $company] = $this->seedCompanies();
+        unset($connection);
+
+        $entity = $this->linkedEntity($company, 'Premier Holding');
+
+        /** @var LegalRisk $risk */
+        $risk = LegalRisk::query()->withoutLegalEntityScope()->create($overrides + [
+            'legal_entity_id' => $entity->id,
+            'jurisdiction_id' => $this->jurisdiction()->id,
+            'title' => 'The quarterly return was filed late',
+            'title_ar' => 'قُدِّم الإقرار الربع سنوي متأخراً',
+            'description' => 'The return was filed after the statutory date.',
+            'description_ar' => 'قُدِّم الإقرار بعد الموعد النظامي.',
+            'severity' => 'high',
+            'likelihood' => 'likely',
+            'provenance' => 'observed',
+            'determination' => 'possible',
+            'remediation_state' => 'open',
+            'detected_on' => '2026-11-01',
+            'recorded_at' => now(),
+        ]);
+
+        $user = $this->userWith([], [(int) $company->id]);
+        $this->resolveFor($user, [(int) $company->id]);
+
+        return [$risk, $entity, $user];
+    }
 
     private function board(): TaskBoard
     {

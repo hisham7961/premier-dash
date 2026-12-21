@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Work;
 
 use App\Models\LegalObligation;
+use App\Models\LegalRisk;
 use App\Models\Scopes\TaskScope;
 use App\Models\Task;
 use App\Models\User;
@@ -41,11 +42,24 @@ final class TaskBoard
      * over obligations, and a nightly job that opened a second "file the return" task every night
      * would bury the first under a week of duplicates.
      *
+     * `$assignTo` assigns in the same INSERT rather than in a second write, and it exists because
+     * one kind is required by the database to name somebody —
+     * `tasks_a_corrective_action_names_somebody`. A CHECK in PostgreSQL cannot be deferred, so
+     * open-then-assign fails on the insert however tight the transaction around it is. The
+     * attribution rule is unchanged: all three assignment columns are written together or none is,
+     * which is what `tasks_assignment_is_attributed` requires. Reassigning later is still
+     * {@see self::assign()}.
+     *
      * @param  array<string, mixed>  $attributes
      * @return array{0: ?Task, 1: list<string>}
      */
-    public function openFor(Model $subject, string $kind, array $attributes, ?User $by = null): array
-    {
+    public function openFor(
+        Model $subject,
+        string $kind,
+        array $attributes,
+        ?User $by = null,
+        ?User $assignTo = null,
+    ): array {
         if (! in_array($kind, Task::KINDS, true)) {
             return [null, ['unknown_kind:'.$kind]];
         }
@@ -62,7 +76,12 @@ final class TaskBoard
             return [null, $scopeProblems];
         }
 
-        return DB::transaction(function () use ($subject, $kind, $attributes, $by, $title, $scopeKind, $scope): array {
+        if ($assignTo === null && in_array($kind, Task::MUST_BE_ASSIGNED, true)) {
+            // Named here rather than left to the constraint, so a caller that forgot reads why.
+            return [null, ['this_kind_names_somebody:'.$kind]];
+        }
+
+        return DB::transaction(function () use ($subject, $kind, $attributes, $by, $assignTo, $title, $scopeKind, $scope): array {
             // `TaskScope` is lifted for this one lookup, and the reason it is safe to lift is the
             // reason `scopeOf()` exists: a task's scope is DERIVED from its subject, never passed in.
             // So every live task on this subject carries this subject's own scope, and a caller
@@ -77,16 +96,25 @@ final class TaskBoard
             //
             // `TaskBoardTest::the_scope_is_taken_from_the_subject_and_not_from_the_caller` is what
             // holds the premise this rests on.
-            $existing = Task::query()
-                ->withoutGlobalScope(TaskScope::class)
-                ->forSubject($subject)
-                ->where('kind', $kind)
-                ->whereIn('state', Task::LIVE)
-                ->lockForUpdate()
-                ->first();
+            /*
+             * Not for a kind a subject may hold several of. The lookup exists because a nightly run
+             * would otherwise open a second "file the return" every night; nothing opens a
+             * corrective action on a schedule, and returning the first one would silently refuse a
+             * second step of a remediation plan — the caller would read a task back and never learn
+             * that what it asked for was not written.
+             */
+            if (! in_array($kind, Task::PLURAL_KINDS, true)) {
+                $existing = Task::query()
+                    ->withoutGlobalScope(TaskScope::class)
+                    ->forSubject($subject)
+                    ->where('kind', $kind)
+                    ->whereIn('state', Task::LIVE)
+                    ->lockForUpdate()
+                    ->first();
 
-            if ($existing instanceof Task) {
-                return [$existing, []];
+                if ($existing instanceof Task) {
+                    return [$existing, []];
+                }
             }
 
             /** @var Task $task */
@@ -103,6 +131,12 @@ final class TaskBoard
                 'state' => Task::OPEN,
                 'target_on' => $attributes['target_on'] ?? null,
                 'created_by' => $by?->id,
+
+                // All three or none: an assignment with no assigner is work that appeared on
+                // somebody's list with nobody accountable for putting it there.
+                'assigned_to' => $assignTo?->id,
+                'assigned_by' => $assignTo === null ? null : $by?->id,
+                'assigned_at' => $assignTo === null ? null : now(),
             ]);
 
             return [$task, []];
@@ -138,6 +172,46 @@ final class TaskBoard
         $task->save();
 
         return [$task, []];
+    }
+
+    /**
+     * One step of a risk's remediation plan, opened and assigned in a single act — R21.11.
+     *
+     * *"Record corrective actions for each risk as tasks, each with a named responsible user."* The
+     * two halves are one act here rather than two calls, because they are one fact: a corrective
+     * action with nobody named is a plan that says something will be done by no one, and a caller
+     * that opened one and then failed to assign it would have written exactly that. The database
+     * refuses it too — `tasks_a_corrective_action_names_somebody` — so this is the named refusal in
+     * front of a constraint, the house pattern throughout this module.
+     *
+     * Several may be live on one risk at once, which is why `Task::RISK_CORRECTIVE_ACTION` is
+     * excluded from the one-live-per-subject index. *"Amend and refile the return"*, *"pay the
+     * assessed penalty"* and *"change the approval step that let it through"* are three actions on
+     * one risk, each with a different person responsible.
+     *
+     * The target date is the team's own, never the law's: {@see Task::statutoryDueOn()} reads the
+     * risk's statutory deadline through the subject, so a deadline that moves moves everywhere at
+     * once instead of leaving a stale copy on each action.
+     *
+     * @param  array<string, mixed>  $attributes
+     * @return array{0: ?Task, 1: list<string>}
+     */
+    public function openCorrectiveAction(LegalRisk $risk, array $attributes, User $to, User $by): array
+    {
+        if ($risk->isClosed()) {
+            /*
+             * A closed risk takes no new work. Not a database rule — the tasks table cannot see a
+             * risk's remediation state — but the alternative is a corrective action opened against
+             * something already accepted or withdrawn, which would sit on somebody's list for ever
+             * with nothing on the risk explaining why.
+             */
+            return [null, ['the_risk_is_closed:'.(string) $risk->remediation_state]];
+        }
+
+        // Assigned in the same INSERT, not in a second write. `tasks_a_corrective_action_names_somebody`
+        // is a CHECK, and PostgreSQL cannot defer one, so a row that exists unassigned for the
+        // length of a transaction does not exist at all — it fails on the way in.
+        return $this->openFor($risk, Task::RISK_CORRECTIVE_ACTION, $attributes, $by, $to);
     }
 
     /**
@@ -251,6 +325,21 @@ final class TaskBoard
                 [
                     'legal_entity_id' => (int) $subject->legal_entity_id,
                     'jurisdiction_id' => (int) $subject->jurisdiction_id,
+                ],
+                [],
+            ];
+        }
+
+        if ($subject instanceof LegalRisk) {
+            return [
+                Task::SCOPE_LEGAL_ENTITY,
+                [
+                    'legal_entity_id' => (int) $subject->legal_entity_id,
+
+                    // Nullable on a risk, unlike on an obligation: a risk under nobody's named law
+                    // is a real row, and casting a null to 0 here would point every such task at
+                    // whichever jurisdiction holds id 1.
+                    'jurisdiction_id' => $subject->jurisdiction_id === null ? null : (int) $subject->jurisdiction_id,
                 ],
                 [],
             ];

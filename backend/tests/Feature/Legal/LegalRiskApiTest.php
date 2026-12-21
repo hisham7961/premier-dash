@@ -14,6 +14,7 @@ use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
 use App\Models\LegalRisk;
 use App\Models\LegalRiskEvidence;
+use App\Models\Task;
 use App\Models\User;
 use App\Models\UserLegalEntityAccess;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -732,6 +733,184 @@ final class LegalRiskApiTest extends TestCase
                 ->getJson($this->url().'/'.$theirs->id.$suffix)
                 ->assertNotFound();
         }
+    }
+
+    #[Test]
+    public function a_corrective_action_cannot_be_opened_without_somebody_responsible(): void
+    {
+        // R21.11's own test. An action with nobody named is a plan that says something will be
+        // done by no one, and this refuses it twice over: the request validates it and the
+        // database constrains it.
+        $risk = $this->risk();
+
+        $this->actingAs($this->writer())
+            ->postJson($this->url().'/'.$risk->id.'/actions', ['title' => 'Amend and refile the return'])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors('responsible_user_id');
+
+        // And an id pointing at nobody names nobody.
+        $this->actingAs($this->writer())
+            ->postJson($this->url().'/'.$risk->id.'/actions', [
+                'title' => 'Amend and refile the return',
+                'responsible_user_id' => 999_999,
+            ])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors('responsible_user_id');
+    }
+
+    #[Test]
+    public function a_risk_holds_as_many_live_corrective_actions_as_its_plan_has_steps(): void
+    {
+        /*
+         * The shared board allows one live task per subject per kind, because the thing that opens
+         * obligation tasks is a nightly run. A remediation plan is the other case: three steps on
+         * one risk, all live, each with a different person responsible — and collapsing them to one
+         * would make R21.11's "actions" singular, which is not what a plan is.
+         */
+        $risk = $this->risk();
+        $owner = $this->fullReader();
+
+        foreach (['Amend and refile the return', 'Pay the assessed penalty', 'Change the approval step'] as $title) {
+            $this->actingAs($this->writer())
+                ->postJson($this->url().'/'.$risk->id.'/actions', [
+                    'title' => $title,
+                    'responsible_user_id' => (int) $owner->id,
+                ])
+                ->assertCreated();
+        }
+
+        $response = $this->actingAs($this->fullReader())->getJson($this->url().'/'.$risk->id);
+
+        $response->assertOk();
+
+        $actions = $response->json('data.corrective_actions');
+
+        self::assertCount(3, $actions);
+        self::assertSame(['Amend and refile the return', 'Pay the assessed penalty', 'Change the approval step'], array_column($actions, 'title'));
+
+        foreach ($actions as $action) {
+            self::assertSame($owner->name, $action['responsible']);
+            self::assertNotNull($action['assigned_by']);
+            self::assertNotNull($action['assigned_at']);
+            self::assertTrue($action['is_live']);
+        }
+    }
+
+    #[Test]
+    public function a_corrective_action_reads_the_law_date_through_the_risk_and_never_copies_it(): void
+    {
+        // A deadline that moves must move everywhere at once. The action carries the team's own
+        // target; the statutory date is read through the subject, so there is no stale copy to
+        // disagree with the risk.
+        $risk = $this->risk(['statutory_deadline' => '2026-12-20']);
+
+        $response = $this->actingAs($this->writer())
+            ->postJson($this->url().'/'.$risk->id.'/actions', [
+                'title' => 'Amend and refile the return',
+                'responsible_user_id' => (int) $this->fullReader()->id,
+                'target_on' => '2026-12-28',
+            ]);
+
+        $response->assertCreated();
+
+        self::assertSame('2026-12-20', $response->json('data.statutory_due_on'));
+        self::assertSame('2026-12-28', $response->json('data.target_on'));
+        self::assertNull($response->json('data.deadline_absence'));
+
+        // Shown rather than refused: somebody chose that target for a reason, and the reason may be
+        // that the deadline moved.
+        self::assertTrue($response->json('data.target_misses_the_deadline'));
+
+        // Move the risk's deadline and the action follows, because there is nothing to update.
+        $risk->forceFill(['statutory_deadline' => '2027-01-31'])->save();
+
+        $after = $this->actingAs($this->fullReader())->getJson($this->url().'/'.$risk->id);
+
+        self::assertSame('2027-01-31', $after->json('data.corrective_actions.0.statutory_due_on'));
+        self::assertFalse($after->json('data.corrective_actions.0.target_misses_the_deadline'));
+    }
+
+    #[Test]
+    public function a_closed_risk_takes_no_new_corrective_action(): void
+    {
+        // Not a database rule — the tasks table cannot see a risk's remediation state — but the
+        // alternative is work opened against something already accepted, sitting on somebody's
+        // list for ever with nothing on the risk explaining why.
+        $risk = $this->risk();
+
+        $this->actingAs($this->writer())
+            ->postJson($this->url().'/'.$risk->id.'/remediation', [
+                'remediation_state' => RiskVocabulary::ACCEPTED,
+                'note' => 'Accepted: the exposure is below the cost of fixing it.',
+            ])
+            ->assertOk();
+
+        $refused = $this->actingAs($this->writer())
+            ->postJson($this->url().'/'.$risk->id.'/actions', [
+                'title' => 'Amend and refile the return',
+                'responsible_user_id' => (int) $this->fullReader()->id,
+            ]);
+
+        $refused->assertStatus(422);
+        self::assertSame(['the_risk_is_closed:accepted'], $refused->json('problems'));
+    }
+
+    #[Test]
+    public function a_corrective_action_moves_along_the_board_and_stops_when_it_is_settled(): void
+    {
+        $risk = $this->risk();
+
+        $opened = $this->actingAs($this->writer())
+            ->postJson($this->url().'/'.$risk->id.'/actions', [
+                'title' => 'Amend and refile the return',
+                'responsible_user_id' => (int) $this->fullReader()->id,
+            ]);
+
+        $opened->assertCreated();
+
+        $actionId = (int) $opened->json('data.id');
+        $moveUrl = $this->url().'/'.$risk->id.'/actions/'.$actionId;
+
+        $this->actingAs($this->writer())
+            ->postJson($moveUrl, ['state' => Task::IN_PROGRESS, 'percent' => 40])
+            ->assertOk()
+            ->assertJsonPath('data.state', Task::IN_PROGRESS)
+            ->assertJsonPath('data.percent', 40);
+
+        // `blocked` needs a reason, which the board insists on rather than the database alone.
+        $this->actingAs($this->writer())
+            ->postJson($moveUrl, ['state' => Task::BLOCKED])
+            ->assertStatus(422);
+
+        $this->actingAs($this->writer())
+            ->postJson($moveUrl, ['state' => Task::DONE])
+            ->assertOk()
+            ->assertJsonPath('data.is_live', false);
+
+        // Done is the end: new work is a new action, which is how the record of the work survives
+        // alongside the record of what was decided.
+        $this->actingAs($this->writer())
+            ->postJson($moveUrl, ['state' => Task::IN_PROGRESS])
+            ->assertStatus(422);
+    }
+
+    #[Test]
+    public function one_risks_action_cannot_be_moved_through_another_risks_url(): void
+    {
+        $mine = $this->risk();
+        $other = $this->risk(['title' => 'A second risk', 'title_ar' => 'مخاطرة ثانية']);
+
+        $opened = $this->actingAs($this->writer())
+            ->postJson($this->url().'/'.$other->id.'/actions', [
+                'title' => 'Amend and refile the return',
+                'responsible_user_id' => (int) $this->fullReader()->id,
+            ]);
+
+        $opened->assertCreated();
+
+        $this->actingAs($this->writer())
+            ->postJson($this->url().'/'.$mine->id.'/actions/'.$opened->json('data.id'), ['state' => Task::IN_PROGRESS])
+            ->assertNotFound();
     }
 
     // ── fixtures ──────────────────────────────────────────────────────────────────────────────

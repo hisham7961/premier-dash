@@ -66,12 +66,29 @@ class Task extends Model
 
     public const REGISTRATION_RENEWAL = 'registration_renewal';
 
+    /**
+     * One step of a risk's remediation plan — R21.11.
+     *
+     * The one kind a subject may hold several of at once, and the only kind the database requires
+     * an assignee for. Both facts are the same fact: a corrective action is written by a person as
+     * part of a plan, so there are as many as the plan has steps and each one names who is doing
+     * it. See `2027_01_16_090000_a_risk_has_as_many_corrective_actions_as_it_needs`.
+     */
+    public const RISK_CORRECTIVE_ACTION = 'risk_corrective_action';
+
+    /** The kinds a subject may hold more than one live task of. */
+    public const PLURAL_KINDS = [self::RISK_CORRECTIVE_ACTION];
+
+    /** The kinds the database refuses to leave unassigned. */
+    public const MUST_BE_ASSIGNED = [self::RISK_CORRECTIVE_ACTION];
+
     public const GENERAL = 'general';
 
     /** @var list<string> */
     public const KINDS = [
         self::OBLIGATION_FILING, self::OBLIGATION_EVIDENCE, self::OBLIGATION_REVIEW,
         self::SOURCE_REVIEW, self::RULE_REVIEW, self::REGISTRATION_RENEWAL, self::GENERAL,
+        self::RISK_CORRECTIVE_ACTION,
     ];
 
     public const SCOPE_GLOBAL = 'global';
@@ -168,6 +185,14 @@ class Task extends Model
             return $subject->due_on?->toDateString();
         }
 
+        if ($subject instanceof LegalRisk) {
+            // The risk's own statutory deadline, read through the subject like every other date
+            // here. A corrective action has no deadline of its own: the law's date belongs to the
+            // violation, not to the step somebody chose to fix it with, and copying it onto the
+            // task would make a changed deadline leave a stale copy behind on every action.
+            return $subject->statutory_deadline?->toDateString();
+        }
+
         return null;
     }
 
@@ -189,6 +214,10 @@ class Task extends Model
 
         if ($subject === null) {
             return self::DEADLINE_OUT_OF_REACH;
+        }
+
+        if ($subject instanceof LegalRisk) {
+            return $subject->statutory_deadline === null ? self::DEADLINE_UNDATED : null;
         }
 
         if (! $subject instanceof LegalObligation) {

@@ -1131,6 +1131,17 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                                 ->whereNumber('risk')->name('promotion');
                             Route::post('{risk}/remediation', [LegalRiskController::class, 'moveRemediation'])
                                 ->whereNumber('risk')->name('remediation');
+
+                            /*
+                            | R21.11's corrective actions, which are tasks on the shared board
+                            | rather than a second work table. Opening one names who is doing it —
+                            | the database refuses an unnamed one — and several may be live at
+                            | once, which is the one kind of task for which that is true.
+                            */
+                            Route::post('{risk}/actions', [LegalRiskController::class, 'openAction'])
+                                ->whereNumber('risk')->name('actions.store');
+                            Route::post('{risk}/actions/{task}', [LegalRiskController::class, 'moveAction'])
+                                ->whereNumber('risk')->whereNumber('task')->name('actions.move');
                         });
 
                     Route::middleware('permission:legal.manage_entities')->group(function (): void {

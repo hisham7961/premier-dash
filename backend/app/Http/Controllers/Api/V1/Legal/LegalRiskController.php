@@ -9,12 +9,14 @@ use App\Domain\Legal\Risk\RiskDisclosure;
 use App\Domain\Legal\Risk\RiskHeatmap;
 use App\Domain\Legal\Risk\RiskRegister;
 use App\Domain\Legal\Risk\RiskVocabulary;
+use App\Domain\Legal\Work\TaskBoard;
 use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
 use App\Models\Currency;
 use App\Models\LegalEntity;
 use App\Models\LegalRisk;
 use App\Models\LegalRiskEvidence;
+use App\Models\Task;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -77,6 +79,7 @@ final class LegalRiskController extends Controller
         private readonly RiskRegister $register,
         private readonly PenaltyExposure $exposure,
         private readonly RiskHeatmap $heatmap,
+        private readonly TaskBoard $tasks,
     ) {}
 
     /**
@@ -101,6 +104,12 @@ final class LegalRiskController extends Controller
                 'closed_states' => RiskVocabulary::CLOSED_STATES,
                 'remediation_transitions' => RiskVocabulary::TRANSITIONS,
                 'evidence_kinds' => LegalRiskEvidence::KINDS,
+
+                // R21.11's corrective actions are tasks on the shared board, so a client needs the
+                // board's own states to draw them.
+                'action_states' => Task::STATES,
+                'action_live_states' => Task::LIVE,
+                'action_settled_states' => Task::SETTLED,
             ],
             'meta' => [
                 'note' => 'Severity, likelihood and confidence are three independent judgements. '
@@ -203,6 +212,9 @@ final class LegalRiskController extends Controller
                     ->get()
                     ->map(fn (LegalRiskEvidence $item) => $this->presentEvidence($item, $disclosure))
                     ->all(),
+
+                // R21.11's second clause: the open actions and who is doing each of them.
+                'corrective_actions' => $this->actionsOn($risk, $disclosure),
 
                 // Which moves are open from here, so a screen greys out the rest rather than
                 // offering one and showing a refusal afterwards.
@@ -352,6 +364,110 @@ final class LegalRiskController extends Controller
                     .'غيّره، ولا يسجّل عمداً نصّ المخاطرة ولا أرقامها، فتلك تُقرأ على المخاطرة نفسها '
                     .'بصلاحياتها.',
             ],
+        ]);
+    }
+
+    /**
+     * Open one step of a risk's remediation plan — R21.11.
+     *
+     * A noun on the route and the verb in {@see TaskBoard::openCorrectiveAction()}, which opens and
+     * assigns in one transaction: an action with nobody named is a plan that says something will be
+     * done by no one, and the database refuses it too.
+     */
+    public function openAction(Request $request, LegalEntity $entity, LegalRisk $risk): JsonResponse
+    {
+        $this->belongsTo($risk, $entity);
+
+        $data = $request->validate([
+            'title' => ['required', 'string', 'max:255'],
+            'detail' => ['sometimes', 'nullable', 'string'],
+
+            /*
+             * Required, and `exists` on top of it: R21.11 asks for a NAMED responsible user, and an
+             * id pointing at nobody names nobody. Not scoped further here — who may be given work
+             * inside this business is a question about users, and `UserScope` answers it on the
+             * route that lists them.
+             */
+            'responsible_user_id' => ['required', 'integer', 'exists:users,id'],
+            'target_on' => ['sometimes', 'nullable', 'date'],
+        ]);
+
+        /** @var User $to */
+        $to = User::query()->findOrFail((int) $data['responsible_user_id']);
+
+        [$task, $problems] = $this->tasks->openCorrectiveAction(
+            $risk,
+            [
+                'title' => (string) $data['title'],
+                'detail' => $data['detail'] ?? null,
+                'target_on' => $data['target_on'] ?? null,
+            ],
+            $to,
+            $this->user($request),
+        );
+
+        if ($problems !== [] || $task === null) {
+            return $this->refused($problems);
+        }
+
+        // The subject is the risk in hand, so it is set rather than loaded: `statutoryDueOn()`
+        // reads the date through it, and lazy loading is disabled in this repository.
+        $task->setRelation('subject', $risk);
+
+        return response()->json(
+            ['data' => $this->presentAction($task, $this->disclosure($request))],
+            201,
+        );
+    }
+
+    /**
+     * Move a corrective action along the task state machine.
+     *
+     * The board owns the transitions and what each state insists on — `blocked` needs a reason,
+     * `done` needs a moment and a person — so this validates the shape and hands over.
+     */
+    public function moveAction(Request $request, LegalEntity $entity, LegalRisk $risk, Task $task): JsonResponse
+    {
+        $this->belongsTo($risk, $entity);
+        $this->actionBelongsTo($task, $risk);
+
+        $data = $request->validate([
+            'state' => ['required', 'string', 'in:'.implode(',', Task::STATES)],
+            'reason' => ['sometimes', 'nullable', 'string'],
+            'percent' => ['sometimes', 'nullable', 'integer', 'between:0,100'],
+        ]);
+
+        [$moved, $problems] = $this->tasks->move(
+            $task,
+            (string) $data['state'],
+            $this->user($request),
+            isset($data['reason']) ? (string) $data['reason'] : null,
+        );
+
+        /*
+         * The problems decide, not the null. `TaskBoard::move()` hands the task BACK beside its
+         * refusal — a caller holding a task it could not move still has the task — so a null check
+         * alone would answer 200 to a blocked move with no reason and to a move out of a settled
+         * state. The register's own writes return null as well as problems, so checking the
+         * problems is right for both and the one rule is easier to keep.
+         */
+        if ($problems !== [] || $moved === null) {
+            return $this->refused($problems);
+        }
+
+        if (array_key_exists('percent', $data)) {
+            [, $progressProblems] = $this->tasks->recordProgress($moved, $data['percent'] === null ? null : (int) $data['percent']);
+
+            if ($progressProblems !== []) {
+                return $this->refused($progressProblems);
+            }
+        }
+
+        $fresh = $moved->fresh() ?? $moved;
+        $fresh->setRelation('subject', $risk);
+
+        return response()->json([
+            'data' => $this->presentAction($fresh, $this->disclosure($request)),
         ]);
     }
 
@@ -635,6 +751,87 @@ final class LegalRiskController extends Controller
         }
 
         return 'case severity '.implode(' ', $cases).' else 99 end';
+    }
+
+    /**
+     * The corrective actions on one risk, open ones first.
+     *
+     * `TaskScope` is on the model and the risk was resolved through its own scope, so the rows this
+     * returns are this entity's. Ordered live-before-settled because a remediation plan is read to
+     * find out what is left to do, and a screen that lists ten finished steps above the one
+     * outstanding has answered a different question.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function actionsOn(LegalRisk $risk, RiskDisclosure $disclosure): array
+    {
+        return Task::query()
+            ->forSubject($risk)
+            ->where('kind', Task::RISK_CORRECTIVE_ACTION)
+            ->with(['assignee:id,name', 'assigner:id,name'])
+            ->orderByRaw("case when state in ('open', 'in_progress', 'blocked') then 0 else 1 end")
+            ->orderBy('id')
+            ->get()
+            ->map(function (Task $task) use ($risk, $disclosure): array {
+                // The subject is the risk we already hold. Set rather than eager-loaded, which
+                // saves a polymorphic query per page and — more to the point — makes the date the
+                // action reports provably the date on the risk in front of the reader.
+                $task->setRelation('subject', $risk);
+
+                return $this->presentAction($task, $disclosure);
+            })
+            ->all();
+    }
+
+    /**
+     * One corrective action.
+     *
+     * The title and detail carry the parties gate: a remediation step names the person who has to
+     * do it and often the counterparty it concerns — *"write to the registrar about the Al-X
+     * filing"* — so a reader who may not read the risk's own words may not read its plan either.
+     * The state, the dates and the assignee's name are not gated: knowing that work is outstanding
+     * and who holds it is the point of the list, and `legal.view` is what opens the register.
+     *
+     * @return array<string, mixed>
+     */
+    private function presentAction(Task $task, RiskDisclosure $disclosure): array
+    {
+        return [
+            'id' => (int) $task->id,
+            'title' => $disclosure->parties ? $task->title : null,
+            'detail' => $disclosure->parties ? $task->detail : null,
+            'masked' => ! $disclosure->parties,
+            'state' => (string) $task->state,
+            'is_live' => in_array((string) $task->state, Task::LIVE, true),
+            'percent' => $task->progress_percent === null ? null : (int) $task->progress_percent,
+
+            // R21.11's "named responsible user", and who named them — an assignment with nobody
+            // accountable for making it is work that appeared on a list from nowhere.
+            'responsible' => $task->assignee?->name,
+            'responsible_user_id' => $task->assigned_to === null ? null : (int) $task->assigned_to,
+            'assigned_by' => $task->assigner?->name,
+            'assigned_at' => $task->assigned_at?->toJSON(),
+
+            // The team's own target, and the law's date read through the risk — never a copy.
+            'target_on' => $task->target_on?->toDateString(),
+            'statutory_due_on' => $task->statutoryDueOn(),
+            'deadline_absence' => $task->deadlineAbsence(),
+            'target_misses_the_deadline' => $task->targetMissesTheDeadline(),
+
+            'blocked_reason' => $disclosure->parties ? $task->blocked_reason : null,
+            'progress_note' => $disclosure->parties ? $task->progress_note : null,
+            'completed_at' => $task->completed_at?->toJSON(),
+        ];
+    }
+
+    private function actionBelongsTo(Task $task, LegalRisk $risk): void
+    {
+        abort_unless(
+            (string) $task->subject_type === $risk->getMorphClass()
+                && (string) $task->subject_id === (string) $risk->id
+                && (string) $task->kind === Task::RISK_CORRECTIVE_ACTION,
+            404,
+        );
     }
 
     /**

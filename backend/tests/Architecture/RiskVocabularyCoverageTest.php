@@ -7,6 +7,7 @@ namespace Tests\Architecture;
 use App\Domain\Legal\Risk\RiskRegister;
 use App\Domain\Legal\Risk\RiskVocabulary;
 use App\Models\LegalRiskEvidence;
+use App\Models\Task;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
@@ -57,6 +58,7 @@ final class RiskVocabularyCoverageTest extends TestCase
         yield 'penalty bases' => ['penaltyBasis', RiskVocabulary::PENALTY_BASES];
         yield 'remediation states' => ['remediation', RiskVocabulary::REMEDIATION_STATES];
         yield 'evidence kinds' => ['evidenceKind', LegalRiskEvidence::KINDS];
+        yield 'corrective action states' => ['actionState', Task::STATES];
     }
 
     /**
