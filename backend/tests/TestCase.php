@@ -9,9 +9,12 @@ use App\Domain\Access\Permissions;
 use App\Domain\Access\ScopeSelection;
 use App\Domain\Odoo\Contracts\OdooProvider;
 use App\Domain\Odoo\HostApprovals;
+use App\Domain\Odoo\OdooSetupGuide;
 use App\Domain\Odoo\ProviderFactory;
+use App\Domain\Odoo\Support\AuthorizedHosts;
 use App\Models\Company;
 use App\Models\Currency;
+use App\Models\OdooAuthorizedHost;
 use App\Models\OdooConnection;
 use App\Models\Permission;
 use App\Models\Role;
@@ -238,6 +241,49 @@ abstract class TestCase extends BaseTestCase
             null,
             'Approved by a test.',
         );
+    }
+
+    /**
+     * Everything one account needs before a synchronisation may be attempted at all.
+     *
+     * `RunOdooSyncCycle` and the administrative run route both ask
+     * {@see OdooSetupGuide::blockingSynchronisation()} first, so a live account
+     * that has not been set up queues nothing — which is the whole point of the preflight and is
+     * also what a test exercising the real path has to satisfy. The demo provider is exempt and
+     * needs none of this.
+     *
+     * Each line here is a prerequisite a real account meets by being set up: the address on this
+     * installation's list and approved for this account, a key installed, a live call recorded with
+     * the server's version and what it exposes, read-only access confirmed, and a company selected.
+     * Nothing contacts anything — these are the columns the setup writes, written directly.
+     */
+    protected function readyToSynchronise(OdooConnection $connection): OdooConnection
+    {
+        $host = HostApprovals::hostOf((string) $connection->base_url);
+
+        OdooAuthorizedHost::query()->firstOrCreate(['host' => $host], ['authorized_at' => now()]);
+        AuthorizedHosts::forget();
+        $this->approveHost($connection, $host);
+
+        $connection->forceFill([
+            'provider' => 'json2',
+            'is_active' => true,
+            'verified_at' => now(),
+            'version_info' => ['server_version' => '19.0+e'],
+            'server_capabilities' => ['read_only_confirmed' => true],
+            // Only where the test has not installed one of its own. A key here would overwrite the
+            // one a test drives its fake transport with, and the failure reads as a preflight
+            // problem rather than as this helper having thrown the key away.
+            ...($connection->api_key_encrypted === null || $connection->api_key_encrypted === ''
+                ? ['api_key_encrypted' => 'not-a-key', 'api_key_expires_at' => now()->addMonth()]
+                : []),
+        ])->save();
+
+        Company::query()
+            ->where('odoo_connection_id', $connection->id)
+            ->update(['is_selected' => true]);
+
+        return $connection->refresh();
     }
 
     /**

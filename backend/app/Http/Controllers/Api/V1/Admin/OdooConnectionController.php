@@ -20,13 +20,16 @@ use App\Domain\Odoo\Support\HostGuard;
 use App\Domain\Support\Redactor;
 use App\Domain\Sync\ConnectionConcurrency;
 use App\Domain\Sync\SyncCursors;
+use App\Domain\Sync\SyncFailure;
 use App\Domain\Sync\SyncLane;
 use App\Http\Controllers\Controller;
 use App\Models\Company;
 use App\Models\OdooAuthorizedHost;
 use App\Models\OdooCapability;
 use App\Models\OdooConnection;
+use App\Models\SyncCheckpoint;
 use App\Models\SyncError;
+use App\Models\SyncJob;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -738,6 +741,123 @@ final class OdooConnectionController extends Controller
      * host, says whether a key is installed and lists the companies this account can see, which
      * together describe somebody's ERP connection.
      */
+    /**
+     * Why this account is not synchronising, answered from the record alone.
+     *
+     * The owner added a second Odoo account, watched all thirty datasets fail, and had nothing to
+     * read but a count of failures per dataset. Everything needed to answer *what is wrong with this
+     * account* already existed and was spread across four screens — the setup guide, the
+     * synchronisation health, the error list and the connection itself — so the one question an
+     * owner actually asks had no endpoint, and the answer had to be assembled by somebody who knew
+     * the schema.
+     *
+     * Four things, in the order a reader needs them:
+     *
+     *  1. **What is stopping it**, if anything is: the preflight's own answer, with the step, the
+     *     reason and the screen that advances it. A `null` here means the account is ready and the
+     *     trouble is further on.
+     *  2. **What happened last time**: the most recent attempt, its dataset, the stage it reached,
+     *     and its failure said in words with what to do about it.
+     *  3. **Which failures the datasets are sitting on now**, grouped — thirty datasets on one
+     *     cause is one line, which is the whole point.
+     *  4. **When this account last worked**: the last successful live call and the last successful
+     *     synchronisation, so "it has never worked" and "it stopped working on Tuesday" are
+     *     different answers.
+     *
+     * **It contacts nothing.** The one thing an account in this state cannot do is answer a request,
+     * so a diagnosis that made a live call would fail for the reasons it exists to report. The live
+     * call is `test`, next door, and an owner who needs one is told so by the step this names.
+     *
+     * Nothing here carries a key, an authorization header, a response body or a record's contents.
+     * The messages are the sanitised ones already stored, and the advice is written to be true of
+     * any account.
+     */
+    public function diagnostics(OdooConnection $connection): JsonResponse
+    {
+        $blocking = OdooSetupGuide::blockingSynchronisation($connection);
+
+        $latest = SyncJob::query()
+            ->where('odoo_connection_id', $connection->id)
+            ->orderByDesc('id')
+            ->first();
+
+        // One row per failure the datasets are currently sitting on, with how many are on it.
+        // Grouped because thirty datasets failing for one reason is one fact, and listing it thirty
+        // times is how the original screen managed to say nothing.
+        $byCategory = SyncCheckpoint::query()
+            ->where('odoo_connection_id', $connection->id)
+            ->whereNotNull('last_error_code')
+            ->where('consecutive_failures', '>', 0)
+            ->selectRaw('last_error_code, count(*) as datasets, max(last_attempt_at) as last_attempt_at')
+            ->groupBy('last_error_code')
+            ->orderByDesc('datasets')
+            ->get()
+            ->map(static fn (object $row): array => [
+                ...SyncFailure::describe((string) $row->last_error_code),
+                'datasets' => (int) $row->datasets,
+                'last_attempt_at' => $row->last_attempt_at === null
+                    ? null
+                    : CarbonImmutable::parse((string) $row->last_attempt_at)->toIso8601String(),
+            ])
+            ->all();
+
+        return response()->json([
+            'data' => [
+                'connection' => [
+                    'id' => $connection->id,
+                    'name' => $connection->name,
+                    'provider' => $connection->provider,
+                    'is_active' => (bool) $connection->is_active,
+                    'health_state' => $connection->health_state,
+                    'circuit_state' => $connection->circuit_state,
+                    'read_only_verified' => $connection->isVerified(),
+                    'api_key_days_remaining' => $connection->keyDaysRemaining(),
+                ],
+                // The preflight, which is the first thing to read and usually the only thing.
+                'blocking' => $blocking === null ? null : [
+                    'step' => $blocking['key'],
+                    'step_title' => __('odoo.setup.step.'.$blocking['key']),
+                    'reason' => $blocking['reason'],
+                    'reason_text' => __('odoo.setup.reason.'.$blocking['reason']),
+                    'action' => $blocking['action'],
+                ],
+                'can_synchronise' => $blocking === null,
+                'last_attempt' => $latest === null ? null : [
+                    'sync_job_id' => $latest->id,
+                    'step_key' => $latest->step_key,
+                    'model' => $latest->model,
+                    'mode' => $latest->mode,
+                    'status' => $latest->status,
+                    // Which part of the step it reached. A failure in `discovery` is a different
+                    // problem from one in `write`, and the stage is the cheapest way to say which.
+                    'stage' => $latest->stage,
+                    'started_at' => $latest->started_at?->toIso8601String(),
+                    'finished_at' => $latest->finished_at?->toIso8601String(),
+                    'records_read' => $latest->records_read,
+                    'records_written' => $latest->records_written,
+                    // Already sanitised where it was stored; never a raw body.
+                    'error_summary' => $latest->error_summary,
+                ],
+                'failures' => $byCategory,
+                'last_successful_connection_at' => $connection->verified_at?->toIso8601String(),
+                'last_successful_sync_at' => SyncCheckpoint::query()
+                    ->where('odoo_connection_id', $connection->id)
+                    ->max('last_success_at'),
+                'setup' => OdooSetupGuide::for($connection),
+            ],
+            'meta' => [
+                // Said once rather than inferred from an empty list: "nothing has ever worked" and
+                // "it worked until Tuesday" are the two answers an owner is choosing between, and a
+                // null date is not an answer to either.
+                'has_ever_connected' => $connection->verified_at !== null,
+                'has_ever_synchronised' => SyncCheckpoint::query()
+                    ->where('odoo_connection_id', $connection->id)
+                    ->whereNotNull('last_success_at')
+                    ->exists(),
+            ],
+        ]);
+    }
+
     public function setup(OdooConnection $connection): JsonResponse
     {
         $guide = OdooSetupGuide::for($connection);

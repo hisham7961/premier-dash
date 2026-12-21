@@ -195,6 +195,79 @@ final class OdooSetupGuide
     }
 
     /**
+     * The steps that must be done before a synchronisation may be attempted at all.
+     *
+     * Everything up to and not including {@see self::SYNCHRONISED}, which is the step a
+     * synchronisation *performs*: requiring it would be requiring the thing being asked for.
+     *
+     * @return list<string>
+     */
+    public static function prerequisitesOfSynchronisation(): array
+    {
+        return array_values(array_filter(
+            self::STEPS,
+            static fn (string $step): bool => $step !== self::SYNCHRONISED,
+        ));
+    }
+
+    /**
+     * The one step standing between this account and a synchronisation, or null if none is.
+     *
+     * This is the preflight. A synchronisation reads thirty datasets, every one of them through the
+     * same host, the same key and the same company scope — so a prerequisite that is not met is not
+     * thirty problems, it is one problem thirty times, and the thirty-first thing an owner needs is
+     * another failed dataset. The owner reported exactly that: a newly added account, thirty
+     * datasets failed, no records, and nothing on the screen saying that the address had not been
+     * approved.
+     *
+     * Every answer here is already on record — {@see self::facts()} reads a column or a table that
+     * something else maintains — so the check costs one query and contacts nothing. That matters:
+     * a preflight that made a live call would itself fail for the reasons it exists to report.
+     *
+     * The optional step is skipped, because `done` is what it answers either way. A step that is
+     * `blocked` rather than `waiting` is not reported: the first unfinished step is the one to do,
+     * and naming the three behind it would offer an owner four things to do when there is one.
+     *
+     * @return array{key: string, reason: string, action: ?string}|null
+     */
+    public static function blockingSynchronisation(OdooConnection $connection): ?array
+    {
+        // The demo dataset has no prerequisites to meet. It reads fixtures shipped with this
+        // application: no host is contacted, no key is sent, no company is read from anywhere, and
+        // every step this guide checks is a fact about reaching an Odoo server. Blocking it would
+        // stop the one configuration that is meant to work the moment it is installed.
+        //
+        // This is not a way round the check. `ACTIVATED` reports a demo account as *not set up*,
+        // deliberately and in those words, because an owner looking at demo figures should be told
+        // they are demo figures. Whether an account is set up and whether a synchronisation may be
+        // attempted are different questions, and this is the second one.
+        if ($connection->provider !== 'json2') {
+            return null;
+        }
+
+        $host = HostApprovals::hostOf((string) $connection->base_url);
+        $facts = self::facts($connection, $host);
+
+        foreach (self::prerequisitesOfSynchronisation() as $key) {
+            if (in_array($key, self::OPTIONAL, true)) {
+                continue;
+            }
+
+            [$isDone, $reason] = $facts[$key];
+
+            if (! $isDone) {
+                return [
+                    'key' => $key,
+                    'reason' => $reason,
+                    'action' => self::ACTIONS[$key] ?? null,
+                ];
+            }
+        }
+
+        return null;
+    }
+
+    /**
      * The route that advances each step, so a client offers the action rather than guessing it.
      *
      * Named routes and not URLs: a client resolving them through the OpenAPI document cannot drift

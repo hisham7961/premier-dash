@@ -54,4 +54,117 @@ return [
         ],
     ],
 
+    'failure' => [
+        /*
+         * One entry per category `App\\Domain\\Sync\\SyncFailure` can report. `title` says what
+         * happened; `fix` says what to do about it, and says "nothing to do" where that is the
+         * truth rather than inventing a step. Neither names a host, a database, a key or anything
+         * Odoo said about a record: the particulars travel in the sanitised fields beside these.
+         */
+        'not_configured' => [
+            'title' => 'This account has no API key',
+            'fix' => 'Install an API key for this account. Nothing can be read until one is in place, and the key belongs to this account alone — the other accounts\' keys are never used for it.',
+        ],
+        'unsafe_host' => [
+            'title' => 'The server address is not authorised on this installation',
+            'fix' => 'Authorise that address in the Odoo accounts screen. This installation only reaches addresses somebody has put on its list, which is what stops a mistyped or substituted address being contacted at all.',
+        ],
+        'host_not_approved' => [
+            'title' => 'The address is not approved for this account',
+            'fix' => 'Approve the address for this particular account. Being allowed on the installation and being approved for an account are two separate yeses, so that an address added for one account is not quietly reachable by another.',
+        ],
+        'forbidden_method' => [
+            'title' => 'This platform refused to send that request',
+            'fix' => 'Nothing to do on the server. The request was stopped here because it is not a read, and this platform never writes to Odoo. Report it: a read-only integration asking for anything else is a fault in this platform.',
+        ],
+        'circuit_open' => [
+            'title' => 'Calls to this account are paused after repeated failures',
+            'fix' => 'Wait. After several failures in a row this platform stops calling an account for a while, so a server that is struggling is not hammered. It resumes by itself. Look at the failure before this one — that is the real cause; this is its consequence.',
+        ],
+        'dns_failure' => [
+            'title' => 'The server address could not be resolved',
+            'fix' => 'Check the address for a typo, then check that the name still exists. Nothing answered because nothing was found to ask: no connection was made and no credential was sent.',
+        ],
+        'tls_failure' => [
+            'title' => 'The server\'s certificate could not be verified',
+            'fix' => 'Check that the address is the one your Odoo really serves, and that any proxy in front of it presents a valid certificate. This platform will not continue over a connection it cannot verify, because an unverified connection is one somebody can read.',
+        ],
+        'connection_refused' => [
+            'title' => 'The server refused the connection',
+            'fix' => 'The address resolved and nothing was listening. If your Odoo is behind a firewall or a maintenance page, this is what it looks like from here. Try again once it is up.',
+        ],
+        'timeout' => [
+            'title' => 'The server did not answer in time',
+            'fix' => 'Try again. A single slow answer is usually load at the other end. If every attempt times out, the account\'s timeout may be too short for the amount of history being read — raise it, or read a smaller window first.',
+        ],
+        'network_failure' => [
+            'title' => 'The connection failed on the way',
+            'fix' => 'Try again. Something between here and Odoo dropped the connection. If it keeps happening at the same point, it is worth asking whoever runs the network in between.',
+        ],
+        'auth' => [
+            'title' => 'Odoo did not accept the API key',
+            'fix' => 'Install a current API key for this account. Odoo 19 issues keys for at most three months, and a key that has been revoked, has expired or belongs to another database is refused in exactly this way.',
+        ],
+        'database_unknown' => [
+            'title' => 'Odoo does not know the database name sent with the request',
+            'fix' => 'Correct the database name on this account, or clear it. Most installations serve a single database and need no name at all; sending the wrong one is refused before any data is read.',
+        ],
+        'permission' => [
+            'title' => 'The integration user may not read what was asked for',
+            'fix' => 'Grant the Odoo user read access to that model, or switch the feature off. Read access is all this platform ever asks for; it writes nothing.',
+        ],
+        'company_scope' => [
+            'title' => 'The integration user may not read that company',
+            'fix' => 'Add the company to the Odoo user\'s allowed companies, or deselect it here. This is a company permission in Odoo and not a model permission — a model the user can read is still refused for a company they cannot.',
+        ],
+        'rate_limit' => [
+            'title' => 'Odoo asked for fewer requests',
+            'fix' => 'Nothing to do. This platform waits as long as Odoo asked and then continues. If it happens on every run, lower the number of records read per page for this account.',
+        ],
+        'server_busy' => [
+            'title' => 'Odoo was busy and asked to be asked again',
+            'fix' => 'Nothing to do. A record was locked or the server was under load. The next run reads the same window again and nothing between is skipped.',
+        ],
+        'server_unavailable' => [
+            'title' => 'Something in front of Odoo answered instead of Odoo',
+            'fix' => 'Try again. A gateway, a load balancer or a maintenance page answered, so Odoo itself never saw the request. If it persists, your Odoo is down rather than refusing.',
+        ],
+        'unavailable' => [
+            'title' => 'Odoo could not be reached',
+            'fix' => 'Try again, and check that the server is up. Nothing was read, nothing was written, and the mirror is exactly as it was.',
+        ],
+        'endpoint_missing' => [
+            'title' => 'This Odoo does not offer the external API for that request',
+            'fix' => 'Check that the External API is enabled for this database and that its version is one this platform reads. A module that is not installed disables its feature here rather than being reported as an error.',
+        ],
+        'invalid_field' => [
+            'title' => 'Odoo does not have a field this platform asked for',
+            'fix' => 'Re-read what the server offers, which rewrites the field map for this account. Odoo renames and removes fields between versions, and the map is per account for exactly that reason.',
+        ],
+        'invalid_order' => [
+            'title' => 'Odoo refused the sort order of the request',
+            'fix' => 'Report it. The order is this platform\'s own and does not depend on your data, so a refusal here is a fault in this platform rather than in the account.',
+        ],
+        'invalid_domain' => [
+            'title' => 'Odoo refused the filter of the request',
+            'fix' => 'Report it. The filter is this platform\'s own and does not depend on your data, so a refusal here is a fault in this platform rather than in the account.',
+        ],
+        'odoo_orm_error' => [
+            'title' => 'Odoo refused the request as malformed',
+            'fix' => 'Re-read what the server offers, then try again. If it continues, report it with the sanitised message beside this: the request is being refused for a reason Odoo has stated and this platform has not yet learned.',
+        ],
+        'odoo_server_error' => [
+            'title' => 'Odoo answered with an error of its own',
+            'fix' => 'Look at the sanitised message beside this, and at your Odoo\'s own log for the same moment. The request reached Odoo and Odoo decided against it, so the answer is at that end.',
+        ],
+        'mapping' => [
+            'title' => 'A record Odoo returned could not be stored',
+            'fix' => 'Nothing on the server. A record came across in a shape this platform did not expect; it is recorded with the record\'s id and nothing else in the dataset is affected. Report it — the other records of that dataset are already stored.',
+        ],
+        'unknown' => [
+            'title' => 'The cause of this failure has not been classified',
+            'fix' => 'Look at the sanitised message and the stage beside this. A failure with no category is one this platform has not seen before, and it is reported as unclassified rather than guessed at.',
+        ],
+    ],
+
 ];

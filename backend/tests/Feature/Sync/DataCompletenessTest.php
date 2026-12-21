@@ -51,8 +51,9 @@ final class DataCompletenessTest extends TestCase
         parent::setUp();
 
         [$connection, $this->first, $this->second] = $this->seedCompanies();
-        $connection->forceFill(['provider' => 'json2'])->save();
-        $this->connection = $connection->refresh();
+        // A live account, set up: the preflight refuses to queue a cycle for one that is not, so
+        // a test driving the real path has to be the account a real owner would have.
+        $this->connection = $this->readyToSynchronise($connection);
     }
 
     // ── Full imports versus incremental runs ───────────────────────────────────────────

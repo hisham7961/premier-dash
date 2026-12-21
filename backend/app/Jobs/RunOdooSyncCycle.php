@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Jobs;
 
+use App\Domain\Odoo\OdooSetupGuide;
 use App\Domain\Support\Redactor;
 use App\Domain\Sync\MapperRegistry;
 use App\Domain\Sync\SyncLane;
@@ -173,6 +174,38 @@ class RunOdooSyncCycle implements ShouldBeUnique, ShouldQueue
 
         if ($connection === null || ! $connection->is_active) {
             $run?->forceFill(['status' => 'failed', 'finished_at' => now()])->save();
+
+            return;
+        }
+
+        // The preflight, before a single dataset is queued.
+        //
+        // Thirty datasets go through one host, one key and one company scope. A prerequisite that
+        // is not met is therefore not thirty problems but one problem thirty times, and the owner
+        // reported exactly that: a newly added account, every dataset failed, no records, nothing
+        // on the screen saying which of the eleven setup steps had not been done. The check reads
+        // only what is already on record and contacts nothing, which it must — a preflight that
+        // made a live call would fail for the reasons it exists to report.
+        //
+        // The run is failed rather than left queued, and the step and its reason are stored on it,
+        // so the Integration Center has something to say besides a count.
+        if (($blocking = OdooSetupGuide::blockingSynchronisation($connection)) !== null) {
+            $run?->forceFill([
+                'status' => 'failed',
+                'steps' => [],
+                'steps_total' => 0,
+                'blocked_by_step' => $blocking['key'],
+                'blocked_reason' => $blocking['reason'],
+                'finished_at' => now(),
+                'heartbeat_at' => now(),
+            ])->save();
+
+            Log::channel('odoo')->warning('sync.cycle_not_started', [
+                'connection_id' => $connection->id,
+                'mode' => $this->mode,
+                'blocked_by_step' => $blocking['key'],
+                'reason' => $blocking['reason'],
+            ]);
 
             return;
         }
