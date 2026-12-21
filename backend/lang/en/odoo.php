@@ -11,6 +11,9 @@ declare(strict_types=1);
  */
 return [
 
+    'protocol_pairing_impossible' => 'That Odoo version does not have that endpoint, so every call would answer 404. Choose a protocol the version has, or correct the version.',
+    'protocol_needs_more' => 'That protocol needs more than a key. JSON-RPC and XML-RPC authenticate with the database name, a login and the key together, so all three have to be set before the account can speak either.',
+
     'setup' => [
         'state' => [
             'done' => 'Done',

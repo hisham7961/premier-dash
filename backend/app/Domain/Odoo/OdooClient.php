@@ -15,6 +15,8 @@ use App\Domain\Odoo\Exceptions\OdooUnavailableException;
 use App\Domain\Odoo\Support\HostGuard;
 use App\Domain\Odoo\Support\OdooErrorDiagnostics;
 use App\Domain\Odoo\Support\RedirectDestination;
+use App\Domain\Odoo\Wire\Json2Wire;
+use App\Domain\Odoo\Wire\OdooWire;
 use App\Domain\Support\Redactor;
 use App\Models\OdooConnection;
 use Illuminate\Http\Client\ConnectionException;
@@ -41,11 +43,26 @@ final class OdooClient
 {
     private int $apiCallCount = 0;
 
+    /**
+     * The uid this account authenticated as, for the protocols that need one.
+     *
+     * Held on the client rather than cached across requests on purpose: a client is built per
+     * account per job, so one authentication serves a whole sync pass and no uid outlives the
+     * credentials it was obtained with. A key revoked mid-run fails the next call rather than
+     * being honoured from a cache.
+     */
+    private ?int $uid = null;
+
     public function __construct(
         private readonly HttpFactory $http,
         private readonly OdooConnection $connection,
         private readonly CircuitBreaker $breaker,
         private readonly HostGuard $hostGuard,
+        /*
+         * How this account speaks. Defaults to JSON-2, which is what every account spoke before
+         * the owner could choose, so a caller that does not care is unchanged.
+         */
+        private readonly OdooWire $wire = new Json2Wire,
     ) {}
 
     public function apiCallCount(): int
@@ -110,6 +127,18 @@ final class OdooClient
         // a revocation that only took effect at the next save would not be a revocation.
         HostApprovals::assertApproved($this->connection, $url);
 
+        /*
+         * JSON-RPC and XML-RPC authenticate once and carry a numeric uid on every later call, so
+         * the round trip happens here — after every guard above has passed, and through the same
+         * `dispatch()` as the data request, so it meets the same timeouts, the same refusal to
+         * follow a redirect and the same pinned addresses. A protocol that authenticated through a
+         * socket of its own would be a second way out of this process.
+         *
+         * Once per client. A client is built per account per job, so one authentication serves a
+         * sync pass and no uid outlives the credentials it was obtained with.
+         */
+        $this->authenticateIfNeeded($apiKey, $pinned);
+
         $attempt = 0;
         $maxAttempts = max(1, $this->connection->max_retries + 1);
         $lastException = null;
@@ -119,7 +148,7 @@ final class OdooClient
             $startedAt = microtime(true);
 
             try {
-                $response = $this->send($url, $apiKey, $payload, $pinned);
+                $response = $this->send($url, $apiKey, $model, $method, $payload, $pinned);
                 $durationMs = (int) round((microtime(true) - $startedAt) * 1000);
 
                 $this->apiCallCount++;
@@ -150,31 +179,106 @@ final class OdooClient
         throw $lastException ?? new OdooUnavailableException('Odoo call failed without a recorded cause.');
     }
 
+    /**
+     * Establish the uid this account authenticates as, where the protocol needs one.
+     *
+     * A refusal here is an authentication failure and is reported as one, not as "nothing was
+     * read": an owner whose login or database is wrong needs to be told that, and a uid of `false`
+     * — which is what Odoo answers for a bad credential over both RPC protocols — is exactly that
+     * answer rather than a transport fault.
+     *
+     * @param  list<string>  $pinned
+     */
+    private function authenticateIfNeeded(string $apiKey, array $pinned): void
+    {
+        if ($this->uid !== null) {
+            return;
+        }
+
+        $request = $this->wire->authentication($this->connection, $apiKey);
+
+        if ($request === null) {
+            return;
+        }
+
+        // The authentication endpoint is a different path on the same host, and the host guard
+        // judged the host rather than the path — but it is asked again, because the guard's answer
+        // is about one URL and quietly reusing it for another is how a second path escapes it.
+        $this->hostGuard->assertSafe($request['url']);
+        HostApprovals::assertApproved($this->connection, $request['url']);
+
+        $response = $this->dispatch($request['url'], $request['headers'], $request['body'], $pinned);
+
+        if ($response->status() >= 300) {
+            // A redirect or an error on the authentication call. Read exactly as it would be on a
+            // data call, so "Odoo sent me to its database selector" says the same thing here.
+            $this->interpret($response, 'common', 'authenticate', 0, 1);
+        }
+
+        $uid = $this->wire->uidFrom($response);
+
+        if ($uid === null || $uid <= 0) {
+            throw new OdooAuthenticationException(
+                'Odoo refused this account\'s login. Over '.$this->wire->protocol().' it authenticates with the '
+                .'database name, a login and the key together, and it answered that the three of them do not '
+                .'identify a user. Check the database name and the login on this account; the key alone is not '
+                .'enough for this protocol.',
+                [
+                    'model' => 'common', 'method' => 'authenticate',
+                    'protocol' => $this->wire->protocol(),
+                    'category' => 'auth',
+                ],
+            );
+        }
+
+        $this->uid = $uid;
+    }
+
+    /** Which protocol this client speaks, for the provider and for anything that records it. */
+    public function protocol(): string
+    {
+        return $this->wire->protocol();
+    }
+
     private function endpoint(string $model, string $method): string
     {
-        return rtrim($this->connection->base_url, '/')."/json/2/{$model}/{$method}";
+        return $this->wire->url($this->connection, $model, $method);
     }
 
     /**
      * @param  array<string, mixed>  $payload
      * @param  list<string>  $pinned  the addresses the guard judged, for `CURLOPT_RESOLVE`
      */
-    private function send(string $url, string $apiKey, array $payload, array $pinned = []): Response
+    private function send(
+        string $url,
+        string $apiKey,
+        string $model,
+        string $method,
+        array $payload,
+        array $pinned = [],
+    ): Response {
+        $headers = $this->wire->headers($this->connection, $apiKey);
+        $body = $this->wire->body($this->connection, $apiKey, $model, $method, $payload, $this->uid);
+
+        return $this->dispatch($url, $headers, $body, $pinned);
+    }
+
+    /**
+     * Put one request on the wire, with every guard already applied by the caller.
+     *
+     * Shared by the data request and by the authentication round trip JSON-RPC and XML-RPC need,
+     * so the second goes through the same timeouts, the same refusal to follow a redirect and the
+     * same address pinning as the first. A protocol that authenticated through a socket of its own
+     * would be a second way out of this process, which is the thing the host guard exists to stop.
+     *
+     * @param  array<string, string>  $headers
+     * @param  array<string, mixed>|string  $body
+     * @param  list<string>  $pinned  the addresses the guard judged, for `CURLOPT_RESOLVE`
+     */
+    private function dispatch(string $url, array $headers, array|string $body, array $pinned = []): Response
     {
-        $headers = [
-            'Authorization' => 'Bearer '.$apiKey,
-            'Content-Type' => 'application/json',
-            'Accept' => 'application/json',
-            // Generic client name: never identifies the owner, their company or their email.
-            'User-Agent' => 'PremierDashboard/1.0 (+read-only integration)',
-        ];
-
-        if (filled($this->connection->database_name)) {
-            $headers['X-Odoo-Database'] = $this->connection->database_name;
-        }
-
         try {
-            return $this->http
+            $request = $this->http
                 ->withHeaders($headers)
                 ->timeout($this->connection->timeout_seconds)
                 ->connectTimeout(min(10, $this->connection->timeout_seconds))
@@ -190,8 +294,16 @@ final class OdooClient
                     // are integer constants and array unpacking renumbers integer keys, so the
                     // option would silently become `0` and pin nothing.
                     'curl' => HostGuard::pinnedTo($url, $pinned),
-                ])
-                ->post($url, $payload);
+                ]);
+
+            /*
+             * A string body goes as it stands. XML-RPC's body is an XML document, and handing it
+             * to `post()` as an array would send a JSON object to an endpoint that answers only
+             * XML — a 400 from Odoo and an owner told their key was wrong.
+             */
+            return is_string($body)
+                ? $request->withBody($body, $headers['Content-Type'] ?? 'text/xml')->post($url)
+                : $request->post($url, $body);
         } catch (ConnectionException $e) {
             // Guzzle raises one exception for every failure below the HTTP conversation, and the
             // cause survives only in its message. Reading it apart is what lets a name that does
@@ -380,89 +492,14 @@ final class OdooClient
             throw new OdooRequestException($summary, $diagnosis['category'], $diagnosis);
         }
 
-        $decoded = $response->json();
-
         /*
-         * A 2xx whose body is not JSON is not a result either.
-         *
-         * A proxy, a load balancer or a maintenance page can answer 200 with HTML, and
-         * `$response->json()` answers null for it exactly as it does for a redirect — with the same
-         * consequence. `diagnose()` already reads a non-JSON body as `server_unavailable`, which is
-         * the right reading: Odoo itself never got to answer. An empty body with a 204 is the one
-         * case where null is Odoo's own answer, and no method this platform calls returns one.
+         * Everything above is the same for every protocol: a redirect is a redirect, a 401 is a
+         * 401, and a 500 is a 500 whatever shape the body would have had. What a *successful* body
+         * means is the protocol's own business — JSON-2's body is the result, JSON-RPC's is an
+         * envelope that can carry an error at HTTP 200, and XML-RPC's is XML — so the reading of
+         * it is the wire's, and only the reading of it.
          */
-        if ($decoded === null && trim($response->body()) !== '') {
-            $diagnosis = OdooErrorDiagnostics::diagnose($model, $method, $status, $response->body());
-
-            throw new OdooUnavailableException(
-                "Odoo answered {$model}.{$method} with {$status} and a body that is not JSON, so "
-                .'something other than Odoo answered — a proxy, a load balancer or a maintenance '
-                .'page. Nothing was read.',
-                [...$diagnosis, 'category' => 'server_unavailable'],
-            );
-        }
-
-        /*
-         * A JSON-RPC envelope is not a JSON-2 result.
-         *
-         * This platform posts to `/json/2/{model}/{method}`, whose body IS the result. Odoo's older
-         * `/jsonrpc` endpoint answers `{"jsonrpc": "2.0", "id": …, "result": …}` instead, and so do
-         * some gateways that translate one for the other. Unwrapped, that envelope reaches
-         * `searchRead` as an associative array, which used to fall to a `default => []` arm and
-         * become an empty page — a connection that reads nothing and reports no reason, which is
-         * the shape of the owner's second account.
-         *
-         * The repository's own `HostApprovalTest` faked exactly this envelope and passed, because
-         * the fabricated empty page hid the disagreement. Diagnosed rather than unwrapped: this
-         * platform speaks JSON-2, and quietly accepting the other protocol's shape would hide
-         * which endpoint a deployment is actually answering on.
-         *
-         * The key test is strict — nothing beyond a JSON-RPC envelope's own four keys — so a
-         * `fields_get` answer for a model that happens to have a field called `result` is not
-         * mistaken for one.
-         */
-        if (is_array($decoded) && ! array_is_list($decoded) && $decoded !== []
-            && array_diff(array_keys($decoded), ['jsonrpc', 'id', 'result', 'error']) === []
-            && (isset($decoded['jsonrpc']) || array_key_exists('result', $decoded))) {
-            throw new OdooRequestException(
-                "Odoo answered {$model}.{$method} with a JSON-RPC envelope rather than a JSON-2 "
-                .'result. This platform posts to /json/2/, whose body is the result itself; an '
-                .'envelope means the request reached the older /jsonrpc endpoint, or a gateway '
-                .'translated it. Nothing was read.',
-                'jsonrpc_envelope',
-                [
-                    'model' => $model, 'method' => $method, 'http_status' => $status,
-                    'category' => 'jsonrpc_envelope', 'retry' => OdooErrorDiagnostics::DETERMINISTIC,
-                ],
-            );
-        }
-
-        // JSON-2 reports application errors in the body even on a 200 in some deployments.
-        // fields_get is skipped: its answer is keyed by field name, and a model may well have a
-        // field called `error`.
-        if ($method !== 'fields_get' && is_array($decoded) && ! array_is_list($decoded) && isset($decoded['error'])) {
-            $error = $decoded['error'];
-            $message = is_array($error)
-                ? ($error['message'] ?? $error['data']['message'] ?? 'Unknown Odoo error')
-                : (string) $error;
-
-            $message = OdooErrorDiagnostics::sanitise((string) $message);
-
-            if (str_contains(strtolower($message), 'access denied') || str_contains(strtolower($message), 'access error')) {
-                throw new OdooPermissionException(
-                    "Odoo denied access on {$model}.{$method}: {$message}",
-                    ['model' => $model, 'method' => $method],
-                );
-            }
-
-            throw new OdooException(
-                "Odoo error on {$model}.{$method}: {$message}",
-                'odoo_error',
-                ['model' => $model, 'method' => $method],
-            );
-        }
-
-        return $decoded;
+        return $this->wire->result($response, $model, $method);
     }
 
     /**

@@ -10,7 +10,7 @@ use App\Domain\Odoo\Exceptions\OdooPermissionException;
 use App\Domain\Odoo\Exceptions\OdooRequestException;
 use App\Domain\Odoo\Exceptions\OdooUnavailableException;
 use App\Domain\Odoo\OdooClient;
-use App\Domain\Odoo\Providers\Json2OdooProvider;
+use App\Domain\Odoo\Providers\LiveOdooProvider;
 use App\Domain\Odoo\Support\HostGuard;
 use App\Jobs\RunOdooSyncCycle;
 use App\Models\OdooCapability;
@@ -95,7 +95,7 @@ final class NotFoundDiagnosisTest extends TestCase
     {
         Http::fake(['*' => Http::response('<html><body>404</body></html>', 404, ['Content-Type' => 'text/html'])]);
 
-        $provider = new Json2OdooProvider($this->client(), $this->connection->fresh());
+        $provider = new LiveOdooProvider($this->client(), $this->connection->fresh());
 
         try {
             (new CapabilityDiscovery($provider, $this->connection->fresh()))->discover('account.move');
@@ -134,7 +134,7 @@ final class NotFoundDiagnosisTest extends TestCase
             self::assertSame('not_found', $e->context['category']);
         }
 
-        $provider = new Json2OdooProvider($this->client(), $this->connection->fresh());
+        $provider = new LiveOdooProvider($this->client(), $this->connection->fresh());
         $capability = (new CapabilityDiscovery($provider, $this->connection->fresh()))->discover('sale.subscription');
 
         self::assertFalse($capability->available);

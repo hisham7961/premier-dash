@@ -11,7 +11,7 @@ use App\Domain\Odoo\DTO\OdooPage;
  *
  * Two implementations exist and are interchangeable:
  *   - MockOdooProvider    — serves the demo fixture set; no network, no credentials.
- *   - Json2OdooProvider   — the real Odoo 19 JSON-2 External API.
+ *   - LiveOdooProvider   — the real Odoo 19 JSON-2 External API.
  *
  * Every method here is a read. There is deliberately no write method on this interface,
  * so no caller — now or later — can express a mutation.

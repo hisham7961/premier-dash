@@ -5,10 +5,14 @@ declare(strict_types=1);
 namespace App\Domain\Odoo;
 
 use App\Domain\Odoo\Contracts\OdooProvider;
-use App\Domain\Odoo\Providers\Json2OdooProvider;
+use App\Domain\Odoo\Providers\LiveOdooProvider;
 use App\Domain\Odoo\Providers\MockOdooProvider;
 use App\Domain\Odoo\Support\FixtureStore;
 use App\Domain\Odoo\Support\HostGuard;
+use App\Domain\Odoo\Wire\Json2Wire;
+use App\Domain\Odoo\Wire\JsonRpcWire;
+use App\Domain\Odoo\Wire\OdooWire;
+use App\Domain\Odoo\Wire\XmlRpcWire;
 use App\Models\OdooConnection;
 use Illuminate\Contracts\Cache\Repository as CacheRepository;
 use Illuminate\Http\Client\Factory as HttpFactory;
@@ -53,12 +57,34 @@ class ProviderFactory
     public function for(OdooConnection $connection): OdooProvider
     {
         return match ($connection->provider) {
-            'json2' => new Json2OdooProvider(
+            'json2' => new LiveOdooProvider(
                 client: $this->clientFor($connection),
                 connection: $connection,
             ),
             // The demo dataset is not an account's data, so there is nothing to key it by.
             default => new MockOdooProvider($this->fixtures),
+        };
+    }
+
+    /**
+     * How this account speaks — V4's P2.
+     *
+     * `provider` says whether an account reads a live server or the demo fixtures; `protocol` says
+     * which wire a live one speaks. They were one column and one assumption until the owner
+     * reported that the screen offers no way to choose a protocol and that *"not every Odoo
+     * installation uses JSON-2"* — which is true in the strongest sense: `/json/2/` arrived in
+     * Odoo 19, so against 18 and earlier that assumption is a 404 on every call.
+     *
+     * An unknown value falls back to JSON-2 rather than throwing. The column is checked by the
+     * database, so an unknown one means somebody has gone round it, and the fallback is the
+     * behaviour every account had before the column existed.
+     */
+    public function wireFor(OdooConnection $connection): OdooWire
+    {
+        return match ($connection->protocol) {
+            OdooProtocol::JSONRPC => new JsonRpcWire,
+            OdooProtocol::XMLRPC => new XmlRpcWire,
+            default => new Json2Wire,
         };
     }
 
@@ -72,6 +98,7 @@ class ProviderFactory
             connection: $connection,
             breaker: $this->breakerFor($connection),
             hostGuard: $this->hostGuard,
+            wire: $this->wireFor($connection),
         );
     }
 

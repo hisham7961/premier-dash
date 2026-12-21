@@ -1703,6 +1703,15 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                             Route::delete('key', [OdooConnectionController::class, 'clearKey'])->name('key.clear');
                             Route::post('provider', [OdooConnectionController::class, 'switchProvider'])->name('provider');
 
+                            /*
+                             * P2: which protocol and which Odoo version this account speaks.
+                             *
+                             * Behind re-authentication with the rest, and for the same reason: it
+                             * decides how this server talks to somebody else's accounting system,
+                             * and switching protocol clears what was verified over the old one.
+                             */
+                            Route::post('protocol', [OdooConnectionController::class, 'protocol'])->name('protocol');
+
                             // Which host this account may reach. Behind re-authentication with
                             // the rest of them, because it decides a destination, and revoking
                             // takes effect on the next request rather than the next save.

@@ -1845,6 +1845,70 @@
                 "x-rate-limit": "api"
             }
         },
+        "/api/v1/admin/odoo/{connection}/protocol": {
+            "post": {
+                "operationId": "adminOdooProtocol",
+                "summary": "Choose which protocol and which Odoo version this account speaks, and optionally ask the server which protocols it answers. Three protocols, each with a real adapter behind it: JSON-2 (`/json/2/`, Odoo 19 and later, a Bearer key and no round trip), JSON-RPC (`/jsonrpc`, Odoo 8 and later) and XML-RPC (`/xmlrpc/2/`, every version) — the last two authenticate with the database name, a login and the key together, so switching to one without those is refused with the missing field named rather than discovered from thirty failed datasets. A pairing the endpoint does not exist in is refused outright: `/json/2/` arrived in Odoo 19, so against 18 and earlier it answers 404 to every call. A pairing that merely has not been tested is allowed and warned about, because claiming an untested version works and claiming it does not are both things this platform has no right to say. Changing protocol clears the capability ladder, the verification and the health state — what was verified was verified over the old protocol — so the account reads degraded until it is tested again. Nothing is deleted: the key, the companies, the mirror and the synchronisation history are untouched. Costs the password again.",
+                "tags": [
+                    "Odoo connection"
+                ],
+                "parameters": [
+                    {
+                        "name": "connection",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "admin.view",
+                    "admin.manage_odoo"
+                ],
+                "description": "Requires: admin.view, admin.manage_odoo. The owner account holds every permission implicitly. A confirmed second factor is required, including for the owner. The password must have been confirmed within the administrative window (`premier.admin_reauth_window_minutes`). Otherwise the answer is 403 `reauth_required`, carrying `window_minutes`; confirm at POST /auth/reauthenticate and send the request again.",
+                "x-requires-two-factor": true,
+                "x-requires-recent-authentication": true,
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/v1/admin/odoo/{connection}/provider": {
             "post": {
                 "operationId": "adminOdooProvider",
