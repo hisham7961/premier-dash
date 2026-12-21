@@ -63,8 +63,14 @@ final class LegalRuleApiTest extends TestCase
         self::assertSame(['=', '!=', '<', '<=', '>', '>='], $response->json('data.comparisons'));
         self::assertSame(['decimal', 'integer', 'date'], $response->json('data.ordered_input_types'));
         self::assertSame(
-            ['amount', 'unit', 'measured_over', 'basis'],
+            ['amount', 'unit', 'measured_over', 'basis', 'measures'],
             array_keys($response->json('data.outcome_fields.registration_threshold')),
+        );
+        // The figures a threshold may be measured against, derived from the catalogue so a
+        // curator's editor needs no second list to keep in step.
+        self::assertSame(
+            ['turnover', 'taxable_turnover', 'purchases', 'taxable_purchases'],
+            array_keys($response->json('data.derived_figures')),
         );
         // No arithmetic, no loops, no way to call anything: the grammar is closed on purpose.
         self::assertSame(12, $response->json('data.max_depth'));

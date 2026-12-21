@@ -6,6 +6,7 @@ namespace App\Domain\Legal\Tax;
 
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
+use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Rules\RulesInForce;
 use App\Domain\Money\CurrencyConverter;
@@ -122,9 +123,11 @@ final class TaxPosition
      */
     public function for(LegalEntity $entity, string $from, string $to, TaxDisclosure $disclosure): array
     {
-        $companies = $this->verifiedCompanies($entity);
-        $proposed = $this->proposedCompanyCount($entity);
-        $currency = $this->currencyFor($entity, $companies);
+        // One answer to *whose books* and *which currency*, shared with the derived figures:
+        // two copies of that would drift and two screens would disagree about one business.
+        $companies = EntityBooks::verifiedCompanies($entity);
+        $proposed = EntityBooks::proposedCompanyCount($entity);
+        $currency = EntityBooks::currencyFor($entity, $companies);
 
         $collected = $this->recorded($companies, $from, $to, Invoice::CUSTOMER_TYPES, $currency);
         $paid = $this->recorded($companies, $from, $to, Invoice::SUPPLIER_TYPES, $currency);
@@ -211,66 +214,6 @@ final class TaxPosition
                     'shapes' => [],
                 ],
         ];
-    }
-
-    /**
-     * The companies whose books are this entity's, and only those.
-     *
-     * @return list<int>
-     */
-    private function verifiedCompanies(LegalEntity $entity): array
-    {
-        return DB::table('legal_entity_companies')
-            ->where('legal_entity_id', $entity->id)
-            ->where('link_state', 'verified')
-            ->distinct()
-            ->pluck('company_id')
-            ->map(intval(...))
-            ->values()
-            ->all();
-    }
-
-    /** Linked but not verified: counted, named as excluded, and never summed. */
-    private function proposedCompanyCount(LegalEntity $entity): int
-    {
-        return DB::table('legal_entity_companies')
-            ->where('legal_entity_id', $entity->id)
-            ->where('link_state', 'proposed')
-            ->distinct()
-            ->count('company_id');
-    }
-
-    /**
-     * The currency this position is stated in.
-     *
-     * The entity's own functional currency where it has one — a legal entity files in the currency
-     * of its jurisdiction, not in whichever currency its Odoo company happens to keep books in.
-     * Where it has none, the company currency of its companies, but only if they agree: adding
-     * dinars to dirhams because both are "the company currency" is the error this falls back
-     * through rather than into.
-     */
-    private function currencyFor(LegalEntity $entity, array $companies): ?string
-    {
-        $declared = $entity->functional_currency;
-
-        if (is_string($declared) && $declared !== '') {
-            return strtoupper($declared);
-        }
-
-        if ($companies === []) {
-            return null;
-        }
-
-        $currencies = DB::table('companies')
-            ->whereIn('id', $companies)
-            ->distinct()
-            ->pluck('currency_code')
-            ->filter()
-            ->map(static fn ($code): string => strtoupper((string) $code))
-            ->unique()
-            ->values();
-
-        return $currencies->count() === 1 ? (string) $currencies->first() : null;
     }
 
     /**

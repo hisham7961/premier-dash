@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Obligations;
 
+use App\Domain\Analytics\Support\Metric;
+use App\Domain\Legal\Derived\DerivedFigures;
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Rules\RuleEvaluator;
 use App\Domain\Legal\Rules\RuleInputs;
@@ -16,10 +18,11 @@ use Carbon\CarbonImmutable;
 /**
  * What this platform actually knows about an entity, in the shape a rule may read.
  *
- * {@see RuleInputs} declares where each input comes from - `fact`, `derived` or `supplied` - and this
- * is the `fact` half: it reads dated rows from `legal_entity_facts` and renders them as evidence for
- * {@see RuleEvaluator}. The `derived` half belongs to M4's financial engine,
- * and `supplied` belongs to whoever is asking (a simulator).
+ * {@see RuleInputs} declares where each input comes from - `fact`, `derived`, `supplied` or `sale` -
+ * and this is the entity half: it reads dated rows from `legal_entity_facts` and renders them as
+ * evidence for {@see RuleEvaluator}, and it hands a `derived` input to {@see DerivedFigures}, which
+ * adds up what the entity's books say over the window the rule named. `supplied` belongs to whoever
+ * is asking (a simulator), and `sale` is not a question asked of an entity at all.
  *
  * ## An input nobody can answer is left out, deliberately
  *
@@ -187,6 +190,8 @@ final class FactEvidence
      *
      * @param  array<string, mixed>  $declared  the rule version's `inputs`, as stored
      * @param  array<string, mixed>  $supplied  values for `supplied` inputs, from a simulator
+     * @param  ?DerivedFigures  $derived  the computer for `derived` inputs; injectable so a test
+     *                                    can drive one without a mirror behind it
      * @return array{0: array<string, mixed>, 1: array<string, string>}
      */
     public static function gather(
@@ -194,6 +199,7 @@ final class FactEvidence
         array $declared,
         CarbonImmutable $asOf,
         array $supplied = [],
+        ?DerivedFigures $derived = null,
     ): array {
         $evidence = [];
         $gaps = [];
@@ -226,11 +232,15 @@ final class FactEvidence
             }
 
             if ($source === RuleInputs::FROM_DERIVED) {
-                // M4's financial engine computes these - turnover over a rolling twelve months and
-                // the like. Until it does, the honest answer is that nothing computed it, and a rule
-                // reading it answers `unknown`. Filling it with a figure straight off the mirror
-                // would be a statutory threshold decided by an unapproved calculation.
-                $gaps[$name] = 'nothing_computed_it_yet';
+                [$value, $gap] = self::compute($entity, $input, $asOf, $derived ?? new DerivedFigures);
+
+                if ($gap !== null) {
+                    $gaps[$name] = $gap;
+
+                    continue;
+                }
+
+                $evidence[$name] = $value;
 
                 continue;
             }
@@ -247,6 +257,63 @@ final class FactEvidence
         }
 
         return [$evidence, $gaps];
+    }
+
+    /**
+     * One `derived`-sourced input, computed or explained.
+     *
+     * A derived input names the figure it means and the window it means it over, and either can
+     * be absent from a rule stored before the catalogue existed. Both are named gaps rather than
+     * guesses: a threshold decided over a window nobody chose is an obligation asserted on the
+     * wrong day, and one decided over a figure nobody chose is an obligation asserted about the
+     * wrong number.
+     *
+     * The value is handed to the evaluator in the shape a decimal input takes — `['value' =>
+     * ..., 'unit' => ...]` — and the unit is the figure's **own** currency, not the one the rule
+     * declared. A threshold stated in dirhams against a figure in dinars is refused by the
+     * evaluator rather than converted here, which is the whole reason units are declared: a
+     * conversion needs a rate, and a threshold test decided by an unstated rate is a figure this
+     * engine invented.
+     *
+     * @param  array<string, mixed>  $input
+     * @return array{0: mixed, 1: string|null}
+     */
+    private static function compute(
+        LegalEntity $entity,
+        array $input,
+        CarbonImmutable $asOf,
+        DerivedFigures $derived,
+    ): array {
+        $key = $input['derived_key'] ?? null;
+        $window = $input['period'] ?? null;
+
+        if (! is_string($key) || $key === '') {
+            return [null, 'the_rule_does_not_say_which_figure_it_means'];
+        }
+
+        if (! is_string($window) || $window === '') {
+            return [null, 'the_rule_does_not_say_over_what_window'];
+        }
+
+        if ((string) ($input['type'] ?? '') !== RuleInputs::DECIMAL) {
+            // Every figure in the catalogue is money. An input asking for a count or a date from
+            // one would be comparing a sum against something it is not.
+            return [null, 'no_computed_figure_answers_this_type'];
+        }
+
+        $answer = $derived->for($entity, $key, $window, $asOf);
+
+        /** @var Metric $metric */
+        $metric = $answer['metric'];
+
+        if (! $metric->isAvailable()) {
+            return [null, $answer['gap'] ?? 'the_figure_could_not_be_computed'];
+        }
+
+        return [
+            ['value' => $metric->decimal(), 'unit' => 'currency:'.$answer['currency']],
+            null,
+        ];
     }
 
     /**

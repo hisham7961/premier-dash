@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Rules;
 
+use App\Domain\Legal\Derived\DerivedFigure;
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Tax\SaleAttribute;
 use Brick\Math\BigDecimal;
@@ -29,7 +30,8 @@ use Brick\Math\Exception\MathException;
  * A rule asks about a company or about one of its sales, and the answer comes from one of four
  * places. `fact` reads a dated row in `legal_entity_facts` under a declared `LegalFactKey`.
  * `derived` is computed from recorded figures — turnover over a rolling twelve months, say — by
- * whatever M4's engine supplies, with its own provenance. `supplied` is given by the caller, which
+ * `DerivedFigures`, naming which figure it means with a `derived_key` from that catalogue and which
+ * window with a `period`. `supplied` is given by the caller, which
  * is what a simulator does. `sale` is a property of the sale being taxed, read off the mirror
  * under a declared `SaleAttribute`, which is how a rate rule asks what was sold.
  *
@@ -147,7 +149,7 @@ final class RuleInputs
         }
 
         $problems = [];
-        $known = ['type', 'source', 'unit', 'fact_key', 'sale_key', 'period', 'values', 'label', 'label_ar'];
+        $known = ['type', 'source', 'unit', 'fact_key', 'sale_key', 'derived_key', 'period', 'values', 'label', 'label_ar'];
 
         if (array_diff(array_keys($spec), $known) !== []) {
             $problems[] = 'unknown_keys:'.$name;
@@ -224,8 +226,29 @@ final class RuleInputs
             }
         }
 
-        if (array_key_exists('period', $spec) && ! is_string($spec['period'])) {
-            $problems[] = 'malformed_period:'.$name;
+        if ($source === self::FROM_DERIVED) {
+            $key = $spec['derived_key'] ?? null;
+
+            // Optional, and that is deliberate. Rules were storable before the catalogue existed,
+            // and a validator that newly rejects what it previously stored makes those rows throw
+            // rather than answer — which `RuleEvaluator` documents as meaning "changed outside the
+            // registry". One without a key is answered with a named gap instead.
+            if ($key !== null && (! is_string($key) || ! DerivedFigure::exists($key))) {
+                $problems[] = 'unknown_derived_key:'.$name;
+            }
+        } elseif (array_key_exists('derived_key', $spec)) {
+            $problems[] = 'derived_key_without_a_derived_source:'.$name;
+        }
+
+        if (array_key_exists('period', $spec)) {
+            if (! is_string($spec['period'])) {
+                $problems[] = 'malformed_period:'.$name;
+            } elseif (! in_array($spec['period'], RuleOutcome::PERIODS, true)) {
+                // The same closed vocabulary the outcome side uses. "annually" and "yearly" and
+                // "per year" in three packs are three strings nothing can group, and a window
+                // nothing can group is a threshold nothing can compare.
+                $problems[] = 'unknown_period:'.$name;
+            }
         }
 
         return $problems;

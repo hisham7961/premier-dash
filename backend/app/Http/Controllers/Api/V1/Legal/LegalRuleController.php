@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1\Legal;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Legal\Derived\DerivedFigure;
 use App\Domain\Legal\LegalRuleRegistry;
 use App\Domain\Legal\Rules\RuleEvaluator;
 use App\Domain\Legal\Rules\RuleExpression;
@@ -511,6 +512,10 @@ class LegalRuleController extends Controller
                 // catalogue, so an attribute added there reaches the curator's editor without
                 // a second list to keep in step.
                 'sale_attributes' => SaleAttribute::catalogue(),
+                // And the figures this platform computes, which a `derived` input names with a
+                // `derived_key` and a `registration_threshold` outcome names with `measures`.
+                'derived_figures' => DerivedFigure::catalogue(),
+                'derived_windows' => DerivedFigure::WINDOWS,
                 'kinds' => RuleOutcome::KINDS,
                 'outcome_fields' => array_combine(
                     RuleOutcome::KINDS,

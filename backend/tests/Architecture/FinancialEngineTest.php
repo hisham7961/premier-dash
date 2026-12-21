@@ -57,6 +57,11 @@ final class FinancialEngineTest extends TestCase
         // reconciliation above. The narrower path and not `Domain/Legal`: the rest of that
         // module holds dates, rules and obligations, and should stay outside this exemption.
         'Domain/Legal/Tax',
+        // V4 §10's derived figures: the turnover and purchase sums a registration-threshold
+        // rule is tested against. The same money arithmetic as the tax position above and
+        // the same narrow path, for the same reason — a statutory threshold compared against
+        // a figure a float rounded is the one case where being nearly right is being wrong.
+        'Domain/Legal/Derived',
         'Domain/Reconciliation',
     ];
 

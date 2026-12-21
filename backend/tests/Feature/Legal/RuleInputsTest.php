@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Legal;
 
+use App\Domain\Legal\Derived\DerivedFigure;
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Rules\RuleInputs;
 use App\Domain\Legal\Tax\SaleAttribute;
@@ -153,6 +154,70 @@ final class RuleInputsTest extends TestCase
                 'type' => RuleInputs::INTEGER,
                 'source' => RuleInputs::FROM_DERIVED,
                 'fact_key' => LegalFactKey::EMPLOYEE_COUNT,
+            ]]),
+        );
+    }
+
+    #[Test]
+    public function a_derived_input_naming_a_figure_nothing_computes_is_refused(): void
+    {
+        self::assertContains(
+            'unknown_derived_key:turnover_12m',
+            RuleInputs::problemsWith(['turnover_12m' => [
+                'type' => RuleInputs::DECIMAL,
+                'source' => RuleInputs::FROM_DERIVED,
+                'unit' => 'currency:AED',
+                'period' => 'rolling_12_months',
+                'derived_key' => 'gross_profit',
+            ]]),
+        );
+    }
+
+    #[Test]
+    public function a_derived_input_with_no_figure_named_is_accepted_and_answered_with_a_gap(): void
+    {
+        // Deliberately not refused. Rules were storable before the catalogue existed, and a
+        // validator that newly rejects what it previously stored makes those rows throw rather
+        // than answer — which `RuleEvaluator` documents as meaning "changed outside the
+        // registry". `FactEvidenceTest` holds the other half: the gap says what is missing.
+        self::assertSame(
+            [],
+            RuleInputs::problemsWith(['turnover_12m' => [
+                'type' => RuleInputs::DECIMAL,
+                'source' => RuleInputs::FROM_DERIVED,
+                'unit' => 'currency:AED',
+                'period' => 'rolling_12_months',
+            ]]),
+        );
+    }
+
+    #[Test]
+    public function a_derived_key_on_an_input_that_is_not_derived_is_refused(): void
+    {
+        self::assertContains(
+            'derived_key_without_a_derived_source:turnover_12m',
+            RuleInputs::problemsWith(['turnover_12m' => [
+                'type' => RuleInputs::DECIMAL,
+                'source' => RuleInputs::FROM_SUPPLIED,
+                'unit' => 'currency:AED',
+                'derived_key' => DerivedFigure::TURNOVER,
+            ]]),
+        );
+    }
+
+    #[Test]
+    public function a_window_outside_the_closed_vocabulary_is_refused(): void
+    {
+        // "annually" and "yearly" and "per year" in three packs are three strings nothing can
+        // group, and a window nothing can group is a threshold nothing can compare.
+        self::assertContains(
+            'unknown_period:turnover_12m',
+            RuleInputs::problemsWith(['turnover_12m' => [
+                'type' => RuleInputs::DECIMAL,
+                'source' => RuleInputs::FROM_DERIVED,
+                'unit' => 'currency:AED',
+                'period' => 'the last twelve months',
+                'derived_key' => DerivedFigure::TURNOVER,
             ]]),
         );
     }

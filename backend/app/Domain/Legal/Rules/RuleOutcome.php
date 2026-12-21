@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Rules;
 
+use App\Domain\Legal\Derived\DerivedFigure;
+
 /**
  * What follows when a rule holds, and the shape each kind of rule may say it in.
  *
@@ -112,6 +114,18 @@ final class RuleOutcome
             'unit' => ['unit', true],
             'measured_over' => ['period', true],
             'basis' => ['text', false],
+            // Which of this platform's computed figures the threshold is tested against, by its
+            // `DerivedFigure` key. Optional: thresholds were storable before that catalogue
+            // existed, and a required field would make those rows invalid rather than
+            // incomplete. Where it is absent the comparison falls back to the single derived
+            // input the rule's own expression reads, and says so — a figure the curator named
+            // in the rule is not a guess, but two of them are, and then nothing is compared.
+            //
+            // Named here rather than inferred from the threshold's unit or its wording, for the
+            // reason `dated_by` is named rather than matched on a convention: the first pack
+            // whose threshold means taxable supplies while the platform measured total turnover
+            // would register a business that does not have to be registered.
+            'measures' => ['derived_key', false],
         ],
 
         self::RATE => [
@@ -245,6 +259,9 @@ final class RuleOutcome
             // `due_date`, is a question about other rows, and `LegalRuleRegistry` asks it — this
             // class is pure so that a pack importer can validate an outcome with no database.
             'rule_key' => is_string($value) && mb_strlen($value) <= 96 && preg_match(self::KEY_SHAPE, $value) === 1 ? [] : $wrong,
+            // The catalogue is closed and pure, so this one is checked for real rather than for
+            // shape: a figure nothing computes is a threshold nothing can test.
+            'derived_key' => is_string($value) && DerivedFigure::exists($value) ? [] : $wrong,
             default => ['unknown_field_type:'.$field],
         };
     }

@@ -7,6 +7,7 @@ namespace Tests\Feature\Legal;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions;
+use App\Domain\Legal\Derived\DerivedFigure;
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Obligations\FactEvidence;
 use App\Domain\Legal\Rules\RuleEvaluator;
@@ -145,7 +146,7 @@ final class FactEvidenceTest extends TestCase
     }
 
     #[Test]
-    public function a_derived_figure_is_never_answered_from_the_mirror(): void
+    public function a_derived_figure_that_does_not_say_which_figure_it_means_is_a_named_gap(): void
     {
         [$evidence, $gaps] = $this->gather([
             'turnover_12m' => [
@@ -156,10 +157,31 @@ final class FactEvidenceTest extends TestCase
             ],
         ]);
 
-        // M4 computes these under its own review. Until it does, a statutory threshold decided by an
-        // unapproved calculation over the accounting mirror is exactly what §7 forbids.
+        // M4d computes these, and names which figure it computed. A rule that declares a derived
+        // input without a `derived_key` was storable before the catalogue existed, and matching
+        // on the author's variable name instead would make a pack's figures depend on its
+        // spelling — so the gap says what is missing rather than guessing what `turnover_12m`
+        // was meant to add up.
         self::assertSame([], $evidence);
-        self::assertSame(['turnover_12m' => 'nothing_computed_it_yet'], $gaps);
+        self::assertSame(['turnover_12m' => 'the_rule_does_not_say_which_figure_it_means'], $gaps);
+    }
+
+    #[Test]
+    public function a_derived_figure_that_names_no_window_is_a_different_gap(): void
+    {
+        [$evidence, $gaps] = $this->gather([
+            'turnover_12m' => [
+                'type' => RuleInputs::DECIMAL,
+                'source' => RuleInputs::FROM_DERIVED,
+                'unit' => 'currency:AED',
+                'derived_key' => DerivedFigure::TURNOVER,
+            ],
+        ]);
+
+        // "Turnover" without a window is not a figure, and a threshold decided over a window
+        // nobody chose is an obligation asserted on the wrong day.
+        self::assertSame([], $evidence);
+        self::assertSame(['turnover_12m' => 'the_rule_does_not_say_over_what_window'], $gaps);
     }
 
     #[Test]
