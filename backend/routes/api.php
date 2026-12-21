@@ -1545,6 +1545,18 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                         Route::get('/', [OdooConnectionController::class, 'show'])->name('show');
                         Route::get('capabilities', [OdooConnectionController::class, 'capabilities'])->name('capabilities');
 
+                        /*
+                         * §13's P2: where this account is in its setup, and what is next.
+                         *
+                         * Every step it reports was already reachable and every one of them was a
+                         * separate endpoint, so an owner who had done six had no way to learn which
+                         * seventh to do — and an account that was connected, keyed and reading
+                         * nothing looked broken rather than unfinished. This is a **read**: no
+                         * wizard table, no `setup_step` column, nothing that could claim a step was
+                         * done after somebody revoked the host it rested on.
+                         */
+                        Route::get('setup', [OdooConnectionController::class, 'setup'])->name('setup');
+
                         // Whether this database records subscriptions at all, and the probe that
                         // asks it. Read and probe are separate verbs because the probe reaches
                         // the Odoo host and the report does not.

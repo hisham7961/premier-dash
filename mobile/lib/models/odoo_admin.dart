@@ -404,8 +404,16 @@ class AccountDataInventory {
   final int mirrorTotal;
 
   /// Rows that record something about the account itself rather than about the business — the
-  /// host approvals. Counted because `ConnectionRetention::holdsData()` counts them, and this
-  /// card must not say an account holds nothing that the server's guard would refuse to remove.
+  /// host approvals.
+  ///
+  /// This comment used to say they are counted "because `ConnectionRetention::holdsData()` counts
+  /// them". It does not: that method iterates `SCOPED_TABLES` alone, and the docblock above
+  /// `CONNECTION_RECORD_TABLES` says exactly why — an account that never synchronised anything
+  /// would otherwise report that it holds data and refuse to be removed until the owner "purged" a
+  /// single approval row.
+  ///
+  /// They are counted here for the opposite and simpler reason: removing the account **does**
+  /// remove them, so an inventory that left them out would understate what removal destroys.
   final int connectionRecordsTotal;
 
   /// Rows that are the owner's own work and are not in Odoo at all — targets, thresholds,
@@ -427,11 +435,17 @@ class AccountDataInventory {
     );
   }
 
-  /// Whether the server's own guard would refuse to remove this account.
+  /// Whether this account holds anything at all, which is what the card asks.
   ///
-  /// The same three counts `ConnectionRetention::holdsData()` reads. Narrowing it to the
-  /// mirror would have the card say "this account holds nothing" about an account the server
-  /// then refuses to remove, which is worse than saying nothing.
+  /// **Not** what the server's guard refuses over, and the comment here used to claim it was.
+  /// `ConnectionRetention::holdsData()` reads the mirror tables only; an account whose sole
+  /// content is a host approval is removable, deliberately.
+  ///
+  /// All three counts are still ORed, and the reason is the card and not the guard: removal takes
+  /// all three, so an account with one approval row and nothing else does hold something, and
+  /// "this account holds nothing" would be a wrong answer to the question the card is asking. A
+  /// reader who wants to know whether removal will be *refused* is reading the wrong line — the
+  /// server says so when they try, in its own words.
   bool get holdsAnything =>
       mirrorTotal > 0 || connectionRecordsTotal > 0 || localConfigurationTotal > 0;
 }

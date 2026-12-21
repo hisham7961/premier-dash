@@ -1,0 +1,323 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Odoo;
+
+use App\Domain\Odoo\Support\AuthorizedHosts;
+use App\Models\Company;
+use App\Models\OdooConnection;
+
+/**
+ * Where an Odoo account is in its setup, read off the state that already exists.
+ *
+ * §13's P2, the owner's own words: *"The owner must be able to add supported Odoo accounts directly
+ * from the administration interface without editing server environment variables."* Every step of
+ * that is already built and reachable — authorising a host, approving it for the account, creating
+ * the connection, installing a key, detecting the version and the capabilities, naming a database,
+ * testing, discovering the companies, selecting them, activating, synchronising. What was missing
+ * was that they were **thirteen separate endpoints and no sequence**: an owner who completed six of
+ * them had no way to learn which seventh was next, and an account that was connected, keyed and
+ * reading nothing looked broken rather than unfinished.
+ *
+ * ## It stores nothing, and that is the whole design
+ *
+ * There is no `setup_step` column and no wizard table. §2 forbids a parallel system, and a stored
+ * step is the clearest kind: the moment somebody revokes a host, clears a key or deactivates an
+ * account, the stored step is a claim about the past that reads as a claim about the present. So
+ * every answer here is **derived** — from `odoo_authorized_hosts`, `odoo_host_approvals`, the
+ * connection's own columns, and the `companies` rows that belong to it. Nothing can drift from the
+ * truth because nothing is a second copy of it.
+ *
+ * The consequence worth knowing: the guide moves **backwards** when state is withdrawn. Revoke the
+ * host and the account is at step one again, which is the honest reading — nothing it could do
+ * afterwards would work.
+ *
+ * ## Three states per step, not two
+ *
+ * `done`, `blocked`, `waiting`. A step is **blocked** when something earlier must happen first, and
+ * **waiting** when it is this step's turn and nobody has done it. Collapsing those two would make a
+ * screen show thirteen identical "to do" rows, which is the thing that made the separate endpoints
+ * hard to use in the first place.
+ *
+ * Optional steps answer `done` when skipped deliberately, with a reason that says it was skipped —
+ * {@see self::DATABASE_NAME} is the one, because most Odoo installations need no database header and
+ * an owner should not be left looking for a value they do not have.
+ *
+ * ## Both languages, from the server
+ *
+ * Each step carries its own key, and the sentence is built at the edge from the `odoo` language files, the
+ * way every other refusal in this module is. A guided flow that explained itself in English only
+ * would be a guided flow for half of this product's audience.
+ */
+final class OdooSetupGuide
+{
+    /** The host is on this installation's allowlist at all. */
+    public const HOST_AUTHORIZED = 'host_authorized';
+
+    /** And approved for this particular account, which is the second, narrower question. */
+    public const HOST_APPROVED = 'host_approved';
+
+    /** A key is installed and has not expired. */
+    public const CREDENTIAL = 'credential';
+
+    /** Optional: the `X-Odoo-Database` header, where the installation needs one. */
+    public const DATABASE_NAME = 'database_name';
+
+    /** A live call succeeded, which is also what detects the version. */
+    public const CONNECTION_TESTED = 'connection_tested';
+
+    /** What the server was found to expose, model by model. */
+    public const CAPABILITIES = 'capabilities';
+
+    /** The read-only guarantee, confirmed against this server rather than assumed. */
+    public const READ_ONLY_VERIFIED = 'read_only_verified';
+
+    /** The companies this account can see. */
+    public const COMPANIES_DISCOVERED = 'companies_discovered';
+
+    /** And which of them this installation keeps. */
+    public const COMPANIES_SELECTED = 'companies_selected';
+
+    /** Reading live data rather than the demo dataset. */
+    public const ACTIVATED = 'activated';
+
+    /** Something has actually come across. */
+    public const SYNCHRONISED = 'synchronised';
+
+    /**
+     * In order. The order is the dependency: each step is blocked until every step before it is done.
+     *
+     * @var list<string>
+     */
+    public const STEPS = [
+        self::HOST_AUTHORIZED,
+        self::HOST_APPROVED,
+        self::CREDENTIAL,
+        self::DATABASE_NAME,
+        self::CONNECTION_TESTED,
+        self::CAPABILITIES,
+        self::READ_ONLY_VERIFIED,
+        self::COMPANIES_DISCOVERED,
+        self::COMPANIES_SELECTED,
+        self::ACTIVATED,
+        self::SYNCHRONISED,
+    ];
+
+    public const DONE = 'done';
+
+    /** Its turn, and nobody has done it. */
+    public const WAITING = 'waiting';
+
+    /** Something earlier has to happen first. */
+    public const BLOCKED = 'blocked';
+
+    /**
+     * Steps an installation may finish without doing.
+     *
+     * Only one, and it earns it: most Odoo installations serve a single database and need no header
+     * at all, so demanding a value here would send an owner looking for something that does not
+     * exist. It answers `done` either way and says which.
+     *
+     * @var list<string>
+     */
+    public const OPTIONAL = [self::DATABASE_NAME];
+
+    /**
+     * The whole sequence for one account.
+     *
+     * @return array{
+     *     connection_id: int,
+     *     host: ?string,
+     *     complete: bool,
+     *     next: ?string,
+     *     done: int,
+     *     total: int,
+     *     steps: list<array{key: string, state: string, optional: bool, reason: string, action: ?string}>
+     * }
+     */
+    public static function for(OdooConnection $connection): array
+    {
+        $host = HostApprovals::hostOf((string) $connection->base_url);
+        $facts = self::facts($connection, $host);
+
+        $steps = [];
+        $blocked = false;
+        $next = null;
+        $done = 0;
+
+        foreach (self::STEPS as $key) {
+            [$isDone, $reason] = $facts[$key];
+
+            $optional = in_array($key, self::OPTIONAL, true);
+
+            if ($isDone) {
+                $state = self::DONE;
+
+                // Required steps only. The optional one is `done` the moment the account exists —
+                // most installations need no database name — so counting it would have a brand-new
+                // account report progress before anybody had done anything.
+                if (! $optional) {
+                    $done++;
+                }
+            } elseif ($blocked) {
+                // Everything after the first unfinished step. Saying *waiting* for all of them
+                // would offer an owner eleven things to do next when there is one.
+                $state = self::BLOCKED;
+                $reason = 'a_step_before_this_one_is_not_done';
+            } else {
+                $state = self::WAITING;
+                $blocked = true;
+                $next = $key;
+            }
+
+            $steps[] = [
+                'key' => $key,
+                'state' => $state,
+                'optional' => $optional,
+                'reason' => $reason,
+                'action' => self::ACTIONS[$key] ?? null,
+            ];
+        }
+
+        return [
+            'connection_id' => (int) $connection->id,
+            'host' => $host === '' ? null : $host,
+            'complete' => $next === null,
+            'next' => $next,
+            // Required steps, both of them: `done` out of `total` is what a progress line shows,
+            // and an optional step in the denominator would make a complete account read as ten of
+            // eleven. The optional step still appears in `steps` with its own state.
+            'done' => $done,
+            'total' => count(self::STEPS) - count(self::OPTIONAL),
+            'steps' => $steps,
+        ];
+    }
+
+    /**
+     * The route that advances each step, so a client offers the action rather than guessing it.
+     *
+     * Named routes and not URLs: a client resolving them through the OpenAPI document cannot drift
+     * from what the router actually serves, and the one step with no action of its own —
+     * synchronisation, which the scheduler does — says so by having none.
+     *
+     * @var array<string, string|null>
+     */
+    private const ACTIONS = [
+        self::HOST_AUTHORIZED => 'api.v1.admin.odoo.hosts.authorize',
+        self::HOST_APPROVED => 'api.v1.admin.odoo.host.approve',
+        self::CREDENTIAL => 'api.v1.admin.odoo.key.install',
+        self::DATABASE_NAME => 'api.v1.admin.odoo.update',
+        self::CONNECTION_TESTED => 'api.v1.admin.odoo.test',
+        self::CAPABILITIES => 'api.v1.admin.odoo.capabilities',
+        self::READ_ONLY_VERIFIED => 'api.v1.admin.odoo.test',
+        self::COMPANIES_DISCOVERED => 'api.v1.admin.odoo.test',
+        self::COMPANIES_SELECTED => 'api.v1.admin.odoo.update',
+        self::ACTIVATED => 'api.v1.admin.odoo.provider',
+        self::SYNCHRONISED => null,
+    ];
+
+    /**
+     * Each step, answered from what is on record.
+     *
+     * Every one of these reads a column or a table that something else already maintains. Where a
+     * step cannot be answered from the record, it answers **not done** — never *assume done*, which
+     * is the direction that would tell an owner their account is ready when it is not.
+     *
+     * @return array<string, array{0: bool, 1: string}>
+     */
+    private static function facts(OdooConnection $connection, string $host): array
+    {
+        $authorized = $host !== '' && in_array($host, AuthorizedHosts::all(), true);
+        $approved = HostApprovals::isApproved($connection);
+
+        $hasKey = $connection->api_key_encrypted !== null && $connection->api_key_encrypted !== '';
+        $keyExpired = $connection->api_key_expires_at !== null
+            && $connection->api_key_expires_at->isPast();
+
+        $version = is_array($connection->version_info) ? $connection->version_info : [];
+        $capabilities = is_array($connection->server_capabilities) ? $connection->server_capabilities : [];
+
+        $companies = Company::query()
+            ->where('odoo_connection_id', $connection->id)
+            ->selectRaw('count(*) as all_of_them, count(*) filter (where is_selected) as kept')
+            ->first();
+
+        $discovered = (int) ($companies->all_of_them ?? 0);
+        $kept = (int) ($companies->kept ?? 0);
+
+        return [
+            self::HOST_AUTHORIZED => [
+                $authorized,
+                $host === '' ? 'the_base_url_names_no_host' : 'the_host_is_not_on_this_installations_list',
+            ],
+
+            self::HOST_APPROVED => [
+                $approved,
+                'nobody_has_approved_this_host_for_this_account',
+            ],
+
+            self::CREDENTIAL => [
+                $hasKey && ! $keyExpired,
+                $keyExpired ? 'the_installed_key_has_expired' : 'no_api_key_is_installed',
+            ],
+
+            // Optional, and `done` either way — with the reason saying which, because "we have one"
+            // and "this installation needs none" are different facts about the same account.
+            self::DATABASE_NAME => [
+                true,
+                ($connection->database_name !== null && $connection->database_name !== '')
+                    ? 'a_database_name_is_set'
+                    : 'this_installation_needs_no_database_name',
+            ],
+
+            // One live call answers three of these. It is the test endpoint that writes
+            // `verified_at` and `version_info`, so a connection that has never been tested has
+            // neither — and `verified_at` is the honest marker rather than `health_state`, which a
+            // scheduled check can set without anybody having set the account up.
+            self::CONNECTION_TESTED => [
+                $connection->verified_at !== null && $version !== [],
+                'no_successful_live_call_has_been_made',
+            ],
+
+            self::CAPABILITIES => [
+                $capabilities !== [],
+                'what_this_server_exposes_has_not_been_detected',
+            ],
+
+            // Not a flag somebody set: the read-only guarantee is this module's own invariant, and
+            // what is confirmed per account is that the models it needs are readable. A server that
+            // answered a read is a server this platform can use read-only; it never asks for more.
+            self::READ_ONLY_VERIFIED => [
+                $connection->verified_at !== null && ($capabilities['read_only_confirmed'] ?? false) === true,
+                'read_only_access_has_not_been_confirmed_against_this_server',
+            ],
+
+            self::COMPANIES_DISCOVERED => [
+                $discovered > 0,
+                'no_company_has_been_read_from_this_account',
+            ],
+
+            self::COMPANIES_SELECTED => [
+                $kept > 0,
+                'no_company_from_this_account_has_been_selected',
+            ],
+
+            // `provider` and not `is_active`: an account on the demo dataset is configured and
+            // reading nothing real, and telling an owner it is active would be the plainest kind of
+            // wrong answer.
+            self::ACTIVATED => [
+                $connection->provider === 'json2' && (bool) $connection->is_active,
+                $connection->provider === 'mock'
+                    ? 'this_account_is_still_reading_the_demo_dataset'
+                    : 'this_account_is_not_switched_on',
+            ],
+
+            self::SYNCHRONISED => [
+                $connection->last_health_check_at !== null && $discovered > 0 && $kept > 0
+                    && $connection->health_state === 'healthy',
+                'nothing_has_come_across_from_this_account_yet',
+            ],
+        ];
+    }
+}

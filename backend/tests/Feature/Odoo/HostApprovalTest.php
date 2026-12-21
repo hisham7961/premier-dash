@@ -7,6 +7,7 @@ namespace Tests\Feature\Odoo;
 use App\Domain\Odoo\ConnectionRetention;
 use App\Domain\Odoo\Exceptions\UnsafeOdooHostException;
 use App\Domain\Odoo\HostApprovals;
+use App\Domain\Odoo\OdooSetupGuide;
 use App\Domain\Odoo\ProviderFactory;
 use App\Models\OdooConnection;
 use App\Models\OdooHostApproval;
@@ -292,7 +293,22 @@ final class HostApprovalTest extends TestCase
 
         self::assertFalse($response->json('data.host.approved'), 'adding an account approves nothing');
         self::assertSame('second.odoo.example', $response->json('data.host.host'));
-        self::assertStringContainsString('Approve', $response->json('meta.next_steps.0'));
+        // Through the guided sequence rather than an English substring of a hard-coded list. The
+        // list it used to read was five sentences that could not be said in Arabic; this names the
+        // step, so the assertion is about what the owner is told to do rather than about wording.
+        self::assertSame(OdooSetupGuide::HOST_AUTHORIZED, $response->json('meta.setup.next'));
+
+        $steps = collect($response->json('meta.setup.steps'))->keyBy('key');
+
+        self::assertSame(OdooSetupGuide::WAITING, $steps[OdooSetupGuide::HOST_AUTHORIZED]['state']);
+        self::assertSame(
+            'api.v1.admin.odoo.hosts.authorize',
+            $steps[OdooSetupGuide::HOST_AUTHORIZED]['action'],
+            'and names the route that does it',
+        );
+        // Approving comes second, and is blocked until the installation allows the host at all —
+        // which is P2's security half: both answers, in that order.
+        self::assertSame(OdooSetupGuide::BLOCKED, $steps[OdooSetupGuide::HOST_APPROVED]['state']);
     }
 
     #[Test]

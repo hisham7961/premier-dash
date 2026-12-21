@@ -11,6 +11,7 @@ use App\Domain\Odoo\ConnectionRetention;
 use App\Domain\Odoo\Exceptions\OdooException;
 use App\Domain\Odoo\Exceptions\UnsafeOdooHostException;
 use App\Domain\Odoo\HostApprovals;
+use App\Domain\Odoo\OdooSetupGuide;
 use App\Domain\Odoo\ProviderFactory;
 use App\Domain\Odoo\ServerIdentity;
 use App\Domain\Odoo\SubscriptionSource;
@@ -170,13 +171,19 @@ final class OdooConnectionController extends Controller
                 // .odoo.com like any other. The column stays the owner's own answer.
                 'hosting_type_suggestion' => $connection->hosting_type
                     ?? ServerIdentity::suggestHosting($connection->base_url),
-                'next_steps' => [
-                    'Approve this connection\'s host, so requests to it are permitted for this account.',
-                    'Install the API key of a read-only Odoo user.',
-                    'Run the read-only verification so Odoo itself confirms that user cannot write.',
-                    'Test the connection.',
-                    'Switch the provider to live, then enable the connection.',
-                ],
+                /*
+                 * The guided sequence, from here — replacing a hard-coded list of five English
+                 * sentences that said roughly this and could not say it in Arabic.
+                 *
+                 * §13's P2 asked that adding an account *raise its own approval*. It does not, and
+                 * that is deliberate: the host's two answers — allowed on this installation, and
+                 * approved for this account — are the whole of P2's security half, and approving one
+                 * of them as a side effect of creating a row would make the second answer a
+                 * formality. What the owner needed was not for the step to disappear but to know it
+                 * is next, which is what this is. It names the step, says why it is not done and
+                 * gives the route that does it, in the reader's own language.
+                 */
+                'setup' => OdooSetupGuide::for($connection),
             ],
         ], 201);
     }
@@ -720,6 +727,45 @@ final class OdooConnectionController extends Controller
     /**
      * What the platform discovered about this server's models and fields.
      */
+    /**
+     * Where this account is in its setup, and what to do next.
+     *
+     * §13's P2's last piece. Thirteen steps existed and no sequence did; this answers the sequence
+     * from the state the other thirteen already maintain, so there is nothing here that can drift
+     * from them. {@see OdooSetupGuide} explains why there is no stored step.
+     *
+     * Behind `admin.manage_odoo` and `two_factor` with the rest of this group: the answer names the
+     * host, says whether a key is installed and lists the companies this account can see, which
+     * together describe somebody's ERP connection.
+     */
+    public function setup(OdooConnection $connection): JsonResponse
+    {
+        $guide = OdooSetupGuide::for($connection);
+
+        return response()->json([
+            'data' => $guide,
+            'meta' => [
+                // The sentence for each step and each reason, in the reader's own language. Built
+                // here from the keys rather than at the client, because a client that composed
+                // these would be a second place to keep them in step — and because the Arabic has
+                // to be written by somebody who read the step, not inferred from its key.
+                'steps' => array_map(
+                    static fn (array $step): array => [
+                        'key' => $step['key'],
+                        'title' => __('odoo.setup.step.'.$step['key']),
+                        'reason' => __('odoo.setup.reason.'.$step['reason']),
+                    ],
+                    $guide['steps'],
+                ),
+                'states' => [
+                    OdooSetupGuide::DONE => __('odoo.setup.state.done'),
+                    OdooSetupGuide::WAITING => __('odoo.setup.state.waiting'),
+                    OdooSetupGuide::BLOCKED => __('odoo.setup.state.blocked'),
+                ],
+            ],
+        ]);
+    }
+
     public function capabilities(OdooConnection $connection): JsonResponse
     {
         $capabilities = OdooCapability::query()

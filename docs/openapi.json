@@ -1849,6 +1849,66 @@
                 }
             }
         },
+        "/api/v1/admin/odoo/{connection}/setup": {
+            "get": {
+                "operationId": "adminOdooSetup",
+                "summary": "Where this account is in its setup and what to do next: eleven steps, each done, next or waiting on an earlier one, with the reason and the route that advances it, in the reader's own language. Derived from the state the other endpoints maintain — there is no stored step, so it moves backwards when a host is revoked or a key is cleared.",
+                "tags": [
+                    "Odoo connection"
+                ],
+                "parameters": [
+                    {
+                        "name": "connection",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "admin.view",
+                    "admin.manage_odoo"
+                ],
+                "description": "Requires: admin.view, admin.manage_odoo. The owner account holds every permission implicitly. A confirmed second factor is required, including for the owner.",
+                "x-requires-two-factor": true,
+                "x-rate-limit": "api"
+            }
+        },
         "/api/v1/admin/odoo/{connection}/subscriptions": {
             "get": {
                 "operationId": "adminOdooSubscriptions",

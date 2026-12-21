@@ -4482,9 +4482,13 @@ out. **This screen could not be photographed at all** until a fixture row for th
   all. `HostGuard` now takes a resolver, for the reason `HostResolver` exists for the Legal
   fetcher, and the rebind itself is driven — one answer judged, a different answer after, the pin
   still naming the first.
-- **The creation flow still writes no approval row.** The screen can now write one in a second
-  step, which unblocks the owner, but the guided flow the report enumerates would do it as part of
-  adding the account.
+- ~~**The creation flow still writes no approval row.**~~ **Answered, and deliberately not by
+  writing one.** Adding an account now hands back the whole guided sequence, which names approving
+  the host as the next step, says why it is not done and gives the route that does it. Approving as
+  a *side effect* of creating a row was refused: the host's two answers — allowed on this
+  installation, approved for this account — are the whole of P2's security half, and granting one of
+  them automatically would make the second a formality. What the owner needed was not for the step to
+  vanish but to know it is next.
 - ~~**The handset has neither screen.**~~ **Answered, and not by building them.** Reading
   `OdooAdminRepository`'s docblock settled it: source and credential administration is a
   **written parity exception**, recorded in `docs/v3/FEATURE_PARITY_MATRIX.md` and permitted by
@@ -4500,10 +4504,33 @@ out. **This screen could not be photographed at all** until a fixture row for th
   approving is done. **Three states and not two**: a grandfathered row is approved in the table
   and by nobody in person, and drawing it as approved would turn a record of what was already
   happening into a decision somebody made. A test asserts the screen writes no approval.
-- **Version and capability detection, company discovery and selection** are steps of the report's
-  guided flow that exist as separate endpoints and are not yet one guided sequence.
-- **A comment on the handset states something false** about `ConnectionRetention::holdsData()` —
-  §9 records it.
+- ~~**Version and capability detection, company discovery and selection** are separate endpoints and
+  not one guided sequence.~~ **Closed.** `GET admin/odoo/{connection}/setup` answers the sequence:
+  eleven steps in dependency order, each `done`, `waiting` or `blocked`, with the reason and the
+  named route that advances it, in both languages.
+
+  **It stores nothing**, and that is the design rather than an economy. §2 forbids a parallel system
+  and a stored step is the clearest kind: the moment somebody revokes a host or clears a key, it
+  becomes a claim about the past that reads as a claim about the present. Every answer is derived
+  from the tables the other endpoints already maintain, so the guide **moves backwards** when state
+  is withdrawn — revoke the host and the account is at step one, which is the honest reading, because
+  nothing it could do afterwards would work. A test pins that, and another pins that no
+  `setup_step` column or `odoo_setup_steps` table exists.
+
+  Three states and not two: `blocked` (something earlier must happen first) is kept apart from
+  `waiting` (it is this step's turn), because eleven identical "to do" rows is what made the separate
+  endpoints hard to use. One step is optional — the database name, since most Odoo installations
+  serve one database and need no header — and it is `done` either way with the reason saying which,
+  while being excluded from the `done`/`total` counts so a brand-new account does not report
+  progress before anybody has done anything. Activation reads `provider` and not `is_active`, because
+  an account on the demo dataset is configured and reading nothing real.
+- ~~**A comment on the handset states something false** about `ConnectionRetention::holdsData()`.~~
+  **Corrected, and only the comment.** It claimed `holdsAnything` mirrors that method and that
+  narrowing it would under-report; both are wrong. `holdsData()` reads `SCOPED_TABLES` alone, and the
+  docblock beside `CONNECTION_RECORD_TABLES` says why — an account that never synchronised anything
+  would otherwise refuse removal over a single approval row. The handset's OR of all three counts is
+  nonetheless right for the question the card asks (*does this account hold anything*), since removal
+  takes all three, so the behaviour is unchanged and the comments now say what is true.
 
 ### What is not yet true of either
 
