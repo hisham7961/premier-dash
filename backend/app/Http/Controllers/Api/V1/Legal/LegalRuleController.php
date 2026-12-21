@@ -131,6 +131,9 @@ class LegalRuleController extends Controller
         $data = $request->validate([
             'key' => ['required', 'string', 'max:96'],
             'kind' => ['required', 'string', 'max:32'],
+            // §15's merge identity: which filing this rule is about, where it shares one with
+            // another rule. The registry checks the shape; nothing merges without it.
+            'obligation_identity' => ['nullable', 'string', 'max:96'],
             'title' => ['required', 'string', 'max:255'],
             'title_ar' => ['required', 'string', 'max:255'],
             'notes' => ['nullable', 'string', 'max:4000'],
@@ -148,6 +151,7 @@ class LegalRuleController extends Controller
         $this->audit->log('legal.rule.created', $rule, [], [
             'country_pack_id' => (int) $rule->country_pack_id,
             'key' => $rule->key,
+            'obligation_identity' => $rule->obligation_identity,
             'kind' => $rule->kind,
         ], $request->user());
 
@@ -176,6 +180,9 @@ class LegalRuleController extends Controller
             // Declared so the registry's refusal is what a client meets.
             'kind' => ['sometimes'],
             'key' => ['sometimes', 'string', 'max:96'],
+            // Refused by the registry once a version is in force, for the reason the key is:
+            // obligations already recorded carry the key this identity produced.
+            'obligation_identity' => ['sometimes', 'nullable', 'string', 'max:96'],
             'title' => ['sometimes', 'string', 'max:255'],
             'title_ar' => ['sometimes', 'string', 'max:255'],
             'notes' => ['sometimes', 'nullable', 'string', 'max:4000'],
@@ -635,6 +642,10 @@ class LegalRuleController extends Controller
             'id' => (int) $rule->id,
             'country_pack_id' => (int) $rule->country_pack_id,
             'key' => $rule->key,
+            // Null means this rule is its own obligation, which is what every rule meant before
+            // §15's merge existed. A shared one says a curator has decided two rules ask for the
+            // same filing — never a similarity score, never a model (§15, §35).
+            'obligation_identity' => $rule->obligation_identity,
             'kind' => $rule->kind,
             'title' => $rule->title,
             'title_ar' => $rule->title_ar,

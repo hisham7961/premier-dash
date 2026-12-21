@@ -10,7 +10,10 @@ use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Legal\Governance\GovernanceActKind;
 use App\Domain\Legal\LegalEntityDirectory;
 use App\Domain\Legal\LegalFactKey;
+use App\Domain\Legal\Rules\RuleOutcome;
 use App\Models\Company;
+use App\Models\CountryPack;
+use App\Models\CountryPackVersion;
 use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
 use App\Models\LegalEntityCompany;
@@ -20,7 +23,10 @@ use App\Models\LegalEntityRegistration;
 use App\Models\LegalGovernanceAct;
 use App\Models\LegalGovernanceActRegistration;
 use App\Models\LegalObligation;
+use App\Models\LegalObligationContribution;
 use App\Models\LegalObligationEvidence;
+use App\Models\LegalRule;
+use App\Models\LegalRuleVersion;
 use App\Models\User;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -63,6 +69,7 @@ final class LegalEntityIsolationTest extends TestCase
         yield 'registration' => [LegalEntityRegistration::class, 'legal_entity_id'];
         yield 'obligation' => [LegalObligation::class, 'legal_entity_id'];
         yield 'obligation evidence' => [LegalObligationEvidence::class, 'legal_entity_id'];
+        yield 'obligation contribution' => [LegalObligationContribution::class, 'legal_entity_id'];
         yield 'governance act' => [LegalGovernanceAct::class, 'legal_entity_id'];
         yield 'governance proof' => [LegalGovernanceActRegistration::class, 'legal_entity_id'];
     }
@@ -114,7 +121,9 @@ final class LegalEntityIsolationTest extends TestCase
         $this->factFor($entity);
         $this->establishmentFor($entity);
         $this->registrationFor($entity);
-        $this->obligationEvidenceFor($this->obligationFor($entity));
+        $obligation = $this->obligationFor($entity);
+        $this->obligationEvidenceFor($obligation);
+        $this->obligationContributionFor($obligation);
         $this->governanceProofFor($entity);
         $this->assertGreaterThan(0, $this->unscopedCount($model), 'the fixture wrote no rows');
 
@@ -140,7 +149,9 @@ final class LegalEntityIsolationTest extends TestCase
             $this->factFor($entity);
             $this->establishmentFor($entity);
             $this->registrationFor($entity);
-            $this->obligationEvidenceFor($this->obligationFor($entity));
+            $obligation = $this->obligationFor($entity);
+            $this->obligationEvidenceFor($obligation);
+            $this->obligationContributionFor($obligation);
             $this->governanceProofFor($entity);
         }
 
@@ -794,6 +805,75 @@ final class LegalEntityIsolationTest extends TestCase
             'reference' => 'ISO-'.$obligation->id,
             'recorded_at' => now(),
         ]);
+    }
+
+    /**
+     * One rule's line against that obligation — §15's merged provenance.
+     *
+     * The entity is copied from the obligation for the same reason the evidence fixture copies it:
+     * the composite foreign key onto `legal_obligations (id, legal_entity_id)` refuses a mismatched
+     * pair, and a fixture that passed the entity separately would be the first thing to work around
+     * the protection this suite exists to prove.
+     */
+    private function obligationContributionFor(LegalObligation $obligation): LegalObligationContribution
+    {
+        $version = $this->ruleVersionForIsolation();
+
+        return LegalObligationContribution::query()->withoutLegalEntityScope()->create([
+            'legal_obligation_id' => $obligation->id,
+            'legal_entity_id' => $obligation->legal_entity_id,
+            'legal_rule_id' => $version->legal_rule_id,
+            'legal_rule_version_id' => $version->id,
+            'activity_code' => 'trading',
+            'applicability' => 'unknown',
+            'determined_at' => now(),
+        ]);
+    }
+
+    /**
+     * A rule version for the contribution to cite, built directly.
+     *
+     * Not through `LegalRuleRegistry`: a reviewed version costs an approval, an accepted source text
+     * and a curator, and this suite is about scope rather than about the registry's own rules. The
+     * contribution only needs a row to point at, and `draft` is the honest status for one nobody
+     * reviewed.
+     */
+    private function ruleVersionForIsolation(): LegalRuleVersion
+    {
+        /** @var CountryPack $pack */
+        $pack = CountryPack::query()->firstOrCreate(
+            ['jurisdiction_id' => $this->jurisdictionForIsolation()->id, 'code' => 'AE.iso'],
+            ['topic' => 'value_added_tax', 'title' => 'Isolation', 'title_ar' => 'العزل'],
+        );
+
+        /** @var CountryPackVersion $packVersion */
+        $packVersion = CountryPackVersion::query()->firstOrCreate(
+            ['country_pack_id' => $pack->id, 'version_label' => 'iso'],
+            ['status' => CountryPackVersion::DRAFT, 'effective_from' => '2026-01-01', 'recorded_at' => now()],
+        );
+
+        /** @var LegalRule $rule */
+        $rule = LegalRule::query()->firstOrCreate(
+            ['country_pack_id' => $pack->id, 'key' => 'iso.rule'],
+            ['kind' => RuleOutcome::FILING_REQUIREMENT, 'title' => 'Isolation', 'title_ar' => 'العزل'],
+        );
+
+        /** @var LegalRuleVersion $version */
+        $version = LegalRuleVersion::query()->firstOrCreate(
+            ['legal_rule_id' => $rule->id, 'version_label' => 'iso'],
+            [
+                'country_pack_version_id' => $packVersion->id,
+                'status' => LegalRuleVersion::DRAFT,
+                'expression' => ['always' => true],
+                'expression_digest' => hash('sha256', 'iso'),
+                'inputs' => [],
+                'outcome' => ['form' => 'ISO', 'frequency' => 'quarter'],
+                'effective_from' => '2026-01-01',
+                'recorded_at' => now(),
+            ],
+        );
+
+        return $version;
     }
 
     /** The one jurisdiction these fixtures hang obligations from. */

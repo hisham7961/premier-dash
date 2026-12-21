@@ -88,6 +88,63 @@ final class LegalRuleRegistryTest extends TestCase
     }
 
     #[Test]
+    public function a_declared_obligation_identity_is_held_to_the_same_shape_as_a_key(): void
+    {
+        /*
+         * §15's merge identity. Two rules that carry the same one reach the same obligation, so a
+         * malformed one does real damage: `obligation_key` is `topic:identity` and is compared as a
+         * string, and a blank one would merge every rule that forgot to declare one into a single
+         * filing. The column's own CHECK refuses that too; this is the refusal a curator meets,
+         * with a reason, before the database has to.
+         */
+        $pack = $this->pack();
+
+        foreach (['VAT.return', 'vat..return', 'vat.return.', '1vat.return', 'vat return'] as $bad) {
+            self::assertContains(
+                'malformed:obligation_identity',
+                $this->rules()->ruleProblemsWith($pack, $this->ruleAttributes(['obligation_identity' => $bad])),
+                var_export($bad, true),
+            );
+        }
+
+        // Null and the empty string both mean "this rule is its own identity", which is what every
+        // rule meant before the merge existed.
+        foreach ([null, ''] as $silent) {
+            self::assertSame(
+                [],
+                $this->rules()->ruleProblemsWith($pack, $this->ruleAttributes(['obligation_identity' => $silent])),
+                var_export($silent, true),
+            );
+        }
+
+        [$rule, $problems] = $this->rules()->createRule(
+            $pack,
+            $this->ruleAttributes(['obligation_identity' => '']),
+            $this->curator(),
+        );
+
+        self::assertSame([], $problems);
+        self::assertNull($rule?->obligation_identity, 'a blank declaration is stored as null, never as a blank');
+    }
+
+    #[Test]
+    public function an_obligation_identity_in_force_cannot_be_changed(): void
+    {
+        // The same reasoning as the key, and the same refusal. Obligations already recorded carry
+        // the key this identity produced; changing it would leave them keyed under an identity no
+        // rule declares any more, and §9 requires an obligation already filed to keep the identity
+        // it was filed under.
+        [$pack, , $version] = $this->activatedRule();
+        $rule = $version->rule;
+        self::assertInstanceOf(LegalRule::class, $rule);
+
+        self::assertSame(
+            ['an_identity_in_force_cannot_be_changed'],
+            $this->rules()->ruleProblemsWith($pack, ['obligation_identity' => 'vat.return'], $rule),
+        );
+    }
+
+    #[Test]
     public function a_rule_in_a_pack_nobody_has_published_may_still_be_renamed(): void
     {
         $pack = $this->pack();

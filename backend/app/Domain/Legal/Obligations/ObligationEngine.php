@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Obligations;
 
 use App\Domain\Access\LegalEntityContext;
+use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Rules\RuleEvaluator;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Rules\RulesInForce;
@@ -14,6 +15,7 @@ use App\Models\CountryPackVersion;
 use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
 use App\Models\LegalObligation;
+use App\Models\LegalObligationContribution;
 use App\Models\LegalRule;
 use App\Models\LegalRuleVersion;
 use Carbon\CarbonImmutable;
@@ -176,7 +178,22 @@ final class ObligationEngine
         array &$summary,
     ): void {
         $jurisdictionId = (int) $jurisdiction->id;
-        $key = $pack->topic.':'.$rule->key;
+
+        /*
+         * §15's merge, and the whole of it. A trading-and-cosmetics business files one monthly VAT
+         * return, not two — so a pack's general VAT rule and its cosmetics-sector rule reach the
+         * same obligation when a curator has said they are the same filing, by giving both the same
+         * `obligation_identity`. Two rules merge because a person said so; never because their
+         * titles are close or a model scored them alike (§15, §35).
+         *
+         * A rule that declares nothing is its own identity, which is what every rule meant before
+         * this existed, so no obligation already recorded changes key.
+         */
+        $identity = is_string($rule->obligation_identity) && $rule->obligation_identity !== ''
+            ? $rule->obligation_identity
+            : $rule->key;
+
+        $key = $pack->topic.':'.$identity;
 
         if (mb_strlen($key) > self::KEY_LIMIT) {
             // Refused rather than truncated. Two obligations whose keys were cut to the same string
@@ -311,6 +328,21 @@ final class ObligationEngine
                 'topic' => $pack->topic,
                 'lifecycle_state' => LegalObligation::DRAFT,
             ],
+            // §15's R15.10: this rule's own line on the merged row — its version, what it answered
+            // on its own, and the activity of the entity's it read to get there.
+            [
+                'legal_rule_id' => $rule->id,
+                'legal_rule_version_id' => $version->id,
+                'activity_code' => $this->activityRead($version, $evidence),
+                'applicability' => $verdict->answer,
+                'applicability_reason' => [
+                    'trace' => $verdict->trace,
+                    'missing' => $verdict->missing,
+                    'refused' => $verdict->refused,
+                    'unused' => $verdict->unused,
+                    'gaps' => $gaps,
+                ],
+            ],
         );
 
         if ($problems !== []) {
@@ -335,13 +367,72 @@ final class ObligationEngine
      * `compliant` — §9 is explicit that compliance needs evidence, and a rule reading `yes` is
      * evidence that the duty exists, not that it was discharged.
      */
+    /**
+     * Which of the entity's activities this rule read to reach its answer — §15's R15.10.
+     *
+     * Derived from what the rule actually asked for and what the entity actually had, rather than
+     * declared: the version's own inputs say which of them read an activity fact, and the evidence
+     * says what those reads came back with. A rule that reads no activity fact contributes under no
+     * activity at all — a general VAT rule applies whatever the business does, and saying it came
+     * in through an activity would be inventing a reason it is owed.
+     *
+     * One code, because a contribution line is one (rule, activity) pair and the unique index says
+     * so. Where a rule reads a *set* of activities the line names the first in sorted order and the
+     * trace carries the rest; splitting one rule's single verdict across several lines would claim
+     * it answered separately for each, which it did not. This is an honest simplification and is
+     * written down as one.
+     *
+     * @param  array<string, mixed>  $evidence
+     */
+    private function activityRead(LegalRuleVersion $version, array $evidence): string
+    {
+        $inputs = is_array($version->inputs) ? $version->inputs : [];
+        $codes = [];
+
+        foreach ($inputs as $name => $input) {
+            if (! is_string($name) || ! is_array($input)) {
+                continue;
+            }
+
+            $factKey = (string) ($input['fact_key'] ?? '');
+
+            if (! in_array($factKey, [LegalFactKey::LICENSED_ACTIVITY, LegalFactKey::ACTUAL_ACTIVITY], true)) {
+                continue;
+            }
+
+            $answered = $evidence[$name] ?? null;
+
+            // A set read arrives as `HeldSet::toEvidence()`: members and a completeness claim.
+            if (is_array($answered) && isset($answered['members']) && is_array($answered['members'])) {
+                foreach ($answered['members'] as $member) {
+                    if (is_string($member) && $member !== '') {
+                        $codes[$member] = true;
+                    }
+                }
+
+                continue;
+            }
+
+            if (is_string($answered) && $answered !== '') {
+                $codes[$answered] = true;
+            }
+        }
+
+        if ($codes === []) {
+            return LegalObligationContribution::NO_ACTIVITY;
+        }
+
+        $all = array_keys($codes);
+        sort($all);
+
+        return mb_substr($all[0], 0, 64);
+    }
+
     private function statusFor(string $answer): string
     {
-        return match ($answer) {
-            'no' => LegalObligation::NOT_APPLICABLE,
-            'yes' => LegalObligation::PENDING,
-            default => LegalObligation::UNKNOWN,
-        };
+        // {@see ObligationMerge} owns the mapping, because §15's merge can change the answer after
+        // this rule alone has implied a status and the two must not be able to disagree.
+        return ObligationMerge::statusFor($answer);
     }
 
     /**

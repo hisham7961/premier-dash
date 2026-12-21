@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1\Legal;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Legal\Obligations\ObligationMerge;
 use App\Domain\Legal\Obligations\ObligationRegistry;
 use App\Http\Controllers\Controller;
 use App\Models\LegalObligation;
+use App\Models\LegalObligationContribution;
 use App\Models\LegalObligationEvidence;
 use App\Models\LegalRuleVersion;
 use Illuminate\Http\JsonResponse;
@@ -143,6 +145,14 @@ class LegalObligationController extends Controller
                 'evidence' => fn ($q) => $q->with(['recorder:id,name', 'sourceVersion:id,legal_source_id,version_label,status'])
                     ->orderByDesc('occurred_on')
                     ->orderByDesc('id'),
+                // §15's R15.10: every rule that asked for this filing, with its own version and the
+                // source that version cites — provenance on the obligation rather than collapsed.
+                'contributions' => fn ($q) => $q->with([
+                    'rule:id,key,obligation_identity,kind,title,title_ar',
+                    'ruleVersion:id,legal_rule_id,version_label,status,effective_from,effective_to',
+                    'ruleVersion.citations:id,legal_rule_version_id,legal_source_version_id,article_note',
+                    'ruleVersion.citations.sourceVersion:id,legal_source_id,version_label,status',
+                ])->orderBy('id'),
             ])
             ->whereKey($obligation)
             ->first();
@@ -181,9 +191,57 @@ class LegalObligationController extends Controller
                     ])
                     ->values()
                     ->all(),
+                /*
+                 * §15: a merged obligation keeps explicit provenance for every rule that
+                 * contributed it. Each line says what that rule answered **on its own**, which is
+                 * how a reader tells a filing two laws agree on from one resting on a single leg —
+                 * and the obligation's own `applicability` above is the combination, never one
+                 * line's answer.
+                 */
+                'contributions' => $row->contributions
+                    ->map(fn (LegalObligationContribution $line): array => [
+                        'id' => (int) $line->id,
+                        'rule' => $line->rule === null ? null : [
+                            'id' => (int) $line->rule->id,
+                            'key' => $line->rule->key,
+                            'obligation_identity' => $line->rule->obligation_identity,
+                            'kind' => $line->rule->kind,
+                            'title' => $line->rule->title,
+                            'title_ar' => $line->rule->title_ar,
+                        ],
+                        'rule_version' => $this->presentVersion($line->ruleVersion),
+                        // The texts that version cites, at the exact version each was accepted at.
+                        // §35: source evidence governs every authoritative legal calculation.
+                        'sources' => ($line->ruleVersion?->citations ?? collect())
+                            ->map(static fn ($citation): array => [
+                                'article_note' => $citation->article_note,
+                                'source_version' => $citation->sourceVersion === null ? null : [
+                                    'id' => (int) $citation->sourceVersion->id,
+                                    'legal_source_id' => (int) $citation->sourceVersion->legal_source_id,
+                                    'version_label' => $citation->sourceVersion->version_label,
+                                    'status' => $citation->sourceVersion->status,
+                                ],
+                            ])
+                            ->values()
+                            ->all(),
+                        // Empty where the rule reads no activity fact at all: a general VAT rule
+                        // applies whatever the business does, and naming an activity it did not
+                        // read would invent a reason the filing is owed.
+                        'activity_code' => $line->activity_code,
+                        'applicability' => $line->applicability,
+                        'applicability_reason' => $line->applicability_reason ?? [],
+                        'determined_at' => $line->determined_at?->toJSON(),
+                    ])
+                    ->values()
+                    ->all(),
             ],
             'meta' => [
                 'evidence_kinds' => LegalObligationEvidence::KINDS,
+                // §15: every activity of this entity's that brought a contributing rule in.
+                'contributing_activities' => ObligationMerge::activities($row->contributions),
+                // The order the lines are combined in, so a client can explain the obligation's own
+                // answer rather than guessing which line it came from.
+                'merge_precedence' => ObligationMerge::PRECEDENCE,
                 // The trace is the rule's own reasoning, not a conclusion about the entity. Said here
                 // so a client does not present a `missing` input as a fact about the company.
                 'trace_note' => __('legal.obligation_trace_explains_the_rule'),

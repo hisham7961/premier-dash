@@ -13,6 +13,7 @@ use App\Domain\Legal\CountryPackRegistry;
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\LegalRuleRegistry;
 use App\Domain\Legal\Obligations\ObligationEngine;
+use App\Domain\Legal\Obligations\ObligationMerge;
 use App\Domain\Legal\Obligations\ObligationPeriod;
 use App\Domain\Legal\Obligations\ObligationRegistry;
 use App\Domain\Legal\Rules\RuleInputs;
@@ -520,6 +521,364 @@ final class ObligationEngineTest extends TestCase
         self::assertSame(
             ['activity' => 'nobody_recorded_it'],
             $obligation->applicability_reason['gaps'] ?? null,
+        );
+    }
+
+    // --------------------------------------- §15: one filing, several activities asking for it
+
+    #[Test]
+    public function two_activities_requiring_the_same_return_produce_one_obligation(): void
+    {
+        /*
+         * R15.9's acceptance, and the owner's own closing sentence in §15: "دعم أكثر من نشاط
+         * للشركة الواحدة، ودمج الالتزامات الناتجة عنها دون تكرار".
+         *
+         * A trading-and-cosmetics business files one monthly VAT return. Before the declared
+         * identity, the pack's general VAT rule and its cosmetics-sector rule produced two rows for
+         * the same return, both due on the same day, both counted by the Control Tower, and filing
+         * one left the other overdue for ever.
+         */
+        $this->activeFilingRules([
+            [
+                'expression' => ['compare' => ['input' => 'staff', 'op' => '>=', 'value' => 1]],
+                'ruleOverrides' => ['key' => 'vat.return.general', 'obligation_identity' => 'vat.return'],
+            ],
+            [
+                'expression' => ['compare' => ['input' => 'activity', 'op' => '=', 'value' => 'cosmetics']],
+                'ruleOverrides' => [
+                    'key' => 'vat.return.cosmetics',
+                    'obligation_identity' => 'vat.return',
+                    'title' => 'Quarterly return, cosmetics',
+                ],
+            ],
+        ]);
+
+        $this->fact(LegalFactKey::EMPLOYEE_COUNT, ['count' => 7]);
+        $this->fact(
+            LegalFactKey::ACTUAL_ACTIVITY,
+            ['label' => 'Cosmetics import', 'code' => 'cosmetics'],
+            provenance: LegalFactKey::VERIFIED,
+        );
+
+        $summary = $this->engine()->evaluateEntity($this->entity(), $this->asOf());
+
+        self::assertSame(2, $summary['considered'], 'both rules were read');
+        self::assertSame(1, $this->obligations()->count(), 'and they produced one filing, not two');
+
+        $obligation = $this->only();
+
+        self::assertSame('value_added_tax:vat.return', $obligation->obligation_key);
+        self::assertSame('yes', $obligation->applicability);
+
+        // R15.9: "the merged obligation records every contributing activity". The general rule
+        // reads no activity and contributes none; the cosmetics rule contributes its own.
+        $contributions = $obligation->contributions()->get();
+
+        self::assertCount(2, $contributions);
+        self::assertSame(['cosmetics'], ObligationMerge::activities($contributions));
+        self::assertSame(
+            ['', 'cosmetics'],
+            $contributions->pluck('activity_code')->sort()->values()->all(),
+        );
+    }
+
+    #[Test]
+    public function a_merged_obligation_names_every_rule_that_asked_for_it(): void
+    {
+        // R15.10: provenance "exposed on the obligation rather than collapsed into one
+        // unattributed row". Each line carries its own rule, its own version, and what that
+        // version answered by itself — which is how a reader tells a filing two laws agree on from
+        // one resting on a single leg.
+        [$general, $cosmetics] = $this->activeFilingRules([
+            [
+                'expression' => ['compare' => ['input' => 'staff', 'op' => '>=', 'value' => 1]],
+                'ruleOverrides' => ['key' => 'vat.return.general', 'obligation_identity' => 'vat.return'],
+            ],
+            [
+                'expression' => ['compare' => ['input' => 'activity', 'op' => '=', 'value' => 'cosmetics']],
+                'ruleOverrides' => ['key' => 'vat.return.cosmetics', 'obligation_identity' => 'vat.return'],
+            ],
+        ]);
+
+        $this->fact(LegalFactKey::EMPLOYEE_COUNT, ['count' => 7]);
+        $this->fact(
+            LegalFactKey::ACTUAL_ACTIVITY,
+            ['label' => 'Cosmetics import', 'code' => 'cosmetics'],
+            provenance: LegalFactKey::VERIFIED,
+        );
+
+        $this->engine()->evaluateEntity($this->entity(), $this->asOf());
+
+        $versions = $this->only()->contributions()->pluck('legal_rule_version_id')->sort()->values()->all();
+
+        self::assertSame(
+            collect([$general->id, $cosmetics->id])->sort()->values()->all(),
+            $versions,
+            'both versions are cited, at the version each answered under',
+        );
+
+        foreach ($this->only()->contributions()->get() as $line) {
+            self::assertSame('yes', $line->applicability, 'each rule answered for itself');
+            self::assertIsArray($line->applicability_reason);
+            self::assertArrayHasKey('trace', $line->applicability_reason);
+        }
+    }
+
+    #[Test]
+    public function the_obligation_stands_on_the_remaining_rule_when_an_activity_goes(): void
+    {
+        /*
+         * R15.10's second half: "a test removes one of the two activities and asserts the
+         * obligation stands on the remaining rule with that rule's provenance rather than being
+         * deleted."
+         *
+         * Nothing here deletes. The cosmetics rule still runs — it is still an approved rule in
+         * this jurisdiction — and now answers `no`, because the activity it reads is gone. Its line
+         * says so, the general rule's line still says yes, and §15's merge means the filing is
+         * still owed. §9 requires an obligation's status to be reproducible, which a deletion makes
+         * impossible.
+         */
+        [$general] = $this->activeFilingRules([
+            [
+                'expression' => ['compare' => ['input' => 'staff', 'op' => '>=', 'value' => 1]],
+                'ruleOverrides' => ['key' => 'vat.return.general', 'obligation_identity' => 'vat.return'],
+            ],
+            [
+                'expression' => ['compare' => ['input' => 'activity', 'op' => '=', 'value' => 'cosmetics']],
+                'ruleOverrides' => ['key' => 'vat.return.cosmetics', 'obligation_identity' => 'vat.return'],
+            ],
+        ]);
+
+        $this->fact(LegalFactKey::EMPLOYEE_COUNT, ['count' => 7]);
+        $activity = $this->fact(
+            LegalFactKey::ACTUAL_ACTIVITY,
+            ['label' => 'Cosmetics import', 'code' => 'cosmetics'],
+            provenance: LegalFactKey::VERIFIED,
+        );
+
+        $this->engine()->evaluateEntity($this->entity(), $this->asOf());
+        self::assertSame(1, $this->obligations()->count());
+
+        // The activity stops being in force, the way the directory closes a fact.
+        LegalEntityFact::query()->withoutLegalEntityScope()->whereKey($activity->id)->update([
+            'effective_to' => '2026-06-30',
+        ]);
+
+        $this->engine()->evaluateEntity($this->entity(), $this->asOf());
+
+        $obligation = $this->only();
+
+        self::assertSame(1, $this->obligations()->count(), 'nothing was deleted and nothing duplicated');
+        self::assertSame('yes', $obligation->applicability, 'the general rule still requires it');
+        self::assertSame(
+            $general->id,
+            $obligation->determined_rule_version_id,
+            'and the row cites the rule whose answer that is',
+        );
+
+        $byRule = $obligation->contributions()->get()->keyBy('legal_rule_version_id');
+
+        self::assertSame('yes', $byRule[$general->id]->applicability);
+        self::assertCount(2, $byRule, 'the cosmetics rule keeps its line, saying what it now answers');
+    }
+
+    #[Test]
+    public function a_rule_that_could_not_be_evaluated_does_not_turn_a_merged_filing_off(): void
+    {
+        /*
+         * The merge order, which is §9's rule restated: "no implicit conversion of unknown to not
+         * applicable". One rule cannot be evaluated and the other says the law does not reach this
+         * entity. `no` would be a conclusion reached by arithmetic — the corrupted rule has
+         * established nothing, and combining nothing with a `no` is not a `no`.
+         */
+        [$broken] = $this->activeFilingRules([
+            [
+                'expression' => ['compare' => ['input' => 'staff', 'op' => '>=', 'value' => 1]],
+                'ruleOverrides' => ['key' => 'vat.return.general', 'obligation_identity' => 'vat.return'],
+            ],
+            [
+                'expression' => ['compare' => ['input' => 'activity', 'op' => '=', 'value' => 'cosmetics']],
+                'ruleOverrides' => ['key' => 'vat.return.cosmetics', 'obligation_identity' => 'vat.return'],
+            ],
+        ]);
+
+        // Employee count high enough for the general rule, and an activity that is not cosmetics,
+        // so the cosmetics rule answers a clean `no` on its own.
+        $this->fact(LegalFactKey::EMPLOYEE_COUNT, ['count' => 7]);
+        $this->fact(
+            LegalFactKey::ACTUAL_ACTIVITY,
+            ['label' => 'General trading', 'code' => 'trading'],
+            provenance: LegalFactKey::VERIFIED,
+        );
+
+        $this->corrupt($broken, ['compare' => ['input' => 'nobody_declared_this', 'op' => '>=', 'value' => 1]]);
+
+        $this->engine()->evaluateEntity($this->entity(), $this->asOf());
+
+        $obligation = $this->only();
+
+        self::assertSame('unknown', $obligation->applicability);
+        self::assertSame(LegalObligation::UNKNOWN, $obligation->compliance_status);
+        self::assertNotSame(LegalObligation::NOT_APPLICABLE, $obligation->compliance_status);
+
+        $answers = $obligation->contributions()->pluck('applicability')->sort()->values()->all();
+
+        self::assertSame(['no', 'unknown'], $answers, 'each rule kept its own answer');
+    }
+
+    #[Test]
+    public function a_wall_of_no_is_the_one_shape_that_is_not_applicable(): void
+    {
+        // The other end of the order. Every rule that could speak said the law does not reach this
+        // entity for this period, and none of them was unable to tell — the one shape that honestly
+        // supports `not_applicable`.
+        $this->activeFilingRules([
+            [
+                'expression' => ['compare' => ['input' => 'staff', 'op' => '>=', 'value' => 500]],
+                'ruleOverrides' => ['key' => 'vat.return.general', 'obligation_identity' => 'vat.return'],
+            ],
+            [
+                'expression' => ['compare' => ['input' => 'activity', 'op' => '=', 'value' => 'cosmetics']],
+                'ruleOverrides' => ['key' => 'vat.return.cosmetics', 'obligation_identity' => 'vat.return'],
+            ],
+        ]);
+
+        $this->fact(LegalFactKey::EMPLOYEE_COUNT, ['count' => 7]);
+        $this->fact(
+            LegalFactKey::ACTUAL_ACTIVITY,
+            ['label' => 'General trading', 'code' => 'trading'],
+            provenance: LegalFactKey::VERIFIED,
+        );
+
+        $this->engine()->evaluateEntity($this->entity(), $this->asOf());
+
+        $obligation = $this->only();
+
+        self::assertSame('no', $obligation->applicability);
+        self::assertSame(LegalObligation::NOT_APPLICABLE, $obligation->compliance_status);
+        self::assertSame(['no', 'no'], $obligation->contributions()->pluck('applicability')->all());
+    }
+
+    #[Test]
+    public function a_rule_that_declares_no_identity_is_still_its_own_obligation(): void
+    {
+        // Nothing already recorded changes key. A rule that declares no identity is its own, which
+        // is what every rule meant before §15's merge existed — so two such rules in one pack are
+        // still two filings, and must be.
+        $this->activeFilingRules([
+            [
+                'expression' => ['compare' => ['input' => 'staff', 'op' => '>=', 'value' => 1]],
+                'ruleOverrides' => ['key' => 'vat.return'],
+            ],
+            [
+                'expression' => ['compare' => ['input' => 'staff', 'op' => '>=', 'value' => 1]],
+                'ruleOverrides' => ['key' => 'vat.ledger'],
+            ],
+        ]);
+
+        $this->fact(LegalFactKey::EMPLOYEE_COUNT, ['count' => 7]);
+
+        $this->engine()->evaluateEntity($this->entity(), $this->asOf());
+
+        self::assertSame(
+            ['value_added_tax:vat.ledger', 'value_added_tax:vat.return'],
+            $this->obligations()->pluck('obligation_key')->sort()->values()->all(),
+        );
+    }
+
+    #[Test]
+    public function re_running_a_merged_obligation_writes_nothing(): void
+    {
+        // Idempotence, with the merge in the way. Two rules, two lines, and a second scan that
+        // reports `unchanged` — the thing a nightly job has to be able to do for ever.
+        $this->activeFilingRules([
+            [
+                'expression' => ['compare' => ['input' => 'staff', 'op' => '>=', 'value' => 1]],
+                'ruleOverrides' => ['key' => 'vat.return.general', 'obligation_identity' => 'vat.return'],
+            ],
+            [
+                'expression' => ['compare' => ['input' => 'activity', 'op' => '=', 'value' => 'cosmetics']],
+                'ruleOverrides' => ['key' => 'vat.return.cosmetics', 'obligation_identity' => 'vat.return'],
+            ],
+        ]);
+
+        $this->fact(LegalFactKey::EMPLOYEE_COUNT, ['count' => 7]);
+        $this->fact(
+            LegalFactKey::ACTUAL_ACTIVITY,
+            ['label' => 'Cosmetics import', 'code' => 'cosmetics'],
+            provenance: LegalFactKey::VERIFIED,
+        );
+
+        $this->engine()->evaluateEntity($this->entity(), $this->asOf());
+        $second = $this->engine()->evaluateEntity($this->entity(), $this->asOf());
+
+        self::assertSame(0, $second['recorded']);
+        self::assertSame(0, $second['refreshed']);
+        self::assertSame(2, $second['unchanged'], 'both rules reported no change');
+        self::assertSame(2, $this->only()->contributions()->count(), 'and no line was added again');
+    }
+
+    #[Test]
+    public function a_filed_merged_obligation_keeps_the_provenance_it_was_filed_on(): void
+    {
+        /*
+         * §9 preserves an obligation filed under a historical version. Refreshing a line on a filed
+         * row would change what the filing rests on, which is the same rewriting of history by
+         * another door — so the lines are frozen with the row, and the run reports the skip by name
+         * rather than applying the change quietly.
+         *
+         * Both rules exist from the start, because a published pack version is frozen and a curator
+         * cannot add a rule to one. What arrives late is the *fact*: the cosmetics activity is
+         * verified only after the return has been filed, so the cosmetics rule would move from
+         * `unknown` to `yes` on the next scan.
+         */
+        $this->activeFilingRules([
+            [
+                'expression' => ['compare' => ['input' => 'staff', 'op' => '>=', 'value' => 1]],
+                'ruleOverrides' => ['key' => 'vat.return.general', 'obligation_identity' => 'vat.return'],
+            ],
+            [
+                'expression' => ['compare' => ['input' => 'activity', 'op' => '=', 'value' => 'cosmetics']],
+                'ruleOverrides' => ['key' => 'vat.return.cosmetics', 'obligation_identity' => 'vat.return'],
+            ],
+        ]);
+
+        $this->fact(LegalFactKey::EMPLOYEE_COUNT, ['count' => 7]);
+        $this->engine()->evaluateEntity($this->entity(), $this->asOf());
+
+        $filed = $this->only();
+
+        self::assertSame(
+            ['unknown', 'yes'],
+            $filed->contributions()->pluck('applicability')->sort()->values()->all(),
+            'the cosmetics rule could not answer while no activity was recorded at all',
+        );
+
+        $this->obligations()->whereKey($filed->id)->update(['lifecycle_state' => LegalObligation::SUBMITTED]);
+
+        // The activity is verified afterwards. On an unfiled obligation this would move the
+        // cosmetics line to `yes`.
+        $this->fact(
+            LegalFactKey::ACTUAL_ACTIVITY,
+            ['label' => 'Cosmetics import', 'code' => 'cosmetics'],
+            provenance: LegalFactKey::VERIFIED,
+        );
+
+        $summary = $this->engine()->evaluateEntity($this->entity(), $this->asOf());
+
+        self::assertSame(2, $summary['left_as_filed'], 'both rules were refused by the filed row');
+        self::assertSame(
+            ['already_filed:'.LegalObligation::SUBMITTED, 'already_filed:'.LegalObligation::SUBMITTED],
+            array_column($summary['declined'], 'reason'),
+        );
+
+        $after = $this->only();
+
+        self::assertSame(2, $after->contributions()->count(), 'no line was added');
+        self::assertSame(
+            ['unknown', 'yes'],
+            $after->contributions()->pluck('applicability')->sort()->values()->all(),
+            'and no line was rewritten: the filing still rests on exactly what it was filed on',
         );
     }
 
@@ -1233,6 +1592,27 @@ final class ObligationEngineTest extends TestCase
         array $ruleOverrides = [],
         string $effectiveFrom = '2026-01-01',
     ): LegalRuleVersion {
+        return $this->activeFilingRules(
+            [compact('expression', 'outcome', 'ruleOverrides', 'effectiveFrom')],
+            $packOverrides,
+        )[0];
+    }
+
+    /**
+     * Several rules in ONE pack, all active, in a pack version published once at the end.
+     *
+     * §15's merge needs that shape — a jurisdiction's VAT pack carrying both a general rule and a
+     * cosmetics-sector rule, each asking for the same filing. It cannot be had by calling
+     * `activeFilingRule` twice: publishing a pack version freezes it, and `recordVersion` rightly
+     * refuses `pack_version_is_already_published`. So every rule is recorded and activated first
+     * and the pack is published once, which is also the order a real curator works in.
+     *
+     * @param  list<array{expression: array<string, mixed>, outcome?: array<string, mixed>|null, ruleOverrides?: array<string, mixed>, effectiveFrom?: string}>  $specs
+     * @param  array<string, mixed>  $packOverrides
+     * @return list<LegalRuleVersion>
+     */
+    private function activeFilingRules(array $specs, array $packOverrides = []): array
+    {
         $packs = app(CountryPackRegistry::class);
         $rules = app(LegalRuleRegistry::class);
 
@@ -1255,44 +1635,52 @@ final class ObligationEngineTest extends TestCase
         self::assertSame([], $versionProblems);
         self::assertInstanceOf(CountryPackVersion::class, $packVersion);
 
-        [$rule, $ruleProblems] = $rules->createRule($pack, $ruleOverrides + [
-            'key' => 'vat.return',
-            'kind' => RuleOutcome::FILING_REQUIREMENT,
-            'title' => 'Quarterly return',
-            'title_ar' => 'الإقرار الربع سنوي',
-        ], $this->curator());
+        $active = [];
 
-        self::assertSame([], $ruleProblems);
-        self::assertInstanceOf(LegalRule::class, $rule);
+        foreach ($specs as $spec) {
+            $expression = $spec['expression'];
 
-        [$version, $recordProblems] = $rules->recordVersion($rule, $packVersion, [
-            'version_label' => '2026.01',
-            'expression' => $expression,
-            'inputs' => self::inputsFor($expression),
-            'outcome' => $outcome ?? ['form' => 'VAT-201', 'frequency' => 'quarter'],
-            'effective_from' => $effectiveFrom,
-        ], $this->curator());
+            [$rule, $ruleProblems] = $rules->createRule($pack, ($spec['ruleOverrides'] ?? []) + [
+                'key' => 'vat.return',
+                'kind' => RuleOutcome::FILING_REQUIREMENT,
+                'title' => 'Quarterly return',
+                'title_ar' => 'الإقرار الربع سنوي',
+            ], $this->curator());
 
-        self::assertSame([], $recordProblems);
-        self::assertInstanceOf(LegalRuleVersion::class, $version);
+            self::assertSame([], $ruleProblems);
+            self::assertInstanceOf(LegalRule::class, $rule);
 
-        $rules->markVersion($version, LegalRuleVersion::REVIEWED, $this->curator());
-        $version = $version->fresh() ?? $version;
+            [$version, $recordProblems] = $rules->recordVersion($rule, $packVersion, [
+                'version_label' => '2026.01',
+                'expression' => $expression,
+                'inputs' => self::inputsFor($expression),
+                'outcome' => $spec['outcome'] ?? ['form' => 'VAT-201', 'frequency' => 'quarter'],
+                'effective_from' => $spec['effectiveFrom'] ?? '2026-01-01',
+            ], $this->curator());
 
-        $rules->cite($version, (int) $this->acceptedText()->id, 'Article 19(1)');
-        $version = $version->fresh() ?? $version;
+            self::assertSame([], $recordProblems);
+            self::assertInstanceOf(LegalRuleVersion::class, $version);
 
-        [$ruleApproval] = $rules->requestActivation($version, $this->curator());
-        self::assertInstanceOf(Approval::class, $ruleApproval);
+            $rules->markVersion($version, LegalRuleVersion::REVIEWED, $this->curator());
+            $version = $version->fresh() ?? $version;
 
-        [$active, $activationProblems] = $rules->activate(
-            $version,
-            $this->approver(),
-            (int) $this->decide($ruleApproval)->id,
-        );
+            $rules->cite($version, (int) $this->acceptedText()->id, 'Article 19(1)');
+            $version = $version->fresh() ?? $version;
 
-        self::assertSame([], $activationProblems);
-        self::assertInstanceOf(LegalRuleVersion::class, $active);
+            [$ruleApproval] = $rules->requestActivation($version, $this->curator());
+            self::assertInstanceOf(Approval::class, $ruleApproval);
+
+            [$activated, $activationProblems] = $rules->activate(
+                $version,
+                $this->approver(),
+                (int) $this->decide($ruleApproval)->id,
+            );
+
+            self::assertSame([], $activationProblems);
+            self::assertInstanceOf(LegalRuleVersion::class, $activated);
+
+            $active[] = $activated;
+        }
 
         $this->publish($packVersion);
 
@@ -1302,6 +1690,12 @@ final class ObligationEngineTest extends TestCase
     private function publish(CountryPackVersion $version): void
     {
         $packs = app(CountryPackRegistry::class);
+
+        // Already published, because a second rule went into the same pack. Publishing is a
+        // one-way move and asking for it twice is refused, rightly.
+        if (($version->fresh()?->status ?? $version->status) === CountryPackVersion::ACTIVE) {
+            return;
+        }
 
         $packs->markVersion($version, CountryPackVersion::REVIEWED, $this->curator());
         $version = $version->fresh() ?? $version;
