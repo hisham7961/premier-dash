@@ -72,6 +72,12 @@ final class JurisdictionRetention
         'legal_governance_act_registrations',
         'legal_obligations',
 
+        // §21's register. Counted among the records because a risk is a statement about somebody's
+        // own conduct under a named country's law, and detaching it from that country leaves a
+        // finding nobody can place — an owner removing a jurisdiction should be told there are
+        // open risks under it before the list goes quiet.
+        'legal_risks',
+
         // A task is a record of somebody's work, not of the law, and its jurisdiction is copied from
         // whatever it is about. It is counted here rather than among the authorisations because
         // nulling it loses only a filter, where nulling an approval's rewrites a decision. It is

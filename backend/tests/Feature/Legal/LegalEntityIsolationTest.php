@@ -10,6 +10,7 @@ use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Legal\Governance\GovernanceActKind;
 use App\Domain\Legal\LegalEntityDirectory;
 use App\Domain\Legal\LegalFactKey;
+use App\Domain\Legal\Risk\RiskVocabulary;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Models\Company;
 use App\Models\CountryPack;
@@ -26,6 +27,8 @@ use App\Models\LegalObligation;
 use App\Models\LegalObligationContribution;
 use App\Models\LegalObligationEvidence;
 use App\Models\LegalObligationException;
+use App\Models\LegalRisk;
+use App\Models\LegalRiskEvidence;
 use App\Models\LegalRule;
 use App\Models\LegalRuleVersion;
 use App\Models\User;
@@ -72,6 +75,8 @@ final class LegalEntityIsolationTest extends TestCase
         yield 'obligation evidence' => [LegalObligationEvidence::class, 'legal_entity_id'];
         yield 'obligation contribution' => [LegalObligationContribution::class, 'legal_entity_id'];
         yield 'obligation exception' => [LegalObligationException::class, 'legal_entity_id'];
+        yield 'legal risk' => [LegalRisk::class, 'legal_entity_id'];
+        yield 'risk evidence' => [LegalRiskEvidence::class, 'legal_entity_id'];
         yield 'governance act' => [LegalGovernanceAct::class, 'legal_entity_id'];
         yield 'governance proof' => [LegalGovernanceActRegistration::class, 'legal_entity_id'];
     }
@@ -127,6 +132,7 @@ final class LegalEntityIsolationTest extends TestCase
         $this->obligationEvidenceFor($obligation);
         $this->obligationContributionFor($obligation);
         $this->obligationExceptionFor($obligation);
+        $this->riskEvidenceFor($this->riskFor($entity));
         $this->governanceProofFor($entity);
         $this->assertGreaterThan(0, $this->unscopedCount($model), 'the fixture wrote no rows');
 
@@ -156,6 +162,7 @@ final class LegalEntityIsolationTest extends TestCase
             $this->obligationEvidenceFor($obligation);
             $this->obligationContributionFor($obligation);
             $this->obligationExceptionFor($obligation);
+            $this->riskEvidenceFor($this->riskFor($entity));
             $this->governanceProofFor($entity);
         }
 
@@ -855,6 +862,47 @@ final class LegalEntityIsolationTest extends TestCase
             'effective_from' => '2026-01-01',
             'activity_code' => 'trading',
             'determined_at' => now(),
+        ]);
+    }
+
+    /**
+     * One legal risk on that entity — §21's register.
+     *
+     * `possible` and with no penalty, so the fixture satisfies every CHECK without claiming a
+     * finding nobody made. This suite is about scope, not about what a risk may say.
+     */
+    private function riskFor(LegalEntity $entity): LegalRisk
+    {
+        return LegalRisk::query()->withoutLegalEntityScope()->create([
+            'legal_entity_id' => $entity->id,
+            'title' => 'Written by the isolation fixture',
+            'title_ar' => 'كتبه تثبيت العزل التجريبي',
+            'description' => 'Written by the isolation fixture.',
+            'description_ar' => 'كتبه تثبيت العزل التجريبي.',
+            'severity' => RiskVocabulary::LOW,
+            'likelihood' => RiskVocabulary::RARE,
+            'provenance' => 'observed',
+            'detected_on' => '2026-01-01',
+            'recorded_at' => now(),
+        ]);
+    }
+
+    /**
+     * One piece of evidence under that risk.
+     *
+     * The entity is copied from the risk, for the reason the obligation's evidence copies it: the
+     * composite foreign key refuses a mismatched pair, and a fixture passing it separately would
+     * be the first thing to work around the protection this suite exists to prove.
+     */
+    private function riskEvidenceFor(LegalRisk $risk): LegalRiskEvidence
+    {
+        return LegalRiskEvidence::query()->withoutLegalEntityScope()->create([
+            'legal_risk_id' => $risk->id,
+            'legal_entity_id' => $risk->legal_entity_id,
+            'kind' => LegalRiskEvidence::DOCUMENT,
+            'reference' => 'ISO-RISK-'.$risk->id,
+            'provenance' => 'the isolation fixture',
+            'recorded_at' => now(),
         ]);
     }
 

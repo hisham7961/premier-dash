@@ -194,6 +194,13 @@ final class JurisdictionRetentionTest extends TestCase
             // imposed it would be a duty owed nowhere. The jurisdiction guard refuses the delete and
             // the inventory tells the owner how many obligations are holding it up.
             'legal_obligations.jurisdiction_id -> jurisdictions' => 'RESTRICT',
+
+            // The third, and §21's own reason. A risk is a statement about somebody's conduct
+            // *under a named country's law*: nulled, it becomes a finding nobody can place, and
+            // the severity still on the screen would be a severity about nothing. The column is
+            // nullable — a risk need not be about a country at all — and once it names one, that
+            // name is load-bearing.
+            'legal_risks.jurisdiction_id -> jurisdictions' => 'RESTRICT',
             'legal_sources.authority_id -> legal_authorities' => 'SET NULL',
             'legal_sources.jurisdiction_id -> jurisdictions' => 'SET NULL',
 
