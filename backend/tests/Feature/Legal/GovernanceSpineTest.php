@@ -566,6 +566,110 @@ final class GovernanceSpineTest extends TestCase
         );
     }
 
+    /**
+     * The same route, on the three columns the recorded-by fix did not reach.
+     *
+     * M5d found that `..._recorded_names_its_decider` demanded `recorded_by`, which made **any
+     * person who had ever recorded an act undeletable**: the user cascade sets the column null, the
+     * CHECK re-evaluates, and a CHECK has no `pg_trigger_depth()` escape to make an exception with.
+     * That one was corrected to ask for the organ instead. Three columns with the same shape were
+     * left behind, and they are the three M5e is about to start writing:
+     *
+     *  - `settled_by` on a withdrawn or superseded act;
+     *  - `verified_by` on a registration whose provenance is `verified`;
+     *  - `withdrawn_by` on a registration somebody took back.
+     *
+     * Each is `nullOnDelete`, so each turns a person into a row nobody can remove. The fix is the
+     * same as M5d's: the **record** of what happened is what the constraint is for — a reason, a
+     * moment — and the person is an attribution that detaches when the person goes.
+     *
+     * Three cases in one test on purpose: they are one defect with one remedy, and splitting them
+     * would make the second and third read as separate discoveries.
+     *
+     * @param  'act'|'verified'|'withdrawn'  $column
+     */
+    #[Test]
+    #[DataProvider('personColumns')]
+    public function removing_a_person_does_not_abort_on_a_record_that_names_them(string $column): void
+    {
+        $entity = $this->entity();
+        $this->user();
+
+        $clerk = $this->clerk();
+        $act = $this->act($entity->id, 'officer_change');
+        $this->record($act, $entity->id);
+
+        // A registration is immutable from birth — `..._is_frozen` refuses every update but the
+        // withdrawal's own — so the verified one is *born* verified rather than updated into it.
+        // Getting this wrong is how the first draft of this test met the freeze and read as though
+        // the defect under test had been fixed.
+        [$table, $id, $field] = match ($column) {
+            'act' => ['legal_governance_acts', $act, 'settled_by'],
+            'verified' => [
+                'legal_governance_act_registrations',
+                $this->registration($act, $entity->id, [
+                    'provenance' => 'verified',
+                    'verified_by' => $clerk,
+                    'verified_at' => now(),
+                ]),
+                'verified_by',
+            ],
+            default => [
+                'legal_governance_act_registrations',
+                $this->registration($act, $entity->id),
+                'withdrawn_by',
+            ],
+        };
+
+        $write = match ($column) {
+            'act' => [
+                'record_state' => 'withdrawn',
+                'settled_reason' => 'Minuted in error.',
+                'settled_by' => $clerk,
+                'settled_at' => now(),
+            ],
+            'verified' => [],
+            default => [
+                'withdrawn_at' => now(),
+                'withdrawn_by' => $clerk,
+                'withdrawal_reason' => 'The certificate number was mistyped.',
+            ],
+        };
+
+        if ($write !== []) {
+            DB::table($table)->where('id', $id)->update($write);
+        }
+
+        self::assertSame($clerk, (int) DB::table($table)->where('id', $id)->value($field));
+
+        DB::table('users')->where('id', $clerk)->delete();
+
+        self::assertNull(
+            DB::table($table)->where('id', $id)->value($field),
+            'the attribution detaches and the record survives, as it does for `recorded_by`',
+        );
+
+        // And what the constraint is actually for is still there: the record of what happened.
+        $row = DB::table($table)->where('id', $id)->first();
+        self::assertNotNull($row);
+
+        match ($column) {
+            'act' => self::assertSame('Minuted in error.', $row->settled_reason),
+            'verified' => self::assertNotNull($row->verified_at),
+            default => self::assertNotNull($row->withdrawn_at),
+        };
+    }
+
+    /** @return array<string, array{0: string}> */
+    public static function personColumns(): array
+    {
+        return [
+            'an act they settled' => ['act'],
+            'a proof they verified' => ['verified'],
+            'a proof they withdrew' => ['withdrawn'],
+        ];
+    }
+
     // ------------------------------------------------------------------ reading it back
 
     #[Test]
@@ -827,7 +931,12 @@ final class GovernanceSpineTest extends TestCase
         ]);
     }
 
-    private function registration(int $act, int $entityId): int
+    /**
+     * @param  array<string, mixed>  $overrides  `$overrides` first, for `actRow()`'s reason: `+`
+     *                                           keeps the left operand, so defaults-first would
+     *                                           silently ignore every one of them
+     */
+    private function registration(int $act, int $entityId, array $overrides = []): int
     {
         $row = DB::table('legal_governance_acts')->where('id', $act)->first();
         self::assertNotNull($row);
@@ -837,7 +946,7 @@ final class GovernanceSpineTest extends TestCase
             'legal_governance_act_id' => (string) $act,
         ]);
 
-        return (int) DB::table('legal_governance_act_registrations')->insertGetId([
+        return (int) DB::table('legal_governance_act_registrations')->insertGetId($overrides + [
             'legal_governance_act_id' => $act,
             'legal_entity_id' => $entityId,
             'external_party' => 'Department of Economic Development',
