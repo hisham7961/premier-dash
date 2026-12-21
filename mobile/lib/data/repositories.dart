@@ -1637,4 +1637,13 @@ class OdooAdminRepository {
   /// different database.
   Future<Map<String, dynamic>> capabilities(int accountId) =>
       _api.get('/admin/odoo/$accountId/capabilities');
+
+  /// Why this account is not synchronising, from the server's record alone.
+  ///
+  /// The handset showed a count of errors and nothing else, which is the shape of the owner's own
+  /// report: thirty data sets failed and the screen said *thirty*. This is the one call that
+  /// answers what is wrong, and it contacts no Odoo host to do it — the one thing an account in
+  /// that state cannot do is answer a request.
+  Future<Map<String, dynamic>> diagnostics(int accountId) =>
+      _api.get('/admin/odoo/$accountId/diagnostics');
 }

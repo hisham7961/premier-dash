@@ -186,6 +186,12 @@ class _Client extends http.BaseClient {
   /// Paths that should answer with a status instead of a body.
   final Map<String, int> fails = {};
 
+  /// The setup step the diagnosis says is in the way, or null for an account that is ready.
+  String? blockedBySetup;
+
+  /// What the diagnosis says the data sets are failing on, grouped as the server groups them.
+  List<Map<String, dynamic>> failures = const [];
+
   @override
   Future<http.StreamedResponse> send(http.BaseRequest request) async {
     final path = request.url.path.replaceFirst('/api/v1', '');
@@ -234,6 +240,28 @@ class _Client extends http.BaseClient {
           'companies': <Map<String, dynamic>>[],
         },
         'meta': <String, dynamic>{},
+      };
+    } else if (path.endsWith('/diagnostics')) {
+      body = {
+        'data': {
+          'connection': {'id': 7, 'name': 'Second account', 'provider': 'json2'},
+          'can_synchronise': blockedBySetup == null,
+          'blocking': blockedBySetup == null
+              ? null
+              : {
+                  'step': blockedBySetup,
+                  'step_title': 'Authorise the server address',
+                  'reason': 'the_host_is_not_on_this_installations_list',
+                  'reason_text': 'This installation has not been told it may reach that address.',
+                  'action': 'api.v1.admin.odoo.hosts.authorize',
+                },
+          'last_attempt': null,
+          'failures': failures,
+          'last_successful_connection_at': null,
+          'last_successful_sync_at': null,
+          'setup': <String, dynamic>{},
+        },
+        'meta': {'has_ever_connected': false, 'has_ever_synchronised': false},
       };
     } else if (path.endsWith('/capabilities')) {
       body = {
@@ -835,6 +863,64 @@ void main() {
       // zero. An account whose inventory is unreadable is not an account that holds nothing.
       expect(find.text('غير مسموح'), findsWidgets);
       expect(_allText(tester).any((text) => text.contains('لا يحمل هذا الحساب شيئاً')), isFalse);
+    });
+  });
+
+  /// The owner's own complaint, on the handset: thirty data sets failed and the screen said
+  /// *thirty*. A count measures how persistent a problem is and says nothing about what it is.
+  group('why an account is not synchronising', () {
+    testWidgets('a setup step that is in the way is named, with what to do next', (tester) async {
+      final client = _Client()..blockedBySetup = 'host_authorized';
+      final auth = await _session(client);
+
+      await _pump(tester, OdooAccountsScreen(auth: auth), size: const Size(390, 3200));
+
+      expect(client.paths, contains('/admin/odoo/7/diagnostics'));
+      expect(find.text('هذا الحساب غير جاهز للمزامنة'), findsOneWidget);
+      expect(
+        _allText(tester).any((text) => text.contains('الخطوة التالية')),
+        isTrue,
+        reason: 'the step in the way is named, not merely that something is',
+      );
+      expect(_allText(tester).any((text) => text.contains('Authorise the server address')), isTrue);
+    });
+
+    testWidgets('the cause the data sets are failing on is said once, with its remedy', (
+      tester,
+    ) async {
+      final client = _Client()
+        ..failures = [
+          {
+            'category': 'unsafe_host',
+            'permanent': true,
+            'datasets': 24,
+            'title': {'en': 'The address is not authorised', 'ar': 'العنوان غير مُصرَّح به'},
+            'fix': {'en': 'Authorise it.', 'ar': 'صرِّح به من شاشة حسابات أودو.'},
+            'setup_step': 'host_authorized',
+          },
+        ];
+      final auth = await _session(client);
+
+      await _pump(tester, OdooAccountsScreen(auth: auth), size: const Size(390, 3200));
+
+      // The Arabic of the pair, not the English — the server writes both and the reader gets
+      // theirs.
+      expect(find.text('العنوان غير مُصرَّح به'), findsOneWidget);
+      expect(_allText(tester).any((text) => text.contains('صرِّح به من شاشة حسابات أودو')), isTrue);
+      expect(
+        _allText(tester).any((text) => text.contains('24')),
+        isTrue,
+        reason: 'how many data sets are on this one cause',
+      );
+    });
+
+    testWidgets('an account with nothing wrong says nothing about it', (tester) async {
+      final auth = await _session(_Client());
+
+      await _pump(tester, OdooAccountsScreen(auth: auth), size: const Size(390, 3200));
+
+      expect(find.text('هذا الحساب غير جاهز للمزامنة'), findsNothing);
+      expect(_allText(tester).any((text) => text.contains('ما العمل')), isFalse);
     });
   });
 }

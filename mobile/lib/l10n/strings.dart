@@ -1521,6 +1521,11 @@ const Map<String, String> _en = {
   'odoo.nErrors': '{n} unresolved synchronisation errors',
   'odoo.nErrorsOne': '1 unresolved synchronisation error',
   'odoo.noErrors': 'No unresolved synchronisation errors.',
+  'odoo.diagnosis.blocked': 'This account is not ready to synchronise',
+  'odoo.diagnosis.nextStep': 'Next step',
+  'odoo.diagnosis.whatToDo': 'What to do',
+  'odoo.diagnosis.nDatasets': '{n} data sets are failing on this',
+  'odoo.diagnosis.nDatasetsOne': '1 data set is failing on this',
 
   // The owner's own work, by the table the server names it with. Every one of these is
   // configuration Odoo has never held and cannot return, which is the whole weight of the
@@ -4084,6 +4089,13 @@ const Map<String, String> _ar = {
   'odoo.nErrorsTwo': 'خطآ مزامنة غير معالَجين',
   'odoo.nErrorsFew': '{n} أخطاء مزامنة غير معالَجة',
   'odoo.noErrors': 'لا أخطاء مزامنة غير معالَجة.',
+  'odoo.diagnosis.blocked': 'هذا الحساب غير جاهز للمزامنة',
+  'odoo.diagnosis.nextStep': 'الخطوة التالية',
+  'odoo.diagnosis.whatToDo': 'ما العمل',
+  'odoo.diagnosis.nDatasets': '{n} مجموعات بيانات تُخفق على هذا',
+  'odoo.diagnosis.nDatasetsOne': 'مجموعة بيانات واحدة تُخفق على هذا',
+  'odoo.diagnosis.nDatasetsTwo': 'مجموعتا بيانات تُخفقان على هذا',
+  'odoo.diagnosis.nDatasetsFew': '{n} مجموعات بيانات تُخفق على هذا',
 
   'odoo.own.sales_targets': 'المستهدفات',
   'odoo.own.inventory_thresholds': 'حدود المخزون',

@@ -108,6 +108,9 @@ class _OdooAccountsScreenState extends State<OdooAccountsScreen> {
   Map<String, dynamic>? _models;
   ApiException? _modelsError;
 
+  /// Why the selected account is not synchronising, or null where nothing answered.
+  Map<String, dynamic>? _diagnosis;
+
   OdooAdminRepository get _repository => OdooAdminRepository(widget.auth.api);
 
   /// Settle on an account once the list has arrived.
@@ -154,6 +157,7 @@ class _OdooAccountsScreenState extends State<OdooAccountsScreen> {
       _inventoryError = null;
       _models = null;
       _modelsError = null;
+      _diagnosis = null;
     });
 
     if (id == null) return;
@@ -179,6 +183,17 @@ class _OdooAccountsScreenState extends State<OdooAccountsScreen> {
             if (!mounted || generation != _generation) return;
             setState(() => _modelsError = _asApiFailure(cause));
           }),
+      // Why this account is not synchronising. A refusal is not fatal and not reported as an
+      // error either: the card falls back to what it always said, which is the error count.
+      // A screen that replaced a working panel with a failure because its *diagnosis* failed
+      // would be a worse version of the problem this is here to fix.
+      _repository
+          .diagnostics(id)
+          .then((answer) {
+            if (!mounted || generation != _generation) return;
+            setState(() => _diagnosis = mapOf(answer['data']));
+          })
+          .catchError((Object _) {}),
     ]);
   }
 
@@ -277,7 +292,7 @@ class _OdooAccountsScreenState extends State<OdooAccountsScreen> {
           const SizedBox(height: 14),
           _CompaniesCard(account: selected),
           const SizedBox(height: 14),
-          _SyncCard(account: selected),
+          _SyncCard(account: selected, diagnosis: _diagnosis),
           const SizedBox(height: 14),
           _ModelsCard(
             // Only ever this account's own answer: `_detailsFor` is the account the two
@@ -779,10 +794,33 @@ class _CompaniesCard extends StatelessWidget {
 }
 
 /// When the first full read finished, and what is still outstanding on this account.
+/// What this account's synchronisation is doing, and — when it is doing nothing — why.
+///
+/// This card used to say two things: when the first synchronisation finished, and how many errors
+/// are unresolved. That is the owner's own complaint in miniature. They added a second account,
+/// every data set failed, and the screens told them *how many* failures there were and nothing
+/// about what to do, so the count was the whole message.
+///
+/// So the count stays — it is a real measure of how persistent a problem is — and above it goes
+/// the answer: the setup step standing in the way if one is, otherwise the cause the data sets are
+/// failing on, with what to do about it. Both sentences are written by the server in both
+/// languages, because the alternative is a second place to keep the Arabic in step with the rule
+/// it describes.
 class _SyncCard extends StatelessWidget {
-  const _SyncCard({required this.account});
+  const _SyncCard({required this.account, this.diagnosis});
 
   final OdooAccount account;
+
+  /// The server's answer to *what is wrong with this account*, or null where none arrived.
+  final Map<String, dynamic>? diagnosis;
+
+  /// A sentence the server wrote in both languages, in the reader's.
+  static String _said(BuildContext context, Object? pair) {
+    final both = mapOf(pair);
+    final language = Localizations.localeOf(context).languageCode;
+
+    return (both[language] ?? both['en'] ?? '') as String;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -790,25 +828,67 @@ class _SyncCard extends StatelessWidget {
     final colors = PremierColors.of(context);
     final formats = Formats(Localizations.localeOf(context).languageCode);
     final first = account.initialSyncCompletedAt;
+    final text = Theme.of(context).textTheme;
+
+    final answer = mapOf(diagnosis);
+    final blocking = answer['blocking'] == null ? null : mapOf(answer['blocking']);
+    // The cause the most data sets are failing on. The server has already grouped them, so this
+    // is the first row and not a calculation.
+    final failures = (answer['failures'] as List<dynamic>? ?? const []);
+    final worst = failures.isEmpty ? null : mapOf(failures.first);
 
     return SectionCard(
       title: strings('odoo.sync'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          if (blocking != null) ...[
+            Text(
+              strings('odoo.diagnosis.blocked'),
+              style: text.titleSmall?.copyWith(color: colors.warning),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              '${strings('odoo.diagnosis.nextStep')}: ${blocking['step_title'] ?? ''}',
+              style: text.bodySmall,
+            ),
+            const SizedBox(height: 2),
+            Text(
+              '${blocking['reason_text'] ?? ''}',
+              style: text.bodySmall?.copyWith(color: colors.muted),
+            ),
+            const SizedBox(height: 12),
+          ] else if (worst != null) ...[
+            Text(
+              _said(context, worst['title']),
+              style: text.titleSmall?.copyWith(color: colors.warning),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              strings.plural('odoo.diagnosis.nDatasets', (worst['datasets'] as num?)?.toInt() ?? 0),
+              style: text.bodySmall?.copyWith(color: colors.muted),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              '${strings('odoo.diagnosis.whatToDo')}: ${_said(context, worst['fix'])}',
+              style: text.bodySmall,
+            ),
+            const SizedBox(height: 12),
+          ],
           Text(
             first == null
                 ? strings('odoo.firstSyncNever')
                 : strings('odoo.firstSync', {'date': formats.date(first)}),
-            style: Theme.of(context).textTheme.bodySmall,
+            style: text.bodySmall,
           ),
           const SizedBox(height: 8),
           Text(
             account.unresolvedErrors == 0
                 ? strings('odoo.noErrors')
                 : strings.plural('odoo.nErrors', account.unresolvedErrors),
-            style: Theme.of(context).textTheme.bodySmall
-                ?.copyWith(color: account.unresolvedErrors == 0 ? colors.muted : colors.warning),
+            style: text.bodySmall?.copyWith(
+              color: account.unresolvedErrors == 0 ? colors.muted : colors.warning,
+            ),
           ),
         ],
       ),

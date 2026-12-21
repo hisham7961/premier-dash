@@ -159,6 +159,44 @@ const staleAfter = computed(() => (meta.value?.stale_after_multiple
     ? t('admin.sync.staleAfter', { n: meta.value.stale_after_multiple })
     : null));
 
+/*
+ * The one failure most of this account's data sets are sitting on.
+ *
+ * Thirty data sets on one cause is one fact, and the original screen said it thirty times as a
+ * column of counts. The server already resolves each step's token into what happened, whether it
+ * recurs and what to do, so this only has to find the cause the most data sets share — and say it
+ * once, above the table, where the owner is looking.
+ *
+ * Ties are broken by whichever comes first, which is arbitrary and does not matter: with two
+ * causes neither is "the" cause, and both appear in the table below with their own words.
+ */
+/*
+ * A sentence the server wrote in both languages, in the reader's.
+ *
+ * The diagnosis travels bilingual rather than resolved — this payload is read by two clients and
+ * is cached and re-read, so a sentence resolved against the request's locale would be the wrong
+ * one as soon as either happened. Reading it is this one line, not a ternary at five call sites.
+ */
+function said(pair) {
+    if (!pair) return '';
+
+    return pair[locale.value === 'ar' ? 'ar' : 'en'] ?? pair.en ?? '';
+}
+
+const dominantFailure = computed(() => {
+    const byCategory = new Map();
+
+    for (const step of steps.value) {
+        if (!step.last_failure || !step.consecutive_failures) continue;
+
+        const seen = byCategory.get(step.last_failure.category);
+        if (seen) seen.datasets += 1;
+        else byCategory.set(step.last_failure.category, { ...step.last_failure, datasets: 1 });
+    }
+
+    return [...byCategory.values()].sort((a, b) => b.datasets - a.datasets)[0] ?? null;
+});
+
 const stepColumns = computed(() => [
     { key: 'step_key', label: t('admin.sync.step') },
     { key: 'state', label: t('admin.sync.state'), align: 'center' },
@@ -166,6 +204,8 @@ const stepColumns = computed(() => [
     { key: 'coverage', label: t('admin.sync.coverage.title'), align: 'center' },
     { key: 'unique_records', label: t('admin.sync.mirrored'), align: 'end', numeric: true },
     { key: 'consecutive_failures', label: t('admin.sync.errors'), align: 'end', numeric: true },
+    // What it is failing on, in words. The count beside it says how persistent; this says what.
+    { key: 'last_failure', label: t('admin.sync.diagnosis.title'), sentence: true },
 ]);
 
 const jobColumns = computed(() => [
@@ -366,15 +406,41 @@ onMounted(async () => {
                     <StatusChip :tone="RUN_TONES[run.status] ?? 'neutral'" :label="t(`admin.sync.run.statuses.${run.status}`, {}, run.status)" />
                     <StatusChip v-if="run.current_step" tone="info" :label="`${t('admin.sync.run.current')}: ${stepName(run.current_step)}`" />
                 </div>
+                <!--
+                    Blocked before it began: no data set was attempted, so the counts below describe
+                    nothing. Said first and in words, with the step that unblocks it.
+                -->
+                <AlertBanner v-if="run.blocked_by_step" tone="warning" :title="t('admin.sync.diagnosis.blockedTitle')">
+                    <p>{{ t('admin.sync.diagnosis.blockedBody') }}</p>
+                    <p><strong>{{ t('admin.sync.diagnosis.nextStep') }}:</strong> {{ said(run.blocked_by_step_title) }}</p>
+                    <p>{{ said(run.blocked_reason_text) }}</p>
+                </AlertBanner>
+
+                <!--
+                    Processed is not succeeded. `steps_done` counts the data sets that finished,
+                    failures included — which is progress through a queue and not progress through
+                    the work — and a run in which all thirty failed read thirty of thirty with a
+                    full bar beside it. The bar is now drawn from the ones that actually succeeded,
+                    and what failed is a second, red figure rather than nothing at all.
+                -->
                 <dl class="progress">
                     <div><dt>{{ t('admin.sync.run.steps', { done: run.steps_done, total: run.steps_total }) }}</dt>
-                        <dd><progress :max="Math.max(run.steps_total, 1)" :value="run.steps_done" /></dd></div>
+                        <!-- No bar over a run that attempted nothing: an empty bar on 0 of 0 reads
+                             as a run that is about to start, and this one never will. -->
+                        <dd v-if="run.steps_total > 0"><progress :max="run.steps_total" :value="run.steps_succeeded ?? run.steps_done" :class="{ failing: run.steps_failed > 0 }" /></dd>
+                        <dd v-else>—</dd></div>
+                    <div><dt>{{ t('admin.sync.run.succeeded', { n: run.steps_succeeded ?? run.steps_done }) }}</dt>
+                        <dd :class="{ bad: run.steps_failed > 0 }">{{ t('admin.sync.run.failed', { n: run.steps_failed }) }}</dd></div>
                     <div><dt>{{ t('admin.sync.run.pages') }}</dt><dd>{{ formatNumber(run.pages_processed, { locale }) }}</dd></div>
                     <div><dt>{{ t('admin.sync.run.read') }}</dt><dd>{{ formatNumber(run.records_read, { locale }) }}</dd></div>
                     <div><dt>{{ t('admin.sync.run.inserted') }}</dt><dd>{{ formatNumber(run.records_inserted, { locale }) }}</dd></div>
                     <div><dt>{{ t('admin.sync.run.updated') }}</dt><dd>{{ formatNumber(run.records_updated, { locale }) }}</dd></div>
                     <div><dt>{{ t('admin.sync.run.skipped') }}</dt><dd>{{ formatNumber(run.records_skipped, { locale }) }}</dd></div>
                 </dl>
+                <!-- Every data set processed and nothing stored is not a finished synchronisation. -->
+                <p v-if="run.anything_synchronised === false && !run.blocked_by_step && run.finished_at" class="warn">
+                    {{ t('admin.sync.run.nothingSynchronised') }}
+                </p>
             </UiCard>
 
             <!-- The account every figure on this page belongs to, said once, in words. -->
@@ -398,6 +464,23 @@ onMounted(async () => {
                 </div>
             </UiCard>
 
+            <!--
+                One cause, said once. The table below says it per data set; this says how many are
+                on it and what to do, which is the sentence the owner was missing.
+            -->
+            <UiCard v-if="dominantFailure" :title="t('admin.sync.diagnosis.failingTitle')">
+                <div class="chips">
+                    <StatusChip tone="neutral" :label="tn('admin.sync.diagnosis.datasets', dominantFailure.datasets, { n: dominantFailure.datasets })" />
+                    <StatusChip
+                        :tone="dominantFailure.permanent ? 'danger' : 'warning'"
+                        :label="t(`admin.sync.diagnosis.${dominantFailure.permanent ? 'permanent' : 'transient'}`)"
+                    />
+                </div>
+                <p><strong>{{ said(dominantFailure.title) }}</strong></p>
+                <p class="t-label">{{ t('admin.sync.diagnosis.whatToDo') }}</p>
+                <p>{{ said(dominantFailure.fix) }}</p>
+            </UiCard>
+
             <UiCard :title="t('admin.sync.step')" padded="false">
                 <DataTable :columns="stepColumns" :rows="steps" row-key="step_key">
                     <template #cell-step_key="{ row }">
@@ -405,6 +488,22 @@ onMounted(async () => {
                     </template>
                     <template #cell-state="{ row }">
                         <StatusChip :tone="STATE_TONES[row.state] ?? 'neutral'" :label="t(`admin.sync.${row.state}`, {}, row.state)" />
+                    </template>
+                    <!--
+                        What this data set is failing on, said by the server in the reader's own
+                        language, with whether it will fix itself. A dash where it has not failed —
+                        the field is absent, never a token, and an absent field reads as a dash and
+                        not as `undefined`.
+                    -->
+                    <template #cell-last_failure="{ row }">
+                        <template v-if="row.last_failure && row.consecutive_failures">
+                            <span>{{ said(row.last_failure.title) }}</span>
+                            <StatusChip
+                                :tone="row.last_failure.permanent ? 'danger' : 'warning'"
+                                :label="t(`admin.sync.diagnosis.${row.last_failure.permanent ? 'permanent' : 'transient'}`)"
+                            />
+                        </template>
+                        <span v-else>—</span>
                     </template>
                     <template #cell-last_success_at="{ row }">
                         <span :title="formatDateTime(row.last_success_at, locale)">
@@ -508,4 +607,8 @@ onMounted(async () => {
 .progress dt { font-size: 0.8em; color: var(--text-muted, inherit); }
 .progress dd { margin: 2px 0 0; font-variant-numeric: tabular-nums; }
 .progress progress { width: 100%; }
+/* A bar over a run with failures must not read as a finished one. */
+.progress progress.failing { accent-color: var(--danger, #b42318); }
+.progress dd.bad { color: var(--danger, #b42318); }
+.warn { margin: 12px 0 0; color: var(--danger, #b42318); }
 </style>
