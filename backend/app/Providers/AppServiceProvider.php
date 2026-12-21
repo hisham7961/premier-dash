@@ -134,7 +134,7 @@ class AppServiceProvider extends ServiceProvider
             app(ForecastTool::class),
             // V3 §41's specialists read the V3 engines through these, never through arithmetic of
             // their own: recurring revenue, concentration, reorder sizing, the forward cash
-            // statement, the simulator and the twenty-four data quality conditions.
+            // statement, the simulator and the data quality conditions.
             new SubscriptionTool,
             new DataQualityTool,
             app(AbcTool::class),

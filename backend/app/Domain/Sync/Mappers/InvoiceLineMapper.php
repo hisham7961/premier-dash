@@ -13,9 +13,34 @@ use Illuminate\Support\Facades\DB;
 /**
  * Product lines of customer and supplier documents, read from account.move.line.
  *
- * Only lines that carry a product and belong to a document move are kept; the receivable,
- * payable and tax lines of the same move are the ledger's business, not this table's.
- * Summing invoice_items and accounting_entry_lines together would count every invoice twice.
+ * Only lines that carry a product, belong to a document move, **and that Odoo itself counts as
+ * lines of that document** are kept. The receivable, payable and tax lines of the same move are
+ * the ledger's business, not this table's. Summing invoice_items and accounting_entry_lines
+ * together would count every invoice twice.
+ *
+ * ## Carrying a product is not evidence of being a sale
+ *
+ * That was the rule here until it was found to be wrong, and it is worth saying why, because the
+ * reasoning is not obvious and the failure was silent for a long time.
+ *
+ * Where stock is valued at the point of invoicing, Odoo posts the cost of the sale onto the
+ * invoice move itself: a debit to the expense account and a credit to stock valuation, both
+ * carrying `display_type = 'cogs'`. Odoo copies the revenue line's `product_id` **and its
+ * `quantity`** onto both halves, because it must record what was costed. Both therefore satisfied
+ * `product_id != false` and were mirrored here as though the goods had been sold three times.
+ *
+ * The money stayed right. The two halves are equal and opposite, so they disappear from any sum of
+ * `price_subtotal` — which is why every monetary test in this suite passed, and why the Data
+ * Quality Center's own invoice check, which compares line money against the invoice total, passed
+ * too. **Quantity is the one column where a cancelling pair does not cancel**, because both halves
+ * carry a positive quantity. `SUM(quantity)` returned a whole multiple of the truth: a plausible
+ * figure, in the right units, with nothing about it that looks like an error.
+ *
+ * In Odoo 17 and 18 this needed the company's anglo-saxon flag. **In 19.0 that gate is gone** —
+ * `stock_account` now emits the pair for any storable product with perpetual valuation, flag or
+ * no flag — so it is the ordinary case on the version this platform targets, not a corner of it.
+ *
+ * `tests/Feature/Sync/CommercialInvoiceLinesTest.php` holds all of this from synthetic data.
  */
 final class InvoiceLineMapper extends BaseMapper
 {
@@ -80,7 +105,7 @@ final class InvoiceLineMapper extends BaseMapper
 
         $displayType = OdooValue::string($record['display_type'] ?? null);
 
-        if (in_array($displayType, ['line_section', 'line_note'], true)) {
+        if (! self::isCommercialLine($displayType)) {
             return null;
         }
 
@@ -97,6 +122,10 @@ final class InvoiceLineMapper extends BaseMapper
             'product_odoo_id' => $productOdooId,
             'product_brand_id' => null, // assigned by the brand-mapping pass
             'name' => OdooValue::string($record['name'] ?? null),
+            // Odoo's own word for what this line is, stored verbatim. Null means the instance said
+            // nothing — not "ordinary line" — and every reader treats null as commercial, which is
+            // what it was before the column existed.
+            'display_type' => $displayType,
             'quantity' => OdooValue::decimal($record['quantity'] ?? $record['product_uom_qty'] ?? null),
             // The unit this line was written in. Odoo keeps it on the line, not only on the
             // product, so the same product can be sold in Units on one line and Dozens on the
@@ -116,6 +145,49 @@ final class InvoiceLineMapper extends BaseMapper
             'invoice_date' => $invoice['date'],
             'sign' => $sign,
         ];
+    }
+
+    /**
+     * Odoo's own answer to "is this a line of the document", not ours.
+     *
+     * `account.move.invoice_line_ids` is a domain-restricted subset of `line_ids`, and the domain
+     * is the definition — 19.0, `addons/account/models/account_move.py`:
+     *
+     *     domain=[('display_type', 'in', ('product', 'line_section', 'line_subsection', 'line_note'))]
+     *
+     * Of those four, only `product` carries amounts; sections, subsections and notes are headings
+     * and have neither a product nor a quantity, so they never reach this method — the Odoo domain
+     * already requires `product_id != false`. The check is written against the whole vocabulary
+     * anyway, because a mapper that relies on an earlier filter to make it correct is one edit away
+     * from not being.
+     *
+     * **Null is kept, and that is the careful part.** `display_type` is `required=True` from Odoo
+     * 16.0, so a null here means one of two things: the line was mirrored before this column
+     * existed, or the instance is 15.0 or older, where the field was a UX marker that was false on
+     * every ordinary line and the technical discrimination lived on `exclude_from_invoice_tab`.
+     * Treating null as "not commercial" would empty this table on such an instance and on every row
+     * already mirrored — a silent catastrophe dressed as a bug fix. Treating it as commercial keeps
+     * exactly the behaviour that existed before, and narrows only where Odoo actually spoke.
+     *
+     * The consequence is stated plainly rather than hidden: **on Odoo 15.0 and earlier this mirror
+     * cannot tell a cost line from a sale**, because the instance does not say. `ExcludedLineKinds`
+     * in the Data Quality Center reports that rather than leaving the owner to infer it.
+     *
+     * One kind deliberately NOT excluded: a sale-order **down payment** is an ordinary
+     * `display_type = 'product'` line carrying the down-payment product at quantity 1, and so is
+     * the deduction line on the final invoice. They belong to the document and to its revenue, and
+     * dropping one half of that pair would make the invoice total wrong. They are
+     * distinguishable only by `is_downpayment`, which this mirror does not read; counting a
+     * down payment as one unit of a service product is a smaller and more honest error than
+     * unbalancing the document, and it is recorded in the tracker rather than silently chosen.
+     */
+    private static function isCommercialLine(?string $displayType): bool
+    {
+        if ($displayType === null || $displayType === '') {
+            return true;
+        }
+
+        return $displayType === 'product';
     }
 
     /**
@@ -176,6 +248,30 @@ final class InvoiceLineMapper extends BaseMapper
         return [
             ['product_id', '!=', false],
             ['move_id.move_type', 'in', [...Invoice::CUSTOMER_TYPES, ...Invoice::SUPPLIER_TYPES]],
+            /*
+             * The same rule as {@see self::isCommercialLine()}, asked of Odoo rather than applied
+             * here, and it has to be in both places for two separate reasons.
+             *
+             * **It is what retires the rows already mirrored.** `SyncRunner::markRemoved()` marks
+             * every held row whose id did not come back from a complete pass, and it reads the pass
+             * through this domain. Narrowing only the PHP filter would leave the cost lines
+             * mirrored before this change sitting in the table forever, counted by everything,
+             * because a filtered-out record is never upserted and so never corrected. Narrowing the
+             * domain makes the next full sync mark them `removed_at`, which every reader already
+             * honours — reversible, audited in `sync_jobs.records_removed`, and nothing deleted.
+             *
+             * **It is what keeps the completeness check honest.** `CompletenessVerifier` compares
+             * the rows held against Odoo's `search_count` over this domain. Narrow one side only
+             * and the admin sync page reports the step permanently short, which is a true statement
+             * about two questions that are no longer the same question.
+             *
+             * `false` is in the list beside `'product'` so that one domain serves every version.
+             * `display_type` is `required=True` from Odoo 16.0 and holds `'product'` on an ordinary
+             * line; through 15.0 it was a UX marker left false on everything but sections and
+             * notes. Each value matches on exactly the versions where it is the right one, and the
+             * field itself has existed throughout, so this cannot ask for a column Odoo lacks.
+             */
+            ['display_type', 'in', ['product', false]],
         ];
     }
 

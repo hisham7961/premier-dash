@@ -22,6 +22,30 @@ final class Redactor
         'x-odoo-database', 'session_id',
     ];
 
+    /**
+     * Keys whose value is a checksum of content, not a credential.
+     *
+     * {@see self::string()}'s long-hex rule masks any run of 32 or more hex characters, because an
+     * opaque blob in an error body is usually a key somebody pasted. A checksum is the opposite
+     * kind of thing: it is what says *which* text an act was about, and an audit trail that answers
+     * that question with `[redacted]` cannot answer it at all — which is the one question V4 §30's
+     * trail exists for, and the one §4's digest-bound approvals are recorded against.
+     *
+     * So these keys pass through — but only when the value is a hex digest and nothing else, so
+     * that naming a field `payload_digest` cannot be used to carry a token past the mask. A bearer
+     * token, an `sk-` key and a password are none of them a bare run of lowercase hex.
+     *
+     * The sensitive-key check below runs first, so a key that somehow appeared in both lists would
+     * still be masked.
+     */
+    private const DIGEST_KEYS = [
+        'content_digest', 'normalised_digest', 'payload_digest', 'prompt_digest',
+        'tool_schema_digest', 'answer_digest', 'subject_version', 'version_digest',
+    ];
+
+    /** md5 through sha512, lowercase, and nothing either side of it. */
+    private const DIGEST_SHAPE = '/^[a-f0-9]{32,128}$/';
+
     private const MASK = '[redacted]';
 
     public static function array(array $data, int $depth = 0): array
@@ -35,6 +59,14 @@ final class Redactor
         foreach ($data as $key => $value) {
             if (is_string($key) && in_array(strtolower($key), self::SENSITIVE_KEYS, true)) {
                 $out[$key] = self::MASK;
+
+                continue;
+            }
+
+            if (is_string($key) && is_string($value)
+                && in_array(strtolower($key), self::DIGEST_KEYS, true)
+                && preg_match(self::DIGEST_SHAPE, $value) === 1) {
+                $out[$key] = $value;
 
                 continue;
             }

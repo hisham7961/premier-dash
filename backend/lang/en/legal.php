@@ -1,0 +1,255 @@
+<?php
+
+declare(strict_types=1);
+
+/**
+ * Messages from the Legal & Compliance Center.
+ *
+ * `entity_not_found` is the answer to an entity that does not exist **and** to one the caller may
+ * not reach. The two are deliberately indistinguishable: V4 §29 asks to "Prevent cross-company
+ * disclosure via ... error messages", and a refusal that said "you may not see entity 41" would
+ * confirm that entity 41 is real and belongs to somebody — which is the fact worth protecting.
+ */
+return [
+    'entity_not_found' => 'That legal entity was not found.',
+    'entity_rejected' => 'That legal entity could not be saved.',
+    'link_rejected' => 'That link could not be changed.',
+    'fact_rejected' => 'That fact could not be recorded.',
+
+    // §8's source registry. A source that does not exist and one that has simply not been
+    // registered yet are the same answer here, because neither is a fact about anybody's business:
+    // these two tables hold public legal knowledge, and there is nothing to disclose by saying so.
+    'source_not_found' => 'That legal source was not found.',
+    'source_rejected' => 'That legal source could not be saved.',
+    'source_version_not_found' => 'That version of the source was not found.',
+    'source_version_rejected' => 'That version could not be saved.',
+    'source_registry_is_not_coverage' => 'A source listed here is a place the law is published, not '
+        .'a country this platform supports. Coverage is decided per jurisdiction, and a source with '
+        .'no accepted version supports nothing.',
+    'source_fetch_withdrawn_with_host' => 'Permission to read this source over the network was '
+        .'withdrawn because its address changed. The allowlist is a permission for a host, so the '
+        .'new one has to be authorised in its own right.',
+    'source_fetch_is_read_only' => 'This permits reading only. Nothing is ever written to a source, '
+        .'and the fetch obeys the allowlist, size limits and redirect controls in its own right.',
+    'source_version_awaits_approval' => 'Nothing is in force yet. This is the request; a person '
+        .'holding the authority to activate reviewed rules decides it, and the approval is bound to '
+        .'this exact text — if the words change, the approval stops matching.',
+    'source_version_is_now_frozen' => 'This version is in force and its content can no longer be '
+        .'changed. To correct it, record a new version that supersedes it; the history stays '
+        .'readable either way.',
+    'source_version_withdrawal_is_recorded_not_erased' => 'The version was withdrawn, not deleted. '
+        .'Anything already filed under it still cites it; what changes is that nothing new may.',
+    'source_normalisation_is_syntactic' => 'This flattens typography — spacing, letter case, digit '
+        .'sets, Arabic diacritics and quotation marks — and nothing else. Two texts that say the '
+        .'same thing in different words are still reported as different, because deciding they are '
+        .'equivalent is a reading and a reading needs a person.',
+    'jurisdiction_registry_is_not_coverage' => 'A jurisdiction in this registry is a place this '
+        .'platform knows the name of, not a place whose law it holds. Coverage is tracked per '
+        .'jurisdiction and starts at unknown; only a sourced, reviewed and approved compliance pack '
+        .'moves it, and until one does there is no legal content behind this row at all.',
+    'jurisdiction_not_found' => 'That jurisdiction does not exist.',
+    'jurisdiction_rejected' => 'The jurisdiction was not saved.',
+    'jurisdiction_is_in_use' => 'This jurisdiction cannot be removed while other records name it. '
+        .'Removing it would quietly detach every one of them: child jurisdictions would become '
+        .'top-level, authorities and their registrations would lose the body that issued them, and '
+        .'any approval granted for this jurisdiction would stop saying which jurisdiction it was '
+        .'granted for. Reassign or remove those records first.',
+    'jurisdiction_coverage_is_not_set_by_hand' => 'Coverage cannot be typed in. It says how much of '
+        .'this jurisdiction\'s law is actually held, sourced and reviewed, so only a published '
+        .'compliance pack moves it.',
+    'authority_not_found' => 'That authority does not exist in this jurisdiction.',
+    'authority_rejected' => 'The authority was not saved.',
+    'authority_is_in_use' => 'This authority cannot be removed while registrations or legal sources '
+        .'name it. Each of them would be left with no issuing body at all. Reassign them first.',
+    // --- §6 compliance packs -------------------------------------------------------------------
+    'country_pack_not_found' => 'That compliance pack does not exist.',
+    'country_pack_rejected' => 'The compliance pack was not saved.',
+    'country_pack_holds_nothing_yet' => 'The pack exists but holds nothing. It carries no law until '
+        .'a version is recorded under it, its rules are cited and reviewed, and somebody with the '
+        .'authority to do so publishes it. Until then this country\'s coverage for this topic stays '
+        .'exactly where it was.',
+    'country_pack_coverage_is_derived' => 'Coverage is read from the packs that exist, never typed '
+        .'in. A topic with no published pack reads as unknown, which means nobody has researched it '
+        .'— not that there is nothing to comply with. Packs marked for testing are never counted.',
+    'country_pack_version_not_found' => 'That version does not exist in this pack.',
+    'country_pack_version_rejected' => 'The version was not saved.',
+    'country_pack_version_is_a_draft' => 'The version was recorded as a draft. Nothing in it is '
+        .'shown to anybody as law, and it carries no rules until they are written under it.',
+    'country_pack_version_awaits_approval' => 'This is a request, not a publication. The approval is '
+        .'bound to a checksum of the rules this version actually carries, so if any of them is '
+        .'edited before it is used, it stops matching and the publication is refused — the rules a '
+        .'reviewer saw are the rules that go live, or none do.',
+    'country_pack_version_is_now_live' => 'The pack is published and its rules are in force. The '
+        .'country\'s coverage for this topic was re-derived from what is now held.',
+    'country_pack_version_withdrawal_is_recorded_not_erased' => 'The version was withdrawn, not '
+        .'deleted. Anything already computed from it still cites it; what changes is that nothing '
+        .'new may, and the reason you gave is stored so a reader who notices the coverage drop gets '
+        .'an answer rather than a gap.',
+
+    // --- §7 rules ------------------------------------------------------------------------------
+    'legal_rule_not_found' => 'That rule does not exist in this pack.',
+    'legal_rule_rejected' => 'The rule was not saved.',
+    'legal_rule_version_not_found' => 'That version does not exist for this rule.',
+    'legal_rule_version_rejected' => 'The version was not saved. Every problem found is listed: the '
+        .'expression, the inputs it declares and the outcome it states are all checked together, so '
+        .'you are not asked to fix one and resubmit to learn about the next.',
+    'legal_rule_version_is_a_draft' => 'The version was recorded as a draft. It answers nothing to '
+        .'anybody until it cites an accepted text, is reviewed, and is activated on an approval.',
+    'legal_rule_version_is_a_proposal' => 'This was recorded as a proposal, written by a model and '
+        .'signed for by nobody. It is marked as such everywhere it appears and it cannot be put in '
+        .'force: a person has to read it and take responsibility for it first. The confidence score '
+        .'is how sure the model was, not how likely the law is to say this.',
+    'legal_rule_version_responsibility_is_a_persons' => 'You have taken responsibility for this '
+        .'reading of the law. It is no longer marked as a proposal, the confidence score has been '
+        .'removed with it, and it can now be submitted for approval.',
+    'legal_rule_version_awaits_approval' => 'This is a request, not an activation. The approval is '
+        .'bound to a checksum of the expression, so if the rule is edited before it is used, it '
+        .'stops matching and the activation is refused.',
+    'legal_rule_version_is_now_frozen' => 'The rule is in force and its content can no longer be '
+        .'changed. To change what it says, supersede it with a new version: a figure already '
+        .'computed from this one must still read as having been computed from it.',
+    'legal_rule_simulation_is_not_a_determination' => 'This is what the rule would answer on the '
+        .'evidence you supplied. It is not a determination, nothing was recorded, and it says '
+        .'nothing about whether anybody actually owes anything. An answer of unknown means the rule '
+        .'could not be settled on what it was given — the evidence it lacked is listed — and it is '
+        .'never the same as no.',
+    'legal_rule_grammar_is_closed' => 'These are the only operators, input types and outcome fields '
+        .'a rule may use. The grammar is deliberately small and has no arithmetic, no loops and no '
+        .'way to call anything: a rule is a statement that can be read by a reviewer who does not '
+        .'write software, and checked by one who does.',
+
+    /*
+     * How each step of a verdict was reached, for the trace a reviewer reads.
+     *
+     * Named rather than numbered, because the trace exists to be read by somebody deciding whether
+     * to trust a figure. `no_evidence` and `incomparable` are the two that matter most: both are
+     * reasons an answer is unknown, and a client that rendered either as "does not apply" would be
+     * making exactly the mistake the three-valued logic exists to prevent.
+     */
+    'rule_trace_compared' => 'Compared against the stated figure.',
+    'rule_trace_unknown_comparison' => 'The two could not be compared, so this step is unknown.',
+    'rule_trace_no_evidence' => 'No evidence was supplied for this input, so this step is unknown. '
+        .'It is not a no.',
+    'rule_trace_incomparable' => 'The evidence was supplied but could not be compared with the '
+        .'stated figure — a different unit, or a value of the wrong kind — so this step is unknown.',
+    'rule_trace_membership' => 'Checked whether the value is one of those listed.',
+    'rule_trace_knowledge' => 'Checked only whether the evidence exists at all, not what it says.',
+
+    // The rule itself could not be run. Not a gap in the evidence — a gap in the rule.
+    'rule_trace_the_stored_rule_could_not_be_evaluated' => 'This rule could not be run at all: what '
+        .'is stored for it is no longer a valid rule, so nothing about this obligation has been '
+        .'decided. It is unknown rather than settled, and a curator has been told.',
+
+    // A row count is a lower bound too, so a comparison against one has the same asymmetry.
+    'rule_trace_an_unrecorded_row_would_change_this' => 'This compares how many entries are '
+        .'recorded against the stated number, and a single unrecorded entry would give the opposite '
+        .'answer — so this step is unknown rather than settled.',
+
+    // The six set-question reasons. The pair that answers from what we hold alone, and the pair
+    // that withholds — a reader is owed the difference between "we checked and the answer is no"
+    // and "we checked what we have, and nobody has told us it is all of it".
+    'rule_trace_a_member_is_in_the_list' => 'At least one of the recorded entries is in the list, '
+        .'which settles this however much else may be unrecorded.',
+    'rule_trace_a_member_is_outside_the_list' => 'At least one of the recorded entries is not in '
+        .'the list, which settles this however much else may be unrecorded.',
+    'rule_trace_no_member_is_in_the_list_and_the_record_is_closed' => 'None of the entries is in '
+        .'the list, and the list of entries was stated to be complete.',
+    'rule_trace_every_member_is_in_the_list_and_the_record_is_closed' => 'Every entry is in the '
+        .'list, and the list of entries was stated to be complete.',
+    'rule_trace_no_member_is_in_the_list_but_the_record_is_open' => 'None of the recorded entries '
+        .'is in the list — but nobody has stated that these are all of them, so an unrecorded '
+        .'entry could be. This step is unknown rather than no.',
+    'rule_trace_every_member_is_in_the_list_but_the_record_is_open' => 'Every recorded entry is in '
+        .'the list — but nobody has stated that these are all of them, so an unrecorded entry need '
+        .'not be. This step is unknown rather than yes.',
+    'rule_trace_always' => 'This branch always holds.',
+    'rule_trace_negated' => 'The answer below was reversed. An unknown stays unknown.',
+    'rule_trace_settled_by_a_child' => 'One branch settled this on its own.',
+    'rule_trace_a_child_is_unknown' => 'No branch settled it and at least one is unknown, so this '
+        .'is unknown.',
+    'rule_trace_every_child_agrees' => 'Every branch agreed.',
+    'rule_trace_unknown_operator' => 'The stored expression uses something this engine does not '
+        .'know. Nothing was computed from it.',
+    /*
+     * §8's monitoring. Every one of these sentences is holding the same line: a check is an
+     * observation, a difference is a candidate, and neither is a finding that the law changed.
+     */
+    'source_check_not_found' => 'No such check of this source.',
+    'source_check_rejected' => 'That acknowledgement cannot be recorded.',
+    'source_check_is_an_observation' => 'Each row is one look at this source and what came back. '
+        .'A check records evidence; it does not accept any text, and it does not put anything in '
+        .'force. Where no change is reported, the question may simply not have been answerable.',
+    'source_change_is_a_candidate_not_a_finding' => 'These are differences between the text served '
+        .'and the version in force, found by comparing normalised hashes. A difference is a '
+        .'candidate amendment for a person to read — it is not a finding that the law changed, and '
+        .'no obligation, deadline or figure has been altered by it.',
+    'source_change_acknowledgement_is_not_acceptance' => 'Recorded as read. The text that differed '
+        .'has not been accepted and is not in force: that needs a version, an approval and '
+        .'re-authentication.',
+
+    'obligation_not_found' => 'No such obligation, or none this reader may see.',
+    'obligation_list_is_what_is_known' => 'This is what the rules on record say these entities owe — not everything they owe. A '
+        .'jurisdiction with no compliance pack contributes nothing to this list, and an empty list '
+        .'is not a clean bill. Where an obligation reads unknown, the rule applies but something '
+        .'it needs has not been recorded.',
+    'obligation_trace_explains_the_rule' => 'The trace is how the rule reasoned, not a conclusion about this company. An input listed '
+        .'as missing means nobody has recorded it, which is different from it being zero or absent '
+        .'in fact.',
+    'obligation_evidence_rejected' => 'That evidence cannot be recorded.',
+    'obligation_recorded_but_status_unchanged' => 'The evidence was recorded. The obligation was not marked compliant, for the reason given.',
+    'obligation_closure_rejected' => 'This obligation cannot be closed.',
+    'obligation_closure_is_not_compliance' => 'Closed records that the work has stopped, not that the duty was met. The compliance '
+        .'status is unchanged: an obligation closed without an answer still reads unknown, which '
+        .'is the truth about it.',
+    'tower_no_coverage_is_not_compliance' => 'These figures cover only the jurisdictions a compliance pack has been published for. A country with no pack contributes nothing — it is not counted as compliant.',
+    'tower_score_publishes_its_denominator' => 'Every score shows what it was divided by and what it left out. A partial score is marked as an estimate rather than presented as the whole picture.',
+    'tax_position_needs_a_figure_permission' => 'A tax position holds recorded tax and modelled '
+        .'tax, and this account may read neither. Reading what Odoo posted needs permission to '
+        .'view tax; reading what an approved rule says it should have been needs permission to '
+        .'view estimated liability and exposure.',
+    'tax_position_recorded_is_what_odoo_posted' => 'The recorded figures are tax Odoo posted on '
+        .'documents in this period. Nothing here is written back to Odoo and nothing here changes '
+        .'an amount it recorded.',
+    'tax_position_estimate_is_not_a_filing' => 'The estimate is the sales in this period at the '
+        .'rate an approved rule states for each of them. It is this platform’s arithmetic over '
+        .'approved rules, not a return, not an assessment, and not advice.',
+    'tax_position_two_bases_two_sources' => 'There are two bases and they are not the same figure. '
+        .'The taxable base is what Odoo’s own tax rows were computed on, which exists only where a '
+        .'tax applied. The sales base is read from the sale lines and covers the sale whether a '
+        .'tax was charged on it or not, which is why a difference between them is a finding rather '
+        .'than an error.',
+    'tax_position_period_is_too_long' => 'A tax position covers a filing period. Longer than three '
+        .'years is almost always a mistyped year, so it is refused rather than answered slowly.',
+    'threshold_crossing_is_not_an_obligation' => 'A figure over a limit means the figure is over '
+        .'the limit. Whether this business must register depends on its residency, its activities '
+        .'and the exemptions that apply to it, which are decided from evidence this screen does '
+        .'not gather.',
+    'threshold_has_no_forecast' => 'No date is given for when a limit will be reached. A '
+        .'projection needs assumptions and coverage this platform does not have, and a date it '
+        .'invented is what a business would plan a registration around.',
+    'approval_is_necessary_but_not_sufficient' => 'Approving a request grants the authority to '
+        .'carry it out. It does not carry it out: the act is performed separately and spends the '
+        .'approval, and the payload is checked again at that moment.',
+    'approval_rejected' => 'This decision could not be recorded. The reasons are listed.',
+    'approval_operation' => [
+        'legal.rule_version.activate' => 'Put a reviewed rule version in force',
+        'legal.source_version.accept' => 'Accept a source version as the text a rule may cite',
+        'legal.country_pack.publish' => 'Publish a country pack version',
+        'legal.obligation.close' => 'Close an obligation',
+        'legal.filing.submit_external' => 'Submit a filing to an authority',
+        'legal.correspondence.send' => 'Send correspondence to an authority',
+        'legal.document.share_external' => 'Share a document outside this installation',
+        'legal.payment.authorise' => 'Authorise a payment',
+        'legal.policy.enforcement_activate' => 'Turn a policy from advisory into enforcing',
+        'legal.ai_proposal.accept' => 'Accept a proposal the assistant drafted',
+        'legal.consolidation.enable' => 'Enable consolidation across Odoo accounts',
+        // The two claims §18 keeps apart, named apart here too: one is what a body here decided,
+        // the other is what an authority did about it.
+        'legal.governance_act.record' => 'Record a governance decision',
+        'legal.governance_registration.attest' => 'Record that an authority registered an act',
+    ],
+    'task_deadline_belongs_to_the_obligation' => 'A task carries the team’s own target. The statutory deadline belongs to the obligation and is shown as the obligation states it.',
+    'task_rejected' => 'This task could not be changed. The reasons are listed.',
+    'task_not_found' => 'No such task.',
+
+];

@@ -1,0 +1,73 @@
+{
+  "data": [
+    {
+      "id": 11,
+      "kind": "registered",
+      "status": "active",
+      "name": "Northbridge Trading FZ-LLC",
+      "name_ar": "نورثبريدج للتجارة",
+      "short_name": "Northbridge",
+      "display_name": "Northbridge Trading FZ-LLC",
+      "country_code": "AE",
+      "jurisdiction": {
+        "id": 3,
+        "code": "AE",
+        "level": "country",
+        "name": "United Arab Emirates",
+        "name_ar": "الإمارات العربية المتحدة",
+        "country_code": "AE"
+      },
+      "entity_form": "fz_llc",
+      "registration_number": null,
+      "tax_identification_number": null,
+      "formation_date": "2021-03-02",
+      "dissolution_date": null,
+      "functional_currency": "KWD",
+      "tax_residency_country": "AE",
+      "accent_color": null,
+      "notes": null,
+      "fact_count": 7,
+      "establishment_count": 1,
+      "registration_count": 2,
+      "companies": []
+    },
+    {
+      "id": 12,
+      "kind": "registered",
+      "status": "active",
+      "name": "Harbourline Services W.L.L.",
+      "name_ar": "هاربرلاين للخدمات",
+      "short_name": "Harbourline",
+      "display_name": "Harbourline Services W.L.L.",
+      "country_code": "KW",
+      "jurisdiction": {
+        "id": 4,
+        "code": "KW",
+        "level": "country",
+        "name": "Kuwait",
+        "name_ar": "الكويت",
+        "country_code": "KW"
+      },
+      "entity_form": "wll",
+      "registration_number": null,
+      "tax_identification_number": null,
+      "formation_date": "2019-08-14",
+      "dissolution_date": null,
+      "functional_currency": "KWD",
+      "tax_residency_country": "KW",
+      "accent_color": null,
+      "notes": null,
+      "fact_count": 4,
+      "establishment_count": 2,
+      "registration_count": 1,
+      "companies": []
+    }
+  ],
+  "meta": {
+    "registered": 2,
+    "planned": 0,
+    "scope": {
+      "entities": 2
+    }
+  }
+}

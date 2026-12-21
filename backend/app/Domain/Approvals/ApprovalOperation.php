@@ -1,0 +1,278 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Approvals;
+
+use App\Domain\Access\Permissions;
+
+/**
+ * Every act that needs a person to say yes, declared in one place.
+ *
+ * An operation is not a free string. A caller that could invent one could invent a weaker one —
+ * `legal.filing.submit` next to `legal.filing.submit_external`, approved by whoever holds the
+ * lesser permission — and the approval record would look identical to a real one. So the set is
+ * closed, each entry carries the permission that may decide it, and {@see ApprovalGate} refuses an
+ * operation that is not here.
+ *
+ * ## The four properties, and what each one costs
+ *
+ * - **`permission`** — the key the *decider* must hold. Not the requester: asking is cheap and
+ *   should be, deciding is the authority.
+ * - **`second_person`** — whether the requester may also be the decider. Default false, because V4
+ *   §4 asks for "an authorized human approval", singular, and a single-owner business must not be
+ *   locked out of its own filings. True only where the act changes what the platform itself will
+ *   do to a person — enforcement, and cross-connection consolidation — because there a mistake is
+ *   not recoverable by filing again.
+ * - **`single_use`** — whether the approval is spent when it is acted on. True for everything that
+ *   leaves Premier. §29 names "repeated external action attempts" as a scenario to test; a
+ *   single-use approval is how that test can pass.
+ * - **`ttl_minutes`** — how long the approval stands if nobody acts on it. §29's "stale
+ *   approvals". Null means it does not expire on its own, which is right for a state change that
+ *   is applied the moment it is approved and wrong for anything that waits.
+ *
+ * ## Qualification
+ *
+ * §4: "New legal rules and sensitive interpretations require qualified human review before
+ * activation." `qualified_reviewer` marks the operations that sentence covers.
+ * {@see ApprovalGate::decide()} then requires the decider to state their standing, and records it
+ * as a claim. It is a claim, not a credential: the authoritative advisor qualification records
+ * arrive with M7's advisor module, and until they do nothing in this codebase may present a stated
+ * standing as a verified licence. The flag exists now so that the records M7 adds have something
+ * to attach to, and so the obligation is visible rather than forgotten.
+ */
+final class ApprovalOperation
+{
+    /** Activate a version of a legal rule, so that it starts producing obligations. */
+    public const RULE_ACTIVATE = 'legal.rule_version.activate';
+
+    /** Accept a researched version of an official source as the text a rule may cite. */
+    public const SOURCE_ACCEPT = 'legal.source_version.accept';
+
+    /** Publish a country compliance pack, making its rules available to activate. */
+    public const COUNTRY_PACK_PUBLISH = 'legal.country_pack.publish';
+
+    /** Close an obligation as fulfilled, which is what lets a status read Compliant. */
+    public const OBLIGATION_CLOSE = 'legal.obligation.close';
+
+    /** Submit a filing to an authority outside Premier. */
+    public const FILING_SUBMIT_EXTERNAL = 'legal.filing.submit_external';
+
+    /** Send official correspondence outside Premier. */
+    public const CORRESPONDENCE_SEND = 'legal.correspondence.send';
+
+    /** Share a document outside the platform, through a scoped expiring link. */
+    public const DOCUMENT_SHARE_EXTERNAL = 'legal.document.share_external';
+
+    /** Authorise a tax or fee payment. Premier does not make the payment; a person does. */
+    public const PAYMENT_AUTHORISE = 'legal.payment.authorise';
+
+    /** Turn a policy from Advisory or Approval into Enforcement for a defined operation. */
+    public const ENFORCEMENT_ACTIVATE = 'legal.policy.enforcement_activate';
+
+    /** Accept an AI-proposed legal fact as verified, so that it becomes authoritative. */
+    public const AI_PROPOSAL_ACCEPT = 'legal.ai_proposal.accept';
+
+    /**
+     * Enable consolidated figures across independent Odoo connections.
+     *
+     * The owner's handoff is explicit that this stays disabled until a methodology and an
+     * authorization policy are approved. It is declared here so the approval that would enable it
+     * has a name and a shape; nothing reads it yet, and nothing consolidates.
+     */
+    public const CONSOLIDATION_ENABLE = 'legal.consolidation.enable';
+
+    /**
+     * §18's two: recording that a body decided something, and recording that an authority
+     * registered it.
+     *
+     * They are two operations and not one because they are two claims. The first says *this is what
+     * our board resolved*; the second says *this is the registrar's certificate and here is its
+     * number*. A single approval covering both would let somebody who may minute a resolution also
+     * attest that the state acted on it.
+     *
+     * Both need a **second person**, which only two other operations on this list do. §18 is the
+     * section whose own sentence says that what happens here does not transfer ownership or dissolve
+     * a company; dual control on the record of a decision about ownership is the smallest thing that
+     * sentence implies. It is not about seniority — the owner is held to it too.
+     */
+    public const GOVERNANCE_ACT_RECORD = 'legal.governance_act.record';
+
+    public const GOVERNANCE_REGISTRATION_ATTEST = 'legal.governance_registration.attest';
+
+    /**
+     * Every operation, with the four properties above.
+     *
+     * @return array<string, array{permission: string, second_person: bool, single_use: bool, ttl_minutes: int|null, qualified_reviewer: bool}>
+     */
+    public static function catalogue(): array
+    {
+        return [
+            self::RULE_ACTIVATE => [
+                'permission' => Permissions::LEGAL_APPROVE_RULES,
+                'second_person' => false,
+                'single_use' => false,
+                'ttl_minutes' => 60 * 24 * 14,
+                'qualified_reviewer' => true,
+            ],
+            self::SOURCE_ACCEPT => [
+                'permission' => Permissions::LEGAL_APPROVE_RULES,
+                'second_person' => false,
+                'single_use' => false,
+                'ttl_minutes' => 60 * 24 * 14,
+                'qualified_reviewer' => true,
+            ],
+            self::COUNTRY_PACK_PUBLISH => [
+                'permission' => Permissions::LEGAL_APPROVE_RULES,
+                'second_person' => false,
+                'single_use' => false,
+                'ttl_minutes' => 60 * 24 * 14,
+                'qualified_reviewer' => true,
+            ],
+            self::OBLIGATION_CLOSE => [
+                'permission' => Permissions::LEGAL_MANAGE_OBLIGATIONS,
+                'second_person' => false,
+                'single_use' => false,
+                'ttl_minutes' => 60 * 24 * 7,
+                'qualified_reviewer' => false,
+            ],
+            self::FILING_SUBMIT_EXTERNAL => [
+                'permission' => Permissions::LEGAL_APPROVE_ACTIONS,
+                'second_person' => false,
+                'single_use' => true,
+                'ttl_minutes' => 60 * 24,
+                'qualified_reviewer' => true,
+            ],
+            self::CORRESPONDENCE_SEND => [
+                'permission' => Permissions::LEGAL_APPROVE_ACTIONS,
+                'second_person' => false,
+                'single_use' => true,
+                'ttl_minutes' => 60 * 24,
+                'qualified_reviewer' => false,
+            ],
+            self::DOCUMENT_SHARE_EXTERNAL => [
+                'permission' => Permissions::LEGAL_APPROVE_ACTIONS,
+                'second_person' => false,
+                'single_use' => true,
+                'ttl_minutes' => 60 * 8,
+                'qualified_reviewer' => false,
+            ],
+            self::PAYMENT_AUTHORISE => [
+                'permission' => Permissions::LEGAL_APPROVE_ACTIONS,
+                'second_person' => false,
+                'single_use' => true,
+                'ttl_minutes' => 60 * 24,
+                'qualified_reviewer' => false,
+            ],
+            self::ENFORCEMENT_ACTIVATE => [
+                'permission' => Permissions::LEGAL_APPROVE_RULES,
+                'second_person' => true,
+                'single_use' => false,
+                'ttl_minutes' => 60 * 24 * 7,
+                'qualified_reviewer' => true,
+            ],
+            self::AI_PROPOSAL_ACCEPT => [
+                'permission' => Permissions::LEGAL_MANAGE_ENTITIES,
+                'second_person' => false,
+                'single_use' => false,
+                'ttl_minutes' => 60 * 24 * 7,
+                'qualified_reviewer' => false,
+            ],
+            self::CONSOLIDATION_ENABLE => [
+                'permission' => Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE,
+                'second_person' => true,
+                'single_use' => false,
+                'ttl_minutes' => null,
+                'qualified_reviewer' => true,
+            ],
+
+            /*
+             * Recording a decision costs the permission that already lets somebody write this
+             * entity's dated facts, because a governance act is the attributed cause of exactly
+             * those facts and a second, parallel grant would be a side door around the first.
+             * `single_use` is true: one approval, one act. `second_person` likewise, for §18's own
+             * reason.
+             */
+            self::GOVERNANCE_ACT_RECORD => [
+                'permission' => Permissions::LEGAL_MANAGE_ENTITIES,
+                'second_person' => true,
+                'single_use' => true,
+                'ttl_minutes' => 60 * 24 * 7,
+                'qualified_reviewer' => false,
+            ],
+
+            /*
+             * Attesting that an authority acted costs `legal.approve_actions`, the grant whose own
+             * description is *"an act with an effect outside this platform"*. That is not quite what
+             * this is — the external act has already happened and this is the record of it — but the
+             * claim is about the outside world either way, and the person who may say *the registrar
+             * issued this certificate* is the person who may deal with the registrar. A qualified
+             * reviewer is required: somebody has to be answerable for having read the instrument.
+             */
+            self::GOVERNANCE_REGISTRATION_ATTEST => [
+                'permission' => Permissions::LEGAL_APPROVE_ACTIONS,
+                'second_person' => true,
+                'single_use' => true,
+                'ttl_minutes' => 60 * 24 * 7,
+                'qualified_reviewer' => true,
+            ],
+        ];
+    }
+
+    /** @return list<string> */
+    public static function keys(): array
+    {
+        return array_keys(self::catalogue());
+    }
+
+    public static function exists(string $operation): bool
+    {
+        return array_key_exists($operation, self::catalogue());
+    }
+
+    /**
+     * @return array{permission: string, second_person: bool, single_use: bool, ttl_minutes: int|null, qualified_reviewer: bool}|null
+     */
+    public static function describe(string $operation): ?array
+    {
+        return self::catalogue()[$operation] ?? null;
+    }
+
+    /** The permission a decider must hold. Null where the operation is not declared. */
+    public static function permissionFor(string $operation): ?string
+    {
+        return self::catalogue()[$operation]['permission'] ?? null;
+    }
+
+    /** May the requester decide on their own request? */
+    public static function needsASecondPerson(string $operation): bool
+    {
+        return self::catalogue()[$operation]['second_person'] ?? true;
+    }
+
+    /** Is this approval spent when it is acted on? Unknown operations read as single use. */
+    public static function isSingleUse(string $operation): bool
+    {
+        return self::catalogue()[$operation]['single_use'] ?? true;
+    }
+
+    /**
+     * How long the approval stands once granted, in minutes, or null for no expiry of its own.
+     *
+     * `??` cannot be used here: a declared `ttl_minutes` of null means "does not expire", and `??`
+     * would turn it into the fallback. An *undeclared* operation returns 0 — already expired —
+     * which is the safe reading, and {@see ApprovalGate} refuses it long before this is asked.
+     */
+    public static function ttlMinutes(string $operation): ?int
+    {
+        $entry = self::catalogue()[$operation] ?? null;
+
+        return $entry === null ? 0 : $entry['ttl_minutes'];
+    }
+
+    /** Does §4's "qualified human review" apply to this operation? */
+    public static function needsAQualifiedReviewer(string $operation): bool
+    {
+        return self::catalogue()[$operation]['qualified_reviewer'] ?? true;
+    }
+}

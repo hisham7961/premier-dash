@@ -51,6 +51,17 @@ final class FinancialEngineTest extends TestCase
         // arithmetic in the codebase: the difference is usually small, so a float would look
         // right in every test and be wrong in the one case that matters.
         'Domain/Quality',
+        // V4 §10's tax position. Recorded tax summed across an entity's companies, and an
+        // estimate derived from an approved rule's rate — money arithmetic in both halves, so
+        // the rule follows the work into the room it moved to, as it did for budgets and for
+        // reconciliation above. The narrower path and not `Domain/Legal`: the rest of that
+        // module holds dates, rules and obligations, and should stay outside this exemption.
+        'Domain/Legal/Tax',
+        // V4 §10's derived figures: the turnover and purchase sums a registration-threshold
+        // rule is tested against. The same money arithmetic as the tax position above and
+        // the same narrow path, for the same reason — a statutory threshold compared against
+        // a figure a float rounded is the one case where being nearly right is being wrong.
+        'Domain/Legal/Derived',
         'Domain/Reconciliation',
     ];
 

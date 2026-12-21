@@ -334,6 +334,19 @@ export const admin = {
      * used to call `odoo(1)` and could show only the account the installer created.
      */
     odooConnections: () => api.get('/admin/odoo'),
+
+    /*
+     * Which hosts this installation may reach at all — the wider of the two host questions,
+     * and the one that had no interface. The narrower one, which account may use a host, is
+     * the per-connection approval below.
+     */
+    odooHosts: () => api.get('/admin/odoo/hosts'),
+    authorizeOdooHost: (payload) => api.post('/admin/odoo/hosts', payload),
+    revokeOdooHost: (payload) => api.delete('/admin/odoo/hosts', { body: payload }),
+
+    /* And the narrower one: which account may use a host the installation already allows. */
+    approveOdooHost: (id, payload) => api.post(`/admin/odoo/${id}/host-approval`, payload),
+    revokeOdooHostApproval: (id, payload) => api.delete(`/admin/odoo/${id}/host-approval`, { body: payload }),
     createOdooConnection: (payload) => api.post('/admin/odoo', payload),
     // What an account holds locally, read before it is removed — the two answers in
     // ConnectionRetention are a decision made with the numbers in hand rather than a click.
@@ -385,6 +398,44 @@ export const tax = {
     consistency: (params) => api.get('/tax/consistency', { params }),
     updateSettings: (company, payload) => api.put(`/tax/settings/${company}`, payload),
     assignCategory: (taxId, payload) => api.put(`/tax/taxes/${taxId}/category`, payload),
+};
+
+/*
+ * The Legal & Compliance Center — V4 §3's single destination.
+ *
+ * `tax` above is deliberately *not* folded in here. §3 says to reuse the existing tax routes
+ * and forbids "duplicated tax/compliance modules elsewhere"; a second client path to the same
+ * four endpoints would be that duplicate, and the tax screen reached from inside the center
+ * calls exactly what it called from the administration section. What §3 migrates is where a
+ * reader goes, not which endpoint answers.
+ *
+ * Every figure the control tower returns is a Metric — `{ state, value, reason, detail,
+ * detail_ar, basis, meta }` — and `lib/metric.js` is the only correct way to read one. A
+ * renderer that prints `value` without branching on `state` prints an empty string where this
+ * platform means "not measured", and §4 forbids exactly that: no coverage means unknown, never
+ * a clean bill.
+ */
+export const legal = {
+    controlTower: (params, signal) => api.get('/legal/control-tower', { params, signal }),
+    entities: (params, signal) => api.get('/legal/entities', { params, signal }),
+    // The decision surface. `seenDigest` is echoed back from what the screen rendered, never
+    // read from the row: reading it from the row would compare the payload with itself.
+    approvals: (params, signal) => api.get('/legal/approvals', { params, signal }),
+    approval: (id, signal) => api.get(`/legal/approvals/${id}`, { signal }),
+    approveRequest: (id, payload) => api.post(`/legal/approvals/${id}/approval`, payload),
+    rejectRequest: (id, payload) => api.post(`/legal/approvals/${id}/refusal`, payload),
+    withdrawRequest: (id, payload) => api.post(`/legal/approvals/${id}/withdrawal`, payload),
+    // The filing period is explicit and is never defaulted: the server requires `from` and `to`,
+    // and the screen offers calendar quarters and years rather than the shared analytics range,
+    // because "last 30 days" is not a period anybody files.
+    taxPosition: (entity, params, signal) => api.get(`/legal/entities/${entity}/tax-position`, { params, signal }),
+    // No period. A threshold has none of its own: each rule states its window and the only
+    // question is as at when, which is now — the same reason the Control Tower takes none.
+    thresholds: (entity, signal) => api.get(`/legal/entities/${entity}/thresholds`, { signal }),
+    tasks: (params) => api.get('/legal/tasks', { params }),
+    updateTask: (task, payload) => api.patch(`/legal/tasks/${task}`, payload),
+    assignTask: (task, payload) => api.post(`/legal/tasks/${task}/assignment`, payload),
+    openTask: (obligation, payload) => api.post(`/legal/obligations/${obligation}/tasks`, payload),
 };
 
 /*

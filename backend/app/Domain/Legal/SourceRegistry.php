@@ -1,0 +1,842 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Legal;
+
+use App\Domain\Approvals\ApprovalGate;
+use App\Domain\Approvals\ApprovalOperation;
+use App\Domain\Legal\Fetch\FetchOutcome;
+use App\Models\Approval;
+use App\Models\Jurisdiction;
+use App\Models\LegalAuthority;
+use App\Models\LegalSource;
+use App\Models\LegalSourceCheck;
+use App\Models\LegalSourceVersion;
+use App\Models\User;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * §8's source registry: where the law comes from, and which version of it was in force when.
+ *
+ * Refusals come back as a list of problem keys beside a null row, the shape
+ * {@see LegalEntityDirectory} already uses, so a form can show every problem at once and an import
+ * can report every bad row instead of stopping at the first.
+ *
+ * ## No scope check, deliberately, and one consequence
+ *
+ * Sources and their versions are public legal knowledge, so unlike `LegalEntityDirectory` nothing
+ * here consults `CompanyContext` or `LegalEntityContext`: there is no company to be outside of.
+ * What replaces the scope check is the permission on the route and the approval on the acceptance.
+ * The consequence to keep in mind is that **every reader with `legal.view` sees every source**,
+ * which is correct for a published law and would not be correct for anything else — so nothing
+ * private may enter these two tables, and `LegalBoundaryTest` asserts the columns to keep it that
+ * way.
+ *
+ * ## Accepting a version goes through the approval gate, not around it
+ *
+ * §8: "obtain approval, activate only when valid". `ApprovalOperation::SOURCE_ACCEPT` already
+ * declares what that costs — `legal.approve_rules`, a stated qualification, and an approval that
+ * stands for fourteen days. {@see self::accept()} consumes such an approval and refuses without
+ * one. It does not grant itself the authority and there is no second decision path: §2 forbids a
+ * legal-only workflow engine beside the shared one.
+ *
+ * ## Nothing here fetches anything
+ *
+ * `PublicUrl` decides what counts as a URL at all, and is shared with the authority registry so
+ * the two cannot disagree about it.
+ *
+ * M1 registers sources; it does not read them. The fetch mechanism §8 describes — allowlisted,
+ * read-only, with SSRF, redirect, size and TLS controls — is M2's, and `fetch_allowed` is the one
+ * place it will ask for permission. {@see self::allowFetch()} is how that flag is set, and it is
+ * separate from registering a source on purpose: putting a URL in the registry is a claim about
+ * where a law is published, not a decision to go there.
+ */
+final class SourceRegistry
+{
+    public function __construct(private readonly ApprovalGate $approvals) {}
+
+    /**
+     * What is wrong with a proposed source, or an empty list.
+     *
+     * @param  array<string, mixed>  $attributes
+     * @return list<string>
+     */
+    public function problemsWith(array $attributes, ?LegalSource $existing = null): array
+    {
+        $problems = [];
+
+        if (trim((string) ($attributes['name'] ?? $existing?->name ?? '')) === '') {
+            $problems[] = 'missing:name';
+        }
+
+        $country = (string) ($attributes['country_code'] ?? $existing?->country_code ?? '');
+
+        if ($country === '') {
+            $problems[] = 'missing:country_code';
+        } elseif (preg_match('/^[A-Za-z]{2}$/', trim($country)) !== 1) {
+            $problems[] = 'not_a_country_code:country_code';
+        }
+
+        $kind = (string) ($attributes['kind'] ?? $existing?->kind ?? '');
+
+        if ($kind === '') {
+            $problems[] = 'missing:kind';
+        } elseif (! in_array($kind, LegalSource::KINDS, true)) {
+            $problems[] = 'unknown:kind';
+        }
+
+        $tier = (string) ($attributes['trust_tier'] ?? $existing?->trust_tier ?? '');
+
+        if ($tier === '') {
+            $problems[] = 'missing:trust_tier';
+        } elseif (! in_array($tier, LegalSource::TRUST_TIERS, true)) {
+            $problems[] = 'unknown:trust_tier';
+        }
+
+        $language = (string) ($attributes['original_language'] ?? $existing?->original_language ?? '');
+
+        if ($language === '') {
+            $problems[] = 'missing:original_language';
+        } elseif (preg_match('/^[A-Za-z]{2}$/', trim($language)) !== 1) {
+            $problems[] = 'not_a_language_code:original_language';
+        }
+
+        // An official source that publishes nowhere is a contradiction worth refusing early: §8's
+        // whole registry exists so a citation can be followed back, and an authority's own law is
+        // published somewhere by definition. An uploaded PDF or an expert note legitimately has no
+        // URL, which is exactly why their trust tiers are lower.
+        $url = $attributes['url'] ?? $existing?->url;
+        $needsUrl = in_array($kind, ['official_website', 'tax_authority', 'ministry', 'official_gazette', 'government_api'], true);
+
+        if ($needsUrl && ($url === null || trim((string) $url) === '')) {
+            $problems[] = 'missing:url';
+        }
+
+        if ($url !== null && trim((string) $url) !== '' && PublicUrl::hostOf((string) $url) === null) {
+            $problems[] = 'not_a_url:url';
+        }
+
+        if (array_key_exists('jurisdiction_id', $attributes) && $attributes['jurisdiction_id'] !== null
+            && Jurisdiction::query()->whereKey($attributes['jurisdiction_id'])->doesntExist()) {
+            $problems[] = 'unknown:jurisdiction';
+        }
+
+        if (array_key_exists('authority_id', $attributes) && $attributes['authority_id'] !== null
+            && LegalAuthority::query()->whereKey($attributes['authority_id'])->doesntExist()) {
+            $problems[] = 'unknown:authority';
+        }
+
+        return $problems;
+    }
+
+    /**
+     * Register a source. It enters proposed: registering is not accepting.
+     *
+     * @param  array<string, mixed>  $attributes
+     * @return array{0: ?LegalSource, 1: list<string>}
+     */
+    public function register(array $attributes, User $by): array
+    {
+        $problems = $this->problemsWith($attributes);
+
+        if ($problems !== []) {
+            return [null, $problems];
+        }
+
+        $url = isset($attributes['url']) && trim((string) $attributes['url']) !== ''
+            ? trim((string) $attributes['url'])
+            : null;
+
+        $source = LegalSource::query()->create([
+            'country_code' => mb_strtoupper(trim((string) $attributes['country_code'])),
+            'jurisdiction_id' => $attributes['jurisdiction_id'] ?? null,
+            'authority_id' => $attributes['authority_id'] ?? null,
+            'kind' => $attributes['kind'],
+            'name' => trim((string) $attributes['name']),
+            'name_ar' => isset($attributes['name_ar']) ? trim((string) $attributes['name_ar']) ?: null : null,
+            'url' => $url,
+            'fetch_host' => $url === null ? null : PublicUrl::hostOf($url),
+            // Never from the request. §8 asks for a separate authorisation, and a caller that could
+            // set this while registering would have given itself the fetch permission in the same
+            // breath as the claim that a law exists.
+            'fetch_allowed' => false,
+            'document_identifier' => isset($attributes['document_identifier'])
+                ? trim((string) $attributes['document_identifier']) ?: null
+                : null,
+            'original_language' => mb_strtolower(trim((string) $attributes['original_language'])),
+            'trust_tier' => $attributes['trust_tier'],
+            'text_is_permitted' => (bool) ($attributes['text_is_permitted'] ?? false),
+            'terms_note' => isset($attributes['terms_note']) ? trim((string) $attributes['terms_note']) ?: null : null,
+            'staleness_days' => $attributes['staleness_days'] ?? null,
+            'review_state' => LegalSource::PROPOSED,
+            'created_by' => $by->id,
+        ]);
+
+        return [$source, []];
+    }
+
+    /**
+     * Change a source's own description. Its review state and fetch permission are not edited here.
+     *
+     * @param  array<string, mixed>  $attributes
+     * @return array{0: ?LegalSource, 1: list<string>}
+     */
+    public function update(LegalSource $source, array $attributes): array
+    {
+        $problems = $this->problemsWith($attributes, $source);
+
+        if ($problems !== []) {
+            return [null, $problems];
+        }
+
+        $changes = [];
+
+        foreach (['name', 'name_ar', 'document_identifier', 'terms_note'] as $field) {
+            if (array_key_exists($field, $attributes)) {
+                $changes[$field] = trim((string) $attributes[$field]) ?: null;
+            }
+        }
+
+        if (array_key_exists('url', $attributes)) {
+            $url = trim((string) $attributes['url']) ?: null;
+            $changes['url'] = $url;
+            $changes['fetch_host'] = $url === null ? null : PublicUrl::hostOf($url);
+
+            // A moved URL is a new place to read, and the permission to read the old one does not
+            // carry. §8's allowlist means a host, not a source, so changing the host withdraws it.
+            if ($url === null || $changes['fetch_host'] !== $source->fetch_host) {
+                $changes['fetch_allowed'] = false;
+            }
+        }
+
+        foreach (['country_code'] as $field) {
+            if (array_key_exists($field, $attributes)) {
+                $changes[$field] = mb_strtoupper(trim((string) $attributes[$field]));
+            }
+        }
+
+        if (array_key_exists('original_language', $attributes)) {
+            $changes['original_language'] = mb_strtolower(trim((string) $attributes['original_language']));
+        }
+
+        foreach (['jurisdiction_id', 'authority_id', 'kind', 'trust_tier', 'staleness_days'] as $field) {
+            if (array_key_exists($field, $attributes)) {
+                $changes[$field] = $attributes[$field];
+            }
+        }
+
+        if (array_key_exists('text_is_permitted', $attributes)) {
+            $changes['text_is_permitted'] = (bool) $attributes['text_is_permitted'];
+        }
+
+        $source->forceFill($changes)->save();
+
+        return [$source->fresh(), []];
+    }
+
+    /**
+     * Accept or reject a source, which is what makes it citable at all.
+     *
+     * @return array{0: ?LegalSource, 1: list<string>}
+     */
+    public function review(LegalSource $source, User $by, string $state, ?string $note = null): array
+    {
+        if (! in_array($state, [LegalSource::ACCEPTED, LegalSource::REJECTED, LegalSource::RETIRED], true)) {
+            return [null, ['unknown:review_state']];
+        }
+
+        if ($source->review_state === $state) {
+            return [null, ['already:'.$state]];
+        }
+
+        $source->forceFill([
+            'review_state' => $state,
+            'reviewed_by' => $by->id,
+            'reviewed_at' => now(),
+            'review_note' => $note,
+        ])->save();
+
+        return [$source->fresh(), []];
+    }
+
+    /**
+     * Permit, or withdraw permission for, reading this source over the network.
+     *
+     * Separate from everything else on purpose. §8 asks for "a separately authorized, allowlisted
+     * read-only fetch mechanism", and the separation is the point: a person who may describe where
+     * a law is published is not thereby a person who may send this platform to fetch it. The route
+     * behind this costs `legal.manage_settings` — "which sources the centre may read" — while
+     * registering costs `legal.manage_jurisdictions`.
+     *
+     * @return array{0: ?LegalSource, 1: list<string>}
+     */
+    public function allowFetch(LegalSource $source, User $by, bool $allowed): array
+    {
+        if ($allowed && ($source->url === null || $source->fetch_host === null)) {
+            return [null, ['no_host_to_fetch']];
+        }
+
+        if ($allowed && ! $source->isCitable()) {
+            // Fetching from a source nobody has accepted would put this platform on the network for
+            // a place whose standing is still an open question.
+            return [null, ['source_not_accepted']];
+        }
+
+        $source->forceFill([
+            'fetch_allowed' => $allowed,
+            'reviewed_by' => $by->id,
+            'reviewed_at' => now(),
+        ])->save();
+
+        return [$source->fresh(), []];
+    }
+
+    /**
+     * Record the result of a monitoring check. §8's "Monitor source outages/staleness".
+     *
+     * A failure does not reset `last_succeeded_at`: staleness is measured from the last time the
+     * source actually answered, and resetting it on a failure would report a source as current for
+     * as long as it kept failing.
+     *
+     * ## Which of the five states a check can move the source to
+     *
+     * `withdrawn` is never written or overwritten here. It is a statement about the publication —
+     * the authority pulled it — and a 200 from a URL does not undo that. A check on a withdrawn
+     * source records the check and leaves the state alone.
+     *
+     * `unreachable` wins over `stale` on a run of failures, because "we cannot reach it" is the more
+     * specific thing to tell a reviewer than "we have not had a fresh copy lately".
+     *
+     * `stale` is evaluated on a FAILED check and not on a successful one, which is the opposite of
+     * what it looks like it should be. A success sets `last_succeeded_at` to now, so the source is
+     * current by definition and `isStale()` cannot be true — a re-check after a success is dead code
+     * wearing the clothes of a safety net, and this version does not pretend otherwise. The live
+     * case is the other one: a source that fails once keeps its old `last_succeeded_at`, which
+     * recedes until the window it was given has passed, and until this branch existed such a source
+     * read `healthy` right up to its third consecutive failure.
+     *
+     * @return array{0: ?LegalSource, 1: list<string>}
+     */
+    public function recordCheck(LegalSource $source, bool $succeeded, ?string $failureReason = null): array
+    {
+        $withdrawn = $source->monitoring_state === 'withdrawn';
+
+        $source->forceFill([
+            'last_checked_at' => now(),
+            'last_succeeded_at' => $succeeded ? now() : $source->last_succeeded_at,
+            'consecutive_failures' => $succeeded ? 0 : $source->consecutive_failures + 1,
+            'last_failure_reason' => $succeeded ? null : $failureReason,
+        ])->save();
+
+        $fresh = $source->fresh();
+
+        if ($fresh === null || $withdrawn) {
+            return [$fresh, []];
+        }
+
+        // Computed from the row as it now stands, so `consecutive_failures` and `isStale()` are read
+        // after the counters moved rather than from the values this check started with.
+        $state = match (true) {
+            $succeeded => LegalSource::MONITORING_STATES[1],     // healthy
+            $fresh->consecutive_failures >= 3 => 'unreachable',
+            $fresh->isStale() => 'stale',
+            default => $fresh->monitoring_state,
+        };
+
+        if ($state !== $fresh->monitoring_state) {
+            $fresh->forceFill(['monitoring_state' => $state])->save();
+            $fresh = $fresh->fresh();
+        }
+
+        return [$fresh, []];
+    }
+
+    /**
+     * What is wrong with a proposed version, or an empty list.
+     *
+     * @param  array<string, mixed>  $attributes
+     * @return list<string>
+     */
+    public function versionProblemsWith(LegalSource $source, array $attributes): array
+    {
+        $problems = [];
+
+        if (trim((string) ($attributes['version_label'] ?? '')) === '') {
+            $problems[] = 'missing:version_label';
+        }
+
+        $text = isset($attributes['original_text']) ? trim((string) $attributes['original_text']) : '';
+        $evidence = isset($attributes['evidence_reference']) ? trim((string) $attributes['evidence_reference']) : '';
+
+        if ($text === '' && $evidence === '') {
+            $problems[] = 'cites_nothing';
+        }
+
+        // §8's "terms/licensing respect", enforced where the text would be stored rather than
+        // trusted to whoever pastes it. A source whose licence does not permit reproduction gets an
+        // evidence reference, not the words.
+        if ($text !== '' && ! $source->text_is_permitted) {
+            $problems[] = 'text_not_permitted_for_this_source';
+        }
+
+        $language = (string) ($attributes['original_language'] ?? $source->original_language);
+
+        if (preg_match('/^[A-Za-z]{2}$/', trim($language)) !== 1) {
+            $problems[] = 'not_a_language_code:original_language';
+        }
+
+        $translation = isset($attributes['translation']) ? trim((string) $attributes['translation']) : '';
+        $translationLanguage = isset($attributes['translation_language'])
+            ? trim((string) $attributes['translation_language'])
+            : '';
+
+        if (($translation === '') !== ($translationLanguage === '')) {
+            $problems[] = 'translation_and_its_language_go_together';
+        }
+
+        if ($translationLanguage !== '' && preg_match('/^[A-Za-z]{2}$/', $translationLanguage) !== 1) {
+            $problems[] = 'not_a_language_code:translation_language';
+        }
+
+        $kind = (string) ($attributes['change_kind'] ?? 'initial');
+
+        if (! in_array($kind, LegalSourceVersion::CHANGE_KINDS, true)) {
+            $problems[] = 'unknown:change_kind';
+        }
+
+        $verification = (string) ($attributes['verification_state'] ?? 'unverified');
+
+        if (! in_array($verification, LegalSourceVersion::VERIFICATION_STATES, true)) {
+            $problems[] = 'unknown:verification_state';
+        }
+
+        // A confidence figure is a machine's hedge. §7 keeps AI readings and human verification
+        // apart, and a 0.82 beside a person's verification invites a reader to discount what somebody
+        // actually checked.
+        if (isset($attributes['confidence']) && $attributes['confidence'] !== null
+            && $verification !== 'machine_checked') {
+            $problems[] = 'confidence_is_only_for_a_machine_reading';
+        }
+
+        $from = $attributes['effective_from'] ?? null;
+        $to = $attributes['effective_to'] ?? null;
+
+        if ($from !== null && $to !== null && (string) $to < (string) $from) {
+            $problems[] = 'period_out_of_order';
+        }
+
+        // §8 notes amendments and repeals as real events, and a retroactive decree is a real event
+        // too — but an undeclared one is usually a typed date. Declaring it as a correction is the
+        // honest way to record the genuine case.
+        $published = $attributes['published_on'] ?? null;
+
+        if ($published !== null && $from !== null && (string) $from < (string) $published && $kind !== 'correction') {
+            $problems[] = 'effective_before_publication_must_be_declared_a_correction';
+        }
+
+        if (isset($attributes['supersedes_id']) && $attributes['supersedes_id'] !== null) {
+            $predecessor = LegalSourceVersion::query()->whereKey($attributes['supersedes_id'])->first();
+
+            if ($predecessor === null) {
+                $problems[] = 'unknown:supersedes';
+            } elseif ((int) $predecessor->legal_source_id !== (int) $source->id) {
+                // A version supersedes one from the same source. Across sources it would be two
+                // authorities' texts chained together, and §8's history would stop being a history.
+                $problems[] = 'supersedes_another_source';
+            }
+        }
+
+        return $problems;
+    }
+
+    /**
+     * Record a version of a source's text. It enters `draft`; nothing is in force yet.
+     *
+     * Both digests are computed here, from the text if there is one and from the evidence reference
+     * if there is not, so that a caller cannot supply a digest that does not match what was stored.
+     * §8 asks for a checksum; a checksum somebody else calculated is a claim about a checksum.
+     *
+     * @param  array<string, mixed>  $attributes
+     * @return array{0: ?LegalSourceVersion, 1: list<string>}
+     */
+    public function recordVersion(LegalSource $source, array $attributes, User $by): array
+    {
+        $problems = $this->versionProblemsWith($source, $attributes);
+
+        if ($problems !== []) {
+            return [null, $problems];
+        }
+
+        $text = isset($attributes['original_text']) ? trim((string) $attributes['original_text']) : '';
+        $evidence = isset($attributes['evidence_reference']) ? trim((string) $attributes['evidence_reference']) : '';
+        $digestSubject = $text !== '' ? $text : $evidence;
+
+        $version = LegalSourceVersion::query()->create([
+            'legal_source_id' => $source->id,
+            'version_label' => trim((string) $attributes['version_label']),
+            'document_identifier' => isset($attributes['document_identifier'])
+                ? trim((string) $attributes['document_identifier']) ?: null
+                : $source->document_identifier,
+            'article_section' => isset($attributes['article_section'])
+                ? trim((string) $attributes['article_section']) ?: null
+                : null,
+            'original_text' => $text !== '' ? $text : null,
+            'evidence_reference' => $evidence !== '' ? $evidence : null,
+            'content_digest' => SourceDigest::content($digestSubject),
+            'normalised_digest' => SourceDigest::normalised($digestSubject),
+            'original_language' => mb_strtolower(trim((string) ($attributes['original_language'] ?? $source->original_language))),
+            'translation' => isset($attributes['translation']) ? trim((string) $attributes['translation']) ?: null : null,
+            'translation_language' => isset($attributes['translation_language'])
+                ? mb_strtolower(trim((string) $attributes['translation_language'])) ?: null
+                : null,
+            'interpretation' => isset($attributes['interpretation'])
+                ? trim((string) $attributes['interpretation']) ?: null
+                : null,
+            'published_on' => $attributes['published_on'] ?? null,
+            'effective_from' => $attributes['effective_from'] ?? null,
+            'effective_to' => $attributes['effective_to'] ?? null,
+            'retrieved_at' => $attributes['retrieved_at'] ?? null,
+            'applicability_note' => isset($attributes['applicability_note'])
+                ? trim((string) $attributes['applicability_note']) ?: null
+                : null,
+            'exceptions_note' => isset($attributes['exceptions_note'])
+                ? trim((string) $attributes['exceptions_note']) ?: null
+                : null,
+            'verification_state' => $attributes['verification_state'] ?? 'unverified',
+            'confidence' => $attributes['confidence'] ?? null,
+            'supersedes_id' => $attributes['supersedes_id'] ?? null,
+            'change_kind' => $attributes['change_kind'] ?? 'initial',
+            'status' => LegalSourceVersion::DRAFT,
+            'recorded_by' => $by->id,
+            'source_note' => isset($attributes['source_note']) ? trim((string) $attributes['source_note']) ?: null : null,
+        ]);
+
+        return [$version, []];
+    }
+
+    /**
+     * Put a version forward for review. Nothing is in force; this is the ask.
+     *
+     * @return array{0: ?LegalSourceVersion, 1: list<string>}
+     */
+    public function submitForReview(LegalSourceVersion $version): array
+    {
+        if ($version->status !== LegalSourceVersion::DRAFT) {
+            return [null, ['not_a_draft']];
+        }
+
+        $version->forceFill(['status' => LegalSourceVersion::PENDING_REVIEW])->save();
+
+        return [$version->fresh(), []];
+    }
+
+    /**
+     * The payload an approval for accepting this version must be bound to.
+     *
+     * §4: an approval must be "specific to recipient, payload, company, jurisdiction, version,
+     * expiry and operation", and "changes invalidate approval". So the payload names the digests —
+     * if the text moves between the request and the acceptance, the digest moves with it and the
+     * approval no longer matches. That is the whole mechanism, and it is why the digest is computed
+     * here rather than taken from the caller.
+     *
+     * @return array<string, mixed>
+     */
+    public function acceptancePayload(LegalSourceVersion $version): array
+    {
+        return [
+            'legal_source_id' => (int) $version->legal_source_id,
+            'version_id' => (int) $version->id,
+            'version_label' => (string) $version->version_label,
+            'content_digest' => (string) $version->content_digest,
+            'normalised_digest' => (string) $version->normalised_digest,
+            'effective_from' => $version->effective_from?->toDateString(),
+            'effective_to' => $version->effective_to?->toDateString(),
+            'change_kind' => (string) $version->change_kind,
+        ];
+    }
+
+    /**
+     * Ask for permission to accept a version. Returns the approval to be decided, not an acceptance.
+     *
+     * @return array{0: ?Approval, 1: list<string>}
+     */
+    public function requestAcceptance(LegalSourceVersion $version, User $by): array
+    {
+        if (! in_array($version->status, [LegalSourceVersion::DRAFT, LegalSourceVersion::PENDING_REVIEW], true)) {
+            return [null, ['not_awaiting_acceptance']];
+        }
+
+        $source = $version->source;
+
+        return $this->approvals->request(
+            ApprovalOperation::SOURCE_ACCEPT,
+            $by,
+            $this->acceptancePayload($version),
+            jurisdictionId: $source?->jurisdiction_id,
+            subjectType: 'legal_source_version',
+            subjectId: (int) $version->id,
+            subjectVersion: (string) $version->content_digest,
+        );
+    }
+
+    /**
+     * Accept a version, on an approval that was granted for exactly this text.
+     *
+     * The acceptance and the consumption of the approval are one transaction. Half of this —
+     * an approval spent against a version that did not become accepted, or a version accepted on an
+     * approval that was never spent — would leave §4's record of what authorised the act unable to
+     * answer the only question it exists for.
+     *
+     * Where this version supersedes another, the predecessor is closed in the same transaction: its
+     * status becomes `superseded` and its forward pointer is set. The predecessor's text is frozen
+     * and stays frozen; the trigger permits exactly these two columns to move.
+     *
+     * @return array{0: ?LegalSourceVersion, 1: list<string>}
+     */
+    public function accept(LegalSourceVersion $version, User $by, int $approvalId): array
+    {
+        if (! in_array($version->status, [LegalSourceVersion::DRAFT, LegalSourceVersion::PENDING_REVIEW], true)) {
+            return [null, ['not_awaiting_acceptance']];
+        }
+
+        if ($version->effective_from === null) {
+            // §1 forbids inventing a deadline, and §9 dates every obligation from the version that
+            // created it. A version in force from no particular day would make every date it feeds
+            // a guess, so this is refused rather than defaulted.
+            return [null, ['missing:effective_from']];
+        }
+
+        // One accepted version per source per effective date. The database holds this too, as a
+        // partial unique index; the check here exists so the answer is a problem key rather than a
+        // 500 with a constraint name in it.
+        $clash = LegalSourceVersion::query()
+            ->where('legal_source_id', $version->legal_source_id)
+            ->where('status', LegalSourceVersion::ACCEPTED)
+            ->whereDate('effective_from', $version->effective_from->toDateString())
+            ->whereKeyNot($version->id)
+            ->exists();
+
+        if ($clash) {
+            return [null, ['another_version_is_already_in_force_from_that_date']];
+        }
+
+        [$consumed, $problems] = $this->approvals->consume(
+            $approvalId,
+            $by,
+            $this->acceptancePayload($version),
+        );
+
+        if ($consumed === null) {
+            return [null, $problems];
+        }
+
+        DB::transaction(function () use ($version, $by, $consumed): void {
+            $version->forceFill([
+                'status' => LegalSourceVersion::ACCEPTED,
+                'reviewed_by' => $by->id,
+                'reviewed_at' => now(),
+                'approval_id' => $consumed->id,
+            ])->save();
+
+            $predecessor = $version->supersedes_id === null
+                ? null
+                : LegalSourceVersion::query()->whereKey($version->supersedes_id)->first();
+
+            if ($predecessor !== null && $predecessor->status === LegalSourceVersion::ACCEPTED) {
+                $predecessor->forceFill([
+                    'status' => LegalSourceVersion::SUPERSEDED,
+                    'superseded_by_id' => $version->id,
+                ])->save();
+            }
+        });
+
+        return [$version->fresh(), []];
+    }
+
+    /**
+     * Refuse a version. Its text stays, because what was rejected and why is part of the history.
+     *
+     * @return array{0: ?LegalSourceVersion, 1: list<string>}
+     */
+    public function reject(LegalSourceVersion $version, User $by, ?string $note = null): array
+    {
+        if (! in_array($version->status, [LegalSourceVersion::DRAFT, LegalSourceVersion::PENDING_REVIEW], true)) {
+            return [null, ['not_awaiting_acceptance']];
+        }
+
+        $version->forceFill([
+            'status' => LegalSourceVersion::REJECTED,
+            'reviewed_by' => $by->id,
+            'reviewed_at' => now(),
+            'source_note' => $note ?? $version->source_note,
+        ])->save();
+
+        return [$version->fresh(), []];
+    }
+
+    /**
+     * Withdraw an accepted version — it should not have been accepted, or the source has repealed it
+     * without a replacement.
+     *
+     * A status change, never a delete: §8 asks that version history be preserved, and the database
+     * refuses the delete anyway. A rule that cited this version still cites it; what changes is that
+     * nothing new may.
+     *
+     * @return array{0: ?LegalSourceVersion, 1: list<string>}
+     */
+    public function withdraw(LegalSourceVersion $version, User $by, string $reason): array
+    {
+        if ($version->status !== LegalSourceVersion::ACCEPTED) {
+            return [null, ['not_accepted']];
+        }
+
+        if (trim($reason) === '') {
+            return [null, ['missing:reason']];
+        }
+
+        // `source_note` is frozen on an accepted row, so the reason goes where the trigger allows it
+        // and the audit log carries the rest. Recording the reason by editing the frozen row is
+        // exactly the retroactive rewriting §30 forbids, even when the edit is well meant.
+        $version->forceFill(['status' => LegalSourceVersion::WITHDRAWN])->save();
+
+        return [$version->fresh(), []];
+    }
+
+    /**
+     * Whether a newly retrieved text differs meaningfully from what is in force. §8's change detector.
+     *
+     * Returns `null` where nothing is in force, which is a different answer from "no change" and
+     * must not be collapsed into it: a source with no accepted version has not stayed the same, it
+     * has never been read.
+     */
+    public function hasMeaningfullyChanged(LegalSource $source, string $retrievedText): ?bool
+    {
+        $current = $this->currentVersion($source);
+
+        if ($current === null) {
+            return null;
+        }
+
+        return $current->normalised_digest !== SourceDigest::normalised($retrievedText);
+    }
+
+    /**
+     * Write down one look at a source: what came back, whether it differs, and how the source is now.
+     *
+     * §8's change monitoring, and the only writer of `legal_source_checks`. Two things happen here
+     * and they are deliberately not separable: the observation is recorded, and the source's health
+     * columns are moved to match it. A caller that could do one without the other would be able to
+     * record a fetch that left `monitoring_state` saying something else, or move the state with no
+     * row to say why.
+     *
+     * ## This accepts nothing and writes no version
+     *
+     * A difference is a *candidate* amendment. Deciding that it is an amendment is a reading, and
+     * §§7 and 29 put a reading in front of a person: recording the new text as a version costs
+     * `legal.manage_settings`, and accepting it costs `legal.approve_rules` plus an approval plus
+     * re-authentication. Nothing on this path has any of those, by construction — it is given a
+     * {@see FetchOutcome} and a source, and it has no `User` at all.
+     *
+     * ## The three-valued answer
+     *
+     * `changed` is left NULL where the question could not be answered — nothing was fetched, or the
+     * source has no accepted version to compare against. §1 forbids converting an unknown into a
+     * "no", and the database holds the same rule in
+     * `legal_source_checks_change_is_answerable`, so a later caller cannot write `false` onto a
+     * refused check even by mistake.
+     *
+     * @return array{0: ?LegalSourceCheck, 1: list<string>}
+     */
+    public function recordFetch(LegalSource $source, FetchOutcome $outcome): array
+    {
+        $comparedTo = null;
+        $changed = null;
+        $contentDigest = null;
+        $normalisedDigest = null;
+
+        if ($outcome->ok && $outcome->body !== null) {
+            $contentDigest = SourceDigest::content($outcome->body);
+            $normalisedDigest = SourceDigest::normalised($outcome->body);
+            $comparedTo = $this->currentVersion($source);
+
+            if ($comparedTo !== null) {
+                $changed = $comparedTo->normalised_digest !== $normalisedDigest;
+            }
+        }
+
+        $check = DB::transaction(function () use (
+            $source,
+            $outcome,
+            $comparedTo,
+            $changed,
+            $contentDigest,
+            $normalisedDigest,
+        ): LegalSourceCheck {
+            $check = LegalSourceCheck::query()->create([
+                'legal_source_id' => $source->id,
+                'checked_at' => now(),
+                'outcome' => $outcome->ok ? LegalSourceCheck::FETCHED : (string) $outcome->reason,
+                'detail' => $outcome->detail,
+                'http_status' => $outcome->status,
+                'bytes' => $outcome->ok ? $outcome->bytes : null,
+                'redirect_hops' => $outcome->hops,
+                'final_url' => $outcome->finalUrl,
+                'content_digest' => $contentDigest,
+                'normalised_digest' => $normalisedDigest,
+                'compared_to_version_id' => $comparedTo?->id,
+                'changed' => $changed,
+            ]);
+
+            // In the same transaction as the row that explains it, so the health columns and the
+            // history can never disagree about whether a check happened.
+            $this->recordCheck($source, $outcome->ok, $outcome->reason);
+
+            return $check;
+        });
+
+        return [$check->fresh(), []];
+    }
+
+    /**
+     * A person has looked at a detected difference.
+     *
+     * Acknowledging a difference is not accepting a new text and does not pretend to be: it records
+     * that somebody read the alert, so the queue the partial index serves empties. Whether the
+     * difference is an amendment is answered by recording a version and taking it through the
+     * approval gate, which is a different method and a different permission.
+     *
+     * @return array{0: ?LegalSourceCheck, 1: list<string>}
+     */
+    public function markChangeReviewed(LegalSourceCheck $check): array
+    {
+        if ($check->changed !== true) {
+            // The database says the same thing in `legal_source_checks_review_follows_a_change`.
+            // Here so that a caller meets a sentence rather than a constraint violation.
+            return [null, ['no_change_was_detected']];
+        }
+
+        if ($check->reviewed_at !== null) {
+            return [null, ['already_reviewed']];
+        }
+
+        $check->forceFill(['reviewed_at' => now()])->save();
+
+        return [$check->fresh(), []];
+    }
+
+    /**
+     * The version of this source that is in force, or null where none is.
+     *
+     * Shared by the change detector and the check recorder so that "what was it compared against"
+     * and "did it differ" can never be answered from two different rows.
+     */
+    private function currentVersion(LegalSource $source): ?LegalSourceVersion
+    {
+        return LegalSourceVersion::query()
+            ->where('legal_source_id', $source->id)
+            ->where('status', LegalSourceVersion::ACCEPTED)
+            ->orderByDesc('effective_from')
+            ->first();
+    }
+}

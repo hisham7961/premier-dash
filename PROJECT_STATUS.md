@@ -92,7 +92,7 @@ the single place where every finding's status lives.
 
 ## 3. What is explicitly **not** verified
 
-- **Live Odoo.** No call has ever been made to `premier-care.odoo.com`. The integration runs
+- **Live Odoo.** No call has ever been made to `your-company.odoo.example`. The integration runs
   against `MockOdooProvider` and fixtures in Odoo record shape. This is by instruction: the
   live connection waits for a newly generated API key on a dedicated read-only user and the
   owner's say-so.

@@ -11,6 +11,7 @@ use App\Http\Middleware\EnsureRecentAuthentication;
 use App\Http\Middleware\EnsureTwoFactorConfirmed;
 use App\Http\Middleware\RequirePasswordChange;
 use App\Http\Middleware\ResolveCompanyContext;
+use App\Http\Middleware\ResolveLegalEntityContext;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetRequestLocale;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -71,6 +72,17 @@ return Application::configure(basePath: dirname(__DIR__))
             prepend: ResolveCompanyContext::class,
         );
 
+        // V4 §29's legal scope, ahead of binding for exactly the reason above: `/legal/entities/
+        // {entity}` is resolved by a query, every legal model carries `LegalEntityScope`, and that
+        // scope fails closed to `1 = 0` until it has been resolved — so appended to the group
+        // alone, every legal detail endpoint would answer 404 for everyone but the owner. Prepended
+        // after the company one so that the company scope it derives from is already resolved: the
+        // priority list runs in the order it is built, and this entry is added second.
+        $middleware->prependToPriorityList(
+            before: SubstituteBindings::class,
+            prepend: ResolveLegalEntityContext::class,
+        );
+
         // Locale and company scope are resolved for every API request, before any
         // controller runs, so no endpoint can forget to scope itself.
         $middleware->api(append: [
@@ -78,6 +90,7 @@ return Application::configure(basePath: dirname(__DIR__))
             SetRequestLocale::class,
             EnsureAccountActive::class,
             ResolveCompanyContext::class,
+            ResolveLegalEntityContext::class,
             RequirePasswordChange::class,
         ]);
 

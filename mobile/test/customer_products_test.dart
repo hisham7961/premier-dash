@@ -432,7 +432,7 @@ void main() {
       // Note 6's label, because the grant spans two companies. Isolated, as `CompanyChip` draws
       // every name: a company's name keeps its own direction inside a screen laid out in the
       // other one.
-      expect(find.text(isolated('Premier Care Medical Supplies')), findsWidgets);
+      expect(find.text(isolated('Cedarline Medical Supplies')), findsWidgets);
     });
 
     testWidgets('a value with no rate on file shows the reason, not a number', (tester) async {

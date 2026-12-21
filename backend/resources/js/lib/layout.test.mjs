@@ -170,17 +170,46 @@ test('the tax settings screen is reachable: a route, a nav entry, and a label in
      */
     const router = readFileSync(new URL('../router.js', import.meta.url), 'utf8');
     /*
-     * `admin('admin.manage_settings')` rather than the bare key: every `/admin/*` route
-     * declares the section permission the API gates the whole prefix on as well as its own,
-     * and `admin()` is what writes the pair. This asks for more than the bare key did, not
-     * less — a route declaring only `admin.manage_settings` would now fail this line, and it
-     * would be declaring less than `GET /tax/settings` requires.
+     * V4 §3 moved the screen into the Legal & Compliance Center. The assertion follows it
+     * rather than being relaxed, and gains the part §3 actually requires: the old deep link
+     * still arrives.
+     *
+     * `admin('admin.manage_settings')` rather than the bare key: the API gates the whole
+     * `/admin` prefix on the section permission as well as the specific one, and `admin()` is
+     * what writes the pair. The migrated route keeps exactly that pair — consolidating a menu
+     * must not quietly revoke the screen from a reader who holds it, nor quietly widen it to
+     * one who does not. `LegalBoundaryTest::the_migrated_tax_routes_keep_their_own_gate` holds
+     * the server's half of the same promise.
      */
-    assert.match(router, /path: '\/admin\/tax'[^}]*TaxPage\.vue'\)[^}]*permission: admin\('admin\.manage_settings'\)/);
+    assert.match(router, /path: '\/legal\/tax'[^}]*TaxPage\.vue'\)[^}]*permission: admin\('admin\.manage_settings'\)/s);
 
+    /*
+     * §3: "migrate navigation/deep links with compatibility redirects rather than removing
+     * existing tax functionality". A saved bookmark, a link in an old email and the browser
+     * history all still arrive — which is the whole difference between a migration and a move.
+     */
+    assert.match(router, /path: '\/admin\/tax', redirect: \{ name: 'legal\.tax' \}/);
+
+    /*
+     * And the sidebar has precisely one legal destination, which is §3's first sentence. The
+     * tax entry is gone from the administration group because it is reached from inside the
+     * center now; a second legal link in the sidebar is the thing §3 forbids by name.
+     */
     const nav = readFileSync(new URL('../components/SideNav.vue', import.meta.url), 'utf8');
-    const admin = nav.slice(nav.indexOf("key: 'admin'"), nav.indexOf("key: 'admin'") + 1400);
-    assert.match(admin, /to: '\/admin\/tax'.*permission: 'admin\.manage_settings'/);
+    assert.ok(!nav.includes("to: '/admin/tax'"), 'the administration group still links to the tax screen');
+    assert.match(nav, /to: '\/legal', label: t\('nav\.legal'\).*permission: 'legal\.view'/);
+    assert.equal(
+        (nav.match(/to: '\/legal/g) ?? []).length,
+        1,
+        '§3 requires precisely one main navigation destination for legal functions',
+    );
+
+    /*
+     * The center's own strip is where the tax module is reached, and its permission list has to
+     * match the router's or the center draws a link into `/forbidden`.
+     */
+    const modules = readFileSync(new URL('../lib/legalModules.js', import.meta.url), 'utf8');
+    assert.match(modules, /to: '\/legal\/tax'[^}]*permission: \['admin\.view', 'admin\.manage_settings'\]/);
 
     // And the four routes that had no caller now have one.
     const endpoints = readFileSync(new URL('../api/endpoints.js', import.meta.url), 'utf8');

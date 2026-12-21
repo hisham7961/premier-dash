@@ -34,7 +34,7 @@ evidence rather than silence. Rank most severe first.
 ## Rules that bind every board agent
 
 - Read-only unless the coordinator says otherwise. Propose; do not edit shared files.
-- Never connect to `premier-care.odoo.com` or any live Odoo instance.
+- Never connect to `your-company.odoo.example` or any live Odoo instance.
 - Never claim a command was run that was not, or a test passed that was not executed.
 - The repository may be public. No working exploits, no credentials, no live hostnames in a
   report that will be committed.

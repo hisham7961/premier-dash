@@ -61,7 +61,7 @@ export function decimalsFor(metric, definition, fallbackDecimals) {
 }
 
 /*
- * `keys` and `labels` arrive keyed by dimension — { company: 1 }, { company: 'Premier Care' }
+ * `keys` and `labels` arrive keyed by dimension — { company: 1 }, { company: 'Cedarline' }
  * — in the order the question asked for them, so both are read through Object.values rather
  * than as arrays.
  */

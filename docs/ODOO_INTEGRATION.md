@@ -12,10 +12,10 @@ process that may speak to Odoo at all is the backend.
 
 | | |
 |---|---|
-| Instance | `https://premier-care.odoo.com` |
+| Instance | `https://your-company.odoo.example` |
 | Version | Odoo 19.0+e Enterprise |
 | Hosting | Odoo Online (SaaS) |
-| Database | configurable, expected `premier-care` |
+| Database | configurable, expected `your-company-db` |
 | Companies | 2 |
 | API | **JSON-2 External API** |
 
@@ -40,9 +40,9 @@ The request shape is:
 
 ```http
 POST /json/2/account.move/search_read HTTP/1.1
-Host: premier-care.odoo.com
+Host: your-company.odoo.example
 Authorization: Bearer <api key>
-X-Odoo-Database: premier-care
+X-Odoo-Database: your-company-db
 Content-Type: application/json
 
 {"domain": [["state", "=", "posted"]], "fields": ["id", "name"], "limit": 200}

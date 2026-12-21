@@ -94,7 +94,14 @@ final class OdooClient
         // What this server may reach at all: scheme, port, allowlist, and the address the host
         // resolves to right now, so a host that has since been repointed into the private range
         // is refused on this request and not only when it was saved.
-        $this->hostGuard->assertSafe($url);
+        //
+        // The addresses it judged come back, and the request below is pinned to them. Without
+        // that, the guard resolves the name, judges the answer, and then hands the **name** to
+        // the HTTP client — which resolves it again. A record that changes between those two
+        // lookups passes the check and reaches the address the check would have refused, which
+        // is the rebinding this guard's own docblock promises is refused. `HostResolver` states
+        // the principle and the Legal fetcher has always pinned; this path had not.
+        $pinned = $this->hostGuard->assertSafe($url);
 
         // And then, separately: was this host approved for *this* account? The allowlist is one
         // deployment-wide variable, so without this a host added for one connection is reachable
@@ -111,7 +118,7 @@ final class OdooClient
             $startedAt = microtime(true);
 
             try {
-                $response = $this->send($url, $apiKey, $payload);
+                $response = $this->send($url, $apiKey, $payload, $pinned);
                 $durationMs = (int) round((microtime(true) - $startedAt) * 1000);
 
                 $this->apiCallCount++;
@@ -149,8 +156,9 @@ final class OdooClient
 
     /**
      * @param  array<string, mixed>  $payload
+     * @param  list<string>  $pinned  the addresses the guard judged, for `CURLOPT_RESOLVE`
      */
-    private function send(string $url, string $apiKey, array $payload): Response
+    private function send(string $url, string $apiKey, array $payload, array $pinned = []): Response
     {
         $headers = [
             'Authorization' => 'Bearer '.$apiKey,
@@ -169,7 +177,19 @@ final class OdooClient
                 ->withHeaders($headers)
                 ->timeout($this->connection->timeout_seconds)
                 ->connectTimeout(min(10, $this->connection->timeout_seconds))
-                ->withOptions(['allow_redirects' => false]) // a redirect could leave the allowlisted host
+                ->withOptions([
+                    // A redirect could leave the allowlisted host.
+                    'allow_redirects' => false,
+                    // Pinned to the addresses the guard judged, so this request reaches the one
+                    // that was examined rather than whatever the name resolves to now. Empty
+                    // where there is nothing to pin — DNS checking off, or a literal address.
+                    //
+                    // Under `curl`, which is where Guzzle takes cURL options and where the Legal
+                    // fetcher puts the same entry. NOT spread into the array above: `CURLOPT_*`
+                    // are integer constants and array unpacking renumbers integer keys, so the
+                    // option would silently become `0` and pin nothing.
+                    'curl' => HostGuard::pinnedTo($url, $pinned),
+                ])
                 ->post($url, $payload);
         } catch (ConnectionException $e) {
             throw new OdooTimeoutException(

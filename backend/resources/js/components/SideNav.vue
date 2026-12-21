@@ -67,6 +67,23 @@ const groups = computed(() => [
         ],
     },
     {
+        /*
+         * V4 §3, binding: "precisely one main navigation destination for legal, regulatory,
+         * tax-compliance and governance functions". One group, one entry, and the center's own
+         * modules — the control tower, tax and filings, and whatever follows — are reached from
+         * inside it by `LegalModuleNav`. A second legal link here, or a legal item added to the
+         * groups above, is the scattered sidebar §3 forbids by name.
+         *
+         * It sits in its own group rather than inside Tools because it is not a tool: it is a
+         * place an owner goes to find out what the business owes and who is doing something
+         * about it.
+         */
+        key: 'groupCompliance',
+        items: [
+            { to: '/legal', label: t('nav.legal'), icon: 'legal', permission: 'legal.view' },
+        ],
+    },
+    {
         key: 'groupTools',
         items: [
             { to: '/dashboards', label: t('nav.dashboards'), icon: 'display', permission: 'dashboard.view' },
@@ -89,7 +106,6 @@ const groups = computed(() => [
             { to: '/admin/sync', label: t('nav.adminSync'), icon: 'sync', permission: 'admin.view_sync_health' },
             { to: '/admin/brands', label: t('nav.adminBrands'), icon: 'brands', permission: 'products.manage_brands' },
             { to: '/admin/thresholds', label: t('nav.adminThresholds'), icon: 'thresholds', permission: 'inventory.manage_thresholds' },
-            { to: '/admin/tax', label: t('nav.adminTax'), icon: 'tax', permission: 'admin.manage_settings' },
             { to: '/admin/ai', label: t('nav.adminAi'), icon: 'ai', permission: 'ai.manage' },
             { to: '/admin/benchmarks', label: t('nav.adminBenchmarks'), icon: 'benchmark', permission: 'ai.manage' },
             { to: '/admin/data-quality', label: t('nav.adminQuality'), icon: 'quality', permission: 'admin.view_sync_health' },

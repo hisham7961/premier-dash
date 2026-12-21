@@ -267,8 +267,8 @@ $load('odoo_connections', <<<SQL
 $load('companies', <<<SQL
     insert into companies (id, odoo_connection_id, odoo_id, name, legal_name, country_code, currency_code, is_active, sequence, created_at, updated_at)
     values
-        (1, 1, 1, 'Premier Care Kuwait', 'Premier Care Medical Supplies W.L.L.', 'KW', 'KWD', true, 1, now(), now()),
-        (2, 1, 2, 'Premier Care Gulf',   'Premier Care Gulf Trading FZ-LLC',     'AE', 'AED', true, 2, now(), now())
+        (1, 1, 1, 'Cedarline Kuwait', 'Cedarline Medical Supplies W.L.L.', 'KW', 'KWD', true, 1, now(), now()),
+        (2, 1, 2, 'Cedarline Gulf',   'Cedarline Gulf Trading FZ-LLC',     'AE', 'AED', true, 2, now(), now())
     on conflict (id) do nothing
     SQL);
 

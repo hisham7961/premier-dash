@@ -1,0 +1,334 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Legal\Derived;
+
+use App\Domain\Analytics\Support\Metric;
+use App\Domain\Analytics\Support\Unavailable;
+use App\Domain\Legal\EntityBooks;
+use App\Domain\Legal\Obligations\ObligationEngine;
+use App\Domain\Legal\Rules\RuleEvaluator;
+use App\Domain\Legal\Rules\RuleExpression;
+use App\Domain\Legal\Rules\RuleInputs;
+use App\Domain\Legal\Rules\RuleOutcome;
+use App\Domain\Legal\Rules\RulesInForce;
+use App\Domain\Money\CurrencyPrecision;
+use App\Models\LegalEntity;
+use App\Models\LegalRule;
+use App\Models\LegalRuleVersion;
+use Brick\Math\BigDecimal;
+use Carbon\CarbonImmutable;
+
+/**
+ * Where a legal entity stands against each registration threshold in force — V4 §10.
+ *
+ * §10 asks this platform to support "monitoring registration thresholds and forecasting when they
+ * will be reached". This is the first half: what the books say, against what an approved rule
+ * says the limit is, as at a date. **The forecast is not here**, and that is deliberate — §10
+ * qualifies it with "only with appropriate assumptions and coverage", and a projection drawn from
+ * a trend line has neither. A date this platform invented, printed beside a statutory limit, is
+ * the kind of figure a business plans a registration around.
+ *
+ * ## A comparison needs a figure, a limit, and the same unit
+ *
+ * All three are refused rather than coerced.
+ *
+ * - **Which figure.** The rule's outcome names it with `measures`. Where it does not — thresholds
+ *   were storable before {@see DerivedFigure} existed — the rule's own expression is read: a rule
+ *   that tests exactly one derived input is testing that figure, which the curator wrote, so it
+ *   is evidence rather than a guess. Two of them, or none, and nothing is compared.
+ * - **Which window.** The outcome's `measured_over`, which every threshold must state.
+ * - **Which unit.** A limit in dirhams against turnover in dinars is **not converted**. The
+ *   conversion needs a rate, and a statutory limit crossed on the strength of an unstated rate is
+ *   a registration obligation this platform invented. Refused with both units named, which is the
+ *   discipline {@see RuleEvaluator} applies to the same comparison when
+ *   the rule itself makes it.
+ *
+ * ## Crossed is a fact, not an obligation
+ *
+ * A figure over a limit means the figure is over the limit. Whether the entity must register
+ * depends on the rule's own applicability — residency, activity, exemptions — which is
+ * {@see ObligationEngine}'s question and is decided from evidence
+ * this class does not gather. So every answer says `crossed` or not, and none of them says
+ * *registered* or *must register*. §10's own words: thresholds are monitored, obligations are
+ * discovered, and conflating them would have this screen telling an owner to register on the
+ * strength of a sum.
+ */
+final class ThresholdPosition
+{
+    /** The rule kinds that state a limit. */
+    private const THRESHOLD_KINDS = [RuleOutcome::REGISTRATION_THRESHOLD];
+
+    public function __construct(
+        private readonly RulesInForce $rules = new RulesInForce,
+        private readonly ?DerivedFigures $figures = null,
+    ) {}
+
+    /**
+     * A figure this reader may not see, named rather than dropped.
+     *
+     * An approved limit is public legal knowledge — it is already readable through the rule
+     * registry — and the business's own turnover is not. So a reader holding `legal.view` alone
+     * sees which limits exist and what they say, and the figure beside each is withheld with the
+     * grant that would open it. That is a screen worth opening and it leaks nothing: `crossed`
+     * goes with the figure, because a single bit saying *this business is over 375,000* is the
+     * same disclosure in one character.
+     */
+    private static function withheld(): Metric
+    {
+        return Metric::unavailable(
+            Unavailable::NOT_PERMITTED,
+            'This figure needs the finance.view permission.',
+            ['permission' => 'finance.view'],
+            'يتطلب هذا الرقم صلاحية finance.view.',
+        );
+    }
+
+    /**
+     * Every threshold in force for this entity's jurisdiction, with where it stands.
+     *
+     * @return array{
+     *     entity: array<string, mixed>,
+     *     as_of: string,
+     *     companies_counted: int,
+     *     companies_excluded_unverified: int,
+     *     thresholds: list<array<string, mixed>>,
+     *     problem: ?string,
+     *     problem_ar: ?string,
+     * }
+     */
+    public function for(LegalEntity $entity, CarbonImmutable $asOf, bool $mayReadFigures = true): array
+    {
+        $companies = EntityBooks::verifiedCompanies($entity);
+
+        $answer = [
+            'entity' => [
+                'id' => (int) $entity->id,
+                'name' => (string) $entity->name,
+                'country_code' => (string) $entity->country_code,
+            ],
+            'as_of' => $asOf->toDateString(),
+            'companies_counted' => count($companies),
+            'companies_excluded_unverified' => EntityBooks::proposedCompanyCount($entity),
+        ];
+
+        if ($entity->jurisdiction_id === null) {
+            return $answer + [
+                'thresholds' => [],
+                'problem' => 'This legal entity names no jurisdiction, so no rule applies to it.',
+                'problem_ar' => 'لا يحدّد هذا الكيان القانوني ولاية قضائية، فلا تنطبق عليه قاعدة.',
+            ];
+        }
+
+        $inForce = $this->rules->forJurisdiction(
+            (int) $entity->jurisdiction_id,
+            $asOf->toDateString(),
+            self::THRESHOLD_KINDS,
+        );
+
+        $thresholds = [];
+
+        foreach ($inForce as [$rule, $version]) {
+            $row = $this->stand($rule, $version, $entity, $asOf);
+
+            if (! $mayReadFigures) {
+                $row['figure'] = self::withheld();
+                $row['crossed'] = null;
+                $row['headroom'] = null;
+                $row['window_from'] = null;
+                $row['reason'] = 'The limit is shown; what this business has done against it needs permission to view finance.';
+                $row['reason_ar'] = 'الحدّ معروض؛ أما ما حقّقته هذه المنشأة مقابله فيتطلب صلاحية عرض المالية.';
+            }
+
+            $thresholds[] = $row;
+        }
+
+        return $answer + [
+            'thresholds' => $thresholds,
+            'problem' => $thresholds === []
+                ? 'No approved rule states a registration threshold for this jurisdiction on this date.'
+                : null,
+            'problem_ar' => $thresholds === []
+                ? 'لا توجد قاعدة معتمدة تنصّ على حدّ تسجيل لهذه الولاية القضائية في هذا التاريخ.'
+                : null,
+        ];
+    }
+
+    /**
+     * One threshold, and where this entity's books stand against it.
+     *
+     * @return array<string, mixed>
+     */
+    private function stand(
+        LegalRule $rule,
+        LegalRuleVersion $version,
+        LegalEntity $entity,
+        CarbonImmutable $asOf,
+    ): array {
+        $outcome = (array) ($version->outcome ?? []);
+
+        $unit = isset($outcome['unit']) ? (string) $outcome['unit'] : '';
+        $currency = str_starts_with($unit, 'currency:') ? substr($unit, 9) : null;
+
+        $row = [
+            'rule_key' => (string) $rule->key,
+            'rule_version_id' => (int) $version->id,
+            'title' => $rule->title,
+            'title_ar' => $rule->title_ar,
+            'amount' => isset($outcome['amount']) ? (string) $outcome['amount'] : null,
+            'unit' => isset($outcome['unit']) ? (string) $outcome['unit'] : null,
+            // The limit is the statute's own number, stored as the curator typed it — `375000`,
+            // with no decimal point. A client that guessed its scale from the digits would print
+            // a dinar limit to two places, so the currency and its scale travel with it.
+            'currency' => $currency,
+            'decimals' => $currency === null ? null : CurrencyPrecision::for($currency),
+            'measured_over' => isset($outcome['measured_over']) ? (string) $outcome['measured_over'] : null,
+            'basis' => $outcome['basis'] ?? null,
+            'measures' => null,
+            'window_from' => null,
+            'window_to' => $asOf->toDateString(),
+            'figure' => null,
+            'crossed' => null,
+            'headroom' => null,
+            'reason' => null,
+            'reason_ar' => null,
+        ];
+
+        [$measures, $why] = $this->figureMeasured($version, $outcome);
+
+        if ($measures === null) {
+            return $this->undecided($row, $why[0], $why[1]);
+        }
+
+        $row['measures'] = $measures;
+        $window = $row['measured_over'];
+
+        if (! is_string($window) || $window === '') {
+            return $this->undecided(
+                $row,
+                'This threshold does not state the window it is measured over, so there is nothing to add up.',
+                'لا ينصّ هذا الحدّ على الفترة التي يُقاس عليها، فلا شيء يُجمع.',
+            );
+        }
+
+        $computed = ($this->figures ?? new DerivedFigures)->for($entity, $measures, $window, $asOf);
+
+        /** @var Metric $metric */
+        $metric = $computed['metric'];
+        $row['window_from'] = $computed['from'];
+        $row['figure'] = $metric;
+
+        if (! $metric->isAvailable()) {
+            return $this->undecided(
+                $row,
+                'The figure this threshold is measured on could not be worked out, so it is not compared.',
+                'تعذّر استخراج الرقم الذي يُقاس عليه هذا الحدّ، فلا يُقارَن.',
+            );
+        }
+
+        $limitUnit = $row['unit'];
+        $figureUnit = 'currency:'.$computed['currency'];
+
+        if ($limitUnit !== $figureUnit) {
+            // Not converted. A statutory limit crossed on the strength of a rate nobody stated is
+            // a registration obligation this platform invented, and the rate would have to be
+            // chosen for a date and a source neither the rule nor the figure names.
+            return $this->undecided(
+                $row,
+                'This threshold is stated in '.(string) $limitUnit.' and the figure is in '.$figureUnit.'. They are not converted: a limit crossed on an unstated exchange rate is a conclusion this platform would have invented.',
+                'هذا الحدّ مذكور بوحدة '.(string) $limitUnit.' والرقم بوحدة '.$figureUnit.'. ولا يُحوَّل بينهما: الحدّ الذي يُتجاوَز بسعر صرف غير مذكور نتيجةٌ يخترعها النظام.',
+            );
+        }
+
+        if ($row['amount'] === null) {
+            return $this->undecided(
+                $row,
+                'This threshold states no amount, so there is nothing to compare the figure with.',
+                'لا ينصّ هذا الحدّ على مبلغ، فلا شيء يُقارَن به الرقم.',
+            );
+        }
+
+        $limit = BigDecimal::of($row['amount']);
+        $figure = BigDecimal::of($metric->decimal());
+
+        $row['crossed'] = $figure->isGreaterThanOrEqualTo($limit);
+
+        // How far there is to go, or how far past. Signed from the entity's point of view: a
+        // positive headroom is room left, and a negative one is the amount it is over by — which
+        // is the question an owner asks in both directions and the one a bare boolean cannot
+        // answer.
+        $row['headroom'] = (string) $limit->minus($figure);
+
+        return $row;
+    }
+
+    /**
+     * Which computed figure this threshold is tested against, or why that is not settled.
+     *
+     * @param  array<string, mixed>  $outcome
+     * @return array{0: ?string, 1: array{0: string, 1: string}}
+     */
+    private function figureMeasured(LegalRuleVersion $version, array $outcome): array
+    {
+        $named = $outcome['measures'] ?? null;
+
+        if (is_string($named) && DerivedFigure::exists($named)) {
+            return [$named, ['', '']];
+        }
+
+        // Nothing named, so read what the rule itself asks about. A threshold whose expression
+        // tests one derived figure is testing that figure — the curator wrote it — and that is
+        // evidence rather than a guess. Two of them is a guess, and so is none.
+        $inputs = is_array($version->inputs) ? $version->inputs : [];
+        $found = [];
+
+        foreach (RuleExpression::inputsRead($version->expression) as $name) {
+            $input = $inputs[$name] ?? null;
+
+            if (! is_array($input) || ($input['source'] ?? null) !== RuleInputs::FROM_DERIVED) {
+                continue;
+            }
+
+            $key = $input['derived_key'] ?? null;
+
+            if (is_string($key) && DerivedFigure::exists($key)) {
+                $found[$key] = true;
+            }
+        }
+
+        if (count($found) === 1) {
+            return [(string) array_key_first($found), ['', '']];
+        }
+
+        return [null, count($found) > 1
+            ? [
+                'This threshold does not say which figure it is measured on, and its rule reads more than one ('.implode(', ', array_keys($found)).'). Which one the limit applies to is a question about the rule, not about the records.',
+                'لا يحدّد هذا الحدّ الرقم الذي يُقاس عليه، وتقرأ قاعدته أكثر من رقم. وأيُّها يخضع له الحدّ سؤال عن القاعدة لا عن السجلات.',
+            ]
+            : [
+                'This threshold does not say which figure it is measured on, and its rule reads none this platform computes.',
+                'لا يحدّد هذا الحدّ الرقم الذي يُقاس عليه، ولا تقرأ قاعدته رقماً يحتسبه هذا النظام.',
+            ]];
+    }
+
+    /**
+     * @param  array<string, mixed>  $row
+     * @return array<string, mixed>
+     */
+    private function undecided(array $row, string $reason, string $reasonAr): array
+    {
+        $row['crossed'] = null;
+        $row['headroom'] = null;
+        $row['reason'] = $reason;
+        $row['reason_ar'] = $reasonAr;
+        $row['figure'] ??= Metric::unavailable(
+            Unavailable::DATA_NOT_AVAILABLE,
+            $reason,
+            [],
+            $reasonAr,
+        );
+
+        return $row;
+    }
+}

@@ -1,0 +1,338 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature\Legal;
+
+use App\Domain\Legal\Rules\RuleOutcome;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Test;
+use Tests\TestCase;
+
+/**
+ * What a rule may say follows when it holds.
+ *
+ * Every figure a reader eventually sees passes through here, so this suite is mostly about the two
+ * ways a figure goes wrong: arriving inexact, and arriving without saying what it measures.
+ */
+final class RuleOutcomeTest extends TestCase
+{
+    /** @return iterable<string, array{string, array<string, mixed>}> */
+    public static function wellFormed(): iterable
+    {
+        yield 'applicability carries nothing' => [RuleOutcome::APPLICABILITY, []];
+
+        yield 'a registration threshold' => [RuleOutcome::REGISTRATION_THRESHOLD, [
+            'amount' => '375000',
+            'unit' => 'currency:AED',
+            'measured_over' => 'rolling_12_months',
+            'basis' => 'Taxable supplies and imports',
+        ]];
+
+        yield 'a rate' => [RuleOutcome::RATE, [
+            'rate' => '5',
+            'unit' => 'percent',
+            'basis' => 'Taxable supplies',
+        ]];
+
+        yield 'a full exemption' => [RuleOutcome::EXEMPTION, [
+            'scope' => 'Bare land',
+            'full' => true,
+        ]];
+
+        yield 'a partial exemption' => [RuleOutcome::EXEMPTION, [
+            'scope' => 'Residential, first supply',
+            'full' => false,
+            'rate' => '0',
+            'unit' => 'percent',
+        ]];
+
+        yield 'a due date as an offset' => [RuleOutcome::DUE_DATE, [
+            'anchor' => 'period_end',
+            'offset_days' => 28,
+            'recurs' => 'quarter',
+        ]];
+
+        yield 'a due date as a calendar day' => [RuleOutcome::DUE_DATE, [
+            'anchor' => 'financial_year_end',
+            'offset_months' => 9,
+            'day_of_month' => 28,
+        ]];
+
+        yield 'a daily penalty with a cap' => [RuleOutcome::PENALTY, [
+            'amount' => '500',
+            'unit' => 'currency:AED',
+            'per' => 'day',
+            'cap' => '10000',
+        ]];
+
+        yield 'a proportional penalty' => [RuleOutcome::PENALTY, [
+            'rate' => '2',
+            'unit' => 'percent',
+            'per' => 'month',
+            'basis' => 'Unpaid tax',
+        ]];
+
+        yield 'a filing requirement' => [RuleOutcome::FILING_REQUIREMENT, [
+            'form' => 'VAT 201',
+            'frequency' => 'quarter',
+            'channel' => 'EmaraTax',
+            'first_period_after_registration' => true,
+        ]];
+
+        yield 'record keeping' => [RuleOutcome::RECORD_KEEPING, [
+            'years' => 5,
+            'from' => 'period_end',
+            'scope' => 'Tax invoices and credit notes',
+        ]];
+    }
+
+    #[Test]
+    #[DataProvider('wellFormed')]
+    public function a_well_formed_outcome_has_no_problems(string $kind, array $outcome): void
+    {
+        self::assertSame([], RuleOutcome::problemsWith($kind, $outcome));
+    }
+
+    #[Test]
+    public function every_kind_is_covered_by_a_case_above(): void
+    {
+        $covered = [];
+
+        foreach (self::wellFormed() as [$kind, $outcome]) {
+            $covered[$kind] = true;
+        }
+
+        // Adding a kind without a case would otherwise leave its field table asserted by nothing.
+        self::assertSame([], array_values(array_diff(RuleOutcome::KINDS, array_keys($covered))));
+    }
+
+    #[Test]
+    public function a_kind_nobody_declared_is_refused(): void
+    {
+        self::assertSame(['unknown_kind:estimate'], RuleOutcome::problemsWith('estimate', []));
+    }
+
+    #[Test]
+    public function an_outcome_that_is_not_a_field_map_is_refused(): void
+    {
+        self::assertSame(['not_an_outcome:rate'], RuleOutcome::problemsWith(RuleOutcome::RATE, '5%'));
+        self::assertSame(['not_an_outcome:rate'], RuleOutcome::problemsWith(RuleOutcome::RATE, null));
+        self::assertSame(['not_keyed_by_field:rate'], RuleOutcome::problemsWith(RuleOutcome::RATE, ['5', 'percent']));
+    }
+
+    #[Test]
+    public function an_applicability_rule_may_not_smuggle_a_figure(): void
+    {
+        // A rate riding along on a yes/no is a rate nobody approved as a rate — and it would still be
+        // displayed.
+        self::assertSame(
+            ['unknown_field:rate'],
+            RuleOutcome::problemsWith(RuleOutcome::APPLICABILITY, ['rate' => '5']),
+        );
+    }
+
+    #[Test]
+    public function a_field_outside_the_table_is_refused(): void
+    {
+        self::assertContains(
+            'unknown_field:estimated_rate',
+            RuleOutcome::problemsWith(RuleOutcome::RATE, [
+                'rate' => '5',
+                'unit' => 'percent',
+                'estimated_rate' => '5.5',
+            ]),
+        );
+    }
+
+    #[Test]
+    public function a_required_field_that_is_absent_or_null_is_reported(): void
+    {
+        self::assertSame(
+            ['missing:form'],
+            RuleOutcome::problemsWith(RuleOutcome::FILING_REQUIREMENT, ['frequency' => 'year']),
+        );
+
+        self::assertSame(
+            ['missing:form'],
+            RuleOutcome::problemsWith(RuleOutcome::FILING_REQUIREMENT, ['form' => null, 'frequency' => 'year']),
+        );
+    }
+
+    #[Test]
+    public function a_figure_is_an_exact_decimal_and_never_a_float(): void
+    {
+        self::assertSame(
+            ['float_is_not_exact:rate'],
+            RuleOutcome::problemsWith(RuleOutcome::RATE, ['rate' => 5.0, 'unit' => 'percent']),
+        );
+
+        self::assertSame(
+            ['not_a_decimal:amount'],
+            RuleOutcome::problemsWith(RuleOutcome::REGISTRATION_THRESHOLD, [
+                'amount' => '375,000',
+                'unit' => 'currency:AED',
+                'measured_over' => 'year',
+            ]),
+        );
+    }
+
+    #[Test]
+    public function a_figure_without_a_unit_is_refused(): void
+    {
+        self::assertContains(
+            'needs_a_unit:rate',
+            RuleOutcome::problemsWith(RuleOutcome::PENALTY, ['rate' => '2', 'per' => 'month']),
+        );
+
+        self::assertContains(
+            'needs_a_unit:cap',
+            RuleOutcome::problemsWith(RuleOutcome::PENALTY, ['cap' => '10000', 'per' => 'day', 'amount' => null]),
+        );
+    }
+
+    #[Test]
+    public function a_period_and_an_anchor_come_from_their_vocabularies(): void
+    {
+        // "Annually" and "yearly" and "per year" in three packs are three strings nothing can group.
+        self::assertContains(
+            'malformed:frequency',
+            RuleOutcome::problemsWith(RuleOutcome::FILING_REQUIREMENT, ['form' => 'VAT 201', 'frequency' => 'annually']),
+        );
+
+        self::assertContains(
+            'malformed:anchor',
+            RuleOutcome::problemsWith(RuleOutcome::DUE_DATE, ['anchor' => 'whenever', 'offset_days' => 28]),
+        );
+    }
+
+    #[Test]
+    public function a_day_of_the_month_stops_at_twenty_eight(): void
+    {
+        // A statutory "last day of the month" is an anchor with an offset, not a day number, and
+        // writing it as 31 is how a February deadline becomes a date that does not exist.
+        self::assertSame([], RuleOutcome::problemsWith(RuleOutcome::DUE_DATE, [
+            'anchor' => 'fixed_date',
+            'day_of_month' => 28,
+            'month_of_year' => 3,
+        ]));
+
+        self::assertContains('malformed:day_of_month', RuleOutcome::problemsWith(RuleOutcome::DUE_DATE, [
+            'anchor' => 'fixed_date',
+            'day_of_month' => 31,
+        ]));
+
+        self::assertContains('malformed:month_of_year', RuleOutcome::problemsWith(RuleOutcome::DUE_DATE, [
+            'anchor' => 'fixed_date',
+            'day_of_month' => 1,
+            'month_of_year' => 13,
+        ]));
+    }
+
+    #[Test]
+    public function a_due_date_that_names_no_date_is_refused(): void
+    {
+        // "Due at some point after the period" is not a deadline anybody can meet, and §1 forbids
+        // inventing the one it probably meant.
+        self::assertContains(
+            'needs_an_offset_or_a_date:due_date',
+            RuleOutcome::problemsWith(RuleOutcome::DUE_DATE, ['anchor' => 'period_end']),
+        );
+
+        self::assertContains(
+            'a_fixed_date_needs_a_day:due_date',
+            RuleOutcome::problemsWith(RuleOutcome::DUE_DATE, ['anchor' => 'fixed_date', 'offset_days' => 5]),
+        );
+    }
+
+    #[Test]
+    public function a_penalty_must_say_what_it_costs(): void
+    {
+        // Otherwise this platform would be describing "some penalty applies", which §35 treats as a
+        // fabricated obligation rather than a known one.
+        self::assertContains(
+            'needs_an_amount_or_a_rate:penalty',
+            RuleOutcome::problemsWith(RuleOutcome::PENALTY, ['basis' => 'Late filing']),
+        );
+
+        // A cap only means something on something that accrues.
+        self::assertContains(
+            'a_cap_needs_a_period:penalty',
+            RuleOutcome::problemsWith(RuleOutcome::PENALTY, [
+                'amount' => '500',
+                'unit' => 'currency:AED',
+                'cap' => '10000',
+            ]),
+        );
+    }
+
+    #[Test]
+    public function a_full_exemption_has_no_rate_beside_it(): void
+    {
+        self::assertContains(
+            'a_full_exemption_has_no_rate:exemption',
+            RuleOutcome::problemsWith(RuleOutcome::EXEMPTION, [
+                'scope' => 'Bare land',
+                'full' => true,
+                'rate' => '5',
+                'unit' => 'percent',
+            ]),
+        );
+    }
+
+    #[Test]
+    public function a_retention_period_is_named_once_and_only_once(): void
+    {
+        self::assertContains(
+            'needs_a_period:record_keeping',
+            RuleOutcome::problemsWith(RuleOutcome::RECORD_KEEPING, ['scope' => 'Invoices']),
+        );
+
+        self::assertContains(
+            'one_period_only:record_keeping',
+            RuleOutcome::problemsWith(RuleOutcome::RECORD_KEEPING, ['years' => 5, 'months' => 60]),
+        );
+    }
+
+    #[Test]
+    public function a_count_is_a_whole_number_and_not_negative(): void
+    {
+        self::assertContains(
+            'malformed:years',
+            RuleOutcome::problemsWith(RuleOutcome::RECORD_KEEPING, ['years' => -1]),
+        );
+
+        self::assertContains(
+            'malformed:years',
+            RuleOutcome::problemsWith(RuleOutcome::RECORD_KEEPING, ['years' => '5']),
+        );
+    }
+
+    #[Test]
+    public function text_is_a_label_rather_than_a_document(): void
+    {
+        self::assertContains(
+            'malformed:scope',
+            RuleOutcome::problemsWith(RuleOutcome::RECORD_KEEPING, ['years' => 5, 'scope' => str_repeat('a', 121)]),
+        );
+
+        self::assertContains(
+            'malformed:form',
+            RuleOutcome::problemsWith(RuleOutcome::FILING_REQUIREMENT, ['form' => '', 'frequency' => 'year']),
+        );
+    }
+
+    #[Test]
+    public function the_field_table_is_what_the_builder_is_offered(): void
+    {
+        // One table, so what a curator is shown and what the validator accepts cannot drift.
+        $fields = RuleOutcome::fieldsFor(RuleOutcome::REGISTRATION_THRESHOLD);
+
+        self::assertSame(['amount', 'unit', 'measured_over', 'basis', 'measures'], array_keys($fields));
+        self::assertSame(['type' => 'decimal', 'required' => true], $fields['amount']);
+        self::assertSame(['type' => 'text', 'required' => false], $fields['basis']);
+
+        self::assertSame([], RuleOutcome::fieldsFor(RuleOutcome::APPLICABILITY));
+        self::assertSame([], RuleOutcome::fieldsFor('estimate'));
+    }
+}

@@ -1,0 +1,445 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Legal\Rules;
+
+use App\Domain\Legal\Derived\DerivedFigure;
+use App\Domain\Legal\LegalFactKey;
+use App\Domain\Legal\Tax\SaleAttribute;
+use Brick\Math\BigDecimal;
+use Brick\Math\Exception\MathException;
+
+/**
+ * The typed evidence a rule may read, and what counts as a value of each type.
+ *
+ * §7: "The deterministic engine executes reviewed rules on typed evidence with exact decimal
+ * arithmetic, explicit periods and units." Three separate promises, and each needs a declaration
+ * rather than a convention:
+ *
+ * - **Typed**, so that `revenue > "a lot"` is refused when the rule is written and not when it is
+ *   run. A rule that validates must be safe to evaluate.
+ * - **Exact decimal**, so that a threshold is `'375000.00'` and never `375000.0`. A float cannot
+ *   represent 0.1 and a VAT rate of 0.1 is not an unusual thing to legislate, so the type refuses
+ *   PHP floats outright rather than accepting and rounding them.
+ * - **Explicit units**, so that a threshold in dirhams cannot be compared against a figure in
+ *   dinars. A currency unit is declared on the input and the evaluator refuses a mismatch.
+ *
+ * ## An input declares where its evidence comes from
+ *
+ * A rule asks about a company or about one of its sales, and the answer comes from one of four
+ * places. `fact` reads a dated row in `legal_entity_facts` under a declared `LegalFactKey`.
+ * `derived` is computed from recorded figures — turnover over a rolling twelve months, say — by
+ * `DerivedFigures`, naming which figure it means with a `derived_key` from that catalogue and which
+ * window with a `period`. `supplied` is given by the caller, which
+ * is what a simulator does. `sale` is a property of the sale being taxed, read off the mirror
+ * under a declared `SaleAttribute`, which is how a rate rule asks what was sold.
+ *
+ * The source matters to §7's trace: "missing inputs" reads very differently depending on whether
+ * nobody recorded the fact, nobody computed the figure, nobody passed it in, or Odoo holds nothing
+ * under that attribute for these goods.
+ *
+ * ## Why a declared input is not the same as a `LegalFactKey`
+ *
+ * A fact key is what this platform may *know* about an entity. A rule input is what a rule may
+ * *ask*. They overlap, and keeping them separate is what lets a rule ask "turnover over the last
+ * four quarters" — which is not a fact anybody records — without inventing a fact key for it, and
+ * lets a fact key exist that no rule reads. `fact_key` on an input of source `fact` is the join, and
+ * `LegalBoundaryTest::every_fact_key_in_the_codebase_is_declared` keeps it honest.
+ */
+final class RuleInputs
+{
+    /** An exact decimal. Stored and compared as a string; never a float. */
+    public const DECIMAL = 'decimal';
+
+    /** A whole count — employees, days, filings. */
+    public const INTEGER = 'integer';
+
+    /** A value from a declared vocabulary: an entity form, an activity code. */
+    public const STRING = 'string';
+
+    /** An ISO-8601 date on the legal clock. */
+    public const DATE = 'date';
+
+    public const BOOLEAN = 'boolean';
+
+    /** ISO-3166 alpha-2. Separate from `string` so a rule cannot compare it with `>`. */
+    public const COUNTRY_CODE = 'country_code';
+
+    /** @var list<string> */
+    public const TYPES = [
+        self::DECIMAL, self::INTEGER, self::STRING, self::DATE, self::BOOLEAN, self::COUNTRY_CODE,
+    ];
+
+    /** Types an ordered comparison means something on. */
+    private const ORDERED = [self::DECIMAL, self::INTEGER, self::DATE];
+
+    /** Where an input's evidence comes from. */
+    public const FROM_FACT = 'fact';
+
+    public const FROM_DERIVED = 'derived';
+
+    public const FROM_SUPPLIED = 'supplied';
+
+    /**
+     * A property of the sale being taxed, read off the mirror under a declared
+     * {@see SaleAttribute}.
+     *
+     * Separate from `supplied` because the trace has to tell them apart. A rate rule reading
+     * "nobody supplied it" and one reading "Odoo records no category for this product" are
+     * different findings with different remedies, and folding the second into the first leaves a
+     * curator with a pack that answers `unknown` and no way to see why.
+     */
+    public const FROM_SALE = 'sale';
+
+    /** @var list<string> */
+    public const SOURCES = [self::FROM_FACT, self::FROM_DERIVED, self::FROM_SUPPLIED, self::FROM_SALE];
+
+    /** An input name is referenced from the expression, so it is a readable identifier or nothing. */
+    /**
+     * How many values an input holds: one, or a set of them.
+     *
+     * **Optional, and absent means `one`.** That is forced rather than chosen, and the freeze
+     * trigger is only half the reason. `RuleEvaluator::evaluate()` re-runs `problemsWith()` on
+     * every evaluation and throws on any problem — so anything newly *required* turns every stored
+     * rule into an uncaught exception instead of an answer, and
+     * `premier_rule_version_is_immutable()` refuses an UPDATE to `inputs` once a version is
+     * active, which leaves no remedy. It is the same reason `derived_key` is optional.
+     *
+     * A set is restricted to `string` and `country_code`. The honest reason is not that the other
+     * types have no set story — `FIELD_UNITS` fixes a unit per field, so a set of shareholdings
+     * would carry one unit as cleanly as the scalar read does, and five multi-row kinds record a
+     * date. It is that membership against a list of literals is an **equality** question, and what
+     * the dates and the decimals are actually asked is a threshold or an expiry, which wants an
+     * ordered quantifier this grammar does not have yet. Restricting to the two types that already
+     * carry a declared `values` vocabulary leaves that door open rather than half-building it. A
+     * set of booleans is `in` with extra steps, and `integer` is the count read.
+     */
+    public const READS_ONE = 'one';
+
+    public const READS_SET = 'set';
+
+    /** @var list<string> */
+    public const READINGS = [self::READS_ONE, self::READS_SET];
+
+    /** The two types a set may be read in. See {@see self::READS_SET}. */
+    private const SETTABLE_TYPES = [self::STRING, self::COUNTRY_CODE];
+
+    private const NAME_SHAPE = '/^[a-z][a-z0-9_]{1,62}$/';
+
+    /**
+     * What is wrong with a declared input list, or an empty list.
+     *
+     * @param  mixed  $inputs  the decoded `inputs` column, exactly as stored
+     * @return list<string>
+     */
+    public static function problemsWith(mixed $inputs): array
+    {
+        if (! is_array($inputs)) {
+            return ['not_a_list:inputs'];
+        }
+
+        if ($inputs === []) {
+            // A rule that reads nothing is either `['always' => true]`, which declares no inputs and
+            // is handled by the caller, or a rule whose conditions reference undeclared inputs. Both
+            // are caught elsewhere; an empty list is not itself wrong.
+            return [];
+        }
+
+        if (array_is_list($inputs)) {
+            // Keyed by name, because the expression references inputs by name. A list would make the
+            // reference positional, and a rule whose meaning depends on declaration order is a rule
+            // that changes meaning when somebody tidies it.
+            return ['not_keyed_by_name:inputs'];
+        }
+
+        $problems = [];
+
+        foreach ($inputs as $name => $spec) {
+            if (! is_string($name) || preg_match(self::NAME_SHAPE, $name) !== 1) {
+                $problems[] = 'malformed_name:'.(is_string($name) ? $name : 'input');
+
+                continue;
+            }
+
+            $problems = array_merge($problems, self::problemsWithSpec($name, $spec));
+        }
+
+        return array_values(array_unique($problems));
+    }
+
+    /**
+     * @return list<string>
+     */
+    private static function problemsWithSpec(string $name, mixed $spec): array
+    {
+        if (! is_array($spec)) {
+            return ['not_a_spec:'.$name];
+        }
+
+        $problems = [];
+        $known = ['type', 'source', 'unit', 'fact_key', 'sale_key', 'derived_key', 'period', 'values', 'label', 'label_ar', 'reads'];
+
+        if (array_diff(array_keys($spec), $known) !== []) {
+            $problems[] = 'unknown_keys:'.$name;
+        }
+
+        $type = $spec['type'] ?? null;
+
+        if (! is_string($type) || ! in_array($type, self::TYPES, true)) {
+            $problems[] = 'unknown_type:'.$name;
+
+            return $problems;
+        }
+
+        $source = $spec['source'] ?? null;
+
+        if (! is_string($source) || ! in_array($source, self::SOURCES, true)) {
+            $problems[] = 'unknown_source:'.$name;
+        }
+
+        if ($source === self::FROM_FACT) {
+            $key = $spec['fact_key'] ?? null;
+
+            if (! is_string($key) || ! LegalFactKey::exists($key)) {
+                // An input sourced from a fact key nobody declared can never be supplied, so the rule
+                // would read `unknown` for ever and nothing would say why.
+                $problems[] = 'unknown_fact_key:'.$name;
+            }
+        } elseif (array_key_exists('fact_key', $spec)) {
+            $problems[] = 'fact_key_without_a_fact_source:'.$name;
+        }
+
+        if ($source === self::FROM_SALE) {
+            $key = $spec['sale_key'] ?? null;
+
+            if (! is_string($key) || ! SaleAttribute::exists($key)) {
+                // An attribute nobody declared can never be read off a sale, so the rule would
+                // answer `unknown` for ever with nothing to say why. Refused when it is written.
+                $problems[] = 'unknown_sale_key:'.$name;
+            } elseif (! SaleAttribute::answersType($key, $type)) {
+                // One attribute answers one type. A `decimal` input declaring `product_category`
+                // would compare a category path with `>`, and a typed DSL exists to refuse that
+                // at authoring time rather than to discover it in a trace.
+                $problems[] = 'sale_key_does_not_answer_this_type:'.$name;
+            }
+        } elseif (array_key_exists('sale_key', $spec)) {
+            $problems[] = 'sale_key_without_a_sale_source:'.$name;
+        }
+
+        // §7's "explicit ... units". A decimal with no unit is a number whose meaning depends on who
+        // is reading it, and a threshold is the one number that must not.
+        if ($type === self::DECIMAL) {
+            $unit = $spec['unit'] ?? null;
+
+            if (! is_string($unit) || self::problemsWithUnit($unit) !== []) {
+                $problems[] = 'malformed_unit:'.$name;
+            }
+        } elseif (array_key_exists('unit', $spec)) {
+            $problems[] = 'unit_on_a_type_that_has_none:'.$name;
+        }
+
+        if (array_key_exists('values', $spec)) {
+            $values = $spec['values'];
+
+            if ($type !== self::STRING && $type !== self::COUNTRY_CODE) {
+                $problems[] = 'vocabulary_on_a_type_that_has_none:'.$name;
+            } elseif (! is_array($values) || ! array_is_list($values) || $values === []) {
+                $problems[] = 'malformed_vocabulary:'.$name;
+            } else {
+                foreach ($values as $value) {
+                    if (! is_string($value) || $value === '') {
+                        $problems[] = 'malformed_vocabulary:'.$name;
+                    }
+                }
+            }
+        }
+
+        if ($source === self::FROM_DERIVED) {
+            $key = $spec['derived_key'] ?? null;
+
+            // Optional, and that is deliberate. Rules were storable before the catalogue existed,
+            // and a validator that newly rejects what it previously stored makes those rows throw
+            // rather than answer — which `RuleEvaluator` documents as meaning "changed outside the
+            // registry". One without a key is answered with a named gap instead.
+            if ($key !== null && (! is_string($key) || ! DerivedFigure::exists($key))) {
+                $problems[] = 'unknown_derived_key:'.$name;
+            }
+        } elseif (array_key_exists('derived_key', $spec)) {
+            $problems[] = 'derived_key_without_a_derived_source:'.$name;
+        }
+
+        $problems = array_merge($problems, self::problemsWithReading($name, $spec, $type, (string) $source));
+
+        if (array_key_exists('period', $spec)) {
+            if (! is_string($spec['period'])) {
+                $problems[] = 'malformed_period:'.$name;
+            } elseif (! in_array($spec['period'], RuleOutcome::PERIODS, true)) {
+                // The same closed vocabulary the outcome side uses. "annually" and "yearly" and
+                // "per year" in three packs are three strings nothing can group, and a window
+                // nothing can group is a threshold nothing can compare.
+                $problems[] = 'unknown_period:'.$name;
+            }
+        }
+
+        return $problems;
+    }
+
+    /**
+     * Whether this input may be read as a set, and from what.
+     *
+     * Every one of these is an **authoring-time** refusal, caught where
+     * `LegalRuleRegistry::versionProblemsWith()` is the only gate, rather than a run-time gap.
+     * That is not a preference: `RuleEvaluator::evaluate()` revalidates and *throws*, and
+     * `ObligationEngine` has no catch around it, so a declaration that is wrong in a way only the
+     * engine notices does not degrade one obligation to unknown — it aborts an entity's whole
+     * evaluation.
+     *
+     * @param  array<string, mixed>  $spec
+     * @return list<string>
+     */
+    private static function problemsWithReading(string $name, array $spec, string $type, string $source): array
+    {
+        if (! array_key_exists('reads', $spec)) {
+            return [];
+        }
+
+        $reads = $spec['reads'];
+
+        if (! is_string($reads) || ! in_array($reads, self::READINGS, true)) {
+            return ['malformed_reads:'.$name];
+        }
+
+        if ($reads !== self::READS_SET) {
+            return [];
+        }
+
+        $problems = [];
+
+        if ($source === self::FROM_DERIVED) {
+            // Every figure in the catalogue is one money sum over one window, and `FactEvidence`
+            // already refuses any non-decimal derived input.
+            $problems[] = 'a_derived_figure_is_not_a_set:'.$name;
+        }
+
+        if ($source === self::FROM_SALE) {
+            // One line has one category. `RateDecision` groups lines *by* the attribute's value, so
+            // a set read has no meaning inside that grouping.
+            $problems[] = 'a_sale_attribute_is_not_a_set:'.$name;
+        }
+
+        if (! in_array($type, self::SETTABLE_TYPES, true)) {
+            $problems[] = 'a_set_of_this_type_is_not_defined:'.$name;
+        }
+
+        if ($source === self::FROM_FACT) {
+            $key = $spec['fact_key'] ?? null;
+
+            if (is_string($key) && LegalFactKey::exists($key)) {
+                if (LegalFactKey::recordsOneStateOverTime($key)) {
+                    // Three kinds record one state over time, and their rows are revisions rather
+                    // than things. A set of them would be a set of corrections.
+                    $problems[] = 'a_set_is_not_recorded_for_this_kind:'.$name;
+                }
+
+                if (LegalFactKey::isSensitive($key)) {
+                    // §5's protected kinds. A set read puts the matched count into a trace that
+                    // `ObligationEngine` persists into `applicability_reason`, and a count beside a
+                    // one-element list of literals names the member exactly — so the masking line
+                    // is held here, mechanically, rather than by a convention about trace contents
+                    // that a singleton list breaks.
+                    $problems[] = 'a_set_is_not_read_from_a_sensitive_kind:'.$name;
+                }
+            }
+        }
+
+        return $problems;
+    }
+
+    /**
+     * A unit is `currency:AED`, `percent`, `days`, `months`, `years` or `count`.
+     *
+     * @return list<string>
+     */
+    public static function problemsWithUnit(string $unit): array
+    {
+        if (in_array($unit, ['percent', 'days', 'months', 'years', 'count'], true)) {
+            return [];
+        }
+
+        if (preg_match('/^currency:[A-Z]{3}$/', $unit) === 1) {
+            return [];
+        }
+
+        return ['malformed_unit'];
+    }
+
+    public static function isOrdered(string $type): bool
+    {
+        return in_array($type, self::ORDERED, true);
+    }
+
+    /**
+     * What is wrong with a literal of this type, or an empty list.
+     *
+     * Shared by the expression validator (which checks the literals a rule compares against) and the
+     * evaluator (which checks the evidence it is handed), so a rule and its evidence are held to one
+     * definition of what a value of each type is.
+     *
+     * @return list<string>
+     */
+    public static function problemsWithValue(string $type, mixed $value, string $name): array
+    {
+        // A float never passes, whatever the type. §7 asks for exact decimal arithmetic, and the
+        // moment a rate arrives as a float the exactness is already gone — rounding it here would
+        // hide that rather than fix it. Integers are accepted and widened, because an integer is
+        // exact.
+        if (is_float($value)) {
+            return ['float_is_not_exact:'.$name];
+        }
+
+        return match ($type) {
+            self::DECIMAL => self::problemsWithDecimal($value, $name),
+            self::INTEGER => is_int($value) || (is_string($value) && preg_match('/^-?\d+$/', $value) === 1)
+                ? []
+                : ['not_an_integer:'.$name],
+            self::STRING => is_string($value) && $value !== '' ? [] : ['not_a_string:'.$name],
+            self::DATE => is_string($value) && self::isDate($value) ? [] : ['not_a_date:'.$name],
+            self::BOOLEAN => is_bool($value) ? [] : ['not_a_boolean:'.$name],
+            self::COUNTRY_CODE => is_string($value) && preg_match('/^[A-Za-z]{2}$/', $value) === 1
+                ? []
+                : ['not_a_country_code:'.$name],
+            default => ['unknown_type:'.$name],
+        };
+    }
+
+    /** @return list<string> */
+    private static function problemsWithDecimal(mixed $value, string $name): array
+    {
+        if (is_int($value)) {
+            return [];
+        }
+
+        if (! is_string($value) || $value === '') {
+            return ['not_a_decimal:'.$name];
+        }
+
+        try {
+            BigDecimal::of($value);
+        } catch (MathException) {
+            return ['not_a_decimal:'.$name];
+        }
+
+        return [];
+    }
+
+    /** A real calendar date, not merely something shaped like one. */
+    private static function isDate(string $value): bool
+    {
+        if (preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $value, $match) !== 1) {
+            return false;
+        }
+
+        return checkdate((int) $match[2], (int) $match[3], (int) $match[1]);
+    }
+}

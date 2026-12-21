@@ -21,11 +21,11 @@
             "companies": [
                 {
                     "id": 1,
-                    "name": "Premier Care Medical Supplies"
+                    "name": "Cedarline Medical Supplies"
                 },
                 {
                     "id": 2,
-                    "name": "Premier Vital Trading FZ"
+                    "name": "Cedarline Trading FZ"
                 }
             ],
             "permission_overrides": [
@@ -580,12 +580,12 @@
             "companies": [
                 {
                     "id": 1,
-                    "name": "Premier Care Medical Supplies",
+                    "name": "Cedarline Medical Supplies",
                     "connection_id": 1
                 },
                 {
                     "id": 2,
-                    "name": "Premier Vital Trading FZ",
+                    "name": "Cedarline Trading FZ",
                     "connection_id": 1
                 }
             ],

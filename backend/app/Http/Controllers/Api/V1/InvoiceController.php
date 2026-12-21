@@ -10,16 +10,21 @@ use App\Domain\Analytics\Kpi\PartnerIdentity;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Business\RelatedDocuments;
 use App\Domain\Money\CurrencyPrecision;
+use App\Domain\Tax\TaxRate;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\RecordSourceResource;
 use App\Http\Support\ListQuery;
 use App\Http\Support\RequestedRange;
 use App\Models\Invoice;
 use App\Models\InvoiceItem;
+use App\Models\Tax;
 use Brick\Math\BigDecimal;
+use Brick\Math\RoundingMode;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
 /**
@@ -188,20 +193,89 @@ final class InvoiceController extends Controller
             $invoice->odoo_connection_id === null ? null : (int) $invoice->odoo_connection_id,
         );
 
-        $detail['items'] = $invoice->items()
-            ->get()
-            ->map(fn (InvoiceItem $item): array => [
-                'id' => $item->id,
-                'product_id' => $item->product_id,
-                'description' => $item->name,
-                'quantity' => (string) $item->quantity,
-                'unit_price' => (string) $item->price_unit,
-                'discount_percent' => (string) $item->discount,
-                'subtotal' => (string) $item->price_subtotal,
-                'total' => (string) $item->price_total,
-                'currency' => $item->currency_code,
-                'currency_decimals' => CurrencyPrecision::for($item->currency_code, (int) $item->odoo_connection_id),
-            ])->all();
+        /*
+         * The lines of the document, which is not every line of the move. Odoo posts the cost of
+         * a sale onto the invoice move itself, carrying the product and the quantity of what was
+         * sold; those are the ledger's record of the sale and belong on `accounting_entry_lines`,
+         * not on the screen a customer's invoice is read from. `removed_at` is excluded for the
+         * same reason the sibling query at the top of this class excludes it: a line Odoo no
+         * longer has is not a line of this invoice.
+         */
+        $lines = $invoice->items()
+            ->commercialLines()
+            ->whereNull('invoice_items.removed_at')
+            /*
+             * The product's own name and reference, which the line does not carry. `name` on the
+             * line is the text as it was billed, and the two are deliberately different: a line
+             * may have been edited after the product was named, and the invoice says what the
+             * customer was told. Both are served, because the reference that identifies the goods
+             * is on the product and the words the customer read are on the line.
+             */
+            ->leftJoin('products as line_product', 'line_product.id', '=', 'invoice_items.product_id')
+            /*
+             * The unit each quantity is counted in, resolved the way the sales and purchase sides
+             * resolve it: the line's own unit where it names one, otherwise the product's. Three
+             * quantities with no unit beside them read as pieces, and forty boxes is not forty
+             * pieces. The unit's OWN name, never its category reference — nothing on the line is
+             * converted, so labelling forty boxes with the reference would publish them as forty
+             * pieces.
+             */
+            ->leftJoin(
+                'units_of_measure as line_unit',
+                fn ($join) => $join->whereRaw('line_unit.id = coalesce(invoice_items.uom_id, line_product.uom_id)'),
+            )
+            ->select([
+                'invoice_items.*',
+                'line_product.name as resolved_product_name',
+                'line_product.default_code as resolved_sku',
+                'line_unit.name as resolved_unit',
+                DB::raw('case when invoice_items.uom_id is not null then \'line\' when line_product.uom_id is not null then \'product\' end as resolved_unit_basis'),
+            ])
+            /*
+             * `invoice_items` has no `sequence` column — `sales_order_items` does and is ordered
+             * by it, but `account.move.line` does not expose one this mirror reads. Odoo's own row
+             * id is the next best thing and is at least deterministic; without it the same invoice
+             * can list its lines in a different order on two consecutive requests, which on a
+             * document somebody is reconciling by eye is its own small defect. It is not a claim
+             * that this is the order the document prints in.
+             */
+            ->orderBy('invoice_items.odoo_id')
+            ->get();
+
+        $taxes = $this->taxesOf($lines);
+
+        $detail['items'] = $lines
+            ->map(function (InvoiceItem $item) use ($taxes): array {
+                $line = [
+                    'id' => $item->id,
+                    'product_id' => $item->product_id,
+                    'product_name' => $item->resolved_product_name === null
+                        ? null
+                        : (string) $item->resolved_product_name,
+                    'sku' => $item->resolved_sku === null ? null : (string) $item->resolved_sku,
+                    'description' => $item->name,
+                    'quantity' => (string) $item->quantity,
+                    // Null only where neither the line nor its product names a unit, which is a
+                    // gap in the mirror and is reported as one rather than guessed at.
+                    'unit' => $item->resolved_unit === null ? null : (string) $item->resolved_unit,
+                    'unit_basis' => $item->resolved_unit === null ? null : (string) $item->resolved_unit_basis,
+                    'unit_price' => (string) $item->price_unit,
+                    'discount_percent' => (string) $item->discount,
+                    'net_unit_price' => self::netUnitPrice($item),
+                    'subtotal' => (string) $item->price_subtotal,
+                    'total' => (string) $item->price_total,
+                    'currency' => $item->currency_code,
+                    'currency_decimals' => CurrencyPrecision::for($item->currency_code, (int) $item->odoo_connection_id),
+                    ...self::taxOf($item),
+                    'taxes' => self::taxesOn($item, $taxes),
+                ];
+
+                if ($item->resolved_unit === null) {
+                    $line['unit_unavailable_reason'] = 'no_unit_recorded';
+                }
+
+                return $line;
+            })->all();
 
         // V3 §23: credit notes, both ways round. Odoo points from the reversal to the thing
         // reversed, so a document in hand may be either end of that pair.
@@ -215,7 +289,152 @@ final class InvoiceController extends Controller
         // matched on whole document names within this company and account.
         $detail['source_documents'] = RelatedDocuments::sourceDocumentsOf($invoice, $request->user());
 
+        /*
+         * The ledger's own record of this invoice, apart from the invoice's lines and never mixed
+         * into them. `items` above holds only what Odoo counts as a line of the document; this is
+         * where the rest of the move went, which is what the owner's report asks for and what
+         * makes the correction legible rather than a disappearance.
+         *
+         * It says how much of itself a reader is not being shown. An invoice's tax line posts to a
+         * liability account, which belongs to no segment `LedgerDisclosure` discloses, so it is
+         * withheld from everyone — and a list of journal items that quietly does not balance would
+         * be its own small lie.
+         */
+        $detail['ledger_items'] = RelatedDocuments::ledgerItemsOf($invoice, $request->user());
+
         return response()->json(['data' => $detail]);
+    }
+
+    /**
+     * What one unit actually cost after the discount on the line.
+     *
+     * Odoo keeps `price_unit` gross and applies `discount` to reach `price_subtotal`, so an
+     * invoice showing "1,200 at 6.000 = 3,960.000" is a 45% discount and not a pricing error.
+     * The owner asked for both numbers because only together do they explain the subtotal.
+     *
+     * Derived from the discount rather than from `price_subtotal / quantity`, which is the same
+     * figure wherever both exist and is undefined on a line of zero quantity. Rounded to the six
+     * decimals this mirror stores a unit price at: a unit price is not money in the currency's
+     * sense — it is never summed and never converted — and 5.000 less 20% is 4 exactly, not
+     * 4.00 rounded from something longer.
+     */
+    private static function netUnitPrice(InvoiceItem $item): string
+    {
+        $unit = BigDecimal::of((string) $item->price_unit);
+        $discount = BigDecimal::of((string) $item->discount);
+
+        if ($discount->isZero()) {
+            return (string) $item->price_unit;
+        }
+
+        return (string) $unit
+            ->multipliedBy(BigDecimal::of(100)->minus($discount))
+            ->dividedBy(100, 6, RoundingMode::HalfUp);
+    }
+
+    /**
+     * The tax on one line, as the difference between the two totals Odoo recorded on it.
+     *
+     * Not a rate applied by this application to a base — §11 forbids that, and `TaxRate` says why
+     * at length. `price_total` and `price_subtotal` are both figures Odoo posted, and their
+     * difference is the tax it posted with them.
+     *
+     * Both columns default to zero and neither is nullable, so an instance that does not serve
+     * `price_total` — it is optional in `ModelRegistry`, and the comment there says what happens
+     * without it — leaves a line whose total is zero beneath a subtotal that is not. The
+     * difference would then be the whole subtotal with its sign flipped, printed as tax. A tax
+     * and the base it was charged on share a sign, so a difference that does not is reported as
+     * unavailable rather than published. That also catches the honest version of the same shape:
+     * a line whose total is simply below its own subtotal, which this mirror cannot explain.
+     *
+     * @return array<string, mixed>
+     */
+    private static function taxOf(InvoiceItem $item): array
+    {
+        $subtotal = BigDecimal::of((string) $item->price_subtotal);
+        $tax = BigDecimal::of((string) $item->price_total)->minus($subtotal);
+
+        if (! $tax->isZero() && ! $subtotal->isZero() && $tax->isNegative() !== $subtotal->isNegative()) {
+            return [
+                'tax' => null,
+                'tax_unavailable_reason' => 'line_total_is_below_its_subtotal',
+            ];
+        }
+
+        return ['tax' => (string) $tax];
+    }
+
+    /**
+     * Every tax named on any line of this invoice, by Odoo id, in one query.
+     *
+     * @param  Collection<int, InvoiceItem>  $lines
+     * @return array<int, Tax>
+     */
+    private function taxesOf(Collection $lines): array
+    {
+        $ids = [];
+        $connections = [];
+
+        foreach ($lines as $line) {
+            $connections[(int) $line->odoo_connection_id] = true;
+
+            foreach ((array) ($line->tax_odoo_ids ?? []) as $id) {
+                $ids[(int) $id] = true;
+            }
+        }
+
+        if ($ids === []) {
+            return [];
+        }
+
+        return Tax::query()
+            ->whereIn('odoo_connection_id', array_keys($connections))
+            ->whereIn('odoo_id', array_keys($ids))
+            ->get()
+            ->keyBy(static fn (Tax $tax): int => (int) $tax->odoo_id)
+            ->all();
+    }
+
+    /**
+     * Which taxes Odoo applied to this line, named, with the rate each was recorded at.
+     *
+     * Deliberately not an apportionment of the line's tax between them: a line can carry several
+     * taxes, one can be computed on a base that already includes another, and dividing the posted
+     * figure between them is Odoo's arithmetic and not this application's. This says which taxes
+     * applied. The amount beside it is what they came to together.
+     *
+     * A tax named on the line and absent from the mirror is still named — by its Odoo id, with no
+     * rate — because dropping it would make a line carrying two taxes look like a line carrying
+     * one.
+     *
+     * @param  array<int, Tax>  $taxes
+     * @return array<int, array<string, mixed>>|null
+     */
+    private static function taxesOn(InvoiceItem $item, array $taxes): ?array
+    {
+        // Null and `[]` are different answers on this column, and the migration that added it
+        // says so: null is "the instance did not serve `tax_ids`", `[]` is "Odoo applied no tax
+        // to this line". Folding the first into the second would turn a gap in our own history
+        // into a statement about the owner's business, and neither is a zero-rated supply.
+        if ($item->getRawOriginal('tax_odoo_ids') === null) {
+            return null;
+        }
+
+        $named = [];
+
+        foreach ((array) ($item->tax_odoo_ids ?? []) as $id) {
+            $tax = $taxes[(int) $id] ?? null;
+
+            $named[] = [
+                'odoo_id' => (int) $id,
+                'name' => $tax === null ? null : (string) ($tax->invoice_label ?? $tax->name),
+                'rate' => $tax === null
+                    ? TaxRate::NOT_RECORDED
+                    : TaxRate::label($tax->amount_type, $tax->amount),
+            ];
+        }
+
+        return $named;
     }
 
     /**

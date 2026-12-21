@@ -2,16 +2,16 @@
   "data": [
     {
       "id": 1,
-      "name": "Premier Care Pharmaceuticals",
+      "name": "Cedarline Pharmaceuticals",
       "name_ar": "بريمير كير للمستحضرات الصيدلانية",
-      "slug": "premier-care-pharmaceuticals",
+      "slug": "cedarline-pharmaceuticals",
       "color": "#4F46E5",
       "is_active": true,
       "sort_order": 10,
       "product_count": 1284,
       "mappings": [
         {"id": 11, "match_type": "sku_prefix", "match_field": null, "match_value": "PCP-", "priority": 10, "is_active": true},
-        {"id": 12, "match_type": "name_contains", "match_field": null, "match_value": "Premier Care", "priority": 20, "is_active": true}
+        {"id": 12, "match_type": "name_contains", "match_field": null, "match_value": "Cedarline", "priority": 20, "is_active": true}
       ]
     },
     {

@@ -15,7 +15,7 @@ to that file are listed in §9.
 | Harness | `tools/bench/api.php` — each case is a real HTTP request through `Illuminate\Contracts\Http\Kernel` with a Sanctum bearer token, so routing, authentication, the permission middleware, the form request, the query, serialisation and JSON encoding are all inside the figure |
 | Database | `premier_bench`, PostgreSQL 16.15, 1,222 MB |
 | Volume | 750,000 invoice lines · 600,000 sales order lines · 150,000 invoices · 120,000 sales orders · 790,848 accounting entry lines · 8,000 products · 6,000 partners · 2 companies · five years (2021-01-01 → 2025-12-29) |
-| Currencies | Two companies keeping books in two currencies — Premier Care Kuwait in KWD, Premier Care Gulf in AED — with documents in both, so every money figure in the table below is a converted one. 26,100 exchange rate rows |
+| Currencies | Two companies keeping books in two currencies — Cedarline Kuwait in KWD, Cedarline Gulf in AED — with documents in both, so every money figure in the table below is a converted one. 26,100 exchange rate rows |
 | Runtime | PHP 8.3.6, OPcache on, bcmath on, Redis cache warm |
 | Machine | 4 cores, 15 GB RAM, shared cloud container |
 | Runs | p95 of 5 runs per case in the two 5-run passes, 3 runs in the as-shipped pass |

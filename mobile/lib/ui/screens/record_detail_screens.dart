@@ -311,7 +311,104 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
       ),
       const SizedBox(height: 14),
       _lines(context, data, items, currency),
+      if (data['ledger_items'] is Map) ...[
+        const SizedBox(height: 14),
+        _ledgerItems(context, (data['ledger_items'] as Map).cast<String, dynamic>()),
+      ],
     ];
+  }
+
+  /// The ledger's own record of an invoice, in a card of its own and never among its lines.
+  ///
+  /// The owner's report asks for both halves: the lines of the document hold only what Odoo counts
+  /// as a line of the document, and *"do not mix accounting entries with commercial product
+  /// lines"*. This is where the rest of the move went, so an owner who watched four rows leave an
+  /// invoice can see where they are.
+  ///
+  /// It says how much of itself is missing, and that is the part that matters. `LedgerDisclosure`
+  /// is an allowlist over five account shapes, and two legs of an ordinary invoice are none of
+  /// them — the tax is a liability, the valuation half of the cost is a current asset — so even
+  /// the most privileged reader sees three legs of five. A list of journal items that quietly does
+  /// not balance would be a lie told by omission, so the count and the balance both say what they
+  /// are.
+  Widget _ledgerItems(BuildContext context, Map<String, dynamic> ledger) {
+    final strings = Strings.of(context);
+    final theme = Theme.of(context);
+    final state = '${ledger['state']}';
+    final lines = (ledger['lines'] as List?) ?? const [];
+
+    if (state != 'ok') {
+      return SectionCard(
+        title: strings('ledger.items'),
+        child: _Unavailable(
+          title: state == 'not_permitted'
+              ? strings('state.forbidden')
+              : strings('state.empty'),
+          // The server's own sentence, already in the reader's language. Restating it here would
+          // be a second wording free to drift from the rule it describes.
+          body: '${(strings.locale.languageCode == 'ar' ? ledger['reason_ar'] : ledger['reason']) ?? ledger['reason'] ?? ''}',
+        ),
+      );
+    }
+
+    if (lines.isEmpty) {
+      return SectionCard(
+        title: strings('ledger.items'),
+        child: _Unavailable(title: strings('state.empty'), body: strings('ledger.note')),
+      );
+    }
+
+    final decimals = moneyDecimals([
+      (lines.first as Map)['company_currency_decimals'],
+    ]);
+
+    return SectionCard(
+      title: strings('ledger.items'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            strings('ledger.note'),
+            style: theme.textTheme.bodySmall?.copyWith(
+              fontSize: 11.5,
+              color: PremierColors.of(context).subtle,
+            ),
+          ),
+          if (ledger['partial'] == true) ...[
+            const SizedBox(height: 8),
+            _Unavailable(
+              title: strings('ledger.balanceShown'),
+              body: strings('ledger.partial', {
+                'shown': ledger['lines_shown'],
+                'total': ledger['lines_in_entry'],
+              }),
+            ),
+          ],
+          const SizedBox(height: 4),
+          for (final line in lines.whereType<Map>())
+            _LedgerLine(line: line.cast<String, dynamic>(), decimals: decimals),
+          const Divider(height: 18),
+          Row(
+            children: [
+              Text(
+                strings('ledger.balanceShown'),
+                style: theme.textTheme.bodySmall?.copyWith(fontSize: 11.5),
+              ),
+              const Spacer(),
+              MoneyText(
+                ledger['balance_shown'],
+                currency: '${ledger['currency'] ?? ''}',
+                decimals: decimals,
+                style: theme.textTheme.bodyLarge?.copyWith(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
   }
 
   /// What the document is actually made of — and, where it is not drawn, why not.
@@ -866,7 +963,6 @@ class _Totals extends StatelessWidget {
   }
 }
 
-/// One line of a document: what it was, how many, at what price, for how much.
 /// A statement that something is not available, with the reason underneath.
 ///
 /// Used where a list could have been rendered empty instead. "Nothing was allocated" and
@@ -1051,6 +1147,87 @@ class _Movement extends StatelessWidget {
   }
 }
 
+/// One posting of a journal entry: which account, and which side of it.
+///
+/// Debit and credit are in the **company's** currency, not the document's, because that is what
+/// makes them addable across a company's accounts. The two are not the same money and the card
+/// above says which this is.
+class _LedgerLine extends StatelessWidget {
+  const _LedgerLine({required this.line, required this.decimals});
+
+  final Map<String, dynamic> line;
+  final int decimals;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final label = '${line['label'] ?? line['entry'] ?? '—'}';
+    final isDebit = Metric.from({'state': 'ok', 'value': line['debit']}).decimal?.isZero == false;
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Flexible(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label,
+                  textDirection: directionOf(label),
+                  style: theme.textTheme.bodyLarge?.copyWith(fontSize: 13),
+                ),
+                if (line['account_code'] != null)
+                  Text(
+                    '${line['account_code']}',
+                    textDirection: TextDirection.ltr,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      fontSize: 11,
+                      letterSpacing: 0.3,
+                      color: PremierColors.of(context).subtle,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          const Spacer(),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              // The side is named in words beside the figure, never left to a sign or a column
+              // position: a reader on a narrow screen has no column headings to read it against.
+              Text(
+                Strings.of(context)(isDebit ? 'ledger.debit' : 'ledger.credit'),
+                style: theme.textTheme.bodySmall?.copyWith(
+                  fontSize: 10.5,
+                  color: PremierColors.of(context).subtle,
+                ),
+              ),
+              MoneyText(
+                isDebit ? line['debit'] : line['credit'],
+                decimals: decimals,
+                style: theme.textTheme.bodyLarge?.copyWith(fontSize: 13),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// One line of a document: what it was, how many of it, at what price, for how much.
+///
+/// Shared by every record this app draws — orders, invoices, deliveries, purchase orders — so a
+/// field is drawn where the endpoint serves it and silently skipped where it does not. That is
+/// how the invoice's reference, unit, discount and tax arrive on the other three for free, and
+/// why none of them may be assumed present.
+///
+/// Three things here are statements rather than figures, and each has a state that must not be
+/// drawn as a number: a unit neither the line nor its product records, a tax this mirror could
+/// not derive, and taxes it never read. A dash is an answer. A zero is a different answer, and
+/// the wrong one.
 class _Line extends StatelessWidget {
   const _Line({required this.line, this.currency, this.decimals});
 
@@ -1068,6 +1245,26 @@ class _Line extends StatelessWidget {
     final isNote = line['is_note'] == true;
     final description = '${line['description'] ?? line['name'] ?? '—'}';
     final quantity = Metric.from({'state': 'ok', 'value': line['quantity']});
+    final sku = line['sku'] as String?;
+    // The unit the quantity is counted in. Null with a reason beside it is a statement — neither
+    // the line nor its product records one — and reads as a dash rather than as silence; null with
+    // no reason is a document whose endpoint does not serve the field at all.
+    final unit = line['unit'] as String?;
+    final unitMissing = unit == null && line['unit_unavailable_reason'] != null;
+    // What one unit cost after the discount, which is the price the subtotal actually divides by.
+    final netUnitPrice = line['net_unit_price'] ?? line['unit_price'];
+    final discount = Metric.from({'state': 'ok', 'value': line['discount_percent']}).decimal;
+    final discounted = discount != null && !discount.isZero;
+
+    /// A muted line under the figures: a qualification, never a figure of its own.
+    Widget aside(String text) => Text(
+      text,
+      textDirection: directionOf(text),
+      style: theme.textTheme.bodySmall?.copyWith(
+        fontSize: 11,
+        color: PremierColors.of(context).subtle,
+      ),
+    );
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
@@ -1082,6 +1279,24 @@ class _Line extends StatelessWidget {
               fontStyle: isNote ? FontStyle.italic : FontStyle.normal,
             ),
           ),
+          // What identifies the goods, under what the customer was told they were. Left-to-right
+          // because a product code is not translated, and spaced a little because it is an
+          // identifier rather than a word — but NOT monospaced: this app ships no fonts and draws
+          // through the platform's own face, so naming a family gives a row of empty boxes on a
+          // handset that does not have it.
+          if (sku != null && sku.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: 2),
+              child: Text(
+                sku,
+                textDirection: TextDirection.ltr,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  fontSize: 11,
+                  letterSpacing: 0.3,
+                  color: PremierColors.of(context).subtle,
+                ),
+              ),
+            ),
           if (!isNote) ...[
             const SizedBox(height: 4),
             Row(
@@ -1097,9 +1312,46 @@ class _Line extends StatelessWidget {
                           decimals: quantity.displayDecimals,
                           style: theme.textTheme.bodySmall?.copyWith(fontSize: 11.5),
                         ),
+                        // Forty boxes is not forty pieces. The unit carries its own direction:
+                        // the figures around it are left-to-right and its name may not be.
+                        //
+                        // `Flexible` with an ellipsis, because a unit is a name an administrator
+                        // typed and some of them are sentences — "Cartons of 12" against a
+                        // five-figure quantity overflowed this row by 44 pixels on a handset, and
+                        // an overflow is content a reader cannot see. The quantity keeps its
+                        // width; the unit gives way, because the figure is what is being read.
+                        if (unit != null && unit.isNotEmpty)
+                          Flexible(
+                            child: Padding(
+                              padding: const EdgeInsets.only(left: 3),
+                              child: Text(
+                                unit,
+                                textDirection: directionOf(unit),
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  fontSize: 11.5,
+                                  color: PremierColors.of(context).subtle,
+                                ),
+                              ),
+                            ),
+                          )
+                        else if (unitMissing)
+                          Padding(
+                            padding: const EdgeInsets.only(left: 3),
+                            child: Semantics(
+                              label: strings('orders.unitUnknown'),
+                              child: Text(
+                                '—',
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  fontSize: 11.5,
+                                  color: PremierColors.of(context).subtle,
+                                ),
+                              ),
+                            ),
+                          ),
                         Text(' × ', style: theme.textTheme.bodySmall?.copyWith(fontSize: 11.5)),
                         MoneyText(
-                          line['unit_price'],
+                          netUnitPrice,
                           decimals: moneyDecimals([line['currency_decimals'], decimals]),
                           style: theme.textTheme.bodySmall?.copyWith(fontSize: 11.5),
                         ),
@@ -1119,23 +1371,43 @@ class _Line extends StatelessWidget {
                 ),
               ],
             ),
+            // The discount is the whole explanation of a line that looks wrong, so it is drawn
+            // only where there is one — a column of "0%" on a phone is noise, and the price
+            // above already is the price after it.
+            if (discounted)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: aside(
+                  '${strings('orders.unitPrice')} ${_trim(line['unit_price'])}'
+                  ' · ${strings('orders.discount')} ${_trim(line['discount_percent'])}%',
+                ),
+              ),
+            if (line['subtotal'] != null && (line['tax'] != null || line['taxes'] != null))
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: aside(
+                  [
+                    '${strings('orders.subtotal')} ${_trim(line['subtotal'])}',
+                    // Null tax is a figure withheld with a reason, never a zero.
+                    if (line['tax'] != null)
+                      '${strings('orders.tax')} ${_trim(line['tax'])}'
+                    else
+                      '${strings('orders.tax')} —',
+                    // `[]` is a decision Odoo recorded and needs no words; null is a gap in this
+                    // mirror's own history and says so.
+                    if (line['taxes'] == null) strings('status.line_tax_state.unread'),
+                  ].join(' · '),
+                ),
+              ),
             if (line['delivered'] != null || line['invoiced'] != null)
               Padding(
                 padding: const EdgeInsets.only(top: 4),
-                child: Text(
-                  [
-                    if (line['delivered'] != null)
-                      '${strings('orders.delivered')} '
-                          '${_trim(line['delivered'])}',
-                    if (line['invoiced'] != null)
-                      '${strings('orders.invoiced')} '
-                          '${_trim(line['invoiced'])}',
-                  ].join(' · '),
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    fontSize: 11,
-                    color: PremierColors.of(context).subtle,
-                  ),
-                ),
+                child: aside([
+                  if (line['delivered'] != null)
+                    '${strings('orders.delivered')} ${_trim(line['delivered'])}',
+                  if (line['invoiced'] != null)
+                    '${strings('orders.invoiced')} ${_trim(line['invoiced'])}',
+                ].join(' · ')),
               ),
           ],
         ],

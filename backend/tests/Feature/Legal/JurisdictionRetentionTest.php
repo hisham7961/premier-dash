@@ -1,0 +1,249 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature\Legal;
+
+use App\Domain\Legal\JurisdictionRetention;
+use App\Models\Jurisdiction;
+use App\Models\LegalAuthority;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use PHPUnit\Framework\Attributes\Test;
+use Tests\TestCase;
+
+/**
+ * The inventory behind the refusal, held against the live schema.
+ *
+ * `JurisdictionRetention` refuses a delete by counting what points at the row. A count is only as
+ * honest as its list of tables, and a list of tables written by hand goes stale the moment M2 adds
+ * one. So the lists are compared against `information_schema` here: a new column referencing
+ * `jurisdictions.id` or `legal_authorities.id` fails this test until somebody names its table.
+ *
+ * Without it the failure is silent in the worst way. An unlisted table is counted as nothing, the
+ * guard decides the row is unused, the delete goes through, and the cascade detaches the rows the
+ * list forgot. The owner is told the jurisdiction was removed and nothing else — §30's record of a
+ * decision, quietly wrong.
+ *
+ * The behaviour of the refusal itself lives in `JurisdictionRegistryTest`; this file is about the
+ * schema the refusal is computed from.
+ */
+final class JurisdictionRetentionTest extends TestCase
+{
+    use RefreshDatabase;
+
+    /**
+     * Every foreign key in the database, with the table it points at and what a delete does to it.
+     *
+     * One query rather than four: the three tests below ask different questions of the same facts,
+     * and a single shape keeps them asking about the same schema.
+     *
+     * @return list<object{child: string, column: string, parent: string, delete_rule: string}>
+     */
+    private function foreignKeys(): array
+    {
+        return DB::select(<<<'SQL'
+            select tc.table_name   as child,
+                   kcu.column_name as column,
+                   ccu.table_name  as parent,
+                   rc.delete_rule  as delete_rule
+            from information_schema.table_constraints tc
+            join information_schema.key_column_usage kcu
+              on kcu.constraint_name = tc.constraint_name and kcu.constraint_schema = tc.constraint_schema
+            join information_schema.constraint_column_usage ccu
+              on ccu.constraint_name = tc.constraint_name and ccu.constraint_schema = tc.constraint_schema
+            join information_schema.referential_constraints rc
+              on rc.constraint_name = tc.constraint_name and rc.constraint_schema = tc.constraint_schema
+            where tc.constraint_type = 'FOREIGN KEY'
+              and tc.table_schema = 'public'
+        SQL);
+    }
+
+    /**
+     * @param  list<string>  $parents
+     * @return list<string>
+     */
+    private function tablesPointingAt(array $parents): array
+    {
+        $tables = [];
+
+        foreach ($this->foreignKeys() as $key) {
+            if (in_array($key->parent, $parents, true)) {
+                $tables[$key->child] = true;
+            }
+        }
+
+        $names = array_keys($tables);
+        sort($names);
+
+        return $names;
+    }
+
+    #[Test]
+    public function the_table_list_covers_every_table_keyed_by_a_jurisdiction(): void
+    {
+        $listed = collect([
+            ...JurisdictionRetention::STRUCTURE_TABLES,
+            ...JurisdictionRetention::RECORD_TABLES,
+            ...JurisdictionRetention::KNOWLEDGE_TABLES,
+            ...JurisdictionRetention::AUTHORISATION_TABLES,
+        ])->unique()->sort()->values()->all();
+
+        self::assertSame(
+            $this->tablesPointingAt(['jurisdictions']),
+            $listed,
+            'Every table referencing jurisdictions.id must be named in one of JurisdictionRetention\'s '
+                .'four lists: the registry\'s own structure, somebody\'s business records, public legal '
+                .'knowledge, or the record of an authorisation. A table missing from all four is counted '
+                .'as nothing, so the delete is allowed and the cascade detaches it in silence.',
+        );
+    }
+
+    #[Test]
+    public function the_authority_list_covers_every_table_keyed_by_an_authority(): void
+    {
+        $listed = collect(JurisdictionRetention::AUTHORITY_TABLES)->unique()->sort()->values()->all();
+
+        self::assertSame(
+            $this->tablesPointingAt(['legal_authorities']),
+            $listed,
+            'Every table referencing legal_authorities.id must be named in '
+                .'JurisdictionRetention::AUTHORITY_TABLES. A registration or a source whose table is '
+                .'missing from it would lose its issuing authority with no error and no record.',
+        );
+    }
+
+    #[Test]
+    public function nothing_cascades_into_a_jurisdiction_so_its_guard_always_fires(): void
+    {
+        // `assertSafeToDelete` is an Eloquent `deleting` event, and an Eloquent event cannot see a row
+        // the database removes by cascade. So the guard holds only while nothing deletes a
+        // jurisdiction on another table's behalf. The day somebody makes a key into `jurisdictions`
+        // CASCADE, the refusal becomes decorative and this test is the only thing that would say so.
+        //
+        // `legal_authorities` deliberately is not covered here: `legal_authorities.jurisdiction_id`
+        // IS a cascade, so deleting a jurisdiction would take its authorities without
+        // `LegalAuthority::deleting` ever running. That hole is closed one level up instead — a
+        // jurisdiction with even one authority is refused outright, so the cascade is unreachable.
+        // `JurisdictionRegistryTest::removing_a_jurisdiction_is_refused_while_anything_names_it` and
+        // `::the_refusal_counts_every_kind_of_dependent_separately` are what hold that.
+        $cascades = [];
+
+        foreach ($this->foreignKeys() as $key) {
+            if ($key->child === 'jurisdictions' && $key->delete_rule === 'CASCADE') {
+                $cascades[] = $key->child.'.'.$key->column.' -> '.$key->parent;
+            }
+        }
+
+        self::assertSame([], $cascades, 'These keys would delete a jurisdiction without the guard running: '
+            .implode(', ', $cascades));
+    }
+
+    #[Test]
+    public function the_delete_rules_are_what_the_refusal_was_written_against(): void
+    {
+        // The refusal exists because of what these rules do, so the rules are pinned rather than
+        // described. Changing one is a legitimate decision; changing one by accident, while reading
+        // `JurisdictionRetention`'s docblock as still true, is not.
+        $rules = [];
+
+        foreach ($this->foreignKeys() as $key) {
+            if (in_array($key->parent, ['jurisdictions', 'legal_authorities'], true)) {
+                $rules[$key->child.'.'.$key->column.' -> '.$key->parent] = $key->delete_rule;
+            }
+        }
+
+        ksort($rules);
+
+        // Key order is the sorted order, because `assertSame` compares it: this is one fact per line,
+        // not a set. Everything but the one CASCADE detaches rather than deletes, which is why a count
+        // is not enough on its own — nothing would error, the rows would simply stop saying where they
+        // are.
+        self::assertSame([
+            'approvals.jurisdiction_id -> jurisdictions' => 'SET NULL',
+
+            // The only RESTRICT, and the only one of these the database refuses by itself. A pack
+            // whose jurisdiction had been nulled would be a body of law belonging to no country —
+            // still readable, still cited, and answering for nowhere.
+            'country_packs.jurisdiction_id -> jurisdictions' => 'RESTRICT',
+
+            'jurisdictions.parent_id -> jurisdictions' => 'SET NULL',
+
+            // The one CASCADE, and the reason a jurisdiction holding an authority is refused outright:
+            // this cascade would delete the authority rows without `LegalAuthority::deleting` ever
+            // running, so the guard has to stop the jurisdiction first.
+            'legal_authorities.jurisdiction_id -> jurisdictions' => 'CASCADE',
+
+            'legal_entities.jurisdiction_id -> jurisdictions' => 'SET NULL',
+            'legal_entity_establishments.jurisdiction_id -> jurisdictions' => 'SET NULL',
+            'legal_entity_registrations.authority_id -> legal_authorities' => 'SET NULL',
+            'legal_entity_registrations.jurisdiction_id -> jurisdictions' => 'SET NULL',
+
+            // §18's proof that an authority registered a governance act. SET NULL like every other
+            // reference here and deliberately **not** RESTRICT, which the first draft of that
+            // migration used: the counterpart's own name is transcribed into `external_party` and a
+            // registered outcome cannot exist without it, so detaching the foreign key loses this
+            // installation's bookkeeping and not the proof. The owner is told the count instead,
+            // which is why the table is in `AUTHORITY_TABLES` and `RECORD_TABLES` as well.
+            'legal_governance_act_registrations.authority_id -> legal_authorities' => 'SET NULL',
+            'legal_governance_act_registrations.jurisdiction_id -> jurisdictions' => 'SET NULL',
+
+            // The second RESTRICT, and for the same reason as the first. An obligation's jurisdiction
+            // is part of its identity — the unique index that deduplicates obligations is keyed on it
+            // — so the column cannot be nulled, and an obligation detached from the country whose law
+            // imposed it would be a duty owed nowhere. The jurisdiction guard refuses the delete and
+            // the inventory tells the owner how many obligations are holding it up.
+            'legal_obligations.jurisdiction_id -> jurisdictions' => 'RESTRICT',
+            'legal_sources.authority_id -> legal_authorities' => 'SET NULL',
+            'legal_sources.jurisdiction_id -> jurisdictions' => 'SET NULL',
+
+            // A task's jurisdiction is a filter, copied from its subject, so detaching it loses a
+            // column on a board rather than a fact about the law. The subject still knows, and the
+            // guard still counts the task, so an owner is told before it comes to this.
+            'tasks.jurisdiction_id -> jurisdictions' => 'SET NULL',
+        ], $rules);
+    }
+
+    #[Test]
+    public function an_empty_inventory_counts_zero_rather_than_guessing(): void
+    {
+        // Every table in the lists must actually exist and be countable. A typo in one of them would
+        // otherwise surface as a 500 at the moment an owner tries to remove a jurisdiction, which is
+        // the worst possible moment to discover it.
+        $jurisdiction = Jurisdiction::query()->create([
+            'code' => 'ZZ',
+            'level' => 'country',
+            'country_code' => 'ZZ',
+            'name' => 'Nowhere',
+            'name_ar' => 'لا مكان',
+            'coverage_status' => Jurisdiction::COVERAGE_UNKNOWN,
+        ]);
+
+        $inventory = JurisdictionRetention::inventory($jurisdiction);
+
+        self::assertSame(0, $inventory['children']);
+        self::assertSame(0, $inventory['authorities']);
+        self::assertSame(0, $inventory['records_total']);
+        self::assertSame(0, $inventory['knowledge_total']);
+        self::assertSame(0, $inventory['authorisations_total']);
+        self::assertFalse(JurisdictionRetention::isHeldUp($jurisdiction));
+
+        $authority = LegalAuthority::query()->create([
+            'jurisdiction_id' => $jurisdiction->id,
+            'code' => 'NONE',
+            'kind' => 'tax',
+            'name' => 'An authority that issued nothing',
+            'name_ar' => 'جهة لم تُصدر شيئاً',
+        ]);
+
+        self::assertSame(
+            ['registrations' => 0, 'governance_proofs' => 0, 'sources' => 0, 'total' => 0],
+            JurisdictionRetention::authorityInventory($authority),
+        );
+        self::assertFalse(JurisdictionRetention::authorityIsHeldUp($authority));
+
+        // And the jurisdiction is now held up by that authority alone.
+        self::assertSame(1, JurisdictionRetention::inventory($jurisdiction)['authorities']);
+        self::assertTrue(JurisdictionRetention::isHeldUp($jurisdiction));
+    }
+}

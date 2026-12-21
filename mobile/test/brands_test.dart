@@ -151,7 +151,7 @@ void main() {
       final book = BrandBook.from(_fixture('admin-brands'));
 
       expect(book.brands.first.label('ar'), 'بريمير كير للمستحضرات الصيدلانية');
-      expect(book.brands.first.label('en'), 'Premier Care Pharmaceuticals');
+      expect(book.brands.first.label('en'), 'Cedarline Pharmaceuticals');
     });
   });
 
@@ -201,7 +201,7 @@ void main() {
       await open(tester);
 
       expect(find.text('Brands'), findsOneWidget);
-      expect(find.text(isolated('Premier Care Pharmaceuticals')), findsOneWidget);
+      expect(find.text(isolated('Cedarline Pharmaceuticals')), findsOneWidget);
       expect(find.text('1,284 products'), findsOneWidget);
       expect(find.text('187 products no rule has claimed.'), findsOneWidget);
 
@@ -305,7 +305,7 @@ void main() {
       await open(tester);
 
       // The figures are still theirs to read — brands cut the sales they are allowed to see.
-      expect(find.text(isolated('Premier Care Pharmaceuticals')), findsOneWidget);
+      expect(find.text(isolated('Cedarline Pharmaceuticals')), findsOneWidget);
       expect(find.text('1,284 products'), findsOneWidget);
       expect(find.textContaining('SKU starts with'), findsOneWidget);
 

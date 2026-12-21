@@ -156,10 +156,57 @@ test('the owner reaches every gated route, holding no permission key at all', as
 test('every admin route declares the section permission the server gates it on', () => {
     const missing = routes
         .filter((route) => String(route.path).startsWith('/admin/'))
+        /*
+         * A redirect is not a page: it has no component, renders nothing, and the guard
+         * evaluates the requirement of wherever it sends the reader. Declaring `admin.view` on
+         * `/admin/tax` after V4 §3 moved that screen into the Legal Center would be declaring a
+         * gate for a path that gates nothing — and would say the destination needs
+         * administration access when it is the destination's own row that decides.
+         *
+         * The exclusion is only safe because the next test holds every redirect's destination
+         * to this same table; without that, a row could escape gating by becoming a redirect.
+         */
+        .filter((route) => route.redirect === undefined)
         .filter((route) => !requirementsOf(route.meta).includes('admin.view'))
         .map((route) => route.name);
 
     assert.deepEqual(missing, [], 'these admin routes declare less than the server requires');
+});
+
+test('every redirect lands on a route that exists and declares its own requirement', () => {
+    /*
+     * V4 §3 migrates deep links with compatibility redirects, and a redirect is the one row in
+     * this table with nothing of its own to gate. That is fine exactly as long as it points at
+     * a row that has something — a redirect to a name nobody defined is a dead bookmark, and
+     * one to an ungated page is a way around the guard that reads like a convenience.
+     *
+     * §3 is explicit that "a direct route must revalidate permissions; saved URLs do not grant
+     * access", and a saved `/admin/tax` is exactly such a URL.
+     */
+    const byName = new Map(routes.filter((route) => route.name).map((route) => [route.name, route]));
+    const problems = [];
+
+    for (const route of routes.filter((r) => r.redirect !== undefined)) {
+        const target = typeof route.redirect === 'string' ? null : route.redirect?.name ?? null;
+
+        if (target === null) {
+            problems.push(`${route.path} redirects to something this test cannot resolve`);
+            continue;
+        }
+
+        const destination = byName.get(target);
+
+        if (destination === undefined) {
+            problems.push(`${route.path} redirects to '${target}', which is not in the table`);
+            continue;
+        }
+
+        if (requirementsOf(destination.meta).length === 0) {
+            problems.push(`${route.path} redirects to '${target}', which declares no permission`);
+        }
+    }
+
+    assert.deepEqual(problems, [], 'a redirect points somewhere that cannot be reached or is not gated');
 });
 
 test('every declared permission is one the server catalogue defines', () => {

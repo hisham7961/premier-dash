@@ -135,7 +135,7 @@ class AnalysisRow {
   /// not grouped by anything.
   final Map<String, dynamic> keys;
 
-  /// The same, written for a reader — `{"company": "Premier Care"}`.
+  /// The same, written for a reader — `{"company": "Cedarline"}`.
   final Map<String, dynamic> labels;
   final Map<String, Metric> metrics;
 

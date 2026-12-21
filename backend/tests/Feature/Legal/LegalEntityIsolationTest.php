@@ -1,0 +1,839 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature\Legal;
+
+use App\Domain\Access\CompanyContext;
+use App\Domain\Access\LegalEntityContext;
+use App\Domain\Approvals\ApprovalOperation;
+use App\Domain\Legal\Governance\GovernanceActKind;
+use App\Domain\Legal\LegalEntityDirectory;
+use App\Domain\Legal\LegalFactKey;
+use App\Models\Company;
+use App\Models\Jurisdiction;
+use App\Models\LegalEntity;
+use App\Models\LegalEntityCompany;
+use App\Models\LegalEntityEstablishment;
+use App\Models\LegalEntityFact;
+use App\Models\LegalEntityRegistration;
+use App\Models\LegalGovernanceAct;
+use App\Models\LegalGovernanceActRegistration;
+use App\Models\LegalObligation;
+use App\Models\LegalObligationEvidence;
+use App\Models\User;
+use Illuminate\Database\QueryException;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Test;
+use Tests\TestCase;
+
+/**
+ * V4 §29's isolation gate, proved rather than asserted in a document.
+ *
+ * §33 puts this milestone's tests before its features — "isolation tests first" — and §29 is
+ * specific about what has to hold: "Legal entities without Odoo must have the same fail-closed
+ * authorization, not an unscoped exception", and "shared source IDs are never globally unique".
+ *
+ * The fixtures here deliberately collide. Both Odoo accounts hold a company with `odoo_id` 1, both
+ * have a legal entity, and the test asks whether a grant on one account reaches the other's legal
+ * records. Nothing proves isolation unless the ids actually clash: a test with distinct ids passes
+ * on a system with no isolation at all.
+ */
+final class LegalEntityIsolationTest extends TestCase
+{
+    use RefreshDatabase;
+
+    /**
+     * Every model carrying `LegalEntityScoped`, with the entity-id column the scope applies.
+     *
+     * The data set exists so that a model added later with the trait and no test is caught by
+     * `every_scoped_model_is_in_this_data_set` below, rather than shipping with nobody having
+     * checked it fails closed.
+     *
+     * @return iterable<string, array{class-string, string}>
+     */
+    public static function scopedModels(): iterable
+    {
+        yield 'legal entity' => [LegalEntity::class, 'id'];
+        yield 'company link' => [LegalEntityCompany::class, 'legal_entity_id'];
+        yield 'dated fact' => [LegalEntityFact::class, 'legal_entity_id'];
+        yield 'establishment' => [LegalEntityEstablishment::class, 'legal_entity_id'];
+        yield 'registration' => [LegalEntityRegistration::class, 'legal_entity_id'];
+        yield 'obligation' => [LegalObligation::class, 'legal_entity_id'];
+        yield 'obligation evidence' => [LegalObligationEvidence::class, 'legal_entity_id'];
+        yield 'governance act' => [LegalGovernanceAct::class, 'legal_entity_id'];
+        yield 'governance proof' => [LegalGovernanceActRegistration::class, 'legal_entity_id'];
+    }
+
+    #[Test]
+    public function every_scoped_model_is_in_this_data_set(): void
+    {
+        $withTrait = [];
+
+        /** @var iterable<\SplFileInfo> $files */
+        $files = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(app_path('Models')));
+
+        foreach ($files as $file) {
+            if (! $file->isFile() || $file->getExtension() !== 'php') {
+                continue;
+            }
+
+            $source = (string) file_get_contents($file->getPathname());
+
+            if (! str_contains($source, 'use LegalEntityScoped;')) {
+                continue;
+            }
+
+            $withTrait[] = 'App\\Models\\'.$file->getBasename('.php');
+        }
+
+        sort($withTrait);
+
+        $covered = array_map(static fn (array $case): string => $case[0], iterator_to_array(self::scopedModels()));
+        sort($covered);
+
+        $this->assertSame(
+            $withTrait,
+            $covered,
+            "A model carries LegalEntityScoped and is not in this test's data set, or the other way\n"
+            .'round. Every scoped model must be proved to fail closed; adding the row is the cheap '
+            .'half of adding the trait.',
+        );
+    }
+
+    #[Test]
+    #[DataProvider('scopedModels')]
+    public function a_caller_with_no_legal_entities_reads_nothing(string $model, string $column): void
+    {
+        $this->seedPermissions();
+        [, $first] = $this->seedCompanies();
+
+        $entity = $this->entityLinkedTo($first);
+        $this->factFor($entity);
+        $this->establishmentFor($entity);
+        $this->registrationFor($entity);
+        $this->obligationEvidenceFor($this->obligationFor($entity));
+        $this->governanceProofFor($entity);
+        $this->assertGreaterThan(0, $this->unscopedCount($model), 'the fixture wrote no rows');
+
+        // A user with no company access and no direct grant. Not an anonymous caller: the
+        // dangerous case is a real, authenticated member of staff whose grants reach nothing here.
+        $stranger = $this->userWith([]);
+        $this->resolveFor($stranger);
+
+        $this->assertSame(0, $model::query()->count(), $model.' answered a caller with no grants');
+    }
+
+    #[Test]
+    #[DataProvider('scopedModels')]
+    public function the_scope_is_the_only_filter_the_query_needs(string $model, string $column): void
+    {
+        $this->seedPermissions();
+        [, $first, $second] = $this->seedCompanies();
+
+        $mine = $this->entityLinkedTo($first);
+        $theirs = $this->entityLinkedTo($second);
+
+        foreach ([$mine, $theirs] as $entity) {
+            $this->factFor($entity);
+            $this->establishmentFor($entity);
+            $this->registrationFor($entity);
+            $this->obligationEvidenceFor($this->obligationFor($entity));
+            $this->governanceProofFor($entity);
+        }
+
+        $reader = $this->userWith([], [$first->id]);
+        $this->resolveFor($reader);
+
+        $rows = $model::query()->get();
+
+        $this->assertGreaterThan(0, $rows->count(), $model.' returned nothing for a granted reader');
+
+        foreach ($rows as $row) {
+            $this->assertSame(
+                $mine->id,
+                (int) $row->{$column},
+                $model.' returned a row belonging to an entity the reader does not hold',
+            );
+        }
+    }
+
+    #[Test]
+    public function a_grant_on_one_odoo_account_does_not_reach_the_other_accounts_legal_entity(): void
+    {
+        $this->seedPermissions();
+        [, $alphaFirst, , , $betaFirst] = $this->seedTwoConnections();
+
+        // The collision that matters: both accounts number their first company 1.
+        $this->assertSame(1, (int) $alphaFirst->odoo_id);
+        $this->assertSame(1, (int) $betaFirst->odoo_id);
+        $this->assertNotSame((int) $alphaFirst->odoo_connection_id, (int) $betaFirst->odoo_connection_id);
+
+        $alphaEntity = $this->entityLinkedTo($alphaFirst, 'Alpha Holdings');
+        $betaEntity = $this->entityLinkedTo($betaFirst, 'Beta Holdings');
+
+        $this->factFor($alphaEntity);
+        $this->factFor($betaEntity);
+
+        $reader = $this->userWith([], [$alphaFirst->id]);
+        $this->resolveFor($reader);
+
+        $this->assertSame([$alphaEntity->id], LegalEntity::query()->pluck('id')->map(intval(...))->all());
+        $this->assertSame(
+            [$alphaEntity->id],
+            LegalEntityFact::query()->pluck('legal_entity_id')->unique()->map(intval(...))->values()->all(),
+        );
+
+        // And the provenance answers the same way: the reader reaches alpha's database and not
+        // beta's, which is what §29 means by carrying "any source connection/database provenance".
+        $context = app(LegalEntityContext::class);
+        $this->assertSame(
+            [(int) $alphaFirst->odoo_connection_id],
+            $context->connectionIds(),
+        );
+    }
+
+    #[Test]
+    public function a_proposed_link_grants_nothing(): void
+    {
+        $this->seedPermissions();
+        [, $first] = $this->seedCompanies();
+
+        $entity = LegalEntity::query()->withoutLegalEntityScope()->create([
+            'name' => 'Proposed Only Ltd',
+            'country_code' => 'KW',
+        ]);
+
+        LegalEntityCompany::query()->withoutLegalEntityScope()->create([
+            'legal_entity_id' => $entity->id,
+            'company_id' => $first->id,
+            'odoo_connection_id' => $first->odoo_connection_id,
+            'link_state' => LegalEntityCompany::PROPOSED,
+            'proposed_at' => now(),
+        ]);
+
+        $reader = $this->userWith([], [$first->id]);
+        $this->resolveFor($reader);
+
+        $this->assertSame(
+            [],
+            app(LegalEntityContext::class)->grantedIds(),
+            'a link awaiting a person granted access before one looked at it',
+        );
+        $this->assertSame(0, LegalEntity::query()->count());
+    }
+
+    #[Test]
+    public function an_unlinked_link_grants_nothing(): void
+    {
+        $this->seedPermissions();
+        [, $first] = $this->seedCompanies();
+
+        $entity = $this->entityLinkedTo($first);
+        $reader = $this->userWith([], [$first->id]);
+
+        $this->resolveFor($reader);
+        $this->assertSame([$entity->id], app(LegalEntityContext::class)->grantedIds());
+
+        LegalEntityCompany::query()
+            ->withoutLegalEntityScope()
+            ->where('legal_entity_id', $entity->id)
+            ->update(['link_state' => LegalEntityCompany::UNLINKED, 'unlinked_at' => now()]);
+
+        $this->resolveFor($reader->fresh());
+
+        $this->assertSame([], app(LegalEntityContext::class)->grantedIds());
+        $this->assertSame(0, LegalEntity::query()->count());
+    }
+
+    #[Test]
+    public function a_standalone_entity_needs_a_direct_grant_and_is_invisible_without_one(): void
+    {
+        $this->seedPermissions();
+        [, $first] = $this->seedCompanies();
+
+        $standalone = LegalEntity::query()->withoutLegalEntityScope()->create([
+            'name' => 'No ERP At All LLC',
+            'country_code' => 'US',
+        ]);
+
+        $withoutGrant = $this->userWith([], [$first->id]);
+        $this->resolveFor($withoutGrant);
+        $this->assertSame(0, LegalEntity::query()->count(), 'a standalone entity was readable with no grant');
+
+        $withGrant = $this->userWith([], [$first->id]);
+        $withGrant->legalEntities()->attach($standalone->id);
+        $this->resolveFor($withGrant->fresh());
+
+        $this->assertSame(
+            [$standalone->id],
+            LegalEntity::query()->pluck('id')->map(intval(...))->all(),
+        );
+    }
+
+    #[Test]
+    public function narrowing_the_company_scope_narrows_the_legal_scope_but_keeps_unattached_entities(): void
+    {
+        $this->seedPermissions();
+        [, $first, $second] = $this->seedCompanies();
+
+        $firstEntity = $this->entityLinkedTo($first, 'First Legal');
+        $secondEntity = $this->entityLinkedTo($second, 'Second Legal');
+
+        $planned = LegalEntity::query()->withoutLegalEntityScope()->create([
+            'name' => 'Planned Expansion LLC',
+            'country_code' => 'AE',
+            'kind' => LegalEntity::KIND_PLANNED,
+            'status' => 'draft',
+        ]);
+
+        $reader = $this->userWith([], [$first->id, $second->id]);
+        $reader->legalEntities()->attach($planned->id);
+        $reader = $reader->fresh();
+
+        // Both companies in scope: both entities, plus the planned one no company reaches.
+        $this->resolveFor($reader, [$first->id, $second->id]);
+        $this->assertSame(
+            $this->sorted([$firstEntity->id, $planned->id, $secondEntity->id]),
+            $this->sorted(LegalEntity::query()->pluck('id')->map(intval(...))->all()),
+        );
+
+        // Narrowed to one company: that company's entity, and still the planned one — no company
+        // selection can speak to an entity that belongs to no company, so narrowing by company
+        // must not be the thing that hides it.
+        $this->resolveFor($reader, [$first->id]);
+        $this->assertSame(
+            $this->sorted([$firstEntity->id, $planned->id]),
+            $this->sorted(LegalEntity::query()->pluck('id')->map(intval(...))->all()),
+        );
+        $this->assertSame(0, LegalEntity::query()->whereKey($secondEntity->id)->count());
+    }
+
+    #[Test]
+    public function the_owner_reaches_every_entity_including_the_ones_no_company_reaches(): void
+    {
+        $this->seedPermissions();
+        [, $first] = $this->seedCompanies();
+
+        $linked = $this->entityLinkedTo($first);
+        $standalone = LegalEntity::query()->withoutLegalEntityScope()->create([
+            'name' => 'Standalone', 'country_code' => 'US',
+        ]);
+
+        $owner = $this->userWith([], [], true);
+        $this->resolveFor($owner);
+
+        $this->assertSame(
+            $this->sorted([$linked->id, $standalone->id]),
+            $this->sorted(LegalEntity::query()->pluck('id')->map(intval(...))->all()),
+        );
+    }
+
+    #[Test]
+    public function an_explicit_request_for_an_entity_the_reader_does_not_hold_resolves_to_nothing(): void
+    {
+        $this->seedPermissions();
+        [, $first, $second] = $this->seedCompanies();
+
+        $mine = $this->entityLinkedTo($first);
+        $theirs = $this->entityLinkedTo($second);
+
+        $reader = $this->userWith([], [$first->id]);
+        $this->resolveFor($reader);
+
+        $context = app(LegalEntityContext::class);
+        $context->resolve($reader, [$theirs->id]);
+
+        // Not a 403 naming the entity: a refusal that distinguishes "exists but not yours" from
+        // "does not exist" is itself a disclosure. The intersection answers nothing, and the
+        // caller cannot tell which it was.
+        $this->assertSame([], $context->ids());
+        $this->assertFalse($context->allows($theirs->id));
+        $this->assertSame(0, LegalEntity::query()->count());
+
+        $context->resolve($reader, [$mine->id, $theirs->id]);
+        $this->assertSame([$mine->id], $context->ids());
+    }
+
+    #[Test]
+    public function the_cache_fingerprint_separates_two_readers_of_the_same_entity_set(): void
+    {
+        $this->seedPermissions();
+        [, $first] = $this->seedCompanies();
+        $entity = $this->entityLinkedTo($first);
+
+        $one = $this->userWith([], [$first->id]);
+        $two = $this->userWith([], [$first->id]);
+
+        // Both contexts, in middleware order. Resolving the legal one alone yields an empty
+        // scope — correct, and documented on the class — but it is not the state a request is in.
+        $this->resolveFor($one);
+        $first_print = app(LegalEntityContext::class)->cacheFingerprint();
+
+        $this->resolveFor($two);
+        $second_print = app(LegalEntityContext::class)->cacheFingerprint();
+
+        $this->assertNotSame($first_print, $second_print, '§29 requires cache isolation; two readers share a key');
+        $this->assertStringContainsString((string) $entity->id, $first_print);
+    }
+
+    #[Test]
+    public function the_database_refuses_a_second_live_link_on_one_company(): void
+    {
+        $this->seedPermissions();
+        [, $first] = $this->seedCompanies();
+
+        $this->entityLinkedTo($first, 'The Real One');
+
+        $other = LegalEntity::query()->withoutLegalEntityScope()->create([
+            'name' => 'A Duplicate Claim', 'country_code' => 'KW',
+        ]);
+
+        // §5: "Do not duplicate a real company". Enforced by Postgres rather than by a controller,
+        // because the controller is not the only writer.
+        $this->expectException(QueryException::class);
+
+        LegalEntityCompany::query()->withoutLegalEntityScope()->create([
+            'legal_entity_id' => $other->id,
+            'company_id' => $first->id,
+            'odoo_connection_id' => $first->odoo_connection_id,
+            'link_state' => LegalEntityCompany::PROPOSED,
+            'proposed_at' => now(),
+        ]);
+    }
+
+    #[Test]
+    public function one_legal_entity_may_hold_companies_in_two_odoo_accounts(): void
+    {
+        $this->seedPermissions();
+        [, $alphaFirst, , , $betaFirst] = $this->seedTwoConnections();
+
+        // §5's "multiple-source companies": the same legal person mirrored in two accounts. This
+        // is the case `companies` cannot express and the reason the link table exists, so it has to
+        // be provable rather than merely allowed.
+        $entity = LegalEntity::query()->withoutLegalEntityScope()->create([
+            'name' => 'One Company, Two Databases LLC', 'country_code' => 'AE',
+        ]);
+
+        foreach ([$alphaFirst, $betaFirst] as $company) {
+            LegalEntityCompany::query()->withoutLegalEntityScope()->create([
+                'legal_entity_id' => $entity->id,
+                'company_id' => $company->id,
+                'odoo_connection_id' => $company->odoo_connection_id,
+                'link_state' => LegalEntityCompany::VERIFIED,
+                'verified_by' => $this->userWith([], [], true)->id,
+                'verified_at' => now(),
+            ]);
+        }
+
+        $owner = $this->userWith([], [], true);
+        $this->resolveFor($owner);
+
+        $this->assertCount(2, $entity->fresh()->linkedCompanyIds());
+        $this->assertSame(
+            $this->sorted([(int) $alphaFirst->odoo_connection_id, (int) $betaFirst->odoo_connection_id]),
+            app(LegalEntityContext::class)->connectionIds(),
+        );
+
+        // And a reader holding only one of the two companies still reaches the entity — it is one
+        // legal person — but reaches only the database they hold.
+        $reader = $this->userWith([], [$alphaFirst->id]);
+        $this->resolveFor($reader);
+
+        $this->assertSame([$entity->id], LegalEntity::query()->pluck('id')->map(intval(...))->all());
+        $this->assertSame(
+            [(int) $alphaFirst->odoo_connection_id],
+            app(LegalEntityContext::class)->connectionIds(),
+            'a grant on one account exposed the other account as a legitimate evidence source',
+        );
+    }
+
+    #[Test]
+    public function the_database_refuses_a_planned_entity_carrying_a_registration_number(): void
+    {
+        // §5: "Do not duplicate a real company or use dummy Odoo IDs." A planned entity with a
+        // registration number is a dummy identifier whatever the intention, so the constraint is in
+        // the schema rather than in a form.
+        $this->expectException(QueryException::class);
+
+        LegalEntity::query()->withoutLegalEntityScope()->create([
+            'name' => 'Not Yet Formed LLC',
+            'country_code' => 'US',
+            'kind' => LegalEntity::KIND_PLANNED,
+            'registration_number' => 'WY-2027-000123',
+        ]);
+    }
+
+    #[Test]
+    public function a_registration_number_already_held_in_that_country_is_reported_rather_than_crashed(): void
+    {
+        $this->seedPermissions();
+
+        LegalEntity::query()->withoutLegalEntityScope()->create([
+            'name' => 'The Entity That Already Holds It',
+            'country_code' => 'AE',
+            'kind' => LegalEntity::KIND_REGISTERED,
+            'registration_number' => 'CN-1234567',
+        ]);
+
+        $directory = app(LegalEntityDirectory::class);
+
+        // `legal_entities_registration_unique` would refuse this insert, and a unique-index violation
+        // reaches the owner as a 500 carrying a constraint name. §30 asks for identity conflicts to be
+        // *detected*; this is the detection, reported as a sentence they can act on.
+        $this->assertContains('already_registered_in_that_country:registration_number', $directory->problemsWith([
+            'name' => 'A Second Entity Claiming The Same Number',
+            'country_code' => 'ae',
+            'kind' => LegalEntity::KIND_REGISTERED,
+            'registration_number' => ' CN-1234567 ',
+        ]), 'the comparison must survive case and surrounding space, because the index does');
+
+        // The same number in another country is not a conflict: a registration number is issued by a
+        // jurisdiction and means nothing outside it, which is why the index is on the pair.
+        $this->assertSame([], $directory->problemsWith([
+            'name' => 'A Kuwaiti Entity That Happens To Share A Number',
+            'country_code' => 'KW',
+            'kind' => LegalEntity::KIND_REGISTERED,
+            'registration_number' => 'CN-1234567',
+        ]));
+    }
+
+    #[Test]
+    public function the_duplicate_check_sees_an_entity_this_reader_cannot(): void
+    {
+        $this->seedPermissions();
+        [, $first] = $this->seedCompanies();
+
+        // The holder is linked to a company this reader does not reach, so the legal-entity scope
+        // hides it. That is the case a 500 would have hidden too — and the one that matters, because
+        // an owner resolving a duplicate needs to know the number is taken even when they cannot see
+        // by whom.
+        $hidden = $this->entityLinkedTo($first, 'Hidden Holder');
+        $hidden->forceFill(['country_code' => 'AE', 'registration_number' => 'CN-7654321'])->save();
+
+        $stranger = $this->userWith([], [], false);
+        $this->resolveFor($stranger, []);
+
+        $this->assertSame(0, LegalEntity::query()->count(), 'the scope really is hiding it');
+
+        $problems = app(LegalEntityDirectory::class)->problemsWith([
+            'name' => 'Another Claimant',
+            'country_code' => 'AE',
+            'kind' => LegalEntity::KIND_REGISTERED,
+            'registration_number' => 'CN-7654321',
+        ]);
+
+        $this->assertContains('already_registered_in_that_country:registration_number', $problems);
+
+        // And it says only that the number is claimed. A registration number is a public identifier;
+        // which entity in this installation holds it is a company fact, and §29 does not let a reader
+        // learn one through a validation message.
+        $this->assertSame(['already_registered_in_that_country:registration_number'], $problems);
+        $this->assertStringNotContainsString('Hidden Holder', implode(' ', $problems));
+    }
+
+    #[Test]
+    public function an_entity_is_not_its_own_duplicate(): void
+    {
+        $this->seedPermissions();
+
+        $entity = LegalEntity::query()->withoutLegalEntityScope()->create([
+            'name' => 'An Entity Being Edited',
+            'country_code' => 'AE',
+            'kind' => LegalEntity::KIND_REGISTERED,
+            'registration_number' => 'CN-1111111',
+        ]);
+
+        // Editing anything else about a registered entity must not report its own number as taken.
+        $this->assertSame([], app(LegalEntityDirectory::class)->problemsWith(
+            ['name' => 'Renamed, Same Registration'],
+            $entity,
+        ));
+    }
+
+    #[Test]
+    public function a_proposal_is_never_authoritative(): void
+    {
+        $this->seedPermissions();
+        [, $first] = $this->seedCompanies();
+        $entity = $this->entityLinkedTo($first);
+
+        $owner = $this->userWith([], [], true);
+        $this->resolveFor($owner);
+
+        LegalEntityFact::query()->create([
+            'legal_entity_id' => $entity->id,
+            'fact_key' => LegalFactKey::SHAREHOLDER,
+            'value' => ['name' => 'A Person', 'percentage' => 100],
+            'provenance' => LegalFactKey::ASSERTED,
+            'effective_from' => '2026-01-01',
+        ]);
+
+        LegalEntityFact::query()->create([
+            'legal_entity_id' => $entity->id,
+            'fact_key' => LegalFactKey::SHAREHOLDER,
+            'value' => ['name' => 'Extracted By A Model', 'percentage' => 60],
+            'provenance' => LegalFactKey::AI_PROPOSED,
+            'confidence' => '0.8200',
+            'effective_from' => '2026-01-01',
+        ]);
+
+        $this->assertSame(2, LegalEntityFact::query()->count());
+        $this->assertSame(1, LegalEntityFact::query()->authoritative()->count());
+        $this->assertSame(1, LegalEntityFact::query()->proposals()->count());
+
+        // §7 draws this line, and it must hold in SQL rather than only in an agent's prompt.
+        $this->assertSame(
+            'A Person',
+            LegalEntityFact::query()->authoritative()->first()?->value['name'],
+        );
+    }
+
+    /** A verified link from one legal entity to one company, with an entity created for it. */
+    private function entityLinkedTo(Company $company, string $name = 'Linked Entity'): LegalEntity
+    {
+        $entity = LegalEntity::query()->withoutLegalEntityScope()->create([
+            'name' => $name,
+            'country_code' => (string) ($company->country_code ?: 'KW'),
+        ]);
+
+        LegalEntityCompany::query()->withoutLegalEntityScope()->create([
+            'legal_entity_id' => $entity->id,
+            'company_id' => $company->id,
+            'odoo_connection_id' => $company->odoo_connection_id,
+            'link_state' => LegalEntityCompany::VERIFIED,
+            'verified_by' => $this->linkVerifier()->id,
+            'verified_at' => now(),
+        ]);
+
+        return $entity;
+    }
+
+    private ?User $verifier = null;
+
+    private function linkVerifier(): User
+    {
+        return $this->verifier ??= $this->userWith([], [], true);
+    }
+
+    private function factFor(LegalEntity $entity): LegalEntityFact
+    {
+        return LegalEntityFact::query()->withoutLegalEntityScope()->create([
+            'legal_entity_id' => $entity->id,
+            'fact_key' => LegalFactKey::LICENSED_ACTIVITY,
+            'value' => ['label' => 'General trading'],
+            'provenance' => LegalFactKey::ASSERTED,
+            'effective_from' => '2026-01-01',
+        ]);
+    }
+
+    private function establishmentFor(LegalEntity $entity): LegalEntityEstablishment
+    {
+        return LegalEntityEstablishment::query()->withoutLegalEntityScope()->create([
+            'legal_entity_id' => $entity->id,
+            'kind' => 'branch',
+            'name' => 'A branch',
+        ]);
+    }
+
+    /**
+     * One governance act of this entity's, and the proof an authority registered it.
+     *
+     * Left `drafted` on purpose. This file is about the scope and nothing else, and a recorded act
+     * needs an approved, consumed approval bound to its content digest — a fixture this test has no
+     * reason to build, and building it would make an isolation test depend on the approval gate.
+     * The proof's own trigger does require a recorded act, so the two are written in order: the act
+     * is recorded through the approval only here, where the proof needs it.
+     */
+    private function governanceActFor(LegalEntity $entity, string $state = 'drafted'): LegalGovernanceAct
+    {
+        $particulars = ['business' => 'A decision of the board'];
+        $digest = GovernanceActKind::digestOf(GovernanceActKind::RESOLUTION_OTHER, 'A resolution', $particulars);
+
+        /** @var LegalGovernanceAct $act */
+        $act = LegalGovernanceAct::query()->withoutLegalEntityScope()->create([
+            'legal_entity_id' => $entity->id,
+            'kind' => GovernanceActKind::RESOLUTION_OTHER,
+            'record_state' => LegalGovernanceAct::DRAFTED,
+            'title' => 'A resolution',
+            'particulars' => $particulars,
+            'content_digest' => $digest,
+            'decision_mode' => 'meeting',
+            'decided_on' => '2026-12-01',
+            'minute_reference' => 'BM-ISO-'.$entity->id,
+        ]);
+
+        if ($state === LegalGovernanceAct::RECORDED) {
+            $approval = $this->governanceApprovalFor(
+                $entity,
+                ApprovalOperation::GOVERNANCE_ACT_RECORD,
+                ['content_digest' => $digest, 'act_kind' => GovernanceActKind::RESOLUTION_OTHER],
+            );
+
+            DB::table('legal_governance_acts')->where('id', $act->id)->update([
+                'record_state' => LegalGovernanceAct::RECORDED,
+                'decided_by_body' => 'board',
+                'recorded_by' => $this->linkVerifier()->id,
+                'approval_id' => $approval,
+            ]);
+
+            $act->refresh();
+        }
+
+        return $act;
+    }
+
+    private function governanceProofFor(LegalEntity $entity): LegalGovernanceActRegistration
+    {
+        $act = $this->governanceActFor($entity, LegalGovernanceAct::RECORDED);
+
+        $approval = $this->governanceApprovalFor(
+            $entity,
+            ApprovalOperation::GOVERNANCE_REGISTRATION_ATTEST,
+            [
+                'content_digest' => (string) $act->content_digest,
+                'legal_governance_act_id' => (string) $act->id,
+            ],
+        );
+
+        /** @var LegalGovernanceActRegistration $proof */
+        $proof = LegalGovernanceActRegistration::query()->withoutLegalEntityScope()->create([
+            'legal_governance_act_id' => $act->id,
+            'legal_entity_id' => $entity->id,
+            'external_party' => 'Department of Economic Development',
+            'requirement' => GovernanceActKind::REGISTRATION_REQUIRED,
+            'outcome' => LegalGovernanceActRegistration::REGISTERED,
+            'filed_on' => '2026-12-02',
+            'registered_on' => '2026-12-04',
+            'authority_reference' => 'CR-ISO-'.$entity->id,
+            'instrument_kind' => 'certificate',
+            'approval_id' => $approval,
+        ]);
+
+        return $proof;
+    }
+
+    /** @param array<string, string> $payload */
+    private function governanceApprovalFor(LegalEntity $entity, string $operation, array $payload): int
+    {
+        return (int) DB::table('approvals')->insertGetId([
+            'operation' => $operation,
+            'scope_kind' => 'legal_entity',
+            'legal_entity_id' => $entity->id,
+            'status' => 'approved',
+            'payload' => json_encode($payload),
+            'payload_digest' => hash('sha256', (string) json_encode($payload)),
+            'requested_by' => $this->linkVerifier()->id,
+            'requested_at' => now(),
+            'decided_by' => $this->linkVerifier()->id,
+            'decided_at' => now(),
+            'consumed_at' => now(),
+            'consumed_by' => $this->linkVerifier()->id,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+    }
+
+    private function registrationFor(LegalEntity $entity): LegalEntityRegistration
+    {
+        return LegalEntityRegistration::query()->withoutLegalEntityScope()->create([
+            'legal_entity_id' => $entity->id,
+            'kind' => 'vat',
+            'number' => 'VAT-'.$entity->id,
+            'status' => 'active',
+        ]);
+    }
+
+    /**
+     * One obligation this entity owes.
+     *
+     * `origin` is `manual` with its provenance stated, because a derived obligation must name the
+     * rule version that decided it and this fixture has no pack behind it — writing one anyway would
+     * mean either a dangling rule id or a CHECK the schema would rightly refuse. The applicability is
+     * `unknown`, which is what an obligation nobody has evaluated honestly says.
+     */
+    private function obligationFor(LegalEntity $entity): LegalObligation
+    {
+        return LegalObligation::query()->withoutLegalEntityScope()->create([
+            'legal_entity_id' => $entity->id,
+            'jurisdiction_id' => $this->jurisdictionForIsolation()->id,
+            'obligation_key' => 'value_added_tax:vat.return',
+            'period_key' => '2026-Q4',
+            'trigger_key' => '',
+            'topic' => 'value_added_tax',
+            'recurrence' => 'periodic',
+            'origin' => LegalObligation::MANUAL,
+            'manual_provenance' => 'Written by the isolation fixture, with no pack behind it.',
+            'applicability' => 'unknown',
+            'compliance_status' => LegalObligation::UNKNOWN,
+            'lifecycle_state' => LegalObligation::DRAFT,
+            'determined_at' => now(),
+        ]);
+    }
+
+    /**
+     * One piece of evidence against that obligation.
+     *
+     * The entity is copied from the obligation rather than passed separately: the composite foreign
+     * key onto `legal_obligations (id, legal_entity_id)` refuses a mismatched pair, which is the
+     * protection this fixture would otherwise be the first thing to work around.
+     */
+    private function obligationEvidenceFor(LegalObligation $obligation): LegalObligationEvidence
+    {
+        return LegalObligationEvidence::query()->withoutLegalEntityScope()->create([
+            'legal_obligation_id' => $obligation->id,
+            'legal_entity_id' => $obligation->legal_entity_id,
+            'kind' => LegalObligationEvidence::DOCUMENT,
+            'reference' => 'ISO-'.$obligation->id,
+            'recorded_at' => now(),
+        ]);
+    }
+
+    /** The one jurisdiction these fixtures hang obligations from. */
+    private function jurisdictionForIsolation(): Jurisdiction
+    {
+        /** @var Jurisdiction $jurisdiction */
+        $jurisdiction = Jurisdiction::query()->firstOrCreate(
+            ['code' => 'AE'],
+            [
+                'level' => 'country',
+                'country_code' => 'AE',
+                'name' => 'United Arab Emirates',
+                'name_ar' => 'الإمارات العربية المتحدة',
+                'coverage_status' => Jurisdiction::COVERAGE_UNKNOWN,
+            ],
+        );
+
+        return $jurisdiction;
+    }
+
+    /** @param  class-string  $model */
+    private function unscopedCount(string $model): int
+    {
+        return $model::query()->withoutLegalEntityScope()->count();
+    }
+
+    /**
+     * Resolve both scopes the way the middlewares do, in that order.
+     *
+     * @param  list<int>|null  $companyIds
+     */
+    private function resolveFor(User $user, ?array $companyIds = null): void
+    {
+        app(CompanyContext::class)->resolve($user, $companyIds);
+        app(LegalEntityContext::class)->resolve($user);
+    }
+
+    /**
+     * @param  list<int>  $ids
+     * @return list<int>
+     */
+    private function sorted(array $ids): array
+    {
+        sort($ids);
+
+        return array_values($ids);
+    }
+}

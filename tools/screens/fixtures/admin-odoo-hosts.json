@@ -1,0 +1,33 @@
+{
+    "data": [
+        {
+            "host": "example.odoo.test",
+            "note": "Second trading company",
+            "live": true,
+            "authorized_by": "Hisham",
+            "authorized_at": "2026-12-19T09:14:00+00:00",
+            "revoked_by": null,
+            "revoked_at": null
+        },
+        {
+            "host": "old-tenant.odoo.test",
+            "note": "Closed after the migration",
+            "live": false,
+            "authorized_by": "Hisham",
+            "authorized_at": "2026-08-02T11:00:00+00:00",
+            "revoked_by": "Hisham",
+            "revoked_at": "2026-11-30T16:40:00+00:00"
+        }
+    ],
+    "meta": {
+        "from_environment": [
+            "configured.odoo.test"
+        ],
+        "from_environment_note": "Set on the server in ODOO_ALLOWED_HOSTS. These cannot be changed from here and are not revoked by anything on this screen.",
+        "from_environment_note_ar": "مضبوطة على الخادم في ODOO_ALLOWED_HOSTS. ولا يمكن تغييرها من هنا ولا يُلغيها شيء في هذه الشاشة.",
+        "ports": [
+            443
+        ],
+        "resolves_dns": true
+    }
+}

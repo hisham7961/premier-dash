@@ -18,6 +18,7 @@ import '../models/forecast.dart';
 import '../models/insights.dart';
 import '../models/segmentation.dart';
 import '../models/subscriptions.dart';
+import '../models/user_admin.dart';
 import '../models/targets.dart';
 import '../models/what_if.dart';
 import '../models/reports.dart';
@@ -63,6 +64,26 @@ class AuthRepository {
   );
 
   Future<SessionUser> me() async => SessionUser.from(await _api.get('/auth/me'));
+
+  /// Proves, mid-session, that the person holding this token still holds the credentials.
+  ///
+  /// Asked for by `EnsureRecentAuthentication` before an administrative act. The password is
+  /// always required; a second factor is required too where the account has one, because an
+  /// attacker holding only the password would otherwise clear a gate that account's own
+  /// second factor was meant to guard.
+  ///
+  /// Nothing here issues or extends a token, and a refusal leaves the session exactly as it
+  /// was — a mistyped password costs a retry, not a sign-out. The window the confirmation
+  /// opens is recorded against this device's token alone, so confirming on a laptop does not
+  /// quietly unlock the phone.
+  Future<Map<String, dynamic>> reauthenticate({
+    required String password,
+    String? code,
+    String? recoveryCode,
+  }) => _api.post(
+    '/auth/reauthenticate',
+    body: {'password': password, 'code': ?code, 'recovery_code': ?recoveryCode},
+  );
 
   Future<void> signOut() => _api.post('/auth/logout');
 
@@ -1300,6 +1321,79 @@ class BrandsRepository {
 /// nothing in. The window, the currency and the tax basis are NOT sent: a condition is a fact
 /// about the mirror rather than about a period, and sending a range the endpoint ignores would
 /// put a filter on screen that changes nothing.
+/// The Legal & Compliance Center — V4 §3 and §4.
+///
+/// Only the company selection is sent, and that is not an omission. §4's figures are as-at-now by
+/// definition: an obligation is overdue today or it is not. Passing the shared filter's period,
+/// currency or tax basis would imply a period these figures do not have, and a reader who saw the
+/// range pill above them would reasonably take the score for a score over that range.
+class LegalRepository {
+  LegalRepository(this._api);
+
+  final ApiClient _api;
+
+  /// §4's Control Tower: every figure, each in its own envelope with its own state.
+  ///
+  /// Nothing here is stored on the server — the figures are derived per request — so there is no
+  /// "as at" to choose and the response carries the one it was computed at.
+  Future<Map<String, dynamic>> controlTower({List<int> companies = const []}) => _api.get(
+    '/legal/control-tower',
+    query: {
+      if (companies.isNotEmpty) 'companies': (companies.toList()..sort()),
+    },
+  );
+
+  /// The legal entities this reader reaches, for the chooser above a tax position.
+  Future<Map<String, dynamic>> entities() => _api.get('/legal/entities');
+
+  /// One entity's tax position over one filing period.
+  ///
+  /// `from` and `to` are required by the server and are not defaulted anywhere: the first thing
+  /// anybody does with a tax figure is copy it onto a return, and a figure under a period nobody
+  /// chose is the worst thing to copy. The company selection is **not** sent — which companies
+  /// count is the server's answer and not the reader's, and only verified links count.
+  Future<Map<String, dynamic>> taxPosition({
+    required int entityId,
+    required String from,
+    required String to,
+  }) => _api.get('/legal/entities/$entityId/tax-position', query: {'from': from, 'to': to});
+
+  /// The approval queue: what is waiting for a decision, and what was decided.
+  ///
+  /// Scoped by `ApprovalScope` on the server, which is three branches rather than one predicate,
+  /// so a company-scoped request is in the queue only while its company is in the selection.
+  Future<Map<String, dynamic>> approvals({String? status}) =>
+      _api.get('/legal/approvals', query: {'status': ?status});
+
+  Future<Map<String, dynamic>> approval(int id) => _api.get('/legal/approvals/$id');
+
+  /// Decide. `seenDigest` is echoed back from what the screen rendered and is never read from the
+  /// row: reading it from the row would compare the payload with itself and prove nothing.
+  Future<Map<String, dynamic>> approveRequest(
+    int id, {
+    required String seenDigest,
+    String? note,
+    String? qualification,
+  }) => _api.post('/legal/approvals/$id/approval', body: {
+    'seen_digest': seenDigest,
+    'note': ?note,
+    'qualification': ?qualification,
+  });
+
+  Future<Map<String, dynamic>> rejectRequest(int id, {required String seenDigest, String? note}) =>
+      _api.post('/legal/approvals/$id/refusal', body: {'seen_digest': seenDigest, 'note': ?note});
+
+  Future<Map<String, dynamic>> withdrawRequest(int id, {String? note}) =>
+      _api.post('/legal/approvals/$id/withdrawal', body: {'note': ?note});
+
+  /// Where one entity stands against each registration threshold in force, as at today.
+  ///
+  /// No period is sent. A threshold has none of its own: each rule states its window and the only
+  /// question is *as at when*, which is now — the same reason the Control Tower takes none.
+  Future<Map<String, dynamic>> thresholds({required int entityId}) =>
+      _api.get('/legal/entities/$entityId/thresholds');
+}
+
 class QualityRepository {
   QualityRepository(this._api);
 
@@ -1332,19 +1426,200 @@ class QualityRepository {
 ///     of them even causes an outbound request to the owner's server. The one route that does
 ///     — `POST /admin/odoo/{id}/test` — is deliberately absent, because a handset in a pocket
 ///     should not be what sends a credential to a third party.
-///  2. **Every act that changes a connection sits behind `reauth`** — `store`, `update`,
-///     `key.install`, `key.clear`, `provider`, `host-approval`, `data.purge` and `destroy` all
-///     do — and this app has no re-authentication flow at all: no screen asks for the password
-///     again, and a 403 `reauth_required` would surface as a bare refusal with nothing to do
-///     about it. Shipping a button that cannot work is worse than shipping none. What belongs
-///     on a phone is the answer to "what is connected, what does each account hold, and whose
-///     key is about to expire", which is what this reads.
+///  2. **A handset is not where a third party's credential is first installed.** Every act
+///     that changes a connection sits behind `reauth` — `store`, `update`, `key.install`,
+///     `key.clear`, `provider`, `host-approval`, `data.purge` and `destroy` all do.
+///
+///     That used to be the whole second reason: this app had no re-authentication flow, so a
+///     403 `reauth_required` surfaced as a bare refusal with nothing to do about it, and
+///     shipping a button that cannot work is worse than shipping none. **V4 added the flow**
+///     — `ReauthSheet`, raised by `ApiClient` and cleared against this device's own token —
+///     so that sentence is no longer true and this comment no longer rests on it.
+///
+///     The read-only decision stands on reason 1 alone, now stated as what it is: a
+///     deliberate parity exception for source and credential administration, not a missing
+///     mechanism. Installing an API key decides what this server may reach, and the screen
+///     that does it belongs at a desk. V4's own specification allows exactly this — sensitive
+///     source administration may be web-only with the exception written down — and
+///     `docs/v3/FEATURE_PARITY_MATRIX.md` is where it is written down.
+///
+///     What belongs on a phone is the answer to "what is connected, what does each account
+///     hold, and whose key is about to expire", which is what this reads.
 ///
 /// Each method takes the account it is for. There is no default and no constant: the defect
 /// note 5 records is a screen that addressed connection `1` by a literal and so could not see
 /// a second account, and a repository with a default argument is the same defect one layer
 /// down. `test/odoo_accounts_test.dart` reads this file's source to assert no digit is
 /// interpolated into any of these paths.
+/// The people who can sign in, and the acts that change what they reach.
+///
+/// ## Why this exists now and not before
+///
+/// Note ٤ asked for colleagues' accounts created without an e-mail address, with a password
+/// the owner types and hands over. The server has supported it since that note was answered
+/// and the web screen does it; the handset had nothing, because every act here sits behind
+/// `reauth` — the password typed again inside a short window — and this app had no way to
+/// clear that window. [ReauthSheet] is that way. Nothing below asks for the gate to be
+/// lifted: a 403 `reauth_required` is raised as a password prompt by `ApiClient`, and the
+/// request is sent again only after the server confirms.
+///
+/// ## What a handset may and may not do here
+///
+/// Everything the web screen does, with one exception noted on [setPassword]. The read is
+/// deliberately not behind `reauth` on the server either — an administrator checking what a
+/// colleague can see should not pay a password for the answer, and the acts that change it
+/// already do.
+class UserAdminRepository {
+  UserAdminRepository(this._api);
+
+  final ApiClient _api;
+
+  /// Everyone, with the roles, companies and password policy a form needs.
+  ///
+  /// [includeDeactivated] sends **both** spellings. The server reads `with_deleted` and the
+  /// web client has always sent `include_deactivated`; nothing failed loudly, the list simply
+  /// never showed a deactivated account and the "restore" action rendered for one could not
+  /// be reached from the list that rendered it. Sending both is what works against a server
+  /// of either vintage, and it is what the server itself now accepts.
+  Future<UserDirectory> directory({bool includeDeactivated = false, String? search}) async =>
+      UserDirectory.from(
+        await _api.get(
+          '/admin/users',
+          query: {
+            if (includeDeactivated) 'with_deleted': 1,
+            if (includeDeactivated) 'include_deactivated': 1,
+            'search': ?search,
+          },
+        ),
+      );
+
+  /// What one person may actually do, role and overrides resolved together.
+  ///
+  /// A read, so it costs no password. This is the answer to "can they see the margin?", and
+  /// making an administrator re-authenticate to look it up would push them towards guessing.
+  Future<Map<String, dynamic>> effectivePermissions(int userId) =>
+      _api.get('/admin/users/$userId/permissions');
+
+  /// Creates an account. Behind `reauth`.
+  ///
+  /// [password] is required and never generated here. The server stopped choosing one
+  /// deliberately: an account whose password is something the owner never saw cannot be
+  /// handed over, and an account may have no e-mail address, so there is no reset link to
+  /// fall back on. The owner types what he is going to say out loud.
+  ///
+  /// [mustChangePassword] defaults off for the same reason. Forcing a change hands the
+  /// account to the colleague and takes it from the owner in the same breath, and with no
+  /// mailbox there is no way back but setting the password again.
+  Future<AdminUser> create({
+    required String name,
+    String? username,
+    String? email,
+    required String password,
+    required int roleId,
+    required List<int> companyIds,
+    bool mustChangePassword = false,
+    String? locale,
+    String? timezone,
+    String? reportingCurrency,
+    List<PermissionOverride> permissionOverrides = const [],
+  }) async {
+    final body = await _api.post(
+      '/admin/users',
+      body: {
+        'name': name,
+        'username': ?username,
+        'email': ?email,
+        'password': password,
+        'role_id': roleId,
+        'company_ids': companyIds,
+        'must_change_password': mustChangePassword,
+        'locale': ?locale,
+        'timezone': ?timezone,
+        'reporting_currency': ?reportingCurrency,
+        if (permissionOverrides.isNotEmpty)
+          'permission_overrides': permissionOverrides.map((o) => o.toJson()).toList(),
+      },
+    );
+
+    return AdminUser.from(mapOf(body['data']));
+  }
+
+  /// Changes an account. Behind `reauth`.
+  ///
+  /// Only the fields given are sent: every rule on the server is `sometimes`, so an omitted
+  /// field is left alone rather than cleared. Sending `null` for `email` **does** clear it,
+  /// which is a legitimate act — hence [clearEmail], which says so explicitly rather than
+  /// leaving a caller to guess what a null means.
+  Future<AdminUser> update(
+    int userId, {
+    String? name,
+    String? username,
+    String? email,
+    bool clearEmail = false,
+    int? roleId,
+    bool? isActive,
+    List<int>? companyIds,
+    String? locale,
+    String? timezone,
+    String? reportingCurrency,
+    bool? forcePasswordChange,
+    List<PermissionOverride>? permissionOverrides,
+  }) async {
+    final body = await _api.patch(
+      '/admin/users/$userId',
+      body: {
+        'name': ?name,
+        'username': ?username,
+        if (clearEmail) 'email': null else 'email': ?email,
+        'role_id': ?roleId,
+        'is_active': ?isActive,
+        'company_ids': ?companyIds,
+        'locale': ?locale,
+        'timezone': ?timezone,
+        'reporting_currency': ?reportingCurrency,
+        'force_password_change': ?forcePasswordChange,
+        if (permissionOverrides != null)
+          'permission_overrides': permissionOverrides.map((o) => o.toJson()).toList(),
+      },
+    );
+
+    return AdminUser.from(mapOf(body['data']));
+  }
+
+  /// Sets somebody's password for them, because there is nobody else who can. Behind
+  /// `reauth`.
+  ///
+  /// An account may have no e-mail address, so there is no reset link and no mailbox to send
+  /// one to. This is the whole answer to "they forgot it". It signs out every session the
+  /// account holds — the old password may be what somebody else is using — and the response
+  /// says how many went, which the screen reports rather than swallowing.
+  Future<int> setPassword(
+    int userId, {
+    required String password,
+    bool mustChangePassword = false,
+  }) async {
+    final body = await _api.put(
+      '/admin/users/$userId/password',
+      body: {'password': password, 'must_change_password': mustChangePassword},
+    );
+
+    return int.tryParse('${mapOf(body['data'])['sessions_revoked'] ?? ''}') ?? 0;
+  }
+
+  /// Switches an account off. Behind `reauth`.
+  ///
+  /// The row is kept so the audit trail still names who did what, which is why the list can
+  /// offer to restore it. Nothing here deletes a person.
+  Future<void> deactivate(int userId) => _api.delete('/admin/users/$userId');
+
+  /// Switches a deactivated account back on. Behind `reauth`.
+  Future<AdminUser> restore(int userId) async {
+    final body = await _api.post('/admin/users/$userId/restore');
+
+    return AdminUser.from(mapOf(body['data']));
+  }
+}
+
 class OdooAdminRepository {
   OdooAdminRepository(this._api);
 

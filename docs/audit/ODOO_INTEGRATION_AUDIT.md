@@ -3,7 +3,7 @@
 Executive Review Board · odoo role · 2026-12-13 · branch `claude/affectionate-cray-1vk336`
 at `4550a35`.
 
-Target environment, as the owner stated it: `https://premier-care.odoo.com`, Odoo 19.0+e
+Target environment, as the owner stated it: `https://your-company.odoo.example`, Odoo 19.0+e
 Enterprise, Odoo Online, two companies.
 
 ---

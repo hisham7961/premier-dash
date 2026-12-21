@@ -30,32 +30,55 @@
             {
                 "id": 128822,
                 "product_id": 5771,
+                "product_name": "NordMed Electrolyte Mix 250ml",
+                "sku": "NM-ELEC-250",
                 "description": "NordMed Electrolyte Mix 250ml",
                 "quantity": "23.000000",
+                "unit": null,
+                "unit_basis": null,
                 "unit_price": "80.605000",
                 "discount_percent": "0.0000",
+                "net_unit_price": "80.605000",
                 "subtotal": "1853.915000",
                 "total": "1946.611000",
-                "currency": "KWD"
+                "currency": "KWD",
+                "currency_decimals": 3,
+                "tax": "92.696000",
+                "taxes": null,
+                "unit_unavailable_reason": "no_unit_recorded"
             },
             {
                 "id": 128823,
                 "product_id": 5780,
+                "product_name": "NordMed Multivitamin 60 Caps",
+                "sku": "NM-MVIT-60",
                 "description": "NordMed Multivitamin 60 Caps",
                 "quantity": "36.000000",
-                "unit_price": "358.760000",
-                "discount_percent": "0.0000",
+                "unit": "Boxes of 6",
+                "unit_basis": "line",
+                "unit_price": "448.450000",
+                "discount_percent": "20.0000",
+                "net_unit_price": "358.760000",
                 "subtotal": "12915.360000",
                 "total": "13561.128000",
-                "currency": "KWD"
+                "currency": "KWD",
+                "currency_decimals": 3,
+                "tax": "645.768000",
+                "taxes": [
+                    {
+                        "odoo_id": 41,
+                        "name": "VAT 5%",
+                        "rate": "5%"
+                    }
+                ]
             }
         ],
         "source": {
             "companies": [
                 {
                     "id": 1,
-                    "name": "Premier Care Medical Supplies",
-                    "odoo_name": "Premier Care Medical Supplies",
+                    "name": "Cedarline Medical Supplies",
+                    "odoo_name": "Cedarline Medical Supplies",
                     "currency_code": "KWD",
                     "accent_color": null,
                     "is_active": true
@@ -67,6 +90,74 @@
             },
             "connection_unavailable_reason": null,
             "connection_matches_company": false
+        },
+        "ledger_items": {
+            "state": "ok",
+            "reason": null,
+            "reason_ar": null,
+            "lines": [
+                {
+                    "id": 900001,
+                    "date": "2026-12-13",
+                    "entry": "INV/2026/01165",
+                    "entry_state": "posted",
+                    "label": "Receivable",
+                    "account_code": "1210",
+                    "account_type": "asset_receivable",
+                    "internal_group": "asset",
+                    "partner_name": "سارة الشمري",
+                    "debit": "15507.739000",
+                    "credit": "0.000000",
+                    "balance": "15507.739000",
+                    "company_currency": "KWD",
+                    "company_currency_decimals": 3
+                },
+                {
+                    "id": 900002,
+                    "date": "2026-12-13",
+                    "entry": "INV/2026/01165",
+                    "entry_state": "posted",
+                    "label": "Product sales",
+                    "account_code": "4010",
+                    "account_type": "income",
+                    "internal_group": "income",
+                    "partner_name": "سارة الشمري",
+                    "debit": "0.000000",
+                    "credit": "14769.275000",
+                    "balance": "-14769.275000",
+                    "company_currency": "KWD",
+                    "company_currency_decimals": 3
+                },
+                {
+                    "id": 900003,
+                    "date": "2026-12-13",
+                    "entry": "INV/2026/01165",
+                    "entry_state": "posted",
+                    "label": "Cost of goods sold",
+                    "account_code": "5010",
+                    "account_type": "expense_direct_cost",
+                    "internal_group": "expense",
+                    "partner_name": "سارة الشمري",
+                    "debit": "6200.000000",
+                    "credit": "0.000000",
+                    "balance": "6200.000000",
+                    "company_currency": "KWD",
+                    "company_currency_decimals": 3
+                }
+            ],
+            "segments": [
+                "expenses",
+                "payroll",
+                "income",
+                "receivables",
+                "payables",
+                "bank"
+            ],
+            "lines_in_entry": 5,
+            "lines_shown": 3,
+            "balance_shown": "6938.464000",
+            "currency": "KWD",
+            "partial": true
         }
     }
 }

@@ -30,6 +30,18 @@ use Tests\TestCase;
  *
  * So narrowing a boundary is: remove the import, watch this test go red on the stale row, remove
  * the row. In that order. A row removed first is a row that will be put back.
+ *
+ * ## A dependency nobody wrote
+ *
+ * Pint's `fully_qualified_strict_types` fixer rewrites a fully qualified class name inside a
+ * docblock into a short name plus a real `use` statement. A `{@see}` tag naming a class in
+ * `App\Domain\Other` therefore becomes an import of `Other`, and this test goes red on a dependency
+ * that no line of runtime code has. V4's `Legal` and `Approvals` modules both acquired one that way, from
+ * comments explaining what they were deliberately *not* reusing.
+ *
+ * The test is right and the fixer is right; the comment is what has to change. Reference a class in
+ * another module as inline code — `PlanningAssumptionLog` (in `Domain\Intelligence\CashFlow`)
+ * — rather than with a `{@see}` tag, and the explanation survives without the import.
  */
 final class ModuleBoundaryTest extends TestCase
 {
@@ -61,10 +73,19 @@ final class ModuleBoundaryTest extends TestCase
         'Access' => [],
         'Ai' => ['Access', 'Analytics', 'Business', 'Intelligence', 'Quality', 'Reporting'],
         'Analytics' => ['Access', 'Intelligence', 'Money', 'Odoo', 'Sync'],
+        'Approvals' => ['Access'],
         'Budgeting' => ['Access', 'Analytics', 'Business', 'Intelligence', 'Money'],
         'Business' => ['Access', 'Analytics', 'Intelligence', 'Money'],
         'Dashboards' => ['Access', 'Analytics', 'Business', 'Intelligence'],
         'Intelligence' => ['Access', 'Analytics', 'Budgeting', 'Business', 'Money', 'Quality', 'Reporting', 'Tax'],
+        // Legal depends on Approvals, never the reverse. §8 requires that a source version be
+        // accepted on an approval, and §2 forbids a legal-only workflow engine beside the shared
+        // one — so `SourceRegistry` consumes `ApprovalGate`, and `Approvals` knows nothing about
+        // legal sources.
+        // `Money` arrived with M4's tax position, which is the first thing in this module to
+        // hold an amount rather than a date or a rule: a tax collected is money, and adding
+        // it across companies is `MoneySum`'s job and must not be a second one here.
+        'Legal' => ['Access', 'Approvals', 'Money'],
         'Money' => [],
         'Navigation' => ['Access'],
         'Notifications' => ['Access', 'Analytics', 'Budgeting', 'Intelligence', 'Money'],

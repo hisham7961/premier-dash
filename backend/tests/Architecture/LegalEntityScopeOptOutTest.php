@@ -1,0 +1,579 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Architecture;
+
+use App\Domain\Access\LegalEntityContext;
+use PHPUnit\Framework\Attributes\Test;
+use Tests\TestCase;
+
+/**
+ * Where anything steps outside the legal-entity scope, and what stands in its place.
+ *
+ * The twin of {@see HttpCompanyScopeTest}, and deliberately wider. The company scope is dropped
+ * only in controllers, so that test walks `app/Http`. The legal scope is dropped only in the
+ * **domain layer** — the directory that writes legal records and the context that derives the scope
+ * itself — and nowhere in `app/Http` at all. Walking `app/Http` alone would therefore find nothing
+ * and pass forever, which is the worst kind of guard: one that reports a clean tree because it is
+ * looking at the wrong half of it. This walks all of `app/`, and the HTTP layer's emptiness is a
+ * claim this test makes rather than an assumption it rests on.
+ *
+ * `LegalEntityScoped`'s docblock used to say the opt-out list started at zero. It never did: five of
+ * the six sites below shipped with M1a, in the same commit as the trait. That sentence is the reason
+ * this test exists at all — a reader who believed it would have stopped looking for the grant check
+ * in exactly the five methods that have one.
+ *
+ * ## Four kinds, each held to something a machine can check
+ *
+ * An allowlist whose only requirement is "be on the list" excuses the tree instead of describing it.
+ * So each entry declares *why* it is safe, and the reason has to be of a kind this test can verify:
+ *
+ * - **`rechecks`** — the method asks `allows()` or `isGranted()` about the record before touching it.
+ *   The grant check *is* the boundary once the scope is gone, so it must be in the same method.
+ * - **`creates`** — the opt-out is on an insert. The row does not exist yet, so no scope could have
+ *   contained it, and there is nothing to re-check.
+ * - **`probes`** — an existence check whose answer names nobody. Verified by what the query may *not*
+ *   do: no `first()`, `get()`, `pluck()` or `value()`, so there is no row to leak a field from.
+ * - **`derives`** — it computes the scope. Nothing can be checked against the scope here without a
+ *   cycle, so instead the kind is pinned to the one file allowed to use it.
+ *
+ * Adding a site means adding a line here, with its kinds and its reason, which is the point.
+ */
+final class LegalEntityScopeOptOutTest extends TestCase
+{
+    /**
+     * Every place under `app/` that drops the legal-entity scope.
+     *
+     * Keyed by `relative/path.php::method`. `kinds` is one or more of `rechecks`, `creates`,
+     * `probes`, `derives`; `why` is read by whoever adds the next one.
+     *
+     * @var array<string, array{kinds: list<string>, why: string}>
+     */
+    private const ALLOWED = [
+        'Domain/Legal/LegalEntityDirectory.php::problemsWith' => [
+            'kinds' => ['probes'],
+            'why' => 'The duplicate-registration check behind `legal_entities_registration_unique`. '
+                .'The partial unique index it reports is itself unscoped, so a scoped check would '
+                .'report no conflict and let the insert fail as a 500 with a constraint name in it — '
+                .'and it would do that precisely when the holder is an entity this reader cannot see, '
+                .'which is the case the check exists for. It asks `exists()` and nothing else: the '
+                .'problem key names no entity, because that a government-issued number is claimed is '
+                .'what an owner needs to resolve a duplicate, and who holds it is a company fact §29 '
+                .'keeps out of a validation message.',
+        ],
+        'Domain/Legal/LegalEntityDirectory.php::create' => [
+            'kinds' => ['creates'],
+            'why' => 'The entity does not exist yet. Every scope is a predicate on rows, and there is '
+                .'no row. The authority to create one is the route\'s `legal.manage_entities`.',
+        ],
+        'Domain/Legal/LegalEntityDirectory.php::propose' => [
+            'kinds' => ['rechecks', 'creates'],
+            'why' => 'Two sites. The live-link lookup must see a link to an entity this reader cannot '
+                .'reach, or §5\'s "do not duplicate a real company" would hold only for the entities '
+                .'they happen to hold; it is bounded by the `company_id` the caller was granted on the '
+                .'line above, and the two answers it can give — `already_linked` and '
+                .'`company_belongs_to_another_legal_entity` — are both about that company. The insert '
+                .'then creates the very link the grant would be derived from.',
+        ],
+        'Domain/Legal/LegalEntityDirectory.php::recordFact' => [
+            'kinds' => ['rechecks', 'creates'],
+            'why' => '`allows($entityId)` is the first statement in the method and returns '
+                .'`unknown:legal_entity` when it fails. The insert that follows is inside the '
+                .'transaction and carries that id.',
+        ],
+        'Domain/Access/LegalEntityContext.php::grantedIds' => [
+            'kinds' => ['derives'],
+            'why' => 'It reads `user_legal_entity_access` to compute the scope. Applying the scope '
+                .'here would make the scope depend on itself.',
+        ],
+    ];
+
+    /** The kinds an entry may declare. */
+    private const KINDS = ['rechecks', 'creates', 'probes', 'derives'];
+
+    /**
+     * Every place under `app/` that lifts the legal-entity scope for a whole callback.
+     *
+     * `withoutLegalEntityScope()` drops the scope for one query, which is why the list above can ask
+     * what that query does. {@see LegalEntityContext::runUnscoped} drops it for
+     * everything a callback touches, directly or through six layers of calls, so no amount of reading
+     * the call site tells you what it reached. That makes it the wider of the two holes and, until
+     * this test existed, the unguarded one: its docblock promised that "every caller is listed in
+     * `LegalHttpScopeTest`", and no such test was ever written.
+     *
+     * Two kinds are checkable, and between them they cover what a scheduled caller legitimately does:
+     *
+     * - **`given_its_subject`** — the method names one entity the caller chose: a `LegalEntity`
+     *   parameter, or the id of one carried on the job. Either way its boundary was decided by
+     *   whoever chose that entity, and the lift reads and writes that entity's rows alone.
+     * - **`enumerates`** — the method lists entities for a schedule, which is the one thing that
+     *   cannot be handed a subject. Held to writing nothing: no `create`, `update`, `save` or
+     *   `delete` in the method, so an enumerator can choose what to look at but never what to
+     *   change. It queues work that derives its own boundary again.
+     *
+     * A method that both enumerated and wrote would be one that picked its own scope and then acted
+     * on it, which is the shape neither kind permits.
+     *
+     * @var array<string, array{kinds: list<string>, why: string}>
+     */
+    private const LIFT_ALLOWED = [
+        'Domain/Legal/Obligations/ObligationEngine.php::evaluateEntity' => [
+            'kinds' => ['given_its_subject'],
+            'why' => 'The scheduled evaluation §9 requires. A nightly scan has no signed-in caller, so '
+                .'the scope would fail closed and every entity would be found to owe nothing — a false '
+                .'clean bill, which §4 forbids more strongly than it forbids a gap. The entity is a '
+                .'parameter, the lift covers one entity\'s walk, and every obligation written carries '
+                .'its `legal_entity_id` so that reading one back is scoped as normal.',
+        ],
+        'Jobs/EvaluateLegalObligations.php::handle' => [
+            'kinds' => ['given_its_subject'],
+            'why' => 'The queue runs as nobody, so the entity this job was handed could not be read '
+                .'at all under the scope. The id came from the command that queued it, the lift covers '
+                .'the lookup alone, and everything the job then decides is decided by the engine '
+                .'against that one entity.',
+        ],
+        'Console/Commands/EvaluateObligations.php::handle' => [
+            'kinds' => ['enumerates'],
+            'why' => 'The schedule has to choose which entities to evaluate, and that choice cannot '
+                .'itself be scoped to a caller who does not exist. It reads ids and queues a job each; '
+                .'the job re-reads the entity and the engine re-derives everything, so nothing here '
+                .'decides what an entity owes.',
+        ],
+    ];
+
+    /** @var list<string> */
+    private const LIFT_KINDS = ['given_its_subject', 'enumerates'];
+
+    #[Test]
+    public function every_place_that_drops_the_legal_entity_scope_is_named_here(): void
+    {
+        $found = $this->optOutSites();
+
+        $undeclared = array_values(array_diff(array_keys($found), array_keys(self::ALLOWED)));
+        $stale = array_values(array_diff(array_keys(self::ALLOWED), array_keys($found)));
+
+        self::assertSame(
+            [],
+            $undeclared,
+            "Something drops the legal-entity scope and is not named in this test's allowlist.\n"
+            ."Add it with its kinds and the reason it is safe, or stop dropping the scope:\n"
+            .implode("\n", $undeclared),
+        );
+
+        // Both directions. A stale entry is how an allowlist stops describing the tree and starts
+        // excusing it — and a reason left behind for a method that no longer does the thing reads,
+        // to the next person, as a reason the method still needs.
+        self::assertSame(
+            [],
+            $stale,
+            "This test's allowlist names a site that no longer drops the scope. Remove it:\n"
+            .implode("\n", $stale),
+        );
+    }
+
+    #[Test]
+    public function the_http_layer_never_drops_the_legal_entity_scope(): void
+    {
+        $inHttp = array_values(array_filter(
+            array_keys($this->optOutSites()),
+            static fn (string $site): bool => str_starts_with($site, 'Http/'),
+        ));
+
+        // The strong claim, and the reason this test walks `app/` rather than `app/Http`. A legal
+        // record is reached by a controller through the scope or not at all: the places that opt out
+        // are the ones that *write* a legal record or *compute* the scope, and both are service
+        // classes a controller calls. A controller that needed the hatch would be a controller doing
+        // the directory's job, and the grant check would be in the wrong layer to be reused.
+        self::assertSame(
+            [],
+            $inHttp,
+            "A controller drops the legal-entity scope. Move the work into the domain layer, where\n"
+            ."the grant check lives and can be reused, and leave the controller reading through the\n"
+            ."scope:\n".implode("\n", $inHttp),
+        );
+    }
+
+    #[Test]
+    public function every_entry_declares_a_kind_this_test_can_check_and_a_reason(): void
+    {
+        foreach (self::ALLOWED as $site => $entry) {
+            self::assertNotSame([], $entry['kinds'], $site.' declares no kind');
+
+            foreach ($entry['kinds'] as $kind) {
+                self::assertContains($kind, self::KINDS, $site.' declares an unknown kind: '.$kind);
+            }
+
+            // Long enough to be a reason rather than a label. "Needed" is not a reason.
+            self::assertGreaterThan(
+                40,
+                mb_strlen(trim($entry['why'])),
+                $site.' declares a reason too short to be one',
+            );
+        }
+    }
+
+    #[Test]
+    public function a_site_that_reaches_a_record_re_checks_the_grant_in_the_same_method(): void
+    {
+        $found = $this->optOutSites();
+        $missing = [];
+
+        foreach ($this->sitesOfKind('rechecks') as $site) {
+            $body = $found[$site] ?? '';
+
+            if (! str_contains($body, 'allows(') && ! str_contains($body, 'isGranted(')) {
+                $missing[] = $site;
+            }
+        }
+
+        self::assertSame(
+            [],
+            $missing,
+            "A method reaches a legal record outside the scope and never asks whether the caller was\n"
+            ."granted it. That check is the boundary once the scope is gone:\n".implode("\n", $missing),
+        );
+    }
+
+    #[Test]
+    public function a_probe_cannot_return_a_row_and_so_cannot_leak_a_field(): void
+    {
+        $found = $this->optOutSites();
+        $offenders = [];
+
+        foreach ($this->sitesOfKind('probes') as $site) {
+            $body = $this->normalise($found[$site] ?? '');
+
+            if (! str_contains($body, '->exists()')) {
+                $offenders[] = $site.' declares `probes` and never calls exists()';
+            }
+
+            // The whole of the claim. An existence check discloses one bit about rows the caller
+            // cannot see, which §29 permits here for a public registration number. A fetched row
+            // discloses a name, a country and a formation date, which it does not.
+            foreach (['->first()', '->get()', '->pluck(', '->value(', '->firstOrFail()'] as $fetch) {
+                if (str_contains($body, $fetch)) {
+                    $offenders[] = $site.' declares `probes` and calls '.$fetch;
+                }
+            }
+        }
+
+        self::assertSame([], $offenders, implode("\n", $offenders));
+    }
+
+    #[Test]
+    public function a_creation_really_is_a_creation(): void
+    {
+        $found = $this->optOutSites();
+        $offenders = [];
+
+        foreach ($this->sitesOfKind('creates') as $site) {
+            $body = $this->normalise($found[$site] ?? '');
+
+            // The exemption is "there is no row yet", so the opt-out has to be on the insert itself.
+            // A `withoutLegalEntityScope()` that reads, in a method that also happens to create
+            // something, is a different exemption needing a different reason.
+            if (! str_contains($body, 'withoutLegalEntityScope()->create(')) {
+                $offenders[] = $site.' declares `creates` and no opt-out leads to a create()';
+            }
+        }
+
+        self::assertSame([], $offenders, implode("\n", $offenders));
+    }
+
+    #[Test]
+    public function only_the_scopes_own_derivation_may_claim_to_derive_the_scope(): void
+    {
+        foreach ($this->sitesOfKind('derives') as $site) {
+            // Otherwise `derives` is a free pass: it is the one kind with nothing to verify against,
+            // because verifying it against the scope is the cycle it exists to break.
+            self::assertStringStartsWith(
+                'Domain/Access/LegalEntityContext.php::',
+                $site,
+                $site.' claims to derive the legal-entity scope. Only `LegalEntityContext` does.',
+            );
+        }
+    }
+
+    #[Test]
+    public function the_traits_docblock_does_not_claim_the_list_is_empty(): void
+    {
+        $trait = (string) file_get_contents(app_path('Models/Concerns/LegalEntityScoped.php'));
+
+        // It said "Starting that list at zero is the point" while five of these six sites were in the
+        // same commit. A reader who believed it would have stopped looking for the grant check in the
+        // five methods that have one.
+        self::assertStringNotContainsString(
+            'Starting that list at zero',
+            $trait,
+            'app/Models/Concerns/LegalEntityScoped.php claims the opt-out list starts at zero. '
+            .'There are '.count(self::ALLOWED).' sites, every one of them listed in this test.',
+        );
+
+        self::assertStringContainsString(
+            'LegalEntityScopeOptOutTest',
+            $trait,
+            'The trait must point at the test that holds the set, so a reader of '
+            .'`withoutLegalEntityScope()` can find out what else uses it.',
+        );
+    }
+
+    #[Test]
+    public function every_place_that_lifts_the_scope_for_a_callback_is_named_here(): void
+    {
+        $found = array_keys($this->liftSites());
+        $allowed = array_keys(self::LIFT_ALLOWED);
+
+        sort($found);
+        sort($allowed);
+
+        self::assertSame(
+            $allowed,
+            $found,
+            "`runUnscoped()` lifts the scope for everything a callback touches, so each caller is\n"
+            ."listed in this test with its reason. The set has changed.\n"
+            .'Add the new site to `LIFT_ALLOWED`, or remove the call.',
+        );
+    }
+
+    #[Test]
+    public function every_lift_declares_a_kind_this_test_can_check_and_a_reason(): void
+    {
+        foreach (self::LIFT_ALLOWED as $site => $entry) {
+            self::assertNotSame([], $entry['kinds'], $site.' declares no kind');
+            self::assertSame(
+                [],
+                array_diff($entry['kinds'], self::LIFT_KINDS),
+                $site.' declares a kind this test cannot check: '.implode(', ', $entry['kinds']),
+            );
+            self::assertGreaterThan(80, mb_strlen($entry['why']), $site.' gives no real reason');
+        }
+    }
+
+    #[Test]
+    public function a_lift_given_its_subject_really_is_given_one(): void
+    {
+        foreach ($this->liftSitesOfKind('given_its_subject') as $site => $body) {
+            self::assertTrue(
+                str_contains($body, 'LegalEntity $') || str_contains($body, 'legalEntityId'),
+                $site.' claims to be handed its subject but names no single entity — neither a '
+                .'`LegalEntity` parameter nor the id of one. A callback that chooses its own subject '
+                .'with the scope already lifted has no boundary at all; one handed an entity has the '
+                .'boundary of whoever chose it.',
+            );
+        }
+    }
+
+    #[Test]
+    public function an_enumerating_lift_chooses_what_to_look_at_but_never_what_to_change(): void
+    {
+        foreach ($this->liftSitesOfKind('enumerates') as $site => $body) {
+            $flat = $this->normalise($body);
+
+            foreach (['->create(', '->update(', '->delete(', '->save(', '->forceFill('] as $write) {
+                self::assertStringNotContainsString(
+                    str_replace(' ', '', $write),
+                    $flat,
+                    $site.' enumerates with the scope lifted and then writes ('.$write.'). '
+                    .'Choosing your own scope and then acting on it is the shape this kind exists to '
+                    .'forbid: queue the work instead, so its boundary is derived again.',
+                );
+            }
+        }
+    }
+
+    #[Test]
+    public function the_contexts_docblock_points_at_this_test_rather_than_one_that_never_existed(): void
+    {
+        $context = (string) file_get_contents(app_path('Domain/Access/LegalEntityContext.php'));
+
+        self::assertStringNotContainsString(
+            'LegalHttpScopeTest',
+            $context,
+            '`runUnscoped()` promises its callers are listed in `LegalHttpScopeTest`, which does not '
+            .'exist. A reader checking that promise finds nothing and concludes the lift is guarded.',
+        );
+
+        self::assertStringContainsString(
+            'LegalEntityScopeOptOutTest',
+            $context,
+            'The context must point at the test that holds the set of lift sites.',
+        );
+    }
+
+    /**
+     * Lift sites declaring a given kind.
+     *
+     * @return array<string, string>
+     */
+    private function liftSitesOfKind(string $kind): array
+    {
+        $sites = [];
+
+        foreach ($this->liftSites() as $site => $body) {
+            if (in_array($kind, self::LIFT_ALLOWED[$site]['kinds'] ?? [], true)) {
+                $sites[$site] = $body;
+            }
+        }
+
+        self::assertNotSame([], $sites, 'no lift declares `'.$kind.'` — this case is vacuous');
+
+        return $sites;
+    }
+
+    /**
+     * Every `runUnscoped()` call site under `app/`, as `relative/path.php::method` => its source.
+     *
+     * The two context classes declare the method; calling it is what this looks for, so the
+     * declaration itself is not a site.
+     *
+     * @return array<string, string>
+     */
+    private function liftSites(): array
+    {
+        $sites = [];
+        $base = app_path();
+
+        /** @var iterable<\SplFileInfo> $files */
+        $files = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($base));
+
+        foreach ($files as $file) {
+            if (! $file->isFile() || $file->getExtension() !== 'php') {
+                continue;
+            }
+
+            $relative = str_replace($base.'/', '', $file->getPathname());
+
+            if (in_array($relative, ['Domain/Access/LegalEntityContext.php', 'Domain/Access/CompanyContext.php'], true)) {
+                continue;
+            }
+
+            $source = (string) file_get_contents($file->getPathname());
+
+            if (! str_contains($source, 'runUnscoped')) {
+                continue;
+            }
+
+            foreach ($this->methods($source) as $method => $body) {
+                if (str_contains($body, 'runUnscoped')) {
+                    $sites[$relative.'::'.$method] = $body;
+                }
+            }
+        }
+
+        return $sites;
+    }
+
+    /**
+     * Sites declaring a given kind.
+     *
+     * @return list<string>
+     */
+    private function sitesOfKind(string $kind): array
+    {
+        $sites = [];
+
+        foreach (self::ALLOWED as $site => $entry) {
+            if (in_array($kind, $entry['kinds'], true)) {
+                $sites[] = $site;
+            }
+        }
+
+        self::assertNotSame([], $sites, 'no site declares `'.$kind.'` — this case is vacuous');
+
+        return $sites;
+    }
+
+    /** Collapse a method body to one line, so a call chain split across lines still matches. */
+    private function normalise(string $body): string
+    {
+        return (string) preg_replace('/\s+/', '', $body);
+    }
+
+    /**
+     * Every opt-out site under `app/`, as `relative/path.php::method` => the method's source.
+     *
+     * @return array<string, string>
+     */
+    private function optOutSites(): array
+    {
+        $sites = [];
+        $base = app_path();
+
+        /** @var iterable<\SplFileInfo> $files */
+        $files = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($base));
+
+        foreach ($files as $file) {
+            if (! $file->isFile() || $file->getExtension() !== 'php') {
+                continue;
+            }
+
+            $source = (string) file_get_contents($file->getPathname());
+
+            if (! str_contains($source, 'withoutLegalEntityScope')) {
+                continue;
+            }
+
+            $relative = str_replace($base.'/', '', $file->getPathname());
+
+            // The trait declares the method; it does not use it.
+            if ($relative === 'Models/Concerns/LegalEntityScoped.php') {
+                continue;
+            }
+
+            foreach ($this->methods($source) as $method => $body) {
+                if (str_contains($body, 'withoutLegalEntityScope')) {
+                    $sites[$relative.'::'.$method] = $body;
+                }
+            }
+        }
+
+        self::assertNotEmpty($sites, 'no opt-out site was found at all — this guard is vacuous');
+
+        return $sites;
+    }
+
+    /**
+     * Each method of a class, by brace balance.
+     *
+     * The same crude walk `HttpCompanyScopeTest` uses, and crude for the same reason: the only
+     * question is which lines belong to which method, and a PHP parser is a dependency.
+     *
+     * @return array<string, string>
+     */
+    private function methods(string $source): array
+    {
+        $methods = [];
+        $current = null;
+        $depth = 0;
+        $body = '';
+
+        foreach (explode("\n", $source) as $line) {
+            if ($current === null) {
+                if (preg_match('/function\s+(\w+)\s*\(/', $line, $match) === 1) {
+                    $current = $match[1];
+                    $body = $line."\n";
+                    $depth = substr_count($line, '{') - substr_count($line, '}');
+
+                    if ($depth <= 0 && str_contains($line, '{')) {
+                        $methods[$current] = $body;
+                        $current = null;
+                    }
+                }
+
+                continue;
+            }
+
+            $body .= $line."\n";
+            $depth += substr_count($line, '{') - substr_count($line, '}');
+
+            if ($depth <= 0 && str_contains($body, '{')) {
+                $methods[$current] = $body;
+                $current = null;
+                $body = '';
+            }
+        }
+
+        return $methods;
+    }
+}

@@ -124,7 +124,7 @@ final class ServerIdentityTest extends TestCase
     public function the_hosting_suggestion_is_a_suggestion(): void
     {
         self::assertSame('odoo_online', ServerIdentity::suggestHosting('https://example-tenant.odoo.com'));
-        self::assertSame('odoo_sh', ServerIdentity::suggestHosting('https://premier-staging.odoo.sh'));
+        self::assertSame('odoo_sh', ServerIdentity::suggestHosting('https://your-company.odoo.sh'));
         self::assertNull(
             ServerIdentity::suggestHosting('https://erp.premiercare.example'),
             'a custom domain may be self-hosted or Odoo Online behind a CNAME; the platform does not guess',

@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Domain\Quality\Checks;
 
+use App\Models\InvoiceItem;
+use Illuminate\Database\Query\JoinClause;
+
 /**
  * Posted invoices whose lines do not add up to the invoice.
  *
@@ -93,5 +96,21 @@ final class IncompleteInvoiceLines extends IncompleteLines
     protected function dateColumn(): string
     {
         return 'invoice_date';
+    }
+
+    /**
+     * Only the lines Odoo counts as part of the invoice.
+     *
+     * `invoice_items` mirrors `account.move.line`, so where stock is valued at invoicing it also
+     * holds the cost of the sale: a debit and a credit of equal size. Those cancel out of
+     * `sum(price_subtotal)` and so leave this check's comparison right — but they are still
+     * counted, and the count is what sets the tolerance. Each pair therefore widened the noise
+     * floor by two smallest units of the currency, which made a check whose whole purpose is to
+     * notice a gap quietly less able to notice one. Narrowing the join fixes the floor without
+     * touching the comparison.
+     */
+    protected function narrowLines(JoinClause $join): void
+    {
+        InvoiceItem::commercialLineCondition($join, 'l.display_type');
     }
 }

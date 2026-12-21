@@ -52,7 +52,7 @@ function company(id, name, connectionId, connectionName) {
 }
 
 const PREMIER = [
-    company(1, 'Premier Care', 7, 'Premier Group'),
+    company(1, 'Cedarline', 7, 'Premier Group'),
     company(2, 'Premier Logistics', 7, 'Premier Group'),
 ];
 const NAHDA = [company(3, 'Nahda Trading', 9, 'Nahda Holding')];

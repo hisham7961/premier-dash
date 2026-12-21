@@ -518,7 +518,7 @@ void main() {
       // The server resolved this set from the reader's own grants, so it names nothing they
       // hold nothing in — and a reader comparing two companies' figures needs to know which
       // companies these conditions were evaluated over.
-      expect(find.textContaining('Premier Care Medical Supplies'), findsWidgets);
+      expect(find.textContaining('Cedarline Medical Supplies'), findsWidgets);
       expect(find.textContaining('Connections: Primary'), findsWidgets);
     });
 

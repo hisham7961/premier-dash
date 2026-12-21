@@ -11,7 +11,7 @@ business records to Odoo.
 ```
                       ┌──────────────────────────────┐
                       │  Odoo 19 Enterprise (SaaS)   │
-                      │  premier-care.odoo.com       │
+                      │  your-company.odoo.example       │
                       │  JSON-2 External API         │
                       └──────────────┬───────────────┘
                                      │ HTTPS, Bearer API key
@@ -73,13 +73,15 @@ and held by `ModuleBoundaryTest`.
 
 | Module | Owns | May depend on |
 |---|---|---|
-| `Access` | Users, roles, permissions, company access, 2FA, audit | — |
+| `Access` | Users, roles, permissions, company and legal-entity scope, 2FA, audit | — |
 | `Ai` | The assistant: tools, grounding, privacy minimisation, benchmarks | `Access`, `Analytics`, `Business`, `Intelligence`, `Quality`, `Reporting` |
 | `Analytics` | KPI service, aggregations, trends, P&L, ageing | `Access`, `Intelligence`, `Money`, `Odoo`, `Sync` |
+| `Approvals` | The shared approval primitive: payload digests, dual control, expiry, single use | `Access` |
 | `Budgeting` | Targets and plans the owner enters themselves | `Access`, `Analytics`, `Business`, `Intelligence`, `Money` |
 | `Business` | Business profiles, global search, company semantics | `Access`, `Analytics`, `Intelligence`, `Money` |
 | `Dashboards` | Dashboards the owner composes, and their widgets | `Access`, `Analytics`, `Business`, `Intelligence` |
 | `Intelligence` | The analytics engine: dimensions, metrics, queries, insights, forecasts, reorder, ABC | `Access`, `Analytics`, `Budgeting`, `Business`, `Money`, `Quality`, `Reporting`, `Tax` |
+| `Legal` | V4's Legal & Compliance Center: legal entity onboarding, jurisdictions, authorities, dated legal facts, country packs and the rules in them, obligations, M4's tax position, and §18's governance acts — what a body decided here, kept in a separate table from the proof an authority registered it | `Access`, `Approvals`, `Money` |
 | `Money` | Decimal arithmetic, currency precision, FX conversion, the rate calendar | — |
 | `Navigation` | Drilldown targets and the map from a figure to the list behind it | `Access` |
 | `Notifications` | Detectors, rule resolution, thresholds, quiet hours, dedupe, push transports | `Access`, `Analytics`, `Budgeting`, `Intelligence`, `Money` |

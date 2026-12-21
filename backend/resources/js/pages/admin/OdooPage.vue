@@ -34,6 +34,7 @@ import { useRoute, useRouter } from 'vue-router';
 import PageBody from '../../components/PageBody.vue';
 import PageHeader from '../../components/PageHeader.vue';
 import UiCard from '../../components/UiCard.vue';
+import AuthorizedHosts from '../../components/odoo/AuthorizedHosts.vue';
 import UiButton from '../../components/UiButton.vue';
 import UiModal from '../../components/UiModal.vue';
 import UiField from '../../components/UiField.vue';
@@ -308,6 +309,48 @@ async function testConnection() {
     }
 }
 
+/*
+ * Approve this account's own host. The server takes the host typed back rather than inferring
+ * it, so that approving is a deliberate act about a named destination — the screen reads it off
+ * the connection the reader is looking at and the server refuses a mismatch, which is the same
+ * contract from both ends.
+ */
+async function approveHost() {
+    const host = connection.value?.host?.host;
+    if (!host || busy.value) return;
+    if (!window.confirm(t('admin.odoo.approval.confirm', { host, name: connection.value.name }))) return;
+
+    busy.value = true;
+
+    try {
+        await admin.approveOdooHost(selectedId.value, { host });
+        await load();
+        ui.toast(t('admin.odoo.approval.approved'), 'success');
+    } catch (cause) {
+        ui.toast(cause.message, 'danger');
+    } finally {
+        busy.value = false;
+    }
+}
+
+async function revokeHostApproval() {
+    const host = connection.value?.host?.host;
+    if (!host || busy.value) return;
+    if (!window.confirm(t('admin.odoo.approval.revokeConfirm', { host, name: connection.value.name }))) return;
+
+    busy.value = true;
+
+    try {
+        await admin.revokeOdooHostApproval(selectedId.value, { host });
+        await load();
+        ui.toast(t('admin.odoo.approval.revoked'), 'success');
+    } catch (cause) {
+        ui.toast(cause.message, 'danger');
+    } finally {
+        busy.value = false;
+    }
+}
+
 async function onAdded(id) {
     addOpen.value = false;
     await load();
@@ -365,6 +408,13 @@ onMounted(async () => {
                 :title="t('admin.odoo.keysAttentionTitle')"
                 :body="isolateFigures(expiringNote)"
             />
+
+            <!--
+                Above the accounts, not inside one: authorising a host is a precondition for
+                adding an account, not a property of an account that already exists. It is the
+                first thing an owner needs and the last thing they could do.
+            -->
+            <AuthorizedHosts />
 
             <UiCard :title="t('admin.odoo.accounts')" :subtitle="t('admin.odoo.accountsHint')">
                 <ConnectionList
@@ -466,6 +516,43 @@ onMounted(async () => {
                 -->
                 <UiCard :title="t('admin.odoo.companies')" :subtitle="t('admin.odoo.companiesHint')">
                     <ConnectionCompanies :companies="companies" />
+                </UiCard>
+
+                <!--
+                    The second host question, for this account alone. The server has recorded the
+                    answer since V3 and `present()` has always sent it; nothing ever drew it, so
+                    an account created from this screen was refused at its first live request with
+                    no way to see why or to put it right. It sits above the key because it has to
+                    be answered before a key is worth installing.
+                -->
+                <UiCard :title="t('admin.odoo.approval.title')" :subtitle="t('admin.odoo.approval.hint')">
+                    <AlertBanner
+                        :tone="connection.host?.approved ? (connection.host.approved_by_a_person ? 'positive' : 'warning') : 'warning'"
+                        :icon="connection.host?.approved ? 'i' : '!'"
+                        :title="connection.host?.host ?? t('admin.odoo.approval.noHost')"
+                        :body="locale === 'ar' ? connection.host?.message_ar : connection.host?.message"
+                    />
+
+                    <div class="approval">
+                        <UiButton
+                            v-if="connection.host?.host && !connection.host?.approved_by_a_person"
+                            :loading="busy"
+                            @click="approveHost"
+                        >
+                            {{ t('admin.odoo.approval.approve') }}
+                        </UiButton>
+                        <UiButton
+                            v-if="connection.host?.approved"
+                            variant="ghost"
+                            :disabled="busy"
+                            @click="revokeHostApproval"
+                        >
+                            {{ t('admin.odoo.approval.revoke') }}
+                        </UiButton>
+                        <p v-if="connection.host?.approved_at" class="approval__when">
+                            {{ t('admin.odoo.approval.approvedAt', { when: formatDate(connection.host.approved_at, locale) }) }}
+                        </p>
+                    </div>
                 </UiCard>
 
                 <UiCard :title="t('admin.odoo.apiKey')" :subtitle="t('admin.odoo.keyMaxLifetime')">
@@ -599,6 +686,19 @@ onMounted(async () => {
 </template>
 
 <style scoped>
+.approval {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-top: 12px;
+}
+.approval__when {
+    margin: 0;
+    font-size: 12.5px;
+    color: var(--text-muted);
+}
+
 .form {
     display: grid;
     gap: 14px;

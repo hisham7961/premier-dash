@@ -42,6 +42,17 @@ use App\Http\Controllers\Api\V1\InventoryController;
 use App\Http\Controllers\Api\V1\InvoiceController;
 use App\Http\Controllers\Api\V1\KpiDefinitionController;
 use App\Http\Controllers\Api\V1\LedgerController;
+use App\Http\Controllers\Api\V1\Legal\CountryPackController;
+use App\Http\Controllers\Api\V1\Legal\JurisdictionController;
+use App\Http\Controllers\Api\V1\Legal\LegalApprovalController;
+use App\Http\Controllers\Api\V1\Legal\LegalControlTowerController;
+use App\Http\Controllers\Api\V1\Legal\LegalEntityController;
+use App\Http\Controllers\Api\V1\Legal\LegalObligationController;
+use App\Http\Controllers\Api\V1\Legal\LegalRuleController;
+use App\Http\Controllers\Api\V1\Legal\LegalSourceController;
+use App\Http\Controllers\Api\V1\Legal\LegalTaskController;
+use App\Http\Controllers\Api\V1\Legal\LegalTaxPositionController;
+use App\Http\Controllers\Api\V1\Legal\LegalThresholdController;
 use App\Http\Controllers\Api\V1\NotificationController;
 use App\Http\Controllers\Api\V1\NotificationRuleController;
 use App\Http\Controllers\Api\V1\OrderController;
@@ -1001,6 +1012,440 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
 
         /*
         |----------------------------------------------------------------------
+        | Legal & Compliance Center — V4 §3
+        |----------------------------------------------------------------------
+        |
+        | ONE prefix, because §35 is binding on this point: "Single legal main-menu entry; one
+        | unified legal workspace; multiple internal domain modules." Everything V4 adds hangs
+        | below `legal/`, and nothing legal is reachable anywhere else. A route added outside this
+        | group is the beginning of the scattered sidebar §3 forbids, and `LegalRouteShapeTest`
+        | fails when one appears.
+        |
+        | Gated twice, the way `admin` is: `legal.view` to reach the centre at all, then the
+        | specific authority for the thing being changed. Reads cost `legal.view`; writes cost a
+        | manage key; the two approval keys are not used yet and arrive with the rules in M2 and
+        | the external actions in M7.
+        |
+        | `reauth` sits on the acts that change who reaches what, not on the lists — SEC-03's rule,
+        | applied to the same question one level up. Verifying a link makes another company's
+        | mirrored financial evidence into this entity's legal evidence and widens every derived
+        | grant that follows from it, so it costs a password typed again. Editing an entity's
+        | formation date does not.
+        |
+        | The existing tax routes are untouched and keep `finance.view_tax`. §3 makes this centre
+        | the canonical destination for tax-compliance workflows, and migrating the navigation is
+        | M3's work with compatibility redirects; re-gating a screen a reader already holds would be
+        | a silent revocation dressed up as a reorganisation.
+        */
+        Route::prefix('legal')->name('legal.')
+            ->middleware('permission:legal.view')
+            ->group(function (): void {
+
+                // The vocabulary a client needs before it can offer a form: which fact keys exist,
+                // what shape each value takes, and which of them are masked. A read of the
+                // catalogue, not of anybody's data, so it costs nothing beyond `legal.view`.
+                Route::get('fact-keys', [LegalEntityController::class, 'factKeys'])->name('fact-keys');
+
+                Route::prefix('entities')->name('entities.')->group(function (): void {
+                    Route::get('/', [LegalEntityController::class, 'index'])->name('index');
+                    Route::get('{entity}', [LegalEntityController::class, 'show'])
+                        ->whereNumber('entity')->name('show');
+
+                    Route::middleware('permission:legal.manage_entities')->group(function (): void {
+                        Route::post('/', [LegalEntityController::class, 'store'])->name('store');
+                        Route::patch('{entity}', [LegalEntityController::class, 'update'])
+                            ->whereNumber('entity')->name('update');
+
+                        Route::post('{entity}/facts', [LegalEntityController::class, 'recordFact'])
+                            ->whereNumber('entity')->name('facts.store');
+
+                        // Linking changes what evidence this entity may draw on, and through the
+                        // derived grant it changes who reaches the entity. Both sides of a link are
+                        // re-checked in the directory; `reauth` is the other half of SEC-03.
+                        Route::middleware('reauth')->group(function (): void {
+                            Route::post('{entity}/companies', [LegalEntityController::class, 'proposeLink'])
+                                ->whereNumber('entity')->name('companies.propose');
+                            Route::post('{entity}/companies/{link}/verify', [LegalEntityController::class, 'verifyLink'])
+                                ->whereNumber('entity')->whereNumber('link')->name('companies.verify');
+                            Route::delete('{entity}/companies/{link}', [LegalEntityController::class, 'unlink'])
+                                ->whereNumber('entity')->whereNumber('link')->name('companies.unlink');
+                        });
+                    });
+                });
+
+                /*
+                | §8's source registry. Public legal knowledge, so there is no company scope here
+                | and every reader with `legal.view` sees every source — which is correct for a
+                | published law and is the reason nothing private may enter these two tables.
+                |
+                | Three different authorities, because three different things are being decided:
+                |
+                |   `legal.manage_jurisdictions`  describe where a law is published, and record the
+                |                                words. Nothing is in force.
+                |   `legal.approve_rules`        put a version in force, or refuse it, or withdraw
+                |                                one. Everything statutory downstream is computed
+                |                                from what this decides, which is why §8 asks for an
+                |                                approval and not a permission alone.
+                |   `legal.manage_settings`      let this platform read the source over the network.
+                |                                §8: "a separately authorized, allowlisted read-only
+                |                                fetch mechanism". Describing where a law lives is
+                |                                not a decision to go there.
+                */
+                /*
+                 * §6's Country Builder, as far as M1 takes it.
+                 *
+                 * Reading is public legal knowledge, so `legal.view` is enough. Changing a
+                 * jurisdiction or an authority costs `legal.manage_jurisdictions` — that permission's
+                 * own description is "the Country Builder: jurisdictions, authorities, entity forms,
+                 * tax types and draft rule packs. Public legal knowledge, no company facts."
+                 *
+                 * No `reauth` on any of them, deliberately. Re-authentication in this codebase guards
+                 * two things: an access change, and an act whose consequence leaves the building. A
+                 * jurisdiction is neither — it names a place, grants nobody anything, and §29 says in
+                 * as many words that a "jurisdiction filter is not an authorization grant". The acts
+                 * that *are* guarded are the ones that put a text or a rule in force, and they live
+                 * under `sources` and, from M2, under the packs.
+                 */
+                Route::prefix('jurisdictions')->name('jurisdictions.')->group(function (): void {
+                    Route::get('/', [JurisdictionController::class, 'index'])->name('index');
+                    Route::get('{jurisdiction}', [JurisdictionController::class, 'show'])
+                        ->whereNumber('jurisdiction')->name('show');
+
+                    Route::middleware('permission:legal.manage_jurisdictions')->group(function (): void {
+                        Route::post('/', [JurisdictionController::class, 'store'])->name('store');
+                        Route::patch('{jurisdiction}', [JurisdictionController::class, 'update'])
+                            ->whereNumber('jurisdiction')->name('update');
+                        Route::delete('{jurisdiction}', [JurisdictionController::class, 'destroy'])
+                            ->whereNumber('jurisdiction')->name('destroy');
+
+                        Route::post('{jurisdiction}/authorities', [JurisdictionController::class, 'storeAuthority'])
+                            ->whereNumber('jurisdiction')->name('authorities.store');
+                        Route::patch('{jurisdiction}/authorities/{authority}', [JurisdictionController::class, 'updateAuthority'])
+                            ->whereNumber('jurisdiction')->whereNumber('authority')->name('authorities.update');
+                        Route::delete('{jurisdiction}/authorities/{authority}', [JurisdictionController::class, 'destroyAuthority'])
+                            ->whereNumber('jurisdiction')->whereNumber('authority')->name('authorities.destroy');
+                    });
+                });
+
+                Route::prefix('sources')->name('sources.')->group(function (): void {
+                    Route::get('/', [LegalSourceController::class, 'index'])->name('index');
+                    Route::get('{source}', [LegalSourceController::class, 'show'])
+                        ->whereNumber('source')->name('show');
+
+                    // Shows what the change detector compares, so a reviewer told "this is an
+                    // amendment" can see why. Reads nothing and writes nothing.
+                    Route::post('normalise', [LegalSourceController::class, 'normalise'])->name('normalise');
+
+                    /*
+                     * §8's monitoring, read-side. The five columns on a source say how it is now;
+                     * these say what happened — every look taken, what came back, and whether the
+                     * text differed from the version in force.
+                     *
+                     * `pending-changes` is the review queue: differences nobody has read yet, across
+                     * every source. It sits before `{source}` and cannot be shadowed by it, because
+                     * `{source}` is `whereNumber`.
+                     *
+                     * `legal.view`, like the rest of the registry: what a public gazette served, and
+                     * when, is public knowledge about a country.
+                     */
+                    Route::get('pending-changes', [LegalSourceController::class, 'pendingChanges'])
+                        ->name('pending-changes');
+                    Route::get('{source}/checks', [LegalSourceController::class, 'checks'])
+                        ->whereNumber('source')->name('checks');
+
+                    Route::middleware('permission:legal.manage_jurisdictions')->group(function (): void {
+                        Route::post('/', [LegalSourceController::class, 'store'])->name('store');
+                        Route::patch('{source}', [LegalSourceController::class, 'update'])
+                            ->whereNumber('source')->name('update');
+                        Route::post('{source}/versions', [LegalSourceController::class, 'storeVersion'])
+                            ->whereNumber('source')->name('versions.store');
+
+                        // Acknowledging a detected difference. The curator's permission and not
+                        // `legal.approve_rules`, because it puts no text in force: it records that
+                        // somebody read the alert, so the queue above empties. Deciding the
+                        // difference IS an amendment goes through `versions.accept`, which costs the
+                        // approval and the password again.
+                        Route::post('{source}/checks/{check}/reviewed', [LegalSourceController::class, 'markChangeReviewed'])
+                            ->whereNumber('source')->whereNumber('check')->name('checks.reviewed');
+                    });
+
+                    Route::middleware('permission:legal.approve_rules')->group(function (): void {
+                        Route::post('{source}/review', [LegalSourceController::class, 'review'])
+                            ->whereNumber('source')->name('review');
+                        Route::post('{source}/versions/{version}/acceptance', [LegalSourceController::class, 'requestAcceptance'])
+                            ->whereNumber('source')->whereNumber('version')->name('versions.acceptance');
+                        Route::post('{source}/versions/{version}/reject', [LegalSourceController::class, 'rejectVersion'])
+                            ->whereNumber('source')->whereNumber('version')->name('versions.reject');
+
+                        // Putting words in force, and taking them out of force, are the two acts a
+                        // stolen token must not be enough for: every statutory figure downstream is
+                        // computed from them.
+                        Route::middleware('reauth')->group(function (): void {
+                            Route::post('{source}/versions/{version}/accept', [LegalSourceController::class, 'accept'])
+                                ->whereNumber('source')->whereNumber('version')->name('versions.accept');
+                            Route::post('{source}/versions/{version}/withdraw', [LegalSourceController::class, 'withdrawVersion'])
+                                ->whereNumber('source')->whereNumber('version')->name('versions.withdraw');
+                        });
+                    });
+
+                    // Its own permission and its own re-authentication: this is the moment the
+                    // platform is allowed onto somebody else's network.
+                    Route::middleware(['permission:legal.manage_settings', 'reauth'])->group(function (): void {
+                        Route::put('{source}/fetch-permission', [LegalSourceController::class, 'fetchPermission'])
+                            ->whereNumber('source')->name('fetch-permission');
+                    });
+                });
+
+                /*
+                 * §6's compliance packs and §7's rules — what this platform actually holds about a
+                 * country's law, and the statements a statutory figure is computed from.
+                 *
+                 * The same three authorities as the sources, for the same reason:
+                 *
+                 *   `legal.view`                   read the packs, the rules and the grammar. Public
+                 *                                  legal knowledge; nothing here is a company fact.
+                 *   `legal.manage_jurisdictions`   write a draft: create a pack, record a version,
+                 *                                  write a rule, cite a text, move it through review.
+                 *                                  Nothing is in force, and nothing is shown to a
+                 *                                  reader as law.
+                 *   `legal.approve_rules`          publish a pack or put a rule in force, and take
+                 *                                  either back out. Every statutory figure downstream
+                 *                                  is computed from what this decides.
+                 *
+                 * `reauth` sits on exactly four routes, and the test of which is not how destructive
+                 * they are but whether their consequence leaves the building. Publishing a pack and
+                 * activating a rule are the moments a figure starts being shown to somebody as the
+                 * law; withdrawing either is the moment it stops. A stolen token must not be enough
+                 * for any of the four. Recording a draft is not one of them: a draft is a note.
+                 */
+                Route::prefix('packs')->name('packs.')->group(function (): void {
+                    Route::get('/', [CountryPackController::class, 'index'])->name('index');
+                    Route::get('{pack}', [CountryPackController::class, 'show'])
+                        ->whereNumber('pack')->name('show');
+
+                    Route::middleware('permission:legal.manage_jurisdictions')->group(function (): void {
+                        Route::post('/', [CountryPackController::class, 'store'])->name('store');
+                        Route::patch('{pack}', [CountryPackController::class, 'update'])
+                            ->whereNumber('pack')->name('update');
+                        Route::post('{pack}/versions', [CountryPackController::class, 'storeVersion'])
+                            ->whereNumber('pack')->name('versions.store');
+                        Route::post('{pack}/versions/{version}/status', [CountryPackController::class, 'markVersion'])
+                            ->whereNumber('pack')->whereNumber('version')->name('versions.status');
+                    });
+
+                    Route::middleware('permission:legal.approve_rules')->group(function (): void {
+                        Route::post('{pack}/versions/{version}/publication', [CountryPackController::class, 'requestPublication'])
+                            ->whereNumber('pack')->whereNumber('version')->name('versions.publication');
+
+                        Route::middleware('reauth')->group(function (): void {
+                            Route::post('{pack}/versions/{version}/publish', [CountryPackController::class, 'publish'])
+                                ->whereNumber('pack')->whereNumber('version')->name('versions.publish');
+                            Route::post('{pack}/versions/{version}/withdraw', [CountryPackController::class, 'withdrawVersion'])
+                                ->whereNumber('pack')->whereNumber('version')->name('versions.withdraw');
+                        });
+                    });
+
+                    /*
+                     * The rules of a pack. Nested, because a rule key is unique within its pack and
+                     * means nothing outside it: `vat.registration.mandatory_threshold` is a different
+                     * statement in the UAE and in Saudi Arabia, and a flat `/rules/{id}` would invite
+                     * a client to cite one without the other.
+                     */
+                    Route::prefix('{pack}/rules')->name('rules.')->whereNumber('pack')->group(function (): void {
+                        Route::get('/', [LegalRuleController::class, 'index'])->name('index');
+                        Route::get('{rule}', [LegalRuleController::class, 'show'])
+                            ->whereNumber('rule')->name('show');
+
+                        // Reads nothing and writes nothing: it runs a version against evidence the
+                        // caller supplies and says what it would answer. Available for a draft on
+                        // purpose, and never presented as a determination.
+                        Route::post('{rule}/versions/{version}/simulate', [LegalRuleController::class, 'simulate'])
+                            ->whereNumber('rule')->whereNumber('version')->name('versions.simulate');
+
+                        Route::middleware('permission:legal.manage_jurisdictions')->group(function (): void {
+                            Route::post('/', [LegalRuleController::class, 'store'])->name('store');
+                            Route::patch('{rule}', [LegalRuleController::class, 'update'])
+                                ->whereNumber('rule')->name('update');
+                            Route::post('{rule}/versions', [LegalRuleController::class, 'storeVersion'])
+                                ->whereNumber('rule')->name('versions.store');
+                            Route::post('{rule}/versions/{version}/status', [LegalRuleController::class, 'markVersion'])
+                                ->whereNumber('rule')->whereNumber('version')->name('versions.status');
+                            Route::post('{rule}/versions/{version}/citations', [LegalRuleController::class, 'cite'])
+                                ->whereNumber('rule')->whereNumber('version')->name('versions.cite');
+                            Route::delete('{rule}/versions/{version}/citations/{sourceVersion}', [LegalRuleController::class, 'uncite'])
+                                ->whereNumber('rule')->whereNumber('version')->whereNumber('sourceVersion')
+                                ->name('versions.uncite');
+
+                            // A model writing down its reading of the law. It lands as a proposal and
+                            // cannot be activated from here or anywhere else: §7 lets a model propose,
+                            // §29 requires a person to enact, and the database refuses the rest.
+                            Route::post('{rule}/versions/propose', [LegalRuleController::class, 'propose'])
+                                ->whereNumber('rule')->name('versions.propose');
+                        });
+
+                        Route::middleware('permission:legal.approve_rules')->group(function (): void {
+                            // Signing for a model's proposal. Its own route because it is its own act:
+                            // after this the rule reads as a person's, and the confidence score goes.
+                            Route::post('{rule}/versions/{version}/responsibility', [LegalRuleController::class, 'takeResponsibility'])
+                                ->whereNumber('rule')->whereNumber('version')->name('versions.responsibility');
+                            Route::post('{rule}/versions/{version}/activation', [LegalRuleController::class, 'requestActivation'])
+                                ->whereNumber('rule')->whereNumber('version')->name('versions.activation');
+
+                            Route::middleware('reauth')->group(function (): void {
+                                Route::post('{rule}/versions/{version}/activate', [LegalRuleController::class, 'activate'])
+                                    ->whereNumber('rule')->whereNumber('version')->name('versions.activate');
+                            });
+                        });
+                    });
+                });
+
+                /*
+                 * §9's obligations: what each entity owes, why, and what has been done about it.
+                 *
+                 * Scoped by `LegalEntityScope` on the model rather than by a clause here, so an
+                 * obligation belonging to an entity this reader does not reach was never in the
+                 * query — `show` answers 404 for one outside the scope, like the directory does.
+                 *
+                 *   `legal.view`                 read the list and one obligation with its evidence
+                 *                                and the trace behind its applicability.
+                 *   `legal.manage_obligations`   record evidence, mark one compliant on the strength
+                 *                                of it, and close one with its reason.
+                 *
+                 * There is deliberately no route that sets a status on its own. §9's "compliant
+                 * requires evidence" holds only if the two move together, and a status endpoint
+                 * beside an evidence endpoint is two writes that can disagree.
+                 */
+                Route::prefix('obligations')->name('obligations.')->group(function (): void {
+                    Route::get('/', [LegalObligationController::class, 'index'])->name('index');
+                    Route::get('{obligation}', [LegalObligationController::class, 'show'])
+                        ->whereNumber('obligation')->name('show');
+
+                    Route::middleware('permission:legal.manage_obligations')->group(function (): void {
+                        Route::post('{obligation}/evidence', [LegalObligationController::class, 'recordEvidence'])
+                            ->whereNumber('obligation')->name('evidence.store');
+                        Route::post('{obligation}/close', [LegalObligationController::class, 'close'])
+                            ->whereNumber('obligation')->name('close');
+
+                        // Opening work is done from the obligation it is about, never from a generic
+                        // route taking a subject type and id: `TaskBoard::scopeOf()` derives a task's
+                        // scope from its subject, so the subject has to be a row this reader already
+                        // reached through `LegalEntityScope`.
+                        Route::post('{obligation}/tasks', [LegalTaskController::class, 'store'])
+                            ->whereNumber('obligation')->name('tasks.store');
+                    });
+                });
+
+                /*
+                 * §4's "an authorized human approval", and the half of §29's approval primitive
+                 * that was never reachable.
+                 *
+                 * `ApprovalGate` has been able to approve, reject and withdraw since M1 and
+                 * **nothing called any of them**. Three routes already spend an approval —
+                 * `sources.versions.accept`, `packs.versions.publish`, `rules.versions.activate` —
+                 * and `consume()` refuses unless the row is approved, so on a real installation a
+                 * curator could raise a request, watch it sit pending for ever, and never put a
+                 * rule in force. These four routes are the missing half.
+                 *
+                 *   `legal.view`   read the queue and one request with its payload. Reading what
+                 *                  is waiting is not deciding it, and a reader who may open the
+                 *                  centre may see that something needs a decision.
+                 *
+                 * Deciding costs **no route permission at all**, deliberately: the authority an
+                 * approval needs is the one its *operation* names, which `ApprovalGate::mayDecide`
+                 * reads from `ApprovalOperation::permissionFor()`. A middleware here would be a
+                 * second, coarser gate that could only ever disagree with it — and would have to
+                 * be widened to the union of eleven permissions to let anyone through, which is
+                 * the opposite of what it looks like.
+                 */
+                Route::prefix('approvals')->name('approvals.')->group(function (): void {
+                    Route::get('/', [LegalApprovalController::class, 'index'])->name('index');
+                    Route::get('{approval}', [LegalApprovalController::class, 'show'])
+                        ->whereNumber('approval')->name('show');
+
+                    Route::post('{approval}/approval', [LegalApprovalController::class, 'approve'])
+                        ->whereNumber('approval')->name('approve');
+                    Route::post('{approval}/refusal', [LegalApprovalController::class, 'reject'])
+                        ->whereNumber('approval')->name('reject');
+                    Route::post('{approval}/withdrawal', [LegalApprovalController::class, 'withdraw'])
+                        ->whereNumber('approval')->name('withdraw');
+                });
+
+                // §4's Control Tower. One route for the group view and the company view both: the
+                // company selector decides which, exactly as it does for every other read.
+                Route::get('control-tower', [LegalControlTowerController::class, 'show'])
+                    ->name('control-tower.show');
+
+                /*
+                 * §§10 and 12's tax position: what one entity's books recorded as tax over a
+                 * period, against what an approved rule says it should have been.
+                 *
+                 * Under the entity and not under a company selection, because a tax position is a
+                 * filing position and the entity is what files. `LegalEntityScope` on the model
+                 * decides whether this reader reaches it, so one outside the scope answers 404 —
+                 * the same shape the directory and the obligations use.
+                 *
+                 *   `legal.view`                      reach it at all.
+                 *   `finance.view_tax`                the recorded figures and the sales behind
+                 *                                     them. The same grant that already gates
+                 *                                     these amounts in the report catalogue: a
+                 *                                     legal surface must not be a second, cheaper
+                 *                                     address for them.
+                 *   `legal.view_financial_exposure`   the modelled liability and the gap to the
+                 *                                     record, which is what that grant names.
+                 *
+                 * Neither figure permission is middleware, because a reader holding one of the two
+                 * gets that half and the other named: a figure that vanishes reads as nought.
+                 */
+                Route::get('entities/{entity}/tax-position', [LegalTaxPositionController::class, 'show'])
+                    ->whereNumber('entity')->name('entities.tax-position');
+
+                /*
+                 * §10's registration thresholds: where this entity's books stand against each
+                 * approved limit in force, as at today.
+                 *
+                 * No period is taken. Each rule states its own window and the only question a
+                 * caller could ask is *as at when*, which is now — §4's Control Tower is the
+                 * precedent, and a route that accepted a period would imply one these figures do
+                 * not have.
+                 *
+                 *   `legal.view`     the limits themselves, which are public legal knowledge and
+                 *                    already readable through the rule registry.
+                 *   `finance.view`   the figure beside each, which is this business's turnover.
+                 *                    `crossed` goes with it: one bit saying a business is over a
+                 *                    limit is the same disclosure in one character.
+                 *
+                 * Not middleware, because the limits are worth a screen on their own.
+                 */
+                Route::get('entities/{entity}/thresholds', [LegalThresholdController::class, 'show'])
+                    ->whereNumber('entity')->name('entities.thresholds');
+
+                Route::prefix('tasks')->name('tasks.')->group(function (): void {
+                    Route::get('/', [LegalTaskController::class, 'index'])->name('index');
+
+                    Route::middleware('permission:legal.manage_obligations')->group(function (): void {
+                        Route::patch('{task}', [LegalTaskController::class, 'update'])
+                            ->whereNumber('task')->name('update');
+                        Route::post('{task}/assignment', [LegalTaskController::class, 'assign'])
+                            ->whereNumber('task')->name('assign');
+                    });
+                });
+
+                // The closed grammar itself: operators, input types, outcome fields per kind. A
+                // catalogue of what a rule may say, not of anybody's data, so it costs nothing beyond
+                // `legal.view`. Flat rather than nested under a pack, because it is the same grammar
+                // for every country and a client needs it before it has chosen one.
+                Route::get('rule-grammar', [LegalRuleController::class, 'grammar'])->name('rule-grammar');
+
+                // What is held for one jurisdiction, topic by topic, including the topics nobody has
+                // researched. §4: no coverage means unknown, not compliance — so an unresearched topic
+                // appears in the list saying so, rather than being absent from a list a reader could
+                // mistake for complete.
+                Route::get('jurisdictions/{jurisdiction}/coverage', [CountryPackController::class, 'coverage'])
+                    ->whereNumber('jurisdiction')->name('jurisdictions.coverage');
+            });
+
+        /*
+        |----------------------------------------------------------------------
         | Admin
         |----------------------------------------------------------------------
         |
@@ -1078,8 +1523,19 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                         // The Integration Center: the accounts, and adding one.
                         Route::get('/', [OdooConnectionController::class, 'index'])->name('index');
 
+                        /*
+                         * Which hosts this installation may reach at all — the question that had
+                         * no interface, and the one the owner hit when adding their second Odoo
+                         * account. Reading the list needs only what the section needs; changing
+                         * it is behind re-authentication with every other verb that decides a
+                         * destination.
+                         */
+                        Route::get('hosts', [OdooConnectionController::class, 'authorizedHosts'])->name('hosts');
+
                         Route::middleware('reauth')->group(function (): void {
                             Route::post('/', [OdooConnectionController::class, 'store'])->name('store');
+                            Route::post('hosts', [OdooConnectionController::class, 'authorizeHost'])->name('hosts.authorize');
+                            Route::delete('hosts', [OdooConnectionController::class, 'revokeAuthorizedHost'])->name('hosts.revoke');
                         });
                     });
 
@@ -1088,6 +1544,18 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                     ->group(function (): void {
                         Route::get('/', [OdooConnectionController::class, 'show'])->name('show');
                         Route::get('capabilities', [OdooConnectionController::class, 'capabilities'])->name('capabilities');
+
+                        /*
+                         * §13's P2: where this account is in its setup, and what is next.
+                         *
+                         * Every step it reports was already reachable and every one of them was a
+                         * separate endpoint, so an owner who had done six had no way to learn which
+                         * seventh to do — and an account that was connected, keyed and reading
+                         * nothing looked broken rather than unfinished. This is a **read**: no
+                         * wizard table, no `setup_step` column, nothing that could claim a step was
+                         * done after somebody revoked the host it rested on.
+                         */
+                        Route::get('setup', [OdooConnectionController::class, 'setup'])->name('setup');
 
                         // Whether this database records subscriptions at all, and the probe that
                         // asks it. Read and probe are separate verbs because the probe reaches

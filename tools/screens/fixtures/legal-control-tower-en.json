@@ -1,0 +1,191 @@
+{
+    "data": {
+        "as_of": "2026-12-20T12:47:34+00:00",
+        "scope": {
+            "legal_entities": 4,
+            "jurisdictions": 4,
+            "jurisdictions_covered": 2,
+            "jurisdictions_without_a_pack": [
+                {
+                    "id": 4,
+                    "code": "QA",
+                    "name": "Qatar",
+                    "name_ar": "قطر",
+                    "coverage_status": "unknown"
+                },
+                {
+                    "id": 3,
+                    "code": "SA",
+                    "name": "Saudi Arabia",
+                    "name_ar": "السعودية",
+                    "coverage_status": "unknown"
+                }
+            ]
+        },
+        "figures": {
+            "legal_entities_live": {
+                "state": "ok",
+                "value": 4
+            },
+            "coverage": {
+                "state": "ok",
+                "value": "50.00",
+                "meta": {
+                    "numerator": 2,
+                    "denominator": 4,
+                    "numerator_is": "jurisdictions whose coverage_status is verified, reviewed or active",
+                    "denominator_is": "distinct jurisdictions of the live legal entities in scope"
+                }
+            },
+            "obligations_on_record": {
+                "state": "ok",
+                "value": 32
+            },
+            "obligations_applicable": {
+                "state": "ok",
+                "value": 26
+            },
+            "obligations_not_applicable": {
+                "state": "ok",
+                "value": 2
+            },
+            "obligations_applicability_unknown": {
+                "state": "ok",
+                "value": 4
+            },
+            "compliance_score": {
+                "state": "estimated",
+                "value": "76.92",
+                "basis": "Covers part of the scope: 2 of 4 jurisdictions in scope have no published pack and contribute nothing; 4 obligation(s) could not be decided either way and are not in the denominator.",
+                "basis_ar": "يغطي جزءاً من النطاق: 2 من 4 نطاقاً قضائياً ضمن النطاق المختار بلا حزمة منشورة ولا تساهم بشيء؛ تعذّر البتّ في 4 التزاماً وهي خارج المقام.",
+                "meta": {
+                    "numerator": 20,
+                    "denominator": 26,
+                    "numerator_is": "obligations whose compliance_status is compliant",
+                    "denominator_is": "obligations whose applicability is yes",
+                    "excluded_applicability_unknown": 4,
+                    "excluded_not_applicable": 2,
+                    "jurisdictions_covered": 2,
+                    "jurisdictions_without_a_pack": 2,
+                    "obligations_in_breach": 2,
+                    "obligations_at_risk": 1,
+                    "compliance_unknown": 4
+                }
+            },
+            "obligations_compliant": {
+                "state": "ok",
+                "value": 20
+            },
+            "obligations_in_breach": {
+                "state": "ok",
+                "value": 2,
+                "meta": {
+                    "obligation_ids": [
+                        26,
+                        25
+                    ],
+                    "ids_are_capped_at": 50,
+                    "stays_visible": true
+                }
+            },
+            "obligations_at_risk": {
+                "state": "ok",
+                "value": 1
+            },
+            "obligations_overdue": {
+                "state": "ok",
+                "value": 2,
+                "meta": {
+                    "definition": "applicable, dated, past its date, and not compliant",
+                    "as_of": "2026-12-20",
+                    "obligation_ids": [
+                        25,
+                        26
+                    ],
+                    "ids_are_capped_at": 50
+                }
+            },
+            "obligations_due_soon": {
+                "state": "ok",
+                "value": 4,
+                "meta": {
+                    "window_days": 30,
+                    "from": "2026-12-20",
+                    "to": "2027-01-19"
+                }
+            },
+            "obligations_compliance_unknown": {
+                "state": "ok",
+                "value": 4
+            },
+            "tasks_open": {
+                "state": "ok",
+                "value": 0
+            },
+            "tasks_blocked": {
+                "state": "ok",
+                "value": 0
+            },
+            "approvals_pending": {
+                "state": "ok",
+                "value": 0
+            },
+            "source_changes_to_review": {
+                "state": "ok",
+                "value": 0,
+                "meta": {
+                    "definition": "source checks whose normalised content definitely differed from the version on record, and which nobody has reviewed",
+                    "undetermined": 0,
+                    "undetermined_is": "checks that could not tell whether the source moved — not counted as change"
+                }
+            },
+            "estimated_tax_liability": {
+                "state": "unavailable",
+                "value": null,
+                "reason": "not_yet_measured",
+                "detail": "This figure is not measured yet. It is left empty rather than shown as a zero, which would read as a measurement. The tax engine reads rates and bases from reviewed rules, and no pack carries them yet.",
+                "detail_ar": "لا يُحتسب هذا الرقم بعد. يُترك فارغاً بدل عرضه صفراً، لأن الصفر يُقرأ على أنه قياس. يقرأ محرّك الضرائب النسب والأوعية من قواعد مُراجَعة، ولا تحملها أي حزمة بعد."
+            },
+            "potential_penalty_exposure": {
+                "state": "unavailable",
+                "value": null,
+                "reason": "not_yet_measured",
+                "detail": "This figure is not measured yet. It is left empty rather than shown as a zero, which would read as a measurement. Penalty rules are part of a country pack and none has been published.",
+                "detail_ar": "لا يُحتسب هذا الرقم بعد. يُترك فارغاً بدل عرضه صفراً، لأن الصفر يُقرأ على أنه قياس. قواعد الغرامات جزء من حزمة الدولة ولم تُنشر أي منها بعد."
+            },
+            "legal_cost_forecast": {
+                "state": "unavailable",
+                "value": null,
+                "reason": "not_yet_measured",
+                "detail": "This figure is not measured yet. It is left empty rather than shown as a zero, which would read as a measurement. No legal costs are recorded, so there is nothing to forecast from.",
+                "detail_ar": "لا يُحتسب هذا الرقم بعد. يُترك فارغاً بدل عرضه صفراً، لأن الصفر يُقرأ على أنه قياس. لا توجد تكاليف قانونية مسجلة، لذلك لا يوجد ما يُبنى عليه التوقع."
+            },
+            "cases_open": {
+                "state": "unavailable",
+                "value": null,
+                "reason": "not_yet_measured",
+                "detail": "This figure is not measured yet. It is left empty rather than shown as a zero, which would read as a measurement. Legal cases are not recorded in this platform yet.",
+                "detail_ar": "لا يُحتسب هذا الرقم بعد. يُترك فارغاً بدل عرضه صفراً، لأن الصفر يُقرأ على أنه قياس. القضايا القانونية غير مسجلة في هذه المنصة بعد."
+            },
+            "audit_readiness": {
+                "state": "unavailable",
+                "value": null,
+                "reason": "not_yet_measured",
+                "detail": "This figure is not measured yet. It is left empty rather than shown as a zero, which would read as a measurement. Audit readiness combines figures that are not measured yet, and averaging what is available would hide which part is missing.",
+                "detail_ar": "لا يُحتسب هذا الرقم بعد. يُترك فارغاً بدل عرضه صفراً، لأن الصفر يُقرأ على أنه قياس. تجمع جاهزية التدقيق أرقاماً لا تُحتسب بعد، ومتوسط المتاح منها يخفي الجزء الناقص."
+            },
+            "legal_health": {
+                "state": "unavailable",
+                "value": null,
+                "reason": "not_yet_measured",
+                "detail": "This figure is not measured yet. It is left empty rather than shown as a zero, which would read as a measurement. Legal health combines figures that are not measured yet, and §4 forbids averaging opaque scores.",
+                "detail_ar": "لا يُحتسب هذا الرقم بعد. يُترك فارغاً بدل عرضه صفراً، لأن الصفر يُقرأ على أنه قياس. تجمع الصحة القانونية أرقاماً لا تُحتسب بعد، والبند ٤ يمنع حساب متوسط لدرجات غامضة."
+            }
+        }
+    },
+    "meta": {
+        "coverage_note": "These figures cover only the jurisdictions a compliance pack has been published for. A country with no pack contributes nothing — it is not counted as compliant.",
+        "score_note": "Every score shows what it was divided by and what it left out. A partial score is marked as an estimate rather than presented as the whole picture.",
+        "due_soon_days": 30
+    }
+}

@@ -7,9 +7,14 @@ namespace App\Domain\Analytics\Support;
 /**
  * Why a figure could not be produced.
  *
- * Every reason here is a real condition the platform can hit against a real Odoo database.
- * A metric that cannot be computed says which of these applies; it never returns zero, and
- * it never quietly approximates.
+ * Every reason here is a real condition the platform can hit — most against a real Odoo database, and
+ * since V4 three against the legal record as well. A metric that cannot be computed says which of
+ * these applies; it never returns zero, and it never quietly approximates.
+ *
+ * The legal three are at the end, and they exist here rather than in a vocabulary of their own
+ * because a second list of reasons a figure is missing is a second thing every client must learn to
+ * render, and the clients already render this one. `UnavailableReasonCoverageTest` holds all five
+ * copies of the list in step.
  */
 final class Unavailable
 {
@@ -110,6 +115,77 @@ final class Unavailable
      * this mirror cannot tell the two apart.
      */
     public const RECURRING_AMOUNT_NOT_RECORDED = 'recurring_amount_not_recorded';
+
+    /**
+     * No active compliance pack covers the jurisdictions in scope.
+     *
+     * §4's rule, as a reason code: **"No coverage means unknown, not 100% compliance."** An entity in
+     * a country nobody has researched owes nothing *on record*, and a compliance score computed from
+     * that record would read 100% — a clean bill issued because nobody looked. This is what stands in
+     * its place. The figure is not missing because of a fault; it is missing because the law behind
+     * it has not been published yet, and saying so is the honest answer.
+     */
+    public const NO_LEGAL_COVERAGE = 'no_legal_coverage';
+
+    /**
+     * Packs cover the scope, but nothing has been evaluated against them yet.
+     *
+     * Distinct from {@see self::NO_LEGAL_COVERAGE}, and the distinction is actionable: that one says
+     * the law is not in the platform, this one says it is and the nightly evaluation has not reached
+     * this entity. A zero here would read as "owes nothing", which is a different claim entirely.
+     */
+    public const NO_OBLIGATIONS_ON_RECORD = 'no_obligations_on_record';
+
+    /**
+     * The platform does not compute this figure yet, and will not print a zero in its place.
+     *
+     * §4 names indicators whose inputs arrive with later milestones — estimated tax liability,
+     * penalty exposure, legal cost forecast, cases. Each is asked for by the owner and none can be
+     * derived from anything on record today. A dash, a zero or an empty chart would each read as a
+     * measurement; this reads as what it is.
+     */
+    public const NOT_YET_MEASURED = 'not_yet_measured';
+
+    /**
+     * No approved rule version states a rate for this tax over this period.
+     *
+     * §33 requires M4's calculations to be reproducible from approved rule versions, which means
+     * an estimate exists only where such a version does. Where none is in force the platform has
+     * no basis for an estimate and says so — it does **not** fall back to the rate the business
+     * happens to have been charging, which would be the recorded figure wearing an estimate's
+     * name, nor to a standard rate for the country, which §11 forbids in as many words.
+     *
+     * Distinct from {@see self::NO_LEGAL_COVERAGE}: that one says no pack covers the jurisdiction
+     * at all. This one says a pack covers it and states no rate for this tax — which is a
+     * different piece of work for whoever curates it.
+     */
+    public const NO_RATE_RULE_IN_FORCE = 'no_rate_rule_in_force';
+
+    /**
+     * A difference between two figures, where one of them is not a figure.
+     *
+     * The gap between recorded and estimated tax is the point of a tax position, and it exists
+     * only when both sides do. Where one is unavailable the difference is unavailable too: it is
+     * never the other side on its own, which would silently report the whole of the recorded tax
+     * as a discrepancy, and never zero, which would report agreement that was never tested.
+     */
+    public const NOTHING_TO_COMPARE = 'nothing_to_compare';
+
+    /**
+     * Rates are in force, and which one these goods fall under was not settled from the records.
+     *
+     * A jurisdiction states several — standard, reduced, zero — and each is a rule with its own
+     * approved applicability. This says the rules were asked and the question did not resolve:
+     * none covered the goods, or several covered them and disagreed, or one could not be answered
+     * from what Odoo records about them. Which of the three it was travels in the detail, because
+     * each has a different remedy and only one of them is the curator's.
+     *
+     * Distinct from {@see self::NO_RATE_RULE_IN_FORCE}, which says there is no rate to apply at
+     * all. Keeping them apart is what tells a reader whether the gap is in the pack or in the
+     * match between the pack and the goods — and **neither is ever closed by picking a rate**,
+     * which is the whole reason this reason exists rather than a default.
+     */
+    public const RATE_NOT_SETTLED = 'rate_not_settled';
 
     /**
      * Wording shown to the owner. Deliberately plain: it says what is missing and, where
@@ -216,6 +292,30 @@ final class Unavailable
             self::RECURRING_AMOUNT_NOT_RECORDED => [
                 'en' => 'This Odoo database keeps the subscriptions but records no monthly amount against them, so recurring revenue cannot be measured from it.',
                 'ar' => 'تحتفظ قاعدة بيانات أودو هذه بالاشتراكات لكنها لا تسجّل مبلغاً شهرياً مقابلها، لذلك لا يمكن قياس الإيراد المتكرر منها.',
+            ],
+            self::NO_LEGAL_COVERAGE => [
+                'en' => 'No compliance pack covers the jurisdictions in scope, so compliance is unknown rather than complete.',
+                'ar' => 'لا توجد حزمة امتثال تغطي النطاقات القضائية المختارة، لذلك الامتثال غير معروف وليس مكتملاً.',
+            ],
+            self::NO_OBLIGATIONS_ON_RECORD => [
+                'en' => 'No obligations have been worked out for this scope yet, so there is nothing to measure compliance against.',
+                'ar' => 'لم تُستخرج أي التزامات لهذا النطاق بعد، لذلك لا يوجد ما يُقاس عليه الامتثال.',
+            ],
+            self::NOT_YET_MEASURED => [
+                'en' => 'This figure is not measured yet. It is left empty rather than shown as a zero, which would read as a measurement.',
+                'ar' => 'لا يُحتسب هذا الرقم بعد. يُترك فارغاً بدل عرضه صفراً، لأن الصفر يُقرأ على أنه قياس.',
+            ],
+            self::NO_RATE_RULE_IN_FORCE => [
+                'en' => 'No approved rule states a rate for this tax over this period, so nothing is estimated. The tax actually recorded is shown on its own.',
+                'ar' => 'لا توجد قاعدة معتمدة تنصّ على نسبة لهذه الضريبة في هذه الفترة، فلا يُقدَّر شيء. وتُعرض الضريبة المسجَّلة فعلاً وحدها.',
+            ],
+            self::NOTHING_TO_COMPARE => [
+                'en' => 'One side of this comparison is not available, so the difference is not a figure. It is left empty rather than reported as the other side or as nought.',
+                'ar' => 'أحد طرفي هذه المقارنة غير متاح، فالفرق ليس رقماً. ويُترك فارغاً بدل عرضه بقيمة الطرف الآخر أو صفراً.',
+            ],
+            self::RATE_NOT_SETTLED => [
+                'en' => 'Which approved rate these sales fall under was not settled from the records, so nothing is estimated for them. No rate is chosen on their behalf.',
+                'ar' => 'لم تُحدَّد من السجلات النسبة المعتمدة التي تخضع لها هذه المبيعات، فلا يُقدَّر لها شيء. ولا تُختار عنها نسبة.',
             ],
             default => [
                 'en' => 'This figure is not available.',

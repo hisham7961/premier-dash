@@ -17,6 +17,7 @@ import '../core/secure_store.dart';
 import '../data/downloads.dart';
 import '../data/repositories.dart';
 import '../models/records.dart';
+import '../ui/screens/reauth_sheet.dart';
 import 'terminology.dart';
 
 enum AuthStage {
@@ -51,6 +52,42 @@ class AuthController extends ChangeNotifier {
   /// directory; a test passes a temporary one so that the teardown below can be observed
   /// rather than taken on trust.
   final DirectoryLookup? _downloadDirectory;
+
+  /// The navigator every screen in this app is pushed onto.
+  ///
+  /// Held here rather than in `PremierApp`'s state because the thing that needs it is not a
+  /// screen: [confirmIdentity] is called from inside the API layer, underneath whatever
+  /// screen provoked the request, and it has to put a sheet up without being handed a
+  /// `BuildContext` by its caller. A request may equally be in flight from a background
+  /// refresh with no screen of its own at all.
+  final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
+
+  /// How the password prompt is raised. Replaced in tests, which have no navigator and no
+  /// sheet to drive: a test sets this to a function that answers straight away, and so can
+  /// assert what the retry does without rendering anything.
+  ///
+  /// Production leaves it null and gets [showReauthSheet].
+  Future<bool> Function({
+    required bool twoFactorEnabled,
+    int? windowMinutes,
+    required Future<Map<String, dynamic>> Function({
+      required String password,
+      String? code,
+      String? recoveryCode,
+    })
+    confirm,
+  })?
+  reauthPrompt;
+
+  /// The prompt currently up, so two requests tripping the window at once share one.
+  ///
+  /// Two screens refreshing together, or a save and the list behind it, both reach
+  /// [confirmIdentity] before either has an answer. Without this the second would stack a
+  /// second sheet on top of the first — on a handset, hidden behind it — and the reader
+  /// would confirm, watch one request succeed, and be asked again for no visible reason.
+  /// The web client coalesces for the same reason; this is the same promise, kept with a
+  /// future rather than with a chain of resolvers.
+  Future<bool>? _pendingReauth;
 
   /// Called when a session ends, however it ends.
   ///
@@ -268,7 +305,24 @@ class AuthController extends ChangeNotifier {
   void _attach(String base) {
     _api?.close();
     serverBase = base;
-    _api = ApiClient(
+
+    /*
+     * `late final`, so the handler below can name the client it belongs to.
+     *
+     * The first version handed `confirmIdentity` the method reference and let it resolve
+     * `api` when it fired. That reads a getter which throws `StateError('No server
+     * configured')` when `_api` is null — and `confirmIdentity` is called from *inside* the
+     * API layer, whose whole contract is that it throws `ApiException` and nothing else. A
+     * `setServer` between the refusal and the prompt was enough to put a bare StateError
+     * through every `on ApiException` in the app.
+     *
+     * Naming the client also makes the confirmation go to the client that was refused, which
+     * is the correct one: the window is stamped against *this device's token* on the server,
+     * so confirming through some other client would open a window the refused request is not
+     * inside.
+     */
+    late final ApiClient client;
+    client = ApiClient(
       baseUrl: base,
       readToken: _store.readToken,
       inner: _httpClient,
@@ -289,8 +343,11 @@ class AuthController extends ChangeNotifier {
         stage = AuthStage.contractMismatch;
         notifyListeners();
       },
+      onReauthRequired: (refusal) => confirmIdentity(refusal, AuthRepository(client)),
     );
-    _api!.locale = apiLocale;
+
+    _api = client;
+    client.locale = apiLocale;
   }
 
   Future<void> signIn({
@@ -415,6 +472,67 @@ class AuthController extends ChangeNotifier {
 
   /// Everything that belonged to the session that has just ended.
   ///
+  /// Clears the re-authentication window, by asking for the password again.
+  ///
+  /// Handed to [ApiClient] as `onReauthRequired`. The server answers 403 `reauth_required`
+  /// before an administrative act when this device's token has not been confirmed lately;
+  /// this raises the prompt and reports whether the window reopened, and the client sends the
+  /// one request that provoked it a second time.
+  ///
+  /// Three things it deliberately does not do. It does not end the session: the token is
+  /// good, and signing out would take away the account the reader is in the middle of
+  /// administering. It does not notify listeners: no screen's state changes, and rebuilding
+  /// the tree underneath a modal sheet is how a half-finished form loses what was typed in
+  /// it. It does not retry on its own: the retry belongs to the request, which is the only
+  /// thing that knows what it was.
+  ///
+  /// Returns false, without a prompt, where there is no navigator to put one on — a
+  /// background refresh at start-up, a test with no widget tree — because a `null` navigator
+  /// would otherwise throw out of the API layer as a `client` failure and the screen would
+  /// report "something went wrong" for a password that was never asked for.
+  Future<bool> confirmIdentity(ApiException refusal, [AuthRepository? through]) {
+    // One prompt at a time. The second caller waits on the first's answer rather than
+    // stacking a sheet behind it; both then retry, which is correct — the window the first
+    // confirmation opened covers the second request too.
+    final pending = _pendingReauth;
+    if (pending != null) return pending;
+
+    final prompt = reauthPrompt ?? _showReauthSheet;
+
+    final future = prompt(
+      twoFactorEnabled: user?.twoFactorEnabled ?? false,
+      windowMinutes: refusal.reauthWindowMinutes,
+      // The client that was refused, where the caller named one. `auth` only as a fallback,
+      // for a direct call from a test or a screen.
+      confirm: (through ?? auth).reauthenticate,
+    ).whenComplete(() => _pendingReauth = null);
+
+    _pendingReauth = future;
+
+    return future;
+  }
+
+  Future<bool> _showReauthSheet({
+    required bool twoFactorEnabled,
+    int? windowMinutes,
+    required Future<Map<String, dynamic>> Function({
+      required String password,
+      String? code,
+      String? recoveryCode,
+    })
+    confirm,
+  }) async {
+    final context = navigatorKey.currentContext;
+    if (context == null || !context.mounted) return false;
+
+    return showReauthSheet(
+      context: context,
+      confirm: confirm,
+      twoFactorEnabled: twoFactorEnabled,
+      windowMinutes: windowMinutes,
+    );
+  }
+
   /// One method, because this was written out three times — here, in `refreshSession`'s 401
   /// branch and in the client's `onUnauthenticated` hook — and the three had drifted apart.
   /// Only this one cleared the downloaded exports, and the path that ends most sessions on a

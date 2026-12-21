@@ -1,0 +1,726 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers\Api\V1\Legal;
+
+use App\Domain\Access\AuditLogger;
+use App\Domain\Legal\SourceDigest;
+use App\Domain\Legal\SourceRegistry;
+use App\Http\Controllers\Controller;
+use App\Models\LegalSource;
+use App\Models\LegalSourceCheck;
+use App\Models\LegalSourceVersion;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+
+/**
+ * V4 §8's source registry: where the law comes from, and which words were in force when.
+ *
+ * Thin, like {@see LegalEntityController}. Every decision is in {@see SourceRegistry}.
+ *
+ * ## No scope, and therefore no 404-for-403 dance
+ *
+ * Sources and their versions are public legal knowledge — §29 permits sharing it "without company
+ * facts" — so unlike the entity routes there is nothing here to be outside of. A reader with
+ * `legal.view` sees every source, which is correct for a published law and is also the reason
+ * nothing private may enter these tables.
+ *
+ * ## The text is not the only thing a reader is shown
+ *
+ * Every version comes back with its two digests, its two clocks and its provenance, because §8 asks
+ * for a citation that can be followed back rather than a quotation that has to be trusted. A
+ * translation and an interpretation are returned under their own keys and never merged into the
+ * text: a translation is a rendering and an interpretation is an opinion, and a client that
+ * presented either as the law would be making the mistake §1 forbids on the platform's behalf.
+ */
+class LegalSourceController extends Controller
+{
+    public function __construct(
+        private readonly SourceRegistry $registry,
+        private readonly AuditLogger $audit,
+    ) {}
+
+    /**
+     * The registry.
+     *
+     * No pagination, for the reason the entity list has none: a country has a handful of sources,
+     * and the Country Builder needs the set to show coverage. When a country has hundreds, paging
+     * belongs here with the total.
+     */
+    public function index(Request $request): JsonResponse
+    {
+        $query = LegalSource::query()
+            ->with(['jurisdiction:id,code,level,name,name_ar,country_code', 'authority:id,jurisdiction_id,name,name_ar'])
+            ->withCount('versions');
+
+        if ($request->string('country')->isNotEmpty()) {
+            $query->where('country_code', mb_strtoupper($request->string('country')->value()));
+        }
+
+        if ($request->string('kind')->isNotEmpty()) {
+            $query->where('kind', $request->string('kind')->value());
+        }
+
+        if ($request->string('review_state')->isNotEmpty()) {
+            $query->where('review_state', $request->string('review_state')->value());
+        }
+
+        if ($request->boolean('monitored_only')) {
+            $query->where('monitoring_state', '!=', 'not_monitored');
+        }
+
+        $sources = $query->orderBy('country_code')->orderBy('name')->get();
+
+        return response()->json([
+            'data' => $sources->map(fn (LegalSource $s): array => $this->present($s))->all(),
+            'meta' => [
+                'kinds' => LegalSource::KINDS,
+                'trust_tiers' => LegalSource::TRUST_TIERS,
+                'review_states' => LegalSource::REVIEW_STATES,
+                'monitoring_states' => LegalSource::MONITORING_STATES,
+                // Said plainly, because a registry that lists a country can be mistaken for a
+                // country that is covered. §6 and §8 both insist on the difference.
+                'coverage_note' => __('legal.source_registry_is_not_coverage'),
+            ],
+        ]);
+    }
+
+    /** One source with its whole version history, newest effective date first. */
+    public function show(int $source): JsonResponse
+    {
+        $row = LegalSource::query()
+            ->with([
+                'jurisdiction:id,code,level,name,name_ar,country_code',
+                'authority:id,jurisdiction_id,name,name_ar',
+                'versions' => fn ($q) => $q->orderByRaw('effective_from DESC NULLS LAST')->orderByDesc('id'),
+            ])
+            ->whereKey($source)
+            ->first();
+
+        if ($row === null) {
+            return response()->json(['message' => __('legal.source_not_found')], 404);
+        }
+
+        return response()->json([
+            'data' => $this->present($row) + [
+                'versions' => $row->versions
+                    ->map(fn (LegalSourceVersion $v): array => $this->presentVersion($v))
+                    ->all(),
+            ],
+        ]);
+    }
+
+    public function store(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'country_code' => ['required', 'string', 'size:2'],
+            'jurisdiction_id' => ['nullable', 'integer'],
+            'authority_id' => ['nullable', 'integer'],
+            'kind' => ['required', 'string', 'max:32'],
+            'name' => ['required', 'string', 'max:255'],
+            'name_ar' => ['nullable', 'string', 'max:255'],
+            'url' => ['nullable', 'string', 'max:2048'],
+            'document_identifier' => ['nullable', 'string', 'max:255'],
+            'original_language' => ['required', 'string', 'size:2'],
+            'trust_tier' => ['required', 'string', 'max:24'],
+            'text_is_permitted' => ['nullable', 'boolean'],
+            'terms_note' => ['nullable', 'string', 'max:4000'],
+            'staleness_days' => ['nullable', 'integer', 'min:1', 'max:3650'],
+        ]);
+
+        [$source, $problems] = $this->registry->register($data, $request->user());
+
+        if ($source === null) {
+            return response()->json(
+                ['message' => __('legal.source_rejected'), 'problems' => $problems],
+                in_array('unknown:jurisdiction', $problems, true) || in_array('unknown:authority', $problems, true)
+                    ? 404
+                    : 422,
+            );
+        }
+
+        $this->audit->log('legal.source.registered', $source, [], [
+            'kind' => $source->kind,
+            'country_code' => $source->country_code,
+            'trust_tier' => $source->trust_tier,
+            // The host, not the URL: a path can carry a query string, and §8 asks for redacted logs.
+            'fetch_host' => $source->fetch_host,
+        ], $request->user());
+
+        return response()->json(['data' => $this->present($source->fresh())], 201);
+    }
+
+    public function update(Request $request, int $source): JsonResponse
+    {
+        $row = LegalSource::query()->whereKey($source)->first();
+
+        if ($row === null) {
+            return response()->json(['message' => __('legal.source_not_found')], 404);
+        }
+
+        $data = $request->validate([
+            'country_code' => ['sometimes', 'string', 'size:2'],
+            'jurisdiction_id' => ['sometimes', 'nullable', 'integer'],
+            'authority_id' => ['sometimes', 'nullable', 'integer'],
+            'kind' => ['sometimes', 'string', 'max:32'],
+            'name' => ['sometimes', 'string', 'max:255'],
+            'name_ar' => ['sometimes', 'nullable', 'string', 'max:255'],
+            'url' => ['sometimes', 'nullable', 'string', 'max:2048'],
+            'document_identifier' => ['sometimes', 'nullable', 'string', 'max:255'],
+            'original_language' => ['sometimes', 'string', 'size:2'],
+            'trust_tier' => ['sometimes', 'string', 'max:24'],
+            'text_is_permitted' => ['sometimes', 'boolean'],
+            'terms_note' => ['sometimes', 'nullable', 'string', 'max:4000'],
+            'staleness_days' => ['sometimes', 'nullable', 'integer', 'min:1', 'max:3650'],
+        ]);
+
+        $wasAllowed = (bool) $row->fetch_allowed;
+
+        [$updated, $problems] = $this->registry->update($row, $data);
+
+        if ($updated === null) {
+            return response()->json(
+                ['message' => __('legal.source_rejected'), 'problems' => $problems],
+                in_array('unknown:jurisdiction', $problems, true) || in_array('unknown:authority', $problems, true)
+                    ? 404
+                    : 422,
+            );
+        }
+
+        $this->audit->log('legal.source.updated', $updated, array_keys($data), [
+            'fetch_permission_withdrawn' => $wasAllowed && ! $updated->fetch_allowed,
+        ], $request->user());
+
+        return response()->json([
+            'data' => $this->present($updated),
+            'meta' => [
+                // Said out loud rather than left to be noticed: a moved URL is a new place to read,
+                // and §8's allowlist is a permission for a host.
+                'note' => $wasAllowed && ! $updated->fetch_allowed
+                    ? __('legal.source_fetch_withdrawn_with_host')
+                    : null,
+            ],
+        ]);
+    }
+
+    /** Accept, reject or retire a source. This is what makes it citable at all. */
+    public function review(Request $request, int $source): JsonResponse
+    {
+        $row = LegalSource::query()->whereKey($source)->first();
+
+        if ($row === null) {
+            return response()->json(['message' => __('legal.source_not_found')], 404);
+        }
+
+        $data = $request->validate([
+            'review_state' => ['required', 'string', 'max:24'],
+            'note' => ['nullable', 'string', 'max:4000'],
+        ]);
+
+        [$reviewed, $problems] = $this->registry->review(
+            $row,
+            $request->user(),
+            $data['review_state'],
+            $data['note'] ?? null,
+        );
+
+        if ($reviewed === null) {
+            return response()->json(
+                ['message' => __('legal.source_rejected'), 'problems' => $problems],
+                str_starts_with($problems[0] ?? '', 'already:') ? 409 : 422,
+            );
+        }
+
+        $this->audit->log('legal.source.reviewed', $reviewed, ['review_state'], [
+            'review_state' => $reviewed->review_state,
+        ], $request->user());
+
+        return response()->json(['data' => $this->present($reviewed)]);
+    }
+
+    /**
+     * Permit, or withdraw permission for, reading this source over the network.
+     *
+     * Its own route, its own permission — `legal.manage_settings`, "which sources the centre may
+     * read" — and its own re-authentication, because §8 asks for the fetch to be separately
+     * authorised and this is where that authorisation is given.
+     */
+    public function fetchPermission(Request $request, int $source): JsonResponse
+    {
+        $row = LegalSource::query()->whereKey($source)->first();
+
+        if ($row === null) {
+            return response()->json(['message' => __('legal.source_not_found')], 404);
+        }
+
+        $data = $request->validate(['fetch_allowed' => ['required', 'boolean']]);
+
+        [$updated, $problems] = $this->registry->allowFetch($row, $request->user(), (bool) $data['fetch_allowed']);
+
+        if ($updated === null) {
+            return response()->json(
+                ['message' => __('legal.source_rejected'), 'problems' => $problems],
+                422,
+            );
+        }
+
+        $this->audit->log('legal.source.fetch_permission', $updated, ['fetch_allowed'], [
+            'fetch_allowed' => $updated->fetch_allowed,
+            'fetch_host' => $updated->fetch_host,
+        ], $request->user());
+
+        return response()->json([
+            'data' => $this->present($updated),
+            'meta' => ['note' => __('legal.source_fetch_is_read_only')],
+        ]);
+    }
+
+    /** Record a version of a source's text. It enters `draft`; nothing is in force yet. */
+    public function storeVersion(Request $request, int $source): JsonResponse
+    {
+        $row = LegalSource::query()->whereKey($source)->first();
+
+        if ($row === null) {
+            return response()->json(['message' => __('legal.source_not_found')], 404);
+        }
+
+        $data = $request->validate([
+            'version_label' => ['required', 'string', 'max:255'],
+            'document_identifier' => ['nullable', 'string', 'max:255'],
+            'article_section' => ['nullable', 'string', 'max:255'],
+            'original_text' => ['nullable', 'string', 'max:2000000'],
+            'evidence_reference' => ['nullable', 'string', 'max:1024'],
+            'original_language' => ['nullable', 'string', 'size:2'],
+            'translation' => ['nullable', 'string', 'max:2000000'],
+            'translation_language' => ['nullable', 'string', 'size:2'],
+            'interpretation' => ['nullable', 'string', 'max:200000'],
+            'published_on' => ['nullable', 'date'],
+            'effective_from' => ['nullable', 'date'],
+            'effective_to' => ['nullable', 'date'],
+            'retrieved_at' => ['nullable', 'date'],
+            'applicability_note' => ['nullable', 'string', 'max:20000'],
+            'exceptions_note' => ['nullable', 'string', 'max:20000'],
+            'verification_state' => ['nullable', 'string', 'max:24'],
+            'confidence' => ['nullable', 'numeric', 'min:0', 'max:1'],
+            'supersedes_id' => ['nullable', 'integer'],
+            'change_kind' => ['nullable', 'string', 'max:24'],
+            'source_note' => ['nullable', 'string', 'max:4000'],
+        ]);
+
+        [$version, $problems] = $this->registry->recordVersion($row, $data, $request->user());
+
+        if ($version === null) {
+            return response()->json(
+                ['message' => __('legal.source_version_rejected'), 'problems' => $problems],
+                in_array('unknown:supersedes', $problems, true) ? 404 : 422,
+            );
+        }
+
+        // Deliberately without the text. §29 forbids keeping private raw content in the audit trail,
+        // and while a published law is not private, a 200 KB statute in every log row is a cost with
+        // no reader. The digest is the thing that identifies it anyway.
+        $this->audit->log('legal.source_version.recorded', $version, [], [
+            'legal_source_id' => (int) $version->legal_source_id,
+            'version_label' => $version->version_label,
+            'content_digest' => $version->content_digest,
+            'change_kind' => $version->change_kind,
+        ], $request->user());
+
+        return response()->json(['data' => $this->presentVersion($version->fresh())], 201);
+    }
+
+    /**
+     * Ask for permission to put a version in force.
+     *
+     * Returns the approval to be decided, never an acceptance. §8: "obtain approval, activate only
+     * when valid". The approval is bound to both digests, so if the text moves between this request
+     * and the acceptance the approval stops matching — which is §4's "changes invalidate approval",
+     * working rather than merely declared.
+     */
+    public function requestAcceptance(Request $request, int $source, int $version): JsonResponse
+    {
+        $row = $this->versionOf($source, $version);
+
+        if ($row === null) {
+            return response()->json(['message' => __('legal.source_version_not_found')], 404);
+        }
+
+        [$approval, $problems] = $this->registry->requestAcceptance($row, $request->user());
+
+        if ($approval === null) {
+            return response()->json(
+                ['message' => __('legal.source_version_rejected'), 'problems' => $problems],
+                422,
+            );
+        }
+
+        $this->audit->log('legal.source_version.acceptance_requested', $row, [], [
+            'approval_id' => (int) $approval->id,
+            'content_digest' => $row->content_digest,
+        ], $request->user());
+
+        return response()->json([
+            'data' => [
+                'approval_id' => (int) $approval->id,
+                'operation' => $approval->operation,
+                'payload_digest' => $approval->payload_digest,
+                'expires_at' => $approval->expires_at?->toIso8601String(),
+                'status' => $approval->status,
+            ],
+            'meta' => ['note' => __('legal.source_version_awaits_approval')],
+        ], 201);
+    }
+
+    /** Put a version in force, on an approval granted for exactly this text. */
+    public function accept(Request $request, int $source, int $version): JsonResponse
+    {
+        $row = $this->versionOf($source, $version);
+
+        if ($row === null) {
+            return response()->json(['message' => __('legal.source_version_not_found')], 404);
+        }
+
+        $data = $request->validate(['approval_id' => ['required', 'integer']]);
+
+        [$accepted, $problems] = $this->registry->accept($row, $request->user(), (int) $data['approval_id']);
+
+        if ($accepted === null) {
+            return response()->json(
+                ['message' => __('legal.source_version_rejected'), 'problems' => $problems],
+                in_array('unknown:approval', $problems, true) ? 404 : 422,
+            );
+        }
+
+        $this->audit->log('legal.source_version.accepted', $accepted, ['status'], [
+            'approval_id' => (int) $data['approval_id'],
+            'content_digest' => $accepted->content_digest,
+            'effective_from' => $accepted->effective_from?->toDateString(),
+            'supersedes_id' => $accepted->supersedes_id === null ? null : (int) $accepted->supersedes_id,
+        ], $request->user());
+
+        return response()->json([
+            'data' => $this->presentVersion($accepted),
+            'meta' => ['note' => __('legal.source_version_is_now_frozen')],
+        ]);
+    }
+
+    /** Refuse a version. Its text stays: what was rejected and why is part of the history. */
+    public function rejectVersion(Request $request, int $source, int $version): JsonResponse
+    {
+        $row = $this->versionOf($source, $version);
+
+        if ($row === null) {
+            return response()->json(['message' => __('legal.source_version_not_found')], 404);
+        }
+
+        $data = $request->validate(['note' => ['nullable', 'string', 'max:4000']]);
+
+        [$rejected, $problems] = $this->registry->reject($row, $request->user(), $data['note'] ?? null);
+
+        if ($rejected === null) {
+            return response()->json(
+                ['message' => __('legal.source_version_rejected'), 'problems' => $problems],
+                409,
+            );
+        }
+
+        $this->audit->log('legal.source_version.rejected', $rejected, ['status'], [], $request->user());
+
+        return response()->json(['data' => $this->presentVersion($rejected)]);
+    }
+
+    /** Withdraw an accepted version. A status change, never a delete. */
+    public function withdrawVersion(Request $request, int $source, int $version): JsonResponse
+    {
+        $row = $this->versionOf($source, $version);
+
+        if ($row === null) {
+            return response()->json(['message' => __('legal.source_version_not_found')], 404);
+        }
+
+        $data = $request->validate(['reason' => ['required', 'string', 'max:4000']]);
+
+        [$withdrawn, $problems] = $this->registry->withdraw($row, $request->user(), $data['reason']);
+
+        if ($withdrawn === null) {
+            return response()->json(
+                ['message' => __('legal.source_version_rejected'), 'problems' => $problems],
+                409,
+            );
+        }
+
+        // The reason lives here rather than on the row: an accepted row's content is frozen by the
+        // database, and editing it to record why it was withdrawn is the retroactive rewriting §30
+        // forbids, however well meant.
+        $this->audit->log('legal.source_version.withdrawn', $withdrawn, ['status'], [
+            'reason' => $data['reason'],
+            'content_digest' => $withdrawn->content_digest,
+        ], $request->user());
+
+        return response()->json([
+            'data' => $this->presentVersion($withdrawn),
+            'meta' => ['note' => __('legal.source_version_withdrawal_is_recorded_not_erased')],
+        ]);
+    }
+
+    /**
+     * Every look this platform has taken at one source. §8's monitoring, as history.
+     *
+     * The five columns on the source answer "how is it now"; this answers "what happened". A
+     * reviewer told that a text has changed needs the row that says so, the version it was compared
+     * against and the digests of both, or the claim is an oracle.
+     *
+     * Costs `legal.view`, like the rest of the registry: what a public gazette served, and when, is
+     * public knowledge about a country.
+     */
+    public function checks(Request $request, int $source): JsonResponse
+    {
+        $row = LegalSource::find($source);
+
+        if ($row === null) {
+            return response()->json(['message' => __('legal.source_not_found')], 404);
+        }
+
+        $checks = LegalSourceCheck::query()
+            ->where('legal_source_id', $row->id)
+            ->orderByDesc('checked_at')
+            ->limit(min(200, max(1, (int) $request->integer('limit', 50))))
+            ->get();
+
+        return response()->json([
+            'data' => $checks->map(fn (LegalSourceCheck $check): array => $this->presentCheck($check))->all(),
+            'meta' => [
+                'monitoring_state' => $row->monitoring_state,
+                'last_checked_at' => $row->last_checked_at?->toIso8601String(),
+                'last_succeeded_at' => $row->last_succeeded_at?->toIso8601String(),
+                'consecutive_failures' => (int) $row->consecutive_failures,
+                'is_stale' => $row->isStale(),
+                'note' => __('legal.source_check_is_an_observation'),
+            ],
+        ]);
+    }
+
+    /**
+     * Differences nobody has looked at yet, across every source. §8's review queue.
+     *
+     * Deliberately not a notification. §9's obligation lifecycle is where a legal change becomes
+     * something a person is *asked* to act on; until then a difference waits to be read, and this is
+     * where it waits. The partial index on `legal_source_checks` serves exactly this query.
+     */
+    public function pendingChanges(Request $request): JsonResponse
+    {
+        $checks = LegalSourceCheck::query()
+            ->awaitingReview()
+            ->with(['source:id,country_code,name,name_ar,url,trust_tier,monitoring_state'])
+            ->orderByDesc('checked_at')
+            ->limit(min(200, max(1, (int) $request->integer('limit', 50))))
+            ->get();
+
+        return response()->json([
+            'data' => $checks->map(fn (LegalSourceCheck $check): array => $this->presentCheck($check) + [
+                'source' => $check->source === null ? null : [
+                    'id' => $check->source->id,
+                    'country_code' => $check->source->country_code,
+                    'name' => $check->source->name,
+                    'name_ar' => $check->source->name_ar,
+                    'trust_tier' => $check->source->trust_tier,
+                    'monitoring_state' => $check->source->monitoring_state,
+                ],
+            ])->all(),
+            'meta' => ['note' => __('legal.source_change_is_a_candidate_not_a_finding')],
+        ]);
+    }
+
+    /**
+     * A person has read a detected difference.
+     *
+     * This is an acknowledgement and nothing more, which is why it costs the curator's permission
+     * rather than `legal.approve_rules`: it does not put any text in force. Whether the difference
+     * is an amendment is answered by recording a version and taking it through the approval gate,
+     * which is a different route, a different permission and a re-authentication.
+     */
+    public function markChangeReviewed(Request $request, int $source, int $check): JsonResponse
+    {
+        $row = LegalSourceCheck::query()
+            ->where('legal_source_id', $source)
+            ->whereKey($check)
+            ->first();
+
+        if ($row === null) {
+            return response()->json(['message' => __('legal.source_check_not_found')], 404);
+        }
+
+        [$reviewed, $problems] = $this->registry->markChangeReviewed($row);
+
+        if ($reviewed === null) {
+            return response()->json(
+                ['message' => __('legal.source_check_rejected'), 'problems' => $problems],
+                409,
+            );
+        }
+
+        $this->audit->log('legal.source_check.reviewed', $reviewed, ['reviewed_at'], [
+            'normalised_digest' => $reviewed->normalised_digest,
+            'compared_to_version_id' => $reviewed->compared_to_version_id,
+        ], $request->user());
+
+        return response()->json([
+            'data' => $this->presentCheck($reviewed),
+            'meta' => ['note' => __('legal.source_change_acknowledgement_is_not_acceptance')],
+        ]);
+    }
+
+    /**
+     * What normalisation does to a text, shown rather than asserted.
+     *
+     * §8 asks that meaningful change be detected by normalised hashes. A reviewer being told "this
+     * is an amendment" has to be able to see what was compared, or the hash is an oracle. Takes a
+     * text and returns its two digests and the normalised form — it reads nothing and writes
+     * nothing, which is why it costs only `legal.view`.
+     */
+    public function normalise(Request $request): JsonResponse
+    {
+        $data = $request->validate(['text' => ['required', 'string', 'max:2000000']]);
+
+        return response()->json([
+            'data' => [
+                'content_digest' => SourceDigest::content($data['text']),
+                'normalised_digest' => SourceDigest::normalised($data['text']),
+                'normalised_text' => SourceDigest::normalise($data['text']),
+            ],
+            'meta' => ['note' => __('legal.source_normalisation_is_syntactic')],
+        ]);
+    }
+
+    /**
+     * One recorded check.
+     *
+     * `changed` is passed through as the three-valued thing it is — true, false or null — and is
+     * never defaulted. A client that rendered null as "unchanged" would be making the conversion §1
+     * forbids, so `change_was_answered` is returned beside it to make the third state impossible to
+     * miss.
+     *
+     * @return array<string, mixed>
+     */
+    private function presentCheck(LegalSourceCheck $check): array
+    {
+        return [
+            'id' => $check->id,
+            'checked_at' => $check->checked_at?->toIso8601String(),
+            'outcome' => $check->outcome,
+            'succeeded' => $check->succeeded(),
+            'detail' => $check->detail,
+            'http_status' => $check->http_status,
+            'bytes' => $check->bytes,
+            'redirect_hops' => $check->redirect_hops,
+            'final_url' => $check->final_url,
+            'content_digest' => $check->content_digest,
+            'normalised_digest' => $check->normalised_digest,
+            'compared_to_version_id' => $check->compared_to_version_id,
+            'changed' => $check->changed,
+            'change_was_answered' => $check->answeredTheQuestion(),
+            'needs_review' => $check->needsReview(),
+            'reviewed_at' => $check->reviewed_at?->toIso8601String(),
+        ];
+    }
+
+    /** A version of this source, or null. Scoped to the source so a mismatched pair reads as 404. */
+    private function versionOf(int $source, int $version): ?LegalSourceVersion
+    {
+        return LegalSourceVersion::query()
+            ->where('legal_source_id', $source)
+            ->whereKey($version)
+            ->first();
+    }
+
+    /** @return array<string, mixed> */
+    private function present(LegalSource $source): array
+    {
+        return [
+            'id' => (int) $source->id,
+            'country_code' => $source->country_code,
+            'kind' => $source->kind,
+            'name' => $source->name,
+            'name_ar' => $source->name_ar,
+            'url' => $source->url,
+            'fetch_host' => $source->fetch_host,
+            'fetch_allowed' => (bool) $source->fetch_allowed,
+            'document_identifier' => $source->document_identifier,
+            'original_language' => $source->original_language,
+            'trust_tier' => $source->trust_tier,
+            'text_is_permitted' => (bool) $source->text_is_permitted,
+            'terms_note' => $source->terms_note,
+            'monitoring_state' => $source->monitoring_state,
+            'staleness_days' => $source->staleness_days,
+            'last_checked_at' => $source->last_checked_at?->toIso8601String(),
+            'last_succeeded_at' => $source->last_succeeded_at?->toIso8601String(),
+            'consecutive_failures' => (int) $source->consecutive_failures,
+            'last_failure_reason' => $source->last_failure_reason,
+            'is_stale' => $source->isStale(),
+            'review_state' => $source->review_state,
+            'review_note' => $source->review_note,
+            'reviewed_at' => $source->reviewed_at?->toIso8601String(),
+            'is_citable' => $source->isCitable(),
+            'versions_count' => (int) ($source->versions_count ?? 0),
+            'jurisdiction' => $source->relationLoaded('jurisdiction') && $source->jurisdiction !== null
+                ? [
+                    'id' => (int) $source->jurisdiction->id,
+                    'code' => $source->jurisdiction->code,
+                    'level' => $source->jurisdiction->level,
+                    'name' => $source->jurisdiction->name,
+                    'name_ar' => $source->jurisdiction->name_ar,
+                ]
+                : null,
+            'authority' => $source->relationLoaded('authority') && $source->authority !== null
+                ? [
+                    'id' => (int) $source->authority->id,
+                    'name' => $source->authority->name,
+                    'name_ar' => $source->authority->name_ar,
+                ]
+                : null,
+        ];
+    }
+
+    /** @return array<string, mixed> */
+    private function presentVersion(LegalSourceVersion $version): array
+    {
+        return [
+            'id' => (int) $version->id,
+            'legal_source_id' => (int) $version->legal_source_id,
+            'version_label' => $version->version_label,
+            'document_identifier' => $version->document_identifier,
+            'article_section' => $version->article_section,
+            'original_text' => $version->original_text,
+            'evidence_reference' => $version->evidence_reference,
+            'content_digest' => $version->content_digest,
+            'normalised_digest' => $version->normalised_digest,
+            'original_language' => $version->original_language,
+            // Under their own keys, never folded into the text. A translation is a rendering and an
+            // interpretation is an opinion; §8 requires both be kept separate from the law.
+            'translation' => $version->translation,
+            'translation_language' => $version->translation_language,
+            'interpretation' => $version->interpretation,
+            // The legal clock.
+            'published_on' => $version->published_on?->toDateString(),
+            'effective_from' => $version->effective_from?->toDateString(),
+            'effective_to' => $version->effective_to?->toDateString(),
+            // The system clock, named so no client confuses the two.
+            'retrieved_at' => $version->retrieved_at?->toIso8601String(),
+            'recorded_at' => $version->recorded_at?->toIso8601String(),
+            'applicability_note' => $version->applicability_note,
+            'exceptions_note' => $version->exceptions_note,
+            'verification_state' => $version->verification_state,
+            'confidence' => $version->confidence === null ? null : (string) $version->confidence,
+            'reviewed_at' => $version->reviewed_at?->toIso8601String(),
+            'supersedes_id' => $version->supersedes_id === null ? null : (int) $version->supersedes_id,
+            'superseded_by_id' => $version->superseded_by_id === null ? null : (int) $version->superseded_by_id,
+            'change_kind' => $version->change_kind,
+            'status' => $version->status,
+            'approval_id' => $version->approval_id === null ? null : (int) $version->approval_id,
+            'is_frozen' => $version->isFrozen(),
+            'is_citable' => $version->isCitable(),
+            'source_note' => $version->source_note,
+        ];
+    }
+}

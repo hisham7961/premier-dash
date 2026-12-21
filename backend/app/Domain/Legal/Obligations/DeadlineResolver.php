@@ -1,0 +1,338 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Legal\Obligations;
+
+use App\Domain\Legal\Rules\RuleOutcome;
+use App\Models\Jurisdiction;
+use App\Models\LegalEntity;
+use App\Models\LegalEntityRegistration;
+use App\Models\LegalRule;
+use App\Models\LegalRuleVersion;
+use Carbon\CarbonImmutable;
+
+/**
+ * The date a filing is due, derived from a reviewed `due_date` rule and from nothing else.
+ *
+ * §9 draws the line this class sits on: a deadline is a statutory fact, so it comes from an approved
+ * rule that cites a source, or it does not exist. There is no fallback, no default of thirty days,
+ * and no date on an obligation whose dating rule could not be resolved. Every path that cannot reach
+ * a date returns {@see Deadline::none()} with a reason, and the reason is stored so the screen can
+ * say *why* a filing shows no date instead of leaving a blank the reader fills in themselves.
+ *
+ * ## Which rule dates which filing
+ *
+ * The filing requirement names it: `dated_by` in its own reviewed outcome holds the key of a
+ * `due_date` rule in the same pack. `LegalRuleRegistry` refuses a key that names nothing, or
+ * something of the wrong kind, at the moment the version is written. Here the named rule is resolved
+ * to whichever of its versions is **active and in force on the day the engine runs** — the rule is
+ * pinned, the version is not, because a deadline moves without the filing requirement changing.
+ *
+ * The version that supplied the date is then recorded on the obligation, so a correction can find
+ * every deadline it touched.
+ *
+ * ## The dating rule is evaluated, not just read
+ *
+ * A `due_date` rule has an expression like any other: "returns are due on the 28th, unless the
+ * taxpayer is in the quarterly scheme, in which case the last day of the month". So the rule is run
+ * against the entity's facts and only a `yes` yields a date. An `unknown` — a fact nobody recorded —
+ * yields no date and says so, because the alternative is presenting the default branch of a rule
+ * whose condition was never established.
+ *
+ * ## The arithmetic, stated rather than left to a library
+ *
+ * From the anchor date, in this order: `month_of_year` sets the month, `day_of_month` sets the day,
+ * then `offset_months`, then `offset_days`. Fixed in that order because the alternatives disagree —
+ * "the 28th of the month three months after the period ends" and "three months after the 28th" are
+ * different dates — and a reviewer reading the rule needs to know which one they approved.
+ *
+ * Adding months never overflows: one month after 31 January is 28 February, not 3 March. That is the
+ * convention of every statute this platform has seen, but it *is* a convention, and §9's limitation
+ * list carries it as one — a jurisdiction that rolls forward instead needs its own reviewed rule.
+ *
+ * ## No weekend or holiday shift
+ *
+ * §9 forbids adjusting a deadline by "a generic holiday assumption", so the date this produces is the
+ * date the rule states, even when it falls on a Friday in the Gulf or a public holiday anywhere. A
+ * jurisdiction whose law moves a deadline off a non-working day states that in a rule, with a source,
+ * and that rule produces the moved date. A calendar library guessing it would be this platform
+ * asserting a legal fact nobody approved — and quietly making a filing look one day later than it is.
+ *
+ * ## The zone travels with the date
+ *
+ * From the obligation's jurisdiction, or the nearest ancestor that states one: a free zone sits
+ * physically inside its emirate, so inheriting the emirate's zone is geography rather than law. Where
+ * no ancestor states a zone there is no date at all — `legal_obligations_due_date_carries_its_zone`
+ * would refuse it, and defaulting to UTC would move every deadline in the Gulf by four hours.
+ */
+final readonly class DeadlineResolver
+{
+    /**
+     * Anchors this platform can place on a calendar, each with what supplies it.
+     *
+     * The rest of {@see RuleOutcome::ANCHORS} — `event_date`, `notice_date`, `invoice_date` — are
+     * anchored to something no entity-level record holds: the day a notice arrived, the date on one
+     * invoice. A filing dated from one of those needs the event, and until something supplies it the
+     * honest answer is no date with the anchor named.
+     *
+     * @var list<string>
+     */
+    public const RESOLVABLE_ANCHORS = [
+        'period_end', 'period_start', 'financial_year_end',
+        'registration_date', 'incorporation_date', 'fixed_date',
+    ];
+
+    /**
+     * The deadline for one filing obligation, or the reason it has none.
+     *
+     * @param  array<string, mixed>  $filingOutcome  the filing requirement's reviewed outcome
+     */
+    public function resolve(
+        LegalEntity $entity,
+        Jurisdiction $jurisdiction,
+        LegalRule $filingRule,
+        array $filingOutcome,
+        ObligationPeriod $period,
+        CarbonImmutable $asOf,
+    ): Deadline {
+        $key = $filingOutcome['dated_by'] ?? null;
+
+        if (! is_string($key) || $key === '') {
+            return Deadline::none('the_filing_rule_names_no_dating_rule');
+        }
+
+        $version = $this->datingVersion($filingRule, $key, $asOf);
+
+        if (! $version instanceof LegalRuleVersion) {
+            return Deadline::none('the_dating_rule_has_no_version_in_force');
+        }
+
+        [$evidence, $gaps] = FactEvidence::gather(
+            $entity,
+            is_array($version->inputs) ? $version->inputs : [],
+            $asOf,
+        );
+
+        $verdict = $version->evaluate($evidence);
+
+        if (! $verdict->isYes()) {
+            // `no` is a dating rule that does not cover this entity; `unknown` is one whose condition
+            // nobody has the facts to settle. Neither states a date for this filing, and taking the
+            // outcome anyway would be reading a rule's conclusion without its condition.
+            return Deadline::none($verdict->isNo()
+                ? 'the_dating_rule_does_not_cover_this_entity'
+                : 'the_dating_rule_is_undecidable'.($gaps === [] ? '' : ':'.(string) array_key_first($gaps)));
+        }
+
+        /** @var array<string, mixed> $outcome */
+        $outcome = is_array($version->outcome) ? $version->outcome : [];
+        $anchor = $outcome['anchor'] ?? null;
+
+        if (! is_string($anchor) || ! in_array($anchor, self::RESOLVABLE_ANCHORS, true)) {
+            return Deadline::none('the_anchor_is_not_one_this_platform_can_place:'.(is_string($anchor) ? $anchor : 'none'));
+        }
+
+        $zone = $this->timezoneFor($jurisdiction);
+
+        if ($zone === null) {
+            return Deadline::none('no_jurisdiction_in_the_chain_states_a_timezone');
+        }
+
+        [$from, $fromReason] = $this->anchorDate($anchor, $entity, $jurisdiction, $period, $asOf);
+
+        if (! $from instanceof CarbonImmutable) {
+            return Deadline::none($fromReason ?? 'the_anchor_date_is_not_on_record:'.$anchor);
+        }
+
+        $due = $this->apply($from, $outcome);
+
+        return Deadline::on($due, $zone, $this->basis($version, $key, $anchor, $from, $outcome, $zone), (int) $version->id);
+    }
+
+    /**
+     * The version of the named dating rule that is active and in force on this date.
+     *
+     * Same pack as the filing requirement — the registry checked that when the key was written, and
+     * checking it again here means a pack whose rules were edited around the check still cannot date
+     * a filing from another country's rule.
+     */
+    private function datingVersion(LegalRule $filingRule, string $key, CarbonImmutable $asOf): ?LegalRuleVersion
+    {
+        $rule = LegalRule::query()
+            ->where('country_pack_id', $filingRule->country_pack_id)
+            ->where('key', $key)
+            ->where('kind', RuleOutcome::DUE_DATE)
+            ->first();
+
+        if (! $rule instanceof LegalRule) {
+            return null;
+        }
+
+        return LegalRuleVersion::query()
+            ->where('legal_rule_id', $rule->id)
+            ->where('status', LegalRuleVersion::ACTIVE)
+            ->inForceOn($asOf->toDateString())
+            ->first();
+    }
+
+    /**
+     * The date the offsets are counted from, or null with the reason it is not on record.
+     *
+     * @return array{0: ?CarbonImmutable, 1: ?string}
+     */
+    private function anchorDate(
+        string $anchor,
+        LegalEntity $entity,
+        Jurisdiction $jurisdiction,
+        ObligationPeriod $period,
+        CarbonImmutable $asOf,
+    ): array {
+        return match ($anchor) {
+            'period_end' => [$period->end, 'the_obligation_has_no_period_end'],
+            'period_start' => [$period->start, 'the_obligation_has_no_period_start'],
+            'financial_year_end' => [
+                ObligationPeriod::financialYearOf($period->end ?? $asOf, $entity)?->end,
+                'the_entity_has_no_recorded_fiscal_period',
+            ],
+            'registration_date' => [
+                $this->registrationDate($entity, $jurisdiction, $asOf),
+                'no_registration_in_this_jurisdiction_states_a_date',
+            ],
+            'incorporation_date' => [
+                $entity->formation_date === null ? null : CarbonImmutable::parse((string) $entity->formation_date)->startOfDay(),
+                'the_entity_has_no_recorded_formation_date',
+            ],
+            // A fixed date is not counted from anything: the rule states the day, and the only
+            // question is which year it falls in. The period it belongs to answers that.
+            'fixed_date' => [($period->end ?? $period->start ?? $asOf)->startOfDay(), null],
+            default => [null, 'the_anchor_is_not_one_this_platform_can_place:'.$anchor],
+        };
+    }
+
+    /**
+     * The date this entity registered in this jurisdiction, where exactly one registration states it.
+     *
+     * Several registrations stating different dates is not a tie this class breaks. An entity
+     * registered twice in one jurisdiction is a data question for a person, and picking the earlier
+     * one would put a deadline on screen that rests on a guess about which registration the filing
+     * belongs to.
+     */
+    private function registrationDate(LegalEntity $entity, Jurisdiction $jurisdiction, CarbonImmutable $asOf): ?CarbonImmutable
+    {
+        $dates = LegalEntityRegistration::query()
+            ->where('legal_entity_id', $entity->id)
+            ->where('jurisdiction_id', $jurisdiction->id)
+            ->active()
+            ->whereNotNull('registered_on')
+            ->pluck('registered_on')
+            ->map(static fn (mixed $date): string => CarbonImmutable::parse((string) $date)->toDateString())
+            ->unique()
+            ->values();
+
+        if ($dates->count() !== 1) {
+            return null;
+        }
+
+        return CarbonImmutable::parse((string) $dates->first())->startOfDay();
+    }
+
+    /**
+     * The offsets, in the fixed order the class docblock states.
+     *
+     * @param  array<string, mixed>  $outcome
+     */
+    private function apply(CarbonImmutable $from, array $outcome): CarbonImmutable
+    {
+        $due = $from->startOfDay();
+
+        $month = $outcome['month_of_year'] ?? null;
+
+        if (is_int($month) && $month >= 1 && $month <= 12) {
+            // Set the month, keeping the day where it still exists. 31 March moved to February is the
+            // 28th or 29th, not the 2nd or 3rd of March — the same clamp the fiscal year uses.
+            $firstOfTarget = $due->setDate($due->year, $month, 1);
+            $due = $firstOfTarget->setDay(min($due->day, (int) $firstOfTarget->daysInMonth));
+        }
+
+        $day = $outcome['day_of_month'] ?? null;
+
+        if (is_int($day) && $day >= 1 && $day <= 28) {
+            // Capped at 28 by `RuleOutcome`, so this day exists in every month and no clamping is
+            // needed. A statutory "last day of the month" is an anchor with an offset, not day 31.
+            $due = $due->setDay($day);
+        }
+
+        $months = $outcome['offset_months'] ?? null;
+
+        if (is_int($months) && $months !== 0) {
+            $due = $due->addMonthsNoOverflow($months);
+        }
+
+        $days = $outcome['offset_days'] ?? null;
+
+        if (is_int($days) && $days !== 0) {
+            $due = $due->addDays($days);
+        }
+
+        return $due;
+    }
+
+    /**
+     * The nearest timezone up the jurisdiction chain, or null where none states one.
+     *
+     * {@see Jurisdiction::lineage()} walks parents with a cycle guard, so a free zone finds its
+     * emirate's zone and an emirate finds its country's.
+     */
+    private function timezoneFor(Jurisdiction $jurisdiction): ?string
+    {
+        foreach ($jurisdiction->lineage() as $step) {
+            $zone = $step->timezone;
+
+            if (is_string($zone) && trim($zone) !== '') {
+                return $zone;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * The sentence stored on the obligation beside the date.
+     *
+     * Read by a person asking why a filing is due when it is, so it names the rule, the version, the
+     * anchor and the date the anchor resolved to — the four things that would have to be wrong for
+     * the deadline to be wrong.
+     *
+     * @param  array<string, mixed>  $outcome
+     */
+    private function basis(
+        LegalRuleVersion $version,
+        string $key,
+        string $anchor,
+        CarbonImmutable $from,
+        array $outcome,
+        string $zone,
+    ): string {
+        $parts = [];
+
+        foreach (['month_of_year' => 'month', 'day_of_month' => 'day', 'offset_months' => 'months', 'offset_days' => 'days'] as $field => $word) {
+            $value = $outcome[$field] ?? null;
+
+            if (is_int($value)) {
+                $parts[] = $word.' '.(string) $value;
+            }
+        }
+
+        return sprintf(
+            'Rule %s, version %s (#%d): %s from %s (%s), in %s. No weekend or holiday shift applied.',
+            $key,
+            (string) $version->version_label,
+            (int) $version->id,
+            $parts === [] ? 'the anchor itself, with no offset' : implode(', ', $parts),
+            $anchor,
+            $from->toDateString(),
+            $zone,
+        );
+    }
+}

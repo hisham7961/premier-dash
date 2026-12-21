@@ -280,6 +280,174 @@ final class Permissions
      */
     public const AI_MANAGE = 'ai.manage';
 
+    // Legal, tax and compliance — V4 §3's one unified centre
+    //
+    // Eleven keys for thirty-five owner sections, which is deliberate. §3 asks for ONE main
+    // navigation destination with internal modules, so a key per module would be thirty-five
+    // grants nobody could administer, and §29 asks for least privilege, so one `legal.*`
+    // master key would hand a reader the beneficial owners, the bank accounts and the authority
+    // to activate a tax rule in a single click. These eleven are cut along the lines §29 and
+    // §5 name as boundaries: who may *see* the centre, who may see the two classes of figure
+    // inside it the owner may not want every reader to see, who may *change* each kind of
+    // record, and who may *approve* — approval being the act §7, §28 and §35 all put beyond the
+    // reach of the AI and beyond an ordinary edit.
+    //
+    // None is granted to any system role. Every one of them opens something that did not exist
+    // before V4, so leaving them out of `Roles::catalogue()` removes nothing from anybody —
+    // the contrast is `finance.plan_cash` and `inventory.decide_reorder`, left out for the same
+    // reason, against the six §27 keys that were carved out of grants people already held and
+    // so had to be handed back. The owner holds all eleven through `is_owner` and grants them
+    // per person.
+    //
+    // The existing tax permissions are untouched. §3 makes the centre the canonical destination
+    // for tax-compliance workflows, and the tax *reports* stay behind `finance.view_tax` where
+    // §27 put them: consolidating navigation must not re-gate a screen a reader already holds,
+    // which would be a silent revocation dressed as a reorganisation.
+
+    /**
+     * Open the Legal & Compliance Center: the Control Tower, the obligations, the calendar and
+     * the jurisdictions that apply to the companies the reader can already see.
+     *
+     * Not marked sensitive on its own. What it opens is the fact that an obligation exists and
+     * what state it is in, which is the compliance equivalent of `sales.view` — useful to
+     * anybody doing the work and not, by itself, a figure the owner would withhold. The two
+     * classes of figure that ARE withheld have their own keys below.
+     *
+     * It is not an authorization over companies. §29: "Jurisdiction filter is not an
+     * authorization grant." A reader holding this key sees the legal records of the legal
+     * entities their existing company access reaches, and of no others.
+     */
+    public const LEGAL_VIEW = 'legal.view';
+
+    /**
+     * §5's "Protect beneficial owner, bank and advisor data with field-level access and
+     * masking": the people and accounts behind a legal entity.
+     *
+     * Shareholders and their dated percentages, ultimate beneficial owners, bank and accounting
+     * sources, and the advisors assigned to an entity. This is the most disclosive content in
+     * the whole centre and the least needed for the day-to-day work of meeting a deadline, so
+     * it is carved out rather than bundled: a reader may perfectly well be the person who files
+     * the returns and have no business knowing who owns the company.
+     *
+     * It narrows rather than widens: a reader holding `legal.view` and not this one sees the
+     * entity, its jurisdictions and its obligations, and sees the ownership and banking fields
+     * masked by name rather than absent without explanation.
+     */
+    public const LEGAL_VIEW_SENSITIVE_PARTIES = 'legal.view_sensitive_parties';
+
+    /**
+     * §4's estimated tax liability, potential penalty exposure and legal cost forecast.
+     *
+     * Three figures that are money and are not posted anywhere: a modelled statutory liability,
+     * an exposure that would arise if a breach were enforced, and a forecast of what compliance
+     * will cost. §4 requires them kept apart from confirmed amounts, and they are kept behind
+     * their own key for the reason `finance.view_profit` is: a number describing what the
+     * business might owe is read outside the building as a number describing what it does owe.
+     *
+     * It narrows rather than widens: a reader holding `legal.view` and not this one sees every
+     * obligation, its deadline and its status, and sees the money columns withheld by name.
+     * Sensitive.
+     */
+    public const LEGAL_VIEW_FINANCIAL_EXPOSURE = 'legal.view_financial_exposure';
+
+    /**
+     * §5's onboarding: create and edit legal entities, their dated facts, their establishments
+     * and their registrations, and link or unlink an ERP company.
+     *
+     * Linking is the consequential half. A link says "this Odoo company and this legal person
+     * are the same thing", and every figure the centre reads as evidence follows it, so §5 asks
+     * for "explicit verified linking/unlinking with audit history" rather than a dropdown.
+     *
+     * Not marked sensitive: the grant creates and corrects records rather than revealing a
+     * figure, and the fields within it that ARE disclosive are gated by
+     * `legal.view_sensitive_parties` on the way out, whoever wrote them.
+     */
+    public const LEGAL_MANAGE_ENTITIES = 'legal.manage_entities';
+
+    /**
+     * §6's Dynamic Global Country Builder: jurisdictions, their hierarchy, authorities, entity
+     * forms, tax types and the draft rule packs that hang off them.
+     *
+     * Public legal knowledge rather than company facts — §29: "Public legal knowledge may be
+     * shared without company facts" — so this grant reaches no company's data at all. It is
+     * separate from `legal.approve_rules` below because drafting a rule and putting it into
+     * force are different acts by different people: §6 requires that a draft rule cannot
+     * activate, and two keys is how that stays true when one person holds both.
+     */
+    public const LEGAL_MANAGE_JURISDICTIONS = 'legal.manage_jurisdictions';
+
+    /**
+     * §6 and §7's activation: put a reviewed rule version into force, supersede it, or roll it
+     * back.
+     *
+     * The narrowest and most consequential key in the group. An active rule version is what
+     * every statutory calculation in the centre is computed from, so activating one decides
+     * what the platform tells the owner they owe. §7 forbids the AI from doing this at all —
+     * "AI may propose rules ... but may not directly activate rules" — and this key is where
+     * that line is drawn in the permission system rather than only in the agent's prompt.
+     *
+     * Sensitive. Holding it is holding the authority over every legal figure downstream.
+     */
+    public const LEGAL_APPROVE_RULES = 'legal.approve_rules';
+
+    /**
+     * §9's lifecycle: create, assign, progress and close an obligation and its tasks, and
+     * record the evidence that closes one.
+     *
+     * Not marked sensitive: this is the work of compliance rather than a figure withheld from
+     * it, and §9's rule that "Compliant requires evidence and applicable approved rule
+     * coverage" is enforced in the engine, not by withholding the key — a reader who may close
+     * an obligation still cannot mark one compliant without the evidence.
+     */
+    public const LEGAL_MANAGE_OBLIGATIONS = 'legal.manage_obligations';
+
+    /**
+     * §13, §23, §28 and §35's approval of an act with an effect outside this platform: a
+     * filing, a payment instruction, a government correspondence, an external submission.
+     *
+     * §35: "No automatic legal/financial external actions." Every such act is approval-bound
+     * and every approval is bound to the exact payload it was taken on, so this key is what
+     * stands between a draft and an effect in the world. It is deliberately separate from
+     * `legal.approve_rules`: one decides what the law is taken to say, the other decides to act
+     * on it, and an owner may well want those in different hands.
+     *
+     * Sensitive.
+     */
+    public const LEGAL_APPROVE_ACTIONS = 'legal.approve_actions';
+
+    /**
+     * §22's document centre: upload, classify, version and retire legal documents, contracts,
+     * licences and the immutable evidence attached to an obligation.
+     *
+     * Not marked sensitive: a document's *content* carries whatever classification it carries
+     * and is gated where it is read, including by `legal.view_sensitive_parties` for an
+     * extracted shareholding and by the existing document permissions for a file the AI may
+     * open. This key is the authority to curate the shelf, not a key to everything on it.
+     */
+    public const LEGAL_MANAGE_DOCUMENTS = 'legal.manage_documents';
+
+    /**
+     * §28's advisor portal and virtual data room: invite an accountant or a lawyer, grant them
+     * a scoped and expiring view, and revoke it.
+     *
+     * The only key in the group that can disclose this business's records to somebody outside
+     * it. §29 asks for "expiring grants and strong revocation", and the grant to issue one is
+     * held apart from every other administrative authority for that reason.
+     *
+     * Sensitive.
+     */
+    public const LEGAL_MANAGE_ADVISORS = 'legal.manage_advisors';
+
+    /**
+     * §3 and §28's legal settings: the guardrail mode, the AI legal officer's autonomy level,
+     * retention and legal holds, and which sources the centre is allowed to read.
+     *
+     * Not marked sensitive, matching `admin.manage_settings`: it reveals no figure. It does
+     * decide how the centre behaves, including whether a guardrail advises or enforces, so it
+     * belongs with the administrative keys rather than the reading ones.
+     */
+    public const LEGAL_MANAGE_SETTINGS = 'legal.manage_settings';
+
     /**
      * key => [group, name, name_ar, sensitive, description, description_ar]
      *
@@ -317,6 +485,13 @@ final class Permissions
             self::DASHBOARD_VIEW_FORECASTS => self::DASHBOARD_VIEW,
             self::FINANCE_VIEW_SIMULATIONS => self::FINANCE_VIEW,
             self::FINANCE_VIEW_TAX => self::FINANCE_VIEW,
+            // V4 §4 and §5: the two classes of content inside the Legal Center that the owner
+            // may not want every reader of it to see. Each is a refinement INSIDE the centre,
+            // not a separate authority — "may see the beneficial owners" has no meaning for a
+            // reader who may not open the centre at all — so holding one requires holding
+            // `legal.view`, enforced here rather than at each of the centre's many routes.
+            self::LEGAL_VIEW_SENSITIVE_PARTIES => self::LEGAL_VIEW,
+            self::LEGAL_VIEW_FINANCIAL_EXPOSURE => self::LEGAL_VIEW,
         ];
     }
 
@@ -383,6 +558,18 @@ final class Permissions
             self::AI_USE_ATTACHMENTS => ['ai', 'Use AI attachments', 'استخدام مرفقات الذكاء الاصطناعي', false, 'Attach a file to a question and have the assistant read it, and open a file already attached. The route by which a document the platform never mirrored from Odoo is read by a model.', 'إرفاق ملف بالسؤال ليقرأه المساعد، وفتح ملف مرفَق من قبل. وهو السبيل الذي يقرأ به النموذج مستنداً لم يُنسَخ إلى هذه المنصة من أودو.'],
             self::AI_USE_VOICE => ['ai', 'Use AI voice', 'استخدام الصوت في الذكاء الاصطناعي', false, 'Record a spoken question and have it turned into words. The transcript comes back to the composer; nothing is asked on the reader\'s behalf.', 'تسجيل سؤال منطوق وتحويله إلى كلمات. يعود النص إلى صندوق الكتابة، ولا يُطرح أي سؤال نيابةً عن القارئ.'],
             self::AI_MANAGE => ['ai', 'Configure the AI', 'ضبط الذكاء الاصطناعي', true, 'The gateway, the providers, what each may receive, and what may be spent.', 'البوابة والمزوّدون، وما يجوز أن يصل كلّاً منهم، وما يجوز إنفاقه.'],
+
+            self::LEGAL_VIEW => ['legal', 'Open the Legal & Compliance Center', 'فتح مركز الشؤون القانونية والامتثال', false, 'The Control Tower, obligations, deadlines and jurisdictions, for the companies this reader already reaches.', 'برج المراقبة والالتزامات والمواعيد والولايات القضائية، للشركات التي يصل إليها هذا القارئ أصلاً.'],
+            self::LEGAL_VIEW_SENSITIVE_PARTIES => ['legal', 'View owners, banks and advisors', 'عرض المُلّاك والبنوك والمستشارين', true, 'Shareholders and their dated percentages, ultimate beneficial owners, bank and accounting sources, and assigned advisors. Masked without this.', 'المساهمون ونسبهم المؤرَّخة، والمستفيدون النهائيون، ومصادر البنوك والمحاسبة، والمستشارون المعيَّنون. تُحجب هذه الحقول بدونها.'],
+            self::LEGAL_VIEW_FINANCIAL_EXPOSURE => ['legal', 'View estimated liability and exposure', 'عرض الالتزام المقدَّر والتعرُّض', true, 'Modelled statutory tax liability, potential penalty exposure and the legal cost forecast. None of these is a posted amount.', 'الالتزام الضريبي النظامي المُنمذَج، والتعرُّض المحتمل للغرامات، وتوقُّع التكلفة القانونية. ولا شيء منها مبلغ مُرحَّل.'],
+            self::LEGAL_MANAGE_ENTITIES => ['legal', 'Manage legal entities', 'إدارة الكيانات القانونية', false, 'Onboard and edit legal entities, their dated facts, establishments and registrations, and link or unlink an ERP company.', 'تسجيل الكيانات القانونية وتعديلها، ووقائعها المؤرَّخة ومنشآتها وتسجيلاتها، وربط شركة في نظام الموارد أو فكّ ربطها.'],
+            self::LEGAL_MANAGE_JURISDICTIONS => ['legal', 'Manage jurisdictions and rules', 'إدارة الولايات القضائية والقواعد', false, 'The Country Builder: jurisdictions, authorities, entity forms, tax types and draft rule packs. Public legal knowledge, no company facts.', 'بنّاء الدول: الولايات القضائية والجهات وأشكال الكيانات وأنواع الضرائب وحزم القواعد المسوّدة. معرفة قانونية عامة، بلا وقائع شركات.'],
+            self::LEGAL_APPROVE_RULES => ['legal', 'Activate reviewed rules', 'تفعيل القواعد المراجَعة', true, 'Put a reviewed rule version into force, supersede it or roll it back. Every statutory calculation downstream is computed from what this decides.', 'وضع نسخة قاعدة مراجَعة موضع التنفيذ أو إحلالها أو التراجع عنها. وكل حساب نظامي لاحق يُحتسب مما يقرره هذا.'],
+            self::LEGAL_MANAGE_OBLIGATIONS => ['legal', 'Manage obligations', 'إدارة الالتزامات', false, 'Create, assign, progress and close an obligation and its tasks, and record the evidence that closes one.', 'إنشاء الالتزام ومهامه وإسنادها ومتابعتها وإغلاقها، وتسجيل الدليل الذي يُغلقه.'],
+            self::LEGAL_APPROVE_ACTIONS => ['legal', 'Approve external legal actions', 'اعتماد الإجراءات القانونية الخارجية', true, 'Approve an act with an effect outside this platform: a filing, a submission, a correspondence. Nothing leaves without it.', 'اعتماد إجراء له أثر خارج هذه المنصة: إقرار أو تقديم أو مراسلة. ولا يخرج شيء بدونها.'],
+            self::LEGAL_MANAGE_DOCUMENTS => ['legal', 'Manage legal documents', 'إدارة المستندات القانونية', false, 'Upload, classify, version and retire legal documents, contracts, licences and obligation evidence.', 'رفع المستندات القانونية والعقود والرخص وأدلة الالتزامات وتصنيفها وإصدارها وإخراجها من الخدمة.'],
+            self::LEGAL_MANAGE_ADVISORS => ['legal', 'Manage advisors and the data room', 'إدارة المستشارين وغرفة البيانات', true, 'Invite an accountant or a lawyer, grant them a scoped and expiring view, and revoke it. The one key that discloses records outside this business.', 'دعوة محاسب أو محامٍ ومنحه اطّلاعاً محدوداً ومنتهي الصلاحية وسحبه. وهي الصلاحية الوحيدة التي تُفصح بسجلات خارج هذا العمل.'],
+            self::LEGAL_MANAGE_SETTINGS => ['legal', 'Manage legal settings', 'إدارة الإعدادات القانونية', false, 'The guardrail mode, the AI legal officer\'s autonomy level, retention and legal holds, and which sources the centre may read.', 'نمط الضوابط، ومستوى استقلالية المدير القانوني الذكي، والاحتفاظ والحجز القانوني، والمصادر التي يجوز للمركز قراءتها.'],
         ];
     }
 

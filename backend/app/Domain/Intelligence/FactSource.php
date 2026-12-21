@@ -12,6 +12,7 @@ use App\Domain\Business\RevenueCategory;
 use App\Domain\Business\RevenueClassification;
 use App\Models\AccountingEntryLine;
 use App\Models\Invoice;
+use App\Models\InvoiceItem;
 use App\Models\Payment;
 use App\Models\PurchaseOrder;
 use App\Models\SalesOrder;
@@ -449,7 +450,7 @@ final class FactSource
                 ->where('f.date_order', '>=', $range->utcStart())
                 ->where('f.date_order', '<', $range->utcEndExclusive()),
 
-            self::INVOICE_LINES => $query
+            self::INVOICE_LINES => InvoiceItem::commercialLineCondition($query, 'f.display_type')
                 ->whereNull('f.removed_at')
                 ->whereNull('h.removed_at')
                 ->where('h.state', 'posted')

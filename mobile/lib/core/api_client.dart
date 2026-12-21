@@ -18,7 +18,9 @@ class ApiException implements Exception {
     required this.code,
     required this.message,
     this.errors = const {},
+    this.problems = const [],
     this.serverContract,
+    this.reauthWindowMinutes,
   });
 
   final int status;
@@ -26,12 +28,34 @@ class ApiException implements Exception {
   final String message;
   final Map<String, List<String>> errors;
 
+  /// Machine keys a refusal names, when the server lists them.
+  ///
+  /// Distinct from [errors], which is field-to-message and is a *validation* shape. These are the
+  /// reasons a domain gate turned an act down — `not_pending`, `digest_mismatch`,
+  /// `needs_a_second_person` — and the whole reason they are keys rather than sentences is that a
+  /// client is meant to act on them and a test is meant to assert on them. Dropping them here
+  /// would leave a screen with only the generic message and nothing to say *why*.
+  final List<String> problems;
+
   /// Only set on a contract refusal: the number the server said it serves.
   final int? serverContract;
+
+  /// Minutes a confirmation stays good for, when a `reauth_required` refusal said. Null
+  /// where it did not, which the prompt reads as "ask without promising a duration".
+  final int? reauthWindowMinutes;
 
   bool get isUnauthenticated => status == 401;
   bool get isForbidden => status == 403;
   bool get isValidation => status == 422;
+
+  /// The token is good; its holder has not proved who they are lately.
+  ///
+  /// `EnsureRecentAuthentication` answers 403 with this code before an administrative act,
+  /// and the distinction from an ordinary 403 is the whole point: a refusal of authority is
+  /// final and a screen says so, while this one is cleared by typing a password. Treating it
+  /// as a sign-out — which a 401 would be — would throw the administrator back to the login
+  /// screen for want of the password they were about to be asked for.
+  bool get needsReauth => status == 403 && code == 'reauth_required';
 
   /// This build and the server no longer agree on the shape of a response, in one direction
   /// or the other. Either way the only honest thing to show is "update", not figures.
@@ -73,6 +97,15 @@ class DownloadHandle {
 typedef Unauthenticated = void Function();
 typedef ContractMismatch = void Function(ApiException error);
 
+/// Asked when the server answers `reauth_required`: put the password prompt up, and report
+/// whether the window reopened. `true` means the one request that provoked it is sent again.
+///
+/// A `Future<bool>` rather than a callback with a completer, because the caller is a
+/// request already in flight and it has to wait on the answer before it can decide whether
+/// to retry or to fail. A handler that is never registered answers `false`, which is the
+/// behaviour this app had before the prompt existed: the 403 reaches the screen as itself.
+typedef ReauthRequired = Future<bool> Function(ApiException error);
+
 /// What this build was compiled against, and what the server last said it serves. The second
 /// is only ever read from a response header, so it is `null` until the first answer arrives.
 const String contractHeader = 'X-Premier-Contract';
@@ -83,6 +116,7 @@ class ApiClient {
     required this.readToken,
     this.onUnauthenticated,
     this.onContractMismatch,
+    this.onReauthRequired,
     http.Client? inner,
   }) : _http = inner ?? http.Client();
 
@@ -91,6 +125,9 @@ class ApiClient {
   final Future<String?> Function() readToken;
   final Unauthenticated? onUnauthenticated;
   final ContractMismatch? onContractMismatch;
+
+  /// Raises the password prompt in front of an administrative act. See [ReauthRequired].
+  final ReauthRequired? onReauthRequired;
   final http.Client _http;
 
   /// The language the reader is looking at, sent as X-Locale on every request. Without it
@@ -133,7 +170,8 @@ class ApiClient {
   ///
   /// The token goes in a header and never in the URL, so nothing that leaves the app through
   /// a share sheet can carry it.
-  Future<DownloadHandle> openDownload(String path) => _guarded(() => _openDownload(path));
+  Future<DownloadHandle> openDownload(String path) =>
+      _guarded(() => _withReauth(() => _openDownload(path)));
 
   Future<DownloadHandle> _openDownload(String path) async {
     final uri = Uri.parse('$baseUrl$path');
@@ -194,7 +232,9 @@ class ApiClient {
     required String filename,
     Map<String, String> fields = const {},
   }) => _guarded(
-    () => _upload(path, field: field, filePath: filePath, filename: filename, fields: fields),
+    () => _withReauth(
+      () => _upload(path, field: field, filePath: filePath, filename: filename, fields: fields),
+    ),
   );
 
   Future<Map<String, dynamic>> _upload(
@@ -239,7 +279,39 @@ class ApiClient {
     Map<String, dynamic>? query,
     Map<String, dynamic>? body,
   }) async {
-    return _guarded(() async => _check(await _raw(method, path, query: query, body: body)));
+    return _guarded(
+      () => _withReauth(() async => _check(await _raw(method, path, query: query, body: body))),
+    );
+  }
+
+  /// Sends [attempt], and sends it once more if the only thing wrong was a cold window.
+  ///
+  /// The same shape as the web client's `retried` flag, and the same two rules. **Once**: a
+  /// second `reauth_required` is handed to the caller rather than provoking another prompt,
+  /// because a window that will not open is a condition a screen has to report, not a loop
+  /// to spin in. **Only on a confirmation**: a reader who dismisses the prompt gets the
+  /// original 403, so cancelling a password prompt leaves the act undone rather than
+  /// retrying it without the password.
+  ///
+  /// Concurrency is the handler's problem, not this method's: two requests tripping the
+  /// window at once each arrive here, and `AuthController` answers both from one prompt.
+  /// Stacking two password sheets on a handset would hide one behind the other.
+  ///
+  /// [attempt] is a closure rather than a future so the retry is a fresh request. A
+  /// multipart body re-reads the file from disk and a download re-opens its stream, which is
+  /// what makes a retry of either legal at all.
+  Future<T> _withReauth<T>(Future<T> Function() attempt) async {
+    final handler = onReauthRequired;
+
+    try {
+      return await attempt();
+    } on ApiException catch (refusal) {
+      if (!refusal.needsReauth || handler == null) rethrow;
+
+      if (!await handler(refusal)) rethrow;
+
+      return await attempt();
+    }
   }
 
   /// Makes this layer's declared failure true.
@@ -424,6 +496,9 @@ class ApiClient {
       });
     }
 
+    final rawProblems = payload['problems'];
+    final problems = rawProblems is List ? rawProblems.map((p) => '$p').toList() : const <String>[];
+
     final contract = payload['contract'];
 
     return ApiException(
@@ -431,7 +506,11 @@ class ApiClient {
       code: '${payload['error'] ?? payload['code'] ?? 'http_${response.statusCode}'}',
       message: '${payload['message'] ?? payload['error'] ?? 'HTTP ${response.statusCode}'}',
       errors: errors,
+      problems: problems,
       serverContract: contract is Map ? int.tryParse('${contract['server']}') : null,
+      // `window_minutes` arrives on a `reauth_required` refusal and is the one thing the
+      // prompt can tell the reader that is true of this deployment rather than guessed.
+      reauthWindowMinutes: int.tryParse('${payload['window_minutes'] ?? ''}'),
     );
   }
 

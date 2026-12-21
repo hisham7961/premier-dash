@@ -17,6 +17,7 @@ use App\Domain\Quality\Checks\InvalidUnitConversions;
 use App\Domain\Quality\Checks\MissingCurrencyRates;
 use App\Domain\Quality\Checks\MissingProductCosts;
 use App\Domain\Quality\Checks\MissingWarehouseMappings;
+use App\Domain\Quality\Checks\NonCommercialInvoiceLines;
 use App\Domain\Quality\Checks\UnavailableTaxData;
 use App\Domain\Quality\Checks\UnresolvedCompanyRelationships;
 use App\Domain\Quality\Checks\UnresolvedDocumentRelationships;
@@ -85,9 +86,9 @@ final class DataQualityCenterTest extends TestCase
             array_keys($report['counts']),
         );
         self::assertNull($report['methodology']['score']);
-        self::assertSame(24, $report['methodology']['conditions_total']);
+        self::assertSame(25, $report['methodology']['conditions_total']);
         self::assertNotSame('', $report['methodology']['why_no_score']['ar']);
-        self::assertSame(24, $report['methodology']['checks_run']);
+        self::assertSame(25, $report['methodology']['checks_run']);
     }
 
     #[Test]
@@ -219,7 +220,7 @@ final class DataQualityCenterTest extends TestCase
                 'healthy', 'methodology'],
             'meta' => ['conditions', 'note'],
         ]);
-        self::assertCount(24, $response->json('meta.conditions'));
+        self::assertCount(25, $response->json('meta.conditions'));
         self::assertNull($response->json('data.methodology.score'));
         self::assertSame([['id' => $this->first->id, 'name' => 'First Company']],
             $response->json('data.scope.companies'));
@@ -478,6 +479,141 @@ final class DataQualityCenterTest extends TestCase
 
         self::assertCount(1, $findings);
         self::assertSame(Finding::HEALTHY, $findings[0]->state);
+    }
+
+    // ------------------------------------- accounting lines mirrored as invoice lines
+
+    /**
+     * The shape the owner reported: one sale arriving as three rows that each carry its quantity.
+     *
+     * Equal and opposite in money, so every total still reconciles and nothing about it is
+     * visible on a finance screen. The whole defect lives in the quantity, which is why this
+     * asserts the quantity the rows add and not only that they exist.
+     */
+    #[Test]
+    public function a_cost_posting_mirrored_as_an_invoice_line_is_reported_with_the_quantity_it_adds(): void
+    {
+        $invoice = $this->invoice($this->first->id, '4000.000', '0');
+        $this->invoiceLine($invoice, '4000.000', 'product', '1000');
+        $this->invoiceLine($invoice, '1500.000', 'cogs', '1000');
+        $this->invoiceLine($invoice, '-1500.000', 'cogs', '1000');
+
+        $findings = (new NonCommercialInvoiceLines)->run($this->scope());
+
+        self::assertCount(1, $findings);
+        self::assertSame(Finding::CONFIRMED, $findings[0]->state);
+        self::assertSame(Finding::HIGH, $findings[0]->severity);
+        self::assertSame($this->first->id, $findings[0]->companyId);
+        self::assertSame(2, $findings[0]->evidence['lines']);
+        self::assertSame('2000.000000', $findings[0]->evidence['quantity_counted']);
+        self::assertSame('cogs', $findings[0]->evidence['kinds'][0]['odoo_line_kind']);
+        self::assertStringContainsString('2000', $findings[0]->detail['en']);
+        self::assertNotSame('', trim($findings[0]->detail['ar']));
+    }
+
+    #[Test]
+    public function a_mirror_whose_every_line_is_one_odoo_counts_is_clean(): void
+    {
+        $invoice = $this->invoice($this->first->id, '4000.000', '0');
+        $this->invoiceLine($invoice, '4000.000', 'product', '1000');
+
+        $findings = (new NonCommercialInvoiceLines)->run($this->scope());
+
+        self::assertCount(1, $findings);
+        self::assertSame(Finding::HEALTHY, $findings[0]->state);
+    }
+
+    /**
+     * A row whose kind was never recorded cannot be classified, and an unanswerable question is
+     * not a clean bill. Odoo answers `display_type` with `false` before 16.0, and every row this
+     * mirror wrote before it held the column is null too — so this is the state of a real
+     * installation between deploying the correction and synchronising it, and reporting it as
+     * healthy would tell an owner their quantities were verified when nothing had been checked.
+     */
+    #[Test]
+    public function a_line_whose_kind_was_never_recorded_is_an_unknown_and_not_a_clean_bill(): void
+    {
+        $invoice = $this->invoice($this->first->id, '4000.000', '0');
+        $this->invoiceLine($invoice, '4000.000', null, '1000');
+
+        $findings = (new NonCommercialInvoiceLines)->run($this->scope());
+
+        self::assertCount(1, $findings);
+        self::assertSame(Finding::UNKNOWN, $findings[0]->state);
+        self::assertSame(Finding::NONE, $findings[0]->severity);
+        self::assertSame(1, $findings[0]->evidence['lines']);
+        self::assertSame(0, $findings[0]->evidence['lines_carrying_a_kind']);
+        self::assertStringContainsString('older than 16.0', $findings[0]->detail['en']);
+        self::assertNotSame('', trim($findings[0]->detail['ar']));
+    }
+
+    /**
+     * Whether an unclassified row means a pre-16.0 Odoo or merely a row older than the column is
+     * knowable exactly when some other row in the same company does carry a kind. The finding
+     * says which of the two it is in, and says it cannot tell when it cannot.
+     */
+    #[Test]
+    public function an_unclassified_line_beside_a_classified_one_says_which_cause_it_is(): void
+    {
+        $invoice = $this->invoice($this->first->id, '4000.000', '0');
+        $this->invoiceLine($invoice, '3000.000', 'product', '750');
+        $this->invoiceLine($invoice, '1000.000', null, '250');
+
+        $findings = (new NonCommercialInvoiceLines)->run($this->scope());
+
+        self::assertCount(1, $findings);
+        self::assertSame(Finding::UNKNOWN, $findings[0]->state);
+        self::assertSame(1, $findings[0]->evidence['lines_carrying_a_kind']);
+        self::assertStringContainsString('predate the mirror holding it', $findings[0]->detail['en']);
+        self::assertStringNotContainsString('older than 16.0', $findings[0]->detail['en']);
+    }
+
+    #[Test]
+    public function a_company_is_reported_for_its_own_rows_and_not_another_companys(): void
+    {
+        $mine = $this->invoice($this->first->id, '100.000', '0');
+        $this->invoiceLine($mine, '100.000', 'product', '10');
+
+        $theirs = $this->invoice($this->second->id, '100.000', '0');
+        $this->invoiceLine($theirs, '40.000', 'cogs', '10');
+
+        $findings = (new NonCommercialInvoiceLines)->run($this->scope());
+
+        $confirmed = array_values(array_filter(
+            $findings,
+            static fn (Finding $f): bool => $f->state === Finding::CONFIRMED,
+        ));
+
+        self::assertCount(1, $confirmed);
+        self::assertSame($this->second->id, $confirmed[0]->companyId);
+        self::assertSame(1, $confirmed[0]->evidence['lines']);
+    }
+
+    /**
+     * The cost rows cancel out of `sum(price_subtotal)`, so they never moved this check's
+     * comparison — but they were counted, and the count sets its tolerance. Five sold lines allow
+     * six thousandths of drift; the two cost rows beside them allowed eight. A gap of seven
+     * thousandths is therefore reported now and was silently within tolerance before.
+     */
+    #[Test]
+    public function a_cost_posting_does_not_widen_the_tolerance_of_the_incomplete_lines_check(): void
+    {
+        $invoice = $this->invoice($this->first->id, '500.007', '0');
+
+        for ($i = 0; $i < 5; $i++) {
+            $this->invoiceLine($invoice, '100.000', 'product', '1');
+        }
+
+        $this->invoiceLine($invoice, '30.000', 'cogs', '1');
+        $this->invoiceLine($invoice, '-30.000', 'cogs', '1');
+
+        $findings = (new IncompleteInvoiceLines)->run($this->scope());
+
+        self::assertSame(Finding::CONFIRMED, $findings[0]->state);
+        self::assertSame('lines_do_not_sum', $findings[0]->evidence['shape']);
+        self::assertSame(1, $findings[0]->evidence['documents']);
+        self::assertSame(5, $findings[0]->evidence['examples'][0]['lines']);
+        self::assertSame('500.000000', $findings[0]->evidence['examples'][0]['line_total']);
     }
 
     #[Test]
@@ -1140,8 +1276,20 @@ final class DataQualityCenterTest extends TestCase
         ));
     }
 
-    private function invoiceLine(int $invoiceId, string $subtotal): void
-    {
+    /**
+     * One mirrored invoice line.
+     *
+     * `$displayType` is what Odoo said the line was. `'product'` is the ordinary case and the
+     * default, so every caller written before the mirror recorded it keeps modelling a
+     * synchronised mirror; `null` models a row written before the column existed, or an Odoo too
+     * old to answer; `'cogs'` models the ledger's half of the invoice.
+     */
+    private function invoiceLine(
+        int $invoiceId,
+        string $subtotal,
+        ?string $displayType = 'product',
+        string $quantity = '1',
+    ): void {
         $invoice = DB::table('invoices')->where('id', $invoiceId)->first();
 
         DB::table('invoice_items')->insert([
@@ -1151,7 +1299,8 @@ final class DataQualityCenterTest extends TestCase
             'move_odoo_id' => $invoice->odoo_id,
             'company_id' => $invoice->company_id,
             'name' => 'A line',
-            'quantity' => '1',
+            'display_type' => $displayType,
+            'quantity' => $quantity,
             'price_unit' => $subtotal,
             'price_subtotal' => $subtotal,
             'price_total' => $subtotal,

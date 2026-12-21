@@ -1,0 +1,82 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Models\Scopes;
+
+use App\Domain\Access\CompanyContext;
+use App\Domain\Access\LegalEntityContext;
+use App\Models\Task;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Scope;
+
+/**
+ * A task is visible to a reader who holds what it is about.
+ *
+ * The same three branches as {@see ApprovalScope}, for the same reasons, and that is deliberate: the
+ * two halves of §7's workflow primitive answer the same question about who may see a row, so they
+ * answer it the same way rather than each inventing a rule.
+ *
+ * - `global` — work on public legal knowledge: researching a decree, reviewing a rule. §29 permits
+ *   sharing public legal knowledge "without company facts", and the routes that reach these are
+ *   gated by the Country Builder's own permissions.
+ * - `company` — bound to one `companies` row, visible to a reader who holds that company.
+ * - `legal_entity` — bound to one `legal_entities` row, visible to a reader whose legal entity scope
+ *   holds it. Every task M3b creates is one of these, because an obligation is.
+ *
+ * ## Why the nullable scope columns are safe here
+ *
+ * `scope_kind` and the CHECK constraints behind it. The kind says which column carries the scope, the
+ * database guarantees that column is present whenever the kind names it, and this branches on the
+ * kind rather than coalescing a null — so a row cannot be company-scoped and belong to no company.
+ * `LegalSchemaScopeTest` forbids a nullable column as a *sole* predicate, which this is not.
+ *
+ * ## It fails closed per branch
+ *
+ * An empty company set adds no company branch, so no company-scoped task matches. A reader with
+ * neither set sees only the global rows.
+ *
+ * `ApprovalScope`'s docblock says of the same shape that an unconditional `whereIn('company_id', [])`
+ * would instead match everything. That is not what this query builder does — it renders an empty
+ * `whereIn` as `0 = 1`, so the branch would match nothing either way, and a negative check that
+ * removed the condition from this file left all of `TaskBoardTest` passing. The condition earns its
+ * place for two smaller reasons rather than that one: it keeps a dead `or (... and 0 = 1)` out of
+ * every query against this table, and it states the intent in code instead of resting on how one
+ * builder chooses to compile an empty set. What actually holds the closed default is `scope_kind`
+ * and the CHECK behind it: a row cannot be company-scoped and name no company, so there is no row
+ * a null could let through.
+ */
+final class TaskScope implements Scope
+{
+    public function apply(Builder $builder, Model $model): void
+    {
+        $companies = app(CompanyContext::class);
+
+        if ($companies->isUnscoped()) {
+            return;
+        }
+
+        $table = $model->getTable();
+        $companyIds = $companies->ids();
+        $entityIds = app(LegalEntityContext::class)->ids();
+
+        $builder->where(function (Builder $outer) use ($table, $companyIds, $entityIds): void {
+            $outer->where($table.'.scope_kind', '=', Task::SCOPE_GLOBAL);
+
+            if ($companyIds !== []) {
+                $outer->orWhere(function (Builder $inner) use ($table, $companyIds): void {
+                    $inner->where($table.'.scope_kind', '=', Task::SCOPE_COMPANY)
+                        ->whereIn($table.'.company_id', $companyIds);
+                });
+            }
+
+            if ($entityIds !== []) {
+                $outer->orWhere(function (Builder $inner) use ($table, $entityIds): void {
+                    $inner->where($table.'.scope_kind', '=', Task::SCOPE_LEGAL_ENTITY)
+                        ->whereIn($table.'.legal_entity_id', $entityIds);
+                });
+            }
+        });
+    }
+}

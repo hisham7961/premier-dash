@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Business;
 
 use App\Domain\Access\Permissions;
+use App\Domain\Money\CurrencyPrecision;
 use App\Models\AccountingEntryLine;
 use App\Models\AccountingReconciliation;
 use App\Models\Invoice;
@@ -373,6 +374,140 @@ final class RelatedDocuments
     private static function noSettlements(string $state, string $reason, string $reasonAr): array
     {
         return ['state' => $state, 'reason' => $reason, 'reason_ar' => $reasonAr, 'settlements' => []];
+    }
+
+    /**
+     * The journal items of an invoice: the ledger's own record of it, kept apart from its lines.
+     *
+     * The owner's report is explicit on both halves of this. *"Do not mix accounting entries with
+     * commercial product lines"*, and *"preserve the accounting records required for financial
+     * reporting ... do not delete valid accounting records simply because they should not appear
+     * in commercial invoice quantities."* The lines of the document now hold only what Odoo counts
+     * as lines of the document; this is where everything else went, and an owner who wondered what
+     * happened to the four rows that disappeared from their invoice can see them here.
+     *
+     * The walk starts from `move_odoo_id` for the reason `settlementsOf()` sets out: `invoice_id`
+     * is a cache that `PostSyncPasses` backfills, and the moment somebody asks this question is
+     * most likely mid-sync, which is precisely when the cache is empty and the raw fact is not.
+     *
+     * ## Why this list says how much of itself is missing
+     *
+     * `LedgerDisclosure` narrows the ledger to the segments a reader holds, and it is an allowlist
+     * over `internal_group` and `account_type`: expense, income, receivable, payable, liquidity.
+     * **An invoice's tax line is none of those.** It posts to a tax account — a liability — which
+     * belongs to no segment, so it is withheld from every reader, including one holding all six
+     * permissions. Nor is that the only case: a reader entitled to receivables and not to income
+     * sees one leg of a two-legged entry.
+     *
+     * A journal entry whose rows do not sum to zero is not a journal entry, and a reader who adds
+     * these up and finds they do not balance has been told something false by omission. So the
+     * count of rows in the entry is reported beside the count shown, the balance is declared to be
+     * the balance *of what is shown*, and where the two counts differ the answer says so in both
+     * languages. A count of rows is not their content; being unable to say how much is missing is
+     * what would make this list dangerous.
+     *
+     * Who may read tax accounts is an open question for the owner, recorded in the tracker. Until
+     * it is answered, this reports the gap rather than inventing a permission to close it.
+     *
+     * @return array{state: string, reason: ?string, reason_ar: ?string, lines: list<array<string, mixed>>, segments: list<string>, lines_in_entry: int, lines_shown: int, balance_shown: ?string, currency: ?string, partial: bool}
+     */
+    public static function ledgerItemsOf(Invoice $invoice, User $user): array
+    {
+        $open = LedgerDisclosure::visibleTo($user);
+
+        if ($open === []) {
+            return self::noLedgerItems(
+                'not_permitted',
+                'Reading the journal items behind an invoice needs permission to view expenses, income, receivables, payables or bank balances.',
+                'يتطلب عرض بنود القيد خلف الفاتورة صلاحية عرض المصروفات أو الإيرادات أو الذمم المدينة أو الذمم الدائنة أو أرصدة البنوك.',
+            );
+        }
+
+        // Odoo numbers each database from one, and the company scope does not narrow to one
+        // account — so the account is named explicitly, as every id walk in this class does.
+        $connectionId = (int) $invoice->odoo_connection_id;
+
+        $inEntry = AccountingEntryLine::query()
+            ->where('odoo_connection_id', $connectionId)
+            ->where('move_odoo_id', $invoice->odoo_id)
+            ->count();
+
+        if ($inEntry === 0) {
+            return self::noLedgerItems(
+                'unavailable',
+                'The journal items for this invoice have not been synchronised yet.',
+                'لم تُزامَن بنود القيد الخاصة بهذه الفاتورة بعد.',
+            );
+        }
+
+        $lines = LedgerDisclosure::narrow(
+            AccountingEntryLine::query()
+                ->with('partner:id,name')
+                ->where('odoo_connection_id', $connectionId)
+                ->where('move_odoo_id', $invoice->odoo_id),
+            $open,
+        )
+            ->orderBy('id')
+            ->get();
+
+        $balance = BigDecimal::zero();
+
+        foreach ($lines as $line) {
+            $balance = $balance->plus(BigDecimal::of((string) $line->balance));
+        }
+
+        return [
+            'state' => 'ok',
+            'reason' => null,
+            'reason_ar' => null,
+            'lines' => $lines->map(static fn (AccountingEntryLine $line): array => [
+                'id' => $line->id,
+                'date' => $line->date?->toDateString(),
+                'entry' => $line->move_name,
+                'entry_state' => $line->move_state,
+                'label' => $line->name,
+                'account_code' => $line->account_code,
+                'account_type' => $line->account_type,
+                'internal_group' => $line->internal_group,
+                'partner_name' => $line->partner?->name,
+                // In the company's own currency, which is what makes them addable across accounts.
+                'debit' => (string) $line->debit,
+                'credit' => (string) $line->credit,
+                'balance' => (string) $line->balance,
+                'company_currency' => $line->company_currency_code,
+                'company_currency_decimals' => CurrencyPrecision::for(
+                    (string) $line->company_currency_code,
+                    (int) $line->odoo_connection_id,
+                ),
+            ])->all(),
+            'segments' => $open,
+            'lines_in_entry' => $inEntry,
+            'lines_shown' => $lines->count(),
+            // The balance of the rows above and of nothing else. Where they are a part of the
+            // entry it will not be zero, and that is the omission showing rather than an error.
+            'balance_shown' => (string) $balance,
+            'currency' => $lines->first()?->company_currency_code,
+            'partial' => $lines->count() < $inEntry,
+        ];
+    }
+
+    /**
+     * @return array{state: string, reason: ?string, reason_ar: ?string, lines: list<array<string, mixed>>, segments: list<string>, lines_in_entry: int, lines_shown: int, balance_shown: ?string, currency: ?string, partial: bool}
+     */
+    private static function noLedgerItems(string $state, string $reason, string $reasonAr): array
+    {
+        return [
+            'state' => $state,
+            'reason' => $reason,
+            'reason_ar' => $reasonAr,
+            'lines' => [],
+            'segments' => [],
+            'lines_in_entry' => 0,
+            'lines_shown' => 0,
+            'balance_shown' => null,
+            'currency' => null,
+            'partial' => false,
+        ];
     }
 
     /**

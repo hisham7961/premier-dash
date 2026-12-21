@@ -91,6 +91,10 @@ class _PremierAppState extends State<PremierApp> with WidgetsBindingObserver {
       builder: (context, _) => MaterialApp(
         title: 'Premier Dashboard',
         debugShowCheckedModeBanner: false,
+        // The API layer raises the re-authentication prompt from underneath whatever screen
+        // provoked the request, so it needs a navigator it was not handed a context for.
+        // `AuthController` owns the key because it is the thing that calls for the sheet.
+        navigatorKey: _auth.navigatorKey,
         theme: AppTheme.light(),
         darkTheme: AppTheme.dark(),
         themeMode: _settings.themeMode,

@@ -49,7 +49,7 @@ evidence rather than silence. Rank most severe first.
 ## Rules that bind every board agent
 
 - Read-only unless the coordinator says otherwise. Propose; do not edit shared files.
-- Never connect to `premier-care.odoo.com` or any live Odoo instance.
+- Never connect to `your-company.odoo.example` or any live Odoo instance.
 - Never call a paid model provider. The AI subsystem has a deterministic mock provider; use it.
 - Never claim a command was run that was not, or a test passed that was not executed. No
   invented file paths and no invented line numbers — open the file before you cite it.

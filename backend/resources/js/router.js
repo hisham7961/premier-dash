@@ -198,7 +198,21 @@ export const routes = [
     { path: '/admin/sync', name: 'admin.sync', component: () => import('./pages/admin/SyncPage.vue'), meta: { permission: admin('admin.view_sync_health') } },
     { path: '/admin/brands', name: 'admin.brands', component: () => import('./pages/admin/BrandsPage.vue'), meta: { permission: admin('products.manage_brands') } },
     { path: '/admin/thresholds', name: 'admin.thresholds', component: () => import('./pages/admin/ThresholdsPage.vue'), meta: { permission: admin('inventory.manage_thresholds') } },
-    { path: '/admin/tax', name: 'admin.tax', component: () => import('./pages/admin/TaxPage.vue'), meta: { permission: admin('admin.manage_settings') } },
+    /*
+     * V4 §3's compatibility redirect. The tax screen's canonical home is inside the Legal &
+     * Compliance Center; §3 asks to "migrate navigation/deep links with compatibility redirects
+     * rather than removing existing tax functionality", so every saved bookmark, every link in
+     * an old email and the browser history all still arrive — at the new address.
+     *
+     * A redirect rather than a second route onto the same component: two live paths to one
+     * screen is the duplicated module §3 forbids, and it would mean the strip inside the center
+     * could never tell which of them the reader is on.
+     *
+     * The requirement is unchanged by the move, and `redirect` carries no `meta`, so the guard
+     * evaluates the destination's — which is the same pair this row declared before V4. §3 is a
+     * navigation change; it does not decide who may read tax.
+     */
+    { path: '/admin/tax', redirect: { name: 'legal.tax' } },
     { path: '/admin/ai', name: 'admin.ai', component: () => import('./pages/admin/AiPage.vue'), meta: { permission: admin('ai.manage') } },
     {
         path: '/admin/benchmarks',
@@ -230,6 +244,74 @@ export const routes = [
         meta: { permission: admin('admin.manage_settings') },
     },
     { path: '/admin/audit', name: 'admin.audit', component: () => import('./pages/admin/AuditLogPage.vue'), meta: { permission: admin('admin.view_audit_log') } },
+
+    /*
+     * V4 §3: precisely one main navigation destination for legal, regulatory, tax-compliance and
+     * governance functions, with everything else as internal pages inside it. `/legal` is that
+     * destination and the Global Legal Control Tower (§4) is its landing view.
+     *
+     * `/legal/tax` is the pre-V4 tax screen at its new address. It keeps the administration
+     * section's pair, which is what it required at `/admin/tax`: consolidating a menu must not
+     * quietly revoke a screen, nor quietly widen it. `lib/legalModules.js` holds the list the
+     * center's strip draws from, and `router.test.mjs` holds that list to these two rows — a
+     * strip that disagrees with this table draws links into `/forbidden`.
+     *
+     * §3 also requires that "a direct route must revalidate permissions; saved URLs do not grant
+     * access". `permissionGuard` runs on every navigation including a direct one, and the server
+     * checks again on each request, which is where the decision actually lives.
+     */
+    {
+        path: '/legal',
+        name: 'legal.overview',
+        component: () => import('./pages/legal/ControlTowerPage.vue'),
+        meta: { permission: 'legal.view' },
+    },
+    {
+        path: '/legal/tax',
+        name: 'legal.tax',
+        component: () => import('./pages/admin/TaxPage.vue'),
+        meta: { permission: admin('admin.manage_settings') },
+    },
+    /*
+     * §§10 and 12's tax position, which is a different screen from `/legal/tax` and not a tab of
+     * it: that one is what the owner recorded about each company's tax registration, this one is
+     * what the books recorded as tax over a filing period against what an approved rule says it
+     * should have been. The guard asks for `legal.view` alone because the figures are gated
+     * individually by the server — `finance.view_tax` for the record and
+     * `legal.view_financial_exposure` for the estimate — and a reader holding one of the two has
+     * a screen worth opening. A reader holding neither is refused by the route behind it, which
+     * is where that decision belongs.
+     */
+    {
+        path: '/legal/tax-position',
+        name: 'legal.taxPosition',
+        component: () => import('./pages/legal/TaxPositionPage.vue'),
+        meta: { permission: 'legal.view' },
+    },
+    /*
+     * §4's approval queue. `legal.view` alone opens it: reading what is waiting is not deciding
+     * it, and a reader who may open the centre may see that something needs a decision. The
+     * authority to decide is the one each operation names, which the server checks per request —
+     * a route guard here would be a second, coarser gate that could only disagree with it.
+     */
+    {
+        path: '/legal/approvals',
+        name: 'legal.approvals',
+        component: () => import('./pages/legal/ApprovalsPage.vue'),
+        meta: { permission: 'legal.view' },
+    },
+    /*
+     * §10's registration thresholds. `legal.view` alone, because the limits themselves are
+     * public legal knowledge already readable through the rule registry; the figure beside each
+     * costs `finance.view` and the server withholds it by name, so a reader without it still has
+     * a screen worth opening — which limits exist, and what each says.
+     */
+    {
+        path: '/legal/thresholds',
+        name: 'legal.thresholds',
+        component: () => import('./pages/legal/ThresholdsPage.vue'),
+        meta: { permission: 'legal.view' },
+    },
 
     /*
      * Where the guard sends a reader who may not open a page. Not the not-found page: a page

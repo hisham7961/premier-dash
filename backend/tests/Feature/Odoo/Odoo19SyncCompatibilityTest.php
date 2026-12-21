@@ -392,11 +392,11 @@ final class Odoo19SyncCompatibilityTest extends TestCase
         }
 
         $this->calls = [];
-        $this->connection->forceFill(['database_name' => 'premier-care'])->save();
+        $this->connection->forceFill(['database_name' => 'your-company-db'])->save();
         $this->fakeOdoo();
         $this->runner()->run('currencies', 'initial');
 
-        self::assertSame(['premier-care'], $this->calls[0]['headers']['X-Odoo-Database']);
+        self::assertSame(['your-company-db'], $this->calls[0]['headers']['X-Odoo-Database']);
     }
 
     #[Test]

@@ -52,6 +52,7 @@ final class ConnectionRetentionTest extends TestCase
             ...ConnectionRetention::SCOPED_TABLES,
             ...ConnectionRetention::CONNECTION_RECORD_TABLES,
             ...ConnectionRetention::CONNECTION_FILTER_TABLES,
+            ...ConnectionRetention::LEGAL_IDENTITY_TABLES,
         ])->sort()->values()->all();
 
         // A table added later must not escape the inventory: it would be counted as nothing
@@ -60,8 +61,9 @@ final class ConnectionRetentionTest extends TestCase
             $inSchema,
             $listed,
             'Every table keyed by odoo_connection_id must be named in one of ConnectionRetention\'s '
-                .'three lists: the mirror, the connection\'s own records, or the tables that name '
-                .'a connection as a filter and survive its removal.',
+                .'four lists: the mirror, the connection\'s own records, the tables that name a '
+                .'connection as a filter and survive its removal, or the owner\'s own legal work '
+                .'that cascades away with it.',
         );
     }
 
@@ -446,6 +448,163 @@ final class ConnectionRetentionTest extends TestCase
             ->assertOk();
     }
 
+    // ── V4: the owner's own legal work, which cascades with the connection ────────────
+
+    #[Test]
+    public function the_inventory_counts_the_legal_links_that_name_this_connection(): void
+    {
+        [$connection, $first] = $this->seedCompanies();
+        $this->legalLink($connection, $first, 'A Legal Entity');
+
+        $inventory = ConnectionRetention::inventory($connection);
+
+        self::assertSame(1, $inventory['legal_identity_total']);
+        self::assertSame(['legal_entity_companies' => 1], $inventory['legal_identity']);
+
+        // Counted apart from the mirror, and not inside it. Odoo has never heard of this row and a
+        // resync cannot restore it, so counting it as mirrored data would misreport what a purge
+        // can recover. The two companies this fixture mirrors are the only mirror rows.
+        self::assertSame(['companies' => 2], $inventory['mirror']);
+        self::assertArrayNotHasKey('legal_entity_companies', $inventory['mirror']);
+        self::assertSame(
+            ['A Legal Entity'],
+            array_column($inventory['legal_entities_losing_their_last_company'], 'name'),
+        );
+    }
+
+    #[Test]
+    public function an_entity_that_also_holds_a_company_in_another_account_is_not_counted_as_orphaned(): void
+    {
+        [$alpha, $alphaCompany] = $this->seedCompanies();
+        $entity = $this->legalLink($alpha, $alphaCompany, 'Two Sets Of Books');
+
+        $beta = OdooConnection::query()->create([
+            'name' => 'Beta', 'base_url' => 'https://beta.odoo.example', 'provider' => 'mock',
+            'is_active' => false, 'timeout_seconds' => 30, 'max_concurrency' => 2, 'max_retries' => 1,
+            'page_size' => 100, 'circuit_state' => 'closed', 'consecutive_failures' => 0,
+            'health_state' => 'unknown',
+        ]);
+        $betaCompany = Company::query()->create([
+            'odoo_connection_id' => $beta->id, 'odoo_id' => 1, 'name' => 'Beta Company',
+            'currency_code' => 'USD', 'country_code' => 'US', 'is_active' => true, 'sequence' => 9,
+        ]);
+        $this->legalLink($beta, $betaCompany, null, $entity);
+
+        // One business keeping two sets of books. Removing one account still costs it a route,
+        // which the count reports; it does not leave the entity with no company at all, which
+        // is the number the refusal names.
+        $inventory = ConnectionRetention::inventory($alpha);
+        self::assertSame(1, $inventory['legal_identity_total']);
+        self::assertSame([], $inventory['legal_entities_losing_their_last_company']);
+    }
+
+    #[Test]
+    public function an_unlinked_row_is_history_and_holds_nothing_back(): void
+    {
+        [$connection, $first] = $this->seedCompanies();
+        $entity = $this->legalLink($connection, $first, 'Already Ended');
+
+        DB::table('legal_entity_companies')
+            ->where('legal_entity_id', $entity)
+            ->update(['link_state' => 'unlinked', 'unlinked_at' => now()]);
+
+        self::assertFalse(ConnectionRetention::holdsLegalIdentity($connection));
+        self::assertSame([], ConnectionRetention::entitiesLosingTheirLastCompany($connection));
+
+        // Still counted in the inventory, because the row is still there and the purge will
+        // take it; what it no longer does is refuse the removal.
+        self::assertSame(1, ConnectionRetention::inventory($connection)['legal_identity_total']);
+    }
+
+    #[Test]
+    public function the_refusal_names_the_legal_links_before_it_names_the_mirrored_rows(): void
+    {
+        [$connection, $first] = $this->seedCompanies();
+        $this->legalLink($connection, $first, 'Holds The Link');
+
+        // A live link implies a mirrored company — a link needs one, and `companies` is itself a
+        // mirror table — so `holdsData()` is true here too and would refuse this on its own. The
+        // legal check runs FIRST all the same, because the two refusals are not interchangeable:
+        // "3 mirrored rows, purge them" tells the owner to do something that silently takes the
+        // legal links with it. The message has to say what is actually at stake.
+        self::assertTrue(ConnectionRetention::holdsData($connection));
+        self::assertTrue(ConnectionRetention::holdsLegalIdentity($connection));
+
+        try {
+            $connection->delete();
+            self::fail('deleting a connection named by a live legal link should have been refused');
+        } catch (RuntimeException $e) {
+            self::assertStringContainsString('legal company link', $e->getMessage());
+            self::assertStringContainsString('Holds The Link', $e->getMessage());
+        }
+
+        self::assertDatabaseHas('odoo_connections', ['id' => $connection->id]);
+        self::assertSame(1, DB::table('legal_entity_companies')->count());
+    }
+
+    #[Test]
+    public function the_api_refuses_the_removal_with_a_reason_rather_than_a_server_error(): void
+    {
+        [$connection, $first] = $this->seedCompanies();
+        $this->legalLink($connection, $first, 'Named By A Link');
+        $connection->forceFill(['is_active' => false])->save();
+
+        $this->actingAs($this->admin())
+            ->deleteJson("/api/v1/admin/odoo/{$connection->id}", [
+                'current_password' => self::PASSWORD,
+                'confirm_name' => $connection->name,
+            ])
+            ->assertStatus(409)
+            ->assertJsonPath('error', 'connection_holds_legal_links')
+            ->assertJsonPath('data.legal_identity_total', 1);
+
+        self::assertDatabaseHas('odoo_connections', ['id' => $connection->id]);
+    }
+
+    #[Test]
+    public function the_purge_removes_the_links_and_says_so_and_keeps_the_entity(): void
+    {
+        [$connection, $first] = $this->seedCompanies();
+        $entity = $this->legalLink($connection, $first, 'Survives The Purge');
+
+        $removed = ConnectionRetention::purge($connection);
+
+        self::assertSame(1, $removed['legal_identity_total']);
+        self::assertSame(0, DB::table('legal_entity_companies')->count());
+
+        // The legal entity is not keyed on any connection and is NOT Odoo's to delete. What it
+        // loses is its route to this account's books, which is exactly what the warning said.
+        self::assertDatabaseHas('legal_entities', ['id' => $entity, 'name' => 'Survives The Purge']);
+
+        $connection->refresh();
+        self::assertFalse(ConnectionRetention::holdsLegalIdentity($connection));
+        $connection->delete();
+        self::assertDatabaseMissing('odoo_connections', ['id' => $connection->id]);
+    }
+
+    #[Test]
+    public function the_data_inventory_endpoint_warns_about_the_links_under_its_own_heading(): void
+    {
+        [$connection, $first] = $this->seedCompanies();
+        $this->legalLink($connection, $first, 'Named In The Warning');
+
+        $this->actingAs($this->admin())
+            ->getJson("/api/v1/admin/odoo/{$connection->id}/data")
+            ->assertOk()
+            ->assertJsonPath('data.legal_identity_total', 1)
+            ->assertJsonPath('data.legal_entities_losing_their_last_company.0.name', 'Named In The Warning')
+            // Apart from the mirror warning and apart from the local-configuration warning,
+            // because the three have different remedies.
+            ->assertJsonPath('meta.local_configuration_warning', null)
+            ->assertJsonPath(
+                'meta.legal_identity_warning',
+                '1 legal company link(s) name this connection. Purging removes them with the '
+                .'companies they point at, and Odoo cannot restore what it never held; Named In '
+                .'The Warning would be left with no company at all. The legal entities themselves '
+                .'are kept; only their route to this account\'s books is lost.',
+            );
+    }
+
     // ── Helpers ───────────────────────────────────────────────────────────────────────
 
     private function admin(): User
@@ -495,5 +654,45 @@ final class ConnectionRetentionTest extends TestCase
             'target_amount' => '100000.000000',
             'currency_code' => $company->currency_code,
         ]);
+    }
+
+    /**
+     * A legal entity verified-linked to one company of this account.
+     *
+     * Written against the tables rather than the V4 models so this test keeps testing retention
+     * rather than the Legal & Compliance Center's own rules, and keeps the Odoo module's test
+     * free of a dependency on Legal's classes.
+     *
+     * @return int the legal entity's id
+     */
+    private function legalLink(
+        OdooConnection $connection,
+        Company $company,
+        ?string $name,
+        ?int $entityId = null,
+    ): int {
+        $entityId ??= (int) DB::table('legal_entities')->insertGetId([
+            'kind' => 'registered',
+            'status' => 'active',
+            'name' => $name ?? 'An Entity',
+            'country_code' => $company->country_code ?? 'KW',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        DB::table('legal_entity_companies')->insert([
+            'legal_entity_id' => $entityId,
+            'company_id' => $company->id,
+            'odoo_connection_id' => $connection->id,
+            'link_state' => 'verified',
+            'proposed_by' => null,
+            'proposed_at' => now(),
+            'verified_by' => $this->admin()->id,
+            'verified_at' => now(),
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        return $entityId;
     }
 }

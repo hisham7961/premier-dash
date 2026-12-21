@@ -39,8 +39,8 @@
             "companies": [
                 {
                     "id": 1,
-                    "name": "Premier Care Medical Supplies",
-                    "odoo_name": "Premier Care Medical Supplies",
+                    "name": "Cedarline Medical Supplies",
+                    "odoo_name": "Cedarline Medical Supplies",
                     "currency_code": "KWD",
                     "accent_color": null,
                     "is_active": true

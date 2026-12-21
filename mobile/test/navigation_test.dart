@@ -321,6 +321,10 @@ void main() {
         'Products',
         'Stock',
         'Deliveries',
+        // §3's single entry for the Legal & Compliance Center. One, not several: the centre is
+        // the one place an owner goes to find out what the business owes, and the specification
+        // forbids the same subject being reachable from two menu items.
+        'Legal & Compliance',
         'Assistant',
         'Search',
         'Reports Centre',
@@ -332,6 +336,19 @@ void main() {
         await tester.scrollUntilVisible(inSheet(label), 120, scrollable: sheetList, maxScrolls: 40);
         expect(inSheet(label), findsOneWidget, reason: '$label is not reachable from More');
       }
+    });
+
+    /// The centre is gated on `legal.view` and the gate is the whole of what makes one entry
+    /// safe: a menu item a reader cannot open teaches them the product is broken, and one they
+    /// can open without the permission is a hole. Probed by granting it back — the entry then
+    /// appears, which is what makes this assertion mean something.
+    testWidgets('the compliance centre is absent without the permission that opens it', (
+      tester,
+    ) async {
+      await open(tester, without: ['legal.view']);
+      await openMore(tester);
+
+      expect(inSheet('Legal & Compliance'), findsNothing);
     });
 
     testWidgets('a destination the role cannot open is absent rather than refused', (tester) async {

@@ -1,0 +1,524 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Approvals;
+
+use App\Domain\Access\CompanyContext;
+use App\Domain\Access\LegalEntityContext;
+use App\Models\Approval;
+use App\Models\ApprovalEvent;
+use App\Models\Jurisdiction;
+use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * Raising, deciding and spending an approval. Every transition in the system passes through here.
+ *
+ * Each method returns `[$row, $problems]` — the row on success, or null with a list of reasons —
+ * which is the shape `LegalEntityDirectory` (in `Domain\Legal`) already uses and the controllers
+ * already know how to turn into a status code. A reason is a stable machine key like
+ * `already_consumed`, not a sentence, so a test can assert on it and a client can act on it.
+ *
+ * ## The checks, and why each one is here rather than in a controller
+ *
+ * A request body naming a company id is a request, not an authority. The only thing that knows
+ * which companies a reader holds is the context the middleware resolved, so the scope checks live
+ * in this class, beside the write, where no route can be added that forgets them. That is the same
+ * argument `PlanningAssumptionLog` (in `Domain\Intelligence\CashFlow`) records for itself, and
+ * V4 §29 asks for it by name: isolation is to be structural.
+ *
+ * Four of the checks exist because V4 §4 and §29 ask for them in particular:
+ *
+ * - **the digest** — "Bind approvals to exact immutable payload hashes; changes invalidate
+ *   approval". Checked twice: once when the decider decides, against the digest they were shown,
+ *   and once when the act is performed, against the payload actually about to be acted on. One
+ *   check would leave the other half open.
+ * - **expiry** — §29's "stale approvals". An approval that nobody acted on stops authorising.
+ * - **single use** — §29's "approval replay" and "repeated external action attempts". The claim is
+ *   a conditional UPDATE, so two concurrent submissions cannot both win it.
+ * - **the second person** — dual control, for the two operations where a mistake is not
+ *   recoverable by trying again. Everything else accepts one authorised human, because §4 asks for
+ *   "an authorized human approval" in the singular and a single-owner business must be able to run
+ *   its own compliance.
+ *
+ * ## What this class deliberately does not do
+ *
+ * It does not perform the act. Approving a filing does not file it; approving a payment does not
+ * pay it. §4 is explicit that approval "is necessary but not sufficient" and that it needs "a
+ * supported separately authorized connector", and §29 is explicit that no legal workflow may write
+ * to Odoo. So the gate grants authority and records that it was spent; the thing that acts is
+ * elsewhere, and asks here first.
+ */
+final class ApprovalGate
+{
+    public function __construct(
+        private readonly CompanyContext $companies,
+        private readonly LegalEntityContext $entities,
+    ) {}
+
+    /**
+     * Raise an approval request. It starts pending and authorises nothing.
+     *
+     * `$idempotencyKey` makes a retried request find the row it already raised instead of raising
+     * a second one — §30 asks for idempotency keys, and a double-tapped button on a filing screen
+     * is exactly the case. The key is unique only among *pending* rows, so once a request has been
+     * decided the same key may name a new one; that is what makes it a request identifier rather
+     * than a lock nobody can release.
+     *
+     * @param  array<array-key, mixed>  $payload
+     * @return array{0: Approval|null, 1: list<string>}
+     */
+    public function request(
+        string $operation,
+        User $by,
+        array $payload,
+        ?int $companyId = null,
+        ?int $legalEntityId = null,
+        ?int $jurisdictionId = null,
+        ?string $subjectType = null,
+        ?int $subjectId = null,
+        ?string $subjectVersion = null,
+        ?string $recipient = null,
+        ?string $note = null,
+        ?string $idempotencyKey = null,
+    ): array {
+        $problems = [];
+
+        if (! ApprovalOperation::exists($operation)) {
+            $problems[] = 'unknown:operation';
+        }
+
+        if ($payload === []) {
+            $problems[] = 'empty:payload';
+        }
+
+        if ($companyId !== null && $legalEntityId !== null) {
+            // Two scopes would mean two answers to "who may see this", and the CHECK constraints
+            // would refuse the row anyway. Refuse here, with a reason, rather than let PostgreSQL
+            // raise an exception a caller cannot read.
+            $problems[] = 'scope_mismatch';
+        }
+
+        if ($companyId !== null && ! $this->companies->isGranted($companyId)) {
+            $problems[] = 'unknown:company';
+        }
+
+        if ($legalEntityId !== null && ! $this->entities->isGranted($legalEntityId)) {
+            $problems[] = 'unknown:legal_entity';
+        }
+
+        if ($jurisdictionId !== null && ! Jurisdiction::query()->whereKey($jurisdictionId)->exists()) {
+            $problems[] = 'unknown:jurisdiction';
+        }
+
+        if ($problems !== []) {
+            return [null, $problems];
+        }
+
+        $digest = ApprovalDigest::of($payload);
+
+        if ($idempotencyKey !== null) {
+            $existing = Approval::query()
+                ->pending()
+                ->where('idempotency_key', '=', $idempotencyKey)
+                ->first();
+
+            if ($existing instanceof Approval) {
+                // The same key, the same pending request. Returning it is the point of the key;
+                // a different payload under the same key is still the caller's own retry to
+                // reconcile, so the digest is reported rather than silently replaced.
+                return $existing->payload_digest === $digest
+                    ? [$existing, []]
+                    : [null, ['idempotency_key_holds_another_payload']];
+            }
+        }
+
+        $scopeKind = match (true) {
+            $companyId !== null => Approval::SCOPE_COMPANY,
+            $legalEntityId !== null => Approval::SCOPE_LEGAL_ENTITY,
+            default => Approval::SCOPE_GLOBAL,
+        };
+
+        $row = DB::transaction(function () use (
+            $operation, $by, $payload, $digest, $scopeKind, $companyId, $legalEntityId,
+            $jurisdictionId, $subjectType, $subjectId, $subjectVersion, $recipient, $note, $idempotencyKey,
+        ): Approval {
+            /** @var Approval $created */
+            $created = Approval::query()->create([
+                'operation' => $operation,
+                'subject_type' => $subjectType,
+                'subject_id' => $subjectId,
+                'subject_version' => $subjectVersion,
+                'scope_kind' => $scopeKind,
+                'company_id' => $companyId,
+                'legal_entity_id' => $legalEntityId,
+                'jurisdiction_id' => $jurisdictionId,
+                'recipient' => $recipient,
+                'payload' => $payload,
+                'payload_digest' => $digest,
+                'status' => Approval::PENDING,
+                'requested_by' => $by->id,
+                'requested_at' => now(),
+                'request_note' => $note,
+                'idempotency_key' => $idempotencyKey,
+            ]);
+
+            $this->note($created, ApprovalEvent::REQUESTED, null, Approval::PENDING, $digest, $by, $note);
+
+            return $created;
+        });
+
+        return [$row, []];
+    }
+
+    /**
+     * Approve a pending request.
+     *
+     * `$seenDigest` is the digest the decider was shown. If the payload has changed since — a
+     * figure corrected, a recipient edited — the digests differ and the decision is refused. That
+     * is §4's "changes invalidate approval", and it is why the digest is a parameter and not read
+     * from the row: reading it from the row would compare the payload with itself.
+     *
+     * @return array{0: Approval|null, 1: list<string>}
+     */
+    public function approve(
+        int $id,
+        User $by,
+        string $seenDigest,
+        ?string $note = null,
+        ?string $qualification = null,
+    ): array {
+        return $this->decide($id, $by, Approval::APPROVED, $seenDigest, $note, $qualification);
+    }
+
+    /**
+     * Reject a pending request.
+     *
+     * The digest is checked here too. A rejection recorded against a payload the decider never saw
+     * is as misleading as an approval: it reads afterwards as "this exact thing was turned down".
+     *
+     * @return array{0: Approval|null, 1: list<string>}
+     */
+    public function reject(int $id, User $by, string $seenDigest, ?string $note = null): array
+    {
+        return $this->decide($id, $by, Approval::REJECTED, $seenDigest, $note, null);
+    }
+
+    /**
+     * Withdraw a pending request.
+     *
+     * The requester may always withdraw their own; anybody who could decide it may withdraw it
+     * too. No digest is needed, because withdrawing makes no claim about what the payload said.
+     *
+     * @return array{0: Approval|null, 1: list<string>}
+     */
+    public function withdraw(int $id, User $by, ?string $note = null): array
+    {
+        $row = $this->reachable($id);
+
+        if ($row === null) {
+            return [null, ['unknown:approval']];
+        }
+
+        if (! $row->isPending()) {
+            $this->note($row, ApprovalEvent::REFUSED, $row->status, null, null, $by, 'not_pending');
+
+            return [null, ['not_pending']];
+        }
+
+        $isRequester = (int) $row->requested_by === (int) $by->id;
+
+        if (! $isRequester && ! $this->mayDecide($by, $row->operation)) {
+            $this->note($row, ApprovalEvent::REFUSED, $row->status, null, null, $by, 'not_permitted');
+
+            return [null, ['not_permitted']];
+        }
+
+        return [$this->settle($row, Approval::WITHDRAWN, ApprovalEvent::WITHDRAWN, $by, $note, null), []];
+    }
+
+    /**
+     * Supersede a pending request, because the thing it describes has changed.
+     *
+     * This is the transition a caller reaches for when a payload is edited while an approval is
+     * waiting on it: the old request is closed as superseded rather than left pending, so that a
+     * decider cannot later approve a description of something that no longer exists. Raising the
+     * replacement is the caller's next call to {@see request()}; keeping the two separate means the
+     * old row's reason is recorded even if the replacement is never raised.
+     *
+     * @return array{0: Approval|null, 1: list<string>}
+     */
+    public function supersede(int $id, User $by, ?string $note = null): array
+    {
+        $row = $this->reachable($id);
+
+        if ($row === null) {
+            return [null, ['unknown:approval']];
+        }
+
+        if (! $row->isPending()) {
+            $this->note($row, ApprovalEvent::REFUSED, $row->status, null, null, $by, 'not_pending');
+
+            return [null, ['not_pending']];
+        }
+
+        return [$this->settle($row, Approval::SUPERSEDED, ApprovalEvent::SUPERSEDED, $by, $note, null), []];
+    }
+
+    /**
+     * Spend an approval on the act it authorises.
+     *
+     * `$payload` is what is actually about to be done — not what was requested, what is *about to
+     * happen*. Its digest is recomputed here and compared with the approved one, so a payload
+     * swapped between the decision and the act is refused. §29's "file substitution" is the same
+     * attack with a document in place of a figure.
+     *
+     * The claim itself is one conditional UPDATE. Two submissions racing for the same approval
+     * both run it; exactly one affects a row, and the loser gets `already_consumed`. Doing this as
+     * a read followed by a write would let both pass.
+     *
+     * An approval for an operation that is not single use is not spent by consuming it; the call
+     * still verifies the digest, the expiry and the status, which is what the caller needs before
+     * acting, and records the act.
+     *
+     * @param  array<array-key, mixed>  $payload
+     * @return array{0: Approval|null, 1: list<string>}
+     */
+    public function consume(int $id, User $by, array $payload, ?string $reference = null): array
+    {
+        $row = $this->reachable($id);
+
+        if ($row === null) {
+            return [null, ['unknown:approval']];
+        }
+
+        $digest = ApprovalDigest::of($payload);
+
+        $problems = [];
+
+        if (! $row->isApproved()) {
+            $problems[] = 'not_approved';
+        }
+
+        if ($row->hasExpired()) {
+            $problems[] = 'expired';
+        }
+
+        if ($row->wasConsumed()) {
+            $problems[] = 'already_consumed';
+        }
+
+        if (! hash_equals($row->payload_digest, $digest)) {
+            $problems[] = 'digest_mismatch';
+        }
+
+        if ($problems !== []) {
+            $this->note($row, ApprovalEvent::REFUSED, $row->status, null, $digest, $by, implode(' ', $problems));
+
+            return [null, $problems];
+        }
+
+        if (! ApprovalOperation::isSingleUse($row->operation)) {
+            // Nothing to claim: the authority is a standing one. Record that it was acted on, so
+            // the history still shows every act, and hand the row back unchanged.
+            $this->note($row, ApprovalEvent::CONSUMED, $row->status, $row->status, $digest, $by, $reference);
+
+            return [$row->fresh(), []];
+        }
+
+        // The row's key is already proven reachable above, so this is scoped; the conditions are
+        // re-stated because another request may have claimed it in between.
+        $claimed = Approval::query()
+            ->whereKey($row->id)
+            ->where('status', '=', Approval::APPROVED)
+            ->whereNull('consumed_at')
+            ->where('payload_digest', '=', $digest)
+            ->where(function (Builder $q): void {
+                $q->whereNull('expires_at')->orWhere('expires_at', '>', now());
+            })
+            ->update([
+                'consumed_at' => now(),
+                'consumed_by' => $by->id,
+                'consumption_reference' => $reference,
+                'updated_at' => now(),
+            ]);
+
+        if ($claimed !== 1) {
+            $this->note($row, ApprovalEvent::REFUSED, $row->status, null, $digest, $by, 'already_consumed');
+
+            return [null, ['already_consumed']];
+        }
+
+        $fresh = $row->fresh();
+
+        if ($fresh instanceof Approval) {
+            $this->note($fresh, ApprovalEvent::CONSUMED, Approval::APPROVED, Approval::APPROVED, $digest, $by, $reference);
+        }
+
+        return [$fresh, []];
+    }
+
+    /**
+     * The approval that currently authorises an operation on a subject, or null.
+     *
+     * Convenience for the common question an acting service asks: "may I do this?". It returns
+     * only approvals that still authorise — approved, unexpired, unspent — and it is scoped, so an
+     * approval raised under a company the caller cannot reach is not an answer.
+     */
+    public function standingFor(string $operation, string $subjectType, int $subjectId): ?Approval
+    {
+        /** @var Approval|null $row */
+        $row = Approval::query()
+            ->forOperation($operation)
+            ->forSubject($subjectType, $subjectId)
+            ->usable()
+            ->latest('decided_at')
+            ->first();
+
+        return $row;
+    }
+
+    /**
+     * May this person decide on this operation?
+     *
+     * The permission the operation names, held by the decider. The owner holds everything, as the
+     * owner does everywhere in this codebase.
+     */
+    public function mayDecide(User $actor, string $operation): bool
+    {
+        if ($actor->is_owner) {
+            return true;
+        }
+
+        $permission = ApprovalOperation::permissionFor($operation);
+
+        if ($permission === null) {
+            return false;
+        }
+
+        return in_array($permission, $actor->grantedPermissionKeys(), true);
+    }
+
+    /**
+     * @return array{0: Approval|null, 1: list<string>}
+     */
+    private function decide(
+        int $id,
+        User $by,
+        string $status,
+        string $seenDigest,
+        ?string $note,
+        ?string $qualification,
+    ): array {
+        $row = $this->reachable($id);
+
+        if ($row === null) {
+            return [null, ['unknown:approval']];
+        }
+
+        $problems = [];
+
+        if (! $row->isPending()) {
+            $problems[] = 'not_pending';
+        }
+
+        if (! $this->mayDecide($by, $row->operation)) {
+            $problems[] = 'not_permitted';
+        }
+
+        if (! hash_equals($row->payload_digest, strtolower($seenDigest))) {
+            $problems[] = 'digest_mismatch';
+        }
+
+        // Dual control. The owner is not exempt: `Escalation` exempts the owner from the
+        // escalation rule because the owner's authority is what everything else is measured
+        // against, but dual control is not about authority — it is about a second pair of eyes on
+        // an act that cannot be undone, and one person is one person whoever they are.
+        if ($status === Approval::APPROVED
+            && ApprovalOperation::needsASecondPerson($row->operation)
+            && (int) $row->requested_by === (int) $by->id) {
+            $problems[] = 'needs_a_second_person';
+        }
+
+        if ($status === Approval::APPROVED
+            && ApprovalOperation::needsAQualifiedReviewer($row->operation)
+            && ($qualification === null || trim($qualification) === '')) {
+            $problems[] = 'needs_a_stated_qualification';
+        }
+
+        if ($problems !== []) {
+            $this->note($row, ApprovalEvent::REFUSED, $row->status, $status, strtolower($seenDigest), $by, implode(' ', $problems));
+
+            return [null, $problems];
+        }
+
+        $action = $status === Approval::APPROVED ? ApprovalEvent::APPROVED : ApprovalEvent::REJECTED;
+
+        return [$this->settle($row, $status, $action, $by, $note, $qualification), []];
+    }
+
+    /**
+     * Move a pending row to a decided status, and write its event, in one transaction.
+     */
+    private function settle(
+        Approval $row,
+        string $status,
+        string $action,
+        User $by,
+        ?string $note,
+        ?string $qualification,
+    ): Approval {
+        $ttl = $status === Approval::APPROVED ? ApprovalOperation::ttlMinutes($row->operation) : null;
+
+        return DB::transaction(function () use ($row, $status, $action, $by, $note, $qualification, $ttl): Approval {
+            $from = $row->status;
+
+            $row->forceFill([
+                'status' => $status,
+                'decided_by' => $by->id,
+                'decided_at' => now(),
+                'decision_note' => $note,
+                'decider_qualification' => $qualification,
+                'expires_at' => $ttl === null ? null : now()->addMinutes($ttl),
+            ])->save();
+
+            $this->note($row, $action, $from, $status, $row->payload_digest, $by, $note);
+
+            return $row;
+        });
+    }
+
+    /**
+     * The approval, if this reader may see it at all. Scoped — an id alone is not an authority.
+     */
+    private function reachable(int $id): ?Approval
+    {
+        /** @var Approval|null $row */
+        $row = Approval::query()->whereKey($id)->first();
+
+        return $row;
+    }
+
+    private function note(
+        Approval $row,
+        string $action,
+        ?string $from,
+        ?string $to,
+        ?string $digest,
+        ?User $actor,
+        ?string $note,
+    ): void {
+        ApprovalEvent::query()->create([
+            'approval_id' => $row->id,
+            'action' => $action,
+            'from_status' => $from,
+            'to_status' => $to,
+            'payload_digest' => $digest,
+            'actor_id' => $actor?->id,
+            'note' => $note,
+            'occurred_at' => now(),
+        ]);
+    }
+}

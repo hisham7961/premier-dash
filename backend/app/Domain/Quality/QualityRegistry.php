@@ -17,6 +17,7 @@ use App\Domain\Quality\Checks\MissingOptionalFields;
 use App\Domain\Quality\Checks\MissingProductCosts;
 use App\Domain\Quality\Checks\MissingRequiredFields;
 use App\Domain\Quality\Checks\MissingWarehouseMappings;
+use App\Domain\Quality\Checks\NonCommercialInvoiceLines;
 use App\Domain\Quality\Checks\OdooReconciliationDiscrepancies;
 use App\Domain\Quality\Checks\SkippedSyncRecords;
 use App\Domain\Quality\Checks\SourceSchemaChanges;
@@ -30,12 +31,21 @@ use App\Domain\Quality\Checks\UnresolvedDocumentRelationships;
 use App\Domain\Quality\Checks\UnsupportedSubscriptionData;
 
 /**
- * The twenty-four conditions V3 §30 names, and the check that answers each one.
+ * The twenty-four conditions V3 §30 names, and the check that answers each one — and, after them,
+ * the conditions the owner asked for later.
  *
- * The specification lists them in a single sentence; they are kept here in that order, with the
+ * The specification lists its own in a single sentence; they are kept here in that order, with the
  * spec's own wording as the key, so that a reader can hold the paragraph and this file side by side
  * and see that none went missing. `tests/Architecture/DataQualityCoverageTest` asserts exactly that
  * — a condition without a check is a failing test, not a quiet omission.
+ *
+ * ## Conditions that came after the specification
+ *
+ * They are listed below §30's twenty-four rather than mixed into them, and the same test asserts
+ * that split. The reason is that the two lists have different authority: §30's wording is fixed and
+ * a change to it is a change to the specification, whereas an owner reporting a defect can add to
+ * this file tomorrow. Mixing them would make §30's list unreadable against §30, which is the one
+ * thing this registry's order is for.
  *
  * ## Why every check is a class and not a query
  *
@@ -86,6 +96,9 @@ final class QualityRegistry
             'mapper failures' => MapperFailures::class,
             'source schema changes' => SourceSchemaChanges::class,
             'Odoo reconciliation discrepancies' => OdooReconciliationDiscrepancies::class,
+
+            // Reported by the owner against a production invoice, after V3.
+            'accounting lines mirrored as invoice lines' => NonCommercialInvoiceLines::class,
         ];
     }
 

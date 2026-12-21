@@ -1,0 +1,754 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Legal;
+
+use App\Domain\Approvals\ApprovalGate;
+use App\Domain\Approvals\ApprovalOperation;
+use App\Domain\Legal\Rules\RuleExpression;
+use App\Domain\Legal\Rules\RuleInputs;
+use App\Domain\Legal\Rules\RuleOutcome;
+use App\Domain\Legal\Rules\RuleVerdict;
+use App\Models\Approval;
+use App\Models\CountryPack;
+use App\Models\CountryPackVersion;
+use App\Models\LegalRule;
+use App\Models\LegalRuleVersion;
+use App\Models\LegalRuleVersionSource;
+use App\Models\LegalSourceVersion;
+use App\Models\User;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * The only writer of the rules, and the only path from a draft rule to one a figure may rest on.
+ *
+ * It exists for one reason: a rule must be validated *before* it is stored, and its digest computed
+ * *here*. §4 makes a change invalidate an approval, which works only while the digest is of what is
+ * actually stored — a digest the caller supplied is a claim about a digest, and a rule stored without
+ * validation is a rule the engine will throw on later, at whichever unlucky moment somebody asks it a
+ * question.
+ *
+ * So every write goes through {@see RuleExpression::problemsWith()}, {@see RuleInputs::problemsWith()}
+ * and {@see RuleOutcome::problemsWith()}, and `expression_digest` is recomputed on every one. The
+ * database agrees independently: `legal_rule_versions_digest_is_hex` refuses a digest that is not one,
+ * and `legal_rule_versions_cites_its_source` refuses an activation with nothing behind it.
+ *
+ * ## Activation is a decision, not a status change
+ *
+ * §29 lists `legal.rule_version.activate` as an approved operation and §7 gives it a qualified
+ * reviewer. `activate()` consumes an approval bound to the expression digest and the outcome, so a
+ * rule edited between the request and the activation no longer matches the approval. Three database
+ * guards sit under that: an active row must name an approval, must cite an accepted text, and must
+ * not be `ai_proposed`.
+ *
+ * ## What a model may do here
+ *
+ * `propose()` writes a version with `provenance = 'ai_proposed'` and a confidence score. It validates
+ * exactly as a human-authored one does — a proposal that fails validation is refused, not stored with
+ * a warning — and it cannot be activated at all until a person rewrites the provenance with
+ * {@see takeResponsibilityFor()}, which is audited and deliberate. §7 lets a model propose; §29
+ * requires a human to enact.
+ */
+final class LegalRuleRegistry
+{
+    /**
+     * A rule key is cited by obligations and filings, so it is a readable dotted identifier.
+     *
+     * Defined by {@see RuleOutcome::KEY_SHAPE}, which also validates a filing requirement's
+     * `dated_by` field — one identifier, one shape. Two regexes for it would eventually
+     * disagree, with the registry accepting a key the outcome then refuses.
+     */
+    private const KEY_SHAPE = RuleOutcome::KEY_SHAPE;
+
+    public function __construct(private readonly ApprovalGate $approvals) {}
+
+    // ------------------------------------------------------------------ rules
+
+    /**
+     * @param  array<string, mixed>  $attributes
+     * @return list<string>
+     */
+    public function ruleProblemsWith(CountryPack $pack, array $attributes, ?LegalRule $existing = null): array
+    {
+        $problems = [];
+
+        $key = $attributes['key'] ?? $existing?->key;
+
+        if (! is_string($key) || preg_match(self::KEY_SHAPE, $key) !== 1 || mb_strlen($key) > 96) {
+            $problems[] = 'malformed:key';
+        } else {
+            $taken = LegalRule::query()
+                ->where('country_pack_id', $pack->id)
+                ->where('key', $key)
+                ->when($existing !== null, fn ($q) => $q->whereKeyNot($existing?->id))
+                ->exists();
+
+            if ($taken) {
+                $problems[] = 'already_taken:key';
+            }
+        }
+
+        if ($existing !== null && array_key_exists('key', $attributes) && $attributes['key'] !== $existing->key) {
+            $cited = $existing->versions()->whereIn('status', LegalRuleVersion::READABLE)->exists();
+
+            if ($cited) {
+                // Obligations, filings and explanations cite the key. Renaming one that has been in
+                // force breaks every citation of it, and a citation that resolves to nothing reads as
+                // evidence.
+                $problems[] = 'a_key_in_force_cannot_be_renamed';
+            }
+        }
+
+        $kind = $attributes['kind'] ?? $existing?->kind;
+
+        if (! is_string($kind) || ! in_array($kind, LegalRule::KINDS, true)) {
+            $problems[] = 'unknown:kind';
+        }
+
+        if ($existing !== null && array_key_exists('kind', $attributes) && $attributes['kind'] !== $existing->kind) {
+            // The kind decides what the outcome may say. A rule whose kind changed is a different
+            // question wearing the same key, and every version beneath it was reviewed as the old one.
+            $problems[] = 'a_rule_does_not_change_kind';
+        }
+
+        foreach (['title', 'title_ar'] as $field) {
+            $value = $attributes[$field] ?? $existing?->{$field};
+
+            if (! is_string($value) || trim($value) === '') {
+                $problems[] = 'missing:'.$field;
+            }
+        }
+
+        return array_values(array_unique($problems));
+    }
+
+    /**
+     * @param  array<string, mixed>  $attributes
+     * @return array{0: ?LegalRule, 1: list<string>}
+     */
+    public function createRule(CountryPack $pack, array $attributes, User $by): array
+    {
+        $problems = $this->ruleProblemsWith($pack, $attributes);
+
+        if ($problems !== []) {
+            return [null, $problems];
+        }
+
+        /** @var LegalRule $rule */
+        $rule = LegalRule::query()->create([
+            'country_pack_id' => $pack->id,
+            'key' => (string) $attributes['key'],
+            'kind' => (string) $attributes['kind'],
+            'title' => trim((string) $attributes['title']),
+            'title_ar' => trim((string) $attributes['title_ar']),
+            'notes' => $this->textOrNull($attributes['notes'] ?? null),
+            'created_by' => $by->id,
+        ]);
+
+        return [$rule, []];
+    }
+
+    /**
+     * @param  array<string, mixed>  $attributes
+     * @return array{0: ?LegalRule, 1: list<string>}
+     */
+    public function updateRule(LegalRule $rule, array $attributes): array
+    {
+        $pack = $rule->pack;
+
+        if ($pack === null) {
+            return [null, ['unknown:country_pack_id']];
+        }
+
+        $problems = $this->ruleProblemsWith($pack, $attributes, $rule);
+
+        if ($problems !== []) {
+            return [null, $problems];
+        }
+
+        $writable = [];
+
+        foreach (['key', 'title', 'title_ar'] as $field) {
+            if (array_key_exists($field, $attributes)) {
+                $writable[$field] = trim((string) $attributes[$field]);
+            }
+        }
+
+        if (array_key_exists('notes', $attributes)) {
+            $writable['notes'] = $this->textOrNull($attributes['notes']);
+        }
+
+        if ($writable !== []) {
+            $rule->forceFill($writable)->save();
+        }
+
+        return [$rule->fresh(), []];
+    }
+
+    // ---------------------------------------------------------- rule versions
+
+    /**
+     * What is wrong with this rule version, or an empty list.
+     *
+     * The three validators run in order and all of them run: a curator should see that the expression
+     * references an undeclared input *and* that the outcome is missing its unit, rather than fixing one
+     * and resubmitting to learn about the other.
+     *
+     * @param  array<string, mixed>  $attributes
+     * @return list<string>
+     */
+    public function versionProblemsWith(
+        LegalRule $rule,
+        CountryPackVersion $packVersion,
+        array $attributes,
+        ?LegalRuleVersion $existing = null,
+    ): array {
+        $problems = [];
+
+        if ((int) $packVersion->country_pack_id !== (int) $rule->country_pack_id) {
+            // A rule belongs to a pack and a version of that pack is what carries it. Across packs the
+            // citation chain would say a VAT pack published a corporate tax rule.
+            $problems[] = 'pack_version_belongs_to_another_pack';
+        }
+
+        if ($packVersion->isActive()) {
+            // An active pack version's content is what a reviewer approved. Adding a rule to it after
+            // the fact would put a figure in front of a reader on nobody's authority.
+            $problems[] = 'pack_version_is_already_published';
+        }
+
+        $label = $attributes['version_label'] ?? $existing?->version_label;
+
+        if (! is_string($label) || trim($label) === '' || mb_strlen($label) > 64) {
+            $problems[] = 'malformed:version_label';
+        }
+
+        $inputs = $attributes['inputs'] ?? $existing?->inputs ?? [];
+        $expression = $attributes['expression'] ?? $existing?->expression;
+        $outcome = $attributes['outcome'] ?? $existing?->outcome ?? [];
+
+        $inputProblems = RuleInputs::problemsWith($inputs);
+        $problems = array_merge($problems, $inputProblems);
+
+        if ($inputProblems === [] && is_array($inputs)) {
+            /** @var array<string, array{type: string, unit?: string, values?: list<string>}> $declared */
+            $declared = $inputs;
+            $problems = array_merge($problems, RuleExpression::problemsWith($expression, $declared));
+
+            // A declared input nobody reads shows a reviewer a question the rule never puts, and §7's
+            // "missing inputs" trace would name it as missing for no reason.
+            $unread = array_values(array_diff(array_keys($declared), RuleExpression::inputsRead($expression)));
+
+            foreach ($unread as $name) {
+                $problems[] = 'declared_but_never_read:'.$name;
+            }
+        }
+
+        $problems = array_merge($problems, RuleOutcome::problemsWith((string) $rule->kind, $outcome));
+
+        // `RuleOutcome` checks the shape of a `dated_by` key; only the database knows whether it names
+        // anything. A filing requirement pointing at a rule that does not exist, or at one of the
+        // wrong kind, is a deadline that silently never appears — the worst failure mode available
+        // here, because nothing is displayed and nothing is wrong on screen.
+        if (is_array($outcome) && isset($outcome['dated_by']) && is_string($outcome['dated_by'])) {
+            $problems = array_merge($problems, $this->problemsWithDatingRule($rule, $outcome['dated_by']));
+        }
+
+        foreach (['effective_from', 'effective_to'] as $field) {
+            $value = $attributes[$field] ?? null;
+
+            if ($value !== null && $value !== '' && ! $this->isDate((string) $value)) {
+                $problems[] = 'not_a_date:'.$field;
+            }
+        }
+
+        $from = $attributes['effective_from'] ?? $existing?->effective_from?->toDateString();
+        $to = $attributes['effective_to'] ?? $existing?->effective_to?->toDateString();
+
+        if (is_string($from) && is_string($to) && $from !== '' && $to !== '' && $to < $from) {
+            $problems[] = 'ends_before_it_starts:effective_to';
+        }
+
+        foreach (['status', 'approval_id', 'expression_digest', 'provenance', 'recorded_by'] as $field) {
+            if (array_key_exists($field, $attributes)) {
+                // The digest is computed here, the status is moved by activating or superseding, and
+                // the provenance is changed only by somebody taking responsibility for a proposal.
+                $problems[] = 'not_writable:'.$field;
+            }
+        }
+
+        if (array_key_exists('supersedes_id', $attributes) && $attributes['supersedes_id'] !== null) {
+            $predecessor = LegalRuleVersion::query()->whereKey($attributes['supersedes_id'])->first();
+
+            if ($predecessor === null || (int) $predecessor->legal_rule_id !== (int) $rule->id) {
+                $problems[] = 'unknown:supersedes_id';
+            }
+        }
+
+        return array_values(array_unique($problems));
+    }
+
+    /**
+     * Record a version of a rule. A draft: writing down what a law says is not putting it in force.
+     *
+     * @param  array<string, mixed>  $attributes
+     * @return array{0: ?LegalRuleVersion, 1: list<string>}
+     */
+    public function recordVersion(
+        LegalRule $rule,
+        CountryPackVersion $packVersion,
+        array $attributes,
+        User $by,
+    ): array {
+        return $this->write($rule, $packVersion, $attributes, $by, LegalRuleVersion::HUMAN, null);
+    }
+
+    /**
+     * Record a version a model wrote.
+     *
+     * Validated exactly as a human-authored one is. A proposal that fails validation is refused rather
+     * than stored with a warning beside it: §1 requires AI interpretations to be distinguishable from
+     * verified facts, and the way to keep that true is for an invalid proposal never to become a row.
+     *
+     * @param  array<string, mixed>  $attributes
+     * @return array{0: ?LegalRuleVersion, 1: list<string>}
+     */
+    public function propose(
+        LegalRule $rule,
+        CountryPackVersion $packVersion,
+        array $attributes,
+        User $by,
+        ?string $confidence = null,
+    ): array {
+        if ($confidence !== null && (! is_numeric($confidence) || (float) $confidence < 0 || (float) $confidence > 1)) {
+            return [null, ['out_of_range:confidence']];
+        }
+
+        return $this->write($rule, $packVersion, $attributes, $by, LegalRuleVersion::AI_PROPOSED, $confidence);
+    }
+
+    /**
+     * A person takes responsibility for a model's proposal, which is what makes it enactable.
+     *
+     * The confidence score goes with the provenance: a number beside a rule somebody has signed for
+     * reads as a measurement of how true the law is, and
+     * `legal_rule_versions_confidence_is_a_proposal` refuses the row otherwise.
+     *
+     * @return array{0: ?LegalRuleVersion, 1: list<string>}
+     */
+    public function takeResponsibilityFor(LegalRuleVersion $version, User $by, ?string $note = null): array
+    {
+        if (! $version->isProposal()) {
+            return [null, ['not_a_proposal']];
+        }
+
+        $version->forceFill([
+            'provenance' => LegalRuleVersion::HUMAN,
+            'confidence' => null,
+            'reviewed_by' => $by->id,
+            'reviewed_at' => now(),
+            'review_note' => $this->textOrNull($note) ?? $version->review_note,
+        ])->save();
+
+        return [$version->fresh(), []];
+    }
+
+    /**
+     * Move a version through the states that need no authority.
+     *
+     * `active` is not reachable here, for the reason `CountryPackRegistry::markVersion()` does not
+     * reach it either: activation consumes an approval, and a status setter that could also activate
+     * would be the hole §29 exists to close.
+     *
+     * @return array{0: ?LegalRuleVersion, 1: list<string>}
+     */
+    public function markVersion(LegalRuleVersion $version, string $status, User $by): array
+    {
+        $reachable = [
+            LegalRuleVersion::RESEARCHED,
+            LegalRuleVersion::DRAFT,
+            LegalRuleVersion::VERIFIED,
+            LegalRuleVersion::REVIEWED,
+            LegalRuleVersion::UNAVAILABLE,
+            LegalRuleVersion::UNSUPPORTED,
+        ];
+
+        if (! in_array($status, $reachable, true)) {
+            return [null, ['not_reachable_without_an_approval:'.$status]];
+        }
+
+        if ($version->isActive()) {
+            return [null, ['already_active']];
+        }
+
+        $version->forceFill([
+            'status' => $status,
+            'reviewed_by' => in_array($status, [LegalRuleVersion::VERIFIED, LegalRuleVersion::REVIEWED], true)
+                ? $by->id
+                : $version->reviewed_by,
+            'reviewed_at' => in_array($status, [LegalRuleVersion::VERIFIED, LegalRuleVersion::REVIEWED], true)
+                ? now()
+                : $version->reviewed_at,
+        ])->save();
+
+        return [$version->fresh(), []];
+    }
+
+    // -------------------------------------------------------------- citations
+
+    /**
+     * Cite a text this version rests on.
+     *
+     * Refused on an active version: the citation is part of what a reviewer approved, and
+     * `legal_rule_versions_active_is_frozen` does not cover this table, so the check is here.
+     *
+     * @return array{0: ?LegalRuleVersionSource, 1: list<string>}
+     */
+    public function cite(LegalRuleVersion $version, int $sourceVersionId, ?string $article = null): array
+    {
+        if ($version->isActive()) {
+            return [null, ['already_active']];
+        }
+
+        $text = LegalSourceVersion::query()->whereKey($sourceVersionId)->first();
+
+        if ($text === null) {
+            return [null, ['unknown:legal_source_version_id']];
+        }
+
+        $already = LegalRuleVersionSource::query()
+            ->where('legal_rule_version_id', $version->id)
+            ->where('legal_source_version_id', $sourceVersionId)
+            ->exists();
+
+        if ($already) {
+            // The unique pair refuses it in the database too; this is so the answer is a problem key
+            // rather than a 500 with a constraint name in it.
+            return [null, ['already_cited']];
+        }
+
+        /** @var LegalRuleVersionSource $citation */
+        $citation = LegalRuleVersionSource::query()->create([
+            'legal_rule_version_id' => $version->id,
+            'legal_source_version_id' => $sourceVersionId,
+            'article_note' => $this->textOrNull($article),
+        ]);
+
+        return [$citation, []];
+    }
+
+    /**
+     * Remove a citation from a version that is not yet in force.
+     *
+     * @return array{0: bool, 1: list<string>}
+     */
+    public function uncite(LegalRuleVersion $version, int $sourceVersionId): array
+    {
+        if ($version->isActive()) {
+            // Removing the evidence from under a rule a figure was computed from is the retroactive
+            // rewriting §30 forbids, whatever the reason.
+            return [false, ['already_active']];
+        }
+
+        $removed = LegalRuleVersionSource::query()
+            ->where('legal_rule_version_id', $version->id)
+            ->where('legal_source_version_id', $sourceVersionId)
+            ->delete();
+
+        return $removed > 0 ? [true, []] : [false, ['unknown:legal_source_version_id']];
+    }
+
+    // ------------------------------------------------------------- activation
+
+    /**
+     * The payload an approval to activate this version must be bound to.
+     *
+     * @return array<string, mixed>
+     */
+    public function activationPayload(LegalRuleVersion $version): array
+    {
+        return [
+            'legal_rule_id' => (int) $version->legal_rule_id,
+            'rule_key' => (string) ($version->rule?->key ?? ''),
+            'version_id' => (int) $version->id,
+            'version_label' => (string) $version->version_label,
+            'expression_digest' => (string) $version->expression_digest,
+            // §4 binds an approval to "exact immutable payload hashes; changes invalidate
+            // approval", and until this line it bound the expression alone. `expression_digest`
+            // covers `expression`, and the freeze trigger protects `inputs` only once a version is
+            // already `active` — so between an approval being granted and the activation being
+            // performed, a version's declarations could be rewritten while the digest the approver
+            // signed stayed identical. Swapping one `fact_key` from `licensed_activity` to
+            // `actual_activity` changes what the rule asks about the business; changing a `reads`
+            // changes whether a node asks about one value or a set. Both are the question, not its
+            // formatting.
+            //
+            // `RuleExpression::digest()` is reused rather than reimplemented because the two
+            // digests must canonicalise alike: a second spelling of "sort the keys and hash it" is
+            // how one of them comes to treat a reordering as a change while the other does not, and
+            // then a reviewer is asked to re-approve a reformatting.
+            'inputs_digest' => RuleExpression::digest($version->inputs),
+            'outcome' => $version->outcome,
+            'effective_from' => $version->effective_from?->toDateString(),
+            'effective_to' => $version->effective_to?->toDateString(),
+            'cites' => $version->citations()->orderBy('legal_source_version_id')->pluck('legal_source_version_id')
+                ->map(static fn ($id): int => (int) $id)->all(),
+        ];
+    }
+
+    /**
+     * What stands in the way of activating this version, or an empty list.
+     *
+     * Every item here is also refused by the database. The duplication is on purpose: these produce a
+     * readable problem key for a curator, and the constraints produce a refusal for everything that
+     * does not come through this class.
+     *
+     * @return list<string>
+     */
+    public function activationProblemsWith(LegalRuleVersion $version): array
+    {
+        if ($version->isActive()) {
+            return ['already_active'];
+        }
+
+        $problems = [];
+
+        if (! in_array($version->status, [LegalRuleVersion::VERIFIED, LegalRuleVersion::REVIEWED], true)) {
+            $problems[] = 'not_reviewed';
+        }
+
+        if ($version->isProposal()) {
+            // §7 lets a model propose, §29 requires a human to enact. `takeResponsibilityFor()` is the
+            // step, and it is a deliberate act by a named person rather than a flag on a request.
+            $problems[] = 'a_proposal_cannot_be_activated';
+        }
+
+        if ($version->effective_from === null) {
+            $problems[] = 'missing:effective_from';
+        }
+
+        if (! $version->digestMatches()) {
+            // Nothing in this class writes an expression without recomputing the digest, so this is a
+            // corruption report rather than a validation failure. Activating on it would bind an
+            // approval to a tree the reviewer never saw.
+            $problems[] = 'digest_does_not_match_the_expression';
+        }
+
+        $synthetic = $version->rule?->pack?->isSynthetic() ?? false;
+
+        if (! $synthetic) {
+            $citable = $version->sourceVersions()
+                ->whereIn('legal_source_versions.status', LegalSourceVersion::CITABLE)
+                ->exists();
+
+            if (! $citable) {
+                $problems[] = 'cites_no_accepted_text';
+            }
+        }
+
+        return $problems;
+    }
+
+    /**
+     * Ask for permission to activate. Returns the approval to be decided, not an activation.
+     *
+     * @return array{0: ?Approval, 1: list<string>}
+     */
+    public function requestActivation(LegalRuleVersion $version, User $by): array
+    {
+        $problems = $this->activationProblemsWith($version);
+
+        if ($problems !== []) {
+            return [null, $problems];
+        }
+
+        return $this->approvals->request(
+            ApprovalOperation::RULE_ACTIVATE,
+            $by,
+            $this->activationPayload($version),
+            jurisdictionId: $version->rule?->pack?->jurisdiction_id,
+            subjectType: 'legal_rule_version',
+            subjectId: (int) $version->id,
+            subjectVersion: (string) $version->expression_digest,
+        );
+    }
+
+    /**
+     * Activate a version, on an approval granted for exactly this rule.
+     *
+     * The activation and the consumption of the approval are one transaction, and the predecessor is
+     * closed in the same one. Half of this would leave §4's record of what authorised the act unable
+     * to answer the only question it exists for.
+     *
+     * @return array{0: ?LegalRuleVersion, 1: list<string>}
+     */
+    public function activate(LegalRuleVersion $version, User $by, int $approvalId): array
+    {
+        $problems = $this->activationProblemsWith($version);
+
+        if ($problems !== []) {
+            return [null, $problems];
+        }
+
+        $live = LegalRuleVersion::query()
+            ->where('legal_rule_id', $version->legal_rule_id)
+            ->where('status', LegalRuleVersion::ACTIVE)
+            ->whereKeyNot($version->id)
+            ->first();
+
+        if ($live !== null && (int) ($version->supersedes_id ?? 0) !== (int) $live->id) {
+            return [null, ['another_version_is_live_and_this_does_not_supersede_it']];
+        }
+
+        [$consumed, $approvalProblems] = $this->approvals->consume(
+            $approvalId,
+            $by,
+            $this->activationPayload($version),
+        );
+
+        if ($consumed === null) {
+            return [null, $approvalProblems];
+        }
+
+        DB::transaction(function () use ($version, $consumed, $live): void {
+            if ($live !== null) {
+                $live->forceFill([
+                    'status' => LegalRuleVersion::SUPERSEDED,
+                    'superseded_by_id' => $version->id,
+                ])->save();
+            }
+
+            $version->forceFill([
+                'status' => LegalRuleVersion::ACTIVE,
+                'approval_id' => $consumed->id,
+            ])->save();
+        });
+
+        return [$version->fresh(), []];
+    }
+
+    // ------------------------------------------------------------ simulation
+
+    /**
+     * Run a version against supplied evidence.
+     *
+     * The first place §9's yes/no/unknown becomes visible to a person, so it is deliberately available
+     * for a version that is not in force: the point of a simulation is to see what a draft rule would
+     * answer before anybody signs for it. What a simulation must never be is a figure presented as a
+     * determination — the verdict carries the version's status so the screen can say which it is.
+     *
+     * @param  array<string, mixed>  $evidence
+     * @return array{0: ?RuleVerdict, 1: list<string>}
+     */
+    public function simulate(LegalRuleVersion $version, array $evidence): array
+    {
+        if (! $version->digestMatches()) {
+            return [null, ['digest_does_not_match_the_expression']];
+        }
+
+        try {
+            return [$version->evaluate($evidence), []];
+        } catch (\InvalidArgumentException) {
+            // The expression stopped being valid while stored, which `digestMatches()` cannot see: the
+            // digest is of whatever is there. Reported rather than raised as a 500.
+            return [null, ['the_stored_expression_is_not_valid']];
+        }
+    }
+
+    // ---------------------------------------------------------------- writing
+
+    /**
+     * The one place a rule version is created, whoever wrote it.
+     *
+     * @param  array<string, mixed>  $attributes
+     * @return array{0: ?LegalRuleVersion, 1: list<string>}
+     */
+    private function write(
+        LegalRule $rule,
+        CountryPackVersion $packVersion,
+        array $attributes,
+        User $by,
+        string $provenance,
+        ?string $confidence,
+    ): array {
+        $problems = $this->versionProblemsWith($rule, $packVersion, $attributes);
+
+        if ($problems !== []) {
+            return [null, $problems];
+        }
+
+        $expression = $attributes['expression'];
+
+        /** @var LegalRuleVersion $version */
+        $version = LegalRuleVersion::query()->create([
+            'legal_rule_id' => $rule->id,
+            'country_pack_version_id' => $packVersion->id,
+            'version_label' => trim((string) $attributes['version_label']),
+            'status' => LegalRuleVersion::DRAFT,
+            'expression' => $expression,
+            // Computed here, never accepted from the caller. §4's "changes invalidate approval" holds
+            // only while the digest is of what is actually stored.
+            'expression_digest' => RuleExpression::digest($expression),
+            'inputs' => $attributes['inputs'] ?? [],
+            'outcome' => $attributes['outcome'] ?? [],
+            'effective_from' => $this->textOrNull($attributes['effective_from'] ?? null),
+            'effective_to' => $this->textOrNull($attributes['effective_to'] ?? null),
+            'provenance' => $provenance,
+            'confidence' => $provenance === LegalRuleVersion::AI_PROPOSED ? $confidence : null,
+            'supersedes_id' => $attributes['supersedes_id'] ?? null,
+            'review_note' => $this->textOrNull($attributes['review_note'] ?? null),
+            'recorded_by' => $by->id,
+            'recorded_at' => now(),
+        ]);
+
+        return [$version, []];
+    }
+
+    private function textOrNull(mixed $value): ?string
+    {
+        return is_string($value) && trim($value) !== '' ? trim($value) : null;
+    }
+
+    /**
+     * Whether a filing requirement's `dated_by` names a rule that can actually date it.
+     *
+     * Same pack, because a deadline belongs to the regime that imposes the filing: a pack for one
+     * country dating another country's return is not a link a reviewer would approve. Kind
+     * `due_date`, because that is the only kind whose outcome states an anchor and an offset.
+     *
+     * @return list<string>
+     */
+    private function problemsWithDatingRule(LegalRule $rule, string $key): array
+    {
+        if ($rule->kind !== RuleOutcome::FILING_REQUIREMENT) {
+            // Unreachable through `RuleOutcome`, which only allows the field on a filing requirement.
+            // Kept so a later kind gaining the field does not inherit the check by accident.
+            return ['dated_by_is_not_for_this_kind:'.$rule->kind];
+        }
+
+        $dating = LegalRule::query()
+            ->where('country_pack_id', $rule->country_pack_id)
+            ->where('key', $key)
+            ->first();
+
+        if (! $dating instanceof LegalRule) {
+            return ['dating_rule_not_in_this_pack:'.$key];
+        }
+
+        if ($dating->kind !== RuleOutcome::DUE_DATE) {
+            return ['dating_rule_is_not_a_due_date_rule:'.$key];
+        }
+
+        return [];
+    }
+
+    private function isDate(string $value): bool
+    {
+        if (preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $value, $match) !== 1) {
+            return false;
+        }
+
+        return checkdate((int) $match[2], (int) $match[3], (int) $match[1]);
+    }
+}

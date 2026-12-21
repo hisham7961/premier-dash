@@ -509,8 +509,8 @@
             "companies": [
                 {
                     "id": 2,
-                    "name": "Premier Vital Trading FZ",
-                    "odoo_name": "Premier Vital Trading FZ",
+                    "name": "Cedarline Trading FZ",
+                    "odoo_name": "Cedarline Trading FZ",
                     "currency_code": "AED",
                     "accent_color": null,
                     "is_active": true

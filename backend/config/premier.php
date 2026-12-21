@@ -314,4 +314,75 @@ return [
             'outstanding_invoices', 'low_stock',
         ],
     ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Legal & Compliance Center — the read-only source fetch
+    |--------------------------------------------------------------------------
+    |
+    | V4 §8 asks for "a separately authorized, allowlisted read-only fetch mechanism". There are
+    | two authorisations and they are deliberately held by different people:
+    |
+    |   `fetch_allowed` on the source   a reviewer decided this publication is one worth reading,
+    |                                   and it costs `legal.manage_settings` plus the password
+    |                                   again, because it is the moment the platform is let onto
+    |                                   somebody else's network.
+    |   `allowed_hosts` below           the operator decided this installation may reach that host
+    |                                   at all. It is deployment, not a decision about the law.
+    |
+    | Both are required, and the default here is EMPTY: a fresh installation can reach nothing,
+    | and that is the correct default for an outbound capability. A host appears here because
+    | somebody running the platform put it here, never because a source named it — a source's URL
+    | is somebody's claim about where a law lives, and treating the claim as the authorisation
+    | would make the allowlist decorative.
+    */
+    'legal' => [
+        'fetch' => [
+            /*
+             * The hosts this installation may fetch from. Exact lowercase names, matched against
+             * the source's stored `fetch_host` — not against the URL as given, which can be
+             * edited after the fetch was authorised. No wildcards: a pattern's width is a
+             * deployment decision and widening one is easier to do than to notice.
+             */
+            'allowed_hosts' => array_values(array_filter(array_map(
+                static fn (string $host): string => mb_strtolower(trim($host)),
+                explode(',', (string) env('LEGAL_FETCH_ALLOWED_HOSTS', '')),
+            ))),
+
+            // Seconds. A government site that has not answered in this long is not answering.
+            'timeout_seconds' => (int) env('LEGAL_FETCH_TIMEOUT_SECONDS', 20),
+
+            /*
+             * The response ceiling, in bytes. A legal text is words; anything past this is either
+             * not the text or is a document that has to be handled deliberately rather than
+             * streamed into a column. Enforced twice — on the declared length and on the bytes
+             * actually read — because a server is free to lie about the first.
+             */
+            'max_bytes' => (int) env('LEGAL_FETCH_MAX_BYTES', 8_388_608),
+
+            /*
+             * Redirect hops. Followed one at a time with every check re-run on each, because a
+             * redirect is a new request to a host nobody authorised: the allowlist is worthless
+             * if the first hop can hand the fetcher anywhere.
+             */
+            'max_redirects' => (int) env('LEGAL_FETCH_MAX_REDIRECTS', 3),
+        ],
+
+        'monitoring' => [
+            // How many sources one scan may enqueue. A ceiling rather than a page: the scan runs
+            // again on its schedule, and a burst of a thousand outbound requests from one tick is
+            // how an installation gets itself rate-limited by a tax authority.
+            'batch_size' => (int) env('LEGAL_MONITORING_BATCH_SIZE', 25),
+
+            // How long after a check a source is due for another one.
+            //
+            // Deliberately NOT `staleness_days`, which is the easy conflation to make here.
+            // `staleness_days` is the window a reviewer gave the source: how long a copy may go
+            // without being refreshed before the reading `stale` is honest. This is how often the
+            // platform looks. Driving the cadence from the window would mean a source given a
+            // generous thirty-day window was only ever looked at on day thirty — so the first day it
+            // could possibly be reported stale is the first day anybody looked.
+            'recheck_hours' => (int) env('LEGAL_MONITORING_RECHECK_HOURS', 24),
+        ],
+    ],
 ];

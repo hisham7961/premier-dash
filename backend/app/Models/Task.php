@@ -1,0 +1,254 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Models;
+
+use App\Models\Scopes\TaskScope;
+use Illuminate\Database\Eloquent\Attributes\ScopedBy;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\MorphTo;
+
+/**
+ * Somebody is doing something about this, and here is how far they got.
+ *
+ * The other half of §7's workflow primitive. `Approval` records a decision; this records work. They
+ * are shaped alike on purpose — the same polymorphic subject, the same three-branch scope — because
+ * they answer the same question about who may see a row.
+ *
+ * ## No statutory date lives here
+ *
+ * There is deliberately no `due_on`. A deadline belongs to the obligation, which derives it from a
+ * reviewed `due_date` rule and names the rule version it came from. A copy on the task is a second
+ * date that drifts the moment an authority moves a deadline and the nightly run re-dates the
+ * obligation — and the drift shows as a task that looks early while the filing is late.
+ *
+ * `target_on` is the team's own working target and is never presented as a deadline.
+ * {@see statutoryDueOn()} reads the real one through the subject.
+ *
+ * Every transition goes through `TaskBoard` in the Legal\Work domain, which is what keeps the
+ * attribution CHECKs satisfiable — written as prose rather than an `@see` tag because pint's
+ * `fully_qualified_strict_types` fixer turns a tag's class path into a real `use` statement.
+ */
+#[ScopedBy([TaskScope::class])]
+class Task extends Model
+{
+    public const OPEN = 'open';
+
+    public const IN_PROGRESS = 'in_progress';
+
+    public const BLOCKED = 'blocked';
+
+    public const DONE = 'done';
+
+    public const CANCELLED = 'cancelled';
+
+    /** @var list<string> */
+    public const STATES = [self::OPEN, self::IN_PROGRESS, self::BLOCKED, self::DONE, self::CANCELLED];
+
+    /** The states in which work has stopped for good. Nothing moves out of these. */
+    public const SETTLED = [self::DONE, self::CANCELLED];
+
+    /** The states in which work is still expected. */
+    public const LIVE = [self::OPEN, self::IN_PROGRESS, self::BLOCKED];
+
+    public const OBLIGATION_FILING = 'obligation_filing';
+
+    public const OBLIGATION_EVIDENCE = 'obligation_evidence';
+
+    public const OBLIGATION_REVIEW = 'obligation_review';
+
+    public const SOURCE_REVIEW = 'source_review';
+
+    public const RULE_REVIEW = 'rule_review';
+
+    public const REGISTRATION_RENEWAL = 'registration_renewal';
+
+    public const GENERAL = 'general';
+
+    /** @var list<string> */
+    public const KINDS = [
+        self::OBLIGATION_FILING, self::OBLIGATION_EVIDENCE, self::OBLIGATION_REVIEW,
+        self::SOURCE_REVIEW, self::RULE_REVIEW, self::REGISTRATION_RENEWAL, self::GENERAL,
+    ];
+
+    public const SCOPE_GLOBAL = 'global';
+
+    public const SCOPE_COMPANY = 'company';
+
+    public const SCOPE_LEGAL_ENTITY = 'legal_entity';
+
+    /** @var list<string> */
+    public const SCOPE_KINDS = [self::SCOPE_GLOBAL, self::SCOPE_COMPANY, self::SCOPE_LEGAL_ENTITY];
+
+    protected $guarded = ['id'];
+
+    public function subject(): MorphTo
+    {
+        return $this->morphTo();
+    }
+
+    public function legalEntity(): BelongsTo
+    {
+        return $this->belongsTo(LegalEntity::class);
+    }
+
+    public function company(): BelongsTo
+    {
+        return $this->belongsTo(Company::class);
+    }
+
+    public function jurisdiction(): BelongsTo
+    {
+        return $this->belongsTo(Jurisdiction::class);
+    }
+
+    public function assignee(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'assigned_to');
+    }
+
+    public function assigner(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'assigned_by');
+    }
+
+    public function completer(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'completed_by');
+    }
+
+    public function creator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by');
+    }
+
+    /** Work has stopped on this, one way or the other. */
+    public function isSettled(): bool
+    {
+        return in_array((string) $this->state, self::SETTLED, true);
+    }
+
+    /** Somebody is expected to do something about this. */
+    public function isLive(): bool
+    {
+        return in_array((string) $this->state, self::LIVE, true);
+    }
+
+    /** This task is about nothing in particular, so no statute dates it. */
+    public const DEADLINE_NONE = 'this_task_names_no_subject';
+
+    /** The subject is not a kind of thing that falls due on a date. */
+    public const DEADLINE_NOT_DATED = 'this_kind_of_subject_does_not_fall_due';
+
+    /** The subject falls due, but no reviewed rule has dated this one. */
+    public const DEADLINE_UNDATED = 'the_subject_states_no_date';
+
+    /** There is a subject and it is dated, but this caller cannot read it. */
+    public const DEADLINE_OUT_OF_REACH = 'the_subject_is_out_of_this_callers_reach';
+
+    /**
+     * The statutory date this task's subject falls due on, where its subject has one.
+     *
+     * Read through the subject rather than stored, so it cannot disagree with the obligation.
+     *
+     * Null is not an answer on its own. {@see deadlineAbsence()} says which of four things the null
+     * means, and the fourth is the one that matters: a caller whose scope cannot reach the subject
+     * gets null here, and reading that as "no deadline" is how a task with a filing date next week
+     * comes to show nothing at all. §4 forbids a missing figure presented as a settled one, and a
+     * date is a figure.
+     */
+    public function statutoryDueOn(): ?string
+    {
+        $subject = $this->subject;
+
+        if ($subject instanceof LegalObligation) {
+            return $subject->due_on?->toDateString();
+        }
+
+        return null;
+    }
+
+    /**
+     * Why there is no statutory date, or null when there is one.
+     *
+     * The out-of-reach case is reachable and ordinary: `LegalEntityScope` fails closed for a caller
+     * with no resolved reader, so a queue worker or a scheduled command reading a task outside
+     * `LegalEntityContext::runUnscoped()` sees `subject_type` and `subject_id` on the row and no
+     * subject behind them. Saying so is the difference between a gap and a false clean bill.
+     */
+    public function deadlineAbsence(): ?string
+    {
+        if ($this->subject_type === null) {
+            return self::DEADLINE_NONE;
+        }
+
+        $subject = $this->subject;
+
+        if ($subject === null) {
+            return self::DEADLINE_OUT_OF_REACH;
+        }
+
+        if (! $subject instanceof LegalObligation) {
+            return self::DEADLINE_NOT_DATED;
+        }
+
+        return $subject->due_on === null ? self::DEADLINE_UNDATED : null;
+    }
+
+    /**
+     * Whether the team's own target falls after the statutory date it is meant to meet.
+     *
+     * Not a constraint — the database cannot see the subject's date, and a trigger that joined to
+     * find it would make every task write depend on the shape of every possible subject table. It is
+     * a planning error, and showing it is more useful than refusing the write: somebody chose that
+     * target for a reason and the reason may be that the deadline moved.
+     *
+     * False where no date was found, which includes the out-of-reach case — so a screen must ask
+     * `deadlineAbsence()` before it prints this as "on schedule". A false here means "not shown to
+     * miss", not "meets the deadline".
+     */
+    public function targetMissesTheDeadline(): bool
+    {
+        $statutory = $this->statutoryDueOn();
+
+        if ($statutory === null || $this->target_on === null) {
+            return false;
+        }
+
+        return $this->target_on->toDateString() > $statutory;
+    }
+
+    /** @param  Builder<Task>  $query */
+    public function scopeLive(Builder $query): Builder
+    {
+        return $query->whereIn('state', self::LIVE);
+    }
+
+    /** @param  Builder<Task>  $query */
+    public function scopeAssignedTo(Builder $query, int $userId): Builder
+    {
+        return $query->where('assigned_to', $userId);
+    }
+
+    /** @param  Builder<Task>  $query */
+    public function scopeForSubject(Builder $query, Model $subject): Builder
+    {
+        return $query
+            ->where('subject_type', $subject->getMorphClass())
+            ->where('subject_id', $subject->getKey());
+    }
+
+    /** @return array<string, string> */
+    protected function casts(): array
+    {
+        return [
+            'target_on' => 'date',
+            'assigned_at' => 'datetime',
+            'completed_at' => 'datetime',
+            'progress_percent' => 'integer',
+        ];
+    }
+}

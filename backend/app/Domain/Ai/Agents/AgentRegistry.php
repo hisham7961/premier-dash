@@ -446,8 +446,8 @@ final class AgentRegistry
                     never synchronised is unknown, not empty.
 
                     "Is the data complete" is a different question from "how old is it", and
-                    `data_quality` answers it: twenty-four measured conditions over the companies
-                    in scope. A mirror written an hour ago can still be missing a year of product
+                    `data_quality` answers it, by measuring every condition it holds over the
+                    companies in scope. A mirror written an hour ago can still be missing a year of product
                     costs or every tax line on a month of invoices, so never answer a completeness
                     question with a synchronisation time.
 

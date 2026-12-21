@@ -1,0 +1,292 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers\Api\V1\Legal;
+
+use App\Domain\Approvals\ApprovalGate;
+use App\Domain\Approvals\ApprovalOperation;
+use App\Http\Controllers\Controller;
+use App\Models\Approval;
+use App\Models\ApprovalEvent;
+use App\Models\User;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+
+/**
+ * Deciding an approval — V4 §4's "an authorized human approval", and the half of §29's approval
+ * primitive that was never reachable.
+ *
+ * ## This repairs a defect, it does not add a feature
+ *
+ * {@see ApprovalGate} has been complete since M1: it can raise a request, approve it, reject it,
+ * withdraw it, supersede it and spend it, with the digest check, the expiry, the single use and
+ * the second person all enforced inside it. **Nothing ever called `approve()` or `reject()`, and
+ * no route reached them.** Three routes already consume an approval — `legal.sources.versions.accept`,
+ * `legal.packs.versions.publish` and `legal.rules.versions.activate` — and `consume()` refuses
+ * with `not_approved` unless the row is approved, so on a real installation a curator could raise
+ * a request, watch it sit `pending` for ever, and never put a single rule in force. Every engine
+ * built on top of the rule registry — obligations, deadlines, the tax position, the rate decision,
+ * the registration thresholds — reads only *active* rule versions, so all of them would answer
+ * "no approved rule" permanently. The tests never caught it because their fixtures call the gate
+ * from PHP, which no HTTP caller can do.
+ *
+ * ## The digest is a parameter, and that is the whole point
+ *
+ * A decider sends back the digest they were shown. If the payload changed between the screen
+ * being drawn and the button being pressed — a figure corrected, a recipient edited — the digests
+ * differ and the decision is refused. §4: *"Bind approvals to exact immutable payload hashes;
+ * changes invalidate approval."* Reading the digest from the row here would compare the payload
+ * with itself and prove nothing, so the client must echo what it rendered, and `show` returns the
+ * payload and the digest together for exactly that reason.
+ *
+ * ## What this route does not do
+ *
+ * It does not perform the act. Approving a rule version does not activate it: the curator calls
+ * `activate` afterwards, which spends the approval through `consume()`. §4 is explicit that
+ * approval "is necessary but not sufficient", and keeping them apart is what makes the digest
+ * check at spend time mean something.
+ */
+class LegalApprovalController extends Controller
+{
+    public function __construct(private readonly ApprovalGate $gate) {}
+
+    /**
+     * What is waiting, and what has been decided.
+     *
+     * Scoped by `ApprovalScope` on the model, which is a three-branch scope rather than one
+     * predicate: a global approval is visible to anyone who may open the centre, a company-scoped
+     * one only inside the reader's company selection, and an entity-scoped one only inside their
+     * legal-entity scope. So the list answers the scope the reader is standing in, and a reader
+     * who wants every company's queue changes the company selector — which is what §3's "cancel
+     * or segregate stale requests after scope switches" means when applied to a list.
+     */
+    public function index(Request $request): JsonResponse
+    {
+        $filters = $request->validate([
+            'status' => ['sometimes', Rule::in(Approval::STATUSES)],
+            'operation' => ['sometimes', Rule::in(ApprovalOperation::keys())],
+        ]);
+
+        $rows = Approval::query()
+            ->when(isset($filters['status']), fn ($q) => $q->where('status', $filters['status']))
+            ->when(isset($filters['operation']), fn ($q) => $q->where('operation', $filters['operation']))
+            ->with(['requester:id,name', 'decider:id,name'])
+            // Pending first whatever else is asked for: this list exists because things were
+            // waiting and nobody could see them. Then newest request first.
+            ->orderByRaw("case when status = 'pending' then 0 else 1 end")
+            ->orderByDesc('requested_at')
+            ->limit(200)
+            ->get();
+
+        $user = $request->user();
+
+        return response()->json([
+            'data' => $rows->map(fn (Approval $row): array => $this->present($row, $user))->all(),
+            'meta' => [
+                'statuses' => Approval::STATUSES,
+                'operations' => array_map(
+                    static fn (string $key): array => ['key' => $key] + (ApprovalOperation::describe($key) ?? []),
+                    ApprovalOperation::keys(),
+                ),
+                'pending' => $rows->where('status', Approval::PENDING)->count(),
+                // What this reader may decide at all, so a client can tell "nothing is waiting"
+                // from "things are waiting and none of them are yours".
+                'may_decide' => array_values(array_filter(
+                    ApprovalOperation::keys(),
+                    fn (string $key): bool => $user !== null && $this->gate->mayDecide($user, $key),
+                )),
+                'note' => __('legal.approval_is_necessary_but_not_sufficient'),
+            ],
+        ]);
+    }
+
+    /**
+     * One request, with the payload a decider is deciding on and the digest of it.
+     *
+     * ## Who may read the payload, and why it is not everyone who may read the queue
+     *
+     * The payload goes **in full** to somebody who is entitled to act on it. A decision recorded
+     * against something the decider could not read is the thing §4's digest exists to prevent, and
+     * showing a hash without the text it hashes would be exactly that. So the decider sees it, and
+     * so does the requester — they asked for it, and a second-person rule that stops them deciding
+     * their own request does not stop them seeing what they wrote.
+     *
+     * Everybody else who may open the centre sees the request **without** it. M5a put reading the
+     * queue behind `legal.view` on the principle that *seeing that something needs a decision is
+     * not deciding it* — and reading what the decision is **about** is not the same thing as either.
+     * Eleven operations exist and three have a caller; the eight waiting include authorising a
+     * payment, sharing a document outside the organisation and sending correspondence, and their
+     * payloads will name a payee, an instrument and a recipient. §5's protected kinds are masked
+     * behind `legal.view_sensitive_parties` everywhere else they appear, and a payload served
+     * through here would be a side door around that mask rather than a view of it.
+     *
+     * Nothing leaks today: the three live operations carry rule, pack and source identifiers,
+     * labels, digests, dates and citations — public legal knowledge, readable through the registry
+     * already. This is closed while it is still latent, which is the only time it is cheap.
+     */
+    public function show(Request $request, Approval $approval): JsonResponse
+    {
+        $user = $request->user();
+
+        // The operation's own authority, not the route's — the same source `may_decide` reads, and
+        // deliberately *without* the second-person rule, which governs deciding and not reading.
+        $mayRead = $user !== null
+            && ($this->gate->mayDecide($user, $approval->operation)
+                || (int) $approval->requested_by === (int) $user->id);
+
+        return response()->json([
+            'data' => $this->present($approval, $user) + [
+                'payload' => $mayRead ? $approval->payload : null,
+                // Named rather than absent, for the reason a withheld figure is named everywhere
+                // else in this product: a payload that simply vanished would read as a request
+                // about nothing.
+                'payload_withheld_because' => $mayRead ? null : 'the_operation_is_decided_by_somebody_else',
+                'events' => ApprovalEvent::query()
+                    ->where('approval_id', $approval->id)
+                    ->with('actor:id,name')
+                    ->orderBy('id')
+                    ->get()
+                    ->map(static fn (ApprovalEvent $event): array => [
+                        'action' => $event->action,
+                        'from_status' => $event->from_status,
+                        'to_status' => $event->to_status,
+                        'actor' => $event->actor?->name,
+                        'note' => $event->note,
+                        // `occurred_at`: the event table keeps no Eloquent timestamps, because
+                        // when a transition happened is a fact about the approval and not a
+                        // row's housekeeping.
+                        'at' => $event->occurred_at?->toIso8601String(),
+                    ])->all(),
+            ],
+            'meta' => ['note' => __('legal.approval_is_necessary_but_not_sufficient')],
+        ]);
+    }
+
+    /** Approve a pending request, against the digest the decider was shown. */
+    public function approve(Request $request, Approval $approval): JsonResponse
+    {
+        $data = $request->validate([
+            'seen_digest' => ['required', 'string', 'size:64'],
+            'note' => ['sometimes', 'nullable', 'string', 'max:2000'],
+            'qualification' => ['sometimes', 'nullable', 'string', 'max:200'],
+        ]);
+
+        [$row, $problems] = $this->gate->approve(
+            (int) $approval->id,
+            $request->user(),
+            $data['seen_digest'],
+            $data['note'] ?? null,
+            $data['qualification'] ?? null,
+        );
+
+        return $this->answer($row, $problems, $request);
+    }
+
+    /** Refuse a pending request, against the digest the decider was shown. */
+    public function reject(Request $request, Approval $approval): JsonResponse
+    {
+        $data = $request->validate([
+            'seen_digest' => ['required', 'string', 'size:64'],
+            'note' => ['sometimes', 'nullable', 'string', 'max:2000'],
+        ]);
+
+        [$row, $problems] = $this->gate->reject(
+            (int) $approval->id,
+            $request->user(),
+            $data['seen_digest'],
+            $data['note'] ?? null,
+        );
+
+        return $this->answer($row, $problems, $request);
+    }
+
+    /**
+     * Take back a request nobody has decided.
+     *
+     * No digest: withdrawing makes no claim about what the payload said. The requester may always
+     * withdraw their own, and so may anybody who could have decided it — the gate decides which.
+     */
+    public function withdraw(Request $request, Approval $approval): JsonResponse
+    {
+        $data = $request->validate([
+            'note' => ['sometimes', 'nullable', 'string', 'max:2000'],
+        ]);
+
+        [$row, $problems] = $this->gate->withdraw(
+            (int) $approval->id,
+            $request->user(),
+            $data['note'] ?? null,
+        );
+
+        return $this->answer($row, $problems, $request);
+    }
+
+    /**
+     * The gate's own answer, turned into a status code.
+     *
+     * `not_permitted` is 403 and everything else a refusal, because the two are different
+     * questions: one says this reader may not, the other says this request may not be decided in
+     * the state it is in. The reasons travel as the gate's own machine keys so a client can act
+     * on them and a test can assert on them.
+     *
+     * @param  list<string>  $problems
+     */
+    private function answer(?Approval $row, array $problems, Request $request): JsonResponse
+    {
+        if ($row === null) {
+            return response()->json([
+                'message' => __('legal.approval_rejected'),
+                'problems' => $problems,
+            ], in_array('not_permitted', $problems, true) ? 403 : 422);
+        }
+
+        return response()->json(['data' => $this->present($row, $request->user())]);
+    }
+
+    /**
+     * One row as a client needs it.
+     *
+     * `may_decide` is per row and not per reader: an approval needing a second person cannot be
+     * decided by the person who raised it, whoever they are, so a client that drew the button
+     * from the reader's permission alone would offer an act the gate will refuse.
+     *
+     * @return array<string, mixed>
+     */
+    private function present(Approval $row, ?User $user): array
+    {
+        $second = ApprovalOperation::needsASecondPerson($row->operation);
+        $mine = $user !== null && (int) $row->requested_by === (int) $user->id;
+
+        return [
+            'id' => (int) $row->id,
+            'operation' => $row->operation,
+            'operation_label' => __('legal.approval_operation.'.$row->operation),
+            'subject_type' => $row->subject_type,
+            'subject_id' => $row->subject_id === null ? null : (int) $row->subject_id,
+            'subject_version' => $row->subject_version,
+            'scope_kind' => $row->scope_kind,
+            'company_id' => $row->company_id === null ? null : (int) $row->company_id,
+            'legal_entity_id' => $row->legal_entity_id === null ? null : (int) $row->legal_entity_id,
+            'status' => $row->status,
+            'payload_digest' => $row->payload_digest,
+            'requested_by' => $row->requester?->name,
+            'requested_at' => $row->requested_at?->toIso8601String(),
+            'request_note' => $row->request_note,
+            'decided_by' => $row->decider?->name,
+            'decided_at' => $row->decided_at?->toIso8601String(),
+            'decision_note' => $row->decision_note,
+            'decider_qualification' => $row->decider_qualification,
+            'expires_at' => $row->expires_at?->toIso8601String(),
+            'consumed_at' => $row->consumed_at?->toIso8601String(),
+            'needs_a_second_person' => $second,
+            'needs_a_stated_qualification' => ApprovalOperation::needsAQualifiedReviewer($row->operation),
+            'may_decide' => $row->status === Approval::PENDING
+                && $user !== null
+                && $this->gate->mayDecide($user, $row->operation)
+                && ! ($second && $mine),
+            'is_mine' => $mine,
+        ];
+    }
+}

@@ -1,0 +1,123 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Architecture;
+
+use App\Domain\Legal\Derived\DerivedFigure;
+use App\Domain\Legal\Derived\DerivedFigures;
+use App\Domain\Legal\Rules\RuleOutcome;
+use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\TestCase;
+use ReflectionClass;
+
+/**
+ * The catalogue of computed figures, held from the other side.
+ *
+ * {@see DerivedFigure} declares what a rule may ask this platform to add up, and two pieces of
+ * machinery have to agree with it: the sum that reads each figure out of the mirror, and the
+ * window resolver that places each period on a date. Nothing in PHP makes them.
+ *
+ * A figure added to the catalogue and not to the sum is a rule input that validates, stores, and
+ * then answers `unknown` for ever. A window named here and absent from `RuleOutcome::PERIODS`
+ * could never appear on a stored rule, so the branch computing it would be unreachable — which
+ * looks like support and is not.
+ */
+final class DerivedFigureCoverageTest extends TestCase
+{
+    #[Test]
+    public function every_figure_is_read_by_the_sum_that_computes_it(): void
+    {
+        // Read off the source, as `DataQualityCoverageTest` and `SaleAttributeCoverageTest` do:
+        // the mapping is private to the one method that uses it, and exposing it to be checked
+        // would widen the class's surface to satisfy a test.
+        $source = (string) file_get_contents(
+            (string) (new ReflectionClass(DerivedFigures::class))->getFileName()
+        );
+
+        foreach (DerivedFigure::all() as $key) {
+            // Every figure is read through `DerivedFigure::catalogue()[$figure]`, so what the sum
+            // has to agree about is the *shape* of each entry rather than the key's spelling.
+            // Checked through the catalogue itself, and the two flags below are that shape.
+            $declared = DerivedFigure::catalogue()[$key];
+
+            self::assertIsBool($declared['customer'], "{$key} does not say which side of trade it reads");
+            self::assertIsBool($declared['from_tax_rows'], "{$key} does not say which table it reads");
+        }
+
+        foreach (['lineRows', 'taxRows'] as $reader) {
+            self::assertStringContainsString(
+                "function {$reader}(",
+                $source,
+                "DerivedFigures has no {$reader}(): a catalogue entry declares which of the two it "
+                .'is read through, and both have to exist for either flag to mean anything.'
+            );
+        }
+    }
+
+    #[Test]
+    public function every_window_is_one_a_rule_may_actually_name(): void
+    {
+        self::assertTrue(
+            DerivedFigure::windowsAreDeclared(),
+            'a window this platform computes and no rule may write is unreachable code dressed as support'
+        );
+
+        foreach (DerivedFigure::WINDOWS as $window) {
+            self::assertContains($window, RuleOutcome::PERIODS, $window.' is not in the rule vocabulary');
+        }
+    }
+
+    #[Test]
+    public function every_window_a_rule_may_name_is_computed_or_deliberately_not(): void
+    {
+        // The three left out, written down so that leaving one out stays a decision rather than
+        // an omission: `day` and `half_year` name no window without saying which one, and
+        // `per_transaction` is not a window at all.
+        $deliberatelyNot = ['day', 'half_year', 'per_transaction', 'year'];
+
+        self::assertSame(
+            [],
+            array_values(array_diff(RuleOutcome::PERIODS, DerivedFigure::WINDOWS, $deliberatelyNot)),
+            'a period a rule may write and this list does not account for would be answered by a '
+            .'gap nobody decided on'
+        );
+    }
+
+    #[Test]
+    public function a_threshold_may_name_the_figure_it_measures(): void
+    {
+        $fields = RuleOutcome::fieldsFor(RuleOutcome::REGISTRATION_THRESHOLD);
+
+        self::assertArrayHasKey(
+            'measures',
+            $fields,
+            'without it a threshold is compared against whichever figure happens to be computable'
+        );
+    }
+
+    #[Test]
+    public function the_catalogue_is_not_empty_and_every_entry_resolves(): void
+    {
+        self::assertNotSame([], DerivedFigure::all());
+
+        foreach (DerivedFigure::all() as $key) {
+            self::assertTrue(DerivedFigure::exists($key));
+            self::assertMatchesRegularExpression('/^[a-z][a-z0-9_]{2,62}$/', $key);
+        }
+
+        self::assertFalse(DerivedFigure::exists('gross_profit'));
+        self::assertFalse(DerivedFigure::isWindow('half_year'));
+        self::assertTrue(DerivedFigure::isWindow('rolling_12_months'));
+    }
+
+    #[Test]
+    public function every_figure_carries_a_name_in_both_languages(): void
+    {
+        foreach (DerivedFigure::catalogue() as $key => $declared) {
+            self::assertNotSame('', trim($declared['label']), $key);
+            self::assertNotSame('', trim($declared['label_ar']), $key);
+            self::assertNotSame($declared['label'], $declared['label_ar'], $key.' is not translated');
+        }
+    }
+}

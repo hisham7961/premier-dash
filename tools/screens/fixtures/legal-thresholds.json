@@ -1,0 +1,152 @@
+{
+  "data": {
+    "entity": {
+      "id": 11,
+      "name": "Northbridge Trading FZ-LLC",
+      "country_code": "AE"
+    },
+    "as_of": "2026-12-21",
+    "companies_counted": 3,
+    "companies_excluded_unverified": 1,
+    "thresholds": [
+      {
+        "rule_key": "vat.registration",
+        "rule_version_id": 411,
+        "title": "VAT registration",
+        "title_ar": "التسجيل في ضريبة القيمة المضافة",
+        "amount": "375000",
+        "unit": "currency:KWD",
+        "measured_over": "rolling_12_months",
+        "basis": null,
+        "measures": "taxable_turnover",
+        "window_from": "2025-12-21",
+        "window_to": "2026-12-21",
+        "figure": {
+          "state": "ok",
+          "value": "412880.000",
+          "currency": "KWD",
+          "decimals": 3,
+          "meta": {}
+        },
+        "crossed": true,
+        "headroom": "-37880.000",
+        "reason": null,
+        "reason_ar": null,
+        "currency": "KWD",
+        "decimals": 3
+      },
+      {
+        "rule_key": "vat.voluntary",
+        "rule_version_id": 412,
+        "title": "Voluntary VAT registration",
+        "title_ar": "التسجيل الاختياري في ضريبة القيمة المضافة",
+        "amount": "187500",
+        "unit": "currency:KWD",
+        "measured_over": "rolling_12_months",
+        "basis": null,
+        "measures": "taxable_turnover",
+        "window_from": "2025-12-21",
+        "window_to": "2026-12-21",
+        "figure": {
+          "state": "ok",
+          "value": "412880.000",
+          "currency": "KWD",
+          "decimals": 3,
+          "meta": {}
+        },
+        "crossed": true,
+        "headroom": "-225380.000",
+        "reason": null,
+        "reason_ar": null,
+        "currency": "KWD",
+        "decimals": 3
+      },
+      {
+        "rule_key": "corporate.small_business",
+        "rule_version_id": 413,
+        "title": "Small business relief",
+        "title_ar": "إعفاء الأعمال الصغيرة",
+        "amount": "1000000",
+        "unit": "currency:KWD",
+        "measured_over": "fiscal_year",
+        "basis": null,
+        "measures": "turnover",
+        "window_from": "2026-04-01",
+        "window_to": "2026-12-21",
+        "figure": {
+          "state": "ok",
+          "value": "612300.000",
+          "currency": "KWD",
+          "decimals": 3,
+          "meta": {}
+        },
+        "crossed": false,
+        "headroom": "387700.000",
+        "reason": null,
+        "reason_ar": null,
+        "currency": "KWD",
+        "decimals": 3
+      },
+      {
+        "rule_key": "excise.registration",
+        "rule_version_id": 414,
+        "title": "Excise registration",
+        "title_ar": "التسجيل في الضريبة الانتقائية",
+        "amount": "15000",
+        "unit": "currency:KWD",
+        "measured_over": "rolling_12_months",
+        "basis": null,
+        "measures": null,
+        "window_from": null,
+        "window_to": "2026-12-21",
+        "figure": {
+          "state": "unavailable",
+          "value": null,
+          "reason": "data_not_available",
+          "detail": "This threshold does not say which figure it is measured on, and its rule reads none this platform computes.",
+          "detail_ar": "لا يحدّد هذا الحدّ الرقم الذي يُقاس عليه، ولا تقرأ قاعدته رقماً يحتسبه هذا النظام.",
+          "meta": {}
+        },
+        "crossed": null,
+        "headroom": null,
+        "reason": "This threshold does not say which figure it is measured on, and its rule reads none this platform computes.",
+        "reason_ar": "لا يحدّد هذا الحدّ الرقم الذي يُقاس عليه، ولا تقرأ قاعدته رقماً يحتسبه هذا النظام.",
+        "currency": "KWD",
+        "decimals": 3
+      }
+    ],
+    "problem": null,
+    "problem_ar": null
+  },
+  "meta": {
+    "crossing_note": "تجاوز الرقم للحدّ يعني أن الرقم تجاوز الحدّ. أما وجوب تسجيل هذه المنشأة فيعتمد على إقامتها وأنشطتها والإعفاءات المنطبقة عليها، وهي أمور تُقرَّر من أدلة لا تجمعها هذه الشاشة.",
+    "no_forecast_note": "لا يُذكر تاريخ لبلوغ الحدّ. فالتوقّع يحتاج إلى افتراضات وتغطية لا يملكها هذا النظام، والتاريخ الذي يخترعه هو ما ستبني عليه المنشأة قرار تسجيلها.",
+    "may_read_figures": true,
+    "figures": {
+      "turnover": {
+        "customer": true,
+        "from_tax_rows": false,
+        "label": "Turnover",
+        "label_ar": "إجمالي المبيعات"
+      },
+      "taxable_turnover": {
+        "customer": true,
+        "from_tax_rows": true,
+        "label": "Taxable turnover",
+        "label_ar": "المبيعات الخاضعة للضريبة"
+      },
+      "purchases": {
+        "customer": false,
+        "from_tax_rows": false,
+        "label": "Purchases",
+        "label_ar": "إجمالي المشتريات"
+      },
+      "taxable_purchases": {
+        "customer": false,
+        "from_tax_rows": true,
+        "label": "Taxable purchases",
+        "label_ar": "المشتريات الخاضعة للضريبة"
+      }
+    }
+  }
+}

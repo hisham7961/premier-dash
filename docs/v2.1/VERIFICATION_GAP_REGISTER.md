@@ -1877,12 +1877,12 @@ development environment without authorisation. V3 §2 and §58 — never publish
 configuration.
 
 *Evidence.* `backend/config/odoo.php:22` read `'base_url' => env('ODOO_BASE_URL',
-'https://premier-care.odoo.com')` and `:39` read `explode(',', (string) env('ODOO_ALLOWED_HOSTS',
-'premier-care.odoo.com'))` — the owner's production endpoint as the fallback for the endpoint
+'https://your-company.odoo.example')` and `:39` read `explode(',', (string) env('ODOO_ALLOWED_HOSTS',
+'your-company.odoo.example'))` — the owner's production endpoint as the fallback for the endpoint
 itself and for the guard that is supposed to decide whether an endpoint may be reached. The host
 is the owner's own, as this repository records at `docs/audit/ODOO_INTEGRATION_AUDIT.md:6`
 ("Target environment, as the owner stated it"). `infrastructure/.env.prod.example:55-56`
-published the same host plus `ODOO_DATABASE=premier-care`, and
+published the same host plus `ODOO_DATABASE=your-company-db`, and
 `tools/screens/fixtures/admin-odoo.json` put it on a screenshot.
 
 `ODOO_PROVIDER` defaults to `mock`, so nothing called out by default and §53 was never actually
@@ -1926,7 +1926,7 @@ medium · CONFIRMED · PARTIAL · fixable here: owner/infra
 *Requirement.* V3 §2 and §58 — never publish sensitive configuration in a public repository.
 
 *Evidence.* After `live-odoo-host-in-runtime-defaults` was closed, `git grep -lI
-'premier-care.odoo.com'` returns 36 files: 31 under `.claude/agents/`, which name the host **in
+'your-company.odoo.example'` returns 36 files: 31 under `.claude/agents/`, which name the host **in
 order to forbid connecting to it**; `ARCHITECTURE.md:14`, which labels it in the system diagram;
 `PROJECT_STATUS.md:95`, which states that no call has ever been made to it; and three audit
 documents that describe the environment they audited. None of them runs. Every occurrence that
@@ -1990,7 +1990,7 @@ every email-shaped string from all 1,759 tracked files and setting aside
 `backend/composer.lock`'s upstream package-author metadata leaves exactly three: this one,
 `no-reply@premier-dashboard.local`, and a URL's `user:secret@` component. It was the only one at
 a domain anybody can register, and `DemoDatasetGenerator.php:84,97` shows the project already
-knew the convention, using `ops@premier-care.invalid` for the same purpose.
+knew the convention, using `ops@cedarline.invalid` for the same purpose.
 
 *Resolution.* Changed to `nawaf@al-noor-trading.invalid` in both tests. The literal value was
 never load-bearing: the assertion is that the address does **not** reach the reader and that

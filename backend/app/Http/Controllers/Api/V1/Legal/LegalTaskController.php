@@ -1,0 +1,333 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers\Api\V1\Legal;
+
+use App\Domain\Access\AuditLogger;
+use App\Domain\Legal\Work\TaskBoard;
+use App\Http\Controllers\Controller;
+use App\Models\LegalObligation;
+use App\Models\Task;
+use App\Models\User;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+
+/**
+ * §7's other half: who is doing something about a duty, and how far along.
+ *
+ * Reading costs `legal.view`, on the group. Writing costs `legal.manage_obligations` — "create,
+ * assign, progress and close an obligation and its tasks", in that permission's own words, so the
+ * tasks are already named by the key the obligations use and no new permission is needed.
+ *
+ * ## A task is opened from its obligation, not from a generic route
+ *
+ * There is no `POST legal/tasks` taking a subject type and id. `TaskBoard::scopeOf()` derives a
+ * task's scope from its subject and refuses a subject it cannot resolve, so a generic route would
+ * exist mainly to answer `no_scope_rule_for_subject` — and a caller supplying its own subject type is
+ * a caller one validation slip away from opening a legal-entity-scoped task against the wrong row.
+ * Opening from `{obligation}` means the subject is a model this reader already reached through
+ * `LegalEntityScope`, and the scope follows from it.
+ *
+ * ## What this endpoint will not do
+ *
+ * **It will not take a statutory deadline.** `target_on` is the team's own target and the only date
+ * this route accepts. The obligation's date is read through the subject and reported beside the
+ * target, with `target_misses_the_deadline` saying when the two disagree. A route that accepted a
+ * due date would reintroduce the drift `tasks` was shaped to prevent.
+ *
+ * **It will not read a missing deadline as no deadline.** Every task is presented with
+ * `deadline_absence`, which distinguishes "this subject states no date" from "this caller cannot
+ * reach the subject". The second is reachable — a scoped relation answers null for a reader outside
+ * the scope — and presenting it as the first is the false clean bill §4 forbids.
+ *
+ * **It will not mark anything compliant.** Finishing a task says the work was done; whether the
+ * obligation is met is `ObligationRegistry::markCompliant()`'s answer and it requires evidence. A
+ * hundred per cent on a task is a claim about effort.
+ *
+ * **It will not reopen a settled task.** Done and cancelled are the end, and new work is a new task.
+ */
+class LegalTaskController extends Controller
+{
+    public function __construct(
+        private readonly TaskBoard $board,
+        private readonly AuditLogger $audit,
+    ) {}
+
+    /** The board: what is open, who holds it, and how it stands against the statute. */
+    public function index(Request $request): JsonResponse
+    {
+        $query = Task::query()->with(['assignee', 'subject']);
+
+        if ($request->filled('state')) {
+            $query->where('state', (string) $request->string('state'));
+        }
+
+        if ($request->boolean('live_only')) {
+            $query->live();
+        }
+
+        if ($request->filled('kind')) {
+            $query->where('kind', (string) $request->string('kind'));
+        }
+
+        if ($request->filled('assigned_to')) {
+            $query->assignedTo((int) $request->integer('assigned_to'));
+        }
+
+        if ($request->boolean('unassigned')) {
+            $query->whereNull('assigned_to');
+        }
+
+        if ($request->filled('legal_entity_id')) {
+            $query->where('legal_entity_id', (int) $request->integer('legal_entity_id'));
+        }
+
+        if ($request->filled('jurisdiction_id')) {
+            $query->where('jurisdiction_id', (int) $request->integer('jurisdiction_id'));
+        }
+
+        $rows = $query
+            // A task with no target sorts last rather than first: a null is not an urgent date.
+            ->orderByRaw('target_on is null, target_on asc')
+            ->orderBy('id')
+            ->paginate(min(200, max(1, (int) $request->integer('per_page', 50))));
+
+        return response()->json([
+            'data' => collect($rows->items())->map(fn (Task $t): array => $this->present($t))->all(),
+            'meta' => [
+                'total' => $rows->total(),
+                'per_page' => $rows->perPage(),
+                'current_page' => $rows->currentPage(),
+                'last_page' => $rows->lastPage(),
+                'states' => Task::STATES,
+                'live_states' => Task::LIVE,
+                'settled_states' => Task::SETTLED,
+                'kinds' => Task::KINDS,
+                'deadline_note' => __('legal.task_deadline_belongs_to_the_obligation'),
+            ],
+        ]);
+    }
+
+    /** Open a task against an obligation, or hand back the one already open for it. */
+    public function store(Request $request, int $obligation): JsonResponse
+    {
+        $subject = LegalObligation::query()->find($obligation);
+
+        if (! $subject instanceof LegalObligation) {
+            return response()->json(['message' => __('legal.obligation_not_found')], 404);
+        }
+
+        $validated = $request->validate([
+            'kind' => ['required', 'string', 'max:48'],
+            'title' => ['required', 'string', 'max:255'],
+            'detail' => ['nullable', 'string', 'max:4000'],
+            'target_on' => ['nullable', 'date_format:Y-m-d'],
+            'assign_to' => ['nullable', 'integer'],
+        ]);
+
+        [$task, $problems] = $this->board->openFor(
+            $subject,
+            (string) $validated['kind'],
+            [
+                'title' => $validated['title'],
+                'detail' => $validated['detail'] ?? null,
+                'target_on' => $validated['target_on'] ?? null,
+            ],
+            $request->user(),
+        );
+
+        if ($problems !== [] || ! $task instanceof Task) {
+            return response()->json([
+                'message' => __('legal.task_rejected'),
+                'problems' => $problems,
+            ], 422);
+        }
+
+        $assignmentProblems = [];
+
+        if (($validated['assign_to'] ?? null) !== null) {
+            $assignee = User::query()->find((int) $validated['assign_to']);
+            $actor = $request->user();
+
+            if (! $assignee instanceof User) {
+                $assignmentProblems = ['assignee_not_found'];
+            } elseif (! $actor instanceof User) {
+                $assignmentProblems = ['assignment_needs_a_signed_in_caller'];
+            } else {
+                [$task, $assignmentProblems] = $this->board->assign($task, $assignee, $actor);
+            }
+        }
+
+        $this->audit->log('legal.task.opened', $task, [], [
+            'kind' => $task?->kind,
+            'obligation_id' => $subject->id,
+        ], $request->user());
+
+        return response()->json([
+            'data' => $this->present($task),
+            'meta' => [
+                'assignment_problems' => $assignmentProblems,
+                'deadline_note' => __('legal.task_deadline_belongs_to_the_obligation'),
+            ],
+        ], 201);
+    }
+
+    /** Move a task's state, record progress, or set the team's own target. */
+    public function update(Request $request, int $task): JsonResponse
+    {
+        $subject = Task::query()->find($task);
+
+        if (! $subject instanceof Task) {
+            return response()->json(['message' => __('legal.task_not_found')], 404);
+        }
+
+        $validated = $request->validate([
+            'state' => ['nullable', 'string', 'max:16'],
+            'reason' => ['nullable', 'string', 'max:500'],
+            'progress_percent' => ['nullable', 'integer'],
+            'progress_note' => ['nullable', 'string', 'max:1000'],
+            'target_on' => ['nullable', 'date_format:Y-m-d'],
+            'clear_target' => ['nullable', 'boolean'],
+        ]);
+
+        $problems = [];
+        $current = $subject;
+
+        if (($validated['state'] ?? null) !== null) {
+            [$moved, $stateProblems] = $this->board->move(
+                $current,
+                (string) $validated['state'],
+                $request->user(),
+                $validated['reason'] ?? null,
+            );
+            $problems = [...$problems, ...$stateProblems];
+            $current = $moved instanceof Task ? $moved : $current;
+        }
+
+        if ($problems === [] && (($validated['progress_percent'] ?? null) !== null || ($validated['progress_note'] ?? null) !== null)) {
+            [$progressed, $progressProblems] = $this->board->recordProgress(
+                $current,
+                $validated['progress_percent'] ?? null,
+                $validated['progress_note'] ?? null,
+            );
+            $problems = [...$problems, ...$progressProblems];
+            $current = $progressed instanceof Task ? $progressed : $current;
+        }
+
+        if ($problems === [] && (($validated['target_on'] ?? null) !== null || ($validated['clear_target'] ?? false))) {
+            [$targeted, $targetProblems] = $this->board->setTarget(
+                $current,
+                ($validated['clear_target'] ?? false) ? null : (string) $validated['target_on'],
+            );
+            $problems = [...$problems, ...$targetProblems];
+            $current = $targeted instanceof Task ? $targeted : $current;
+        }
+
+        if ($problems !== []) {
+            return response()->json([
+                'message' => __('legal.task_rejected'),
+                'problems' => $problems,
+                'data' => $this->present($current->fresh() ?? $current),
+            ], 422);
+        }
+
+        $this->audit->log('legal.task.updated', $current, [], array_filter([
+            'state' => $validated['state'] ?? null,
+            'progress_percent' => $validated['progress_percent'] ?? null,
+        ], static fn ($v): bool => $v !== null), $request->user());
+
+        return response()->json(['data' => $this->present($current->fresh() ?? $current)]);
+    }
+
+    /** Assign a task, recording who assigned it. */
+    public function assign(Request $request, int $task): JsonResponse
+    {
+        $subject = Task::query()->find($task);
+
+        if (! $subject instanceof Task) {
+            return response()->json(['message' => __('legal.task_not_found')], 404);
+        }
+
+        $validated = $request->validate(['assigned_to' => ['required', 'integer']]);
+
+        $assignee = User::query()->find((int) $validated['assigned_to']);
+        $actor = $request->user();
+
+        if (! $assignee instanceof User) {
+            return response()->json([
+                'message' => __('legal.task_rejected'),
+                'problems' => ['assignee_not_found'],
+            ], 422);
+        }
+
+        if (! $actor instanceof User) {
+            return response()->json([
+                'message' => __('legal.task_rejected'),
+                'problems' => ['assignment_needs_a_signed_in_caller'],
+            ], 422);
+        }
+
+        [$assigned, $problems] = $this->board->assign($subject, $assignee, $actor);
+
+        if ($problems !== []) {
+            return response()->json([
+                'message' => __('legal.task_rejected'),
+                'problems' => $problems,
+            ], 422);
+        }
+
+        $this->audit->log('legal.task.assigned', $assigned, [], [
+            'assigned_to' => $assignee->id,
+        ], $actor);
+
+        return response()->json(['data' => $this->present($assigned instanceof Task ? $assigned : $subject)]);
+    }
+
+    // ---------------------------------------------------------------- presentation
+
+    /**
+     * One task, with the statutory date read through its subject and the absence named.
+     *
+     * `statutory_due_on` and `deadline_absence` are always both present, and exactly one of them
+     * carries an answer. A client that rendered only the first would print an empty cell for a task
+     * whose obligation falls due next week but whose subject this caller cannot reach, which is why
+     * the second is not optional.
+     *
+     * @return array<string, mixed>
+     */
+    private function present(Task $task): array
+    {
+        return [
+            'id' => (int) $task->id,
+            'kind' => (string) $task->kind,
+            'title' => (string) $task->title,
+            'detail' => $task->detail,
+            'state' => (string) $task->state,
+            'is_settled' => $task->isSettled(),
+            'blocked_reason' => $task->blocked_reason,
+            'progress_percent' => $task->progress_percent === null ? null : (int) $task->progress_percent,
+            'progress_note' => $task->progress_note,
+            'scope_kind' => (string) $task->scope_kind,
+            'legal_entity_id' => $task->legal_entity_id === null ? null : (int) $task->legal_entity_id,
+            'jurisdiction_id' => $task->jurisdiction_id === null ? null : (int) $task->jurisdiction_id,
+            'subject' => $task->subject_type === null ? null : [
+                'type' => (string) $task->subject_type,
+                'id' => (int) $task->subject_id,
+            ],
+            'assigned_to' => $task->assigned_to === null ? null : (int) $task->assigned_to,
+            'assignee_name' => $task->assignee?->name,
+            'assigned_by' => $task->assigned_by === null ? null : (int) $task->assigned_by,
+            'assigned_at' => $task->assigned_at?->toIso8601String(),
+            'target_on' => $task->target_on?->toDateString(),
+
+            // The pair that cannot be read apart. See the method docblock.
+            'statutory_due_on' => $task->statutoryDueOn(),
+            'deadline_absence' => $task->deadlineAbsence(),
+
+            'target_misses_the_deadline' => $task->targetMissesTheDeadline(),
+            'completed_at' => $task->completed_at?->toIso8601String(),
+            'completed_by' => $task->completed_by === null ? null : (int) $task->completed_by,
+        ];
+    }
+}

@@ -43,6 +43,10 @@ import 'package:premier_dashboard/ui/screens/analytics_screens.dart';
 import 'package:premier_dashboard/ui/screens/exports_screen.dart';
 import 'package:premier_dashboard/ui/screens/list_screens.dart';
 import 'package:premier_dashboard/ui/screens/logistics_screens.dart';
+import 'package:premier_dashboard/ui/screens/legal/approvals_screen.dart';
+import 'package:premier_dashboard/ui/screens/legal/control_tower_screen.dart';
+import 'package:premier_dashboard/ui/screens/legal/tax_position_screen.dart';
+import 'package:premier_dashboard/ui/screens/legal/thresholds_screen.dart';
 import 'package:premier_dashboard/ui/screens/login_screen.dart';
 import 'package:premier_dashboard/ui/screens/lock_screen.dart';
 import 'package:premier_dashboard/ui/screens/notifications_screen.dart';
@@ -150,11 +154,29 @@ String? _fixtureFor(String path, [String locale = 'en']) {
     // The catalogue of what can be asked about is composed per language: the action
     // labels and the word for the record are the reader's own.
     '/ai/capabilities': language == 'ar' ? 'ai-capabilities-ar' : 'ai-capabilities',
+    // §4's figures. Composed per language for the same reason the AI catalogue is: the server
+    // writes the reason a figure is unavailable in the reader's own language, and one frozen
+    // answer would show Arabic prose under English chrome.
+    '/legal/control-tower': language == 'ar' ? 'legal-control-tower' : 'legal-control-tower-en',
+    '/legal/approvals': language == 'ar' ? 'legal-approvals' : 'legal-approvals-en',
+    '/legal/entities': 'legal-entities',
     '/ai/conversations/ask': 'ai-ask-$language',
     '/ai/conversations/voice/transcribe': 'ai-transcript-$language',
   };
 
   if (exact.containsKey(path)) return exact[path];
+
+  // The entity is in the path, so one recorded answer serves whichever the screen chose.
+  // Composed per language for the reason the Control Tower is: the server writes the reason
+  // a figure is unavailable in the reader's own language, and one frozen answer would show
+  // Arabic prose under English chrome.
+  if (path.startsWith('/legal/entities/') && path.endsWith('/tax-position')) {
+    return language == 'ar' ? 'legal-tax-position' : 'legal-tax-position-en';
+  }
+
+  if (path.startsWith('/legal/entities/') && path.endsWith('/thresholds')) {
+    return language == 'ar' ? 'legal-thresholds' : 'legal-thresholds-en';
+  }
 
   // One recorded answer per declared panel. A panel with none photographs its empty state,
   // which is a state worth seeing rather than a gap in the set.
@@ -1008,6 +1030,63 @@ void main() {
         tester,
         'exports',
         ExportsScreen(auth: auth, filters: filters),
+        locale: theme.locale,
+        brightness: theme.brightness,
+      );
+    });
+
+    /// §4's Control Tower, in all four corners. The score on this fixture is unavailable, which
+    /// is the state that matters most to look at: an owner on a tenant with no published pack
+    /// must see the platform claiming nothing, in the largest type on the screen, and whether
+    /// that reads as a statement or as a gap is not a thing any assertion can settle.
+    testWidgets('legal control tower ($suffix)', (tester) async {
+      await shoot(
+        tester,
+        'legal-control-tower',
+        ControlTowerScreen(auth: auth, filters: filters),
+        locale: theme.locale,
+        brightness: theme.brightness,
+      );
+    });
+
+    /// §§10 and 12's tax position, in all four corners. The fixture is a period only partly
+    /// settled, which is the state that matters most to look at: an estimate that covers half
+    /// the business sitting beside a difference that is withheld for exactly that reason, and
+    /// whether those two read as one honest answer or as a screen that failed is not a thing any
+    /// assertion can settle.
+    testWidgets('legal tax position ($suffix)', (tester) async {
+      await shoot(
+        tester,
+        'legal-tax-position',
+        TaxPositionScreen(auth: auth, filters: filters, now: DateTime.utc(2026, 11, 15)),
+        locale: theme.locale,
+        brightness: theme.brightness,
+      );
+    });
+
+    /// §10's registration thresholds, in all four corners. The fixture holds all three states a
+    /// row can be in — over a limit, under one, and not compared at all — because whether those
+    /// three read as one honest answer or as a screen that failed is not a thing any assertion
+    /// can settle.
+    testWidgets('legal thresholds ($suffix)', (tester) async {
+      await shoot(
+        tester,
+        'legal-thresholds',
+        ThresholdsScreen(auth: auth, filters: filters),
+        locale: theme.locale,
+        brightness: theme.brightness,
+      );
+    });
+
+    /// §4's approval queue, in all four corners. The fixture holds a request waiting, one the
+    /// reader may not decide, one needing a second person they themselves raised, and two already
+    /// decided — the five states a row can be in, because whether they read as one list or as
+    /// five unrelated things is not a thing any assertion can settle.
+    testWidgets('legal approvals ($suffix)', (tester) async {
+      await shoot(
+        tester,
+        'legal-approvals',
+        ApprovalsScreen(auth: auth, filters: filters),
         locale: theme.locale,
         brightness: theme.brightness,
       );

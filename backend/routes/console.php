@@ -186,6 +186,38 @@ Schedule::command('premier:heartbeat')
     ->name('scheduler-heartbeat')
     ->description('Write the timestamp the scheduler healthcheck reads');
 
+/*
+ * V4 §8's change monitoring. Hourly because the command itself contacts nothing — it selects the
+ * sources whose own cadence (`premier.legal.monitoring.recheck_hours`, 24 by default) has elapsed and
+ * queues one job each, capped by the batch ceiling. Running the selection often and the fetch rarely
+ * is what lets a registry larger than one batch rotate through itself instead of half of it waiting a
+ * day for the other half.
+ *
+ * `withoutOverlapping` because a scan that is still queueing must not be joined by the next one: the
+ * two would select the same rows, and while the per-source `ShouldBeUnique` lock would collapse the
+ * duplicates, it would do so by silently dropping work rather than by not creating it.
+ *
+ * Nothing here accepts anything. A fetch is evidence; a detected difference is a candidate amendment
+ * that lands in `legal_source_checks` for a person to read.
+ */
+Schedule::command('premier:check-legal-sources')
+    ->hourly()
+    ->name('legal-source-monitoring')
+    ->withoutOverlapping(15)
+    ->onOneServer()
+    ->description('Look at the legal sources that are due, and record whether their text has changed');
+
+// Daily rather than hourly: what an entity owes changes when the law changes, a fact is recorded or a
+// period turns over, and none of those happens on the hour. The run is idempotent — an obligation
+// whose derivation has not changed is not written — so a daily pass costs a read per rule and leaves
+// `updated_at` meaning what it says. 03:20 so it does not land on the hour with everything else.
+Schedule::command('premier:evaluate-obligations')
+    ->dailyAt('03:20')
+    ->name('legal-obligation-evaluation')
+    ->withoutOverlapping(30)
+    ->onOneServer()
+    ->description('Work out what each legal entity owes, from the rules in force and the facts on record');
+
 Schedule::command('auth:clear-resets')->daily()->onOneServer();
 Schedule::command('sanctum:prune-expired --hours=24')->daily()->onOneServer();
 Schedule::command('queue:prune-failed --hours=336')->daily()->onOneServer();
