@@ -494,6 +494,18 @@ final class GenerateOpenApi extends Command
         'api.v1.legal.entities.store' => ['201' => 'Envelope'],
         'api.v1.legal.entities.facts.store' => ['201' => 'Envelope'],
         'api.v1.legal.entities.companies.propose' => ['201' => 'Envelope'],
+
+        /*
+         * §18's register. The nouns answer 202 and the verbs 200 or 201, which is the distinction
+         * the route names already draw: `recording` raises a request for somebody else to decide
+         * — accepted, not done — and `record` is the write.
+         */
+        'api.v1.legal.entities.governance-acts.store' => ['201' => 'Envelope'],
+        'api.v1.legal.entities.governance-acts.recording' => ['202' => 'Envelope'],
+        'api.v1.legal.entities.governance-acts.withdrawal' => ['202' => 'Envelope'],
+        'api.v1.legal.entities.governance-acts.registrations.attestation' => ['202' => 'Envelope'],
+        'api.v1.legal.entities.governance-acts.registrations.attest' => ['201' => 'Envelope'],
+        'api.v1.legal.entities.governance-acts.registrations.withdrawal' => ['202' => 'Envelope'],
         // §8's source registry. Registering a source, recording a version and asking for
         // permission to accept one each answer 201 with the row; accepting, rejecting, withdrawing
         // and reviewing answer 200, because each of those decides a row that already exists.
