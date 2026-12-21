@@ -12,6 +12,7 @@ use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Obligations\FactEvidence;
 use App\Domain\Legal\Rules\RuleEvaluator;
 use App\Domain\Legal\Rules\RuleInputs;
+use App\Domain\Legal\Rules\SetCompleteness;
 use App\Models\LegalEntity;
 use App\Models\LegalEntityFact;
 use App\Models\User;
@@ -474,6 +475,193 @@ final class FactEvidenceTest extends TestCase
             $asOf ?? CarbonImmutable::parse('2026-12-20'),
             $supplied,
         );
+    }
+
+    // ------------------------------------------------------------------ read as a set
+
+    #[Test]
+    public function a_multi_row_kind_read_as_a_set_answers_with_every_row_in_force(): void
+    {
+        // The question that had no expression in this grammar at all. A scalar read of these three
+        // rows answers `the_entity_has_several_and_the_rule_reads_one`, which is right — the
+        // alternative is picking one — and left "is any of this entity's activities in Schedule 2?"
+        // unwritable.
+        $this->fact(LegalFactKey::LICENSED_ACTIVITY, ['label' => 'Retail trade', 'code' => 'retail']);
+        $this->fact(LegalFactKey::LICENSED_ACTIVITY, ['label' => 'Freight forwarding', 'code' => 'logistics']);
+        $this->fact(LegalFactKey::LICENSED_ACTIVITY, ['label' => 'Date farming', 'code' => 'farming']);
+
+        [$evidence, $gaps] = $this->gather([
+            'activities' => [
+                'type' => RuleInputs::STRING,
+                'source' => RuleInputs::FROM_FACT,
+                'fact_key' => LegalFactKey::LICENSED_ACTIVITY,
+                'reads' => RuleInputs::READS_SET,
+            ],
+        ]);
+
+        self::assertSame([], $gaps);
+
+        // Projected through `code`, the same field the scalar read uses, and never through `label`:
+        // comparing a free-text label is the assumed classification §7 forbids.
+        self::assertSame(
+            ['farming', 'logistics', 'retail'],
+            collect($evidence['activities']['members'])->sort()->values()->all(),
+        );
+
+        // And the claim is the only one a recorded fact can carry. Nothing in `legal_entity_facts`
+        // can say more: `effective_to` and `superseded_by_id` close a row, `verified_by` attests a
+        // row, and no column anywhere attests a list.
+        self::assertSame(
+            SetCompleteness::THE_RECORD_IS_OPEN,
+            $evidence['activities']['completeness'],
+        );
+    }
+
+    #[Test]
+    public function a_set_read_as_of_a_past_date_is_the_record_as_it_stood(): void
+    {
+        // The reason `->current()` is NOT composed into `factsFor()` for the set read. Supersession
+        // closes a row by writing `effective_to`; narrowing by `superseded_by_id is null` as well
+        // would drop, for a past date, exactly the row that was in force then — §9's "preserve
+        // obligations already filed under historical versions" broken for every fact read.
+        // Superseded the way `LegalEntityDirectory::recordFact()` supersedes: `superseded_by_id`
+        // AND `effective_to`, in one update. A fixture that writes only the date passes whether or
+        // not `->current()` is composed into the query, so it asserts the right answer while
+        // proving nothing — which is what the negative check for this test found.
+        $closed = $this->fact(LegalFactKey::MARKET, ['country' => 'AE'], from: '2026-01-01');
+        $opened = $this->fact(LegalFactKey::MARKET, ['country' => 'SA'], from: '2026-07-01');
+
+        LegalEntityFact::query()->withoutLegalEntityScope()->whereKey($closed->id)->update([
+            'superseded_by_id' => $opened->id,
+            'effective_to' => '2026-06-30',
+        ]);
+
+        $declared = [
+            'markets' => [
+                'type' => RuleInputs::COUNTRY_CODE,
+                'source' => RuleInputs::FROM_FACT,
+                'fact_key' => LegalFactKey::MARKET,
+                'reads' => RuleInputs::READS_SET,
+            ],
+        ];
+
+        [$then] = $this->gather($declared, CarbonImmutable::parse('2026-03-01'));
+        self::assertSame(['AE'], $then['markets']['members']);
+
+        [$now] = $this->gather($declared, CarbonImmutable::parse('2026-12-20'));
+        self::assertSame(['SA'], $now['markets']['members']);
+    }
+
+    #[Test]
+    public function an_entity_with_nothing_recorded_has_no_set_rather_than_an_empty_one(): void
+    {
+        // Kept apart deliberately. "Nobody recorded any activity" is a gap in the record; an empty
+        // set would be a claim that this entity carries on none, which nobody made.
+        [$evidence, $gaps] = $this->gather([
+            'activities' => [
+                'type' => RuleInputs::STRING,
+                'source' => RuleInputs::FROM_FACT,
+                'fact_key' => LegalFactKey::LICENSED_ACTIVITY,
+                'reads' => RuleInputs::READS_SET,
+            ],
+        ]);
+
+        self::assertSame([], $evidence);
+        self::assertSame(['activities' => 'nobody_recorded_it'], $gaps);
+    }
+
+    #[Test]
+    public function one_row_that_does_not_carry_the_field_refuses_the_whole_set(): void
+    {
+        // What the scalar path does with one unrenderable row, for the same reason: an activity
+        // with no code dropped from the set would let a rule answer over the rows that happened to
+        // be complete and call that the entity.
+        $this->fact(LegalFactKey::LICENSED_ACTIVITY, ['label' => 'Retail trade', 'code' => 'retail']);
+        $this->fact(LegalFactKey::LICENSED_ACTIVITY, ['label' => 'Something nobody coded']);
+
+        [$evidence, $gaps] = $this->gather([
+            'activities' => [
+                'type' => RuleInputs::STRING,
+                'source' => RuleInputs::FROM_FACT,
+                'fact_key' => LegalFactKey::LICENSED_ACTIVITY,
+                'reads' => RuleInputs::READS_SET,
+            ],
+        ]);
+
+        self::assertSame([], $evidence);
+        self::assertSame(['activities' => 'the_recorded_fact_does_not_answer_this_input'], $gaps);
+    }
+
+    #[Test]
+    public function a_proposal_is_not_in_the_set_until_somebody_verifies_it(): void
+    {
+        // `authoritative()` unchanged on the set read. §7 keeps a proposal apart from a verified
+        // fact, and the whole value of that separation is lost if a set reads both — a model's
+        // extraction would silently become a member a statutory test is decided on.
+        $this->fact(LegalFactKey::LICENSED_ACTIVITY, ['label' => 'Retail trade', 'code' => 'retail']);
+        $this->fact(
+            LegalFactKey::LICENSED_ACTIVITY,
+            ['label' => 'Guessed from a PDF', 'code' => 'logistics'],
+            provenance: LegalFactKey::AI_PROPOSED,
+        );
+
+        [$evidence] = $this->gather([
+            'activities' => [
+                'type' => RuleInputs::STRING,
+                'source' => RuleInputs::FROM_FACT,
+                'fact_key' => LegalFactKey::LICENSED_ACTIVITY,
+                'reads' => RuleInputs::READS_SET,
+            ],
+        ]);
+
+        self::assertSame(['retail'], $evidence['activities']['members']);
+    }
+
+    #[Test]
+    public function a_fact_sourced_set_never_decides_a_rule_the_open_way(): void
+    {
+        // The end-to-end property, through the real gatherer and the real evaluator: no arrangement
+        // of recorded facts makes `any_in` answer no or `all_in` answer yes, because no recorded
+        // fact can carry the claim either of those answers rests on.
+        $this->fact(LegalFactKey::LICENSED_ACTIVITY, ['label' => 'Date farming', 'code' => 'farming']);
+
+        $declared = [
+            'activities' => [
+                'type' => RuleInputs::STRING,
+                'source' => RuleInputs::FROM_FACT,
+                'fact_key' => LegalFactKey::LICENSED_ACTIVITY,
+                'reads' => RuleInputs::READS_SET,
+            ],
+        ];
+
+        [$evidence] = $this->gather($declared);
+
+        // Nothing we hold is in the list, and the answer is still not `no`.
+        self::assertSame(RuleEvaluator::UNKNOWN, RuleEvaluator::evaluate(
+            ['any_in' => ['input' => 'activities', 'values' => ['retail', 'logistics']]],
+            $declared,
+            $evidence,
+        )->answer);
+
+        // Everything we hold is in the list, and the answer is still not `yes`.
+        self::assertSame(RuleEvaluator::UNKNOWN, RuleEvaluator::evaluate(
+            ['all_in' => ['input' => 'activities', 'values' => ['farming']]],
+            $declared,
+            $evidence,
+        )->answer);
+
+        // The two directions that are sound from what we hold alone are given, in full.
+        self::assertSame(RuleEvaluator::YES, RuleEvaluator::evaluate(
+            ['any_in' => ['input' => 'activities', 'values' => ['farming']]],
+            $declared,
+            $evidence,
+        )->answer);
+
+        self::assertSame(RuleEvaluator::NO, RuleEvaluator::evaluate(
+            ['all_in' => ['input' => 'activities', 'values' => ['retail']]],
+            $declared,
+            $evidence,
+        )->answer);
     }
 
     /** @param  array<string, mixed>  $value */

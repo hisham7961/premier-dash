@@ -33,6 +33,11 @@ final class RuleExpressionTest extends TestCase
             'activity' => ['type' => RuleInputs::STRING, 'source' => RuleInputs::FROM_SUPPLIED],
             'market' => ['type' => RuleInputs::COUNTRY_CODE, 'source' => RuleInputs::FROM_SUPPLIED],
             'resident' => ['type' => RuleInputs::BOOLEAN, 'source' => RuleInputs::FROM_SUPPLIED],
+            'activities' => [
+                'type' => RuleInputs::STRING,
+                'source' => RuleInputs::FROM_SUPPLIED,
+                'reads' => RuleInputs::READS_SET,
+            ],
         ];
     }
 
@@ -64,6 +69,8 @@ final class RuleExpressionTest extends TestCase
             'compare' => ['compare' => ['input' => 'employees', 'op' => '>', 'value' => 10]],
             'in' => ['in' => ['input' => 'market', 'values' => ['AE', 'SA']]],
             'known' => ['known' => ['input' => 'turnover_12m']],
+            'any_in' => ['any_in' => ['input' => 'activities', 'values' => ['logistics', 'retail']]],
+            'all_in' => ['all_in' => ['input' => 'activities', 'values' => ['logistics', 'retail']]],
         ];
 
         self::assertSame(

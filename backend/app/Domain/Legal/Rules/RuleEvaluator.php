@@ -70,6 +70,14 @@ final class RuleEvaluator
     public const ANSWERS = [self::YES, self::NO, self::UNKNOWN];
 
     /**
+     * Members in one set before it is refused rather than decided.
+     *
+     * An entity with more recorded rows of one kind than this is a data problem, and a verdict
+     * reached over a truncated set would be a verdict about a sample. Refused, never truncated.
+     */
+    public const MAX_SET_MEMBERS = 500;
+
+    /**
      * Run a validated expression against supplied evidence.
      *
      * @param  mixed  $expression  the stored expression
@@ -150,6 +158,18 @@ final class RuleEvaluator
         $type = $declaration['type'] ?? '';
         $unit = $declaration['unit'] ?? null;
 
+        // Chosen from the DECLARATION, never from the shape of what arrived — the principle
+        // `compare()`'s docblock states, for the same reason: deciding from the shape is how two
+        // encodings of one thing come to mean different things.
+        //
+        // Placed here deliberately. It must follow the absence check above and precede the
+        // `elseif (is_array($supplied))` arm below, which refuses every array as `not_a_value`. A
+        // set branch written after that arm never runs, and nothing about the code would look
+        // wrong.
+        if (($declaration['reads'] ?? RuleInputs::READS_ONE) === RuleInputs::READS_SET) {
+            return self::resolveSet($name, $declaration, $supplied, (string) $type, $missing, $refused);
+        }
+
         if (is_string($unit)) {
             if (! is_array($supplied) || array_diff(array_keys($supplied), ['value', 'unit']) !== []) {
                 $refused[] = 'unit_not_stated:'.$name;
@@ -205,6 +225,7 @@ final class RuleEvaluator
             RuleExpression::ALWAYS => self::leaf($operator, $path, self::YES, ['reason' => 'always']),
             RuleExpression::COMPARE => self::runCompare($argument, $resolved, $path),
             RuleExpression::IN => self::runIn($argument, $resolved, $path),
+            RuleExpression::ANY_IN, RuleExpression::ALL_IN => self::runSetMembership($operator, $argument, $resolved, $path),
             RuleExpression::KNOWN => self::runKnown($argument, $resolved, $path),
             default => self::leaf($operator, $path, self::UNKNOWN, ['reason' => 'unknown_operator']),
         };
@@ -358,6 +379,183 @@ final class RuleEvaluator
             'input' => $name,
             'values' => array_map(self::shown(...), $values),
             'evidence' => self::shown($held),
+        ]);
+    }
+
+    /**
+     * One `reads: set` input's evidence, reduced to a {@see HeldSet} or to `null` with a reason.
+     *
+     * @param  array{type: string, unit?: string, values?: list<string>, reads?: string, source?: string}  $declaration
+     * @param  list<string>  $missing
+     * @param  list<string>  $refused
+     */
+    private static function resolveSet(
+        string $name,
+        array $declaration,
+        mixed $supplied,
+        string $type,
+        array &$missing,
+        array &$refused,
+    ): ?HeldSet {
+        $set = HeldSet::fromEvidence($supplied);
+
+        if ($set === null) {
+            // One refusal for every malformation — not an array, a bare list, a bare scalar, a
+            // missing `members`, a missing `completeness`, a third key. Spelling them apart would
+            // let a caller probe the shape; what matters to the trace is that the set could not be
+            // used at all.
+            $refused[] = 'not_a_set:'.$name;
+
+            return null;
+        }
+
+        if ($set->members === []) {
+            // An absence, not a value, and not a refusal. See {@see HeldSet} for the three things
+            // this single rule settles — `known` answering no, the two operators never disagreeing
+            // about a set with no members, and no vacuous branch existing in either of them.
+            $missing[] = $name;
+
+            return null;
+        }
+
+        if (! SetCompleteness::exists($set->completeness)) {
+            // Never defaulted, in either direction. A default is the whole defect: `?? false`
+            // withholds answers nobody needed withheld, and `?? true` fabricates the one answer
+            // §9 forbids.
+            $refused[] = 'completeness_not_stated:'.$name;
+
+            return null;
+        }
+
+        if (! SetCompleteness::claimable((string) ($declaration['source'] ?? ''), $set->completeness)) {
+            // The layer that closes `POST legal/.../simulate`. That route hands the request body
+            // straight to `evaluate()` and never goes near `FactEvidence`, so a claim checked only
+            // where facts are gathered is a claim any holder of `legal.view` can route around.
+            // Keyed on the input's declared source, which is in the stored rule.
+            $refused[] = 'completeness_not_available_to_this_source:'.$name;
+
+            return null;
+        }
+
+        if (count($set->members) > self::MAX_SET_MEMBERS) {
+            // Refused, never truncated. Deciding a rule on the first five hundred of an entity's
+            // rows is a verdict about a sample presented as a verdict about the entity.
+            $refused[] = 'the_set_is_too_large_to_decide:'.$name;
+
+            return null;
+        }
+
+        foreach ($set->members as $member) {
+            $problems = RuleInputs::problemsWithValue($type, $member, $name);
+
+            if ($problems !== []) {
+                // One bad member refuses the whole input. Dropping it would decide the rule on the
+                // rest and call that the entity's position.
+                foreach ($problems as $problem) {
+                    $refused[] = $problem;
+                }
+
+                return null;
+            }
+        }
+
+        return $set;
+    }
+
+    /**
+     * `any_in` and `all_in`: the two questions a rule may ask of a set, and the one each forfeits.
+     *
+     * The asymmetry is {@see SetCompleteness}'s containment made executable, and it is the whole
+     * deliverable. With H the members we hold and T the true set, H ⊆ T:
+     *
+     * ```
+     * any_in   a member of H inside the list  -> yes, whatever the claim says
+     *          no member of H inside it, record closed    -> no
+     *          no member of H inside it, record open      -> UNKNOWN
+     * all_in   a member of H outside the list -> no, whatever the claim says
+     *          every member inside, record closed         -> yes
+     *          every member inside, record open           -> UNKNOWN
+     * ```
+     *
+     * The yes of `any_in` and the no of `all_in` are *monotone*: a witness we hold is a witness in
+     * the world, and a counterexample we hold cannot be rescued by rows we have not seen. The other
+     * direction asserts that no unseen row exists, which nobody claimed.
+     *
+     * The gate is **inside the leaf**, not applied to its answer afterwards. `not(unknown)` is
+     * unknown and cannot launder anything; `not(a fabricated no)` is a fabricated yes. Withholding
+     * at the leaf is the only placement `not` cannot defeat.
+     *
+     * Which direction each operator forfeits is read from
+     * {@see RuleExpression::NEEDS_A_CLOSED_RECORD} rather than written into the arms, so it is one
+     * stated fact rather than a property of two pieces of control flow.
+     *
+     * The trace carries the **count** of matching members and not the members. A set read is
+     * restricted to kinds `LegalFactKey::isSensitive()` calls open, so no member is protected — but
+     * `ObligationEngine` persists this trace into `applicability_reason` and serves it, and the
+     * members of a set are the kind of thing that stops being open the moment somebody adds a kind.
+     *
+     * @param  array<string, mixed>  $resolved
+     * @return array<string, mixed>
+     */
+    private static function runSetMembership(string $operator, mixed $argument, array $resolved, string $path): array
+    {
+        /** @var array{input: string, values: list<mixed>} $argument */
+        $name = $argument['input'];
+        $values = $argument['values'];
+        $type = (string) ($resolved[$name]['type'] ?? '');
+        $held = $resolved[$name]['value'] ?? null;
+        $shownValues = array_map(self::shown(...), $values);
+
+        if (! $held instanceof HeldSet) {
+            return self::leaf($operator, $path, self::UNKNOWN, [
+                'reason' => 'no_evidence',
+                'input' => $name,
+                'values' => $shownValues,
+            ]);
+        }
+
+        $inside = 0;
+
+        foreach ($held->members as $member) {
+            foreach ($values as $candidate) {
+                if (self::compare($type, $member, $candidate) === 0) {
+                    $inside++;
+
+                    break;
+                }
+            }
+        }
+
+        $outside = count($held->members) - $inside;
+        $closed = SetCompleteness::isClosed($held->completeness);
+
+        // The answer each operator may give from what we hold alone, and the one it may not.
+        [$monotone, $itsAnswer] = $operator === RuleExpression::ANY_IN
+            ? [$inside > 0, self::YES]
+            : [$outside > 0, self::NO];
+
+        $withheld = RuleExpression::NEEDS_A_CLOSED_RECORD[$operator];
+
+        $answer = match (true) {
+            $monotone => $itsAnswer,
+            $closed => $withheld,
+            default => self::UNKNOWN,
+        };
+
+        return self::leaf($operator, $path, $answer, [
+            'reason' => match (true) {
+                $monotone && $operator === RuleExpression::ANY_IN => 'a_member_is_in_the_list',
+                $monotone => 'a_member_is_outside_the_list',
+                $closed && $operator === RuleExpression::ANY_IN => 'no_member_is_in_the_list_and_the_record_is_closed',
+                $closed => 'every_member_is_in_the_list_and_the_record_is_closed',
+                $operator === RuleExpression::ANY_IN => 'no_member_is_in_the_list_but_the_record_is_open',
+                default => 'every_member_is_in_the_list_but_the_record_is_open',
+            },
+            'input' => $name,
+            'values' => $shownValues,
+            'members_in_the_list' => $inside,
+            'members_outside_the_list' => $outside,
+            'completeness' => $held->completeness,
         ]);
     }
 

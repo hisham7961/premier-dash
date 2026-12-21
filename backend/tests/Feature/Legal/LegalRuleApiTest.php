@@ -57,7 +57,7 @@ final class LegalRuleApiTest extends TestCase
             ->assertOk();
 
         self::assertSame(
-            ['all', 'any', 'not', 'always', 'compare', 'in', 'known'],
+            ['all', 'any', 'not', 'always', 'compare', 'in', 'known', 'any_in', 'all_in'],
             $response->json('data.operators'),
         );
         self::assertSame(['=', '!=', '<', '<=', '>', '>='], $response->json('data.comparisons'));

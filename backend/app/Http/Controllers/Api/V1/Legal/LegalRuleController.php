@@ -505,7 +505,13 @@ class LegalRuleController extends Controller
                 'comparisons' => RuleExpression::COMPARISONS,
                 'max_depth' => RuleExpression::MAX_DEPTH,
                 'max_nodes' => RuleExpression::MAX_NODES,
+                // Which operators read a set rather than one value, and how many values each may
+                // compare against — so the editor can refuse a set question over a single-value
+                // input before the registry has to.
+                'set_operators' => RuleExpression::SET_OPERATORS,
+                'max_set_values' => RuleExpression::MAX_SET_VALUES,
                 'input_types' => RuleInputs::TYPES,
+                'input_readings' => RuleInputs::READINGS,
                 'ordered_input_types' => array_values(array_filter(RuleInputs::TYPES, RuleInputs::isOrdered(...))),
                 'input_sources' => RuleInputs::SOURCES,
                 // What a rule of source `sale` may ask about the goods. Derived from the

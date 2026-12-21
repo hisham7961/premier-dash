@@ -96,6 +96,35 @@ final class RuleInputs
     public const SOURCES = [self::FROM_FACT, self::FROM_DERIVED, self::FROM_SUPPLIED, self::FROM_SALE];
 
     /** An input name is referenced from the expression, so it is a readable identifier or nothing. */
+    /**
+     * How many values an input holds: one, or a set of them.
+     *
+     * **Optional, and absent means `one`.** That is forced rather than chosen, and the freeze
+     * trigger is only half the reason. `RuleEvaluator::evaluate()` re-runs `problemsWith()` on
+     * every evaluation and throws on any problem — so anything newly *required* turns every stored
+     * rule into an uncaught exception instead of an answer, and
+     * `premier_rule_version_is_immutable()` refuses an UPDATE to `inputs` once a version is
+     * active, which leaves no remedy. It is the same reason `derived_key` is optional.
+     *
+     * A set is restricted to `string` and `country_code`. The honest reason is not that the other
+     * types have no set story — `FIELD_UNITS` fixes a unit per field, so a set of shareholdings
+     * would carry one unit as cleanly as the scalar read does, and five multi-row kinds record a
+     * date. It is that membership against a list of literals is an **equality** question, and what
+     * the dates and the decimals are actually asked is a threshold or an expiry, which wants an
+     * ordered quantifier this grammar does not have yet. Restricting to the two types that already
+     * carry a declared `values` vocabulary leaves that door open rather than half-building it. A
+     * set of booleans is `in` with extra steps, and `integer` is the count read.
+     */
+    public const READS_ONE = 'one';
+
+    public const READS_SET = 'set';
+
+    /** @var list<string> */
+    public const READINGS = [self::READS_ONE, self::READS_SET];
+
+    /** The two types a set may be read in. See {@see self::READS_SET}. */
+    private const SETTABLE_TYPES = [self::STRING, self::COUNTRY_CODE];
+
     private const NAME_SHAPE = '/^[a-z][a-z0-9_]{1,62}$/';
 
     /**
@@ -149,7 +178,7 @@ final class RuleInputs
         }
 
         $problems = [];
-        $known = ['type', 'source', 'unit', 'fact_key', 'sale_key', 'derived_key', 'period', 'values', 'label', 'label_ar'];
+        $known = ['type', 'source', 'unit', 'fact_key', 'sale_key', 'derived_key', 'period', 'values', 'label', 'label_ar', 'reads'];
 
         if (array_diff(array_keys($spec), $known) !== []) {
             $problems[] = 'unknown_keys:'.$name;
@@ -240,6 +269,8 @@ final class RuleInputs
             $problems[] = 'derived_key_without_a_derived_source:'.$name;
         }
 
+        $problems = array_merge($problems, self::problemsWithReading($name, $spec, $type, (string) $source));
+
         if (array_key_exists('period', $spec)) {
             if (! is_string($spec['period'])) {
                 $problems[] = 'malformed_period:'.$name;
@@ -248,6 +279,77 @@ final class RuleInputs
                 // "per year" in three packs are three strings nothing can group, and a window
                 // nothing can group is a threshold nothing can compare.
                 $problems[] = 'unknown_period:'.$name;
+            }
+        }
+
+        return $problems;
+    }
+
+    /**
+     * Whether this input may be read as a set, and from what.
+     *
+     * Every one of these is an **authoring-time** refusal, caught where
+     * `LegalRuleRegistry::versionProblemsWith()` is the only gate, rather than a run-time gap.
+     * That is not a preference: `RuleEvaluator::evaluate()` revalidates and *throws*, and
+     * `ObligationEngine` has no catch around it, so a declaration that is wrong in a way only the
+     * engine notices does not degrade one obligation to unknown — it aborts an entity's whole
+     * evaluation.
+     *
+     * @param  array<string, mixed>  $spec
+     * @return list<string>
+     */
+    private static function problemsWithReading(string $name, array $spec, string $type, string $source): array
+    {
+        if (! array_key_exists('reads', $spec)) {
+            return [];
+        }
+
+        $reads = $spec['reads'];
+
+        if (! is_string($reads) || ! in_array($reads, self::READINGS, true)) {
+            return ['malformed_reads:'.$name];
+        }
+
+        if ($reads !== self::READS_SET) {
+            return [];
+        }
+
+        $problems = [];
+
+        if ($source === self::FROM_DERIVED) {
+            // Every figure in the catalogue is one money sum over one window, and `FactEvidence`
+            // already refuses any non-decimal derived input.
+            $problems[] = 'a_derived_figure_is_not_a_set:'.$name;
+        }
+
+        if ($source === self::FROM_SALE) {
+            // One line has one category. `RateDecision` groups lines *by* the attribute's value, so
+            // a set read has no meaning inside that grouping.
+            $problems[] = 'a_sale_attribute_is_not_a_set:'.$name;
+        }
+
+        if (! in_array($type, self::SETTABLE_TYPES, true)) {
+            $problems[] = 'a_set_of_this_type_is_not_defined:'.$name;
+        }
+
+        if ($source === self::FROM_FACT) {
+            $key = $spec['fact_key'] ?? null;
+
+            if (is_string($key) && LegalFactKey::exists($key)) {
+                if (LegalFactKey::recordsOneStateOverTime($key)) {
+                    // Three kinds record one state over time, and their rows are revisions rather
+                    // than things. A set of them would be a set of corrections.
+                    $problems[] = 'a_set_is_not_recorded_for_this_kind:'.$name;
+                }
+
+                if (LegalFactKey::isSensitive($key)) {
+                    // §5's protected kinds. A set read puts the matched count into a trace that
+                    // `ObligationEngine` persists into `applicability_reason`, and a count beside a
+                    // one-element list of literals names the member exactly — so the masking line
+                    // is held here, mechanically, rather than by a convention about trace contents
+                    // that a singleton list breaks.
+                    $problems[] = 'a_set_is_not_read_from_a_sensitive_kind:'.$name;
+                }
             }
         }
 

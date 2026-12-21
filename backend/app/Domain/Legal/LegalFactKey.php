@@ -128,10 +128,34 @@ final class LegalFactKey
         ];
     }
 
+    /**
+     * The kinds that record one state over time, where the newest row in force is the answer.
+     *
+     * Everything else records one row per thing: four shareholders are four rows, and a second row
+     * is a second thing rather than a correction of the first. The distinction is read off what
+     * each kind *means* — a business has one employee count and several shareholders — and it
+     * decides three separate things, which is why it lives on the catalogue rather than beside any
+     * one of them: whether a scalar read is ambiguous, whether counting rows counts things or
+     * revisions, and whether a set read means anything at all.
+     *
+     * @var list<string>
+     */
+    public const RECORDS_ONE_STATE = [
+        self::EMPLOYEE_COUNT,
+        self::TAX_CLASSIFICATION,
+        self::FISCAL_PERIOD,
+    ];
+
     /** @return list<string> */
     public static function all(): array
     {
         return array_keys(self::catalogue());
+    }
+
+    /** Whether this kind's rows are revisions of one state rather than one row per thing. */
+    public static function recordsOneStateOverTime(string $key): bool
+    {
+        return in_array($key, self::RECORDS_ONE_STATE, true);
     }
 
     public static function exists(string $key): bool

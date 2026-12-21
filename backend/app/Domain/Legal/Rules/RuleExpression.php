@@ -74,9 +74,53 @@ final class RuleExpression
 
     public const KNOWN = 'known';
 
+    /**
+     * Questions about a set rather than about one value.
+     *
+     * `in` asks whether the one value we hold is in a list. These ask whether *any* or *all* of
+     * what we hold is, which is a different question and not a variation on it: fourteen of the
+     * seventeen fact kinds record one row per thing, so "is any of this entity's licensed
+     * activities in Schedule 2?" had no expression in this grammar at all. A scalar read of such a
+     * kind answers `the_entity_has_several_and_the_rule_reads_one` the moment a second row is in
+     * force, which is right — the alternative is picking a row — and left the question unwritable.
+     *
+     * There is deliberately no `none_in`: `['not' => ['any_in' => ...]]` is exactly it, and
+     * `not` maps unknown to unknown, so the composition cannot launder a withheld answer into a
+     * determinate one. This grammar refuses redundancy — no arithmetic, no `like`, no regular
+     * expression — and an operator another operator already expresses is the same kind of cost.
+     *
+     * `all_in` is *not* redundant in the same way. `all_in(X, V)` is `not(any_in(X, V̄))`, and V̄ is
+     * the complement of a declared vocabulary: enumerating 249 country codes to ask one question is
+     * not expressing it.
+     */
+    public const ANY_IN = 'any_in';
+
+    public const ALL_IN = 'all_in';
+
     /** @var list<string> */
     public const OPERATORS = [
         self::ALL, self::ANY, self::NOT, self::ALWAYS, self::COMPARE, self::IN, self::KNOWN,
+        self::ANY_IN, self::ALL_IN,
+    ];
+
+    /** @var list<string> */
+    public const SET_OPERATORS = [self::ANY_IN, self::ALL_IN];
+
+    /**
+     * The answer each set operator may not give without a closed record.
+     *
+     * Read by {@see RuleEvaluator::runSetMembership()} rather than written into each arm, so that
+     * which direction an operator forfeits is one stated fact a coverage test can check instead of
+     * a property of two pieces of control flow. See {@see SetCompleteness} for why there is a
+     * forfeit at all: what we hold is a lower bound on what there is, so `any_in` may witness a
+     * match but may not rule one out, and `all_in` may produce a counterexample but may not
+     * certify that none exists.
+     *
+     * @var array<string, string>
+     */
+    public const NEEDS_A_CLOSED_RECORD = [
+        self::ANY_IN => RuleEvaluator::NO,
+        self::ALL_IN => RuleEvaluator::YES,
     ];
 
     /**
@@ -98,6 +142,15 @@ final class RuleExpression
 
     /** A rule with more nodes than this is a pack, not a rule. */
     public const MAX_NODES = 200;
+
+    /**
+     * Literals in one set question.
+     *
+     * A statutory schedule is long; a list this long is a vocabulary that belongs in the input's
+     * declared `values`. Capped on the new operators only, for the reason in
+     * {@see self::checkMembership()}.
+     */
+    public const MAX_SET_VALUES = 1000;
 
     /**
      * What is wrong with this expression, or an empty list.
@@ -231,7 +284,8 @@ final class RuleExpression
             self::NOT => self::walk($argument, $inputs, $depth + 1, $problems, $nodes, $path.'.not'),
             self::ALWAYS => self::checkAlways($argument, $problems, $path),
             self::COMPARE => self::checkCompare($argument, $inputs, $problems, $path),
-            self::IN => self::checkIn($argument, $inputs, $problems, $path),
+            self::IN => self::checkMembership(self::IN, $argument, $inputs, $problems, $path),
+            self::ANY_IN, self::ALL_IN => self::checkMembership($operator, $argument, $inputs, $problems, $path),
             self::KNOWN => self::checkKnown($argument, $inputs, $problems, $path),
             default => null,
         };
@@ -311,6 +365,16 @@ final class RuleExpression
             return;
         }
 
+        if (($declared['reads'] ?? RuleInputs::READS_ONE) === RuleInputs::READS_SET) {
+            // A set asked a scalar question would have to pick a member, which is the ambiguity the
+            // gap `the_entity_has_several_and_the_rule_reads_one` exists to refuse. Checked here as
+            // well as in `checkMembership()` because `compare` does not share that path, and a
+            // reading enforced on two of the three operators that read a value is not enforced.
+            $problems[] = 'a_set_cannot_be_read_as_one_value:'.$name;
+
+            return;
+        }
+
         if (! is_string($operator) || ! in_array($operator, self::COMPARISONS, true)) {
             $problems[] = 'unknown_comparison:'.$path;
 
@@ -329,11 +393,30 @@ final class RuleExpression
     }
 
     /**
-     * @param  array<string, array{type: string, unit?: string, values?: list<string>}>  $inputs
+     * `in`, `any_in` and `all_in`: one input, one list of literals, three different questions.
+     *
+     * One validator for the three, with the operator as a parameter rather than hard-coded into
+     * the problem paths, because `RuleExpressionTest::the_path_in_a_problem_says_where_to_look`
+     * pins that a problem names the node it is about — a set operator reporting `...in` would send
+     * a reviewer to the wrong node.
+     *
+     * The reading cross-check is the point of the shared path. An input is read one way in one
+     * rule: a `reads: set` input asked a scalar question would have to pick a member, and a
+     * `reads: one` input asked a set question has no set to ask about. Both are refused here, in
+     * the **expression**, which matters for a reason beyond tidiness — `expression_digest` covers
+     * the expression and `LegalRuleRegistry::activationPayload()` does not carry `inputs`, so a
+     * check that lives only against the declarations is a check outside §4's approval binding.
+     *
+     * @param  array<string, array{type: string, unit?: string, values?: list<string>, reads?: string}>  $inputs
      * @param  list<string>  $problems
      */
-    private static function checkIn(mixed $argument, array $inputs, array &$problems, string $path): void
-    {
+    private static function checkMembership(
+        string $operator,
+        mixed $argument,
+        array $inputs,
+        array &$problems,
+        string $path,
+    ): void {
         if (! is_array($argument)) {
             $problems[] = 'not_a_membership:'.$path;
 
@@ -341,7 +424,7 @@ final class RuleExpression
         }
 
         if (array_diff(array_keys($argument), ['input', 'values']) !== []) {
-            $problems[] = 'unknown_keys:'.$path.'.in';
+            $problems[] = 'unknown_keys:'.$path.'.'.$operator;
         }
 
         $name = $argument['input'] ?? null;
@@ -361,8 +444,27 @@ final class RuleExpression
             return;
         }
 
+        $readsASet = ($declared['reads'] ?? RuleInputs::READS_ONE) === RuleInputs::READS_SET;
+        $isASetOperator = in_array($operator, self::SET_OPERATORS, true);
+
+        if ($readsASet && ! $isASetOperator) {
+            $problems[] = 'a_set_cannot_be_read_as_one_value:'.$name;
+        } elseif ($isASetOperator && ! $readsASet) {
+            $problems[] = 'a_single_value_is_not_a_set:'.$name;
+        }
+
         if (! is_array($values) || ! array_is_list($values) || $values === []) {
-            $problems[] = 'needs_values:'.$path.'.in';
+            $problems[] = 'needs_values:'.$path.'.'.$operator;
+
+            return;
+        }
+
+        // Only on the new operators. `in` has had no cap since M2a, and `RuleEvaluator::evaluate()`
+        // revalidates on every run while the freeze trigger forbids editing an active version's
+        // expression — so tightening `in` now would turn stored active rules into uncaught
+        // exceptions with no remedy available to anybody.
+        if ($isASetOperator && count($values) > self::MAX_SET_VALUES) {
+            $problems[] = 'too_many_values:'.$path.'.'.$operator;
 
             return;
         }
@@ -407,7 +509,7 @@ final class RuleExpression
         }
 
         foreach ($node as $key => $argument) {
-            if (in_array($key, [self::COMPARE, self::IN, self::KNOWN], true)
+            if (in_array($key, [self::COMPARE, self::IN, self::KNOWN, self::ANY_IN, self::ALL_IN], true)
                 && is_array($argument)
                 && is_string($argument['input'] ?? null)) {
                 $names[] = $argument['input'];

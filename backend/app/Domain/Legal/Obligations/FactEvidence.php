@@ -7,8 +7,10 @@ namespace App\Domain\Legal\Obligations;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Legal\Derived\DerivedFigures;
 use App\Domain\Legal\LegalFactKey;
+use App\Domain\Legal\Rules\HeldSet;
 use App\Domain\Legal\Rules\RuleEvaluator;
 use App\Domain\Legal\Rules\RuleInputs;
+use App\Domain\Legal\Rules\SetCompleteness;
 use App\Models\LegalEntity;
 use App\Models\LegalEntityFact;
 use Brick\Math\BigDecimal;
@@ -73,20 +75,6 @@ use Carbon\CarbonImmutable;
  */
 final class FactEvidence
 {
-    /**
-     * Fact kinds that record one state over time, where the newest row in force is the answer.
-     *
-     * Everything else records one row per thing. The distinction is the catalogue's, read off what
-     * each kind means: a business has one employee count and several shareholders.
-     *
-     * @var list<string>
-     */
-    public const SINGLE_STATE = [
-        LegalFactKey::EMPLOYEE_COUNT,
-        LegalFactKey::TAX_CLASSIFICATION,
-        LegalFactKey::FISCAL_PERIOD,
-    ];
-
     /**
      * The field of each fact kind that answers an input of each type.
      *
@@ -340,11 +328,15 @@ final class FactEvidence
             return [null, 'nobody_recorded_it'];
         }
 
+        if (($input['reads'] ?? RuleInputs::READS_ONE) === RuleInputs::READS_SET) {
+            return self::set($key, $type, $facts, $input);
+        }
+
         if ($type === RuleInputs::INTEGER && ! isset(self::ANSWERS[$key][RuleInputs::INTEGER])) {
             // A kind that records one row per thing answers "how many" with how many rows are in
             // force. Restricted to kinds where a row really is a thing: counting rows of a kind that
             // records one state over time would count revisions, not things.
-            return in_array($key, self::SINGLE_STATE, true)
+            return LegalFactKey::recordsOneStateOverTime($key)
                 ? [null, 'the_recorded_fact_does_not_answer_this_input']
                 : [count($facts), null];
         }
@@ -355,7 +347,7 @@ final class FactEvidence
             return [null, 'no_recorded_fact_answers_this_type'];
         }
 
-        if (! in_array($key, self::SINGLE_STATE, true) && count($facts) > 1) {
+        if (! LegalFactKey::recordsOneStateOverTime($key) && count($facts) > 1) {
             // Several rows in force and the rule reads one value. Answering from the newest would be
             // an arbitrary pick presented as the entity's position.
             return [null, 'the_entity_has_several_and_the_rule_reads_one'];
@@ -372,6 +364,72 @@ final class FactEvidence
         }
 
         return self::render($type, $field, $value[$field], $input);
+    }
+
+    /**
+     * Every row in force, projected through the same field the scalar read uses.
+     *
+     * The query is `factsFor()` unchanged — the same one the scalar path already makes and then
+     * throws all but `$facts[0]` away from, and the same `(legal_entity_id, fact_key,
+     * effective_from)` index. In particular `->current()` is **not** added to it: supersession
+     * closes a row by writing `effective_to`, and `effectiveOn($asOf)` is what reads the record as
+     * it stood. Narrowing by `superseded_by_id is null` as well would drop, for a past date,
+     * exactly the row that was in force then — which is §9's "preserve obligations already filed
+     * under historical versions" broken for every fact read, the scalar ones included.
+     *
+     * The claim is always {@see SetCompleteness::THE_RECORD_IS_OPEN}, hard-coded, with no
+     * condition that could make it anything else. Nothing in `legal_entity_facts` can say more:
+     * `effective_to` and `superseded_by_id` close a row, `verified_by` and `verified_at` attest a
+     * row, and no column, index or constraint anywhere attests a *list*. An entity with four
+     * recorded shareholders and an entity with four recorded out of six are the same four rows.
+     * `RuleEvaluator` enforces the same restriction a second time from the declared source, because
+     * `LegalRuleRegistry::simulate()` never comes through here at all.
+     *
+     * One unrenderable row refuses the whole set, which is what the scalar path does with one
+     * unrenderable row and for the same reason: an activity with no code dropped from the set would
+     * let a rule answer over the rows that happened to be complete and call that the entity.
+     *
+     * @param  list<LegalEntityFact>  $facts
+     * @param  array<string, mixed>  $input
+     * @return array{0: mixed, 1: string|null}
+     */
+    private static function set(string $key, string $type, array $facts, array $input): array
+    {
+        if (LegalFactKey::recordsOneStateOverTime($key)) {
+            // Refused at authoring by `RuleInputs::problemsWithReading()`, so this is a row changed
+            // outside the registry. One line, and no claim that it degrades gracefully.
+            return [null, 'this_kind_records_one_state_and_not_a_set'];
+        }
+
+        $field = self::ANSWERS[$key][$type] ?? null;
+
+        if ($field === null) {
+            return [null, 'no_recorded_fact_answers_this_type'];
+        }
+
+        $members = [];
+
+        foreach ($facts as $fact) {
+            /** @var array<string, mixed> $value */
+            $value = is_array($fact->value) ? $fact->value : [];
+
+            if (! array_key_exists($field, $value) || $value[$field] === null) {
+                return [null, 'the_recorded_fact_does_not_answer_this_input'];
+            }
+
+            [$member, $gap] = self::render($type, $field, $value[$field], $input);
+
+            if ($gap !== null) {
+                return [null, $gap];
+            }
+
+            $members[] = (string) $member;
+        }
+
+        return [
+            (new HeldSet($members, SetCompleteness::THE_RECORD_IS_OPEN))->toEvidence(),
+            null,
+        ];
     }
 
     /**

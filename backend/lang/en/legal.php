@@ -134,6 +134,24 @@ return [
         .'stated figure — a different unit, or a value of the wrong kind — so this step is unknown.',
     'rule_trace_membership' => 'Checked whether the value is one of those listed.',
     'rule_trace_knowledge' => 'Checked only whether the evidence exists at all, not what it says.',
+
+    // The six set-question reasons. The pair that answers from what we hold alone, and the pair
+    // that withholds — a reader is owed the difference between "we checked and the answer is no"
+    // and "we checked what we have, and nobody has told us it is all of it".
+    'rule_trace_a_member_is_in_the_list' => 'At least one of the recorded entries is in the list, '
+        .'which settles this however much else may be unrecorded.',
+    'rule_trace_a_member_is_outside_the_list' => 'At least one of the recorded entries is not in '
+        .'the list, which settles this however much else may be unrecorded.',
+    'rule_trace_no_member_is_in_the_list_and_the_record_is_closed' => 'None of the entries is in '
+        .'the list, and the list of entries was stated to be complete.',
+    'rule_trace_every_member_is_in_the_list_and_the_record_is_closed' => 'Every entry is in the '
+        .'list, and the list of entries was stated to be complete.',
+    'rule_trace_no_member_is_in_the_list_but_the_record_is_open' => 'None of the recorded entries '
+        .'is in the list — but nobody has stated that these are all of them, so an unrecorded '
+        .'entry could be. This step is unknown rather than no.',
+    'rule_trace_every_member_is_in_the_list_but_the_record_is_open' => 'Every recorded entry is in '
+        .'the list — but nobody has stated that these are all of them, so an unrecorded entry need '
+        .'not be. This step is unknown rather than yes.',
     'rule_trace_always' => 'This branch always holds.',
     'rule_trace_negated' => 'The answer below was reversed. An unknown stays unknown.',
     'rule_trace_settled_by_a_child' => 'One branch settled this on its own.',
