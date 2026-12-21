@@ -3199,6 +3199,42 @@ line mapper does not hold. That limitation is stated rather than worked around.
    failing test; `PhysicalQuantityFilterTest` is the guard written so the next quantity measure
    cannot repeat it.
 
+### Amended for §13's P1's unit half (`InvalidUnitConversions`)
+
+| File | What changed |
+|---|---|
+| `app/Domain/Quality/Checks/InvalidUnitConversions.php` | `LINE_TABLES` — one declared list of the mirrored line tables that carry a unit and are summed as a quantity — read by all three legs. `narrowToLinesOfTheDocument()` keeps a cost posting out. `nouns()` names each table's document and its line in both languages |
+| `tests/Feature/Quality/DataQualityCenterTest.php` | Four tests, one per leg over `invoice_items` plus the narrowing; `product()` and `invoiceLine()` extended to carry a unit and a product |
+
+**What the gap actually was.** The check's docblock said it reports units *that documents actually
+use*, and two of its three legs read `sales_order_items` alone. So a unit with no convertible
+reference used only on invoices was reported as not in use, and a line measured outside its product's
+conversion group was reported on an order and not on the invoice raised from it — while `invoiced_qty`
+and `returned_qty` sum `invoice_items.quantity` and put it through the same `UnitBasis` decision. A
+sale invoiced without an order, or whose order lines were never mirrored, got no warning at all. The
+third leg already read three tables and named them inline, which is why the other two were easy to
+forget: there was no list to add to.
+
+**Why all four tables rather than a fourth copy.** Expressing the list once is what makes "add
+invoice lines" a one-line change instead of a third and fourth copy of the same query, and it
+closes the same hole on purchase lines and stock moves — a unit with no factor used only on a
+goods receipt was equally unreported. That is wider than the owner asked for and is the same
+change, not an extra one.
+
+**Verification.** `tests/Feature/Quality` + `tests/Architecture`: **359 passed, 0 failed**, 6,896
+assertions. `pint --test` passed.
+
+**Six negative checks, all six bit:**
+
+| Broken | Result |
+|---|---|
+| `invoice_items` taken off the watched list | 3 failed |
+| the narrowing to lines of the document removed, so a cost posting is reported | 1 failed |
+| leg one (units in use) back to sales orders alone | 1 failed |
+| leg two (units not mirrored) back to the old three tables | 1 failed |
+| leg three (lines across groups) back to sales orders alone | 1 failed |
+| the Arabic noun taken from the wrong table | 2 failed |
+
 ## 7. What M1 still owes
 
 - ~~**The task half of the workflow primitive.**~~ **Closed in M3b step 3.** `tasks`, `Task`,
@@ -3673,10 +3709,15 @@ its own costs and is theirs to take.
   and the line is still counted — silence treated as a deposit would drop ordinary sales from every
   quantity — and the new `down_payment_invoice_lines` condition in the Data Quality Center reports
   those rows as an unknown instead of a clean bill.
-- **`InvalidUnitConversions` does not look at `invoice_items`.** It watches `sales_order_items`,
-  `purchase_order_items` and `inventory_movements`. Invoice lines carry `uom_id` and are summed as
-  quantities, so the same condition is expressible there and nothing watches it. Found while tracing
-  P1; not part of it.
+- ~~**`InvalidUnitConversions` does not look at `invoice_items`.**~~ **Closed.** All three of its legs
+  now read one declared list of line tables — sales order lines, invoice lines, purchase order lines
+  and stock moves — instead of naming tables leg by leg. Two of the three read `sales_order_items`
+  alone, so a unit with no convertible reference used only on invoices was reported as *not in use*,
+  and a line measured outside its product's conversion group was reported on an order and not on the
+  invoice raised from it. `invoiced_qty` and `returned_qty` are now named among the metrics the
+  condition affects. A cost posting still in the mirror is deliberately left out: it is
+  `non_commercial_invoice_lines`' finding, with the same remedy, and two findings about one row
+  invite the owner to act on the wrong one.
 - ~~**The invoice detail screen does not yet carry SKU, unit of measure, discounted unit price, tax
   or total including tax.**~~ **Closed.** What remains of that requirement is the separate
   journal-items view, which §12 is now.
@@ -4436,10 +4477,9 @@ rule it describes.
 - ~~**Down-payment lines are still counted.**~~ **Closed** — see §13's P1 closure above. The field is
   now requested, stored and read by the quantity measures alone; rows that carry no answer are
   reported as an unknown rather than counted as verified.
-- **`InvalidUnitConversions` does not look at `invoice_items`.** It checks `sales_order_items`,
-  `purchase_order_items` and `inventory_movements`. Invoice lines carry `uom_id` and are summed as
-  quantities, so the same condition is expressible there and is not being watched. Adjacent to this
-  defect, found while tracing it, not part of it.
+- ~~**`InvalidUnitConversions` does not look at `invoice_items`.**~~ **Closed** — see §13's P1 closure
+  above. Every leg of the check now reads the same declared list of line tables, invoice lines
+  included.
 - **The invoice detail screen is not yet what the owner asked for.** The report asks for SKU, unit of
   measure, discounted unit price, tax and total inclusive of tax on each commercial line, and a
   separate journal-items view for authorized readers. `invoice_items` holds every column needed
