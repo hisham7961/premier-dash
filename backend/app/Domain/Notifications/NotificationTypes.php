@@ -39,6 +39,9 @@ final class NotificationTypes
 
     public const SYNC_FAILING = 'sync_failing';
 
+    /** V4 §21 R21.10: a risk's statutory deadline is approaching, or has passed. */
+    public const LEGAL_DEADLINE_APPROACHING = 'legal_deadline_approaching';
+
     public const ODOO_KEY_EXPIRING = 'odoo_key_expiring';
 
     public const ODOO_KEY_EXPIRED = 'odoo_key_expired';
@@ -125,6 +128,29 @@ final class NotificationTypes
                 'description' => 'A lot reaches its expiry date within the number of days you set.',
                 'push_body' => 'A lot is approaching its expiry date.',
                 'push_body_ar' => 'اقتربت دفعة من تاريخ انتهائها.',
+            ],
+            self::LEGAL_DEADLINE_APPROACHING => [
+                'name' => 'Compliance deadline',
+                'name_ar' => 'موعد نظامي للامتثال',
+
+                /*
+                 * `legal.view` and nothing narrower. The alert says a deadline exists and when; it
+                 * carries no figure and no party, so neither of the register's two narrower grants
+                 * has anything to gate here — and requiring one of them would mean the reader most
+                 * likely to act on a deadline is the one least likely to hear about it.
+                 */
+                'permission' => Permissions::LEGAL_VIEW,
+                'configurable' => true,
+                'thresholds' => ['threshold_days'],
+                'description' => 'A recorded risk reaches its statutory deadline within the number of days you set, or has passed it.',
+
+                /*
+                 * What a lock screen says. §21 R21.10 asks by name that the penalty amount stay out
+                 * of it, and the same reasoning keeps the risk's title and its counterparty out: a
+                 * push leaves this platform's permissions behind entirely.
+                 */
+                'push_body' => 'A compliance deadline needs attention.',
+                'push_body_ar' => 'موعد نظامي للامتثال يحتاج انتباهك.',
             ],
             self::TARGET_REACHED => [
                 'name' => 'Target reached',

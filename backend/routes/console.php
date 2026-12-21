@@ -116,6 +116,20 @@ Schedule::command('notifications:evaluate --type=sync_failing --type=security_ev
     ->onOneServer()
     ->description('Raise alerts for anything the mirror has started showing');
 
+/*
+| V4 §21 R21.10's statutory deadlines, once a day rather than every ten minutes. A deadline is a
+| date, and a date does not move between breakfast and lunch: evaluating it 144 times a day would
+| do the same work to produce one notification the dedupe key discards 143 times. Early, because
+| an owner who is going to act on a filing deadline acts in the morning.
+*/
+Schedule::command('notifications:evaluate --type=legal_deadline_approaching')
+    ->dailyAt('07:05')
+    ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))
+    ->name('notifications-legal-deadlines')
+    ->withoutOverlapping(30)
+    ->onOneServer()
+    ->description('Warn about statutory deadlines on the risk register');
+
 Schedule::command('notifications:evaluate --type=daily_summary --type=target_reached --type=target_at_risk')
     ->dailyAt('07:10')
     ->timezone(config('premier.business_timezone', 'Asia/Kuwait'))

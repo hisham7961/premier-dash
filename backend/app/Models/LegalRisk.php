@@ -192,6 +192,22 @@ class LegalRisk extends Model
         return $query->where('provenance', 'ai_proposed');
     }
 
+    /**
+     * The risks whose remediation has not stopped.
+     *
+     * A scope rather than a `whereNotIn` at each call site, and it earns its place twice over: it
+     * is asked by the register, the heatmap and the deadline detector, and the detector lives in
+     * the Notifications module, which `ARCHITECTURE.md` §2 forbids from depending on Legal. Written
+     * here, the closed-state vocabulary stays in one place and reaches every caller.
+     *
+     * @param  Builder<LegalRisk>  $query
+     * @return Builder<LegalRisk>
+     */
+    public function scopeStillOpen(Builder $query): Builder
+    {
+        return $query->whereNotIn('remediation_state', RiskVocabulary::CLOSED_STATES);
+    }
+
     /** Whether this row is a model's proposal rather than somebody's finding. */
     public function isProposal(): bool
     {
