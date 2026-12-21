@@ -7,6 +7,7 @@ namespace App\Domain\Intelligence;
 use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Analytics\Support\BusinessTime;
+use App\Domain\Analytics\Support\CommercialBasis;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Analytics\Support\UnitBasis;
@@ -334,6 +335,38 @@ final class MetricRegistry
     private static function unitState(): \Closure
     {
         return static fn (Metric $metric, array $companions): Metric => UnitBasis::decide($metric, $companions);
+    }
+
+    /**
+     * Units **and** whether these rows are goods at all — the two decisions a quantity counted off
+     * invoice lines has to survive.
+     *
+     * `commercialLines()` asks Odoo's own question and counts the rows Odoo never answered, which
+     * is every row of a mirror written before this field was requested — cost postings included,
+     * each carrying the sale's product and its quantity. One sale of ten then reads as thirty, the
+     * money stays right because the cost pair is equal and opposite, and nothing says the figure is
+     * not known. {@see CommercialBasis} decides it, and speaks last for the reason given there.
+     */
+    private static function quantityState(): \Closure
+    {
+        return static fn (Metric $metric, array $companions): Metric => CommercialBasis::decide(
+            UnitBasis::decide($metric, $companions),
+            $companions,
+        );
+    }
+
+    /**
+     * The companions a quantity off invoice lines needs: the unit aggregates and the classification
+     * counts, over the same rows.
+     *
+     * @return array<string, string>
+     */
+    private static function invoiceQuantityCompanions(string $quantity, string $rows): array
+    {
+        return [
+            ...self::unitCompanions($quantity, rows: $rows),
+            ...CommercialBasis::columns('f', $rows),
+        ];
     }
 
     /**
@@ -930,9 +963,9 @@ final class MetricRegistry
                 // a bucket mixes convertible units, and `uom_rows` is the line count the partial
                 // case reports. Filtering the sum and not the companions would put the down
                 // payment back into the figure on exactly the companies that mix units.
-                companions: self::unitCompanions('f.quantity * f.sign', rows: InvoiceItem::physicalQuantityPredicate()),
+                companions: self::invoiceQuantityCompanions('f.quantity * f.sign', InvoiceItem::physicalQuantityPredicate()),
                 joins: self::unitJoins(),
-                stateResolver: self::unitState(),
+                stateResolver: self::quantityState(),
                 drilldown: 'invoices',
                 unit: 'uom',
             ),
@@ -948,9 +981,9 @@ final class MetricRegistry
                 permission: Permissions::FINANCE_VIEW,
                 group: 'quantity',
                 expression: 'SUM(f.quantity) FILTER (WHERE f.move_type = \'out_refund\' AND '.InvoiceItem::physicalQuantityPredicate().')',
-                companions: self::unitCompanions('f.quantity', rows: 'f.move_type = \'out_refund\' AND '.InvoiceItem::physicalQuantityPredicate()),
+                companions: self::invoiceQuantityCompanions('f.quantity', 'f.move_type = \'out_refund\' AND '.InvoiceItem::physicalQuantityPredicate()),
                 joins: self::unitJoins(),
-                stateResolver: self::unitState(),
+                stateResolver: self::quantityState(),
                 higherIsBetter: false,
                 drilldown: 'invoices',
                 unit: 'uom',

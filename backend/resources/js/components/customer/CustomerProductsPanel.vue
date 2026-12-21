@@ -46,7 +46,7 @@ import { useTerminologyStore } from '../../stores/terminology.js';
 import { useI18n } from '../../i18n/index.js';
 import { formatPercent, moneyDecimals } from '../../lib/money.js';
 import { formatDate, formatNumber } from '../../lib/format.js';
-import { isAvailable, unavailableText } from '../../lib/metric.js';
+import { basisText, isAvailable, isEstimate, unavailableText } from '../../lib/metric.js';
 
 const props = defineProps({
     /** The commercial identity in the URL, `<connectionId>:<odooId>`. */
@@ -268,6 +268,16 @@ watch(() => filters.query, () => load(), { deep: true });
                         <template v-if="isAvailable(row.quantity)">
                             {{ formatNumber(row.quantity.value, { locale, decimals: quantityPlaces(row.quantity.value) }) }}
                             <span v-if="unitOf(row.quantity)" class="unit">{{ unitOf(row.quantity) }}</span>
+                            <!-- An estimate is never printed bare. A mirror part-way through the
+                                 full resynchronisation answers `estimated` for a product whose
+                                 rows are only partly classified, and the figure can be up to
+                                 three times the truth — so the badge carries the server's own
+                                 sentence about why. -->
+                            <abbr
+                                v-if="isEstimate(row.quantity)"
+                                class="quantity__estimate"
+                                :title="basisText(row.quantity, t, locale)"
+                            >{{ t('metric.estimate') }}</abbr>
                         </template>
                         <span v-else class="unavailable" :title="unavailableText(row.quantity, t, locale)">—</span>
                     </template>
@@ -331,6 +341,14 @@ watch(() => filters.query, () => load(), { deep: true });
 }
 /* The unit sits with the figure rather than in a column of its own: most catalogues have one
    unit, and a column that reads "Unit" forty times down a table earns nothing. */
+.quantity__estimate {
+    margin-inline-start: 4px;
+    font-size: 11.5px;
+    color: var(--text-muted);
+    text-decoration: none;
+    cursor: help;
+}
+
 .unit {
     margin-inline-start: 4px;
     font-size: 11.5px;

@@ -519,11 +519,20 @@ class _ProductRow extends StatelessWidget {
       // Units that do not convert into one another, named. A sum of pieces and kilograms is a
       // fabricated figure with a plausible shape, and saying only "not available" would leave the
       // reader wondering what went wrong rather than knowing what the lines hold.
-      return row.units.isEmpty
-          ? strings('metric.unavailable')
-          : strings('customers.products.unitsMixed', {
-              'units': row.units.join(strings.isArabic ? '، ' : ', '),
-            });
+      //
+      // Only for that refusal, though. This branch used to be decided by `row.units` alone, and
+      // `units` survives into any later refusal — so a quantity refused because the mirror
+      // records no kind of line printed "Units that do not convert: Units", a false statement
+      // about a product billed in one unit. Every other reason comes from the same dictionary
+      // of sentences the rest of the handset reads.
+      if (row.quantity.reason == 'units_do_not_convert' && row.units.isNotEmpty) {
+        return strings('customers.products.unitsMixed', {
+          'units': row.units.join(strings.isArabic ? '، ' : ', '),
+        });
+      }
+
+      return row.quantity.reasonText(strings.isArabic, strings.or, strings('metric.unavailable')) ??
+          strings('metric.unavailable');
     }
 
     final decimal = row.quantity.decimal;
@@ -536,8 +545,22 @@ class _ProductRow extends StatelessWidget {
     final digits = const MoneyFormat().format(decimal, decimals: row.quantity.displayDecimals);
     final shown = _isolate(strings, digits);
     final unit = row.units.length == 1 ? row.units.first : null;
+    final figure = unit == null ? shown : '$shown $unit';
 
-    return unit == null ? shown : '$shown $unit';
+    // An estimate is never printed bare — `Metric.isEstimate`'s own rule, which this panel was
+    // not keeping. A mirror part-way through the full resynchronisation answers `estimated` for
+    // a product whose rows are only partly classified, and that figure can be up to three times
+    // the truth; printing it as a fact is the defect this work was opened for.
+    if (!row.quantity.isEstimate) return figure;
+
+    final basis = row.quantity.basisText(
+      strings.isArabic,
+      strings.or,
+      strings('metric.estimateNote'),
+    );
+
+    return '$figure · ${strings('metric.estimate')}'
+        '${basis == null ? '' : ' — $basis'}';
   }
 
   /// The share, as the server computed it: already a percentage, to four places, of which one is

@@ -1,0 +1,401 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Odoo;
+
+use App\Domain\Odoo\Contracts\OdooProvider;
+use App\Domain\Odoo\Exceptions\CircuitOpenException;
+use App\Domain\Odoo\Exceptions\OdooAuthenticationException;
+use App\Domain\Odoo\Exceptions\OdooException;
+use App\Domain\Odoo\Exceptions\OdooPermissionException;
+use App\Domain\Odoo\Exceptions\OdooTransportException;
+use App\Domain\Odoo\Exceptions\UnsafeOdooHostException;
+use App\Domain\Support\Redactor;
+
+/**
+ * What a connection has actually been shown to be able to do, rung by rung.
+ *
+ * The owner's second account displayed a healthy tick, a verified timestamp and the words
+ * *"Connected. 0 company(ies) visible"* while every one of thirty-three field discoveries failed.
+ * The reason was a client that read a login redirect as an answer, which is fixed; the reason it
+ * could be *presented* that way is this: "healthy" was written from one probe whose only test was
+ * that nothing threw. One reachable endpoint was being published as a working integration.
+ *
+ * So the question is asked in eight parts, in the order a request meets them, and each is answered
+ * by a call rather than inferred:
+ *
+ *  1. **Server reachable** — something answered at the configured address.
+ *  2. **Authentication** — and it was Odoo, accepting this key for this database.
+ *  3. **Version detected** — which Odoo, in its own words.
+ *  4. **API supported** — a series this platform has been tested against.
+ *  5. **Field discovery** — `fields_get` returned a map for a model the sync needs.
+ *  6. **Company access** — at least one company is visible to the integration user.
+ *  7. **Data access** — a business model answers a read.
+ *  8. **Synchronisation** — something has actually come across.
+ *
+ * Five of those are **required**: a connection is not healthy without them. The version and the
+ * series are reported and do not block, because a server that will not name itself can still be
+ * read from and this platform refuses to assume a version it did not read (V3 §10).
+ * Synchronisation is a fact about history rather than about the connection, so the caller supplies
+ * it — {@see self::withSynchronisation()} — and a connection that has never synchronised is not
+ * thereby unhealthy; it is a connection nothing has been read through yet, which the ladder says
+ * in as many words.
+ *
+ * A rung that was never reached is `not_attempted`, never `passed` and never `failed`: once the
+ * key is refused, nothing below it has been tested, and saying so is the whole point.
+ */
+final class CapabilityLadder
+{
+    public const REACHABLE = 'server_reachable';
+
+    public const AUTHENTICATION = 'authentication';
+
+    public const VERSION = 'version_detected';
+
+    public const API = 'api_supported';
+
+    public const FIELD_DISCOVERY = 'field_discovery';
+
+    public const COMPANY_ACCESS = 'company_access';
+
+    public const DATA_ACCESS = 'data_access';
+
+    public const SYNCHRONISATION = 'synchronisation';
+
+    public const PASSED = 'passed';
+
+    public const FAILED = 'failed';
+
+    public const NOT_ATTEMPTED = 'not_attempted';
+
+    /** In the order a request meets them, which is the order they are shown in. */
+    public const RUNGS = [
+        self::REACHABLE,
+        self::AUTHENTICATION,
+        self::VERSION,
+        self::API,
+        self::FIELD_DISCOVERY,
+        self::COMPANY_ACCESS,
+        self::DATA_ACCESS,
+        self::SYNCHRONISATION,
+    ];
+
+    /** The rungs without which a connection is not healthy, whatever else passed. */
+    public const REQUIRED = [
+        self::REACHABLE,
+        self::AUTHENTICATION,
+        self::FIELD_DISCOVERY,
+        self::COMPANY_ACCESS,
+        self::DATA_ACCESS,
+    ];
+
+    /**
+     * The model a business read is proven against.
+     *
+     * A partner, because every Odoo database has the model whatever modules are installed, and
+     * because this platform reads it on every account. The count is of the whole table and a
+     * nought is a real answer — an empty database is not a refused one — which is sound now that
+     * `searchCount` refuses a reply that is not a number instead of answering nought for it.
+     */
+    private const BUSINESS_MODEL = 'res.partner';
+
+    /**
+     * @param  array<string, array{state: string, detail: ?string, detail_ar: ?string}>  $rungs
+     */
+    private function __construct(private readonly array $rungs) {}
+
+    /**
+     * Ask the server, rung by rung, stopping at the first required one that fails.
+     *
+     * Five calls at most, and only when somebody asked for a connection test: this is not run on
+     * a page load. A failure classifies into reachability or authentication from the exception's
+     * own type and code, never from its message — {@see Redactor} is what reaches a stored field.
+     */
+    public static function probe(OdooProvider $provider): self
+    {
+        $rungs = array_fill_keys(self::RUNGS, ['state' => self::NOT_ATTEMPTED, 'detail' => null, 'detail_ar' => null]);
+
+        try {
+            // The lightest authenticated read there is: a count of companies over a domain no
+            // record can satisfy. It reads no row and it is refused exactly when reads are.
+            $provider->searchCount('res.company', [['id', '=', 0]]);
+
+            $rungs[self::REACHABLE] = self::pass('Odoo answered at the configured address.', 'أجاب أودو على العنوان المُعدّ.');
+            $rungs[self::AUTHENTICATION] = self::pass(
+                'The API key was accepted for this database.',
+                'قُبل مفتاح الواجهة لهذه القاعدة.',
+            );
+        } catch (OdooException $e) {
+            return new self(self::stopAt($rungs, self::rungFor($e), $e));
+        }
+
+        /*
+         * The series the server names NOW, not the one the connection has on file.
+         *
+         * `ServerIdentity::of()` reads the stored column, and on a first test there is nothing in
+         * it — the controller writes it from this very probe. Reading it here would report "not
+         * known" for a server that had just named itself.
+         */
+        $version = $provider->version();
+        $series = ServerIdentity::readSeries($version)['series'];
+
+        $rungs[self::VERSION] = $series === null
+            ? self::fail(
+                'The server did not name its version to this key, so none is assumed.',
+                'لم يُسمِّ الخادم إصداره لهذا المفتاح، فلا يُفترَض أيٌّ منه.',
+            )
+            : self::pass('Odoo reported series '.$series.'.', 'أبلغ أودو عن الإصدار '.$series.'.');
+
+        /*
+         * Tested against, or merely answering. Neither blocks: this platform refuses to ASSUME a
+         * version it did not read, and it equally refuses to refuse a server that works. What it
+         * does is say which, so that "we went live on a series nothing had been tested against"
+         * is answerable later from the record rather than from memory.
+         */
+        $verified = in_array($series, ServerIdentity::VERIFIED[$provider->name()] ?? [], true);
+
+        $rungs[self::API] = match (true) {
+            $series === null => self::fail(
+                'Not known, because the version is not known.',
+                'غير معروف، لأن الإصدار غير معروف.',
+            ),
+            $verified => self::pass(
+                'Series '.$series.' is one this platform has been tested against.',
+                'الإصدار '.$series.' مما اختُبرت عليه هذه المنصّة.',
+            ),
+            default => self::fail(
+                'Series '.$series.' answers, but this platform has not been tested against it.',
+                'الإصدار '.$series.' يجيب، لكن هذه المنصّة لم تُختبَر عليه.',
+            ),
+        };
+
+        try {
+            $model = ModelRegistry::syncOrder()[0] ?? 'res.company';
+            $fields = $provider->fieldsGet($model);
+
+            $rungs[self::FIELD_DISCOVERY] = $fields === []
+                ? self::fail(
+                    'Odoo answered a request for '.$model."'s fields with no field at all, so no "
+                    .'request can be built for it.',
+                    'أجاب أودو عن طلب حقول '.$model.' بلا أي حقل، فلا يمكن بناء أي طلب له.',
+                )
+                : self::pass(
+                    'Odoo described '.count($fields).' fields of '.$model.'.',
+                    'وصف أودو '.count($fields).' حقلاً من '.$model.'.',
+                );
+        } catch (OdooException $e) {
+            return new self(self::stopAt($rungs, self::FIELD_DISCOVERY, $e));
+        }
+
+        try {
+            $companies = $provider->searchRead('res.company', [], ['id', 'name'], 0, 20);
+
+            $rungs[self::COMPANY_ACCESS] = $companies->records === []
+                ? self::fail(
+                    'The integration user can see no company at all, so nothing can be read in '
+                    ."any company's context.",
+                    'لا يرى مستخدم التكامل أي شركة، فلا يمكن قراءة شيء في سياق أي شركة.',
+                )
+                : self::pass(
+                    count($companies->records).' company(ies) are visible to the integration user.',
+                    'يرى مستخدم التكامل '.count($companies->records).' شركة.',
+                );
+        } catch (OdooException $e) {
+            return new self(self::stopAt($rungs, self::COMPANY_ACCESS, $e));
+        }
+
+        if ($rungs[self::COMPANY_ACCESS]['state'] === self::FAILED) {
+            return new self($rungs);
+        }
+
+        try {
+            $count = $provider->searchCount(self::BUSINESS_MODEL, []);
+
+            $rungs[self::DATA_ACCESS] = self::pass(
+                'A read of '.self::BUSINESS_MODEL.' was answered: '.$count.' record(s).',
+                'أُجيبت قراءة '.self::BUSINESS_MODEL.': '.$count.' سجل.',
+            );
+        } catch (OdooException $e) {
+            return new self(self::stopAt($rungs, self::DATA_ACCESS, $e));
+        }
+
+        return new self($rungs);
+    }
+
+    /**
+     * The synchronisation rung, which is a fact about history and not about the connection.
+     *
+     * `null` leaves it `not_attempted` — nobody has looked — which is different from a run that
+     * failed and different again from one that has never been started.
+     */
+    public function withSynchronisation(?bool $succeeded, ?string $detail = null, ?string $detailAr = null): self
+    {
+        $rungs = $this->rungs;
+
+        $rungs[self::SYNCHRONISATION] = match ($succeeded) {
+            true => self::pass(
+                $detail ?? 'Records have come across from this account.',
+                $detailAr ?? 'وصلت سجلات من هذا الحساب.',
+            ),
+            false => self::fail(
+                $detail ?? 'No synchronisation has brought anything across yet.',
+                $detailAr ?? 'لم تُحضِر أي مزامنة شيئاً بعدُ.',
+            ),
+            null => ['state' => self::NOT_ATTEMPTED, 'detail' => $detail, 'detail_ar' => $detailAr],
+        };
+
+        return new self($rungs);
+    }
+
+    /**
+     * Whether every REQUIRED rung has actually been shown to work.
+     *
+     * This, and nothing else, is what may write `health_state = healthy`.
+     */
+    public function verified(): bool
+    {
+        foreach (self::REQUIRED as $rung) {
+            if (($this->rungs[$rung]['state'] ?? self::NOT_ATTEMPTED) !== self::PASSED) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /** The first required rung that is not passing, or null where all of them are. */
+    public function failedAt(): ?string
+    {
+        foreach (self::REQUIRED as $rung) {
+            if (($this->rungs[$rung]['state'] ?? self::NOT_ATTEMPTED) !== self::PASSED) {
+                return $rung;
+            }
+        }
+
+        return null;
+    }
+
+    /** The state of one rung, for a caller that needs to ask about one. */
+    public function stateOf(string $rung): string
+    {
+        return $this->rungs[$rung]['state'] ?? self::NOT_ATTEMPTED;
+    }
+
+    /**
+     * The ladder on the wire: one entry per rung, in order, each saying what it is.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function toArray(): array
+    {
+        $out = [];
+
+        foreach (self::RUNGS as $rung) {
+            $out[] = [
+                'capability' => $rung,
+                'state' => $this->rungs[$rung]['state'],
+                'required' => in_array($rung, self::REQUIRED, true),
+                'title' => self::titleOf($rung),
+                'detail' => $this->rungs[$rung]['detail'],
+                'detail_ar' => $this->rungs[$rung]['detail_ar'],
+            ];
+        }
+
+        return $out;
+    }
+
+    /** @return array{en: string, ar: string} */
+    public static function titleOf(string $rung): array
+    {
+        return match ($rung) {
+            self::REACHABLE => ['en' => 'Server reachable', 'ar' => 'الخادم قابل للوصول'],
+            self::AUTHENTICATION => ['en' => 'Authentication successful', 'ar' => 'نجحت المصادقة'],
+            self::VERSION => ['en' => 'Version detected', 'ar' => 'اكتُشف الإصدار'],
+            self::API => ['en' => 'API supported', 'ar' => 'الواجهة مدعومة'],
+            self::FIELD_DISCOVERY => ['en' => 'Field discovery successful', 'ar' => 'نجح اكتشاف الحقول'],
+            self::COMPANY_ACCESS => ['en' => 'Company access verified', 'ar' => 'تحقَّق الوصول إلى الشركات'],
+            self::DATA_ACCESS => ['en' => 'Data access verified', 'ar' => 'تحقَّق الوصول إلى البيانات'],
+            self::SYNCHRONISATION => ['en' => 'Synchronisation successful', 'ar' => 'نجحت المزامنة'],
+            default => ['en' => $rung, 'ar' => $rung],
+        };
+    }
+
+    /**
+     * Which rung an exception belongs to.
+     *
+     * Reachability and authentication are told apart by what failed, not by what the message
+     * says. A transport error, an unsafe host or an open breaker means nothing answered; anything
+     * else here means something did, and refused.
+     */
+    private static function rungFor(OdooException $e): string
+    {
+        if ($e instanceof OdooTransportException
+            || $e instanceof UnsafeOdooHostException
+            || $e instanceof CircuitOpenException) {
+            return self::REACHABLE;
+        }
+
+        if ($e instanceof OdooAuthenticationException || $e instanceof OdooPermissionException) {
+            return self::AUTHENTICATION;
+        }
+
+        // A redirect is Odoo declining to authenticate the request, which is the owner's own
+        // case; `not_configured` is this platform having nothing to send.
+        return in_array($e->errorCode, ['redirected', 'auth', 'permission', 'not_configured'], true)
+            ? self::AUTHENTICATION
+            : self::REACHABLE;
+    }
+
+    /**
+     * Mark the rung that failed, and leave everything after it untested.
+     *
+     * Rungs BEFORE the failure keep whatever they had: a key refused at `field_discovery` was
+     * still accepted at `authentication`, and saying otherwise would send the owner to the wrong
+     * setting.
+     *
+     * @param  array<string, array{state: string, detail: ?string, detail_ar: ?string}>  $rungs
+     * @return array<string, array{state: string, detail: ?string, detail_ar: ?string}>
+     */
+    private static function stopAt(array $rungs, string $failed, OdooException $e): array
+    {
+        $message = Redactor::string($e->getMessage());
+
+        /*
+         * A refusal is itself an answer, so the address was fine.
+         *
+         * Only a transport failure says nothing answered. Everything else — a key refused, a
+         * redirect to a login page, a model forbidden — reached Odoo, and reporting "server
+         * unreachable" for it would send the owner to check an address that is correct. The rung
+         * is therefore marked passed here rather than left untested.
+         */
+        if ($failed !== self::REACHABLE && $rungs[self::REACHABLE]['state'] === self::NOT_ATTEMPTED) {
+            $rungs[self::REACHABLE] = self::pass(
+                'Odoo answered at the configured address, and refused the request.',
+                'أجاب أودو على العنوان المُعدّ، ورفض الطلب.',
+            );
+        }
+
+        $rungs[$failed] = self::fail($message, $message);
+
+        return $rungs;
+    }
+
+    /** @return array{state: string, detail: string, detail_ar: string} */
+    private static function pass(string $detail, string $detailAr): array
+    {
+        return self::state(self::PASSED, $detail, $detailAr);
+    }
+
+    /** @return array{state: string, detail: string, detail_ar: string} */
+    private static function fail(string $detail, string $detailAr): array
+    {
+        return self::state(self::FAILED, $detail, $detailAr);
+    }
+
+    /** @return array{state: string, detail: string, detail_ar: string} */
+    private static function state(string $state, string $detail, string $detailAr): array
+    {
+        return ['state' => $state, 'detail' => $detail, 'detail_ar' => $detailAr];
+    }
+}

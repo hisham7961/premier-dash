@@ -78,7 +78,11 @@ final class PhysicalQuantityFilterTest extends TestCase
         $found = [];
 
         foreach ($this->phpFiles() as $relative => $source) {
-            if (str_contains($source, 'UnitBasis::columns(')) {
+            // Comments stripped here too, and for the same reason the assertion below strips them:
+            // this guard is about code. `CommercialBasis`' docblock names `UnitBasis::columns()`
+            // while explaining why it takes the same row predicate, and the first form of this scan
+            // counted that prose as a quantity figure — trap 34, from the other side.
+            if (str_contains($this->withoutComments($source), 'UnitBasis::columns(')) {
                 $found[] = $relative;
             }
         }
@@ -128,19 +132,31 @@ final class PhysicalQuantityFilterTest extends TestCase
                 .'that tells a deposit from a carton.',
             );
 
-            $calls = $this->unitBasisCalls($source);
+            /*
+             * Both companion readings, not just the unit one.
+             *
+             * `CommercialBasis::columns()` has the same contract and was added without it:
+             * `CustomerProducts` counted a deposit's rows as unclassified while its own sum left
+             * them out, so a deposit product's known nought came back as a refusal naming lines
+             * no figure stood on. One guard, both classes, because the next companion reading
+             * will be written by copying one of these two call sites.
+             */
+            foreach (['UnitBasis', 'CommercialBasis'] as $class) {
+                $calls = $this->companionCalls($source, $class);
 
-            self::assertNotSame([], $calls,
-                $relative.' calls UnitBasis::columns() and this test could not read the arguments, '
-                .'so the assertion below would have passed over nothing. Its regex reads one line.');
+                self::assertNotSame([], $calls,
+                    $relative.' calls '.$class.'::columns() and this test could not read the '
+                    .'arguments, so the assertion below would have passed over nothing. Its regex '
+                    .'reads one line.');
 
-            foreach ($calls as $call) {
-                self::assertStringContainsString(
-                    ',',
-                    $call,
-                    $relative.' calls UnitBasis::columns() with no row filter, so its unit reading '
-                    .'covers rows its own sum leaves out: '.$call,
-                );
+                foreach ($calls as $call) {
+                    self::assertStringContainsString(
+                        ',',
+                        $call,
+                        $relative.' calls '.$class.'::columns() with no row filter, so its reading '
+                        .'covers rows its own sum leaves out: '.$call,
+                    );
+                }
             }
 
             $checked++;
@@ -244,7 +260,7 @@ final class PhysicalQuantityFilterTest extends TestCase
     }
 
     /**
-     * The text inside each `UnitBasis::columns(...)` call, one per occurrence.
+     * The text inside each `<class>::columns(...)` call, one per occurrence.
      *
      * The arguments are on one line at every call site today and the regex says so rather than
      * pretending to parse PHP: a call written across several lines returns no match here, which
@@ -253,9 +269,9 @@ final class PhysicalQuantityFilterTest extends TestCase
      *
      * @return list<string>
      */
-    private function unitBasisCalls(string $source): array
+    private function companionCalls(string $source, string $class): array
     {
-        preg_match_all('/UnitBasis::columns\(([^\n]*?)\)\s*(?:as|\))/', $source, $matches);
+        preg_match_all('/'.preg_quote($class, '/').'::columns\(([^\n]*?)\)\s*(?:as|\))/', $source, $matches);
 
         return $matches[1];
     }

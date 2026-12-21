@@ -212,6 +212,18 @@ final class CustomerController extends Controller
                 'currency_decimals' => CurrencyPrecision::for($context->reportingCurrency),
                 'range' => $context->range,
                 'company_scope' => $context->companyIds,
+                /*
+                 * `payment_behaviour` does not follow the period pill, and says so.
+                 *
+                 * `PaymentBehaviour::settlements()` carries no date predicate at all: it measures
+                 * every fully settled invoice in the mirror, deliberately, because a customer's
+                 * habit of paying late is not a fact about a month. The sibling endpoint that
+                 * publishes the same aggregate has always carried this sentence; this one sent
+                 * the figures with a `range` beside them and nothing to say the range was not
+                 * theirs — next to a segment panel whose own window note is printed out loud.
+                 */
+                'payment_behaviour_range_note' => 'Every settled invoice in the mirror, not only the selected period.',
+                'payment_behaviour_range_note_ar' => 'كل فاتورة مسدَّدة في النسخة المرآة، لا الفترة المحددة وحدها.',
             ],
         ]);
     }

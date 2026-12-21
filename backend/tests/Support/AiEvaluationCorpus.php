@@ -5650,6 +5650,8 @@ final class AiEvaluationCorpus
                 'move_state' => 'posted',
                 'invoice_date' => $on->format('Y-m-d'),
                 'sign' => $sign,
+                // As above: a line of an Odoo 19 mirror says what kind of line it is.
+                'display_type' => 'product',
                 'synced_at' => now(),
             ]);
 

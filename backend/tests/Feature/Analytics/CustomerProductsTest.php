@@ -117,8 +117,16 @@ final class CustomerProductsTest extends TestCase
         self::assertSame('8', $rows[1]['quantity']['value']);
         // One invoice and one credit note, which is two documents for this product.
         self::assertSame(2, $rows[1]['invoices']);
+        /*
+         * The dates the customer TOOK it, which is what both clients call them — "Last taken".
+         *
+         * This used to assert 2026-06-12, the credit note's date: the day some of it went back
+         * was published as the day the customer last took it. The invoice is 2026-06-05 and the
+         * refund is a week later, so the two answers are told apart here rather than left to
+         * agree by accident. The quantity beside the date has always netted through the sign.
+         */
         self::assertSame('2026-06-05', $rows[1]['first_invoice_date']);
-        self::assertSame('2026-06-12', $rows[1]['last_invoice_date']);
+        self::assertSame('2026-06-05', $rows[1]['last_invoice_date']);
 
         // Which of the owner's companies billed it, for the company label on the row.
         self::assertSame([$this->companyId], $rows[0]['company_ids']);
@@ -345,6 +353,179 @@ final class CustomerProductsTest extends TestCase
     }
 
     /**
+     * A share of a total that is not positive is not a share.
+     *
+     * A window in which returns outweigh purchases has a negative total — `price_subtotal *
+     * sign`, and a credit-note line's sign is −1, so this is an ordinary outcome and not an
+     * edge case. The guard used to be "not zero", so the total was divided by: the only product
+     * actually bought read *"Share of spend −200.0%"* and the one returned read *"300.0%"*.
+     */
+    #[Test]
+    public function a_share_of_a_negative_total_is_withheld_rather_than_inverted(): void
+    {
+        $syringe = $this->product(4300, 'Syringe 20ml', 'SYR-20');
+        $pack = $this->product(4301, 'Sterile pack', 'PACK-1');
+
+        // July, so the window holds these two documents and nothing the fixture set up.
+        $bought = $this->invoice('INV-80', 1000, '2026-07-10', commercialParent: 1000);
+        $this->line($bought, $syringe, '4', '25.000', '100.000');
+
+        // Returned more than was bought in the window — the goods were bought before it.
+        $returned = $this->invoice('CN-80', 1000, '2026-07-12', commercialParent: 1000, type: 'out_refund');
+        $this->line($returned, $pack, '30', '5.000', '150.000', sign: -1, type: 'out_refund');
+
+        $url = $this->url().'&basis=period&range=custom&start=2026-07-01&end=2026-07-31';
+        $body = $this->actingAs($this->reader())->getJson($url)->assertOk()->json();
+
+        self::assertSame('-50.000', $body['meta']['total']['value'], 'the window really is negative');
+
+        foreach ($body['data'] as $row) {
+            self::assertNull(
+                $row['share_percent'],
+                'a share of a total that is not positive is arithmetic, not a statement: '
+                .$row['name'].' claimed '.var_export($row['share_percent'], true),
+            );
+        }
+    }
+
+    /**
+     * The footer adds up the rows the reader can see.
+     *
+     * The total was computed over every product while the rows were sliced to the limit, so a
+     * cut list carried a figure that is not the sum of the column above it. Three places in this
+     * codebase promise the opposite, this file's own `total()` docblock among them.
+     */
+    #[Test]
+    public function a_cut_list_totals_the_rows_it_returns(): void
+    {
+        $gauze = $this->product(4400, 'Gauze A', 'GZ-A');
+        $tape = $this->product(4401, 'Tape B', 'TP-B');
+
+        $invoice = $this->invoice('INV-90', 1000, '2026-06-10', commercialParent: 1000);
+        $this->line($invoice, $gauze, '1', '10.000', '10.000');
+        $this->line($invoice, $tape, '1', '7.000', '7.000');
+
+        $body = $this->actingAs($this->reader())->getJson($this->url().'&limit=1')->assertOk()->json();
+
+        $rows = $body['data'];
+        self::assertCount(1, $rows, 'the limit is what makes this case the case');
+
+        $total = $body['meta']['total'];
+
+        self::assertSame(
+            $rows[0]['value']['value'],
+            $total['value'],
+            'the footer is not the sum of the one row under it',
+        );
+        // And the reader is still told the list was cut, so the figure is not mistaken for the
+        // customer's whole spend.
+        self::assertGreaterThan($body['meta']['shown'], $body['meta']['products']);
+    }
+
+    /**
+     * The fold ceiling counts products, and a line with no product is not one.
+     *
+     * `$grouped` deliberately carries the null-`product_id` group — a courier charge, or a
+     * product this mirror has not got yet — and that group is never folded. It was still
+     * compared against the ceiling, so one product-less line took a place in a limit about how
+     * many products may be converted, and a customer at exactly the limit was refused for being
+     * one over it.
+     */
+    #[Test]
+    public function a_line_with_no_product_takes_no_place_in_the_fold_ceiling(): void
+    {
+        // One product and one product-less line: two groups, one product.
+        $swab = $this->product(4500, 'Swab', 'SWB-1');
+
+        $invoice = $this->invoice('INV-100', 1000, '2026-07-05', commercialParent: 1000);
+        $this->line($invoice, $swab, '2', '5.000', '10.000');
+        $this->line($invoice, null, '1', '3.000', '3.000', description: 'Courier');
+
+        config(['premier.analytics.max_fold_rows' => 1]);
+
+        $body = $this->actingAs($this->reader())
+            ->getJson($this->url().'&basis=period&range=custom&start=2026-07-01&end=2026-07-31')
+            ->assertOk()
+            ->json();
+
+        self::assertNull(
+            $body['meta']['unavailable_reason'],
+            'one product and one product-less line is one product, which is at the ceiling',
+        );
+        self::assertSame(1, $body['meta']['products']);
+        self::assertSame(1, $body['meta']['lines_without_product']);
+    }
+
+    /**
+     * Two refusals at once are a refusal, not a crash.
+     *
+     * A product billed in two unit categories has no combined count, and a mirror part-way
+     * through the full resynchronisation has some of that product's rows classified and some
+     * not. Both facts are ordinary and they arrive together — the resync is the very thing the
+     * second refusal tells the owner to run.
+     *
+     * `CommercialBasis::decide()` had no guard for a figure already refused and handed a null
+     * value to `Metric::estimated()`, whose first argument cannot be null. The whole tab answered
+     * 500: not one row missing a quantity, the entire purchased-products list gone, for a reader
+     * whose only sin was to look during a resync.
+     */
+    #[Test]
+    public function a_quantity_refused_for_its_units_survives_a_mirror_part_way_through_a_resync(): void
+    {
+        $box = $this->unit(910, 'Carton', category: 1);
+        $kilogram = $this->unit(911, 'Kilo', category: 2);
+
+        $gauze = $this->product(4100, 'Gauze roll', 'GZ-1');
+
+        $byBox = $this->invoice('INV-60', 1000, '2026-06-25', commercialParent: 1000);
+        $this->line($byBox, $gauze, '3', '5.000', '15.000', uomId: $box, displayType: 'product');
+
+        // The same product on another invoice, in another unit category, on a row Odoo's kind
+        // has not come across for yet.
+        $byWeight = $this->invoice('INV-61', 1000, '2026-06-26', commercialParent: 1000);
+        $this->line($byWeight, $gauze, '3', '5.000', '15.000', uomId: $kilogram, displayType: null);
+
+        $rows = $this->actingAs($this->reader())->getJson($this->url())->assertOk()->json('data');
+        $row = $this->rowFor($rows, $gauze);
+
+        // The unit refusal is the one kept — it was written first and is the more specific of the
+        // two — and what the classification reading learned is in the meta beside it.
+        self::assertSame('unavailable', $row['quantity']['state']);
+        self::assertSame(Unavailable::UNITS_DO_NOT_CONVERT, $row['quantity']['reason']);
+        self::assertSame(1, $row['quantity']['meta']['unclassified_rows']);
+        self::assertSame(1, $row['quantity']['meta']['classified_rows']);
+
+        // The money is unaffected: it adds whatever the goods were measured in.
+        self::assertSame('30.000', $row['value']['value']);
+    }
+
+    /**
+     * A deposit product's quantity is a known nought, not a refusal about rows nobody counted.
+     *
+     * Odoo takes a deposit on one invoice and writes the cancelling deduction on the final one.
+     * Both rows are down payments, so the quantity leaves both out and the answer is nought —
+     * and the classification reading beside it has to be over those same rows, or it reports two
+     * unclassified lines for a figure standing on none and loses the nought to a refusal.
+     */
+    #[Test]
+    public function a_deposit_products_quantity_is_nought_whatever_its_rows_record(): void
+    {
+        $deposit = $this->product(4200, 'Deposit', 'DEP-1');
+
+        $taken = $this->invoice('INV-70', 1000, '2026-06-25', commercialParent: 1000);
+        $this->line($taken, $deposit, '1', '300.000', '300.000', isDownPayment: true, displayType: null);
+
+        $final = $this->invoice('INV-71', 1000, '2026-06-26', commercialParent: 1000);
+        $this->line($final, $deposit, '-1', '300.000', '-300.000', isDownPayment: true, displayType: null);
+
+        $rows = $this->actingAs($this->reader())->getJson($this->url())->assertOk()->json('data');
+        $row = $this->rowFor($rows, $deposit);
+
+        self::assertSame('ok', $row['quantity']['state']);
+        self::assertSame('0', $row['quantity']['value']);
+    }
+
+    /**
      * Ranking by value cannot be paged in SQL, so it has the engine's own ceiling.
      *
      * The top of the list is not findable from a page: the value a page would be cut on does not
@@ -426,6 +607,80 @@ final class CustomerProductsTest extends TestCase
         self::assertSame('0', $row['quantity']['value'],
             'And nought units of it were delivered — not the one unit Odoo writes on the line.');
         self::assertSame(1, $row['lines'], 'It is still a line of its document.');
+    }
+
+    /**
+     * The owner's reopened P1, reproduced: one sale read as three.
+     *
+     * Where stock is valued at invoicing, Odoo posts the cost of the sale onto the invoice itself —
+     * a debit to expense and a credit to stock valuation, both carrying the revenue line's product
+     * **and its quantity**. One sale of N units therefore sits in `invoice_items` as three rows of
+     * N, and the pair is equal and opposite in money so no total ever disagreed.
+     *
+     * `commercialLines()` was written to exclude them, and it does — *when Odoo has said what kind
+     * of line each row is*. `COMMERCIAL_LINE_KINDS` is `[null, 'product']`, and the null is
+     * deliberate: a row this mirror cannot classify is counted, because excluding it would empty
+     * every quantity in the application on an Odoo too old to answer the field.
+     *
+     * **On a mirror written before the field was requested, every row is null.** So every row is
+     * counted, the correction is in the code and absent from the data, and the owner reads three
+     * times the quantity they sold with nothing on the screen to say the figure is not known.
+     *
+     * That is the defect, and it is not a quantity that is wrong by a factor. It is a quantity that
+     * is **unknown** being published as a fact.
+     */
+    #[Test]
+    public function a_quantity_counted_off_rows_this_mirror_cannot_classify_is_not_a_fact(): void
+    {
+        // A product of this test's own, so the arithmetic below is only this test's.
+        $gauze = $this->product(2_700, 'Gauze roll', 'SKU-GAUZE');
+
+        $invoice = $this->invoice('INV-8', 1000, '2026-06-30', commercialParent: 1000);
+
+        // One sale of ten, and the two halves of its cost posting — exactly as a pre-correction
+        // synchronisation wrote them: every row carrying the product, the quantity and no kind.
+        $this->line($invoice, $gauze, '10', '5.000', '50.000', displayType: null);
+        $this->line($invoice, $gauze, '10', '1.500', '15.000', displayType: null);
+        $this->line($invoice, $gauze, '10', '-1.500', '-15.000', displayType: null);
+
+        $response = $this->actingAs($this->reader())->getJson($this->url());
+
+        $response->assertOk();
+        $row = $this->rowFor($response->json('data'), $gauze);
+
+        self::assertSame(
+            'unavailable',
+            $row['quantity']['state'],
+            'thirty is not an estimate of ten: the mirror cannot tell which of the three rows is '
+            .'the sale, so the quantity is not known and must not be published as one',
+        );
+        self::assertSame(Unavailable::LINES_NOT_CLASSIFIED, $row['quantity']['reason']);
+        self::assertNull($row['quantity']['value'], 'and no number stands in for it');
+
+        // The money is untouched. The cost pair is equal and opposite, so the spend was never
+        // wrong — which is exactly why this went unnoticed for so long.
+        self::assertSame('50.000', $row['value']['value']);
+    }
+
+    /** With the kinds recorded, the same three rows are one sale of ten and say so. */
+    #[Test]
+    public function the_same_three_rows_with_their_kinds_recorded_are_one_sale(): void
+    {
+        $gauze = $this->product(2_701, 'Gauze roll', 'SKU-GAUZE-2');
+
+        $invoice = $this->invoice('INV-9', 1000, '2026-06-30', commercialParent: 1000);
+
+        $this->line($invoice, $gauze, '10', '5.000', '50.000', displayType: 'product');
+        $this->line($invoice, $gauze, '10', '1.500', '15.000', displayType: 'cogs');
+        $this->line($invoice, $gauze, '10', '-1.500', '-15.000', displayType: 'cogs');
+
+        $row = $this->rowFor(
+            $this->actingAs($this->reader())->getJson($this->url())->assertOk()->json('data'),
+            $gauze,
+        );
+
+        self::assertSame('ok', $row['quantity']['state']);
+        self::assertSame('10', $row['quantity']['value']);
     }
 
     #[Test]
@@ -682,6 +937,17 @@ final class CustomerProductsTest extends TestCase
         ?int $uomId = null,
         string $currency = 'KWD',
         ?bool $isDownPayment = null,
+        /**
+         * What kind of line Odoo called it. `product` by default, which is what a mirror holds
+         * after one full synchronisation and what every test here is about.
+         *
+         * It used to be null, which is what a mirror written before this field was requested
+         * holds on every row — and `CommercialBasis` now refuses to publish a quantity counted
+         * off rows like that, correctly, because a cost posting cannot be told from a sale on
+         * them. Leaving the default at null would have made every test in this file assert the
+         * refusal rather than the figure.
+         */
+        ?string $displayType = 'product',
     ): void {
         static $sequence = 0;
         $sequence++;
@@ -695,6 +961,9 @@ final class CustomerProductsTest extends TestCase
             'product_id' => $productId,
             'uom_id' => $uomId,
             'is_downpayment' => $isDownPayment,
+            // Null by default, which is what a mirror written before `display_type` was requested
+            // holds on every row — and the state the owner's own installation is in.
+            'display_type' => $displayType,
             'name' => $description,
             'quantity' => $quantity,
             'price_unit' => $unitPrice,

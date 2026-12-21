@@ -44,6 +44,8 @@ class OdooConnection extends Model
             'verified_at' => 'datetime',
             'initial_sync_completed_at' => 'datetime',
             'version_info' => 'array',
+            'capability_ladder' => 'array',
+            'capabilities_checked_at' => 'immutable_datetime',
             'server_capabilities' => 'array',
             'server_detected_at' => 'datetime',
             'server_major' => 'integer',

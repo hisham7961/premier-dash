@@ -12,6 +12,7 @@ use App\Domain\Intelligence\Segmentation\RfmSegmentation;
 use App\Domain\Intelligence\Segmentation\RfmSettings;
 use App\Models\Partner;
 use App\Models\SalesOrder;
+use Brick\Math\BigDecimal;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\Test;
@@ -153,6 +154,83 @@ final class RfmSegmentationTest extends TestCase
 
         self::assertSame('R 4–5 and F 4–5 and M 4–5', $hospital['rule']);
         self::assertSame('حداثة 4–5 وتكرار 4–5 وقيمة 4–5', $hospital['rule_ar']);
+    }
+
+    /**
+     * The monetary band does not move when a reader flips the tax switch.
+     *
+     * `RfmSettings` already says the cut points are declared in a named CURRENCY rather than the
+     * reader's, "because a band that means 50,000 to one reader and 50,000 of a different unit to
+     * another is not a threshold, it is a coincidence". The monetary leg read
+     * `$context->includeTax` all the same, so the same customer against the same unchanged cut
+     * points was a Champion on one request and Loyal on the next — and the label is the thing the
+     * owner acts on.
+     */
+    #[Test]
+    public function the_monetary_band_does_not_follow_the_readers_tax_basis(): void
+    {
+        // Untaxed revenue just under a cut point, taxed revenue just over it.
+        $this->partner(9100, 'Band Edge Clinic', true);
+
+        for ($i = 1; $i <= 9; $i++) {
+            $this->taxedOrder('SO-EDGE-'.$i, 9100, '5400.000', '600.000', '2026-06-0'.min($i, 9), 9100);
+        }
+
+        $excluding = $this->bandOf($this->identity(9100), includeTax: false);
+        $including = $this->bandOf($this->identity(9100), includeTax: true);
+
+        self::assertSame(
+            $excluding,
+            $including,
+            'the band a customer falls into cannot depend on a presentation switch',
+        );
+    }
+
+    /**
+     * The monetary band for one identity, under a given tax basis.
+     *
+     * @return array<string, mixed>
+     */
+    private function bandOf(string $identity, bool $includeTax): array
+    {
+        $context = MetricContext::from(
+            app(CompanyContext::class)->resolve($this->context->user, [$this->companyId]),
+            DateRange::of('2026-06-01', '2026-06-15'),
+            'KWD',
+            $includeTax,
+        );
+
+        $row = collect($this->segmentation->run($context)['customers'])->firstWhere('id', $identity);
+
+        self::assertNotNull($row, 'the customer has to be scored for the band to mean anything');
+
+        return $row['evidence']['monetary_band'];
+    }
+
+    private function taxedOrder(
+        string $number,
+        int $partnerOdooId,
+        string $untaxed,
+        string $tax,
+        string $date,
+        int $commercialParent,
+    ): void {
+        SalesOrder::query()->create([
+            'odoo_connection_id' => $this->connectionId,
+            'odoo_id' => crc32($number),
+            'company_id' => $this->companyId,
+            'name' => $number,
+            'partner_odoo_id' => $partnerOdooId,
+            'commercial_partner_odoo_id' => $commercialParent,
+            'state' => 'sale',
+            'date_order' => CarbonImmutable::parse($date.' 09:00:00'),
+            'amount_untaxed' => $untaxed,
+            'amount_tax' => $tax,
+            'amount_total' => (string) BigDecimal::of($untaxed)->plus($tax),
+            'currency_code' => 'KWD',
+            'company_currency_code' => 'KWD',
+            'invoice_status' => 'invoiced',
+        ]);
     }
 
     #[Test]

@@ -495,6 +495,87 @@ void main() {
       expect(find.textContaining('140.000'), findsWidgets);
     });
 
+    testWidgets('a quantity refused for its kinds says so, not that units do not convert', (
+      tester,
+    ) async {
+      await open(
+        tester,
+        products: _products(
+          [
+            _product(
+              id: 7,
+              name: 'Gauze Roll',
+              // The owner's own case: the rows record no kind, and the unit on them is perfectly
+              // usable. `units` survives into this refusal because the unit reading ran first,
+              // and the panel used to decide its whole sentence from that key alone.
+              quantity: _refused(
+                'lines_not_classified',
+                detail:
+                    'None of the 3 invoice lines behind this figure records what kind of line '
+                    'Odoo said it was, so a sale cannot be told from the cost of that sale.',
+                meta: {
+                  'units': ['Units'],
+                  'unclassified_rows': 3,
+                  'classified_rows': 0,
+                },
+              ),
+              share: '100.0000',
+            ),
+          ],
+          total: _money('140.000'),
+          products: 1,
+        ),
+      );
+
+      await tester.tap(find.text('Products'));
+      await settle(tester);
+
+      expect(
+        find.textContaining('Units that do not convert'),
+        findsNothing,
+        reason: 'a product billed in one unit was told its units do not convert',
+      );
+      expect(find.textContaining('record no kind of line'), findsOneWidget);
+    });
+
+    testWidgets('an estimated quantity is badged rather than printed as a fact', (tester) async {
+      await open(
+        tester,
+        products: _products(
+          [
+            _product(
+              id: 8,
+              name: 'Surgical Tape',
+              // A mirror part-way through the full resynchronisation: one row classified, one
+              // not. The figure stands, and it can be twice what was sold.
+              quantity: {
+                'state': 'estimated',
+                'value': '20',
+                'basis':
+                    '1 of the 2 invoice lines behind this figure record no kind of line, so one '
+                    'of them may be the cost of a sale rather than the sale.',
+                'basis_ar': 'سطر من سطري الفاتورة خلف هذا الرقم لا يسجّل نوع السطر.',
+                'meta': {
+                  'units': ['Units'],
+                  'unclassified_rows': 1,
+                  'classified_rows': 1,
+                },
+              },
+              share: '100.0000',
+            ),
+          ],
+          total: _money('140.000'),
+          products: 1,
+        ),
+      );
+
+      await tester.tap(find.text('Products'));
+      await settle(tester);
+
+      expect(find.textContaining('Estimate'), findsOneWidget);
+      expect(find.textContaining('may be the cost of a sale'), findsOneWidget);
+    });
+
     testWidgets('a refused aggregation says why, and not that there are none', (tester) async {
       await open(
         tester,

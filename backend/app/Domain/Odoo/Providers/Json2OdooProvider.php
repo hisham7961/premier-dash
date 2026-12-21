@@ -8,8 +8,10 @@ use App\Domain\Odoo\Contracts\OdooProvider;
 use App\Domain\Odoo\DTO\OdooPage;
 use App\Domain\Odoo\Exceptions\OdooException;
 use App\Domain\Odoo\Exceptions\OdooPermissionException;
+use App\Domain\Odoo\Exceptions\OdooRequestException;
 use App\Domain\Odoo\ModelRegistry;
 use App\Domain\Odoo\OdooClient;
+use App\Domain\Odoo\Support\OdooErrorDiagnostics;
 use App\Domain\Support\Redactor;
 use App\Models\OdooCapability;
 use App\Models\OdooConnection;
@@ -101,7 +103,29 @@ final class Json2OdooProvider implements OdooProvider
             'attributes' => $attributes,
         ]);
 
-        return is_array($result) ? $result : [];
+        /*
+         * An answer that is not a field map is not an empty field map.
+         *
+         * This used to read `is_array($result) ? $result : []`, and the `[]` was a fabricated
+         * answer: `CapabilityDiscovery` turns it into *"Odoo returned no field definitions for
+         * account.move"*, which says Odoo answered and said nothing. What actually happened on the
+         * owner's second account was that Odoo never answered — the client read a login redirect as
+         * null — and the sentence sent them looking at a model that was fine.
+         *
+         * The client refuses a redirect now, so nothing should reach this. It is kept because
+         * *"do not fabricate field definitions"* is the owner's own instruction and because the
+         * next unhandled shape should arrive as a refusal rather than as a silence.
+         */
+        if (! is_array($result)) {
+            throw new OdooRequestException(
+                "Odoo answered {$model}.fields_get with something that is not a field map. Nothing "
+                .'about the model is known from it, and nothing is assumed.',
+                'not_a_field_map',
+                ['model' => $model, 'method' => 'fields_get', 'retry' => OdooErrorDiagnostics::DETERMINISTIC],
+            );
+        }
+
+        return $result;
     }
 
     public function searchRead(
@@ -125,11 +149,19 @@ final class Json2OdooProvider implements OdooProvider
 
         $result = $this->client->call($model, 'search_read', $payload);
 
+        // An empty list is Odoo saying *no records*; anything that is not a list and carries no
+        // `records` is Odoo not having said anything, and an empty page in its place is a page of
+        // records this platform invented.
         $records = match (true) {
             is_array($result) && array_is_list($result) => $result,
             // Some JSON-2 deployments wrap the list in {records: [...], length: n}
             is_array($result) && isset($result['records']) => $result['records'],
-            default => [],
+            default => throw new OdooRequestException(
+                "Odoo answered {$model}.search_read with something that is neither a list of "
+                .'records nor a page of them, so what it holds is not known. It is not nothing.',
+                'not_a_page',
+                ['model' => $model, 'method' => 'search_read', 'retry' => OdooErrorDiagnostics::DETERMINISTIC],
+            ),
         };
 
         $total = is_array($result) ? ($result['length'] ?? null) : null;
@@ -152,7 +184,19 @@ final class Json2OdooProvider implements OdooProvider
             'context' => $this->context($options),
         ]);
 
-        return is_numeric($result) ? (int) $result : 0;
+        // Nought is a real answer and an answer that is not a number is not nought. Reading one as
+        // the other is how a connection test reported *"Connected. 0 company(ies) visible"* against
+        // a server that had answered with a login page, and marked the account healthy.
+        if (! is_numeric($result)) {
+            throw new OdooRequestException(
+                "Odoo answered {$model}.search_count with something that is not a number, so how "
+                .'many records there are is not known. It is not nought.',
+                'not_a_count',
+                ['model' => $model, 'method' => 'search_count', 'retry' => OdooErrorDiagnostics::DETERMINISTIC],
+            );
+        }
+
+        return (int) $result;
     }
 
     public function read(string $model, array $ids, array $fields, array $options = []): array

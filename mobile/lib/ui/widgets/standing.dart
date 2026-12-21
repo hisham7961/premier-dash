@@ -161,9 +161,17 @@ class SegmentCard extends StatelessWidget {
 
 /// How long this customer takes to settle, and what could not be measured.
 class PaymentCard extends StatelessWidget {
-  const PaymentCard({super.key, required this.body});
+  const PaymentCard({super.key, required this.body, this.rangeNote});
 
   final Map<String, dynamic> body;
+
+  /// That these figures do not follow the period pill, in the reader's own language.
+  ///
+  /// `PaymentBehaviour::settlements()` carries no date predicate: it measures every settled
+  /// invoice in the mirror, because a habit of paying late is not a fact about a month. The
+  /// segment card right above this one prints its own window out loud, which invited a reader to
+  /// take this card as following the pill.
+  final String? rangeNote;
 
   @override
   Widget build(BuildContext context) {
@@ -263,6 +271,7 @@ class PaymentCard extends StatelessWidget {
           ],
           const SizedBox(height: 8),
           _Caveat(behaviour.caveatText(strings.isArabic)),
+          if (rangeNote != null && rangeNote!.isNotEmpty) _Caveat(rangeNote!),
         ],
       ),
     );

@@ -539,7 +539,10 @@ class CustomerDetailScreen extends StatelessWidget {
               ],
               if (data['payment_behaviour'] != null) ...[
                 const SizedBox(height: 12),
-                PaymentCard(body: (data['payment_behaviour'] as Map).cast<String, dynamic>()),
+                PaymentCard(
+                  body: (data['payment_behaviour'] as Map).cast<String, dynamic>(),
+                  rangeNote: strings('payment.rangeNote'),
+                ),
               ],
               if (aging != null) ...[
                 const SizedBox(height: 12),
@@ -582,9 +585,20 @@ class CustomerDetailScreen extends StatelessWidget {
                 title: strings('customers.recentInvoices'),
                 rows: (data['recent_invoices'] as List?) ?? const [],
                 leading: (row) => '${row['number'] ?? ''}',
-                trailingAmount: (row) => row['amount_total'],
+                // A credit note with the sign its kind gives it, and said in words beside it.
+                //
+                // Odoo reports a customer credit note's total as a positive magnitude, so an
+                // unapplied credit sat in this card looking exactly like an invoice of the same
+                // size — beside an open-balance tile on the same screen that had already netted
+                // it off. The handset's own invoice register has read `is_credit_note` since it
+                // shipped; this card was not brought along.
+                trailingAmount: (row) => row['is_credit_note'] == true
+                    ? _negated(row['amount_total'])
+                    : row['amount_total'],
                 currency: (row) => row['currency'] as String?,
-                caption: (row) => formats.date(row['invoice_date'] as String?),
+                caption: (row) => row['is_credit_note'] == true
+                    ? '${strings('invoices.creditNote')} · ${formats.date(row['invoice_date'] as String?)}'
+                    : formats.date(row['invoice_date'] as String?),
                 filters: filters,
                 onTap: _opener(context, RecordKind.invoice),
               ),
@@ -670,6 +684,21 @@ class _Facts extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A document amount with the sign its kind gives it, as a string and never as a double.
+///
+/// These arrive at the column's stored scale of six, so the sign goes on the text: parsing to a
+/// double to negate it would change the figure in its last places on the way.
+Object? _negated(Object? amount) {
+  if (amount == null) return null;
+
+  final text = amount.toString().trim();
+
+  if (text.isEmpty || text.startsWith('-')) return amount;
+
+  // A nought with a minus in front of it is not an improvement.
+  return RegExp(r'^0*([.,]0*)?$').hasMatch(text) ? amount : '-$text';
 }
 
 class _Documents extends StatelessWidget {

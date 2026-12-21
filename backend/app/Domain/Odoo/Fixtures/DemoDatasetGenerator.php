@@ -1736,6 +1736,27 @@ final class DemoDatasetGenerator
         $balance = $debit->minus($credit)->toScale(6, RoundingMode::HalfUp);
         $foreign = $currency !== $baseCurrency;
 
+        /*
+         * Odoo 19's own word for what this line is, which this dataset was not saying.
+         *
+         * Every line here carried `display_type => false`, which is what an Odoo before 17 sends
+         * and which the mirror stores as null — and null means *the instance said nothing*, not
+         * *an ordinary line*. So a quantity read off this dataset was refused as unclassified:
+         * the whole demo dataset looked like a mirror written before the field was requested,
+         * which is precisely the state the owner's real account was in.
+         *
+         * Decided from what the line already is rather than passed in by every caller: a line
+         * with sale figures is a product line, the one naming a tax is the tax line, and the
+         * receivable or payable leg is the payment term. `$sale` is merged over this, so a
+         * caller that needs to say otherwise still can.
+         */
+        $displayType = match (true) {
+            array_key_exists('quantity', $sale) => 'product',
+            ($sale['tax_line_id'] ?? false) !== false => 'tax',
+            in_array($accountType, ['asset_receivable', 'liability_payable'], true) => 'payment_term',
+            default => false,
+        };
+
         return [
             'id' => $id,
             'move_id' => [$moveId, $moveName],
@@ -1762,7 +1783,7 @@ final class DemoDatasetGenerator
             'full_reconcile_id' => false,
             'matching_number' => false,
             'reconciled' => false,
-            'display_type' => false,
+            'display_type' => $displayType,
             'quantity' => '0',
             'price_unit' => '0',
             'discount' => '0',

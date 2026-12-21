@@ -26,7 +26,7 @@ import StatusChip from '../components/StatusChip.vue';
 import MoneyText from '../components/MoneyText.vue';
 import CustomerStanding from '../components/CustomerStanding.vue';
 import CustomerProductsPanel from '../components/customer/CustomerProductsPanel.vue';
-import { moneyDecimals } from '../lib/money.js';
+import { documentAmount, moneyDecimals } from '../lib/money.js';
 import { records } from '../api/endpoints.js';
 import { useResource } from '../composables/useResource.js';
 import { useAuthStore } from '../stores/auth.js';
@@ -57,6 +57,9 @@ const { data, state, load, blocked } = useResource((signal) =>
 );
 
 const customer = computed(() => data.value?.data ?? null);
+// The envelope's own meta: the reporting currency's precision, the range, and the note
+// saying which figures the range is not about.
+const meta = computed(() => data.value?.meta ?? null);
 
 // V3 §21–§25's source company and source connection, as a quiet line in the facts block.
 // The rationale, and why the two names are compared on the server, is on OrderDetailPage.
@@ -225,7 +228,11 @@ watch(() => route.params.id, () => load());
                 <MetricTile :label="t('customers.lifetimeOrders')" :metric="{ state: 'ok', value: String(lifetime.orders ?? 0) }" kind="count" icon="orders" accent="brand" compact />
             </MetricGrid>
 
-            <CustomerStanding :segment="customer.segment" :behaviour="customer.payment_behaviour" />
+            <CustomerStanding
+                :segment="customer.segment"
+                :behaviour="customer.payment_behaviour"
+                :range-note="locale === 'ar' ? meta?.payment_behaviour_range_note_ar : meta?.payment_behaviour_range_note"
+            />
 
             <UiCard v-if="aging" :title="t('customers.aging')">
                 <ul class="aging">
@@ -282,13 +289,22 @@ watch(() => route.params.id, () => load());
                     <template #cell-invoice_date="{ row }">{{ formatDate(row.invoice_date, locale) }}</template>
                     <template #cell-due_date="{ row }">{{ formatDate(row.due_date, locale) }}</template>
                     <template #cell-payment_state="{ row }">
-                        <StatusChip :tone="PAYMENT_TONES[row.payment_state] ?? 'neutral'" :label="t(`invoices.paymentStates.${row.payment_state}`, {}, row.payment_state)" />
+                        <!-- A credit note is not an unpaid invoice. Odoo reports its residual as
+                             a positive magnitude and `payment_state` reads `not_paid` until it is
+                             applied, so this cell drew a red chip against money the business owes
+                             — beside an open-balance tile that had already netted it off. -->
+                        <StatusChip
+                            v-if="row.is_credit_note"
+                            tone="info"
+                            :label="t('invoices.creditNote')"
+                        />
+                        <StatusChip v-else :tone="PAYMENT_TONES[row.payment_state] ?? 'neutral'" :label="t(`invoices.paymentStates.${row.payment_state}`, {}, row.payment_state)" />
                     </template>
                     <template #cell-amount_total="{ row }">
-                        <MoneyText :value="row.amount_total" :currency="row.currency" :decimals="moneyDecimals(row.currency_decimals)" />
+                        <MoneyText :value="documentAmount(row.amount_total, row.is_credit_note)" :currency="row.currency" :decimals="moneyDecimals(row.currency_decimals)" />
                     </template>
                     <template #cell-amount_residual="{ row }">
-                        <MoneyText :value="row.amount_residual" :currency="row.currency" :decimals="moneyDecimals(row.currency_decimals)" />
+                        <MoneyText :value="documentAmount(row.amount_residual, row.is_credit_note)" :currency="row.currency" :decimals="moneyDecimals(row.currency_decimals)" />
                     </template>
                 </DataTable>
 

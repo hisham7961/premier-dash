@@ -52,6 +52,25 @@ export function unavailableText(metric, t, locale) {
 }
 
 /**
+ * The translated basis for an estimated metric — why the figure is approximate.
+ *
+ * Shaped exactly like `unavailableText` above, and for the same reason: the server sends either
+ * a short code the dictionary names, or the sentence itself in both languages, and a code has no
+ * spaces in it. Shared rather than written out per component, because the first component to
+ * write it out was the only one that badged an estimate at all.
+ */
+export function basisText(metric, t, locale) {
+    const code = metric?.basis;
+    if (!code) return t('metric.estimateNote');
+
+    if (/\s/.test(code)) {
+        return (locale === 'ar' ? metric.basis_ar : code) || code;
+    }
+
+    return t(`metric.basis.${code}`, {}, t('metric.estimateNote'));
+}
+
+/**
  * Which of a delta's two change channels to render, and in what unit.
  *
  * The server fills exactly one of `percent` and `points`, decided from the metric registry: a

@@ -9,6 +9,7 @@ use App\Domain\Analytics\Support\Metric;
 use App\Models\Company;
 use App\Models\Partner;
 use App\Models\Scopes\CompanyScope;
+use App\Models\Scopes\PresentInOdooScope;
 use Brick\Math\BigDecimal;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Query\Builder as QueryBuilder;
@@ -176,6 +177,19 @@ final class PartnerIdentity
             })
             ->whereIn('odoo_connection_id', $this->connectionsOf($companyIds))
             /*
+             * On the same removal basis as {@see self::profilesFor()}.
+             *
+             * This is a query-builder read, so no global scope reaches it and nothing wrote the
+             * predicate out: a partner reconciliation had marked `removed_at` on was still a head
+             * here, so the list counted its identity in `meta.total` and then served no row for
+             * it — `profilesFor()` is an Eloquent read and refuses the same identity. A page of
+             * nineteen rows said twenty, and the twentieth was unfindable at any page size.
+             *
+             * It also decided the `sort=name` key, over a population the served name was not
+             * picked from, so two identities could order by a name neither row showed.
+             */
+            ->whereNull('removed_at')
+            /*
              * One head per (account, identity), not per identity. `DISTINCT ON` over the bare id
              * returned ONE row for a partner id two accounts both hold, and `is_company desc, id`
              * then decided which account's name every reader saw — so Alpha's counterparty was
@@ -224,6 +238,10 @@ final class PartnerIdentity
                 $q->whereIn('contact.company_id', $companyIds)->orWhereNull('contact.company_id');
             })
             ->whereIn('contact.odoo_connection_id', $this->connectionsOf($companyIds))
+            // The same removal basis as `heads()` above, and for the same reason: this is the
+            // join that decides which identity a document belongs to, and an identity it can
+            // produce that `profilesFor()` refuses is a row nobody can open.
+            ->whereNull('contact.removed_at')
             ->selectRaw(
                 'DISTINCT ON (contact.odoo_connection_id, contact.odoo_id) contact.odoo_id as odoo_id, '
                 .'contact.odoo_connection_id as odoo_connection_id, head.identity as identity, head.display_name as display_name'
@@ -355,6 +373,19 @@ final class PartnerIdentity
         $ids = in_array($identity->connectionId, $connections, true)
             ? Partner::query()
                 ->withoutGlobalScope(CompanyScope::class)
+                /*
+                 * Removed contacts included, deliberately — the opposite of `heads()` above,
+                 * because this answers a different question.
+                 *
+                 * `heads()` answers "who is this customer", and an identity Odoo no longer holds
+                 * is not one. This answers "which documents are this customer's", and a payment
+                 * received from a branch that has since been merged away in Odoo is still this
+                 * customer's payment: the payment row itself is present. With the scope on, that
+                 * payment was dropped from `window.collected` and from `recent_payments` while
+                 * `open_balance` — which comes from the invoice's own residual, already netted by
+                 * Odoo — still counted it, so the three tiles on one screen did not reconcile.
+                 */
+                ->withoutGlobalScope(PresentInOdooScope::class)
                 ->where('odoo_connection_id', $identity->connectionId)
                 ->whereRaw(self::PARTNER_ODOO_ID.' = ?', [$identity->odooId])
                 ->pluck('odoo_id')

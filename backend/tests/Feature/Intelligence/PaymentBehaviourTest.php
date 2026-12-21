@@ -133,6 +133,33 @@ final class PaymentBehaviourTest extends TestCase
         self::assertSame(1, $this->behaviour->forCustomer($this->context, $this->key(9001))['unmeasured']['no_reconciliation_in_mirror']);
     }
 
+    /**
+     * An invoice that is both open and undated is subtracted once, not twice.
+     *
+     * `closed` was `total - still_open - no_due_date`, which treats the two buckets as disjoint
+     * — and one invoice satisfies both predicates. So `no_reconciliation_in_mirror` came back
+     * short by the number of such invoices and was clamped at zero: the bucket whose whole job
+     * is to surface a synchronisation gap was the one hiding it.
+     */
+    #[Test]
+    public function an_invoice_that_is_both_open_and_undated_does_not_hide_a_synchronisation_gap(): void
+    {
+        $before = $this->behaviour->forCustomer($this->context, $this->key(9001))['unmeasured'];
+
+        // One more invoice, open AND with no due date — the two buckets at once.
+        $this->invoice(91, 9001, '2026-05-01', null, '120.000');
+
+        $after = $this->behaviour->forCustomer($this->context, $this->key(9001))['unmeasured'];
+
+        self::assertSame($before['still_open'] + 1, $after['still_open']);
+        self::assertSame($before['no_due_date'] + 1, $after['no_due_date']);
+        self::assertSame(
+            $before['no_reconciliation_in_mirror'],
+            $after['no_reconciliation_in_mirror'],
+            'one invoice that is neither closed nor dated changes nothing about the closed ones',
+        );
+    }
+
     #[Test]
     public function too_few_invoices_carry_measurements_but_no_average(): void
     {

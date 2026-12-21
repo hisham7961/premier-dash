@@ -220,6 +220,33 @@ export function directionGlyph(direction) {
     return '—';
 }
 
+/**
+ * A document's own amount, with the sign its kind gives it.
+ *
+ * Odoo reports a customer credit note's `amount_total` and `amount_residual` as positive
+ * magnitudes and keeps the sign on the `_signed` columns, which are in the company's currency
+ * rather than the document's. So a register drawing the document's own figures draws an
+ * unapplied credit as a debt — a red "Not paid" chip against 300.000 outstanding, next to an
+ * open-balance tile two cards above that has already netted it off. A reader adding the column
+ * up gets a different number from the tile, and the figure they are chasing is money the
+ * business owes.
+ *
+ * The handset's invoice register already reads `is_credit_note` for its chip
+ * (`mobile/lib/ui/screens/list_screens.dart`); this is the same rule for the amount, in the
+ * one place both web registers can reach. Arithmetic on the string, not on a float: these
+ * arrive at the column's stored scale of six.
+ */
+export function documentAmount(amount, isCreditNote) {
+    if (!isCreditNote || amount === null || amount === undefined || amount === '') return amount;
+
+    const text = String(amount).trim();
+
+    // Already signed, or nought — a nought with a minus in front of it is not an improvement.
+    if (text.startsWith('-') || decimalSign(text) === 0) return text;
+
+    return `-${text}`;
+}
+
 /** Sign of a decimal string without parsing it. */
 export function decimalSign(decimal) {
     const { negative, digits } = splitSign(String(decimal ?? '0'));

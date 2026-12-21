@@ -295,6 +295,39 @@ final class OdooClient
             );
         }
 
+        /*
+         * A redirect is not a result, and this is the branch whose absence cost the owner a week.
+         *
+         * `allow_redirects` is false above — deliberately, because following one could leave the
+         * allowlisted host — so a 3xx arrives here as the response. Nothing below 400 was handled,
+         * so it fell through to the success path, `$response->json()` on a redirect body answered
+         * `null`, and every caller turned that null into an answer: `searchCount` into **0**,
+         * `searchRead` into an **empty page**, `fieldsGet` into an **empty field map**. The owner's
+         * second account then reported *"Odoo returned no field definitions for account.move"* on
+         * all thirty-three models while the connection test said *"Connected. 0 company(ies)
+         * visible"* and marked the account **healthy** — one missing branch, every symptom.
+         *
+         * Odoo Online answers a request it will not authenticate with exactly this: a redirect to
+         * the login page. So the most likely meaning is that the key is not accepted for this
+         * database — and a proxy in front of Odoo is the other, which is why the sentence names
+         * both rather than picking one.
+         *
+         * Permanent, not transient: a login page does not become a field map by being asked again.
+         */
+        if ($status >= 300 && $status < 400) {
+            throw new OdooRequestException(
+                "Odoo answered {$model}.{$method} with a redirect ({$status}) instead of a result. "
+                .'That is what an Odoo Online database sends a request it will not authenticate, so '
+                .'the API key is most likely not accepted for this database; a proxy in front of '
+                .'Odoo answering instead of Odoo is the other cause. Nothing was read.',
+                'redirected',
+                [
+                    'model' => $model, 'method' => $method, 'http_status' => $status,
+                    'category' => 'redirected', 'retry' => OdooErrorDiagnostics::DETERMINISTIC,
+                ],
+            );
+        }
+
         if ($status === 429) {
             throw new OdooRateLimitException(
                 'Odoo rate limited the integration (429). Backing off.',
@@ -323,6 +356,61 @@ final class OdooClient
         }
 
         $decoded = $response->json();
+
+        /*
+         * A 2xx whose body is not JSON is not a result either.
+         *
+         * A proxy, a load balancer or a maintenance page can answer 200 with HTML, and
+         * `$response->json()` answers null for it exactly as it does for a redirect — with the same
+         * consequence. `diagnose()` already reads a non-JSON body as `server_unavailable`, which is
+         * the right reading: Odoo itself never got to answer. An empty body with a 204 is the one
+         * case where null is Odoo's own answer, and no method this platform calls returns one.
+         */
+        if ($decoded === null && trim($response->body()) !== '') {
+            $diagnosis = OdooErrorDiagnostics::diagnose($model, $method, $status, $response->body());
+
+            throw new OdooUnavailableException(
+                "Odoo answered {$model}.{$method} with {$status} and a body that is not JSON, so "
+                .'something other than Odoo answered — a proxy, a load balancer or a maintenance '
+                .'page. Nothing was read.',
+                [...$diagnosis, 'category' => 'server_unavailable'],
+            );
+        }
+
+        /*
+         * A JSON-RPC envelope is not a JSON-2 result.
+         *
+         * This platform posts to `/json/2/{model}/{method}`, whose body IS the result. Odoo's older
+         * `/jsonrpc` endpoint answers `{"jsonrpc": "2.0", "id": …, "result": …}` instead, and so do
+         * some gateways that translate one for the other. Unwrapped, that envelope reaches
+         * `searchRead` as an associative array, which used to fall to a `default => []` arm and
+         * become an empty page — a connection that reads nothing and reports no reason, which is
+         * the shape of the owner's second account.
+         *
+         * The repository's own `HostApprovalTest` faked exactly this envelope and passed, because
+         * the fabricated empty page hid the disagreement. Diagnosed rather than unwrapped: this
+         * platform speaks JSON-2, and quietly accepting the other protocol's shape would hide
+         * which endpoint a deployment is actually answering on.
+         *
+         * The key test is strict — nothing beyond a JSON-RPC envelope's own four keys — so a
+         * `fields_get` answer for a model that happens to have a field called `result` is not
+         * mistaken for one.
+         */
+        if (is_array($decoded) && ! array_is_list($decoded) && $decoded !== []
+            && array_diff(array_keys($decoded), ['jsonrpc', 'id', 'result', 'error']) === []
+            && (isset($decoded['jsonrpc']) || array_key_exists('result', $decoded))) {
+            throw new OdooRequestException(
+                "Odoo answered {$model}.{$method} with a JSON-RPC envelope rather than a JSON-2 "
+                .'result. This platform posts to /json/2/, whose body is the result itself; an '
+                .'envelope means the request reached the older /jsonrpc endpoint, or a gateway '
+                .'translated it. Nothing was read.',
+                'jsonrpc_envelope',
+                [
+                    'model' => $model, 'method' => $method, 'http_status' => $status,
+                    'category' => 'jsonrpc_envelope', 'retry' => OdooErrorDiagnostics::DETERMINISTIC,
+                ],
+            );
+        }
 
         // JSON-2 reports application errors in the body even on a 200 in some deployments.
         // fields_get is skipped: its answer is keyed by field name, and a model may well have a

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Odoo;
 
+use App\Domain\Odoo\CapabilityLadder;
 use App\Domain\Odoo\Contracts\OdooProvider;
 use App\Domain\Odoo\Providers\Json2OdooProvider;
 use App\Models\OdooConnection;
@@ -71,8 +72,23 @@ final class ConnectionTestEndpointTest extends TestCase
     #[Test]
     public function with_confirm_true_the_live_json2_provider_is_used(): void
     {
+        /*
+         * A server that answers everything the capability ladder asks.
+         *
+         * `health_state` is written from {@see CapabilityLadder} now, not from one probe that did
+         * not throw, so the fake has to answer the five calls it makes: two counts, a version, a
+         * field map and a company read. A fake that answered `[]` to all of them described a
+         * server with no fields and no companies — which is the owner's broken account, and the
+         * assertion below would have been pinning the bug.
+         */
         Http::fake([
             '*/json/2/res.company/search_count' => Http::response('2'),
+            '*/json/2/res.partner/search_count' => Http::response('41'),
+            '*/json/2/res.company/search_read' => Http::response([
+                ['id' => 1, 'name' => 'Premier Trading'],
+                ['id' => 2, 'name' => 'Premier Medical'],
+            ]),
+            '*/fields_get' => Http::response(['id' => ['type' => 'integer'], 'name' => ['type' => 'char']]),
             '*/json/2/*' => Http::response([]),
         ]);
 
@@ -91,6 +107,13 @@ final class ConnectionTestEndpointTest extends TestCase
 
         $fresh = $this->connection->fresh();
         self::assertSame('healthy', $fresh->health_state);
+        // And "healthy" now means the required capabilities were each verified by a call, with
+        // the evidence kept on the row rather than thrown away with the request.
+        self::assertNotNull($fresh->capabilities_checked_at);
+        self::assertSame(
+            CapabilityLadder::RUNGS,
+            array_column($fresh->capability_ladder, 'capability'),
+        );
         // The key stays encrypted at rest and never comes back in a response.
         self::assertNotSame(self::KEY, $fresh->getRawOriginal('api_key_encrypted'));
         self::assertSame(self::KEY, $fresh->plainApiKey());

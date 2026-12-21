@@ -49,7 +49,7 @@ final class HostApprovalTest extends TestCase
     public function an_unapproved_host_is_refused_even_when_the_allowlist_permits_it(): void
     {
         $connection = $this->liveConnection(approve: false);
-        Http::fake([self::HOST.'/*' => Http::response(['result' => []], 200)]);
+        Http::fake([self::HOST.'/*' => Http::response([], 200)]);
 
         // The allowlist says yes, the address is public, the scheme and port are right. The
         // only thing missing is that nobody said this account may read this server.
@@ -80,7 +80,7 @@ final class HostApprovalTest extends TestCase
     public function an_approved_host_is_read_normally(): void
     {
         $connection = $this->liveConnection();
-        Http::fake([self::HOST.'/*' => Http::response(['result' => []], 200)]);
+        Http::fake([self::HOST.'/*' => Http::response([], 200)]);
 
         app(ProviderFactory::class)->for($connection)->searchRead('res.partner', [], ['id'], limit: 1);
 
@@ -137,7 +137,7 @@ final class HostApprovalTest extends TestCase
     public function revoking_stops_the_next_request_not_the_next_save(): void
     {
         $connection = $this->liveConnection();
-        Http::fake([self::HOST.'/*' => Http::response(['result' => []], 200)]);
+        Http::fake([self::HOST.'/*' => Http::response([], 200)]);
 
         $provider = app(ProviderFactory::class)->for($connection);
         $provider->searchRead('res.partner', [], ['id'], limit: 1);

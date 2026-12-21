@@ -8,6 +8,7 @@ use App\Domain\Access\CompanyContext;
 use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Analytics\Support\Metric;
+use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Intelligence\AnalyticsQuery;
 use App\Domain\Intelligence\QueryEngine;
 use App\Domain\Intelligence\QueryResult;
@@ -127,19 +128,68 @@ final class CommercialQuantityTest extends TestCase
         );
     }
 
+    /**
+     * A row the mirror cannot classify is still counted — and the figure stops calling itself a fact.
+     *
+     * This test used to end there, and the sentence it ended on was right: excluding a null-kind
+     * row would empty every quantity in the application on the day the column shipped, which is a
+     * far louder failure than the quiet one being fixed. What neither the code nor this test
+     * considered was the third answer. Counting it and **saying so** costs nothing and is true;
+     * counting it silently is how the owner read three times the quantity they had sold, months
+     * after the correction, with nothing on the screen to say the number was not known.
+     *
+     * So the value is unchanged — 200 more units, on a row that says nothing about itself — and the
+     * state is no longer `ok`.
+     */
     #[Test]
-    public function a_line_the_mirror_cannot_classify_is_still_counted(): void
+    public function a_line_the_mirror_cannot_classify_is_counted_and_the_figure_says_it_is_unverified(): void
     {
-        // Every row written before `display_type` existed holds null, and null means "this mirror
-        // does not know" — not "not a sale". Excluding it would empty every quantity figure in the
-        // application on the day the column shipped, which is a far louder failure than the quiet
-        // one being fixed. 200 more units, on a row that says nothing about itself.
         $this->line(odooId: 8_804, displayType: null, quantity: '200', unit: '5.000', subtotal: '1000.000');
 
+        $metric = $this->ask(['invoiced_qty'])->totals['invoiced_qty'];
+
+        self::assertInstanceOf(Metric::class, $metric);
+        self::assertSame(
+            Metric::ESTIMATED,
+            $metric->state,
+            'one of the rows behind this figure cannot be classified, so it is an estimate and not a fact',
+        );
         self::assertSame(
             (float) self::SOLD + 200.0,
-            $this->figure($this->ask(['invoiced_qty']), 'invoiced_qty'),
-            'A null `display_type` is an unknown, and an unknown line is counted as it always was.',
+            (float) (string) $metric->value,
+            'and the unknown line is still counted, exactly as it always was',
+        );
+
+        self::assertSame(1, $metric->meta['unclassified_rows'] ?? null);
+        self::assertStringContainsString('record no kind of line', (string) $metric->basis);
+        self::assertNotSame('', trim((string) $metric->basisAr), 'and it says so in Arabic too');
+    }
+
+    /**
+     * The owner's reopened P1, in the engine: a mirror where nothing is classified.
+     *
+     * Every row of an installation written before this field was requested carries no kind, cost
+     * postings included — so one sale of a thousand reads as three thousand, and the money, being
+     * two equal and opposite halves, stays right. There is no basis on which to call three thousand
+     * approximately a thousand, so this is not an estimate.
+     */
+    #[Test]
+    public function a_mirror_that_classifies_nothing_has_no_quantity_to_publish(): void
+    {
+        DB::table('invoice_items')->update(['display_type' => null]);
+
+        $metric = $this->ask(['invoiced_qty'])->totals['invoiced_qty'];
+
+        self::assertInstanceOf(Metric::class, $metric);
+        self::assertSame(Metric::UNAVAILABLE, $metric->state);
+        self::assertSame(Unavailable::LINES_NOT_CLASSIFIED, $metric->reason);
+        self::assertNull($metric->value, 'and no number stands in for it');
+
+        // The money was never wrong and is not withheld: the cost pair cancels out of every total.
+        self::assertSame(
+            4_000.0,
+            $this->figure($this->ask(['invoiced_revenue']), 'invoiced_revenue'),
+            'withholding the revenue would be a second error, introduced while reporting the first',
         );
     }
 
