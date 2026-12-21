@@ -560,10 +560,7 @@ class _HostCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _Fact(
-            label: strings('odoo.host.host'),
-            value: host.host ?? '—',
-          ),
+          _Fact(label: strings('odoo.host.host'), value: host.host ?? '—'),
           const SizedBox(height: 8),
           // The server's own sentence, in the reader's own language. A wording of this app's own
           // would be a second sentence free to drift from the rule it describes.

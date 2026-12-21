@@ -73,15 +73,9 @@ const _owed = <(String, String)>[
   ('obligations_not_applicable', 'notApplicable'),
 ];
 
-const _work = <(String, String)>[
-  ('tasks_open', 'tasksOpen'),
-  ('tasks_blocked', 'tasksBlocked'),
-];
+const _work = <(String, String)>[('tasks_open', 'tasksOpen'), ('tasks_blocked', 'tasksBlocked')];
 
-const _scope = <(String, String)>[
-  ('legal_entities_live', 'entities'),
-  ('coverage', 'coverage'),
-];
+const _scope = <(String, String)>[('legal_entities_live', 'entities'), ('coverage', 'coverage')];
 
 const _notMeasured = <(String, String)>[
   ('estimated_tax_liability', 'taxLiability'),
@@ -131,9 +125,9 @@ class _ControlTowerScreenState extends State<ControlTowerScreen> {
       body: AsyncView<Map<String, dynamic>>(
         key: _view,
         skeleton: const PanelSkeleton(rows: 5),
-        load: () => LegalRepository(
-          widget.auth.api,
-        ).controlTower(companies: widget.filters.companyIds.toList()),
+        load: () =>
+            LegalRepository(widget.auth.api)
+                .controlTower(companies: widget.filters.companyIds.toList()),
         builder: (context, payload, state) => _Body(
           auth: widget.auth,
           filters: widget.filters,
@@ -146,12 +140,7 @@ class _ControlTowerScreenState extends State<ControlTowerScreen> {
 }
 
 class _Body extends StatelessWidget {
-  const _Body({
-    required this.auth,
-    required this.filters,
-    required this.data,
-    required this.meta,
-  });
+  const _Body({required this.auth, required this.filters, required this.data, required this.meta});
 
   final AuthController auth;
   final FiltersController filters;
@@ -333,9 +322,7 @@ class _Score extends StatelessWidget {
         }),
       if ((meta['excluded_not_applicable'] as num?) != null &&
           (meta['excluded_not_applicable'] as num) > 0)
-        strings('legal.tower.excludedNotApplicable', {
-          'n': count(meta['excluded_not_applicable']),
-        }),
+        strings('legal.tower.excludedNotApplicable', {'n': count(meta['excluded_not_applicable'])}),
     ];
 
     return SectionCard(

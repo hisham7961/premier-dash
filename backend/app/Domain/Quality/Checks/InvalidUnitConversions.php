@@ -367,11 +367,15 @@ final class InvalidUnitConversions extends MirrorCheck
      * What to call a table's lines, in both languages: the document's name, then one line of it.
      *
      * A list and not a keyed array, deliberately. `mobile/test/data_quality_test.dart` reads every
-     * `'key' =>` out of this directory and demands a name for it in both of the handset's language
-     * tables, because a key that reaches an Arabic row with no Arabic name is the defect that guard
-     * exists for. Keying these by table name would put four table names into a reader-facing
-     * dictionary for something no reader can ever see, which is its own small untruth. Four
-     * positions with a docblock cost less than that.
+     * quoted array key out of this directory and demands a name for it in both of the handset's
+     * language tables, because a key that reaches an Arabic row with no Arabic name is the defect
+     * that guard exists for. Keying these by table name would put four table names into a
+     * reader-facing dictionary for something no reader can ever see, which is its own small
+     * untruth. Four positions with a docblock cost less than that.
+     *
+     * The guard reads the source as text, so it cannot tell a key in the code from one written
+     * inside a comment — the first draft of this very paragraph quoted the pattern it describes and
+     * was caught by it. Say "quoted array key" here and not the thing itself.
      *
      * @return array{0: string, 1: string, 2: string, 3: string} the document in English, one line of
      *                                                           it in English, then both in Arabic

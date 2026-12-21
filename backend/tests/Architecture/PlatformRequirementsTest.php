@@ -141,6 +141,91 @@ final class PlatformRequirementsTest extends TestCase
     }
 
     /**
+     * The image that ships this application has to build, and declaring a requirement can stop it.
+     *
+     * `infrastructure/Dockerfile` has two PHP stages with different jobs and different images. The
+     * **vendor** stage runs `composer install` on the `composer:2` image to download and unpack
+     * archives; it runs none of the application, so it names each extension it lacks in
+     * `--ignore-platform-req`. The **runtime** stage installs the extensions for real and runs
+     * `composer dump-autoload`, which re-checks the platform — that step is the enforcement, and an
+     * image whose PHP lacked a declared extension fails there rather than shipping.
+     *
+     * So a requirement added to `composer.json` is a change to this file as well, and the change is
+     * in two places: install it in the runtime stage, and tell the vendor stage to ignore it. Miss
+     * the second and the image stops building; miss the first and it builds and fatals in
+     * production. Neither failure can be seen from the suite, which runs on a machine that has the
+     * extension.
+     *
+     * It happened twice. `ext-bcmath` was declared and the deployment job caught the vendor stage on
+     * the first run; `ext-intl` was declared with M1b's versioned legal sources and the job went red
+     * and **stayed** red, because the branch it was on was not the default branch the job reports
+     * against. This test is the version of that job that runs in a second, on a laptop, before a
+     * push.
+     *
+     * The Dockerfile is read as text rather than built, because this suite cannot build an image.
+     * That makes it a check on the instructions and not on the result — the deployment job is still
+     * the proof — but the instructions are where both mistakes were.
+     */
+    #[Test]
+    public function the_production_image_installs_and_unpacks_every_declared_extension(): void
+    {
+        $path = base_path('../infrastructure/Dockerfile');
+
+        $this->assertFileExists($path, 'the production image\'s own definition');
+
+        $dockerfile = (string) file_get_contents($path);
+        [$vendorStage, $runtimeStage] = $this->phpStages($dockerfile);
+
+        foreach ($this->declaredExtensions() as $extension) {
+            $name = substr($extension, strlen('ext-'));
+
+            $this->assertMatchesRegularExpression(
+                '/docker-php-ext-install[^\n]*\b'.preg_quote($name, '/').'\b/',
+                $runtimeStage,
+                $extension.' is required by composer.json and the runtime stage does not install it. '
+                .'The image would build and then fatal in production the first time the extension is '
+                .'called.',
+            );
+
+            $this->assertStringContainsString(
+                '--ignore-platform-req=ext-'.$name,
+                $vendorStage,
+                $extension.' is required by composer.json and the vendor stage does not ignore it. '
+                .'That stage runs `composer install` on the composer:2 image, which does not carry '
+                .'it, so the image stops building — `composer install` refuses before it unpacks '
+                .'anything.',
+            );
+        }
+    }
+
+    /**
+     * The Dockerfile's vendor stage and its runtime stage, as text.
+     *
+     * Split on the stage headers rather than parsed: the two things being looked for are a
+     * `--ignore-platform-req` in one and a `docker-php-ext-install` in the other, and finding
+     * either in the wrong stage is exactly the mistake. A file whose stages cannot be found fails
+     * here rather than passing vacuously.
+     *
+     * @return array{0: string, 1: string}
+     */
+    private function phpStages(string $dockerfile): array
+    {
+        $vendor = strpos($dockerfile, 'AS vendor');
+        $runtime = strpos($dockerfile, 'AS runtime');
+
+        $this->assertIsInt($vendor, 'the Dockerfile has no `AS vendor` stage; this test reads it by name');
+        $this->assertIsInt($runtime, 'the Dockerfile has no `AS runtime` stage; this test reads it by name');
+        $this->assertGreaterThan($vendor, $runtime, 'the vendor stage should come before the runtime stage');
+
+        // The runtime stage runs to the end of the file: the stages after it build on it and
+        // inherit its extensions, so an extension installed anywhere from there on is installed.
+        return [
+            substr($dockerfile, $vendor, $runtime - $vendor),
+            substr($dockerfile, $runtime),
+        ];
+    }
+
+    /**
      * Every `ext-` this project declares at the root of `composer.json`.
      *
      * @return list<string>

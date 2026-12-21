@@ -147,41 +147,43 @@ class _Client extends http.BaseClient {
       },
       '/companies' => {'data': <dynamic>[]},
       '/legal/approvals' => queue,
-      _ => path.startsWith('/legal/approvals/')
-          ? {
-              'data': {
-                ...(queue['data'] as List).first as Map<String, dynamic>,
-                'payload': withheld ? null : {'rate': '5', 'unit': 'percent'},
-                'payload_withheld_because':
-                    withheld ? 'the_operation_is_decided_by_somebody_else' : null,
-                'events': [
-                  {
-                    'action': 'requested',
-                    'from_status': null,
-                    'to_status': 'pending',
-                    'actor': 'Rawan Al-Saleh',
-                    'note': null,
-                    'at': '2026-12-21T09:12:00+03:00',
-                  },
-                ],
-              },
-            }
-          : {'data': <dynamic>[], 'meta': <String, dynamic>{}},
+      _ =>
+        path.startsWith('/legal/approvals/')
+            ? {
+                'data': {
+                  ...(queue['data'] as List).first as Map<String, dynamic>,
+                  'payload': withheld ? null : {'rate': '5', 'unit': 'percent'},
+                  'payload_withheld_because': withheld
+                      ? 'the_operation_is_decided_by_somebody_else'
+                      : null,
+                  'events': [
+                    {
+                      'action': 'requested',
+                      'from_status': null,
+                      'to_status': 'pending',
+                      'actor': 'Rawan Al-Saleh',
+                      'note': null,
+                      'at': '2026-12-21T09:12:00+03:00',
+                    },
+                  ],
+                },
+              }
+            : {'data': <dynamic>[], 'meta': <String, dynamic>{}},
     };
 
     return _answer(body, request);
   }
 
-  http.StreamedResponse _answer(Map<String, dynamic> body, http.BaseRequest request, [int code = 200]) =>
-      http.StreamedResponse(
-        Stream.value(utf8.encode(jsonEncode(body))),
-        code,
-        headers: {
-          'content-type': 'application/json',
-          contractHeader.toLowerCase(): '${Env.contract}',
-        },
-        request: request,
-      );
+  http.StreamedResponse _answer(
+    Map<String, dynamic> body,
+    http.BaseRequest request, [
+    int code = 200,
+  ]) => http.StreamedResponse(
+    Stream.value(utf8.encode(jsonEncode(body))),
+    code,
+    headers: {'content-type': 'application/json', contractHeader.toLowerCase(): '${Env.contract}'},
+    request: request,
+  );
 }
 
 String plain(String value) => value.replaceAll('\u2066', '').replaceAll('\u2069', '');
@@ -250,9 +252,10 @@ void main() {
     });
 
     testWidgets('offers no decision on a row the gate would refuse', (tester) async {
-      await open(tester, _queue([
-        _row(mayDecide: false, isMine: true, secondPerson: true, qualified: false),
-      ]));
+      await open(
+        tester,
+        _queue([_row(mayDecide: false, isMine: true, secondPerson: true, qualified: false)]),
+      );
 
       // The sentence the server's per-row answer implies, and no Open button to a sheet whose
       // buttons would all be absent.
@@ -333,11 +336,7 @@ void main() {
     });
 
     testWidgets('a refusal names the rule that turned it down', (tester) async {
-      await open(
-        tester,
-        _queue([_row()]),
-        refusal: const ['digest_mismatch'],
-      );
+      await open(tester, _queue([_row()]), refusal: const ['digest_mismatch']);
 
       await tester.tap(find.text('Open'));
       await tester.pumpAndSettle();

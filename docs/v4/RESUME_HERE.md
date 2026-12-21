@@ -419,7 +419,7 @@ field to that payload, decide explicitly which side of the line it is on — not
   carries the same three-valued answer in `changed`. Keep both apart from `false`: "never read" and
   "unchanged" are different answers, and the database now refuses the collapse.
 
-## Thirty-one traps this codebase has already caught
+## Thirty-four traps this codebase has already caught
 
 Worth knowing before you write the next test, because each one lets a suite pass while the code is
 broken:
@@ -669,6 +669,33 @@ only be driven by putting a literal in the host position. If a security check de
 inject the lookup — `HostResolver` says exactly this about the Legal fetcher, and the Odoo guard
 had to learn it separately.
 
+32. **CI runs `dart format --set-exit-if-changed`, and nothing you run locally tells you.**
+    `flutter test` passes on unformatted code and so does `dart analyze`, so a mobile change can be
+    verified three ways and still turn the job red. Thirteen files had been unformatted since M3b's
+    handset half and the branch's own CI was never read. `cd mobile && dart format .` before you
+    claim the mobile suite green — it reflows long string literals onto one line, which is purely
+    the formatter's preference and changes nothing.
+
+33. **Declaring an `ext-` requirement in `composer.json` is a change to `infrastructure/Dockerfile`
+    too, in two places.** The vendor stage runs `composer install` on the `composer:2` image, which
+    carries almost no extensions, so each one has to be named in `--ignore-platform-req` there or
+    the image stops building; the runtime stage has to install it for real or the image builds and
+    fatals in production. Neither failure is visible from the suite, which runs on a machine that
+    has the extension. `ext-bcmath` taught this once and `ext-intl` taught it again — the second
+    time the deployment job stayed red for the whole of M1b through M5d, because the job reports
+    against the default branch and the work was on a branch.
+    `PlatformRequirementsTest::the_production_image_installs_and_unpacks_every_declared_extension`
+    is that job's verdict in a second.
+
+34. **A guard that reads source as text cannot tell code from a comment, in either direction.**
+    Both halves bit in one afternoon. `PhysicalQuantityFilterTest` asserted a file *mentions*
+    `physicalQuantityPredicate`, and a `CustomerProducts` with the predicate's SQL written out by
+    hand still passed — because a docblock in that file said the word. And
+    `mobile/test/data_quality_test.dart` scrapes every quoted array key out of
+    `app/Domain/Quality/Checks` and demanded a name for one that only ever appeared inside a
+    docblock *explaining the scrape*. Tokenise and drop comments when the guard is about the code;
+    when you are writing prose about a pattern a guard matches, describe it instead of quoting it.
+
 ## Rules that are not negotiable
 
 Taken from the owner's handoff. These are not preferences.
@@ -702,8 +729,11 @@ There is **no top-level `web/` directory** — the Vue application lives in `bac
 so `export PATH=$PATH:/opt/flutter/bin` before `flutter test`.
 
 ```bash
-cd mobile && flutter test
+cd mobile && dart format --output=none --set-exit-if-changed . && dart analyze && flutter test
 ```
+
+All three, in that order. `dart format` is the one CI runs that nothing else here implies, and it
+is the one that has actually been red: see trap 32.
 
 ```bash
 cd backend && php artisan premier:openapi --check && php artisan premier:metrics-doc --check && php artisan premier:ai-corpus --check

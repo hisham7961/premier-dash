@@ -569,8 +569,11 @@ void main() {
       expect(find.textContaining('من الويب'), findsWidgets);
 
       final source = File('lib/ui/screens/odoo_accounts_screen.dart').readAsStringSync();
-      expect(source.contains('host-approval'), isFalse,
-          reason: 'this screen must not write a host approval');
+      expect(
+        source.contains('host-approval'),
+        isFalse,
+        reason: 'this screen must not write a host approval',
+      );
     });
   });
 

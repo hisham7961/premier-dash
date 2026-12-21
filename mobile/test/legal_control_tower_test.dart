@@ -218,8 +218,11 @@ void main() {
 
       // Not a percentage of any size where the score is, and not an empty space either.
       final text = drawn(tester).map(plain).toList();
-      expect(text.any((t) => RegExp(r'^\d').hasMatch(t) && t.endsWith('%')), isFalse,
-          reason: 'no percentage may stand where the score is unknown');
+      expect(
+        text.any((t) => RegExp(r'^\d').hasMatch(t) && t.endsWith('%')),
+        isFalse,
+        reason: 'no percentage may stand where the score is unknown',
+      );
 
       // And the reason beside it. The dictionary's sentence is preferred over the server's
       // `detail` where this build has one, because the dictionary is translated and the
@@ -296,9 +299,7 @@ void main() {
     /// Six tiles all reading "Not measured" would look like six faults of this screen. One
     /// heading saying it once reads as the part of §4 that is not built — and omitting them
     /// would be worse again, because a figure absent from a dashboard reads as zero.
-    testWidgets('the six unmeasured figures are named, not omitted and not zeroed', (
-      tester,
-    ) async {
+    testWidgets('the six unmeasured figures are named, not omitted and not zeroed', (tester) async {
       await open(tester, _tower(score: _ok('100')));
 
       expect(find.text('Not measured yet'), findsOneWidget);
@@ -334,9 +335,9 @@ void main() {
 
       expect(find.text('Saudi Arabia'), findsOneWidget);
       expect(
-        drawn(tester).map(plain).any(
-          (t) => t.contains('excluded from the score, not counted as compliant'),
-        ),
+        drawn(tester)
+            .map(plain)
+            .any((t) => t.contains('excluded from the score, not counted as compliant')),
         isTrue,
       );
     });
