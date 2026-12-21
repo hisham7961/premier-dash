@@ -887,8 +887,26 @@ final class SyncController extends Controller
             'steps_succeeded' => max(0, (int) $run->steps_done - (int) $run->steps_failed),
             'anything_synchronised' => ((int) ($totals->inserted ?? 0) + (int) ($totals->updated ?? 0)) > 0,
             // Why it never began, where it never began. Null on every run that ran.
+            //
+            // The key and the sentence both: the key is what a client turns into the button that
+            // advances the step, and the sentence is written here rather than at the client because
+            // a client composing it would be a second place to keep the Arabic in step with the
+            // step it describes.
+            //
+            // Both languages, not the reader's. This payload is read by two clients and is cached
+            // and re-read; a sentence resolved against whichever locale the request carried would
+            // be the wrong one as soon as either happened, and `last_failure` below already
+            // travels both ways for the same reason.
             'blocked_by_step' => $run->blocked_by_step,
             'blocked_reason' => $run->blocked_reason,
+            'blocked_by_step_title' => $run->blocked_by_step === null ? null : [
+                'en' => (string) trans('odoo.setup.step.'.$run->blocked_by_step, [], 'en'),
+                'ar' => (string) trans('odoo.setup.step.'.$run->blocked_by_step, [], 'ar'),
+            ],
+            'blocked_reason_text' => $run->blocked_reason === null ? null : [
+                'en' => (string) trans('odoo.setup.reason.'.$run->blocked_reason, [], 'en'),
+                'ar' => (string) trans('odoo.setup.reason.'.$run->blocked_reason, [], 'ar'),
+            ],
             'current_job' => $current === null ? null : [
                 'step_key' => $current->step_key,
                 'model' => $current->model,
