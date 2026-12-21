@@ -258,6 +258,12 @@ final class CustomerProducts
     ): array {
         $quantity = 'invoice_items.quantity * invoice_items.sign';
 
+        // A down payment is a line of the document and its money is the customer's — it is counted
+        // in `value` below, as it is in every money measure. What it is not is a unit of anything
+        // shipped, so it is left out of the quantity and of the unit reading taken beside it.
+        // {@see InvoiceItem::physicalQuantityPredicate()} is the one definition of that.
+        $physical = InvoiceItem::physicalQuantityPredicate('invoice_items');
+
         $selects = [
             'invoice_items.product_id as product_id',
             'MAX(products.name) as product_name',
@@ -273,13 +279,17 @@ final class CustomerProducts
             'COUNT(DISTINCT invoice_items.invoice_id) as invoice_count',
             'MIN(invoice_items.invoice_date) as first_invoice_date',
             'MAX(invoice_items.invoice_date) as last_invoice_date',
-            "SUM({$quantity}) as raw_quantity",
+            "SUM({$quantity}) FILTER (WHERE {$physical}) as raw_quantity",
         ];
 
         // The five cases {@see UnitBasis} tells apart, asked per product. One product's lines can
         // still mix units — the same dressing billed by the box on one invoice and by the piece on
         // another — and a bare sum of the two is a fabricated figure with a plausible shape.
-        foreach (UnitBasis::columns($quantity) as $name => $expression) {
+        //
+        // The same down-payment predicate as the sum above, for the same reason the BI engine
+        // carries it into its own companions: `uom_converted` is a second reading of the quantity
+        // and replaces it outright where units convert.
+        foreach (UnitBasis::columns($quantity, $physical) as $name => $expression) {
             $selects[] = "{$expression} as {$name}";
         }
 

@@ -15,8 +15,10 @@ use App\Domain\Intelligence\TaxPresentation;
 use App\Models\Invoice;
 use App\Models\InvoiceItem;
 use App\Models\Product;
+use App\Models\UnitOfMeasure;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
@@ -141,7 +143,145 @@ final class CommercialQuantityTest extends TestCase
         );
     }
 
+    #[Test]
+    public function a_down_payment_leaves_the_quantity_and_stays_in_the_revenue(): void
+    {
+        // §13's P1's last quantity limitation. Odoo writes a down payment as an ordinary
+        // `display_type = 'product'` line carrying a down-payment service product at quantity 1,
+        // and writes the deduction that cancels it on the final invoice the same way. Excluding the
+        // **row** would make the invoice total wrong, which is worse than the error being fixed — so
+        // the row stays and only the quantity measures leave it out.
+        $this->line(
+            odooId: 8_805,
+            displayType: 'product',
+            quantity: '1',
+            unit: '500.000',
+            subtotal: '500.000',
+            isDownPayment: true,
+        );
+
+        self::assertSame(
+            (float) self::SOLD,
+            $this->figure($this->ask(['invoiced_qty']), 'invoiced_qty'),
+            'A down payment is one unit of nothing shipped; counting it inflates every quantity '
+            .'figure the Data Explorer, the forecast and the assistant read.',
+        );
+
+        // And the money is unchanged by its presence being *known*: 4,000 from the goods plus the
+        // 500 this line really is. A fix that dropped the row would have shown 4,000 here and made
+        // the document disagree with Odoo.
+        self::assertSame(
+            4_500.0,
+            $this->figure($this->ask(['invoiced_revenue']), 'invoiced_revenue'),
+            'The down payment is revenue. Only the quantity measures leave it out.',
+        );
+    }
+
+    #[Test]
+    public function a_line_odoo_called_an_ordinary_sale_is_still_counted(): void
+    {
+        // The other direction, so the exclusion is read as "down payments" and not as "lines with
+        // the column set". `false` is Odoo's own answer on an instance that holds the field.
+        $this->line(
+            odooId: 8_806,
+            displayType: 'product',
+            quantity: '50',
+            unit: '5.000',
+            subtotal: '250.000',
+            isDownPayment: false,
+        );
+
+        self::assertSame(
+            (float) self::SOLD + 50.0,
+            $this->figure($this->ask(['invoiced_qty']), 'invoiced_qty'),
+        );
+    }
+
+    #[Test]
+    public function a_line_an_older_odoo_said_nothing_about_is_counted(): void
+    {
+        // Null is a third answer: the field is requested as optional, so an instance that does not
+        // carry it is never asked and the key never arrives — and every row written before the
+        // column existed is null too. Treating silence as a down payment would drop ordinary sales
+        // from every quantity on such an installation, which is the larger error in the opposite
+        // direction. The same judgement `display_type`'s null already gets.
+        $this->line(
+            odooId: 8_807,
+            displayType: 'product',
+            quantity: '30',
+            unit: '5.000',
+            subtotal: '150.000',
+            isDownPayment: null,
+        );
+
+        self::assertSame(
+            (float) self::SOLD + 30.0,
+            $this->figure($this->ask(['invoiced_qty']), 'invoiced_qty'),
+        );
+    }
+
+    /**
+     * The conversion a mixed-unit company gets, which is a *second* reading of this same figure.
+     *
+     * {@see UnitBasis} answers five cases, and in case 3 — several units of one category, every
+     * line placed — the figure shown is not the sum that was filtered at all: it is
+     * `uom_converted`, a separate aggregate computed beside it. So a down payment excluded from
+     * the sum and not from the companion comes back into the published number on exactly the
+     * companies that bill in more than one unit, and nowhere else. That is a defect no assertion
+     * about the raw sum can see, because the raw sum is correct and discarded.
+     *
+     * Twelve units of a dozen and one dozen of a deposit: 1,000 pieces, 120 pieces of goods, and
+     * nothing from the deposit. With the companion unfiltered this reads 1,132.
+     */
+    #[Test]
+    public function a_down_payment_is_left_out_of_the_converted_quantity_as_well_as_the_raw_one(): void
+    {
+        $pieces = $this->unit(odooId: 7_701, name: 'Units', factorInv: '1');
+        $dozens = $this->unit(odooId: 7_702, name: 'Dozens', factorInv: '12', type: 'bigger');
+
+        // Every line already in place is in pieces, so no line is left unplaceable and the
+        // conversion case is reached rather than the partial one. Written through the connection
+        // rather than the model: the company scope resolves from a request's own context, and
+        // there is none here, so an Eloquent update would match nothing.
+        DB::table('invoice_items')->update(['uom_id' => $pieces]);
+
+        $this->line(odooId: 8_810, displayType: 'product', quantity: '10', unit: '60.000', subtotal: '600.000', isDownPayment: false, uomId: $dozens);
+        $this->line(odooId: 8_811, displayType: 'product', quantity: '1', unit: '500.000', subtotal: '500.000', isDownPayment: true, uomId: $dozens);
+
+        $result = $this->ask(['invoiced_qty']);
+        $metric = $result->totals['invoiced_qty'];
+
+        self::assertInstanceOf(Metric::class, $metric);
+        self::assertSame(Metric::OK, $metric->state, 'one category, every line placed: a conversion');
+        self::assertSame(['Units'], $metric->meta['units'] ?? null);
+        self::assertSame('Units', $metric->meta['converted_to'] ?? null, 'case 3, not case 2 or 5');
+        self::assertSame(
+            (float) self::SOLD + 120.0,
+            $this->figure($result, 'invoiced_qty'),
+            'The converted figure is a second aggregate, and it has to carry the same exclusion as '
+            .'the sum it replaces.',
+        );
+    }
+
     // ── fixtures ───────────────────────────────────────────────────────────────────
+
+    /** One unit of measure, in the one category these tests convert within. */
+    private function unit(int $odooId, string $name, string $factorInv, string $type = 'reference'): int
+    {
+        return (int) UnitOfMeasure::query()->create([
+            'odoo_connection_id' => $this->connectionId,
+            'odoo_id' => $odooId,
+            'name' => $name,
+            'category_odoo_id' => 7_700,
+            'category_name' => 'Synthetic category',
+            'unit_group' => 'category:7700',
+            'factor' => $factorInv === '1' ? '1' : bcdiv('1', $factorInv, 12),
+            'factor_inv' => $factorInv,
+            'uom_type' => $type,
+            'reference_name' => 'Units',
+            'active' => true,
+        ])->id;
+    }
 
     /** The one document all three lines belong to. Made once, before the scope is resolved. */
     private function anInvoice(): int
@@ -195,6 +335,8 @@ final class CommercialQuantityTest extends TestCase
         string $unit,
         string $subtotal,
         string $discount = '0',
+        ?bool $isDownPayment = null,
+        ?int $uomId = null,
     ): void {
         InvoiceItem::query()->create([
             'odoo_connection_id' => $this->connectionId,
@@ -206,6 +348,8 @@ final class CommercialQuantityTest extends TestCase
             'product_odoo_id' => $this->productOdooId,
             'name' => 'Synthetic product',
             'display_type' => $displayType,
+            'is_downpayment' => $isDownPayment,
+            'uom_id' => $uomId,
             'quantity' => $quantity,
             'price_unit' => $unit,
             'discount' => $discount,

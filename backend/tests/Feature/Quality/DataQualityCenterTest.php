@@ -10,6 +10,7 @@ use App\Domain\Analytics\Kpi\FinanceMetrics;
 use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Analytics\Support\Metric;
+use App\Domain\Quality\Checks\DownPaymentInvoiceLines;
 use App\Domain\Quality\Checks\DuplicateSourceIdentities;
 use App\Domain\Quality\Checks\IncompleteInvoiceLines;
 use App\Domain\Quality\Checks\IncompleteOrderLines;
@@ -86,9 +87,9 @@ final class DataQualityCenterTest extends TestCase
             array_keys($report['counts']),
         );
         self::assertNull($report['methodology']['score']);
-        self::assertSame(25, $report['methodology']['conditions_total']);
+        self::assertSame(26, $report['methodology']['conditions_total']);
         self::assertNotSame('', $report['methodology']['why_no_score']['ar']);
-        self::assertSame(25, $report['methodology']['checks_run']);
+        self::assertSame(26, $report['methodology']['checks_run']);
     }
 
     #[Test]
@@ -220,7 +221,7 @@ final class DataQualityCenterTest extends TestCase
                 'healthy', 'methodology'],
             'meta' => ['conditions', 'note'],
         ]);
-        self::assertCount(25, $response->json('meta.conditions'));
+        self::assertCount(26, $response->json('meta.conditions'));
         self::assertNull($response->json('data.methodology.score'));
         self::assertSame([['id' => $this->first->id, 'name' => 'First Company']],
             $response->json('data.scope.companies'));
@@ -820,6 +821,133 @@ final class DataQualityCenterTest extends TestCase
         self::assertStringContainsString('not a contract worth nought', $unpriced[0]->detail['en']);
     }
 
+    // ------------------------------------- down payments counted as units sold
+
+    /**
+     * The clean state that is the check doing work rather than having none to do.
+     *
+     * A deposit of one unit and the deduction that cancels it are equal and opposite, so their
+     * net effect on a quantity drawn over all history is nought. Reporting that nought as the
+     * quantity kept out would read as "this correction was worth nothing", which is the opposite
+     * of true: the two halves sit on different invoices and routinely in different months, and
+     * each month is wrong by its own half. So the figure is gross, and this asserts it.
+     */
+    #[Test]
+    public function a_deposit_and_its_deduction_are_kept_out_one_row_at_a_time_and_not_netted(): void
+    {
+        $deposit = $this->invoice($this->first->id, '500.000', '0');
+        $this->invoiceLine($deposit, '500.000', 'product', '1', isDownPayment: true);
+
+        $final = $this->invoice($this->first->id, '4500.000', '0');
+        $this->invoiceLine($final, '5000.000', 'product', '1000', isDownPayment: false);
+        $this->invoiceLine($final, '-500.000', 'product', '1', isDownPayment: true, sign: -1);
+
+        $findings = (new DownPaymentInvoiceLines)->run($this->scope());
+
+        self::assertCount(1, $findings);
+        self::assertSame(Finding::HEALTHY, $findings[0]->state);
+        self::assertSame(2, $findings[0]->evidence['down_payment_lines']);
+        self::assertSame('2.000000', $findings[0]->evidence['quantity_excluded']);
+        self::assertStringContainsString('2 units', $findings[0]->detail['en']);
+        self::assertNotSame('', trim($findings[0]->detail['ar']));
+    }
+
+    #[Test]
+    public function a_mirror_that_answers_every_line_and_holds_no_deposit_says_it_holds_none(): void
+    {
+        $invoice = $this->invoice($this->first->id, '4000.000', '0');
+        $this->invoiceLine($invoice, '4000.000', 'product', '1000', isDownPayment: false);
+
+        $findings = (new DownPaymentInvoiceLines)->run($this->scope());
+
+        self::assertCount(1, $findings);
+        self::assertSame(Finding::HEALTHY, $findings[0]->state);
+        self::assertSame(0, $findings[0]->evidence['down_payment_lines']);
+        self::assertStringContainsString('none of them is one', $findings[0]->detail['en']);
+    }
+
+    /**
+     * The state of every real installation between deploying the field and synchronising it: the
+     * column exists and no row carries an answer. Counting those rows as goods is the safer of the
+     * two mistakes, and it is still not a verification — reporting it as healthy would tell an
+     * owner their quantities were checked when the question was never asked.
+     */
+    #[Test]
+    public function a_line_with_no_answer_about_deposits_is_an_unknown_and_not_a_clean_bill(): void
+    {
+        $invoice = $this->invoice($this->first->id, '4000.000', '0');
+        $this->invoiceLine($invoice, '4000.000', 'product', '1000');
+
+        $findings = (new DownPaymentInvoiceLines)->run($this->scope());
+
+        self::assertCount(1, $findings);
+        self::assertSame(Finding::UNKNOWN, $findings[0]->state);
+        self::assertSame(Finding::NONE, $findings[0]->severity);
+        self::assertSame(1, $findings[0]->evidence['lines']);
+        self::assertSame(0, $findings[0]->evidence['lines_carrying_an_answer']);
+        self::assertSame('1000.000000', $findings[0]->evidence['quantity_counted']);
+        self::assertStringContainsString('does not carry it at all', $findings[0]->detail['en']);
+        self::assertStringContainsString('money on them is not in doubt', $findings[0]->detail['en']);
+        self::assertNotSame('', trim($findings[0]->detail['ar']));
+    }
+
+    /**
+     * Whether an unanswered row means an instance that cannot answer or merely a row older than
+     * the question is knowable exactly when another row in the same company does carry an answer.
+     */
+    #[Test]
+    public function an_unanswered_line_beside_an_answered_one_says_which_cause_it_is(): void
+    {
+        $invoice = $this->invoice($this->first->id, '4000.000', '0');
+        $this->invoiceLine($invoice, '3000.000', 'product', '750', isDownPayment: false);
+        $this->invoiceLine($invoice, '1000.000', 'product', '250');
+
+        $findings = (new DownPaymentInvoiceLines)->run($this->scope());
+
+        self::assertCount(1, $findings);
+        self::assertSame(Finding::UNKNOWN, $findings[0]->state);
+        self::assertSame(1, $findings[0]->evidence['lines_carrying_an_answer']);
+        self::assertStringContainsString('mirrored before it was asked for', $findings[0]->detail['en']);
+        self::assertStringNotContainsString('does not carry it at all', $findings[0]->detail['en']);
+    }
+
+    #[Test]
+    public function a_company_is_reported_for_its_own_unanswered_rows_and_not_another_companys(): void
+    {
+        $mine = $this->invoice($this->first->id, '100.000', '0');
+        $this->invoiceLine($mine, '100.000', 'product', '10', isDownPayment: false);
+
+        $theirs = $this->invoice($this->second->id, '100.000', '0');
+        $this->invoiceLine($theirs, '100.000', 'product', '10');
+
+        $findings = (new DownPaymentInvoiceLines)->run($this->scope());
+
+        self::assertCount(1, $findings);
+        self::assertSame(Finding::UNKNOWN, $findings[0]->state);
+        self::assertSame($this->second->id, $findings[0]->companyId);
+    }
+
+    /**
+     * An accounting row is the other check's business, not this one's.
+     *
+     * A cost posting is not a line of the document at all, so asking whether it is a deposit is a
+     * question about a row that should not be in this table — and reporting it here would raise
+     * two findings about one row with two different remedies, where both remedies are the same
+     * full synchronisation. {@see NonCommercialInvoiceLines} already says what is wrong with it.
+     */
+    #[Test]
+    public function an_accounting_row_is_not_reported_as_an_unanswered_deposit(): void
+    {
+        $invoice = $this->invoice($this->first->id, '4000.000', '0');
+        $this->invoiceLine($invoice, '4000.000', 'product', '1000', isDownPayment: false);
+        $this->invoiceLine($invoice, '1500.000', 'cogs', '1000');
+
+        $findings = (new DownPaymentInvoiceLines)->run($this->scope());
+
+        self::assertCount(1, $findings);
+        self::assertSame(Finding::HEALTHY, $findings[0]->state);
+    }
+
     // ------------------------------------------------- the book-to-reporting conversion leg
 
     /**
@@ -1289,6 +1417,8 @@ final class DataQualityCenterTest extends TestCase
         string $subtotal,
         ?string $displayType = 'product',
         string $quantity = '1',
+        ?bool $isDownPayment = null,
+        int $sign = 1,
     ): void {
         $invoice = DB::table('invoices')->where('id', $invoiceId)->first();
 
@@ -1308,7 +1438,8 @@ final class DataQualityCenterTest extends TestCase
             'move_type' => 'out_invoice',
             'move_state' => 'posted',
             'invoice_date' => now()->toDateString(),
-            'sign' => 1,
+            'is_downpayment' => $isDownPayment,
+            'sign' => $sign,
             'synced_at' => now(),
             'created_at' => now(),
             'updated_at' => now(),

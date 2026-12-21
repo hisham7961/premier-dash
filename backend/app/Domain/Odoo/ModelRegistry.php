@@ -322,6 +322,14 @@ final class ModelRegistry
                     // The quantity under its document-line name, which is the fallback
                     // `InvoiceLineMapper` reads where `quantity` is absent. Same reasoning.
                     'product_uom_qty',
+                    // Whether Odoo calls this line a down payment. A deposit is an ordinary
+                    // `display_type = 'product'` line at quantity 1 against a deposit service
+                    // product, so nothing else on the line tells it from a carton — and the
+                    // quantity measures have to tell them apart. Optional, so an instance that
+                    // does not carry the field is simply not asked for it and the column stays
+                    // null; the Data Quality Center reports those rows as unverified rather
+                    // than counting them as goods on the owner's word.
+                    'is_downpayment',
                 ],
                 'order' => 'write_date asc, id asc',
                 'tier' => 'transaction',

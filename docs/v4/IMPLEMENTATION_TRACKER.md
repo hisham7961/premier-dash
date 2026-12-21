@@ -3112,6 +3112,93 @@ dictionaries. It also named three keys that were the check's own internal groupi
 widen that guard's allowlist with words no reader can see, the grouping was rewritten to carry no
 quoted keys at all.
 
+### New, written for §13's P1's quantity half (deposits)
+
+The last of P1's quantity limitations, and the one the §30 check could not see: a deposit is an
+ordinary `display_type = 'product'` line at quantity 1 against a deposit service product, so every
+test about *which rows are lines of the document* passes while it is counted as a carton.
+
+| File | What it is |
+|---|---|
+| `database/migrations/2027_01_04_090000_record_whether_odoo_called_an_invoice_line_a_down_payment.php` | Nullable `is_downpayment` on `invoice_items`, after `display_type`, with a partial index on `(company_id, is_downpayment)` for the check that reads it. Nullable on purpose: null is a third answer |
+| `app/Domain/Quality/Checks/DownPaymentInvoiceLines.php` | The twenty-sixth condition. Unknown for a row carrying no answer, healthy otherwise, and the healthy sentence says whether any deposit was found — "nothing found" over a mirror with deposits and over a mirror with none are different statements |
+| `tests/Architecture/PhysicalQuantityFilterTest.php` | A metric that filters its own aggregate filters its companions. Written after that exact defect was found in this work |
+
+| File | What changed |
+|---|---|
+| `app/Domain/Sync/Support/OdooValue.php` | `nullableBool()` — null for silence, `false` for a real answer. `bool()` could not express the difference |
+| `app/Domain/Odoo/ModelRegistry.php` | `is_downpayment` added to `account.move.line`'s **optional** fields, so a database that does not carry it is never asked for it |
+| `app/Domain/Sync/Mappers/InvoiceLineMapper.php` | Stores Odoo's answer, or null. Two docblock paragraphs that said this mirror does not read the field corrected |
+| `app/Models/InvoiceItem.php` | `physicalQuantityPredicate()` — the one definition of *this line counts as a physical unit* |
+| `app/Domain/Intelligence/MetricRegistry.php` | `invoiced_qty` and `returned_qty` filter it out of their aggregates **and their companions** |
+| `app/Domain/Analytics/Kpi/CustomerProducts.php` | The same, for the per-product quantity on the customer's products tab, which sums the column itself |
+| `app/Domain/Quality/QualityRegistry.php`, `tests/Architecture/DataQualityCoverageTest.php` | The new condition registered below §30's twenty-four, with who asked for it |
+| `resources/js/i18n/{en,ar}.js`, `mobile/lib/l10n/strings.dart` | Three evidence keys named in both languages on both surfaces |
+
+**Why the row is kept and only the quantity narrowed.** A deposit and the deduction that cancels it
+on the final invoice are a pair, and both belong to the document's revenue. Dropping either half
+would make the invoice total disagree with Odoo, which is a worse error than the one being corrected.
+So every money measure still reads the row and only the quantity measures leave it out. The owner's
+invoice total is unaffected by this change in either direction.
+
+**Why null is counted.** The field is requested as optional, so an instance that does not carry it is
+never asked and the key never arrives; every row mirrored before the column existed is null too.
+Treating that silence as a deposit would drop ordinary sales from every quantity on such an
+installation — a much larger error in the opposite direction. So null is counted, and
+`down_payment_invoice_lines` reports how many such rows there are rather than leaving the owner to
+infer it. Where the line carries no answer this mirror does **not** go looking: a deposit can also be
+identified through the sale order that raised it, and that is a join across two models the invoice
+line mapper does not hold. That limitation is stated rather than worked around.
+
+**Verification.** Targeted suites, run on a database nothing else was touching:
+
+| Suite | Result |
+|---|---|
+| `tests/Architecture` + `Feature/{Quality,Intelligence,Analytics,Sync,Odoo,Ai}` | **2,746 passed, 0 failed** after the three findings below were fixed |
+| `tests/Feature/Intelligence/CommercialQuantityTest` | 7 passed |
+| `tests/Feature/Quality/DataQualityCenterTest` | the six new tests passed, 35 assertions |
+| `tests/Feature/Analytics/CustomerProductsTest` | 17 passed |
+| `npm test` | **504 passed, 0 failed** |
+| `flutter test` | **+1404 ~1, all passed**; `dart analyze` no issues |
+| `pint --test` / `premier:openapi --check` / `premier:metrics-doc --check` / `premier:ai-corpus --check` | all pass, all exit 0 |
+
+**Ten negative checks, each run against the test that guards it. All ten bit:**
+
+| Broken | Result |
+|---|---|
+| the companions on `invoiced_qty` left unfiltered | 1 failed |
+| null treated as a deposit (`coalesce(…, true)`) | 1 failed |
+| the exclusion inverted (`= true`) | 1 failed |
+| the check's unknown branch removed, so an unanswered row passes in silence | 1 failed |
+| the check's filter to lines of the document removed | 1 failed |
+| the quantity kept out reported net instead of gross | 1 failed |
+| `CustomerProducts`' quantity left unfiltered | 1 failed |
+| the companions on `returned_qty` left unfiltered | 1 failed (the structural guard) |
+| `invoiced_qty`'s own aggregate left unfiltered | 1 failed (the structural guard) |
+| the predicate renamed so the structural guard matches nothing | 1 failed (the guard's own vacuity test) |
+
+**Three findings from the suite, two of them in this work.**
+
+1. **The field was never requested.** `MapperFieldContractTest` — *"A mapper reads a field the
+   registry never requests, so the column it writes can only ever be null"* — caught
+   `account.move.line.is_downpayment`. The mapper read it, the column existed, every test over
+   hand-inserted rows passed, and a real synchronisation would have written null forever. The field
+   is now in the model registry's optional list.
+2. **A fallback that could never fire.** The mapper read
+   `$record['is_downpayment'] ?? $invoice['is_downpayment']`, and `$invoice` is the *mirrored*
+   `invoices` row reshaped into six named keys — it has no such key and `invoices` has no such
+   column, so the second arm was always null. Removed rather than made to work: making it work means
+   mirroring a move-level field whose existence this container cannot verify against a live Odoo, and
+   the docblock claiming it would have been a fabricated Odoo fact. Every version claim about where
+   the field lives was removed from the code with it.
+3. **The companions were a second reading of the figure.** `UnitBasis` does not decorate a quantity;
+   in its third case it *replaces* it with `uom_converted`, an aggregate computed beside the metric's
+   own `SUM` from the same rows. The exclusion was in the sum and not in the companions, so it held
+   on companies billing in one unit and was undone on companies billing in several — correct on
+   every fixture, wrong on the owner's data. Found by asking what else reads these rows, not by a
+   failing test; `PhysicalQuantityFilterTest` is the guard written so the next quantity measure
+   cannot repeat it.
+
 ## 7. What M1 still owes
 
 - ~~**The task half of the workflow primitive.**~~ **Closed in M3b step 3.** `tasks`, `Task`,
@@ -3577,11 +3664,15 @@ its own costs and is theirs to take.
 
 **Carried over from §13's P1, because this is where a reader looks for them:**
 
-- **Down-payment invoice lines are still counted as goods.** Odoo writes a down payment as a
-  `display_type = 'product'` line at quantity 1.0, and it genuinely belongs to the document. Only
-  `is_downpayment` on the move tells it apart, and this mirror does not request that field. One unit
-  per down-payment invoice, on a service product. Smaller by orders of magnitude than the defect
-  corrected, and a different question.
+- ~~**Down-payment invoice lines are still counted as goods.**~~ **Closed.** The mirror now requests
+  `is_downpayment` on the invoice line as an optional field, stores it as a nullable boolean, and
+  `InvoiceItem::physicalQuantityPredicate()` is the one predicate every quantity measure reads it
+  through. The row is deliberately kept: a deposit and the deduction that cancels it both belong to
+  the document's revenue, and dropping either half would make the invoice total disagree with Odoo.
+  Only the quantities leave it out. Where an instance does not carry the field the answer is null
+  and the line is still counted — silence treated as a deposit would drop ordinary sales from every
+  quantity — and the new `down_payment_invoice_lines` condition in the Data Quality Center reports
+  those rows as an unknown instead of a clean bill.
 - **`InvalidUnitConversions` does not look at `invoice_items`.** It watches `sales_order_items`,
   `purchase_order_items` and `inventory_movements`. Invoice lines carry `uom_id` and are summed as
   quantities, so the same condition is expressible there and nothing watches it. Found while tracing
@@ -4342,11 +4433,9 @@ rule it describes.
 
 #### Known limitations, stated rather than closed
 
-- **Down-payment lines are still counted.** In Odoo a down payment is a `display_type = 'product'`
-  line carrying the down-payment product at quantity 1.0, and it genuinely belongs to
-  `invoice_line_ids`. Only `is_downpayment` on the move distinguishes it, and this mirror does not
-  request that field. The effect is one unit per down-payment invoice on a service product, which is
-  a far smaller inaccuracy than the one corrected and a different question. Not fixed; recorded.
+- ~~**Down-payment lines are still counted.**~~ **Closed** — see §13's P1 closure above. The field is
+  now requested, stored and read by the quantity measures alone; rows that carry no answer are
+  reported as an unknown rather than counted as verified.
 - **`InvalidUnitConversions` does not look at `invoice_items`.** It checks `sales_order_items`,
   `purchase_order_items` and `inventory_movements`. Invoice lines carry `uom_id` and are summed as
   quantities, so the same condition is expressible there and is not being watched. Adjacent to this

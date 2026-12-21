@@ -117,8 +117,8 @@ final class SpecialistToolsTest extends TestCase
 
         $data = $this->invoke('data_quality')->data;
 
-        self::assertSame(25, $data['conditions_total']);
-        self::assertSame(25, $data['conditions_checked']);
+        self::assertSame(26, $data['conditions_total']);
+        self::assertSame(26, $data['conditions_checked']);
         self::assertNull($data['score'], 'a quality percentage must not be published');
         self::assertNotSame('', $data['why_no_score']);
 

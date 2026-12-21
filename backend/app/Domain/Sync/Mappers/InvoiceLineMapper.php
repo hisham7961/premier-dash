@@ -126,6 +126,24 @@ final class InvoiceLineMapper extends BaseMapper
             // nothing — not "ordinary line" — and every reader treats null as commercial, which is
             // what it was before the column existed.
             'display_type' => $displayType,
+            // Whether Odoo calls this line a down payment. **Null is a third answer** and means
+            // this instance said nothing — the field is requested as optional, so a database that
+            // does not carry it is never asked and the key simply does not arrive. Storing `false`
+            // for that silence would claim the line is an ordinary sale when nobody said so, and
+            // the quantity measures read the difference.
+            //
+            // Where the line does not answer, this mirror does not go looking: a deposit can also
+            // be identified through the sale order that raised it, and that is a join across two
+            // models this mapper does not hold. The honest consequence is that such rows carry no
+            // answer at all, which `DownPaymentInvoiceLines` in the Data Quality Center reports as
+            // an unknown rather than leaving the owner to infer it.
+            //
+            // The line is kept either way. A down payment and the deduction that cancels it on the
+            // final invoice are a pair, both belong to the document's revenue, and dropping either
+            // half would make the invoice total wrong. What reads it is the **quantity** measures,
+            // which leave it out, because one unit of a down-payment service product is not one
+            // unit of anything shipped.
+            'is_downpayment' => OdooValue::nullableBool($record['is_downpayment'] ?? null),
             'quantity' => OdooValue::decimal($record['quantity'] ?? $record['product_uom_qty'] ?? null),
             // The unit this line was written in. Odoo keeps it on the line, not only on the
             // product, so the same product can be sold in Units on one line and Dozens on the
@@ -176,10 +194,9 @@ final class InvoiceLineMapper extends BaseMapper
      * One kind deliberately NOT excluded: a sale-order **down payment** is an ordinary
      * `display_type = 'product'` line carrying the down-payment product at quantity 1, and so is
      * the deduction line on the final invoice. They belong to the document and to its revenue, and
-     * dropping one half of that pair would make the invoice total wrong. They are
-     * distinguishable only by `is_downpayment`, which this mirror does not read; counting a
-     * down payment as one unit of a service product is a smaller and more honest error than
-     * unbalancing the document, and it is recorded in the tracker rather than silently chosen.
+     * dropping one half of that pair would make the invoice total wrong. So the row is kept and
+     * `is_downpayment` is stored beside it, and the **quantity** measures are the only readers that
+     * leave it out — see `InvoiceItem::physicalQuantityPredicate()`.
      */
     private static function isCommercialLine(?string $displayType): bool
     {
