@@ -889,6 +889,14 @@ const Map<String, String> _en = {
   'metric.estimateNote':
       'A real figure, worked out from an approximation rather than a recorded amount.',
 
+  // A figure known only to lie between two bounds. It carries no single value on purpose, so
+  // the handset prints the two ends with a word between them and never a midpoint.
+  'metric.range': 'Range',
+  'metric.rangeNote':
+      'Known only to fall between these two figures. No single amount is given: the middle is '
+      'a figure nobody worked out, and each end is true only at that end.',
+  'metric.rangeSpan': '{low} to {high}',
+
   // Why a figure is missing, keyed on the server's own code. The web has had these since
   // cycle 1; the handset was printing the bare code — `never_synced` on the screen of a
   // business owner. Same keys, same sentences, both locales.
@@ -3568,6 +3576,11 @@ const Map<String, String> _ar = {
   'metric.noData': 'لا شيء في هذه الفترة',
   'metric.estimate': 'تقدير',
   'metric.estimateNote': 'رقم حقيقي، لكنه محسوب من تقريب لا من مبلغ مسجَّل.',
+  'metric.range': 'نطاق',
+  'metric.rangeNote':
+      'المعروف أنه يقع بين هذين الرقمين فحسب. لا يُعرض مبلغ واحد: فالوسط رقم لم يحسبه أحد، '
+      'وكل طرف صحيح عند ذلك الطرف وحده.',
+  'metric.rangeSpan': 'من {low} إلى {high}',
 
   'metric.reason.missing_exchange_rate': 'لا يوجد سعر صرف مسجّل لهذه الفترة',
   'metric.reason.data_not_available': 'غير متاح',

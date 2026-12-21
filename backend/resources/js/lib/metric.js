@@ -2,8 +2,16 @@
  * Reading a Metric from the API.
  *
  * A metric is `{ state, value, currency?, decimals?, basis?, meta? }`. `state` is one of
- * three: `ok`, `estimated` — a real figure, arrived at from an approximation and carrying
- * the basis it used — or `unavailable`, which carries a reason and `value: null`.
+ * four: `ok`, `estimated` — a real figure, arrived at from an approximation and carrying
+ * the basis it used — `range`, which carries `low` and `high` and NO value, or `unavailable`,
+ * which carries a reason and `value: null`.
+ *
+ * A `range` is a figure known only to lie between two bounds: a penalty rule that gives a band, or
+ * two mutually exclusive rules that bound one between them. It has no single value on purpose —
+ * the midpoint is a number nobody computed and either bound is true only at one end — so
+ * `isAvailable()` answers false for it and `rangeOf()` is how it is read. That ordering is
+ * deliberate: a screen that has not been taught the state shows "not available" rather than a
+ * wrong number.
  *
  * It is NEVER rendered as zero. A dashboard that shows 0 KWD for "no cost data on file"
  * tells the owner a lie that looks like a fact, so the UI prints the reason instead. Nor is
@@ -14,8 +22,11 @@
 
 import { decimalSign } from './money.js';
 
-/** States that carry a figure to show. */
+/** States that carry a single figure to show. `range` is deliberately not one of them. */
 const WITH_VALUE = ['ok', 'estimated'];
+
+/** Every state the server can send. Held against the server's own list by a coverage test. */
+export const METRIC_STATES = ['ok', 'estimated', 'range', 'unavailable'];
 
 export function isAvailable(metric) {
     return Boolean(metric)
@@ -27,6 +38,42 @@ export function isAvailable(metric) {
 /** True for a figure that is real but approximate, and must be badged as such. */
 export function isEstimate(metric) {
     return Boolean(metric) && metric.state === 'estimated' && metric.value !== null;
+}
+
+/**
+ * True for a figure known only to lie between two bounds.
+ *
+ * Kept apart from `isEstimate` because the two render differently — one number with a badge
+ * against two numbers with a word between them — while both are approximations and neither may
+ * be shown bare. A range missing one of its bounds is not a range: it answers false here and
+ * falls to the unavailable branch, rather than rendering half a band.
+ *
+ * @param {{state?: string, low?: string|number|null, high?: string|number|null}|null} metric
+ */
+export function isRange(metric) {
+    return Boolean(metric)
+        && metric.state === 'range'
+        && metric.low !== null && metric.low !== undefined
+        && metric.high !== null && metric.high !== undefined;
+}
+
+/**
+ * The two bounds of a range, or null.
+ *
+ * Null rather than a pair of nulls, so a caller that forgets to check gets nothing to render
+ * instead of "null – null".
+ *
+ * @returns {{low: string|number, high: string|number, currency: string|null, decimals: number}|null}
+ */
+export function rangeOf(metric) {
+    if (!isRange(metric)) return null;
+
+    return {
+        low: metric.low,
+        high: metric.high,
+        currency: metric.currency ?? null,
+        decimals: metric.decimals ?? 0,
+    };
 }
 
 export function metricValue(metric) {

@@ -18,6 +18,14 @@ enum MetricState {
   /// is shown with a badge saying so. Treating it as missing hid the estimated stock value
   /// behind "Not available" on every screen that showed it.
   estimated,
+
+  /// A figure known only to lie between two bounds — a penalty rule that gives a band, or two
+  /// mutually exclusive rules that bound one between them. It carries [low] and [high] and **no**
+  /// value: the midpoint is a number nobody computed and either bound is true only at one end.
+  ///
+  /// [Metric.isAvailable] answers false for it, so a screen that has not been taught to draw a
+  /// band shows "not available" rather than a wrong number.
+  range,
   unavailable,
   partial,
   notConfigured,
@@ -27,6 +35,7 @@ enum MetricState {
   static MetricState parse(Object? raw) => switch ('$raw') {
     'ok' => MetricState.ok,
     'estimated' => MetricState.estimated,
+    'range' => MetricState.range,
     'unavailable' => MetricState.unavailable,
     'partial' => MetricState.partial,
     'not_configured' => MetricState.notConfigured,
@@ -47,6 +56,8 @@ class Metric {
     this.detailAr,
     this.basis,
     this.basisAr,
+    this.low,
+    this.high,
   });
 
   final MetricState state;
@@ -71,6 +82,12 @@ class Metric {
   /// explains its own estimate in English is a screen that stops being read.
   final String? basisAr;
 
+  /// The lower bound of a [MetricState.range], as the server sent it. Null on every other state.
+  final Object? low;
+
+  /// The upper bound of a [MetricState.range]. Null on every other state.
+  final Object? high;
+
   static const Metric missing = Metric(state: MetricState.unavailable);
 
   factory Metric.from(Object? node) {
@@ -87,6 +104,8 @@ class Metric {
       detailAr: map['detail_ar'] as String?,
       basis: map['basis'] as String?,
       basisAr: map['basis_ar'] as String?,
+      low: map['low'],
+      high: map['high'],
     );
   }
 
@@ -96,6 +115,20 @@ class Metric {
       (state == MetricState.ok || state == MetricState.estimated) && raw != null;
 
   bool get isPartial => state == MetricState.partial;
+
+  /// True for a figure known only to fall between two bounds, with both bounds on hand.
+  ///
+  /// Kept apart from [isEstimate] because the two draw differently — one number under a badge
+  /// against two numbers with a word between them — while both are approximations and neither
+  /// may be drawn bare. A range with one bound missing is not a range: it answers false here
+  /// and falls to the unavailable branch, rather than drawing half a band.
+  bool get isRange => state == MetricState.range && low != null && high != null;
+
+  /// The lower bound as a decimal, or null when this is not a range.
+  Decimal? get lowDecimal => isRange ? Decimal.tryParse(low) : null;
+
+  /// The upper bound as a decimal, or null when this is not a range.
+  Decimal? get highDecimal => isRange ? Decimal.tryParse(high) : null;
 
   /// Real, but arrived at from an approximation. Always badged, never shown bare.
   bool get isEstimate => state == MetricState.estimated && raw != null;

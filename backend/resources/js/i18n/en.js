@@ -1026,6 +1026,9 @@ export default {
         missing: 'Not available',
         estimate: 'Estimate',
         estimateNote: 'A real figure, worked out from an approximation rather than a recorded amount.',
+        range: 'Range',
+        rangeNote: 'Known only to fall between these two figures. No single amount is given: the middle is a figure nobody worked out, and each end is true only at that end.',
+        rangeSpan: '{low} to {high}',
         basis: {
             current_standard_cost: "Valued at each product's cost as it stands today, not the cost it was bought at.",
         },

@@ -846,11 +846,15 @@ final class GenerateOpenApi extends Command
                 ],
                 'Metric' => [
                     'type' => 'object',
-                    'description' => 'One figure. `state` is ok, estimated or unavailable. An unavailable '
-                        .'figure carries value null plus a reason and a bilingual explanation — never a zero, '
-                        .'which would read as a real result.',
+                    'description' => 'One figure. `state` is ok, estimated, range or unavailable. An '
+                        .'unavailable figure carries value null plus a reason and a bilingual explanation — '
+                        .'never a zero, which would read as a real result. A `range` figure carries value '
+                        .'null too, plus `low` and `high`: it is known only to fall between those two bounds, '
+                        .'and no midpoint is published because nobody computed one and each bound is true at '
+                        .'one end only. A client that has not been taught the state must show it as '
+                        .'unavailable rather than render either bound as the amount.',
                     'properties' => [
-                        'state' => ['type' => 'string', 'enum' => ['ok', 'estimated', 'unavailable']],
+                        'state' => ['type' => 'string', 'enum' => ['ok', 'estimated', 'range', 'unavailable']],
                         'value' => [
                             'type' => ['string', 'integer', 'null'],
                             'description' => 'A money amount is a DECIMAL STRING so a JavaScript or Dart client '
@@ -867,6 +871,15 @@ final class GenerateOpenApi extends Command
                                 .'substitution that was made, so the reader can judge the number.',
                         ],
                         'basis_ar' => ['type' => ['string', 'null']],
+                        'low' => [
+                            'type' => ['string', 'integer', 'null'],
+                            'description' => 'The lower bound of a `range` figure, as a decimal string. Null '
+                                .'in every other state. Present with `high` or not at all.',
+                        ],
+                        'high' => [
+                            'type' => ['string', 'integer', 'null'],
+                            'description' => 'The upper bound of a `range` figure, as a decimal string.',
+                        ],
                         'meta' => [
                             'type' => ['object', 'null'],
                             'description' => 'Whatever this particular figure needs to be read honestly: the '
