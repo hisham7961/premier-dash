@@ -134,6 +134,31 @@ class InvoiceItem extends Model
     }
 
     /**
+     * The SQL predicate for *this line counts as a physical unit*.
+     *
+     * One definition, used inside every quantity measure's own `SUM(...) FILTER (WHERE ...)`, so
+     * that none of them spells it twice and none of them forgets.
+     *
+     * **A down payment is excluded here and nowhere else.** Odoo writes one as an ordinary
+     * `display_type = 'product'` line carrying a down-payment service product at quantity 1, and
+     * writes the deduction that cancels it on the final invoice the same way. The pair belongs to
+     * the document and to its revenue: dropping either half would make the invoice total wrong,
+     * which is a worse error than the one being corrected. So the row stays, every money measure
+     * keeps reading it, and only the quantity measures leave it out — because one unit of a
+     * down-payment product is not one unit of anything shipped.
+     *
+     * `null` means the instance said nothing about this line, and is counted. That is the same
+     * judgement `display_type`'s null gets and for the same reason: treating silence as a down
+     * payment would drop ordinary sales from every quantity on an Odoo too old to answer, which is
+     * the larger error in the opposite direction. How many such rows there are is reported by the
+     * Data Quality Center rather than left for the owner to infer.
+     */
+    public static function physicalQuantityPredicate(string $table = 'f'): string
+    {
+        return sprintf('coalesce(%s.is_downpayment, false) = false', $table);
+    }
+
+    /**
      * {@see self::COMMERCIAL_LINE_KINDS} without the null, which `whereIn` cannot express.
      *
      * @return list<string>

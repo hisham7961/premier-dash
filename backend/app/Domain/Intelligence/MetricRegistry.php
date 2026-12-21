@@ -12,6 +12,7 @@ use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Analytics\Support\UnitBasis;
 use App\Domain\Business\Subscriptions\SubscriptionSources;
 use App\Domain\Business\Subscriptions\SubscriptionState;
+use App\Models\InvoiceItem;
 use App\Models\User;
 
 /**
@@ -921,8 +922,15 @@ final class MetricRegistry
                 aggregation: Aggregation::ADDITIVE,
                 permission: Permissions::FINANCE_VIEW,
                 group: 'quantity',
-                expression: 'SUM(f.quantity * f.sign)',
-                companions: self::unitCompanions('f.quantity * f.sign'),
+                // Down payments left out, by the one predicate that defines it. The row stays in
+                // every money measure; a down payment is revenue and not a unit shipped.
+                expression: 'SUM(f.quantity * f.sign) FILTER (WHERE '.InvoiceItem::physicalQuantityPredicate().')',
+                // The companions carry the same predicate, because one of them is a second
+                // reading of this very figure: `uom_converted` replaces the value outright when
+                // a bucket mixes convertible units, and `uom_rows` is the line count the partial
+                // case reports. Filtering the sum and not the companions would put the down
+                // payment back into the figure on exactly the companies that mix units.
+                companions: self::unitCompanions('f.quantity * f.sign', rows: InvoiceItem::physicalQuantityPredicate()),
                 joins: self::unitJoins(),
                 stateResolver: self::unitState(),
                 drilldown: 'invoices',
@@ -939,8 +947,8 @@ final class MetricRegistry
                 aggregation: Aggregation::ADDITIVE,
                 permission: Permissions::FINANCE_VIEW,
                 group: 'quantity',
-                expression: 'SUM(f.quantity) FILTER (WHERE f.move_type = \'out_refund\')',
-                companions: self::unitCompanions('f.quantity', rows: 'f.move_type = \'out_refund\''),
+                expression: 'SUM(f.quantity) FILTER (WHERE f.move_type = \'out_refund\' AND '.InvoiceItem::physicalQuantityPredicate().')',
+                companions: self::unitCompanions('f.quantity', rows: 'f.move_type = \'out_refund\' AND '.InvoiceItem::physicalQuantityPredicate()),
                 joins: self::unitJoins(),
                 stateResolver: self::unitState(),
                 higherIsBetter: false,

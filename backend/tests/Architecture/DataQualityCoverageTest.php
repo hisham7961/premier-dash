@@ -102,11 +102,17 @@ final class DataQualityCoverageTest extends TestCase
      *    "misclassification" and "quantity multiplication" in the Data Quality Center rather than
      *    in a monitor of its own. One check answers both: the misclassification is the cause and the
      *    multiplied quantity is its only visible effect.
+     *  - *down payments counted as units sold* — the same investigation's second finding. A deposit
+     *    is an ordinary `display_type = 'product'` line at quantity 1, so the check above cannot
+     *    see it: the row is a line of the document and belongs in its revenue. Only
+     *    `is_downpayment` tells it from a carton, and a row mirrored before that field was asked
+     *    for carries no answer at all, which is an unknown rather than a clean bill.
      *
      * @var list<string>
      */
     private const ADDED_AFTER_V3 = [
         'accounting lines mirrored as invoice lines',
+        'down payments counted as units sold',
     ];
 
     /**

@@ -120,6 +120,38 @@ final class OdooValue
         return $default;
     }
 
+    /**
+     * A boolean, or `null` where the instance said nothing.
+     *
+     * The distinction {@see self::nullableDecimal()} exists for, applied to a flag: Odoo serves
+     * `false` for a field it holds and nothing at all for a field it does not have, and a mirror
+     * that stored `false` for silence would claim to know something nobody said. `is_downpayment`
+     * is the first field to need it — the field moved from the move to the line between Odoo
+     * versions, so an older instance answers neither true nor false.
+     *
+     * `false` is deliberately read as `false` and not as null. Odoo's own `false` is a real answer
+     * on an instance that holds the field; only a *missing key* is silence, and a caller signals
+     * that by passing null through the `??` chain.
+     */
+    public static function nullableBool(mixed $value): ?bool
+    {
+        if ($value === null) {
+            return null;
+        }
+
+        if (is_bool($value)) {
+            return $value;
+        }
+
+        if (is_numeric($value)) {
+            return (int) $value !== 0;
+        }
+
+        // Anything else is a shape this field should not arrive in; reported as unknown rather than
+        // coerced, for the reason the whole class exists.
+        return null;
+    }
+
     public static function nullableDecimal(mixed $value): ?string
     {
         if ($value === false || $value === null || $value === '') {

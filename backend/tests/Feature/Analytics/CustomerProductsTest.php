@@ -400,6 +400,34 @@ final class CustomerProductsTest extends TestCase
         self::assertNull($response->json('meta.total.value'));
     }
 
+    /**
+     * A deposit is money this customer paid and nothing this customer took.
+     *
+     * Odoo bills one as an ordinary `display_type = 'product'` line at quantity 1 against a
+     * deposit service product, so this screen — which answers "what does this customer take, and
+     * how much of it" — would otherwise report one unit of it as a thing delivered. The row stays,
+     * because its money is the customer's spend and leaving it out would make the total smaller
+     * than the invoices; only the quantity leaves it out.
+     */
+    #[Test]
+    public function a_deposit_line_is_spend_without_a_quantity(): void
+    {
+        $deposit = $this->product(2_600, 'Deposit', 'SKU-DEP');
+
+        $invoice = $this->invoice('INV-7', 1000, '2026-06-29', commercialParent: 1000);
+        $this->line($invoice, $deposit, '1', '300.000', '300.000', isDownPayment: true);
+
+        $response = $this->actingAs($this->reader())->getJson($this->url());
+
+        $response->assertOk();
+        $row = $this->rowFor($response->json('data'), $deposit);
+
+        self::assertSame('300.000', $row['value']['value'], 'A deposit is spend.');
+        self::assertSame('0', $row['quantity']['value'],
+            'And nought units of it were delivered — not the one unit Odoo writes on the line.');
+        self::assertSame(1, $row['lines'], 'It is still a line of its document.');
+    }
+
     #[Test]
     public function a_customer_with_no_invoice_lines_is_empty_without_a_refusal(): void
     {
@@ -653,6 +681,7 @@ final class CustomerProductsTest extends TestCase
         ?int $companyId = null,
         ?int $uomId = null,
         string $currency = 'KWD',
+        ?bool $isDownPayment = null,
     ): void {
         static $sequence = 0;
         $sequence++;
@@ -665,6 +694,7 @@ final class CustomerProductsTest extends TestCase
             'company_id' => $companyId ?? $invoice->company_id,
             'product_id' => $productId,
             'uom_id' => $uomId,
+            'is_downpayment' => $isDownPayment,
             'name' => $description,
             'quantity' => $quantity,
             'price_unit' => $unitPrice,
