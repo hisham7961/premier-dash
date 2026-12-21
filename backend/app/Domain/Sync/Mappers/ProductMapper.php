@@ -12,7 +12,7 @@ use App\Models\OdooConnection;
  * product.product.
  *
  * standard_price is company-dependent in Odoo. The sync reads it inside the correct company
- * context (see Json2OdooProvider::context), so the cost stored here is that company's cost,
+ * context (see LiveOdooProvider::context), so the cost stored here is that company's cost,
  * not an arbitrary one. It is still the CURRENT cost — never presented as the historical
  * cost of a past sale without being labelled an estimate.
  */

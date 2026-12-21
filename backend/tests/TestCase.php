@@ -7,6 +7,7 @@ namespace Tests;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\Permissions;
 use App\Domain\Access\ScopeSelection;
+use App\Domain\Odoo\CapabilityLadder;
 use App\Domain\Odoo\Contracts\OdooProvider;
 use App\Domain\Odoo\HostApprovals;
 use App\Domain\Odoo\OdooSetupGuide;
@@ -271,6 +272,27 @@ abstract class TestCase extends BaseTestCase
             'verified_at' => now(),
             'version_info' => ['server_version' => '19.0+e'],
             'server_capabilities' => ['read_only_confirmed' => true],
+
+            /*
+             * And the capability ladder, every required rung passed.
+             *
+             * A prerequisite like the rest, added after the owner's second account queued thirty
+             * datasets and failed every one of them: a live call had come back, so the guide was
+             * satisfied, and the account had never been shown able to discover a field, read a
+             * company or read a record. Written directly here as the setup writes it; what puts a
+             * real one there is the connection test, which has its own suite.
+             */
+            'capability_ladder' => array_map(
+                static fn (string $capability): array => [
+                    'capability' => $capability,
+                    'state' => CapabilityLadder::PASSED,
+                    'required' => true,
+                    'detail' => 'Recorded by the test fixture.',
+                    'detail_ar' => 'سجّله التثبيت التجريبي.',
+                ],
+                CapabilityLadder::REQUIRED,
+            ),
+            'capabilities_checked_at' => now(),
             // Only where the test has not installed one of its own. A key here would overwrite the
             // one a test drives its fake transport with, and the failure reads as a preflight
             // problem rather than as this helper having thrown the key away.

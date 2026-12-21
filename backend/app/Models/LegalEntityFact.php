@@ -103,6 +103,21 @@ class LegalEntityFact extends Model
     }
 
     /**
+     * The facts a legal conclusion may be drawn from, for a kind of fact — §15's standard.
+     *
+     * `authoritative()` for most kinds; `verified` alone for the activity and market kinds, which
+     * §15 names. `LegalFactKey::NEEDS_VERIFICATION` says which and why. Applied by fact key rather
+     * than by the caller's own judgement, so a reader cannot reach a conclusion from a claim by
+     * forgetting which standard this kind of fact is held to.
+     */
+    public function scopeConclusive(Builder $query, string $key): Builder
+    {
+        return LegalFactKey::needsVerification($key)
+            ? $query->where('provenance', LegalFactKey::VERIFIED)
+            : $query->authoritative();
+    }
+
+    /**
      * Facts that were true in law on a date — §8's legal-effective time, not the system clock.
      *
      * A fact entered in December and effective from March answers yes for April. That is the whole

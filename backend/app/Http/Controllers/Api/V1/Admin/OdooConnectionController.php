@@ -12,7 +12,9 @@ use App\Domain\Odoo\ConnectionRetention;
 use App\Domain\Odoo\Exceptions\OdooException;
 use App\Domain\Odoo\Exceptions\UnsafeOdooHostException;
 use App\Domain\Odoo\HostApprovals;
+use App\Domain\Odoo\OdooProtocol;
 use App\Domain\Odoo\OdooSetupGuide;
+use App\Domain\Odoo\ProtocolProbe;
 use App\Domain\Odoo\ProviderFactory;
 use App\Domain\Odoo\ServerIdentity;
 use App\Domain\Odoo\SubscriptionSource;
@@ -649,6 +651,187 @@ final class OdooConnectionController extends Controller
      * verdict — healthy or failing, its version banner, its error — onto the second one's row.
      * The owner would read a green tick against a connection that had never been contacted.
      */
+    /**
+     * Which protocol and which Odoo version this account speaks — V4's P2.
+     *
+     * The owner's report: *"the current Odoo account management interface has no option to select
+     * the Odoo version or communication protocol"*. This is that option, and the three rules
+     * around it are the owner's own.
+     *
+     * **The adapters are real.** *"Do not implement cosmetic dropdowns without implementing the
+     * underlying adapters."* Each protocol here is a wire with its own encoding, its own
+     * authentication and its own reading of a refusal, exercised end to end by
+     * `ProtocolAdapterTest`, and `WireBoundaryTest` refuses a protocol offered with no adapter.
+     *
+     * **Choosing bypasses nothing.** *"Manual selection must not bypass actual compatibility,
+     * authentication or security verification."* Saving here clears the capability ladder and the
+     * health state, because what was verified was verified over the old protocol and claiming it
+     * for the new one would be exactly the false health P2 is about. The account is `degraded`
+     * until it is tested again.
+     *
+     * **An impossible pairing is refused; an untested one is warned about.** `/json/2/` arrived in
+     * Odoo 19, so against 18 and earlier it is a 404 on every call — that is a refusal. XML-RPC
+     * against Odoo 17 may well work and this platform has not tested it — that is a warning, and
+     * §10 forbids claiming it either way.
+     *
+     * Nothing is deleted. The key, the companies, the history and the mirror are untouched:
+     * *"preserve all existing working connections, credentials, historical records"*.
+     */
+    public function protocol(Request $request, OdooConnection $connection, ProtocolProbe $probe): JsonResponse
+    {
+        $data = $request->validate([
+            'protocol' => ['sometimes', Rule::in(OdooProtocol::ALL)],
+            'protocol_mode' => ['sometimes', Rule::in(OdooProtocol::MODES)],
+            // A series the screen offers, or one a server reported that this list does not know:
+            // "and future versions". The shape is checked by the database either way.
+            'configured_series' => ['sometimes', 'nullable', 'string', 'regex:/^\d{1,2}\.\d{1,2}$/'],
+            'hosting_type' => ['sometimes', 'nullable', Rule::in(ServerIdentity::HOSTING_TYPES)],
+            'edition' => ['sometimes', 'nullable', Rule::in(ServerIdentity::EDITIONS)],
+            // The login JSON-RPC and XML-RPC authenticate with. Not a secret, and correctable
+            // without re-entering the key.
+            'auth_login' => ['sometimes', 'nullable', 'string', 'max:255'],
+            // Ask the server which protocols it answers, and move an automatic account onto what
+            // answered. Off by default: a probe is several live calls and the owner says when.
+            'detect' => ['sometimes', 'boolean'],
+        ]);
+
+        $protocol = (string) ($data['protocol'] ?? $connection->protocol);
+        $series = array_key_exists('configured_series', $data)
+            ? ($data['configured_series'] ?: null)
+            : $connection->configured_series;
+
+        if (OdooProtocol::isImpossible($protocol, $series ?? $connection->server_series)) {
+            return response()->json([
+                'message' => __('odoo.protocol_pairing_impossible'),
+                'problems' => OdooProtocol::problemsWith($protocol, $series ?? $connection->server_series),
+            ], 422);
+        }
+
+        /*
+         * The credentials this protocol needs, checked before it is saved rather than discovered
+         * from three hundred failed datasets. A missing one is a refusal with the field named:
+         * `execute_kw` takes the database as its first argument, so switching to an RPC protocol
+         * without one produces a connection that cannot authenticate at all.
+         */
+        $after = ['database_name' => $connection->database_name, 'auth_login' => $connection->auth_login];
+
+        foreach (['database_name', 'auth_login'] as $field) {
+            if (array_key_exists($field, $data)) {
+                $after[$field] = $data[$field] ?: null;
+            }
+        }
+
+        $missing = array_values(array_filter(
+            OdooProtocol::requires($protocol),
+            static fn (string $field): bool => $field !== 'api_key' && blank($after[$field] ?? null),
+        ));
+
+        if ($missing !== []) {
+            return response()->json([
+                'message' => __('odoo.protocol_needs_more'),
+                'problems' => array_map(static fn (string $f): string => 'missing:'.$f, $missing),
+            ], 422);
+        }
+
+        $was = [
+            'protocol' => $connection->protocol,
+            'protocol_mode' => $connection->protocol_mode,
+            'configured_series' => $connection->configured_series,
+        ];
+
+        $connection->forceFill(array_filter([
+            'protocol' => $data['protocol'] ?? null,
+            'protocol_mode' => $data['protocol_mode'] ?? null,
+            'hosting_type' => $data['hosting_type'] ?? null,
+            'edition' => $data['edition'] ?? null,
+        ], static fn (mixed $value): bool => $value !== null));
+
+        foreach (['configured_series', 'auth_login'] as $field) {
+            if (array_key_exists($field, $data)) {
+                $connection->{$field} = $data[$field] ?: null;
+            }
+        }
+
+        if ($connection->protocol !== $was['protocol']) {
+            /*
+             * What was verified was verified over the old protocol. Keeping the ladder would mean
+             * an account that had never spoken a word of XML-RPC presenting eight green rungs —
+             * the false health this whole priority is about. Cleared, and `degraded` until a test
+             * says otherwise.
+             *
+             * `verified_at` goes for the same reason, exactly as installing a new key clears it.
+             * Nothing else is touched: the key, the companies, the mirror and the history stay.
+             */
+            $connection->capability_ladder = null;
+            $connection->capabilities_checked_at = null;
+            $connection->verified_at = null;
+            $connection->health_state = 'degraded';
+        }
+
+        $connection->save();
+
+        $detection = null;
+
+        if (($data['detect'] ?? false) === true) {
+            $detection = $probe->refresh($connection->fresh() ?? $connection);
+            $connection = $connection->fresh() ?? $connection;
+        }
+
+        $this->audit->log('odoo.protocol.changed', $connection, array_keys($data), [
+            'from' => $was,
+            'to' => [
+                'protocol' => $connection->protocol,
+                'protocol_mode' => $connection->protocol_mode,
+                'configured_series' => $connection->configured_series,
+            ],
+        ], $request->user());
+
+        return response()->json([
+            'data' => $this->presentProtocol($connection),
+            'meta' => [
+                'detection' => $detection,
+                // Untested is not refused, and is said out loud. §10: "Do not claim support for an
+                // untested version."
+                'warnings' => OdooProtocol::problemsWith(
+                    $connection->protocol,
+                    $connection->configured_series ?? $connection->server_series,
+                ),
+                'requires' => OdooProtocol::requires($connection->protocol),
+                'must_be_tested_again' => $connection->protocol !== $was['protocol'],
+            ],
+        ]);
+    }
+
+    /**
+     * What this account speaks, what the server said, and what is merely configured.
+     *
+     * Three facts kept apart because the interesting state is when they disagree: an owner who has
+     * pinned 17.0 against a server reporting 19.0 has either upgraded Odoo or made a mistake, and
+     * one column would hide which.
+     *
+     * @return array<string, mixed>
+     */
+    private function presentProtocol(OdooConnection $connection): array
+    {
+        return [
+            'id' => (int) $connection->id,
+            'protocol' => $connection->protocol,
+            'protocol_mode' => $connection->protocol_mode,
+            'detected_protocol' => $connection->detected_protocol,
+            'protocol_detected_at' => $connection->protocol_detected_at?->toIso8601String(),
+            'configured_series' => $connection->configured_series,
+            'detected_series' => $connection->server_series,
+            'hosting_type' => $connection->hosting_type,
+            'edition' => $connection->edition,
+            'auth_login' => $connection->auth_login,
+            'database_name' => $connection->database_name,
+            'protocols' => OdooProtocol::ALL,
+            'series' => OdooProtocol::SERIES,
+            'hosting_types' => ServerIdentity::HOSTING_TYPES,
+            'editions' => ServerIdentity::EDITIONS,
+        ];
+    }
+
     public function test(Request $request, OdooConnection $connection, ProviderFactory $providers): JsonResponse
     {
         $request->validate(['confirm' => ['required', 'accepted']]);
@@ -1373,6 +1556,22 @@ final class OdooConnectionController extends Controller
             'base_url' => $connection->base_url,
             'database_name' => $connection->database_name,
             'provider' => $connection->provider,
+
+            /*
+             * P2: which wire this account speaks, what the server said, and what the owner pinned.
+             *
+             * Three fields rather than one, because the state worth seeing is them disagreeing: an
+             * owner who has pinned 17.0 against a server reporting 19.0 has either upgraded Odoo or
+             * made a mistake, and a single value would hide which. `auth_login` is here because it
+             * is not a secret — it is in Odoo's own audit trail — and it has to be correctable
+             * without re-entering the key.
+             */
+            'protocol' => $connection->protocol,
+            'protocol_mode' => $connection->protocol_mode,
+            'detected_protocol' => $connection->detected_protocol,
+            'protocol_detected_at' => $connection->protocol_detected_at?->toIso8601String(),
+            'configured_series' => $connection->configured_series,
+            'auth_login' => $connection->auth_login,
             'is_demo' => $connection->isMock(),
             'is_active' => $connection->is_active,
             'api_key' => [

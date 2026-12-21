@@ -54,6 +54,7 @@ use App\Http\Controllers\Api\V1\Legal\LegalSourceController;
 use App\Http\Controllers\Api\V1\Legal\LegalTaskController;
 use App\Http\Controllers\Api\V1\Legal\LegalTaxPositionController;
 use App\Http\Controllers\Api\V1\Legal\LegalThresholdController;
+use App\Http\Controllers\Api\V1\Legal\RuleMergeReviewController;
 use App\Http\Controllers\Api\V1\NotificationController;
 use App\Http\Controllers\Api\V1\NotificationRuleController;
 use App\Http\Controllers\Api\V1\OrderController;
@@ -1320,6 +1321,38 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                     });
 
                     /*
+                     * §15's R15.12: proposals that two of a pack's rules ask for the same filing.
+                     *
+                     * Raising one is curation and sits with the rest of it. Deciding one is an
+                     * approval, because approving removes a filing from every entity in the
+                     * jurisdiction at once — so it carries `legal.approve_rules` and a password
+                     * reconfirmation. Rejecting carries neither: a reviewer declining to merge is
+                     * leaving the law as they found it, and making that expensive would push people
+                     * towards the decision that has consequences.
+                     */
+                    Route::prefix('{pack}/merge-reviews')->name('merge-reviews.')->whereNumber('pack')->group(function (): void {
+                        Route::get('/', [RuleMergeReviewController::class, 'index'])->name('index');
+
+                        Route::middleware('permission:legal.manage_jurisdictions')->group(function (): void {
+                            Route::post('/', [RuleMergeReviewController::class, 'store'])->name('store');
+                            Route::post('{review}/withdraw', [RuleMergeReviewController::class, 'withdraw'])
+                                ->whereNumber('review')->name('withdraw');
+                        });
+
+                        Route::middleware('permission:legal.approve_rules')->group(function (): void {
+                            Route::post('{review}/decision', [RuleMergeReviewController::class, 'requestDecision'])
+                                ->whereNumber('review')->name('decision');
+                            Route::post('{review}/reject', [RuleMergeReviewController::class, 'reject'])
+                                ->whereNumber('review')->name('reject');
+
+                            Route::middleware('reauth')->group(function (): void {
+                                Route::post('{review}/approve', [RuleMergeReviewController::class, 'approve'])
+                                    ->whereNumber('review')->name('approve');
+                            });
+                        });
+                    });
+
+                    /*
                      * The rules of a pack. Nested, because a rule key is unique within its pack and
                      * means nothing outside it: `vat.registration.mandatory_threshold` is a different
                      * statement in the UAE and in Saudi Arabia, and a flat `/rules/{id}` would invite
@@ -1391,6 +1424,12 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                  */
                 Route::prefix('obligations')->name('obligations.')->group(function (): void {
                     Route::get('/', [LegalObligationController::class, 'index'])->name('index');
+
+                    /*
+                     * §15's R15.13: what applies per jurisdiction and per activity. Before
+                     * `{obligation}`, so the literal segment is not read as an id.
+                     */
+                    Route::get('matrix', [LegalObligationController::class, 'matrix'])->name('matrix');
                     Route::get('{obligation}', [LegalObligationController::class, 'show'])
                         ->whereNumber('obligation')->name('show');
 
@@ -1663,6 +1702,15 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                             Route::put('key', [OdooConnectionController::class, 'installKey'])->name('key.install');
                             Route::delete('key', [OdooConnectionController::class, 'clearKey'])->name('key.clear');
                             Route::post('provider', [OdooConnectionController::class, 'switchProvider'])->name('provider');
+
+                            /*
+                             * P2: which protocol and which Odoo version this account speaks.
+                             *
+                             * Behind re-authentication with the rest, and for the same reason: it
+                             * decides how this server talks to somebody else's accounting system,
+                             * and switching protocol clears what was verified over the old one.
+                             */
+                            Route::post('protocol', [OdooConnectionController::class, 'protocol'])->name('protocol');
 
                             // Which host this account may reach. Behind re-authentication with
                             // the rest of them, because it decides a destination, and revoking

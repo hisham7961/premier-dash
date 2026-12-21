@@ -11,6 +11,9 @@ declare(strict_types=1);
  */
 return [
 
+    'protocol_pairing_impossible' => 'That Odoo version does not have that endpoint, so every call would answer 404. Choose a protocol the version has, or correct the version.',
+    'protocol_needs_more' => 'That protocol needs more than a key. JSON-RPC and XML-RPC authenticate with the database name, a login and the key together, so all three have to be set before the account can speak either.',
+
     'setup' => [
         'state' => [
             'done' => 'Done',
@@ -24,6 +27,7 @@ return [
             'credential' => 'Install the API key',
             'database_name' => 'Database name, where one is needed',
             'connection_tested' => 'Test the connection',
+            'capabilities_verified' => 'Prove it can read what a synchronisation needs',
             'capabilities' => 'Detect what this server offers',
             'read_only_verified' => 'Confirm read-only access',
             'companies_discovered' => 'Read the list of companies',
@@ -50,6 +54,12 @@ return [
             'this_account_is_still_reading_the_demo_dataset' => 'This account is still reading the demo dataset. Nothing you see from it is your own data.',
             'this_account_is_not_switched_on' => 'This account is set up and switched off.',
             'nothing_has_come_across_from_this_account_yet' => 'Nothing has come across from this account yet.',
+            'server_reachable' => 'The server has not answered at this address, so nothing below has been established. Test the connection.',
+            'authentication' => 'Odoo would not authenticate this account, so nothing below has been established. The connection test says what it answered and where to go next.',
+            'field_discovery' => 'Odoo has not described a single model for this account, so a synchronisation has no field map to request anything with. Test the connection to see what it answered instead.',
+            'company_access' => 'No company has been read from this account, so there is nothing for a synchronisation to be scoped to. Test the connection.',
+            'data_access' => 'Not one record has been read from this account. A synchronisation would ask thirty times and be refused thirty times; test the connection and fix what it reports.',
+            'the_connection_has_not_been_probed' => 'Nobody has tested this connection yet, so it has not been shown able to do anything. Test it before the first synchronisation: thirty datasets failing is one problem told thirty times.',
             'a_step_before_this_one_is_not_done' => 'An earlier step has to be done first.',
         ],
     ],
@@ -132,6 +142,26 @@ return [
         'unavailable' => [
             'title' => 'Odoo could not be reached',
             'fix' => 'Try again, and check that the server is up. Nothing was read, nothing was written, and the mirror is exactly as it was.',
+        ],
+        'redirect_to_login' => [
+            'title' => 'Odoo redirected to its login page',
+            'fix' => 'Issue an API key from THIS database and paste it in. On Odoo Online a key belongs to one user in one database, so a key minted on another database authenticates nothing here — which is exactly what Odoo is saying by sending the login page. The server address and the database are not the problem. Nothing was read.',
+        ],
+        'redirect_to_database_selector' => [
+            'title' => 'Odoo asked which database to use',
+            'fix' => 'Put the database name in this account\'s settings. The server hosts more than one database and this request named none, so Odoo answered with its database selector rather than with data. The API key is not the problem and reissuing it will change nothing. Nothing was read.',
+        ],
+        'redirect_to_another_host' => [
+            'title' => 'Something in front of Odoo answered',
+            'fix' => 'Check what sits in front of this address: a sign-on portal, a CDN or a maintenance page redirected the request to a different host, so Odoo itself never saw it. This platform does not follow a redirect off the host you authorised, and will not send your key to one. The key and the database are both beside the point until that is dealt with. Nothing was read.',
+        ],
+        'redirect_elsewhere' => [
+            'title' => 'Odoo sent a redirect instead of an answer',
+            'fix' => 'Check the server address and install a current API key for this account. The redirect did not point at a login page, a database selector or another host, so this platform will not guess which of those it meant. Nothing was read and nothing is assumed from it.',
+        ],
+        'redirect_without_a_destination' => [
+            'title' => 'A redirect with nowhere to go',
+            'fix' => 'Check the server address for this account. A redirect with no destination is not something a working Odoo sends, so whatever is answering on this address is not Odoo. Nothing was read.',
         ],
         'redirected' => [
             'title' => 'Odoo sent a redirect instead of an answer',

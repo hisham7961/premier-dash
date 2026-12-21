@@ -176,6 +176,9 @@ class OdooAccount {
     required this.host,
     this.initialSyncCompletedAt,
     this.readOnlyVerifiedAt,
+    this.protocol,
+    this.detectedProtocol,
+    this.configuredSeries,
   });
 
   final int id;
@@ -217,6 +220,22 @@ class OdooAccount {
   /// Whether this account's own host has been approved for it. See [OdooHostApproval].
   final OdooHostApproval host;
 
+  /// Which wire this account speaks — P2.
+  ///
+  /// `json2`, `jsonrpc` or `xmlrpc`. Not every Odoo has `/json/2/`: it arrived in Odoo 19, and
+  /// against 18 and earlier it answers 404 to every call, which is why the protocol is a choice
+  /// rather than an assumption.
+  final String? protocol;
+
+  /// What answered when the server was last asked which protocols it speaks, or null if nobody
+  /// has asked. Kept apart from [protocol] because the state worth seeing is the two of them
+  /// disagreeing — a pinned protocol against a server that has since learned another.
+  final String? detectedProtocol;
+
+  /// The Odoo series the owner pinned, against what the server reported about itself. Null is
+  /// "follow the server", which is what every account means until somebody pins one.
+  final String? configuredSeries;
+
   factory OdooAccount.from(Map<String, dynamic> map) => OdooAccount(
     id: idOf(map['id']),
     name: '${map['name'] ?? ''}',
@@ -235,6 +254,9 @@ class OdooAccount {
     initialSyncCompletedAt: map['initial_sync_completed_at'] as String?,
     readOnlyVerifiedAt: map['read_only_verified_at'] as String?,
     host: OdooHostApproval.from(mapOf(map['host'])),
+    protocol: map['protocol'] as String?,
+    detectedProtocol: map['detected_protocol'] as String?,
+    configuredSeries: map['configured_series'] as String?,
   );
 
   /// Every account `GET /admin/odoo` returned, in the server's order, which is by id.

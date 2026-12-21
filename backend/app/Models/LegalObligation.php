@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Domain\Legal\Obligations\ObligationMerge;
 use App\Models\Concerns\LegalEntityScoped;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -159,6 +160,31 @@ class LegalObligation extends Model
     public function evidence(): HasMany
     {
         return $this->hasMany(LegalObligationEvidence::class);
+    }
+
+    /**
+     * Every rule that asked for this obligation — §15's R15.10.
+     *
+     * A merged obligation keeps one line per contributing rule rather than collapsing them into an
+     * unattributed row, so a reader can tell a filing two laws agree on from one resting on a
+     * single leg. {@see ObligationMerge} combines them into the
+     * applicability this row carries.
+     */
+    /**
+     * The approved exemptions standing against it — §15's R15.11.
+     *
+     * An obligation reading `exempt` has a full one of these behind it; the trigger
+     * `legal_obligations_exempt_rests_on_an_exception` refuses the word without one. A partial
+     * exemption is recorded here and leaves the duty exactly where it is.
+     */
+    public function exceptions(): HasMany
+    {
+        return $this->hasMany(LegalObligationException::class, 'legal_obligation_id');
+    }
+
+    public function contributions(): HasMany
+    {
+        return $this->hasMany(LegalObligationContribution::class, 'legal_obligation_id');
     }
 
     public function owner(): BelongsTo

@@ -5,10 +5,14 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1\Legal;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Legal\Obligations\ApplicabilityMatrix;
+use App\Domain\Legal\Obligations\ObligationMerge;
 use App\Domain\Legal\Obligations\ObligationRegistry;
 use App\Http\Controllers\Controller;
 use App\Models\LegalObligation;
+use App\Models\LegalObligationContribution;
 use App\Models\LegalObligationEvidence;
+use App\Models\LegalObligationException;
 use App\Models\LegalRuleVersion;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -143,6 +147,20 @@ class LegalObligationController extends Controller
                 'evidence' => fn ($q) => $q->with(['recorder:id,name', 'sourceVersion:id,legal_source_id,version_label,status'])
                     ->orderByDesc('occurred_on')
                     ->orderByDesc('id'),
+                // §15's R15.10: every rule that asked for this filing, with its own version and the
+                // source that version cites — provenance on the obligation rather than collapsed.
+                'contributions' => fn ($q) => $q->with([
+                    'rule:id,key,obligation_identity,kind,title,title_ar',
+                    'ruleVersion:id,legal_rule_id,version_label,status,effective_from,effective_to',
+                    'ruleVersion.citations:id,legal_rule_version_id,legal_source_version_id,article_note',
+                    'ruleVersion.citations.sourceVersion:id,legal_source_id,version_label,status',
+                ])->orderBy('id'),
+                // §15's R15.11: the approved exemptions standing against it. An exempt obligation
+                // stays on record and this is what says why.
+                'exceptions' => fn ($q) => $q->with([
+                    'rule:id,key,obligation_identity,kind,title,title_ar',
+                    'ruleVersion:id,legal_rule_id,version_label,status,effective_from,effective_to',
+                ])->orderBy('id'),
             ])
             ->whereKey($obligation)
             ->first();
@@ -181,12 +199,130 @@ class LegalObligationController extends Controller
                     ])
                     ->values()
                     ->all(),
+                /*
+                 * §15: a merged obligation keeps explicit provenance for every rule that
+                 * contributed it. Each line says what that rule answered **on its own**, which is
+                 * how a reader tells a filing two laws agree on from one resting on a single leg —
+                 * and the obligation's own `applicability` above is the combination, never one
+                 * line's answer.
+                 */
+                /*
+                 * §15's exceptions. The obligation is present and reads `exempt`; these say what
+                 * let it go, at which version, and for how long. A partial one is here too and
+                 * leaves the duty exactly where it was — `is_full` is the whole difference, and a
+                 * client that ignored it would tell an owner they need not file.
+                 */
+                'exceptions' => $row->exceptions
+                    ->map(fn (LegalObligationException $e): array => [
+                        'id' => (int) $e->id,
+                        'rule' => $e->rule === null ? null : [
+                            'id' => (int) $e->rule->id,
+                            'key' => $e->rule->key,
+                            'title' => $e->rule->title,
+                            'title_ar' => $e->rule->title_ar,
+                        ],
+                        'rule_version' => $this->presentVersion($e->ruleVersion),
+                        'scope' => $e->scope,
+                        'is_full' => $e->is_full,
+                        'effective_from' => $e->effective_from?->toDateString(),
+                        'effective_to' => $e->effective_to?->toDateString(),
+                        'activity_code' => $e->activity_code,
+                        'determined_at' => $e->determined_at?->toJSON(),
+                    ])
+                    ->values()
+                    ->all(),
+                'contributions' => $row->contributions
+                    ->map(fn (LegalObligationContribution $line): array => [
+                        'id' => (int) $line->id,
+                        'rule' => $line->rule === null ? null : [
+                            'id' => (int) $line->rule->id,
+                            'key' => $line->rule->key,
+                            'obligation_identity' => $line->rule->obligation_identity,
+                            'kind' => $line->rule->kind,
+                            'title' => $line->rule->title,
+                            'title_ar' => $line->rule->title_ar,
+                        ],
+                        'rule_version' => $this->presentVersion($line->ruleVersion),
+                        // The texts that version cites, at the exact version each was accepted at.
+                        // §35: source evidence governs every authoritative legal calculation.
+                        'sources' => ($line->ruleVersion?->citations ?? collect())
+                            ->map(static fn ($citation): array => [
+                                'article_note' => $citation->article_note,
+                                'source_version' => $citation->sourceVersion === null ? null : [
+                                    'id' => (int) $citation->sourceVersion->id,
+                                    'legal_source_id' => (int) $citation->sourceVersion->legal_source_id,
+                                    'version_label' => $citation->sourceVersion->version_label,
+                                    'status' => $citation->sourceVersion->status,
+                                ],
+                            ])
+                            ->values()
+                            ->all(),
+                        // Empty where the rule reads no activity fact at all: a general VAT rule
+                        // applies whatever the business does, and naming an activity it did not
+                        // read would invent a reason the filing is owed.
+                        'activity_code' => $line->activity_code,
+                        'applicability' => $line->applicability,
+                        'applicability_reason' => $line->applicability_reason ?? [],
+                        'determined_at' => $line->determined_at?->toJSON(),
+                    ])
+                    ->values()
+                    ->all(),
             ],
             'meta' => [
                 'evidence_kinds' => LegalObligationEvidence::KINDS,
+                // §15: every activity of this entity's that brought a contributing rule in.
+                'contributing_activities' => ObligationMerge::activities($row->contributions),
+                // The order the lines are combined in, so a client can explain the obligation's own
+                // answer rather than guessing which line it came from.
+                'merge_precedence' => ObligationMerge::PRECEDENCE,
                 // The trace is the rule's own reasoning, not a conclusion about the entity. Said here
                 // so a client does not present a `missing` input as a fact about the company.
                 'trace_note' => __('legal.obligation_trace_explains_the_rule'),
+            ],
+        ]);
+    }
+
+    /**
+     * What applies, per jurisdiction and per activity — §15's R15.13.
+     *
+     * The question an owner of several businesses in several countries actually asks: what does
+     * each thing I do, in each place I do it, make me owe? A flat list of a hundred obligations
+     * across four countries and three activities is a spreadsheet rather than an answer.
+     *
+     * Scoped by `LegalEntityScope` on the obligation, not by a clause here: an obligation belonging
+     * to an entity this reader does not reach was never in the query. §29 — a jurisdiction filter
+     * is not an authorization grant — so narrowing by jurisdiction narrows what is shown and never
+     * widens who may see it.
+     */
+    public function matrix(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'legal_entity_ids' => ['sometimes', 'array', 'max:100'],
+            'legal_entity_ids.*' => ['integer'],
+            'jurisdiction_ids' => ['sometimes', 'array', 'max:100'],
+            'jurisdiction_ids.*' => ['integer'],
+        ]);
+
+        $entityIds = array_values(array_map('intval', $data['legal_entity_ids'] ?? []));
+        $jurisdictionIds = array_values(array_map('intval', $data['jurisdiction_ids'] ?? []));
+
+        $matrix = new ApplicabilityMatrix;
+        $rows = $matrix->rows($entityIds, $jurisdictionIds);
+
+        return response()->json([
+            'data' => $rows,
+            'meta' => [
+                'answers' => ApplicabilityMatrix::ANSWERS,
+                /*
+                 * R15.7, on the matrix. An activity with nothing researched against it is `unknown`
+                 * with a stated reason, not an empty cell: a cosmetics importer in a country whose
+                 * pack carries no cosmetics rules owes nothing *known*, which is a different
+                 * sentence from owing nothing.
+                 */
+                'activities_with_nothing_researched' => $matrix->activitiesWithNothingResearched($entityIds, $rows),
+                // Said rather than left to be inferred from a count of zero, which is what §9's
+                // "no implicit conversion of unknown to not applicable" comes down to on a grid.
+                'empty_note' => __('legal.obligation_list_is_what_is_known'),
             ],
         ]);
     }

@@ -92,6 +92,20 @@ final class SyncFailure
         'unavailable' => [self::TRANSIENT, null],
         // The server answered, with something that is not a result. Each one used to become a
         // fabricated answer — nought records, an empty page, an empty field map.
+        /*
+         * §P2's four redirects, each pointing at a different step. "A redirect" was one category
+         * and one piece of advice, and the advice was wrong for two of the three real causes: an
+         * owner told to reissue a key when Odoo is asking which database to use will reissue keys
+         * for ever. {@see \App\Domain\Odoo\Support\RedirectDestination} reads the `Location`
+         * and says which this is.
+         */
+        'redirect_to_login' => [self::PERMANENT, OdooSetupGuide::CREDENTIAL],
+        'redirect_to_database_selector' => [self::PERMANENT, OdooSetupGuide::DATABASE_NAME],
+        'redirect_to_another_host' => [self::PERMANENT, OdooSetupGuide::HOST_AUTHORIZED],
+        'redirect_elsewhere' => [self::PERMANENT, OdooSetupGuide::CREDENTIAL],
+        'redirect_without_a_destination' => [self::PERMANENT, OdooSetupGuide::HOST_AUTHORIZED],
+        // Kept: rows written before the destination was read still carry it, and a category a
+        // stored row names and this table does not is an error nobody can explain.
         'redirected' => [self::PERMANENT, OdooSetupGuide::CREDENTIAL],
         // The other protocol's shape, which used to become an empty page the same way.
         'jsonrpc_envelope' => [self::PERMANENT, OdooSetupGuide::HOST_AUTHORIZED],

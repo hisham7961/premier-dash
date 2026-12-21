@@ -7,7 +7,7 @@ namespace Tests\Feature\Odoo;
 use App\Domain\Odoo\CircuitBreaker;
 use App\Domain\Odoo\MethodAllowlist;
 use App\Domain\Odoo\OdooClient;
-use App\Domain\Odoo\Providers\Json2OdooProvider;
+use App\Domain\Odoo\Providers\LiveOdooProvider;
 use App\Domain\Odoo\Support\HostGuard;
 use App\Models\OdooConnection;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -53,11 +53,11 @@ final class AccessCheckFallbackTest extends TestCase
         $this->approveHost($this->connection);
     }
 
-    private function provider(): Json2OdooProvider
+    private function provider(): LiveOdooProvider
     {
         $connection = $this->connection->fresh();
 
-        return new Json2OdooProvider(
+        return new LiveOdooProvider(
             new OdooClient(
                 app(HttpFactory::class),
                 $connection,

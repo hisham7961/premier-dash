@@ -466,8 +466,33 @@ final class BusinessProfileTest extends TestCase
 
         self::assertSame(['ecommerce'], $response->json('data.0.profile.activities'));
         self::assertSame('unclassified', $response->json('data.1.profile.kind'));
-        self::assertCount(8, $response->json('meta.activities'));
-        self::assertCount(9, $response->json('meta.presets'));
+
+        /*
+         * R15.1's acceptance: all thirteen activities V4 §15 names reach the screen the owner
+         * chooses on, not only the registry. `projects` is V3's own fourteenth; `mixed` is the
+         * preset for a company that has several and is deliberately not an activity.
+         */
+        $offered = array_column($response->json('meta.activities'), 'key');
+
+        foreach ([
+            'trading', 'retail', 'wholesale', 'ecommerce', 'services', 'saas', 'software',
+            'cosmetics', 'food_supplements', 'import_export', 'hosting', 'mobile_apps',
+            'logistics', 'digital_services',
+        ] as $key) {
+            self::assertContains($key, $offered, "§15 names [{$key}] and the owner is not offered it");
+        }
+
+        self::assertCount(15, $response->json('meta.activities'));
+        self::assertCount(16, $response->json('meta.presets'));
+        self::assertContains('mixed', $response->json('meta.presets'));
+        self::assertNotContains('mixed', $offered);
+
+        // §15's legal dimension travels with the activity it belongs to, so the screen that asks
+        // the owner what the business does can say what each answer brings into play.
+        $cosmetics = collect($response->json('meta.activities'))->firstWhere('key', 'cosmetics');
+
+        self::assertContains('sector_specific', $cosmetics['obligation_families']);
+        self::assertContains('overview', $cosmetics['legal_sections']);
     }
 
     // ── Helpers ───────────────────────────────────────────────────────────────────────

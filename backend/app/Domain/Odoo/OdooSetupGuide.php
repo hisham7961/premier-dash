@@ -70,6 +70,26 @@ final class OdooSetupGuide
     /** What the server was found to expose, model by model. */
     public const CAPABILITIES = 'capabilities';
 
+    /**
+     * The required rungs of {@see CapabilityLadder} actually passed.
+     *
+     * Added after the owner's second account queued thirty datasets and failed every one of them
+     * seventy-eight times. Each failure was the same thing — Odoo answering a redirect instead of a
+     * field map — and the account had never been shown able to discover a field, read a company or
+     * read a record. A live test had returned, so `connection_tested` was satisfied, and that was
+     * the whole of the gate.
+     *
+     * `connection_tested` asks whether a call came back. This asks whether the things a
+     * synchronisation needs were established: field discovery, company access and data access. A
+     * connection that cannot do those cannot synchronise, and queueing thirty datasets to find out
+     * costs two thousand errors and tells the owner nothing the ladder did not already know.
+     *
+     * It is a prerequisite rather than advice, which is what "stop repeated automatic retries for
+     * unresolved configuration or authentication failures" means in this codebase: the retries stop
+     * because the cycle never starts, not because a counter somewhere ran out.
+     */
+    public const CAPABILITIES_VERIFIED = 'capabilities_verified';
+
     /** The read-only guarantee, confirmed against this server rather than assumed. */
     public const READ_ONLY_VERIFIED = 'read_only_verified';
 
@@ -96,6 +116,7 @@ final class OdooSetupGuide
         self::CREDENTIAL,
         self::DATABASE_NAME,
         self::CONNECTION_TESTED,
+        self::CAPABILITIES_VERIFIED,
         self::CAPABILITIES,
         self::READ_ONLY_VERIFIED,
         self::COMPANIES_DISCOVERED,
@@ -282,6 +303,7 @@ final class OdooSetupGuide
         self::CREDENTIAL => 'api.v1.admin.odoo.key.install',
         self::DATABASE_NAME => 'api.v1.admin.odoo.update',
         self::CONNECTION_TESTED => 'api.v1.admin.odoo.test',
+        self::CAPABILITIES_VERIFIED => 'api.v1.admin.odoo.test',
         self::CAPABILITIES => 'api.v1.admin.odoo.capabilities',
         self::READ_ONLY_VERIFIED => 'api.v1.admin.odoo.test',
         self::COMPANIES_DISCOVERED => 'api.v1.admin.odoo.test',
@@ -351,6 +373,20 @@ final class OdooSetupGuide
             self::CONNECTION_TESTED => [
                 $connection->verified_at !== null && $version !== [],
                 'no_successful_live_call_has_been_made',
+            ],
+
+            /*
+             * Read from the stored ladder, and **not done** when there is none. A connection nobody
+             * has probed has not been shown able to do anything, and the direction this file is
+             * explicit about — never assume done — is what keeps an unprobed account from being
+             * handed thirty datasets.
+             *
+             * Only the required rungs. Synchronisation is optional on the ladder for the obvious
+             * reason: it is what this step is a prerequisite *for*.
+             */
+            self::CAPABILITIES_VERIFIED => [
+                CapabilityLadder::storedIsVerified($connection),
+                CapabilityLadder::storedFailedAt($connection) ?? 'the_connection_has_not_been_probed',
             ],
 
             self::CAPABILITIES => [

@@ -5242,3 +5242,186 @@ and reads the one Arabic entry rather than counting it.
 507 node; the page photographed in Arabic, English and dark with no console error. Twenty-one
 negative checks across the five commits.
 
+
+---
+
+## M5f — §15's industry compliance profiles
+
+Four commits, each closing a numbered requirement rather than a theme.
+
+### The seven kinds of business §15 names and this registry did not have (R15.1, R15.2)
+
+`ActivityRegistry` offered six of §15's thirteen under their own names, plus `projects`, which V3
+added and §15 does not name. Cosmetics, food supplements, import/export, hosting, mobile
+applications, logistics and digital services had **no key at all**, so an owner running a cosmetics
+import business could not say so, and every compliance question that turns on what a business
+actually does had nothing to turn on.
+
+Each new activity's *figures* are modelled on the nearest of the eight already there, because an
+activity declaring metric groups nothing serves would narrow the product to an empty screen — the
+one thing a relevance filter must never do. What is genuinely new about each is the families of
+obligation it brings into play.
+
+**An obligation family is a topic of law**, and that vocabulary already existed: every obligation
+carries `legal_obligations.topic`, checked in the database against `CountryPack::TOPICS`. So an
+activity names families out of that one list. §15's word and the column's word are the same thing.
+
+**What `obligationFamilies` is not:** a statement that the activity is subject to those laws. It is
+a statement that those topics are worth *researching* — the question, never the answer.
+
+No activity declares a legal word. The Legal Center's obligation screens are not built, and a key
+outside the clients' own term lists resolves to the default on both — so a declared word would be a
+word no screen can render. A word arrives with the screen that renders it.
+
+`the_nine_profiles_section_fifteen_names_are_all_offered` was **rewritten, not deleted**, and names
+the thirteen keys as literal strings: a list of the registry's own constants agrees with the
+registry by construction, so renaming a constant would move both sides while the activity was gone.
+
+### A claim about what a business does is not a finding about what it owes (R15.6, R15.7)
+
+`FactEvidence` read every fact kind to one standard — `authoritative()`, which admits `observed` and
+`asserted`. So an owner typing "cosmetics importer" into onboarding was enough for a cosmetics
+obligation to be derived, decided and shown.
+
+`LegalFactKey::NEEDS_VERIFICATION` names §15's five: licensed activity, actual activity, market,
+customer country, supplier country. For those, a conclusion waits for `verified`. Every other kind
+keeps the ordinary standard — an employee count is an administrative fact, not a claim about legal
+character, and holding those to verification would make almost every obligation unknown for almost
+every entity, which is a different dishonesty.
+
+**The half-verified case is why the check is asked of the kind, not of what survived the filter.**
+An entity with a verified `trading` and an asserted `cosmetics` would otherwise hand a rule
+`['trading']`, and "is any of this entity's activities a cosmetics activity?" would come back **no**
+— §9's forbidden conversion of unknown into not-applicable, arrived at quietly.
+
+Two gaps kept apart: `recorded_but_not_verified` sends a reader to whoever can check the licence,
+`nobody_recorded_it` to onboarding. A proposal is not "recorded".
+
+`LegalApplicabilityBoundaryTest` closes R15.6's raw-query path — `ModuleBoundaryTest` already
+refuses an *import* of the dashboard profile, and cannot see `DB::table('company_business_activities')`.
+
+### One filing, however many activities ask for it (R15.9, R15.10)
+
+A trading-and-cosmetics business files one monthly VAT return. The obligation key was the rule's own
+key, so a pack carrying a general VAT rule and a cosmetics-sector rule produced two rows for the
+same return — both due the same day, both counted, and filing one left the other overdue for ever.
+
+`legal_rules.obligation_identity` is written by the curator. Two rules merge because a person said
+they are the same filing, never because their titles are close. A rule that declares nothing is its
+own identity, so no obligation already recorded changes key. It lives on the **rule**, not the
+version: putting it on the version would let an amendment silently split one obligation in two.
+
+`legal_obligation_contributions` keeps one line per rule — its version, what that version answered
+**on its own**, and which activity it read. That is how a reader tells a filing two laws agree on
+from one resting on a single leg.
+
+`ObligationMerge`: **yes beats unknown beats no.** An `unknown` beating a `no` is §9 restated — a
+rule that could not be evaluated has established nothing, and combining nothing with a `no` is not a
+`no`. An empty set is unknown, which is the quietest way an undecided obligation could have come out
+as inapplicable.
+
+### An exemption is a record, not a dropped obligation (R15.11)
+
+`exempt` is a fourth applicability, deliberately not `no`: `no` means the law does not reach this
+entity, `exempt` means it does and then lets it go. A **partial** exemption is recorded and leaves
+the duty where it is; `legal_obligations_exempt_rests_on_an_exception` refuses the word without a
+full one behind it.
+
+### Two rules that look alike wait for somebody to decide (R15.12)
+
+`legal_rule_merge_reviews`, one pending review per pair in either direction. Approving consumes an
+approval needing a second person; rejecting costs neither approval nor password, because making a
+reviewer's *refusal* expensive pushes people towards the decision that has consequences.
+`RuleMergeBoundaryTest` asks what writes `obligation_identity` and allows exactly two answers.
+
+Obligations under the superseded key are closed **by the next evaluation of each entity**, one
+entity at a time, inside the walk already authorised for it — closing them where the merge is
+approved would mean writing to every entity's obligations on a permission about curating rules.
+
+### What applies, per jurisdiction and per activity (R15.13)
+
+Every row comes from obligations the engine derived and the contributions behind them, so the
+activity on a row is one a contributing rule actually read from a verified fact. Unknowns are
+counted under their own name; an activity with no approved rule naming it is reported with a
+machine-readable reason rather than left out, because an empty cell reads as nothing owed.
+
+Scoped by `LegalEntityScope` on the obligation, not by a clause in the matrix.
+
+**Verified:** 1,387 backend tests across Legal, Architecture, Unit/Legal, Api, Approvals and the
+OpenAPI document; migrations rolled back and reapplied. Twenty-six negative checks across the five
+commits, two of which came back green first and were redone against what actually guards them.
+
+---
+
+## P2 — the 303, the protocols, and the versions
+
+The owner's new evidence: Odoo answering `contract.line.fields_get` with HTTP 303 on the second
+account, and the Odoo screen offering no way to choose a protocol or a version.
+
+### The diagnosis the owner is reading is this platform's own
+
+The sentence in the screenshot — *"Odoo answered contract.line.fields_get with a redirect (303)
+instead of a result"* — comes from the branch added the week before. It is working. What it was not
+doing was reading the `Location` header.
+
+`RedirectDestination` reads it and says **which** redirect: `/web/login` is Odoo knowing the
+database and refusing to authenticate (on Odoo Online, a key minted elsewhere); the database
+selector is Odoo not knowing which database (name one; the key is irrelevant); another host is a
+proxy answering instead of Odoo. Five categories, each with its own advice in both languages and its
+own place in the sync failure table.
+
+The destination is sanitised to scheme, host and path, **rebuilt from the parsed parts**: a login
+redirect carries the original URL in `?redirect=`, a selector can carry a database name, and an SSO
+portal can carry a token.
+
+### One account's ladder was drawn under another account's name
+
+`ladder` was a page-level ref set by a test and never cleared on account change. Testing the working
+account and switching to the failing one drew the working account's eight green rungs — its 228
+fields, its 3 companies, its 448 records — under the failing account's name, beside its own 303.
+Both halves of what P2 forbids in one render.
+
+The ladder now carries the id it came from and renders only when that id is selected, so a future
+path that sets it and forgets the id renders nothing — an empty panel asks to be tested, a wrong one
+is believed.
+
+### An unprobed account no longer queues thirty datasets
+
+`connection_tested` asks whether a call came back. `capabilities_verified` asks whether field
+discovery, company access and data access were established, answered from the stored ladder and
+**false when there is no ladder at all**. That is what "stop repeated automatic retries for
+unresolved configuration or authentication failures" means here: the retries stop because the cycle
+never starts.
+
+### Three protocols, three real adapters
+
+`OdooWire` decides the URL, the headers and body, and how to read a successful reply. Nothing else:
+the allowlist, the model registry, the breaker, the SSRF guard with pinned addresses, the per-account
+host approval, `allow_redirects = false` and the retry classification all stay in `OdooClient` and
+are passed through by every protocol. `WireBoundaryTest` refuses a wire that names the HTTP client.
+
+| Protocol | Endpoint | Since | Authenticates with |
+|---|---|---|---|
+| JSON-2 | `/json/2/{model}/{method}` | Odoo 19 | A Bearer key, no round trip |
+| JSON-RPC | `/jsonrpc` | Odoo 8 | Database + login + key, via `common.authenticate` |
+| XML-RPC | `/xmlrpc/2/common` and `/object` | Every version | The same three |
+
+Both RPC protocols answer a refusal at **HTTP 200**. A reader taking `result ?? []` would turn an
+access error, a missing model and a wrong database into an empty answer — the same failure that cost
+a week on JSON-2, twice over. Odoo answers `false` for a credential it does not accept, so the uid
+check is for a *positive integer*: `(int) false` is 0, and 0 is a real uid.
+
+XML-RPC is encoded and parsed by hand, because `ext-xmlrpc` left PHP in 8.0 and its encoder coerced
+what it could not represent. This one refuses, and the parser leaves entity loading off.
+
+### What the owner can set, and what setting it may not do
+
+Protocol, mode, series 14.0–20.1, hosting, edition and the RPC login, behind the password again.
+Switching protocol **clears the ladder, the verification and the health state** — what was verified
+was verified over the old protocol. Correcting the version alone clears nothing. A pairing whose
+endpoint does not exist is refused; one merely untested is saved and warned about. Nothing is
+deleted.
+
+**Verified:** 1,077 backend across Odoo, Sync, Architecture, Unit/Odoo, Api and the OpenAPI
+document; 1,428 Flutter; 512 node; the panel photographed in Arabic, English and dark with no
+console error; migrations rolled back and reapplied. Thirteen negative checks.

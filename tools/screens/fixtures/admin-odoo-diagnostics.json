@@ -1,0 +1,102 @@
+{
+  "data": {
+    "connection_id": 1,
+    "blocking": null,
+    "capabilities": [
+      {
+        "capability": "server_reachable",
+        "state": "passed",
+        "required": true,
+        "detail": "Odoo answered at the configured address.",
+        "detail_ar": "أجاب أودو على العنوان المُعدّ.",
+        "title": {
+          "en": "Server reachable",
+          "ar": "الخادم قابل للوصول"
+        }
+      },
+      {
+        "capability": "authentication",
+        "state": "passed",
+        "required": true,
+        "detail": "The API key was accepted for this database.",
+        "detail_ar": "قُبل مفتاح الواجهة لهذه القاعدة.",
+        "title": {
+          "en": "Authentication successful",
+          "ar": "نجحت المصادقة"
+        }
+      },
+      {
+        "capability": "version_detected",
+        "state": "passed",
+        "required": false,
+        "detail": "Odoo reported 19.0.",
+        "detail_ar": "أبلغ أودو عن الإصدار 19.0.",
+        "title": {
+          "en": "Version detected",
+          "ar": "اكتُشف الإصدار"
+        }
+      },
+      {
+        "capability": "api_supported",
+        "state": "passed",
+        "required": false,
+        "detail": "19.0 is a series this platform has been tested against.",
+        "detail_ar": "الإصدار 19.0 مما اختُبر عليه هذا النظام.",
+        "title": {
+          "en": "API supported",
+          "ar": "الواجهة مدعومة"
+        }
+      },
+      {
+        "capability": "field_discovery",
+        "state": "passed",
+        "required": true,
+        "detail": "Odoo described 228 fields of res.company.",
+        "detail_ar": "وصف أودو 228 حقلاً من res.company.",
+        "title": {
+          "en": "Field discovery successful",
+          "ar": "نجح اكتشاف الحقول"
+        }
+      },
+      {
+        "capability": "company_access",
+        "state": "passed",
+        "required": true,
+        "detail": "The integration user sees 2 companies.",
+        "detail_ar": "يرى مستخدم التكامل شركتين.",
+        "title": {
+          "en": "Company access verified",
+          "ar": "تحقّق الوصول إلى الشركات"
+        }
+      },
+      {
+        "capability": "data_access",
+        "state": "passed",
+        "required": true,
+        "detail": "A read of res.partner answered 448 records.",
+        "detail_ar": "أجيبت قراءة res.partner: 448 سجلاً.",
+        "title": {
+          "en": "Data access verified",
+          "ar": "تحقّق الوصول إلى البيانات"
+        }
+      },
+      {
+        "capability": "synchronisation",
+        "state": "passed",
+        "required": false,
+        "detail": "Records have arrived from this account.",
+        "detail_ar": "وصلت سجلات من هذا الحساب.",
+        "title": {
+          "en": "Synchronisation successful",
+          "ar": "نجحت المزامنة"
+        }
+      }
+    ],
+    "capabilities_verified": true,
+    "capabilities_checked_at": "2026-12-20T09:00:00+00:00",
+    "by_category": [],
+    "latest": null,
+    "setup": null
+  },
+  "meta": {}
+}

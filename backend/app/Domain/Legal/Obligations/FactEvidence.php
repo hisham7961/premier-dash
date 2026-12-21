@@ -322,6 +322,25 @@ final class FactEvidence
             return [null, 'input_declares_no_known_fact_key'];
         }
 
+        /*
+         * §15's verification standard, before anything is read.
+         *
+         * Asked first, and of the whole kind rather than of what survived the filter, because of
+         * the half-verified case. An entity with a verified `trading` and an asserted `cosmetics`
+         * would otherwise hand a rule a set containing only `trading`, and a rule asking whether
+         * any of its activities is a cosmetics activity would answer **no** — a `no` reached by
+         * ignoring something the owner had told us, which is exactly the implicit conversion of
+         * unknown into not-applicable that §9 forbids. The set a rule is given is the entity's
+         * set or it is nothing.
+         *
+         * So one unverified activity makes every activity question unknown, and the reason says
+         * which door to knock on. "Nobody recorded it" sends a reader to onboarding; "recorded,
+         * not verified" sends them to the person who can check it against the licence.
+         */
+        if (LegalFactKey::needsVerification($key) && self::hasUnverified($entity, $key, $asOf)) {
+            return [null, 'recorded_but_not_verified'];
+        }
+
         $facts = self::factsFor($entity, $key, $asOf);
 
         if ($facts === []) {
@@ -546,11 +565,31 @@ final class FactEvidence
         return LegalEntityFact::query()
             ->where('legal_entity_id', $entity->id)
             ->ofKind($key)
-            ->authoritative()
+            ->conclusive($key)
             ->effectiveOn($asOf)
             ->orderByDesc('effective_from')
             ->orderByDesc('id')
             ->get()
             ->all();
+    }
+
+    /**
+     * Whether anything of this kind is on record for the entity and still unverified.
+     *
+     * Asked only of the kinds §15 holds to verification. A proposal does not count as recorded:
+     * §7 keeps the AI's extractions out of every engine read, and a reader told that an activity
+     * is recorded and awaiting verification would go looking for a person who had recorded
+     * nothing. So this asks for the authoritative provenances that are not `verified` — what a
+     * person put on record and nobody has checked.
+     */
+    private static function hasUnverified(LegalEntity $entity, string $key, CarbonImmutable $asOf): bool
+    {
+        return LegalEntityFact::query()
+            ->where('legal_entity_id', $entity->id)
+            ->ofKind($key)
+            ->authoritative()
+            ->where('provenance', '!=', LegalFactKey::VERIFIED)
+            ->effectiveOn($asOf)
+            ->exists();
     }
 }

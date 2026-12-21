@@ -12,12 +12,19 @@ use App\Domain\Odoo\Exceptions\OdooRequestException;
 use App\Domain\Odoo\ModelRegistry;
 use App\Domain\Odoo\OdooClient;
 use App\Domain\Odoo\Support\OdooErrorDiagnostics;
+use App\Domain\Odoo\Wire\OdooWire;
 use App\Domain\Support\Redactor;
 use App\Models\OdooCapability;
 use App\Models\OdooConnection;
 
 /**
- * The real Odoo 19 JSON-2 External API provider.
+ * The provider for a real Odoo server, over whichever protocol that server speaks.
+ *
+ * It was `Json2OdooProvider` and spoke one protocol, because the URL and the Bearer header were
+ * written into the transport. P2 moved those into {@see OdooWire}, and
+ * what is left here — which models to ask, which fields, how to page, how to scope a read to the
+ * right companies — turned out to be the same for all three. So one provider, three wires, and a
+ * name that no longer claims a protocol it does not pick.
  *
  * Reads only. Every call goes through OdooClient, which enforces the method allowlist, the
  * SSRF guard and the circuit breaker before anything leaves the process.
@@ -27,16 +34,25 @@ use App\Models\OdooConnection;
  * explicit company domain — the context alone is not a security boundary, and the explicit
  * domain alone would still read company-dependent fields in the wrong company's context.
  */
-final class Json2OdooProvider implements OdooProvider
+final class LiveOdooProvider implements OdooProvider
 {
     public function __construct(
         private readonly OdooClient $client,
         private readonly OdooConnection $connection,
     ) {}
 
+    /**
+     * The protocol this account is actually speaking.
+     *
+     * Not the constant `'json2'` it used to be. `full_import_provider` compares against this, and
+     * a full import taken over XML-RPC is different provenance from one taken over JSON-2 — the
+     * comparison treating them as different is the point, not a side effect. `ServerIdentity`
+     * keys its verified series by this too, so a series tested over one protocol is not claimed
+     * as tested over another.
+     */
     public function name(): string
     {
-        return 'json2';
+        return $this->client->protocol();
     }
 
     public function isDemo(): bool

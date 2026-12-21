@@ -329,6 +329,19 @@ export const admin = {
     testOdoo: (id) => api.post(`/admin/odoo/${id}/test`, { confirm: true }),
     capabilities: (id) => api.get(`/admin/odoo/${id}/capabilities`),
     /*
+     * One account's own diagnosis: what is blocking it, what its datasets are sitting on, and the
+     * capability ladder it last verified. Per account by its id, because every figure in it is a
+     * statement about one database and showing another's under this one's name is the defect this
+     * endpoint was added to end.
+     */
+    odooDiagnostics: (id) => api.get(`/admin/odoo/${id}/diagnostics`),
+    /*
+     * P2: which protocol and which Odoo version one account speaks, and optionally a probe of
+     * what its server answers. Costs the password again, like the key and the address: it decides
+     * how this server talks to somebody else's accounting system.
+     */
+    setOdooProtocol: (id, payload) => api.post(`/admin/odoo/${id}/protocol`, payload),
+    /*
      * Every connected Odoo account, each with its companies, its own key's expiry and its own
      * outstanding error count. This is what the Integration Center is a list of; the screen
      * used to call `odoo(1)` and could show only the account the installer created.

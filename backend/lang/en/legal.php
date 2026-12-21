@@ -62,6 +62,9 @@ return [
     'authority_is_in_use' => 'This authority cannot be removed while registrations or legal sources '
         .'name it. Each of them would be left with no issuing body at all. Reassign them first.',
     // --- §6 compliance packs -------------------------------------------------------------------
+    'rule_merge_review_not_found' => 'No such merge review in this pack.',
+    'rule_merge_review_rejected' => 'This merge review was refused.',
+    'rule_merge_needs_a_review' => 'Two rules are merged because a reviewer decided they are the same filing, never because they look alike.',
     'country_pack_not_found' => 'That compliance pack does not exist.',
     'country_pack_rejected' => 'The compliance pack was not saved.',
     'country_pack_holds_nothing_yet' => 'The pack exists but holds nothing. It carries no law until '

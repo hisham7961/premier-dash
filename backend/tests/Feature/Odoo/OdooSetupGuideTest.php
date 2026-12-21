@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Odoo;
 
+use App\Domain\Odoo\CapabilityLadder;
 use App\Domain\Odoo\HostApprovals;
 use App\Domain\Odoo\OdooSetupGuide;
 use App\Domain\Odoo\Support\AuthorizedHosts;
@@ -58,6 +59,29 @@ final class OdooSetupGuideTest extends TestCase
      * tests exist to hold — so asserting a late step's own reason means satisfying the early ones
      * first, rather than reading `a_step_before_this_one_is_not_done` and calling it the answer.
      */
+    /**
+     * A stored ladder with every required rung passed.
+     *
+     * Written out rather than probed, because this suite is about the guide's own reading of the
+     * record: what puts a real ladder there is `OdooConnectionController::test`, which has its own
+     * suite.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private static function verifiedLadder(): array
+    {
+        return array_map(
+            static fn (string $capability): array => [
+                'capability' => $capability,
+                'state' => CapabilityLadder::PASSED,
+                'required' => true,
+                'detail' => 'Recorded by the fixture.',
+                'detail_ar' => 'سجّله التثبيت التجريبي.',
+            ],
+            CapabilityLadder::REQUIRED,
+        );
+    }
+
     private function readyForCompanies(array $overrides = []): OdooConnection
     {
         $connection = $this->connection($overrides + [
@@ -66,6 +90,11 @@ final class OdooSetupGuideTest extends TestCase
             'verified_at' => now(),
             'version_info' => ['server_version' => '19.0'],
             'server_capabilities' => ['read_only_confirmed' => true],
+            // Probed and passed. An account that is "fully set up" has been shown able to read
+            // what a synchronisation needs, which is now a step of its own: before it was, an
+            // account could reach the end of this guide having never discovered a field.
+            'capability_ladder' => self::verifiedLadder(),
+            'capabilities_checked_at' => now(),
         ]);
 
         $this->authoriseHost(HostApprovals::hostOf((string) $connection->base_url));
@@ -303,6 +332,100 @@ final class OdooSetupGuideTest extends TestCase
     }
 
     #[Test]
+    public function an_account_that_was_never_probed_does_not_queue_thirty_datasets(): void
+    {
+        /*
+         * The owner's second account, as a test. Everything else was in place — the host
+         * authorised and approved, a key installed, a live call recorded with the server's version
+         * — and no capability had ever been shown. Thirty datasets were queued, each failed
+         * seventy-eight times on the same redirect, and the owner was handed two thousand errors
+         * that between them said one thing.
+         *
+         * "Stop repeated automatic retries for unresolved configuration or authentication
+         * failures" means this: the retries stop because the cycle never starts.
+         */
+        $connection = $this->readyForCompanies([
+            'provider' => 'json2',
+            'is_active' => true,
+            'capability_ladder' => null,
+            'capabilities_checked_at' => null,
+        ]);
+
+        Company::query()->create([
+            'odoo_connection_id' => $connection->id,
+            'odoo_id' => 1,
+            'name' => 'Cedarline Medical Supplies',
+            'currency_code' => 'KWD',
+            'is_selected' => true,
+        ]);
+
+        $blocking = OdooSetupGuide::blockingSynchronisation($connection->fresh() ?? $connection);
+
+        self::assertNotNull($blocking, 'an unprobed account must not be handed thirty datasets');
+        self::assertSame(OdooSetupGuide::CAPABILITIES_VERIFIED, $blocking['key']);
+        self::assertSame('the_connection_has_not_been_probed', $blocking['reason']);
+
+        // And the action sends them to the one thing that would answer it.
+        self::assertSame('api.v1.admin.odoo.test', $blocking['action']);
+    }
+
+    #[Test]
+    public function an_account_whose_field_discovery_failed_is_blocked_by_name(): void
+    {
+        // The rung that failed is the reason, so an owner is sent to the step that failed rather
+        // than to the end of a list. This is the owner's account exactly: authenticated, and no
+        // field map.
+        $connection = $this->readyForCompanies([
+            'provider' => 'json2',
+            'is_active' => true,
+            'capability_ladder' => [
+                ['capability' => CapabilityLadder::REACHABLE, 'state' => CapabilityLadder::PASSED, 'required' => true],
+                ['capability' => CapabilityLadder::AUTHENTICATION, 'state' => CapabilityLadder::PASSED, 'required' => true],
+                ['capability' => CapabilityLadder::FIELD_DISCOVERY, 'state' => CapabilityLadder::FAILED, 'required' => true],
+                ['capability' => CapabilityLadder::COMPANY_ACCESS, 'state' => CapabilityLadder::NOT_ATTEMPTED, 'required' => true],
+                ['capability' => CapabilityLadder::DATA_ACCESS, 'state' => CapabilityLadder::NOT_ATTEMPTED, 'required' => true],
+            ],
+            'capabilities_checked_at' => now(),
+        ]);
+
+        Company::query()->create([
+            'odoo_connection_id' => $connection->id,
+            'odoo_id' => 1,
+            'name' => 'Cedarline Medical Supplies',
+            'currency_code' => 'KWD',
+            'is_selected' => true,
+        ]);
+
+        $blocking = OdooSetupGuide::blockingSynchronisation($connection->fresh() ?? $connection);
+
+        self::assertNotNull($blocking);
+        self::assertSame(OdooSetupGuide::CAPABILITIES_VERIFIED, $blocking['key']);
+        self::assertSame(CapabilityLadder::FIELD_DISCOVERY, $blocking['reason']);
+    }
+
+    #[Test]
+    public function a_ladder_missing_a_required_rung_is_not_a_complete_one(): void
+    {
+        // A ladder carrying only the rungs that passed would otherwise read as a whole one, which
+        // is the same shape of mistake as a redirect read as an empty field map.
+        $connection = $this->readyForCompanies([
+            'provider' => 'json2',
+            'is_active' => true,
+            'capability_ladder' => [
+                ['capability' => CapabilityLadder::REACHABLE, 'state' => CapabilityLadder::PASSED, 'required' => true],
+                ['capability' => CapabilityLadder::AUTHENTICATION, 'state' => CapabilityLadder::PASSED, 'required' => true],
+            ],
+            'capabilities_checked_at' => now(),
+        ]);
+
+        self::assertFalse(CapabilityLadder::storedIsVerified($connection->fresh() ?? $connection));
+        self::assertSame(
+            CapabilityLadder::FIELD_DISCOVERY,
+            CapabilityLadder::storedFailedAt($connection->fresh() ?? $connection),
+        );
+    }
+
+    #[Test]
     public function every_step_and_reason_has_a_sentence_in_both_languages(): void
     {
         // §13's P2 asks for "clear Arabic and English errors and status messages". A step or reason
@@ -367,7 +490,22 @@ final class OdooSetupGuideTest extends TestCase
         // cannot be confused with these.
         preg_match_all("/'([a-z][a-z_]{20,})'/", $source, $found);
 
-        $reasons = array_values(array_unique($found[1]));
+        /*
+         * Minus the step keys themselves. The comment above used to say they could not be
+         * confused with a reason because they are constants — true until one of them was long
+         * enough to match: `capabilities_verified` is twenty-one characters, and the extractor
+         * started demanding a *reason* sentence for a *step*.
+         */
+        /*
+         * Plus the rungs `capabilities_verified` reports as its reason. Those names live on
+         * `CapabilityLadder` and are handed straight to the owner as the step's reason, so they
+         * need sentences exactly as the guide's own reasons do — and a regex over this one file
+         * cannot see them.
+         */
+        $reasons = array_values(array_diff(
+            array_unique([...$found[1], ...CapabilityLadder::REQUIRED]),
+            OdooSetupGuide::STEPS,
+        ));
         sort($reasons);
 
         return $reasons;

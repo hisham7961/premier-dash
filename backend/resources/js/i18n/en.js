@@ -2645,6 +2645,59 @@ export default {
             testConnection: 'Test the connection',
             testConfirm: 'Send a live, read-only test request to Odoo now?',
             capabilities: 'Readable models',
+            /*
+             * P2: which protocol and which Odoo version this account speaks.
+             *
+             * The owner reported that this screen offers no way to choose either. Three facts are
+             * named separately — what the account speaks, what the server said and what the owner
+             * pinned — because the state worth seeing is the three disagreeing.
+             */
+            protocol: {
+                title: 'Protocol and version',
+                hint: 'How this platform talks to this Odoo, and which version it is talking to. Detected automatically unless you pin it. JSON-2 needs Odoo 19 or later; JSON-RPC and XML-RPC work on every version and authenticate with a database name and a login as well as the key.',
+                speaking: 'Speaking now',
+                detectedProtocol: 'Protocol the server answered',
+                detectedSeries: 'Version the server reported',
+                configuredSeries: 'Version you pinned',
+                neverProbed: 'Not asked yet',
+                followsTheServer: 'Follow the server',
+                notSaid: 'Not said',
+                mode: 'Chosen by',
+                automatic: 'Detection',
+                manual: 'You',
+                protocol: 'Protocol',
+                series: 'Odoo version',
+                hosting: 'Hosting',
+                edition: 'Edition',
+                login: 'Odoo login',
+                loginHint: 'The user JSON-RPC and XML-RPC authenticate as. Not a secret — it appears in Odoo\'s own audit trail — and it is not the API key.',
+                detect: 'Ask the server',
+                retestHint: 'Changing the protocol clears what was verified over the old one, so the account reads degraded until you test it again. Nothing else is touched: the key, the companies and everything already read stay exactly as they are.',
+                retestNeeded: 'Saved. Test the connection again: what was verified was verified over the old protocol.',
+                switchedTo: 'The server answered {protocol}, so this account now speaks it.',
+                warning: 'Worth knowing about this pairing',
+                name: {
+                    json2: 'JSON-2',
+                    jsonrpc: 'JSON-RPC',
+                    xmlrpc: 'XML-RPC',
+                },
+                hostingName: {
+                    odoo_online: 'Odoo Online',
+                    odoo_sh: 'Odoo.sh',
+                    self_hosted: 'Self-hosted',
+                    other: 'Something else',
+                },
+                editionName: {
+                    enterprise: 'Enterprise',
+                    community: 'Community',
+                },
+                problem: {
+                    the_endpoint_does_not_exist_in_this_series: '{protocol} does not exist in Odoo {series}. Every call would answer 404.',
+                    this_pairing_is_not_one_this_platform_has_been_tested_against: 'This platform has not been tested against {protocol} on Odoo {series}. It may well work; nobody here has proved it does.',
+                    'unknown': 'That protocol is not one this platform speaks.',
+                    'missing': 'That protocol needs a database name and an Odoo login as well as the key.',
+                },
+            },
             capabilityLadder: 'What this connection has been shown to do',
             capabilityAllVerified: 'Every required capability was verified by a call, just now.',
             capabilityNotVerified: 'Not every required capability could be verified. A connection is not healthy until they are.',

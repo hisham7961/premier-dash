@@ -6,7 +6,7 @@ namespace Tests\Feature\Odoo;
 
 use App\Domain\Odoo\CapabilityLadder;
 use App\Domain\Odoo\Contracts\OdooProvider;
-use App\Domain\Odoo\Providers\Json2OdooProvider;
+use App\Domain\Odoo\Providers\LiveOdooProvider;
 use App\Models\OdooConnection;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request as HttpRequest;
@@ -92,7 +92,7 @@ final class ConnectionTestEndpointTest extends TestCase
             '*/json/2/*' => Http::response([]),
         ]);
 
-        self::assertInstanceOf(Json2OdooProvider::class, app(OdooProvider::class));
+        self::assertInstanceOf(LiveOdooProvider::class, app(OdooProvider::class));
 
         $this->postJson($this->url(), ['confirm' => true])
             ->assertOk()
