@@ -112,3 +112,33 @@ test('two Decembers a year apart are told apart', () => {
     );
     assert.equal(formatBucket('2025-12-01 00:00:00', 'month', 'en'), 'Dec 25');
 });
+
+/*
+ * A calendar date is not an instant, read in a business zone behind UTC.
+ *
+ * `invoice_date`, `due_date` and a payment's `date` all arrive as `->toDateString()`.
+ * `new Date('2026-06-12')` is midnight UTC, so formatting it in a zone behind UTC printed the
+ * day before — on the products tab's "Last taken", on every document register and in every
+ * export built from them, while the handset showed the right day. Asia/Kuwait, the shipped
+ * default, is ahead of UTC and hid it, so the zone has to be moved to see it at all.
+ *
+ * The module reads the zone once as it loads, so this takes a second instance of it under its
+ * own URL rather than reassigning a global the tests above depend on.
+ */
+const westward = await (async () => {
+    const before = globalThis.window;
+    globalThis.window = { __PREMIER__: { timezone: 'America/New_York' } };
+    const module = await import('./format.js?zone=westward');
+    globalThis.window = before;
+
+    return module;
+})();
+
+test('a date-only value keeps its calendar day whatever zone the reader is in', () => {
+    assert.equal(westward.formatDate('2026-06-12', 'en'), 'Jun 12, 2026');
+});
+
+test('and an instant is still shown in the business zone', () => {
+    // 02:00 UTC is the previous evening in New York, which is what naming the zone is for.
+    assert.equal(westward.formatDate('2026-06-12T02:00:00Z', 'en'), 'Jun 11, 2026');
+});

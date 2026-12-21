@@ -311,9 +311,19 @@ final class PaymentBehaviour
             ->whereNull('i.removed_at')
             ->when($identity !== null, fn ($q) => $q->whereRaw(self::identity().' = ?', [(string) $identity]));
 
+        /*
+         * `closed_and_dated` is counted, not inferred.
+         *
+         * It used to be `total - still_open - no_due_date`, which treats the two buckets as
+         * disjoint — and an invoice that is both open AND undated satisfies both predicates, so
+         * it was subtracted twice. `no_reconciliation_in_mirror` was then short by the number of
+         * such invoices and clamped at zero: the bucket whose whole job is to surface a
+         * synchronisation gap was the one hiding it.
+         */
         $row = (clone $base)->selectRaw('
             COUNT(*) FILTER (WHERE i.amount_residual <> 0) as still_open,
             COUNT(*) FILTER (WHERE i.invoice_date_due IS NULL) as no_due_date,
+            COUNT(*) FILTER (WHERE i.amount_residual = 0 AND i.invoice_date_due IS NOT NULL) as closed_and_dated,
             COUNT(*) as total')->first();
 
         $settled = DB::query()
@@ -321,7 +331,7 @@ final class PaymentBehaviour
             ->selectRaw('COUNT(*) as measured, COUNT(*) FILTER (WHERE payment_links = 0) as without_payment')
             ->first();
 
-        $closed = (int) ($row->total ?? 0) - (int) ($row->still_open ?? 0) - (int) ($row->no_due_date ?? 0);
+        $closed = (int) ($row->closed_and_dated ?? 0);
 
         return [
             'still_open' => (int) ($row->still_open ?? 0),

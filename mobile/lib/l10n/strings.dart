@@ -779,6 +779,11 @@ const Map<String, String> _en = {
   'metric.notConfigured': 'Not set up',
   'metric.noData': 'Nothing in this period',
   'metric.estimate': 'Estimate',
+  // The generic sentence behind the badge, for an estimate whose basis this build has
+  // no wording for. The web has carried it since cycle 1; the handset had only the badge,
+  // so a panel asking for the note printed the word "Estimate" twice.
+  'metric.estimateNote':
+      'A real figure, worked out from an approximation rather than a recorded amount.',
 
   // Why a figure is missing, keyed on the server's own code. The web has had these since
   // cycle 1; the handset was printing the bare code — `never_synced` on the screen of a
@@ -790,6 +795,7 @@ const Map<String, String> _en = {
   'metric.reason.no_activity': 'Nothing to measure against',
   'metric.reason.new_activity': 'New',
   'metric.reason.valuation_not_available': 'Odoo reports no stock valuation',
+  'metric.reason.lines_not_classified': 'The invoice lines record no kind of line',
   'metric.reason.accounts_not_classified': 'No account is classified for this figure',
   'metric.reason.no_company_in_scope': 'No company in scope',
   'metric.reason.not_permitted': 'Your role does not include this figure',
@@ -925,7 +931,11 @@ const Map<String, String> _en = {
   'customers.view.outstanding': 'Outstanding balance',
   'customers.view.dormant': 'Dormant',
   'customers.view.suppliers': 'Suppliers',
-  'customers.viewNote.all': 'Every customer imported from Odoo for your companies, including those with no orders in the selected period.',
+  // The second sentence is the web's, and the handset was missing it on this view alone.
+  // It is the view whose identity set is NOT period-bound, so the figures beside each
+  // row are the only thing that is — a reader who is not told that reads the revenue
+  // column as the customer's whole history.
+  'customers.viewNote.all': 'Every customer imported from Odoo for your companies, including those with no orders in the selected period. Revenue and orders are for the period.',
   'customers.viewNote.active':
       'Customers with a confirmed order or a posted invoice in the selected period.',
   'customers.viewNote.with_orders':
@@ -1002,6 +1012,10 @@ const Map<String, String> _en = {
       'A segment describes past purchasing. It is not a prediction and not a credit opinion.',
   // Settlement history, measured from the ledger and never presented as a credit rating.
   'payment.title': 'How they pay',
+  // These figures do not follow the period pill, and the segment card right above them
+  // prints its own window out loud — which invited a reader to take this card as the
+  // period's. Held here rather than read off the payload, as this screen's other notes are.
+  'payment.rangeNote': 'Every settled invoice in the mirror, not only the selected period.',
   'payment.slowest': 'Slowest to settle',
   'payment.measuredOne': 'From {count} settled invoice',
   'payment.measured': 'From {count} settled invoices',
@@ -3333,6 +3347,7 @@ const Map<String, String> _ar = {
   'metric.notConfigured': 'غير مُعدّ',
   'metric.noData': 'لا شيء في هذه الفترة',
   'metric.estimate': 'تقدير',
+  'metric.estimateNote': 'رقم حقيقي، لكنه محسوب من تقريب لا من مبلغ مسجَّل.',
 
   'metric.reason.missing_exchange_rate': 'لا يوجد سعر صرف مسجّل لهذه الفترة',
   'metric.reason.data_not_available': 'غير متاح',
@@ -3341,6 +3356,7 @@ const Map<String, String> _ar = {
   'metric.reason.no_activity': 'لا يوجد ما يُقاس عليه',
   'metric.reason.new_activity': 'جديد',
   'metric.reason.valuation_not_available': 'أودو لا يُرجع تقييماً للمخزون',
+  'metric.reason.lines_not_classified': 'سطور الفواتير لا تسجّل نوع السطر',
   'metric.reason.accounts_not_classified': 'لا يوجد حساب مصنَّف لهذا الرقم',
   'metric.reason.no_company_in_scope': 'لا توجد شركة ضمن النطاق',
   'metric.reason.not_permitted': 'هذا الرقم غير مشمول بصلاحيات دورك',
@@ -3477,8 +3493,7 @@ const Map<String, String> _ar = {
   'customers.view.outstanding': 'رصيد مستحق',
   'customers.view.dormant': 'غير النشطين',
   'customers.view.suppliers': 'الموردون',
-  'customers.viewNote.all':
-      'كل العملاء المستوردين من Odoo لشركاتك، بمن فيهم من ليس لديهم أوامر في الفترة المحددة.',
+  'customers.viewNote.all': 'كل العملاء المستوردين من Odoo لشركاتك، بمن فيهم من ليس لديهم أوامر في الفترة المحددة. الإيرادات والأوامر للفترة المحددة.',
   'customers.viewNote.active': 'العملاء الذين لديهم أمر مؤكد أو فاتورة مرحّلة في الفترة المحددة.',
   'customers.viewNote.with_orders': 'العملاء الذين لديهم أمر بيع مؤكد في الفترة المحددة.',
   'customers.viewNote.with_invoices': 'العملاء الذين لديهم فاتورة أو إشعار دائن مرحّل في أي وقت.',
@@ -3558,6 +3573,7 @@ const Map<String, String> _ar = {
   'segments.notPermitted': 'تحتاج الشرائح إلى صلاحية عرض العملاء.',
   'segments.caveat': 'الشريحة وصف لشراء سابق. ليست تنبؤًا وليست رأيًا ائتمانيًا.',
   'payment.title': 'كيف يسدّد',
+  'payment.rangeNote': 'كل فاتورة مسدَّدة في النسخة المرآة، لا الفترة المحددة وحدها.',
   'payment.slowest': 'الأبطأ في السداد',
   'payment.measuredZero': 'لا فواتير مسدَّدة',
   'payment.measuredOne': 'من فاتورة مسدَّدة واحدة',

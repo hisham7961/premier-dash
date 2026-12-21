@@ -28,6 +28,7 @@ import { useAuthStore } from '../stores/auth.js';
 import { useTerminologyStore } from '../stores/terminology.js';
 import { useI18n } from '../i18n/index.js';
 import { formatDate } from '../lib/format.js';
+import { documentAmount, moneyDecimals } from '../lib/money.js';
 
 const auth = useAuthStore();
 const { t, tn, locale } = useI18n();
@@ -159,8 +160,19 @@ onMounted(load);
                 <template #cell-date="{ row }">{{ formatDate(row.invoice_date, locale) }}</template>
                 <template #cell-due_date="{ row }">
                     <span>{{ formatDate(row.due_date, locale) }}</span>
+                    <!-- A credit note is never overdue, whatever its residual says — the same
+                         rule the handset's register already keeps. This is money the business
+                         owes, and the owner reads this list to chase late payers. The server
+                         answers `days_overdue: null` for one now, and the chip says which kind
+                         of document it is instead. -->
                     <StatusChip
-                        v-if="row.days_overdue"
+                        v-if="row.is_credit_note"
+                        tone="info"
+                        :label="t('invoices.creditNote')"
+                        class="overdue"
+                    />
+                    <StatusChip
+                        v-else-if="row.days_overdue"
                         tone="danger"
                         :label="tn('invoices.daysOverdue', row.days_overdue)"
                         class="overdue"
@@ -173,10 +185,10 @@ onMounted(load);
                     />
                 </template>
                 <template #cell-amount="{ row }">
-                    <MoneyText :value="row.amount_total" :currency="row.currency" :decimals="moneyDecimals(row.currency_decimals)" />
+                    <MoneyText :value="documentAmount(row.amount_total, row.is_credit_note)" :currency="row.currency" :decimals="moneyDecimals(row.currency_decimals)" />
                 </template>
                 <template #cell-outstanding="{ row }">
-                    <MoneyText :value="row.amount_outstanding" :currency="row.currency" :decimals="moneyDecimals(row.currency_decimals)" :show-currency="false" />
+                    <MoneyText :value="documentAmount(row.amount_outstanding, row.is_credit_note)" :currency="row.currency" :decimals="moneyDecimals(row.currency_decimals)" :show-currency="false" />
                 </template>
             </DataTable>
 

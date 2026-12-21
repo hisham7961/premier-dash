@@ -10,7 +10,6 @@ use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Models\SalesOrder;
 use App\Models\Scopes\CompanyScope;
-use Brick\Math\BigDecimal;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 
@@ -73,9 +72,23 @@ class CustomerMetrics
         $rows = DB::query()
             ->fromSub($active, 'a')
             ->joinSub($firstOrders, 'f', 'f.identity', '=', 'a.identity')
+            /*
+             * Calendar dates, bound against a calendar date.
+             *
+             * `f.first_order` is `MIN(BusinessTime::localDate('date_order'))` — a business-local
+             * `date`, not an instant. The bounds used to be `utcStart()` and `utcEndExclusive()`,
+             * and PostgreSQL resolves an untyped parameter sitting opposite a `date` to `date`
+             * and truncates the time: Kuwait's +03:00 turned `2026-05-31 21:00` into
+             * `2026-05-31`, so the window was one whole day early at both ends. A customer whose
+             * first order ever was the last day of the month was filed as returning, and one
+             * whose first order was the evening before the month began was published as new.
+             *
+             * Nothing on screen contradicted it, because `total_count` is counted on the
+             * unfiltered join and `new + returning = total` by construction.
+             */
             ->selectRaw(
-                'COUNT(*) FILTER (WHERE f.first_order >= ? AND f.first_order < ?) as new_count, COUNT(*) as total_count',
-                [$context->range->utcStart(), $context->range->utcEndExclusive()],
+                'COUNT(*) FILTER (WHERE f.first_order >= ? AND f.first_order <= ?) as new_count, COUNT(*) as total_count',
+                [$context->range->startDate(), $context->range->endDate()],
             )
             ->first();
 
@@ -145,13 +158,29 @@ class CustomerMetrics
                 'value' => $metric->decimal(),
                 'orders' => (int) $rows->sum(static fn ($r) => (int) $r->agg_count),
                 'state' => $metric->state,
+                'rank' => PartnerIdentity::rankOf($metric),
             ];
         }
 
-        usort($result, static fn (array $a, array $b) => BigDecimal::of($b['value'] ?? '0')
-            ->compareTo(BigDecimal::of($a['value'] ?? '0')));
+        /*
+         * An unavailable revenue sorts below every known amount, not as nought.
+         *
+         * This comparator read `BigDecimal::of($b['value'] ?? '0')`, and `decimal()` is null
+         * exactly when the fold reported unavailable — a window with no exchange rate on file.
+         * So a customer whose revenue could not be converted was placed among known amounts as
+         * though it were nought, and could hold a slot in the top ten carrying `value: null`.
+         * Every other ranking in this module goes through `compareRanks` for this reason.
+         */
+        usort($result, static fn (array $a, array $b) => PartnerIdentity::compareRanks($b['rank'], $a['rank']));
 
-        return array_slice($result, 0, $limit);
+        return array_map(
+            static function (array $row): array {
+                unset($row['rank']);
+
+                return $row;
+            },
+            array_slice($result, 0, $limit),
+        );
     }
 
     /** @return Builder<SalesOrder> */

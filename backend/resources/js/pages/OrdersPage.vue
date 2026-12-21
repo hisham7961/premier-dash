@@ -24,6 +24,7 @@ import { useCompanyChips } from '../composables/companyChips.js';
 import { useTerminologyStore } from '../stores/terminology.js';
 import { useI18n } from '../i18n/index.js';
 import { formatDate } from '../lib/format.js';
+import { moneyDecimals } from '../lib/money.js';
 
 const { t, locale } = useI18n();
 

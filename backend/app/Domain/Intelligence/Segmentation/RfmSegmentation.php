@@ -342,7 +342,22 @@ final class RfmSegmentation
             return [];
         }
 
-        $amount = $context->includeTax ? 'amount_total' : 'amount_untaxed';
+        /*
+         * The monetary leg is read on a basis the thresholds fix, not on the reader's switch.
+         *
+         * `RfmSettings` already says the cut points are declared in a named CURRENCY rather than
+         * the reader's, "because a band that means 50,000 to one reader and 50,000 of a different
+         * unit to another is not a threshold, it is a coincidence". A tax basis is the same kind
+         * of coincidence: this read `$context->includeTax`, so the same customer against the same
+         * unchanged cut points was a Champion on one request and Loyal on the next, purely
+         * because a reader flipped a presentation switch — and the segment label is what the
+         * owner acts on.
+         *
+         * Excluding tax, which is what the bands were set against and what every revenue figure
+         * in this engine defaults to. `evidence.revenue` is published beside the label, so a
+         * reader can still see the amount the band was decided from.
+         */
+        $amount = 'amount_untaxed';
 
         $rows = $this->orderQuery($context->companyIds, $start, $end)
             ->whereIn(DB::raw(self::IDENTITY), $identities);

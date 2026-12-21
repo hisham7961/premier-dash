@@ -8,7 +8,7 @@
  */
 import { computed } from 'vue';
 import { decimalsOf, formatDecimal } from '../lib/money.js';
-import { isAvailable, isEstimate, unavailableText } from '../lib/metric.js';
+import { basisText, isAvailable, isEstimate, unavailableText } from '../lib/metric.js';
 import { useI18n } from '../i18n/index.js';
 
 const props = defineProps({
@@ -58,20 +58,7 @@ const negative = computed(() => available.value && String(amount.value ?? '').tr
  * states is the title, so hovering says what the estimate was built from.
  */
 const estimated = computed(() => isEstimate(props.metric));
-const basis = computed(() => {
-    const code = props.metric?.basis;
-    if (!code) return t('metric.estimateNote');
-
-    /*
-     * The server sends either a short code the dictionary names, or the sentence itself in
-     * both languages. A code has no spaces in it, which is the whole distinction.
-     */
-    if (/\s/.test(code)) {
-        return (locale.value === 'ar' ? props.metric.basis_ar : code) || code;
-    }
-
-    return t(`metric.basis.${code}`, {}, t('metric.estimateNote'));
-});
+const basis = computed(() => basisText(props.metric, t, locale.value));
 </script>
 
 <template>

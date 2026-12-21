@@ -928,6 +928,7 @@ export default {
             no_activity: 'Nothing to measure against',
             new_activity: 'New',
             valuation_not_available: 'Odoo reports no stock valuation',
+            lines_not_classified: 'The invoice lines behind this figure record no kind of line, so a sale cannot be told from the cost of that sale. A full synchronisation of the invoice lines settles it.',
             accounts_not_classified: 'No account is classified for this figure',
             no_company_in_scope: 'No company in scope',
             not_permitted: 'Your role does not include this figure',
@@ -1361,6 +1362,7 @@ export default {
     },
     invoices: {
         title: 'Invoices',
+        creditNote: 'Credit note',
         number: 'Invoice',
         customer: 'Customer',
         vendor: 'Vendor',

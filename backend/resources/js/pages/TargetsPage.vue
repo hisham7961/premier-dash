@@ -24,6 +24,7 @@ import { useAuthStore } from '../stores/auth.js';
 import { useUiStore } from '../stores/ui.js';
 import { useI18n } from '../i18n/index.js';
 import { formatDate, toApiDate } from '../lib/format.js';
+import { moneyDecimals } from '../lib/money.js';
 import { ApiError } from '../api/client.js';
 
 const auth = useAuthStore();

@@ -141,6 +141,7 @@ test('every unavailable reason the server can send has a sentence in both langua
         'new_activity',
         'valuation_not_available',
         'accounts_not_classified',
+        'lines_not_classified',
         'no_company_in_scope',
         'not_permitted',
         'never_synced',

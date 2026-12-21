@@ -20,6 +20,15 @@ import { formatDate, formatNumber } from '../lib/format.js';
 const props = defineProps({
     segment: { type: Object, default: null },
     behaviour: { type: Object, default: null },
+    /*
+     * That these figures do not follow the period pill, in the reader's language.
+     *
+     * `PaymentBehaviour::settlements()` carries no date predicate: it measures every settled
+     * invoice in the mirror, because a habit of paying late is not a fact about a month. The
+     * panel immediately above this one prints its own window out loud, which invited a reader
+     * to take this one as following the pill.
+     */
+    rangeNote: { type: String, default: null },
 });
 
 const { t, tn, locale } = useI18n();
@@ -206,6 +215,7 @@ const unmeasured = computed(() => {
             <p v-if="behaviour.state !== 'unavailable'" class="standing__caveat">
                 {{ arabic ? behaviour.caveat_ar : behaviour.caveat }}
             </p>
+            <p v-if="rangeNote" class="standing__caveat">{{ rangeNote }}</p>
         </UiCard>
     </div>
 </template>

@@ -950,6 +950,7 @@ export default {
             no_activity: 'لا يوجد ما يُقاس عليه',
             new_activity: 'جديد',
             valuation_not_available: 'أودو لا يُرجع تقييماً للمخزون',
+            lines_not_classified: 'سطور الفواتير التي خلف هذا الرقم لا تسجّل نوع السطر، فلا يمكن تمييز البيع من تكلفته. والمزامنة الكاملة لسطور الفواتير تحسم ذلك.',
             accounts_not_classified: 'لا يوجد حساب مصنَّف لهذا الرقم',
             no_company_in_scope: 'لا توجد شركة ضمن النطاق',
             not_permitted: 'هذا الرقم غير مشمول بصلاحيات دورك',
@@ -1385,6 +1386,7 @@ export default {
     },
     invoices: {
         title: 'الفواتير',
+        creditNote: 'إشعار دائن',
         number: 'الفاتورة',
         customer: 'العميل',
         vendor: 'المورّد',

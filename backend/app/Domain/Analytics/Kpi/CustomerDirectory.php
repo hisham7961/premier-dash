@@ -232,25 +232,47 @@ class CustomerDirectory
             ->where('date_order', '>=', $context->range->utcStart())
             ->where('date_order', '<', $context->range->utcEndExclusive())
             ->toBase()
-            ->selectRaw(self::IDENTITY.' as identity, COUNT(*) as orders, MIN('.BusinessTime::localDate('date_order').') as first_order, MAX('.BusinessTime::localDate('date_order').') as last_order')
+            ->selectRaw(self::IDENTITY.' as identity, COUNT(*) as orders')
+            ->groupByRaw(self::IDENTITY);
+
+        /*
+         * When they first and last ordered is an all-time fact, and the count beside it is the
+         * period's.
+         *
+         * Both used to come from `$windowOrders`. `viewIdentities()` defines `dormant` as the
+         * identities that traded before and have NOT ordered or been invoiced inside the window,
+         * so every dormant row left-joined to nothing by construction: the "Last order" column
+         * was null for the whole view, and the web still offered it as a sortable column, so the
+         * click reordered nothing while the arrow said it had. A dormant list exists to answer
+         * *when did they last buy*, which is the one thing it could not say.
+         *
+         * All-time, which is also what `profile()` publishes for the same two fields
+         * (`activityByCustomer(allTime: true)`) — so a customer's last-order date no longer
+         * depends on which screen it is read from. The count stays the period's, as every
+         * view's `scope_note` says in as many words.
+         */
+        $everOrdered = $this->orderQuery($companyIds)
+            ->toBase()
+            ->selectRaw(self::IDENTITY.' as identity, MIN('.BusinessTime::localDate('date_order').') as first_order, MAX('.BusinessTime::localDate('date_order').') as last_order')
             ->groupByRaw(self::IDENTITY);
 
         $base = DB::query()
             ->fromSub($this->viewIdentities($context, $companyIds, $view), 'seg')
             ->joinSub($this->partners->heads($companyIds), 'customer', 'customer.identity', '=', 'seg.identity')
             ->leftJoinSub($windowOrders, 'o', 'o.identity', '=', 'seg.identity')
+            ->leftJoinSub($everOrdered, 'e', 'e.identity', '=', 'seg.identity')
             ->when($matching !== null, fn ($q) => $q->whereIn('seg.identity', $matching ?? []));
 
         $total = (clone $base)->count();
 
-        $query = (clone $base)->selectRaw('seg.identity as identity, customer.display_name as display_name, COALESCE(o.orders, 0) as orders, o.first_order as first_order, o.last_order as last_order');
+        $query = (clone $base)->selectRaw('seg.identity as identity, customer.display_name as display_name, COALESCE(o.orders, 0) as orders, e.first_order as first_order, e.last_order as last_order');
 
         $paged = in_array($sort, ['name', 'orders', 'last_order'], true);
 
         $query = match ($sort) {
             'name' => $query->orderByRaw('customer.display_name '.$direction),
             'orders' => $query->orderByRaw('COALESCE(o.orders, 0) '.$direction),
-            'last_order' => $query->orderByRaw('o.last_order '.$direction.' NULLS LAST'),
+            'last_order' => $query->orderByRaw('e.last_order '.$direction.' NULLS LAST'),
             default => $query,
         };
         $query->orderBy('seg.identity');
@@ -478,12 +500,21 @@ class CustomerDirectory
                 'company_ids' => $profile['company_ids'],
                 'is_customer' => $profile['is_customer'] ?? null,
                 'is_supplier' => $profile['is_supplier'] ?? null,
-                'revenue' => $revenue[$identity] ?? Metric::ok(BigDecimal::zero()),
+                // A nought is money, and carries its currency.
+                //
+                // These three fallbacks used to be `Metric::ok(BigDecimal::zero())`, which
+                // `Metric::jsonSerialize()` writes with no `currency` and no `decimals` —
+                // because it attaches those for a `Money` and not for a bare decimal. So the
+                // one tile a customer with nothing outstanding sees was the one tile with no
+                // currency code, and the two clients then disagreed about its precision: the
+                // web fell back to two places, the handset to three. 0.00 and 0.000 for the
+                // same figure, on the same account, in the same currency.
+                'revenue' => $revenue[$identity] ?? Metric::ok(Money::of('0', $context->reportingCurrency)),
                 'orders' => $candidate['orders'] ?? 0,
                 'first_order_at' => $candidate['first_order'] ?? null,
                 'last_order_at' => $candidate['last_order'] ?? null,
                 'open_balance' => $canSeeReceivables
-                    ? ($balances[$identity] ?? Metric::ok(BigDecimal::zero()))
+                    ? ($balances[$identity] ?? Metric::ok(Money::of('0', $context->reportingCurrency)))
                     : Metric::unavailable(Unavailable::NOT_PERMITTED),
             ];
         }
@@ -759,7 +790,10 @@ class CustomerDirectory
                     : Metric::unavailable(Unavailable::NOT_PERMITTED),
             ],
             'open_balance' => $canSeeReceivables
-                ? ($this->openReceivableByCustomer($context, $companyIds, $identity)[$key] ?? Metric::ok(BigDecimal::zero()))
+                // A settled customer's nought carries the reporting currency, as every other
+                // money figure on this profile does. {@see self::listView()} for what the bare
+                // decimal did to the two clients' precision.
+                ? ($this->openReceivableByCustomer($context, $companyIds, $identity)[$key] ?? Metric::ok(Money::of('0', $context->reportingCurrency)))
                 : Metric::unavailable(Unavailable::NOT_PERMITTED),
             'aging' => $canSeeReceivables
                 ? $this->aging($context, $companyIds, $identity)

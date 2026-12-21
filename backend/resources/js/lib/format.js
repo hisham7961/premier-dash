@@ -34,10 +34,26 @@ function wallClock(value) {
     return { at: new Date(`${text.replace(' ', 'T')}Z`), zone: 'UTC' };
 }
 
-/** 13 Dec 2026 */
+/**
+ * 13 Dec 2026.
+ *
+ * A date-only value is a calendar date, not an instant, and is shown in UTC for the reason
+ * `wallClock` states one paragraph above: `new Date('2026-06-12')` is midnight UTC, so drawing
+ * it in a zone behind UTC prints the day before. An invoice date, a due date and a payment date
+ * all arrive as `->toDateString()`, so every one of them would have shifted — the handset has
+ * always been right about this, which is the kind of disagreement nobody notices until two
+ * screens are read side by side.
+ *
+ * Asia/Kuwait, the shipped default, is ahead of UTC and so was never wrong. That makes this a
+ * latent bug rather than one the owner can see today, and it is fixed on those terms.
+ */
 export function formatDate(value, locale = 'en') {
     if (!value) return '—';
-    return dtf(locale, { day: '2-digit', month: 'short', year: 'numeric' }).format(new Date(value));
+
+    const dateOnly = /^\d{4}-\d{2}-\d{2}$/.test(String(value).trim());
+
+    return dtf(locale, { day: '2-digit', month: 'short', year: 'numeric' }, dateOnly ? 'UTC' : TZ)
+        .format(new Date(value));
 }
 
 /**

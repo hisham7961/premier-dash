@@ -4806,6 +4806,87 @@ out. **This screen could not be photographed at all** until a fixture row for th
   nonetheless right for the question the card asks (*does this account hold anything*), since removal
   takes all three, so the behaviour is unchanged and the comments now say what is true.
 
+### P1 reopened — the Customer 360 quantities, and why the correction did not reach them
+
+**Reported.** Months after P1 was closed, the purchased-products tab still shows quantities
+"significantly greater than the actual quantities purchased", and every one of them is divisible by
+three.
+
+#### The root cause, reproduced before anything was changed
+
+The correction was complete in the code and absent from the data, and the reason is one line:
+
+```php
+public const COMMERCIAL_LINE_KINDS = [null, 'product'];
+```
+
+`commercialLines()` asks Odoo's own question — *is this a line of the document* — and it is right.
+What it cannot do is answer it where Odoo never said. The `null` is deliberate and load-bearing:
+excluding an unclassified row would empty every quantity in the application on an Odoo too old to
+answer the field, which is a far louder failure than the quiet one being fixed. So an unclassified
+row is **counted**.
+
+**On a mirror written before this field was requested, every row is unclassified.** Where stock is
+valued at invoicing, Odoo posts the cost of a sale onto the invoice as two further rows carrying the
+sale's product *and its quantity*, so one sale of ten is three rows of ten — and all three are
+counted. The money stays right, because the cost pair is equal and opposite, which is exactly why
+this survived a correction that was otherwise complete and why nothing in the product disagreed.
+
+Reproduced first, as a test, from a customer with one sale and its two cost rows, all with no kind:
+the tab published the inflated figure with `state: ok`. That is the defect. **It is not a quantity
+that is wrong by a factor. It is a quantity that is unknown being published as a fact.**
+
+#### The owner's nine hypotheses, answered
+
+| Hypothesis | Answer |
+|---|---|
+| The production installation runs an older version | Possible, and not needed to explain this: the newest version reads the same unclassified rows the same way |
+| The correction did not cover the Customer 360 path | **No.** `CustomerProducts::lineQuery()` calls `commercialLines()`; the path is covered and the data is not classified |
+| Historical imported records have not been reclassified | **This is it** |
+| Cached or materialised aggregates remain incorrect | The KPI and quality caches are keyed on `KpiCacheVersion`, which every sync cycle bumps, and on `MetricRegistry::version()`, a digest of the definitions that this change moves. One documented limit stays: a `stateResolver` change alone does not move that fingerprint, bounded by a TTL of at most one sync interval |
+| Accounting and COGS lines still inflate quantities | Yes — **because they are unclassified**, not because the filter is missing |
+| SQL joins multiply legitimate records | No. One row per `invoice_items` row, grouped by product, with left joins to `products` and `units_of_measure` on their primary keys |
+| Multiple source datasets incorrectly combined | No. One source, `invoice_items` |
+| Historical synchronisation created duplicates | No. Identity is `(odoo_connection_id, odoo_id)` and every write is an upsert on it |
+| Refunds, down payments or unit conversions handled incorrectly | Each has its own test and its own mechanism — `sign` for a credit note, `physicalQuantityPredicate()` for a deposit, `UnitBasis` for units |
+
+#### The permanent correction
+
+`App\Domain\Analytics\Support\CommercialBasis` — the owner's own words, *one authoritative shared
+commercial-line classification and aggregation policy* — gives three answers rather than two:
+
+- **every row classified** — the figure stands;
+- **no row classified** — `unavailable`, with the reason `lines_not_classified`. Thirty is not an
+  estimate of ten: there is no basis on which to call it approximately anything;
+- **some rows classified** — `estimated`, naming how many could not be, and keeping `UnitBasis`'
+  own sentence rather than replacing it.
+
+It runs **after** `UnitBasis` and not before: both demote the same figure, the last to speak owns
+the sentence, and whether these rows are goods at all is the more fundamental refusal.
+
+| File | What changed |
+|---|---|
+| `app/Domain/Analytics/Support/CommercialBasis.php` | The policy, and the two companion aggregates it decides from |
+| `app/Domain/Analytics/Support/Unavailable.php` | `lines_not_classified`, with its sentence in both languages, and named in all five lists the vocabulary requires |
+| `app/Domain/Intelligence/MetricRegistry.php` | `invoiced_qty` and `returned_qty` carry the classification companions and go through `quantityState()`. **That is what reaches Product 360, the dashboards, ABC, forecasting, Smart Reorder, the reports, the exports, the AI tools and V4's legal and tax intelligence** — all of them read these two measures rather than the table |
+| `app/Domain/Analytics/Kpi/CustomerProducts.php` | The same two decisions, in the same order, for the per-product figure the owner was looking at |
+
+**Not a presentation filter.** The metric's own state changes, so every consumer of it — the API,
+the exports, the AI corpus, the handset — gets the refusal rather than a number with a warning
+drawn around it.
+
+#### Historical reconciliation
+
+There is one correct mechanism and this platform already has it: **a full synchronisation of the
+invoice lines**, which asks Odoo for the kind of every row it still returns and writes it onto the
+row. It is idempotent, it writes nothing to Odoo, it deletes nothing, and a second run changes
+nothing. An incremental pass does not do it, and saying so is most of the Data Quality Center's
+value here — `non_commercial_invoice_lines` has reported exactly this condition as an **unknown**
+since P1, per company, with the remedy attached.
+
+What changes now is that the figures themselves stop pretending while that is outstanding. Nobody
+has to correct an invoice by hand, nothing is reset, and no Odoo connection is touched.
+
 ### P2's second report — a newly added account failed every dataset
 
 **Reported.** A second, independent Odoo account was added beside the working one. All thirty
@@ -4991,6 +5072,62 @@ A true sentence nobody can act on is the defect this whole module was opened for
 level down. **Rendered and looked at** in Arabic and English, light and dark, against a fixture of
 exactly the state the owner photographed.
 
+#### The owner sent the error, and it named the root cause
+
+> *"Odoo returned no field definitions for account.move. The field map cannot be built, so nothing
+> is requested."*
+
+That sentence came off the owner's own screen, through the evidence line added an hour earlier. It
+is raised by `CapabilityDiscovery::discover()` when `fieldsGet()` answers an empty array — and
+reading what makes `fieldsGet()` answer an empty array explains **every symptom at once**.
+
+**`OdooClient::interpret()` had no branch for a 3xx.** It handles 401, 403, 404, 429 and then
+anything `>= 400`; a redirect is none of those. And `allow_redirects` is `false` on every Odoo
+request — deliberately, because following one could leave the allowlisted host — so a redirect
+arrives as *the response*. It fell through to the success path, `$response->json()` answered `null`
+for a redirect body, and then **every caller turned that null into an answer of its own**:
+
+| Caller | What it did with `null` | What the owner saw |
+|---|---|---|
+| `searchCount()` | `is_numeric(null)` is false → **`0`** | `testConnection()`: *"Connected. 0 company(ies) visible"*, `ok: true`, `verified_at` written, the account **healthy** |
+| `searchRead()` | `default => []` → **an empty page** | zero records imported |
+| `fieldsGet()` | `is_array(null)` is false → **`[]`** | *"Odoo returned no field definitions for account.move"*, on all 33 models |
+
+An Odoo Online database answers a request it will not authenticate by **redirecting to its login
+page**. So an account whose key that database does not accept produces exactly this: healthy,
+JSON-2, verified, thirty-three datasets failing identically in one round trip each, and a preflight
+that passes it because the connection test said so.
+
+One missing branch, every symptom. It is a defect in this platform whatever the owner's server
+actually returned, which is why it is stated as a finding and not as a guess.
+
+#### The correction
+
+**The rule is now: a result comes from a 2xx and from nothing else.**
+
+| File | What changed |
+|---|---|
+| `app/Domain/Odoo/OdooClient.php` | A 3xx is refused as `redirected`, **permanent**, with a sentence naming both causes — a key the database will not accept, or a proxy answering instead of Odoo. And a 2xx whose body is not JSON is refused too, through the diagnosis that already reads a non-JSON body as *something in front of Odoo answered* |
+| `app/Domain/Odoo/Providers/Json2OdooProvider.php` | `fieldsGet`, `searchCount` and `searchRead` refuse an answer of the wrong shape instead of turning it into an empty map, a nought and an empty page. Defence in depth, each with a test of its own — a guard whose only witness is another guard is a guard nobody has watched work |
+| `app/Domain/Sync/SyncFailure.php`, `lang/{en,ar}/odoo.php` | `redirected`, `not_a_field_map`, `not_a_count`, `not_a_page`, each with a title and a corrective action in both languages |
+
+**An empty field map Odoo really did send is still Odoo's own answer**, and a test holds that line:
+the correction must not turn every empty answer into a transport failure, because a model that
+genuinely exposes nothing to this integration user is a different fact from a server that never
+answered.
+
+**Six negative checks, all six bit:** the 3xx branch removed; the non-JSON body read as an answer;
+and each of the three provider guards reverted, with the field-map guard proved separately from the
+client's so that neither stands only on the other.
+
+#### What this settles and what it does not
+
+It settles the mechanism, from the owner's own error message rather than from a hypothesis. What it
+does not settle is **why that database would not authenticate the key** — expired, revoked, issued
+on another database, or a proxy in the way — and nothing in this container can tell those apart.
+What changes is that the next attempt says which of them it is instead of reporting an empty field
+map, and that the connection stops calling itself healthy on the strength of a login page.
+
 #### What is still needed to name the actual cause
 
 The owner's screenshot answers the second of the three questions below — the setup is complete — and
@@ -5007,3 +5144,47 @@ limitations are closed above. P2's first half — the guided setup and owner-man
 authorisation — is built; its second half above makes a failing account explain itself, and the
 actual cause of the owner's second account awaits the evidence named above. Deployment
 instructions for both are in §15.
+
+---
+
+## P1 reopened, and the Customer 360 audit — closed
+
+**What the owner reported.** Quantities on the purchased-products tab still about three times
+actual, every one divisible by three.
+
+**The cause, read out of the code and then reproduced.** `InvoiceItem::COMMERCIAL_LINE_KINDS` was
+`[null, 'product']` — an unclassified row is *counted*, which is right when a few rows lack a kind
+and wrong when every row does. A mirror written before `display_type` was requested holds null on
+all of them, so the two COGS rows carrying the sale's product and quantity are counted and the
+figure is exactly 3×, while the money stays right because those rows carry `price_subtotal = 0`.
+Nothing was divided by three and no correction factor was introduced.
+
+**The fix.** One class, `CommercialBasis`, asked by both readers of a quantity: available when
+every row is classified, **unavailable** (`lines_not_classified`) when none is, **estimated** when
+some are — never a figure published as a fact when it may be three times the truth. The refusal is
+the server's; both clients carry it.
+
+**The audit.** Four independent reviewers over the module's four figure families (quantities,
+money, time, identity), then four adversarial verifiers, each trying to refute the others' finds.
+**21 of 23 findings survived**, each reproduced against the real endpoint before being fixed. The
+two that did not survive were left alone: a line count no screen draws, and the "Recent activity"
+tabs whose own card title states their basis.
+
+Fixed, by family:
+
+| Family | What was wrong |
+|---|---|
+| Quantities | a 500 on the whole tab when a figure was refused for its units *and* part-classified; the unclassified count taken over rows the figure excludes; an estimate printed bare on both clients; the handset saying "units do not convert" about a one-unit product; an invoice both open and undated subtracted twice, hiding a sync gap; the fold ceiling counting a product-less line as a product |
+| Money | a credit note drawn as a debt in both web registers; a share divided by a negative total (−200 %); a cut list's footer totalling rows it did not return; a settled balance with no currency; top customers ranking an unconvertible revenue as nought |
+| Time | new-versus-returning bound a business-local `date` against UTC instants, shifting the window a whole day at both ends; "Last taken" including the return date; the dormant view's "Last order" null by construction; the settlement history not saying it ignores the period; the handset's "All customers" note missing the web's second sentence; a date-only value read in the reader's zone |
+| Identity | a payment from a branch Odoo merged away dropped from "collected" while the balance counted it; `meta.total` counting identities the page then refuses; `sort=name` keyed on a name the row does not publish; the RFM monetary band following the reader's tax switch |
+
+**Found while fixing, not by the audit.** Five record registers — invoices, orders, payments,
+purchase orders, targets — called `moneyDecimals(...)` in their templates without importing it. In
+a `<script setup>` component an unbound identifier compiles to a render-context lookup, so the call
+reaches `undefined` and throws while the row is drawn: every money cell on those five pages. Fixed
+in all five, with a node test that reads the real `.vue` files and refuses a helper a template
+calls and the component does not import.
+
+**Verification.** Eighteen negative checks, each reverting one correction and watching its guard
+fail, then restoring it. Targeted suites green; `pint --test` clean.

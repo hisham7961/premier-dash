@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Analytics\Kpi;
 
 use App\Domain\Access\Permissions;
+use App\Domain\Analytics\Support\CommercialBasis;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Analytics\Support\UnitBasis;
@@ -153,10 +154,6 @@ final class CustomerProducts
          * by the catalogue — but a ceiling that exists only in the engine is a ceiling this
          * screen does not have.
          */
-        if (count($grouped) > $ceiling) {
-            return [...self::nothing(Unavailable::RESULT_TOO_LARGE), 'ceiling' => $ceiling];
-        }
-
         // Lines Odoo wrote with no product of its own: a free-text charge, or a product this
         // mirror has not got yet. They are not a product row and they are not silently gone
         // either — the caller states the count, so a reader can see that the list below does not
@@ -172,6 +169,16 @@ final class CustomerProducts
             }
 
             $products[(int) $row->product_id] = $row;
+        }
+
+        /*
+         * Counted after the product-less group has been split off, because the ceiling is about
+         * how many PRODUCTS may be folded and that group is not one. It used to be compared
+         * against `$grouped`, so a single courier line with no product of its own took a place
+         * in the ceiling and a customer at exactly the limit was refused for being one over it.
+         */
+        if (count($products) > $ceiling) {
+            return [...self::nothing(Unavailable::RESULT_TOO_LARGE), 'ceiling' => $ceiling];
         }
 
         if ($products === []) {
@@ -223,12 +230,22 @@ final class CustomerProducts
          */
         usort($rows, static fn (array $a, array $b): int => PartnerIdentity::compareRanks($b['rank'], $a['rank']));
 
-        $total = $this->total($rows, $context->reportingCurrency);
+        /*
+         * The rows the reader gets, and then the total of those rows.
+         *
+         * It used to total `$rows` — every product — while `data` carried the slice, so a cut
+         * list showed a footer that was not the sum of the column above it. Three places in this
+         * codebase promise the opposite, this file's own `total()` docblock among them, and the
+         * truncation note says the list was cut without saying the total was not.
+         *
+         * The share stays a share of the same total, so the shares on a cut list still add to
+         * a hundred per cent of what the reader can see.
+         */
+        $visible = array_slice($rows, 0, max(1, min($limit, self::MAX_LIMIT)));
 
-        $shown = array_map(
-            fn (array $row): array => $this->withShare($row, $total),
-            array_slice($rows, 0, max(1, min($limit, self::MAX_LIMIT))),
-        );
+        $total = $this->total($visible, $context->reportingCurrency);
+
+        $shown = array_map(fn (array $row): array => $this->withShare($row, $total), $visible);
 
         return [
             'rows' => $shown,
@@ -277,8 +294,13 @@ final class CustomerProducts
             "string_agg(DISTINCT invoice_items.company_id::text, ',') as company_ids",
             'COUNT(*) as line_count',
             'COUNT(DISTINCT invoice_items.invoice_id) as invoice_count',
-            'MIN(invoice_items.invoice_date) as first_invoice_date',
-            'MAX(invoice_items.invoice_date) as last_invoice_date',
+            // The dates the customer TOOK the product, which is what both clients call them —
+            // "Last taken". A credit-note line carries `sign = -1`, and these were bare MIN and
+            // MAX over every commercial line, so the day some of it went back was published as
+            // the day the customer last took it. The quantity beside them has always netted
+            // through the sign; the date had nothing to net with.
+            'MIN(invoice_items.invoice_date) FILTER (WHERE invoice_items.sign > 0) as first_invoice_date',
+            'MAX(invoice_items.invoice_date) FILTER (WHERE invoice_items.sign > 0) as last_invoice_date',
             "SUM({$quantity}) FILTER (WHERE {$physical}) as raw_quantity",
         ];
 
@@ -290,6 +312,19 @@ final class CustomerProducts
         // carries it into its own companions: `uom_converted` is a second reading of the quantity
         // and replaces it outright where units convert.
         foreach (UnitBasis::columns($quantity, $physical) as $name => $expression) {
+            $selects[] = "{$expression} as {$name}";
+        }
+
+        // Whether these rows are goods at all. `commercialLines()` above asks Odoo's own question
+        // and counts the rows Odoo never answered — which is every row of a mirror written before
+        // this field was requested, cost postings included. The figure is then three times the
+        // truth and says nothing about it. {@see CommercialBasis} is where that is decided.
+        //
+        // Carrying `$physical` too, because these counts have to be over the rows the quantity is
+        // over. Without it a deposit product — every row a down payment, so a known nought —
+        // reported those rows as unclassified and lost the nought to a refusal that then named
+        // lines no figure was standing on.
+        foreach (CommercialBasis::columns('invoice_items', $physical) as $name => $expression) {
             $selects[] = "{$expression} as {$name}";
         }
 
@@ -385,7 +420,11 @@ final class CustomerProducts
 
         $metric = Metric::ok(BigDecimal::of(UnitBasis::trim($raw === '' ? '0' : $raw)));
 
-        return UnitBasis::decide($metric, (array) $row);
+        // Units first, classification last, and the order is not arbitrary: both demote the same
+        // figure and the last to speak owns the sentence. Whether these rows are goods at all is
+        // the more fundamental refusal, so it has the final word — and where it has only an
+        // estimate to add it keeps `UnitBasis`' own basis rather than replacing it.
+        return CommercialBasis::decide(UnitBasis::decide($metric, (array) $row), (array) $row);
     }
 
     /**
@@ -429,8 +468,16 @@ final class CustomerProducts
      * round to one or two without rounding a rounded number.
      *
      * Null rather than zero wherever the question has no answer: an unavailable value, an
-     * unavailable total, or a total of zero — which a customer whose credit notes cancel their
-     * invoices genuinely has, and a share of nothing is not nought per cent.
+     * unavailable total, or a total that is not positive — which a customer whose credit notes
+     * exceed their invoices in the window genuinely has, and a share of nothing is not nought
+     * per cent.
+     *
+     * Not positive, and not merely non-zero. The guard used to be `! isZero()`, so a window in
+     * which returns outweighed purchases divided by a negative total: the only product actually
+     * bought read *"Share of spend −200.0%"* and the one returned read *"300.0%"*. Both are
+     * arithmetic about a figure and neither is a statement about the business.
+     * {@see FinanceMetrics::grossMarginPercent()} withholds over a non-positive base for the
+     * same reason, in as many words.
      *
      * @param  array<string, mixed>  $row
      * @return array<string, mixed>
@@ -445,7 +492,7 @@ final class CustomerProducts
         if ($value instanceof Metric && $value->isAvailable() && $total->isAvailable()) {
             $divisor = BigDecimal::of((string) $total->decimal());
 
-            if (! $divisor->isZero()) {
+            if ($divisor->isPositive()) {
                 $share = (string) BigDecimal::of((string) $value->decimal())
                     ->multipliedBy(100)
                     ->dividedBy($divisor, 4, RoundingMode::HalfUp);

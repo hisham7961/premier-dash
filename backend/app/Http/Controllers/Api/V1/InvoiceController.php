@@ -468,9 +468,22 @@ final class InvoiceController extends Controller
             'invoice_date' => $invoice->invoice_date?->toDateString(),
             'accounting_date' => $invoice->date?->toDateString(),
             'due_date' => $dueDate?->toDateString(),
-            'days_overdue' => $dueDate !== null && $outstanding->isPositive() && $dueDate->isPast()
-                ? (int) $dueDate->diffInDays(CarbonImmutable::now())
-                : null,
+            /*
+             * A credit note is never overdue, whatever its residual says.
+             *
+             * Odoo reports a customer credit note's `amount_residual` as a positive magnitude and
+             * keeps the sign on `amount_residual_signed`, so this test was true of an unapplied
+             * credit and the register drew it with the same red "321 days overdue" chip as a
+             * debt. The owner reads that list to chase late payers, and this is money the
+             * business owes. The handset's register already refused to draw the chip; the day
+             * count behind it was still being published, so every other reader of this payload —
+             * the web register, an export, the assistant — had the same wrong fact.
+             */
+            'days_overdue' => $dueDate !== null
+                && ! in_array($invoice->move_type, ['out_refund', 'in_refund'], true)
+                && $outstanding->isPositive() && $dueDate->isPast()
+                    ? (int) $dueDate->diffInDays(CarbonImmutable::now())
+                    : null,
             'currency' => $invoice->currency_code,
             // How many places this currency is written in — `res.currency.decimal_places` as the
             // account that published it has it, two for the dirham and three for the dinar. The

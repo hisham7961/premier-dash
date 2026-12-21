@@ -42,6 +42,18 @@ final class Unavailable
     /** The chart of accounts does not classify the accounts this figure needs. */
     public const ACCOUNTS_NOT_CLASSIFIED = 'accounts_not_classified';
 
+    /**
+     * The invoice lines behind a quantity record no kind, so a sale cannot be told from its cost.
+     *
+     * Where stock is valued at invoicing, Odoo posts the cost of a sale onto the invoice as two
+     * further rows carrying the same product and the same quantity. `display_type` is how they are
+     * told apart, and a row written before this mirror asked for it carries none — so the figure
+     * counts all three and reads as three times the truth, while the money, being two equal and
+     * opposite halves, stays right. {@see CommercialBasis} is the
+     * one place that decides it.
+     */
+    public const LINES_NOT_CLASSIFIED = 'lines_not_classified';
+
     /** No company is in scope — the user has no access, or the filter excluded everything. */
     public const NO_COMPANY_IN_SCOPE = 'no_company_in_scope';
 
@@ -240,6 +252,13 @@ final class Unavailable
             self::VALUATION_NOT_AVAILABLE => [
                 'en' => 'Stock valuation is not recorded in your Odoo database.',
                 'ar' => 'تقييم المخزون غير مسجل في قاعدة بيانات أودو لديك.',
+            ],
+            self::LINES_NOT_CLASSIFIED => [
+                'en' => 'The invoice lines behind this figure record no kind of line, so a sale '
+                    .'cannot be told from the cost of that sale. A full synchronisation of the '
+                    .'invoice lines settles it.',
+                'ar' => 'سطور الفواتير التي خلف هذا الرقم لا تسجّل نوع السطر، فلا يمكن تمييز البيع '
+                    .'من تكلفته. والمزامنة الكاملة لسطور الفواتير تحسم ذلك.',
             ],
             self::ACCOUNTS_NOT_CLASSIFIED => [
                 'en' => 'Your chart of accounts does not classify the accounts this figure needs.',

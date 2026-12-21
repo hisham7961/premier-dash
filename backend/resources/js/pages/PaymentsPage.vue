@@ -32,6 +32,7 @@ import { useCompanyChips } from '../composables/companyChips.js';
 import { useAuthStore } from '../stores/auth.js';
 import { useI18n } from '../i18n/index.js';
 import { formatDate } from '../lib/format.js';
+import { moneyDecimals } from '../lib/money.js';
 
 const auth = useAuthStore();
 const { t, tn, locale } = useI18n();
