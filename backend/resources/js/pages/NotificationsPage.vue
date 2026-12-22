@@ -21,11 +21,16 @@ import WaysToArrive from '../components/notices/WaysToArrive.vue';
 import { notifications as api } from '../api/endpoints.js';
 import { inLanguage } from '../lib/notices.js';
 import { useAct } from '../composables/useAct.js';
+import { useAuthStore } from '../stores/auth.js';
+import { useFilterStore } from '../stores/filters.js';
 import { useI18n } from '../i18n/index.js';
 import { useResource } from '../composables/useResource.js';
 import { useUiStore } from '../stores/ui.js';
 
 const { t, tn, locale } = useI18n();
+const auth = useAuthStore();
+const filters = useFilterStore();
+const ui = useUiStore();
 
 const tab = ref('inbox');
 const tabs = computed(() => [
@@ -55,12 +60,21 @@ async function markAllRead() {
         await api.markRead({ all: true });
         await feed.load();
     } catch (cause) {
-        useUiStore().toast(cause.message, 'danger');
+        ui.toast(cause.message, 'danger');
     }
 }
 
 /** Opening one is reading it. Whether that was kept must not hold the reader back. */
-const read = (item) => { if (!item.read_at) api.markRead({ ids: [item.id] }).catch(() => {}); };
+function open(item, event) {
+    if (!item.read_at) api.markRead({ ids: [item.id] }).catch(() => {});
+
+    // Opened in another tab, it leaves this one as it is.
+    const company = event.defaultPrevented ? filters.bringIntoView(item.companies ?? []) : null;
+    if (company === null) return;
+
+    const { display_name: shown, name } = auth.companies.find(({ id }) => id === company) ?? {};
+    ui.toast(t('notifications.nowShowing', { company: shown ?? name ?? '' }));
+}
 
 const { busy, refusals, run } = useAct();
 const taking = ref(null);
@@ -100,7 +114,7 @@ const alwaysOn = computed(() => alerts.value.filter((entry) => !entry.configurab
             :item="item"
             :busy="busy && taking === item.id"
             :refusals="taking === item.id ? refusals : []"
-            @open="read(item)"
+            @open="open(item, $event)"
             @take-on="takeOn(item)"
           />
         </ul>

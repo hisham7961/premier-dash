@@ -24,6 +24,7 @@ import 'governance_screen.dart';
 import 'guardrails_screen.dart';
 import 'inbox_screen.dart';
 import 'industries_screen.dart';
+import 'monitoring_screen.dart';
 import 'other_taxes_screen.dart';
 import 'products_screen.dart';
 import 'risks_screen.dart';
@@ -86,6 +87,7 @@ enum LegalModule {
   calendar(LegalGroup.work, ['legal.view']),
   inbox(LegalGroup.work, ['legal.view']),
   approvals(LegalGroup.work, ['legal.view']),
+  monitoring(LegalGroup.work, ['legal.view']),
 
   guardrails(LegalGroup.settings, ['legal.view']);
 
@@ -133,6 +135,7 @@ enum LegalModule {
     calendar => CalendarScreen(auth: auth, filters: filters),
     inbox => InboxScreen(auth: auth, filters: filters),
     approvals => ApprovalsScreen(auth: auth, filters: filters),
+    monitoring => MonitoringScreen(auth: auth, filters: filters),
     guardrails => GuardrailsScreen(auth: auth, filters: filters),
   };
 }

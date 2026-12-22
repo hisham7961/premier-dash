@@ -149,6 +149,33 @@ final class NoticeAudienceTest extends TestCase
         self::assertNull($notice->company_id, 'the notice names a company this reader does not hold');
     }
 
+    /** A page shows one selection of companies, and a notice can be about another. */
+    #[Test]
+    public function a_notice_says_which_of_the_readers_companies_show_what_it_is_about(): void
+    {
+        $this->linkCompany($this->entity, $this->emirates);
+        $both = $this->userWith([Permissions::LEGAL_VIEW], [$this->kuwait->id, $this->emirates->id]);
+        $one = $this->userWith([Permissions::LEGAL_VIEW, Permissions::SALES_VIEW], [$this->emirates->id]);
+        $this->raise();
+
+        $companies = fn (User $reader): array => $this->actingAs($reader)->getJson('/api/v1/notifications')
+            ->assertOk()->json('data.*.companies');
+
+        self::assertSame([[$this->kuwait->id, $this->emirates->id]], $companies($both));
+        self::assertSame([[$this->emirates->id]], $companies($one), 'a company this reader does not hold was named');
+
+        // An alert about a company alone, and one about nobody's.
+        Notification::query()->where('user_id', $one->id)->delete();
+        foreach ([$this->emirates->id, null] as $company) {
+            Notification::query()->create([
+                'user_id' => $one->id, 'company_id' => $company, 'type' => NotificationTypes::LARGE_ORDER,
+                'severity' => 'info', 'title' => 'An order', 'body' => 'An order', 'dedupe_key' => 'order-'.$company,
+            ]);
+        }
+
+        self::assertSame([[], [$this->emirates->id]], $companies($one));
+    }
+
     #[Test]
     public function a_permission_taken_away_takes_the_notice_with_it(): void
     {

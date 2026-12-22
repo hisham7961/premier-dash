@@ -60,6 +60,38 @@ test('a notice opens the page it is about, and opening it is reading it', async 
     });
 });
 
+test('a notice about a company that is not selected brings that company into view', async () => {
+    const about = lookAt({ subject: 'sales' });
+    const companies = [{ id: 1, name: 'First Trading' }, { id: 2, name: 'Second Trading' }];
+    const follow = (over, event) => read({
+        '/auth/me': { user: { id: 1, name: 'Test reader', is_owner: true, permissions: [], security: { must_change_password: false, two_factor_enabled: true }, preferences: { locale: 'en' }, companies, selected_company_ids: [1] } },
+        '/notifications': feed([notice({ title_en: 'Sales', deep_link: '/legal/monitoring?entity=1&subject=sales', ...over })]),
+        '/legal/entities': legalEntities(), '/legal/monitoring/subjects': subjects([subjectRow('sales', { last: about })]), '/legal/monitoring/runs': looks([about]),
+    }, {
+        look: async (page) => {
+            const { useFilterStore } = await import('../stores/filters.js');
+            const { useUiStore } = await import('../stores/ui.js');
+            await page.fire(page.all('a').find((link) => link.text().includes('Sales')), 'click', event);
+            found.push({
+                selected: useFilterStore().companies, said: useUiStore().toasts.map(({ message }) => message),
+                asked: page.asked.findLast(({ path }) => path === '/legal/monitoring/runs')?.query.getAll('companies[]').join(),
+                stored: page.asked.some(({ path }) => path === '/companies/selection'),
+            });
+        },
+    });
+    const found = [];
+    await follow({ companies: [2] });
+    await follow({ companies: [1, 2] });
+    await follow({ companies: [] });
+    // In another tab: what this one shows stays as it is.
+    await follow({ companies: [2] }, { ctrlKey: true });
+
+    const [elsewhere, among, nobodys, inAnotherTab] = found;
+    assert.deepEqual(elsewhere, { selected: [2], said: ['Now showing Second Trading'], asked: '2', stored: false });
+    for (const kept of [among, nobodys]) assert.deepEqual(kept, { selected: [1], said: [], asked: '1', stored: false });
+    assert.deepEqual([inAnotherTab.selected, inAnotherTab.asked], [[1], undefined]);
+});
+
 test('a notice about something this client has no page for is not drawn as a link', async () => {
     const text = await told([notice({ deep_link: '/somewhere/else' }), notice({ id: 8, deep_link: null, title_en: 'Without a page' })], {
         look: (page) => assert.deepEqual(page.all('a').filter((a) => /comes closer|Without/.test(a.text())), []),
