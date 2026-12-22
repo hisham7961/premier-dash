@@ -405,8 +405,10 @@ final class RegistersTest extends TestCase
 
         $this->actingAs($this->manager())->postJson($this->url("compliance-records/{$id}/confirmation"))->assertOk();
         $due = $this->actingAs($this->reader())->getJson($this->url('compliance-due-items'))->assertOk();
-        self::assertContains($id, array_column($due->json('data'), 'subject_id'));
         self::assertSame(0, $due->json('meta.not_confirmed'));
+        $line = collect($due->json('data'))->firstWhere('subject_id', $id);
+        self::assertSame(['contracts', ComplianceModuleRegistry::get('contracts')?->label], [$line['module'], $line['module_label']], 'a date says which area it is in');
+        self::assertNotSame($line['module_label'], $line['module_label_ar']);
     }
 
     #[Test]

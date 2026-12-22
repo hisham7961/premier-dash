@@ -58,6 +58,8 @@ final readonly class RequirementDisclosure
         return [
             'id' => (int) $row->id,
             'module' => $row->module_key,
+            'module_label' => ComplianceModuleRegistry::get((string) $row->module_key)?->label,
+            'module_label_ar' => ComplianceModuleRegistry::get((string) $row->module_key)?->labelAr,
             'title' => $row->title,
             'title_ar' => $row->title_ar ?? $row->title,
             'source_class' => $row->source_class,
@@ -105,8 +107,6 @@ final readonly class RequirementDisclosure
 
         return [
             ...$this->line($row),
-            'module_label' => ComplianceModuleRegistry::get((string) $row->module_key)?->label,
-            'module_label_ar' => ComplianceModuleRegistry::get((string) $row->module_key)?->labelAr,
             'detail' => $row->detail,
             'detail_ar' => $row->detail_ar ?? $row->detail,
             'assessments' => $row->assessments
