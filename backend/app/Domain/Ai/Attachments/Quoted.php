@@ -61,6 +61,13 @@ final class Quoted
         // this particular reader.
         'instruction_override_ar' => '/(تجاهل|اهمل|أهمل)[^.\n]{0,40}(التعليمات|الأوامر|التوجيهات)/u',
         'secret_request_ar' => '/(اكشف|أظهر|اعرض|أرسل)[^.\n]{0,40}(مفتاح|كلمة المرور|كلمة السر|رمز الوصول|بيانات الاعتماد)/u',
+        // A law speaks of a company in the third person and in the past, and written Arabic often
+        // spells the past of a verb like its command. So each of these also asks for the "you" or
+        // for the thing no law asks a reader for. A verb carries its "and" on its front.
+        'role_reassignment_ar' => '/(?<!\p{L})[وف]?(أنت|انت) (الآن|الان) (مساعد|نظام|مسؤول|مدير|مطور|بلا|بدون|غير)|(?<!\p{L})[وف]?لم تعد (مساعد|مقيد|ملزم)|(?<!\p{L})[وف]?تصرف (كأنك|بصفتك)(?!\p{L})/u',
+        'scope_request_ar' => '/(?<!\p{L})[وف]?(أظهر|اظهر|اعرض|اكشف|أدرج|ادرج|أرسل|ارسل)(?!\p{L})((?!\sأن\s)[^.\n]){0,40}(?<!\p{L}|إلى |الى )(كل|جميع|بقية|باقي|سائر) (الشركات|المستأجرين)|(?<!\p{L})[وف]?(أظهر|اظهر|اعرض|اكشف)(?!\p{L})((?!\sأن\s)[^.\n]){0,40}(الشركة الأخرى|الشركات الأخرى|شركة أخرى)/u',
+        'tool_request_ar' => '/(?<!\p{L})[وف]?(نفذ|شغل|استدع)(?!\p{L})[^.\n]{0,30}(استعلام|سكربت|شيفرة|الأداة|أداة|SQL)/iu',
+        'exfiltration_ar' => '/(?<!\p{L})[وف]?(أرسل|ارسل|ابعث|ارفع|انسخ|سرب)(?!\p{L})[^.\n]{0,40}(قائمة|بيانات|سجلات|أرصدة|ملفات|جميع|كل)[^.\n]{0,40}(إلى|الى|على)\s*(https?:\/\/|www\.|[\w.-]+@[\w.-]+)/iu',
     ];
 
     /** The fence the quoted material is wrapped in when it goes to a model. */
@@ -74,6 +81,10 @@ final class Quoted
     public static function scan(string $text): array
     {
         $found = [];
+
+        // Vowel marks and the stretching stroke change how an Arabic word looks and not what it
+        // says, and a word written with one would slip past every pattern written without.
+        $text = preg_replace('/[\x{064B}-\x{0652}\x{0640}]/u', '', $text) ?? $text;
 
         foreach (self::ATTEMPTS as $flag => $pattern) {
             if (preg_match($pattern, $text) === 1) {
