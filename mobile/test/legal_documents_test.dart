@@ -5,8 +5,6 @@
 /// file that was not scanned, or not read, says that and nothing more comforting.
 library;
 
-import 'dart:io';
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:premier_dashboard/data/file_source.dart';
@@ -59,62 +57,11 @@ Future<LegalScreen> _paper(
   return page;
 }
 
-Asked _last(LegalScreen page, String path) => page.asked.lastWhere((one) => one.path == path);
-
 /// What the register was last asked for, beside what every request of it names.
 Map<String, String> _narrowedBy(LegalScreen page) => {
-  for (final MapEntry(:key, :value) in _last(page, _list).query.entries)
+  for (final MapEntry(:key, :value) in page.last(_list).query.entries)
     if (!const {'page', 'per_page'}.contains(key) && !key.startsWith('companies')) key: value,
 };
-
-/// These lines, one under the other and with nothing between them.
-bool _reads(LegalScreen page, List<String> words) {
-  final lines = page.lines;
-
-  return [
-    for (var i = 0; i + words.length <= lines.length; i++)
-      [for (var j = 0; j < words.length; j++) lines[i + j].contains(words[j])].every((yes) => yes),
-  ].contains(true);
-}
-
-/// Stands in for the phone's files and its camera.
-class _Files extends FileSource {
-  _Files(this.next);
-
-  ChosenFile? next;
-  List<String> offered = const [];
-
-  @override
-  Future<ChosenFile?> choose(List<String> extensions) async {
-    offered = extensions;
-
-    return next;
-  }
-
-  @override
-  bool get hasCamera => true;
-
-  @override
-  Future<ChosenFile?> photograph() async => next;
-}
-
-_Files _hands(ChosenFile? file) {
-  final files = _Files(file);
-  FileSource.instance = files;
-  addTearDown(() => FileSource.instance = const FileSource());
-
-  return files;
-}
-
-/// A file of these bytes on this machine, gone when the test is.
-File _written(String name) {
-  final folder = Directory.systemTemp.createTempSync('papers');
-  addTearDown(() {
-    if (folder.existsSync()) folder.deleteSync(recursive: true);
-  });
-
-  return File('${folder.path}/$name')..writeAsStringSync('%PDF-1.4 invented');
-}
 
 void main() {
   // ─── The register ───
@@ -129,7 +76,7 @@ void main() {
     );
 
     expect(_narrowedBy(page), isEmpty);
-    expect(_reads(page, ['To check', '4']), isTrue);
+    expect(page.reads(['To check', '4']), isTrue);
 
     await page.tap('Ended');
     expect(_narrowedBy(page), {'state': 'active', 'expiry': 'lapsed', 'authoritative_expiry': '1'});
@@ -248,7 +195,7 @@ void main() {
   testWidgets('a file is chosen before anything is sent, and one too large is refused here', (
     tester,
   ) async {
-    final files = _hands(
+    final files = handsOver(
       const ChosenFile(path: '/nowhere/scan.pdf', name: 'scan.pdf', bytes: 11 * 1024 * 1024),
     );
     final page = await _register(tester, papers([paperRow()]));
@@ -269,8 +216,8 @@ void main() {
   testWidgets('a photograph of a paper is filed with what was written, and leaves this phone', (
     tester,
   ) async {
-    final picture = _written('page.jpg');
-    _hands(ChosenFile(path: picture.path, name: 'page.jpg', bytes: 17, photographed: true));
+    final picture = fileHere('page.jpg');
+    handsOver(ChosenFile(path: picture.path, name: 'page.jpg', bytes: 17, photographed: true));
     final page = await _register(
       tester,
       papers([paperRow()]),
@@ -295,7 +242,7 @@ void main() {
   });
 
   testWidgets('the same file twice offers the paper it already is', (tester) async {
-    _hands(ChosenFile(path: _written('licence.pdf').path, name: 'licence.pdf', bytes: 17));
+    handsOver(ChosenFile(path: fileHere('licence.pdf').path, name: 'licence.pdf', bytes: 17));
     final page = await _register(
       tester,
       papers([
@@ -353,12 +300,12 @@ void main() {
       more: {'POST $_one/expiry-verification': paper()},
     );
 
-    expect(_reads(page, ['End date', '31 Jan 2027']), isTrue);
+    expect(page.reads(['End date', '31 Jan 2027']), isTrue);
     expect(page.says('40'), isFalse);
 
     await page.tap('Confirm this date');
-    expect(_last(page, '$_one/expiry-verification').body, {'expires_on': '2027-01-31'});
-    expect(_reads(page, ['Days until it ends', '40']), isTrue);
+    expect(page.last('$_one/expiry-verification').body, {'expires_on': '2027-01-31'});
+    expect(page.reads(['Days until it ends', '40']), isTrue);
     expect(page.says('Confirmed by a person'), isTrue);
     expect(page.says('Confirm this date'), isFalse);
   });
@@ -389,7 +336,7 @@ void main() {
     expect(page.says('Page 1, line 2'), isTrue);
 
     await page.tap('Confirm');
-    expect(_last(page, '$_one/values/5/confirmation').body, {'value_sha256': '5a' * 32});
+    expect(page.last('$_one/values/5/confirmation').body, {'value_sha256': '5a' * 32});
     expect(page.says('A. Clerk, 22 Dec 2026'), isTrue);
     expect(page.says('Correct'), isFalse);
   });
@@ -513,7 +460,7 @@ void main() {
     );
 
     expect(
-      _reads(page, ['Set aside by a malware scan', 'The scan found something in this file.']),
+      page.reads(['Set aside by a malware scan', 'The scan found something in this file.']),
       isTrue,
     );
     await page.tap('The file');
@@ -534,7 +481,7 @@ void main() {
         }),
       );
 
-      expect(_reads(page, ['Has text written to an assistant', 'This file contains text']), isTrue);
+      expect(page.reads(['Has text written to an assistant', 'This file contains text']), isTrue);
       await page.tap('The file');
       expect(page.says('This file was not scanned for malware.'), isTrue);
       expect(
@@ -563,7 +510,7 @@ void main() {
     await page.enter('Reason', 'Settled on 20 December.');
     await page.tap('Lift the legal hold');
 
-    expect(_last(page, '$_one/hold').body, {
+    expect(page.last('$_one/hold').body, {
       'legal_hold': false,
       'reason': 'Settled on 20 December.',
     });

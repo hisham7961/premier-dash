@@ -11,7 +11,7 @@ import LeadFigure from '../../LeadFigure.vue';
 import QuoteText from '../QuoteText.vue';
 import RefusalNote from '../RefusalNote.vue';
 import UiButton from '../../UiButton.vue';
-import { answerBy, counted, daysTo, periodText } from '../../../lib/legalWords.js';
+import { answerBy, counted, daysTo, nameOf, periodText } from '../../../lib/legalWords.js';
 import { formatDate } from '../../../lib/format.js';
 import { isolateFigures } from '../../figureText.js';
 import { mayChange } from '../../../lib/letterSteps.js';
@@ -52,7 +52,7 @@ const why = computed(() => {
             date: date(period.from),
         }),
         period?.day_type === 'unstated' && t('legal.letter.deadline.unsure'),
-        on && zone && t('legal.letter.deadline.zone', { zone }),
+        on && zone && t('legal.letter.deadline.zone', { zone: nameOf(props.letter.jurisdiction, locale.value) ?? zone }),
         reviewed && t('legal.letter.deadline.confirmed', { when: date(reviewed) }),
     ].filter(Boolean);
 });

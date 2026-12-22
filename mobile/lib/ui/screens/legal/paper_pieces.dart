@@ -2,14 +2,15 @@
 /// record opens on, the acts it takes, and the rows, quotes and facts they are drawn with.
 library;
 
-import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../../core/api_client.dart';
 import '../../../data/papers_repository.dart';
+import '../../../data/repositories.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
@@ -24,6 +25,17 @@ import 'act_sheet.dart';
 /// from it.
 class Desk {
   const Desk({required this.auth, required this.filters, required this.entity});
+
+  /// The one of an entity known only by its number, which is how a request for a decision names it.
+  static Future<Desk> ofEntity(AuthController auth, FiltersController filters, int id) async {
+    final entities = rowsOf((await LegalRepository(auth.api).entities())['data']);
+
+    return Desk(
+      auth: auth,
+      filters: filters,
+      entity: entities.firstWhere((row) => idOf(row['id']) == id, orElse: () => {'id': id}),
+    );
+  }
 
   final AuthController auth;
   final FiltersController filters;
@@ -65,6 +77,7 @@ class RecordPage<W> extends StatefulWidget {
     required this.regions,
     required this.notFound,
     required this.open,
+    this.next,
   });
 
   /// The name of the list it is from. A record's own name does not fit in a bar and heads the page.
@@ -81,6 +94,9 @@ class RecordPage<W> extends StatefulWidget {
   /// The page of another record of this kind, which some acts answer with.
   final Widget Function(int id) open;
 
+  /// The one thing to do about it now, kept within reach of a thumb. Null where there is none.
+  final RecordAct? Function(BuildContext context, Json record, W words)? next;
+
   static RecordPageState of(BuildContext context) =>
       context.findAncestorStateOfType<RecordPageState>()!;
 
@@ -90,10 +106,24 @@ class RecordPage<W> extends StatefulWidget {
 
 class RecordPageState<W> extends State<RecordPage<W>> {
   final _section = GlobalKey<AsyncSectionState<_Read<W>>>();
+  final _shown = ValueNotifier<Json?>(null);
   Json? _answered;
   W? _words;
 
+  @override
+  void dispose() {
+    _shown.dispose();
+    super.dispose();
+  }
+
   Future<_Read<W>> _ask() async {
+    final read = await _read();
+    if (mounted) _shown.value = read.record;
+
+    return read;
+  }
+
+  Future<_Read<W>> _read() async {
     final answered = _answered;
     _answered = null;
     if (answered != null) return (record: answered, words: _words, reason: null);
@@ -143,6 +173,18 @@ class RecordPageState<W> extends State<RecordPage<W>> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: ScreenTitle(widget.title)),
+    bottomNavigationBar: widget.next == null
+        ? null
+        : ValueListenableBuilder(
+            valueListenable: _shown,
+            builder: (context, record, _) => switch (record) {
+              final shown? => switch (widget.next!(context, shown, _words as W)) {
+                final step? => ReachBar(child: ActRow([step], fill: true)),
+                null => const SizedBox.shrink(),
+              },
+              null => const SizedBox.shrink(),
+            },
+          ),
     body: SectionedPage(
       child: AsyncSection<_Read<W>>(
         key: _section,
@@ -168,6 +210,32 @@ class RecordPageState<W> extends State<RecordPage<W>> {
       ),
     ),
   );
+}
+
+/// The foot of a page, over which the rest of it scrolls.
+class ReachBar extends StatelessWidget {
+  const ReachBar({super.key, required this.child, this.onSheet = false});
+
+  final Widget child;
+
+  /// At the foot of a sheet it stands on the sheet's own colour.
+  final bool onSheet;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: onSheet ? null : theme.colorScheme.surface,
+        border: Border(top: BorderSide(color: theme.dividerTheme.color ?? theme.dividerColor)),
+      ),
+      child: SafeArea(
+        top: false,
+        child: Padding(padding: const EdgeInsets.fromLTRB(16, 10, 16, 10), child: child),
+      ),
+    );
+  }
 }
 
 /// What a record is called and what it is, over everything else on its page.
@@ -208,14 +276,14 @@ class RecordHead extends StatelessWidget {
 
 /// Something a person can do about a record: at once, or on a sheet that asks first.
 class RecordAct {
-  /// [work] answers with the record as it then stands, or with null where nothing on the page
-  /// changed.
+  /// [work] answers with the record as it then stands, with true where it has to be read again, or
+  /// with null where nothing on the page changed.
   const RecordAct(this.label, this.work, {this.primary = false, this.quiet = false}) : sheet = null;
   const RecordAct.asking(this.label, this.sheet, {this.primary = false, this.quiet = false})
     : work = null;
 
   final String label;
-  final Future<Json?> Function()? work;
+  final Future<Object?> Function()? work;
   final Widget Function()? sheet;
 
   /// The one thing its page is waiting for.
@@ -227,9 +295,13 @@ class RecordAct {
 
 /// The acts that belong together, side by side while there is room, and why one was refused beneath.
 class ActRow extends StatefulWidget {
-  const ActRow(this.acts, {super.key, this.fill = false});
+  const ActRow(this.acts, {super.key, this.fill = false, this.done});
 
   final List<RecordAct?> acts;
+
+  /// What becomes of an answer on a page that is not one record. Left out, the record's page
+  /// takes it.
+  final Future<void> Function(Object answer)? done;
 
   /// The first of them is what the page is for, and runs its whole width.
   final bool fill;
@@ -239,8 +311,24 @@ class ActRow extends StatefulWidget {
 }
 
 class _ActRowState extends State<ActRow> with Acts {
-  Future<void> _do(RecordAct chosen) async {
+  @override
+  void didUpdateWidget(ActRow old) {
+    super.didUpdateWidget(old);
+    // What is offered has changed, so what was refused before is no longer about any of it.
+    List<String?> names(ActRow row) => [for (final act in row.acts) act?.label];
+    if (!listEquals(names(old), names(widget))) refusals = const [];
+  }
+
+  Future<void> _take(Object answer) async {
+    if (widget.done case final done?) return done(answer);
+
     final page = RecordPage.of(context);
+    if (answer case final Json record) return page.take(record);
+
+    return page.again();
+  }
+
+  Future<void> _do(RecordAct chosen) async {
     Object? answer;
 
     if (chosen.work case final work?) {
@@ -250,12 +338,7 @@ class _ActRowState extends State<ActRow> with Acts {
       answer = await showSheet<Object>(context, chosen.sheet!());
     }
 
-    if (!mounted) return;
-    if (answer case final Json record) {
-      await page.take(record);
-    } else if (answer == true) {
-      await page.again();
-    }
+    if (answer case final answered? when mounted) await _take(answered);
   }
 
   @override
@@ -275,10 +358,13 @@ class _ActRowState extends State<ActRow> with Acts {
           onPressed: press,
           child: words,
         ),
+        // Without a border there is no edge to keep clear of, so its words stand under the page's,
+        // however short they are.
         RecordAct(quiet: true) => TextButton(
           style: TextButton.styleFrom(
-            minimumSize: size,
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            minimumSize: wide ? size : const Size(48, 44),
+            alignment: wide ? null : AlignmentDirectional.centerStart,
+            padding: const EdgeInsets.symmetric(vertical: 8),
           ),
           onPressed: press,
           child: words,
@@ -292,6 +378,8 @@ class _ActRowState extends State<ActRow> with Acts {
     }
 
     return Column(
+      // At the foot of a page it would otherwise stand as tall as the page.
+      mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (widget.fill)
@@ -300,7 +388,7 @@ class _ActRowState extends State<ActRow> with Acts {
             button(one, wide: true),
           ]
         else
-          Wrap(spacing: 8, runSpacing: 8, children: [for (final one in acts) button(one)]),
+          Wrap(spacing: 16, runSpacing: 4, children: [for (final one in acts) button(one)]),
         if (refusals.isNotEmpty) ...[const SizedBox(height: 10), RefusalNote(refusals)],
       ],
     );
@@ -421,33 +509,47 @@ class FoldedParts extends StatelessWidget {
   final List<({String title, String? said, List<Widget> children})> parts;
 
   @override
+  Widget build(BuildContext context) => Card(
+    clipBehavior: Clip.antiAlias,
+    child: Column(
+      children: [
+        for (final (index, part) in parts.indexed) ...[
+          if (index > 0) const Divider(),
+          // Not a storage key: whatever scrolls inside would read "open" as how far it had
+          // scrolled, and fail.
+          FoldedPart(
+            key: ValueKey(part.title),
+            title: part.title,
+            said: part.said,
+            children: part.children,
+          ),
+        ],
+      ],
+    ),
+  );
+}
+
+/// One part of a card behind the line that names it.
+class FoldedPart extends StatelessWidget {
+  const FoldedPart({super.key, required this.title, this.said, required this.children});
+
+  final String title;
+  final String? said;
+  final List<Widget> children;
+
+  @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        children: [
-          for (final (index, part) in parts.indexed) ...[
-            if (index > 0) const Divider(),
-            ExpansionTile(
-              // Not a storage key: whatever scrolls inside would read "open" as how far it had
-              // scrolled, and fail.
-              key: ValueKey(part.title),
-              shape: const Border(),
-              collapsedShape: const Border(),
-              tilePadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
-              childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
-              expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
-              title: Text(part.title, style: theme.textTheme.titleMedium),
-              subtitle: part.said == null
-                  ? null
-                  : ProseText(part.said!, style: theme.textTheme.bodySmall),
-              children: part.children,
-            ),
-          ],
-        ],
-      ),
+    return ExpansionTile(
+      shape: const Border(),
+      collapsedShape: const Border(),
+      tilePadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
+      childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+      expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
+      title: Text(title, style: theme.textTheme.titleMedium),
+      subtitle: said == null ? null : ProseText(said!, style: theme.textTheme.bodySmall),
+      children: children,
     );
   }
 }
@@ -535,6 +637,7 @@ class ReadRow extends StatelessWidget {
     this.value,
     this.quiet = false,
     this.marks = const [],
+    this.more = const [],
     this.lines = const [],
     this.acts = const [],
   });
@@ -546,6 +649,9 @@ class ReadRow extends StatelessWidget {
   final String? value;
   final bool quiet;
   final List<Widget> marks;
+
+  /// Between the words it was read from and the lines about it.
+  final List<Widget> more;
   final List<String> lines;
   final List<RecordAct?> acts;
 
@@ -572,6 +678,7 @@ class ReadRow extends StatelessWidget {
           QuoteText(quote, place: place)
         else if (place != null)
           ProseText(place, style: theme.textTheme.bodySmall),
+        ...more,
         for (final line in lines) ProseText(line, style: theme.textTheme.bodySmall),
         if (acts.nonNulls.isNotEmpty)
           Padding(padding: const EdgeInsets.only(top: 6), child: ActRow(acts)),
@@ -623,235 +730,24 @@ class SaidText extends StatelessWidget {
   );
 }
 
-// ─── Finding one ───
+/// The name of something that opens, tall enough for a thumb.
+class LinkText extends StatelessWidget {
+  const LinkText(this.words, {super.key, required this.onTap});
 
-/// A box that asks once its reader has stopped typing.
-class SearchField extends StatefulWidget {
-  const SearchField({
-    super.key,
-    required this.label,
-    required this.hint,
-    required this.value,
-    required this.onChanged,
-  });
-
-  final String label;
-  final String hint;
-  final String value;
-  final ValueChanged<String> onChanged;
+  final String words;
+  final VoidCallback onTap;
 
   @override
-  State<SearchField> createState() => _SearchFieldState();
-}
-
-class _SearchFieldState extends State<SearchField> {
-  late final _words = TextEditingController(text: widget.value);
-  Timer? _pause;
-
-  @override
-  void didUpdateWidget(SearchField old) {
-    super.didUpdateWidget(old);
-    // Cleared from elsewhere on the page. What is being typed is never replaced.
-    if (widget.value.isEmpty && old.value.isNotEmpty) _words.clear();
-  }
-
-  @override
-  void dispose() {
-    _pause?.cancel();
-    _words.dispose();
-    super.dispose();
-  }
-
-  void _tell(String words) {
-    _pause?.cancel();
-    widget.onChanged(words.trim());
-  }
-
-  @override
-  Widget build(BuildContext context) => ValueListenableBuilder(
-    valueListenable: _words,
-    builder: (context, written, _) => TextField(
-      controller: _words,
-      textInputAction: TextInputAction.search,
-      textDirection: written.text.trim().isEmpty ? null : directionOf(written.text),
-      onSubmitted: _tell,
-      onChanged: (words) {
-        _pause?.cancel();
-        _pause = Timer(const Duration(milliseconds: 400), () => _tell(words));
-      },
-      decoration: InputDecoration(
-        labelText: widget.label,
-        hintText: widget.hint,
-        prefixIcon: const Icon(Icons.search_rounded, size: 20),
-        suffixIcon: written.text.isEmpty
-            ? null
-            : IconButton(
-                icon: const Icon(Icons.close_rounded, size: 18),
-                tooltip: Strings.of(context)('app.clear'),
-                onPressed: () {
-                  _words.clear();
-                  _tell('');
-                },
-              ),
+  Widget build(BuildContext context) => Align(
+    alignment: AlignmentDirectional.centerStart,
+    child: TextButton(
+      style: TextButton.styleFrom(
+        padding: EdgeInsets.zero,
+        minimumSize: const Size(0, 44),
+        alignment: AlignmentDirectional.centerStart,
       ),
+      onPressed: onTap,
+      child: ProseText(words),
     ),
-  );
-}
-
-/// What a list is narrowed by, each with a way out of it, and the button to the rest.
-class NarrowedBy extends StatelessWidget {
-  const NarrowedBy({super.key, required this.said, required this.onDrop, required this.onMore});
-
-  /// By name: what the filter is set to, in words.
-  final Map<String, String> said;
-  final ValueChanged<String> onDrop;
-  final VoidCallback onMore;
-
-  @override
-  Widget build(BuildContext context) => Wrap(
-    spacing: 8,
-    runSpacing: 6,
-    crossAxisAlignment: WrapCrossAlignment.center,
-    children: [
-      OutlinedButton.icon(
-        style: OutlinedButton.styleFrom(
-          minimumSize: const Size(0, 40),
-          padding: const EdgeInsets.symmetric(horizontal: 14),
-        ),
-        onPressed: onMore,
-        icon: const Icon(Icons.tune_rounded, size: 18),
-        label: Text(Strings.of(context)('filters.title')),
-      ),
-      for (final MapEntry(key: name, value: words) in said.entries)
-        InputChip(
-          label: ProseText(words),
-          onDeleted: () => onDrop(name),
-          deleteButtonTooltipMessage: Strings.of(context)('app.clear'),
-        ),
-    ],
-  );
-}
-
-/// The rows a search found, under what they have in common and with the way back to all of them.
-class FoundList extends StatelessWidget {
-  const FoundList({
-    super.key,
-    required this.title,
-    required this.all,
-    required this.onAll,
-    required this.child,
-  });
-
-  final String title;
-  final String all;
-
-  /// Null while all of them are shown.
-  final VoidCallback? onAll;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => Card(
-    clipBehavior: Clip.antiAlias,
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 52),
-          child: Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(16, 6, 6, 6),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Semantics(
-                    header: true,
-                    child: ProseText(title, style: Theme.of(context).textTheme.titleMedium),
-                  ),
-                ),
-                if (onAll != null) TextButton(onPressed: onAll, child: Text(all)),
-              ],
-            ),
-          ),
-        ),
-        child,
-      ],
-    ),
-  );
-}
-
-/// The rows of a list, and the pages after the first on request.
-class PagedRows extends StatefulWidget {
-  const PagedRows({
-    super.key,
-    required this.first,
-    required this.page,
-    required this.row,
-    this.notes,
-  });
-
-  /// The first page as it was answered: `data` and `meta`.
-  final Json first;
-  final Future<Json> Function(int page) page;
-  final Widget Function(Json row) row;
-
-  /// What has to be said about these rows, given all of them.
-  final List<String> Function(List<Json> rows)? notes;
-
-  @override
-  State<PagedRows> createState() => _PagedRowsState();
-}
-
-class _PagedRowsState extends State<PagedRows> with Acts {
-  late List<Json> _rows = rowsOf(widget.first['data']);
-  late int _page = _of('current_page');
-
-  int _of(String name) => (mapOf(widget.first['meta'])[name] as num?)?.toInt() ?? 1;
-
-  @override
-  void didUpdateWidget(PagedRows old) {
-    super.didUpdateWidget(old);
-    if (identical(old.first, widget.first)) return;
-    _rows = rowsOf(widget.first['data']);
-    _page = _of('current_page');
-  }
-
-  Future<void> _more() => act(() async {
-    final next = await widget.page(_page + 1);
-    if (!mounted) return;
-    setState(() {
-      _page += 1;
-      _rows = [..._rows, ...rowsOf(next['data'])];
-    });
-  });
-
-  @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      for (final row in _rows) ...[const Divider(), widget.row(row)],
-      if (_page < _of('last_page')) ...[
-        const Divider(),
-        TextButton(
-          onPressed: busy ? null : _more,
-          style: TextButton.styleFrom(minimumSize: const Size.fromHeight(48)),
-          child: Text(Strings.of(context)('app.more')),
-        ),
-      ],
-      if (refusals.isNotEmpty)
-        Padding(padding: const EdgeInsets.fromLTRB(16, 4, 16, 14), child: RefusalNote(refusals)),
-      if (widget.notes?.call(_rows) case final said? when said.isNotEmpty) ...[
-        const Divider(),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 4,
-            children: [
-              for (final note in said)
-                ProseText(note, style: Theme.of(context).textTheme.bodySmall),
-            ],
-          ),
-        ),
-      ],
-    ],
   );
 }

@@ -10,7 +10,6 @@ import PageSection from '../../PageSection.vue';
 import RefusalNote from '../RefusalNote.vue';
 import UiButton from '../../UiButton.vue';
 import { fileKey, titleOf } from '../../../lib/legalWords.js';
-import { formatList } from '../../../lib/format.js';
 import { legal as api } from '../../../api/endpoints.js';
 import { saveResponse } from '../../../lib/download.js';
 import { useAct } from '../../../composables/useAct.js';
@@ -21,7 +20,7 @@ const props = defineProps({ letter: { type: Object, required: true } });
 const { t, locale } = useI18n();
 const { busy, refusals, run } = useAct();
 
-const purpose = (paper) => formatList(paper.held_as.map((as) => t(`legal.letter.evidence.as.${as}`)), locale.value);
+const purpose = (paper) => paper.held_as.map((as) => t(`legal.letter.evidence.as.${as}`)).join(locale.value === 'ar' ? '، ' : ', ');
 /** A file nobody could read is said to be so here, because its words will be missing everywhere else. */
 const unread = (paper) => ['empty', 'no_text_layer', 'unreadable_text', 'unsupported', 'too_large', 'failed', 'quarantined', 'removed'].includes(fileKey(paper));
 

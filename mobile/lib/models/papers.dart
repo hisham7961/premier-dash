@@ -60,6 +60,10 @@ String? subjectOf(Strings strings, Json? row) => row == null || row['masked'] ==
 String labelOf(Strings strings, Object? label, String fallback) =>
     label is Map ? inLanguage(strings, label['en'], label['ar']) ?? fallback : fallback;
 
+/// Short words about one thing, one after another on a line.
+String together(Strings strings, List<String?> words) =>
+    words.nonNulls.where((word) => word.isNotEmpty).join(strings.isArabic ? '، ' : ', ');
+
 /// A count the server sent as a plain number, as the figure a strip prints.
 Metric counted(Object? number) =>
     number is num ? Metric(state: MetricState.ok, raw: number.toInt()) : Metric.missing;
@@ -80,6 +84,9 @@ String? viewOf(Map<String, Map<String, String>> views, Map<String, String> filte
 /// What became of a paper's file, as the last part of its key in `legal.document.file`.
 String fileKey(Json row) =>
     row['bytes_discarded_at'] != null ? 'removed' : '${row['extraction_state'] ?? 'none'}';
+
+/// Whether nobody can read its file, so that its words are missing wherever they would be used.
+bool isUnread(Json row) => !const {'extracted', 'none', 'withheld'}.contains(fileKey(row));
 
 /// Days to a day, or null where no day is counted to.
 int? daysTo(Object? metric) {

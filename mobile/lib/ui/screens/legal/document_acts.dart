@@ -10,9 +10,12 @@ import '../../../data/file_source.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/json.dart';
 import '../../../models/papers.dart';
+import '../../widgets/primitives.dart';
+import '../../widgets/states.dart';
 import 'act_sheet.dart';
 import 'paper_pieces.dart';
 import 'paper_words.dart';
+import 'searched_list.dart';
 
 /// What a person may write about a paper: its kind, its names, its number, its dates, whose it is.
 List<FormAsk> detailAsks(Strings strings, PaperWords words, Json answers, {bool fromFile = false}) {
@@ -76,16 +79,175 @@ Json _detailsOf(Json paper) => {
   for (final name in _details) name: paper[name] == null ? null : '${paper[name]}',
 };
 
-/// The question of a file, and why the one chosen cannot travel.
-FormAsk fileAsk(Strings strings, PaperWords words, {String? label}) => FormAsk.file(
-  'file',
-  label ?? strings('legal.document.upload.file'),
+/// The question of a file.
+FormAsk fileAsk(Strings strings, PaperWords words, {String name = 'file'}) => FormAsk.file(
+  name,
+  strings('legal.document.upload.file'),
   words.listed('accepted_extensions'),
   hint: words.largest == null
       ? null
       : strings('legal.document.upload.hint', {'size': words.largest! ~/ (1024 * 1024)}),
 );
 
+/// One paper out of the register, asked for by opening it. The answer is its row.
+FormAsk paperAsk(
+  Strings strings,
+  Desk desk,
+  PaperWords words, {
+  String name = 'document',
+  bool required = true,
+}) => FormAsk.own(
+  name,
+  strings('legal.document.choice.label'),
+  (value, onChanged, error) => _PaperField(
+    desk: desk,
+    words: words,
+    chosen: value as Json?,
+    onChanged: onChanged,
+    error: error,
+  ),
+  required: required,
+);
+
+class _PaperField extends StatelessWidget {
+  const _PaperField({
+    required this.desk,
+    required this.words,
+    required this.chosen,
+    required this.onChanged,
+    required this.error,
+  });
+
+  final Desk desk;
+  final PaperWords words;
+  final Json? chosen;
+  final ValueChanged<Object?> onChanged;
+  final String? error;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+
+    return PressField(
+      label: strings('legal.document.choice.label'),
+      value: switch (chosen) {
+        null => null,
+        final paper => named(titleOf(strings, paper) ?? strings('legal.document.nameWithheld')),
+      },
+      hint: chosen == null ? strings('legal.document.choice.choose') : null,
+      error: error,
+      onTap: () async {
+        final paper = await showSheet<Json>(context, PaperChooser(desk: desk, words: words));
+        if (paper != null) onChanged(paper);
+      },
+    );
+  }
+}
+
+/// The papers in use, to choose one from: a word to look for it by, and those that have it.
+class PaperChooser extends StatefulWidget {
+  const PaperChooser({super.key, required this.desk, required this.words});
+
+  final Desk desk;
+  final PaperWords words;
+
+  @override
+  State<PaperChooser> createState() => _PaperChooserState();
+}
+
+class _PaperChooserState extends State<PaperChooser> {
+  String _q = '';
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final theme = Theme.of(context);
+
+    return Padding(
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+      child: SizedBox(
+        height: MediaQuery.sizeOf(context).height * 0.72,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 12,
+                children: [
+                  Text(strings('legal.document.choice.choose'), style: theme.textTheme.titleLarge),
+                  SearchField(
+                    label: strings('legal.document.search'),
+                    hint: strings('legal.document.searchHint'),
+                    value: _q,
+                    onChanged: (words) => setState(() => _q = words),
+                  ),
+                ],
+              ),
+            ),
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(4, 0, 4, 20),
+                child: AsyncSection<Json>(
+                  key: ValueKey(_q),
+                  rows: 5,
+                  load: () => widget.desk.papers.documents({
+                    'state': 'active',
+                    if (_q.isNotEmpty) 'q': _q,
+                  }, perPage: 50),
+                  builder: (context, answer) {
+                    final papers = rowsOf(answer['data']).where((row) => row['withheld'] != true);
+
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        if (papers.isEmpty)
+                          PanelRow(children: [ProseText(strings('legal.document.choice.none'))]),
+                        for (final paper in papers)
+                          PanelRow(
+                            onTap: () => Navigator.of(context).pop(paper),
+                            children: [
+                              Text(
+                                named(
+                                  titleOf(strings, paper) ?? strings('legal.document.nameWithheld'),
+                                ),
+                                style: theme.textTheme.titleMedium,
+                              ),
+                              // Two papers can be called the same.
+                              ProseText(
+                                together(strings, [
+                                  widget.words.kind(strings, paper['classification']),
+                                  if (paper['issued_on'] != null)
+                                    formatsOf(context).date('${paper['issued_on']}'),
+                                ]),
+                                style: theme.textTheme.bodySmall,
+                              ),
+                            ],
+                          ),
+                        if (((mapOf(answer['meta'])['last_page'] as num?) ?? 1) > 1)
+                          PanelRow(
+                            children: [
+                              ProseText(
+                                strings('legal.document.choice.more'),
+                                style: theme.textTheme.bodySmall,
+                              ),
+                            ],
+                          ),
+                      ],
+                    );
+                  },
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Why the file chosen cannot travel, or that there is none.
 String? wrongFile(Strings strings, PaperWords words, Object? file) => switch (file) {
   null => strings('legal.document.upload.none'),
   final ChosenFile chosen when words.largest != null && chosen.bytes > words.largest! => strings(

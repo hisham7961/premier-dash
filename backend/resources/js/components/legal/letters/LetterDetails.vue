@@ -38,15 +38,19 @@ const facts = computed(() => {
     return [
         { key: 'direction', label: t('legal.letter.direction.label'), value: t(`legal.letter.direction.${letter.direction}`) },
         { key: 'number', label: t('legal.letter.form.number'), value: letter.masked && letter.authority_reference ? t('legal.document.file.withheld') : letter.authority_reference },
-        { key: 'issued', label: t('legal.letter.form.issued'), value: day(letter.issued_on) },
-        { key: 'received', label: t('legal.letter.form.received'), value: day(letter.received_on) },
         { key: 'country', label: t('legal.document.field.country'), value: nameOf(letter.jurisdiction, locale.value) },
-        { key: 'amount', label: t('legal.letter.amount'), value: amount.value },
-        {
-            key: 'severity', label: t('legal.letter.severity'),
-            value: letter.severity ? words.label('letters', 'severity_labels', letter.severity) : null,
-            note: letter.severity ? inLanguage(locale.value, letter.severity_reason, letter.severity_reason_ar) : null,
-        },
+        // Only a letter that came to us has a day it came, an amount it asks for and a grade. On one
+        // of ours "not recorded" would read as something still to be filled in.
+        ...(incoming.value ? [
+            { key: 'issued', label: t('legal.letter.form.issued'), value: day(letter.issued_on) },
+            { key: 'received', label: t('legal.letter.form.received'), value: day(letter.received_on) },
+            { key: 'amount', label: t('legal.letter.amount'), value: amount.value },
+            {
+                key: 'severity', label: t('legal.letter.severity'),
+                value: letter.severity ? words.label('letters', 'severity_labels', letter.severity) : null,
+                note: letter.severity ? inLanguage(locale.value, letter.severity_reason, letter.severity_reason_ar) : null,
+            },
+        ] : []),
     ];
 });
 

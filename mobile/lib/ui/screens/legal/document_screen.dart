@@ -128,7 +128,7 @@ class _Paper {
         NoteBox(
           tone: Urgency.info,
           title: _w('supersededNote'),
-          action: _LinkText(
+          action: LinkText(
             _w('openVersion', {'n': newest['version']}),
             onTap: () =>
                 openPage<void>(context, DocumentScreen(desk: desk, id: idOf(newest['id']))),
@@ -445,7 +445,7 @@ class _Paper {
               Text(_w('linkKind.${link['kind']}'), style: _text.labelLarge),
               // Only a letter has a page of its own to open.
               if (link['kind'] == 'correspondence')
-                _LinkText(
+                LinkText(
                   _named(link),
                   onTap: () => openPage<void>(
                     context,
@@ -497,7 +497,7 @@ class _Paper {
             child: FigureRow(
               start: version['id'] == paper['id']
                   ? Text('${name(version)}. ${_w('versions.open')}.', style: _text.titleMedium)
-                  : _LinkText(
+                  : LinkText(
                       name(version),
                       onTap: () => openPage<void>(
                         context,
@@ -649,7 +649,7 @@ class _Paper {
           const SizedBox(height: 6),
           _line(_w('about.same')),
           for (final other in same)
-            _LinkText(
+            LinkText(
               titleOf(strings, other) ?? _w('nameWithheld'),
               onTap: () =>
                   openPage<void>(context, DocumentScreen(desk: desk, id: idOf(other['id']))),
@@ -693,28 +693,6 @@ class _Paper {
       ],
     );
   }
-}
-
-/// The name of something that opens, tall enough for a thumb.
-class _LinkText extends StatelessWidget {
-  const _LinkText(this.words, {required this.onTap});
-
-  final String words;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => Align(
-    alignment: AlignmentDirectional.centerStart,
-    child: TextButton(
-      style: TextButton.styleFrom(
-        padding: EdgeInsets.zero,
-        minimumSize: const Size(0, 44),
-        alignment: AlignmentDirectional.centerStart,
-      ),
-      onPressed: onTap,
-      child: Text(words),
-    ),
-  );
 }
 
 /// The sum that says a copy is the file that was filed, to compare or to take away.

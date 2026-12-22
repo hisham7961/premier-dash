@@ -170,7 +170,7 @@ test('what happened is told newest first, under the day that comes next, with wh
     }));
 
     const told = text.slice(text.indexOf('What happened'));
-    assert.match(told, /^What happened\nNext deadline in this exchange\nJan 09, 2027\n18 days left\nClosed\n[^\n]+\nDone by the platform\nShown by receipt EX-5512 from Example Post\nDay to answer by settled: Jan 09, 2027/);
+    assert.match(told, /^What happened\nNext deadline in this exchange\nJan 09, 2027\n18 days left\nClosed\n[^\n]+\nDone by the platform\nShown by receipt EX-5512 from Example Post\nDeadline settled: Jan 09, 2027/);
     assert.match(told, /Received\n[^\n]+\nOwner\nShown by a document on file/);
 });
 
