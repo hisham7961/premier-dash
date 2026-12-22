@@ -21,11 +21,11 @@ use Illuminate\Support\Facades\DB;
  * they disagree, a tax return and an invoice total disagree about the same sale, and whichever
  * of the two the owner happens to be looking at will be confidently wrong.
  *
- * The comparison is in document currency and the per-row `sign` is applied, so a credit note's
- * lines — stored facing the document's own direction — are compared the way Odoo compares them
- * rather than being counted backwards. Checked against 135,000 posted documents of the
- * production-volume dataset before being written here: nought disagreements, which is what a
- * correct rule should say about a correct ledger.
+ * The comparison is in document currency and in the document's own direction, which is how both
+ * sides are stored: Odoo's `amount_tax` is positive on a credit note, and so is the tax line the
+ * mirror keeps beside it. The `sign` column is what turns a credit note against the period, so it
+ * belongs in a sum over documents and not in a comparison inside one. Applying it here reported
+ * every credit note that carried tax.
  */
 final class InvoiceTaxAgreement implements LedgerCheck
 {
@@ -45,12 +45,11 @@ final class InvoiceTaxAgreement implements LedgerCheck
     {
         return [
             'en' => "Each posted invoice's stored tax total is compared, in the document's own "
-                .'currency, with the sum of its tax lines with each line\'s sign applied. A '
-                .'difference above 0.0005, or a document carrying tax with no tax lines at all, '
-                .'is reported.',
+                .'currency, with the sum of its tax lines. A difference above 0.0005, or a '
+                .'document carrying tax with no tax lines at all, is reported.',
             'ar' => 'يُقارَن إجمالي الضريبة المخزَّن على كل فاتورة مُرحَّلة، بعملة المستند نفسه، '
-                .'بمجموع سطورها الضريبية بعد تطبيق إشارة كل سطر. ويُذكَر أي فرق يتجاوز 0.0005، '
-                .'أو مستند عليه ضريبة بلا سطور ضريبية أصلًا.',
+                .'بمجموع سطورها الضريبية. ويُذكَر أي فرق يتجاوز 0.0005، أو مستند عليه ضريبة '
+                .'بلا سطور ضريبية أصلًا.',
         ];
     }
 
@@ -75,7 +74,7 @@ final class InvoiceTaxAgreement implements LedgerCheck
         }
 
         $lines = DB::table('invoice_taxes')
-            ->selectRaw('invoice_id, sum(tax_amount::numeric * sign::numeric) as recorded')
+            ->selectRaw('invoice_id, sum(tax_amount::numeric) as recorded')
             ->whereNull('removed_at')
             ->groupBy('invoice_id');
 

@@ -24,6 +24,8 @@ use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Intelligence\Audit\AuditScope;
 use App\Domain\Intelligence\Audit\BooksAudit;
 use App\Domain\Intelligence\Audit\CheckResult;
+use App\Domain\Sync\Mappers\InvoiceTaxMapper;
+use App\Domain\Sync\Support\ReferenceResolver;
 use App\Models\AccountingEntry;
 use App\Models\AccountingEntryLine;
 use App\Models\AiModel;
@@ -34,6 +36,7 @@ use App\Models\Company;
 use App\Models\CompanyTaxSetting;
 use App\Models\Invoice;
 use App\Models\InvoiceTax;
+use App\Models\OdooConnection;
 use App\Models\Partner;
 use App\Models\SyncCheckpoint;
 use App\Models\User;
@@ -198,18 +201,45 @@ final class FinancialAuditTest extends TestCase
         self::assertSame('19.000000', $result['evidence'][0]['tax_on_lines']);
     }
 
+    /**
+     * The row is written by the mapper that writes it in production, not typed in by the test.
+     *
+     * It used to be typed in, as -25 with a sign of -1, which is a row the mirror never holds: the
+     * mapper keeps a credit note's tax positive and lets `sign` carry the direction. The check agreed
+     * with the fixture and reported every real credit note that carried tax.
+     */
     #[Test]
-    public function a_credit_notes_tax_lines_are_compared_the_way_odoo_records_them(): void
+    public function a_credit_notes_tax_lines_are_compared_the_way_the_mirror_records_them(): void
     {
-        // A credit note stores its tax lines facing the document's own direction and carries a
-        // sign of -1, while the document total stays positive. Comparing the two without the
-        // sign would report every credit note in the business as a tax discrepancy.
         $refund = $this->invoice($this->alpha, 'RINV/2026/0001', tax: '25.000', moveType: 'out_refund');
-        $this->taxLine($refund, '-25.000', sign: -1);
 
-        $result = $this->check('invoice_tax_agreement');
+        $record = [
+            'id' => 770_001,
+            'move_id' => [$refund->odoo_id, 'RINV/2026/0001'],
+            'tax_line_id' => [410, 'VAT 5%'],
+            // Odoo posts a credit note's tax as a debit.
+            'balance' => '25.000000',
+            'amount_currency' => '25.000000',
+            'tax_base_amount' => '500.000000',
+            'write_date' => '2026-01-01 00:00:00',
+        ];
 
-        self::assertSame(CheckResult::CLEAN, $result['status']);
+        $connection = OdooConnection::query()->findOrFail($this->connectionId);
+        $resolver = new ReferenceResolver($this->connectionId);
+        $mapper = new InvoiceTaxMapper;
+        $mapper->preload([$record], $resolver);
+
+        $row = $mapper->map($record, $connection, $resolver);
+        self::assertNotNull($row);
+        self::assertSame(-1, $row['sign']);
+        InvoiceTax::query()->create($row);
+
+        self::assertSame(CheckResult::CLEAN, $this->check('invoice_tax_agreement')['status']);
+
+        // And one whose line does not match its document is still found.
+        InvoiceTax::query()->withoutGlobalScopes()->where('odoo_id', 770_001)->update(['tax_amount' => '20.000']);
+
+        self::assertSame(CheckResult::FOUND, $this->check('invoice_tax_agreement')['status']);
     }
 
     #[Test]

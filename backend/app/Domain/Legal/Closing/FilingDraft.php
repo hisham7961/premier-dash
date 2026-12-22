@@ -6,6 +6,7 @@ namespace App\Domain\Legal\Closing;
 
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
+use App\Domain\Legal\Rules\PackVersions;
 use App\Models\ClosingPeriod;
 use Carbon\CarbonImmutable;
 
@@ -247,14 +248,10 @@ final class FilingDraft
     /**
      * What the figures were computed from, named on the artefact itself.
      *
-     * The requirement asks a filing-grade provenance block to name the period, the entity, the
-     * currency, the rule-pack version and the taxonomy version. Two of those five do not exist in
-     * this codebase at all: there is no rule-pack record and no taxonomy record, so inventing a
-     * version string for either would be exactly the fabrication §35 forbids. What is carried
-     * instead is the thing that actually determines the modelled figure — **every approved rule
-     * version in force for the period, by id, key and rate** — which is what "the rule version it was
-     * computed from" means when read against this schema. The absence of the other two is stated
-     * rather than left as a blank field.
+     * Every approved rule version the modelled figure used, by id, key and rate, and the published
+     * pack version each one came out of. Where no rate was in force no pack is named, because none
+     * was used. No taxonomy is named either: this statement is a list of figures and is not mapped
+     * to anybody's reporting taxonomy, and it says so instead of leaving the field blank.
      *
      * The entity is the **legal entity**, not the Odoo company. `ReportMeta::build()` resolves
      * `Company::displayName()`, which is the ERP's unit; a filing names the legal person that files.
@@ -278,6 +275,14 @@ final class FilingDraft
         /** @var array<string, mixed> $basis */
         $basis = $position['basis'];
 
+        /** @var list<array<string, mixed>> $rates */
+        $rates = $basis['rates_in_force'] ?? [];
+
+        $packs = PackVersions::behind(array_map(
+            static fn (array $rate): int => (int) $rate['rule_version_id'],
+            $rates,
+        ));
+
         return [
             'period' => $span['from'].' – '.$span['to'],
             'period_from' => $span['from'],
@@ -289,17 +294,22 @@ final class FilingDraft
             'generated' => $generatedAt->toIso8601String(),
             // The rule versions the modelled figure was computed from. This is the provenance that
             // makes the figure reproducible, which is what §33 asks of an approved rule version.
-            'rules_in_force' => $basis['rates_in_force'] ?? [],
+            'rules_in_force' => $rates,
             'companies_counted' => $basis['companies_counted'] ?? null,
             'companies_excluded_unverified' => $basis['companies_excluded_unverified'] ?? null,
-            // Honest absences, named rather than blank. See the docblock.
-            'rule_pack_version' => null,
+            'rule_packs' => $packs,
+            'rule_pack_version' => PackVersions::named($packs),
             'taxonomy_version' => null,
-            'version_note' => 'This platform holds no rule-pack version record and no taxonomy '
-                .'record, so neither is stated. The approved rule versions the figures were computed '
-                .'from are listed instead.',
-            'version_note_ar' => 'لا تحتفظ هذه المنصة بسجل نسخة لحزمة القواعد ولا بسجل تصنيف، فلا '
-                .'يُذكر أيٌّ منهما. وتُدرج بدلاً من ذلك نسخ القواعد المعتمدة التي احتُسبت منها الأرقام.',
+            'version_note' => $packs === []
+                ? 'No published rule pack was used, because no approved rate covers this period. This '
+                    .'statement is not mapped to an official reporting taxonomy.'
+                : 'The rates come from the published rule packs named here. This statement is not '
+                    .'mapped to an official reporting taxonomy.',
+            'version_note_ar' => $packs === []
+                ? 'لم تُستخدم أي حزمة قواعد منشورة، إذ لا نسبة معتمدة تغطي هذه الفترة. وهذا البيان غير مرتبط '
+                    .'بأي تصنيف رسمي للتقارير.'
+                : 'النسب مأخوذة من حزم القواعد المنشورة المذكورة هنا. وهذا البيان غير مرتبط بأي تصنيف '
+                    .'رسمي للتقارير.',
             // Where a close is bound to the draft, which close and which state of it.
             'closing_period' => $period === null ? null : [
                 'id' => (int) $period->id,
@@ -347,6 +357,15 @@ final class FilingDraft
             $arabic ? $disclaimer['ar'] : $disclaimer['en'],
             $arabic ? $provenance['version_note_ar'] : $provenance['version_note'],
         ];
+
+        /** @var list<array<string, mixed>> $packs */
+        $packs = $provenance['rule_packs'];
+
+        foreach ($packs as $pack) {
+            $notes[] = $arabic
+                ? 'حزمة القواعد: '.$pack['title_ar'].'، النسخة '.$pack['version'].' ('.$pack['pack'].')'
+                : 'Rule pack: '.$pack['title'].', version '.$pack['version'].' ('.$pack['pack'].')';
+        }
 
         /** @var list<array<string, mixed>> $rules */
         $rules = $provenance['rules_in_force'];

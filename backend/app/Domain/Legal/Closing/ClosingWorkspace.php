@@ -7,6 +7,7 @@ namespace App\Domain\Legal\Closing;
 use App\Domain\Access\AuditLogger;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\Permissions;
+use App\Domain\Approvals\ApprovalDigest;
 use App\Domain\Approvals\ApprovalGate;
 use App\Models\Approval;
 use App\Models\ClosingBlocker;
@@ -68,7 +69,9 @@ final class ClosingWorkspace
     public function __construct(
         private readonly CompanyContext $companies,
         private readonly ApprovalGate $approvals,
-        private readonly ClosingReadiness $readiness = new ClosingReadiness,
+        // No default: one would be a readiness that has checked nothing, and the container would
+        // use it without a word.
+        private readonly ClosingReadiness $readiness,
         private readonly AuditLogger $audit = new AuditLogger,
     ) {}
 
@@ -424,15 +427,26 @@ final class ClosingWorkspace
             return [null, $problems];
         }
 
+        $payload = $this->payloadFor($period, $readiness);
+        $digest = ApprovalDigest::of($payload);
+
+        // One request waiting per stage. An older one describes a period that has moved since, and
+        // leaving it there would let somebody decide on a state nobody can see any more.
+        foreach ($this->waiting($period, $operation) as $stale) {
+            if ($stale->payload_digest !== $digest) {
+                $this->approvals->supersede((int) $stale->id, $by, 'closing_period_changed');
+            }
+        }
+
         [$approval, $gateProblems] = $this->approvals->request(
             operation: $operation,
             by: $by,
-            payload: $this->payloadFor($period, $readiness),
+            payload: $payload,
             companyId: (int) $period->company_id,
             subjectType: $period->approvalSubjectType(),
             subjectId: (int) $period->id,
             subjectVersion: $fingerprint,
-            idempotencyKey: 'closing:'.$period->id.':'.$operation.':'.$fingerprint,
+            idempotencyKey: 'closing:'.$period->id.':'.$operation.':'.$digest,
         );
 
         if ($approval === null) {
@@ -563,14 +577,7 @@ final class ClosingWorkspace
                 'reopen_reason' => trim($reason),
             ])->save();
 
-            /** @var list<Approval> $pending */
-            $pending = Approval::query()
-                ->forSubject($period->approvalSubjectType(), (int) $period->id)
-                ->pending()
-                ->get()
-                ->all();
-
-            foreach ($pending as $row) {
+            foreach ($this->waiting($period) as $row) {
                 $this->approvals->supersede((int) $row->id, $by, 'closing_period_reopened');
                 $superseded[] = (int) $row->id;
             }
@@ -619,6 +626,21 @@ final class ClosingWorkspace
             // rather than something a screen said at the time and a stored record does not hold.
             'disclaimer' => ClosingReadiness::disclaimer()['en'],
         ];
+    }
+
+    /**
+     * The requests about this period nobody has decided yet.
+     *
+     * @return list<Approval>
+     */
+    private function waiting(ClosingPeriod $period, ?string $operation = null): array
+    {
+        return Approval::query()
+            ->forSubject($period->approvalSubjectType(), (int) $period->id)
+            ->when($operation !== null, static fn ($query) => $query->forOperation((string) $operation))
+            ->pending()
+            ->get()
+            ->all();
     }
 
     /**

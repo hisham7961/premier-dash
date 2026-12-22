@@ -434,4 +434,44 @@ final class CompanyContext
     {
         return $this->unscoped;
     }
+
+    /**
+     * Run something that may resolve a scope of its own, and put the caller's back afterwards.
+     *
+     * This object is shared by the whole request, so an engine that narrows it for its own
+     * arithmetic narrows it for everything that runs after it too.
+     */
+    public function preserving(callable $callback): mixed
+    {
+        $before = [$this->companyIds, $this->connectionIds, $this->user, $this->unscoped, $this->combined];
+
+        try {
+            return $callback();
+        } finally {
+            [$this->companyIds, $this->connectionIds, $this->user, $this->unscoped, $this->combined] = $before;
+        }
+    }
+
+    /**
+     * Run something over exactly these companies on nobody's behalf.
+     *
+     * For an answer that must not depend on who asked: the digest a closing approval is bound to
+     * has to come out the same for every reader. The caller has already authorised the companies,
+     * and decides afterwards how much of the answer this reader may be shown. Nothing in the HTTP
+     * layer may call it.
+     *
+     * @param  list<int>  $companyIds
+     */
+    public function runOver(array $companyIds, callable $callback): mixed
+    {
+        return $this->preserving(function () use ($companyIds, $callback): mixed {
+            $this->companyIds = array_values(array_unique(array_map(intval(...), $companyIds)));
+            $this->connectionIds = null;
+            $this->user = null;
+            $this->unscoped = false;
+            $this->combined = count($this->companyIds) > 1;
+
+            return $callback();
+        });
+    }
 }

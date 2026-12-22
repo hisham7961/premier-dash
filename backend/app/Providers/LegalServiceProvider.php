@@ -4,18 +4,22 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Domain\Legal\Closing\ClosingReadiness;
+use App\Domain\Legal\Closing\LedgerReview;
 use App\Domain\Legal\JurisdictionRetention;
 use App\Models\Jurisdiction;
 use App\Models\LegalAuthority;
+use App\Providers\Legal\BooksLedgerReview;
+use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\ServiceProvider;
 
 /**
  * The Legal & Compliance Center's own bindings and model guards.
  *
- * Today it holds two `deleting` listeners and nothing else. They are registered here rather than in
- * the models' own `booted()` for the reason `OdooServiceProvider` gives for the connection guard: a
- * model may not import a domain layer (ARCHITECTURE.md rule 1, enforced by `LayeringTest`), and a
- * guard that has to count rows in eight tables belongs to the domain.
+ * The two `deleting` listeners are registered here rather than in the models' own `booted()` for the
+ * reason `OdooServiceProvider` gives for the connection guard: a model may not import a domain layer
+ * (ARCHITECTURE.md rule 1, enforced by `LayeringTest`), and a guard that has to count rows in eight
+ * tables belongs to the domain.
  *
  * `LegalEntityContext` is still bound in `OdooServiceProvider`, where it was registered before this
  * provider existed. Moving it is a change to a binding that every legal query resolves, with no
@@ -23,6 +27,22 @@ use Illuminate\Support\ServiceProvider;
  */
 class LegalServiceProvider extends ServiceProvider
 {
+    public function register(): void
+    {
+        /*
+         * The closing workspace reads the books audit through an interface, because the module it
+         * lives in may not import the one the audit lives in.
+         *
+         * `ClosingReadiness` is bound as well, and that line matters: a class with a default value
+         * for a constructor argument gets the default unless something is bound, so a workspace
+         * asking for a readiness would be handed one that has checked nothing.
+         */
+        $this->app->bind(LedgerReview::class, BooksLedgerReview::class);
+        $this->app->bind(ClosingReadiness::class, static fn (Application $app): ClosingReadiness => new ClosingReadiness(
+            $app->make(LedgerReview::class),
+        ));
+    }
+
     public function boot(): void
     {
         /*

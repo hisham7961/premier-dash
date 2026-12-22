@@ -18,8 +18,7 @@ use App\Models\ClosingPeriod;
  * `clean` there is `$ran > 0 && $found === []`, so a run over nothing is already not clean, and
  * this is that expression with `$ran` fixed at nought.
  *
- * Replacing it is a container binding against {@see LedgerReview}, in a provider rather than in this
- * module — see that interface's docblock for why the import cannot live here.
+ * `LegalServiceProvider` binds the real one against {@see LedgerReview}.
  */
 final class NoLedgerReview implements LedgerReview
 {
@@ -31,6 +30,9 @@ final class NoLedgerReview implements LedgerReview
             'findings' => [],
             'not_checked' => [],
             'withheld' => [],
+            'gaps' => [],
+            'figures' => null,
+            'read_at' => null,
             'reason' => 'No ledger-check source is configured, so no reconciliation check has been run '
                 .'for this period. Nothing has been found and nothing has been cleared.',
             'reason_ar' => 'لا مصدر لفحوص الأستاذ مُهيَّأ، فلم يُجرَ أي فحص تسوية لهذه الفترة. لم يُكتشف شيء '

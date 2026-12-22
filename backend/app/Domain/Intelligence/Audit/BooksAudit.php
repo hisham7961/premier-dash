@@ -84,18 +84,59 @@ final class BooksAudit
         // the tax engine is one — and a scope passed in one hand while another hand reads a
         // different one is how a figure from a company the reader has no access to ends up in
         // their audit. Resolving against `$scope->companyIds` intersects server-side, so this
-        // can only ever narrow.
-        app(CompanyContext::class)->resolve($reader, $scope->companyIds);
+        // can only ever narrow. It is given back afterwards, because the object is shared by
+        // everything else the request still has to answer.
+        $companies = app(CompanyContext::class);
 
+        return $companies->preserving(function () use ($companies, $scope, $reader): array {
+            $companies->resolve($reader, $scope->companyIds);
+
+            return $this->examine(
+                $scope,
+                static fn (?string $permission): bool => $permission === null || $reader->hasPermission($permission),
+            );
+        });
+    }
+
+    /**
+     * Run every check over this scope, for no reader in particular.
+     *
+     * A signature binds to the state of the books, which is one thing, and not to what the person
+     * asking happened to be allowed to see of it, which is as many things as there are readers.
+     * The caller has authorised the companies already and withholds what the reader may not read
+     * from the answer it shows them; nothing is withheld here.
+     *
+     * @return array{
+     *     clean: bool,
+     *     checks_run: int,
+     *     findings: list<array<string, mixed>>,
+     *     not_checked: list<array<string, mixed>>,
+     *     withheld: list<string>,
+     *     companies: list<int>,
+     *     period: array<string, mixed>
+     * }
+     */
+    public function runForTheBooks(AuditScope $scope): array
+    {
+        return app(CompanyContext::class)->runOver(
+            $scope->companyIds,
+            fn (): array => $this->examine($scope, static fn (?string $permission): bool => true),
+        );
+    }
+
+    /**
+     * @param  callable(?string): bool  $permits
+     * @return array<string, mixed>
+     */
+    private function examine(AuditScope $scope, callable $permits): array
+    {
         $findings = [];
         $notChecked = [];
         $withheld = [];
         $ran = 0;
 
         foreach ($this->checks as $check) {
-            $permission = $check->permission();
-
-            if ($permission !== null && ! $reader->hasPermission($permission)) {
+            if (! $permits($check->permission())) {
                 $withheld[] = $check->key();
 
                 continue;
@@ -118,6 +159,7 @@ final class BooksAudit
                     'title_ar' => $check->title()['ar'],
                     'reason' => $result->said['en'] ?? '',
                     'reason_ar' => $result->said['ar'] ?? '',
+                    'nothing_to_check' => $result->nothingToCheck,
                 ];
 
                 continue;
