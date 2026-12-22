@@ -1,0 +1,324 @@
+/// Closing periods as the server sends them, for the tests of the pages they are on.
+///
+/// Everything in them is invented: the companies, the people, the amounts and the duty.
+library;
+
+import 'legal_screen.dart';
+
+const closingPath = '/legal/closing/periods';
+
+const disclaimer = {
+  'en': 'A finished checklist is not a filing.',
+  'ar': 'القائمة المكتملة ليست إقراراً.',
+};
+
+const taxReturn = {
+  'due_on': '2099-01-30',
+  'obligation_id': 7,
+  'title': 'Example tax return',
+  'title_ar': 'إقرار ضريبي مثال',
+};
+
+/// One period as a list names it. The rest of it is [wholePeriod].
+Map<String, dynamic> closingPeriod(
+  int id,
+  String name,
+  String nameAr, [
+  Map<String, dynamic> over = const {},
+]) => {
+  'id': id,
+  'company_id': 1,
+  'company': 'First Trading',
+  'scope': 'month',
+  'label': 'M$id',
+  'name': name,
+  'name_ar': nameAr,
+  'period_start': '2026-${'$id'.padLeft(2, '0')}-01',
+  'period_end': '2026-${'$id'.padLeft(2, '0')}-28',
+  'status': 'in_progress',
+  'status_label': 'In progress',
+  'status_label_ar': 'قيد العمل',
+  'opened_by': 'Example accountant',
+  'opened_at': '2026-12-11T06:00:00Z',
+  'reopened_at': null,
+  'reopen_reason': null,
+  'source_fingerprint': 'f$id',
+  'next_filing': null,
+  'open_work': {'steps': 0, 'missing': 0},
+  'approved': null,
+  ...over,
+};
+
+final october = closingPeriod(10, 'October 2026', 'أكتوبر 2026', {'next_filing': taxReturn});
+
+final november = closingPeriod(11, 'November 2026', 'نوفمبر 2026', {
+  'next_filing': taxReturn,
+  'open_work': {'steps': 3, 'missing': 1},
+});
+
+final september = closingPeriod(9, 'September 2026', 'سبتمبر 2026', {
+  'status': 'approved',
+  'status_label': 'Approved',
+  'status_label_ar': 'معتمدة',
+  'open_work': null,
+  'approved': {'by': 'Example owner', 'at': '2026-10-12T06:00:00Z'},
+});
+
+Map<String, dynamic> closingList(
+  List<Map<String, dynamic>> periods, [
+  Map<String, dynamic> meta = const {},
+]) => {
+  'data': {'periods': periods},
+  'meta': {'total': periods.length, 'disclaimer': disclaimer, ...meta},
+};
+
+const closingCatalogue = {
+  'data': {
+    'scopes': [
+      {'scope': 'month', 'label': 'Month', 'label_ar': 'شهر'},
+      {'scope': 'quarter', 'label': 'Quarter', 'label_ar': 'ربع سنة'},
+    ],
+  },
+  'meta': {
+    'accepted_extensions': ['pdf', 'xlsx', 'jpg'],
+  },
+};
+
+Map<String, dynamic> closingStep(
+  String key,
+  String label,
+  String labelAr, [
+  Map<String, dynamic> over = const {},
+]) => {
+  'key': key,
+  'label': label,
+  'label_ar': labelAr,
+  'evidence': 'What shows $label.',
+  'evidence_ar': 'ما يثبت $labelAr.',
+  'responsibility': 'accountant',
+  'blocking': true,
+  'complete': false,
+  'completed_by': null,
+  'completed_at': null,
+  'evidence_reference': null,
+  'note': null,
+  ...over,
+};
+
+final countStock = closingStep('stock', 'Stock is counted', 'جُرد المخزون');
+
+final matchBank = closingStep('bank', 'The bank agrees', 'طابق البنك', {
+  'complete': true,
+  'completed_by': 'Example accountant',
+  'completed_at': '2026-12-12T06:00:00Z',
+  'evidence_reference': 'Folder 12',
+});
+
+const question = {
+  'id': 41,
+  'subject': 'Rent invoice for November',
+  'subject_ar': 'فاتورة إيجار نوفمبر',
+  'affects': 'The costs of the month',
+  'affects_ar': 'مصاريف الشهر',
+  'requested_from': 'Example landlord',
+  'due_on': '2026-12-01',
+  'status': 'open',
+  'blocking': true,
+  'raised_by': 'Example accountant',
+  'raised_at': '2026-11-28T06:00:00Z',
+  'answered_by': null,
+  'answered_at': null,
+  'answer': null,
+};
+
+/// A check that found two documents nobody has answered for yet.
+const missingTax = {
+  'key': 'invoice_without_tax',
+  'label': 'Invoices without tax',
+  'label_ar': 'فواتير بلا ضريبة',
+  'method': 'Every invoice of the period is read with its lines.',
+  'method_ar': 'تُقرأ كل فاتورة في الفترة مع بنودها.',
+  'severity': 'high',
+  'status': 'found',
+  'examined': 120,
+  'affected': 2,
+  'amount': '1250.500',
+  'currency': 'KWD',
+  'decimals': 3,
+  'evidence': [
+    {
+      'reference': 'EX/2026/001',
+      'date': '2026-11-04',
+      'amount': '1000.500',
+      'currency': 'KWD',
+      'decimals': 3,
+      'detail': 'No line carries tax.',
+      'detail_ar': 'لا بند عليه ضريبة.',
+    },
+    {
+      'reference': 'EX/2026/002',
+      'date': '2026-11-09',
+      'amount': '250.000',
+      'currency': 'KWD',
+      'decimals': 3,
+    },
+  ],
+  'evidence_capped': false,
+  'finding_digest': 'd1',
+  'explanation': null,
+  'explained_before': null,
+};
+
+const cleanCheck = {
+  'key': 'one_side_only',
+  'label': 'Entries with one side',
+  'label_ar': 'قيود بطرف واحد',
+  'method': 'Debits and credits of each entry are added.',
+  'method_ar': 'يُجمع مدين كل قيد ودائنه.',
+  'status': 'clean',
+  'examined': 340,
+  'affected': 0,
+  'evidence': <Object>[],
+};
+
+const signedOff = {
+  'id': 81,
+  'operation': 'legal.closing_period.review',
+  'status': 'approved',
+  'requested_by': 'Example accountant',
+  'requested_at': '2026-12-13T06:00:00Z',
+  'decided_by': 'Example reviewer',
+  'decided_at': '2026-12-14T06:00:00Z',
+  'qualification': 'Finance manager',
+  'note': 'Checked against the ledger.',
+  'binds_current_state': true,
+};
+
+/// The whole of one period, as its page asks for it.
+Map<String, dynamic> wholePeriod(
+  Map<String, dynamic> period, {
+  Map<String, dynamic> readiness = const {},
+  Map<String, dynamic> approval = const {},
+  Map<String, dynamic> reconciliation = const {},
+  Map<String, dynamic> may = const {},
+  Map<String, dynamic>? waiting,
+}) => {
+  'data': {
+    ...period,
+    'readiness': {
+      'state': 'blocked',
+      'holding_the_close': [
+        {
+          'reason': 'checklist_item_outstanding',
+          'subject': 'stock',
+          'detail': 'A step is open.',
+          'detail_ar': 'خطوة لم تكتمل.',
+        },
+        {
+          'reason': 'books_never_read',
+          'subject': 'books',
+          'detail': 'The books were never read.',
+          'detail_ar': 'لم تُقرأ الدفاتر.',
+        },
+      ],
+      'noticed_since_approval': <Object>[],
+      'checklist': {
+        'items': [matchBank, countStock],
+        'retired': <Object>[],
+      },
+      'missing_data': [question],
+      'reconciliation': {
+        'clean': false,
+        'checks_run': 2,
+        'findings': [missingTax, cleanCheck],
+        'not_checked': <Object>[],
+        'withheld': <Object>[],
+        'gaps': <Object>[],
+        'read_at': '2026-12-12T06:00:00Z',
+        'reason': null,
+        'reason_ar': null,
+        ...reconciliation,
+      },
+      'approval': {
+        'standing': null,
+        'invalidated': false,
+        'chain': <Object>[],
+        'reviewer': null,
+        ...approval,
+      },
+      'source_fingerprint': 'f',
+      'disclaimer': disclaimer,
+      ...readiness,
+    },
+    'waiting': waiting,
+    'may': {
+      'work': true,
+      'steps': ['stock', 'bank'],
+      'request_review': true,
+      'request_approval': false,
+      'reopen': false,
+      ...may,
+    },
+  },
+};
+
+/// What the figures of a period ask for beside the period itself.
+Map<String, Object> closingFigures(int id) => {
+  '$closingPath/$id/bank-and-cash': {
+    'data': {
+      'state': 'ok',
+      'journals': [
+        {
+          'journal': 3,
+          'code': 'BNK1',
+          'name': 'Example Bank',
+          'name_ar': 'بنك مثال',
+          'opening': money('1000.000'),
+          'money_in': money('500.000'),
+          'money_out': money('200.000'),
+          'recorded_balance': money('1300.000'),
+          'not_matched_yet': unavailable(
+            'not_mirrored',
+            'Matching is not read.',
+            'لا تُقرأ المطابقة.',
+          ),
+        },
+      ],
+      'what_this_is': {
+        'en': 'These are the balances of the ledger. No bank statement was compared with them.',
+        'ar': 'هذه أرصدة الدفتر، ولم يُقارَن بها أي كشف من البنك.',
+      },
+    },
+  },
+  '$closingPath/$id/tax': {
+    'data': {
+      'legal_entity': {'id': 1},
+      'recorded': {
+        for (final key in ['charged', 'collected', 'recoverable', 'paid', 'outstanding'])
+          key: money('50.000'),
+      },
+      'modelled': {
+        'output_tax': unavailable('no_rule', 'No approved rule governs it.', 'لا قاعدة معتمدة له.'),
+      },
+      'difference': {'output_tax': unavailable('no_rule')},
+    },
+  },
+  '$closingPath/$id/tax-working-paper': {
+    'data': {
+      'state': 'ok',
+      'lines': [
+        {
+          'tax': 'Example tax 5%',
+          'direction': 'collected',
+          'recorded_rate': '5%',
+          'base': money('1000.000'),
+          'amount': money('50.000'),
+          'postings': 12,
+        },
+      ],
+      'totals': {'tax_net': money('50.000')},
+      'lines_agree_with_totals': true,
+      'register': {'report': 'tax_register', 'from': '2026-11-01', 'to': '2026-11-30'},
+    },
+  },
+};

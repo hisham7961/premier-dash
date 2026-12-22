@@ -8239,7 +8239,6 @@ export default {
         revoked_combined_not_permitted: 'Covers several companies or legal entities, and your role no longer includes combined reporting',
         revoked_not_permitted: 'Your role no longer includes these figures',
         revoked_entity_revoked: 'About a legal entity you no longer have access to',
-        revoked_legal_entity_revoked: 'About a legal entity you no longer have access to',
         generate: 'Generate',
         generating: 'Generating…',
         // The four statuses the API sends, spelled as it spells them. These read 'pending'

@@ -8694,7 +8694,6 @@ export default {
         revoked_combined_not_permitted: 'يجمع عدة شركات أو كيانات قانونية، ولم يعد دورك يشمل التقارير المجمّعة',
         revoked_not_permitted: 'لم يعد دورك يشمل هذه الأرقام',
         revoked_entity_revoked: 'يخصّ كياناً قانونياً لم يعد ضمن صلاحيتك',
-        revoked_legal_entity_revoked: 'يخصّ كياناً قانونياً لم يعد ضمن صلاحيتك',
         generate: 'إنشاء',
         generating: 'جارٍ الإنشاء…',
         queued: 'في الانتظار',

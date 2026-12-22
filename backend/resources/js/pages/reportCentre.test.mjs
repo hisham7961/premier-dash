@@ -202,7 +202,7 @@ test('a file is listed by its name and what it is, with why it is kept or no lon
         file(1),
         file(2, { report: 'trial_balance', name: 'Trial balance', name_ar: 'ميزان المراجعة', artifact_class: 'accounting_statement', artifact_class_label: 'Accounting statement, not audited', artifact_class_label_ar: 'قائمة محاسبية غير مدقَّقة' }),
         file(3, { report: 'filing_document', name: 'Filing', name_ar: 'الإقرار', artifact_class: 'draft', artifact_class_label: 'Draft, not filed with anybody', artifact_class_label_ar: 'مسوّدة', held: true }),
-        file(4, { report: 'analytics.view', name: 'Tax by company', name_ar: 'Tax by company', download_url: null, revoked: 'legal_entity_revoked' }),
+        file(4, { report: 'analytics.view', name: 'Tax by company', name_ar: 'Tax by company', download_url: null, revoked: 'entity_revoked' }),
     ];
 
     await visit('/exports', files(recent), {}, (page) => {

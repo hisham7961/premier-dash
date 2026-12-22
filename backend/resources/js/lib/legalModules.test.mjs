@@ -34,7 +34,6 @@ test('every page the center lists is a route of the center, and every route of i
         .flatMap((file) => [...readFileSync(new URL(file, tabsIn), 'utf8').matchAll(/to: '(\/legal[^']*)'/g)].map((m) => m[1]))
         .filter((path) => legalModuleAt(path) !== null);
 
-
     assert.deepEqual(LEGAL_MODULES.map((m) => m.to).filter((to) => !routed.includes(to)), []);
     assert.deepEqual(tabbed.filter((to) => !routed.includes(to)), []);
     assert.deepEqual([...new Set(routed)].filter((path) => !tabbed.includes(path) && !LEGAL_MODULES.some((m) => m.to === path)), []);

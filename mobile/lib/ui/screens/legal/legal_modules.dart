@@ -12,6 +12,7 @@ import 'approvals_screen.dart';
 import 'audit_screen.dart';
 import 'calendar_screen.dart';
 import 'cases_screen.dart';
+import 'closing_screen.dart';
 import 'compliance_screen.dart';
 import 'control_tower_screen.dart';
 import 'correspondence_screen.dart';
@@ -66,6 +67,7 @@ enum LegalModule {
   thresholds(LegalGroup.tax, ['legal.view']),
 
   audit(LegalGroup.audit, ['legal.view']),
+  closing(LegalGroup.audit, ['legal.view']),
 
   industries(LegalGroup.industry, ['legal.view']),
   products(LegalGroup.industry, ['legal.view']),
@@ -117,6 +119,7 @@ enum LegalModule {
     otherTaxes => OtherTaxesScreen(auth: auth, filters: filters),
     thresholds => ThresholdsScreen(auth: auth, filters: filters),
     audit => AuditScreen(auth: auth, filters: filters),
+    closing => ClosingScreen(auth: auth, filters: filters),
     industries => IndustriesScreen(auth: auth, filters: filters),
     products => ProductsScreen(auth: auth, filters: filters),
     risks => RisksScreen(auth: auth, filters: filters),
