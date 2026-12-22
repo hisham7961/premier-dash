@@ -104,6 +104,7 @@ return [
         'the_paper_is_not_in_the_file' => 'الوثيقة التي تطلبها غير موجودة في الملف.',
         'the_paper_is_in_the_file_and_in_force' => 'الوثيقة التي تطلبها موجودة في الملف وسارية.',
         'the_paper_was_granted_for_another_version_of_the_product' => 'الوثيقة الموجودة في الملف مُنحت لنسخة أخرى من المنتج.',
+        'the_file_does_not_show_that_the_paper_covers_what_is_sold' => 'لا يُظهر الملف أن الوثيقة تشمل التركيبة والملصق المستخدمين.',
         'the_paper_has_run_out' => 'انتهت صلاحية الوثيقة الموجودة في الملف.',
         'the_paper_is_in_the_file_and_not_approved' => 'توجد وثيقة في الملف ولم تُعتمد بعد.',
         'no_site_is_recorded_as_making_it' => 'لم يُسجل موقع إنتاج لهذا المنتج.',
