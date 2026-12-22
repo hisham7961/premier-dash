@@ -9,6 +9,7 @@ use App\Domain\Legal\CrossBorder\CrossBorderReview;
 use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Monitoring\MonitoringRuns;
 use App\Domain\Legal\Obligations\LicenceRenewals;
+use App\Domain\Legal\Obligations\NotWorkedOut;
 use App\Domain\Legal\Obligations\ObligationEngine;
 use App\Domain\Legal\Tax\TaxStanding;
 use App\Jobs\Contracts\LegalWork;
@@ -37,6 +38,10 @@ use Throwable;
  * `ShouldBeUnique` on the entity and date, because the schedule and a manual run can coincide.
  * The unique index underneath makes a double write impossible rather than merely unlikely, but two
  * jobs racing would still have one of them throwing where nothing is wrong.
+ *
+ * The night's own pass takes its turn before it works, so a schedule that fires twice does the work
+ * once. Somebody who asks for it, naming an entity or a day, is answered whether or not the turn was
+ * taken.
  */
 class EvaluateLegalObligations implements LegalWork, ShouldBeUnique, ShouldQueue
 {
@@ -50,10 +55,19 @@ class EvaluateLegalObligations implements LegalWork, ShouldBeUnique, ShouldQueue
     /** An estate with many packs and rules takes a while; an entity with none takes no time at all. */
     public int $timeout = 300;
 
+    /**
+     * Whether it takes the day's turn, and stops where that was taken.
+     *
+     * With a default of its own, so that one queued by the release before this can still be read.
+     */
+    public bool $takesItsTurn = false;
+
     public function __construct(
         public readonly int $legalEntityId,
         public readonly ?string $asOf = null,
+        bool $takesItsTurn = false,
     ) {
+        $this->takesItsTurn = $takesItsTurn;
         $this->onQueue('legal');
     }
 
@@ -92,8 +106,16 @@ class EvaluateLegalObligations implements LegalWork, ShouldBeUnique, ShouldQueue
                 return null;
             }
 
-            $run = $runs->begin($entity, LegalMonitoringRun::RE_EVALUATION, $this->slot($entity), LegalMonitoringRun::BY_SCHEDULE);
+            $run = $this->takesItsTurn
+                ? $runs->claim($entity, LegalMonitoringRun::RE_EVALUATION, $this->slot($entity), LegalMonitoringRun::BY_SCHEDULE)
+                : $runs->begin($entity, LegalMonitoringRun::RE_EVALUATION, $this->slot($entity), LegalMonitoringRun::BY_SCHEDULE);
+
+            if (! $run instanceof LegalMonitoringRun) {
+                return null;
+            }
+
             $summary = $engine->evaluateEntity($entity, $this->asOf === null ? null : CarbonImmutable::parse($this->asOf));
+            $run->forceFill(['not_looked' => NotWorkedOut::in($summary)]);
             $runs->finish($run, $summary['recorded'] + $summary['refreshed'] + $summary['judged_again'], []);
 
             // Where a supply is taxed, what a presence abroad amounts to, and residence, nexus and

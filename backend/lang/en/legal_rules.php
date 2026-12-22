@@ -464,6 +464,21 @@ return [
         'the_books_do_not_go_back_far_enough' => 'The books held here do not go back far enough to say that it was the first.',
         'a_sale_says_no_country' => 'An earlier sale names no country, and it may have been to this one.',
     ],
+    // What a pass over an entity could not work out, for whoever reads what the night came to.
+    'not_worked_out' => [
+        'a_rule' => 'A rule',
+        'two_versions_of_the_rule_claim_the_date' => 'Two approved versions of “:rule” cover the same day, so nothing was worked out from either.',
+        'the_rule_states_no_period' => '“:rule” does not say how often it comes round, so no duty was made from it.',
+        'no_period_could_be_placed' => '“:rule” runs on a period that could not be placed on the calendar. The financial year of the entity may not be on record.',
+        'obligation_key_too_long' => 'The name “:rule” is kept under is too long, so no duty was made from it.',
+        'the_exemption_names_no_obligation' => 'The relief “:rule” does not say which duty it takes away, so it was not applied.',
+        'the_exemption_states_no_scope' => 'The relief “:rule” does not say how far it reaches, so it was not applied.',
+        'the_exemption_applied_with_gaps' => 'The relief “:rule” was applied, and some of what it asks about is not on record.',
+        'no_obligation_answers_to' => 'The relief “:rule” is from a duty this entity does not have.',
+        'the_stored_rule_could_not_be_evaluated' => '“:rule” cannot be run as it is stored, so what it asks for stands as unknown.',
+        'the_jurisdiction_is_no_longer_on_record' => 'A place the entity is in was taken off the record, so its rules were not read.',
+        'other' => 'Something kept “:rule” from being worked out.',
+    ],
     'renewable' => [
         'licence' => 'A licence',
         'certificate' => 'A certificate',

@@ -173,7 +173,7 @@ return static function (LegalDemoWorld $world): void {
         }
 
         foreach (LegalRule::query()->where('title', 'like', 'Fixture rule%')->orderBy('id')->get() as $rule) {
-            $kind = static fn (string $locale): string => (string) __('legal_rules.kinds.'.$rule->kind, locale: $locale);
+            $kind = static fn (string $locale): string => (string) __('legal_rules.kind.'.$rule->kind, locale: $locale);
             $rule->update(['title' => $kind('en').' (example '.$rule->id.')', 'title_ar' => $kind('ar').' (مثال '.$rule->id.')']);
         }
     };

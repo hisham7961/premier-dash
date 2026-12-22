@@ -6,10 +6,12 @@ namespace App\Domain\Legal\Monitoring;
 
 use App\Domain\Access\CompanyContext;
 use App\Domain\Legal\EntityBooks;
+use App\Domain\Legal\Obligations\NotWorkedOut;
 use App\Domain\Legal\Worded;
 use App\Models\Company;
 use App\Models\LegalMonitoringFinding;
 use App\Models\LegalMonitoringRun;
+use App\Models\LegalRule;
 use App\Models\User;
 use Illuminate\Support\Collection;
 
@@ -24,11 +26,13 @@ final readonly class RunView
     /**
      * @param  list<int>  $reachable
      * @param  array<int, array{id: int, name: string}>  $companies
+     * @param  Collection<int, LegalRule>  $rules  those a pass stopped at
      */
     private function __construct(
         private User $reader,
         private array $reachable,
         private array $companies,
+        private Collection $rules,
     ) {}
 
     /** @param  Collection<int, LegalMonitoringRun>  $runs */
@@ -52,6 +56,10 @@ final readonly class RunView
                     (int) $company->id => ['id' => (int) $company->id, 'name' => $company->displayName()],
                 ])
                 ->all(),
+            LegalRule::query()
+                ->whereKey($runs->flatMap(static fn (LegalMonitoringRun $run): array => array_column($run->not_looked, 'rule_id'))->filter()->unique()->all())
+                ->get(['id', 'title', 'title_ar'])
+                ->keyBy('id'),
         );
     }
 
@@ -79,7 +87,9 @@ final readonly class RunView
     {
         $shown = $run->findings->filter($this->mayRead(...))->sortBy('id')->values();
         $gap = fn (string $group): \Closure => fn (array $gap): array => [
-            'why' => Worded::of($group, $gap['why']),
+            'why' => array_key_exists('rule_id', $gap)
+                ? NotWorkedOut::say($gap['why'], $this->rules->get((int) $gap['rule_id']))
+                : Worded::of($group, $gap['why']),
             'company' => $this->company($gap['company_id']),
             'is_company_withheld' => $this->isWithheld($gap['company_id']),
         ];

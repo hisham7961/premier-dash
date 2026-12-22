@@ -7,6 +7,7 @@ namespace App\Jobs;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Legal\Monitoring\MonitoringRuns;
 use App\Domain\Legal\Monitoring\Restatements;
+use App\Domain\Legal\Obligations\NotWorkedOut;
 use App\Domain\Legal\Obligations\ObligationEngine;
 use App\Jobs\Contracts\LegalWork;
 use App\Models\LegalEntity;
@@ -79,11 +80,12 @@ class ReevaluateLegalEntity implements LegalWork, ShouldBeUnique, ShouldQueue
             try {
                 $before = LegalObligationEvaluation::latestFor($entity);
 
-                $engine->evaluateEntity($entity, null, match ($this->cause) {
+                $summary = $engine->evaluateEntity($entity, null, match ($this->cause) {
                     LegalMonitoringRun::BY_FACT => LegalObligationEvaluation::FACT_CHANGE,
                     LegalMonitoringRun::BY_DAYS_OFF => LegalObligationEvaluation::DAYS_OFF_CHANGE,
                     default => LegalObligationEvaluation::RULE_CHANGE,
                 });
+                $run->forceFill(['not_looked' => NotWorkedOut::in($summary)]);
 
                 $touched = LegalObligationEvaluation::dutiesMovedSince($entity, $before);
 
