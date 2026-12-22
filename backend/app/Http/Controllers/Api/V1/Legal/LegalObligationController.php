@@ -79,7 +79,7 @@ class LegalObligationController extends Controller
         $query = LegalObligation::query()
             ->with([
                 'jurisdiction:id,parent_id,code,level,name,name_ar,country_code,timezone',
-                'legalEntity:id,name,name_ar,country_code',
+                'legalEntity:id,name,name_ar,short_name,country_code',
                 'rule:id,key,kind,title,title_ar',
                 'owner:id,name',
                 ...StatusView::LOADS,
@@ -155,7 +155,7 @@ class LegalObligationController extends Controller
         $row = LegalObligation::query()
             ->with([
                 'jurisdiction:id,parent_id,code,level,name,name_ar,country_code,timezone',
-                'legalEntity:id,name,name_ar,country_code',
+                'legalEntity:id,name,name_ar,short_name,country_code',
                 'rule:id,key,kind,title,title_ar',
                 'dueByVersion:id,legal_rule_id,version_label,status,effective_from,effective_to',
                 'owner:id,name',
@@ -488,9 +488,13 @@ class LegalObligationController extends Controller
             'id' => (int) $obligation->id,
             'legal_entity_id' => (int) $obligation->legal_entity_id,
             'legal_entity' => $obligation->legalEntity?->name,
+            'legal_entity_ar' => $obligation->legalEntity?->displayName('ar'),
             'jurisdiction_id' => (int) $obligation->jurisdiction_id,
             'jurisdiction' => $obligation->jurisdiction?->code,
             'jurisdiction_name' => $obligation->jurisdiction?->name,
+            'jurisdiction_name_ar' => $obligation->jurisdiction?->displayName('ar'),
+            // What it is called, in both languages: its rule's title, or its key where a person wrote it.
+            'title' => $obligation->called(),
             'obligation_key' => $obligation->obligation_key,
             'topic' => $obligation->topic,
             'rule' => $obligation->rule?->key,

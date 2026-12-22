@@ -55,11 +55,17 @@ globalThis.document = {
     documentElement: { style: { setProperty() {} }, dataset: {}, setAttribute() {}, removeAttribute() {}, classList: { add() {}, remove() {}, toggle() {} } },
     head: { appendChild() {} },
     body: { appendChild() {}, style: {}, classList: { add() {}, remove() {}, toggle() {} } },
-    createElement: () => ({ innerHTML: '', style: {}, content: { firstChild: null }, setAttribute() {} }),
+    createElement: () => ({ innerHTML: '', style: {}, content: { firstChild: null }, setAttribute() {}, getContext: () => blankCanvas }),
     querySelector: () => null,
     querySelectorAll: () => [],
     getElementById: () => null,
 };
+
+/** A canvas that measures nothing and draws nothing, so that a page with a chart can be opened. */
+const blankCanvas = new Proxy({}, {
+    get: (drawn, name) => drawn[name] ?? (name === 'measureText' ? () => ({ width: 0 }) : () => blankCanvas),
+    set: (drawn, name, value) => { drawn[name] = value; return true; },
+});
 
 /* ── A component file, compiled as the build compiles it ──────────────────────────────── */
 
@@ -100,6 +106,7 @@ class Piece {
     get offsetHeight() { return 0; }
     get offsetWidth() { return 0; }
     getRootNode() { return globalThis.document; }
+    getContext() { return blankCanvas; }
     getAttribute(name) { return this.props[name] ?? null; }
     setAttribute(name, value) { this.props[name] = value; }
     removeAttribute(name) { delete this.props[name]; }

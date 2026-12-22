@@ -58,7 +58,7 @@ final class LimitWatcher implements Watcher
                 $code,
                 Sighting::records('legal_rule_version', $versions),
                 needs: [Permissions::FINANCE_VIEW],
-                link: $at->page('/legal/thresholds'),
+                link: '/legal/thresholds',
             ));
         }
 

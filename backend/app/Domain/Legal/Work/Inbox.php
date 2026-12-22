@@ -12,9 +12,13 @@ use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Legal\Calendar\Dates\ApprovalDates;
 use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\EntityClock;
+use App\Domain\Legal\RecordPage;
 use App\Domain\Legal\Worded;
 use App\Models\Approval;
 use App\Models\Company;
+use App\Models\LegalCase;
+use App\Models\LegalCorrespondence;
+use App\Models\LegalDocument;
 use App\Models\LegalEntity;
 use App\Models\LegalObligation;
 use App\Models\LegalObligationEscalation;
@@ -230,7 +234,7 @@ final class Inbox
                 'from' => $escalation->raiser?->only(['id', 'name']),
                 'entity_id' => (int) $escalation->legal_entity_id,
                 'company_id' => null,
-                'link' => $duty === null ? null : '/legal/status?duty='.$duty->id,
+                'link' => $duty === null ? null : '/legal/status/'.$duty->id,
             ];
         }
 
@@ -292,7 +296,7 @@ final class Inbox
                     'id' => (int) $entity->id, 'name' => $entity->displayName('en'), 'name_ar' => $entity->displayName('ar'),
                 ],
                 'company' => $company === null ? null : ['id' => $item['company_id'], 'name' => $company],
-                'link' => $item['link'],
+                'link' => RecordPage::of($item['link'], $item['entity_id']),
             ];
         }, $items);
     }
@@ -341,8 +345,11 @@ final class Inbox
     private static function whereItIs(?Model $subject): ?string
     {
         return match (true) {
-            $subject instanceof LegalObligation => '/legal/status?duty='.$subject->id,
+            $subject instanceof LegalObligation => '/legal/status/'.$subject->id,
             $subject instanceof LegalRisk => '/legal/risks/'.$subject->id,
+            $subject instanceof LegalCase => '/legal/cases/'.$subject->id,
+            $subject instanceof LegalCorrespondence => '/legal/correspondence/'.$subject->id,
+            $subject instanceof LegalDocument => '/legal/documents/'.$subject->id,
             $subject instanceof LegalSourceChange => '/legal/changes/'.$subject->id,
             default => null,
         };

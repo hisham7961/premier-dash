@@ -79,7 +79,7 @@ final class DutyDates implements DatedRecords
             legalEntityId: (int) $duty->legal_entity_id,
             jurisdictionId: $duty->jurisdiction_id === null ? null : (int) $duty->jurisdiction_id,
             zone: $duty->due_timezone,
-            link: '/legal/status?duty='.$duty->id,
+            link: '/legal/status/'.$duty->id,
             holderId: $duty->owner_id === null ? null : (int) $duty->owner_id,
             ruleVersionId: $dated,
             settled: $duty->compliance_status === LegalObligation::COMPLIANT || $duty->lifecycle_state === LegalObligation::CLOSED,

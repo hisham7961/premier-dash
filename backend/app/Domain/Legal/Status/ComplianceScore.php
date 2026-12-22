@@ -35,7 +35,7 @@ final class ComplianceScore
             ->get();
 
         $counts = [
-            'total' => 0, 'applicable' => 0, 'not_applicable' => 0, 'applicability_unknown' => 0,
+            'total' => 0, 'applicable' => 0, 'does_not_apply' => 0, 'applicability_unknown' => 0,
             'uncovered' => 0, ...array_fill_keys(LegalObligation::STATUSES, 0),
         ];
 
@@ -45,7 +45,8 @@ final class ComplianceScore
             $counts[$row->compliance_status] = ($counts[$row->compliance_status] ?? 0) + $tally;
             $counts[match ($row->applicability) {
                 'yes' => 'applicable',
-                'no', 'exempt' => 'not_applicable',
+                // Its own name: `not_applicable` is a status, and one key for both counts a duty twice.
+                'no', 'exempt' => 'does_not_apply',
                 default => 'applicability_unknown',
             }] += $tally;
 
@@ -119,7 +120,7 @@ final class ComplianceScore
             'denominator_is' => 'duties that apply, including those whose rule nobody stands behind',
             'denominator_is_ar' => 'الالتزامات المنطبقة، ومنها ما يقوم على قاعدة غير معتمدة',
             'excluded_applicability_unknown' => $undecided,
-            'excluded_not_applicable' => $counts['not_applicable'],
+            'excluded_not_applicable' => $counts['does_not_apply'],
             'uncovered' => $counts['uncovered'],
             'jurisdictions_covered' => $covered,
             'jurisdictions_without_a_pack' => $uncovered,
@@ -162,7 +163,7 @@ final class ComplianceScore
             'denominator' => $counts['applicable'],
             'coverage' => ['jurisdictions_covered' => $covered, 'jurisdictions_without_rules' => $uncovered],
             'exclusions' => [
-                'not_applicable' => $counts['not_applicable'],
+                'not_applicable' => $counts['does_not_apply'],
                 'could_not_be_decided' => $counts['applicability_unknown'],
             ],
             'unknown_count' => $counts[LegalObligation::UNKNOWN],

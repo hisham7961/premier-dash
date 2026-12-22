@@ -46,7 +46,7 @@ final class TaxWatcher implements Watcher
             $found,
             $entity,
             needs: $needs,
-            link: $at->page('/legal/tax-position'),
+            link: '/legal/tax-position',
             lasts: false,
         ));
     }

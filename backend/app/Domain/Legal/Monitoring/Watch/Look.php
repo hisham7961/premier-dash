@@ -24,9 +24,4 @@ final readonly class Look
     {
         return (int) $this->entity->id;
     }
-
-    public function page(string $path): string
-    {
-        return $path.'?entity='.$this->entityId();
-    }
 }

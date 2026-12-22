@@ -146,7 +146,7 @@ final readonly class ControlTower
                 'coverage' => $this->coverage($jurisdictions, $covered),
                 'obligations_on_record' => Metric::ok($counts['total']),
                 'obligations_applicable' => Metric::ok($counts['applicable']),
-                'obligations_not_applicable' => Metric::ok($counts['not_applicable']),
+                'obligations_not_applicable' => Metric::ok($counts['does_not_apply']),
                 'obligations_applicability_unknown' => Metric::ok($counts['applicability_unknown']),
                 'compliance_score' => ComplianceScore::of($counts, count($covered), count($uncovered)),
                 'obligations_compliant' => Metric::ok($counts['compliant']),

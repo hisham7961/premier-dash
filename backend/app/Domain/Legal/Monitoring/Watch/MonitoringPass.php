@@ -6,6 +6,7 @@ namespace App\Domain\Legal\Monitoring\Watch;
 
 use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Monitoring\MonitoringRuns;
+use App\Domain\Legal\RecordPage;
 use App\Models\LegalEntity;
 use App\Models\LegalMonitoringFinding;
 use App\Models\LegalMonitoringRun;
@@ -102,7 +103,7 @@ final class MonitoringPass
             'how_many_new' => $known === [] ? $sighting->count() : count($fresh),
             'about' => array_slice($sighting->about, 0, Sighting::LISTED),
             'needs' => $sighting->needs,
-            'link' => $sighting->link,
+            'link' => RecordPage::of($sighting->link, (int) $run->legal_entity_id),
         ]);
     }
 

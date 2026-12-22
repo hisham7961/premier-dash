@@ -54,7 +54,7 @@ final class PaperWatcher implements Watcher
             ->pluck('id');
 
         $seen = (new Sightings)
-            ->saw(new Sighting(self::NO_PROOF, Sighting::records('legal_obligation', $unproved), link: $at->page('/legal/status')))
+            ->saw(new Sighting(self::NO_PROOF, Sighting::records('legal_obligation', $unproved), link: '/legal/status'))
             ->saw(new Sighting(self::RAN_OUT, Sighting::records('legal_document', $ranOut), link: '/legal/documents'));
 
         foreach ($at->companyIds as $company) {

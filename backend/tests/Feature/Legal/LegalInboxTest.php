@@ -126,7 +126,7 @@ final class LegalInboxTest extends TestCase
         self::assertSame(['2026-12-22', 2, '2026-12-22', '2027-01-10'], [
             $answer['data'][1]['on'], $answer['data'][1]['days_left'], $answer['data'][1]['target_on'], $answer['data'][1]['statutory_due_on'],
         ]);
-        self::assertSame('/legal/status?duty='.$late->id, $answer['data'][0]['link']);
+        self::assertSame('/legal/status/'.$late->id.'?entity='.$late->legal_entity_id, $answer['data'][0]['link']);
         self::assertSame($waiting, $answer['data'][2]['id']);
         self::assertMatchesRegularExpression('/\p{Arabic}/u', $answer['data'][2]['title']['ar']);
         self::assertSame(['total' => 3, 'task' => 1, 'decision' => 1, 'step_in' => 1, 'overdue' => 1, 'next_7_days' => 1, 'next_30_days' => 0, 'later' => 0, 'no_date' => 1], $answer['meta']['counts']);

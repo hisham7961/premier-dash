@@ -147,7 +147,7 @@ final class LegalNoticesTest extends TestCase
 
         $last = Notification::query()->orderByDesc('id')->firstOrFail();
         self::assertSame(NotificationTypes::LEGAL_OBLIGATION_OVERDUE, $last->type);
-        self::assertSame('/legal/status?duty='.$duty->id, $last->deep_link);
+        self::assertSame('/legal/status/'.$duty->id.'?entity='.$duty->legal_entity_id, $last->deep_link);
         self::assertStringContainsString('Fixture Trading Co', (string) $last->body);
         self::assertStringContainsString('شركة اختبارية للتجارة', (string) $last->body_ar);
     }

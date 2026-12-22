@@ -97,7 +97,8 @@ class Jurisdiction extends Model
 
             $seen[$node->id] = true;
             $chain[] = $node;
-            $node = $node->parent;
+            // Asked for by name: a place read as one of a list has not had its parent loaded.
+            $node = $node->loadMissing('parent')->parent;
         }
 
         return $chain;
