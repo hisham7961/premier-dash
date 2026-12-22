@@ -94,13 +94,13 @@ return [
 
     'notice_about' => [
         'named' => ':entity: :title. Date: :on.',
-        'unnamed' => ':entity. Date: :on.',
+        'unnamed' => ':entity, date: :on.',
     ],
-    'notice_found' => ':whose. :what.',
+    'notice_found' => ':whose: :what.',
     'new_among' => ':all, of which new: :new',
     'notice_decision' => [
         'title' => 'A decision is waiting',
-        'whose' => ':what, for :whose. Asked for on :on.',
+        'whose' => ':what, for :whose, asked for on :on.',
         'law' => ':what. Asked for on :on.',
     ],
     'notice_source' => [

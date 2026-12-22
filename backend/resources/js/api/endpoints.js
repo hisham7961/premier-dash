@@ -204,7 +204,10 @@ export const exportsApi = {
 
 export const notifications = {
     index: (params) => api.get('/notifications', { params }),
+    /** Some of them by id, or every one with `{ all: true }`. */
     markRead: (payload) => api.post('/notifications/read', payload),
+    /** Take a matter on, for everybody who was told of it. */
+    acknowledge: (id) => api.post(`/notifications/${id}/acknowledge`),
     remove: (id) => api.delete(`/notifications/${id}`),
     rules: () => api.get('/notifications/rules'),
     upsertRule: (payload) => api.put('/notifications/rules', payload),

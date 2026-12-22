@@ -6,8 +6,7 @@
  * It keeps nothing of its own. A decision is taken on the approvals page and a duty is answered on
  * its own; only a piece of work is started, stopped and finished from here.
  */
-import { computed, nextTick, ref, watch } from 'vue';
-import { useRoute } from 'vue-router';
+import { computed, ref } from 'vue';
 import ActDialog from '../../components/legal/ActDialog.vue';
 import ActForm from '../../components/legal/ActForm.vue';
 import ExplainNotes from '../../components/ExplainNotes.vue';
@@ -32,12 +31,12 @@ import { useAct } from '../../composables/useAct.js';
 import { useAuthStore } from '../../stores/auth.js';
 import { useFilterStore } from '../../stores/filters.js';
 import { useI18n } from '../../i18n/index.js';
+import { useNamedRow } from '../../composables/useNamedRow.js';
 import { useUiStore } from '../../stores/ui.js';
 
 const { t, tn, locale } = useI18n();
 const auth = useAuthStore();
 const selection = useFilterStore();
-const route = useRoute();
 
 const list = useAcrossEntities((params, signal) => api.inbox(params, signal), ['entity', 'company', 'kind', 'due', 'state']);
 const { filters, answer } = list;
@@ -68,14 +67,7 @@ const cut = computed(() => (items.value.length === meta.value?.limit
 
 /* ── The one a link was about ──────────────────────────────────────────────────────────── */
 
-const followed = computed(() => (route.query.task ? `task:${route.query.task}` : null));
-const isThere = computed(() => items.value.some(({ key }) => key === followed.value));
-
-watch(() => followed.value !== null && isThere.value, async (found) => {
-    if (!found) return;
-    await nextTick();
-    document.getElementById(followed.value)?.scrollIntoView?.({ block: 'center' });
-}, { immediate: true });
+const { named: followed, isThere } = useNamedRow('task', () => items.value.map(({ key }) => key));
 
 /* ── Saying how far along it is ────────────────────────────────────────────────────────── */
 

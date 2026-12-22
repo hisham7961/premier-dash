@@ -90,13 +90,13 @@ return [
 
     'notice_about' => [
         'named' => ':entity: :title. التاريخ: :on.',
-        'unnamed' => ':entity. التاريخ: :on.',
+        'unnamed' => ':entity، التاريخ: :on.',
     ],
-    'notice_found' => ':whose. :what.',
+    'notice_found' => ':whose: :what.',
     'new_among' => ':all، الجديد منها: :new',
     'notice_decision' => [
         'title' => 'قرار ينتظر من يصدره',
-        'whose' => ':what، بشأن :whose. طُلب بتاريخ :on.',
+        'whose' => ':what، بشأن :whose، طُلب بتاريخ :on.',
         'law' => ':what. طُلب بتاريخ :on.',
     ],
     'notice_source' => [

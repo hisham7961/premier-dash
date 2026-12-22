@@ -46,6 +46,7 @@ import UiField from '../../components/UiField.vue';
 import UiSelect from '../../components/UiSelect.vue';
 import { legal as api } from '../../api/endpoints.js';
 import { useEntityResource } from '../../composables/useLegalScope.js';
+import { useNamedRow } from '../../composables/useNamedRow.js';
 import { useResource } from '../../composables/useResource.js';
 import { useI18n } from '../../i18n/index.js';
 import { formatDate } from '../../lib/format.js';
@@ -63,6 +64,8 @@ const acts = useEntityResource((entity, signal) => api.governanceActs(entity, {
 const standing = useEntityResource((entity, signal) => api.governanceStanding(entity, signal));
 
 const actRows = computed(() => acts.data.value?.data ?? []);
+/** The one an entry of the calendar leads to. */
+const { named } = useNamedRow('act', () => actRows.value.map(({ id }) => `act:${id}`));
 const note = computed(() => (locale.value === 'ar' ? acts.data.value?.meta?.note_ar : acts.data.value?.meta?.note));
 const existence = computed(() => standing.data.value?.data?.existence ?? null);
 const lifecycle = computed(() => standing.data.value?.data?.lifecycle ?? {});
@@ -182,7 +185,7 @@ function kindLabel(key) {
                 <StateBlock v-if="actRows.length === 0" state="empty" :body="t('legal.governance.noActs')" />
 
                 <ul v-else class="acts">
-                    <li v-for="act in actRows" :key="act.id" class="act">
+                    <li v-for="act in actRows" :id="`act:${act.id}`" :key="act.id" class="act" :class="{ 'act--named': named === `act:${act.id}` }">
                         <div class="act__head">
                             <StatusChip
                                 :tone="STATE_TONES[act.record_state] ?? 'neutral'"
@@ -292,6 +295,9 @@ function kindLabel(key) {
 }
 .act:first-child {
     border-block-start: 0;
+}
+.act--named {
+    background: var(--brand-50);
 }
 .act__head {
     display: flex;
