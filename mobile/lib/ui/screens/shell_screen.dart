@@ -192,9 +192,8 @@ class _ShellScreenState extends State<ShellScreen> {
     };
   }
 
-  /// Everything that is not one of the four tabs, grouped the way the web groups it: the same
-  /// groups in the same order, and the same order inside each, so that a reader who has learned one
-  /// client has learned the other.
+  /// Everything that is not one of the four tabs, under the web's groups in the web's order, so that
+  /// a reader who has learned one client has learned the other.
   void _openMore() {
     final strings = Strings.of(context);
     unawaited(widget.auth.recountWaiting());
@@ -510,7 +509,7 @@ class _ShellScreenState extends State<ShellScreen> {
     showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
-      // Thirty-one rows do not fit on a phone, so the sheet is draggable and scrolls inside
+      // So many rows do not fit on a phone, so the sheet is draggable and scrolls inside
       // itself rather than clipping the last group off the bottom.
       isScrollControlled: true,
       builder: (sheetContext) => DraggableScrollableSheet(
@@ -534,7 +533,7 @@ class _ShellScreenState extends State<ShellScreen> {
                 ),
                 for (final (icon, labelKey, _, builder) in entries)
                   ListTile(
-                    // Tighter than a default list row. Thirty-one destinations at 71 points
+                    // Tighter than a default list row. More than thirty destinations at 71 points
                     // apiece is eight on a phone screen and a scroll for the rest; at 56 it
                     // is twelve, which is most of a group at a time.
                     //
