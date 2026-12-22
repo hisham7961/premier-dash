@@ -1114,10 +1114,10 @@ final class RecordSource
      * @var array<string, array{0: string, 1: string}>
      */
     private const FINANCE_LEAVES = [
-        'overdue_1_30' => ['overdue 1–30 days', 'متأخر ١–٣٠ يوماً'],
-        'overdue_31_60' => ['overdue 31–60 days', 'متأخر ٣١–٦٠ يوماً'],
-        'overdue_61_90' => ['overdue 61–90 days', 'متأخر ٦١–٩٠ يوماً'],
-        'overdue_90_plus' => ['overdue more than 90 days', 'متأخر أكثر من ٩٠ يوماً'],
+        'overdue_1_30' => ['overdue 1–30 days', 'متأخر 1–30 يوماً'],
+        'overdue_31_60' => ['overdue 31–60 days', 'متأخر 31–60 يوماً'],
+        'overdue_61_90' => ['overdue 61–90 days', 'متأخر 61–90 يوماً'],
+        'overdue_90_plus' => ['overdue more than 90 days', 'متأخر أكثر من 90 يوماً'],
         'total' => ['total', 'الإجمالي'],
         'previous' => ['previous period', 'الفترة السابقة'],
         'change' => ['change', 'التغيّر'],

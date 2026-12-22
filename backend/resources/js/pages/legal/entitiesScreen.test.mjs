@@ -98,7 +98,7 @@ test('the ownership total is printed in exactly one of the four states', () => {
 
     const figure = template.slice(template.indexOf('ent-own__n'));
 
-    assert.ok(figure.includes('ownership.total'), 'the figure is not drawn from the reading');
+    assert.ok(figure.includes('ownership.percent'), 'the figure is not drawn from the reading');
 
     // And the figure is inside the v-else of those two branches, not beside them.
     const absentAt = template.indexOf("ownership.state === 'absent'");

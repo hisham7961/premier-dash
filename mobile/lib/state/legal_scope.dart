@@ -1,0 +1,82 @@
+import 'package:flutter/foundation.dart';
+
+import '../models/filing_period.dart';
+import '../models/json.dart';
+
+/// What the Legal & Compliance Center is looking at: one legal entity and one filing period.
+///
+/// A part of `FiltersController`, where the companies and the dates are, and not a filter store
+/// beside it. It notifies on its own because the thirty reporting screens that ask again when the
+/// companies change have nothing to ask when a reader moves to another legal entity.
+class LegalScope extends ChangeNotifier {
+  int? _entityId;
+  String? _periodKey;
+
+  Map<String, dynamic>? _directory;
+  Set<int> _directoryOf = const {};
+
+  /// `GET /legal/entities` as it was answered for these companies, if it has been.
+  ///
+  /// Kept so that moving from one page of the center to the next does not ask for the same list
+  /// again. A selection of other companies reaches other entities, so its list is not this one.
+  Map<String, dynamic>? directoryFor(Set<int> companies) =>
+      setEquals(companies, _directoryOf) ? _directory : null;
+
+  void remember(Set<int> companies, Map<String, dynamic> directory) {
+    _directory = directory;
+    _directoryOf = {...companies};
+  }
+
+  /// The entity a page opens on: the one the reader chose, else the first registered one whose
+  /// figures come from somebody's books, else the first registered one, else the first.
+  ///
+  /// The first of the list is no answer by itself. It is usually a holding company with no books,
+  /// and a tax position opened on it looks broken.
+  Map<String, dynamic>? entityIn(List<Map<String, dynamic>> rows) {
+    Map<String, dynamic>? firstWhere(bool Function(Map<String, dynamic>) test) {
+      for (final row in rows) {
+        if (test(row)) return row;
+      }
+      return null;
+    }
+
+    bool registered(Map<String, dynamic> row) => row['kind'] != 'planned';
+
+    return firstWhere((row) => row['id'] == _entityId) ??
+        firstWhere((row) => registered(row) && booksOf(row).isNotEmpty) ??
+        firstWhere(registered) ??
+        rows.firstOrNull;
+  }
+
+  void chooseEntity(int id) {
+    if (_entityId == id) return;
+    _entityId = id;
+    notifyListeners();
+  }
+
+  /// The chosen period, while it is one of those on offer, and otherwise the newest of them.
+  FilingPeriod periodIn(List<FilingPeriod> periods) =>
+      periods.firstWhere((row) => row.key == _periodKey, orElse: () => periods.first);
+
+  void choosePeriod(String key) {
+    if (_periodKey == key) return;
+    _periodKey = key;
+    notifyListeners();
+  }
+
+  void reset() {
+    _entityId = null;
+    _periodKey = null;
+    _directory = null;
+    _directoryOf = const {};
+    notifyListeners();
+  }
+}
+
+/// The companies whose books stand behind an entity: its verified links and no others. A link
+/// somebody proposed is not yet a source of figures.
+List<String> booksOf(Map<String, dynamic> entity) => [
+  for (final link in listOf(entity['company_links']).whereType<Map<dynamic, dynamic>>())
+    if (link['link_state'] == 'verified' && '${link['company_name'] ?? ''}'.isNotEmpty)
+      '${link['company_name']}',
+];

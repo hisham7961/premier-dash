@@ -48,6 +48,7 @@ import '../../widgets/metrics.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'legal_modules.dart';
+import 'legal_page.dart';
 
 /// The groups, in the order an owner reads them: what needs them, what is owed, then the work.
 ///
@@ -86,66 +87,33 @@ const _notMeasured = <(String, String)>[
   ('legal_health', 'legalHealth'),
 ];
 
-class ControlTowerScreen extends StatefulWidget {
+class ControlTowerScreen extends StatelessWidget {
   const ControlTowerScreen({super.key, required this.auth, required this.filters});
 
   final AuthController auth;
   final FiltersController filters;
 
   @override
-  State<ControlTowerScreen> createState() => _ControlTowerScreenState();
-}
-
-class _ControlTowerScreenState extends State<ControlTowerScreen> {
-  final _view = GlobalKey<AsyncViewState<Map<String, dynamic>>>();
-
-  @override
-  void initState() {
-    super.initState();
-    widget.filters.addListener(_reload);
-  }
-
-  @override
-  void dispose() {
-    widget.filters.removeListener(_reload);
-    super.dispose();
-  }
-
-  /// A score drawn for the previous selection, sitting above the new company's name, is the most
-  /// confidently wrong thing this screen could show — so a change in the shared company filter
-  /// re-reads rather than leaving the figures where they were.
-  void _reload() => _view.currentState?.refresh();
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-
-    return Scaffold(
-      appBar: AppBar(title: Text(strings('legal.title'))),
-      body: AsyncView<Map<String, dynamic>>(
-        key: _view,
-        skeleton: const PanelSkeleton(rows: 5),
-        load: () =>
-            LegalRepository(widget.auth.api)
-                .controlTower(companies: widget.filters.companyIds.toList()),
-        builder: (context, payload, state) => _Body(
-          auth: widget.auth,
-          filters: widget.filters,
-          data: mapOf(payload['data']),
-          meta: mapOf(payload['meta']),
-        ),
+  Widget build(BuildContext context) => LegalPage(
+    module: LegalModule.overview,
+    title: Strings.of(context)('legal.title'),
+    auth: auth,
+    filters: filters,
+    regions: (context, _) => [
+      AsyncSection<Map<String, dynamic>>(
+        rows: 5,
+        panel: true,
+        load: () => LegalRepository(auth.api).controlTower(companies: filters.companyIds.toList()),
+        builder: (context, payload) => _Body(data: mapOf(payload['data'])),
       ),
-    );
-  }
+    ],
+  );
 }
 
 class _Body extends StatelessWidget {
-  const _Body({required this.auth, required this.filters, required this.data, required this.meta});
+  const _Body({required this.data});
 
-  final AuthController auth;
-  final FiltersController filters;
   final Map<String, dynamic> data;
-  final Map<String, dynamic> meta;
 
   @override
   Widget build(BuildContext context) {
@@ -177,12 +145,9 @@ class _Body extends StatelessWidget {
       );
     }
 
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // §3: one main-menu entry, one workspace, the modules inside it. The strip draws nothing
-        // while only one is reachable.
-        LegalModuleStrip(current: LegalModule.overview, auth: auth, filters: filters),
         _Score(score: figure('compliance_score')),
         const SizedBox(height: 18),
 
