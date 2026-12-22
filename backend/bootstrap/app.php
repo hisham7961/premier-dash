@@ -26,6 +26,7 @@ use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Exceptions\ThrottleRequestsException;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Validation\ValidationException;
@@ -236,6 +237,7 @@ return Application::configure(basePath: dirname(__DIR__))
                 $e instanceof CombinedScopeNotPermitted => [403, 'combined_scope_forbidden', $e->getMessage()],
                 $e instanceof ModelNotFoundException,
                 $e instanceof NotFoundHttpException => [404, 'not_found', 'That does not exist.'],
+                $e instanceof ThrottleRequestsException => [429, 'http_error', 'That was asked for too often. Wait a minute and try again.'],
                 $e instanceof HttpExceptionInterface => [
                     $e->getStatusCode(),
                     'http_error',
@@ -245,6 +247,11 @@ return Application::configure(basePath: dirname(__DIR__))
             };
 
             $payload = ['error' => $error, 'message' => $message];
+
+            // Whoever makes several files in a row meets this without having done anything wrong.
+            if ($e instanceof ThrottleRequestsException) {
+                $payload['message_ar'] = 'طُلب هذا مرات كثيرة في وقت قصير. انتظر دقيقة ثم أعد المحاولة.';
+            }
 
             if ($e instanceof ValidationException) {
                 $payload['errors'] = $e->errors();
