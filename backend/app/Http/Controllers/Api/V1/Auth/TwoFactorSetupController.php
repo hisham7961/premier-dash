@@ -50,6 +50,7 @@ class TwoFactorSetupController extends Controller
         if ($user->hasTwoFactorEnabled()) {
             return response()->json([
                 'message' => 'Two-factor authentication is already enabled. Disable it first to enrol a new device.',
+                'message_ar' => 'التحقق بخطوتين مفعّل. أوقفه أولاً كي تسجّل جهازاً جديداً.',
                 'error' => 'already_enabled',
             ], 409);
         }
@@ -77,7 +78,7 @@ class TwoFactorSetupController extends Controller
 
         if ($codes === null) {
             throw ValidationException::withMessages([
-                'code' => ['That code is not correct. Check your authenticator and try again.'],
+                'code' => [__('auth.code_wrong_at_setup')],
             ]);
         }
 
@@ -98,7 +99,7 @@ class TwoFactorSetupController extends Controller
         $this->assertPassword($request, $user);
 
         if (! $user->hasTwoFactorEnabled()) {
-            return response()->json(['message' => 'Two-factor authentication is not enabled.'], 409);
+            return response()->json(['message' => 'Two-factor authentication is not enabled.', 'message_ar' => 'التحقق بخطوتين غير مفعّل.'], 409);
         }
 
         $codes = $this->twoFactor->generateRecoveryCodes();
@@ -161,7 +162,7 @@ class TwoFactorSetupController extends Controller
 
         if (blank($recovery) && blank($code)) {
             throw ValidationException::withMessages([
-                'code' => ['Enter the code from your authenticator app.'],
+                'code' => [__('auth.code_missing')],
             ]);
         }
 
@@ -173,7 +174,7 @@ class TwoFactorSetupController extends Controller
                 ]);
 
                 throw ValidationException::withMessages([
-                    'recovery_code' => ['That recovery code is not correct.'],
+                    'recovery_code' => [__('auth.recovery_code_wrong')],
                 ]);
             }
 
@@ -194,7 +195,7 @@ class TwoFactorSetupController extends Controller
             ]);
 
             throw ValidationException::withMessages([
-                'code' => ['That code is not correct.'],
+                'code' => [__('auth.code_wrong')],
             ]);
         }
     }

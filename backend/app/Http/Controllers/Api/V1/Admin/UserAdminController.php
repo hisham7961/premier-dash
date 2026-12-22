@@ -353,6 +353,7 @@ final class UserAdminController extends Controller
             return response()->json([
                 'error' => 'owner_account_protected',
                 'message' => 'Only the owner can set the owner account\'s password.',
+                'message_ar' => 'لا يضبط كلمة مرور حساب المالك إلا المالك.',
             ], 403);
         }
 
@@ -366,6 +367,7 @@ final class UserAdminController extends Controller
                 return response()->json([
                     'error' => 'role_beyond_your_own',
                     'message' => 'This account holds a role that holds more than you do. Ask the owner.',
+                    'message_ar' => 'يحمل هذا الحساب دوراً صلاحياته أوسع من صلاحياتك. اطلب ذلك من المالك.',
                     'permission' => $refused,
                 ], 403);
             }
@@ -374,6 +376,7 @@ final class UserAdminController extends Controller
                 return response()->json([
                     'error' => 'permission_not_held',
                     'message' => 'This account holds a permission you do not, so you cannot set its password. Ask the owner.',
+                    'message_ar' => 'يملك هذا الحساب صلاحية لا تملكها، فلا يمكنك ضبط كلمة مروره. اطلب ذلك من المالك.',
                     'permission' => $refused,
                 ], 403);
             }
@@ -471,6 +474,7 @@ final class UserAdminController extends Controller
                     return response()->json([
                         'error' => 'owner_account_protected',
                         'message' => 'The owner account\'s role, active state and company access cannot be changed here.',
+                        'message_ar' => 'لا يُغيَّر من هنا دور حساب المالك ولا حالته ولا الشركات التي يصل إليها.',
                     ], 422);
                 }
             }
@@ -553,6 +557,7 @@ final class UserAdminController extends Controller
             return response()->json([
                 'error' => 'owner_account_protected',
                 'message' => 'The owner account cannot be deactivated.',
+                'message_ar' => 'لا يمكن تعطيل حساب المالك.',
             ], 422);
         }
 
@@ -560,6 +565,7 @@ final class UserAdminController extends Controller
             return response()->json([
                 'error' => 'cannot_deactivate_self',
                 'message' => 'Deactivate your own account from another administrator\'s session.',
+                'message_ar' => 'لا تعطّل حسابك من جلستك. يعطّله مسؤول آخر من جلسته.',
             ], 422);
         }
 
@@ -608,6 +614,7 @@ final class UserAdminController extends Controller
             return response()->json([
                 'error' => 'owner_account_protected',
                 'message' => 'Only the owner can restore the owner account.',
+                'message_ar' => 'لا يستعيد حساب المالك إلا المالك.',
             ], 403);
         }
 
@@ -620,6 +627,7 @@ final class UserAdminController extends Controller
             return response()->json([
                 'error' => 'role_beyond_your_own',
                 'message' => 'This account holds a role that holds more than you do. Ask the owner.',
+                'message_ar' => 'يحمل هذا الحساب دوراً صلاحياته أوسع من صلاحياتك. اطلب ذلك من المالك.',
                 'permission' => $refused,
             ], 403);
         }
@@ -628,6 +636,7 @@ final class UserAdminController extends Controller
             return response()->json([
                 'error' => 'permission_not_held',
                 'message' => 'This account holds a permission you do not, so you cannot bring it back. Ask the owner.',
+                'message_ar' => 'يملك هذا الحساب صلاحية لا تملكها، فلا يمكنك استعادته. اطلب ذلك من المالك.',
                 'permission' => $refused,
             ], 403);
         }
@@ -682,6 +691,7 @@ final class UserAdminController extends Controller
         return response()->json([
             'error' => 'owner_account_protected',
             'message' => 'Only the owner can change the owner account.',
+            'message_ar' => 'لا يغيّر حساب المالك إلا المالك.',
             'fields' => $refused,
         ], 422);
     }
@@ -707,6 +717,7 @@ final class UserAdminController extends Controller
             return response()->json([
                 'error' => 'own_account',
                 'message' => 'You cannot change your own role or permissions. Ask the owner.',
+                'message_ar' => 'لا يمكنك تغيير دورك ولا صلاحياتك. اطلب ذلك من المالك.',
             ], 422);
         }
 
@@ -717,6 +728,7 @@ final class UserAdminController extends Controller
                 return response()->json([
                     'error' => 'role_beyond_your_own',
                     'message' => 'You can only give somebody a role that holds no more than you do.',
+                    'message_ar' => 'لا تعطِ أحداً دوراً صلاحياته أوسع من صلاحياتك.',
                     'permission' => $refused,
                 ], 422);
             }
@@ -731,6 +743,7 @@ final class UserAdminController extends Controller
             return response()->json([
                 'error' => 'permission_not_held',
                 'message' => 'You can only grant permissions you hold yourself.',
+                'message_ar' => 'لا تمنح إلا الصلاحيات التي تملكها.',
                 'permission' => $refused,
             ], 422);
         }
@@ -800,6 +813,7 @@ final class UserAdminController extends Controller
         return response()->json([
             'error' => 'identifier_required',
             'message' => 'An account needs either an e-mail address or a username to sign in with.',
+            'message_ar' => 'يحتاج الحساب إلى بريد إلكتروني أو اسم مستخدم لتسجيل الدخول.',
         ], 422);
     }
 

@@ -25,7 +25,8 @@ use Carbon\CarbonImmutable;
  * The dates are read from the calendar, which reads them from their records, so a day that was
  * corrected is told of again under its new date and a matter that was settled is not told of at all.
  * A title that can name a person or another company is never repeated here: a notice is kept, and the
- * permission that guards the title is asked on the page it opens.
+ * permission that guards the title is asked on the page it opens. Nor is that of a paper marked
+ * privileged, whose day is told only to those who may read it.
  */
 final class DatedNotices
 {
@@ -70,7 +71,7 @@ final class DatedNotices
 
         $today = $this->clock->today($entity);
         // A day wider at each end: it can already be tomorrow, or still be yesterday, where a date falls.
-        $span = CalendarSpan::forEntity($entity, $today->subDays(self::LATE_FOR + 1), $today->addDays(LeadTime::STEPS[0] + 1));
+        $span = CalendarSpan::forEntity($entity, $today->subDays(self::LATE_FOR + 1), $today->addDays(LeadTime::STEPS[0] + 1))->withPrivileged();
 
         return array_values(array_filter(array_map(
             fn (CalendarEntry $entry): ?Candidate => $this->about($entity, $entry, $type),
@@ -90,7 +91,7 @@ final class DatedNotices
         $on = CarbonImmutable::parse((string) $data['on']);
         $key = $data['kind'].':'.$data['record_id'].':'.$data['moment'];
 
-        foreach ($this->calendar->between(CalendarSpan::forEntity($entity, $on, $on), [(string) $data['kind']]) as $entry) {
+        foreach ($this->calendar->between(CalendarSpan::forEntity($entity, $on, $on)->withPrivileged(), [(string) $data['kind']]) as $entry) {
             if ($entry->key() === $key) {
                 $left = $this->daysLeft($entity, $entry);
 
@@ -149,6 +150,7 @@ final class DatedNotices
             ageExempt: true,
             announceOnFirstRun: true,
             legalEntityId: (int) $entity->id,
+            alsoRequires: $entry->needs === null ? [] : [$entry->needs],
             // Taking it on ahead of the day answers the reminders and not the day itself passing unmet.
             matter: $passed ? $matter.':'.LeadTime::PASSED : $matter,
         );
@@ -174,7 +176,7 @@ final class DatedNotices
 
     private static function body(LegalEntity $entity, CalendarEntry $entry, string $locale): string
     {
-        $title = $entry->namesSomebody ? null : ($entry->title[$locale] ?? $entry->title['en'] ?? null);
+        $title = $entry->namesSomebody || $entry->needs !== null ? null : ($entry->title[$locale] ?? $entry->title['en'] ?? null);
         $words = (string) __('monitoring.notice_about.'.($title === null ? 'unnamed' : 'named'), [
             'entity' => self::isolated($entity->displayName($locale)),
             'title' => self::isolated($title),

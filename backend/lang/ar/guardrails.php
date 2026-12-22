@@ -108,6 +108,7 @@ return [
         'filing_document' => 'مستند من إقرار',
         'tax_workpaper' => 'ورقة عمل ضريبية',
         'evidence_package' => 'حزمة الأدلة',
+        'advisor_pack' => 'ملف عمل لمستشار',
     ],
 
     'what' => [

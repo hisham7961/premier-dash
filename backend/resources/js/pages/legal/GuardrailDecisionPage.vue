@@ -115,9 +115,8 @@ async function takeBack() {
 </script>
 
 <template>
-  <LegalPage :title="title">
+  <LegalPage :title="title" :within="{ query: { entity: decision?.entity?.id } }">
     <template #actions>
-      <router-link :to="{ name: 'legal.guardrails', query: decision?.entity ? { entity: decision.entity.id } : {} }" class="back">{{ t('legal.guardrail.title') }}</router-link>
       <UiButton v-if="mayAnswer" :variant="decision.asked ? 'primary' : 'secondary'" @click="answering = decision">{{ t('legal.guardrail.answer') }}</UiButton>
     </template>
 
@@ -184,7 +183,6 @@ async function takeBack() {
 </template>
 
 <style scoped>
-.back { font-size: 13.5px; font-weight: 600; color: var(--brand-ink); }
 .outcome {
     display: grid;
     justify-items: start;

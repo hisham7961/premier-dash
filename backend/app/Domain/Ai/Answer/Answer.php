@@ -77,6 +77,12 @@ final class Answer
          * @var list<array{metric: string, direction: string}> `up`, `down`, `flat` or `unknown`.
          */
         public readonly array $movements = [],
+        /**
+         * What an answer about the law stands on, or null where the answer is about something else.
+         *
+         * @var array<string, mixed>|null As {@see LegalBasis::toArray()} builds it.
+         */
+        public readonly ?array $legal = null,
     ) {}
 
     /**

@@ -10,6 +10,7 @@ use App\Domain\Access\ScopeSelection;
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Legal\CountryPackRegistry;
 use App\Domain\Legal\LegalRuleRegistry;
+use App\Domain\Legal\Packs\PackDryRuns;
 use App\Domain\Legal\Rules\RuleEvaluator;
 use App\Domain\Legal\Rules\RuleExpression;
 use App\Domain\Legal\Rules\RuleInputs;
@@ -807,6 +808,8 @@ final class LegalRuleRegistryTest extends TestCase
     {
         $this->packs()->markVersion($version, CountryPackVersion::REVIEWED, $this->curator());
         $version = $version->fresh() ?? $version;
+
+        self::assertSame([], app(PackDryRuns::class)->run($version, $this->curator())[1]);
 
         [$approval, $problems] = $this->packs()->requestPublication($version, $this->curator());
 

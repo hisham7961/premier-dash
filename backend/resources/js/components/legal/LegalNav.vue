@@ -5,15 +5,18 @@
  * The main menu holds one entry for all of this. Inside it, a wide window keeps the groups in a
  * column beside the page, with the pages of the group being read under its name. A narrower one
  * has no room for that column: it shows the group, the pages beside the current one, and the whole
- * list behind a button.
+ * list behind a button. The search of the center stands above the list in both.
  *
- * A page the reader may not open is absent, as it is from the main menu. What is listed, in which
+ * A page the reader may not open is absent, as it is from the main menu, and so is one that is turned
+ * off for every company they can open. What is listed, in which
  * group and for whom, is `lib/legalModules.js`.
  */
-import { computed, ref, watch } from 'vue';
+import { computed, nextTick, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
+import SearchBox from '../SearchBox.vue';
 import UiIcon from '../UiIcon.vue';
 import UiModal from '../UiModal.vue';
+import { legalChoices as choicesApi } from '../../api/endpoints.js';
 import { useAuthStore } from '../../stores/auth.js';
 import { useI18n } from '../../i18n/index.js';
 import { legalNavigation } from '../../lib/legalModules.js';
@@ -24,13 +27,24 @@ const { t } = useI18n();
 
 const open = ref(false);
 const siblings = ref(null);
+const finder = ref(null);
 
-const groups = computed(() => legalNavigation((permission) => auth.can(permission), route.path));
+const groups = computed(() => legalNavigation((permission) => auth.can(permission), route.path, auth.user?.legal_parts_off));
 const current = computed(() => groups.value.find((group) => group.current) ?? null);
 const pageCount = computed(() => groups.value.reduce((n, group) => n + group.pages.length, 0));
 
 const groupName = (group) => t(`legal.groups.${group.key}`);
 const pageName = (page) => t(`legal.modules.${page.key}`);
+
+const maySearch = computed(() => auth.can('legal.view'));
+
+async function look() {
+    open.value = true;
+    // The dialog takes the focus as it opens, and the field after it.
+    await nextTick();
+    await nextTick();
+    finder.value?.focusField();
+}
 
 watch(() => route.path, () => { open.value = false; });
 
@@ -50,8 +64,12 @@ watch([siblings, () => route.path], ([bar]) => {
 <template>
   <!-- One page is nothing to choose between. -->
   <div v-if="pageCount > 1" class="lnav">
-    <nav class="lnav__rail" :aria-label="t('legal.title')">
-      <ul class="lnav__groups">
+    <div class="lnav__rail">
+      <SearchBox
+        v-if="maySearch" class="lnav__find" name="legal-search" :ask="choicesApi.search"
+        :label="t('legal.search.label')" :placeholder="t('legal.search.label')"
+      />
+      <nav class="lnav__list" :aria-label="t('legal.title')"><ul class="lnav__groups">
         <li v-for="group in groups" :key="group.key">
           <router-link
             :to="group.to"
@@ -74,14 +92,17 @@ watch([siblings, () => route.path], ([bar]) => {
             </li>
           </ul>
         </li>
-      </ul>
-    </nav>
+      </ul></nav>
+    </div>
 
     <nav class="lnav__bar" :aria-label="t('legal.title')">
       <button type="button" class="lnav__all" aria-haspopup="dialog" :aria-expanded="open" @click="open = true">
         <UiIcon name="menu" :size="16" />
         <span>{{ current ? groupName(current) : t('legal.frame.sections') }}</span>
         <span aria-hidden="true" class="lnav__caret">&#9662;</span>
+      </button>
+      <button v-if="maySearch" type="button" class="lnav__look" aria-haspopup="dialog" :aria-label="t('legal.search.label')" @click="look">
+        <UiIcon name="search" :size="17" />
       </button>
 
       <div v-if="current && current.pages.length > 1" ref="siblings" class="lnav__siblings">
@@ -97,6 +118,10 @@ watch([siblings, () => route.path], ([bar]) => {
     </nav>
 
     <UiModal :open="open" :title="t('legal.title')" size="lg" @close="open = false">
+      <SearchBox
+        v-if="maySearch" ref="finder" inline class="lnav__sheet-find" name="legal-search-sheet" :ask="choicesApi.search"
+        :label="t('legal.search.label')" :placeholder="t('legal.search.label')"
+      />
       <div class="lnav__sheet">
         <section v-for="group in groups" :key="group.key">
           <h3 class="lnav__sheet-name">{{ groupName(group) }}</h3>
@@ -142,6 +167,20 @@ watch([siblings, () => route.path], ([bar]) => {
     cursor: pointer;
 }
 .lnav__all:hover { background: var(--surface-sunken); }
+.lnav__look {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+}
+.lnav__look:hover { background: var(--surface-sunken); color: var(--text); }
 .lnav__caret { color: var(--text-muted); font-size: 11px; }
 
 /* The pages beside this one scroll under the edge; the button that lists every page does not. */
@@ -173,6 +212,7 @@ watch([siblings, () => route.path], ([bar]) => {
     font-weight: 600;
 }
 
+.lnav__sheet-find { margin-block-end: 20px; }
 .lnav__sheet {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
@@ -215,13 +255,24 @@ watch([siblings, () => route.path], ([bar]) => {
         border-inline-end: 1px solid var(--border);
     }
     .lnav__rail {
-        display: block;
+        display: flex;
+        flex-direction: column;
         position: sticky;
         /* The height of the bar at the top of the application, which is sticky as well. */
         inset-block-start: 56px;
         max-height: calc(100vh - 56px);
+        /* What a search finds lies over the page beside it, and under that bar. */
+        z-index: 20;
+    }
+    .lnav__find {
+        --search-panel: min(420px, 60vw);
+        flex: none;
+        margin: 20px 12px 0;
+    }
+    .lnav__list {
+        min-height: 0;
         overflow-y: auto;
-        padding: 24px 12px 32px;
+        padding: 14px 12px 32px;
     }
     .lnav__groups,
     .lnav__pages {

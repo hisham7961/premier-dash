@@ -39,9 +39,14 @@ final class LegalPresenceController extends Controller
 
     public function index(Request $request, LegalEntity $entity): JsonResponse
     {
-        $data = $request->validate(['as_of' => ['sometimes', 'date_format:Y-m-d']]);
+        $data = $request->validate(['as_of' => ['sometimes', 'date_format:Y-m-d'], 'jurisdiction_id' => ['sometimes', 'nullable', 'integer']]);
 
-        return response()->json($this->countries($entity, CarbonImmutable::parse($data['as_of'] ?? 'today'), $request->user()));
+        return response()->json($this->countries(
+            $entity,
+            CarbonImmutable::parse($data['as_of'] ?? 'today'),
+            $request->user(),
+            isset($data['jurisdiction_id']) ? Jurisdiction::idsWithin((int) $data['jurisdiction_id']) : null,
+        ));
     }
 
     public function store(Request $request, LegalEntity $entity, CrossBorderRecords $records): JsonResponse
@@ -152,8 +157,11 @@ final class LegalPresenceController extends Controller
             : response()->json(['data' => self::presence($row)]);
     }
 
-    /** @return array{data: list<array<string, mixed>>, meta: array<string, mixed>} */
-    private function countries(LegalEntity $entity, CarbonImmutable $on, User $reader): array
+    /**
+     * @param  list<int>|null  $within  the places asked about, or null for every one of them
+     * @return array{data: list<array<string, mixed>>, meta: array<string, mixed>}
+     */
+    private function countries(LegalEntity $entity, CarbonImmutable $on, User $reader, ?array $within = null): array
     {
         $recorded = $this->exposure->recordedAbroad($entity, $on);
         $answers = CrossBorderDetermination::query()
@@ -161,7 +169,10 @@ final class LegalPresenceController extends Controller
             ->where('question', CrossBorderVocabulary::PERMANENT_ESTABLISHMENT)
             ->standing()->get()->keyBy('subject_id');
 
-        $ids = array_values(array_unique([...array_keys($recorded), ...$answers->keys()->map(intval(...))->all()]));
+        $ids = array_values(array_filter(
+            array_unique([...array_keys($recorded), ...$answers->keys()->map(intval(...))->all()]),
+            static fn (int $place): bool => $within === null || in_array($place, $within, true),
+        ));
         $presences = CrossBorderPresence::query()->where('legal_entity_id', $entity->id)
             ->whereNull('superseded_by_id')->orderBy('id')->get()->keyBy('id');
         $shown = collect(DeterminationView::many($answers->values()))->keyBy('id');

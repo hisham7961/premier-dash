@@ -45,6 +45,16 @@ final class RiskProblems
         'nothing_evidences_this_risk' => ['Attach the evidence first. Nothing on file supports this risk yet.', 'أرفق الدليل أولاً. فلا شيء مسجَّل يدعم هذه المخاطرة بعد.'],
         'missing:determining_document' => ['Name the document in which the authority decided it.', 'اذكر المستند الذي قررت فيه الجهة ذلك.'],
 
+        'conditions_are_the_rules_own' => ['The conditions come from the approved rule and are checked here. Name the rule and leave them out.', 'الشروط من القاعدة المعتمدة وتُفحص هنا. اذكر القاعدة واترك شروطها.'],
+        'a_condition_is_not_known' => ['It cannot be confirmed yet: something the rule turns on is not known. Settle it and check again, or name the document in which an authority decided it.', 'لا يمكن تأكيدها بعد، فأمرٌ تتوقف عليه القاعدة غير معروف. احسمه وأعد الفحص، أو اذكر المستند الذي قررت فيه جهة رسمية ذلك.'],
+        'a_condition_does_not_hold' => ['By what is on record, the rule named here does not apply to this company. Correct the record or name another rule. If an authority has decided otherwise, name its document.', 'وفق المسجَّل، لا تنطبق القاعدة المذكورة هنا على هذه الشركة. صحّح السجل أو اذكر قاعدة أخرى. وإن قررت جهة رسمية خلاف ذلك فاذكر مستندها.'],
+        'the_rule_cannot_be_checked' => ['The rule named here has not been approved or cannot be read, so nothing is confirmed by it. Name an approved rule, or name the document in which an authority decided it.', 'القاعدة المذكورة هنا لم تُعتمد أو تتعذّر قراءتها، فلا يُؤكَّد بها شيء. اذكر قاعدة معتمدة، أو المستند الذي قررت فيه جهة رسمية ذلك.'],
+        'a_confirmed_risk_keeps_its_rule' => ['This has been confirmed, so its rule and what was checked stay as they were.', 'أُكِّدت هذه المخاطرة، فتبقى قاعدتها وما فُحص كما كان.'],
+        'a_rule_needs_a_jurisdiction' => ['Say which country this risk falls under. A rule is one place\'s law.', 'اذكر الدولة التي تتبعها هذه المخاطرة، فالقاعدة من قانون مكان بعينه.'],
+        'missing:legal_rule_version_id' => ['Choose the rule this breaks.', 'اختر القاعدة المخالَفة.'],
+        'not_asked' => ['One of the answers is to something the rule does not ask a person.', 'إحدى الإجابات عن أمر لا تسأل القاعدة أحداً عنه.'],
+        'not_an_answer' => ['One of the answers is not in the form the rule asks for.', 'إحدى الإجابات ليست بالصيغة التي تطلبها القاعدة.'],
+
         'cannot_move' => ['It cannot move there from where it is now.', 'لا يمكن نقلها إلى هذه الحالة من حالتها الحالية.'],
         'missing_document' => ['Before this can close, attach: {of}.', 'قبل الإغلاق أرفق: {of}.'],
         'missing:closure_note' => ['Say why it is being closed.', 'اذكر سبب الإغلاق.'],

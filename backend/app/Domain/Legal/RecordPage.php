@@ -10,6 +10,9 @@ use App\Models\ClosingPeriod;
 use App\Models\Company;
 use App\Models\ComplianceRecord;
 use App\Models\ComplianceRequirement;
+use App\Models\CountryPack;
+use App\Models\CountryPackVersion;
+use App\Models\Jurisdiction;
 use App\Models\LegalAdviceRequest;
 use App\Models\LegalAdviceReview;
 use App\Models\LegalAuditRemediationRequest;
@@ -24,6 +27,8 @@ use App\Models\LegalGuardrailDecision;
 use App\Models\LegalLifecycleStage;
 use App\Models\LegalObligation;
 use App\Models\LegalRisk;
+use App\Models\LegalRule;
+use App\Models\LegalRuleVersion;
 use App\Models\LegalSource;
 use App\Models\LegalSourceChange;
 use App\Models\ProductRecall;
@@ -42,6 +47,8 @@ final class RecordPage
     public const PAGES = [
         BooksAuditFinding::class => '/legal/audit/findings/',
         ClosingPeriod::class => '/legal/closing/',
+        CountryPack::class => '/legal/rules/packs/',
+        Jurisdiction::class => '/legal/jurisdictions/',
         LegalAuditRun::class => '/legal/audit/periods/',
         LegalCase::class => '/legal/cases/',
         LegalCorrespondence::class => '/legal/correspondence/',
@@ -52,6 +59,7 @@ final class RecordPage
         LegalGuardrailDecision::class => '/legal/guardrails/decisions/',
         LegalObligation::class => '/legal/status/',
         LegalRisk::class => '/legal/risks/',
+        LegalRuleVersion::class => '/legal/rules/versions/',
         LegalSource::class => '/legal/sources/',
         LegalSourceChange::class => '/legal/sources/changes/',
         ProductRecall::class => '/legal/products/recalls/',
@@ -85,6 +93,9 @@ final class RecordPage
                 : self::PAGES[BooksAuditFinding::class].$record->books_audit_finding_id,
             // What passes between a business and its adviser is read with the engagement it was under.
             $record instanceof LegalAdviceReview, $record instanceof LegalAdviceRequest => self::engagement((int) $record->legal_entity_id, (int) $record->engagement_id),
+            // A rule says nothing until a version of it does, so it is read with its pack.
+            $record instanceof LegalRule => self::PAGES[CountryPack::class].$record->country_pack_id.'?rule='.$record->id,
+            $record instanceof CountryPackVersion => self::PAGES[CountryPack::class].$record->country_pack_id.'?version='.$record->id,
             $record instanceof LegalLifecycleStage => self::PAGES[LegalEntity::class].$record->legal_entity_id.'/lifecycle',
             $record instanceof ComplianceRecord => DueItem::page((string) $record->module_key, DueItem::RECORD, (int) $record->id),
             $record instanceof ComplianceRequirement => DueItem::page((string) $record->module_key, DueItem::REQUIREMENT, (int) $record->id),

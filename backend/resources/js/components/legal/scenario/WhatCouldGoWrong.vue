@@ -18,11 +18,11 @@ const props = defineProps({
     reader: { type: Object, required: true },
 });
 
-const { t, locale } = useI18n();
+const { t, tn, locale } = useI18n();
 
 const words = (row, key) => inLanguage(locale.value, row[key], row[`${key}_ar`]);
 const priced = (risk) => isAvailable(risk.potential_penalty) || isRange(risk.potential_penalty);
-const termsOf = (rules) => rules.map((rule) => `${nameIn(words(rule, 'title') ?? rule.rule_key)}: ${termsInWords(rule.terms, { t, locale: locale.value })}`);
+const termsOf = (rules) => rules.map((rule) => `${nameIn(words(rule, 'title') ?? rule.rule_key)}: ${termsInWords(rule.terms, { t, tn, locale: locale.value })}`);
 
 const table = computed(() => {
     const { risks } = props.answer;

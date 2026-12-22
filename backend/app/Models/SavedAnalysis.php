@@ -27,10 +27,8 @@ class SavedAnalysis extends Model
 
     public const KIND_REPORT = 'report';
 
-    /** Put together for an authority. Written and read by `CustomReport` alone, so it is not one a caller may ask for by name. */
+    /** Put together for an authority. Written and read by `CustomReport` alone. */
     public const KIND_CUSTOM = 'custom_report';
-
-    public const KINDS = [self::KIND_ANALYSIS, self::KIND_REPORT];
 
     protected $table = 'saved_analyses';
 

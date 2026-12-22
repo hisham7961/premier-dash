@@ -64,9 +64,9 @@ class BudgetStoreRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'company_id.in' => 'That company is not one you can see.',
-            'measure.in' => 'A budget can only be set on a figure that is money and adds up over a period.',
-            'amount.gt' => 'A budget of nothing is not a budget. Delete it instead.',
+            'company_id.in' => (string) __('requests.budget_company'),
+            'measure.in' => (string) __('requests.budget_measure'),
+            'amount.gt' => (string) __('requests.budget_of_nothing'),
         ];
     }
 

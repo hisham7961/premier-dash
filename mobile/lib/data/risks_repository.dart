@@ -31,11 +31,12 @@ class RisksRepository {
 
   // ─── What it comes to, over the risks found between two days ───
 
-  Future<Json> exposure(String from, String to) =>
-      _data(_api.get('$_entity/penalty-exposure', query: {'from': from, 'to': to}));
+  Future<Json> exposure(String from, String to, [Map<String, String> view = const {}]) =>
+      _data(_api.get('$_entity/penalty-exposure', query: {...view, 'from': from, 'to': to}));
 
-  Future<Json> grid(String from, String to) =>
-      _data(_api.get('$_entity/risk-heatmap', query: {'from': from, 'to': to, 'open': '1'}));
+  Future<Json> grid(String from, String to, [Map<String, String> view = const {}]) => _data(
+    _api.get('$_entity/risk-heatmap', query: {...view, 'from': from, 'to': to, 'open': '1'}),
+  );
 
   Future<Json> forecast(String from, String to, {required int months}) => _data(
     _api.get('$_entity/penalty-forecast', query: {'from': from, 'to': to, 'horizon': '$months'}),

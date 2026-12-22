@@ -1,0 +1,265 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Legal\Capabilities;
+
+/**
+ * Every part of the compliance centre, once.
+ *
+ * The middleware in front of `legal/` looks an address up here, both clients draw their menus from
+ * what it says, and the commands on the schedule ask it whose turn it is. An address nobody declared
+ * fails `CapabilityRegisterTest`, so a new page cannot arrive outside it.
+ *
+ * Every part is shipped on. Ten cannot be turned off, because the others stand on them: without the
+ * companies, the places and their rules, the papers, the approvals and the policies that refuse an
+ * operation, a part that is on would answer wrongly instead of not at all.
+ */
+final class CapabilityRegister
+{
+    public const AUDIT = 'audit';
+
+    public const CLOSING = 'closing';
+
+    public const CONTROLS = 'controls';
+
+    public const CORRESPONDENCE = 'correspondence';
+
+    public const FILINGS = 'filings';
+
+    public const MONITORING = 'monitoring';
+
+    public const PRODUCTS = 'products';
+
+    public const TECHNOLOGY = 'technology';
+
+    /** The registers of two pages over one set of addresses, open while either of the two is on. */
+    private const COMPLIANCE_ADDRESSES = ['compliance-modules', 'compliance-places', 'compliance-reports', 'internal-controls', 'sanctions-lists'];
+
+    private const COMPLIANCE_OF_AN_ENTITY = [
+        'compliance-due-items', 'compliance-modules', 'compliance-notices', 'compliance-records', 'compliance-reports',
+        'compliance-requirements', 'compliance-workflows', 'internal-controls', 'invoice-readiness', 'legal-knowledge',
+        'sanctions-matches', 'sanctions-runs', 'sanctions-screening',
+    ];
+
+    /** @var array<string, Capability>|null */
+    private static ?array $all = null;
+
+    /** @return array<string, Capability> in the order the centre draws them */
+    public static function all(): array
+    {
+        return self::$all ??= array_column(array_map(
+            static fn (Capability $one): array => [$one->key, $one],
+            self::declared(),
+        ), 1, 0);
+    }
+
+    public static function find(string $key): ?Capability
+    {
+        return self::all()[$key] ?? null;
+    }
+
+    /** @return list<string> */
+    public static function thatMayRest(): array
+    {
+        return array_values(array_map(
+            static fn (Capability $one): string => $one->key,
+            array_filter(self::all(), static fn (Capability $one): bool => $one->mayRest),
+        ));
+    }
+
+    /**
+     * Whose an address under `legal/` is, with its parameters as they are declared:
+     * `entities/{entity}/compliance-records/{record}`.
+     *
+     * Two pages can share a register, and an address of it is open while either is on. None means
+     * that nobody declared the address, which a test fails on.
+     *
+     * @return list<Capability>
+     */
+    public static function owners(string $address): array
+    {
+        $parts = explode('/', trim($address, '/'));
+        $below = $parts[0] === 'entities' ? ($parts[2] ?? null) : null;
+
+        return array_values(array_filter(self::all(), static fn (Capability $one): bool => $below === null
+            ? in_array($parts[0], $one->addresses, true)
+            : in_array($below, $one->ofAnEntity, true)));
+    }
+
+    /** The part that owns a notice, or null for one that belongs to a part that is always on. */
+    public static function ownerOfNotice(string $type): ?Capability
+    {
+        foreach (self::all() as $one) {
+            if ($one->mayRest && in_array($type, $one->notices, true)) {
+                return $one;
+            }
+        }
+
+        return null;
+    }
+
+    /** @return list<Capability> */
+    private static function declared(): array
+    {
+        return [
+            new Capability('overview', false, addresses: ['choices', 'control-tower', 'search']),
+            new Capability('status', false,
+                addresses: ['obligations', 'status'],
+                work: ['legal-obligation-evaluation', 'notifications-legal-deadlines', 'notifications-escalate'],
+                notices: ['legal_deadline_approaching', 'legal_obligation_overdue', 'legal_renewal_due'],
+                waitsFor: [Prerequisite::APPROVED_RULES],
+                betterWith: [Prerequisite::QUALIFIED_REVIEW],
+            ),
+
+            new Capability('entities', false,
+                addresses: ['entities', 'fact-keys'],
+                ofAnEntity: [
+                    'access', 'activities', 'authorities', 'bank-openings', 'capital', 'changes', 'companies', 'completeness',
+                    'establishments', 'facts', 'footprint', 'lifecycle', 'ownership', 'promotion', 'registrations',
+                    'responsible-people', 'timeline', 'twin',
+                ],
+                work: ['legal-licence-renewals'],
+                betterWith: [Prerequisite::ODOO_ACCOUNT, Prerequisite::CORPORATE_REGISTER],
+            ),
+            new Capability('governance', true,
+                addresses: ['governance-act-kinds'],
+                ofAnEntity: ['governance-acts', 'governance-standing', 'successions'],
+                betterWith: [Prerequisite::APPROVED_RULES, Prerequisite::QUALIFIED_REVIEW, Prerequisite::AUTHORITY_PAPERS],
+            ),
+            new Capability('onboarding', true, addresses: ['onboarding'], ofAnEntity: ['books', 'onboarding'], betterWith: [Prerequisite::ODOO_ACCOUNT]),
+
+            new Capability('sources', false,
+                addresses: ['authorities', 'changes', 'jurisdictions', 'packs', 'restatements', 'rule-grammar', 'rules', 'sources'],
+                work: ['legal-source-monitoring'],
+                notices: ['legal_regulation_changed', 'legal_source_unreachable'],
+                waitsFor: [Prerequisite::OFFICIAL_TEXTS, Prerequisite::QUALIFIED_REVIEW],
+                betterWith: [Prerequisite::PERMISSION_TO_READ, Prerequisite::LANGUAGE_MODEL],
+            ),
+
+            new Capability('taxPosition', true,
+                addresses: ['tax-workings'],
+                ofAnEntity: ['tax-alternatives', 'tax-position', 'tax-reconciliation', 'tax-working', 'tax-workings'],
+                waitsFor: [Prerequisite::ODOO_ACCOUNT, Prerequisite::APPROVED_RULES],
+                betterWith: [Prerequisite::QUALIFIED_REVIEW],
+            ),
+            new Capability('otherTaxes', true,
+                ofAnEntity: ['other-taxes', 'tax-withholding'],
+                waitsFor: [Prerequisite::ODOO_ACCOUNT, Prerequisite::APPROVED_RULES],
+                betterWith: [Prerequisite::QUALIFIED_REVIEW],
+            ),
+            new Capability('taxLedger', true,
+                addresses: ['tax-book-entries', 'tax-credits', 'tax-payments', 'tax-period-results', 'tax-provisions', 'tax-refund-claims'],
+                ofAnEntity: [
+                    'tax-book-entries', 'tax-credits', 'tax-lateness', 'tax-loss-schedule', 'tax-payments', 'tax-period-results',
+                    'tax-provisions', 'tax-refund-claims', 'tax-settlements',
+                ],
+                betterWith: [Prerequisite::ODOO_ACCOUNT, Prerequisite::APPROVED_RULES, Prerequisite::AUTHORITY_PAPERS],
+            ),
+            new Capability('taxRegistrations', true, ofAnEntity: ['tax-registrations', 'tax-standing'], waitsFor: [Prerequisite::APPROVED_RULES], betterWith: [Prerequisite::QUALIFIED_REVIEW]),
+            new Capability('thresholds', true, ofAnEntity: ['thresholds'], waitsFor: [Prerequisite::ODOO_ACCOUNT, Prerequisite::APPROVED_RULES]),
+            new Capability(self::FILINGS, true,
+                addresses: ['custom-reports', 'filing-connections', 'filing-forms', 'filings', 'tax-adjustments', 'taxonomies'],
+                ofAnEntity: ['filing-draft', 'filing-options', 'tax-adjustments'],
+                work: ['legal-filing-recheck'],
+                waitsFor: [Prerequisite::OFFICIAL_FORMS, Prerequisite::QUALIFIED_REVIEW],
+                betterWith: [Prerequisite::ODOO_ACCOUNT, Prerequisite::AUTHORITY_CONNECTION, Prerequisite::TAXONOMY_VALIDATOR],
+            ),
+            new Capability('tax', false, waitsFor: [Prerequisite::ODOO_ACCOUNT]),
+
+            new Capability(self::AUDIT, true,
+                ofAnEntity: ['audit-findings', 'audit-runs', 'books', 'books-audit'],
+                work: ['books-audit', 'notifications-audit-findings'],
+                notices: ['audit_findings'],
+                waitsFor: [Prerequisite::ODOO_ACCOUNT],
+                betterWith: [Prerequisite::QUALIFIED_REVIEW],
+            ),
+            new Capability(self::CLOSING, true,
+                addresses: ['closing'],
+                work: ['legal-closing-recheck', 'notifications-closing-unfinished'],
+                notices: ['legal_closing_unfinished'],
+                waitsFor: [Prerequisite::ODOO_ACCOUNT, Prerequisite::QUALIFIED_REVIEW],
+            ),
+
+            new Capability('industries', true, addresses: ['activity-coverage'], waitsFor: [Prerequisite::APPROVED_RULES]),
+            new Capability(self::PRODUCTS, true,
+                addresses: [
+                    'product-adverse-events', 'product-claims', 'product-files', 'product-parties', 'product-recalls',
+                    'product-site-certificates', 'product-sites', 'product-summary', 'product-vocabulary', 'products',
+                ],
+                ofAnEntity: ['product-parties'],
+                notices: ['product_paper_expiring'],
+                waitsFor: [Prerequisite::AUTHORITY_PAPERS, Prerequisite::QUALIFIED_REVIEW],
+                betterWith: [Prerequisite::ODOO_ACCOUNT, Prerequisite::APPROVED_RULES],
+            ),
+            new Capability(self::TECHNOLOGY, true,
+                addresses: self::COMPLIANCE_ADDRESSES,
+                ofAnEntity: self::COMPLIANCE_OF_AN_ENTITY,
+                work: ['compliance-register-upkeep'],
+                waitsFor: [Prerequisite::APPROVED_RULES],
+                betterWith: [Prerequisite::QUALIFIED_REVIEW, Prerequisite::EINVOICING_NETWORK],
+            ),
+
+            new Capability('crossBorder', true,
+                addresses: ['group-comparison', 'intercompany-links', 'treaties'],
+                ofAnEntity: ['arrangements', 'crossings', 'presences', 'related-parties', 'transfer-pricing'],
+                waitsFor: [Prerequisite::ODOO_ACCOUNT, Prerequisite::APPROVED_RULES, Prerequisite::QUALIFIED_REVIEW],
+            ),
+            new Capability('expansion', true,
+                addresses: ['expansion-choices', 'expansion-dimensions', 'expansion-studies'],
+                waitsFor: [Prerequisite::OFFICIAL_TEXTS, Prerequisite::APPROVED_RULES],
+                betterWith: [Prerequisite::QUALIFIED_REVIEW],
+            ),
+            new Capability('simulator', true, addresses: ['simulation-types', 'simulation-vocabulary', 'simulations'], waitsFor: [Prerequisite::APPROVED_RULES], betterWith: [Prerequisite::ODOO_ACCOUNT]),
+
+            new Capability('risks', true,
+                addresses: ['risk-vocabulary'],
+                ofAnEntity: ['penalty-exposure', 'penalty-forecast', 'risk-heatmap', 'risks'],
+                betterWith: [Prerequisite::APPROVED_RULES, Prerequisite::QUALIFIED_REVIEW],
+            ),
+            new Capability('cases', true, addresses: ['case-vocabulary'], ofAnEntity: ['cases', 'legal-cost-entries', 'legal-costs'], waitsFor: [Prerequisite::QUALIFIED_REVIEW]),
+            new Capability(self::CONTROLS, true,
+                addresses: self::COMPLIANCE_ADDRESSES,
+                ofAnEntity: self::COMPLIANCE_OF_AN_ENTITY,
+                work: ['compliance-register-upkeep'],
+                waitsFor: [Prerequisite::APPROVED_RULES],
+                betterWith: [
+                    Prerequisite::SANCTIONS_LISTS, Prerequisite::CORPORATE_REGISTER, Prerequisite::INSURER_RECORDS,
+                    Prerequisite::PAYROLL_SYSTEM, Prerequisite::IP_OFFICE,
+                ],
+            ),
+
+            new Capability('documents', false,
+                addresses: ['document-vocabulary', 'documents'],
+                ofAnEntity: ['advisor-packs', 'documents'],
+                work: ['prune-legal-documents'],
+                betterWith: [Prerequisite::LANGUAGE_MODEL],
+            ),
+            new Capability(self::CORRESPONDENCE, true,
+                addresses: ['correspondence', 'correspondence-vocabulary', 'mailboxes'],
+                ofAnEntity: ['correspondence'],
+                work: ['grade-correspondence'],
+                betterWith: [Prerequisite::MAIL_SERVICE, Prerequisite::AUTHORITY_CONNECTION, Prerequisite::LANGUAGE_MODEL],
+            ),
+
+            new Capability('calendar', true, addresses: ['calendar'], ofAnEntity: ['calendar'], waitsFor: [Prerequisite::APPROVED_RULES]),
+            new Capability('inbox', false, addresses: ['inbox', 'standing-tasks', 'tasks'], work: ['legal-standing-tasks']),
+            new Capability('approvals', false, addresses: ['approvals'], work: ['notifications-legal-approvals'], notices: ['legal_approval_pending']),
+            new Capability(self::MONITORING, true,
+                addresses: ['monitoring'],
+                work: ['legal-monitoring-daily', 'legal-monitoring-weekly', 'legal-monitoring-monthly', 'legal-monitoring-quarterly', 'legal-monitoring-annual'],
+                notices: ['legal_monitoring'],
+                betterWith: [Prerequisite::ODOO_ACCOUNT, Prerequisite::APPROVED_RULES, Prerequisite::PERMISSION_TO_READ, Prerequisite::LANGUAGE_MODEL],
+            ),
+
+            new Capability('settings', false, addresses: ['modules', 'settings']),
+            new Capability('guardrails', false,
+                addresses: ['guardrail-vocabulary', 'guardrails'],
+                ofAnEntity: ['guardrails'],
+                work: ['guardrail-escalation', 'notifications-guardrails'],
+                notices: ['legal_guardrail'],
+                waitsFor: [Prerequisite::APPROVED_RULES],
+            ),
+        ];
+    }
+}

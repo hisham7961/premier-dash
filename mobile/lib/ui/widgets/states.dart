@@ -1,6 +1,6 @@
 /// The states a panel can be in, and what each one says.
 ///
-/// Eight, not two. Loading, ready, empty, error, offline and forbidden all look different to a
+/// Nine, not two. Loading, ready, empty, error, offline and forbidden all look different to a
 /// reader and mean different things to the business — and `idle` is the seventh, the state
 /// before anything has been asked for, which is why a screen that has not fetched yet draws
 /// nothing rather than an empty table. Collapsing them into a spinner and a blank is how a
@@ -8,6 +8,9 @@
 ///
 /// `unknown` is the eighth: the server answered, and its answer is that nobody can say. No request
 /// ends in it, because asking again would not help; a screen that reads such an answer shows it.
+///
+/// `off` is the ninth: a part of the legal center that is not turned on here. The reader may open
+/// it, so it is no refusal, and what was recorded in it is kept, so it is not empty either.
 library;
 
 import 'package:material_ui/material_ui.dart';
@@ -17,7 +20,20 @@ import '../../l10n/strings.dart';
 import '../../theme/app_theme.dart';
 import 'primitives.dart' show UprightIcon;
 
-enum LoadState { idle, loading, ready, empty, error, offline, forbidden, unknown }
+enum LoadState {
+  idle,
+  loading,
+  ready,
+  empty,
+  error,
+  offline,
+  forbidden,
+  off,
+  unknown;
+
+  /// Asking again would end the same way, and a button that cannot work is worse than none.
+  bool get canBeAskedAgain => this != forbidden && this != off;
+}
 
 /// Holds one request's result and the state it ended in.
 class Loadable<T> {
@@ -42,7 +58,10 @@ class Loadable<T> {
   /// all of them.
   bool get isStale =>
       hasValue &&
-      (state == LoadState.error || state == LoadState.forbidden || state == LoadState.offline);
+      switch (state) {
+        LoadState.error || LoadState.forbidden || LoadState.off || LoadState.offline => true,
+        _ => false,
+      };
 
   Loadable<T> loading() => Loadable(state: LoadState.loading, value: value);
 
@@ -52,6 +71,7 @@ class Loadable<T> {
   /// reader is looking at; it should say the refresh failed.
   Loadable<T> failed(ApiException cause) => Loadable(
     state: switch (cause) {
+      _ when cause.isTurnedOff => LoadState.off,
       _ when cause.isForbidden => LoadState.forbidden,
       _ when cause.isOffline => LoadState.offline,
       _ => LoadState.error,
@@ -165,7 +185,7 @@ class AsyncViewState<T> extends State<AsyncView<T>> with _Asks<T, AsyncView<T>> 
                 children: [
                   StaleNotice(
                     state: result.state,
-                    onRetry: result.state == LoadState.forbidden ? null : refresh,
+                    onRetry: result.state.canBeAskedAgain ? refresh : null,
                   ),
                   Flexible(child: content),
                 ],
@@ -312,7 +332,7 @@ class AsyncSectionState<T> extends State<AsyncSection<T>> with _Asks<T, AsyncSec
           if (result.isStale) ...[
             StaleNotice(
               state: result.state,
-              onRetry: result.state == LoadState.forbidden ? null : refresh,
+              onRetry: result.state.canBeAskedAgain ? refresh : null,
               margin: EdgeInsets.zero,
             ),
             const SizedBox(height: 12),
@@ -375,6 +395,7 @@ class StaleNotice extends StatelessWidget {
         'state.notRefreshedForbidden',
         colors.muted,
       ),
+      LoadState.off => (Icons.pause_circle_outline_rounded, 'state.offBody', colors.muted),
       LoadState.offline => (Icons.wifi_off_rounded, 'state.notRefreshedOffline', colors.warning),
       _ => (Icons.sync_problem_rounded, 'state.notRefreshedError', colors.negative),
     };
@@ -445,6 +466,7 @@ class StateBlock extends StatelessWidget {
         'state.forbiddenBody',
         false,
       ),
+      LoadState.off => (Icons.pause_circle_outline_rounded, 'state.off', 'state.offBody', false),
       LoadState.empty => (Icons.inbox_outlined, 'state.empty', null, false),
       LoadState.unknown => (
         Icons.help_outline_rounded,

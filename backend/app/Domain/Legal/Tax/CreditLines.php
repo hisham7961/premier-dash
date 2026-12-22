@@ -46,9 +46,9 @@ final readonly class CreditLines
             $before->money() === null => $before,
             $books > 1 && $register['counted'] !== [] => Metric::unavailable(
                 Unavailable::RULES_DO_NOT_SETTLE_IT,
-                'Nothing says which of the entity\'s books the credits above are for.',
+                'Nothing says which of the entity\'s books the credits on the register are for.',
                 [],
-                'لا يبيّن شيء لأي دفاتر الكيان تعود الائتمانات أعلاه.',
+                'لا يبيّن شيء لأي دفاتر الكيان تعود الائتمانات المسجَّلة.',
             ),
             default => Metric::estimated(
                 $register['credits_applied']->money() ?? Money::zero($currency),

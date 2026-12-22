@@ -96,9 +96,9 @@ class WhatIfRequest extends AnalyticsRequest
     public function messages(): array
     {
         return array_merge(parent::messages(), [
-            'assumptions.required' => 'A simulation needs at least one assumption.',
-            'assumptions.*.change_percent.regex' => 'A change is a percentage with at most four decimal places.',
-            'assumptions.*.change_percent.between' => 'A single assumption may not move a figure by more than '.Lever::LIMIT.' per cent.',
+            'assumptions.required' => (string) __('requests.simulation_needs_one'),
+            'assumptions.*.change_percent.regex' => (string) __('requests.change_is_a_percentage'),
+            'assumptions.*.change_percent.between' => (string) __('requests.change_too_large', ['limit' => Lever::LIMIT]),
         ]);
     }
 

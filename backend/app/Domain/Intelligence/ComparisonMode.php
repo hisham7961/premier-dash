@@ -80,7 +80,7 @@ final class ComparisonMode
     private static function custom(?string $start, ?string $end): DateRange
     {
         if ($start === null || $end === null) {
-            throw new InvalidAnalyticsQuery('compare_start', 'A custom comparison needs both of its dates.');
+            throw new InvalidAnalyticsQuery('compare_start', 'A custom comparison needs both of its dates.', arabic: 'أدخل تاريخ بداية فترة المقارنة وتاريخ نهايتها.');
         }
 
         return DateRange::of(CarbonImmutable::parse($start), CarbonImmutable::parse($end), 'custom');

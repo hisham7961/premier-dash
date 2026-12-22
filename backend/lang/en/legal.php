@@ -646,5 +646,7 @@ return [
 
     'tax_working_not_permitted' => 'This tax working is shown to people who may open the report of the same name.',
 
+    'advisor_pack_period' => 'One pack covers at most three years.',
+    'advisor_pack_not_permitted' => 'The pack names people and holds tax figures, so it goes only to somebody who may see both and may export.',
     'evidence_package_not_permitted' => 'The evidence package holds every area, so it goes only to somebody who may see names and amounts as well.',
 ];

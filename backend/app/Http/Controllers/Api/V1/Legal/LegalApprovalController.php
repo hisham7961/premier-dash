@@ -15,6 +15,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Support\Refusal;
 use App\Models\Approval;
 use App\Models\ApprovalEvent;
+use App\Models\LegalDocument;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -56,6 +57,18 @@ use Illuminate\Validation\Rule;
  */
 class LegalApprovalController extends Controller
 {
+    /**
+     * Where a request names papers of the register by their numbers: the list they stand in, and the place
+     * of the number in a line of it.
+     *
+     * @var array<string, array{0: string|null, 1: string|int}>
+     */
+    private const PAPERS = [
+        ApprovalOperation::PRODUCT_CLAIM_DECIDE => [null, 'legal_document_id'],
+        ApprovalOperation::CORRESPONDENCE_SEND => ['attachments', 'document_id'],
+        ApprovalOperation::WORKFLOW_STEP_APPROVE => ['documents', 0],
+    ];
+
     /** Requests in hand about a letter of a company this reader has lost. @var list<int> */
     private array $withheld = [];
 
@@ -153,7 +166,7 @@ class LegalApprovalController extends Controller
 
         return response()->json([
             'data' => $this->present($approval, $user) + [
-                'payload' => $mayRead ? $approval->payload : null,
+                'payload' => $mayRead ? self::asked($approval) : null,
                 // Named rather than absent, for the reason a withheld figure is named everywhere
                 // else in this product: a payload that simply vanished would read as a request
                 // about nothing.
@@ -181,6 +194,32 @@ class LegalApprovalController extends Controller
             ],
             'meta' => ['note' => __('legal.approval_is_necessary_but_not_sufficient')],
         ]);
+    }
+
+    /**
+     * What is asked, less the papers this reader is not told of. The digest stays that of the whole request.
+     *
+     * @return array<array-key, mixed>|null
+     */
+    private static function asked(Approval $approval): ?array
+    {
+        $payload = $approval->payload;
+        [$list, $number] = self::PAPERS[(string) $approval->operation] ?? [null, null];
+
+        if (! is_array($payload) || $number === null) {
+            return $payload;
+        }
+
+        $lines = $list === null ? [$payload] : (array) ($payload[$list] ?? []);
+        $named = array_filter(array_column($lines, $number));
+        $told = $named === [] ? [] : LegalDocument::query()->whereKey($named)->pluck('id')->all();
+        $isTold = static fn (array $line): bool => ($line[$number] ?? null) === null || in_array((int) $line[$number], $told, true);
+
+        return match (true) {
+            $list !== null => array_replace($payload, [$list => array_values(array_filter($lines, $isTold))]),
+            $isTold($payload) => $payload,
+            default => array_replace($payload, [$number => null]),
+        };
     }
 
     /** Approve a pending request, against the digest the decider was shown. */

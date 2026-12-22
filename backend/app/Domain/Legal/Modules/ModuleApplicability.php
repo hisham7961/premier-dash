@@ -525,8 +525,7 @@ final readonly class ModuleApplicability
                 ->where('legal_entity_id', $entity->id)
                 ->ofKind($key)
                 ->conclusive($key)
-                ->current()
-                ->effectiveOn($asOf)
+                ->standingOn($asOf)
                 ->exists();
 
             if ($present) {

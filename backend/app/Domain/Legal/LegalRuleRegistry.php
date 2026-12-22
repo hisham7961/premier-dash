@@ -6,6 +6,7 @@ namespace App\Domain\Legal;
 
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation;
+use App\Domain\Legal\Packs\RuleCases;
 use App\Domain\Legal\Rules\RuleExpression;
 use App\Domain\Legal\Rules\RuleInputs;
 use App\Domain\Legal\Rules\RuleOutcome;
@@ -61,7 +62,10 @@ final class LegalRuleRegistry
      */
     private const KEY_SHAPE = RuleOutcome::KEY_SHAPE;
 
-    public function __construct(private readonly ApprovalGate $approvals) {}
+    public function __construct(
+        private readonly ApprovalGate $approvals,
+        private readonly RuleCases $cases,
+    ) {}
 
     // ------------------------------------------------------------------ rules
 
@@ -144,6 +148,8 @@ final class LegalRuleRegistry
 
             if (! is_string($value) || trim($value) === '') {
                 $problems[] = 'missing:'.$field;
+            } elseif (mb_strlen(trim($value)) > 255) {
+                $problems[] = 'too_long:'.$field;
             }
         }
 
@@ -253,6 +259,9 @@ final class LegalRuleRegistry
             // An active pack version's content is what a reviewer approved. Adding a rule to it after
             // the fact would put a figure in front of a reader on nobody's authority.
             $problems[] = 'pack_version_is_already_published';
+        } elseif ($packVersion->isReadable()) {
+            // Replaced or withdrawn, and still what the law is read from for its own days.
+            $problems[] = 'what_was_in_force_stays_as_it_was';
         }
 
         $label = $attributes['version_label'] ?? $existing?->version_label;
@@ -284,6 +293,12 @@ final class LegalRuleRegistry
 
         $problems = array_merge($problems, RuleOutcome::problemsWith((string) $rule->kind, $outcome));
 
+        $cases = $attributes['cases'] ?? $existing?->cases ?? [];
+
+        if ($cases !== [] && is_array($inputs) && is_array($outcome)) {
+            array_push($problems, ...RuleCases::problemsWith($cases, (string) $rule->kind, $expression, $inputs, $outcome));
+        }
+
         // `RuleOutcome` checks the shape of a `dated_by` key; only the database knows whether it names
         // anything. A filing requirement pointing at a rule that does not exist, or at one of the
         // wrong kind, is a deadline that silently never appears — the worst failure mode available
@@ -300,8 +315,8 @@ final class LegalRuleRegistry
             }
         }
 
-        $from = $attributes['effective_from'] ?? $existing?->effective_from?->toDateString();
-        $to = $attributes['effective_to'] ?? $existing?->effective_to?->toDateString();
+        $from = array_key_exists('effective_from', $attributes) ? $attributes['effective_from'] : $existing?->effective_from?->toDateString();
+        $to = array_key_exists('effective_to', $attributes) ? $attributes['effective_to'] : $existing?->effective_to?->toDateString();
 
         if (is_string($from) && is_string($to) && $from !== '' && $to !== '' && $to < $from) {
             $problems[] = 'ends_before_it_starts:effective_to';
@@ -342,6 +357,60 @@ final class LegalRuleRegistry
     }
 
     /**
+     * Correct a version that is not in force yet.
+     *
+     * The same version said better, so it keeps its place and its history. What somebody checked was
+     * the earlier wording, so it goes back to being a draft, and an approval asked for the earlier
+     * wording no longer matches what is stored. A model's draft stays a model's draft: a corrected
+     * sentence is not somebody answering for the whole of it.
+     *
+     * @param  array<string, mixed>  $attributes
+     * @return array{0: ?LegalRuleVersion, 1: list<string>}
+     */
+    public function reviseVersion(LegalRuleVersion $version, array $attributes): array
+    {
+        if ($version->isReadable()) {
+            return [null, [$version->isActive() ? 'already_active' : 'what_was_in_force_stays_as_it_was']];
+        }
+
+        $version->loadMissing(['rule', 'packVersion']);
+        $rule = $version->rule;
+        $packVersion = $version->packVersion;
+
+        if ($rule === null || $packVersion === null) {
+            return [null, ['pack_version_belongs_to_another_pack']];
+        }
+
+        $problems = $this->versionProblemsWith($rule, $packVersion, $attributes, $version);
+
+        if ($problems !== []) {
+            return [null, $problems];
+        }
+
+        $written = ['status' => LegalRuleVersion::DRAFT, 'reviewed_by' => null, 'reviewed_at' => null];
+
+        foreach (['expression', 'inputs', 'outcome', 'cases', 'supersedes_id'] as $field) {
+            if (array_key_exists($field, $attributes)) {
+                $written[$field] = $attributes[$field];
+            }
+        }
+
+        foreach (['version_label', 'effective_from', 'effective_to', 'review_note'] as $field) {
+            if (array_key_exists($field, $attributes)) {
+                $written[$field] = $this->textOrNull($attributes[$field]);
+            }
+        }
+
+        if (isset($written['expression'])) {
+            $written['expression_digest'] = RuleExpression::digest($written['expression']);
+        }
+
+        $version->forceFill($written)->save();
+
+        return [$version->fresh(), []];
+    }
+
+    /**
      * Record a version a model wrote.
      *
      * Validated exactly as a human-authored one is. A proposal that fails validation is refused rather
@@ -363,6 +432,20 @@ final class LegalRuleRegistry
         }
 
         return $this->write($rule, $packVersion, $attributes, $by, LegalRuleVersion::AI_PROPOSED, $confidence);
+    }
+
+    /**
+     * Record a version that came in a file somebody else wrote.
+     *
+     * Checked like anything typed by hand, and a draft like it. Its own provenance, so that a reader
+     * knows nobody here wrote it.
+     *
+     * @param  array<string, mixed>  $attributes
+     * @return array{0: ?LegalRuleVersion, 1: list<string>}
+     */
+    public function recordImported(LegalRule $rule, CountryPackVersion $packVersion, array $attributes, User $by): array
+    {
+        return $this->write($rule, $packVersion, $attributes, $by, LegalRuleVersion::IMPORTED, null);
     }
 
     /**
@@ -419,6 +502,12 @@ final class LegalRuleRegistry
             return [null, ['already_active']];
         }
 
+        if ($version->isReadable()) {
+            // It still decides the periods it governed. Taken back to a draft it would leave them
+            // with no law at all, and every return filed under it with nothing behind it.
+            return [null, ['what_was_in_force_stays_as_it_was']];
+        }
+
         $version->forceFill([
             'status' => $status,
             'reviewed_by' => in_array($status, [LegalRuleVersion::VERIFIED, LegalRuleVersion::REVIEWED], true)
@@ -428,6 +517,38 @@ final class LegalRuleRegistry
                 ? now()
                 : $version->reviewed_at,
         ])->save();
+
+        return [$version->fresh(), []];
+    }
+
+    /**
+     * Set the cases a version has to pass, while it is not yet in force.
+     *
+     * All of them at once, as they are read: a case changed on its own would leave a reader guessing
+     * which of the others it was meant to stand beside.
+     *
+     * @param  list<array<string, mixed>>  $cases
+     * @return array{0: ?LegalRuleVersion, 1: list<string>}
+     */
+    public function setCases(LegalRuleVersion $version, array $cases): array
+    {
+        if ($version->isReadable()) {
+            return [null, [$version->isActive() ? 'already_active' : 'what_was_in_force_stays_as_it_was']];
+        }
+
+        $problems = RuleCases::problemsWith(
+            $cases,
+            (string) $version->loadMissing('rule')->rule?->kind,
+            $version->expression,
+            is_array($version->inputs) ? $version->inputs : [],
+            is_array($version->outcome) ? $version->outcome : [],
+        );
+
+        if ($problems !== []) {
+            return [null, $problems];
+        }
+
+        $version->forceFill(['cases' => array_values($cases)])->save();
 
         return [$version->fresh(), []];
     }
@@ -444,8 +565,8 @@ final class LegalRuleRegistry
      */
     public function cite(LegalRuleVersion $version, int $sourceVersionId, ?string $article = null): array
     {
-        if ($version->isActive()) {
-            return [null, ['already_active']];
+        if ($version->isReadable()) {
+            return [null, [$version->isActive() ? 'already_active' : 'what_was_in_force_stays_as_it_was']];
         }
 
         $text = LegalSourceVersion::query()->whereKey($sourceVersionId)->first();
@@ -482,10 +603,11 @@ final class LegalRuleRegistry
      */
     public function uncite(LegalRuleVersion $version, int $sourceVersionId): array
     {
-        if ($version->isActive()) {
+        if ($version->isReadable()) {
             // Removing the evidence from under a rule a figure was computed from is the retroactive
-            // rewriting §30 forbids, whatever the reason.
-            return [false, ['already_active']];
+            // rewriting §30 forbids, whatever the reason, and a rule since replaced has the figures
+            // of its own periods resting on it.
+            return [false, [$version->isActive() ? 'already_active' : 'what_was_in_force_stays_as_it_was']];
         }
 
         $removed = LegalRuleVersionSource::query()
@@ -527,6 +649,8 @@ final class LegalRuleRegistry
             // then a reviewer is asked to re-approve a reformatting.
             'inputs_digest' => RuleExpression::digest($version->inputs),
             'outcome' => $version->outcome,
+            // What it was tried against is part of what is signed for.
+            'cases_digest' => RuleExpression::digest($version->cases ?? []),
             'effective_from' => $version->effective_from?->toDateString(),
             'effective_to' => $version->effective_to?->toDateString(),
             'cites' => $version->citations()->orderBy('legal_source_version_id')->pluck('legal_source_version_id')
@@ -547,6 +671,14 @@ final class LegalRuleRegistry
     {
         if ($version->isActive()) {
             return ['already_active'];
+        }
+
+        $version->loadMissing(['rule.pack.jurisdiction', 'packVersion']);
+
+        if ($version->isReadable() || ($version->packVersion?->isReadable() === true && ! $version->packVersion->isActive())) {
+            // A pack that was replaced or withdrawn speaks for days that are over. A rule put in force
+            // inside it now would change what the law was then, after returns were filed under it.
+            return ['what_was_in_force_stays_as_it_was'];
         }
 
         $problems = [];
@@ -570,6 +702,14 @@ final class LegalRuleRegistry
             // corruption report rather than a validation failure. Activating on it would bind an
             // approval to a tree the reviewer never saw.
             $problems[] = 'digest_does_not_match_the_expression';
+        }
+
+        $place = $version->rule?->pack?->jurisdiction;
+
+        // Its own cases, and no others: a rule that already answers wrongly is not put in front of
+        // whoever has to sign for it.
+        if ($place !== null && $this->cases->run($version, $place)['failed'] > 0) {
+            $problems[] = 'a_case_fails';
         }
 
         $synthetic = $version->rule?->pack?->isSynthetic() ?? false;
@@ -638,17 +778,20 @@ final class LegalRuleRegistry
             return [null, ['another_version_is_live_and_this_does_not_supersede_it']];
         }
 
-        [$consumed, $approvalProblems] = $this->approvals->consume(
-            $approvalId,
-            $by,
-            $this->activationPayload($version),
-        );
+        return DB::transaction(function () use ($version, $by, $approvalId, $live): array {
+            // Held while the approval is spent, so that nothing about it moves in between.
+            LegalRuleVersion::query()->whereKey($version->id)->lockForUpdate()->first(['id']);
 
-        if ($consumed === null) {
-            return [null, $approvalProblems];
-        }
+            [$consumed, $approvalProblems] = $this->approvals->consume(
+                $approvalId,
+                $by,
+                $this->activationPayload($version),
+            );
 
-        DB::transaction(function () use ($version, $consumed, $live): void {
+            if ($consumed === null) {
+                return [null, $approvalProblems];
+            }
+
             if ($live !== null) {
                 $live->forceFill([
                     'status' => LegalRuleVersion::SUPERSEDED,
@@ -662,9 +805,9 @@ final class LegalRuleRegistry
                 'approval_id' => $consumed->id,
                 'activated_at' => now(),
             ])->save();
-        });
 
-        return [$version->fresh(), []];
+            return [$version->fresh(), []];
+        });
     }
 
     // ------------------------------------------------------------ simulation
@@ -731,6 +874,7 @@ final class LegalRuleRegistry
             'expression_digest' => RuleExpression::digest($expression),
             'inputs' => $attributes['inputs'] ?? [],
             'outcome' => $attributes['outcome'] ?? [],
+            'cases' => $attributes['cases'] ?? [],
             'effective_from' => $this->textOrNull($attributes['effective_from'] ?? null),
             'effective_to' => $this->textOrNull($attributes['effective_to'] ?? null),
             'provenance' => $provenance,
@@ -760,10 +904,10 @@ final class LegalRuleRegistry
      */
     private function problemsWithDatingRule(LegalRule $rule, string $key): array
     {
-        if (! in_array($rule->kind, [RuleOutcome::FILING_REQUIREMENT, RuleOutcome::REGISTRATION_THRESHOLD], true)) {
-            // Unreachable through `RuleOutcome`, which allows the field on a filing and on a
-            // registration limit. Kept so a later kind gaining the field does not inherit the check
-            // by accident.
+        if (! in_array($rule->kind, [RuleOutcome::FILING_REQUIREMENT, RuleOutcome::REGISTRATION_THRESHOLD, RuleOutcome::EVENT_DUTY], true)) {
+            // Unreachable through `RuleOutcome`, which allows the field on a filing, on a
+            // registration limit and on what an event gives rise to. Kept so a later kind gaining
+            // the field does not inherit the check by accident.
             return ['dated_by_is_not_for_this_kind:'.$rule->kind];
         }
 

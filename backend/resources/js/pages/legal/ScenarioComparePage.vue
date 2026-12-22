@@ -67,8 +67,6 @@ const under = (scenario) => [
 
 <template>
   <LegalPage :title="t('legal.scenario.side.title')" :subtitle="t('legal.scenario.side.subtitle')">
-    <nav class="back" :aria-label="t('legal.scenario.title')"><router-link :to="{ name: 'legal.simulator' }">{{ t('legal.scenario.back') }}</router-link></nav>
-
     <StateBlock v-if="asked.length < 2" state="empty" :title="t('legal.scenario.side.none')" :body="t('legal.scenario.chooseTwo')" :retryable="false" />
     <RecordState v-else :resource="matrix" :title="t('legal.scenario.side.gone')" :body="t('legal.scenario.notHereBody')">
       <template v-if="data">
@@ -106,8 +104,6 @@ const under = (scenario) => [
 </template>
 
 <style scoped>
-.back { font-size: 13.5px; }
-.back a { font-weight: 600; color: var(--brand-ink); }
 .side { overflow-x: auto; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
 .side__table { width: 100%; min-width: calc(13rem + var(--columns) * 12rem); border-collapse: collapse; table-layout: fixed; }
 th, td { padding: 11px 14px; text-align: start; vertical-align: top; }

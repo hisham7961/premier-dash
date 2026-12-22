@@ -16,6 +16,7 @@ use App\Domain\Legal\Obligations\Deadline;
 use App\Domain\Legal\Obligations\DeadlineResolver;
 use App\Domain\Legal\Obligations\ObligationEngine;
 use App\Domain\Legal\Obligations\ObligationPeriod;
+use App\Domain\Legal\Packs\PackDryRuns;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Models\Approval;
 use App\Models\CountryPack;
@@ -781,6 +782,8 @@ final class DeadlineResolverTest extends TestCase
 
         $packs->markVersion($version, CountryPackVersion::REVIEWED, $this->curator());
         $version = $version->fresh() ?? $version;
+
+        self::assertSame([], app(PackDryRuns::class)->run($version, $this->curator())[1]);
 
         [$approval, $problems] = $packs->requestPublication($version, $this->curator());
 

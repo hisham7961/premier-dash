@@ -56,15 +56,15 @@ final class AbcThresholds implements JsonSerializable
         $second = BigDecimal::of($b ?? self::DEFAULT_B);
 
         if ($first->isLessThanOrEqualTo(0)) {
-            throw new InvalidAnalyticsQuery('threshold_a', 'Class A has to cover some share of the contribution. A threshold of nought or less leaves it empty whatever the data says.');
+            throw new InvalidAnalyticsQuery('threshold_a', 'Class A has to cover some share of the contribution. A threshold of nought or less leaves it empty whatever the data says.', arabic: 'يجب أن تغطي الفئة أ نصيباً أكبر من صفر، وإلا بقيت فارغة أياً كانت الأرقام.');
         }
 
         if ($second->isNegative()) {
-            throw new InvalidAnalyticsQuery('threshold_b', 'Class B cannot cover a negative share.');
+            throw new InvalidAnalyticsQuery('threshold_b', 'Class B cannot cover a negative share.', arabic: 'لا يجوز أن يكون نصيب الفئة ب أقل من صفر.');
         }
 
         if ($first->plus($second)->isGreaterThan(100)) {
-            throw new InvalidAnalyticsQuery('threshold_b', 'Class A and class B together cannot cover more than the whole contribution. '.$first.'% and '.$second.'% come to '.$first->plus($second).'%.');
+            throw new InvalidAnalyticsQuery('threshold_b', 'Class A and class B together cannot cover more than the whole contribution. '.$first.'% and '.$second.'% come to '.$first->plus($second).'%.', arabic: 'لا يجوز أن يتجاوز نصيب الفئتين أ وب معاً الكل. '.$first.'% مع '.$second.'% يساوي '.$first->plus($second).'%.');
         }
 
         return new self($first, $second);

@@ -317,6 +317,20 @@ final class TaxRegistrationsTest extends TestCase
     }
 
     #[Test]
+    public function a_country_that_was_chosen_leaves_out_what_was_found_in_another(): void
+    {
+        $this->registered($this->here, 'SYN-111');
+        $this->taxCharged('AE', '12.500', '2026-11-10');
+        $chosen = fn (Jurisdiction $place): array => $this->ask($this->accountant, 'GET', $this->path().'?jurisdiction_id='.$place->id)->assertOk()->json('data');
+        $countries = static fn (array $read): array => array_column(array_column($read['findings'], 'evidence'), 'country');
+
+        self::assertEqualsCanonicalizing(['AE', 'KW'], $countries($this->read()));
+        self::assertSame(['KW'], $countries($chosen($this->here)));
+        self::assertSame(['AE'], $countries($chosen($this->there)));
+        self::assertSame([1, 0], [count($chosen($this->here)['companies']), count($chosen($this->there)['companies'])], 'A company is asked about in its own country.');
+    }
+
+    #[Test]
     public function another_companys_tax_is_no_finding_of_this_entity(): void
     {
         $this->taxCharged('AE', '10', '2026-11-10', company: (int) $this->otherCompany->id);

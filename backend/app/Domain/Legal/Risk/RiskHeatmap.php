@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Risk;
 
 use App\Domain\Analytics\Support\BusinessTime;
+use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
 use App\Models\LegalRisk;
 use Illuminate\Support\Facades\DB;
@@ -66,7 +67,9 @@ final class RiskHeatmap
         string $to,
         string $against = 'likelihood',
         bool $openOnly = false,
+        ?int $jurisdictionId = null,
     ): array {
+        $places = $jurisdictionId === null ? null : Jurisdiction::idsWithin($jurisdictionId);
         $column = $against === 'jurisdiction' ? 'jurisdiction_id' : $against;
 
         // The day it is where the business is: the database's own day is three hours behind it.
@@ -78,6 +81,7 @@ final class RiskHeatmap
         $rows = LegalRisk::query()
             ->where('legal_entity_id', $entity->id)
             ->whereBetween('detected_on', [$from, $to])
+            ->when($places !== null, fn ($q) => $q->whereIn('jurisdiction_id', $places))
             ->when($openOnly, fn ($q) => $q->whereNotIn('remediation_state', RiskVocabulary::CLOSED_STATES))
             ->groupBy('severity', $column)
             ->select([
@@ -135,6 +139,7 @@ final class RiskHeatmap
                  * comes to show a different number from the thing clicked.
                  */
                 'filter' => array_filter([
+                    'jurisdiction_id' => $jurisdictionId,
                     'severity' => (string) $row->severity,
                     $against === 'jurisdiction' ? 'jurisdiction_id' : $against => $axis,
                     'detected_from' => $from,
@@ -159,7 +164,7 @@ final class RiskHeatmap
             // Both axes, so a client draws the whole grid and leaves the cells this did not
             // return blank rather than printing a nought in them.
             'severities' => RiskVocabulary::SEVERITIES,
-            'axis_values' => $this->axisValues($against, $entity, $from, $to, $openOnly),
+            'axis_values' => $this->axisValues($against, $entity, $from, $to, $openOnly, $places),
 
             'cells' => $cells,
             'counted' => $total,
@@ -187,6 +192,7 @@ final class RiskHeatmap
      * this entity has nothing to do with, and each of which would be an empty column implying this
      * entity was assessed there.
      *
+     * @param  list<int>|null  $places
      * @return list<array<string, mixed>>
      */
     private function axisValues(
@@ -195,11 +201,13 @@ final class RiskHeatmap
         string $from,
         string $to,
         bool $openOnly,
+        ?array $places,
     ): array {
         if ($against === 'jurisdiction') {
             return LegalRisk::query()
                 ->where('legal_risks.legal_entity_id', $entity->id)
                 ->whereBetween('detected_on', [$from, $to])
+                ->when($places !== null, fn ($q) => $q->whereIn('legal_risks.jurisdiction_id', $places))
                 /*
                  * The same narrowing the cells got. Without it, asking for the open risks drew a
                  * column for a jurisdiction whose risks had all been resolved — a fully blank

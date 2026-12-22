@@ -5,7 +5,6 @@
  */
 import { computed, ref, shallowRef } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import BackLink from '../../components/legal/BackLink.vue';
 import FilingAuthority from '../../components/legal/filings/FilingAuthority.vue';
 import FilingDocuments from '../../components/legal/filings/FilingDocuments.vue';
 import FilingLines from '../../components/legal/filings/FilingLines.vue';
@@ -104,9 +103,7 @@ function again() {
 </script>
 
 <template>
-  <LegalPage :title="title" :subtitle="inLocale(one, 'period', locale)">
-    <BackLink :to="{ name: 'legal.filings', query: one ? { entity: one.legal_entity_id } : {} }" :label="t('legal.filing.back')" :whose="inLocale(one, 'legal_entity', locale)" />
-
+  <LegalPage :title="title" :subtitle="inLocale(one, 'period', locale)" :whose="inLocale(one, 'legal_entity', locale)" :within="{ query: { entity: one?.legal_entity_id } }">
     <StateBlock v-if="missing" state="empty" :title="t('legal.filing.notHere')" :body="t('legal.filing.notHereBody')" :retryable="false" />
     <ResourceState v-else :resource="record" :rows="6">
       <FilingStanding :one="one" :dialog="dialog" @make="making = true" @paper="ask" />

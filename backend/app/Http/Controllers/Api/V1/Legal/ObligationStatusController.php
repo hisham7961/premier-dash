@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Legal;
 
+use App\Domain\Legal\ControlTower;
 use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Monitoring\RuleProvenance;
 use App\Domain\Legal\Status\ConfirmedCritical;
@@ -42,6 +43,9 @@ final class ObligationStatusController extends Controller
         $only = $request->validate([
             'status' => ['sometimes', 'nullable', Rule::in(LegalObligation::STATUSES)],
             'topic' => ['sometimes', 'nullable', Rule::in(CountryPack::TOPICS)],
+            'due' => ['sometimes', 'nullable', Rule::in(StatusReport::DUE)],
+            'jurisdiction_id' => ['sometimes', 'nullable', 'integer'],
+            'activity_code' => ['sometimes', 'nullable', 'string', 'max:64'],
         ]);
 
         $report = $this->report->of($legalEntity, $only);
@@ -50,6 +54,8 @@ final class ObligationStatusController extends Controller
             'data' => $report,
             'meta' => StatusReport::method() + [
                 'limit' => StatusReport::LIMIT,
+                'due' => StatusReport::DUE,
+                'due_soon_days' => ControlTower::DUE_SOON_DAYS,
                 // How far the texts behind each rule were checked, once per rule version.
                 'rule_trust' => (object) RuleProvenance::of(array_map(
                     static fn (array $row): ?int => $row['rule_version']['id'] ?? null,

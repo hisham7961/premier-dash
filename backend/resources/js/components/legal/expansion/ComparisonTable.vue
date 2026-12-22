@@ -27,8 +27,12 @@ const groups = computed(() => answeredGroups(props.comparison.dimensions, places
 const called = (place) => inLanguage(locale.value, place.name, place.name_ar);
 const headOf = (row) => Object.values(row.cells)[0];
 
-/** Said once: on the first of the two rows whose rates are never set against each other. */
+/**
+ * Said once: on the first of the two rows whose rates are never set against each other, and that
+ * none of the risks has come about.
+ */
 function apart(row) {
+    if (row.dimension === 'risks') return inLanguage(locale.value, headOf(row).note, headOf(row).note_ar);
     if (row.comparability.state !== 'conditions_differ' && row.dimension !== 'taxes') return null;
 
     return inLanguage(locale.value, row.comparability.note, row.comparability.note_ar);

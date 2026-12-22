@@ -35,6 +35,7 @@ final class LegalInboxController extends Controller
             'kind' => ['sometimes', 'nullable', Rule::in(Inbox::KINDS)],
             'due' => ['sometimes', 'nullable', Rule::in(Inbox::DUE)],
             'state' => ['sometimes', 'nullable', Rule::in(Inbox::STATES)],
+            'jurisdiction_id' => ['sometimes', 'nullable', 'integer'],
         ]);
 
         $entity = isset($asked['entity']) ? (int) $asked['entity'] : null;
@@ -50,6 +51,7 @@ final class LegalInboxController extends Controller
             'state' => $asked['state'] ?? null,
             'entity' => $entity,
             'company' => $company,
+            'jurisdiction' => isset($asked['jurisdiction_id']) ? (int) $asked['jurisdiction_id'] : null,
         ]);
 
         return response()->json([

@@ -307,11 +307,13 @@ final readonly class EntityRecords
         }
 
         $one = count($register['classes']) === 1 ? $register['classes'][0] : null;
+        // Exact: a total just short of a hundred must not be shown as one.
+        $total = $one === null ? null : FactField::decimal($one['total'])?->strippedOfTrailingZeros();
 
         return $this->mayReadParties
             ? [
                 // Two classes are two wholes, and one figure for both would be neither.
-                'total' => $one === null ? null : FactField::decimal($one['total'])?->toScale(4)->__toString(),
+                'total' => $total?->toScale(max(4, $total->getScale()))->__toString(),
                 'problem' => match ($register['state']) {
                     OwnershipRegister::OVER => 'over_one_hundred',
                     OwnershipRegister::INCOMPLETE => 'under_one_hundred',

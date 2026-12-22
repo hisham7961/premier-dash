@@ -138,6 +138,7 @@ final class TargetController extends Controller
             return response()->json([
                 'error' => 'target_exists',
                 'message' => 'A target is already set for this company, metric and period. Edit that one instead.',
+                'message_ar' => 'يوجد هدف لهذه الشركة وهذا المقياس في الفترة نفسها. عدّل ذلك الهدف.',
                 'existing_id' => $clash->id,
             ], 422);
         }

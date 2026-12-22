@@ -7,12 +7,18 @@ namespace App\Domain\Ai\Tools\Definitions;
 use App\Domain\Access\Permissions;
 use App\Domain\Ai\Privacy\Classification;
 use App\Domain\Ai\Tools\AiTool;
+use App\Domain\Ai\Tools\LegalGround;
 use App\Domain\Ai\Tools\ToolContext;
 use App\Domain\Ai\Tools\ToolResult;
+use App\Domain\Legal\Workspace\GroundingGate;
 use App\Domain\Legal\Workspace\LegalDisclosure;
 use App\Domain\Legal\Workspace\ObligationReading;
 use App\Domain\Legal\Workspace\RemediationReading;
 use App\Domain\Legal\Workspace\StandingReading;
+use App\Models\LegalEntity;
+use App\Models\LegalObligation;
+use App\Models\LegalRuleVersion;
+use Illuminate\Support\Collection;
 
 /**
  * "What should we do about it?" — a checklist of proposals, each naming who must decide it.
@@ -34,15 +40,15 @@ use App\Domain\Legal\Workspace\StandingReading;
  * remediation tool that went back to the database and found a *different* set of gaps would be
  * proposing work for a problem the answer above it did not report, and a reader cannot audit that.
  *
- * ## Internal, because a proposal names an act and not a party
+ * ## Confidential, because a proposal says whose gap it answers
  *
- * The gaps it proposes against are a topic, a jurisdiction, an obligation key and a registration
- * kind. The entity id travels; the entity name does not need to, because the proposal is about
- * what to do rather than about whom. Declared `internal` on that basis, which is the honest
- * reading of a payload with no party in it.
+ * A list of what is to be done with nobody's name on it is one entity's work read as another's.
  */
 final class LegalRemediationTool implements AiTool
 {
+    /** As many as an answer lists. The payload holds them all. */
+    private const MOST_ROWS = 40;
+
     public function __construct(
         private readonly StandingReading $standing,
         private readonly ObligationReading $obligations,
@@ -79,7 +85,7 @@ final class LegalRemediationTool implements AiTool
 
     public function ceiling(): string
     {
-        return Classification::INTERNAL;
+        return Classification::CONFIDENTIAL;
     }
 
     public function permission(): ?string
@@ -98,35 +104,38 @@ final class LegalRemediationTool implements AiTool
         $proposed = $this->remediation->propose($standing, $obligations);
 
         $arabic = $context->isArabic();
+        $entities = LegalEntity::query()->whereKey(array_filter(array_column($proposed['proposals'], 'legal_entity_id')))->orderBy('id')->get()->keyBy('id');
+        $versions = LegalGround::versions(array_map(static fn (array $one): ?int => $one['answers_to']['rule_version_id'] ?? null, $proposed['proposals']));
+        $citations = $this->citations($proposed, $entities, $versions, $arabic);
 
-        $disclosure = new LegalDisclosure(
-            evidence: $this->citations($proposed),
-            sourceVersion: null,
+        // Whether an act is required is what the two readings above answer. This one only proposes, so
+        // it is never more than uncertain, whatever rule the gap came from.
+        $grounding = [
+            'state' => GroundingGate::UNCERTAIN,
+            'reason' => 'a_proposal_is_not_a_requirement',
+            'said' => [
+                'en' => 'A proposal does not say that the act is required. The standing and the duties say that, each with its own rule.',
+                'ar' => 'الاقتراح لا يعني أن الإجراء مطلوب. فذلك ما يبيّنه الموقف والالتزامات، ولكل منها قاعدته.',
+            ],
+        ];
+
+        $disclosure = LegalGround::disclosure(
+            evidence: $citations,
+            versions: $versions,
+            grounding: $grounding,
+            basis: [
+                'en' => 'The assistant proposes, and a person who holds the permission named decides. No act is taken from here.',
+                'ar' => 'يقترح المساعد، ويقرّر شخص يملك الصلاحية المذكورة. ولا يُتَّخذ أي إجراء من هنا.',
+            ],
+            lawAsOf: $standing['as_of'],
+            dataAsOf: $obligations['as_of'],
             assumptions: [[
-                'en' => 'Each proposal answers a gap this platform found in its own records. A gap '
-                    .'it cannot see is not proposed against.',
-                'ar' => 'يعالج كل اقتراح ثغرةً وجدتها هذه المنصة في سجلاتها. والثغرة التي لا '
-                    .'تراها لا يُقترَح بشأنها شيء.',
+                'en' => 'Each proposal answers a gap found in the records here. A gap that cannot be seen here is not proposed against.',
+                'ar' => 'يعالج كل اقتراح نقصاً وُجد في السجلات هنا. وما لا يُرى هنا لا يُقترَح بشأنه شيء.',
             ]],
-            applicabilityBasis: [
-                'en' => 'Autonomy level '.RemediationReading::AUTONOMY_LEVEL.': this officer '
-                    .'proposes and a person holding the named permission decides. No act is taken '
-                    .'from the assistant.',
-                'ar' => 'مستوى الاستقلالية '.RemediationReading::AUTONOMY_LEVEL.': يقترح هذا '
-                    .'المسؤول ويقرّر شخص يملك الصلاحية المذكورة. ولا يُتَّخذ أي إجراء من المساعد.',
-            ],
-            freshness: ['law_as_of' => $standing['as_of'], 'data_as_of' => $obligations['as_of']],
-            uncertainty: [
-                'en' => 'A proposal is not advice that the act is required. Whether it is required '
-                    .'is answered by the standing and obligations readings and their own grounding.',
-                'ar' => 'الاقتراح ليس إفادةً بأن الإجراء مطلوب. وما إذا كان مطلوباً تجيب عنه '
-                    .'قراءتا الموقف والالتزامات واستنادهما.',
-            ],
-            missingPrerequisite: $standing['coverage_unknown'] === [] ? null : [
-                'en' => 'A jurisdiction in scope has no approved rule pack, so the only proposal '
-                    .'made for it is to research and approve its rules.',
-                'ar' => 'ولاية قضائية ضمن النطاق بلا حزمة قواعد معتمدة، فالاقتراح الوحيد بشأنها هو '
-                    .'بحث قواعدها واعتمادها.',
+            missing: $standing['coverage_unknown'] === [] ? null : [
+                'en' => 'A place in scope has no approved rules, or an entity has no place on record, so all that is proposed for it is to settle that first.',
+                'ar' => 'يوجد ضمن النطاق مكان بلا قواعد معتمدة أو كيان لم يُسجَّل مكانه، فلا يُقترح بشأنه إلا حسم ذلك أولاً.',
             ],
         );
 
@@ -136,13 +145,20 @@ final class LegalRemediationTool implements AiTool
                 'autonomy_level' => $proposed['autonomy_level'],
                 'executed' => $proposed['executed'],
                 'nothing_to_propose' => $proposed['nothing_to_propose'],
-                'columns' => $this->columns(),
-                'rows' => $this->rows($proposed, $arabic),
+                'grounding' => LegalGround::told($grounding, $arabic),
+                'columns' => LegalGround::columns($entities->count() > 1, [
+                    ['gap', 'Gap', 'النقص', 'dimension'],
+                    ['act', 'What is proposed', 'المقترح', 'dimension'],
+                    ['closes', 'What would close it', 'ما يغلقه', 'dimension'],
+                    ['decides', 'Who decides', 'صاحب القرار', 'dimension'],
+                ]),
+                'rows' => $this->rows($proposed, $entities, $arabic),
                 'findings' => $proposed['proposals'],
                 'disclosure' => $disclosure->toArray(),
             ],
-            classification: Classification::INTERNAL,
-            sources: $this->citations($proposed),
+            classification: Classification::CONFIDENTIAL,
+            entities: LegalGround::identities($entities, $arabic),
+            sources: $citations,
             note: LegalDisclosure::statement(),
             direction: 'Every row is a proposal awaiting a human decision. Name the permission '
                 .'each needs. Never write that any of this has been done, filed, sent or '
@@ -150,80 +166,45 @@ final class LegalRemediationTool implements AiTool
         );
     }
 
-    /** @return list<array<string, mixed>> */
-    private function columns(): array
-    {
-        return [
-            ['key' => 'gap', 'label' => 'Gap', 'label_ar' => 'الثغرة', 'kind' => 'dimension'],
-            ['key' => 'decides', 'label' => 'Decided by', 'label_ar' => 'يقرّرها', 'kind' => 'dimension'],
-            ['key' => 'proposals', 'label' => 'Proposals', 'label_ar' => 'الاقتراحات', 'kind' => 'metric'],
-        ];
-    }
-
     /**
      * @param  array<string, mixed>  $proposed
+     * @param  Collection<int, LegalEntity>  $entities
      * @return list<array<string, mixed>>
      */
-    private function rows(array $proposed, bool $arabic): array
+    private function rows(array $proposed, Collection $entities, bool $arabic): array
     {
-        $counts = [];
+        $say = $arabic ? 'ar' : 'en';
+        $catalogue = Permissions::catalogue();
 
-        foreach ((array) $proposed['proposals'] as $proposal) {
-            $signature = ((string) $proposal['gap']).'|'.((string) $proposal['approving_permission']);
-            $counts[$signature] = ($counts[$signature] ?? 0) + 1;
-        }
+        return array_map(static function (array $proposal) use ($entities, $catalogue, $say): array {
+            $permission = $catalogue[$proposal['approving_permission']] ?? null;
 
-        ksort($counts);
-
-        $rows = [];
-
-        foreach ($counts as $signature => $count) {
-            [$gap, $permission] = explode('|', (string) $signature, 2);
-
-            $rows[] = [
-                'group' => [
-                    'gap' => $arabic ? $this->gapInArabic($gap) : str_replace('_', ' ', $gap),
-                    'decides' => $permission,
-                ],
-                'metrics' => ['proposals' => ['value' => (string) $count, 'state' => 'ok']],
-            ];
-        }
-
-        return $rows;
-    }
-
-    private function gapInArabic(string $gap): string
-    {
-        return match ($gap) {
-            'registration_lapsed' => 'تسجيل منقضٍ',
-            'duty_applies_with_no_registration_on_record' => 'واجب ينطبق بلا تسجيل مُدرَج',
-            'obligation_overdue' => 'التزام متأخر',
-            'obligation_undecided' => 'التزام تعذّر تقييمه',
-            'no_legal_coverage' => 'لا تغطية قانونية',
-            default => $gap,
-        };
+            return ['group' => [
+                'entity' => $entities->get($proposal['legal_entity_id'])?->displayName($say),
+                'gap' => __('legal_answers.gap.'.$proposal['gap'], [], $say),
+                'act' => $proposal['proposed_act'][$say],
+                'closes' => $proposal['evidence_that_would_close_it'][$say],
+                // By the name an administrator gives it out under. The key says nothing to a reader.
+                'decides' => $permission === null ? $proposal['approving_permission'] : $permission[$say === 'ar' ? 2 : 1],
+            ], 'metrics' => []];
+        }, array_slice($proposed['proposals'], 0, self::MOST_ROWS));
     }
 
     /**
      * @param  array<string, mixed>  $proposed
-     * @return list<array{kind: string, id: int|string, label: string}>
+     * @param  Collection<int, LegalEntity>  $entities
+     * @param  Collection<int, LegalRuleVersion>  $versions
+     * @return list<array<string, mixed>>
      */
-    private function citations(array $proposed): array
+    private function citations(array $proposed, Collection $entities, Collection $versions, bool $arabic): array
     {
-        $out = [];
+        $out = $entities->map(static fn (LegalEntity $entity): array => LegalGround::citeEntity($entity, $arabic))->values()->all();
+        $asked = array_filter(array_column(array_column($proposed['proposals'], 'answers_to'), 'obligation_id'));
 
-        foreach ((array) $proposed['proposals'] as $proposal) {
-            $answers = is_array($proposal['answers_to'] ?? null) ? $proposal['answers_to'] : null;
-
-            if (isset($answers['obligation_id']) && is_numeric($answers['obligation_id'])) {
-                $out[] = [
-                    'kind' => 'legal_obligation',
-                    'id' => (int) $answers['obligation_id'],
-                    'label' => (string) ($answers['obligation_key'] ?? ''),
-                ];
-            }
+        foreach (LegalObligation::query()->with('rule')->whereKey($asked)->orderBy('id')->get() as $duty) {
+            $out[] = LegalGround::cite('legal_obligation', (int) $duty->id, trim($duty->called()[$arabic ? 'ar' : 'en'].' '.$duty->period_key), (int) $duty->legal_entity_id);
         }
 
-        return $out;
+        return [...$out, ...LegalGround::citeRules($versions, $arabic)];
     }
 }

@@ -13530,6 +13530,53 @@
                 "x-rate-limit": "api"
             }
         },
+        "/api/v1/legal/choices/view": {
+            "get": {
+                "operationId": "legalChoicesView",
+                "summary": "What the pages of the legal center can be narrowed to: every country with its parts, those the reader has something in marked, and the activities.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view"
+                ],
+                "description": "Requires: legal.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
         "/api/v1/legal/closing/catalogue": {
             "get": {
                 "operationId": "legalClosingCatalogue",
@@ -16734,6 +16781,75 @@
                 ],
                 "description": "Requires: legal.view, legal.manage_entities. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/legal/entities/{entity}/advisor-packs": {
+            "post": {
+                "operationId": "legalEntitiesAdvisorPacksStore",
+                "summary": "What an outside accountant or lawyer needs to start on one legal entity, as one package: its duties, returns and tax over `from` to `to`, the papers on file by their fingerprints, and the rules all of it rests on. `purpose` is tax_review, audit or legal_review and is printed on the file. A privileged paper is left out and counted. It costs `legal.view_sensitive_parties`, `legal.view_financial_exposure` and `finance.view_tax`, and all of them are asked again at the download.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "entity",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/GuardrailHeld"
+                    },
+                    "423": {
+                        "$ref": "#/components/responses/GuardrailRefused"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "reports.export"
+                ],
+                "description": "Requires: legal.view, reports.export. The owner account holds every permission implicitly. Under the guardrails. A policy may hold this until somebody releases it (409 `guardrail_held`) or refuse it (423 `guardrail_blocked`); either way nothing was done, and `guardrail` names the policy and the rule. Where a policy only advises, the answer is the ordinary one and carries `X-Guardrail-Effect`, `X-Guardrail-Decision` and a percent-encoded `X-Guardrail-Message`.",
+                "x-guardrail": "export.produce",
+                "x-rate-limit": "api, exports",
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -32005,7 +32121,7 @@
         "/api/v1/legal/entities/{entity}/risks/{risk}": {
             "get": {
                 "operationId": "legalEntitiesRisksShow",
-                "summary": "One risk with its evidence set, the conditions it was raised under and whether each matched, the remediation moves open from where it stands, and the determinations it may be promoted to. The evidence reference and description carry the parties gate — a filing receipt's reference is an authority's file number — while the content digest and the kind never do, because they are what make the set checkable and neither names anybody.",
+                "summary": "One risk with its evidence set, the approved rule it names with each condition of that rule and whether it matched, did not match or is unknown (`applicability`), the remediation moves open from where it stands, and the determinations it may be promoted to. The evidence reference and description carry the parties gate — a filing receipt's reference is an authority's file number — while the content digest and the kind never do, because they are what make the set checkable and neither names anybody.",
                 "tags": [
                     "Analytics"
                 ],
@@ -32699,7 +32815,7 @@
         "/api/v1/legal/entities/{entity}/risks/{risk}/promotion": {
             "post": {
                 "operationId": "legalEntitiesRisksPromotion",
-                "summary": "Promote a possible risk to an established finding, or an established finding to a determination. Refused without linked evidence and a named reviewer, and refused outright for a risk a model proposed — an AI reviewer role is not human legal sign-off, and the way past it is for a person to record the risk themselves, which changes its provenance too. A determination additionally names the authority's own document, because that is the thing nobody in this platform could have written without it.",
+                "summary": "Promote a possible risk to an established finding, or an established finding to a determination. Refused without linked evidence and a named reviewer, refused while a condition of the rule it names is unknown or does not hold unless the authority's own document is named, and refused outright for a risk a model proposed — an AI reviewer role is not human legal sign-off, and the way past it is for a person to record the risk themselves, which changes its provenance too. A determination additionally names the authority's own document, because that is the thing nobody in this platform could have written without it.",
                 "tags": [
                     "Analytics"
                 ],
@@ -32834,6 +32950,142 @@
                         }
                     }
                 }
+            }
+        },
+        "/api/v1/legal/entities/{entity}/risks/{risk}/rule": {
+            "put": {
+                "operationId": "legalEntitiesRisksRule",
+                "summary": "Name the approved rule a risk breaks and check each of its conditions against what was on record about the company that day. The caller sends the rule, the day and the answers to what only a person knows; the conditions and what each came to are worked out here, and a body that carries them is refused where a risk is recorded. A condition nothing on record settles is `unknown` and never `matched`. What is left out stays as it was, so an empty body checks again. Refused once the risk has been confirmed, and for a rule that is not approved, is another country's or was not in force that day.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "entity",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "risk",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.manage_obligations"
+                ],
+                "description": "Requires: legal.view, legal.manage_obligations. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/legal/entities/{entity}/risks/{risk}/rules": {
+            "get": {
+                "operationId": "legalEntitiesRisksRules",
+                "summary": "The approved rules a risk may name as the one it breaks: those of its place, and of what that place is part of, that governed on the day it happened, on the day the duty was due, or on the day it was found, with `on_because` saying which. `asks` lists what a rule wants from a person because no record of the company can answer it. A risk recorded without a place needs `jurisdiction_id`. A rule two versions of which claim the day is listed as contested and is not offered.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "entity",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "risk",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view"
+                ],
+                "description": "Requires: legal.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
             }
         },
         "/api/v1/legal/entities/{entity}/sanctions-matches/{match}": {
@@ -35798,7 +36050,7 @@
         "/api/v1/legal/expansion-studies/{study}/comparison": {
             "get": {
                 "operationId": "legalExpansionStudiesComparison",
-                "summary": "The comparison matrix: sixteen dimensions against two or more jurisdictions, with every cell an honest envelope — a figure with the day it was read, a figure estimated with its basis stated, a band where the schedule gives one, or a refusal with its reason. An unresearched cell says nobody has looked rather than coming back blank, because a blank reads as nothing to pay, as no restriction, or as compliant. A jurisdiction whose coverage is not verified, reviewed or active contributes nothing and says so, so an empty column for that reason is distinguishable from an empty column because the place asks for nothing. Money is normalised into the study's reporting currency and a missing rate refuses the cell rather than dropping it, since a comparison missing one jurisdiction's formation cost reads as a jurisdiction that charges nothing. Cost totals are built from their items and dated by the OLDEST of them, because a reader takes one figure's date to be one date. The four eligibility dimensions are answered against the study's own profile beside the general position, with the basis each used. Taxes and reliefs are read from the approved rule versions in force on `rules_as_of` and from nowhere else: `rules.groups` lists each tax as stated, silent or not settled, with the rule version, its sources and the questions it turns on, and every place carries the subjects its packs speak on and the ones they do not. Nothing is ranked, scored or recommended, and every response carries the notice that none of it is legal or tax advice.",
+                "summary": "The comparison matrix: sixteen dimensions against two or more jurisdictions, with every cell an honest envelope — a figure with the day it was read, a figure estimated with its basis stated, a band where the schedule gives one, or a refusal with its reason. An unresearched cell says nobody has looked rather than coming back blank, because a blank reads as nothing to pay, as no restriction, or as compliant. A jurisdiction whose coverage is not verified, reviewed or active contributes nothing and says so, so an empty column for that reason is distinguishable from an empty column because the place asks for nothing. Money is normalised into the study's reporting currency and a missing rate refuses the cell rather than dropping it, since a comparison missing one jurisdiction's formation cost reads as a jurisdiction that charges nothing. Cost totals are built from their items and dated by the OLDEST of them, because a reader takes one figure's date to be one date. The four eligibility dimensions are answered against the study's own profile beside the general position, with the basis each used. Taxes and reliefs are read from the approved rule versions in force on `rules_as_of` and from nowhere else: `rules.groups` lists each tax as stated, silent or not settled, with the rule version, its sources and the questions it turns on, and every place carries the subjects its packs speak on and the ones they do not. Nothing is ranked, scored or recommended, and every response carries the notice that none of it is legal or tax advice. `as_of` reads the approved rules of another day than today, and `rules_as_of` says which day they were read for; what people looked up keeps its own days. The dissolution cell carries its `steps` in order, each with its own cost and day, and `takes`, how long the whole of it lasts, which is stated and never added up from the steps; a step nobody has priced refuses the total. Every entry of `risks` is marked `potential` and names where it was read, and what it could cost is what the approved rule it names charges on `rules_as_of`, withheld from a reader who may not see exposure.",
                 "tags": [
                     "Analytics"
                 ],
@@ -36223,7 +36475,7 @@
         "/api/v1/legal/filing-forms": {
             "get": {
                 "operationId": "legalFilingFormsIndex",
-                "summary": "Which versions of which forms of which authorities are described here, each with the dates it is for and whether it is a draft, approved or retired. Nothing ships with a form in it. legal.view.",
+                "summary": "Which versions of which forms of which authorities are described here, each with the dates it is for and whether it is a draft, approved or retired. proven_on is the day its authority first accepted a filing on it, with the answer on record, and is null for as long as that has not happened, whoever approved it here. Nothing ships with a form in it. legal.view.",
                 "tags": [
                     "Analytics"
                 ],
@@ -36365,7 +36617,7 @@
         "/api/v1/legal/filing-forms/{form}": {
             "get": {
                 "operationId": "legalFilingFormsShow",
-                "summary": "One version of a form with every field: its key and label, the section it is in, and what fills it. A field nobody has said how to fill is listed as that. still_needs says what a draft lacks before anybody can be asked to approve it. legal.view.",
+                "summary": "One version of a form with every field: its key and label, the section it is in, and what fills it. A field nobody has said how to fill is listed as that. proven_by lists the accepted filings that prove it, of those the reader may open. still_needs says what a draft lacks before anybody can be asked to approve it. legal.view.",
                 "tags": [
                     "Analytics"
                 ],
@@ -39990,7 +40242,7 @@
         "/api/v1/legal/jurisdictions/{jurisdiction}/research/{subject}": {
             "put": {
                 "operationId": "legalJurisdictionsResearchRecord",
-                "summary": "Record what somebody found out about a place on one subject of the expansion advisor: a cost, a limit, a requirement. It needs the day it was read and where, and is refused without either. A place has one answer to each subject, so a later finding replaces the earlier one, whose text stays in the audit log; one read on an earlier day than the one on file is refused. Taxes and reliefs are not written here: they are read from the approved rules of the place. Costs `legal.manage_jurisdictions`.",
+                "summary": "Record what somebody found out about a place on one subject of the expansion advisor: a cost, a limit, a requirement. It needs the day it was read and where, and is refused without either. A place has one answer to each subject, so a later finding replaces the earlier one, whose text stays in the audit log; one read on an earlier day than the one on file is refused. Taxes and reliefs are not written here: they are read from the approved rules of the place. The way out of a place may be written step by step, with the days a step takes and what it costs where that is known, and `days_low` and `days_high` say how long the whole takes. Each entry of `risks` needs a subject, a severity, both languages and where it was read; an amount beside one is refused, and `legal_rule_id` names an approved penalty rule of the place instead. Costs `legal.manage_jurisdictions`.",
                 "tags": [
                     "Analytics"
                 ],
@@ -40326,6 +40578,116 @@
                     "legal.manage_settings"
                 ],
                 "description": "Requires: legal.view, legal.manage_settings. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/legal/modules": {
+            "get": {
+                "operationId": "legalModulesIndex",
+                "summary": "The parts of the centre: which are on, and what each stands on from outside, with who can supply it and what is so until they do. `standing` is `there`, `missing` or `each_time` for what a person gives anew every time. `decided` is what was turned on or off, for the installation, places and companies, and is null for a reader who may not decide it.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view"
+                ],
+                "description": "Requires: legal.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
+        "/api/v1/legal/modules/{module}": {
+            "put": {
+                "operationId": "legalModulesUpdate",
+                "summary": "Turn a part on or off, or take a decision back with `on: null`. For everybody, or for one place with `jurisdiction_id`, or one company with `legal_entity_id`. The nearest decision holds. Off, the part's addresses answer 403 with `error: not_turned_on`, both menus leave it out and nothing scheduled runs for it. What was recorded stays. Needs a recent sign-in.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "module",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.manage_settings"
+                ],
+                "description": "Requires: legal.view, legal.manage_settings. The owner account holds every permission implicitly. The password must have been confirmed within the administrative window (`premier.admin_reauth_window_minutes`). Otherwise the answer is 403 `reauth_required`, carrying `window_minutes`; confirm at POST /auth/reauthenticate and send the request again.",
+                "x-requires-recent-authentication": true,
                 "x-rate-limit": "api",
                 "requestBody": {
                     "required": true,
@@ -46666,6 +47028,53 @@
                 }
             }
         },
+        "/api/v1/legal/search": {
+            "get": {
+                "operationId": "legalSearch",
+                "summary": "The legal records the reader may open that answer to the words in `q`, from two letters on: legal entities, places, duties, filings, papers, decisions, letters, cases and risks, grouped by kind, each hit with the address it opens at. `meta.searched` names the kinds that were looked through and `meta.skipped` those left out for a permission, which are neither searched nor counted. A part of the center that is turned off is left out of both.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view"
+                ],
+                "description": "Requires: legal.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api, search"
+            }
+        },
         "/api/v1/legal/settings": {
             "get": {
                 "operationId": "legalSettingsShow",
@@ -51127,7 +51536,7 @@
         "/api/v1/legal/taxonomies": {
             "get": {
                 "operationId": "legalTaxonomiesIndex",
-                "summary": "Which versions of which taxonomies are held here, with the dates each is for, its files and how many figures are mapped. Several versions stand beside each other, and one is never used in place of another. legal.view.",
+                "summary": "Which versions of which taxonomies are held here, with the dates each is for, its files and how many figures are mapped. Several versions stand beside each other, and one is never used in place of another. proven_on is the day its authority first accepted a document written in it that a maintained validator had found valid, and is null until then. legal.view.",
                 "tags": [
                     "Analytics"
                 ],
@@ -51222,7 +51631,7 @@
         "/api/v1/legal/taxonomies/{taxonomy}": {
             "get": {
                 "operationId": "legalTaxonomiesShow",
-                "summary": "One version of a taxonomy: its files, what was found in them, and which concept each figure is reported as. still_needs says what a draft lacks before anybody can be asked to approve it. legal.view.",
+                "summary": "One version of a taxonomy: its files, what was found in them, and which concept each figure is reported as. proven_by lists the accepted filings that prove it, of those the reader may open. still_needs says what a draft lacks before anybody can be asked to approve it. legal.view.",
                 "tags": [
                     "Analytics"
                 ],
@@ -55797,10 +56206,16 @@
                         "type": "string"
                     },
                     "message": {
-                        "type": "string"
+                        "type": "string",
+                        "description": "Why, in English."
+                    },
+                    "message_ar": {
+                        "type": "string",
+                        "description": "The same in Arabic."
                     },
                     "errors": {
-                        "type": "object"
+                        "type": "object",
+                        "description": "What was wrong with each field, in the language of `X-Locale` alone. Read these before the message, which repeats the first and counts the others."
                     }
                 }
             }

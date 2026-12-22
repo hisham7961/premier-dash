@@ -196,8 +196,7 @@ class SanctionsController extends Controller
         $facts = LegalEntityFact::query()
             ->where('legal_entity_id', $entity->id)
             ->whereIn('fact_key', array_keys(self::ON_FILE))
-            ->current()
-            ->effectiveOn(now()->toImmutable())
+            ->standingOn(now()->toImmutable())
             ->orderBy('id')
             ->get();
 

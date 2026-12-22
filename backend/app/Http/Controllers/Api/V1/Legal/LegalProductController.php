@@ -16,6 +16,7 @@ use App\Domain\Legal\Products\ProductSafetyVocabulary;
 use App\Http\Controllers\Controller;
 use App\Http\Support\ListQuery;
 use App\Http\Support\Refusal;
+use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
 use App\Models\Product;
 use App\Models\ProductAdverseEvent;
@@ -82,12 +83,11 @@ final class LegalProductController extends Controller
         $asOf = self::asOf($data);
         $all = $matrix->markets($asOf);
 
-        $markets = isset($data['jurisdiction_id'])
-            ? $all->where('id', (int) $data['jurisdiction_id'])->values()
-            : $all->take(ProductMarketMatrix::MARKETS_SHOWN);
+        $within = isset($data['jurisdiction_id']) ? Jurisdiction::idsWithin((int) $data['jurisdiction_id']) : null;
+        $markets = ($within === null ? $all : $all->whereIn('id', $within)->values())->take(ProductMarketMatrix::MARKETS_SHOWN);
 
         $files = ProductComplianceProfile::query()
-            ->when(isset($data['jurisdiction_id']), fn ($query) => $query->where('jurisdiction_id', (int) $data['jurisdiction_id']));
+            ->when($within !== null, fn ($query) => $query->whereIn('jurisdiction_id', $within));
 
         $query = Product::query()
             ->where('active', true)
@@ -120,7 +120,7 @@ final class LegalProductController extends Controller
                 ])->values()->all(),
                 // Said when columns were left out, so that a table of eight markets is not read as
                 // all of them.
-                'markets_total' => $all->count(),
+                'markets_total' => $within === null ? $all->count() : $all->whereIn('id', $within)->count(),
             ],
         ]);
     }
@@ -133,12 +133,15 @@ final class LegalProductController extends Controller
      */
     public function summary(Request $request, ProductMarketMatrix $matrix): JsonResponse
     {
-        $asOf = self::asOf($request->validate(['as_of' => ['sometimes', 'date_format:Y-m-d']]));
+        $data = $request->validate(['as_of' => ['sometimes', 'date_format:Y-m-d'], 'jurisdiction_id' => ['sometimes', 'nullable', 'integer']]);
+        $asOf = self::asOf($data);
+        $within = isset($data['jurisdiction_id']) ? Jurisdiction::idsWithin((int) $data['jurisdiction_id']) : null;
+        $here = static fn ($query) => $query->when($within !== null, static fn ($q) => $q->whereIn('jurisdiction_id', $within));
         $statuses = array_fill_keys(ProductComplianceVocabulary::STATUSES, 0);
         $expiring = [];
         $until = $asOf->addDays(self::HORIZON_DAYS)->toDateString();
 
-        ProductComplianceProfile::query()
+        $here(ProductComplianceProfile::query())
             ->with(['records', 'parties', 'safetyDocuments', 'siteCertificateCoverages', 'jurisdiction:id,name,name_ar', 'product:id,name,default_code'])
             ->orderBy('id')
             ->chunk(200, function ($files) use ($matrix, $asOf, $until, &$statuses, &$expiring): void {
@@ -164,7 +167,7 @@ final class LegalProductController extends Controller
         usort($expiring, static fn (array $a, array $b): int => [$a['on'], $a['file_id']] <=> [$b['on'], $b['file_id']]);
 
         $products = Product::query()->where('active', true)->count();
-        $onFile = ProductComplianceProfile::query()->distinct()->count('product_id');
+        $onFile = $here(ProductComplianceProfile::query())->distinct()->count('product_id');
 
         return response()->json(['data' => [
             'as_of' => $asOf->toDateString(),
@@ -175,8 +178,9 @@ final class LegalProductController extends Controller
             'expiring' => array_slice($expiring, 0, 20),
             'expiring_total' => count($expiring),
             'expiring_within_days' => self::HORIZON_DAYS,
-            'open_recalls' => ProductRecall::query()->whereNull('settled_at')->count(),
-            'open_reports' => ProductAdverseEvent::query()
+            'open_recalls' => ProductRecall::query()->whereNull('settled_at')
+                ->when($within !== null, static fn ($query) => $query->whereHas('markets', $here))->count(),
+            'open_reports' => $here(ProductAdverseEvent::query())
                 ->where('state', '<>', ProductSafetyVocabulary::EVENT_CLOSED)->count(),
         ]]);
     }
@@ -200,7 +204,7 @@ final class LegalProductController extends Controller
 
         $formulations = ProductFormulation::query()
             ->where('product_id', $product->id)
-            ->with(['ingredients', 'recorder:id,name'])
+            ->with(['ingredients', 'recorder:id,name', 'document:id'])
             ->orderByDesc('version')
             ->get();
 
@@ -304,7 +308,7 @@ final class LegalProductController extends Controller
             return Refusal::because($problems, self::CATALOGUE);
         }
 
-        return response()->json(['data' => ProductFileView::formulation($formulation->load('ingredients'))], 201);
+        return response()->json(['data' => ProductFileView::formulation($formulation->load(['ingredients', 'document:id']))], 201);
     }
 
     public function storeClaim(Request $request, Product $product, ProductFiles $files, ProductClaims $claims): JsonResponse

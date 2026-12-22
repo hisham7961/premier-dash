@@ -60,9 +60,9 @@ class ReportScheduleRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'weekday.required_if' => 'A weekly report needs a day of the week.',
-            'day_of_month.required_if' => 'A report that repeats by the month, the quarter or the year needs a day of the month.',
-            'day_of_month.max' => 'Choose a day from 1 to 28, so that every month has it.',
+            'weekday.required_if' => (string) __('requests.weekly_needs_a_weekday'),
+            'day_of_month.required_if' => (string) __('requests.monthly_needs_a_day'),
+            'day_of_month.max' => (string) __('requests.day_every_month_has'),
         ];
     }
 

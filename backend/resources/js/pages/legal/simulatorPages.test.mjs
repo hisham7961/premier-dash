@@ -198,7 +198,7 @@ test('two ticked scenarios are opened side by side, and one alone is not', async
         await page.fill('Compare In Kuwait instead', true);
         assert.match(page.text(), /2 chosen/);
         await page.click('Compare');
-        assert.equal(page.where().fullPath, '/legal/simulator/compare/7,8');
+        assert.equal(page.where().fullPath, '/legal/simulator/compare/7,8?back=/legal/simulator');
         assert.deepEqual(page.asked.find(({ path }) => path === '/legal/simulations/comparison').query.getAll('ids[]'), ['7', '8']);
     });
 });
@@ -247,7 +247,7 @@ test('hiring sends the people and their pay as they were typed, under a name nob
             name: 'Six people in Dubai', description: null, shared: false, is_new: true, scenario_type: 'hiring', legal_entity_id: null,
             legal_definition: { as_of: today(), jurisdiction_ids: [EMIRATES], salary_bands: [{ headcount: 4, annual_salary: '96000' }], currency: 'AED', answers: {} },
         });
-        assert.equal(page.where().fullPath, PAGE);
+        assert.equal(page.where().fullPath, `${PAGE}?back=/legal/simulator`);
     });
 });
 
@@ -494,12 +494,14 @@ test('a relief stands among the rates as what it leaves, and a charge in money k
             rate(21, 'Tax on profit', { rate_percent: '9.00', charged_on: 'employer_salary' }),
             rate(22, 'Relief for a small company', { relief: 'full' }),
             rate(23, 'Yearly minimum', { amount: '1200', amount_currency: 'AED', per: 'year' }),
+            rate(24, 'Goods sent abroad', { relief: 'full', relief_label: 'Taxed at nought', relief_label_ar: 'خاضع بنسبة صفر' }),
         ] },
     });
     const text = await read(PAGE, answers({ '/legal/simulations/7/outcome': formed }));
 
     assert.match(text, /Tax on profit\n?9%/);
     assert.match(text, /Relief for a small company\n?Exempt\n?Yearly minimum\n?1,200 AED for each year/);
+    assert.match(text, /Goods sent abroad\n?Taxed at nought/);
 });
 
 test('what a treaty would allow is offered with its article, its amount and what must be shown, beside a tax it does not lower', async () => {
@@ -621,7 +623,7 @@ test('somebody else’s scenario is copied, never changed', async () => {
 
         assert.equal(sent(page).body.is_new, true);
         assert.equal(sent(page).body.shared, false);
-        assert.equal(page.where().fullPath, '/legal/simulator/12');
+        assert.equal(page.where().fullPath, `/legal/simulator/12?back=${PAGE}`);
     });
 });
 

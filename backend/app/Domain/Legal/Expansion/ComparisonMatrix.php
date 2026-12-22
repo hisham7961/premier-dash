@@ -57,8 +57,9 @@ use Illuminate\Support\Collection;
  *
  * ## Taxes and reliefs come from the approved rules, never from a researched cell
  *
- * {@see PlaceTaxRules} reads them from the versions in force today, which are the ones the tax
- * centre reads. A place whose rules say nothing about a tax is shown saying nothing about it.
+ * {@see PlaceTaxRules} reads them from the versions in force on the day asked about, which are the
+ * ones the tax centre reads for that day. A place whose rules say nothing about a tax is shown
+ * saying nothing about it.
  *
  * ## Nothing here ranks anything
  *
@@ -103,6 +104,12 @@ final class ComparisonMatrix
     /** @var array<string, array{en: string, ar: string}> what each activity named in this matrix is called */
     private array $called = [];
 
+    /** The day whose rules are read. */
+    private string $on = '';
+
+    /** @var array<int, array<int, array<string, mixed>>> the penalty rules of each place on that day, by rule */
+    private array $penalties = [];
+
     public function __construct(
         private readonly ?CurrencyConverter $converter = null,
         private readonly ProfileOutcome $outcomes = new ProfileOutcome,
@@ -117,6 +124,8 @@ final class ComparisonMatrix
      *
      * @param  list<int>  $jurisdictionIds  as the replay resolved them, in the order the owner wrote
      * @param  int|null  $ratesOf  the company whose exchange rates price a cost, from {@see StudyRates}
+     * @param  string|null  $on  the day whose rules are read, today where none is given. What people looked up keeps
+     *                           the day it was looked up on.
      * @return array<string, mixed>
      */
     public function for(
@@ -125,6 +134,7 @@ final class ComparisonMatrix
         ExpansionProfile $profile,
         ?User $reader = null,
         ?int $ratesOf = null,
+        ?string $on = null,
     ): array {
         $currency = (string) $study->reporting_currency;
         $this->currency = $currency;
@@ -144,11 +154,17 @@ final class ComparisonMatrix
         $jurisdictions = $this->jurisdictionsIn($jurisdictionIds);
         $facts = $this->factsFor(array_keys($comparable));
         $this->called = $this->activities->of(self::activitiesIn($facts, $profile));
-        $today = CarbonImmutable::now(BusinessTime::zone())->toDateString();
+        $on ??= CarbonImmutable::now(BusinessTime::zone())->toDateString();
+        $this->on = $on;
+        $this->penalties = [];
+        $writes = $reader?->hasPermission(Permissions::LEGAL_MANAGE_JURISDICTIONS) === true;
         $rules = [];
+        $toName = [];
 
         foreach (array_keys($comparable) as $id) {
-            $rules[$id] = $this->taxRules->for($id, $today);
+            $rules[$id] = $this->taxRules->for($id, $on);
+            $this->penalties[$id] = array_column($rules[$id]['penalties'], null, 'rule_id');
+            $toName[$id] = $writes ? $this->taxRules->penaltyRulesOf($id) : [];
         }
 
         $rows = [];
@@ -199,7 +215,7 @@ final class ComparisonMatrix
             // Whose rates turned a quoted cost into the study's currency. Another company's could
             // give another figure.
             'converted_with' => $ratesOf === null ? null : Company::query()->whereKey($ratesOf)->value('name'),
-            'rules_as_of' => $today,
+            'rules_as_of' => $on,
             'jurisdictions' => array_values(array_map(
                 static fn (Jurisdiction $j): array => [
                     'id' => (int) $j->id,
@@ -221,6 +237,9 @@ final class ComparisonMatrix
                     // Empty for a place nobody has reviewed, whose rules are not read at all.
                     'has_rules' => $rules[(int) $j->id]['has_rules'] ?? false,
                     'topics' => $rules[(int) $j->id]['topics'] ?? [],
+
+                    // What a finding about its risks may name, for whoever may write one down.
+                    'penalty_rules' => $toName[(int) $j->id] ?? [],
                 ],
                 $jurisdictions,
             )),
@@ -273,7 +292,7 @@ final class ComparisonMatrix
      * about a company that has sold nothing.
      *
      * @param  array{shape: string, group: string, evaluated: bool, en: string, ar: string, note: string, note_ar: string}  $spec
-     * @param  array{as_of: string, has_rules: bool, topics: list<array<string, mixed>>, taxes: list<array<string, mixed>>, reliefs: list<array<string, mixed>>}  $said
+     * @param  array{as_of: string, has_rules: bool, topics: list<array<string, mixed>>, taxes: list<array<string, mixed>>, reliefs: list<array<string, mixed>>, penalties: list<array<string, mixed>>}  $said
      * @return array<string, mixed>
      */
     private function ruled(string $dimension, array $spec, int $jurisdictionId, array $said, ExpansionProfile $profile): array
@@ -501,7 +520,8 @@ final class ComparisonMatrix
          * they are told: there is no number to withhold.
          */
         $withheld = $shape === ExpansionDimension::MONEY && ! $this->mayReadMoney
-            && ($isFigure || ($fact?->items ?? []) !== []);
+            && ($isFigure || array_filter(array_column($fact?->items ?? [], 'amount'), is_numeric(...)) !== []);
+        $instead = $this->mayReadMoney ? null : self::withheld();
 
         return [
             'dimension' => $dimension,
@@ -606,6 +626,16 @@ final class ComparisonMatrix
             'breakdown' => $shape === ExpansionDimension::MONEY && ! $withheld
                 ? ($this->totals ?? new CostTotals($this->converter))->for($fact, $this->currencyFor(), $this->ratesOf)
                 : null,
+
+            // The way out, step by step, and how long the whole of it takes. A reader who may not
+            // see costs still reads the steps.
+            'steps' => $fact !== null && $dimension === ExpansionDimension::DISSOLUTION ? ExitSteps::of($fact, $instead) : [],
+            'takes' => $fact !== null && $dimension === ExpansionDimension::DISSOLUTION ? ExitSteps::takes($fact) : null,
+
+            // What could go wrong there, each with its source and marked as potential.
+            'risks' => $fact !== null && $dimension === ExpansionDimension::RISKS
+                ? PlaceRisks::of($fact, $this->penalties[(int) $fact->jurisdiction_id] ?? [], $this->on, $instead)
+                : [],
         ];
     }
 

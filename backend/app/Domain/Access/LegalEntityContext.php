@@ -493,6 +493,26 @@ final class LegalEntityContext
     }
 
     /**
+     * Run a callback with some of the entities in scope left out, for the same reader.
+     *
+     * It only takes away: whoever is asking stays who they are, and nothing from outside the scope
+     * comes in.
+     *
+     * @param  list<int>  $entityIds
+     */
+    public function runWithout(array $entityIds, callable $callback): mixed
+    {
+        $before = [$this->entityIds, $this->connectionIds];
+        [$this->entityIds, $this->connectionIds] = [array_values(array_diff($this->entityIds, $entityIds)), null];
+
+        try {
+            return $callback();
+        } finally {
+            [$this->entityIds, $this->connectionIds] = $before;
+        }
+    }
+
+    /**
      * The same, for keeping the papers themselves: reading a file, or removing one at the end of its retention.
      *
      * A paper marked privileged is absent for whoever may not read it, and here nobody is reading. It is in

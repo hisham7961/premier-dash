@@ -205,7 +205,8 @@ class DashboardBuilderController extends Controller
             return response()->json([
                 'error' => 'name_taken',
                 'message' => 'You already have a dashboard with that name.',
-                'errors' => ['name' => ['You already have a dashboard with that name.']],
+                'message_ar' => 'لديك لوحة بهذا الاسم.',
+                'errors' => ['name' => [app()->getLocale() === 'ar' ? 'لديك لوحة بهذا الاسم.' : 'You already have a dashboard with that name.']],
             ], 422);
         }
 
@@ -258,7 +259,8 @@ class DashboardBuilderController extends Controller
                 return response()->json([
                     'error' => 'name_taken',
                     'message' => 'You already have a dashboard with that name.',
-                    'errors' => ['name' => ['You already have a dashboard with that name.']],
+                    'message_ar' => 'لديك لوحة بهذا الاسم.',
+                    'errors' => ['name' => [app()->getLocale() === 'ar' ? 'لديك لوحة بهذا الاسم.' : 'You already have a dashboard with that name.']],
                 ], 422);
             }
         }
@@ -590,8 +592,9 @@ class DashboardBuilderController extends Controller
             // the builder can mark the control they got wrong.
             // @redaction-exempt — this application's own validation sentence, as above.
             'message' => $cause->getMessage(),
+            'message_ar' => $cause->arabic,
             // @redaction-exempt — the same sentence, under the field it is about.
-            'errors' => [$cause->field => [$cause->getMessage()]],
+            'errors' => [$cause->field => [app()->getLocale() === 'ar' ? $cause->arabic ?? $cause->getMessage() : $cause->getMessage()]],
         ], 422);
     }
 }

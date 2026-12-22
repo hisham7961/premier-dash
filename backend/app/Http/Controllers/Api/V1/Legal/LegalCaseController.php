@@ -13,6 +13,7 @@ use App\Domain\Legal\Risk\RiskDisclosure;
 use App\Domain\Legal\Risk\RiskMoney;
 use App\Http\Controllers\Controller;
 use App\Http\Support\RecordTrail;
+use App\Models\Jurisdiction;
 use App\Models\LegalCase;
 use App\Models\LegalEntity;
 use App\Models\LegalRisk;
@@ -112,7 +113,7 @@ final class LegalCaseController extends Controller
             ->when($data['forum'] ?? null, fn ($q, $v) => $q->where('forum', $v))
             ->when($data['posture'] ?? null, fn ($q, $v) => $q->where('posture', $v))
             ->when($data['stage'] ?? null, fn ($q, $v) => $q->where('stage', $v))
-            ->when($data['jurisdiction_id'] ?? null, fn ($q, $v) => $q->where('jurisdiction_id', (int) $v))
+            ->when($data['jurisdiction_id'] ?? null, fn ($q, $v) => $q->whereIn('jurisdiction_id', Jurisdiction::idsWithin((int) $v)))
             ->when(
                 array_key_exists('open', $data),
                 fn ($q) => $request->boolean('open')

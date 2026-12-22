@@ -12,6 +12,7 @@ use App\Domain\Intelligence\Grain;
 use App\Domain\Legal\Cases\CaseFile;
 use App\Domain\Legal\Risk\PenaltyExposure;
 use App\Domain\Legal\Risk\RiskClosure;
+use App\Domain\Legal\Risk\RiskConditions;
 use App\Domain\Legal\Risk\RiskDisclosure;
 use App\Domain\Legal\Risk\RiskHeatmap;
 use App\Domain\Legal\Risk\RiskMoney;
@@ -24,6 +25,7 @@ use App\Domain\Legal\Work\WorkHolder;
 use App\Http\Controllers\Controller;
 use App\Http\Support\RecordTrail;
 use App\Models\Currency;
+use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
 use App\Models\LegalRisk;
 use App\Models\LegalRiskEvidence;
@@ -188,7 +190,7 @@ final class LegalRiskController extends Controller
             ->when($data['likelihood'] ?? null, fn ($q, $v) => $q->where('likelihood', $v))
             ->when($data['determination'] ?? null, fn ($q, $v) => $q->where('determination', $v))
             ->when($data['remediation_state'] ?? null, fn ($q, $v) => $q->where('remediation_state', $v))
-            ->when($data['jurisdiction_id'] ?? null, fn ($q, $v) => $q->where('jurisdiction_id', (int) $v))
+            ->when($data['jurisdiction_id'] ?? null, fn ($q, $v) => $q->whereIn('jurisdiction_id', Jurisdiction::idsWithin((int) $v)))
             ->when($data['detected_from'] ?? null, fn ($q, $v) => $q->whereDate('detected_on', '>=', $v))
             ->when($data['detected_to'] ?? null, fn ($q, $v) => $q->whereDate('detected_on', '<=', $v))
             ->when(
@@ -303,8 +305,9 @@ final class LegalRiskController extends Controller
         return response()->json([
             'data' => [
                 ...$this->present($risk, $disclosure),
-                'conditions' => $risk->conditions,
-                'condition_trace' => $risk->condition_trace,
+
+                // The rule it names, and whether each of that rule's conditions is met.
+                'applicability' => RiskConditions::shown($risk, $disclosure),
 
                 // R21.22: what a generated narrative quoted, and from where — stored rather than
                 // interpolated into the prose, because a citation inside prose is one nothing can
@@ -393,6 +396,7 @@ final class LegalRiskController extends Controller
             'to' => ['required', 'date', 'after_or_equal:from'],
             'against' => ['sometimes', 'string', 'in:'.implode(',', RiskHeatmap::AGAINST)],
             'open' => ['sometimes', 'boolean'],
+            'jurisdiction_id' => ['sometimes', 'integer'],
         ]);
 
         return response()->json([
@@ -402,6 +406,7 @@ final class LegalRiskController extends Controller
                 (string) $data['to'],
                 (string) ($data['against'] ?? 'likelihood'),
                 $request->boolean('open'),
+                isset($data['jurisdiction_id']) ? (int) $data['jurisdiction_id'] : null,
             ),
         ]);
     }
