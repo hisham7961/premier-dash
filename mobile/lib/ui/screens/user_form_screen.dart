@@ -114,7 +114,6 @@ class _UserFormScreenState extends State<UserFormScreen> {
     email: _email.text,
     password: _password.text,
     roleId: _roleId,
-    companyIds: _companyIds,
     policy: widget.options.passwordPolicy,
     // On an edit the password field is absent entirely, so it is not a reason to refuse.
     requirePassword: !_isEdit,

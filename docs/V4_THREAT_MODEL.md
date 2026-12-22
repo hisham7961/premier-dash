@@ -41,6 +41,7 @@ A reader changes a number in an address, or in what they send, and opens somebod
 - `backend/app/Models/Scopes/LegalEntityScope.php` limits every query to the entities the reader reaches, and an empty reach finds nothing.
 - `backend/app/Models/Scopes/CompanyScope.php` does the same for companies and Odoo accounts.
 - `backend/app/Http/Middleware/ResolveLegalEntityContext.php` works out the reach before any record in the address is looked up.
+- `backend/app/Http/Middleware/RecordsStandUnderTheirAddress.php` answers a record under somebody else's address like one that never was, before anything that was sent is read.
 
 **Tests**
 - `LegalEntityIsolationTest::every_legal_route_answers_for_somebody_elses_record_as_for_one_that_never_was`
