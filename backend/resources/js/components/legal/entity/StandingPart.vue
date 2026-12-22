@@ -4,6 +4,7 @@
  * record there is about it.
  *
  * What is missing is named. A share of a list is not a measure of compliance, and none is given.
+ * What is recorded and withheld from this reader is not missing, and is said to be withheld.
  */
 import { computed } from 'vue';
 import FactList from '../FactList.vue';
@@ -30,18 +31,27 @@ const twin = useAbout((entity, signal) => api.twin(entity, signal));
 const data = computed(() => twin.data.value.data);
 
 const missing = computed(() => data.value.record.not_recorded + data.value.record.falls_short);
-const lead = computed(() => (missing.value > 0 ? tn('legal.twin.missing', missing.value) : t('legal.twin.nothingMissing')));
+const lead = computed(() => {
+    if (missing.value > 0) return tn('legal.twin.missing', missing.value);
+
+    return t(data.value.record.withheld > 0 ? 'legal.twin.nothingMissingSeen' : 'legal.twin.nothingMissing');
+});
 /** What it lacks, by name. A long list names the first of them, and the parts below hold every one. */
 const NAMED = 8;
 const lacks = computed(() => {
-    const names = lacking(data.value.sections.flatMap(({ findings }) => findings).filter(({ state }) => ['confirmed', 'unknown'].includes(state)), locale.value)
-        .flatMap((line) => line.names);
-    const every = [...new Set(names)];
+    const absent = data.value.sections.flatMap(({ findings }) => findings)
+        .filter(({ state, because }) => ['confirmed', 'unknown'].includes(state) && because !== 'not_yours_to_see');
+    const every = [...new Set(lacking(absent, locale.value).flatMap((line) => line.names))];
 
     return formatList([...every.slice(0, NAMED), every.length > NAMED ? tn('legal.twin.others', every.length - NAMED) : null], locale.value);
 });
 
-const COUNTS = [['falls_short', 'fallsShort'], ['not_recorded', 'notRecorded'], ['to_check', 'toCheck'], ['on_record', 'onRecord']];
+/** How many of what is recorded. Out of nothing, a count says nothing and is left out. */
+const outOf = (some) => (data.value.evidence.recorded > 0 ? t('legal.twin.papersOf', { with: some, all: data.value.evidence.recorded }) : null);
+
+const COUNTS = [
+    ['falls_short', 'fallsShort'], ['not_recorded', 'notRecorded'], ['withheld', 'withheld'], ['to_check', 'toCheck'], ['on_record', 'onRecord'],
+];
 const parts = computed(() => data.value.sections.map((section) => ({
     key: section.key,
     name: nameOf(section, locale.value),
@@ -91,11 +101,12 @@ const dutyFacts = computed(() => [
       <template #answer>
         <p v-if="lacks" class="twin__lacks">{{ lacks }}</p>
         <p v-if="data.record.to_check > 0" class="twin__also">{{ tn('legal.twin.alsoToCheck', data.record.to_check) }}</p>
+        <p v-if="data.record.withheld > 0" class="twin__also">{{ tn('legal.twin.alsoWithheld', data.record.withheld) }}</p>
       </template>
       <FactList
         :facts="[
-          { key: 'papers', label: t('legal.twin.papers'), value: t('legal.twin.papersOf', { with: data.evidence.with_a_paper, all: data.evidence.recorded }), sentence: true },
-          { key: 'checked', label: t('legal.twin.checked'), value: t('legal.twin.papersOf', { with: data.evidence.checked, all: data.evidence.recorded }), sentence: true },
+          { key: 'papers', label: t('legal.twin.papers'), value: outOf(data.evidence.with_a_paper), sentence: true },
+          { key: 'checked', label: t('legal.twin.checked'), value: outOf(data.evidence.checked), sentence: true },
           { key: 'proposed', label: t('legal.twin.proposed'), value: data.evidence.proposed_by_a_model > 0 ? String(data.evidence.proposed_by_a_model) : null },
           { key: 'on', label: t('legal.shared.asOf'), value: formatDate(data.as_of, locale) },
         ]"

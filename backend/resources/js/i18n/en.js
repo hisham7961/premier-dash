@@ -814,10 +814,13 @@ export default {
             lead: 'Is its record complete?',
             missing: { one: '{n} thing is missing', other: '{n} things are missing' },
             nothingMissing: 'Nothing is missing',
+            nothingMissingSeen: 'Nothing is missing from what you may see',
             others: { one: '{n} more', other: '{n} more' },
             alsoToCheck: { one: 'One more is on record and nobody has checked it.', other: '{n} more are on record and nobody has checked them.' },
+            alsoWithheld: { one: 'One more is on record and withheld from you.', other: '{n} more are on record and withheld from you.' },
             fallsShort: { one: '{n} falls short', other: '{n} fall short' },
             notRecorded: { one: '{n} not recorded', other: '{n} not recorded' },
+            withheld: { one: '{n} withheld from you', other: '{n} withheld from you' },
             toCheck: { one: '{n} to check', other: '{n} to check' },
             onRecord: { one: '{n} in order', other: '{n} in order' },
             state: {

@@ -211,6 +211,17 @@ test('what is missing is named and counted, and a part nobody filled in reads as
     inOrder(long, '11 things are missing', 'Thing 8, 3 more');
 });
 
+test('what is withheld from a reader is not counted as missing', async () => {
+    const owners = lack('Shareholders', 'not_yours_to_see', 'Your account does not show who owns the company.');
+    const text = await overview(twin({
+        record: { withheld: 1 }, sections: [section('ownership', 'Who owns it', 'unknown', { withheld: 1, findings: [owners] })],
+    }));
+
+    inOrder(text, 'Nothing is missing from what you may see', 'One more is on record and withheld from you.', 'Who owns it', '1 withheld from you', 'Your account does not show');
+    assert.doesNotMatch(text, /not recorded|Nothing is missing(?! from)/);
+    assert.doesNotMatch(text, /0 of 0/, 'out of nothing, a count says nothing');
+});
+
 test('a figure that cannot be given says why, and one from no books at all is not a zero', async () => {
     const figure = { key: 'turnover', window: 'fiscal_year', name: 'Turnover', name_ar: 'المبيعات', currency: 'KWD', metric: unavailable('missing_exchange_rate', 'Missing USD exchange rate on 2026-10-04.', 'سعر الدولار ناقص في 2026-10-04.'), from: '2026-01-01', to: '2026-12-22' };
     const read = await overview(twin({ position: { figures: [figure], companies_counted: 1 } }));
