@@ -331,6 +331,8 @@ return [
         'legal.advisor.rule_sign_off' => 'توقيع مستشار على نسخة قاعدة',
         'legal.advisor.report_approval' => 'اعتماد مستشار لتقرير',
         'legal.payment.authorise' => 'اعتماد دفعة',
+        'legal.contract.sign' => 'توقيع عقد',
+        'legal.procedure.perform' => 'القيام بإجراء خارجي باسم الشركة',
         'legal.policy.enforcement_activate' => 'تفعيل الرفض في سياسة ضوابط أو تغييره أو إلغاؤه',
         'legal.policy.change' => 'تغيير سياسة ضوابط لا ترفض أي عملية',
         'legal.guardrail.release' => 'الإذن بعملية معلَّقة مرة واحدة',

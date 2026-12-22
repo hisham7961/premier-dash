@@ -89,6 +89,12 @@ final class ApprovalOperation
     /** Authorise a tax or fee payment. Premier does not make the payment; a person does. */
     public const PAYMENT_AUTHORISE = 'legal.payment.authorise';
 
+    /** Sign a contract for the company, on the exact version of the paper that was put up. A person signs. */
+    public const CONTRACT_SIGN = 'legal.contract.sign';
+
+    /** Do something outside for the company that has a legal or a financial effect. A person does it. */
+    public const PROCEDURE_PERFORM = 'legal.procedure.perform';
+
     /**
      * Turn a policy from Advisory or Approval into Enforcement for a defined operation, or take a
      * refusal off again. Both directions, because a protection two people put in place is not one
@@ -509,6 +515,20 @@ final class ApprovalOperation
                 'second_person' => false,
                 'single_use' => true,
                 'ttl_minutes' => 60 * 24,
+                'qualified_reviewer' => false,
+            ],
+            self::CONTRACT_SIGN => [
+                'permission' => Permissions::LEGAL_APPROVE_ACTIONS,
+                'second_person' => false,
+                'single_use' => true,
+                'ttl_minutes' => 60 * 24 * 7,
+                'qualified_reviewer' => false,
+            ],
+            self::PROCEDURE_PERFORM => [
+                'permission' => Permissions::LEGAL_APPROVE_ACTIONS,
+                'second_person' => false,
+                'single_use' => true,
+                'ttl_minutes' => 60 * 24 * 7,
                 'qualified_reviewer' => false,
             ],
             self::ENFORCEMENT_ACTIVATE => [

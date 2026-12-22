@@ -9,6 +9,7 @@ use App\Domain\Business\Subscriptions\SubscriptionSources;
 use App\Domain\Intelligence\Audit\BooksSweep;
 use App\Domain\Intelligence\Insights\Insight;
 use App\Domain\Legal\Work\TaskBoard;
+use App\Jobs\Contracts\LegalWork;
 use App\Models\BooksAuditFinding;
 use App\Models\BooksAuditSweep;
 use App\Models\Task;
@@ -28,11 +29,14 @@ use Throwable;
  * Unique until it starts and not while it runs, because it queues its own successor. Two of them at
  * once are harmless: the run is held for each check and they take turns.
  */
-class RunBooksAudit implements ShouldBeUniqueUntilProcessing, ShouldQueue
+class RunBooksAudit implements LegalWork, ShouldBeUniqueUntilProcessing, ShouldQueue
 {
     use Queueable;
 
     public int $tries = 1;
+
+    /** @var list<int> It goes on where it stopped with a job of its own, so the queue never repeats one. */
+    public array $backoff = [];
 
     /** Far above what one check may take, so none is cut off half-way through its own time limit. */
     public int $timeout = 900;
@@ -43,7 +47,7 @@ class RunBooksAudit implements ShouldBeUniqueUntilProcessing, ShouldQueue
 
     public function __construct(public readonly int $sweepId)
     {
-        $this->onQueue('default');
+        $this->onQueue('legal');
     }
 
     public function uniqueId(): string

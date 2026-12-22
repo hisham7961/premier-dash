@@ -7,6 +7,7 @@ namespace App\Jobs;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Legal\Monitoring\MonitoringRuns;
 use App\Domain\Legal\Work\StandingTasks;
+use App\Jobs\Contracts\LegalWork;
 use App\Models\LegalEntity;
 use App\Models\LegalMonitoringRun;
 use App\Models\LegalStandingTask;
@@ -22,11 +23,14 @@ use Throwable;
  * It asks again who may, opens at most one task, and leaves a record whichever way it went. Nothing
  * is sent and nobody outside is told.
  */
-class OpenStandingTask implements ShouldBeUnique, ShouldQueue
+class OpenStandingTask implements LegalWork, ShouldBeUnique, ShouldQueue
 {
     use Queueable;
 
     public int $tries = 1;
+
+    /** @var list<int> Its turn is taken before the work, so handing it out twice would do nothing the second time. */
+    public array $backoff = [];
 
     public int $timeout = 60;
 
@@ -36,7 +40,7 @@ class OpenStandingTask implements ShouldBeUnique, ShouldQueue
         public readonly int $legalEntityId,
         public readonly string $dueAt,
     ) {
-        $this->onQueue('default');
+        $this->onQueue('legal');
     }
 
     public function uniqueId(): string

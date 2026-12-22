@@ -697,6 +697,7 @@ return [
         'compliance_review' => 'Review a compliance record',
         'guardrail_escalation' => 'Answer for an operation that was held',
         'guardrail_remediation' => 'Put right what stopped an operation',
+        'outward_answer' => 'Find out whether it arrived',
         'lifecycle_stage' => 'Take a step in forming or closing an entity',
         'adviser_review' => 'Give a verdict as an outside adviser',
         'adviser_request' => 'Answer what an adviser asked for',

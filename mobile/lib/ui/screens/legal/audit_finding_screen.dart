@@ -71,7 +71,7 @@ class _FindingState extends State<_Finding> with Acts {
   Future<void> _ask() async {
     final asked = await showAct(
       context,
-      AskSheet(
+      CorrectionSheet(
         people: _finding['may_be_asked'] is List ? rowsOf(_finding['may_be_asked']) : null,
         ask: (payload) => widget.books.calls.askToPutRight(_id, payload),
       ),
@@ -310,8 +310,8 @@ class _FindingState extends State<_Finding> with Acts {
 }
 
 /// Asking somebody to put a finding right in the source system. It becomes a task, and no more.
-class AskSheet extends StatefulWidget {
-  const AskSheet({super.key, required this.ask, this.people});
+class CorrectionSheet extends StatefulWidget {
+  const CorrectionSheet({super.key, required this.ask, this.people});
 
   final Future<void> Function(Map<String, dynamic> payload) ask;
 
@@ -320,10 +320,10 @@ class AskSheet extends StatefulWidget {
   final List<AuditRow>? people;
 
   @override
-  State<AskSheet> createState() => _AskSheetState();
+  State<CorrectionSheet> createState() => _CorrectionSheetState();
 }
 
-class _AskSheetState extends State<AskSheet> with Acts {
+class _CorrectionSheetState extends State<CorrectionSheet> with Acts {
   final _note = TextEditingController();
   int _who = 0;
   String? _by;
@@ -381,7 +381,8 @@ class _AskSheetState extends State<AskSheet> with Acts {
         DayField(
           label: strings('legal.audit.finding.by'),
           value: _by,
-          ahead: true,
+          from: todayHere(),
+          to: DateTime.utc(todayHere().year + 5, 12, 31),
           onChanged: (day) => setState(() => _by = day),
         ),
       ],

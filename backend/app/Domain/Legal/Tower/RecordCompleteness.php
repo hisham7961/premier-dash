@@ -54,7 +54,11 @@ final class RecordCompleteness
                 ));
 
                 if ($nothing instanceof Gap) {
-                    $fields[] = ['section' => $nothing->section, 'about' => $nothing->about, 'because' => $nothing->because];
+                    $fields[] = [
+                        'section' => $nothing->section, 'about' => $nothing->about, 'because' => $nothing->because,
+                        'name' => (string) __('legal_entities.asked.'.$nothing->about, [], 'en'),
+                        'name_ar' => (string) __('legal_entities.asked.'.$nothing->about, [], 'ar'),
+                    ];
 
                     continue;
                 }

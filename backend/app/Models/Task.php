@@ -126,6 +126,9 @@ class Task extends Model
     /** The kinds that are done only once somebody says what was done, or files what proves it. */
     public const CLOSES_ON_EVIDENCE = [self::CORRESPONDENCE_ACTION];
 
+    /** Something was given out and no answer came. Somebody finds out whether it arrived. */
+    public const OUTWARD_ANSWER = 'outward_answer';
+
     public const GENERAL = 'general';
 
     /** @var list<string> */
@@ -135,7 +138,7 @@ class Task extends Model
         self::RISK_CORRECTIVE_ACTION, self::RECALL_ACTION, self::CORRESPONDENCE_ACTION,
         self::AUDIT_REMEDIATION, self::AUDIT_REVIEW, self::COMPLIANCE_REVIEW,
         self::GUARDRAIL_ESCALATION, self::GUARDRAIL_REMEDIATION,
-        self::LIFECYCLE_STAGE, self::ADVISER_REVIEW, self::ADVISER_REQUEST,
+        self::LIFECYCLE_STAGE, self::OUTWARD_ANSWER, self::ADVISER_REVIEW, self::ADVISER_REQUEST,
     ];
 
     public const SCOPE_GLOBAL = 'global';
@@ -147,7 +150,25 @@ class Task extends Model
     /** @var list<string> */
     public const SCOPE_KINDS = [self::SCOPE_GLOBAL, self::SCOPE_COMPANY, self::SCOPE_LEGAL_ENTITY];
 
+    /** Somebody opened it. */
+    public const BY_A_PERSON = 'person';
+
+    /** A schedule opened it on somebody's standing instruction, or because something was found. */
+    public const BY_A_SCHEDULE = 'schedule';
+
+    /** The legal officer opened it by itself, in the run it names. */
+    public const BY_THE_OFFICER = 'officer';
+
+    /** @var list<string> */
+    public const ORIGINS = [self::BY_A_PERSON, self::BY_A_SCHEDULE, self::BY_THE_OFFICER];
+
     protected $guarded = ['id'];
+
+    /** The run of the officer that opened it, where one did. */
+    public function officerRun(): BelongsTo
+    {
+        return $this->belongsTo(LegalOfficerRun::class, 'legal_officer_run_id');
+    }
 
     public function subject(): MorphTo
     {

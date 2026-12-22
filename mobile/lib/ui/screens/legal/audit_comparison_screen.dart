@@ -193,12 +193,14 @@ class _StartSheetState extends State<_StartSheet> with Acts {
           label: strings('legal.audit.law.from'),
           value: _from,
           hint: strings('legal.audit.law.fromHint'),
+          to: todayHere(),
           onChanged: (day) => setState(() => _from = day),
         ),
         DayField(
           label: strings('legal.audit.law.to'),
           value: _to,
           required: true,
+          to: todayHere(),
           onChanged: (day) => setState(() => _to = day ?? _to),
         ),
       ],
@@ -301,7 +303,7 @@ class _ComparisonState extends State<_Comparison> with Acts {
   Future<void> _ask(BuildContext context, int finding) async {
     final asked = await showAct(
       context,
-      AskSheet(ask: (payload) => widget.books.calls.askAboutPeriod(finding, payload)),
+      CorrectionSheet(ask: (payload) => widget.books.calls.askAboutPeriod(finding, payload)),
     );
     if (!asked || !context.mounted) return;
 
