@@ -98,23 +98,29 @@ class Asking {
   );
 
   /// A copy kept in this entity's archive.
-  FormAsk paper(int entity, {String name = 'legal_document_id', String? label, String? hint}) =>
-      pickAsk(
-        name,
-        label ?? strings('legal.shared.paper'),
-        hint: hint ?? strings('legal.shared.paperHint'),
-        search: (words) async => words.length < 2
-            ? const []
-            : [
-                for (final row in (await choices.papers(entity, words)).take(20))
-                  if (row['withheld'] != true && titleOf(strings, row) != null)
-                    (
-                      '${row['id']}',
-                      titleOf(strings, row)!,
-                      row['issued_on'] == null ? null : formats.date('${row['issued_on']}'),
-                    ),
-              ],
-      );
+  FormAsk paper(
+    int entity, {
+    String name = 'legal_document_id',
+    String? label,
+    String? hint,
+    bool required = false,
+  }) => pickAsk(
+    name,
+    label ?? strings('legal.shared.paper'),
+    required: required,
+    hint: hint ?? (required ? null : strings('legal.shared.paperHint')),
+    search: (words) async => words.length < 2
+        ? const []
+        : [
+            for (final row in (await choices.papers(entity, words)).take(20))
+              if (row['withheld'] != true && titleOf(strings, row) != null)
+                (
+                  '${row['id']}',
+                  titleOf(strings, row)!,
+                  row['issued_on'] == null ? null : formats.date('${row['issued_on']}'),
+                ),
+          ],
+  );
 
   /// A paper already named, as [paper] holds it.
   Choice? paperHeld(Object? raw) => switch (mapOrNull(raw)) {

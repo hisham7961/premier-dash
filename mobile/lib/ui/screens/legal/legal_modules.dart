@@ -13,6 +13,7 @@ import 'audit_screen.dart';
 import 'compliance_screen.dart';
 import 'control_tower_screen.dart';
 import 'correspondence_screen.dart';
+import 'cross_border_screen.dart';
 import 'documents_screen.dart';
 import 'entities_screen.dart';
 import 'governance_screen.dart';
@@ -59,6 +60,8 @@ enum LegalModule {
   products(LegalGroup.industry, ['legal.view']),
   technology(LegalGroup.industry, ['legal.view']),
 
+  crossBorder(LegalGroup.crossBorder, ['legal.view']),
+
   controls(LegalGroup.risks, ['legal.view']),
 
   documents(LegalGroup.documents, ['legal.view']),
@@ -93,6 +96,7 @@ enum LegalModule {
     documents => DocumentsScreen(auth: auth, filters: filters),
     // One page over two lists of areas; the server says which areas those are.
     technology || controls => ComplianceScreen(workspace: this, auth: auth, filters: filters),
+    crossBorder => CrossBorderScreen(auth: auth, filters: filters),
     correspondence => CorrespondenceScreen(auth: auth, filters: filters),
     approvals => ApprovalsScreen(auth: auth, filters: filters),
   };

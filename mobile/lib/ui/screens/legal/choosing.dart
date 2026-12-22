@@ -81,9 +81,16 @@ List<FormAsk> inBoth(Strings strings, String name, String label, {int lines = 1}
 }
 
 /// Yes, no, or not said. Answered with a bool.
-FormAsk yesNoAsk(Strings strings, String name, String label, {String? hint}) => FormAsk.own(
+FormAsk yesNoAsk(
+  Strings strings,
+  String name,
+  String label, {
+  String? hint,
+  bool required = false,
+}) => FormAsk.own(
   name,
   label,
+  required: required,
   (value, onChanged, error) => ChoiceField(
     label: label,
     hint: hint,
@@ -94,6 +101,7 @@ FormAsk yesNoAsk(Strings strings, String name, String label, {String? hint}) => 
       _ => null,
     },
     choices: [('yes', strings('app.yes'), null), ('no', strings('app.no'), null)],
+    required: required,
     onChanged: (key) => onChanged(key == null ? null : key == 'yes'),
   ),
 );
