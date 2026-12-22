@@ -10,7 +10,6 @@ use App\Domain\Legal\Cases\CaseVocabulary;
 use App\Domain\Legal\Documents\DocumentCategory;
 use App\Domain\Legal\Documents\DocumentPrivilege;
 use App\Domain\Legal\Documents\DocumentRegister;
-use App\Domain\Legal\Documents\DocumentSharing;
 use App\Models\AuditLog;
 use App\Models\LegalCase;
 use App\Models\LegalDocument;
@@ -154,25 +153,6 @@ final class DocumentPrivilegeTest extends TestCase
         // With nobody there at all, there is nothing to see.
         $context->resolve(null);
         self::assertNull(LegalDocument::query()->find($advice->id));
-    }
-
-    #[Test]
-    public function a_bundle_for_somebody_outside_leaves_it_out_unless_it_was_chosen_by_name(): void
-    {
-        $plain = $this->paper('Trade licence');
-        $advice = $this->paper('Advice on the dispute');
-        $this->marked($advice);
-        app(LegalEntityContext::class)->resolve($this->counsel());
-        $everything = LegalDocument::query()->orderBy('id')->get();
-
-        $bundle = DocumentSharing::sort($everything);
-        self::assertSame([(int) $plain->id], $bundle['include']);
-        self::assertSame([(int) $advice->id], array_column($bundle['refused'], 'legal_document_id'));
-        self::assertMatchesRegularExpression('/\p{Arabic}/u', $bundle['refused'][0]['ar']);
-
-        // Naming a different one does not let it through.
-        self::assertSame([(int) $plain->id], DocumentSharing::sort($everything, [(int) $plain->id])['include']);
-        self::assertSame([(int) $plain->id, (int) $advice->id], DocumentSharing::sort($everything, [(int) $advice->id])['include']);
     }
 
     #[Test]

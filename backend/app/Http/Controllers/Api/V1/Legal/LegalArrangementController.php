@@ -68,7 +68,7 @@ final class LegalArrangementController extends Controller
 
     public function show(Request $request, LegalEntity $entity, IntercompanyArrangement $arrangement): JsonResponse
     {
-        [$from, $to] = LegalCrossingController::period($request->validate(self::dates()));
+        [$from, $to] = LegalCrossingController::period($entity, $request->validate(self::dates()));
 
         return (int) $arrangement->legal_entity_id !== (int) $entity->id
             ? Refusal::notFound(self::CATALOGUE)
@@ -189,7 +189,7 @@ final class LegalArrangementController extends Controller
             return Refusal::because(['nothing_is_paid_across_a_border_under_it'], self::CATALOGUE);
         }
 
-        [$from, $to] = LegalCrossingController::period($data);
+        [$from, $to] = LegalCrossingController::period($entity, $data);
         $gross = ArrangementFigures::payment($arrangement->load('entries'), isset($data['gross']) ? (string) $data['gross'] : null, $from, $to);
 
         if ($gross === null) {
@@ -248,7 +248,7 @@ final class LegalArrangementController extends Controller
 
     private function shown(Request $request, LegalEntity $entity, IntercompanyArrangement $row, ?CarbonImmutable $from = null, ?CarbonImmutable $to = null, int $status = 200): JsonResponse
     {
-        [$first, $last] = LegalCrossingController::period([]);
+        [$first, $last] = LegalCrossingController::period($entity, []);
         $row = $this->withWhatItShows($entity)->with(['entries.shares.party'])->findOrFail($row->id);
 
         return response()->json([

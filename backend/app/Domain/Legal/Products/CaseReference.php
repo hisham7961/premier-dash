@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Products;
 
-use Carbon\CarbonImmutable;
+use App\Domain\Legal\EntityClock;
+use App\Models\LegalEntity;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -16,14 +17,14 @@ use Illuminate\Support\Facades\DB;
 final class CaseReference
 {
     /** Called inside the transaction that writes the row. */
-    public static function next(string $table, string $prefix, int $legalEntityId): string
+    public static function next(string $table, string $prefix, LegalEntity $entity): string
     {
-        DB::select('select pg_advisory_xact_lock(hashtext(?), ?)', [$table, $legalEntityId]);
+        DB::select('select pg_advisory_xact_lock(hashtext(?), ?)', [$table, $entity->id]);
 
-        $start = sprintf('%s-%d-', $prefix, CarbonImmutable::now()->year);
+        $start = sprintf('%s-%d-', $prefix, (new EntityClock)->today($entity)->year);
 
         $last = DB::table($table)
-            ->where('legal_entity_id', $legalEntityId)
+            ->where('legal_entity_id', $entity->id)
             ->where('reference', 'like', $start.'%')
             ->selectRaw('max(cast(substring(reference from ?) as integer)) as last', ['[0-9]+$'])
             ->value('last');

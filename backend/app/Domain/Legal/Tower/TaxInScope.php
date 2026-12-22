@@ -112,7 +112,7 @@ final readonly class TaxInScope
             // The sales tax speaks for them: it is the one every other page leads with.
             $first = $taxes[TaxType::VAT][0];
 
-            return Metric::unavailable((string) $first->reason, $first->detail, $meta, $first->detailAr);
+            return Metric::missingAs($first, $meta);
         }
 
         foreach ($taxes as [$figure]) {

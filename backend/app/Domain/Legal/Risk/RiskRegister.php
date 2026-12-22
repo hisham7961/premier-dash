@@ -598,7 +598,7 @@ final class RiskRegister
      * after somebody has recorded what was missing. Only while the risk is a possibility: what a
      * reviewer confirmed stays as they saw it.
      *
-     * @param  array{legal_rule_version_id?: int|null, jurisdiction_id?: int|null, happened_on?: string|null, answers?: array<array-key, mixed>}  $said  a day sent empty is a day taken back
+     * @param  array{legal_rule_version_id?: int|null, jurisdiction_id?: int|null, happened_on?: string|null, answers?: array<array-key, mixed>}  $said  a day or an answer sent empty is taken back
      * @return array{0: LegalRisk|null, 1: list<string>}
      */
     public function nameRule(LegalRisk $risk, array $said, User $by): array
@@ -638,7 +638,8 @@ final class RiskRegister
             return [null, $refused];
         }
 
-        [$answers, $problems] = RiskConditions::readAnswers($version, $said['answers'] ?? $kept['answers'] ?? []);
+        // One at a time, like the rest: whoever may not read an answer must not wipe it by saving.
+        [$answers, $problems] = RiskConditions::readAnswers($version, [...($kept['answers'] ?? []), ...($said['answers'] ?? [])]);
 
         if ($problems !== []) {
             return [null, $problems];

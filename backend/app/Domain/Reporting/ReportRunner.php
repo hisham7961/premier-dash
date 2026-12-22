@@ -11,6 +11,7 @@ use App\Domain\Reporting\Files\ReportShape;
 use App\Domain\Reporting\Files\XbrlFacts;
 use App\Domain\Support\ArtifactClass;
 use App\Domain\Support\Redactor;
+use App\Domain\Support\ReviewAid;
 use App\Jobs\RunReportExport;
 use App\Models\ReportExport;
 use App\Models\User;
@@ -145,6 +146,28 @@ final class ReportRunner
     }
 
     /**
+     * Every file that says something about what the law asks of somebody says that it is a review aid
+     * and not a determination. Added here and not by whoever puts a file together, so that no maker of
+     * one can leave it out.
+     *
+     * @param  list<mixed>  $notes
+     * @param  array<string, mixed>  $meta
+     * @param  array<string, mixed>  $filters
+     * @return list<mixed>
+     */
+    private static function withWhatItIs(array $notes, string $key, array $meta, array $filters): array
+    {
+        $aboutTheLaw = in_array($key, ReportPackages::ALL, true)
+            || ($meta['entity'] ?? null) !== null
+            || ($meta['rules'] ?? null) !== null
+            || ($filters['legal_entity_id'] ?? null) !== null
+            || ($filters['legal_entity_ids'] ?? []) !== [];
+        $said = ReviewAid::statement()[($meta['locale'] ?? 'en') === 'ar' ? 'ar' : 'en'];
+
+        return $aboutTheLaw && ! in_array($said, $notes, true) ? [...$notes, $said] : $notes;
+    }
+
+    /**
      * @param  array<string, mixed>  $filters
      * @param  Closure(string): array<string, mixed>  $build
      */
@@ -184,7 +207,7 @@ final class ReportRunner
             $meta = [...$meta, ...($built['about'] ?? [])];
             // And what is asked again of whoever opens the file later, kept where that is asked.
             $filters = [...$filters, ...array_filter(array_intersect_key($built['about'] ?? [], array_flip(['legal_entity_ids', 'relies_on'])))];
-            $meta['notes'] = $built['notes'] ?? [];
+            $meta['notes'] = self::withWhatItIs($built['notes'] ?? [], $key, $meta, $filters);
 
             // So the writer can align figures to the column's edge and keep a date on one
             // line, without guessing from the text in the cell.

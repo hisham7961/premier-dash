@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Derived;
 
+use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\EntityBooks;
@@ -14,6 +15,7 @@ use App\Domain\Legal\Rules\RuleExpression;
 use App\Domain\Legal\Rules\RuleInputs;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Rules\RulesInForce;
+use App\Domain\Legal\Tax\TaxDisclosure;
 use App\Domain\Legal\Tax\TaxDomain;
 use App\Domain\Legal\Tax\TaxType;
 use App\Domain\Money\CurrencyPrecision;
@@ -107,12 +109,7 @@ final class ThresholdPosition
      */
     private static function withheld(): Metric
     {
-        return Metric::unavailable(
-            Unavailable::NOT_PERMITTED,
-            'This figure needs the finance.view permission.',
-            ['permission' => 'finance.view'],
-            'يتطلب هذا الرقم صلاحية finance.view.',
-        );
+        return TaxDisclosure::withheld(Permissions::FINANCE_VIEW);
     }
 
     /**

@@ -239,6 +239,18 @@ final class LegalEntityScopeOptOutTest extends TestCase
                 .'signed-in reader. It reads ids and queues a job each; the job asks again whether whoever '
                 .'set the work may still give it out for that entity.',
         ],
+        'Console/Commands/RunLegalOfficers.php::handle' => [
+            'kinds' => ['enumerates'],
+            'why' => 'The hourly choice of whose turn it is, made by a schedule that has no signed-in reader. '
+                .'It reads who gave leave for which entity and queues a job each. The job asks again whether '
+                .'the leave stands and whether whoever gave it still reaches that one entity.',
+        ],
+        'Console/Commands/WatchLegalWork.php::handle' => [
+            'kinds' => ['enumerates'],
+            'why' => 'The hourly look at the platform itself, with no reader signed in to be scoped by. This '
+                .'lists the entities and nothing about them. Each is then counted held to itself, and only '
+                .'how many there are is added up, for a line in the log that names nobody.',
+        ],
         'Console/Commands/WatchLegalEntities.php::handle' => [
             'kinds' => ['enumerates'],
             'why' => 'The schedule chooses which entities are looked at, and no reader is signed in to be '
@@ -295,6 +307,12 @@ final class LegalEntityScopeOptOutTest extends TestCase
             'why' => 'A licence comes near its end because a day has passed, so nobody is signed in and '
                 .'nothing about the company has changed. This reads the ids of the registered companies '
                 .'and queues one look for each, which is held to that company and to nothing else.',
+        ],
+        'Console/Commands/UpgradeInstallation.php::entities' => [
+            'kinds' => ['enumerates'],
+            'why' => 'An upgrade is of the installation, and nobody is signed in while it runs. It counts '
+                .'the entities nothing was ever worked out for and lists the countries they are in, to say '
+                .'what is left for a person; the evaluation is queued by its own command.',
         ],
         'Console/Commands/BringInExistingCompanies.php::handle' => [
             'kinds' => ['run_by_hand'],

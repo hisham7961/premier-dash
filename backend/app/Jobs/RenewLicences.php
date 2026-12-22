@@ -6,6 +6,7 @@ namespace App\Jobs;
 
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Legal\Obligations\LicenceRenewals;
+use App\Jobs\Contracts\LegalWork;
 use App\Models\LegalEntity;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
@@ -19,7 +20,7 @@ use Throwable;
  * again when somebody changes a licence, so that a renewal is closed while they are looking at it.
  * It reads this one company and nothing else. Running it twice makes one duty.
  */
-final class RenewLicences implements ShouldQueue
+final class RenewLicences implements LegalWork, ShouldQueue
 {
     use Queueable;
 
@@ -28,9 +29,11 @@ final class RenewLicences implements ShouldQueue
     /** @var list<int> */
     public array $backoff = [60, 600];
 
+    public int $timeout = 120;
+
     public function __construct(public readonly int $legalEntityId)
     {
-        $this->onQueue('default');
+        $this->onQueue('legal');
         $this->afterCommit();
     }
 

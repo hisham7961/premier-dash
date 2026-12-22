@@ -1,0 +1,179 @@
+# Bringing an installation to this release
+
+From a running installation of any earlier release to this one, and back. The same steps bring up a
+new installation, which skips the parts about what it does not have yet.
+
+One command does the work, `php artisan premier:upgrade`. It checks everything it needs before it
+changes anything, it can be run again at any time, and nobody has to answer it. The `migrate`
+container runs it on every `up -d`, before anything else starts.
+
+It takes no backup and cannot see whether you have one. That is the first step below, and nothing
+that follows replaces it.
+
+---
+
+## 1. What this release needs
+
+| What | Why | What says so if it is missing |
+|---|---|---|
+| PostgreSQL 15 or later, 16 recommended | Some unique indexes count two missing values as the same one | `premier:upgrade` stops |
+| The extensions `btree_gist` and `pg_trgm` | Two periods of one thing are kept apart, and a search finds the middle of a word. The migrations install them where the database user may, which is so for the owner of the database. The image `postgres:16-alpine` carries both; elsewhere they are in `postgresql-contrib` | `premier:upgrade` stops, with the statement a superuser has to run |
+| Room for as many locks as there are tables, indexes and sequences, about 1,700 | A backup holds one on every table until it is done. The largest migration held 495 when it was measured. PostgreSQL's own default has room for 6,400 | `premier:upgrade` stops, and names the setting |
+| The `APP_KEY` this database was used with | It opens the Odoo keys, the second factors and the stored papers | `premier:upgrade` stops |
+| `AUDIT_SEAL_KEY` | The audit trail is marked with it. Without one a key is made from `APP_KEY`, and whoever has the database and `APP_KEY` can change the trail and mark it again. Generate it with `openssl rand -hex 32` | `premier:upgrade` notes it and goes on. It can be set later |
+| A directory for the stored files that the application can write to | Papers, receipts and exports | `premier:upgrade` notes it and goes on |
+
+Keep a copy of `APP_KEY` and `AUDIT_SEAL_KEY` away from the backups. Neither is in one, and without
+the first the papers in it do not open.
+
+New in `.env.prod` since the release before the legal centre: `AUDIT_SEAL_KEY`,
+`AUDIT_PREVIOUS_SEAL_KEYS`, `APP_PREVIOUS_KEYS`, `LEGAL_FETCH_ALLOWED_HOSTS`, and the push and mail
+settings. Compare your file with `infrastructure/.env.prod.example`. Empty, each leaves off what it is
+for.
+
+## 2. The order, with Docker
+
+```bash
+cd /var/www/premier
+compose() { docker compose -f infrastructure/docker-compose.prod.yml --env-file .env.prod "$@"; }
+
+# 1. A backup, and proof that it can be restored. The drill's last line has to say "Restore verified".
+#    Copy the five files somewhere else before you go on.
+BACKUP_PUBLIC_KEY=age1... scripts/backup.sh
+BACKUP_IDENTITY=premier-backup.key scripts/restore.sh infrastructure/backups/premier-<stamp>.sql.gz.age
+
+# 2. The code and its version. Write the old version down: it is what you go back to.
+grep '^APP_VERSION=' .env.prod
+git fetch origin && git checkout <tag>
+sed -i 's/^APP_VERSION=.*/APP_VERSION=<version>/' .env.prod
+export GIT_SHA="$(git rev-parse HEAD)"
+
+# 3. The images, while the old release goes on running.
+compose build
+
+# 4. What would be done. It changes nothing, and answers 2 where something has to be put right first.
+compose run --rm --no-deps migrate php artisan premier:upgrade --dry-run
+
+# 5. Close the door and stop the old release's workers.
+compose stop nginx worker scheduler
+
+# 6. Do it. The old containers are only stopped: where this answers anything but 0,
+#    `compose start nginx worker scheduler` opens the old release again.
+compose run --rm --no-deps migrate php artisan premier:upgrade; echo "answered $?"
+
+# 7. The new release. The `migrate` container runs the upgrade again and finds nothing to do.
+compose up -d
+```
+
+Step 5 is for the audit trail. From this release on each entry carries a mark made with a key, and one
+without a mark that is written after the first marked one is reported as not written by this
+application. The release before the legal centre marks nothing, so it has to have stopped writing.
+
+Without step 5 the upgrade works all the same: nothing the old release reads has been renamed or
+removed. `php artisan premier:check-audit-trail` will then name whatever the old release wrote in
+between, and says so every time it is run. The entries' times tell which those are.
+
+## 3. The order, on the host
+
+```bash
+cd /var/www/premier
+BACKUP_PUBLIC_KEY=age1... scripts/backup.sh
+BACKUP_IDENTITY=premier-backup.key scripts/restore.sh infrastructure/backups/premier-<stamp>.sql.gz.age
+
+git fetch origin && git checkout <tag>
+cd backend
+php artisan down --render="errors::503"
+composer install --no-dev --optimize-autoloader
+php artisan config:clear
+php artisan premier:upgrade --dry-run
+php artisan premier:upgrade
+npm ci && npm run build
+php artisan config:cache && php artisan route:cache && php artisan view:cache
+systemctl restart php8.3-fpm premier-horizon
+php artisan up
+```
+
+## 4. What the command does
+
+It checks what section 1 lists, says what it is going to do, and then:
+
+1. runs the migrations this database does not have yet, and leaves alone those of a later release;
+2. adds the permissions and roles that are new. A role that is already here keeps what the owner left
+   it with, and a new permission is given to nobody: it is named, for the owner to give;
+3. forgets which parts of the legal centre were kept as turned off, so that it is read again;
+4. queues the first evaluation of what each company owes, when the schema changed or when a company
+   was never evaluated. The night does the same by itself;
+5. tells the workers to finish the job in hand and start again with the new code;
+6. names what is left for a person.
+
+| Answer | Meaning |
+|---|---|
+| 0 | done, or there was nothing to do |
+| 1 | it stopped while changing something. What was finished before that stays and is on record; put the cause right and run it again |
+| 2 | nothing was changed: something it needs is missing, the database or Redis does not answer, or another upgrade is still running |
+
+Where the `migrate` container answers 1 or 2 during `up -d`, nothing that depends on it starts, and by
+then the old containers may already have been replaced. That is why section 2 runs it by itself first.
+
+## 5. What is left for a person
+
+- **Permissions.** Every `legal.*` permission is new. The owner holds them all; everybody else is
+  given theirs under Administration.
+- **Companies.** `php artisan premier:bring-in-companies` says which legal record it would make for each
+  company already here, and `--write` makes them. Each link waits for somebody to confirm it.
+- **Places and rules.** No country, rule, rate or deadline ships with the platform. Until somebody
+  qualified has approved a pack for a place, nothing is worked out for a company there, and its pages
+  say so.
+- **What may not be needed.** Parts of the centre can be turned off under Legal, Settings.
+
+## 6. Going back
+
+What to do depends on what was recorded since the upgrade.
+
+**Nothing worth keeping was recorded in the legal centre.** Go back to the old images, as
+[RUNBOOK.md](RUNBOOK.md) §2 describes. The schema stays as it is, and the old release does not read
+what is new in it. What it writes in the audit trail carries no mark, and the check names it when the
+new release comes back. To take the schema back as well, and the marks with it, do it with the new
+release's code, before the old images are up:
+
+```bash
+compose stop php worker scheduler
+compose run --rm --no-deps php php artisan migrate:status     # the number of the last batch
+compose run --rm --no-deps php php artisan migrate:rollback --batch=<n> --force
+```
+
+This removes every legal table with what is in it. What the older release had is left as it was.
+
+**Something was recorded that has to be kept.** Stay on the new schema, or export it first. No earlier
+release has anywhere to put it.
+
+**The database itself is in doubt.** Restore the backup from step 1, as RUNBOOK §4 describes, and put
+away what is left over with `php artisan premier:after-restore`.
+
+### Migrations that cannot be undone
+
+Taking one of these back does nothing, or not everything it did. None of them stops a rollback.
+
+| Migration | What stays | What then |
+|---|---|---|
+| `2026_12_30_090000`, `2027_02_01_090000`, `2027_02_03_092000`, and `2026_12_18_040000` before them | The permissions they added | Nothing. An older release does not ask for them, and taking a row away would take away what somebody was given |
+| `2027_01_03_090000`, `2027_02_18_090000` | Protected values are gone from stored traces of rules | Nothing, on purpose. The next evaluation writes a new trace from the facts on record |
+| `2027_01_31_092000` | The extension `btree_gist` | Nothing. Unused, it does nothing |
+| `2027_01_29_090000`, `2027_02_01_091000`, `2027_02_08_092000` | Stored files whose records went with the legal tables | They stay on the disk, sealed, with nothing naming them. Restore the backup to have both |
+| `2027_01_16_090000`, `2027_02_02_091000`, `2027_02_03_091000`, `2027_02_04_095000`, `2027_02_06_093000`, `2027_02_07_092000`, `2027_02_10_094000` | Nothing: tasks of a kind the older release does not know are deleted | Restore the backup to have them |
+
+## 7. What was rehearsed, and what was not
+
+On 22 December 2026, on PostgreSQL 16.15, on one development machine and with invented records.
+
+| Rehearsal | What was run | What came of it |
+|---|---|---|
+| From the release before the legal centre, with trading in it (102 tables, 306,002 rows) | `premier:upgrade --dry-run`, `premier:upgrade`, `premier:upgrade` | The dry run changed nothing. 126 migrations in 3.9 seconds. Every row of the older release read the same afterwards, apart from the one entry the upgrade writes in the audit trail. The second run found nothing to do |
+| The same, back and forward | `migrate:rollback --batch=2`, `premier:upgrade` | 1.3 seconds back. The schema was the older one again, line for line, apart from the extension `btree_gist`. Forward again without an error |
+| Back with the legal tables full: 153 of the 169 new tables held records, 6,275 rows | `migrate:rollback --batch=2`, `premier:upgrade` | At first six migrations could not be undone with records in place and stopped the rollback half way. They were repaired, and then all 126 went back in 1.2 seconds and forward again in 3.3 |
+| Backup and restore drill of a database with the legal centre in use | `scripts/backup.sh`, `scripts/restore.sh` | Taken in 1.7 seconds and verified in 8: 272 tables and 97 stored files |
+| What a restore leaves behind: 6 jobs, 7 held places, 2 sessions, 226 telephones signed in, 3 pieces of work under way | `premier:after-restore`, `premier:after-restore --write`, `premier:after-restore` | The first changed nothing. The second put all of it away in half a second and left the workers' own records. The third found nothing |
+
+Not rehearsed: on a server, in the containers, on a copy of the owner's own data, or while people are
+working. The times above are of small databases. On a real one the migrations that build an index over
+sales and ledger lines take longer, and the dry run does not say how long.

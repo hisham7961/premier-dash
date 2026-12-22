@@ -4,12 +4,16 @@ declare(strict_types=1);
 
 namespace App\Domain\Sync;
 
+use App\Domain\Odoo\ModelRegistry;
 use App\Domain\Sync\Mappers\AccountingEntryLineMapper;
 use App\Domain\Sync\Mappers\AccountingEntryMapper;
 use App\Domain\Sync\Mappers\AccountMapper;
+use App\Domain\Sync\Mappers\BankStatementLineMapper;
+use App\Domain\Sync\Mappers\BankStatementMapper;
 use App\Domain\Sync\Mappers\CompanyMapper;
 use App\Domain\Sync\Mappers\CurrencyMapper;
 use App\Domain\Sync\Mappers\CurrencyRateMapper;
+use App\Domain\Sync\Mappers\DocumentPaperMapper;
 use App\Domain\Sync\Mappers\FiscalPositionMapper;
 use App\Domain\Sync\Mappers\InvoiceLineMapper;
 use App\Domain\Sync\Mappers\InvoiceMapper;
@@ -143,6 +147,14 @@ final class MapperRegistry
             ['key' => 'shipments', 'model' => 'stock.picking', 'mapper' => PickingMapper::class, 'domain' => [], 'tier' => 'inventory'],
             ['key' => 'stock_moves', 'model' => 'stock.move', 'mapper' => StockMoveMapper::class, 'domain' => [], 'tier' => 'inventory'],
             ['key' => 'quants', 'model' => 'stock.quant', 'mapper' => QuantMapper::class, 'domain' => [], 'tier' => 'inventory'],
+
+            /*
+             * What an account may do without, after everything it may not. No figure waits for these,
+             * so a long first reading of them holds nothing up but themselves.
+             */
+            ['key' => 'bank_statements', 'model' => 'account.bank.statement', 'mapper' => BankStatementMapper::class, 'domain' => [], 'tier' => 'transaction'],
+            ['key' => 'bank_statement_lines', 'model' => 'account.bank.statement.line', 'mapper' => BankStatementLineMapper::class, 'domain' => [], 'tier' => 'transaction'],
+            ['key' => 'document_papers', 'model' => 'ir.attachment', 'mapper' => DocumentPaperMapper::class, 'domain' => DocumentPaperMapper::domain(), 'tier' => 'transaction'],
         ];
     }
 
@@ -166,6 +178,19 @@ final class MapperRegistry
     public static function keys(): array
     {
         return array_column(self::steps(), 'key');
+    }
+
+    /**
+     * The datasets an account is as healthy without. {@see ModelRegistry::mayBeLeftOut()}
+     *
+     * @return list<string>
+     */
+    public static function keysThatMayBeLeftOut(): array
+    {
+        return array_values(array_column(
+            array_filter(self::steps(), static fn (array $s): bool => ModelRegistry::mayBeLeftOut($s['model'])),
+            'key',
+        ));
     }
 
     /**

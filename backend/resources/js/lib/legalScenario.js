@@ -332,7 +332,8 @@ export function answerFields(questions, { countries, t, tn, locale }) {
         return {
             key: one.input,
             label: questionInWords(one, { t, locale }),
-            hint: [over, t('legal.scenario.askedBy', { rules })].filter(Boolean).join(' '),
+            // Nothing says who asks where one rule is being looked at and its name is already there.
+            hint: [over, rules && t('legal.scenario.askedBy', { rules })].filter(Boolean).join(' '),
             wide: true,
             ...(listed.length > 0
                 ? { type: several ? 'several' : 'choice', options: listed, placeholder: t('legal.scenario.form.notSaid') }

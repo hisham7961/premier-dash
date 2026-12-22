@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1\Legal;
 
 use App\Domain\Access\CompanyContext;
+use App\Domain\Legal\CrossBorder\ReadableBooks;
 use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\Filings\FilingAuthorities;
 use App\Domain\Legal\Filings\FilingReadiness;
@@ -38,6 +39,7 @@ class FilingController extends Controller
         private readonly FilingRegister $register,
         private readonly FilingPresenter $presenter,
         private readonly CompanyContext $companies,
+        private readonly ReadableBooks $books,
     ) {}
 
     /** The register, the next one to hand in first. The original and every amendment of it have a row each. */
@@ -103,16 +105,14 @@ class FilingController extends Controller
             ->get();
 
         $forms = LegalFormDefinition::query()->approved()->orderBy('code')->orderByDesc('effective_from')->get()->groupBy('authority_id');
-        $books = EntityBooks::verifiedCompanies($entity);
         $authorities = FilingAuthorities::read();
 
         return response()->json(['data' => [
             'planned' => $entity->isPlanned(),
-            'books' => Company::query()
-                ->whereIn('id', array_values(array_intersect($books, $this->companies->ids())))
-                ->orderBy('id')
-                ->get()
+            'books' => $this->books->companies($entity)
+                ->whereIn('id', $this->companies->ids())
                 ->map(static fn (Company $company): array => ['id' => (int) $company->id, 'name' => $company->displayName()])
+                ->values()
                 ->all(),
             ...$this->booksLeftOut($entity),
             'obligations' => $obligations->map(static fn (LegalObligation $obligation): array => [
@@ -228,18 +228,18 @@ class FilingController extends Controller
      */
     private function booksLeftOut(?LegalEntity $entity): array
     {
-        $books = $entity === null ? [] : EntityBooks::verifiedCompanies($entity);
-        $theirs = $this->companies->grantedIds();
+        if ($entity === null) {
+            return ['books_not_shown' => [], 'books_closed' => 0];
+        }
+
+        $theirs = $this->books->companies($entity);
 
         return [
-            'books_not_shown' => Company::query()
-                ->whereIn('id', array_values(array_diff(array_intersect($books, $theirs), $this->companies->ids())))
-                ->orderBy('id')
-                ->get()
+            'books_not_shown' => $theirs->whereNotIn('id', $this->companies->ids())
                 ->map(static fn (Company $company): string => $company->displayName())
                 ->values()
                 ->all(),
-            'books_closed' => count(array_diff($books, $theirs)),
+            'books_closed' => count(EntityBooks::verifiedCompanies($entity)) - $theirs->count(),
         ];
     }
 }

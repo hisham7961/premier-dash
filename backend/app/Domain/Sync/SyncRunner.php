@@ -166,10 +166,15 @@ final class SyncRunner
         $this->failedFrom = null;
         $this->stage = 'start';
         $startedAt = microtime(true);
+        $capability = null;
 
         try {
             $this->stage = 'discovery';
             $capability = (new CapabilityDiscovery($this->provider, $this->connection))->ensure($model);
+
+            if (ModelRegistry::mayBeLeftOut($model) && $capability->obstacle() !== null) {
+                return $this->leaveOut($job, $capability, $startedAt);
+            }
 
             if (! $capability->available) {
                 // Not an error: a module that is not installed disables the feature
@@ -213,6 +218,14 @@ final class SyncRunner
                 $this->finish($job, 'succeeded', $startedAt, null, $window);
             }
         } catch (OdooPermissionException $e) {
+            // Taken away since it was last asked about. Being refused because of the companies the
+            // user may see is another matter: that is wrong for every dataset, and stays a failure.
+            if ($capability !== null && ModelRegistry::mayBeLeftOut($model) && ($e->context['category'] ?? null) !== 'company_scope') {
+                CapabilityDiscovery::turnedDown($capability, $e->getMessage());
+
+                return $this->leaveOut($job, $capability, $startedAt);
+            }
+
             // A permission failure says NOTHING about whether records were deleted. The
             // checkpoint is left untouched and nothing is removed.
             $this->recordError($job, $model, 'permission', $e);
@@ -250,6 +263,29 @@ final class SyncRunner
                 $internal ? 'internal_error' : 'mirror_write_failed',
             );
         }
+
+        return $job->refresh();
+    }
+
+    /**
+     * End the step without a failure, because the account is as healthy without this dataset.
+     *
+     * Its checkpoint goes. A row that can never succeed reads as a dataset that has stopped, on the
+     * status page, in the alerts and in how fresh every figure is said to be. And a model Odoo offers
+     * again has to be read from its beginning.
+     */
+    private function leaveOut(SyncJob $job, OdooCapability $capability, float $startedAt): SyncJob
+    {
+        SyncCheckpoint::query()
+            ->where('odoo_connection_id', $this->connection->id)
+            ->where('step_key', $job->step_key)
+            ->delete();
+
+        $this->finish($job, 'skipped', $startedAt, match ($capability->obstacle()) {
+            OdooCapability::NOT_INSTALLED => "Model {$job->model} is not installed on this Odoo database.",
+            OdooCapability::FIELDS_MISSING => "Odoo does not offer {$job->model} with these fields: ".implode(', ', $capability->requiredButMissing()).'.',
+            default => "The Odoo integration user may not read {$job->model}.",
+        });
 
         return $job->refresh();
     }
@@ -1163,7 +1199,8 @@ final class SyncRunner
 
         $keys = array_column(array_filter(
             MapperRegistry::steps(),
-            static fn (array $step): bool => ! in_array($step['model'], $notInstalled, true),
+            static fn (array $step): bool => ! in_array($step['model'], $notInstalled, true)
+                && ! ModelRegistry::mayBeLeftOut($step['model']),
         ), 'key');
 
         $complete = SyncCheckpoint::query()

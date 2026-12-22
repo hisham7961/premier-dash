@@ -57,7 +57,7 @@ const handedIn = computed(() => props.one.submissions.map((row) => {
     return {
         key: row.id,
         row,
-        name: t('legal.filing.authorityPart.handedIn', { date: day(row.submitted_at) }),
+        name: t('legal.filing.authorityPart.handedIn', { date: day(row.submitted_on) }),
         about: [
             t(row.channel === 'connector' ? 'legal.filing.authorityPart.sentBy' : 'legal.filing.authorityPart.by', { name: asWritten(row.submitted_by) }),
             made && t('legal.filing.authorityPart.what', { format: formatName(made.format), language: t(`legal.filing.documents.in.${made.language}`) }),

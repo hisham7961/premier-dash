@@ -5,8 +5,9 @@ declare(strict_types=1);
 namespace App\Http\Support;
 
 use App\Domain\Access\Permissions;
-use App\Domain\Analytics\Support\BusinessTime;
+use App\Domain\Business\Profiles\ActivityRegistry;
 use App\Domain\Legal\Documents\DocumentDisclosure;
+use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\FactField;
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\LegalRegistrationKind;
@@ -63,7 +64,7 @@ final readonly class EntityRecords
      */
     public function facts(iterable $facts): array
     {
-        $facts = self::loaded($facts, ['recordedBy', 'verifiedBy', 'evidenceDocument']);
+        $facts = self::loaded($facts, ['legalEntity', 'recordedBy', 'verifiedBy', 'evidenceDocument']);
         $names = $this->namesIn($facts);
 
         return $facts->map(fn (LegalEntityFact $fact): array => $this->fact($fact, $names))->all();
@@ -75,7 +76,7 @@ final readonly class EntityRecords
      */
     public function fact(LegalEntityFact $fact, ?array $names = null): array
     {
-        $names ??= $this->namesIn([$fact->loadMissing(['recordedBy', 'verifiedBy', 'evidenceDocument'])]);
+        $names ??= $this->namesIn([$fact->loadMissing(['legalEntity', 'recordedBy', 'verifiedBy', 'evidenceDocument'])]);
         $masked = $fact->isSensitive() && ! $this->mayReadParties;
         $written = static fn (?string $note): bool => $note !== null && $note !== '';
 
@@ -115,7 +116,7 @@ final readonly class EntityRecords
      */
     public function places(iterable $places): array
     {
-        return self::loaded($places, ['jurisdiction', 'verifiedBy', 'evidenceDocument'])->map($this->place(...))->all();
+        return self::loaded($places, ['legalEntity', 'jurisdiction', 'verifiedBy', 'evidenceDocument'])->map($this->place(...))->all();
     }
 
     /**
@@ -143,7 +144,7 @@ final readonly class EntityRecords
     /** @return array<string, mixed> */
     public function place(LegalEntityEstablishment $place): array
     {
-        $today = BusinessTime::today()->toDateString();
+        $today = self::todayOf($place);
 
         return [
             'id' => (int) $place->id,
@@ -363,7 +364,7 @@ final readonly class EntityRecords
     /** Where a fact stands: what a list has to say about a row that no longer answers. */
     public static function stateOf(LegalEntityFact $fact): string
     {
-        $today = BusinessTime::today()->toDateString();
+        $today = self::todayOf($fact);
 
         return match (true) {
             $fact->withdrawn_at !== null => 'withdrawn',
@@ -392,10 +393,16 @@ final readonly class EntityRecords
             // The last day on it is a day it is good for.
             'state' => match (true) {
                 ! is_string($on) => 'unknown',
-                $on < BusinessTime::today()->toDateString() => 'expired',
+                $on < self::todayOf($fact) => 'expired',
                 default => 'current',
             },
         ];
+    }
+
+    /** The day it is for the entity a row is about. */
+    private static function todayOf(LegalEntityFact|LegalEntityEstablishment $row): string
+    {
+        return (new EntityClock)->today($row->loadMissing('legalEntity')->legalEntity)->toDateString();
     }
 
     /**
@@ -607,6 +614,13 @@ final readonly class EntityRecords
                 : $name + ['withheld' => false];
         }
 
-        return $found;
+        // What a company does is stored by the platform's key, or by an authority's own number.
+        $activity = in_array($fact->fact_key, [LegalFactKey::LICENSED_ACTIVITY, LegalFactKey::ACTUAL_ACTIVITY], true)
+            ? ActivityRegistry::get((string) ($fact->value['code'] ?? ''))
+            : null;
+
+        return $activity === null ? $found : $found + [
+            'code' => ['name' => $activity->label, 'name_ar' => $activity->labelAr, 'withheld' => false],
+        ];
     }
 }

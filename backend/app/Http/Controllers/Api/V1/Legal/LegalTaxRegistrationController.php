@@ -11,6 +11,7 @@ use App\Domain\Legal\CrossBorder\CrossBorderVocabulary;
 use App\Domain\Legal\CrossBorder\DeterminationView;
 use App\Domain\Legal\CrossBorder\EstablishmentConclusions;
 use App\Domain\Legal\CrossBorder\ReadableBooks;
+use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Tax\DomainCoverage;
 use App\Domain\Legal\Tax\FormsAskedFor;
 use App\Domain\Legal\Tax\TaxRegistrations;
@@ -19,15 +20,14 @@ use App\Domain\Legal\Tax\UsClassification;
 use App\Domain\Tax\TaxConsistency;
 use App\Http\Controllers\Controller;
 use App\Http\Support\Refusal;
+use App\Models\Company;
 use App\Models\CrossBorderDetermination;
 use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
-use App\Models\Partner;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 
 /**
  * Where an entity is registered for which tax, how far each matter of the tax centre is covered, and
@@ -45,12 +45,13 @@ final class LegalTaxRegistrationController extends Controller
         private readonly DomainCoverage $coverage,
         private readonly FormsAskedFor $forms,
         private readonly ReadableBooks $books,
+        private readonly EntityClock $clock,
     ) {}
 
     public function show(Request $request, LegalEntity $entity, TaxConsistency $consistency): JsonResponse
     {
         $data = $request->validate(['as_of' => ['sometimes', 'date_format:Y-m-d'], 'jurisdiction_id' => ['sometimes', 'nullable', 'integer']]);
-        $on = CarbonImmutable::parse($data['as_of'] ?? 'today');
+        $on = $this->clock->asked($entity, $data['as_of'] ?? null);
         $within = isset($data['jurisdiction_id']) ? Jurisdiction::idsWithin((int) $data['jurisdiction_id']) : null;
         // Odoo names a country and no place inside it, so a state is answered with its whole country.
         $countries = $within === null ? null : Jurisdiction::query()->whereKey($within)->pluck('country_code')->filter()->map(strtoupper(...))->unique()->all();
@@ -97,15 +98,15 @@ final class LegalTaxRegistrationController extends Controller
      */
     public function ask(Request $request, LegalEntity $entity, TaxStanding $standing): JsonResponse
     {
+        $today = $this->clock->date($entity);
         $data = $request->validate([
             'question' => ['sometimes', 'string', 'in:'.implode(',', CrossBorderVocabulary::STANDING)],
             'jurisdiction_id' => ['required_if:question,'.implode(',', TaxStanding::OF_A_COUNTRY), 'prohibits:partner_id', 'integer'],
             'partner_id' => ['required_if:question,'.CrossBorderVocabulary::TREATY_ENTITLEMENT, 'integer'],
             // A treaty gives a rate for each kind of payment, and a claim is made from a day.
             'payment_kind' => ['sometimes', 'string', 'in:'.implode(',', CrossBorderVocabulary::PAYMENT_KINDS)],
-            'covers_from' => ['sometimes', 'date_format:Y-m-d', 'before_or_equal:today'],
+            'covers_from' => ['sometimes', 'date_format:Y-m-d', 'before_or_equal:'.$today->toDateString()],
         ]);
-        $today = CarbonImmutable::today();
 
         if (! isset($data['question'])) {
             $standing->askEverywhere($entity, $today, $request->user());
@@ -135,10 +136,8 @@ final class LegalTaxRegistrationController extends Controller
 
         $suppliers = $rows->where('subject_type', CrossBorderVocabulary::ABOUT_A_SUPPLIER)->pluck('subject_id')->all();
         $mayReadNames = $reader->hasPermission(Permissions::LEGAL_VIEW_SENSITIVE_PARTIES);
-        $names = ! $mayReadNames || $suppliers === [] ? collect() : Partner::query()->withoutCompanyScope()
-            ->whereKey($suppliers)->whereIn('odoo_connection_id', $this->books->connections($entity))
-            ->where(fn ($q) => $q->whereNull('company_id')->orWhereIn('company_id', $this->books->of($entity)))
-            ->pluck('name', 'id');
+        $names = ! $mayReadNames || $suppliers === [] ? collect()
+            : $this->books->counterparties($entity)->whereKey($suppliers)->pluck('name', 'id');
         $open = OpenApprovals::of(CrossBorderDetermination::class, $rows->modelKeys());
 
         // Whoever records a conclusion records the words that were approved, so they are given those.
@@ -164,8 +163,8 @@ final class LegalTaxRegistrationController extends Controller
     {
         $range = DateRange::of($on->subYear()->addDay(), $on);
 
-        return DB::table('companies')->whereIn('id', $this->books->of($entity))->orderBy('id')->get(['id', 'name'])
-            ->flatMap(static fn (\stdClass $company): array => $consistency->registrationFindings((int) $company->id, (string) $company->name, $range))
+        return $this->books->companies($entity)
+            ->flatMap(static fn (Company $company): array => $consistency->registrationFindings((int) $company->id, (string) $company->name, $range))
             ->values()->all();
     }
 }

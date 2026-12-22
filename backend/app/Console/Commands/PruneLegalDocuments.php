@@ -7,7 +7,9 @@ namespace App\Console\Commands;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Legal\Documents\DocumentRegister;
+use App\Domain\Legal\EntityClock;
 use App\Models\LegalDocument;
+use App\Models\LegalEntity;
 use Illuminate\Console\Command;
 
 /**
@@ -29,10 +31,11 @@ final class PruneLegalDocuments extends Command
 
     public function handle(DocumentRegister $register, LegalEntityContext $context): int
     {
+        // Our own day counts too: further east it has ended already. Each entity is then asked by its own.
         $entities = $context->runUnscoped(static fn (): array => LegalDocument::query()
             ->whereNotNull('retain_until')
             ->whereNull('bytes_discarded_at')
-            ->where('retain_until', '<', BusinessTime::today()->toDateString())
+            ->where('retain_until', '<=', BusinessTime::today()->toDateString())
             ->distinct()
             ->orderBy('legal_entity_id')
             ->pluck('legal_entity_id')
@@ -68,11 +71,13 @@ final class PruneLegalDocuments extends Command
      */
     private function prune(DocumentRegister $register, LegalEntityContext $context, int $legalEntityId): array
     {
-        return $context->runUpkeepOf($legalEntityId, function () use ($register): array {
+        return $context->runUpkeepOf($legalEntityId, function () use ($register, $legalEntityId): array {
+            $today = (new EntityClock)->today(LegalEntity::query()->findOrFail($legalEntityId));
             $due = LegalDocument::query()
+                ->with('legalEntity')
                 ->whereNotNull('retain_until')
                 ->whereNull('bytes_discarded_at')
-                ->where('retain_until', '<', BusinessTime::today()->toDateString())
+                ->where('retain_until', '<', $today->toDateString())
                 ->orderBy('id')
                 ->get();
 

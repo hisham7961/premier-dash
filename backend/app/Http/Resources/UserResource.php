@@ -10,6 +10,7 @@ use App\Domain\Access\ScopeSelection;
 use App\Domain\Access\TwoFactorPolicy;
 use App\Domain\Legal\Capabilities\CapabilityStates;
 use App\Domain\Legal\Work\Inbox;
+use App\Http\Support\EngagementView;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -57,6 +58,10 @@ class UserResource extends JsonResource
                 'name_ar' => $this->role?->name_ar,
             ]),
             'permissions' => $this->grantedPermissionKeys(),
+            // Somebody from outside the business, and what for. Their pages are drawn from the
+            // engagement they choose, and one that has ended is still named to them.
+            'from_outside' => $this->isFromOutside(),
+            'engagements' => $this->isFromOutside() ? EngagementView::ofAdviser($this->resource) : [],
             'preferences' => [
                 'locale' => $this->locale,
                 'timezone' => $this->effectiveTimezone(),
@@ -75,7 +80,7 @@ class UserResource extends JsonResource
                 // is what makes this the right place to carry them: `ForcePasswordPage` can say
                 // "at least four characters" rather than letting the person discover the
                 // minimum by being refused.
-                'password_policy' => PasswordPolicy::current(),
+                'password_policy' => PasswordPolicy::for($this->resource),
                 'last_login_at' => $this->last_login_at?->toIso8601String(),
             ],
             // What the switcher offers, under the Odoo account each belongs to.

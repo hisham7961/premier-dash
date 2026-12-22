@@ -443,6 +443,11 @@ return [
             'days_to_invoice' => (int) env('LEGAL_WATCH_DAYS_TO_INVOICE', 7),
         ],
 
+        'advisers' => [
+            // How long the link that opens an adviser's account can be used.
+            'invitation_days' => (int) env('LEGAL_ADVISER_INVITATION_DAYS', 7),
+        ],
+
         'access' => [
             // The longest somebody from outside the business may be let in at one go. Long enough
             // for a year's audit, and then somebody looks at it again.

@@ -92,6 +92,7 @@ final class SourceSchemaChanges extends MirrorCheck
 
         $rows = DB::table('odoo_capabilities')
             ->whereIn('odoo_connection_id', $connections)
+            ->whereNotIn('model', ModelRegistry::modelsThatMayBeLeftOut())
             ->whereNotNull('shape_changed_at')
             ->where('shape_changed_at', '>=', $since)
             ->orderByDesc('shape_changed_at')

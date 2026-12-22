@@ -37,7 +37,7 @@ use Illuminate\Http\Exceptions\HttpResponseException;
 final class LegalDocumentView
 {
     /** Everything a row reads; the presenter queries for nothing itself. */
-    public const RELATIONS = ['attachment', 'jurisdiction:id,name,name_ar', 'authority:id,name,name_ar'];
+    public const RELATIONS = ['attachment', 'jurisdiction:id,name,name_ar', 'authority:id,name,name_ar', 'legalEntity'];
 
     /** Opening the same page again within this long is one viewing of it. */
     private const ONE_VIEWING_MINUTES = 10;
@@ -79,6 +79,15 @@ final class LegalDocumentView
         // A document with no stored original carries no company of its own, so the legal entity
         // grant is the whole gate. That is also the case for an entity with no company at all.
         return $document->attachment === null || $document->attachment->stillReadableBy($this->companies->grantedIds());
+    }
+
+    /**
+     * Whether this reader could take the file away themselves, which is what handing it to somebody
+     * else costs.
+     */
+    public function mayHandOn(LegalDocument $document, User $reader): bool
+    {
+        return $this->reaches($document) && DocumentDisclosure::visibleTo($reader)->files;
     }
 
     /** @return array<string, mixed> */

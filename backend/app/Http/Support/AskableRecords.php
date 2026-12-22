@@ -1,0 +1,146 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Support;
+
+use App\Domain\Access\EngagementInForce;
+use App\Domain\Access\LegalEntityContext;
+use App\Domain\Legal\Advisers\AdviceSubject;
+use App\Domain\Reporting\ExportNames;
+use App\Models\LegalFiling;
+use App\Models\LegalObligation;
+use App\Models\LegalRuleVersion;
+use App\Models\ReportExport;
+use App\Models\User;
+use App\Models\UserLegalEntityAccess;
+
+/**
+ * What an adviser can be asked about under one engagement, to choose from, and whether a report can
+ * be given to them.
+ */
+final class AskableRecords
+{
+    private const MOST = 50;
+
+    public function __construct(private readonly EngagementInForce $engagements) {}
+
+    /**
+     * The latest records of one kind, as rows to choose from.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function of(string $kind, UserLegalEntityAccess $engagement, User $asker, ?string $words): array
+    {
+        $entity = (int) $engagement->legal_entity_id;
+
+        return match ($kind) {
+            AdviceSubject::OBLIGATION => LegalObligation::query()
+                ->where('legal_entity_id', $entity)
+                ->with('rule:id,title,title_ar')
+                ->when(filled($words), static fn ($rows) => $rows->whereHas('rule', static fn ($rule) => $rule->where('title', 'ilike', self::like($words))->orWhere('title_ar', 'ilike', self::like($words))))
+                ->orderByRaw('due_on is null, due_on desc')
+                ->limit(self::MOST)
+                ->get()
+                ->map(static fn (LegalObligation $one): array => self::row($kind, (int) $one->id, $one->called()['en'], $one->called()['ar'], [
+                    'period' => $one->period_key, 'due_on' => $one->due_on?->toDateString(),
+                ]))->all(),
+            AdviceSubject::FILING => LegalFiling::query()
+                ->where('legal_entity_id', $entity)
+                ->with('obligation.rule:id,title,title_ar')
+                ->orderByDesc('id')
+                ->limit(self::MOST)
+                ->get()
+                ->map(static fn (LegalFiling $one): array => self::row(
+                    $kind,
+                    (int) $one->id,
+                    $one->obligation?->called()['en'] ?? (string) $one->form_code,
+                    $one->obligation?->called()['ar'] ?? (string) $one->form_code,
+                    ['from' => $one->period_from?->toDateString(), 'until' => $one->period_to?->toDateString(), 'version' => (int) $one->version],
+                ))->all(),
+            AdviceSubject::RULE_VERSION => LegalRuleVersion::query()
+                ->with('rule:id,title,title_ar')
+                ->when(filled($words), static fn ($rows) => $rows->whereHas('rule', static fn ($rule) => $rule->where('title', 'ilike', self::like($words))->orWhere('title_ar', 'ilike', self::like($words))))
+                ->orderByDesc('id')
+                ->limit(self::MOST)
+                ->get()
+                ->map(static fn (LegalRuleVersion $one): array => self::row(
+                    $kind,
+                    (int) $one->id,
+                    (string) ($one->rule?->title ?? $one->version_label),
+                    (string) ($one->rule?->title_ar ?: $one->rule?->title ?? $one->version_label),
+                    ['version' => $one->version_label, 'from' => $one->effective_from?->toDateString()],
+                ))->all(),
+            AdviceSubject::REPORT => ReportExport::query()
+                ->where('user_id', $asker->id)
+                ->where('status', ReportExport::COMPLETED)
+                ->whereNotNull('content_sha256')
+                ->orderByDesc('id')
+                ->limit(200)
+                ->get()
+                // Another entity's report is not offered, and neither is one that is gone or that
+                // holds what the engagement does not open.
+                ->filter(fn (ReportExport $file): bool => $file->legalEntityIds() === [$entity] && $this->problemsGiving($file, $engagement) === [])
+                ->take(self::MOST)
+                ->map(static fn (ReportExport $file): array => self::row($kind, (int) $file->id, ExportNames::of($file)['en'], ExportNames::of($file)['ar'], [
+                    'from' => $file->created_at?->toDateString(), 'version' => strtoupper((string) $file->format),
+                ]))->values()->all(),
+            default => [],
+        };
+    }
+
+    /**
+     * Why a file cannot be given to the adviser, or nothing.
+     *
+     * Asked as the adviser and under this engagement: every company it covers has to be opened to
+     * them, and everything it holds.
+     *
+     * @return list<string>
+     */
+    public function problemsGiving(ReportExport $file, UserLegalEntityAccess $engagement): array
+    {
+        if (! $file->isDownloadable()) {
+            return ['report_not_ready'];
+        }
+
+        $adviser = $engagement->user()->with('role')->first();
+
+        if (! $adviser instanceof User || ! $adviser->isFromOutside()) {
+            return ['not_an_adviser'];
+        }
+
+        // An adviser reading their own review is held to this engagement already.
+        if ($this->engagements->isHeld($adviser)) {
+            return $this->opensAllOf($file, $adviser) ? [] : ['report_needs_more'];
+        }
+
+        $this->engagements->hold($adviser, $engagement);
+
+        try {
+            return $this->opensAllOf($file, $adviser) ? [] : ['report_needs_more'];
+        } finally {
+            $this->engagements->release();
+        }
+    }
+
+    private function opensAllOf(ReportExport $file, User $adviser): bool
+    {
+        $companies = array_map(intval(...), (array) ($file->filters['companies'] ?? []));
+
+        return array_diff($companies, $this->engagements->companyIds($adviser)) === []
+            && array_diff($file->legalEntityIds(), LegalEntityContext::grantedTo($adviser)) === []
+            && ExportContents::readableBy($file, $adviser);
+    }
+
+    /** @param  array<string, mixed>  $said */
+    private static function row(string $kind, int $id, string $title, string $titleAr, array $said): array
+    {
+        return ['kind' => $kind, 'id' => $id, 'title' => $title, 'title_ar' => $titleAr] + $said
+            + ['period' => null, 'due_on' => null, 'from' => null, 'until' => null, 'version' => null];
+    }
+
+    private static function like(?string $words): string
+    {
+        return '%'.addcslashes(trim((string) $words), '%_\\').'%';
+    }
+}

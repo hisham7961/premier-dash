@@ -52,6 +52,7 @@ final class NotificationEngine
         NotificationTypes::ODOO_KEY_EXPIRING,
         NotificationTypes::ODOO_KEY_EXPIRED,
         NotificationTypes::SECURITY_EVENT,
+        NotificationTypes::LEGAL_WORK_HEALTH,
     ];
 
     /** @var list<Detector> */
@@ -186,7 +187,7 @@ final class NotificationEngine
      * While the first full read of Odoo is still running, the mirror is a half-filled table:
      * orders arrive without their invoices, stock without its thresholds. Alerting from it
      * would bury the owner in thousands of notifications about history, and some of them
-     * would be wrong. So the business alerts wait — the four in PLATFORM_HEALTH_TYPES do not.
+     * would be wrong. So the business alerts wait — the ones in PLATFORM_HEALTH_TYPES do not.
      *
      * The question is asked of the *connection*, which latches the answer once its first read
      * finishes. It used to be asked of the checkpoints: "does any step have

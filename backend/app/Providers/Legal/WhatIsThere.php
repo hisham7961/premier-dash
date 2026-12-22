@@ -72,6 +72,8 @@ final class WhatIsThere implements TellsWhatIsThere
             Prerequisite::ODOO_ACCOUNT => OdooConnection::query()->where('is_active', true)->whereNotNull('initial_sync_completed_at')->exists(),
             // The platform reads no mailbox: there is nothing to look at, and nothing to switch on.
             Prerequisite::MAIL_SERVICE => false,
+            // Nor does it send any, and it asks no professional body whom that body licensed.
+            Prerequisite::OUTGOING_MAIL, Prerequisite::PROFESSIONAL_REGISTER => false,
             default => throw new InvalidArgumentException($prerequisite.' is given each time, so an installation cannot have it.'),
         };
     }

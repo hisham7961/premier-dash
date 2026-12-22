@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Legal;
 
-use App\Domain\Analytics\Support\BusinessTime;
+use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Modules\Controls\ControlRegister;
 use App\Domain\Legal\Modules\Controls\ControlVocabulary as Words;
 use App\Domain\Legal\Modules\Controls\InternalControls;
@@ -26,7 +26,7 @@ class InternalControlController extends Controller
 {
     use AnswersForCompliance;
 
-    private const WITH = ['owner:id,name', 'obligation.rule', 'risk', 'tests.tester:id,name', 'exceptions.owner:id,name', 'exceptions.closer:id,name'];
+    private const WITH = ['owner:id,name', 'obligation.rule', 'risk', 'tests.tester:id,name', 'exceptions.legalEntity', 'exceptions.owner:id,name', 'exceptions.closer:id,name'];
 
     public function __construct(
         private readonly ControlRegister $register,
@@ -46,7 +46,7 @@ class InternalControlController extends Controller
             'data' => $rows->map(fn (ComplianceControl $control): array => $this->control($control, $request))->all(),
             'meta' => [
                 'legal_entity_id' => (int) $entity->id,
-                'coverage' => $this->controls->coverage(entityId: (int) $entity->id),
+                'coverage' => $this->controls->coverage((new EntityClock)->date($entity), entityId: (int) $entity->id),
                 'window_days' => InternalControls::DEFAULT_WINDOW_DAYS,
                 'words' => [
                     'frequencies' => self::choices(Words::frequencyLabels()),
@@ -188,7 +188,7 @@ class InternalControlController extends Controller
                 'owner' => $row->owner === null ? null : ['id' => (int) $row->owner->id, 'name' => $row->owner->name],
                 'remediation_plan' => $row->remediation_plan,
                 'target_date' => $row->target_date?->toDateString(),
-                'overdue' => $row->isOverdue(BusinessTime::today()),
+                'overdue' => $row->isOverdue(),
                 'closed_by' => $row->closer?->name,
                 'closed_at' => $row->closed_at?->toIso8601String(),
                 'proof' => $this->proof($row, $documents),

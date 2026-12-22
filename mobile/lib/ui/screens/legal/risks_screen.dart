@@ -32,10 +32,13 @@ import 'risk_words.dart';
 import 'searched_list.dart';
 
 class RisksScreen extends StatefulWidget {
-  const RisksScreen({super.key, required this.auth, required this.filters});
+  const RisksScreen({super.key, required this.auth, required this.filters, this.only = const {}});
 
   final AuthController auth;
   final FiltersController filters;
+
+  /// The part of the register a link was about.
+  final Map<String, String> only;
 
   @override
   State<RisksScreen> createState() => _RisksScreenState();
@@ -80,6 +83,7 @@ class _RisksScreenState extends State<RisksScreen> {
               view: subject.view,
               first: read.$1,
               cost: read.$2,
+              only: widget.only,
             ),
           ),
           if (can('legal.view_financial_exposure')) RiskForecast(risksOf(desk)),
@@ -116,10 +120,12 @@ class _Register extends StatefulWidget {
     required this.view,
     required this.first,
     required this.cost,
+    required this.only,
   });
 
   final Desk desk;
   final Map<String, String> view;
+  final Map<String, String> only;
 
   /// The open risks found at any time, and what they come to.
   final Json first;
@@ -133,7 +139,7 @@ class _RegisterState extends State<_Register> with Acts {
   final _list = GlobalKey();
 
   String _found = _any;
-  Map<String, String> _filters = const {};
+  late Map<String, String> _filters = widget.only;
 
   RisksRepository get _risks => risksOf(widget.desk);
 

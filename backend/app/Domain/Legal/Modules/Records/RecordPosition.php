@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Modules\Records;
 
-use App\Domain\Analytics\Support\BusinessTime;
+use App\Domain\Legal\EntityClock;
 use App\Models\ComplianceRecord;
 use Carbon\CarbonImmutable;
 
@@ -26,7 +26,7 @@ final readonly class RecordPosition
 
     public static function of(ComplianceRecord $record, ?CarbonImmutable $today = null): self
     {
-        $today = ($today ?? BusinessTime::today())->startOfDay();
+        $today = ($today ?? self::dayOf($record))->startOfDay();
         $kind = $record->definition();
         $missing = $kind === null ? [] : self::missingFrom($record, $kind);
         $ends = $record->ends_on === null ? null : CarbonImmutable::parse($record->ends_on->toDateString(), $today->getTimezone());
@@ -59,6 +59,12 @@ final readonly class RecordPosition
             $daysLeft !== null && $daysLeft <= RecordVocabulary::WARNING_DAYS => RecordVocabulary::STANDING_EXPIRING,
             default => RecordVocabulary::STANDING_CURRENT,
         }, [], $daysLeft);
+    }
+
+    /** The day it is for whoever keeps the entry. */
+    public static function dayOf(ComplianceRecord $record): CarbonImmutable
+    {
+        return (new EntityClock)->today($record->loadMissing('legalEntity')->legalEntity);
     }
 
     /** It is a kind that runs out, and nobody said when. */

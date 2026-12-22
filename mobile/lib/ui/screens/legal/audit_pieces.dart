@@ -16,13 +16,15 @@ import '../../../models/json.dart';
 import '../../../models/metric.dart';
 import '../../../state/app_state.dart';
 import '../../../theme/app_theme.dart';
-import '../../widgets/figure_text.dart';
 import '../../widgets/figures.dart';
 import '../../widgets/metrics.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import '../purchase_orders_screen.dart';
 import '../record_detail_screens.dart';
+import 'act_sheet.dart';
+
+export 'act_sheet.dart' show ActSheet, Acts, DayField, RefusalNote, formatsOf;
 
 /// Whose books a page reads, handed on to the pages opened from it.
 class AuditBooks {
@@ -45,8 +47,6 @@ class AuditBooks {
   AuditBooks of(int companyId) =>
       AuditBooks(auth: auth, filters: filters, entityId: entityId, companyId: companyId);
 }
-
-Formats formatsOf(BuildContext context) => Formats(Localizations.localeOf(context).languageCode);
 
 /// Opens a record as a page of its own, over the one it was opened from.
 Future<T?> openPage<T>(BuildContext context, Widget page) =>
@@ -149,229 +149,15 @@ class AuditStanding extends StatelessWidget {
 
 // ─── Doing something ───
 
-/// Why the server would not do something, as sentences for the person who asked. Never empty.
-List<String> refusalsOf(Strings strings, ApiException cause) {
-  if (cause.isOffline) return [strings('state.offlineBody')];
-
-  final said = {for (final words in cause.details) strings.isArabic ? words.ar : words.en};
-  if (said.isNotEmpty) return said.toList();
-
-  final fields = {for (final messages in cause.errors.values) ...messages};
-  if (fields.isNotEmpty) return fields.toList();
-
-  return [strings(cause.isForbidden ? 'state.forbiddenBody' : 'state.errorBody')];
-}
-
-/// One thing a person does on a page: whether it is under way, and why it was not done.
-mixin Acts<W extends StatefulWidget> on State<W> {
-  bool busy = false;
-  List<String> refusals = const [];
-
-  List<String> explain(ApiException cause) => refusalsOf(Strings.of(context), cause);
-
-  /// Runs it once, however often the button is pressed. True when it was done.
-  Future<bool> act(Future<void> Function() work) async {
-    if (busy) return false;
-
-    setState(() {
-      busy = true;
-      refusals = const [];
-    });
-
-    try {
-      await work();
-
-      return true;
-    } on ApiException catch (cause) {
-      if (mounted) setState(() => refusals = explain(cause));
-
-      return false;
-    } finally {
-      if (mounted) setState(() => busy = false);
-    }
-  }
-}
-
-class RefusalNote extends StatelessWidget {
-  const RefusalNote(this.reasons, {super.key});
-
-  final List<String> reasons;
-
-  @override
-  Widget build(BuildContext context) {
-    if (reasons.isEmpty) return const SizedBox.shrink();
-
-    final colors = PremierColors.of(context);
-
-    return Semantics(
-      liveRegion: true,
-      child: Container(
-        width: double.infinity,
-        padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
-        decoration: BoxDecoration(
-          color: colors.negative.withValues(alpha: 0.08),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: colors.negative.withValues(alpha: 0.32)),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: 4,
-          children: [
-            for (final reason in reasons)
-              ProseText(
-                reason,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: colors.text),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 /// A sheet a person acts from. True when what it asks was done.
 Future<bool> showAct(BuildContext context, Widget sheet) async =>
-    await showModalBottomSheet<bool>(
-      context: context,
-      showDragHandle: true,
-      isScrollControlled: true,
-      useSafeArea: true,
-      builder: (_) => sheet,
-    ) ??
-    false;
+    await showSheet<bool>(context, sheet) ?? false;
 
-/// What will happen, the questions it needs answered, and the button that does it. A refusal is
-/// shown over the button and what was written stays.
-class ActSheet extends StatelessWidget {
-  const ActSheet({
-    super.key,
-    required this.title,
-    required this.body,
-    required this.action,
-    required this.onDone,
-    required this.busy,
-    required this.refusals,
-    required this.children,
-  });
+/// The day it is for the business, which is as far as anything recorded can go.
+DateTime todayHere() {
+  final today = Formats.toBusiness(DateTime.now());
 
-  final String title;
-  final String body;
-  final String action;
-
-  /// Null while there is not enough to go on.
-  final VoidCallback? onDone;
-  final bool busy;
-  final List<String> refusals;
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    final theme = Theme.of(context);
-
-    return ConstrainedBox(
-      constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.85),
-      child: ListView(
-        shrinkWrap: true,
-        padding: EdgeInsets.fromLTRB(20, 0, 20, 20 + MediaQuery.viewInsetsOf(context).bottom),
-        children: [
-          Text(title, style: theme.textTheme.titleLarge),
-          const SizedBox(height: 4),
-          ProseText(body, style: theme.textTheme.bodyMedium),
-          const SizedBox(height: 16),
-          for (final child in children) ...[child, const SizedBox(height: 12)],
-          if (refusals.isNotEmpty) ...[RefusalNote(refusals), const SizedBox(height: 12)],
-          FilledButton(onPressed: busy ? null : onDone, child: Text(action)),
-          const SizedBox(height: 4),
-          TextButton(
-            onPressed: busy ? null : () => Navigator.of(context).pop(false),
-            child: Text(strings('app.cancel')),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// A day, chosen from a calendar. It can be left empty unless it is [required].
-class DayField extends StatelessWidget {
-  const DayField({
-    super.key,
-    required this.label,
-    required this.value,
-    required this.onChanged,
-    this.hint,
-    this.required = false,
-    this.ahead = false,
-  });
-
-  final String label;
-
-  /// `2026-07-15`, or null while no day is chosen.
-  final String? value;
-  final ValueChanged<String?> onChanged;
-  final String? hint;
-  final bool required;
-
-  /// The day lies ahead of today rather than behind it.
-  final bool ahead;
-
-  Future<void> _choose(BuildContext context) async {
-    final today = Formats.toBusiness(DateTime.now());
-    final here = DateTime.utc(today.year, today.month, today.day);
-    final first = ahead ? here : DateTime.utc(1970);
-    final last = ahead ? DateTime.utc(here.year + 5, 12, 31) : here;
-    final chosen = DateTime.tryParse(value ?? '');
-
-    final day = await showDatePicker(
-      context: context,
-      initialDate: chosen == null || chosen.isBefore(first) || chosen.isAfter(last) ? here : chosen,
-      firstDate: first,
-      lastDate: last,
-    );
-
-    if (day != null) {
-      onChanged(
-        '${day.year.toString().padLeft(4, '0')}-'
-        '${day.month.toString().padLeft(2, '0')}-'
-        '${day.day.toString().padLeft(2, '0')}',
-      );
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final strings = Strings.of(context);
-    final theme = Theme.of(context);
-
-    return Semantics(
-      button: true,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(12),
-        onTap: () => _choose(context),
-        child: InputDecorator(
-          isEmpty: value == null,
-          decoration: InputDecoration(
-            labelText: label,
-            helperText: hint == null
-                ? null
-                : (strings.isArabic ? isolateFiguresInProse(hint!) : hint!),
-            helperMaxLines: 6,
-            suffixIcon: value == null || required
-                ? const Icon(Icons.calendar_today_rounded, size: 18)
-                : IconButton(
-                    icon: const Icon(Icons.close_rounded, size: 18),
-                    tooltip: strings('app.clear'),
-                    onPressed: () => onChanged(null),
-                  ),
-          ),
-          child: value == null
-              ? null
-              : Text(formatsOf(context).date(value), style: theme.textTheme.bodyLarge),
-        ),
-      ),
-    );
-  }
+  return DateTime.utc(today.year, today.month, today.day);
 }
 
 // ─── Reading ───

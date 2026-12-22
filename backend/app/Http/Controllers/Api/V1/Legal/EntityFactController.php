@@ -102,7 +102,7 @@ class EntityFactController extends EntityRecordController
         [$row, $problems] = $this->facts->end(
             $entity,
             $fact,
-            $request->string('effective_to')->trim()->value() ?: $this->today(),
+            $request->string('effective_to')->trim()->value() ?: $this->today($request),
             $request->string('note')->trim()->value() ?: null,
             $this->actor($request),
             $request->filled('caused_by_act_id') ? (int) $request->input('caused_by_act_id') : null,

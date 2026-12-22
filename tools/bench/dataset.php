@@ -273,14 +273,14 @@ $load('companies', <<<SQL
     SQL);
 
 $load('currencies', <<<SQL
-    insert into currencies (code, odoo_id, name, name_ar, symbol, decimal_places, rounding, "position", is_active, created_at, updated_at)
+    insert into currencies (odoo_connection_id, code, odoo_id, name, name_ar, symbol, decimal_places, rounding, "position", is_active, created_at, updated_at)
     values
-        ('KWD', 1, 'Kuwaiti Dinar',   'دينار كويتي',  'د.ك', 3, 0.001, 'before', true, now(), now()),
-        ('AED', 2, 'UAE Dirham',      'درهم إماراتي', 'د.إ', 2, 0.01,  'before', true, now(), now()),
-        ('USD', 3, 'US Dollar',       'دولار أمريكي', '\$',  2, 0.01,  'before', true, now(), now()),
-        ('SAR', 4, 'Saudi Riyal',     'ريال سعودي',   'ر.س', 2, 0.01,  'before', true, now(), now()),
-        ('OMR', 5, 'Omani Rial',      'ريال عماني',   'ر.ع', 3, 0.001, 'before', true, now(), now())
-    on conflict (code) do nothing
+        (1, 'KWD', 1, 'Kuwaiti Dinar',   'دينار كويتي',  'د.ك', 3, 0.001, 'before', true, now(), now()),
+        (1, 'AED', 2, 'UAE Dirham',      'درهم إماراتي', 'د.إ', 2, 0.01,  'before', true, now(), now()),
+        (1, 'USD', 3, 'US Dollar',       'دولار أمريكي', '\$',  2, 0.01,  'before', true, now(), now()),
+        (1, 'SAR', 4, 'Saudi Riyal',     'ريال سعودي',   'ر.س', 2, 0.01,  'before', true, now(), now()),
+        (1, 'OMR', 5, 'Omani Rial',      'ريال عماني',   'ر.ع', 3, 0.001, 'before', true, now(), now())
+    on conflict (odoo_connection_id, code) do nothing
     SQL);
 
 // A rate for every day of the span, both directions, per company. Without a rate on the exact

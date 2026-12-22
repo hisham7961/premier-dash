@@ -74,6 +74,9 @@ class CountryPackVersion extends Model
     /** The statuses a reader's answer may be drawn from. A superseded version answers a past question. */
     public const READABLE = [self::ACTIVE, self::SUPERSEDED];
 
+    /** Somebody is still writing it or reading it over. */
+    public const ON_THE_WAY = [self::RESEARCHED, self::DRAFT, self::VERIFIED, self::REVIEWED];
+
     /** Statuses that say coverage was attempted and did not arrive. */
     public const WITHOUT_LAW = [self::UNAVAILABLE, self::UNSUPPORTED];
 

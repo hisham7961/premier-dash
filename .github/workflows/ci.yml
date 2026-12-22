@@ -97,32 +97,8 @@ jobs:
           cp .env.example .env
           php artisan key:generate
 
-      # Section 22 asks for a verified Arabic PDF, and the only thing that verifies one is an
-      # assertion that reads the rendered file back: the minus sign before the digits, the
-      # Latin name the right way round, the page numbers in the reader's language. Reading it
-      # back needs poppler's `pdftotext`, which this runner image does not carry. The tests
-      # fail rather than skip when `CI` is set, deliberately — a skipped PDF assertion reports
-      # as a pass in the same green summary as one that ran — so the tool has to be here.
-      # Rendering needs a headless browser, which the image does have; `ReportWriter::browser()`
-      # finds it and asks it for its version before trusting it.
-      - name: Install the PDF toolchain the report assertions read with
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends poppler-utils
-          pdftotext -v
-
       - name: Check formatting
         run: vendor/bin/pint --test
-
-      - name: Run the test suite
-        env:
-          DB_HOST: 127.0.0.1
-          DB_PORT: 5432
-          DB_DATABASE: premier_dashboard_test
-          DB_USERNAME: premier
-          DB_PASSWORD: premier
-          REDIS_HOST: 127.0.0.1
-        run: php artisan test
 
       - name: The committed OpenAPI document must match the routes
         env:
@@ -156,6 +132,97 @@ jobs:
         # exported file kept the old one for several commits — so the same guard the other two
         # generated artefacts have belongs here.
         run: php artisan premier:ai-corpus --check
+
+  backend-tests:
+    # The suite in parts that run side by side, each with a database of its own. `tests/shard.php`
+    # puts every test file in exactly one of them, so all of them green is the whole suite green.
+    name: Backend tests — part ${{ matrix.part }} of 8
+    runs-on: ubuntu-latest
+    if: github.event_name != 'schedule'
+    strategy:
+      # One part that fails says nothing about the others.
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4, 5, 6, 7, 8]
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: premier_dashboard_test
+          POSTGRES_USER: premier
+          POSTGRES_PASSWORD: premier
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U premier"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+      redis:
+        image: redis:7-alpine
+        ports: ['6379:6379']
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    defaults:
+      run:
+        working-directory: backend
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          # bcmath is required: composer.json declares ext-bcmath because
+          # app/Domain/Quality/Checks/OdooReconciliationDiscrepancies.php calls bccomp, bcmul
+          # and bcdiv directly. brick/math would fall back to pure PHP without it; that check
+          # would fatal. It is also the faster path that the runtime image builds.
+          extensions: pdo_pgsql, mbstring, intl, zip, redis, bcmath, pcntl
+          coverage: none
+
+      - name: Cache Composer packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.composer/cache
+          key: composer-${{ hashFiles('backend/composer.lock') }}
+          restore-keys: composer-
+
+      - run: composer install --prefer-dist --no-interaction --no-progress
+
+      - name: Prepare the environment
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+
+      # Section 22 asks for a verified Arabic PDF, and the only thing that verifies one is an
+      # assertion that reads the rendered file back: the minus sign before the digits, the
+      # Latin name the right way round, the page numbers in the reader's language. Reading it
+      # back needs poppler's `pdftotext`, which this runner image does not carry. The tests
+      # fail rather than skip when `CI` is set, deliberately — a skipped PDF assertion reports
+      # as a pass in the same green summary as one that ran — so the tool has to be here.
+      # Rendering needs a headless browser, which the image does have; `ReportWriter::browser()`
+      # finds it and asks it for its version before trusting it.
+      - name: Install the PDF toolchain the report assertions read with
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends poppler-utils
+          pdftotext -v
+
+      - name: Run this part of the suite
+        env:
+          DB_HOST: 127.0.0.1
+          DB_PORT: 5432
+          DB_DATABASE: premier_dashboard_test
+          DB_USERNAME: premier
+          DB_PASSWORD: premier
+          REDIS_HOST: 127.0.0.1
+        run: php tests/shard.php ${{ matrix.part }}/8 | xargs vendor/bin/phpunit
 
   frontend:
     name: Dashboard — Vue 3
@@ -658,7 +725,7 @@ jobs:
           # had no way to wait for. Horizon takes a job within a second of starting, so a release
           # that added a column had two containers reading the old schema.
           migration=$(jq -r '.services | to_entries[]
-            | select((.value.command // [] | join(" ")) | test("artisan migrate"))
+            | select((.value.command // [] | join(" ")) | test("artisan (migrate|premier:upgrade)"))
             | .key' "$render" | sort -u | tr '\n' ' ')
           if [ -z "${migration// }" ]; then
             echo "::error::no service runs the migration; it cannot be depended on"

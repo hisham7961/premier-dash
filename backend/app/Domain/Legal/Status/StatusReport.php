@@ -227,7 +227,7 @@ final readonly class StatusReport
             'lifecycle_state' => (string) $row->lifecycle_state,
             'applicability' => (string) $row->applicability,
             'owner' => $row->owner?->name,
-            ...StatusView::summary($row),
+            ...StatusView::summary($row, $today),
             'rests_on' => StatusView::restsOn($row, $today),
             'evidence_awaiting' => $row->evidence->where('review_state', LegalObligationEvidence::AWAITING)->count(),
             'missing' => MissingFacts::of($row),

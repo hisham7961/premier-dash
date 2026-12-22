@@ -75,7 +75,7 @@ abstract class MissingFields extends MirrorCheck
                 $model = (string) $row->model;
                 $spec = ModelRegistry::get($model);
 
-                if ($spec === null || ($spec['tier'] ?? 'probe') === 'probe') {
+                if ($spec === null || ($spec['tier'] ?? 'probe') === 'probe' || ModelRegistry::mayBeLeftOut($model)) {
                     continue;
                 }
 

@@ -268,6 +268,8 @@ final class LegalRuleRegistry
 
         if (! is_string($label) || trim($label) === '' || mb_strlen($label) > 64) {
             $problems[] = 'malformed:version_label';
+        } elseif (self::labelIsTaken($rule, trim($label), $existing)) {
+            $problems[] = 'already_taken:version_label';
         }
 
         $inputs = $attributes['inputs'] ?? $existing?->inputs ?? [];
@@ -408,6 +410,32 @@ final class LegalRuleRegistry
         $version->forceFill($written)->save();
 
         return [$version->fresh(), []];
+    }
+
+    /**
+     * The label if no version of the rule has it, and the first free one after it otherwise.
+     *
+     * For versions written by the dozen, from an earlier version of a pack or from a file. Somebody
+     * writing one by hand is told that the name is taken.
+     */
+    public static function freeLabel(LegalRule $rule, string $label): string
+    {
+        $free = $label;
+
+        for ($more = 2; self::labelIsTaken($rule, $free); $more++) {
+            $free = mb_substr($label, 0, 58).' ('.$more.')';
+        }
+
+        return $free;
+    }
+
+    private static function labelIsTaken(LegalRule $rule, string $label, ?LegalRuleVersion $but = null): bool
+    {
+        return LegalRuleVersion::query()
+            ->where('legal_rule_id', $rule->id)
+            ->where('version_label', $label)
+            ->when($but, static fn ($versions, $own) => $versions->whereKeyNot($own->id))
+            ->exists();
     }
 
     /**

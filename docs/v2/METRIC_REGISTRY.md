@@ -71,13 +71,13 @@ Can be cut by: `company`, `connection`, `customer`, `salesperson`, `sales_team`,
 
 > بنود أوامر الشراء المؤكدة (حالة «شراء» أو «منتهٍ»)، مقاسة على تاريخ الأمر.
 
-Can be cut by: `company`, `connection`, `product`, `brand`, `category`, `product_type`, `currency`, `supplier`
+Can be cut by: `company`, `connection`, `product`, `brand`, `category`, `product_type`, `supplier_country`, `currency`, `supplier`
 
 **`purchase_orders`** — Confirmed purchase orders (state Purchase or Done), measured on the order date.
 
 > أوامر الشراء المؤكدة (حالة «شراء» أو «منتهٍ»)، مقاسة على تاريخ الأمر.
 
-Can be cut by: `company`, `connection`, `currency`, `supplier`
+Can be cut by: `company`, `connection`, `supplier_country`, `currency`, `supplier`
 
 **`deliveries`** — Outgoing transfers that carry a scheduled date and were not cancelled, measured on the day they were promised for. Drafts included.
 
@@ -89,7 +89,7 @@ Can be cut by: `company`, `connection`, `customer`, `transfer_status`
 
 > التحويلات الواردة التي تحمل تاريخاً مجدولاً ولم تُلغَ، مقاسة على اليوم المستحق للاستلام فيه. وتشمل المسودات.
 
-Can be cut by: `company`, `connection`, `transfer_status`, `supplier`
+Can be cut by: `company`, `connection`, `supplier_country`, `transfer_status`, `supplier`
 
 **`returned_goods`** — Completed goods movements Odoo marked as customer returns, measured on the day the goods moved. Quantities only: what a return was worth is on its credit note.
 
@@ -511,6 +511,7 @@ Recomputed as `recurring_revenue` ÷ `subscribed_customers`.
 | `salesperson` — Salesperson | مندوب المبيعات | business | yes | `sales_lines`, `sales_orders`, `subscriptions` |
 | `sales_team` — Sales team | فريق المبيعات | business | yes | `sales_lines`, `sales_orders`, `subscriptions` |
 | `country` — Customer country | دولة العميل | geography | yes | `sales_lines`, `sales_orders`, `subscriptions`, `invoices` |
+| `supplier_country` — Supplier country | دولة المورّد | geography | yes | `purchase_lines`, `purchase_orders`, `receipts` |
 | `city` — Customer city | مدينة العميل | geography | yes | `sales_lines`, `sales_orders`, `subscriptions` |
 | `currency` — Transaction currency | عملة المعاملة | finance | yes | `sales_lines`, `sales_orders`, `subscriptions`, `invoice_lines`, `invoices`, `payments`, `purchase_lines`, `purchase_orders` |
 | `expense_category` — Expense category | تصنيف المصروف | finance | yes | `operating_expense_lines` |
@@ -549,4 +550,4 @@ filter that silently returns nothing.
 
 ---
 
-93 metrics across 11 groups, 37 dimensions, 15 record sets, 4 aggregation classes.
+93 metrics across 11 groups, 38 dimensions, 15 record sets, 4 aggregation classes.

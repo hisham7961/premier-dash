@@ -17,6 +17,7 @@ use App\Http\Controllers\Api\V1\Legal\Concerns\ReachesWhatIsNamed;
 use App\Http\Controllers\Api\V1\Legal\Concerns\SaysWhyRefused;
 use App\Http\Controllers\Controller;
 use App\Http\Support\NoticeRows;
+use App\Http\Support\OfficerTrace;
 use App\Models\Task;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
@@ -69,8 +70,15 @@ final class LegalInboxController extends Controller
         ]);
         $waiting = $this->inbox->waiting($request->user());
 
+        // Work a run put on somebody's list says so, and which run it was.
+        $made = OfficerTrace::ofMany('task', array_map(intval(...), array_column(array_filter(
+            $inbox['items'], static fn (array $item): bool => $item['kind'] === Inbox::TASK,
+        ), 'id')));
+
         return response()->json([
-            'data' => $inbox['items'],
+            'data' => array_map(static fn (array $item): array => $item + [
+                'from_the_officer' => $item['kind'] === Inbox::TASK ? ($made[(int) $item['id']] ?? null) : null,
+            ], $inbox['items']),
             'meta' => [
                 'counts' => $inbox['counts'],
                 // Choosing one company narrows every legal page to it. On a list of a person's own work

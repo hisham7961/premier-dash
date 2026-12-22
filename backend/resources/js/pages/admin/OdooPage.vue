@@ -1023,7 +1023,7 @@ onMounted(async () => {
                         <StatusChip
                             v-for="model in capabilities.data.value?.data ?? []"
                             :key="model.model"
-                            :tone="model.readable ? 'positive' : model.available ? 'warning' : 'neutral'"
+                            :tone="model.readable ? 'positive' : model.available && model.needed !== false ? 'warning' : 'neutral'"
                             :label="model.model"
                         />
                     </div>
