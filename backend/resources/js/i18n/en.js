@@ -678,6 +678,7 @@ export default {
             paperWithheld: 'Title withheld',
             paper: 'Document',
             paperHint: 'Search the archive by title. Leave it empty if no copy is filed.',
+            paperNeeded: 'Search the archive by title. File it there first if it is not found.',
             paperWanted: 'This needs its document to count as complete. Search the archive by title.',
             source: 'Source',
             sourceHint: 'Where this comes from, such as a letter, a register or a person.',
@@ -1052,6 +1053,11 @@ export default {
             },
             bankRequest: 'Request to the bank',
             shownBy: 'What it needs',
+            lacks: {
+                decision: 'No such decision is on record yet, so it cannot be finished. Write it down and put it on record first.',
+                registration: 'No registration is on record yet, so it cannot be finished. Add it under Identity and places first.',
+                account: 'No bank is on record as having opened an account, so it cannot be finished. Enter the bank’s answer first.',
+            },
             late: 'Late',
             outcome: 'How it ended',
             outcomes: {

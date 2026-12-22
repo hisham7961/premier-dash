@@ -71,6 +71,8 @@ const isDraft = computed(() => act.value.record_state === 'drafted');
 const asked = computed(() => (act.value.asked?.is_this_version ? act.value.asked : null));
 const stands = computed(() => act.value.record_state === 'recorded');
 const canLead = computed(() => stands.value && act.value.kind === 'expansion_decision' && act.value.outcome === null);
+/** Somebody asked for it to be taken back already, and that request has its own place on the page. */
+const goingBack = computed(() => act.value.requests.some(({ does }) => does === 'withdraw'));
 const canReplace = computed(() => stands.value && !ends.value && act.value.supersedes?.record_state === 'recorded');
 </script>
 
@@ -97,7 +99,7 @@ const canReplace = computed(() => stands.value && !ends.value && act.value.super
             <UiButton v-if="canLead" :loading="dialog.opening.value === 'led'" @click="acts.ledTo(act)">{{ t('legal.decision.led.title') }}</UiButton>
             <UiButton v-if="act.kind === 'shareholder_meeting'" @click="acts.draft(null, { authorising_act_id: act.id, decision_mode: 'meeting', decided_on: act.decided_on, decided_by_body: act.decided_by_body })">{{ t('legal.decision.resolution') }}</UiButton>
             <UiButton v-if="!act.masked" @click="acts.replace(act)">{{ t('legal.decision.replace') }}</UiButton>
-            <UiButton variant="ghost" @click="acts.askToWithdraw(act)">{{ t('legal.decision.back.title') }}</UiButton>
+            <UiButton v-if="!goingBack" variant="ghost" @click="acts.askToWithdraw(act)">{{ t('legal.decision.back.title') }}</UiButton>
           </template>
         </div>
       </section>

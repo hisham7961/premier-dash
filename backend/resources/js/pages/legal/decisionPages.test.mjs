@@ -246,6 +246,21 @@ test('an authority is taken back by naming it, and nothing offers to where none 
     assert.deepEqual([await offers([one(4, 'Example Director', 'in_force')]), await offers([one(5, 'Former Director', 'ended')])], [1, 0]);
 });
 
+test('taking back a decision, or an answer to it, is carried out from the approval alone', async () => {
+    const agreed = (does, more = {}) => ({ does, approval_id: 31, status: 'approved', registration_id: null, reason: 'It was entered twice', says: null, ...more });
+    const one = act({ effect: 'registered', registrations: [proof({ id: 5 })], requests: [agreed('withdraw'), agreed('withdraw_proof', { registration_id: 5 })] });
+    const answers = { [`POST ${URL}/7/withdraw`]: { data: {} }, [`POST ${URL}/7/registrations/5/withdraw`]: { data: {} } };
+
+    await decision(one, answers, {}, async (page) => {
+        assert.doesNotMatch(page.text(), /Take this answer back/, 'what was asked for already is not asked for again');
+        await page.click('Take this decision back');
+        await press(page, 'Take this decision back');
+        await page.click('Take the answer back');
+        await press(page, 'Take the answer back');
+        assert.deepEqual(written(page), [[`POST ${URL}/7/withdraw`, { approval_id: 31 }], [`POST ${URL}/7/registrations/5/withdraw`, { approval_id: 31 }]]);
+    });
+});
+
 test('what takes an authority back names it and replaces nothing, and the authority says that it was taken back', async () => {
     const back = act({ id: 8, kind: 'authority_revocation', title: 'No longer signs', operative_from: '2026-12-01', supersedes: act({ kind: 'signatory_authority', title: 'Signs for the branch' }) });
     const text = await visit('/legal/governance/8?entity=1', recordOf({ '/governance-acts/8': { data: back } }));

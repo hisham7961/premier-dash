@@ -178,7 +178,7 @@ export function useDecisionActs(given = null) {
     };
     const carryOut = (act, request) => dialog.ask({
         title: t(`legal.decision.request.${request.does}`), body: t(`legal.decision.carryOut.${request.does}`), action: t(`legal.decision.request.${request.does}`), danger: request.does !== 'attest',
-        send: () => CARRY_OUT[request.does](act, { approval_id: request.approval_id }),
+        send: () => CARRY_OUT[request.does](act, { approval_id: request.approval_id }, request),
         after: (answer) => {
             const applied = answer?.meta?.applied;
             if (applied?.state === 'not_applied') useUiStore().toast(t('legal.decision.notApplied'), 'warning');
