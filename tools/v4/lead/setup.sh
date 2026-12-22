@@ -32,14 +32,15 @@ done
 
 say "server"
 cd "$REPO/backend"
-composer install --no-interaction --no-progress --quiet
+# `composer.json` prefers the libraries with their whole history: nine gigabytes that nothing here reads.
+composer install --prefer-dist --no-interaction --no-progress --quiet
 if [ ! -f .env ]; then
   cp .env.example .env
   sed -i -E 's/^DB_HOST=.*/DB_HOST=127.0.0.1/; s/^DB_USERNAME=.*/DB_USERNAME=premier/; s/^DB_PASSWORD=.*/DB_PASSWORD=/; s/^REDIS_HOST=.*/REDIS_HOST=127.0.0.1/; s/^REDIS_PASSWORD=.*/REDIS_PASSWORD=/' .env
   php artisan key:generate --force --quiet
 fi
 [ -d node_modules ] || npm ci --no-audit --no-fund --silent
-npm run build --silent >/dev/null
+npm run build --silent >/dev/null 2>&1
 
 say "phone"
 if [ ! -x /opt/flutter/bin/flutter ]; then
@@ -47,7 +48,7 @@ if [ ! -x /opt/flutter/bin/flutter ]; then
   git config --global --add safe.directory /opt/flutter
   /opt/flutter/bin/flutter config --no-analytics >/dev/null 2>&1 || true
 fi
-cd "$REPO/mobile" && /opt/flutter/bin/flutter pub get >/dev/null
+cd "$REPO/mobile" && /opt/flutter/bin/flutter pub get >/dev/null 2>&1
 
 say "the lead's folder"
 mkdir -p "$S"/{wt,tmp,rows,left,reports}
@@ -55,5 +56,5 @@ mkdir -p "$S"/{wt,tmp,rows,left,reports}
 
 say "every migration on an empty database"
 cd "$REPO/backend"
-DB_DATABASE=$EMPTY php artisan migrate --force --no-interaction 2>&1 | grep -cE 'DONE$' || true
+DB_DATABASE=$EMPTY php artisan migrate --force --no-interaction 2>&1 | grep -cE 'DONE$' || say "nothing to migrate"
 say "ready"

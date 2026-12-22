@@ -68,7 +68,7 @@ To be brought up to date: `TAX_CALCULATION_AND_RECONCILIATION.md`, `FILING_VALID
 
 ## How to work here
 
-A new session starts on an empty machine, often on `main` and with a branch name of its own. First bring this work in, then set the machine up (about TIME; it is safe to run again):
+A new session starts on an empty machine, often on `main` and with a branch name of its own. First bring this work in, then set the machine up (two or three minutes, most of it the download of Flutter; it is safe to run again):
 
 ```bash
 git fetch origin claude/intelligent-wright-6fygyy && git switch -C THE_BRANCH_OF_THE_SESSION FETCH_HEAD
