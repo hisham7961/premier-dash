@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1\Legal;
 
 use App\Domain\Access\AuditLogger;
+use App\Domain\Legal\Governance\AuthorityRegister;
 use App\Domain\Legal\Governance\GovernanceActKind;
 use App\Domain\Legal\Governance\GovernanceRegistry;
 use App\Domain\Legal\Governance\Meeting;
@@ -154,7 +155,11 @@ final class GovernanceActController extends Controller
             ->where('legal_entity_id', $entity->id)
             ->where(static fn ($query) => $query
                 ->whereKey(array_filter([$act->supersedes_act_id, $act->superseded_by_act_id, $act->authorising_act_id]))
-                ->orWhere('authorising_act_id', $act->id))
+                ->orWhere('authorising_act_id', $act->id)
+                ->orWhere(static fn ($query) => $query
+                    ->where('supersedes_act_id', $act->id)
+                    ->where('kind', GovernanceActKind::AUTHORITY_REVOCATION)
+                    ->whereIn('record_state', AuthorityRegister::ON_RECORD)))
             ->orderBy('decided_on')->orderBy('id')
             ->get();
 
@@ -164,6 +169,8 @@ final class GovernanceActController extends Controller
                 'requests' => $acts->requests($act),
                 'supersedes' => $acts->summary($near->find($act->supersedes_act_id)),
                 'superseded_by' => $acts->summary($near->find($act->superseded_by_act_id)),
+                // Whoever reads that somebody may sign has to read here that it was taken back.
+                'ended_by' => $acts->summary($near->where('supersedes_act_id', $act->id)->firstWhere('kind', GovernanceActKind::AUTHORITY_REVOCATION)),
                 'authorised_by' => $acts->summary($near->find($act->authorising_act_id)),
                 // What was decided under it: the resolutions a meeting passed, the transfers in a merger.
                 'carried_out_by' => $near->where('authorising_act_id', $act->id)->toBase()->map($acts->summary(...))->values()->all(),

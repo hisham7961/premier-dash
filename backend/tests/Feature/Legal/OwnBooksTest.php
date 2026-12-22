@@ -138,6 +138,7 @@ final class OwnBooksTest extends TestCase
         $this->assertSame([2, 3, 4, 5, 6, 7], array_column($read['problems'], 'line'));
         $this->assertSame(['Date', 'Credit', 'Account type', 'Debit', 'Account code', 'Credit'], array_map(static fn (array $found): string => $found['column']['name'], $read['problems']));
         $this->assertSame('اكتب التاريخ بهذا الشكل: 2026-01-31.', $read['problems'][0]['text_ar']);
+        $this->assertSame('Write one of these: asset, liability, equity, income, expense.', $read['problems'][2]['text']);
         $this->assertSame(['read' => 7, 'new' => 1, 'repeated' => 0, 'refused' => 6], $read['rows']);
         $this->assertSame('1234.5000', $read['lines'][0]['credit']);
         $this->assertFalse($read['may_be_accepted']);

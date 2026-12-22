@@ -1,6 +1,6 @@
 <script setup>
 /*
- * The companies in Odoo a legal entity is, each confirmed by somebody other than whoever named it.
+ * The companies in Odoo a legal entity is, each named in one step and confirmed in another.
  *
  * A company here is where figures are read from. It never says who the entity is.
  */
@@ -10,10 +10,12 @@ import UiButton from '../../UiButton.vue';
 import { entityRecord as api } from '../../../api/endpoints.js';
 import { formatDate } from '../../../lib/format.js';
 import { useEntityRecord } from '../../../composables/useEntityRecord.js';
+import { useFilterStore } from '../../../stores/filters.js';
 import { useI18n } from '../../../i18n/index.js';
 
 const { t, locale } = useI18n();
-const { company, entityId, may, dialog } = useEntityRecord();
+const { company, entityId, may, dialog, changed } = useEntityRecord();
+const filters = useFilterStore();
 
 const TONES = { verified: 'positive', proposed: 'warning' };
 const LIVE = Object.keys(TONES);
@@ -36,7 +38,7 @@ const rows = (live) => company.value.company_links
             { key: 'reason', label: t('legal.shared.why'), value: link.reason },
         ],
     }));
-/** One waiting for a second person is open, because it is what there is to do here. */
+/** One waiting to be confirmed is open, because it is what there is to do here. */
 const live = computed(() => rows(true).map((row) => ({ ...row, open: row.record.link_state === 'proposed' })));
 
 const link = () => dialog.ask(async () => {
@@ -57,6 +59,23 @@ const confirm = (row) => dialog.ask({
     title: t('legal.record.companies.confirm'), body: t('legal.record.companies.confirmBody', { company: named(row) }), action: t('legal.record.companies.confirm'),
     send: () => api.confirmCompany(entityId.value, row.id),
 });
+/**
+ * From here on the record is read through its Odoo company. Where that is not one of those shown,
+ * it becomes the one shown, or the page would answer that this company is not among the reader's.
+ */
+const confirm = (row) => {
+    const isShown = filters.companies.includes(row.company_id);
+
+    return dialog.ask({
+        title: t('legal.record.companies.confirm'), body: t('legal.record.companies.confirmBody', { company: row.company_name }), action: t('legal.record.companies.confirm'),
+        said: isShown ? null : t('legal.record.companies.nowShown', { company: row.company_name }),
+        send: () => api.confirmCompany(entityId.value, row.id),
+        after: () => {
+            if (!isShown) filters.setCompanies([row.company_id]);
+            changed();
+        },
+    });
+};
 
 const undo = (row) => dialog.ask({
     title: t('legal.record.companies.undo'), body: t('legal.record.companies.undoBody'), action: t('legal.record.companies.undo'), danger: true,

@@ -47,6 +47,9 @@ String? decidedWhen(Strings strings, Json act) =>
     dayIn(strings, act['decided_on']) ??
     (act['decided_on_is_unknown'] == true ? strings('legal.governance.decisionDateUnknown') : null);
 
+/// What ends an authority to sign or to act. It names the one it ends and has no term of its own.
+bool _takesBack(Json act) => act['kind'] == 'authority_revocation';
+
 /// The currency an amount was written in, where a kind of decision holds more than one.
 const _currencyOf = <String, String>{
   'limit_amount': 'limit_currency',
@@ -163,8 +166,9 @@ class DecisionScreen extends StatelessWidget {
     final strings = Strings.of(context);
     final outcome = mapOrNull(act['outcome']);
     final near = [
-      for (final key in const ['supersedes', 'superseded_by', 'authorised_by'])
-        if (mapOrNull(act[key]) case final other?) (key, other),
+      for (final key in const ['supersedes', 'ended_by', 'superseded_by', 'authorised_by'])
+        if (mapOrNull(act[key]) case final other?)
+          (key == 'supersedes' && _takesBack(act) ? 'ends' : key, other),
       for (final other in rowsOf(act['carried_out_by'])) ('carried_out_by', other),
     ];
     if (outcome == null && near.isEmpty) return null;
@@ -265,7 +269,10 @@ class _What extends StatelessWidget {
       if (act['decision_mode'] case final mode?)
         (label: strings('legal.decision.form.mode'), value: strings('legal.decision.mode.$mode')),
       (label: strings('legal.governance.decidedOn'), value: decidedWhen(strings, act)),
-      (label: strings('legal.decision.form.from'), value: dayIn(strings, act['operative_from'])),
+      (
+        label: strings('legal.decision.form.${_takesBack(act) ? 'endsFrom' : 'from'}'),
+        value: dayIn(strings, act['operative_from']),
+      ),
       (label: strings('legal.decision.form.to'), value: dayIn(strings, act['operative_to'])),
       (label: strings('legal.decision.form.minutes'), value: act['minute_reference'] as String?),
       (label: strings('legal.record.whyOver'), value: act['settled_reason'] as String?),

@@ -86,7 +86,7 @@ void main() {
       expect(page.says(adding), isFalse);
 
       await page.tap('Who the company is');
-      page.inOrder(['Companies in Odoo', 'Confirmed', 'To be confirmed by a second person']);
+      page.inOrder(['Companies in Odoo', 'Confirmed', 'To be confirmed']);
     });
 
     testWidgets('an Odoo company the reader was never given is on the list without its name', (

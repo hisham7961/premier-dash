@@ -58,6 +58,11 @@ final class AuthorityRegisterTest extends TestCase
         $row = $this->authorities('2024-07-01')[0];
         $this->assertSame(['Signatory One', '2024-01-10', '2024-06-14', $ended->id], [$row['holder'], $row['from'], $row['to'], $row['ended_by']['id']]);
         $this->assertSame(trans('legal_governance.endings.revoked', [], 'ar'), $row['ended_because']['text_ar']);
+
+        // And whoever opens the decision that gave it is told there.
+        $read = fn (LegalGovernanceAct $act): array => $this->getJson("/api/v1/legal/entities/{$this->entity->id}/governance-acts/{$act->id}")->assertOk()->json('data');
+        $this->assertSame([$ended->id, null], [$read($given)['ended_by']['id'], $read($given)['superseded_by']]);
+        $this->assertSame([null, $given->id], [$read($ended)['ended_by'], $read($ended)['supersedes']['id']]);
     }
 
     #[Test]

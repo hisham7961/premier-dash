@@ -30,7 +30,7 @@ const by = (name, at) => (at ? t('legal.record.byOn', { who: nameIn(name), on: f
 const rows = computed(() => (books.data.value?.data ?? []).map((one) => ({
     key: one.id, book: one,
     name: one.file_name,
-    about: [formatDateRange(one.covers_from, one.covers_to, locale.value), one.currency].filter(Boolean).join(locale.value === 'ar' ? '، ' : ', '),
+    about: [one.covers_from ? formatDateRange(one.covers_from, one.covers_to, locale.value) : null, one.currency].filter(Boolean).join(locale.value === 'ar' ? '، ' : ', '),
     state: nameOf(one.state_name, locale.value), tone: TONES[one.state] ?? 'neutral', open: one.state === 'read',
     facts: [
         { key: 'new', label: t('legal.books.new'), value: tn('legal.books.lines', one.rows.new) },
@@ -38,7 +38,7 @@ const rows = computed(() => (books.data.value?.data ?? []).map((one) => ({
         { key: 'refused', label: t('legal.books.refused'), value: one.rows.refused > 0 ? tn('legal.books.lines', one.rows.refused) : null },
         { key: 'read', label: t('legal.books.read'), value: by(one.read_by, one.read_at), sentence: true },
         { key: 'accepted', label: t('legal.books.accepted'), value: by(one.accepted_by, one.accepted_at), sentence: true },
-        { key: 'closed', label: t('legal.books.closed'), value: by(one.closed_by, one.closed_at), sentence: true },
+        { key: 'closed', label: nameOf(one.state_name, locale.value), value: by(one.closed_by, one.closed_at), sentence: true },
         { key: 'why', label: t('legal.shared.why'), value: one.closing_reason },
         { key: 'source', label: t('legal.record.source'), value: one.source_note },
         { key: 'paper', label: t('legal.record.paper'), value: one.document ? (one.document.title_masked ? t('legal.record.paperWithheld') : inLanguage(locale.value, one.document.title, one.document.title_ar)) : null },

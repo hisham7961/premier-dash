@@ -72,7 +72,7 @@ final class Successions
             $act->kind !== GovernanceActKind::REORGANISATION => 'that_decision_cannot_cause_this:caused_by_act_id',
             $act->record_state !== LegalGovernanceAct::RECORDED || $act->superseded_by_act_id !== null => 'act_is_not_recorded:caused_by_act_id',
             ($act->particulars['structure'] ?? $structure) !== $structure => 'not_what_was_decided:structure',
-            $act->decided_on !== null && $on < $act->decided_on->toDateString() => 'out_of_order:effective_on',
+            $act->decided_on !== null && $on < $act->decided_on->toDateString() => 'before_it_was_decided:effective_on',
             default => null,
         };
 

@@ -38,8 +38,8 @@ export function useRecordActs(given = null) {
     });
 
     /** What stands behind a record: a paper, a sentence, and the decision it came of. */
-    const behind = (decidedBy, { wants = null } = {}) => [
-        record.paper(wants === 'paper' ? { hint: t('legal.record.paperWanted') } : {}),
+    const behind = (decidedBy, { wants = null, paper = wants === 'paper' ? { hint: t('legal.record.paperWanted') } : {} } = {}) => [
+        record.paper(paper),
         { key: 'source_note', type: 'text', label: t('legal.record.source'), hint: t(wants === 'source' ? 'legal.record.sourceWanted' : 'legal.record.sourceHint'), wide: true },
         ...record.decision(decidedBy),
     ];

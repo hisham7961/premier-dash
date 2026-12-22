@@ -96,6 +96,7 @@ export const decisionKinds = () => ({
         decides('capital_change', true, ['share_capital'], [['direction', 'What changes', 'choice', [['increase', 'Increase']]], ['currency', 'Currency', 'currency']], [['new_amount', 'New amount', 'amount']]),
         decides('shareholder_meeting', true, [], [['business', 'What was decided', 'long_text']], [['agenda', 'Agenda', 'lines']]),
         decides('signatory_authority', true, [], [['scope', 'What it covers', 'long_text']], [['signs', 'Signs alone or together', 'choice', [['alone', 'Alone'], ['jointly', 'Together']]]]),
+        decides('authority_revocation', true, [], [['what_was_revoked', 'What was revoked', 'long_text']]),
         decides('expansion_decision', false, [], [['target_jurisdiction', 'Place chosen', 'jurisdiction']]),
     ],
     meta: {
@@ -123,7 +124,7 @@ export function act({ effect = 'awaiting_registration', record_state: state = 'r
         decided_by_body: 'shareholders_extraordinary', body_detail: null, decision_mode: 'meeting', decided_on: '2026-11-20', decided_on_is_unknown: false,
         operative_from: null, operative_to: null, minute_reference: 'EXAMPLE-MIN-6', approval_id: null, asked: null, recorded_at: '2026-11-21T08:00:00Z',
         settled_reason: null, settled_at: null, default_requirement: 'required', may_cause: ['share_capital'], documents: [], registrations: [],
-        details: [], meeting: null, requests: [], supersedes: null, superseded_by: null, authorised_by: null, carried_out_by: [], outcome: null, ...over,
+        details: [], meeting: null, requests: [], supersedes: null, ended_by: null, superseded_by: null, authorised_by: null, carried_out_by: [], outcome: null, ...over,
     };
 }
 

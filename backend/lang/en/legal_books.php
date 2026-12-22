@@ -31,7 +31,7 @@ return [
     'states' => [
         'read' => 'Read, not taken in',
         'accepted' => 'Taken in',
-        'discarded' => 'Put aside',
+        'discarded' => 'Discarded',
         'withdrawn' => 'Taken back',
     ],
 
@@ -45,6 +45,7 @@ return [
         'no_such_column' => 'The file has no column for this. Its first line has to name its columns.',
         'not_a_date' => 'Write the date as 2026-01-31.',
         'not_an_amount' => 'Write the amount as 1234.50, with no more than four decimals.',
+        'not_a_kind_of_account' => 'Write one of these: asset, liability, equity, income, expense.',
         'no_amount' => 'This line has no amount on either side.',
         'on_both_sides' => 'This line has an amount on both sides. Put each side on a line of its own.',
         'not_a_currency' => 'Write the currency as its three letters.',
@@ -52,7 +53,7 @@ return [
         'this_file_is_already_in' => 'This same file has already been taken in.',
         'some_lines_cannot_be_read' => 'Some lines cannot be read, and a file is taken in whole or not at all. Put them right in the file and choose it again.',
         'nothing_new_in_it' => 'Every line in this file is already here.',
-        'say_where_the_books_are_first' => 'Say first where this company\'s books are kept, on its record under Money.',
+        'say_where_the_books_are_first' => 'Say first where this company\'s books are kept.',
         'not_the_next_state' => 'This file has already been answered.',
     ],
 ];

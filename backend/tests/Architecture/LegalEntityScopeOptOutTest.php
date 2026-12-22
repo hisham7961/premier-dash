@@ -76,6 +76,12 @@ final class LegalEntityScopeOptOutTest extends TestCase
                 .'`company_belongs_to_another_legal_entity` — are both about that company. The insert '
                 .'then creates the very link the grant would be derived from.',
         ],
+        'Domain/Legal/LegalEntityDirectory.php::unclaimed' => [
+            'kinds' => ['rechecks'],
+            'why' => 'The question `propose()` asks, before anybody asks it: whether an entity already '
+                .'claims a company. Each company is checked against the caller\'s own grants first, and '
+                .'the answer is company ids alone: whose entity it is is never said.',
+        ],
         'Domain/Legal/Profile/RegistrationRegister.php::numberProblems' => [
             'kinds' => ['probes'],
             'why' => 'Whether an authority has already given this number to another company, asked of '
