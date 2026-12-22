@@ -168,6 +168,12 @@ String _turnOf(BuildContext context, Json row, {bool brief = false}) {
   ]);
 }
 
+/// The entity a look was for. A page opened from a notice has nothing else that names it.
+String? _whose(Strings strings, Json look) => switch (mapOrNull(look['entity'])) {
+  final entity? => nameOf(strings, entity),
+  null => null,
+};
+
 /// What one look came to, in a few lines.
 ///
 /// "Nothing found" is said only of a look that finished. What it could not see is said beside what
@@ -268,8 +274,11 @@ class SubjectScreen extends StatelessWidget {
           if (name != null)
             RecordHead(
               title: name,
-              // What comes round without being watched has no rhythm of its own to speak of.
-              lines: [if (line.isNotEmpty) _turnOf(context, line)],
+              lines: [
+                if (looks.firstOrNull case final last?) ?_whose(strings, last),
+                // What comes round without being watched has no rhythm of its own to speak of.
+                if (line.isNotEmpty) _turnOf(context, line),
+              ],
             ),
           if (looks.isEmpty)
             Padding(
@@ -468,7 +477,10 @@ class _LookScreen extends StatelessWidget {
         children: [
           RecordHead(
             title: name,
-            lines: [isolated(formatsOf(context).date(look['started_at'] as String?))],
+            lines: [
+              ?_whose(Strings.of(context), look),
+              isolated(formatsOf(context).date(look['started_at'] as String?)),
+            ],
           ),
           ..._partsOf(context, desk, look),
         ],

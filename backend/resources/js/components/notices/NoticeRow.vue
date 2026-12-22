@@ -37,7 +37,7 @@ const severity = computed(() => props.item.severity ?? 'info');
     <StatusChip class="notice__chip" :tone="NOTICE_TONES[severity] ?? 'neutral'" :label="t(`notifications.severities.${severity}`, {}, severity)" />
     <div class="notice__body">
       <p class="notice__title">
-        <router-link v-if="page" :to="page" @click="$emit('open')"><bdi>{{ say('title') }}</bdi></router-link>
+        <router-link v-if="page" :to="page" @click="$emit('open', $event)"><bdi>{{ say('title') }}</bdi></router-link>
         <bdi v-else>{{ say('title') }}</bdi>
         <span v-if="!item.read_at" class="sr-only">{{ t('notifications.isUnread') }}</span>
       </p>

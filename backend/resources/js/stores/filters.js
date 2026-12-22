@@ -289,6 +289,21 @@ export const useFilterStore = defineStore('filters', {
             return analyticsApi.chooseCompanies(this.companies).catch(() => null);
         },
 
+        /*
+         * A link can lead to a record of a company this tab is not showing, and it would be missing
+         * from the page it opens. One of the companies it can be seen in comes into view: on this
+         * tab alone, because following a link is not choosing a company.
+         *
+         * @param {number[]} companies the reader's own companies that show the record
+         * @returns {?number} the company that came into view, or null where nothing had to move
+         */
+        bringIntoView(companies) {
+            if (companies.length === 0 || companies.some((id) => this.companies.includes(id))) return null;
+            this.setCompanies([companies[0]]);
+
+            return companies[0];
+        },
+
         toggleCompany(id) {
             this.companies = this.companies.includes(id)
                 ? this.companies.filter((c) => c !== id)

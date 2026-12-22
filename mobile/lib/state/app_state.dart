@@ -971,6 +971,20 @@ class FiltersController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// A link can lead to a record of a company that is not on screen, and it would be missing from
+  /// the page it opens. One of [companies], the reader's own that show the record, comes into view.
+  /// Following a link is not choosing a company, so nothing is stored.
+  ///
+  /// The company that came into view, or null where nothing had to move.
+  Company? bringIntoView(List<int> companies) {
+    if (companies.isEmpty || companies.any(companyIds.contains)) return null;
+
+    companyIds = {companies.first};
+    notifyListeners();
+
+    return available.where((company) => company.id == companies.first).firstOrNull;
+  }
+
   void setCurrency(String? value) {
     currency = value;
     notifyListeners();

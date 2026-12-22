@@ -514,8 +514,7 @@ const Map<String, String> _en = {
   'legal.duty.nobody': 'Nobody',
   'legal.duty.noneMatch': 'No duty matches these filters.',
   'legal.duty.notHere': 'This duty is not here',
-  'legal.duty.notHereBody':
-      'It may belong to another legal entity, or to a company you cannot open.',
+  'legal.duty.notHereBody': 'It may belong to another legal entity, or to a company that is not selected or that you cannot open.',
   'legal.duty.nothingYet': 'Nobody can say yet',
   'legal.duty.nothingYetBody':
       'No duty has been worked out for this entity. That is not the same as owing nothing.',
@@ -939,6 +938,13 @@ const Map<String, String> _en = {
   'legal.when.ahead': 'In {n} days',
   'legal.when.aheadOne': 'In 1 day',
   'legal.when.today': 'Today',
+  'notifications.isUnread': 'Unread',
+  'notifications.nowShowing': 'Now showing {company}',
+  'notifications.raised': 'It was raised to you because nobody had taken it on.',
+  'notifications.takeOn': 'Take it on',
+  'notifications.takenOn': '{name} took it on, {date}.',
+  'notifications.unread': '{n} unread',
+  'notifications.unreadOne': '{n} unread',
   'state.unknown': 'Not known yet',
   'state.unknownBody': 'Something needed for an answer is missing. That is not the same as everything being in order.',
   // ─── ───
@@ -5820,7 +5826,7 @@ const Map<String, String> _ar = {
   'legal.duty.nobody': 'لا أحد',
   'legal.duty.noneMatch': 'لا يوجد التزام يطابق هذه الاختيارات.',
   'legal.duty.notHere': 'هذا الالتزام غير موجود هنا',
-  'legal.duty.notHereBody': 'قد يخص كيانًا قانونيًا آخر، أو شركة لا يمكنك فتحها.',
+  'legal.duty.notHereBody': 'قد يخص كيانًا قانونيًا آخر، أو شركة غير مختارة أو لا يمكنك فتحها.',
   'legal.duty.nothingYet': 'لا أحد يستطيع الجزم بعد',
   'legal.duty.nothingYetBody':
       'لم يُستخرج أي التزام لهذا الكيان، وهذا لا يعني أنه لا يترتب عليه شيء.',
@@ -6280,6 +6286,15 @@ const Map<String, String> _ar = {
   'legal.when.aheadTwo': 'بعد يومين',
   'legal.when.aheadZero': 'اليوم',
   'legal.when.today': 'اليوم',
+  'notifications.isUnread': 'غير مقروء',
+  'notifications.nowShowing': 'المعروض الآن: {company}',
+  'notifications.raised': 'رُفع إليك لأن أحدًا لم يتولَّه.',
+  'notifications.takeOn': 'تولَّ الأمر',
+  'notifications.takenOn': 'تولّاه {name}، {date}.',
+  'notifications.unread': '{n} تنبيهاً غير مقروء',
+  'notifications.unreadFew': '{n} تنبيهات غير مقروءة',
+  'notifications.unreadOne': 'تنبيه واحد غير مقروء',
+  'notifications.unreadTwo': 'تنبيهان غير مقروءين',
   'state.unknown': 'غير معروف بعد',
   'state.unknownBody': 'ينقص شيء لازم للإجابة، وهذا لا يعني أن كل شيء على ما يرام.',
   // ─── ───

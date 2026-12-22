@@ -417,8 +417,11 @@ void main() {
     );
     await page.tap('Open it');
 
-    expect(page.says('Missing invoices'), isTrue);
-    expect(page.says('Every week, last on 22 Dec 2026'), isTrue);
+    expect(
+      page.reads(['Missing invoices', 'First Trading', 'Every week, last on 22 Dec 2026']),
+      isTrue,
+      reason: 'nothing else on the page says whose it is',
+    );
     expect(page.last(_runs).query, containsPair('entity', '1'));
   });
 

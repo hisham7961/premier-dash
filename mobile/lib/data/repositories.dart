@@ -1263,6 +1263,10 @@ class NotificationsRepository {
 
   Future<void> markRead({List<int>? ids}) =>
       _api.post('/notifications/read', body: {if (ids != null) 'ids': ids else 'all': true});
+
+  /// Takes the matter of a notice on, for everybody who was told of it.
+  Future<Map<String, dynamic>> takeOn(int id) async =>
+      mapOf((await _api.post('/notifications/$id/acknowledge'))['data']);
 }
 
 /// Product brands: Premier's own grouping over the mirror.
