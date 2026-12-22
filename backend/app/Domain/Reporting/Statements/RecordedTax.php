@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\Domain\Reporting\Statements;
 
+use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Analytics\Support\Freshness;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
+use App\Domain\Intelligence\HistoricalCoverage;
 use App\Domain\Money\Money;
 use App\Models\AccountingEntryLine;
 use App\Models\Company;
@@ -68,13 +70,14 @@ final class RecordedTax
         $currency = (string) $books->currency;
         $accounts = $this->accounts($company, $to);
         $wholeLife = StatementBooks::of($company, $from, $to, balances: true);
+        $short = self::documentsMissing($company, $from);
 
         return [
             'currency' => $currency,
             'figures' => [
-                self::CHARGED => $this->onDocuments($company, $from, $to, Invoice::CUSTOMER_TYPES, $currency),
-                self::COLLECTED => $this->collected($company, $from, $to, $currency),
-                self::RECOVERABLE => $this->onDocuments($company, $from, $to, Invoice::SUPPLIER_TYPES, $currency),
+                self::CHARGED => $short ?? $this->onDocuments($company, $from, $to, Invoice::CUSTOMER_TYPES, $currency),
+                self::COLLECTED => $short ?? $this->collected($company, $from, $to, $currency),
+                self::RECOVERABLE => $short ?? $this->onDocuments($company, $from, $to, Invoice::SUPPLIER_TYPES, $currency),
                 self::PAID => $this->paid($company, array_keys($accounts), $from, $to, $currency),
                 self::OUTSTANDING => match (true) {
                     $accounts === [] => self::noTaxAccount(),
@@ -84,6 +87,30 @@ final class RecordedTax
             ],
             'accounts' => $wholeLife->problem === null ? array_values($accounts) : [],
         ];
+    }
+
+    /**
+     * The refusal, where the documents have not been read back to the day the span starts.
+     *
+     * The ledger and the documents are two steps of a reading, and one can be finished while the
+     * other is still on its way back.
+     */
+    public static function documentsMissing(Company $company, string $from): ?Metric
+    {
+        $heldFrom = HistoricalCoverage::readBackTo(['invoices', 'invoice_taxes'], [(int) $company->id]);
+
+        if ($heldFrom === null || ! CarbonImmutable::parse($from, BusinessTime::zone())->startOfDay()->lessThan($heldFrom)) {
+            return null;
+        }
+
+        $day = $heldFrom->toDateString();
+
+        return Metric::unavailable(
+            Unavailable::BEFORE_COVERAGE,
+            'The tax on this company\'s documents has only been read back to '.$day.', so part of this period is missing.',
+            ['held_from' => $day],
+            'لم تُقرأ الضريبة على مستندات هذه الشركة إلا رجوعاً إلى '.$day.'، فجزء من هذه الفترة ناقص.',
+        );
     }
 
     /**

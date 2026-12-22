@@ -274,7 +274,7 @@ final class OtherTaxPosition
         string $to,
         ?string $currency,
     ): array {
-        $refused = EntityBooks::whyNothingCanBeAdded($companies, $currency);
+        $refused = EntityBooks::whyNothingCanBeAdded($companies, $currency, $from);
 
         if ($refused !== null) {
             return [$refused, [], null];

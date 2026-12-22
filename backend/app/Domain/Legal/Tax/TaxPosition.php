@@ -132,7 +132,7 @@ final class TaxPosition
         // underneath it.
         $rates = RatesInForce::over($this->rules, $entity, TaxType::VAT, $from, $to);
         $sales = $this->judged($rates, $companies, $currency);
-        $refused = EntityBooks::whyNothingCanBeAdded($companies, $currency);
+        $refused = EntityBooks::whyNothingCanBeAdded($companies, $currency, $from);
         $classified = $this->classified($sales, $refused, $currency);
         $estimated = $this->estimate($entity, $rates, $sales, $classified, $refused, $currency);
 
@@ -237,7 +237,7 @@ final class TaxPosition
      */
     private function posted(array $companies, string $from, string $to, array $moveTypes, ?string $currency): array
     {
-        $refused = EntityBooks::whyNothingCanBeAdded($companies, $currency)
+        $refused = EntityBooks::whyNothingCanBeAdded($companies, $currency, $from)
             ?? PostedTax::whyIncomplete($companies, $from, $to, $moveTypes);
 
         if ($refused !== null) {
@@ -444,6 +444,9 @@ final class TaxPosition
         ];
 
         if ($refused !== null) {
+            // Which kinds of sale are held is still worth listing. What they come to is not known.
+            $answered['groups'] = array_map(static fn (array $group): array => [...$group, 'base' => $refused], $groups);
+
             return ['total' => $refused, 'covered' => $refused, 'uncovered' => $refused, ...$answered];
         }
 

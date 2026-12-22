@@ -19,6 +19,7 @@ use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
 use App\Models\LegalEntityFact;
 use App\Models\LegalRuleVersion;
+use App\Models\SyncCheckpoint;
 use App\Models\UserLegalEntityAccess;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -604,6 +605,13 @@ final class OtherTaxPositionTest extends TestCase
         $this->link($entity, 'verified');
         $this->withholdingRate('10', effectiveFrom: '2026-02-01');
 
+        // Nobody has read these books, so nobody can say that nothing was payable.
+        self::assertSame(Unavailable::NEVER_SYNCED, $this->withheld($entity)['base']->reason);
+
+        SyncCheckpoint::query()->create([
+            'odoo_connection_id' => DB::table('companies')->where('id', $this->companyId)->value('odoo_connection_id'), 'step_key' => 'invoices', 'model' => 'account.move',
+            'last_success_at' => now(), 'backfill_complete' => true,
+        ]);
         $withholding = $this->withheld($entity);
 
         self::assertSame('0.000', $withholding['base']->decimal());
