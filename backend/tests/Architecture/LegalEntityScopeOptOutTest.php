@@ -126,6 +126,14 @@ final class LegalEntityScopeOptOutTest extends TestCase
                 .'parameter, the lift covers one entity\'s walk, and every obligation written carries '
                 .'its `legal_entity_id` so that reading one back is scoped as normal.',
         ],
+        'Domain/Legal/Guardrails/FindingReader.php::about' => [
+            'kinds' => ['given_its_subject'],
+            'why' => 'A guardrail governs people who may not read the registers: the person exporting '
+                .'a report often holds no legal permission, and a protection that failed closed for '
+                .'exactly those people would let every one of them through. The one legal person is '
+                .'a parameter, nothing is written, and what comes out names which record and never '
+                .'what it says.',
+        ],
         'Jobs/EvaluateLegalObligations.php::handle' => [
             'kinds' => ['given_its_subject'],
             'why' => 'The queue runs as nobody, so the entity this job was handed could not be read '

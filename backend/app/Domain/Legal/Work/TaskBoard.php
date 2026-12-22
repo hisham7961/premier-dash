@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Work;
 
+use App\Models\LegalGuardrailDecision;
 use App\Models\LegalObligation;
 use App\Models\LegalRisk;
 use App\Models\Scopes\TaskScope;
@@ -343,6 +344,13 @@ final class TaskBoard
                 ],
                 [],
             ];
+        }
+
+        if ($subject instanceof LegalGuardrailDecision) {
+            // A decision is about one legal person, or one company nobody has matched to one yet.
+            return $subject->legal_entity_id === null
+                ? [Task::SCOPE_COMPANY, ['company_id' => (int) $subject->company_id], []]
+                : [Task::SCOPE_LEGAL_ENTITY, ['legal_entity_id' => (int) $subject->legal_entity_id], []];
         }
 
         return ['', [], ['no_scope_rule_for_subject:'.$subject->getMorphClass()]];

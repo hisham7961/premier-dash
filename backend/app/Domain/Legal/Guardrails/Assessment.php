@@ -13,6 +13,9 @@ use App\Models\LegalGuardrailDecision;
  */
 final readonly class Assessment
 {
+    /** How many records a trace spells out. The rest are counted, so none is dropped in silence. */
+    private const SPELLED_OUT = 50;
+
     /**
      * @param  list<array<string, mixed>>  $considered  every record that was read, and what came of it
      * @param  list<array{policy_id: int, version_number: int, title: string, title_ar: string, reason: string}>  $unrunnable
@@ -88,7 +91,8 @@ final readonly class Assessment
                 'label' => $this->ruleVersionLabel,
             ],
             'governing_record' => $this->governing?->toTrace(),
-            'considered' => $this->considered,
+            'considered' => array_slice($this->considered, 0, self::SPELLED_OUT),
+            'considered_total' => count($this->considered),
             'could_not_be_run' => $this->unrunnable,
             'detail' => $this->detail,
             'vocabulary' => PolicyDefinition::VERSION,

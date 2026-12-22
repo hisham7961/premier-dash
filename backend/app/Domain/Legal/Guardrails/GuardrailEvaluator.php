@@ -7,7 +7,6 @@ namespace App\Domain\Legal\Guardrails;
 use App\Models\LegalGuardrailDecision;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
-use InvalidArgumentException;
 use Throwable;
 
 /**
@@ -55,8 +54,6 @@ final class GuardrailEvaluator
 
         try {
             $standing = $this->standing($unit, $asOf);
-        } catch (InvalidArgumentException $gone) {
-            throw $gone;
         } catch (Throwable $failure) {
             report($failure);
 
@@ -74,7 +71,10 @@ final class GuardrailEvaluator
             $answers[] = $this->weigh($finding, $context, $live, $standing->staleRules);
         }
 
+        // Asked only where a policy would act on the answer. How current the accounts are is already
+        // printed beside every figure, and writing it here as well would be a second copy.
         if (GuardedOperation::readsAccounts($operation)
+            && ModeResolver::wouldBeAsked($live, $context) !== []
             && ($trouble = $this->integration->troubleWith($unit->companyIds)) !== null) {
             $answers[] = $this->fromBehaviour($context, $live, Degradation::INTEGRATION_UNAVAILABLE, FindingKind::INTEGRATION_UNAVAILABLE, $trouble);
         }

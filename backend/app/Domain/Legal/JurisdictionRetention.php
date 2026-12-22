@@ -72,6 +72,10 @@ final class JurisdictionRetention
         'legal_governance_act_registrations',
         'legal_obligations',
 
+        // What the owner decided this platform should do about breaches under one country's law.
+        // Removed with the country, a refusal somebody relied on would stop without a word.
+        'legal_guardrail_policies',
+
         /*
          * R10.18's provisions. Counted among the records, and this is the clearest case of the
          * four: a provision is a figure *this business* asserted about what it expects to owe
