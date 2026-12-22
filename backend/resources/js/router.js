@@ -297,6 +297,13 @@ export const routes = [
                 component: () => import('./pages/legal/DutyPage.vue'),
                 meta: { permission: 'legal.view' },
             },
+            /* Every date on record, and the days nobody works. */
+            {
+                path: '/legal/calendar',
+                name: 'legal.calendar',
+                component: () => import('./pages/legal/CalendarPage.vue'),
+                meta: { permission: 'legal.view' },
+            },
             {
                 path: '/legal/tax',
                 name: 'legal.tax',
@@ -405,8 +412,22 @@ export const routes = [
 export const router = createRouter({
     history: createWebHistory('/'),
     routes,
-    scrollBehavior: (to, from, saved) => saved ?? { top: 0 },
+    scrollBehavior: placeAfter,
 });
+
+/**
+ * Where a reader stands after a navigation: back where they were, at the part the address names, or
+ * at the top of another page.
+ *
+ * A filter lives in the address too, and choosing one is not going anywhere: the list it narrows
+ * stays under the reader's eyes. Turning a page starts at the top again.
+ */
+export function placeAfter(to, from, saved) {
+    if (saved) return saved;
+    if (to.hash) return { el: to.hash, top: 72 };
+
+    return to.path === from.path && to.query.page === from.query.page ? false : { top: 0 };
+}
 
 /**
  * The one global guard, exported so it can be held to the table it reads.

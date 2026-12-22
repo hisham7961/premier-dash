@@ -58,7 +58,7 @@ globalThis.document = {
 
 const { createApp } = await import('vue');
 const { createPinia, setActivePinia } = await import('pinia');
-const { routes: table, permissionGuard, requirementsOf } = await import('./router.js');
+const { routes: table, permissionGuard, placeAfter, requirementsOf } = await import('./router.js');
 
 /** Every record in the table, a section's own pages included. */
 const routes = table.flatMap((route) => [route, ...(route.children ?? [])]);
@@ -240,4 +240,14 @@ test('the guard the router installs is the one under test', () => {
 
     assert.equal(hooks.length, 1, 'one guard, or this file is testing a hook that is not it');
     assert.match(source, /router\.beforeEach\(permissionGuard\)/);
+});
+
+test('another page opens at its top, and narrowing a list leaves the reader where they were', () => {
+    const at = (path, query = {}, hash = '') => ({ path, query, hash });
+
+    assert.deepEqual(placeAfter(at('/legal/status'), at('/legal'), null), { top: 0 });
+    assert.equal(placeAfter(at('/legal/status', { status: 'at_risk' }), at('/legal/status'), null), false);
+    assert.deepEqual(placeAfter(at('/orders', { page: '2' }), at('/orders', { page: '1' }), null), { top: 0 });
+    assert.equal(placeAfter(at('/legal/status', {}, '#duties'), at('/legal/status'), null).el, '#duties');
+    assert.deepEqual(placeAfter(at('/legal'), at('/legal/status'), { top: 640 }), { top: 640 }, 'the back button returns to the place');
 });

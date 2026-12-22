@@ -566,6 +566,14 @@ export const duties = {
     close: (duty, body) => api.post(`/legal/obligations/${duty}/close`, body),
 };
 
+/** What falls on which day, read off the records that say so, and the days nobody works. */
+export const legalCalendar = {
+    dates: (params, signal) => api.get('/legal/calendar', { params, signal }),
+    holidays: (place, year, signal) => api.get(`/legal/jurisdictions/${place}/holidays`, { params: { year }, signal }),
+    recordHolidays: (place, year, body) => api.put(`/legal/jurisdictions/${place}/holidays/${year}`, body),
+    recordWeekend: (place, body) => api.put(`/legal/jurisdictions/${place}/weekend`, body),
+};
+
 /*
  * V3's predictive and decision surfaces, and the two centres that watch the mirror itself.
  *
