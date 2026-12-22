@@ -149,7 +149,7 @@ const tiles = computed(() => {
 const full = computed(() => draft.value.length >= (limits.value.max_widgets ?? 24));
 
 const companyOptions = computed(() => [
-    { value: '', label: t('builder.allCompanies') },
+    { value: '', label: t('builder.followPage') },
     ...auth.companies.map((company) => ({ value: String(company.id), label: company.display_name || company.name })),
 ]);
 

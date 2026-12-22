@@ -41,6 +41,23 @@ const groups = computed(() => [
         ],
     },
     {
+        /*
+         * V4 §3, binding: "precisely one main navigation destination for legal, regulatory,
+         * tax-compliance and governance functions". One group, one entry, and the center's own
+         * modules — the control tower, tax and filings, and whatever follows — are reached from
+         * inside it by `legal/LegalNav.vue`. A second legal link here, or a legal item added to the
+         * groups above, is the scattered sidebar §3 forbids by name.
+         *
+         * It has its own group, directly under the overview: it is where an owner goes to find out
+         * what the business owes and who is doing something about it, and on a laptop everything
+         * after the records is below the fold.
+         */
+        key: 'groupCompliance',
+        items: [
+            { to: '/legal', label: t('nav.legal'), icon: 'legal', permission: 'legal.view' },
+        ],
+    },
+    {
         // The screens that answer "what should I do", rather than "what happened". They are kept
         // apart from the overview because an owner reaches for them at a different moment.
         key: 'groupPlanning',
@@ -64,23 +81,6 @@ const groups = computed(() => [
             { to: '/products', label: terminology.term('products', t('nav.products')), icon: 'products', permission: 'products.view' },
             { to: '/stock', label: t('nav.stock'), icon: 'stock', permission: 'inventory.view' },
             { to: '/deliveries', label: t('nav.deliveries'), icon: 'deliveries', permission: 'inventory.view' },
-        ],
-    },
-    {
-        /*
-         * V4 §3, binding: "precisely one main navigation destination for legal, regulatory,
-         * tax-compliance and governance functions". One group, one entry, and the center's own
-         * modules — the control tower, tax and filings, and whatever follows — are reached from
-         * inside it by `LegalModuleNav`. A second legal link here, or a legal item added to the
-         * groups above, is the scattered sidebar §3 forbids by name.
-         *
-         * It sits in its own group rather than inside Tools because it is not a tool: it is a
-         * place an owner goes to find out what the business owes and who is doing something
-         * about it.
-         */
-        key: 'groupCompliance',
-        items: [
-            { to: '/legal', label: t('nav.legal'), icon: 'legal', permission: 'legal.view' },
         ],
     },
     {

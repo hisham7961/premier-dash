@@ -28,43 +28,23 @@
  * **no bar**. A progress bar drawn at nought there would say the business is comfortably clear of
  * a limit nobody compared it against.
  */
-import { computed, onMounted, ref, watch } from 'vue';
-import LegalModuleNav from '../../components/LegalModuleNav.vue';
+import { computed } from 'vue';
+import LegalPage from '../../components/legal/LegalPage.vue';
 import MoneyText from '../../components/MoneyText.vue';
-import PageBody from '../../components/PageBody.vue';
-import PageHeader from '../../components/PageHeader.vue';
+import ResourceState from '../../components/ResourceState.vue';
 import StateBlock from '../../components/StateBlock.vue';
 import UiCard from '../../components/UiCard.vue';
 import { legal as api } from '../../api/endpoints.js';
-import { useResource } from '../../composables/useResource.js';
+import { useEntityResource } from '../../composables/useLegalScope.js';
 import { useI18n } from '../../i18n/index.js';
 import { isAvailable, unavailableText } from '../../lib/metric.js';
-import { formatNumber } from '../../lib/format.js';
+import { formatDateRange, formatNumber } from '../../lib/format.js';
 import { isolateFigures } from '../../components/figureText.js';
 
 const { t, locale } = useI18n();
 
-const entityId = ref(null);
+const position = useEntityResource((entity, signal) => api.thresholds(entity, signal));
 
-const entities = useResource((signal) => api.entities({}, signal));
-const position = useResource((signal) => api.thresholds(entityId.value, signal));
-
-onMounted(async () => {
-    await entities.load();
-
-    const rows = entities.data.value?.data ?? [];
-
-    if (rows.length > 0) {
-        entityId.value = rows[0].id;
-        await position.load();
-    }
-});
-
-watch(entityId, () => {
-    if (entityId.value !== null) position.load();
-});
-
-const entityRows = computed(() => entities.data.value?.data ?? []);
 const payload = computed(() => position.data.value?.data ?? null);
 const meta = computed(() => position.data.value?.meta ?? null);
 const thresholds = computed(() => payload.value?.thresholds ?? []);
@@ -143,198 +123,129 @@ function shareText(row) {
 </script>
 
 <template>
-  <div>
-    <PageHeader :title="t('legal.threshold.title')" :subtitle="t('legal.threshold.subtitle')" />
-
-    <PageBody>
-      <LegalModuleNav />
+  <LegalPage :title="t('legal.threshold.title')" :subtitle="t('legal.threshold.subtitle')" entity>
+    <ResourceState :resource="position" :rows="3">
+      <!--
+        The two sentences this screen exists to keep true, printed above the rows rather than
+        beneath them: a reader who stops after the first figure has still read them.
+      -->
+      <UiCard>
+        <p v-if="meta?.crossing_note" class="threshold-note">{{ meta.crossing_note }}</p>
+        <p v-if="meta?.no_forecast_note" class="threshold-note">{{ meta.no_forecast_note }}</p>
+        <ul class="threshold-scope figures">
+          <li v-for="line in scopeLines" :key="line">{{ line }}</li>
+        </ul>
+      </UiCard>
 
       <StateBlock
-        v-if="entities.state.value !== 'ready'"
-        :state="entities.state.value === 'idle' ? 'loading' : entities.state.value"
-        :rows="3"
-        @retry="entities.load()"
-      />
-
-      <StateBlock
-        v-else-if="entityRows.length === 0"
+        v-if="thresholds.length === 0"
         state="empty"
-        :title="t('legal.threshold.noEntity')"
-        :body="t('legal.threshold.noEntityBody')"
+        :title="t('legal.threshold.none')"
+        :body="locale === 'ar' ? (payload?.problem_ar ?? payload?.problem) : payload?.problem"
       />
 
-      <template v-else>
-        <UiCard>
-          <label class="threshold-choice">
-            <span class="threshold-choice__label">{{ t('legal.threshold.entity') }}</span>
-            <select v-model="entityId" class="threshold-choice__select">
-              <option v-for="row in entityRows" :key="row.id" :value="row.id">
-                {{ locale === 'ar' && row.name_ar ? row.name_ar : row.name }}
-              </option>
-            </select>
-          </label>
-        </UiCard>
+      <ul v-else class="threshold-list">
+        <li v-for="row in thresholds" :key="row.rule_version_id" class="threshold-row">
+          <div class="threshold-row__head">
+            <div>
+              <p class="threshold-row__title">
+                {{ locale === 'ar' && row.title_ar ? row.title_ar : (row.title ?? row.rule_key) }}
+              </p>
+              <p class="threshold-row__rule">
+                <code>{{ row.rule_key }}</code>
+                <span>{{ isolateFigures(t('legal.threshold.version', { n: countOf(row.rule_version_id) })) }}</span>
+              </p>
+            </div>
 
-        <StateBlock
-          v-if="position.state.value !== 'ready'"
-          :state="position.state.value === 'idle' ? 'loading' : position.state.value"
-          :rows="3"
-          @retry="position.load()"
-        />
+            <!--
+              State as a word plus a shape, never colour alone: someone colour-blind, or
+              reading a printed export, has to get the same information.
+            -->
+            <span
+              class="threshold-row__state"
+              :class="{ 'threshold-row__state--crossed': row.crossed === true }"
+            >
+              {{ row.crossed === null
+                ? t('legal.threshold.state.unknown')
+                : (row.crossed ? t('legal.threshold.state.crossed') : t('legal.threshold.state.under')) }}
+            </span>
+          </div>
 
-        <template v-else>
-          <!--
-            The two sentences this screen exists to keep true, printed above the rows rather than
-            beneath them: a reader who stops after the first figure has still read them.
-          -->
-          <UiCard>
-            <p v-if="meta?.crossing_note" class="threshold-note">{{ meta.crossing_note }}</p>
-            <p v-if="meta?.no_forecast_note" class="threshold-note">{{ meta.no_forecast_note }}</p>
-            <ul class="threshold-scope figures">
-              <li v-for="line in scopeLines" :key="line">{{ line }}</li>
-            </ul>
-          </UiCard>
-
-          <StateBlock
-            v-if="thresholds.length === 0"
-            state="empty"
-            :title="t('legal.threshold.none')"
-            :body="locale === 'ar' ? (payload?.problem_ar ?? payload?.problem) : payload?.problem"
-          />
-
-          <ul v-else class="threshold-list">
-            <li v-for="row in thresholds" :key="row.rule_version_id" class="threshold-row">
-              <div class="threshold-row__head">
-                <div>
-                  <p class="threshold-row__title">
-                    {{ locale === 'ar' && row.title_ar ? row.title_ar : (row.title ?? row.rule_key) }}
-                  </p>
-                  <p class="threshold-row__rule">
-                    <code>{{ row.rule_key }}</code>
-                    <span>{{ isolateFigures(t('legal.threshold.version', { n: countOf(row.rule_version_id) })) }}</span>
-                  </p>
-                </div>
-
+          <dl class="threshold-row__facts">
+            <div>
+              <dt>{{ t('legal.threshold.limit') }}</dt>
+              <dd class="figures">
+                <MoneyText :value="row.amount" :currency="row.currency" :decimals="row.decimals" />
+              </dd>
+            </div>
+            <div>
+              <dt>{{ t('legal.threshold.measures') }}</dt>
+              <dd>{{ figureName(row.measures) }}</dd>
+            </div>
+            <div>
+              <dt>{{ t('legal.threshold.measuredOver') }}</dt>
+              <dd>{{ windowName(row.measured_over) }}</dd>
+            </div>
+            <div>
+              <dt>{{ t('legal.threshold.figure') }}</dt>
+              <dd class="figures">
+                <MoneyText v-if="isAvailable(row.figure)" :metric="row.figure" />
                 <!--
-                  State as a word plus a shape, never colour alone: someone colour-blind, or
-                  reading a printed export, has to get the same information.
+                  A dash where the row already carries the sentence below, and the sentence
+                  itself where it does not: the server sends the same words in both places,
+                  and printing them twice makes a refusal look like two separate problems.
                 -->
-                <span
-                  class="threshold-row__state"
-                  :class="{ 'threshold-row__state--crossed': row.crossed === true }"
-                >
-                  {{ row.crossed === null
-                    ? t('legal.threshold.state.unknown')
-                    : (row.crossed ? t('legal.threshold.state.crossed') : t('legal.threshold.state.under')) }}
-                </span>
-              </div>
-
-              <dl class="threshold-row__facts">
-                <div>
-                  <dt>{{ t('legal.threshold.limit') }}</dt>
-                  <dd class="figures">
-                    <MoneyText :value="row.amount" :currency="row.currency" :decimals="row.decimals" />
-                  </dd>
-                </div>
-                <div>
-                  <dt>{{ t('legal.threshold.measures') }}</dt>
-                  <dd>{{ figureName(row.measures) }}</dd>
-                </div>
-                <div>
-                  <dt>{{ t('legal.threshold.measuredOver') }}</dt>
-                  <dd>{{ windowName(row.measured_over) }}</dd>
-                </div>
-                <div>
-                  <dt>{{ t('legal.threshold.figure') }}</dt>
-                  <dd class="figures">
-                    <MoneyText v-if="isAvailable(row.figure)" :metric="row.figure" />
-                    <!--
-                      A dash where the row already carries the sentence below, and the sentence
-                      itself where it does not: the server sends the same words in both places,
-                      and printing them twice makes a refusal look like two separate problems.
-                    -->
-                    <template v-else-if="reasonFor(row)">—</template>
-                    <template v-else>{{ unavailableText(row.figure, t, locale) }}</template>
-                  </dd>
-                </div>
-                <div v-if="row.headroom !== null">
-                  <!--
-                    The label follows the sign. "Room left: −37,880" reads as a subtraction a
-                    reader has to perform; "Over by: 37,880" is the sentence they were going to
-                    say out loud anyway, and the figure keeps its own sign beside it.
-                  -->
-                  <dt>{{ isOver(row) ? t('legal.threshold.over') : t('legal.threshold.headroom') }}</dt>
-                  <dd class="figures">
-                    <MoneyText
-                      :value="row.headroom"
-                      :currency="row.currency"
-                      :decimals="row.decimals"
-                      signed
-                    />
-                  </dd>
-                </div>
-                <div v-if="row.window_from">
-                  <dt>{{ t('legal.threshold.windowLabel') }}</dt>
-                  <!--
-                    One isolate around the whole range, not one per date. Isolating each figure
-                    separately leaves the *order* of the two to the paragraph's direction, so a
-                    window printed in Arabic read 2026 → 2025: the arrow pointed from the end of
-                    the window to its start.
-                  -->
-                  <dd class="figures">
-                    <span class="threshold-row__window">{{ row.window_from }} → {{ row.window_to }}</span>
-                  </dd>
-                </div>
-              </dl>
-
+                <template v-else-if="reasonFor(row)">—</template>
+                <template v-else>{{ unavailableText(row.figure, t, locale) }}</template>
+              </dd>
+            </div>
+            <div v-if="row.headroom !== null">
               <!--
-                No bar where there is no comparison. One drawn at nought would say the business is
-                comfortably clear of a limit nobody compared it against.
+                The label follows the sign. "Room left: −37,880" reads as a subtraction a
+                reader has to perform; "Over by: 37,880" is the sentence they were going to
+                say out loud anyway, and the figure keeps its own sign beside it.
               -->
-              <div v-if="progress(row)" class="threshold-bar">
-                <div class="threshold-bar__track">
-                  <div
-                    class="threshold-bar__fill"
-                    :class="{ 'threshold-bar__fill--crossed': row.crossed }"
-                    :style="{ width: `${progress(row).width}%` }"
-                  />
-                </div>
-                <span class="threshold-bar__share figures">{{ shareText(row) }}</span>
-              </div>
+              <dt>{{ isOver(row) ? t('legal.threshold.over') : t('legal.threshold.headroom') }}</dt>
+              <dd class="figures">
+                <MoneyText
+                  :value="row.headroom"
+                  :currency="row.currency"
+                  :decimals="row.decimals"
+                  signed
+                />
+              </dd>
+            </div>
+            <div v-if="row.window_from">
+              <dt>{{ t('legal.threshold.windowLabel') }}</dt>
+              <dd>{{ formatDateRange(row.window_from, row.window_to, locale) }}</dd>
+            </div>
+          </dl>
 
-              <p v-if="reasonFor(row)" class="threshold-row__why">{{ reasonFor(row) }}</p>
-              <p v-if="row.basis" class="threshold-row__why">{{ row.basis }}</p>
-            </li>
-          </ul>
-        </template>
-      </template>
-    </PageBody>
-  </div>
+          <!--
+            No bar where there is no comparison. One drawn at nought would say the business is
+            comfortably clear of a limit nobody compared it against.
+          -->
+          <div v-if="progress(row)" class="threshold-bar">
+            <div class="threshold-bar__track">
+              <div
+                class="threshold-bar__fill"
+                :class="{ 'threshold-bar__fill--crossed': row.crossed }"
+                :style="{ width: `${progress(row).width}%` }"
+              />
+            </div>
+            <span class="threshold-bar__share figures">{{ shareText(row) }}</span>
+          </div>
+
+          <p v-if="reasonFor(row)" class="threshold-row__why">{{ reasonFor(row) }}</p>
+          <p v-if="row.basis" class="threshold-row__why">{{ row.basis }}</p>
+        </li>
+      </ul>
+    </ResourceState>
+  </LegalPage>
 </template>
 
 <style scoped>
 /* Structure from a hairline and a change of surface; shadow only where something floats. */
-.threshold-choice {
-    display: grid;
-    gap: 6px;
-    max-width: 32rem;
-}
-
-.threshold-choice__label {
-    color: var(--text-muted);
-    font-size: 13px;
-    font-weight: 600;
-}
-
-.threshold-choice__select {
-    width: 100%;
-    padding: 9px 12px;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
-    background: var(--surface);
-    color: var(--text);
-    font: inherit;
-}
 
 .threshold-note {
     color: var(--text-muted);
@@ -429,16 +340,6 @@ function shareText(row) {
  * A date range is one left-to-right run: the dates are figures and the arrow between them means
  * "to", which is a direction and not a word.
  */
-.threshold-row__window {
-    /*
-     * The isolate goes on the run and not on the cell: `direction: ltr` on the cell would move
-     * its own alignment to the left in an Arabic layout, so the one left-to-right thing in the
-     * row would be the only thing not lined up with it.
-     */
-    display: inline-block;
-    direction: ltr;
-    unicode-bidi: isolate;
-}
 
 .threshold-bar {
     display: flex;

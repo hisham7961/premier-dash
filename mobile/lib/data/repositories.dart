@@ -191,8 +191,6 @@ class AnalyticsRepository {
   /// selection — so this app's background polling moved the reader's web tabs, and a web tab
   /// moved this app. A read is now only answered; this is what chooses.
   ///
-  /// An empty set is "every company I may see" and clears the stored choice, so a reader who
-  /// has stopped choosing a company is not left pinned to it on their next silent request.
   /// Sorted, as every other company payload here is, so two identical choices are one request
   /// body.
   Future<Map<String, dynamic>> chooseCompanies(Set<int> companyIds) =>

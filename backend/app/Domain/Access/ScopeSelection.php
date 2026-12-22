@@ -7,6 +7,8 @@ namespace App\Domain\Access;
 use App\Models\Company;
 use App\Models\User;
 use App\Models\UserPreference;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 
 /**
  * Which companies a request is about, when the request did not say.
@@ -156,40 +158,51 @@ final class ScopeSelection
     }
 
     /**
+     * The companies this reader may choose between, in the owner's own order.
+     *
+     * What a switcher offers, and so not the `user_company_access` rows: the owner holds every
+     * company without a row for each, and a row outlives the owner deselecting its company or
+     * Odoo archiving it. A client that offered the rows offered the owner nothing in the first
+     * case and a company that answers no request in the second.
+     *
+     * @return Collection<int, Company>
+     */
+    public function choicesFor(User $user): Collection
+    {
+        return $this->allowed($user)->with('connection:id,name')->get();
+    }
+
+    /**
      * @return list<int>
      */
     private function allowedIdsFor(User $user): array
     {
-        // `is_selected` is the owner's answer to "does this company belong in Premier at all"
-        // (V3 §9, §11 step 8), and `is_active` is Odoo's own archive flag. Both narrow the
-        // scope, and both are applied here rather than by each caller: everything downstream
-        // reads the resolved scope, so this is the one place that makes a deselected company
-        // disappear from reports, exports, the assistant and the cache keys at once.
-        if ($user->is_owner) {
-            return Company::query()
-                ->where('is_active', true)
-                ->where('is_selected', true)
-                ->orderBy('sequence')
-                ->orderBy('id')
-                ->pluck('id')
-                ->map(intval(...))
-                ->values()
-                ->all();
-        }
+        return $this->allowed($user)->pluck('id')->map(intval(...))->values()->all();
+    }
 
-        // Ordered the way the owner ordered the companies, so "the first one" is the same
-        // company on every device and in every session rather than whichever row came back
-        // first.
+    /**
+     * `is_selected` is the owner's answer to "does this company belong in Premier at all"
+     * (V3 §9, §11 step 8), and `is_active` is Odoo's own archive flag. Both narrow the scope,
+     * and both are applied here rather than by each caller: everything downstream reads the
+     * resolved scope, so this is the one place that makes a deselected company disappear from
+     * reports, exports, the assistant and the cache keys at once.
+     *
+     * Ordered the way the owner ordered the companies, so "the first one" is the same company
+     * on every device and in every session rather than whichever row came back first.
+     *
+     * @return Builder<Company>
+     */
+    private function allowed(User $user): Builder
+    {
         return Company::query()
-            ->whereIn('id', $user->companyAccess()->pluck('company_id'))
+            ->when(
+                ! $user->is_owner,
+                fn (Builder $companies) => $companies->whereIn('id', $user->companyAccess()->pluck('company_id')),
+            )
             ->where('is_active', true)
             ->where('is_selected', true)
             ->orderBy('sequence')
-            ->orderBy('id')
-            ->pluck('id')
-            ->map(intval(...))
-            ->values()
-            ->all();
+            ->orderBy('id');
     }
 
     private function mayCombine(User $user): bool

@@ -762,7 +762,12 @@ final class GenerateOpenApi extends Command
                     'type' => 'object',
                     'description' => 'The signed-in account and what this server is serving. Flat, not enveloped.',
                     'properties' => [
-                        'user' => ['type' => 'object', 'description' => 'The account, its permissions and its companies.'],
+                        'user' => [
+                            'type' => 'object',
+                            'description' => 'The account and its permissions, the companies it may choose between '
+                                .'(`companies`), and the ones a request that names none is answered for '
+                                .'(`selected_company_ids`).',
+                        ],
                         'server_time' => ['type' => 'string', 'format' => 'date-time'],
                         'demo_mode' => [
                             'type' => 'boolean',
