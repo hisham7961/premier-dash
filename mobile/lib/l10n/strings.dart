@@ -111,10 +111,11 @@ class Strings {
      * would otherwise silently replace reviewed Arabic with text nobody read. Two sources for one
      * string is the problem; the floor holding is the answer.
      */
-    var value = (isBuiltIn ? null : ServedStrings.lookup(locale.languageCode, key))
-        ?? table[key]
-        ?? _en[key]
-        ?? key;
+    var value =
+        (isBuiltIn ? null : ServedStrings.lookup(locale.languageCode, key)) ??
+        table[key] ??
+        _en[key] ??
+        key;
     if (args != null) {
       args.forEach((name, replacement) {
         value = value.replaceAll('{$name}', '$replacement');
@@ -186,8 +187,7 @@ class _StringsDelegate extends LocalizationsDelegate<Strings> {
 
   @override
   bool isSupported(Locale locale) =>
-      Strings.builtIn.contains(locale.languageCode) ||
-      ServedStrings.offers(locale.languageCode);
+      Strings.builtIn.contains(locale.languageCode) || ServedStrings.offers(locale.languageCode);
 
   @override
   Future<Strings> load(Locale locale) async => Strings(locale);
@@ -2779,6 +2779,46 @@ const Map<String, String> _en = {
   // rather than left for whoever adds the entry, so that change is one line and an import:
   // `shell_screen.dart` belongs to another cluster. Settings reaches the screen meanwhile.
   'nav.odooAccounts': 'Odoo accounts',
+  'nav.errors': 'Errors',
+
+  // V4-OPS: the fault explorer. Scrubbed on the server before storage, so what a reader sees is a
+  // shape rather than a record — which is why `title` can be drawn at all.
+  'errors.title': 'Errors',
+  'errors.now': 'Right now',
+  'errors.show': 'Show',
+  'errors.openTotal': 'Open',
+  'errors.regressedTotal': 'Came back',
+  'errors.timesAndPeople': '{times} times · {people} people',
+  'errors.stateNote': 'Reason given',
+  'errors.noteHint':
+      'Setting a fault aside stops it appearing on this screen. The reason is kept with it and '
+      'shown to whoever opens it next.',
+  'errors.notePlaceholder': 'Why this is being set aside',
+  'errors.empty': 'Nothing has broken',
+  'errors.emptyBody': 'No fault matches what you are showing. Try a wider state or surface.',
+  'errors.states.open_ish': 'Open or acknowledged',
+  'errors.states.any': 'Any state',
+  'errors.states.open': 'Open',
+  'errors.states.acknowledged': 'Acknowledged',
+  'errors.states.resolved': 'Resolved',
+  'errors.states.ignored': 'Set aside',
+  'errors.states.regressed': 'Came back',
+  'errors.moves.open': 'Reopen',
+  'errors.moves.acknowledged': 'Acknowledge',
+  'errors.moves.resolved': 'Resolved',
+  'errors.moves.ignored': 'Set aside',
+  'errors.surfaces.api': 'API',
+  'errors.surfaces.web': 'Web app',
+  'errors.surfaces.mobile': 'Handset',
+  'errors.surfaces.worker': 'Background work',
+  'errors.surfaces.scheduler': 'Scheduled work',
+  'errors.problems.ignoring_needs_a_reason':
+      'Setting a fault aside needs a written reason: it is the one move that silences something '
+      'nobody has fixed.',
+  'errors.problems.note_too_long': 'That reason is too long.',
+  'errors.problems.request_failed': 'That did not go through. Nothing was changed.',
+  'settings.errors': 'Errors',
+  'settings.errorsBody': 'What has broken, and whether anything declared fixed has come back.',
   'quality.title': 'Data quality',
   'quality.headline': 'Conditions needing attention',
   'quality.ofConditions': '{run} of {total} conditions ran',
@@ -5608,6 +5648,44 @@ const Map<String, String> _ar = {
   // جودة البيانات — البند ٣٠، على الهاتف.
   'nav.dataQuality': 'جودة البيانات',
   'nav.odooAccounts': 'حسابات أودو',
+  'nav.errors': 'الأعطال',
+
+  // V4-OPS: مستكشف الأعطال. تُنظَّف الرسائل على الخادم قبل تخزينها، فما يراه القارئ نمطٌ لا سجل —
+  // ولهذا يمكن عرض العنوان أصلاً.
+  'errors.title': 'الأعطال',
+  'errors.now': 'الآن',
+  'errors.show': 'العرض',
+  'errors.openTotal': 'مفتوحة',
+  'errors.regressedTotal': 'عادت',
+  'errors.timesAndPeople': '{times} مرة · {people} أشخاص',
+  'errors.stateNote': 'السبب المذكور',
+  'errors.noteHint':
+      'تنحية العطل تمنع ظهوره في هذه الشاشة. ويُحفظ السبب معه ويُعرض لمن يفتحه بعدك.',
+  'errors.notePlaceholder': 'سبب تنحية هذا العطل',
+  'errors.empty': 'لم يتعطَّل شيء',
+  'errors.emptyBody': 'لا عطل يطابق ما تعرضه. جرّب حالة أوسع أو موضعاً آخر.',
+  'errors.states.open_ish': 'مفتوحة أو مُقرَّة',
+  'errors.states.any': 'أي حالة',
+  'errors.states.open': 'مفتوح',
+  'errors.states.acknowledged': 'مُقَرّ به',
+  'errors.states.resolved': 'محلول',
+  'errors.states.ignored': 'منحّى',
+  'errors.states.regressed': 'عاد',
+  'errors.moves.open': 'إعادة فتحه',
+  'errors.moves.acknowledged': 'الإقرار به',
+  'errors.moves.resolved': 'محلول',
+  'errors.moves.ignored': 'تنحيته',
+  'errors.surfaces.api': 'واجهة الخدمة',
+  'errors.surfaces.web': 'تطبيق الويب',
+  'errors.surfaces.mobile': 'التطبيق',
+  'errors.surfaces.worker': 'العمل الخلفي',
+  'errors.surfaces.scheduler': 'العمل المجدول',
+  'errors.problems.ignoring_needs_a_reason':
+      'تنحية عطل تتطلب سبباً مكتوباً: فهي الحركة الوحيدة التي تُسكت شيئاً لم يُصلحه أحد.',
+  'errors.problems.note_too_long': 'هذا السبب طويل أكثر من اللازم.',
+  'errors.problems.request_failed': 'لم يتم ذلك. ولم يتغير شيء.',
+  'settings.errors': 'الأعطال',
+  'settings.errorsBody': 'ما الذي تعطَّل، وهل عاد شيء أُعلن حلُّه.',
   'quality.title': 'جودة البيانات',
   'quality.headline': 'حالات تحتاج انتباهاً',
   'quality.ofConditions': 'جرى فحص {run} من {total} حالة',

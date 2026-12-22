@@ -112,6 +112,14 @@ const groups = computed(() => [
             { to: '/admin/reconciliation', label: t('nav.adminReconciliation'), icon: 'reconcile', permission: 'admin.view_sync_health' },
             { to: '/admin/accounts', label: t('nav.adminAccounts'), icon: 'classify', permission: 'admin.manage_settings' },
             { to: '/admin/audit', label: t('nav.adminAudit'), icon: 'audit', permission: 'admin.view_audit_log' },
+
+            /*
+             * V4-OPS. Two links, two keys: reading what broke is not the same authority as deciding
+             * that customer data may leave the building, and `admin.manage_integrations` is
+             * deliberately not `admin.manage_settings`.
+             */
+            { to: '/admin/errors', label: t('nav.adminErrors'), icon: 'alert', permission: 'admin.view_errors' },
+            { to: '/admin/integrations', label: t('nav.adminIntegrations'), icon: 'link', permission: 'admin.manage_integrations' },
         ],
     },
 ]);

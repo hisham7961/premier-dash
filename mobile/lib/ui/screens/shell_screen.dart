@@ -38,6 +38,7 @@ import 'reorder_screen.dart';
 import 'reports_screen.dart';
 import 'purchase_orders_screen.dart';
 import 'search_screen.dart';
+import 'errors_screen.dart';
 import 'odoo_accounts_screen.dart';
 import 'settings_screen.dart';
 import 'statistics_screen.dart';
@@ -455,6 +456,24 @@ class _ShellScreenState extends State<ShellScreen> {
             'nav.odooAccounts',
             'admin.manage_odoo',
             () => OdooAccountsScreen(auth: widget.auth),
+          ),
+
+          /*
+           * V4-OPS's fault explorer. Here rather than only in Settings for the same reason as the
+           * row above: a fault that is breaking somebody's screen right now is time-bound, and
+           * three taps is the wrong distance for it.
+           *
+           * Unlike that row this screen can WRITE — it acknowledges, resolves or sets aside a fault
+           * on this platform's own row — and that is deliberate. §46 keeps sensitive administration
+           * off the handset, and a state and a note on our own error group is not that: nothing
+           * here reaches outside, and triage is exactly the act somebody performs while standing in
+           * a warehouse being told their screen is broken. Configuring a provider stays on the web.
+           */
+          (
+            Icons.error_outline_rounded,
+            'nav.errors',
+            'admin.view_errors',
+            () => ErrorsScreen(auth: widget.auth),
           ),
           (
             Icons.settings_outlined,

@@ -374,6 +374,41 @@ export const admin = {
     // one account's. Omitted, the server answers for the first active account, as before.
     syncStatus: (params) => api.get('/admin/sync/status', { params }),
     syncErrors: (params) => api.get('/admin/sync/errors', { params }),
+
+    /*
+     * ── The platform's own fault store, and what it is allowed to tell anybody else (V4-OPS) ──
+     *
+     * `platformErrors` reads THIS platform's store rather than a provider's API, so the explorer
+     * works when monitoring is off, was never configured, or the fault predates it. `params` carries
+     * `{ state, surface, search, limit }`; `state` defaults server-side to the open-ish set, because
+     * an explorer that opened on every fault ever recorded would be a list whose first screen is
+     * last year.
+     *
+     * `triagePlatformError` moves a group's state. Moving one to `ignored` needs a written reason:
+     * it is the one move that silences something nobody has fixed, and the server refuses it
+     * without one — the screen asks for the reason rather than discovering the refusal.
+     */
+    platformErrors: (params) => api.get('/admin/errors', { params }),
+    platformError: (group) => api.get(`/admin/errors/${group}`),
+    triagePlatformError: (group, payload) => api.put(`/admin/errors/${group}/state`, payload),
+
+    /*
+     * The integration vault. A key typed into this screen is encrypted and never read back, so
+     * `integrations` answers with the last four characters and the day it was set and nothing else;
+     * a screen that expected to render a key would render four characters and a gap.
+     *
+     * Three separate writes, because they are three separate decisions: saving a key is not turning
+     * a provider on, and turning it on is not deciding what may leave this platform with a fault.
+     * Collapsing them into one PUT is how a saved DSN starts sending customer names.
+     */
+    integrations: () => api.get('/admin/integrations'),
+    updateIntegration: (provider, payload) => api.put(`/admin/integrations/${provider}`, payload),
+    setIntegrationEnabled: (provider, payload) => api.put(`/admin/integrations/${provider}/enabled`, payload),
+    setIntegrationPrivacy: (provider, payload) => api.put(`/admin/integrations/${provider}/privacy`, payload),
+
+    // Sends a real, deliberately-labelled test event: the only way to prove a DSN works is to post
+    // to it. It carries no fault message, no trace, no route and no person.
+    verifyIntegration: (provider) => api.post(`/admin/integrations/${provider}/verify`, {}),
     resolveSyncErrors: (payload) => api.post('/admin/sync/errors/resolve', payload),
     runSync: (payload) => api.post('/admin/sync/run', payload),
     // Re-read every model's field map from Odoo. Read-only. `payload` carries

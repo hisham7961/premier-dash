@@ -13,6 +13,7 @@ import '../../models/records.dart' show SessionUser;
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
 import '../widgets/primitives.dart';
+import 'errors_screen.dart';
 import 'odoo_accounts_screen.dart';
 import 'users_screen.dart';
 
@@ -169,6 +170,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         trailing: const Icon(Icons.group_outlined, size: 18),
                         onTap: () => Navigator.of(context).push(
                           MaterialPageRoute<void>(builder: (_) => UsersScreen(auth: widget.auth)),
+                        ),
+                      ),
+                    if ((user?.can('admin.view') ?? false) &&
+                        (user?.can('admin.view_errors') ?? false))
+                      ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(strings('settings.errors')),
+                        subtitle: Text(strings('settings.errorsBody')),
+                        trailing: const Icon(Icons.error_outline_rounded, size: 18),
+                        onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(builder: (_) => ErrorsScreen(auth: widget.auth)),
                         ),
                       ),
                     if (_canAdministerOdoo(user))

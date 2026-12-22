@@ -27,6 +27,7 @@ import '../models/budgets.dart';
 import '../models/concentration.dart';
 import '../models/customer_products.dart';
 import '../models/odoo_admin.dart';
+import '../models/platform_errors.dart';
 import '../models/metric_registry.dart';
 import '../models/planning.dart';
 import '../models/records.dart';
@@ -1635,6 +1636,59 @@ class UserAdminRepository {
 
     return AdminUser.from(mapOf(body['data']));
   }
+}
+
+/// The platform's own fault store — V4-OPS.
+///
+/// Reads this platform's store rather than a provider's API, so the handset answers when monitoring
+/// is off, was never configured, or the fault predates it. Nothing here configures a provider or
+/// touches a key: a handset is not where a credential is first typed, which is the same decision
+/// [OdooAdminRepository] records for an Odoo key one class down.
+///
+/// Triage IS offered, and that is the deliberate exception. A fault is acknowledged while somebody
+/// is standing in a warehouse being told their screen is broken, and making them wait until they
+/// are at a desk is how a live problem goes unacknowledged for a day. It changes a state and a note
+/// and nothing else.
+class PlatformErrorRepository {
+  PlatformErrorRepository(this._api);
+
+  final ApiClient _api;
+
+  /// The faults, newest first. `state` defaults server-side to the open-ish set, because a list
+  /// whose first screen is last year is a list nobody opens twice.
+  Future<PlatformErrorList> list({String? state, String? surface, String? search}) async =>
+      PlatformErrorList.from(
+        await _api.get(
+          '/admin/errors',
+          query: <String, dynamic>{
+            if (state != null && state.isNotEmpty) 'state': state,
+            if (surface != null && surface.isNotEmpty) 'surface': surface,
+            if (search != null && search.isNotEmpty) 'search': search,
+          },
+        ),
+      );
+
+  /// One fault, with its most recent occurrences and the trace through this application's frames.
+  Future<PlatformErrorGroup> one(int group) async =>
+      PlatformErrorGroup.from(mapOf((await _api.get('/admin/errors/$group'))['data']));
+
+  /// Move a fault's state.
+  ///
+  /// The server refuses `ignored` without a written reason — it is the one move that stops a live
+  /// problem appearing on the screen meant to show live problems — so the caller asks for one
+  /// first rather than discovering the refusal.
+  Future<PlatformErrorGroup> triage(int group, String state, {String? note}) async =>
+      PlatformErrorGroup.from(
+        mapOf(
+          (await _api.put(
+            '/admin/errors/$group/state',
+            body: <String, dynamic>{
+              'state': state,
+              if (note != null && note.isNotEmpty) 'note': note,
+            },
+          ))['data'],
+        ),
+      );
 }
 
 class OdooAdminRepository {

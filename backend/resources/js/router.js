@@ -246,6 +246,18 @@ export const routes = [
     { path: '/admin/audit', name: 'admin.audit', component: () => import('./pages/admin/AuditLogPage.vue'), meta: { permission: admin('admin.view_audit_log') } },
 
     /*
+     * V4-OPS: the owner's own fault explorer and the integration vault behind it.
+     *
+     * Two routes and two different keys, because they are two different authorities.
+     * `admin.view_errors` reads what broke. `admin.manage_integrations` decides that customer data
+     * may leave the building — which is deliberately NOT `admin.manage_settings`: a person who may
+     * set a default currency is not thereby a person who may connect this platform to somebody
+     * else's server.
+     */
+    { path: '/admin/errors', name: 'admin.errors', component: () => import('./pages/admin/ErrorsPage.vue'), meta: { permission: admin('admin.view_errors') } },
+    { path: '/admin/integrations', name: 'admin.integrations', component: () => import('./pages/admin/IntegrationsPage.vue'), meta: { permission: admin('admin.manage_integrations') } },
+
+    /*
      * V4 §3: precisely one main navigation destination for legal, regulatory, tax-compliance and
      * governance functions, with everything else as internal pages inside it. `/legal` is that
      * destination and the Global Legal Control Tower (§4) is its landing view.

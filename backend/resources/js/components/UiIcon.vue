@@ -116,6 +116,12 @@ const PATHS = {
     budget: ['M3.5 5.5h17v13h-17z', 'M3.5 10.2h17', 'M8.8 10.2V18.5', 'M12 14h5.2'],
     quality: ['M12 3.2 20 6v5.6c0 4.4-3.2 7.6-8 9.2-4.8-1.6-8-4.8-8-9.2V6z', 'M8.6 12.2l2.4 2.4 4.4-4.6'],
     reconcile: ['M4 8.4h12.6', 'M13.4 5.2 16.6 8.4 13.4 11.6', 'M20 15.6H7.4', 'M10.6 12.4 7.4 15.6l3.2 3.2'],
+    /*
+     * A triangle with a stroke and a dot: the mark every reader already knows for a fault. Its own
+     * entry rather than `notifications`, because a bell says somebody should look and a triangle
+     * says something is broken — and the fault explorer is the screen where those two differ.
+     */
+    alert: ['M12 3.6 21.4 20H2.6z', 'M12 9.8v4.6', 'M12 17.2h.01'],
     benchmark: ['M3 21h18', 'M6.4 21V13', 'M12 21V6.6', 'M17.6 21v-5.4', 'M4.6 9.4 12 3.4l7.4 6'],
     classify: ['M4 5.4h7.2l1.8 2.4H20v10.8H4z', 'M9.4 12.6h7', 'M9.4 15.4h4.4'],
     // A bookmark with a tick: a finding the owner has decided about and kept.
