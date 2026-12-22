@@ -113,6 +113,42 @@ final class JurisdictionRetentionTest extends TestCase
         );
     }
 
+    /**
+     * A place or an authority nobody registered cannot be written down anywhere.
+     *
+     * The two lists above start from the keys the database has, so a column that names a place and is
+     * no key would be on neither, and would keep whatever number it was given.
+     */
+    #[Test]
+    public function every_column_that_names_a_place_or_an_authority_is_a_key_into_the_register(): void
+    {
+        $keys = [];
+
+        foreach ($this->foreignKeys() as $key) {
+            $keys[$key->child.'.'.$key->column] = $key->parent;
+        }
+
+        $named = [];
+
+        foreach (DB::select(<<<'SQL'
+            select table_name || '.' || column_name as "column",
+                   case when column_name ~ 'jurisdiction' then 'jurisdictions' else 'legal_authorities' end as register
+            from information_schema.columns
+            where table_schema = 'public' and column_name ~ '(^|_)(jurisdiction|authority)_ids?$'
+            order by 1
+        SQL) as $row) {
+            $named[$row->column] = $row->register;
+        }
+
+        // A list of places is no key. Each is looked up when a study is saved, and again when it is asked,
+        // which `ExpansionApiTest::a_place_the_register_does_not_know_is_refused_and_no_study_is_kept` holds.
+        self::assertSame('jurisdictions', $named['expansion_studies.jurisdiction_ids'] ?? null);
+        unset($named['expansion_studies.jurisdiction_ids']);
+
+        self::assertGreaterThan(40, count($named));
+        self::assertSame([], array_diff_assoc($named, $keys), 'Make these columns foreign keys to the register they name.');
+    }
+
     #[Test]
     public function nothing_cascades_into_a_jurisdiction_so_its_guard_always_fires(): void
     {
