@@ -891,6 +891,7 @@ export default {
             tasksBlocked: 'مهام متوقفة',
             approvalsPending: 'موافقات منتظرة',
             sourceChanges: 'تغييرات مصادر للمراجعة',
+            crossBorderToReview: 'مسائل عبر الحدود بانتظار الحسم',
             taxLiability: 'الالتزام الضريبي التقديري',
             penaltyExposure: 'الانكشاف المحتمل للغرامات',
             costForecast: 'توقع التكاليف القانونية',

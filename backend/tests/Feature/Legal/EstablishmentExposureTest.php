@@ -207,6 +207,43 @@ final class EstablishmentExposureTest extends TestCase
             ->assertStatus(422)->assertJsonPath('problems.0', 'a_newer_answer_has_replaced_it');
     }
 
+    /** What is open is counted as open on the overview, and among the compliant nowhere. */
+    #[Test]
+    public function a_review_required_determination_is_not_counted_as_compliant(): void
+    {
+        $figures = fn (): array => array_map(
+            static fn (array $figure): mixed => $figure['value'],
+            $this->ask($this->reader, 'GET', 'control-tower')->assertOk()->json('data.figures'),
+        );
+        self::assertSame([0, 0], [$figures()['cross_border_to_review'], $figures()['obligations_compliant']]);
+
+        $this->treatmentRule($this->there, CrossBorderVocabulary::PERMANENT_ESTABLISHMENT, 'exposure_indicated', $this->fromPeople(1));
+        $this->presenceIn($this->there, ['personnel_count' => 2]);
+        $answer = $this->asked($this->there)['answer'];
+
+        self::assertSame('review_required', $answer['status']);
+        self::assertSame(['a_rule_indicates_exposure'], array_column($answer['reasons'], 'key'));
+        self::assertSame('legal.approve_actions', $answer['reviewer']['permission']);
+        self::assertNotEmpty($answer['reviewer']['label_ar']);
+
+        // A supply nobody has said enough about is open as well, for want of a fact and not of a rule.
+        $invoice = $this->document($this->party('AE'));
+        $this->ask($this->clerk, 'POST', $this->crossings("documents/{$invoice}/determination"))->assertOk();
+        $open = CrossBorderDetermination::query()->withoutGlobalScopes()->standing()->open()->count();
+
+        self::assertGreaterThan(1, $open);
+        self::assertSame([$open, 0], [$figures()['cross_border_to_review'], $figures()['obligations_compliant']]);
+
+        // Somebody qualified settles the one, and it leaves the count. It joins no other.
+        $approver = $this->approverOf();
+        $said = ['conclusion' => 'not_established', 'why' => 'Advice on file.'];
+        $approval = $this->ask($approver, 'POST', $this->presencesPath("answers/{$answer['id']}/conclusion-request"), $said)->json('data.approval_id');
+        $this->decided($approval, $approver);
+        $this->ask($approver, 'POST', $this->presencesPath("answers/{$answer['id']}/conclusion"), $said + ['approval_id' => $approval])->assertOk();
+
+        self::assertSame([$open - 1, 0], [$figures()['cross_border_to_review'], $figures()['obligations_compliant']]);
+    }
+
     #[Test]
     public function a_country_everything_has_left_does_not_keep_its_old_warning(): void
     {
