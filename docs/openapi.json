@@ -40386,6 +40386,117 @@
                 }
             }
         },
+        "/api/v1/legal/modules": {
+            "get": {
+                "operationId": "legalModulesIndex",
+                "summary": "The parts of the centre: which are on, what was decided for the installation, a place or a company, and what each stands on from outside, with who can supply it and what is so until they do. `standing` is `there`, `missing` or `each_time` for what a person gives anew every time.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.manage_settings"
+                ],
+                "description": "Requires: legal.view, legal.manage_settings. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
+        "/api/v1/legal/modules/{module}": {
+            "put": {
+                "operationId": "legalModulesUpdate",
+                "summary": "Turn a part on or off, or take a decision back with `on: null`. For everybody, or for one place with `jurisdiction_id`, or one company with `legal_entity_id`. The nearest decision holds. Off, the part's addresses answer 403 with `error: not_turned_on`, both menus leave it out and nothing scheduled runs for it. What was recorded stays. Needs a recent sign-in.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "module",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.manage_settings"
+                ],
+                "description": "Requires: legal.view, legal.manage_settings. The owner account holds every permission implicitly. The password must have been confirmed within the administrative window (`premier.admin_reauth_window_minutes`). Otherwise the answer is 403 `reauth_required`, carrying `window_minutes`; confirm at POST /auth/reauthenticate and send the request again.",
+                "x-requires-recent-authentication": true,
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/v1/legal/monitoring/runs": {
             "get": {
                 "operationId": "legalMonitoringRuns",

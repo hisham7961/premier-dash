@@ -4,8 +4,8 @@
         "resources/js/i18n/en.js",
         "mobile/lib/l10n/strings.dart"
     ],
-    "count": 11602,
-    "web_count": 10171,
+    "count": 11605,
+    "web_count": 10174,
     "handset_count": 8135,
     "keys": [
         "abc.bandCount",
@@ -382,6 +382,9 @@
         "admin.audit.actions.legal.link.proposed",
         "admin.audit.actions.legal.link.unlinked",
         "admin.audit.actions.legal.link.verified",
+        "admin.audit.actions.legal.module.left_to_the_rest",
+        "admin.audit.actions.legal.module.turned_off",
+        "admin.audit.actions.legal.module.turned_on",
         "admin.audit.actions.legal.monitoring.paid_research",
         "admin.audit.actions.legal.notice.approval_requested",
         "admin.audit.actions.legal.notice.drafted",
