@@ -11,12 +11,12 @@ use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Modules\Cost\LegalCostEntries;
 use App\Domain\Legal\Modules\Cost\LegalCostLedger;
 use App\Domain\Legal\Modules\Cost\LegalCostVocabulary;
+use App\Domain\Legal\Modules\WrittenAmount;
 use App\Http\Controllers\Api\V1\Legal\Concerns\AnswersForCompliance;
 use App\Http\Controllers\Controller;
 use App\Models\LegalCost;
 use App\Models\LegalEntity;
 use App\Models\User;
-use Brick\Math\BigDecimal;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -134,6 +134,7 @@ class LegalCostController extends Controller
             'meta' => [
                 'total' => $page->total(), 'page' => $page->currentPage(), 'pages' => $page->lastPage(),
                 'categories' => LegalCostVocabulary::categoryLabels(),
+                'states' => LegalCostVocabulary::stateLabels(),
             ],
         ]);
     }
@@ -195,7 +196,7 @@ class LegalCostController extends Controller
             'id' => (int) $cost->id,
             'category' => $cost->category,
             'state' => $cost->state,
-            'amount' => (string) BigDecimal::of((string) $cost->amount)->strippedOfTrailingZeros(),
+            'amount' => WrittenAmount::of((string) $cost->amount, $cost->currency),
             'currency' => $cost->currency,
             'on_date' => ($cost->incurred_on ?? $cost->due_on)?->toDateString(),
             'period_start' => $cost->period_start?->toDateString(),

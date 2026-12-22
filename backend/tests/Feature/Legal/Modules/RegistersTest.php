@@ -72,7 +72,7 @@ final class RegistersTest extends TestCase
             $back = $answered[$name];
 
             match ($field?->type) {
-                RecordField::AMOUNT => self::assertSame([$sent['currency'], 0], [$back['currency'], bccomp($sent['amount'], (string) $back['amount'], 6)], $name),
+                RecordField::AMOUNT => self::assertSame($sent, $back, $name.': a price finer than the coin is not rounded'),
                 RecordField::MOMENT => self::assertSame(strtotime($sent), strtotime((string) $back), $name),
                 RecordField::JURISDICTIONS => self::assertSame($sent, array_column($back, 'id'), $name),
                 RecordField::PLACE => self::assertSame($sent, $back['code'], $name),
@@ -456,7 +456,7 @@ final class RegistersTest extends TestCase
                 RecordField::CHOICE => (string) array_key_first($field->options),
                 RecordField::CHOICES => [(string) array_key_first($field->options)],
                 RecordField::WORDS => ['First', 'Second'],
-                RecordField::AMOUNT => ['amount' => '1250.125000', 'currency' => 'AED'],
+                RecordField::AMOUNT => ['amount' => '1250.125', 'currency' => 'AED'],
                 RecordField::URL => 'https://shop.example.test/page',
                 RecordField::PLACE => 'AE',
                 RecordField::PLACES => ['AE', 'EU'],

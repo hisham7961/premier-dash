@@ -73,7 +73,7 @@ final class ModulePagesTest extends TestCase
         self::assertSame('unavailable', $page->json('data.committed.state'), "a neighbour's debt was shown as this entity's");
 
         $listed = $this->actingAs($person)->getJson($this->url('legal-cost-entries'))->assertOk();
-        self::assertSame(['100.5'], array_column($listed->json('data'), 'amount'));
+        self::assertSame(['100.50'], array_column($listed->json('data'), 'amount'));
     }
 
     #[Test]
@@ -84,7 +84,7 @@ final class ModulePagesTest extends TestCase
             ->assertCreated()->json('data.id');
 
         $this->actingAs($person)->patchJson($this->url("legal-cost-entries/{$id}"), ['state' => 'incurred', 'on_date' => '2026-06-14'])->assertOk()
-            ->assertJsonPath('data.state', 'incurred')->assertJsonPath('data.on_date', '2026-06-14')->assertJsonPath('data.amount', '250');
+            ->assertJsonPath('data.state', 'incurred')->assertJsonPath('data.on_date', '2026-06-14')->assertJsonPath('data.amount', '250.00');
 
         $trail = DB::table('audit_logs')->where('action', 'like', 'legal.cost.%')->get();
         self::assertCount(2, $trail);

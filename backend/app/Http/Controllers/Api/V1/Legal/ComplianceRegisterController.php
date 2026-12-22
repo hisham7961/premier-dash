@@ -291,6 +291,7 @@ class ComplianceRegisterController extends Controller
                 'legal_entity_id' => (int) $record->legal_entity_id,
                 'may_read_people' => $records->people,
                 'may_read_money' => $records->money,
+                'notices' => $record->definition()?->notices === [] ? null : NoticeDisclosure::words(),
             ],
         ];
 

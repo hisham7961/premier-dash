@@ -96,18 +96,9 @@ class ComplianceNoticeController extends Controller
 
     private function answer(Request $request, ComplianceNotice $notice, int $status = 200): JsonResponse
     {
-        $means = Words::meansLabels();
-
         $body = [
             'data' => NoticeDisclosure::visibleTo($this->reader($request))->payload($notice->load(NoticeDisclosure::WITH)),
-            'meta' => [
-                'legal_entity_id' => (int) $notice->legal_entity_id,
-                'delivery_note' => __('legal.notice_is_never_delivered_from_here', [], 'en'),
-                'delivery_note_ar' => __('legal.notice_is_never_delivered_from_here', [], 'ar'),
-                'means' => array_map(static fn (string $value): array => [
-                    'value' => $value, 'label' => $means[$value]['en'], 'label_ar' => $means[$value]['ar'],
-                ], Words::MEANS),
-            ],
+            'meta' => ['legal_entity_id' => (int) $notice->legal_entity_id, ...NoticeDisclosure::words()],
         ];
 
         return $status === 201 ? response()->json($body, 201) : response()->json($body);

@@ -26,6 +26,27 @@ final readonly class NoticeDisclosure
         return new self($user->hasPermission(Permissions::LEGAL_VIEW_SENSITIVE_PARTIES), EvidenceDisclosure::visibleTo($user));
     }
 
+    /**
+     * What a page has to say beside a notice: that nothing leaves from here, and how a person may
+     * say they gave it.
+     *
+     * @return array<string, mixed>
+     */
+    public static function words(): array
+    {
+        $choices = static fn (array $labels): array => array_map(
+            static fn (string $value): array => ['value' => $value, 'label' => $labels[$value]['en'], 'label_ar' => $labels[$value]['ar']],
+            array_keys($labels),
+        );
+
+        return [
+            'delivery_note' => __('legal.notice_is_never_delivered_from_here', [], 'en'),
+            'delivery_note_ar' => __('legal.notice_is_never_delivered_from_here', [], 'ar'),
+            'means' => $choices(NoticeVocabulary::meansLabels()),
+            'purposes' => $choices(NoticeVocabulary::purposeLabels()),
+        ];
+    }
+
     /** @return array<string, mixed> */
     public function payload(ComplianceNotice $notice): array
     {

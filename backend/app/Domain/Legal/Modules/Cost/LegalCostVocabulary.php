@@ -117,6 +117,15 @@ final class LegalCostVocabulary
         return array_map(static fn (string $key): array => ['value' => $key, 'label' => $words[$key][0], 'label_ar' => $words[$key][1]], self::CATEGORIES);
     }
 
+    /** @return list<array{value: string, label: string, label_ar: string}> */
+    public static function stateLabels(): array
+    {
+        return [
+            ['value' => self::INCURRED, 'label' => 'Spent', 'label_ar' => 'أُنفقت'],
+            ['value' => self::COMMITTED, 'label' => 'Owed, not paid yet', 'label_ar' => 'مستحقة ولم تُدفع بعد'],
+        ];
+    }
+
     /** Whether a state is money already gone rather than money owed. */
     public static function isSpent(string $state): bool
     {

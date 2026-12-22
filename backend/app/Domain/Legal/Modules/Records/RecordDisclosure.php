@@ -7,6 +7,7 @@ namespace App\Domain\Legal\Modules\Records;
 use App\Domain\Access\Permissions;
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Modules\Evidence\EvidenceDisclosure;
+use App\Domain\Legal\Modules\WrittenAmount;
 use App\Models\Approval;
 use App\Models\ComplianceEvidence;
 use App\Models\ComplianceRecord;
@@ -187,7 +188,7 @@ final readonly class RecordDisclosure
         if ($field->type === RecordField::AMOUNT) {
             $amount = $record->amounts->firstWhere('field_key', $field->key);
 
-            return $amount === null ? null : ['amount' => $amount->amount, 'currency' => $amount->currency];
+            return $amount === null ? null : ['amount' => WrittenAmount::of((string) $amount->amount, $amount->currency), 'currency' => $amount->currency];
         }
 
         if ($field->type === RecordField::RECORDS) {
