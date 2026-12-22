@@ -122,6 +122,28 @@ void main() {
     expect(page.asked.where((one) => one.path == _theirs), hasLength(1));
   });
 
+  testWidgets('an inbox or a letter that could not be read says so, and is asked for again', (
+    tester,
+  ) async {
+    for (final (path, answer, seen) in <(String, Object, String)>[
+      (_list, letters([letterRow()]), 'All letters'),
+      (_theirs, letter(), 'What it asks for'),
+    ]) {
+      var failing = true;
+      Object now(Asked _) => failing ? 500 : answer;
+      final page = path == _list ? await _inbox(tester, now) : await _open(tester, path, now);
+
+      expect(page.says('Something went wrong'), isTrue, reason: path);
+      expect(page.says(seen), isFalse);
+      expect(page.lines, isNot(contains('0')), reason: 'a count nobody was given');
+
+      failing = false;
+      await page.tap('Try again');
+      expect(page.says('Something went wrong'), isFalse);
+      expect(page.says(seen), isTrue);
+    }
+  });
+
   testWidgets('no day is given where nobody has confirmed one', (tester) async {
     final unread = await _inbox(
       tester,
