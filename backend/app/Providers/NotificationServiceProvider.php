@@ -9,8 +9,10 @@ use App\Domain\Analytics\Kpi\InventoryMetrics;
 use App\Domain\Analytics\Kpi\SalesMetrics;
 use App\Domain\Analytics\Kpi\TargetMetrics;
 use App\Domain\Budgeting\BudgetProgress;
+use App\Domain\Intelligence\Audit\BooksAudit;
 use App\Domain\Intelligence\Insights\InsightEngine;
 use App\Domain\Money\CurrencyConverter;
+use App\Domain\Notifications\Detectors\BooksAuditDetector;
 use App\Domain\Notifications\Detectors\BudgetDetector;
 use App\Domain\Notifications\Detectors\DailySummaryDetector;
 use App\Domain\Notifications\Detectors\ExecutiveBriefDetector;
@@ -59,6 +61,7 @@ class NotificationServiceProvider extends ServiceProvider
             new ExpiringStockDetector($app->make(InventoryMetrics::class)),
             new LegalDeadlineDetector,
             new ProductPaperExpiryDetector,
+            new BooksAuditDetector($app->make(BooksAudit::class)),
             new TargetDetector($app->make(TargetMetrics::class)),
             new BudgetDetector($app->make(BudgetProgress::class)),
             new DailySummaryDetector(

@@ -24,6 +24,9 @@ use App\Domain\Analytics\Support\DateRange;
 use App\Domain\Intelligence\Audit\AuditScope;
 use App\Domain\Intelligence\Audit\BooksAudit;
 use App\Domain\Intelligence\Audit\CheckResult;
+use App\Domain\Intelligence\Audit\LedgerCheck;
+use App\Domain\Sync\Mappers\InvoiceTaxMapper;
+use App\Domain\Sync\Support\ReferenceResolver;
 use App\Models\AccountingEntry;
 use App\Models\AccountingEntryLine;
 use App\Models\AiModel;
@@ -34,6 +37,7 @@ use App\Models\Company;
 use App\Models\CompanyTaxSetting;
 use App\Models\Invoice;
 use App\Models\InvoiceTax;
+use App\Models\OdooConnection;
 use App\Models\Partner;
 use App\Models\SyncCheckpoint;
 use App\Models\User;
@@ -131,11 +135,13 @@ final class FinancialAuditTest extends TestCase
     {
         $this->move($this->beta, 'ENT/2026/0009', '400.000', '399.250');
 
-        // Scoped to alpha, which is this reader's only company.
+        // Scoped to alpha, which is this reader's only company and has posted nothing. "Clean" over
+        // no entries would be a verdict about books nobody looked at, so it says there were none.
         $result = $this->check('entries_balance');
 
-        self::assertSame(CheckResult::CLEAN, $result['status']);
-        self::assertSame(0, $result['examined']);
+        self::assertSame(CheckResult::NOT_CHECKED, $result['status']);
+        self::assertSame(CheckResult::NOTHING_TO_EXAMINE, $result['code']);
+        self::assertStringNotContainsString('ENT/2026/0009', (string) json_encode($this->report(), JSON_UNESCAPED_SLASHES));
     }
 
     #[Test]
@@ -198,18 +204,45 @@ final class FinancialAuditTest extends TestCase
         self::assertSame('19.000000', $result['evidence'][0]['tax_on_lines']);
     }
 
+    /**
+     * The row is written by the mapper that writes it in production, not typed in by the test.
+     *
+     * It used to be typed in, as -25 with a sign of -1, which is a row the mirror never holds: the
+     * mapper keeps a credit note's tax positive and lets `sign` carry the direction. The check agreed
+     * with the fixture and reported every real credit note that carried tax.
+     */
     #[Test]
-    public function a_credit_notes_tax_lines_are_compared_the_way_odoo_records_them(): void
+    public function a_credit_notes_tax_lines_are_compared_the_way_the_mirror_records_them(): void
     {
-        // A credit note stores its tax lines facing the document's own direction and carries a
-        // sign of -1, while the document total stays positive. Comparing the two without the
-        // sign would report every credit note in the business as a tax discrepancy.
         $refund = $this->invoice($this->alpha, 'RINV/2026/0001', tax: '25.000', moveType: 'out_refund');
-        $this->taxLine($refund, '-25.000', sign: -1);
 
-        $result = $this->check('invoice_tax_agreement');
+        $record = [
+            'id' => 770_001,
+            'move_id' => [$refund->odoo_id, 'RINV/2026/0001'],
+            'tax_line_id' => [410, 'VAT 5%'],
+            // Odoo posts a credit note's tax as a debit.
+            'balance' => '25.000000',
+            'amount_currency' => '25.000000',
+            'tax_base_amount' => '500.000000',
+            'write_date' => '2026-01-01 00:00:00',
+        ];
 
-        self::assertSame(CheckResult::CLEAN, $result['status']);
+        $connection = OdooConnection::query()->findOrFail($this->connectionId);
+        $resolver = new ReferenceResolver($this->connectionId);
+        $mapper = new InvoiceTaxMapper;
+        $mapper->preload([$record], $resolver);
+
+        $row = $mapper->map($record, $connection, $resolver);
+        self::assertNotNull($row);
+        self::assertSame(-1, $row['sign']);
+        InvoiceTax::query()->create($row);
+
+        self::assertSame(CheckResult::CLEAN, $this->check('invoice_tax_agreement')['status']);
+
+        // And one whose line does not match its document is still found.
+        InvoiceTax::query()->withoutGlobalScopes()->where('odoo_id', 770_001)->update(['tax_amount' => '20.000']);
+
+        self::assertSame(CheckResult::FOUND, $this->check('invoice_tax_agreement')['status']);
     }
 
     #[Test]
@@ -287,7 +320,7 @@ final class FinancialAuditTest extends TestCase
 
         self::assertSame(CheckResult::FOUND, $result['status']);
         self::assertSame(1, $result['affected']);
-        self::assertSame('USD → KWD', $result['evidence'][0]['reference']);
+        self::assertSame('USD/KWD', $result['evidence'][0]['reference']);
         self::assertSame(1, $result['evidence'][0]['documents']);
     }
 
@@ -317,10 +350,26 @@ final class FinancialAuditTest extends TestCase
         // Named, not swallowed. A reader who may see nothing is told the audit was withheld
         // rather than shown an empty list that reads as a clean verdict.
         self::assertSame(
+            array_map(static fn (LedgerCheck $check): string => $check->key(), app(BooksAudit::class)->checks()),
+            $report['withheld'],
+        );
+    }
+
+    /**
+     * The seven the engine began with, in their own order and ahead of everything added since: a
+     * saved reading of the first row is still a reading of the same question.
+     */
+    #[Test]
+    public function the_first_checks_keep_their_place(): void
+    {
+        self::assertSame(
             ['entries_balance', 'reconciliation_consistency', 'invoice_tax_agreement',
                 'tax_settings_agreement', 'exchange_rates_present', 'posting_dates',
                 'unposted_documents'],
-            $report['withheld'],
+            array_slice(array_map(
+                static fn (LedgerCheck $check): string => $check->key(),
+                app(BooksAudit::class)->checks(),
+            ), 0, 7),
         );
     }
 
@@ -336,7 +385,15 @@ final class FinancialAuditTest extends TestCase
 
         self::assertFalse($report['clean']);
         self::assertSame(0, $report['checks_run']);
-        self::assertCount(7, $report['not_checked']);
+
+        // Every check this reader holds the permission for, and each with the same reason.
+        $permitted = array_filter(
+            app(BooksAudit::class)->checks(),
+            static fn (LedgerCheck $check): bool => $check->permission() === null
+                || $check->permission() === Permissions::FINANCE_VIEW,
+        );
+        self::assertCount(count($permitted), $report['not_checked']);
+        self::assertSame([CheckResult::NO_COMPANY], array_values(array_unique(array_column($report['not_checked'], 'code'))));
     }
 
     #[Test]
@@ -347,13 +404,13 @@ final class FinancialAuditTest extends TestCase
         $payload = $this->tool()->run(['range' => 'last_30_days'], $this->context())->data;
 
         self::assertFalse($payload['clean']);
-        // Six, not seven: nothing in this period was issued in a foreign currency, so the rate
-        // check had nothing to verify and says so separately rather than joining the verdict.
-        self::assertSame(6, $payload['checks_run']);
-        self::assertSame(
-            ['exchange_rates_present'],
-            array_column($payload['could_not_check'], 'check'),
-        );
+        // One journal entry and nothing else in the period. The checks that read entries ran; the
+        // ones that read invoices, rates or settlements had nothing to verify and say so
+        // separately rather than joining the verdict.
+        self::assertGreaterThanOrEqual(1, $payload['checks_run']);
+        self::assertContains('exchange_rates_present', array_column($payload['could_not_check'], 'check'));
+        self::assertContains('posting_dates', array_column($payload['could_not_check'], 'check'));
+        self::assertNotContains('entries_balance', array_column($payload['could_not_check'], 'check'));
 
         // Shaped the way the analytics engine shapes a grouped result, so the existing table
         // block renders it with nothing new on either client.
@@ -417,6 +474,8 @@ final class FinancialAuditTest extends TestCase
     public function asking_whether_the_books_are_sound_runs_the_checks_and_draws_them(): void
     {
         $this->move($this->alpha, 'ENT/2026/0002', '400.000', '399.250');
+        // A second check with something to read. One row is not drawn as a table.
+        $this->receivable($this->alpha, 'INV/2026/0002', residual: '0', reconciled: true);
         $this->profile($this->model());
 
         $user = $this->reader();
@@ -586,9 +645,15 @@ final class FinancialAuditTest extends TestCase
     }
 
     /** @return array<string, mixed> */
+    private function report(): array
+    {
+        return app(BooksAudit::class)->run($this->scope(), $this->reader());
+    }
+
+    /** @return array<string, mixed> */
     private function check(string $key): array
     {
-        $report = app(BooksAudit::class)->run($this->scope(), $this->reader());
+        $report = $this->report();
 
         foreach ($report['findings'] as $finding) {
             if ($finding['check'] === $key) {
@@ -598,7 +663,7 @@ final class FinancialAuditTest extends TestCase
 
         foreach ($report['not_checked'] as $skipped) {
             if ($skipped['check'] === $key) {
-                return ['status' => CheckResult::NOT_CHECKED, 'why' => $skipped['reason']];
+                return ['status' => CheckResult::NOT_CHECKED, 'why' => $skipped['reason'], 'code' => $skipped['code']];
             }
         }
 

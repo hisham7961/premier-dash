@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Http\Controllers\Api\V1\AbcController;
+use App\Http\Controllers\Api\V1\Admin\AccountRoleController;
 use App\Http\Controllers\Api\V1\Admin\AuditLogController;
 use App\Http\Controllers\Api\V1\Admin\BrandController;
 use App\Http\Controllers\Api\V1\Admin\CompanyAdminController;
@@ -43,6 +44,7 @@ use App\Http\Controllers\Api\V1\InventoryController;
 use App\Http\Controllers\Api\V1\InvoiceController;
 use App\Http\Controllers\Api\V1\KpiDefinitionController;
 use App\Http\Controllers\Api\V1\LedgerController;
+use App\Http\Controllers\Api\V1\Legal\BooksAuditController;
 use App\Http\Controllers\Api\V1\Legal\ClosingController;
 use App\Http\Controllers\Api\V1\Legal\ComplianceModuleController;
 use App\Http\Controllers\Api\V1\Legal\ComplianceRecordController;
@@ -2109,6 +2111,45 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                     ->middleware('permission:legal.manage_obligations')
                     ->name('entities.audit-findings.remediation-requests.store');
 
+                /*
+                 * The checks on the books of the companies an entity answers for: what each day's run
+                 * found, one finding and what is done about it, and how far back anybody has looked.
+                 *
+                 *   `legal.view`                  read them. What each check costs by itself is asked
+                 *                                 in the controller, check by check, and the ones a
+                 *                                 reader may not open are named.
+                 *   `legal.manage_obligations`    look again now, stop a run, ask for something to be
+                 *                                 put right, or say why it is as it should be.
+                 *   `reports.export`              take the findings away as a file.
+                 */
+                Route::prefix('entities/{entity}/books-audit')->whereNumber('entity')
+                    ->name('entities.books-audit.')->group(function (): void {
+                        Route::get('/', [BooksAuditController::class, 'show'])->name('show');
+                        Route::get('checks/{check}', [BooksAuditController::class, 'check'])
+                            ->where('check', '[a-z_]+')->name('checks.show');
+                        Route::get('findings', [BooksAuditController::class, 'findings'])->name('findings.index');
+                        Route::get('findings/{finding}', [BooksAuditController::class, 'finding'])
+                            ->whereNumber('finding')->name('findings.show');
+                        Route::get('sweeps', [BooksAuditController::class, 'sweeps'])->name('sweeps.index');
+                        Route::get('sweeps/{sweep}', [BooksAuditController::class, 'sweep'])
+                            ->whereNumber('sweep')->name('sweeps.show');
+
+                        Route::middleware('permission:legal.manage_obligations')->group(function (): void {
+                            Route::post('findings/{finding}/remediation-requests', [BooksAuditController::class, 'requestRemediation'])
+                                ->whereNumber('finding')->name('findings.remediation-requests.store');
+                            Route::put('findings/{finding}/explanation', [BooksAuditController::class, 'explain'])
+                                ->whereNumber('finding')->name('findings.explanation.update');
+                            Route::delete('findings/{finding}/explanation', [BooksAuditController::class, 'withdrawExplanation'])
+                                ->whereNumber('finding')->name('findings.explanation.destroy');
+                            Route::post('sweeps', [BooksAuditController::class, 'openSweep'])->name('sweeps.store');
+                            Route::post('sweeps/{sweep}/stop', [BooksAuditController::class, 'stopSweep'])
+                                ->whereNumber('sweep')->name('sweeps.stop');
+                        });
+
+                        Route::post('export', [BooksAuditController::class, 'export'])
+                            ->middleware('permission:reports.export')->name('export');
+                    });
+
                 Route::prefix('tasks')->name('tasks.')->group(function (): void {
                     Route::get('/', [LegalTaskController::class, 'index'])->name('index');
 
@@ -2698,6 +2739,14 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                         Route::get('/', [ExpenseCategoryController::class, 'index'])->name('index');
                         Route::post('discover', [ExpenseCategoryController::class, 'discover'])->name('discover');
                         Route::patch('{account}', [ExpenseCategoryController::class, 'update'])
+                            ->whereNumber('account')->name('update');
+                    });
+
+                // The accounts no type of Odoo's describes: owners, lenders, later income, stock.
+                Route::middleware('permission:admin.manage_settings')
+                    ->prefix('account-roles')->name('account-roles.')->group(function (): void {
+                        Route::get('/', [AccountRoleController::class, 'index'])->name('index');
+                        Route::patch('{account}', [AccountRoleController::class, 'update'])
                             ->whereNumber('account')->name('update');
                     });
 

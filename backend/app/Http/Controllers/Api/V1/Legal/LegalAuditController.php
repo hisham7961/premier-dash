@@ -9,6 +9,7 @@ use App\Domain\Legal\Audit\AuditPeriod;
 use App\Domain\Legal\Audit\FindingConfidence;
 use App\Domain\Legal\Audit\FindingType;
 use App\Domain\Legal\Audit\HistoricalAudit;
+use App\Domain\Legal\Audit\RemediationRequests;
 use App\Domain\Legal\Tax\TaxDisclosure;
 use App\Http\Controllers\Controller;
 use App\Models\LegalAuditFinding;
@@ -56,7 +57,10 @@ use Illuminate\Validation\ValidationException;
  */
 class LegalAuditController extends Controller
 {
-    public function __construct(private readonly HistoricalAudit $audit) {}
+    public function __construct(
+        private readonly HistoricalAudit $audit,
+        private readonly RemediationRequests $requests,
+    ) {}
 
     /** Every sweep recorded for this entity, newest first. */
     public function index(Request $request, LegalEntity $entity): JsonResponse
@@ -209,9 +213,9 @@ class LegalAuditController extends Controller
     /**
      * Record a request for somebody to do something about a finding.
      *
-     * R11.25's other half. It writes one row in Premier's own table and nothing else happens: no
-     * correction is queued, nothing is sent to the accounting source, and the next sweep is what
-     * decides whether the condition is still there.
+     * R11.25's other half. It writes the request and a task on the board, both of them Premier's
+     * own, and nothing else happens: no correction is queued, nothing is sent to the accounting
+     * source, and the next sweep is what decides whether the condition is still there.
      */
     public function requestRemediation(Request $request, LegalEntity $entity, LegalAuditFinding $finding): JsonResponse
     {
@@ -221,23 +225,31 @@ class LegalAuditController extends Controller
 
         $validated = $request->validate([
             'note' => ['required', 'string', 'min:3', 'max:4000'],
-            'state' => ['nullable', 'string', 'in:'.implode(',', LegalAuditRemediationRequest::STATES)],
+            // Where it stands is said on the task it opens, by whoever does it.
+            'state' => ['prohibited'],
+            'target_on' => ['nullable', 'date_format:Y-m-d'],
         ]);
 
-        /** @var LegalAuditRemediationRequest $recorded */
-        $recorded = LegalAuditRemediationRequest::query()->create([
-            'legal_audit_finding_id' => $finding->id,
-            'legal_entity_id' => $entity->id,
-            'note' => $validated['note'],
-            'state' => $validated['state'] ?? LegalAuditRemediationRequest::REQUESTED,
-            'requested_by' => $request->user()?->id,
-            'requested_at' => now(),
-        ]);
+        [$recorded, $problems] = $this->requests->open(
+            $entity,
+            $finding,
+            $validated['note'],
+            $request->user(),
+            targetOn: $validated['target_on'] ?? null,
+        );
+
+        if (! $recorded instanceof LegalAuditRemediationRequest) {
+            return response()->json([
+                'message' => __('legal.audit_remediation_rejected'),
+                'problems' => $problems,
+            ], 422);
+        }
 
         return response()->json([
             'data' => [
                 'id' => (int) $recorded->id,
                 'legal_audit_finding_id' => (int) $finding->id,
+                'task_id' => (int) $recorded->task?->id,
                 'note' => (string) $recorded->note,
                 'state' => (string) $recorded->state,
                 'requested_at' => $recorded->requested_at?->toIso8601String(),

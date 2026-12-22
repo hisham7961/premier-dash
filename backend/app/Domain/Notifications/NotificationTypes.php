@@ -44,6 +44,9 @@ final class NotificationTypes
 
     public const PRODUCT_PAPER_EXPIRING = 'product_paper_expiring';
 
+    /** The daily checks on the books found something the run before them had not. */
+    public const AUDIT_FINDINGS = 'audit_findings';
+
     public const ODOO_KEY_EXPIRING = 'odoo_key_expiring';
 
     public const ODOO_KEY_EXPIRED = 'odoo_key_expired';
@@ -165,6 +168,19 @@ final class NotificationTypes
                 // Which product, which market and whose name is on it are read on the screen.
                 'push_body' => 'A document kept for a product needs attention.',
                 'push_body_ar' => 'وثيقة محفوظة لمنتج تحتاج انتباهك.',
+            ],
+            self::AUDIT_FINDINGS => [
+                'name' => 'New audit findings',
+                'name_ar' => 'نتائج تدقيق جديدة',
+
+                // The page it opens costs this. What the notice counts is narrower still: only
+                // findings of the checks its reader may read.
+                'permission' => Permissions::LEGAL_VIEW,
+                'configurable' => true,
+                'thresholds' => [],
+                'description' => 'The daily checks on a company\'s books found something they had not found before. Only the checks your permissions open are counted.',
+                'push_body' => 'The checks on the books found something new.',
+                'push_body_ar' => 'وجدت فحوص الدفاتر ما لم تجده من قبل.',
             ],
             self::TARGET_REACHED => [
                 'name' => 'Target reached',
