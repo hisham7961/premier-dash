@@ -333,6 +333,7 @@ class MoneyAggregator
                 Unavailable::MISSING_EXCHANGE_RATE,
                 $sum->failureSummary(),
                 [...$meta, 'unconverted_groups' => count($sum->failures())],
+                $sum->failureSummaryAr(),
             );
         }
 
@@ -357,6 +358,7 @@ class MoneyAggregator
                 Unavailable::MISSING_EXCHANGE_RATE,
                 $sum->failureSummary(),
                 ['unconverted_groups' => count($sum->failures())],
+                $sum->failureSummaryAr(),
             );
         }
 

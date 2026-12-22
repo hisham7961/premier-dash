@@ -105,7 +105,7 @@ class TargetMetrics
         if (! $sum->isComplete()) {
             return [
                 ...$blank,
-                'target' => Metric::unavailable(Unavailable::MISSING_EXCHANGE_RATE, $sum->failureSummary()),
+                'target' => Metric::unavailable(Unavailable::MISSING_EXCHANGE_RATE, $sum->failureSummary(), [], $sum->failureSummaryAr()),
             ];
         }
 

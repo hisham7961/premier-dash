@@ -6,14 +6,11 @@ namespace App\Domain\Legal\Tax;
 
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
-use App\Domain\Legal\Obligations\FactEvidence;
+use App\Domain\Legal\Obligations\EntityVerdict;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Rules\RulesInForce;
-use App\Domain\Legal\Rules\RuleVerdict;
 use App\Models\LegalEntity;
 use App\Models\LegalRuleVersion;
-use Carbon\CarbonImmutable;
-use Throwable;
 
 /**
  * Which approved relief governs an entity's losses on a day, or why none can be said to — V4 R10.17.
@@ -56,7 +53,7 @@ final readonly class LossReliefInForce
                 continue;
             }
 
-            $verdict = self::verdict($entity, $version, $on);
+            $verdict = EntityVerdict::of($entity, $version, $on);
 
             if ($verdict->isNo()) {
                 $doesNotCover[] = (string) $rule->key;
@@ -90,27 +87,6 @@ final readonly class LossReliefInForce
             $doesNotCover === [] ? null : 'In force, and not covering this entity: '.implode(', ', $doesNotCover).'.',
             detailAr: $doesNotCover === [] ? null : 'ومن القواعد السارية ما لا ينطبق على هذا الكيان: '.implode('، ', $doesNotCover).'.',
         );
-    }
-
-    /**
-     * Whether this relief covers the entity, by what was on record that day.
-     *
-     * A stored rule that cannot be run is unknown and never a no. A no would drop it without a word,
-     * and whatever relief was left would look settled.
-     */
-    private static function verdict(LegalEntity $entity, LegalRuleVersion $version, string $on): RuleVerdict
-    {
-        [$evidence] = FactEvidence::gather(
-            $entity,
-            is_array($version->inputs) ? $version->inputs : [],
-            CarbonImmutable::parse($on),
-        );
-
-        try {
-            return $version->evaluate($evidence);
-        } catch (Throwable) {
-            return RuleVerdict::couldNotBeEvaluated();
-        }
     }
 
     /** @param  array{rule_key: string, rule_id: int, version_ids: list<int>}  $clash */
