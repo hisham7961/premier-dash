@@ -212,6 +212,7 @@ Map<String, dynamic> handedIn([Map<String, dynamic> over = const {}]) => {
   'document_id': 9,
   'channel': 'manual',
   'submitted_at': '2026-12-15T06:00:00Z',
+  'submitted_on': '2026-12-15',
   'submitted_by': 'Example accountant',
   'reference': 'EX-77',
   'receipt': null,

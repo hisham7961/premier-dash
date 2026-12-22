@@ -7,6 +7,7 @@ namespace App\Domain\Legal\Governance;
 use App\Domain\Access\AuditLogger;
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation;
+use App\Domain\Legal\EntityClock;
 use App\Models\Approval;
 use App\Models\LegalEntity;
 use App\Models\LegalGovernanceAct;
@@ -124,7 +125,7 @@ final class GovernanceRegistry
             ...$problems,
             ...$this->subjectProblems($attributes, $entityId),
             ...ActReferences::problemsWith($entityId, $attributes),
-            ...$this->dateProblems($attributes),
+            ...$this->dateProblems($entity, $attributes),
             ...$this->relativeProblems($attributes, $entityId, $existing),
         ];
 
@@ -1293,16 +1294,14 @@ final class GovernanceRegistry
      * @param  array<string, mixed>  $attributes
      * @return list<string>
      */
-    private function dateProblems(array $attributes): array
+    private function dateProblems(LegalEntity $entity, array $attributes): array
     {
         $problems = [];
 
         $decided = $attributes['decided_on'] ?? null;
 
         if ($decided !== null && trim((string) $decided) !== '') {
-            $on = CarbonImmutable::parse((string) $decided);
-
-            if ($on->isAfter(CarbonImmutable::now()->endOfDay())) {
+            if ((new EntityClock)->isYetToCome($entity, CarbonImmutable::parse((string) $decided)->toDateString())) {
                 $problems[] = 'decided_on_is_in_the_future';
             }
         }

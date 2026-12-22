@@ -41,7 +41,7 @@ final class CheckResult implements JsonSerializable
     /** Odoo has the dataset and this platform has never read it. */
     public const NEVER_SYNCHRONISED = 'never_synchronised';
 
-    /** This platform does not copy that kind of record from Odoo at all. */
+    /** The record the check reads is not here: Odoo does not offer it, or nobody keeps it there. */
     public const SOURCE_NOT_HELD = 'source_not_held';
 
     /** Nobody has said which accounts the check is about, which somebody who may name them can do. */

@@ -151,6 +151,18 @@ test('when something was true and when it was written down are two dates', async
     inOrder(text, 'Example licence', 'Valid until Jan 31, 2028', 'Checked', 'Held true', 'Since Jan 01, 2024', 'Written down', 'Test clerk, Feb 03, 2026', 'Checked', 'Test reviewer, Mar 04, 2026');
 });
 
+test('an activity the platform knows is read in the reader’s language, and never by its key', async () => {
+    const known = { code: { name: 'Import and export', name_ar: 'الاستيراد والتصدير', withheld: false } };
+    const text = await visit('/legal/entities/1/activities', recordOf({ facts: [
+        fact('actual_activity', { label: 'Import and export', code: 'import_export' }, { names: known }),
+        fact('actual_activity', { label: 'Example importer of glassware', code: 'import_export' }, { names: known }),
+    ] }), { locale: 'ar' });
+
+    assert.equal(times(text, 'الاستيراد والتصدير') >= 2, true, 'one is called by it, and it stands beside the other');
+    assert.match(text, /Example importer of glassware/, 'what somebody wrote in their own words stays as written');
+    assert.doesNotMatch(text, /import_export|Import and export/);
+});
+
 test('a licence that ends soon, one that ended, and a record nobody checked are three different things', async () => {
     const licence = (label, on, state) => fact('licence', { label, expires_on: on }, { expiry: { on, state } });
     await visit('/legal/entities/1/activities', recordOf({

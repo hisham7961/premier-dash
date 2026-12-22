@@ -9,6 +9,7 @@ use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
 use App\Models\LegalObligation;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Model;
 
 /**
  * Which day it is for a legal entity.
@@ -29,14 +30,15 @@ final class EntityClock
     /** @return array{zone: string, from: string} */
     public function zoneOf(LegalEntity $entity): array
     {
-        // The entity may come from a list that did not bring its place along.
-        return $this->zoneIn($entity->loadMissing('jurisdiction')->jurisdiction);
+        return $this->zoneIn(self::knowing($entity, ['jurisdiction_id'])->loadMissing('jurisdiction')->jurisdiction);
     }
 
     /** @return array{zone: string, from: string} */
     public function zoneIn(?Jurisdiction $jurisdiction): array
     {
-        foreach ($jurisdiction?->lineage() ?? [] as $step) {
+        $place = $jurisdiction === null ? null : self::knowing($jurisdiction, ['timezone', 'parent_id']);
+
+        foreach ($place?->lineage() ?? [] as $step) {
             $zone = trim((string) $step->timezone);
 
             if ($zone !== '') {
@@ -47,10 +49,49 @@ final class EntityClock
         return ['zone' => BusinessTime::zone(), 'from' => self::FROM_BUSINESS];
     }
 
+    /**
+     * The row with what the clock asks of it. A list may have brought the names and not the rest, and
+     * a place without its zone would read as one that states none.
+     *
+     * @template T of Model
+     *
+     * @param  T  $row
+     * @param  list<string>  $columns
+     * @return T
+     */
+    private static function knowing(Model $row, array $columns): Model
+    {
+        return $row->exists && array_diff($columns, array_keys($row->getAttributes())) !== [] ? $row->fresh() ?? $row : $row;
+    }
+
     /** Midnight at the start of the entity's own today. */
     public function today(LegalEntity $entity): CarbonImmutable
     {
         return BusinessTime::today($this->zoneOf($entity)['zone']);
+    }
+
+    /**
+     * The entity's own today, written the way its records keep a date.
+     *
+     * A date on a record is read as midnight on the server's clock, and midnight in Dubai is still
+     * the evening before there. Whatever is laid beside such a date has to be written like one, or
+     * a paper that starts today is not in force until four in the morning.
+     */
+    public function date(LegalEntity $entity): CarbonImmutable
+    {
+        return CarbonImmutable::parse($this->today($entity)->toDateString());
+    }
+
+    /** The day somebody asked about, or the entity's own today where they asked about none. */
+    public function asked(LegalEntity $entity, ?string $day): CarbonImmutable
+    {
+        return $day === null ? $this->date($entity) : CarbonImmutable::parse($day)->startOfDay();
+    }
+
+    /** Whether a day has not come yet where the entity is. */
+    public function isYetToCome(LegalEntity $entity, string $day): bool
+    {
+        return $day > $this->today($entity)->toDateString();
     }
 
     /**

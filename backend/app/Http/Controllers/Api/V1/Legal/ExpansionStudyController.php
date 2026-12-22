@@ -91,7 +91,7 @@ final class ExpansionStudyController extends Controller
         $studies = ExpansionStudy::query()
             ->whereDoesntHave('revisedBy')
             ->when($place !== null, static fn ($query) => $query->whereJsonContains('jurisdiction_ids', (int) $place))
-            ->with(['legalEntity:id,name,name_ar,kind', 'author:id,name'])
+            ->with(['legalEntity:id,jurisdiction_id,name,name_ar,kind', 'author:id,name'])
             ->orderByDesc('id')
             ->get();
 
@@ -345,7 +345,7 @@ final class ExpansionStudyController extends Controller
     private function readable(int $id): ExpansionStudy
     {
         $study = ExpansionStudy::query()
-            ->with(['legalEntity:id,name,name_ar,kind', 'author:id,name'])
+            ->with(['legalEntity:id,jurisdiction_id,name,name_ar,kind', 'author:id,name'])
             ->whereKey($id)
             ->first();
 

@@ -149,12 +149,16 @@ use App\Http\Controllers\Api\V1\Legal\LegalThresholdController;
 use App\Http\Controllers\Api\V1\Legal\LegalTransferPricingController;
 use App\Http\Controllers\Api\V1\Legal\LegalTreatyController;
 use App\Http\Controllers\Api\V1\Legal\LegalWithholdingController;
+use App\Http\Controllers\Api\V1\Legal\LegalWorkHealthController;
 use App\Http\Controllers\Api\V1\Legal\LegalWorkspaceController;
 use App\Http\Controllers\Api\V1\Legal\MonitoringRunController;
 use App\Http\Controllers\Api\V1\Legal\ObligationEvidenceController;
 use App\Http\Controllers\Api\V1\Legal\ObligationOverrideController;
 use App\Http\Controllers\Api\V1\Legal\ObligationStatusController;
 use App\Http\Controllers\Api\V1\Legal\ObligationWorkController;
+use App\Http\Controllers\Api\V1\Legal\OfficerController;
+use App\Http\Controllers\Api\V1\Legal\OfficerSuggestionController;
+use App\Http\Controllers\Api\V1\Legal\OutwardController;
 use App\Http\Controllers\Api\V1\Legal\PackFileController;
 use App\Http\Controllers\Api\V1\Legal\PackVersionController;
 use App\Http\Controllers\Api\V1\Legal\PlaceCoverageController;
@@ -2488,6 +2492,8 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                  */
                 Route::prefix('approvals')->name('approvals.')->group(function (): void {
                     Route::get('/', [LegalApprovalController::class, 'index'])->name('index');
+                    // Two numbers for the frame around every page.
+                    Route::get('waiting', [LegalApprovalController::class, 'waiting'])->name('waiting');
                     Route::get('{approval}', [LegalApprovalController::class, 'show'])
                         ->whereNumber('approval')->name('show');
 
@@ -2499,6 +2505,45 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                         ->whereNumber('approval')->name('reject');
                     Route::post('{approval}/withdrawal', [LegalApprovalController::class, 'withdraw'])
                         ->whereNumber('approval')->name('withdraw');
+                });
+
+                // The legal officer: what it may do by itself, on whose authority and when, what each
+                // turn of it did, and what it suggests. Giving it leave asks for the password; taking the
+                // leave back lets nothing through and never does.
+                Route::prefix('officer')->name('officer.')->group(function (): void {
+                    Route::get('autonomy', [OfficerController::class, 'autonomy'])->name('autonomy');
+                    Route::get('runs/{run}', [OfficerController::class, 'run'])->whereNumber('run')->name('runs.show');
+
+                    Route::middleware('permission:legal.manage_obligations')->group(function (): void {
+                        Route::post('suggestions/{suggestion}/accept', [OfficerSuggestionController::class, 'accept'])
+                            ->whereNumber('suggestion')->name('suggestions.accept');
+                        Route::post('suggestions/{suggestion}/decline', [OfficerSuggestionController::class, 'decline'])
+                            ->whereNumber('suggestion')->name('suggestions.decline');
+                    });
+                });
+                Route::prefix('entities/{entity}/officer')->name('entities.officer.')->whereNumber('entity')->group(function (): void {
+                    Route::get('/', [OfficerController::class, 'show'])->name('show');
+                    Route::get('runs', [OfficerController::class, 'runs'])->name('runs.index');
+                    Route::get('suggestions', [OfficerSuggestionController::class, 'index'])->name('suggestions.index');
+
+                    Route::middleware('permission:legal.manage_settings')->group(function (): void {
+                        Route::put('leave', [OfficerController::class, 'giveLeave'])->middleware('reauth')->name('leave.give');
+                        Route::delete('leave', [OfficerController::class, 'takeLeaveBack'])->name('leave.end');
+                        Route::post('runs', [OfficerController::class, 'runNow'])->middleware('reauth')->name('runs.start');
+                    });
+                });
+
+                // What reaches outside, for one entity: asked for, allowed, tried and stopped, and written
+                // down once a person has done it. Trying asks for the password itself, and only when
+                // nothing else is missing.
+                Route::prefix('entities/{entity}/outward')->name('entities.outward.')->whereNumber('entity')->group(function (): void {
+                    Route::get('/', [OutwardController::class, 'index'])->name('index');
+                    Route::middleware('permission:legal.manage_obligations')->group(function (): void {
+                        Route::post('approvals', [OutwardController::class, 'requestApproval'])->name('approvals.request');
+                        Route::post('outcomes', [OutwardController::class, 'recordOutcome'])->name('outcomes.record');
+                    });
+                    Route::post('attempts', [OutwardController::class, 'attempt'])
+                        ->middleware('permission:legal.approve_actions')->name('attempts.try');
                 });
 
                 // §4's Control Tower. One route for the group view and the company view both: the
@@ -4125,6 +4170,10 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                         Route::put('{locale}/offered', [LocaleController::class, 'setOffered'])
                             ->whereNumber('locale')->name('offered');
                     });
+
+                // How the legal work is running: what is watched, from how many somebody is told, and what gave up.
+                Route::get('legal-work', LegalWorkHealthController::class)
+                    ->middleware('permission:admin.view_errors')->name('legal-work');
 
                 Route::prefix('errors')->name('errors.')->group(function (): void {
                     Route::get('/', [ErrorExplorerController::class, 'index'])

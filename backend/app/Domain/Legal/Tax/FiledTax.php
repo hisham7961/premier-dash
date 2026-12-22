@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Tax;
 
-use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\Filings\FilingContents;
+use App\Domain\Legal\Filings\FilingSubmissions;
 use App\Domain\Money\Money;
 use App\Models\LegalEntity;
 use App\Models\LegalFiling;
@@ -93,10 +93,9 @@ final class FiledTax
         return $first instanceof LegalFilingSubmission ? self::dayOf($first, $filing) : null;
     }
 
-    /** The day it was handed in where it is owed: an evening in one country is the next day in another. */
     public static function dayOf(LegalFilingSubmission $submission, LegalFiling $filing): string
     {
-        return $submission->submitted_at->setTimezone((string) ($filing->obligation?->due_timezone ?: BusinessTime::zone()))->toDateString();
+        return FilingSubmissions::handedInOn($submission, $filing);
     }
 
     /** @return array{0: list<string>, 1: Metric} */

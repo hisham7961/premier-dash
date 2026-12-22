@@ -4,7 +4,7 @@
  * Asked for once, by the first page that shows any of it. That a part is off reaches the menu and
  * the pages with who is signed in and with each entity, so that nothing waits for this.
  */
-import { computed } from 'vue';
+import { computed, markRaw } from 'vue';
 import { defineStore } from 'pinia';
 import { legalParts as api } from '../api/endpoints.js';
 import { useResource } from '../composables/useResource.js';
@@ -32,5 +32,6 @@ export const useLegalPartStore = defineStore('legalParts', () => {
         list.clear();
     }
 
-    return { parts, part, state: list.state, resource: list, load, ensure, decide, reset };
+    // A store unwraps what it holds, and `ResourceState` reads the refs of a resource themselves.
+    return { parts, part, state: list.state, resource: markRaw(list), load, ensure, decide, reset };
 });

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Expansion;
 
+use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\LegalFactKey;
 use App\Models\ExpansionStudy;
 use App\Models\LegalEntityFact;
@@ -103,8 +104,6 @@ final readonly class StudyRecommendations
         ExpansionProfile $profile,
         ?CarbonImmutable $asOf = null,
     ): array {
-        $asOf ??= CarbonImmutable::now();
-
         if ($study->legal_entity_id === null) {
             return $this->nothingToRestOn(
                 self::NOT_ABOUT_AN_ENTITY,
@@ -116,6 +115,7 @@ final readonly class StudyRecommendations
         }
 
         $entityId = (int) $study->legal_entity_id;
+        $asOf ??= (new EntityClock)->date($study->loadMissing('legalEntity')->legalEntity);
 
         $considered = [];
         $byKind = [];

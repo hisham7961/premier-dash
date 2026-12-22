@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Domain\Intelligence\Audit;
 
+use App\Models\OdooCapability;
+
 /**
  * A ledger check that reads one company's books at a time.
  *
@@ -30,6 +32,36 @@ abstract class CompanyCheck implements LedgerCheck
     protected static function unread(string $en, string $ar): CheckResult
     {
         return CheckResult::notChecked(self::said($en, $ar), CheckResult::NEVER_SYNCHRONISED);
+    }
+
+    /**
+     * Why a dataset an Odoo account may do without is not here, as the beginning of a sentence.
+     *
+     * @param  ?string  $obstacle  from `CompanyBooks::obstacleTo()`
+     * @param  string  $en  what is missing, a plural beginning with a capital: `Bank statements`
+     * @param  string  $ar  the same, a plural Arabic treats as feminine: `كشوف البنك`
+     * @return array{en: string, ar: string}
+     */
+    protected static function whyNotHeld(?string $obstacle, string $en, string $ar): array
+    {
+        return match ($obstacle) {
+            OdooCapability::NOT_INSTALLED => self::said(
+                $en.' do not exist in this Odoo database',
+                'لا توجد '.$ar.' في قاعدة بيانات أودو هذه',
+            ),
+            OdooCapability::NOT_PERMITTED => self::said(
+                $en.' may not be read by the Odoo user this platform connects with',
+                'لا يملك مستخدم أودو الذي تتصل به المنصة صلاحية قراءة '.$ar,
+            ),
+            OdooCapability::FIELDS_MISSING => self::said(
+                $en.' are offered by this Odoo database without every field they are copied with',
+                'لا تعرض قاعدة بيانات أودو هذه كل الحقول اللازمة لنسخ '.$ar,
+            ),
+            default => self::said(
+                $en.' have not been read from Odoo for this company yet',
+                'لم تُقرأ '.$ar.' من أودو لهذه الشركة بعد',
+            ),
+        };
     }
 
     /**

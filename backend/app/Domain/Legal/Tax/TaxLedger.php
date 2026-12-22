@@ -8,6 +8,7 @@ use App\Domain\Access\AuditLogger;
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Approvals\OpenApprovals;
+use App\Domain\Legal\EntityClock;
 use App\Models\Approval;
 use App\Models\Concerns\TaxLedgerEntry;
 use App\Models\Currency;
@@ -161,7 +162,7 @@ abstract class TaxLedger
      */
     public function propose(LegalEntity $entity, array $input, User $by): array
     {
-        $problems = $this->problemsWith($input);
+        $problems = $this->problemsWith($entity, $input);
 
         if ($problems === [] && $this->isCarriedOver((int) $entity->id, $input, except: null)) {
             // Said now rather than at the approval: a second figure for a period that has one can
@@ -203,7 +204,7 @@ abstract class TaxLedger
             $input[$key] = $value;
         }
 
-        $problems = [...$problems, ...$this->problemsWith($input = $this->inheriting($original, $input))];
+        $problems = [...$problems, ...$this->problemsWith($original->legalEntity, $input = $this->inheriting($original, $input))];
 
         if ($problems !== []) {
             return [null, $problems];
@@ -764,7 +765,7 @@ abstract class TaxLedger
      * @param  array<string, mixed>  $input
      * @return list<string>
      */
-    private function problemsWith(array $input): array
+    private function problemsWith(LegalEntity $entity, array $input): array
     {
         $figure = $this->entryClass()::figureColumn();
         $problems = [];
@@ -804,7 +805,7 @@ abstract class TaxLedger
         return [
             ...$problems,
             ...$this->figureProblemsWith($figure, trim((string) $input[$figure])),
-            ...$this->periodProblemsWith((string) $input['period_from'], (string) $input['period_to']),
+            ...$this->periodProblemsWith($entity, (string) $input['period_from'], (string) $input['period_to']),
             ...$this->furtherProblemsWith($input),
         ];
     }
@@ -836,7 +837,7 @@ abstract class TaxLedger
     }
 
     /** @return list<string> */
-    private function periodProblemsWith(string $from, string $to): array
+    private function periodProblemsWith(LegalEntity $entity, string $from, string $to): array
     {
         $problems = [];
 
@@ -857,7 +858,7 @@ abstract class TaxLedger
             $problems[] = 'period_ends_before_it_begins';
         }
 
-        if (static::PERIOD_HAS_TO_HAVE_ENDED && $to > CarbonImmutable::today()->toDateString()) {
+        if (static::PERIOD_HAS_TO_HAVE_ENDED && $to > (new EntityClock)->today($entity)->toDateString()) {
             $problems[] = 'the_period_has_not_ended';
         }
 

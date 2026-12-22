@@ -1546,6 +1546,54 @@
                 }
             }
         },
+        "/api/v1/admin/legal-work": {
+            "get": {
+                "operationId": "adminLegalWork",
+                "summary": "How the legal work is running, for whoever keeps the platform running: eleven things that are counted, from how many somebody is told, by which notice and with which permission, and the work that gave up in the last fourteen days. A count of legal entities' own records is of those this reader was given. A null count carries none_because and is never nought.",
+                "tags": [
+                    "Administration"
+                ],
+                "parameters": [
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "admin.view",
+                    "admin.view_errors"
+                ],
+                "description": "Requires: admin.view, admin.view_errors. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
         "/api/v1/admin/locales": {
             "get": {
                 "operationId": "adminLocalesIndex",
@@ -12819,6 +12867,53 @@
                 "x-rate-limit": "api"
             }
         },
+        "/api/v1/legal/approvals/waiting": {
+            "get": {
+                "operationId": "legalApprovalsWaiting",
+                "summary": "How many requests wait where this reader stands, and how many of them they could answer now. Two numbers for the frame around every page: or_more is true where only the newest two hundred were looked at.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view"
+                ],
+                "description": "Requires: legal.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
         "/api/v1/legal/approvals/{approval}": {
             "get": {
                 "operationId": "legalApprovalsShow",
@@ -14758,7 +14853,7 @@
         "/api/v1/legal/closing/periods/{period}/bank-and-cash": {
             "get": {
                 "operationId": "legalClosingBankAndCash",
-                "summary": "What each bank and cash journal of the period's company holds in the ledger, and what has been posted there that nothing has been matched to. The ledger's own record: the bank's statement is not read from Odoo, so nothing here says the bank agrees. Without finance.view_bank_balances the answer carries the reason and no figures.",
+                "summary": "What each bank and cash journal of the period's company holds in the ledger, and what has been posted there that nothing has been matched to. The ledger's own record, compared here with no statement: the financial audit does that, where statements are entered in Odoo. Without finance.view_bank_balances the answer carries the reason and no figures.",
                 "tags": [
                     "Analytics"
                 ],
@@ -16018,7 +16113,7 @@
         "/api/v1/legal/control-tower": {
             "get": {
                 "operationId": "legalControlTowerShow",
-                "summary": "§4's Control Tower: every indicator with its state, its reason where it has none, and its denominator. The compliance score is unavailable with no_legal_coverage where no jurisdiction in scope has a published pack — §4's rule that no coverage means unknown, never 100% compliance — and is returned as an estimate, badged, where it covers only part of the scope or where any obligation's applicability could not be decided. It is ok only when nothing was excluded. Confirmed breaches are their own figure and are never folded into the score. The four money indicators §4 names are not measured yet and say so rather than returning zero; they need legal.view_financial_exposure and are withheld by name without it. Group view and company view are this one route: the company selector decides which.",
+                "summary": "How the companies in view stand today: what is confirmed wrong, what waits for this reader, what is late or waits for a decision, every figure with its state and the duties, papers, documents and rule versions it was counted from, and each company and each place beside the others. Without approved rules in scope compliance is unknown, so the score is unavailable with no_legal_coverage; it is an estimate where rules cover part of the scope or a duty could not be decided. Each amount is of one kind (recorded, imposed, estimated, a possible penalty) with its currency, its day and how it was converted, and no key adds two kinds or two Odoo accounts. `jurisdiction_id` narrows it to a place and everything inside it; what belongs to a company as a whole is then given for the companies present there. The estimates and the penalties need legal.view_financial_exposure and are withheld by name without it. A part of the center that is turned off is said to be off and is never nought.",
                 "tags": [
                     "Analytics"
                 ],
@@ -30892,6 +30987,354 @@
                 "x-rate-limit": "api"
             }
         },
+        "/api/v1/legal/entities/{entity}/officer": {
+            "get": {
+                "operationId": "legalEntitiesOfficerShow",
+                "summary": "The legal officer on one entity: the leave it works on, with who gave it, what it covers, how often and at what hour where the entity is, when it runs next, how its last turn ended and how many suggestions wait.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "entity",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view"
+                ],
+                "description": "Requires: legal.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
+        "/api/v1/legal/entities/{entity}/officer/leave": {
+            "put": {
+                "operationId": "legalEntitiesOfficerLeaveGive",
+                "summary": "Give it leave to work on this entity by itself: which of the nine things, daily or weekly, and at what hour of the entity's own day. It works on the authority of whoever saves this, asked again at every step, and never beyond it. Asks for the password.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "entity",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.manage_settings"
+                ],
+                "description": "Requires: legal.view, legal.manage_settings. The owner account holds every permission implicitly. The password must have been confirmed within the administrative window (`premier.admin_reauth_window_minutes`). Otherwise the answer is 403 `reauth_required`, carrying `window_minutes`; confirm at POST /auth/reauthenticate and send the request again.",
+                "x-requires-recent-authentication": true,
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "legalEntitiesOfficerLeaveEnd",
+                "summary": "Take the leave back. A turn that is on its way stops at its next step.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "entity",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.manage_settings"
+                ],
+                "description": "Requires: legal.view, legal.manage_settings. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
+        "/api/v1/legal/entities/{entity}/officer/runs": {
+            "get": {
+                "operationId": "legalEntitiesOfficerRunsIndex",
+                "summary": "The turns it has taken on this entity, the latest first, each with how much it read, made and moved.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "entity",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view"
+                ],
+                "description": "Requires: legal.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            },
+            "post": {
+                "operationId": "legalEntitiesOfficerRunsStart",
+                "summary": "Let it take a turn now. It works on the authority of whoever gave it leave and not of whoever asks for the turn. Answers 409 while one is under way, and 422 where nobody has given it leave. Asks for the password.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "entity",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "202": {
+                        "description": "Accepted — the work is under way and the body carries the row to watch",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Conflict"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.manage_settings"
+                ],
+                "description": "Requires: legal.view, legal.manage_settings. The owner account holds every permission implicitly. The password must have been confirmed within the administrative window (`premier.admin_reauth_window_minutes`). Otherwise the answer is 403 `reauth_required`, carrying `window_minutes`; confirm at POST /auth/reauthenticate and send the request again.",
+                "x-requires-recent-authentication": true,
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/legal/entities/{entity}/officer/suggestions": {
+            "get": {
+                "operationId": "legalEntitiesOfficerSuggestionsIndex",
+                "summary": "What it suggests about the gaps it found, in words in both languages, with what became of each. One suggestion for one gap, however many turns find it.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "entity",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view"
+                ],
+                "description": "Requires: legal.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
         "/api/v1/legal/entities/{entity}/onboarding": {
             "get": {
                 "operationId": "legalEntitiesOnboardingShow",
@@ -31128,6 +31571,250 @@
                 ],
                 "description": "Requires: legal.view. The owner account holds every permission implicitly.",
                 "x-rate-limit": "api"
+            }
+        },
+        "/api/v1/legal/entities/{entity}/outward": {
+            "get": {
+                "operationId": "legalEntitiesOutwardIndex",
+                "summary": "Everything of one entity's that has to do with the outside: what somebody was allowed to do or has asked for, what was done with the paper that shows it, and what was tried from here with every reason it was stopped. The fifty newest of each, and more says where there are others. meta.operations lists the acts that reach outside; connected is false for each until a connector is authorised, and none is shipped.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "entity",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view"
+                ],
+                "description": "Requires: legal.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
+        "/api/v1/legal/entities/{entity}/outward/approvals": {
+            "post": {
+                "operationId": "legalEntitiesOutwardApprovalsRequest",
+                "summary": "Ask for somebody to be allowed to do one thing outside, exactly as it is described: pay a sum to a payee, sign the version of a contract that is on file, carry out a procedure, or show a document to somebody until a day. The approval is bound to those words and to the file as it is, is good once, and is spent when the act is written down as done.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "entity",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.manage_obligations"
+                ],
+                "description": "Requires: legal.view, legal.manage_obligations. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/legal/entities/{entity}/outward/attempts": {
+            "post": {
+                "operationId": "legalEntitiesOutwardAttemptsTry",
+                "summary": "Try to have an act done from here. It takes a valid approval of exactly that act and a connector authorised for where it goes. No connector is shipped, so the answer is 422 with no_connector and everything else that is missing, and the attempt is kept on record. Only when nothing is missing does it ask for the password and answer 202, which means it was handed to a worker and not that it was done.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "entity",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "202": {
+                        "description": "Accepted — the work is under way and the body carries the row to watch",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.approve_actions"
+                ],
+                "description": "Requires: legal.view, legal.approve_actions. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/legal/entities/{entity}/outward/outcomes": {
+            "post": {
+                "operationId": "legalEntitiesOutwardOutcomesRecord",
+                "summary": "Write down that a person did it, outside, with the document that shows it. This is the only way a contract comes to be called signed or a payment made. It spends the approval, and refuses where what was approved is not what is on file any more, where the document is the one that was put up for signature, and where the day is ahead or before the approval.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "entity",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.manage_obligations"
+                ],
+                "description": "Requires: legal.view, legal.manage_obligations. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
             }
         },
         "/api/v1/legal/entities/{entity}/ownership": {
@@ -42148,7 +42835,7 @@
         "/api/v1/legal/obligations": {
             "get": {
                 "operationId": "legalObligationsIndex",
-                "summary": "What the rules on record say these entities owe: one row per duty, per period, per jurisdiction, keyed so a nightly re-derivation updates it rather than duplicating it. Three independent axes travel with every row — applicability (what the law says: yes, no or unknown), compliance status (what is true of the work) and lifecycle state (how far the work has got) — and none is derived from another, because unknown applicability has no corresponding status but \"we do not know\". Filterable by entity, jurisdiction, topic, any of the three axes, recurrence, a due-date window, overdue, and undecided. An empty list is not a clean bill: a jurisdiction with no compliance pack contributes nothing here, and §4 forbids reading that silence as compliance.",
+                "summary": "What the rules on record say these entities owe: one row per duty, per period, per jurisdiction, keyed so a nightly re-derivation updates it rather than duplicating it. Three independent axes travel with every row — applicability (what the law says: yes, no or unknown), compliance status (what is true of the work) and lifecycle state (how far the work has got) — and none is derived from another, because unknown applicability has no corresponding status but \"we do not know\". Filterable by entity, jurisdiction, topic, any of the three axes, recurrence, a due-date window, overdue, and undecided. An empty list is not a clean bill: a jurisdiction with no compliance pack contributes nothing here, and §4 forbids reading that silence as compliance. country narrows it to every place in one country, legal_form to entities of one form and activity to the duties a rule about that activity brought; a duty recorded by hand names no activity.",
                 "tags": [
                     "Analytics"
                 ],
@@ -43535,6 +44222,241 @@
                     },
                     "422": {
                         "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.manage_obligations"
+                ],
+                "description": "Requires: legal.view, legal.manage_obligations. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/legal/officer/autonomy": {
+            "get": {
+                "operationId": "legalOfficerAutonomy",
+                "summary": "The one list of what the legal officer may do: nine things by itself and seven that a person has to allow each time, each with its words in both languages, the approval operation it is spent against and the guarded operation asked about it. never_done_here marks what no approval makes this platform do. An operation that is not on the list is refused by name.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view"
+                ],
+                "description": "Requires: legal.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
+        "/api/v1/legal/officer/runs/{run}": {
+            "get": {
+                "operationId": "legalOfficerRunsShow",
+                "summary": "One turn of the legal officer: what set it off, on whose authority, which companies it read and which it left out with the reason, and each step with the entry of the list it ran under, what it looked at, what it made or moved with a link to each, and what it could not do. A record the reader may not open is counted in items_not_named. What it made stands as a draft, a suggestion or an open task and never as something decided.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "run",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view"
+                ],
+                "description": "Requires: legal.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
+        "/api/v1/legal/officer/suggestions/{suggestion}/accept": {
+            "post": {
+                "operationId": "legalOfficerSuggestionsAccept",
+                "summary": "Take a suggestion up. Something to do becomes a task, for assigned_to where one is named and may open the entity. A risk goes on the register with the severity and likelihood this person states, because nothing has worked either out. Costs the right to change duties and the permission the suggestion itself names. A suggestion that is settled answers 409.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "suggestion",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Conflict"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.manage_obligations"
+                ],
+                "description": "Requires: legal.view, legal.manage_obligations. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/legal/officer/suggestions/{suggestion}/decline": {
+            "post": {
+                "operationId": "legalOfficerSuggestionsDecline",
+                "summary": "Say no to a suggestion, with a note where there is something to say. The same gap is not suggested again until it has gone away and come back.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "suggestion",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Conflict"
                     },
                     "429": {
                         "$ref": "#/components/responses/TooManyRequests"
@@ -52728,7 +53650,7 @@
         "/api/v1/legal/status/{legalEntity}": {
             "get": {
                 "operationId": "legalStatusShow",
-                "summary": "One entity in full: every open duty with its status, why, since when, the rule version and whether anybody stands behind it, the evidence it rests on with its age and its days left, and what is missing. Breaches come first. Filter by status or topic; the counts and the score always cover everything. At risk and non-compliant are told apart by one sentence served in both languages: a date that passed with nothing recorded is a risk, and only accepted evidence of a failure is a breach.",
+                "summary": "One entity in full: every open duty with its status, why, since when, the rule version and whether anybody stands behind it, the evidence it rests on with its age and its days left, and what is missing. Breaches come first. Filter by status, by topic, or by `due` for those past their day (`overdue`) or near it (`soon`); the counts and the score always cover everything. At risk and non-compliant are told apart by one sentence served in both languages: a date that passed with nothing recorded is a risk, and only accepted evidence of a failure is a breach.",
                 "tags": [
                     "Analytics"
                 ],

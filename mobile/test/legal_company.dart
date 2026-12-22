@@ -149,6 +149,11 @@ final market = kindOf('market', 'Markets it sells in', 'activities', [
   fieldOf('since', 'Since', 'date'),
 ]);
 
+final activity = kindOf('actual_activity', 'What it actually does', 'activities', [
+  fieldOf('label', 'Name', 'text', {'required': true}),
+  fieldOf('code', 'Code', 'text'),
+]);
+
 /// What `/legal/fact-keys` answers.
 Json catalogueOf([List<Json> kinds = const []]) => {
   'data': kinds,

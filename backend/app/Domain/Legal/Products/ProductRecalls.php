@@ -79,7 +79,7 @@ final readonly class ProductRecalls
                 'legal_entity_id' => (int) $entity->id,
                 'company_id' => $companyId,
                 'product_id' => (int) $product->id,
-                'reference' => CaseReference::next('product_recalls', 'RC', (int) $entity->id),
+                'reference' => CaseReference::next('product_recalls', 'RC', $entity),
                 'kind' => $values['kind'],
                 'title' => trim((string) $values['title']),
                 'reason' => trim((string) $values['reason']),

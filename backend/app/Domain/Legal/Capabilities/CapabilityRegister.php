@@ -107,6 +107,17 @@ final class CapabilityRegister
         return null;
     }
 
+    /**
+     * The notices that are about the centre, without those of the parts named.
+     *
+     * @param  list<string>  $without  parts, as `CapabilityStates::offForReader()` gives them
+     * @return list<string>
+     */
+    public static function notices(array $without = []): array
+    {
+        return array_merge(...array_column(array_diff_key(self::all(), array_flip($without)), 'notices'));
+    }
+
     /** @return list<Capability> */
     private static function declared(): array
     {
@@ -124,8 +135,8 @@ final class CapabilityRegister
                 addresses: ['entities', 'fact-keys'],
                 ofAnEntity: [
                     'access', 'activities', 'authorities', 'bank-openings', 'capital', 'changes', 'companies', 'completeness',
-                    'establishments', 'facts', 'footprint', 'lifecycle', 'ownership', 'promotion', 'registrations',
-                    'responsible-people', 'timeline', 'twin',
+                    'establishments', 'facts', 'footprint', 'lifecycle', 'memory', 'ownership', 'promotion',
+                    'registrations', 'responsible-people', 'timeline', 'twin',
                 ],
                 work: ['legal-licence-renewals'],
                 betterWith: [Prerequisite::ODOO_ACCOUNT, Prerequisite::CORPORATE_REGISTER],
@@ -254,7 +265,7 @@ final class CapabilityRegister
             new Capability('inbox', false, addresses: ['inbox', 'standing-tasks', 'tasks'], work: ['legal-standing-tasks']),
             // Whatever would leave the platform is asked for, stopped and written down beside the approvals.
             new Capability('approvals', false,
-                addresses: ['approvals', 'outward'],
+                addresses: ['approvals'],
                 ofAnEntity: ['outward'],
                 work: ['notifications-legal-approvals'],
                 notices: ['legal_approval_pending'],

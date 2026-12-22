@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Modules;
 
-use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Legal\Capabilities\CapabilityStates;
+use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Modules\Records\RecordClock;
 use App\Domain\Legal\Modules\Records\RecordKind;
 use App\Domain\Legal\Modules\Records\RecordKindRegistry;
@@ -37,8 +37,7 @@ final readonly class ComplianceUpkeep
     /** @return array{erased: array{records: int, notices: int}, runs_opened: int, clocks_moved: int, requirements: array<string, int>|null} */
     public function of(LegalEntity $entity, ?CarbonImmutable $now = null): array
     {
-        $now ??= CarbonImmutable::now();
-        $today = $now->setTimezone(BusinessTime::zone())->startOfDay();
+        $today = ($now ?? CarbonImmutable::now())->setTimezone((new EntityClock)->zoneOf($entity)['zone'])->startOfDay();
 
         $erased = $this->retention->eraseWhatIsPast($entity, $today);
 
@@ -50,7 +49,7 @@ final readonly class ComplianceUpkeep
             'erased' => $erased,
             'runs_opened' => $this->workflows->openWhatIsDue($entity, $today),
             'clocks_moved' => $this->clocks($entity),
-            'requirements' => $this->derivation->refresh($entity, null, $now),
+            'requirements' => $this->derivation->refresh($entity, null, CarbonImmutable::parse($today->toDateString())),
         ];
     }
 

@@ -147,7 +147,8 @@ export default {
         adminQuality: 'جودة البيانات',
         adminReconciliation: 'مطابقة المصدر',
         adminAccounts: 'تصنيف الحسابات',
-        legal: 'القانوني والامتثال',
+        legal: 'القانون والامتثال',
+        waiting: { one: 'واحد بانتظارك', two: 'اثنان بانتظارك', few: '{n} بانتظارك', many: '{n} بانتظارك', other: '{n} بانتظارك' },
         groupAnalytics: 'نظرة عامة',
         groupRecords: 'السجلات',
         groupPlanning: 'التخطيط',
@@ -3911,6 +3912,7 @@ export default {
         },
         approval: {
             record: 'السجل رقم {id}',
+            openRecord: 'فتح السجل',
             title: 'الموافقات',
             subtitle: 'ما ينتظر قراراً، وما كان القرار.',
             status: 'اعرض',
@@ -5921,6 +5923,7 @@ export default {
             anyState: 'أي حالة',
             company: 'الشركة',
             everyCompany: 'كل الشركات المختارة',
+            alerts: { title: 'التنبيهات', all: 'كل التنبيهات' },
             none: 'لا شيء ينتظرك',
             noneHere: 'لا شيء ينتظرك في الشركات المختارة',
             noneBody: 'يُعرض هنا ما أُسند إليك وما يحق لك أن تقرره وما طُلب منك التدخل فيه.',
@@ -11808,6 +11811,10 @@ export default {
                 },
                 platform_error: {
                     state_moved: 'معالجة بلاغ خطأ',
+                },
+                platform_installation: {
+                    settled_after_restore: 'إزالة الأعمال وجلسات الدخول السابقة لاستعادة النسخة الاحتياطية',
+                    upgraded: 'ترقية التثبيت إلى إصدار جديد',
                 },
                 platform_integration: {
                     configured: 'إعداد تكامل',

@@ -19,9 +19,11 @@ process that may speak to Odoo at all is the backend.
 | Companies | 2 |
 | API | **JSON-2 External API** |
 
-**Live authentication has not been attempted.** The integration is complete and runs against
-the mock provider; it has never been pointed at the real instance. That is deliberate — see
-SECURITY.md §4 for what the owner has to do first.
+**Nothing in this repository has ever contacted it.** Here the integration runs against the mock
+provider and against replies in the shape of Odoo 19's own definitions. The owner's own installation has
+read the real instance since this was written, and the fields it was refused are held by
+`Odoo19SyncCompatibilityTest`. SECURITY.md §4 has what the owner does first. Which versions, protocols
+and hosting were tried is in [LEGAL_CAPABILITIES.md](LEGAL_CAPABILITIES.md) §4.
 
 ---
 

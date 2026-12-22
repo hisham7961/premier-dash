@@ -67,7 +67,7 @@ const request = (id, operation, status, over = {}) => ({
     decided_by: 'Example owner', decided_at: '2026-12-14T06:00:00Z', qualification: 'Finance manager', note: null, stands: status === 'approved', ...over,
 });
 const submission = (over = {}) => ({
-    id: 5, document_id: 9, channel: 'manual', submitted_at: '2026-12-15T06:00:00Z', submitted_by: 'Example accountant', reference: 'EX-77', receipt: null, note: null,
+    id: 5, document_id: 9, channel: 'manual', submitted_at: '2026-12-15T06:00:00Z', submitted_on: '2026-12-15', submitted_by: 'Example accountant', reference: 'EX-77', receipt: null, note: null,
     outcome: null, outcome_on: null, outcome_reason: null, outcome_source: null, outcome_paper: null, outcome_recorded_by: null, outcome_recorded_at: null, ...over,
 });
 

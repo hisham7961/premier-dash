@@ -22,16 +22,17 @@ return new class extends Migration
         $this->allow([...self::TOPICS, 'sales_tax']);
     }
 
+    /** A pack filed under it stays as it is, and no more are taken. */
     public function down(): void
     {
-        $this->allow(self::TOPICS);
+        $this->allow(self::TOPICS, 'not valid');
     }
 
     /** @param  list<string>  $topics */
-    private function allow(array $topics): void
+    private function allow(array $topics, string $forWhatIsThere = ''): void
     {
         $listed = implode(', ', array_map(static fn (string $topic): string => "'{$topic}'", $topics));
 
-        DB::statement("alter table country_packs drop constraint country_packs_topic_known, add constraint country_packs_topic_known check (topic in ({$listed}))");
+        DB::statement("alter table country_packs drop constraint country_packs_topic_known, add constraint country_packs_topic_known check (topic in ({$listed})) {$forWhatIsThere}");
     }
 };
