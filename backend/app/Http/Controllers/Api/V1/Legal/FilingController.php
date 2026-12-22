@@ -14,6 +14,7 @@ use App\Http\Controllers\Concerns\AnswersForFilings;
 use App\Http\Controllers\Controller;
 use App\Http\Support\FilingPresenter;
 use App\Models\Company;
+use App\Models\Jurisdiction;
 use App\Models\LegalAuthority;
 use App\Models\LegalEntity;
 use App\Models\LegalFiling;
@@ -45,12 +46,17 @@ class FilingController extends Controller
         $asked = $request->validate([
             'legal_entity_id' => ['sometimes', 'integer'],
             'status' => ['sometimes', Rule::in(LegalFiling::STATUSES)],
+            'jurisdiction_id' => ['sometimes', 'integer'],
             'per_page' => ['sometimes', 'integer', 'between:1,100'],
         ]);
 
         $register = LegalFiling::query()
             ->with(FilingPresenter::RELATIONS)
             ->when($asked['legal_entity_id'] ?? null, static fn ($query, $entity) => $query->where('legal_entity_id', '=', (int) $entity))
+            // Where the duty it answers is owed.
+            ->when($asked['jurisdiction_id'] ?? null, static fn ($query, $place) => $query->whereHas(
+                'obligation', static fn ($duty) => $duty->whereIn('jurisdiction_id', Jurisdiction::idsWithin((int) $place)),
+            ))
             ->soonestFirst();
 
         $rows = (clone $register)
@@ -69,7 +75,7 @@ class FilingController extends Controller
                     static fn (string $status): array => ['key' => $status, 'label' => LegalFiling::describe($status)['en'], 'label_ar' => LegalFiling::describe($status)['ar']],
                     LegalFiling::STATUSES,
                 ),
-                // Whatever the list is narrowed to.
+                // Whatever stage the list is narrowed to.
                 'next' => $next === null ? null : FilingPresenter::summary($next),
                 ...$this->booksLeftOut(isset($asked['legal_entity_id']) ? LegalEntity::query()->find((int) $asked['legal_entity_id']) : null),
                 'sending_is_open' => SubmissionGate::isOpen(),

@@ -65,15 +65,22 @@ final readonly class StatusReport
     }
 
     /**
-     * @param  array{status?: ?string, topic?: ?string}  $only
+     * A place and an activity are what the whole report is about, so every count follows them. A
+     * status and a subject only narrow its list. What is confirmed wrong is said whatever was asked.
+     *
+     * @param  array{status?: ?string, topic?: ?string, jurisdiction_id?: ?int, activity_code?: ?string}  $only
      * @return array<string, mixed>
      */
     public function of(LegalEntity $entity, array $only = []): array
     {
         $zone = $this->clock->zoneOf($entity);
         $today = $this->clock->today($entity)->toDateString();
+        $about = [
+            'places' => ($only['jurisdiction_id'] ?? null) === null ? null : Jurisdiction::idsWithin((int) $only['jurisdiction_id']),
+            'activity' => $only['activity_code'] ?? null,
+        ];
 
-        $rows = $this->live($entity)
+        $rows = $this->live($entity, $about)
             ->when(($only['status'] ?? null) !== null, fn ($q) => $q->where('compliance_status', $only['status']))
             ->when(($only['topic'] ?? null) !== null, fn ($q) => $q->where('topic', $only['topic']));
 
@@ -89,9 +96,9 @@ final readonly class StatusReport
             ],
             'today' => $today,
             'timezone' => $zone,
-            ...$this->rollUp($entity),
+            ...$this->rollUp($entity, $about),
             // The subjects this entity has a duty in, whatever the rows were narrowed to.
-            'topics' => $this->live($entity)->distinct()->orderBy('topic')->pluck('topic')->all(),
+            'topics' => $this->live($entity, $about)->distinct()->orderBy('topic')->pluck('topic')->all(),
             'total' => $total,
             'rows' => $rows
                 ->with([
@@ -106,7 +113,7 @@ final readonly class StatusReport
                 ->map(static fn (LegalObligation $row): array => self::line($row, $today))
                 ->all(),
             'missing' => $this->missing->register($entity),
-            'uncovered' => $this->uncovered->of($entity, $today),
+            'uncovered' => $this->uncovered->of($entity, $today, $about['places']),
         ];
     }
 
@@ -140,11 +147,17 @@ final readonly class StatusReport
         ];
     }
 
-    /** @return array{counts: array<string, int>, score: mixed} */
-    private function rollUp(LegalEntity $entity): array
+    /**
+     * @param  array{places?: list<int>|null, activity?: string|null}  $about
+     * @return array{counts: array<string, int>, score: mixed}
+     */
+    private function rollUp(LegalEntity $entity, array $about = []): array
     {
-        $counts = ComplianceScore::count($this->live($entity));
-        $places = EntityJurisdictions::on($entity, $this->clock->today($entity)->toDateString());
+        $counts = ComplianceScore::count($this->live($entity, $about));
+        $places = array_filter(
+            EntityJurisdictions::on($entity, $this->clock->today($entity)->toDateString()),
+            static fn (Jurisdiction $place): bool => ($about['places'] ?? null) === null || in_array((int) $place->id, $about['places'], true),
+        );
         $covered = count(array_filter($places, static fn (Jurisdiction $place): bool => $place->hasCoverage()));
 
         return [
@@ -153,12 +166,19 @@ final readonly class StatusReport
         ];
     }
 
-    /** @return Builder<LegalObligation> */
-    private function live(LegalEntity $entity): Builder
+    /**
+     * @param  array{places?: list<int>|null, activity?: string|null}  $about
+     * @return Builder<LegalObligation>
+     */
+    private function live(LegalEntity $entity, array $about = []): Builder
     {
         return LegalObligation::query()
             ->where('legal_entity_id', $entity->id)
-            ->where('lifecycle_state', '<>', LegalObligation::CLOSED);
+            ->where('lifecycle_state', '<>', LegalObligation::CLOSED)
+            ->when(($about['places'] ?? null) !== null, static fn ($q) => $q->whereIn('jurisdiction_id', $about['places']))
+            ->when(($about['activity'] ?? null) !== null, static fn ($q) => $q->whereHas(
+                'contributions', static fn ($brought) => $brought->where('activity_code', $about['activity']),
+            ));
     }
 
     private function inOrder(): string

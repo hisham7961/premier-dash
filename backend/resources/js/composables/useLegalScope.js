@@ -39,6 +39,56 @@ export function useLegalEntity() {
     };
 }
 
+/** What a page calls each part of the center's view, and what the server calls it. */
+const PARTS = { place: 'jurisdiction_id', activity: 'activity_code', day: 'as_of' };
+
+/**
+ * The country, the activity and the day the center is narrowed to, as the parameters of a request.
+ *
+ * A page names the ones its answer follows, here and in `LegalPage`'s `follows`, and sends no other:
+ * a server asked for a country it does not narrow by would answer for every one of them.
+ *
+ * @param {Array<'place'|'activity'|'day'>} follows
+ */
+export function useLegalView(follows) {
+    const filters = useFilterStore();
+    const view = computed(() => {
+        const chosen = filters.legalQuery;
+
+        return Object.fromEntries(follows.map((part) => PARTS[part]).filter((name) => name in chosen).map((name) => [name, chosen[name]]));
+    });
+
+    return {
+        view,
+        /** Something is left out by it, so an empty page is not one that has nothing on record. */
+        viewed: computed(() => Object.keys(view.value).length > 0),
+        /** Back to every place, every activity and today, as far as this page follows them. */
+        forget: () => filters.setLegalView({
+            ...(follows.includes('place') ? { jurisdiction: null } : {}),
+            ...(follows.includes('activity') ? { activity: null } : {}),
+            ...(follows.includes('day') ? { asOf: null } : {}),
+        }),
+    };
+}
+
+/**
+ * A link can name the place it is about: `?jurisdiction_id=12`, from a figure counted by country. It
+ * becomes the center's place, and leaves the address, where it would outlast the next choice.
+ */
+export function useNamedPlace() {
+    const filters = useFilterStore();
+    const route = useRoute();
+    const router = useRouter();
+
+    watch(() => route.query.jurisdiction_id, (named) => {
+        if (!/^[1-9]\d*$/.test(named ?? '')) return;
+
+        filters.setLegalView({ jurisdiction: Number(named) });
+        const { jurisdiction_id: _, ...query } = route.query;
+        router.replace({ query, hash: route.hash });
+    }, { immediate: true, flush: 'sync' });
+}
+
 /** The filing period being read: the same one on every page that takes one. */
 export function useFilingPeriod() {
     const filters = useFilterStore();

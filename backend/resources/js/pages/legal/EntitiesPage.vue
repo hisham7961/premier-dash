@@ -21,7 +21,7 @@ import { isolateFigures } from '../../components/figureText.js';
 import { legal as api } from '../../api/endpoints.js';
 import { partPath } from '../../lib/entityParts.js';
 import { useAuthStore } from '../../stores/auth.js';
-import { useCompanyResource } from '../../composables/useLegalScope.js';
+import { useCompanyResource, useLegalView } from '../../composables/useLegalScope.js';
 import { useI18n } from '../../i18n/index.js';
 
 const { t, tn, locale } = useI18n();
@@ -30,7 +30,8 @@ const mayWrite = useAuthStore().can('legal.manage_entities');
 
 const search = ref('');
 /* The server searches both names and the registration number. What is on screen stays until it answers. */
-const list = useCompanyResource((signal) => api.entities(search.value ? { search: search.value } : {}, signal));
+const { view, viewed } = useLegalView(['place']);
+const list = useCompanyResource((signal) => api.entities({ ...view.value, ...(search.value ? { search: search.value } : {}) }, signal), () => JSON.stringify(view.value));
 watch(search, () => list.load());
 
 const rows = (kind) => (list.data.value?.data ?? []).filter((row) => row.kind === kind).map((row) => ({
@@ -54,7 +55,7 @@ const connections = computed(() => list.data.value?.meta?.scope?.connection_ids?
 </script>
 
 <template>
-  <LegalPage :title="t('legal.entities.title')" :subtitle="t('legal.entities.subtitle')">
+  <LegalPage :title="t('legal.entities.title')" :subtitle="t('legal.entities.subtitle')" :follows="['place']">
     <template v-if="mayWrite" #actions>
       <UiButton variant="primary" @click="router.push({ name: 'legal.onboarding' })">{{ t('legal.entities.add') }}</UiButton>
     </template>
@@ -79,7 +80,7 @@ const connections = computed(() => list.data.value?.meta?.scope?.connection_ids?
           <template #cell-status="{ value }"><StatusChip :tone="value === 'active' ? 'neutral' : 'warning'" :label="t(`legal.governance.entityStatus.${value}`)" /></template>
         </DataTable>
       </PageSection>
-      <p v-if="groups.length === 0" class="companies__empty">{{ search ? t('table.noResults') : t('legal.entities.noneBody') }}</p>
+      <p v-if="groups.length === 0" class="companies__empty">{{ search ? t('table.noResults') : t(viewed ? 'legal.view.nothing' : 'legal.entities.noneBody') }}</p>
       <p v-if="connections > 1" class="companies__note">{{ isolateFigures(t('legal.entities.manyConnections', { n: formatNumber(connections, { locale }) })) }}</p>
     </ResourceState>
   </LegalPage>
