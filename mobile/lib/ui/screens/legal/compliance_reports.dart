@@ -3,6 +3,8 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/api_client.dart';
+import '../../../core/formats.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/compliance.dart';
 import '../../../models/compliance_forms.dart';
@@ -34,7 +36,7 @@ class _ReportsPanelState extends State<ReportsPanel> {
 
   late String _dataset = widget.only ?? 'requirements';
 
-  /// `{module, status, jurisdiction_id, columns}`, as the server is asked.
+  /// `{module, status, jurisdiction_id, documents, from, to, columns}`, as the server is asked.
   Json _narrowed = const {};
   int _most = _step;
 
@@ -50,6 +52,9 @@ class _ReportsPanelState extends State<ReportsPanel> {
     'module': _narrowed['module'],
     'status': _narrowed['status'],
     'jurisdiction_id': _narrowed['jurisdiction_id'],
+    'documents': _narrowed['documents'],
+    'from': _narrowed['from'],
+    'to': _narrowed['to'],
   };
 
   /// What can be asked, and what it can be narrowed by.
@@ -60,6 +65,7 @@ class _ReportsPanelState extends State<ReportsPanel> {
     return {
       ...mapOf(reports['data']),
       'formats': mapOf(reports['meta'])['formats'],
+      'documents': mapOf(reports['meta'])['documents'],
       'places': places['data'],
       'areas': await repository.openAreas(),
     };
@@ -131,7 +137,12 @@ class _ReportsPanelState extends State<ReportsPanel> {
     final report = reports.where((one) => one['key'] == data['dataset']).firstOrNull ?? const {};
     final columns = rowsOf(data['columns']);
     final total = countOf(meta['total']);
-    final withheld = countOf(meta['withheld']);
+    // What the list does not hold, and why: with lines missing it is not to be read as all of them.
+    final leftOut = [
+      for (final why in const ['undated', 'withheld'])
+        if (countOf(meta[why]) case final count when count > 0)
+          strings.plural('legal.compliance.report.$why', count),
+    ];
 
     return RowsCard(
       title: said(strings, report),
@@ -149,8 +160,12 @@ class _ReportsPanelState extends State<ReportsPanel> {
             ],
             onChanged: (dataset) => _ask(() {
               _dataset = dataset ?? _dataset;
-              // Another question has other columns and other states.
-              _narrowed = {'module': _narrowed['module']};
+              final next = reports.firstWhere((one) => one['key'] == _dataset);
+              // Another question has other columns and states, and may know no country and no papers.
+              _narrowed = {
+                for (final kept in ['module', 'from', 'to', ..._ofItsOwn(next)])
+                  kept: _narrowed[kept],
+              };
               _most = _step;
             }),
           ),
@@ -179,11 +194,17 @@ class _ReportsPanelState extends State<ReportsPanel> {
           total: total,
           onMore: () => _ask(() => _most += _step),
         ),
-        if (withheld > 0)
-          ProseText(strings.plural('legal.compliance.report.withheld', withheld), style: small),
+        for (final words in leftOut) ProseText(words, style: small),
       ],
     );
   }
+
+  /// What only some reports can be narrowed by.
+  List<String> _ofItsOwn(Json report) => [
+    if (rowsOf(report['columns']).any((column) => column['key'] == 'jurisdiction'))
+      'jurisdiction_id',
+    if (report['counts_documents'] == true) 'documents',
+  ];
 
   /// What the question was narrowed to, in one line, or null for the whole of it.
   String? _summary(Strings strings, Json known, Json report) {
@@ -196,6 +217,8 @@ class _ReportsPanelState extends State<ReportsPanel> {
       if (_narrowed['status'] case final status?) named(report['statuses'], 'value', status),
       if (_narrowed['jurisdiction_id'] case final place?)
         named(known['places'], 'id', place, 'name'),
+      if (_narrowed['documents'] case final papers?) named(known['documents'], 'value', papers),
+      ?_period(strings),
       if (columns.isNotEmpty)
         strings('legal.compliance.report.columns', {
           'shown': columns.length,
@@ -204,6 +227,20 @@ class _ReportsPanelState extends State<ReportsPanel> {
     ]);
 
     return words.isEmpty ? null : words;
+  }
+
+  /// The days asked about, or null for all of them.
+  String? _period(Strings strings) {
+    final formats = Formats(strings.locale.languageCode);
+    final (from, to) = (_narrowed['from'] as String?, _narrowed['to'] as String?);
+    String edge(String key, String day) =>
+        '${strings('legal.compliance.report.$key')} ${formats.date(day)}';
+
+    return switch ((from, to)) {
+      (final from?, null) => edge('from', from),
+      (null, final to?) => edge('to', to),
+      _ => formats.range(from, to),
+    };
   }
 
   Future<void> _narrow(BuildContext context, Json known, Json report) async {
@@ -228,8 +265,12 @@ class _ReportsPanelState extends State<ReportsPanel> {
             ],
           ),
           Question('status', 'choice', word('status'), options: rowsOf(report['statuses'])),
-          if (all.contains('jurisdiction'))
+          if (_ofItsOwn(report).contains('jurisdiction_id'))
             Question('jurisdiction_id', 'jurisdiction', strings('legal.compliance.form.country')),
+          if (_ofItsOwn(report).contains('documents'))
+            Question('documents', 'choice', word('documents'), options: rowsOf(known['documents'])),
+          Question('from', 'date', word('from'), help: said(strings, report, 'period')),
+          Question('to', 'date', word('to')),
           Question(
             'columns',
             'choices',
@@ -244,7 +285,22 @@ class _ReportsPanelState extends State<ReportsPanel> {
           'columns': listOf(_narrowed['columns']).isEmpty ? all : _narrowed['columns'],
         }),
         // Nothing is written down: the choices are what the page asks next.
-        save: (sent) async => sent,
+        save: (sent) async {
+          final (from, to) = (sent['from'] as String?, sent['to'] as String?);
+          if (from != null && to != null && to.compareTo(from) < 0) {
+            final why = word('backwards');
+            throw ApiException(
+              status: 422,
+              code: 'backwards',
+              message: why,
+              errors: {
+                'to': [why],
+              },
+            );
+          }
+
+          return sent;
+        },
       ),
     );
     if (chosen == null || !mounted) return;

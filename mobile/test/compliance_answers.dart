@@ -316,7 +316,7 @@ Json permits({Json entries = const {}, Json over = const {}}) => {
   'notices': <Json>[],
   'holds_personal_data': false,
   'statuses': wordList([
-    ('active', 'In force', 'سارٍ'),
+    ('active', 'In use', 'قيد الاستخدام'),
     ('retired', 'No longer used', 'لم يعد مستخدماً'),
   ]),
   'dates': {
@@ -361,8 +361,8 @@ Json permit({Json values = const {}, Json over = const {}}) {
     'jurisdiction': {'id': 1, 'name': 'Kuwait', 'name_ar': 'الكويت'},
     'activity_code': null,
     'status': 'active',
-    'status_label': 'In force',
-    'status_label_ar': 'سارٍ',
+    'status_label': 'In use',
+    'status_label_ar': 'قيد الاستخدام',
     'standing': 'current',
     'standing_label': 'Current',
     'standing_label_ar': 'سارٍ',

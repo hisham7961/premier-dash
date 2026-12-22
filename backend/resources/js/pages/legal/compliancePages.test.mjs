@@ -309,6 +309,88 @@ test('a comparison that reached no list is not a clear result, and no name is ev
     });
 });
 
+/* ── Reports ──────────────────────────────────────────────────────────────────────────── */
+
+const column = (key, type, label, labelAr) => ({ key, type, label, label_ar: labelAr });
+const reportColumns = [column('title', 'text', 'Requirement', 'المتطلب'), column('status', 'text', 'Status', 'الحالة'), column('due_on', 'date', 'Due', 'الموعد')];
+const reportsArea = area({ key: 'compliance_reports', label: 'Reports', label_ar: 'التقارير', panels: ['reports'], record_kinds: [] });
+const reportAnswers = ({ saved = [], meta = {} } = {}) => ({
+    [`${OF}/compliance-modules/compliance_reports`]: areaPage({ ...reportsArea, requirements: {}, entries: {}, waiting: {} }),
+    '/legal/compliance-modules': areas(reportsArea), [`${OF}/compliance-due-items`]: dueItems(), [`${OF}/compliance-requirements`]: requirements(),
+    [`${OF}/compliance-reports`]: {
+        data: {
+            reports: [
+                { key: 'requirements', label: 'Requirements', label_ar: 'المتطلبات', about: 'What is required.', about_ar: 'ما هو مطلوب.', columns: [...reportColumns, column('jurisdiction', 'text', 'Country', 'الدولة')], statuses: WORDS.statuses, period: 'Only what falls due in the period.', period_ar: 'ما يستحق خلال الفترة فقط.', counts_documents: true },
+                { key: 'dates', label: 'Dates to meet', label_ar: 'مواعيد', about: 'What falls due.', about_ar: 'ما يستحق.', columns: reportColumns, statuses: [], period: 'Only dates inside the period.', period_ar: 'المواعيد الواقعة ضمن الفترة فقط.', counts_documents: false },
+            ],
+            saved,
+        },
+        meta: { formats: ['csv'], documents: [{ value: 'with', label: 'With documents', label_ar: 'لها مستندات' }, { value: 'without', label: 'Without any document', label_ar: 'بلا أي مستند' }] },
+    },
+    [`${OF}/compliance-reports/requirements`]: {
+        data: { dataset: 'requirements', columns: reportColumns, rows: [[{ en: 'Keep a register', ar: 'الاحتفاظ بسجل' }, { en: 'Not assessed', ar: 'لم يُقيَّم' }, '2027-01-31']] },
+        meta: { legal_entity_id: 1, total: 1, page: 1, per_page: 50, pages: 1, withheld: 2, undated: 1, ...meta },
+    },
+    [`${OF}/compliance-reports/dates`]: {
+        data: { dataset: 'dates', columns: reportColumns, rows: [] }, meta: { legal_entity_id: 1, total: 0, page: 1, per_page: 50, pages: 1, withheld: 0, undated: 0 },
+    },
+});
+
+test('a report is narrowed on the page, says what it had to leave out, and is kept as it was asked', async () => {
+    await look('/legal/controls/compliance_reports', { ...reportAnswers(), [`POST ${OF}/compliance-reports/saved`]: { data: {} } }, {}, async (page) => {
+        const asked = () => page.asked.filter(({ path }) => path === `${OF}/compliance-reports/requirements`);
+
+        assert.match(page.text(), /1 line carries no day that would place it in the period, and is left out\./);
+        assert.match(page.text(), /2 lines are withheld from you\./);
+        assert.doesNotMatch(page.text(), /Only what falls due in the period\./, 'said once a period is chosen, and not before');
+
+        await page.fill('Documents', 'without');
+        await page.fill('From', '2027-04-01');
+        await page.fill('Until', '2027-06-30');
+        assert.match(page.text(), /Only what falls due in the period\./);
+        assert.deepEqual(['documents', 'from', 'to'].map((key) => asked().at(-1).query.get(key)), ['without', '2027-04-01', '2027-06-30']);
+
+        await page.click('Keep this report');
+        await page.fill('Name', 'Second quarter');
+        await page.click('Save');
+        const kept = page.asked.find(({ method }) => method === 'POST').body;
+        assert.deepEqual([kept.dataset, kept.name, kept.documents, kept.from, kept.to], ['requirements', 'Second quarter', 'without', '2027-04-01', '2027-06-30']);
+
+        // A period that ends before it begins is said to be one, and shows no list as its answer.
+        const before = asked().length;
+        await page.fill('Until', '2027-03-01');
+        assert.match(page.text(), /This day comes before the first one\./);
+        assert.doesNotMatch(page.text(), /Keep a register/);
+        assert.ok(asked().slice(before).every(({ query }) => query.get('to') !== '2027-03-01'), 'the server is not asked for it');
+        assert.equal(page.all('button').find((button) => button.text().trim() === 'CSV').props.disabled, true);
+    });
+});
+
+test('another report is not asked about a country or papers it knows nothing of', async () => {
+    await look('/legal/controls/compliance_reports', reportAnswers(), {}, async (page) => {
+        await page.fill('Country', '1');
+        await page.fill('Documents', 'with');
+        await page.fill('From', '2027-04-01');
+        await page.fill('Report', 'dates');
+
+        // Left on, a choice whose field has gone would empty the list and nobody could see why.
+        const { query } = page.asked.filter(({ path }) => path === `${OF}/compliance-reports/dates`).at(-1);
+        assert.deepEqual([query.get('jurisdiction_id'), query.get('documents'), query.get('from')], [null, null, '2027-04-01']);
+        assert.doesNotMatch(page.text(), /Country/);
+    });
+});
+
+test('a kept report asks again exactly what it was kept with', async () => {
+    const saved = [{ id: 4, name: 'Second quarter', dataset: 'requirements', columns: ['title', 'due_on'], filters: { from: '2027-04-01', to: '2027-06-30', documents: 'with' }, saved_by: 'Example Reviewer', saved_at: '2026-12-01T09:00:00Z' }];
+
+    await look('/legal/controls/compliance_reports', reportAnswers({ saved }), { permissions: ['legal.view'] }, async (page) => {
+        await page.click('Second quarter');
+        const { query } = page.asked.filter(({ path }) => path === `${OF}/compliance-reports/requirements`).at(-1);
+        assert.deepEqual([query.get('from'), query.get('to'), query.get('documents'), query.get('status')], ['2027-04-01', '2027-06-30', 'with', null]);
+        assert.ok(!buttons(page).some((one) => one === 'Keep this report' || one === 'Remove' || one === 'CSV'), 'a reader neither keeps, removes nor downloads');
+    });
+});
+
 /* ── Arabic ───────────────────────────────────────────────────────────────────────────── */
 
 test('in Arabic every page keeps its figures in place and uses the server\'s Arabic words', async () => {
@@ -322,6 +404,7 @@ test('in Arabic every page keeps its figures in place and uses the server\'s Ara
 
     await read('/legal/controls', landing({ modules: [area({ entries: { live: 12, expired: 3 }, requirements: { unknown: 2 } })], due: dueItems([dueItem()]), asked: requirements(...rows) }), [/الرخص والتصاريح/, /قانون/, /قاعدة منصة/]);
     await read('/legal/controls/licences_permits', areaAnswers({ page: { registers: [permits({ entries: { live: 1 } })], held: [missing] }, rows, due: dueItems([dueItem()]) }), [/تصريح تخزين/, /غير موجود/]);
+    await read('/legal/controls/compliance_reports', reportAnswers({ meta: { undated: 12 } }), [/12 سطراً لا تحمل تاريخاً/, /سطران محجوبان عنك/]);
     await read('/legal/controls/licences_permits/records/5', { [`${OF}/compliance-records/5`]: recordPage({ missing: ['permit_number'] }) }, [/الرخصة التجارية 2026/, /رقم التصريح/]);
     await read('/legal/controls/licences_permits/requirements/2', { [`${OF}/compliance-requirements/2`]: requirementPage({ due_on: '2027-01-31' }) }, [/حيازة تصريح تخزين/, /الجريدة التجريبية/]);
 });

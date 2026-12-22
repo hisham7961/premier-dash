@@ -107,7 +107,7 @@ export const permits = ({ entries, ...over } = {}) => ({
     about: 'A permission an authority gave.', about_ar: 'إذن منحته جهة رسمية.', parent: null,
     names_people: false, versioned: false, decided: false, expires: true, has_a_clock: false, needs_an_applicable_rule: false, in_one_country: false, extractable: false,
     notices: [], holds_personal_data: false,
-    statuses: words([['active', 'In force', 'سارٍ'], ['retired', 'No longer used', 'لم يعد مستخدماً']]),
+    statuses: words([['active', 'In use', 'قيد الاستخدام'], ['retired', 'No longer used', 'لم يعد مستخدماً']]),
     dates: { ends_on: { label: 'Expires on', label_ar: 'تاريخ الانتهاء' } },
     fields: [
         field('permit_type', 'choice', 'Type', 'النوع', { required: true, options: words([['trade_licence', 'Trade licence', 'رخصة تجارية'], ['storage', 'Storage permit', 'تصريح تخزين']]) }),
@@ -126,7 +126,7 @@ export const permit = ({ values = {}, ...over } = {}) => {
     return {
         id: 5, module: 'licences_permits', kind: 'permit', kind_label: 'Licence or permit', kind_label_ar: 'رخصة أو تصريح',
         label: 'Trade licence 2026', label_ar: 'الرخصة التجارية 2026', names_people: false, reference: held.permit_number,
-        jurisdiction: { id: 1, name: 'Kuwait', name_ar: 'الكويت' }, activity_code: null, status: 'active', status_label: 'In force', status_label_ar: 'سارٍ',
+        jurisdiction: { id: 1, name: 'Kuwait', name_ar: 'الكويت' }, activity_code: null, status: 'active', status_label: 'In use', status_label_ar: 'قيد الاستخدام',
         standing: 'current', standing_label: 'Current', standing_label_ar: 'سارٍ', days_left: 374, missing: [], counts: true, findings: [],
         starts_on: held.starts_on, ends_on: held.ends_on, due_on: null, review_on: null, occurred_at: null, known_at: null,
         owner: null, awaits_confirmation: false, decision: null, version: 1, parent_record_id: null,

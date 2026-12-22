@@ -347,12 +347,31 @@ final _reportAnswers = {
             ('unknown', 'Not assessed', 'لم يُقيَّم'),
             ('met', 'Met', 'مستوفى'),
           ]),
+          'period': 'Only what falls due in the period.',
+          'period_ar': 'ما يستحق خلال الفترة فقط.',
+          'counts_documents': true,
+        },
+        {
+          'key': 'dates',
+          'label': 'Dates to meet',
+          'label_ar': 'مواعيد يجب الالتزام بها',
+          'about': 'What expires or falls due.',
+          'about_ar': 'ما ينتهي أو يستحق.',
+          'columns': _reportColumns,
+          'statuses': <Json>[],
+          'period': 'Only dates inside the period.',
+          'period_ar': 'المواعيد الواقعة ضمن الفترة فقط.',
+          'counts_documents': false,
         },
       ],
       'saved': <Json>[],
     },
     'meta': {
       'formats': ['csv'],
+      'documents': wordList([
+        ('with', 'With documents', 'لها مستندات'),
+        ('without', 'Without any document', 'بلا أي مستند'),
+      ]),
     },
   },
   '$of/compliance-reports/requirements': {
@@ -367,7 +386,11 @@ final _reportAnswers = {
         ],
       ],
     },
-    'meta': {'total': 1, 'withheld': 2},
+    'meta': {'total': 1, 'withheld': 2, 'undated': 1},
+  },
+  '$of/compliance-reports/dates': {
+    'data': {'dataset': 'dates', 'columns': _reportColumns, 'rows': <Object>[]},
+    'meta': {'total': 0, 'withheld': 0, 'undated': 0},
   },
 };
 
@@ -573,6 +596,53 @@ void main() {
       expect(asked.path, '$of/compliance-reports/requirements');
       expect(asked.query['status'], 'met');
       expect(page.says('Met, Columns: 2 of 3'), isTrue);
+    });
+
+    testWidgets('is asked about a period and by its papers, and says what it could not place', (
+      tester,
+    ) async {
+      final page = await openLegalScreen(
+        tester,
+        LegalModule.controls,
+        page: areaOf('compliance_reports'),
+        permissions: writer,
+        answers: panelOf(_reports, _reportAnswers),
+      );
+      Future<void> pick(String field, String day) async {
+        await page.tap(field);
+        await page.tap(day);
+        await page.tap('OK');
+      }
+
+      expect(
+        page.says('1 line carries no day that would place it in the period, and is left out.'),
+        isTrue,
+      );
+
+      await page.tap('Filters');
+      expect(page.says('Only what falls due in the period.'), isTrue);
+      await page.choose('Documents', 'Without any document');
+      await pick('From', '20');
+      await pick('Until', '10');
+      final before = page.asked.length;
+      await page.tap('Apply');
+      expect(page.says('This day comes before the first one.'), isTrue);
+      expect(page.asked, hasLength(before), reason: 'a period turned around is no question');
+
+      await pick('Until', '25');
+      await page.tap('Apply');
+      final asked = page.asked.last;
+      expect(asked.path, '$of/compliance-reports/requirements');
+      expect(asked.query['documents'], 'without');
+      expect(asked.query['from'], endsWith('-20'));
+      expect(asked.query['to'], endsWith('-25'));
+
+      // The other report keeps the period, and is not asked for papers it knows nothing of.
+      await page.choose('Report', 'Dates to meet');
+      final other = page.asked.last;
+      expect(other.path, '$of/compliance-reports/dates');
+      expect(other.query, isNot(contains('documents')));
+      expect(other.query['from'], asked.query['from']);
     });
 
     testWidgets('is kept as a question and taken as a file by whoever may', (tester) async {

@@ -18,9 +18,11 @@ use App\Models\ComplianceControl;
 use App\Models\ComplianceEvidence;
 use App\Models\ComplianceRecord;
 use App\Models\ComplianceRequirement;
+use App\Models\Jurisdiction;
 use App\Models\LegalDocument;
 use App\Models\LegalEntity;
 use App\Models\User;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 
 /**
@@ -53,6 +55,22 @@ final readonly class ComplianceReports
         self::EVIDENCE => ['Evidence', 'الأدلة', 'The documents relied on, the exact version of each, and what it supports.', 'المستندات التي جرى الاستناد إليها، والنسخة المحددة من كل منها، وما تثبته.'],
     ];
 
+    /** @var array<string, array{0: string, 1: string}> What a period leaves of each report. */
+    private const PERIODS = [
+        self::REQUIREMENTS => ['Only what falls due in the period.', 'ما يستحق خلال الفترة فقط.'],
+        self::REGISTERS => ['Only entries in force at some time in the period.', 'القيود السارية في أي وقت من الفترة فقط.'],
+        self::DATES => ['Only dates inside the period.', 'المواعيد الواقعة ضمن الفترة فقط.'],
+        self::CONTROLS => ['Only controls last tested in the period.', 'الضوابط التي جرى آخر اختبار لها خلال الفترة فقط.'],
+        self::EVIDENCE => ['Only documents first relied on in the period.', 'المستندات التي بدأ الاستناد إليها خلال الفترة فقط.'],
+    ];
+
+    /** How far ahead the dates run where nobody names a last day. */
+    private const DAYS_AHEAD = 365;
+
+    public const WITH_DOCUMENTS = 'with';
+
+    public const WITHOUT_DOCUMENTS = 'without';
+
     public function __construct(private DueItems $due) {}
 
     public static function exists(string $dataset): bool
@@ -71,7 +89,45 @@ final readonly class ComplianceReports
             'about_ar' => self::NAMES[$key][3],
             'columns' => array_map(static fn (ReportColumn $column): array => $column->toArray(), array_values($this->columns($key, null))),
             'statuses' => self::statuses($key),
+            'period' => self::PERIODS[$key][0],
+            'period_ar' => self::PERIODS[$key][1],
+            // Whether a line can have documents behind it, and so be asked for by whether it has.
+            'counts_documents' => self::countsDocuments($key),
         ], array_keys(self::NAMES));
+    }
+
+    /** @return array<string, array{en: string, ar: string}> */
+    public static function documentLabels(): array
+    {
+        return [
+            self::WITH_DOCUMENTS => ['en' => 'With documents', 'ar' => 'لها مستندات'],
+            self::WITHOUT_DOCUMENTS => ['en' => 'Without any document', 'ar' => 'بلا أي مستند'],
+        ];
+    }
+
+    /** Requirements and entries have a country and documents of their own. The other reports have neither. */
+    private static function countsDocuments(string $dataset): bool
+    {
+        return in_array($dataset, [self::REQUIREMENTS, self::REGISTERS], true);
+    }
+
+    /**
+     * What was asked that this report cannot be narrowed by. Asked anyway it would answer an empty
+     * list, which reads as nothing being on file.
+     *
+     * @param  array<string, mixed>  $filters
+     * @return list<string>
+     */
+    public static function problemsWith(string $dataset, array $filters): array
+    {
+        $status = $filters['status'] ?? null;
+        $own = self::countsDocuments($dataset);
+
+        return array_values(array_filter([
+            filled($status) && ! isset(self::statuses($dataset)[$status]) ? 'invalid:status' : null,
+            filled($filters['jurisdiction_id'] ?? null) && ! $own ? 'not_in_this_report:jurisdiction_id' : null,
+            filled($filters['documents'] ?? null) && ! $own ? 'not_in_this_report:documents' : null,
+        ]));
     }
 
     /**
@@ -122,40 +178,106 @@ final readonly class ComplianceReports
     /**
      * The rows of one report, over the modules this reader may open.
      *
-     * @param  array{module?: string|null, status?: string|null, jurisdiction_id?: int|null}  $filters
-     * @return array{rows: list<object>, withheld: int, relies_on: list<string>}
+     * @param  array{module?: string|null, status?: string|null, jurisdiction_id?: int|null, from?: string|null, to?: string|null, documents?: string|null}  $filters
+     * @return array{rows: list<object>, withheld: int, undated: int, relies_on: list<string>}
      */
     public function rows(LegalEntity $entity, string $dataset, array $filters, User $reader): array
     {
-        $wanted = array_keys(Modules::every());
-
-        if (filled($filters['module'] ?? null)) {
-            $wanted = [(string) $filters['module']];
-        }
+        $wanted = filled($filters['module'] ?? null) ? [(string) $filters['module']] : array_keys(Modules::every());
+        $status = $filters['status'] ?? null;
+        $country = $filters['jurisdiction_id'] ?? null;
+        $documents = $filters['documents'] ?? null;
+        $from = $filters['from'] ?? null;
+        $to = $filters['to'] ?? null;
 
         $rows = match ($dataset) {
             self::REQUIREMENTS => $this->requirements($entity),
             self::REGISTERS => $this->registers($entity),
-            self::DATES => collect($this->due->of($entity, 365)['items']),
+            self::DATES => collect($this->due->of($entity, self::daysAhead($from, $to))['items']),
             self::CONTROLS => $this->controls($entity),
             self::EVIDENCE => $this->evidence($entity),
         };
 
-        $status = $filters['status'] ?? null;
-        $country = $filters['jurisdiction_id'] ?? null;
-
         $asked = $rows->filter(static fn (object $row): bool => in_array(self::moduleOf($row), $wanted, true)
             && (blank($status) || self::statusOf($row) === $status)
-            && (blank($country) || (int) ($row->jurisdiction_id ?? 0) === (int) $country));
+            && (blank($country) || (int) ($row->jurisdiction_id ?? 0) === (int) $country)
+            && (blank($documents) || ((int) $row->evidence_count > 0) === ($documents === self::WITH_DOCUMENTS)));
 
-        $shown = $asked->filter(static fn (object $row): bool => $reader->hasPermission(Modules::get(self::moduleOf($row))->permission));
+        $mayOpen = static fn (object $row): bool => $reader->hasPermission(Modules::get(self::moduleOf($row))->permission);
+        $undated = 0;
+
+        if (filled($from) || filled($to)) {
+            // A line with no day to go by is in no period. It is counted, or the list would look whole.
+            $undated = $asked->filter(static fn (object $row): bool => self::inPeriod($row, $from, $to) === null && $mayOpen($row))->count();
+            $asked = $asked->filter(static fn (object $row): bool => self::inPeriod($row, $from, $to) === true);
+        }
+
+        $shown = $asked->filter($mayOpen);
 
         return [
             'rows' => $shown->values()->all(),
             'withheld' => $asked->count() - $shown->count(),
+            'undated' => $undated,
             // What had to be held to see these rows, so a file can be refused to whoever loses it.
             'relies_on' => $shown->map(static fn (object $row): string => Modules::get(self::moduleOf($row))->permission)->unique()->sort()->values()->all(),
         ];
+    }
+
+    /**
+     * What a report was narrowed to, for a file that leaves the page it was chosen on.
+     *
+     * @param  array<string, mixed>  $filters
+     * @return list<array{en: string, ar: string}>
+     */
+    public static function narrowedTo(string $dataset, array $filters, ?Jurisdiction $country): array
+    {
+        $module = filled($filters['module'] ?? null) ? self::moduleWords((string) $filters['module']) : null;
+        $status = self::statuses($dataset)[$filters['status'] ?? ''] ?? null;
+        $period = filled($filters['from'] ?? null) || filled($filters['to'] ?? null);
+
+        return array_values(array_filter([
+            $module === null ? null : ['en' => 'Area: '.$module['en'].'.', 'ar' => 'المجال: '.$module['ar'].'.'],
+            $status === null ? null : ['en' => 'Status: '.$status['en'].'.', 'ar' => 'الحالة: '.$status['ar'].'.'],
+            $country === null ? null : ['en' => 'Country: '.$country->name.'.', 'ar' => 'الدولة: '.($country->name_ar ?? $country->name).'.'],
+            match ($filters['documents'] ?? null) {
+                self::WITH_DOCUMENTS => ['en' => 'Only lines with documents.', 'ar' => 'السطور التي لها مستندات فقط.'],
+                self::WITHOUT_DOCUMENTS => ['en' => 'Only lines without any document.', 'ar' => 'السطور التي ليس لها أي مستند فقط.'],
+                default => null,
+            },
+            $period ? ['en' => self::PERIODS[$dataset][0], 'ar' => self::PERIODS[$dataset][1]] : null,
+        ]));
+    }
+
+    private static function daysAhead(?string $from, ?string $to): int
+    {
+        $today = BusinessTime::today();
+        $last = filled($to)
+            ? CarbonImmutable::parse($to, BusinessTime::zone())
+            : (filled($from) ? CarbonImmutable::parse($from, BusinessTime::zone()) : $today)->max($today)->addDays(self::DAYS_AHEAD);
+
+        return max(0, (int) $today->diffInDays($last));
+    }
+
+    /** Whether a line falls in the period, or null where it carries no day to go by. */
+    private static function inPeriod(object $row, ?string $from, ?string $to): ?bool
+    {
+        [$first, $last] = match (true) {
+            // An entry is in force from the day it begins to the day it ends, and either can be open.
+            $row instanceof ComplianceRecord => [$row->starts_on?->toDateString(), $row->ends_on?->toDateString()],
+            $row instanceof DueItem => [$row->dueOn, $row->dueOn],
+            $row instanceof ComplianceControl => array_fill(0, 2, $row->tests->first()?->tested_on?->toDateString()),
+            $row instanceof ComplianceEvidence => array_fill(0, 2, $row->linked_at?->setTimezone(BusinessTime::zone())->toDateString()),
+            default => array_fill(0, 2, $row->due_on?->toDateString()),
+        };
+
+        // With no first day written down, nobody can say what was in force before it was recorded.
+        $unsaid = $row instanceof ComplianceRecord && $first === null && filled($to) && $to < $row->created_at->setTimezone(BusinessTime::zone())->toDateString();
+
+        if ($unsaid || ($first === null && $last === null)) {
+            return null;
+        }
+
+        return (blank($from) || $last === null || $last >= $from) && (blank($to) || $first === null || $first <= $to);
     }
 
     /** @return Collection<int, ComplianceRequirement> */

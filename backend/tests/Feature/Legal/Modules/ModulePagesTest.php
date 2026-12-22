@@ -22,6 +22,7 @@ use App\Models\UserLegalEntityAccess;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\BuildsASale;
 use Tests\Support\WorksWithComplianceModules;
@@ -486,6 +487,54 @@ final class ModulePagesTest extends TestCase
         $this->actingAs($this->reporter())->postJson($this->url('compliance-reports/saved'), ['name' => 'None', 'dataset' => 'dates', 'columns' => ['salary']])
             ->assertStatus(422)->assertJsonPath('problems.0', 'required:columns');
         $this->actingAs($this->reader())->getJson($this->url('compliance-reports/payroll'))->assertNotFound();
+    }
+
+    /** A file about one quarter that does not say so is taken for the whole register. */
+    #[Test]
+    public function a_period_and_the_papers_behind_a_line_narrow_a_report_and_the_file_says_so(): void
+    {
+        Storage::fake('local');
+        $this->seedCompanies();
+        $permit = fn (string $label, array $dates): int => $this->record('permit', $label, ['permit_type' => 'import_permit', 'covers' => 'Everything', ...$dates], ['jurisdiction_id' => $this->country()->id]);
+        $permit('Fixture lapsed', ['ends_on' => '2026-06-30']);
+        $this->actingAs($this->manager())->postJson($this->url('compliance-records/'.$permit('Fixture running', ['starts_on' => '2026-01-01', 'ends_on' => '2026-12-31']).'/evidence'), ['legal_document_id' => $this->documentOnFile()->id])->assertCreated();
+        $permit('Fixture later', ['starts_on' => '2026-10-01']);
+        $permit('Fixture undated', []);
+
+        $quarter = ['from' => '2026-07-01', 'to' => '2026-09-30'];
+        $asked = fn (string $dataset, array $by): TestResponse => $this->actingAs($this->reporter())
+            ->getJson($this->url('compliance-reports/'.$dataset).'?'.http_build_query(['columns' => ['label', 'title'], ...$by]))->assertOk();
+        $named = fn (array $by): array => array_column(array_column($asked('registers', $by)->json('data.rows'), 0), 'en');
+
+        self::assertSame(['Fixture running'], $named($quarter));
+        self::assertSame(1, $asked('registers', $quarter)->json('meta.undated'), 'an entry with no day vanished without a word');
+        self::assertSame(['Fixture running', 'Fixture later'], $named(['from' => '2026-07-01']));
+        self::assertSame(['Fixture lapsed', 'Fixture running'], $named(['to' => '2026-09-30']));
+        // Nobody wrote down when the first permit began, so it is not said to have run before it was recorded.
+        self::assertSame(['Fixture running'], $named(['to' => '2026-05-31']));
+        self::assertSame(2, $asked('registers', ['to' => '2026-05-31'])->json('meta.undated'));
+        self::assertSame(['Fixture running'], $named(['documents' => 'with']));
+        self::assertSame(['Fixture lapsed', 'Fixture later', 'Fixture undated'], $named(['documents' => 'without']));
+
+        // Dates run a year ahead by themselves, and further where somebody names a later day.
+        $far = $permit('Fixture far', ['ends_on' => '2028-01-01']);
+        self::assertSame([0, 1], array_map(static fn (string $to): int => $asked('dates', ['from' => '2027-09-01', 'to' => $to])->json('meta.total'), ['2027-12-31', '2028-01-01']), (string) $far);
+        self::assertSame(1, $asked('dates', ['from' => '2027-09-01'])->json('meta.total'));
+
+        $this->getJson($this->url('compliance-reports/registers').'?from=2026-09-30&to=2026-07-01')->assertStatus(422);
+        // Narrowed by something it does not have, a report would be empty and read as nothing on file.
+        $this->getJson($this->url('compliance-reports/dates').'?documents=with&status=met&jurisdiction_id='.$this->country()->id)->assertStatus(422)
+            ->assertJsonPath('problems', ['invalid:status', 'not_in_this_report:jurisdiction_id', 'not_in_this_report:documents']);
+
+        $kept = $this->postJson($this->url('compliance-reports/saved'), ['name' => 'Third quarter', 'dataset' => 'registers', 'documents' => 'with', ...$quarter])->assertCreated();
+        self::assertEquals(['documents' => 'with', ...$quarter], $kept->json('data.filters'));
+
+        $made = $this->postJson($this->url('compliance-reports/exports'), ['dataset' => 'registers', 'format' => 'csv', 'columns' => ['label'], 'status' => 'active', ...$quarter])->assertCreated();
+        $file = $this->read($this->reporter(), (string) $made->json('data.download_url'));
+        self::assertStringContainsString('2026-07-01 to 2026-09-30', $file);
+        self::assertStringContainsString('This is not the whole list. Status: In use. Only entries in force at some time in the period.', $file);
+        self::assertStringContainsString('carry no day that would place them in the period: 1.', $file);
+        self::assertStringNotContainsString('Fixture later', $file);
     }
 
     #[Test]

@@ -25,6 +25,7 @@ final class ProblemWords
         'owner_user_id' => ['Owner', 'المسؤول'],
         'assigned_to' => ['Who will do it', 'المكلَّف به'],
         'columns' => ['Columns', 'الأعمدة'],
+        'documents' => ['Documents', 'المستندات'],
         'retain_until' => ['Keep the personal data until', 'الاحتفاظ بالبيانات الشخصية حتى'],
         'legal_document_id' => ['Document', 'المستند'],
         'legal_document' => ['Document', 'المستند'],
@@ -119,6 +120,7 @@ final class ProblemWords
         'unreadable' => ['The file could not be read.', 'تعذّرت قراءة الملف.'],
         'empty' => ['The file holds no names.', 'لا يتضمن الملف أي أسماء.'],
         'already_used' => ['%s is already used here.', 'سبق استخدام %s هنا.'],
+        'not_in_this_report' => ['This report cannot be narrowed by %s.', 'لا يمكن تصفية هذا التقرير بحسب %s.'],
     ];
 
     /** Keys that stand alone, whatever follows the colon. */
