@@ -12,9 +12,11 @@ use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Simulation\LawfulPlanning;
 use App\Domain\Legal\Tax\OtherTaxPosition;
 use App\Domain\Legal\Tax\TaxDisclosure;
+use App\Domain\Legal\Tax\TaxRelief;
 use App\Domain\Legal\Tax\TaxStanding;
 use App\Domain\Reporting\Definition\RuleReports;
 use App\Models\CurrencyRate;
+use App\Models\Jurisdiction;
 use App\Models\LegalRuleVersion;
 use App\Models\Partner;
 use App\Models\SyncCheckpoint;
@@ -235,6 +237,26 @@ final class WithholdingScheduleTest extends TestCase
         self::assertSame(['not_settled', null], [$answer['lines'][0]['state'], $answer['lines'][0]['rate']]);
         self::assertStringContainsString('Several approved rules', $answer['lines'][0]['why']['en']);
         self::assertSame(Unavailable::RATE_NOT_SETTLED, $answer['figures']['to_withhold']['reason']);
+    }
+
+    #[Test]
+    public function an_entity_in_a_part_of_a_country_goes_by_the_countrys_rate_and_its_relief(): void
+    {
+        $this->entity->forceFill(['jurisdiction_id' => Jurisdiction::query()->create([
+            'code' => 'KW-P1', 'level' => 'province', 'country_code' => 'KW', 'parent_id' => $this->here->id,
+            'name' => 'Fixture part', 'name_ar' => 'جزء اختباري',
+        ])->id])->save();
+        $this->withholdingRule('15', ['packCode' => 'FIX.withholding', 'publish' => false]);
+        $relief = $this->approvedRule($this->here, RuleOutcome::EXEMPTION, [
+            'scope' => 'Invented relief', 'full' => true, 'treatment' => TaxRelief::EXEMPT, 'tax' => 'withholding',
+        ], ...['key' => 'fixture.relief', 'packCode' => 'FIX.withholding', ...$this->onlyWhere('recipient_country', 'AE')]);
+        $this->bill($this->abroad, '1000', '2026-03-10');
+        $this->bill($this->party('SA', 'Synthetic Supplier Elsewhere'), '1000', '2026-03-11');
+
+        [$relieved, $withheld] = $this->schedule()['lines'];
+
+        self::assertSame([(int) $relief->id, '0.000'], [$relieved['rule']['version_id'], $relieved['tax']['value']]);
+        self::assertSame(['15', '150.000'], [$withheld['rate'], $withheld['tax']['value']]);
     }
 
     // ── The currency of the tax ─────────────────────────────────────────────────────────

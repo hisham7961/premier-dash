@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Tax;
 
+use App\Domain\Legal\Rules\LawOfAPlace;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Rules\RulesInForce;
 use App\Models\LegalEntity;
@@ -31,11 +32,16 @@ final readonly class RatesInForce
     /** @param  non-empty-list<Stretch>  $stretches */
     private function __construct(public array $stretches) {}
 
+    /**
+     * The rates of the entity's place, read with those of everything the place is part of: a company
+     * in an emirate charges the tax its country sets. Two of them that disagree about one sale are a
+     * doubt like any other, and are refused where the sale is decided.
+     */
     public static function over(RulesInForce $rules, LegalEntity $entity, string $tax, string $from, string $to): self
     {
         return $entity->jurisdiction_id === null
             ? new self([['from' => $from, 'to' => $to, 'governing' => [], 'ambiguous' => []]])
-            : self::in($rules, (int) $entity->jurisdiction_id, $tax, $from, $to);
+            : self::in($rules, LawOfAPlace::reaching((int) $entity->jurisdiction_id), $tax, $from, $to);
     }
 
     /**
@@ -61,13 +67,17 @@ final readonly class RatesInForce
         return [TaxType::VAT, $found[TaxType::VAT]];
     }
 
-    /** The same for one place, whichever entity is asking. */
-    public static function in(RulesInForce $rules, int $jurisdictionId, string $tax, string $from, string $to): self
+    /**
+     * The same for the places named and no other, whichever entity is asking.
+     *
+     * @param  int|list<int>  $jurisdiction
+     */
+    public static function in(RulesInForce $rules, int|array $jurisdiction, string $tax, string $from, string $to): self
     {
         $relieves = TaxRelief::from($tax);
 
         return new self($rules->stretchesOf(
-            $jurisdictionId,
+            $jurisdiction,
             $from,
             $to,
             [RuleOutcome::RATE, RuleOutcome::EXEMPTION],
