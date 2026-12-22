@@ -9,12 +9,12 @@ use App\Domain\Ai\Attachments\Attachments;
 use App\Domain\Legal\Closing\ClosingDocuments;
 use App\Domain\Legal\Closing\ClosingProblems;
 use App\Http\Controllers\Controller;
+use App\Http\Support\StoredFile;
 use App\Models\ClosingDocument;
 use App\Models\ClosingPeriod;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /** The files that support a close. */
@@ -95,13 +95,21 @@ class ClosingDocumentController extends Controller
 
         $file = $row->attachment;
 
-        abort_if($file === null || $file->path === null || ! Storage::disk($file->disk())->exists($file->path), 404);
+        abort_if($file === null, 404);
+
+        [$bytes, $problem] = $file->toHandOver();
+
+        if ($problem !== null) {
+            if (StoredFile::isAFinding($problem)) {
+                $this->documents->recordAltered($row, $problem, $user);
+            }
+
+            return StoredFile::refused($problem);
+        }
 
         $this->documents->recordDownload($row, $user);
 
-        return Storage::disk($file->disk())->download($file->path, $file->original_name, [
-            'X-Content-Type-Options' => 'nosniff',
-        ]);
+        return StoredFile::stream($file, (string) $bytes);
     }
 
     public function destroy(Request $request, ClosingDocument $document): JsonResponse

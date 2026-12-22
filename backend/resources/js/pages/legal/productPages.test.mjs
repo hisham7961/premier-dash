@@ -353,6 +353,7 @@ test('one product shows its markets, what it is made of now and before, and wher
     inOrder(text, 'Example Hand Gel 50ml', 'Markets', 'Kuwait', 'Importer', 'Registered', '20 days ago', 'Safety data sheet');
     inOrder(text, 'Version 2', 'Example fragrance', '0.8%', 'Earlier versions', 'Version 1');
     inOrder(text, 'Gentle on the skin', 'Kuwait', 'Not decided here', 'How a batch moved is not copied here.', 'LOT-1', '1,719');
+    assert.match(text, /Sales and stock/);
 });
 
 test('an account that does not track batches says so, and is not shown as a product without any', async () => {

@@ -6359,6 +6359,7 @@ const Map<String, String> _en = {
   'legal.products.marketsLeftOut':
       '{shown} of {total} markets are shown. Choose one to see the others.',
   'legal.products.noneFound': 'No product matches.',
+  'legal.products.backToBooks': 'Sales and stock',
   'legal.products.state.not_recorded': 'Not recorded',
   'legal.products.state.not_researched': 'Not researched',
   'legal.products.state.no_record_held': 'No registration on file',
@@ -7971,6 +7972,8 @@ const Map<String, String> _en = {
   'legal.closing.documents.removeBody':
       'The file is deleted. That it was here, and who removed it, stays on the record.',
   'legal.closing.documents.withheld': 'Withheld from your role',
+  'legal.closing.documents.setAside':
+      'A malware scan set it aside, so it cannot be opened. Ask for it again.',
   'legal.closing.signing.reviewer': 'Reviewer',
   'legal.closing.signing.nobody': 'Nobody is named',
   'legal.closing.signing.nobodyNote':
@@ -14772,6 +14775,7 @@ const Map<String, String> _ar = {
   'legal.products.marketsLeftOut':
       'يُعرض {shown} من أصل {total} من الأسواق. اختر سوقاً لرؤية البقية.',
   'legal.products.noneFound': 'لا يوجد منتج مطابق.',
+  'legal.products.backToBooks': 'المبيعات والمخزون',
   'legal.products.state.not_recorded': 'غير مسجَّل',
   'legal.products.state.not_researched': 'لم يُبحث',
   'legal.products.state.no_record_held': 'لا تسجيل في الملف',
@@ -16430,6 +16434,8 @@ const Map<String, String> _ar = {
   'legal.closing.documents.removeTitle': 'إزالة هذا المستند',
   'legal.closing.documents.removeBody': 'يُحذف الملف، ويبقى في السجل أنه كان هنا ومن أزاله.',
   'legal.closing.documents.withheld': 'محجوب عن دورك',
+  'legal.closing.documents.setAside':
+      'عُزل بعد فحص البرمجيات الخبيثة، فلا يمكن فتحه. اطلبه من جديد.',
   'legal.closing.signing.reviewer': 'المراجِع',
   'legal.closing.signing.nobody': 'لم يُسمَّ أحد',
   'legal.closing.signing.nobodyNote':

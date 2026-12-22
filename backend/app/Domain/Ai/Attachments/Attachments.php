@@ -137,13 +137,9 @@ final class Attachments
      */
     public function readAgain(AiAttachment $attachment): ?array
     {
-        if ($attachment->isQuarantined()) {
-            return null;
-        }
+        [$bytes] = $attachment->toHandOver();
 
-        [$bytes] = $attachment->originalBytes();
-
-        if ($bytes === null || ! hash_equals((string) $attachment->sha256, hash('sha256', $bytes))) {
+        if ($bytes === null) {
             return null;
         }
 
@@ -194,8 +190,9 @@ final class Attachments
     /**
      * Take a file that supports the close of one company's books.
      *
-     * Same pipeline, same refusals. It belongs to the book and not to a legal entity, because the
-     * company may not be linked to one yet, and it is readable by whoever still reaches the company.
+     * Kept as an original, like a document of the entity: the photograph of a receipt is taken, and
+     * the bytes are sealed. It belongs to the book and not to a legal entity, because the company may
+     * not be linked to one yet, and it is readable by whoever still reaches the company.
      *
      * @throws AttachmentRefused
      */
@@ -207,6 +204,7 @@ final class Attachments
             [$companyId],
             sprintf('closing-documents/%d', $closingPeriodId),
             ['closing_period_id' => $closingPeriodId],
+            asRecord: true,
         );
     }
 

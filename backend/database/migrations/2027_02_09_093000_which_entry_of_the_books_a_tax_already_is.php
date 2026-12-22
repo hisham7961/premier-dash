@@ -28,7 +28,7 @@ return new class extends Migration
             $table->date('period_to');
             // The entry as the books know it. The number alone is not enough: two accounts of Odoo
             // number their entries alike.
-            $table->foreignId('odoo_connection_id')->constrained('odoo_connections')->cascadeOnDelete();
+            $table->foreignId('odoo_connection_id')->constrained('odoo_connections')->restrictOnDelete();
             $table->unsignedBigInteger('move_odoo_id');
             $table->string('number', 160);
             $table->foreignId('recorded_by')->nullable()->constrained('users')->nullOnDelete();

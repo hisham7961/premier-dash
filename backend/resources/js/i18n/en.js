@@ -488,6 +488,7 @@ export default {
             notRecorded: 'Not recorded',
             nameWithheld: 'Name withheld',
             withheld: 'Withheld',
+            companyOutside: 'A company outside your access',
             namesWithheld: 'Names are withheld. They need the permission to see sensitive parties.',
             amountsWithheld: 'Amounts are withheld. They need the permission to see financial figures.',
             confirm: 'Confirm',
@@ -1753,6 +1754,7 @@ export default {
                 removeTitle: 'Remove this document',
                 removeBody: 'The file is deleted. That it was here, and who removed it, stays on the record.',
                 withheld: 'Withheld from your role',
+                setAside: 'A malware scan set it aside, so it cannot be opened. Ask for it again.',
                 said: 'The document is attached.',
             },
             signing: {
@@ -10067,6 +10069,7 @@ export default {
                     closing_finding_explained: 'Finding in a closing explained',
                     closing_document_attached: 'Document attached to a closing',
                     closing_document_downloaded: 'Document of a closing downloaded',
+                    closing_document_altered: 'Document of a closing no longer matches what was attached',
                     closing_package_downloaded: 'Package of a closing downloaded',
                     tax_provision: {
                         proposed: 'Tax provision proposed',

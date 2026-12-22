@@ -33266,6 +33266,65 @@
                 }
             }
         },
+        "/api/v1/legal/entities/{entity}/tax-alternatives": {
+            "get": {
+                "operationId": "legalEntitiesTaxAlternatives",
+                "summary": "What approved reliefs and treaties offer in place of the ordinary tax of one set of books (company_id, from, to), for a qualified person to review. Each alternative carries the rule version or the treaty it rests on, its conditions with what the record says of each by name and never by value, its standing (record_meets_it, not_established, record_does_not_meet_it), what it covers and what the figure takes as given. `takes_off` is given only where the record meets it, and the tax worked out already counts it. `would_take_off` is what the tax would fall by if every condition were shown, and nothing counts it. Every figure is an estimate and none is a decision. legal.view_financial_exposure, and what each tax costs its report to read.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "entity",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.view_financial_exposure"
+                ],
+                "description": "Requires: legal.view, legal.view_financial_exposure. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
         "/api/v1/legal/entities/{entity}/tax-book-entries": {
             "post": {
                 "operationId": "legalEntitiesTaxBookEntriesStore",

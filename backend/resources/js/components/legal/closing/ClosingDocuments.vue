@@ -38,6 +38,7 @@ const rows = computed(() => (list.data.value?.data ?? []).map((row) => ({
     name: row.withheld ? t('legal.closing.documents.withheld') : row.name,
     about: [
         step(row.item_key),
+        row.set_aside && t('legal.closing.documents.setAside'),
         !row.withheld && t('legal.closing.documents.about', { size: fileSize(row.bytes, locale.value), name: asWritten(row.attached_by), date: formatDate(row.attached_at, locale.value) }),
     ],
 })));
@@ -82,7 +83,7 @@ const remove = (row) => ({
       <RowList v-else :rows="rows">
         <template #acts="{ row: { row } }">
           <template v-if="!row.withheld">
-            <UiButton variant="secondary" size="sm" :loading="fetching === `document:${row.id}`" @click="download(() => api.document(row.id), row.name, `document:${row.id}`)">{{ t('legal.closing.documents.download') }}</UiButton>
+            <UiButton v-if="!row.set_aside" variant="secondary" size="sm" :loading="fetching === `document:${row.id}`" @click="download(() => api.document(row.id), row.name, `document:${row.id}`)">{{ t('legal.closing.documents.download') }}</UiButton>
             <UiButton v-if="one.may.work" variant="ghost" size="sm" @click="dialog.ask(remove(row))">{{ t('legal.closing.documents.remove') }}</UiButton>
           </template>
         </template>
