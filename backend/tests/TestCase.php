@@ -24,10 +24,13 @@ use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Illuminate\Support\Facades\Hash;
 use Tests\Support\FixedProviderFactory;
+use Tests\Support\KeepsTheSchema;
 use Tests\Support\PerConnectionProviderFactory;
 
 abstract class TestCase extends BaseTestCase
 {
+    use KeepsTheSchema;
+
     /**
      * Build a user with exactly the permissions named and nothing else.
      *
