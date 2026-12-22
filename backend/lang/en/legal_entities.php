@@ -284,4 +284,40 @@ return [
         'renewed' => 'Renewed',
         'not_renewing' => 'Not being renewed',
     ],
+
+    // What a place is, what a company is registered for, and how a registration stands.
+    'place_kinds' => [
+        'branch' => 'Branch',
+        'establishment' => 'Place of business',
+        'office' => 'Office',
+        'warehouse' => 'Warehouse',
+        'factory' => 'Factory',
+        'retail_outlet' => 'Shop',
+        'representative_office' => 'Representative office',
+    ],
+
+    'registration_kinds' => [
+        'vat' => 'Value added tax',
+        'gst' => 'Goods and services tax',
+        'sales_tax' => 'Sales tax',
+        'corporate_tax' => 'Corporate tax',
+        'income_tax' => 'Income tax',
+        'withholding' => 'Withholding tax',
+        'excise' => 'Excise tax',
+        'customs' => 'Customs',
+        'digital_services' => 'Digital services tax',
+        'payroll' => 'Payroll',
+        'social_insurance' => 'Social insurance',
+        'commercial_licence' => 'Commercial register',
+        'chamber_of_commerce' => 'Chamber of commerce',
+        'economic_substance' => 'Economic substance',
+    ],
+
+    'registration_statuses' => [
+        'pending' => 'Applied for',
+        'active' => 'Active',
+        'suspended' => 'Suspended',
+        'deregistered' => 'Cancelled',
+        'expired' => 'Expired',
+    ],
 ];

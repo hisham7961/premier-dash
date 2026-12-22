@@ -55,6 +55,12 @@ final class IdentityRegister
     /** Changing one of these can change what the company owes. A name cannot. */
     private const BEARS_ON_NO_DUTY = ['name', 'name_ar'];
 
+    /** @return list<string> every kind of decision that can change one of its particulars */
+    public static function decisions(): array
+    {
+        return array_values(array_unique(array_merge(...array_values(self::IN_LAW))));
+    }
+
     public function __construct(
         private readonly LegalEntityContext $entities,
         private readonly LegalEntityDirectory $directory,

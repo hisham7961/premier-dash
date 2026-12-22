@@ -59,6 +59,7 @@ final class MeetingTest extends TestCase
         $this->assertSame(['recorded', '100'], [$meeting['represented']['state'], $meeting['represented']['percentage']]);
         $this->assertSame(['unknown', null, null], [$meeting['quorum']['state'], $meeting['quorum']['needed'], $meeting['quorum']['rule_version_id']]);
         $this->assertSame(trans('legal_governance.unanswered.no_rule', [], 'en'), $meeting['quorum']['because']['text']);
+        $this->assertSame(trans('legal_governance.unanswered.no_notice_rule', [], 'en'), $meeting['notice']['because']['text']);
         $this->assertSame(['Holder Two', 'Proxy One', '40'], [
             $meeting['attendance'][1]['holding']['value']['name'], $meeting['attendance'][1]['represented_by'], $meeting['attendance'][1]['percentage'],
         ]);

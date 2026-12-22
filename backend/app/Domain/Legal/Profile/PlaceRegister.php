@@ -39,7 +39,8 @@ final class PlaceRegister
     /** What a place is called changes nothing it has to do. */
     private const BEARS_ON_NO_DUTY = ['name', 'name_ar', 'address', 'warehouse_id'];
 
-    private const DECISIONS = [GovernanceActKind::ESTABLISHMENT_CHANGE, GovernanceActKind::EXPANSION_DECISION, GovernanceActKind::REORGANISATION];
+    /** The decisions a change of place can come of. */
+    public const DECISIONS = [GovernanceActKind::ESTABLISHMENT_CHANGE, GovernanceActKind::EXPANSION_DECISION, GovernanceActKind::REORGANISATION];
 
     public function __construct(
         private readonly LegalEntityContext $entities,

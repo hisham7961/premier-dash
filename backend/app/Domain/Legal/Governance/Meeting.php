@@ -39,7 +39,7 @@ final readonly class Meeting
     public const REASONS = [
         'no_date', 'nobody_recorded', 'no_owners_recorded', 'several_classes', 'not_held_that_day',
         'owners_over_one_hundred', 'no_jurisdiction', 'no_rule', 'rules_conflict', 'not_enough_recorded',
-        'the_rule_is_silent', 'no_notice_date',
+        'the_rule_is_silent', 'no_notice_rule', 'no_notice_date',
     ];
 
     public function __construct(private RulesInForce $rules) {}
@@ -241,7 +241,8 @@ final readonly class Meeting
         $needed = $rule?->outcome['notice_days'] ?? null;
 
         return match (true) {
-            $rule === null => ['state' => self::UNKNOWN, 'because' => $because, 'needed' => null],
+            // The one rule answers both questions. Where there is none, each is told what it asked.
+            $rule === null => ['state' => self::UNKNOWN, 'because' => $because === 'no_rule' ? 'no_notice_rule' : $because, 'needed' => null],
             $needed === null => ['state' => self::UNKNOWN, 'because' => 'the_rule_is_silent', 'needed' => null],
             $given === null => ['state' => self::UNKNOWN, 'because' => 'no_notice_date', 'needed' => (int) $needed],
             default => ['state' => $given >= (int) $needed ? self::MET : self::NOT_MET, 'because' => null, 'needed' => (int) $needed],

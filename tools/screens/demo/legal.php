@@ -45,6 +45,7 @@ use App\Models\Role;
 use App\Models\User;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -168,7 +169,7 @@ final class LegalDemoWorld
     /**
      * An API call as a person, through the whole stack, so a section seeds the way a client writes.
      *
-     * @param  array<string, mixed>  $body
+     * @param  array<string, mixed>  $body  an `UploadedFile` in it is sent as a file
      * @return array<string, mixed>
      */
     public function call(User $as, string $method, string $path, array $body = []): array
@@ -184,7 +185,8 @@ final class LegalDemoWorld
         Auth::guard('sanctum')->setUser($as);
         // Unnamed, a request is about one company; this world has two.
         $path .= (str_contains($path, '?') ? '&' : '?').'companies='.ScopeSelection::ALL;
-        $request = Request::create('/api/v1'.$path, $method, $body, server: ['HTTP_ACCEPT' => 'application/json']);
+        $files = array_filter($body, static fn (mixed $value): bool => $value instanceof UploadedFile);
+        $request = Request::create('/api/v1'.$path, $method, array_diff_key($body, $files), files: $files, server: ['HTTP_ACCEPT' => 'application/json']);
         $request->setUserResolver(static fn (): User => $as);
         $response = app()->handle($request);
         $json = json_decode((string) $response->getContent(), true) ?: [];

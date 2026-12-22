@@ -41,7 +41,8 @@ final class RegistrationRegister
         'effective_to', 'filing_period_days', 'group_registration', 'fiscal_position_id', 'notes',
     ];
 
-    private const DECISIONS = [
+    /** The decisions a change of registration can come of. */
+    public const DECISIONS = [
         GovernanceActKind::REGISTRATION_CHANGE, GovernanceActKind::DEREGISTRATION, GovernanceActKind::INCORPORATION,
         GovernanceActKind::REORGANISATION, GovernanceActKind::EXPANSION_DECISION,
     ];

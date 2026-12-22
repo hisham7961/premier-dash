@@ -269,4 +269,39 @@ return [
         'renewed' => 'جُدِّد',
         'not_renewing' => 'لن يُجدَّد',
     ],
+
+    'place_kinds' => [
+        'branch' => 'فرع',
+        'establishment' => 'مقر عمل',
+        'office' => 'مكتب',
+        'warehouse' => 'مستودع',
+        'factory' => 'مصنع',
+        'retail_outlet' => 'متجر',
+        'representative_office' => 'مكتب تمثيل',
+    ],
+
+    'registration_kinds' => [
+        'vat' => 'ضريبة القيمة المضافة',
+        'gst' => 'ضريبة السلع والخدمات',
+        'sales_tax' => 'ضريبة المبيعات',
+        'corporate_tax' => 'ضريبة الشركات',
+        'income_tax' => 'ضريبة الدخل',
+        'withholding' => 'ضريبة الاستقطاع',
+        'excise' => 'الضريبة الانتقائية',
+        'customs' => 'الجمارك',
+        'digital_services' => 'ضريبة الخدمات الرقمية',
+        'payroll' => 'الرواتب',
+        'social_insurance' => 'التأمينات الاجتماعية',
+        'commercial_licence' => 'السجل التجاري',
+        'chamber_of_commerce' => 'غرفة التجارة',
+        'economic_substance' => 'الوجود الاقتصادي الفعلي',
+    ],
+
+    'registration_statuses' => [
+        'pending' => 'قيد الطلب',
+        'active' => 'سارٍ',
+        'suspended' => 'موقوف',
+        'deregistered' => 'ملغى',
+        'expired' => 'منتهٍ',
+    ],
 ];

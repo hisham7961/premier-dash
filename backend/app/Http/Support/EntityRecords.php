@@ -148,6 +148,7 @@ final readonly class EntityRecords
         return [
             'id' => (int) $place->id,
             'kind' => $place->kind,
+            'kind_name' => Words::name('legal_entities.place_kinds.'.$place->kind),
             'name' => $place->name,
             'name_ar' => $place->name_ar,
             'display_name' => $place->displayName(app()->getLocale()),
@@ -178,10 +179,15 @@ final readonly class EntityRecords
         return [
             'id' => (int) $registration->id,
             'kind' => $registration->kind,
-            'kind_is_known' => LegalRegistrationKind::isKnown((string) $registration->kind),
+            'kind_is_known' => $known = LegalRegistrationKind::isKnown((string) $registration->kind),
+            // One written before the list existed is called what whoever wrote it called it.
+            'kind_name' => $known
+                ? Words::name('legal_entities.registration_kinds.'.$registration->kind)
+                : ['name' => (string) $registration->kind, 'name_ar' => (string) $registration->kind],
             'is_tax' => LegalRegistrationKind::isTax((string) $registration->kind),
             'number' => $registration->number,
             'status' => $registration->status,
+            'status_name' => Words::name('legal_entities.registration_statuses.'.$registration->status),
             'jurisdiction_id' => $registration->jurisdiction_id === null ? null : (int) $registration->jurisdiction_id,
             'jurisdiction' => self::where($registration->jurisdiction),
             'authority_id' => $registration->authority_id === null ? null : (int) $registration->authority_id,
