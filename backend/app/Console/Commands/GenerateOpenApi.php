@@ -526,6 +526,7 @@ final class GenerateOpenApi extends Command
         // 200 where the same question is open already, or the same file is here already.
         'api.v1.legal.portal.requests.store' => ['200' => 'Envelope', '201' => 'Envelope'],
         'api.v1.legal.portal.documents.store' => ['200' => 'Envelope', '201' => 'Envelope'],
+        'api.v1.legal.entities.documents.redacted-copies.store' => ['201' => 'Envelope'],
         'api.v1.legal.entities.data-rooms.store' => ['201' => 'Envelope'],
         'api.v1.legal.entities.data-rooms.documents.store' => ['201' => 'Envelope'],
         'api.v1.legal.entities.data-rooms.links.store' => ['201' => 'Envelope'],
@@ -1560,6 +1561,9 @@ final class GenerateOpenApi extends Command
         'api.v1.legal.entities.data-rooms.end' => 'End a room now, with the reason. Every link to it opens nothing from the next request on, and the room and its log stay readable here. Needs a recent re-authentication.',
         'api.v1.legal.entities.data-rooms.activity' => 'What was done about the room and in it: who made it and agreed to it, through whose link it was entered, what was opened and taken, and every time a link was turned away with the reason it was. A refusal of a link that is nobody\'s belongs to no room and is on the audit trail alone.',
         'api.v1.legal.entities.data-rooms.proof' => 'What the room shared, by digest: each paper as it was put in, held against the file on record now. With `sha256`, whether that file is one of the copies that left through this room, through whose link and when, or the paper itself.',
+
+        'api.v1.legal.entities.documents.words' => 'The words of a paper as its latest reading has them, for choosing what to take out of a copy. This is the paper as much as its file is: it costs what taking the file costs and is on the trail the same way. Where no words could be read, or only part of them, `meta.in_the_way` says so and `words` is null.',
+        'api.v1.legal.entities.documents.redacted-copies.store' => 'Make a copy of a paper without the passages named here, as a paper of its own that names the version it was made from. It is a new PDF made of the words that are left, so what was taken out is not in the file. Each passage is taken out wherever it stands, whatever the case, the spelling of a letter or the spacing. What was taken out is written down nowhere, only how many passages and of what kind. Refused where a passage is not found, where the title or the reason still says one, and where only part of the paper could be read. A copy of a privileged paper is privileged until somebody lifts the marker.',
 
         'api.v1.outside.room.show' => 'A room, to whoever holds a link to it. Answers without a session: the link\'s secret comes in `X-Room-Key`, never in the address. Gives the papers that were agreed to, what may be done with each and how many copies are left. A link that is wrong, ran out, was taken back or whose room has not begun or is over gets one answer, whatever the reason; the reason is on the room\'s log.',
         'api.v1.outside.room.read' => 'One paper of the room to read, as a PDF with the holder, the recipient, the purpose and the time on every page. The room, the link and the paper are asked about again before the first byte. Answers 403 for a paper that is not in this room or cannot be opened now, and 503 where no stamped copy can be made: a paper never goes out without its stamp.',

@@ -164,6 +164,7 @@ use App\Http\Controllers\Api\V1\Legal\OutwardController;
 use App\Http\Controllers\Api\V1\Legal\PackFileController;
 use App\Http\Controllers\Api\V1\Legal\PackVersionController;
 use App\Http\Controllers\Api\V1\Legal\PlaceCoverageController;
+use App\Http\Controllers\Api\V1\Legal\RedactedCopyController;
 use App\Http\Controllers\Api\V1\Legal\RuleMergeReviewController;
 use App\Http\Controllers\Api\V1\Legal\RuleSheetController;
 use App\Http\Controllers\Api\V1\Legal\RuleStandingController;
@@ -1767,6 +1768,12 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                                 ->whereNumber('document')->name('expiry-verification');
                             Route::post('{document}/retirement', [LegalDocumentController::class, 'retire'])
                                 ->whereNumber('document')->name('retirement');
+
+                            // A copy with passages taken out, as a paper of its own. Its words are the file.
+                            Route::get('{document}/words', [RedactedCopyController::class, 'words'])
+                                ->whereNumber('document')->name('words');
+                            Route::post('{document}/redacted-copies', [RedactedCopyController::class, 'store'])
+                                ->whereNumber('document')->name('redacted-copies.store');
 
                             // What was read out of it, and what a person says about that.
                             Route::post('{document}/readings', [LegalDocumentReadingController::class, 'again'])
