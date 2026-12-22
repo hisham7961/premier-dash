@@ -50,7 +50,9 @@ final RegExp _figure = RegExp(r'[+\-−]?\d(?:[\d.,:/–-]*\d)?(?:\s?%)?(?:\s[A-
 
 /// A word in Latin letters, or a figure. A word with a digit in it is a reference such as
 /// "CR-1001", whose hyphen is no minus sign, so it is kept whole.
-final RegExp _wordOrFigure = RegExp('[A-Za-z][A-Za-z\\d]*(?:[-/._][A-Za-z\\d]+)*|${_figure.pattern}');
+final RegExp _wordOrFigure = RegExp(
+  '[A-Za-z][A-Za-z\\d]*(?:[-/._][A-Za-z\\d]+)*|${_figure.pattern}',
+);
 final RegExp _bareWord = RegExp(r'^[A-Za-z]\D*$');
 
 /// A figure, fenced off from the text around it.

@@ -25,6 +25,8 @@ import '../../l10n/strings.dart';
 import '../../models/exports.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../widgets/choice_menu.dart';
+import '../widgets/figure_text.dart';
 import '../widgets/primitives.dart';
 import '../widgets/states.dart';
 import 'filter_sheet.dart';
@@ -49,6 +51,9 @@ class _ExportsScreenState extends State<ExportsScreen> {
 
   /// Set while a run is being asked for, so the format buttons cannot be tapped twice.
   String? _running;
+
+  /// The report about to be run.
+  String? _chosen;
 
   Timer? _poll;
 
@@ -204,12 +209,84 @@ class _ExportsScreenState extends State<ExportsScreen> {
     }
   }
 
+  Future<void> _choose(List<ReportKind> reports, Strings strings) async {
+    final chosen = await showChoiceSheet<String>(
+      context,
+      title: strings('reports.catalogue'),
+      value: _chosen,
+      choices: [
+        for (final report in reports)
+          (
+            report.key,
+            report.title(strings.isArabic),
+            report.available ? report.summary(strings.isArabic) : report.why(strings.isArabic),
+          ),
+      ],
+    );
+    if (chosen != null && mounted) setState(() => _chosen = chosen);
+  }
+
+  /// The report to run, the period it will cover, and the formats it comes in.
+  Widget _toRun(List<ReportKind> reports, Strings strings) {
+    final theme = Theme.of(context).textTheme;
+    final formats = Formats(strings.locale.languageCode);
+    final (from, to) = widget.filters.window();
+    final report = reports.where((report) => report.key == _chosen).firstOrNull;
+    final about = report == null
+        ? null
+        : report.available
+        ? report.summary(strings.isArabic)
+        : report.why(strings.isArabic) ?? strings('reports.unavailable');
+
+    return SectionCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 10,
+        children: [
+          ChooserRow(
+            label: strings('reports.catalogue'),
+            value: report?.title(strings.isArabic) ?? strings('reports.pickTitle'),
+            empty: report == null,
+            onTap: () => _choose(reports, strings),
+          ),
+          if (about != null) Text(about, style: theme.bodySmall),
+          Text(
+            strings('exports.periodNote', {
+              'from': formats.date(_iso(from)),
+              'to': formats.date(_iso(to)),
+            }),
+            style: theme.bodySmall,
+          ),
+          if (report?.includesSensitiveColumns == false)
+            Text(
+              strings('exports.sensitiveWithheld'),
+              style: theme.bodySmall?.copyWith(color: PremierColors.of(context).warning),
+            ),
+          if (report != null && report.available)
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final format in report.formats)
+                  OutlinedButton(
+                    onPressed: _running == null ? () => _run(report, format) : null,
+                    child: Text(
+                      _running == '${report.key}.$format'
+                          ? strings('exports.starting')
+                          : format.toUpperCase(),
+                    ),
+                  ),
+              ],
+            ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final arabic = Strings.of(context).isArabic;
     final formats = Formats(Localizations.localeOf(context).languageCode);
-    final colors = PremierColors.of(context);
 
     return Scaffold(
       appBar: AppBar(
@@ -228,51 +305,10 @@ class _ExportsScreenState extends State<ExportsScreen> {
           return ListView(
             padding: const EdgeInsets.fromLTRB(14, 14, 14, 28),
             children: [
-              Text(
-                strings('exports.periodNote', {
-                  'from': formats.date(_iso(widget.filters.window().$1)),
-                  'to': formats.date(_iso(widget.filters.window().$2)),
-                }),
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted),
-              ),
-              const SizedBox(height: 12),
-              for (final report in data.reports)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
-                  child: SectionCard(
-                    title: report.title(arabic),
-                    subtitle: report.summary(arabic),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        if (report.includesSensitiveColumns == false)
-                          Padding(
-                            padding: const EdgeInsets.only(bottom: 8),
-                            child: StatusChip(
-                              strings('exports.sensitiveWithheld'),
-                              tone: PremierColors.of(context).warning,
-                            ),
-                          ),
-                        Wrap(
-                          spacing: 8,
-                          runSpacing: 8,
-                          children: [
-                            for (final format in report.formats)
-                              OutlinedButton(
-                                onPressed: _running == null ? () => _run(report, format) : null,
-                                child: Text(
-                                  _running == '${report.key}.$format'
-                                      ? strings('exports.starting')
-                                      : format.toUpperCase(),
-                                ),
-                              ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              const SizedBox(height: 6),
+              if (data.reports.isNotEmpty) ...[
+                _toRun(data.reports, strings),
+                const SizedBox(height: 14),
+              ],
               SectionCard(
                 title: strings('exports.history'),
                 subtitle: strings('exports.retention', {
@@ -282,7 +318,8 @@ class _ExportsScreenState extends State<ExportsScreen> {
                     ? Text(strings('exports.noRuns'), style: Theme.of(context).textTheme.bodySmall)
                     : Column(
                         children: [
-                          for (final export in data.recent)
+                          for (final (index, export) in data.recent.indexed) ...[
+                            if (index > 0) const Divider(),
                             _HistoryRow(
                               export: export,
                               busy: _downloading == export.id,
@@ -291,6 +328,7 @@ class _ExportsScreenState extends State<ExportsScreen> {
                               onDownload: () => _download(export),
                               onCancel: () => _cancel(export),
                             ),
+                          ],
                         ],
                       ),
               ),
@@ -339,8 +377,9 @@ class _HistoryRow extends StatelessWidget {
       _ => PremierColors.of(context).warning,
     };
     final label = export.hasExpired && export.status == 'completed'
-        ? strings('exports.expired')
+        ? strings('exports.status.expired')
         : strings('exports.status.${export.status}');
+    final small = Theme.of(context).textTheme.bodySmall;
 
     final facts = [
       export.format.toUpperCase(),
@@ -351,7 +390,7 @@ class _HistoryRow extends StatelessWidget {
         strings('exports.progressRows', {'n': formats.count(export.progressRows)}),
       if (export.fileSize != null) formats.fileSize(export.fileSize),
       formats.dateTime(export.createdAt?.toIso8601String()),
-    ].join(' · ');
+    ];
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
@@ -363,23 +402,28 @@ class _HistoryRow extends StatelessWidget {
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: 3,
                   children: [
                     Text(
-                      export.report.replaceAll('_', ' '),
-                      style: Theme.of(context).textTheme.bodyMedium,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                      isolated(export.title(strings.isArabic)),
+                      style: Theme.of(context).textTheme.bodyLarge,
                     ),
-                    Text(
-                      facts,
-                      style: Theme.of(context).textTheme.bodySmall
-                          ?.copyWith(fontSize: 11.5, color: colors.muted),
+                    if (export.kindSaid(strings.isArabic) case final kind?)
+                      Text(kind, style: small),
+                    Wrap(
+                      spacing: 12,
+                      runSpacing: 4,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        StatusChip(label, tone: tone),
+                        for (final fact in facts) Text(fact, style: small),
+                      ],
                     ),
+                    if (export.held) Text(strings('exports.held'), style: small),
                   ],
                 ),
               ),
               const SizedBox(width: 8),
-              StatusChip(label, tone: tone),
               if (export.isStoppable)
                 IconButton(
                   tooltip: strings('exports.cancel'),
@@ -432,7 +476,7 @@ class _HistoryRow extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(top: 4),
               child: Text(
-                export.error!,
+                isolated(isolateFiguresInProse(export.error!)),
                 style: Theme.of(context).textTheme.bodySmall
                     ?.copyWith(color: PremierColors.of(context).negative),
               ),
