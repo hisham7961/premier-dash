@@ -17,6 +17,7 @@ use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Risk\RiskVocabulary;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Models\Company;
+use App\Models\Concerns\CompanyScoped;
 use App\Models\CountryPack;
 use App\Models\CountryPackVersion;
 use App\Models\Jurisdiction;
@@ -41,6 +42,9 @@ use App\Models\LegalRiskEvidence;
 use App\Models\LegalRule;
 use App\Models\LegalRuleVersion;
 use App\Models\LegalTaxProvision;
+use App\Models\Product;
+use App\Models\ProductComplianceProfile;
+use App\Models\ProductComplianceRecord;
 use App\Models\User;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -95,6 +99,8 @@ final class LegalEntityIsolationTest extends TestCase
         yield 'audit period' => [LegalAuditPeriod::class, 'legal_entity_id'];
         yield 'audit finding' => [LegalAuditFinding::class, 'legal_entity_id'];
         yield 'audit remediation request' => [LegalAuditRemediationRequest::class, 'legal_entity_id'];
+        yield 'product compliance file' => [ProductComplianceProfile::class, 'legal_entity_id'];
+        yield 'product compliance record' => [ProductComplianceRecord::class, 'legal_entity_id'];
     }
 
     #[Test]
@@ -153,6 +159,7 @@ final class LegalEntityIsolationTest extends TestCase
         $this->governanceProofFor($entity);
         $this->provisionFor($entity);
         $this->auditSweepFor($entity);
+        $this->productComplianceFileFor($entity, $first);
         $this->assertGreaterThan(0, $this->unscopedCount($model), 'the fixture wrote no rows');
 
         // A user with no company access and no direct grant. Not an anonymous caller: the
@@ -186,6 +193,7 @@ final class LegalEntityIsolationTest extends TestCase
             $this->governanceProofFor($entity);
             $this->provisionFor($entity);
             $this->auditSweepFor($entity);
+            $this->productComplianceFileFor($entity, $entity->is($mine) ? $first : $second);
         }
 
         $reader = $this->userWith([], [$first->id]);
@@ -1006,6 +1014,61 @@ final class LegalEntityIsolationTest extends TestCase
         ]);
     }
 
+    /**
+     * One product compliance file of this entity's, and one document held against it — §16.
+     *
+     * The mirrored product deliberately carries a NULL `company_id`: that is how Odoo leaves a
+     * product shared between the companies of one account, and a profile that inherited the
+     * product's scope rather than carrying its own would be visible to every reader of that
+     * account. `ProductComplianceProfile` is the first model in this codebase carrying both
+     * `LegalEntityScoped` and `CompanyScoped`, so writing one here needs both opt-outs.
+     */
+    private function productComplianceFileFor(LegalEntity $entity, Company $company): ProductComplianceProfile
+    {
+        static $sequence = 0;
+        $sequence++;
+
+        $jurisdiction = Jurisdiction::query()->firstOrCreate(
+            ['code' => 'KW'],
+            [
+                'level' => 'country',
+                'country_code' => 'KW',
+                'name' => 'Kuwait',
+                'name_ar' => 'الكويت',
+                'coverage_status' => 'active',
+            ],
+        );
+
+        $mirrored = Product::query()->withoutCompanyScope()->create([
+            'odoo_connection_id' => $company->odoo_connection_id,
+            'odoo_id' => 9000 + $sequence,
+            'name' => 'Isolation fixture product '.$sequence,
+            'active' => true,
+        ]);
+
+        $profile = ProductComplianceProfile::query()
+            ->withoutLegalEntityScope()
+            ->withoutCompanyScope()
+            ->create([
+                'legal_entity_id' => $entity->id,
+                'company_id' => $company->id,
+                'product_id' => $mirrored->id,
+                'jurisdiction_id' => $jurisdiction->id,
+                'role' => 'importer',
+                'research_state' => 'not_researched',
+            ]);
+
+        ProductComplianceRecord::query()->withoutLegalEntityScope()->create([
+            'legal_entity_id' => $entity->id,
+            'product_compliance_profile_id' => $profile->id,
+            'kind' => 'market_registration',
+            'status' => 'not_submitted',
+            'recorded_at' => now(),
+        ]);
+
+        return $profile;
+    }
+
     /** One case under that entity — §21's file, scoped like everything else here. */
     private function caseFor(LegalEntity $entity): LegalCase
     {
@@ -1108,7 +1171,19 @@ final class LegalEntityIsolationTest extends TestCase
     /** @param  class-string  $model */
     private function unscopedCount(string $model): int
     {
-        return $model::query()->withoutLegalEntityScope()->count();
+        $query = $model::query()->withoutLegalEntityScope();
+
+        /*
+         * §16's product compliance file is the first model carrying `CompanyScoped` as well, so
+         * dropping one scope leaves the other filtering and the count reads zero for rows the
+         * fixture certainly wrote. Asked of the model rather than listed by name, so the next
+         * doubly scoped model needs no edit here.
+         */
+        if (in_array(CompanyScoped::class, class_uses_recursive($model), true)) {
+            $query->withoutCompanyScope();
+        }
+
+        return $query->count();
     }
 
     /**

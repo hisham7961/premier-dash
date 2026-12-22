@@ -105,6 +105,15 @@ final class JurisdictionRetention
          */
         'expansion_facts',
 
+        /*
+         * §16's product compliance file. Counted among the records because the row IS the finding:
+         * what this product needs in this market, in this role, researched by a named person on a
+         * named day. Detaching it from the market would leave a registration number, an expiry and
+         * a marketable status belonging to no country — and an owner removing a jurisdiction is
+         * exactly the person who should be told that products are on sale under it.
+         */
+        'product_compliance_profiles',
+
         // A task is a record of somebody's work, not of the law, and its jurisdiction is copied from
         // whatever it is about. It is counted here rather than among the authorisations because
         // nulling it loses only a filter, where nulling an approval's rewrites a decision. It is
@@ -147,6 +156,10 @@ final class JurisdictionRetention
         'legal_entity_registrations',
         'legal_governance_act_registrations',
         'legal_sources',
+
+        // §16's registrations, licences and certificates. Each names the regulator that decided it,
+        // and a decision whose decider nobody can identify is a decision a reader cannot check.
+        'product_compliance_records',
     ];
 
     /**
@@ -186,7 +199,18 @@ final class JurisdictionRetention
     /**
      * What this authority is holding up.
      *
-     * @return array{registrations: int, sources: int, total: int}
+     * `total` sums the tables, so it counts every kind whether or not the breakdown below names it.
+     * The named keys therefore have to keep up: a total larger than the sum of its parts tells the
+     * owner their delete was refused and gives them nowhere to look.
+     *
+     * @return array{
+     *     registrations: int,
+     *     governance_proofs: int,
+     *     cases: int,
+     *     product_documents: int,
+     *     sources: int,
+     *     total: int,
+     * }
      */
     public static function authorityInventory(LegalAuthority $authority): array
     {
@@ -195,6 +219,9 @@ final class JurisdictionRetention
         return [
             'registrations' => $counts['legal_entity_registrations'] ?? 0,
             'governance_proofs' => $counts['legal_governance_act_registrations'] ?? 0,
+            'cases' => $counts['legal_cases'] ?? 0,
+            // §16's registrations, licences and certificates.
+            'product_documents' => $counts['product_compliance_records'] ?? 0,
             'sources' => $counts['legal_sources'] ?? 0,
             'total' => array_sum($counts),
         ];
@@ -262,11 +289,15 @@ final class JurisdictionRetention
         $inventory = self::authorityInventory($authority);
 
         throw new RuntimeException(sprintf(
-            'Refusing to delete legal authority %d (%s): %d registrations and %d legal sources '
-            .'name it. Deleting this row would leave each of them with no issuing authority at all.',
+            'Refusing to delete legal authority %d (%s): %d entity registrations, %d governance '
+            .'proofs, %d cases, %d product documents and %d legal sources name it. Deleting this '
+            .'row would leave each of them with no issuing authority at all.',
             $authority->id,
             (string) $authority->code,
             $inventory['registrations'],
+            $inventory['governance_proofs'],
+            $inventory['cases'],
+            $inventory['product_documents'],
             $inventory['sources'],
         ));
     }
