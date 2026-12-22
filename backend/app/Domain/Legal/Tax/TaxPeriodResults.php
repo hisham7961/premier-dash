@@ -41,7 +41,7 @@ final class TaxPeriodResults extends TaxLedger
 
         return [
             'entity' => ['id' => (int) $entity->id, 'name' => (string) $entity->name],
-            'results' => $entries->map(fn (LegalTaxPeriodResult $result): array => $this->publish($result))->all(),
+            'results' => $this->published($entries, fn (LegalTaxPeriodResult $result): array => $this->publish($result)),
             'counts' => $this->counts($entries),
         ];
     }

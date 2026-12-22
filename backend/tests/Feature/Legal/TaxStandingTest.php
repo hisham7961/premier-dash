@@ -109,8 +109,16 @@ final class TaxStandingTest extends TestCase
 
         $this->ask($this->clerk, 'POST', $path.'/conclusion-request', $said)->assertForbidden();
 
+        $waitsFor = fn (User $as): ?array => collect($this->ask($as, 'GET', "entities/{$this->entity->id}/tax-registrations")->assertOk()->json('data.determinations'))
+            ->firstWhere('id', $answer['id'])['approval'];
+        self::assertNull($waitsFor($adviser));
+
         $approval = $this->ask($adviser, 'POST', $path.'/conclusion-request', $said)->assertStatus(202)->json('data.approval_id');
         $this->ask($adviser, 'POST', $path.'/conclusion', [...$said, 'approval_id' => $approval])->assertUnprocessable();
+
+        // The words go to whoever will record them, and nobody types them again.
+        self::assertEquals(['id' => $approval, 'status' => 'pending', 'asked' => $said], $waitsFor($adviser));
+        self::assertSame(['id' => $approval, 'status' => 'pending'], $waitsFor($this->clerk));
         $this->decided((int) $approval, $adviser);
         $this->ask($adviser, 'POST', $path.'/conclusion', [...$said, 'why' => 'Other words.', 'approval_id' => $approval])->assertUnprocessable();
 
