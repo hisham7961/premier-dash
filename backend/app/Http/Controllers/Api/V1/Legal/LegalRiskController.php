@@ -10,7 +10,6 @@ use App\Domain\Intelligence\Forecast\ForecastEngine;
 use App\Domain\Intelligence\Forecast\Series;
 use App\Domain\Intelligence\Grain;
 use App\Domain\Legal\Cases\CaseFile;
-use App\Domain\Legal\Risk\ConditionWords;
 use App\Domain\Legal\Risk\PenaltyExposure;
 use App\Domain\Legal\Risk\RiskClosure;
 use App\Domain\Legal\Risk\RiskConditions;
@@ -102,7 +101,6 @@ final class LegalRiskController extends Controller
         private readonly TaskBoard $tasks,
         private readonly RiskClosure $closure,
         private readonly CaseFile $cases,
-        private readonly ConditionWords $words,
 
         /*
          * §21's forecaster, and the one dependency this controller holds that neither module could.
@@ -309,7 +307,7 @@ final class LegalRiskController extends Controller
                 ...$this->present($risk, $disclosure),
 
                 // The rule it names, and whether each of that rule's conditions is met.
-                'applicability' => RiskConditions::shown($risk, $disclosure, $this->words),
+                'applicability' => RiskConditions::shown($risk, $disclosure),
 
                 // R21.22: what a generated narrative quoted, and from where — stored rather than
                 // interpolated into the prose, because a citation inside prose is one nothing can

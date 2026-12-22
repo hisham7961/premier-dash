@@ -6,6 +6,7 @@ namespace App\Domain\Legal\Risk;
 
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Legal\Obligations\FactEvidence;
+use App\Domain\Legal\Rules\CodedValue;
 use App\Domain\Legal\Rules\LawOfAPlace;
 use App\Domain\Legal\Rules\ProtectedEvidence;
 use App\Domain\Legal\Rules\RuleCitation;
@@ -14,6 +15,7 @@ use App\Domain\Legal\Rules\RuleExpression;
 use App\Domain\Legal\Rules\RuleInputs;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Rules\RuleVerdict;
+use App\Domain\Legal\Rules\RuleWords;
 use App\Domain\Legal\Simulation\ScenarioRun;
 use App\Domain\Legal\Simulation\SupposedEvidence;
 use App\Domain\Legal\Status\MissingFacts;
@@ -255,13 +257,14 @@ final class RiskConditions
      *
      * @return array<string, mixed>
      */
-    public static function shown(LegalRisk $risk, RiskDisclosure $disclosure, ConditionWords $words): array
+    public static function shown(LegalRisk $risk, RiskDisclosure $disclosure): array
     {
         $version = $risk->legal_rule_version_id === null ? null : self::version((int) $risk->legal_rule_version_id);
         $kept = is_array($risk->conditions) ? $risk->conditions : [];
         $trace = is_array($risk->condition_trace) ? $risk->condition_trace : [];
         $isChecked = $version !== null && self::isApproved($version) && in_array($trace['answer'] ?? null, self::STATES, true);
         $answers = is_array($kept['answers'] ?? null) ? $kept['answers'] : [];
+        $mayChange = (string) $risk->determination === RiskVocabulary::POSSIBLE && ! $risk->isClosed();
 
         return [
             'rule' => $version === null ? null : [
@@ -275,8 +278,10 @@ final class RiskConditions
             'on' => $isChecked ? $kept['on'] : null,
             'on_because' => $isChecked ? $kept['on_because'] : null,
             'checked_at' => $isChecked ? $trace['checked_at'] : null,
-            'trace' => $isChecked ? $words->tree($trace['trace'], self::inputsOf($version), $answers, $disclosure) : null,
-            'missing' => $isChecked ? self::missing($risk, $version, $trace) : [],
+            'trace' => $isChecked ? ConditionWords::tree($trace['trace'], self::inputsOf($version), $answers, $disclosure) : null,
+
+            // What would settle it, while it can still be settled: once confirmed, it stays as it was.
+            'missing' => $isChecked && $mayChange ? self::missing($risk, $version, $trace) : [],
 
             // What a person is asked, and what they have said. The words of an answer can name
             // somebody, so they are read by whoever may read the risk's own words.
@@ -284,7 +289,7 @@ final class RiskConditions
                 ...$one,
                 'value' => $disclosure->parties ? ($answers[$one['input']] ?? null) : null,
             ], self::questions($version, (int) $risk->jurisdiction_id)),
-            'may_change' => (string) $risk->determination === RiskVocabulary::POSSIBLE && ! $risk->isClosed(),
+            'may_change' => $mayChange,
         ];
     }
 
@@ -386,15 +391,25 @@ final class RiskConditions
     /** @return list<array<string, mixed>> as a scenario puts its questions, so that one form serves both */
     private static function questions(LegalRuleVersion $version, int $jurisdictionId): array
     {
-        $asked = self::askedOfAPerson($version);
+        $questions = [];
 
-        return array_map(static function (string $name, array $spec) use ($version, $jurisdictionId): array {
-            $question = ScenarioRun::question($jurisdictionId, $name, $spec, null);
+        foreach (self::askedOfAPerson($version) as $name => $spec) {
+            $question = ScenarioRun::question($jurisdictionId, (string) $name, $spec, null);
+            $called = RuleWords::input((string) $name, $spec);
 
-            return $question['type'] === RuleInputs::STRING && $question['values'] === []
-                ? ['suggested' => RuleExpression::literalsFor($version->expression, [$name])] + $question
-                : $question;
-        }, array_map(strval(...), array_keys($asked)), array_values($asked));
+            $questions[] = [
+                ...$question,
+                'label' => $called['en'],
+                'label_ar' => $called['ar'],
+
+                // What the rule itself names, where nothing closes the list, to choose from or not.
+                'suggested' => $question['type'] === RuleInputs::STRING && $question['values'] === []
+                    ? RuleExpression::literalsFor($version->expression, [(string) $name])
+                    : [],
+            ];
+        }
+
+        return $questions;
     }
 
     /** @param  array<string, mixed>  $spec */
@@ -414,7 +429,9 @@ final class RiskConditions
             }
         }
 
-        if (is_array($spec['values'] ?? null) && array_diff(array_map(strval(...), $entries), array_map(strval(...), $spec['values'])) !== []) {
+        $closed = CodedValue::closedList($spec);
+
+        if ($closed !== [] && array_diff(array_map(strval(...), $entries), array_map(strval(...), $closed)) !== []) {
             return false;
         }
 

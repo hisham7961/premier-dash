@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Legal;
 
-use App\Domain\Legal\Risk\ConditionWords;
 use App\Domain\Legal\Risk\RiskConditions;
 use App\Domain\Legal\Risk\RiskDisclosure;
 use App\Domain\Legal\Risk\RiskProblems;
@@ -27,7 +26,6 @@ final class LegalRiskRuleController extends Controller
     public function __construct(
         private readonly RiskConditions $conditions,
         private readonly RiskRegister $register,
-        private readonly ConditionWords $words,
     ) {}
 
     /** The approved rules of the risk's place on the day it happened, and what each asks a person. */
@@ -73,7 +71,7 @@ final class LegalRiskRuleController extends Controller
         }
 
         return response()->json([
-            'data' => RiskConditions::shown($named, RiskDisclosure::visibleTo($this->user($request)), $this->words),
+            'data' => RiskConditions::shown($named, RiskDisclosure::visibleTo($this->user($request))),
         ]);
     }
 

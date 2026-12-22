@@ -8,6 +8,7 @@ use App\Domain\Legal\Derived\DerivedFigure;
 use App\Domain\Legal\RecordPage;
 use App\Domain\Legal\Rules\RuleInputs;
 use App\Domain\Legal\Rules\RuleVerdict;
+use App\Domain\Legal\Rules\RuleWords;
 use App\Models\LegalEntity;
 use App\Models\LegalObligation;
 
@@ -58,6 +59,9 @@ final class MissingFacts
         self::ADD_RATE, self::CORRECT_RULE, self::APPROVE_RULE, self::STATE_TIMEZONE,
         self::ASK_FOR_ACCESS, self::WAIT_FOR_ODOO, self::CHECK_TAXES, self::ANSWER,
     ];
+
+    /** Where a rule reads something that no record of the entity holds. */
+    private const ASKED_OF_A_PERSON = [RuleInputs::FROM_SUPPLIED, RuleInputs::FROM_SALE, RuleInputs::FROM_RECORD];
 
     /** The remedies with no page of their own: put right in Odoo, by somebody else, or beside the question. */
     private const ELSEWHERE = [self::ADD_RATE, self::ASK_FOR_ACCESS, self::WAIT_FOR_ODOO, self::CHECK_TAXES, self::ANSWER];
@@ -242,7 +246,9 @@ final class MissingFacts
             'input' => $input,
             'fact_key' => $source === RuleInputs::FROM_FACT ? ($declared['fact_key'] ?? null) : null,
             'derived_key' => $source === RuleInputs::FROM_DERIVED ? ($declared['derived_key'] ?? null) : null,
-            'called' => self::called($declared),
+            'called' => self::called($declared)
+                // What a person is asked has no page of its own whose words could be used instead.
+                ?? (in_array($source, self::ASKED_OF_A_PERSON, true) ? RuleWords::input((string) $input, $declared) : null),
             'why' => ['code' => $code] + self::said($sentences.'.'.$code),
             'remediation' => ['code' => $remedy] + self::said('remedy.'.$remedy) + [
                 'path' => match (true) {
