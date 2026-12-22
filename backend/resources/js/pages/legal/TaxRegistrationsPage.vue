@@ -14,7 +14,7 @@ import RowList from '../../components/legal/RowList.vue';
 import StandingLead from '../../components/legal/StandingLead.vue';
 import TaxRegisterTabs from '../../components/legal/tax/TaxRegisterTabs.vue';
 import { taxRegister as api } from '../../api/endpoints.js';
-import { useEntityResource, useLegalEntity } from '../../composables/useLegalScope.js';
+import { useEntityResource, useLegalEntity, useLegalView } from '../../composables/useLegalScope.js';
 import { asWritten, inLocale } from '../../lib/bilingual.js';
 import { formatDate, formatNumber } from '../../lib/format.js';
 import { useI18n } from '../../i18n/index.js';
@@ -23,7 +23,8 @@ const STANDS = { in_force: 'positive', not_yet: 'neutral', ended: 'neutral', not
 
 const { t, tn, locale } = useI18n();
 const { entityId } = useLegalEntity();
-const register = useEntityResource((entity, signal) => api.all(entity, signal));
+const { view, viewed } = useLegalView(['place', 'day']);
+const register = useEntityResource((entity, signal) => api.all(entity, signal, view.value), () => JSON.stringify(view.value));
 const found = computed(() => register.data.value.data);
 const meta = computed(() => register.data.value.meta);
 const file = computed(() => ({ name: 'legal.entity', params: { entity: entityId.value, part: 'who' } }));
@@ -90,7 +91,7 @@ const inForce = computed(() => found.value.registrations.filter(({ stands }) => 
 const count = (n) => formatNumber(n, { locale: locale.value });
 const standing = computed(() => (inForce.value.length > 0
     ? { word: tn('legal.taxRegister.some', inForce.value.length, { n: count(inForce.value.length) }), why: t('legal.taxRegister.someWhy'), tone: 'positive' }
-    : { word: t('legal.taxRegister.none'), why: t('legal.taxRegister.noneWhy'), tone: 'neutral' }));
+    : { word: t('legal.taxRegister.none'), why: t(viewed.value ? 'legal.view.nothing' : 'legal.taxRegister.noneWhy'), tone: 'neutral' }));
 const facts = computed(() => [
     { key: 'asOf', label: t('legal.shared.asOf'), value: day(meta.value.as_of) },
     { key: 'places', label: t('legal.taxRegister.places'), value: count(new Set(inForce.value.map((row) => row.jurisdiction?.id)).size) },
@@ -99,7 +100,7 @@ const facts = computed(() => [
 </script>
 
 <template>
-  <LegalPage :title="t('legal.taxRegister.title')" :subtitle="t('legal.taxRegister.subtitle')" entity>
+  <LegalPage :title="t('legal.taxRegister.title')" :subtitle="t('legal.taxRegister.subtitle')" entity :follows="['place', 'day']">
     <TaxRegisterTabs />
 
     <ResourceState :resource="register" :rows="6">
@@ -108,7 +109,7 @@ const facts = computed(() => [
       <PageSection :title="t('legal.taxRegister.list')">
         <template v-if="rows.length > 0" #actions><router-link class="go" :to="file">{{ t('legal.taxRegister.record') }}</router-link></template>
         <RowList v-if="rows.length > 0" :rows="rows" />
-        <NothingYet v-else :text="t('legal.taxRegister.listNone')"><router-link class="go" :to="file">{{ t('legal.taxRegister.record') }}</router-link></NothingYet>
+        <NothingYet v-else :text="t(viewed ? 'legal.view.nothing' : 'legal.taxRegister.listNone')"><router-link class="go" :to="file">{{ t('legal.taxRegister.record') }}</router-link></NothingYet>
       </PageSection>
 
       <PageSection :title="t('legal.taxRegister.findings.title')" :subtitle="found.findings === null ? null : note">

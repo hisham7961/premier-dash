@@ -42,6 +42,8 @@ final class ObligationStatusController extends Controller
         $only = $request->validate([
             'status' => ['sometimes', 'nullable', Rule::in(LegalObligation::STATUSES)],
             'topic' => ['sometimes', 'nullable', Rule::in(CountryPack::TOPICS)],
+            'jurisdiction_id' => ['sometimes', 'nullable', 'integer'],
+            'activity_code' => ['sometimes', 'nullable', 'string', 'max:64'],
         ]);
 
         $report = $this->report->of($legalEntity, $only);

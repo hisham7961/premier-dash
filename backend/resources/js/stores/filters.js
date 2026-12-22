@@ -12,6 +12,14 @@ import { analytics as analyticsApi } from '../api/endpoints.js';
 
 const STORAGE_KEY = 'premier.filters';
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+const ACTIVITY_CODE = /^[a-z0-9][a-z0-9_.-]{0,63}$/i;
+
+/** A day there is: the thirty-first of February is no day to read a register on. */
+const isDay = (value) => {
+    const day = ISO_DATE.test(value ?? '') ? new Date(`${value}T00:00:00Z`) : null;
+
+    return day !== null && !Number.isNaN(day.getTime()) && day.toISOString().startsWith(value);
+};
 
 /*
  * Every period the server can answer, in the order a person reads them: the recent past
@@ -149,6 +157,9 @@ function restore() {
         if (!Number.isInteger(saved.entity)) delete saved.entity;
         if (typeof saved.filingPeriod !== 'string') delete saved.filingPeriod;
         if (!Number.isInteger(saved.booksCompany)) delete saved.booksCompany;
+        if (!Number.isInteger(saved.jurisdiction)) delete saved.jurisdiction;
+        if (!ACTIVITY_CODE.test(saved.activity ?? '')) delete saved.activity;
+        if (!isDay(saved.asOf)) delete saved.asOf;
 
         return saved;
     } catch {
@@ -219,6 +230,14 @@ export const useFilterStore = defineStore('filters', {
          * is the entity's first.
          */
         booksCompany: null,
+        /*
+         * What the center's registers are narrowed to: a country or a part of one, an activity, and
+         * the day they are read on. Null is every place, every activity and today. A place is a view
+         * and never a grant: the companies above decide what may be seen, wherever it is.
+         */
+        jurisdiction: null,
+        activity: null,
+        asOf: null,
         ...(restore() ?? {}),
         // A period named in the link wins over the one saved from an earlier page.
         ...(fromUrl() ?? {}),
@@ -241,6 +260,17 @@ export const useFilterStore = defineStore('filters', {
         analyticsQuery() {
             return { ...this.query, tax: this.tax };
         },
+
+        /**
+         * The same for the registers of the Legal & Compliance Center, in the server's words. Only
+         * what somebody chose is in it, and a page sends the part of it that its answer follows
+         * (`useLegalView`).
+         */
+        legalQuery: (state) => ({
+            ...(state.jurisdiction === null ? {} : { jurisdiction_id: state.jurisdiction }),
+            ...(state.activity === null ? {} : { activity_code: state.activity }),
+            ...(state.asOf === null ? {} : { as_of: state.asOf }),
+        }),
 
         isCustom: (state) => state.range === 'custom',
     },
@@ -338,6 +368,14 @@ export const useFilterStore = defineStore('filters', {
             this.persist();
         },
 
+        /** Any of the three, and the others stay as they are. What is not one is "not chosen". */
+        setLegalView({ jurisdiction = this.jurisdiction, activity = this.activity, asOf = this.asOf }) {
+            this.jurisdiction = Number.isInteger(jurisdiction) ? jurisdiction : null;
+            this.activity = ACTIVITY_CODE.test(activity ?? '') ? activity : null;
+            this.asOf = isDay(asOf) ? asOf : null;
+            this.persist();
+        },
+
         setTaxBasis(basis) {
             this.taxBasis = basis === 'including_tax' ? 'including_tax' : 'excluding_tax';
             // And the engine's own switch with it. These two say the same thing to two
@@ -414,6 +452,9 @@ export const useFilterStore = defineStore('filters', {
                     entity: this.entity,
                     filingPeriod: this.filingPeriod,
                     booksCompany: this.booksCompany,
+                    jurisdiction: this.jurisdiction,
+                    activity: this.activity,
+                    asOf: this.asOf,
                 }),
             );
         },

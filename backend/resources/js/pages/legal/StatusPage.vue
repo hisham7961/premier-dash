@@ -34,7 +34,7 @@ import { counted, optionsOf, placeAndPeriod, reasonOf, said, STATUS_TONES, STATU
 const { t, tn, locale } = useI18n();
 const { entityId, choose } = useLegalEntity();
 
-const list = useLegalList((entity, params, signal) => api.report(entity, params, signal), ['status', 'topic']);
+const list = useLegalList((entity, params, signal) => api.report(entity, params, signal), ['status', 'topic'], ['place', 'activity']);
 const everyone = useCompanyResource((signal) => api.entities(signal));
 const { filters, meta } = list;
 
@@ -124,13 +124,14 @@ function open(id) {
 </script>
 
 <template>
-  <LegalPage :title="t('legal.duty.title')" :subtitle="t('legal.duty.subtitle')" entity>
+  <LegalPage :title="t('legal.duty.title')" :subtitle="t('legal.duty.subtitle')" entity :follows="['place', 'activity']">
     <ResourceState v-if="report === null" :resource="list.resource" :rows="6" />
     <template v-else>
       <div ref="top" class="head">
         <ConfirmedFindings :findings="report.confirmed_critical" />
 
-        <StateBlock v-if="counts.total === 0" state="unknown" :title="t('legal.duty.nothingYet')" :body="t('legal.duty.nothingYetBody')" />
+        <StateBlock v-if="counts.total === 0 && list.viewed.value" state="empty" :body="t('legal.view.nothing')" />
+        <StateBlock v-else-if="counts.total === 0" state="unknown" :title="t('legal.duty.nothingYet')" :body="t('legal.duty.nothingYetBody')" />
         <template v-else>
           <LeadFigure :label="t('legal.duty.met')" :metric="report.score" kind="percent">
             <ul class="covers figures"><li v-for="line in covers" :key="line">{{ line }}</li></ul>
@@ -140,7 +141,7 @@ function open(id) {
       </div>
 
       <PageSection v-if="counts.total > 0" id="duties" :title="t('legal.duty.list')">
-        <template v-if="list.narrowed() > 0" #actions>
+        <template v-if="list.narrowed(['status', 'topic']) > 0" #actions>
           <router-link :to="list.address({ status: undefined, topic: undefined })" class="clear">{{ t('legal.frame.clearFilters') }}</router-link>
         </template>
         <FilterBar class="menus">

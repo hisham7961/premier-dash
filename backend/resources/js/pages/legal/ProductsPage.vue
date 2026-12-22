@@ -5,7 +5,7 @@
  * A market nobody has opened a file for reads "Not recorded", in the lead and in every cell. That is
  * the answer for most products on most days, and it never reads as permission.
  */
-import { computed } from 'vue';
+import { computed, watch } from 'vue';
 import DataTable from '../../components/DataTable.vue';
 import FigureStrip from '../../components/FigureStrip.vue';
 import LeadFigure from '../../components/LeadFigure.vue';
@@ -18,11 +18,9 @@ import ResourceState from '../../components/ResourceState.vue';
 import SearchField from '../../components/legal/SearchField.vue';
 import StatusChip from '../../components/StatusChip.vue';
 import TablePager from '../../components/TablePager.vue';
-import UiField from '../../components/UiField.vue';
-import UiSelect from '../../components/UiSelect.vue';
 import UiSwitch from '../../components/UiSwitch.vue';
 import { productFiles as api } from '../../api/endpoints.js';
-import { useCompanyResource } from '../../composables/useLegalScope.js';
+import { useCompanyResource, useLegalView } from '../../composables/useLegalScope.js';
 import { useListQuery } from '../../composables/useListQuery.js';
 import { useI18n } from '../../i18n/index.js';
 import { useTerminologyStore } from '../../stores/terminology.js';
@@ -36,26 +34,21 @@ const { t, tn, locale } = useI18n();
 const terminology = useTerminologyStore();
 terminology.load();
 
-const summary = useCompanyResource((signal) => api.summary(signal));
+const { view, viewed } = useLegalView(['place', 'day']);
+const summary = useCompanyResource((signal) => api.summary(view.value, signal), () => JSON.stringify(view.value));
 const about = computed(() => summary.data.value?.data ?? null);
 const counts = computed(() => fileCounts(about.value?.statuses));
 
 const { query, params, setPage, setPerPage, setSort, setFilter } = useListQuery({
-    defaults: { search: null, jurisdiction_id: null, on_file: null, sort: 'name', direction: 'asc' },
+    defaults: { search: null, on_file: null, sort: 'name', direction: 'asc' },
     onChange: () => list.load(),
 });
-const list = useCompanyResource((signal) => api.products(params(), signal));
+const list = useCompanyResource((signal) => api.products({ ...view.value, ...params() }, signal), () => JSON.stringify(view.value));
+watch(view, () => { if (query.page > 1) setPage(1); });
 
 const rows = computed(() => list.data.value?.data ?? []);
 const meta = computed(() => list.data.value?.meta ?? null);
 const markets = computed(() => meta.value?.markets ?? []);
-
-/* Every market there is, kept while one of them is chosen and the answer names only that one. */
-const everyMarket = computed((held) => (query.jurisdiction_id === null ? markets.value : held?.length ? held : markets.value));
-const marketOptions = computed(() => [
-    { value: '', label: t('legal.products.anyMarket') },
-    ...everyMarket.value.map((market) => ({ value: String(market.id), label: inLocale(market, 'name', locale.value) })),
-]);
 
 const figures = computed(() => [
     { key: 'supported', label: t('legal.products.supported'), metric: counted(counts.value.supported), kind: 'count' },
@@ -83,7 +76,7 @@ const expiring = computed(() => (about.value?.expiring ?? []).map((row) => ({ ..
 </script>
 
 <template>
-  <LegalPage :title="t('legal.products.title')" :subtitle="t('legal.products.subtitle')">
+  <LegalPage :title="t('legal.products.title')" :subtitle="t('legal.products.subtitle')" :follows="['place', 'day']">
     <ProductTabs />
 
     <ResourceState :resource="summary">
@@ -106,7 +99,7 @@ const expiring = computed(() => (about.value?.expiring ?? []).map((row) => ({ ..
           <template #cell-on="{ value }">{{ formatDate(value, locale) }}</template>
           <template #cell-days="{ value }"><StatusChip :tone="daysTone(value)" :label="daysText(value, { t, tn })" /></template>
         </DataTable>
-        <NothingYet v-else :text="t('legal.products.expiringNone', { n: about.expiring_within_days })" />
+        <NothingYet v-else :text="viewed ? t('legal.view.nothing') : t('legal.products.expiringNone', { n: about.expiring_within_days })" />
         <p v-if="about.expiring_total > expiring.length" class="more">
           {{ isolateFigures(t('legal.products.expiringMore', { n: expiring.length, total: about.expiring_total })) }}
         </p>
@@ -116,14 +109,6 @@ const expiring = computed(() => (about.value?.expiring ?? []).map((row) => ({ ..
     <PageSection :title="t('legal.products.all')" :subtitle="t('legal.products.allNote')">
       <FilterBar class="filters">
         <SearchField id="products-search" :model-value="query.search" :label="t('app.search')" :placeholder="t('legal.products.search')" @update:model-value="setFilter('search', $event)" />
-        <UiField :label="t('legal.products.market')" for-id="products-market">
-          <UiSelect
-            id="products-market"
-            :model-value="query.jurisdiction_id === null ? '' : String(query.jurisdiction_id)"
-            :options="marketOptions"
-            @update:model-value="setFilter('jurisdiction_id', $event)"
-          />
-        </UiField>
         <UiSwitch
           :model-value="query.on_file !== null"
           :label="t('legal.products.onlyOnFile')"
@@ -152,7 +137,7 @@ const expiring = computed(() => (about.value?.expiring ?? []).map((row) => ({ ..
             </template>
           </DataTable>
         </div>
-        <p v-if="query.jurisdiction_id === null && meta.markets_total > markets.length" class="more">
+        <p v-if="meta.markets_total > markets.length" class="more">
           {{ isolateFigures(t('legal.products.marketsLeftOut', { shown: markets.length, total: meta.markets_total })) }}
         </p>
         <TablePager v-if="meta.total > 0" :meta="meta" @page="setPage" @per-page="setPerPage" />

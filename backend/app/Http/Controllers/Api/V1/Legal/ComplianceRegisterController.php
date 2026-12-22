@@ -24,6 +24,7 @@ use App\Models\ComplianceEvidence;
 use App\Models\ComplianceNotice;
 use App\Models\ComplianceRecord;
 use App\Models\ComplianceRequirement;
+use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
@@ -58,6 +59,8 @@ class ComplianceRegisterController extends Controller
             'filter' => ['sometimes', 'array', 'max:4'],
             'filter.*' => ['string', 'max:64'],
             'include_ended' => ['sometimes', 'boolean'],
+            'jurisdiction_id' => ['sometimes', 'nullable', 'integer'],
+            'activity_code' => ['sometimes', 'nullable', 'string', 'max:64'],
             'page' => ['sometimes', 'integer', 'min:1'],
             'per_page' => ['sometimes', 'integer', 'min:1', 'max:200'],
         ]);
@@ -73,6 +76,8 @@ class ComplianceRegisterController extends Controller
             ->when($data['kind'] ?? null, fn (Builder $q, string $kind) => $q->where('kind', $kind))
             ->when($data['module'] ?? null, fn (Builder $q, string $module) => $q->where('module_key', $module))
             ->when($data['parent_record_id'] ?? null, fn (Builder $q, int $id) => $q->where('parent_record_id', $id))
+            ->when($data['jurisdiction_id'] ?? null, fn (Builder $q, int|string $id) => $q->whereIn('jurisdiction_id', Jurisdiction::idsWithin((int) $id)))
+            ->when($data['activity_code'] ?? null, fn (Builder $q, string $code) => $q->where('activity_code', $code))
             ->when($chosen !== [], function (Builder $q) use ($chosen): void {
                 foreach ($chosen as $field => $value) {
                     $q->where('data->'.$field, $value);

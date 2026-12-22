@@ -2,13 +2,14 @@
 /*
  * A page of the Legal & Compliance Center: its title, whose filings it reads, and its content.
  *
- * `entity` and `period` offer the two choices the center remembers from page to page. A page that
- * asks for an entity draws its content only once there is one, so it never has to decide what to
- * show for nobody. See `README.md` beside this file.
+ * `entity`, `period` and `follows` offer the choices the center remembers from page to page. A page
+ * that asks for an entity draws its content only once there is one, so it never has to decide what
+ * to show for nobody. See `README.md` beside this file.
  */
 import { computed } from 'vue';
 import EntityPicker from './EntityPicker.vue';
 import PeriodPicker from './PeriodPicker.vue';
+import ViewPicker from './ViewPicker.vue';
 import PageBody from '../PageBody.vue';
 import PageHeader from '../PageHeader.vue';
 import StateBlock from '../StateBlock.vue';
@@ -23,6 +24,8 @@ const props = defineProps({
     entity: { type: Boolean, default: false },
     /** The page answers for one filing period. */
     period: { type: Boolean, default: false },
+    /** What else narrows the page's answer: `place`, `activity`, `day`. The page sends `useLegalView` of the same. */
+    follows: { type: Array, default: () => [] },
 });
 
 const { t } = useI18n();
@@ -54,9 +57,10 @@ const waiting = computed(() => {
     />
 
     <template v-else>
-      <div v-if="entity || period || $slots.choices" class="choices">
+      <div v-if="entity || period || follows.length > 0 || $slots.choices" class="choices">
         <EntityPicker v-if="entity" class="choices__entity" />
         <PeriodPicker v-if="period" class="choices__other" />
+        <ViewPicker v-if="follows.length > 0" :follows="follows" class="choices__view" />
         <slot name="choices" />
       </div>
 
@@ -74,4 +78,5 @@ const waiting = computed(() => {
 }
 .choices__entity { flex: 1 1 320px; max-width: 620px; }
 .choices__other { flex: 0 1 200px; }
+.choices__view { flex: 0 1 300px; }
 </style>

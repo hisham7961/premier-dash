@@ -22,7 +22,7 @@ import ResourceState from '../../components/ResourceState.vue';
 import UiButton from '../../components/UiButton.vue';
 import { crossBorder as api } from '../../api/endpoints.js';
 import { useDialog } from '../../composables/useDialog.js';
-import { useEntityResource, useLegalEntity } from '../../composables/useLegalScope.js';
+import { useEntityResource, useLegalEntity, useLegalView } from '../../composables/useLegalScope.js';
 import { usePresenceActs } from '../../components/legal/crossBorder/usePresenceActs.js';
 import { useI18n } from '../../i18n/index.js';
 import { useAuthStore } from '../../stores/auth.js';
@@ -37,7 +37,8 @@ const mayWrite = computed(() => auth.can('legal.manage_obligations'));
 const mayConclude = computed(() => auth.can('legal.approve_actions'));
 
 const { entityId } = useLegalEntity();
-const resource = useEntityResource((entity, signal) => api.presences(entity, {}, signal));
+const { view, viewed } = useLegalView(['place', 'day']);
+const resource = useEntityResource((entity, signal) => api.presences(entity, view.value, signal), () => JSON.stringify(view.value));
 const countries = computed(() => resource.data.value?.data ?? []);
 const meta = computed(() => resource.data.value?.meta ?? null);
 
@@ -62,7 +63,7 @@ const said = (row) => ({
 </script>
 
 <template>
-  <LegalPage :title="t('legal.crossBorder.title')" :subtitle="t('legal.crossBorder.subtitle')" entity>
+  <LegalPage :title="t('legal.crossBorder.title')" :subtitle="t('legal.crossBorder.subtitle')" entity :follows="['place', 'day']">
     <CrossBorderTabs />
 
     <ResourceState :resource="resource" :rows="5">
@@ -75,7 +76,7 @@ const said = (row) => ({
         </template>
       </LeadFigure>
 
-      <NothingYet v-if="countries.length === 0" :text="t('legal.crossBorder.presence.none')">
+      <NothingYet v-if="countries.length === 0" :text="t(viewed ? 'legal.view.nothing' : 'legal.crossBorder.presence.none')">
         <UiButton v-if="mayWrite" size="sm" :loading="opening === 'presence'" @click="acts.record()">{{ t('legal.crossBorder.presence.record') }}</UiButton>
       </NothingYet>
 
