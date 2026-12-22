@@ -148,11 +148,10 @@ final class ScenarioOutcome
                 $legal[] = ScenarioEntries::unknown(
                     $place,
                     RuleOutcome::REGISTRATION_THRESHOLD,
-                    'No approved rule states a registration threshold for this jurisdiction on '
-                        .$run->asOf().'. Whether this turnover would cross one is unknown, which is '
-                        .'not the same as not crossing it.',
-                    'لا توجد قاعدة معتمدة تنصّ على حدّ تسجيل لهذه الولاية القضائية في '.$run->asOf()
-                        .'. وتجاوز هذا الإيراد لحدٍّ ما غير معروف، وهذا ليس كعدم التجاوز.',
+                    'No approved rule here states a registration limit. Whether this turnover would pass '
+                        .'one is unknown, which is not the same as not passing it.',
+                    'لا توجد هنا قاعدة معتمدة تنصّ على حدّ تسجيل. وتجاوز هذا الإيراد لحدٍّ ما غير معروف، '
+                        .'وهذا ليس كعدم التجاوز.',
                     ScenarioEntries::REGISTRATION,
                 );
 

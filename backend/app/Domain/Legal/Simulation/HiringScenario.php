@@ -7,7 +7,6 @@ namespace App\Domain\Legal\Simulation;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\LegalFactKey;
-use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Tax\TaxType;
 use App\Domain\Money\Money;
 use Brick\Math\BigDecimal;
@@ -97,7 +96,7 @@ final class HiringScenario implements ScenarioBlocks
                 SuppositionName::ANNUAL_SALARY => Supposition::money($band['annual_salary'], $currency),
             ]));
 
-            foreach (ScenarioRates::ofTax($run->read($place, [RuleOutcome::RATE], $supposed), TaxType::PAYROLL) as $reading) {
+            foreach (ScenarioRates::read($run, $place, [TaxType::PAYROLL], $supposed) as $reading) {
                 $id = (int) $reading->version->id;
                 $lines[$id] ??= ['reading' => $reading, 'bears' => self::bearerOf($reading), 'amount' => BigDecimal::zero(), 'open' => null];
 
@@ -117,8 +116,8 @@ final class HiringScenario implements ScenarioBlocks
         $open = array_filter($lines, static fn (array $line): bool => $line['open'] !== null);
         $why = match (true) {
             $lines === [] => SimulatedBasis::noCoverage(
-                'No approved rule states what employing people adds to their pay here on '.$run->asOf().'. That is unknown, which is not nothing.',
-                'لا توجد هنا قاعدة معتمدة تنصّ على ما يضيفه التوظيف إلى الأجر في '.$run->asOf().'. وهذا غير معروف، وليس لا شيء.',
+                'No approved rule states what employing people adds to their pay here. That is unknown, which is not nothing.',
+                'لا توجد هنا قاعدة معتمدة تنصّ على ما يضيفه التوظيف إلى الأجر. وهذا غير معروف، وليس لا شيء.',
             ),
             $open !== [] => SimulatedBasis::unavailable(
                 Unavailable::DATA_NOT_AVAILABLE,

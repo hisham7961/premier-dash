@@ -585,6 +585,11 @@ return [
         'places_not_known' => 'For :count of them it is not known|For :count of them it is not known',
 
         'duties_apply' => ':count duty would apply|:count duties would apply',
+        'activity_brings' => ':count duty would come with it|:count duties would come with it',
+        'activity_brings_nothing' => 'No rule on file asks for anything because of it',
+        'licence_not_known' => 'Whether it needs a licence is not known',
+        'activity_not_named' => 'No approved rule names the activity :activities|No approved rule names these activities: :activities',
+        'owed_whatever_the_activity' => ':count duty is owed whatever the activity|:count duties are owed whatever the activity',
         'duties_begin' => ':count duty would begin|:count duties would begin',
         'duties_end' => ':count duty would end|:count duties would end',
         'duties_differ' => ':count duty is not the same for both|:count duties are not the same for both',

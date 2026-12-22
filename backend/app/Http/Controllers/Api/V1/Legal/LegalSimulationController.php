@@ -255,7 +255,7 @@ final class LegalSimulationController extends Controller
         }
 
         $this->library->recordRun($row, $worked['versions']);
-        $run = $this->runs->keep($row, $reader, $worked['rules']->kept(), $worked['record']->all(), $worked['answer']);
+        $run = $this->runs->keep($row, $reader, $worked['rules']->kept(), $worked['versions'], $worked['record']->all(), $worked['answer']);
 
         return response()->json([
             'data' => ['headline' => ScenarioHeadline::of($worked['answer']), ...$worked['answer']],
@@ -347,6 +347,8 @@ final class LegalSimulationController extends Controller
             'data' => ['headline' => ScenarioHeadline::of($worked['answer']), ...$worked['answer']],
             'meta' => [
                 'run' => $this->runs->present($kept),
+                // The question may have been changed since, to be about somewhere else.
+                'places' => array_values(NamedPlaces::of(array_map(intval(...), $question['legal_definition']['jurisdiction_ids'] ?? []))),
                 'reproduced_exactly' => $record->strayed() === []
                     && hash_equals($kept->answer_digest, ScenarioRuns::digestOf($worked['answer'])),
                 'is_a_decided_outcome' => false,

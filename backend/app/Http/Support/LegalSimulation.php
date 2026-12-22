@@ -351,11 +351,11 @@ final class LegalSimulation
     private function cannotSimulate(ScenarioRun $run, ScenarioDefinition $financial): ?Metric
     {
         if (! $run->disclosure->figures) {
-            return Metric::unavailable(
+            return SimulatedBasis::unavailable(
                 Unavailable::NOT_PERMITTED,
                 'This scenario starts from the books, and your role does not show you their figures.',
-                ['permission' => Permissions::FINANCE_VIEW],
                 'ينطلق هذا السيناريو من الدفاتر، ودورك لا يعرض لك أرقامها.',
+                ['permission' => Permissions::FINANCE_VIEW],
             );
         }
 
@@ -364,12 +364,12 @@ final class LegalSimulation
         }
 
         if (! $financial->isRunnable()) {
-            return Metric::unavailable(
+            return SimulatedBasis::unavailable(
                 Unavailable::DATA_NOT_AVAILABLE,
                 'The financial half of this scenario was saved in a shape this platform no longer '
                     .'runs, so nothing is simulated from it.',
-                ['problems' => array_column($financial->problems, 'code')],
                 'حُفظ الشق المالي لهذا السيناريو بصيغة لم تعد المنصّة تشغّلها، فلا يُحاكى منه شيء.',
+                ['problems' => array_column($financial->problems, 'code')],
             );
         }
 

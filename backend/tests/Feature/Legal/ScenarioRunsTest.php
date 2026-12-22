@@ -71,6 +71,7 @@ final class ScenarioRunsTest extends TestCase
         $versions = array_column($first->json('meta.run.rule_versions'), null, 'rule_key');
         self::assertSame('KW.corporate_tax', $versions['corporate_tax.above']['pack']);
         self::assertSame('2026.01', $versions['corporate_tax.above']['pack_version']);
+        self::assertSame([(string) $rate->rule->title, (string) $rate->rule->title_ar], [$versions['corporate_tax.above']['title'], $versions['corporate_tax.above']['title_ar']]);
 
         // More is sold, and the rate is replaced.
         $this->journal(8900, '2026-05-20', [['Sales of goods', 'income', '0', '50000.000']]);
@@ -93,6 +94,7 @@ final class ScenarioRunsTest extends TestCase
         // The line it opens with is read off the answer, and is not part of what a run is held to.
         self::assertNotNull($reproduced->json('data.headline.figure'));
         self::assertSame($first->json('data'), $reproduced->json('data'));
+        self::assertSame([$this->home->id], $reproduced->json('meta.places.*.id'), 'a run names the places it was asked about');
 
         self::assertNotNull($limit);
     }
@@ -229,6 +231,12 @@ final class ScenarioRunsTest extends TestCase
         self::assertNull($rows['liability']['cells'][1]['value'], 'unknown beside fifty, not nought beside fifty');
         self::assertSame([0, 1], $rows['unknown']['cells']);
         self::assertStringContainsString('Nothing here is ranked', $answer->json('data.note'));
+
+        // "Registrations: 2" does not say two of what, so the rows that count duties are named together.
+        self::assertNull($rows['liability']['group']);
+        self::assertNull($rows['unknown']['group']);
+        self::assertSame(['duties'], array_values(array_unique(array_filter(array_column($rows, 'group')))));
+        self::assertSame(['duties'], array_keys($answer->json('data.groups')));
 
         foreach (['rank', 'score', 'best', 'winner', 'recommended'] as $verdict) {
             self::assertStringNotContainsString('"'.$verdict, $answer->getContent());

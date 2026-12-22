@@ -59,7 +59,7 @@ final class ScenarioPenalties
             'jurisdiction_id' => $jurisdictionId,
             'topic' => $topic,
             'side' => $side,
-            'potential_penalty' => $run->disclosure->modelled($this->bounds($penalties, $run->asOf())),
+            'potential_penalty' => $run->disclosure->modelled($this->bounds($penalties)),
             'penalties' => array_map(static function (array $penalty): array {
                 unset($penalty['priced']);
 
@@ -127,8 +127,8 @@ final class ScenarioPenalties
             'title' => $title['en'],
             'title_ar' => $title['ar'],
             'severity' => $severity,
-            'severity_note' => 'Set by the kind of duty. No rule grades it.',
-            'severity_note_ar' => 'تُحدَّد بحسب نوع الالتزام، ولا قاعدة تصنّفها.',
+            'severity_note' => 'How severe each one is follows the kind of duty. No rule grades it.',
+            'severity_note_ar' => 'تتبع خطورة كلٍّ منها نوع الواجب، ولا قاعدة تصنّفها.',
             'determination' => RiskVocabulary::POSSIBLE,
 
             // A band here would be this platform guessing whether the owner's own plan will happen.
@@ -173,12 +173,12 @@ final class ScenarioPenalties
     /**
      * @param  list<array<string, mixed>>  $penalties
      */
-    private function bounds(array $penalties, string $asOf): Metric
+    private function bounds(array $penalties): Metric
     {
         if ($penalties === []) {
             return SimulatedBasis::noCoverage(
-                'No approved rule states a penalty for this in this jurisdiction on '.$asOf.'.',
-                'لا توجد قاعدة معتمدة تنصّ على غرامة لهذا في هذه الولاية القضائية في '.$asOf.'.',
+                'No approved rule here states a penalty for this.',
+                'لا توجد هنا قاعدة معتمدة تنصّ على غرامة لهذا.',
             );
         }
 

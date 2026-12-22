@@ -110,7 +110,7 @@ final class SimulatedBasis
      */
     public static function unavailable(string $reason, string $detail, string $detailAr, array $meta = []): Metric
     {
-        return Metric::unavailable($reason, $detail, $meta, $detailAr);
+        return Metric::missing($reason, $detail, $detailAr, $meta);
     }
 
     /** No approved rule speaks to this, which is the commonest hole in a §20 answer. */

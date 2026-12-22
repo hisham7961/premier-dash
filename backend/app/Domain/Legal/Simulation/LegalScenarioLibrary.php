@@ -414,7 +414,9 @@ final class LegalScenarioLibrary
             'legal_entity_id' => $scenario->legal_entity_id === null ? null : (int) $scenario->legal_entity_id,
             'legal_entity' => $scenario->legalEntity?->name,
             'legal_entity_ar' => $scenario->legalEntity?->name_ar,
-            'is_about_a_prospect' => $scenario->legal_entity_id === null,
+
+            // A move is between two companies that both exist, and is about neither alone.
+            'is_about_a_prospect' => $scenario->legal_entity_id === null && $scenario->legal_scenario_type !== LegalScenarioType::RELOCATION,
 
             // In the order they were asked about, each with whether anything reviewed is on file.
             'places' => array_values(array_filter(array_map(static fn (int $id): ?array => $places[$id] ?? null, $asked))),

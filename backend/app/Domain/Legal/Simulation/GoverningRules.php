@@ -58,6 +58,8 @@ final class GoverningRules implements RuleSource
                 $versions[(int) $version->id] = [
                     'id' => (int) $version->id,
                     'rule_key' => (string) $rule->key,
+                    'title' => (string) $rule->title,
+                    'title_ar' => (string) $rule->title_ar,
                     'version_label' => (string) $version->version_label,
                     'status' => (string) $version->status,
                     'pack' => $version->packVersion?->pack?->code,
