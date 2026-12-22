@@ -100,7 +100,7 @@ test('each question has its own answer: one the rules settled, and one that says
     inOrder(text, 'Where it is taxed', 'Settled by the rules', 'Kuwait', 'Where goods leave from', 'Covers this case');
     inOrder(text, 'Customs and origin', 'Not settled', 'No answer yet', 'Not recorded yet: where it was sent to.', 'For somebody who may: Manage obligations.');
     // What a person recorded and what the books say are told apart, and a blank stays unknown.
-    inOrder(text, 'What moves', 'Goods', 'Recorded by a person', 'Sent to', 'Not known');
+    inOrder(text, 'What is on record', 'Recorded by a person', 'What moves', 'Goods', 'From the books', 'Supplier in', 'Not known', 'Sent to');
     inOrder(text, 'Synthetic Cream 50 ml', 'Not classified');
     assert.match(text, /None\. A duty follows only from an approved rule of the country concerned\./);
 });
