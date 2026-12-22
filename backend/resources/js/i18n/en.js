@@ -349,6 +349,7 @@ export default {
             runNow: 'Run the checks now',
             running: 'The checks are running: {done} of {total} done.',
             runningBack: 'Looking back from {from}: {done} of {total} checks done.',
+            runningLast: 'The last one was done on {when}.',
             stop: 'Stop',
             stopped: 'Stopped. What was already looked at is kept.',
             found: 'What was found',

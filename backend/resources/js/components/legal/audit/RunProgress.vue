@@ -1,10 +1,10 @@
 <script setup>
-/* A run of the checks that is still going: how far it is, and a way to stop it. */
+/* A run of the checks that is still going: how far it is, when it last moved, and a way to stop it. */
 import { computed } from 'vue';
 import ProgressBar from '../../ProgressBar.vue';
 import UiButton from '../../UiButton.vue';
 import { isolateFigures } from '../../figureText.js';
-import { formatDate, formatNumber } from '../../../lib/format.js';
+import { formatDate, formatDateTime, formatNumber } from '../../../lib/format.js';
 import { useI18n } from '../../../i18n/index.js';
 
 const props = defineProps({
@@ -25,6 +25,9 @@ const said = computed(() => {
 
     return isolateFigures(t(props.run.span === 'history' ? 'legal.audit.runningBack' : 'legal.audit.running', figures));
 });
+const last = computed(() => (props.run.last_advanced_at
+    ? isolateFigures(t('legal.audit.runningLast', { when: formatDateTime(props.run.last_advanced_at, locale.value) }))
+    : null));
 const percent = computed(() => (props.run.checks_asked > 0 ? (100 * props.run.checks_settled) / props.run.checks_asked : 0));
 </script>
 
@@ -32,6 +35,7 @@ const percent = computed(() => (props.run.checks_asked > 0 ? (100 * props.run.ch
   <div class="run" role="status">
     <p class="run__said">{{ said }}</p>
     <ProgressBar class="run__bar" :percent="percent" :height="6" :label="said" />
+    <p v-if="last" class="run__last">{{ last }}</p>
     <UiButton v-if="mayStop" size="sm" :loading="stopping" @click="$emit('stop')">{{ t('legal.audit.stop') }}</UiButton>
   </div>
 </template>
@@ -49,5 +53,6 @@ const percent = computed(() => (props.run.checks_asked > 0 ? (100 * props.run.ch
 }
 .run__said { grid-column: 1; margin: 0; font-size: 14px; line-height: 1.7; color: var(--text); }
 .run__bar { grid-column: 1; grid-row: 2; }
+.run__last { grid-column: 1; margin: 0; font-size: 13px; line-height: 1.65; color: var(--text-muted); }
 .run > .btn { grid-column: 2; grid-row: 1 / span 2; }
 </style>

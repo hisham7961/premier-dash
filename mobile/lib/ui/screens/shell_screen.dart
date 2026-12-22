@@ -6,6 +6,7 @@
 library;
 
 import 'dart:async';
+import 'dart:math' show max;
 
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:material_ui/material_ui.dart';
@@ -58,8 +59,12 @@ class ShellScreen extends StatefulWidget {
   State<ShellScreen> createState() => _ShellScreenState();
 }
 
+/// An entry of the shell: its icon, its name, the permission it needs and the page it opens.
+typedef _Entry = (IconData, String, String?, Widget Function());
+
 class _ShellScreenState extends State<ShellScreen> {
-  int _index = 0;
+  /// The tab being read, by its name: which tabs there are follows what the reader may open.
+  String? _tab;
 
   @override
   void initState() {
@@ -193,12 +198,9 @@ class _ShellScreenState extends State<ShellScreen> {
   }
 
   /// Everything that is not one of the four tabs, under the web's groups in the web's order, so that
-  /// a reader who has learned one client has learned the other.
-  void _openMore() {
-    final strings = Strings.of(context);
-    unawaited(widget.auth.recountWaiting());
-
-    final groups = <(String, List<(IconData, String, String?, Widget Function())>)>[
+  /// a reader who has learned one client has learned the other, and of that what this reader may open.
+  List<(String, List<_Entry>)> _menu() {
+    final groups = <(String, List<_Entry>)>[
       (
         'nav.groupAnalytics',
         [
@@ -476,39 +478,65 @@ class _ShellScreenState extends State<ShellScreen> {
 
     // A screen the role cannot open is absent rather than present and refused, and a group
     // left with nothing in it takes its heading with it — the web navigation does the same.
-    //
-    // Two gates for an administration page, not one. `routes/api.php` wraps the whole
-    // `/admin` prefix in `permission:admin.view` and then puts the page's own key on the
-    // route inside it — its own comment says so — and this table stated only the second. A
-    // Manager holds `admin.view_sync_health` without `admin.view`, so Data Quality was
-    // offered to them and answered 403 the moment they opened it, with nothing on screen to
-    // say whether the page was broken or simply not theirs. Derived from the prefix once
-    // here rather than repeated on every admin row, so a new admin destination inherits it.
-    bool allowed(String? permission) {
-      if (permission == null) return true;
-
-      final user = widget.auth.user;
-      if (user == null) return false;
-      // Brands are named after products and kept under `/admin` all the same.
-      if ((permission.startsWith('admin.') || permission == 'products.manage_brands') &&
-          !user.can(_adminSection)) {
-        return false;
-      }
-
-      return user.can(permission);
-    }
-
-    final visible = [
+    return [
       for (final (heading, entries) in groups)
-        if (entries.any((entry) => allowed(entry.$3)))
+        if (entries.any((entry) => _allowed(entry.$3)))
           (
             heading,
             [
               for (final entry in entries)
-                if (allowed(entry.$3)) entry,
+                if (_allowed(entry.$3)) entry,
             ],
           ),
     ];
+  }
+
+  /// Two gates for an administration page, not one. `routes/api.php` wraps the whole
+  /// `/admin` prefix in `permission:admin.view` and then puts the page's own key on the
+  /// route inside it — its own comment says so — and this table stated only the second. A
+  /// Manager holds `admin.view_sync_health` without `admin.view`, so Data Quality was
+  /// offered to them and answered 403 the moment they opened it, with nothing on screen to
+  /// say whether the page was broken or simply not theirs. Derived from the prefix once
+  /// here rather than repeated on every admin row, so a new admin destination inherits it.
+  bool _allowed(String? permission) {
+    if (permission == null) return true;
+
+    final user = widget.auth.user;
+    if (user == null) return false;
+    // Brands are named after products and kept under `/admin` all the same.
+    if ((permission.startsWith('admin.') || permission == 'products.manage_brands') &&
+        !user.can(_adminSection)) {
+      return false;
+    }
+
+    return user.can(permission);
+  }
+
+  /// The page the app opens on, or nothing where one of the other tabs is that page.
+  ///
+  /// Somebody whose role has no dashboard starts where the web starts them: in the legal center
+  /// where it is theirs, for that is what an outside adviser was let in for, or else on the first
+  /// page that is. Only a reader who may open nothing meets the dashboard's refusal.
+  Widget? _home() {
+    if (!_allowed('dashboard.view')) {
+      if (_allowed('legal.view')) {
+        return ControlTowerScreen(auth: widget.auth, filters: widget.filters);
+      }
+      if (const ['sales.view', 'finance.view', 'inventory.view'].any(_allowed)) return null;
+
+      for (final (_, entries) in _menu()) {
+        for (final (_, _, permission, page) in entries) {
+          if (permission != null) return page();
+        }
+      }
+    }
+
+    return DashboardScreen(auth: widget.auth, filters: widget.filters);
+  }
+
+  void _openMore() {
+    final strings = Strings.of(context);
+    unawaited(widget.auth.recountWaiting());
 
     showModalBottomSheet<void>(
       context: context,
@@ -526,7 +554,7 @@ class _ShellScreenState extends State<ShellScreen> {
             controller: controller,
             padding: const EdgeInsets.only(bottom: 8),
             children: [
-              for (final (heading, entries) in visible) ...[
+              for (final (heading, entries) in _menu()) ...[
                 Padding(
                   padding: const EdgeInsetsDirectional.fromSTEB(16, 14, 16, 4),
                   child: Text(
@@ -580,15 +608,43 @@ class _ShellScreenState extends State<ShellScreen> {
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
 
-    final pages = [
-      DashboardScreen(auth: widget.auth, filters: widget.filters),
-      SalesScreen(auth: widget.auth, filters: widget.filters),
-      FinanceScreen(auth: widget.auth, filters: widget.filters),
-      InventoryScreen(auth: widget.auth, filters: widget.filters),
+    // A tab the role cannot open is absent, as a row of the menu is.
+    final tabs = <(String, Widget, Widget, Widget)>[
+      if (_home() case final Widget home)
+        (
+          'nav.home',
+          home,
+          const Icon(Icons.space_dashboard_outlined),
+          const Icon(Icons.space_dashboard_rounded),
+        ),
+      if (_allowed('sales.view'))
+        (
+          'nav.sales',
+          SalesScreen(auth: widget.auth, filters: widget.filters),
+          // Upright: mirrored, a line that rises becomes a line that falls, over a tab
+          // that opens charts still plotting time from left to right.
+          const UprightIcon(Icons.trending_up_outlined),
+          const UprightIcon(Icons.trending_up_rounded),
+        ),
+      if (_allowed('finance.view'))
+        (
+          'nav.finance',
+          FinanceScreen(auth: widget.auth, filters: widget.filters),
+          const Icon(Icons.account_balance_outlined),
+          const Icon(Icons.account_balance_rounded),
+        ),
+      if (_allowed('inventory.view'))
+        (
+          'nav.inventory',
+          InventoryScreen(auth: widget.auth, filters: widget.filters),
+          const Icon(Icons.inventory_outlined),
+          const Icon(Icons.inventory_rounded),
+        ),
     ];
+    final index = max(0, tabs.indexWhere((tab) => tab.$1 == _tab));
 
     return Scaffold(
-      body: IndexedStack(index: _index, children: pages),
+      body: IndexedStack(index: index, children: [for (final tab in tabs) tab.$2]),
       bottomNavigationBar: NavigationBar(
         // The bar is a fixed 80 high by default, and at the text sizes this product's
         // readers actually use that clipped the labels: "Dashboard" wrapped to a second line
@@ -596,31 +652,12 @@ class _ShellScreenState extends State<ShellScreen> {
         // broken. The height follows the reader's text instead, to a ceiling, because a bar
         // that keeps growing eventually eats the screen it is meant to navigate.
         height: 80 * _textScale(context).clamp(1.0, 1.8),
-        selectedIndex: _index,
-        onDestinationSelected: (index) => index == 4 ? _openMore() : setState(() => _index = index),
+        selectedIndex: index,
+        onDestinationSelected: (chosen) =>
+            chosen == tabs.length ? _openMore() : setState(() => _tab = tabs[chosen].$1),
         destinations: [
-          NavigationDestination(
-            icon: const Icon(Icons.space_dashboard_outlined),
-            selectedIcon: const Icon(Icons.space_dashboard_rounded),
-            label: strings('nav.home'),
-          ),
-          NavigationDestination(
-            // Upright: mirrored, a line that rises becomes a line that falls, over a tab
-            // that opens charts still plotting time from left to right.
-            icon: const UprightIcon(Icons.trending_up_outlined),
-            selectedIcon: const UprightIcon(Icons.trending_up_rounded),
-            label: strings('nav.sales'),
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.account_balance_outlined),
-            selectedIcon: const Icon(Icons.account_balance_rounded),
-            label: strings('nav.finance'),
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.inventory_outlined),
-            selectedIcon: const Icon(Icons.inventory_rounded),
-            label: strings('nav.inventory'),
-          ),
+          for (final (name, _, icon, selected) in tabs)
+            NavigationDestination(icon: icon, selectedIcon: selected, label: strings(name)),
           NavigationDestination(
             icon: const Icon(Icons.more_horiz_rounded),
             label: strings('nav.more'),

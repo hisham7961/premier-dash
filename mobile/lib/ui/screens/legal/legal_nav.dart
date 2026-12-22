@@ -19,11 +19,20 @@ class LegalNav extends StatelessWidget {
 
   /// The pages are siblings inside one workspace, so one takes the place of another. A back stack
   /// that grew with every page would have a reader press back five times to leave the center.
+  ///
+  /// For an outside adviser the app itself opens on the center. There the next page goes on top:
+  /// in place of the first, it would take the menu, the settings and the way to sign out with it.
   void _open(BuildContext context, LegalModule module) {
     if (module == current) return;
 
-    Navigator.of(context)
-        .pushReplacement(MaterialPageRoute<void>(builder: (_) => module.screen(auth, filters)));
+    final page = MaterialPageRoute<void>(builder: (_) => module.screen(auth, filters));
+    final navigator = Navigator.of(context);
+
+    if (ModalRoute.of(context)?.isFirst ?? false) {
+      navigator.push(page);
+    } else {
+      navigator.pushReplacement(page);
+    }
   }
 
   Future<void> _choose(BuildContext context, Map<LegalGroup, List<LegalModule>> groups) async {
