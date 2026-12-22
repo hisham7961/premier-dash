@@ -23,6 +23,7 @@ use App\Models\LegalAuditRemediationRequest;
 use App\Models\LegalAuditRun;
 use App\Models\LegalCase;
 use App\Models\LegalCorrespondence;
+use App\Models\LegalDataRoom;
 use App\Models\LegalDocument;
 use App\Models\LegalEntity;
 use App\Models\LegalExecutiveRun;
@@ -77,6 +78,7 @@ final class RecordPage
         LegalAuditRun::class => '/legal/audit/periods/',
         LegalCase::class => '/legal/cases/',
         LegalCorrespondence::class => '/legal/correspondence/',
+        LegalDataRoom::class => '/legal/data-room/',
         LegalDocument::class => '/legal/documents/',
         LegalEntity::class => '/legal/entities/',
         LegalExecutiveRun::class => '/legal/workspace/reviews/',

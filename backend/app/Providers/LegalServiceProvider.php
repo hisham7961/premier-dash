@@ -30,6 +30,7 @@ use App\Domain\Legal\Closing\ClosingDecision;
 use App\Domain\Legal\Closing\ClosingReadiness;
 use App\Domain\Legal\Closing\ClosingSnapshot;
 use App\Domain\Legal\Closing\LedgerReview;
+use App\Domain\Legal\DataRooms\RoomReleaseDecision;
 use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\Filings\AdoptionDecision;
 use App\Domain\Legal\Filings\FilingApproval;
@@ -193,6 +194,7 @@ class LegalServiceProvider extends ServiceProvider
 
             $rules->register(ApprovalOperation::ADVISER_ENGAGE, EngagementDecision::class);
             $rules->register(ApprovalOperation::AI_PROPOSAL_ACCEPT, ProposalDecision::class);
+            $rules->register(ApprovalOperation::DOCUMENT_SHARE_EXTERNAL, RoomReleaseDecision::class);
 
             foreach (AdviceSubject::SIGNED as $operation) {
                 $rules->register($operation, SignOffDecision::class);
