@@ -92,7 +92,7 @@ final class ScenarioCashFlowTest extends TestCase
         $scenario = $answer['inputs']['legal_scenario'];
         self::assertSame(2, $scenario['undated']);
         self::assertSame(['undated', 'undated'], array_column($scenario['items'], 'placement'));
-        self::assertSame('500.000', $scenario['items'][0]['amount']['value'], 'listed with its amount, and in no column');
+        self::assertSame('500.000', $scenario['items'][0]['amount']['value'], 'listed with its amount, and in no balance');
         self::assertNotNull($scenario['items'][0]['why_undated']);
         self::assertNotNull($scenario['items'][0]['why_undated_ar']);
         self::assertContains('a_scenario_payment_has_no_date', array_column($answer['warnings'], 'code'));
@@ -188,13 +188,13 @@ final class ScenarioCashFlowTest extends TestCase
         $this->outcomeOf($author, $id)->assertOk();
         $this->travel(5)->seconds();
         $this->supersedeApprovedRule($rules['customs.duty'], ['rate' => '9', 'unit' => 'percent', 'tax' => 'customs', 'basis' => 'customs_value'], effectiveFrom: '2026-03-01');
-        $this->statement($author, $id)->assertStatus(422)->assertJsonPath('problems.0.code', 'a_pinned_rule_version_is_no_longer_in_force');
+        $this->statement($author, $id)->assertStatus(422)->assertJsonPath('problems', ['a_pinned_rule_version_is_no_longer_in_force'])->assertJsonPath('details.0.code', 'a_pinned_rule_version_is_no_longer_in_force');
 
         // One about an entity whose company is not in this statement.
         $elsewhere = $this->entityOf('Second Entity', $this->home, $this->otherCompanyId, 'KWD');
         $both = $this->treasurer(companies: [$this->companyId, $this->otherCompanyId]);
         $about = $this->saved($both, LegalScenarioType::NEW_ACTIVITY, ['jurisdiction_ids' => [$this->home->id], 'activity_codes' => ['trading']], ['legal_entity_id' => $elsewhere->id], '?companies=all');
-        $this->statement($both, $about)->assertStatus(422)->assertJsonPath('problems.0.code', 'the_entity_of_this_scenario_is_out_of_reach');
+        $this->statement($both, $about)->assertStatus(422)->assertJsonPath('problems', ['the_entity_of_this_scenario_is_out_of_reach']);
     }
 
     /** @return array<string, LegalRuleVersion> */
