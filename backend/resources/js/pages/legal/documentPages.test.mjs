@@ -226,6 +226,33 @@ test('a hold and a removal date are for whoever keeps the rules, and a reader se
     }, { [`POST ${ONE}/hold`]: paper() });
 });
 
+test('a paper says what it was held for before, and who took it out of use', async () => {
+    const decided = (withheld) => (by, at, reason) => ({ by, at: `${at}T09:00:00+00:00`, reason: withheld ? null : reason, reason_withheld: withheld });
+    const retired = (withheld = false) => {
+        const by = decided(withheld);
+
+        return paper({
+            state: 'retired', retirement: by('Clerk', '2027-04-02', 'The branch was closed'),
+            past_holds: [
+                { placed: by('Owner', '2027-02-10', 'A claim by a supplier'), lifted: by('Clerk', '2027-03-05', 'It was settled'), ended_at: '2027-03-05T09:00:00+00:00' },
+                { placed: by('Owner', '2027-01-04', 'An objection'), lifted: null, ended_at: '2027-02-10T09:00:00+00:00' },
+            ],
+        });
+    };
+
+    const clerk = await record(retired());
+    assert.match(clerk, /This document is out of use\.\s+Taken out of use by Clerk on Apr 02, 2027: The branch was closed/);
+    assert.match(clerk, /Earlier holds\s+From Feb 10, 2027 to Mar 05, 2027\s+Placed by Owner: A claim by a supplier\s+Lifted by Clerk: It was settled/);
+    assert.match(clerk, /From Jan 04, 2027 to Feb 10, 2027\s+Placed by Owner: An objection\s+Another hold took its place\./);
+
+    const reader = await record(retired(true), { permissions: ['legal.view'] });
+    assert.match(reader, /Taken out of use by Clerk on Apr 02, 2027\. The reason is withheld from you\./);
+    assert.match(reader, /to Mar 05, 2027\s+Placed by Owner\. The reason is withheld from you\.\s+Lifted by Clerk\./);
+
+    // Nothing to tell of a paper nobody ever held.
+    assert.ok(!(await record(paper())).includes('Earlier holds'));
+});
+
 test('a paper of another entity is not here, and one of a company since lost says which it is', async () => {
     const elsewhere = await record(refuse(404, { message: 'Not found.' }));
     assert.match(elsewhere, /This document is not here/);

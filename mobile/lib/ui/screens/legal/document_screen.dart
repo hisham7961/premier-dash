@@ -134,7 +134,15 @@ class _Paper {
                 openPage<void>(context, DocumentScreen(desk: desk, id: idOf(newest['id']))),
           ),
         ),
-      if (paper['state'] == 'retired') NoteBox(tone: Urgency.info, title: _w('retiredNote')),
+      if (paper['state'] == 'retired')
+        NoteBox(
+          tone: Urgency.info,
+          title: _w('retiredNote'),
+          lines: [
+            if (mapOrNull(paper['retirement']) case final told?)
+              _told(told['reason_withheld'] == true ? 'retiredByOnly' : 'retiredBy', told),
+          ],
+        ),
       if (file != null && file!['readable'] != true)
         NoteBox(
           tone: state == 'quarantined' ? Urgency.danger : Urgency.warning,
@@ -514,6 +522,48 @@ class _Paper {
     );
   }
 
+  /// Who decided something about keeping it, when and why, in the sentence [words] names.
+  String _told(String words, Json decision) => _w('keep.$words', {
+    'who': named(decision['by']),
+    'date': _day(decision['at']),
+    'reason': named(decision['reason']),
+  });
+
+  /// What each hold that has ended was for, and what ended it. That a reason is withheld is said
+  /// once.
+  List<Widget> _pastHolds() {
+    final past = rowsOf(paper['past_holds']);
+
+    return [
+      if (past.isNotEmpty) ...[
+        const SizedBox(height: 14),
+        Text(_w('keep.pastHolds'), style: _text.titleSmall?.copyWith(fontWeight: FontWeight.w600)),
+      ],
+      for (final hold in past) ...[
+        const SizedBox(height: 8),
+        Text(
+          _w('keep.heldFrom', {
+            'from': _day(mapOf(hold['placed'])['at']),
+            'to': _day(hold['ended_at']),
+          }),
+          style: _text.bodyMedium?.copyWith(color: _text.bodyLarge?.color),
+        ),
+        if (mapOf(hold['placed']) case final placed)
+          _line(
+            _told(switch (placed) {
+              {'reason_withheld': true} => 'heldByOnly',
+              {'reason': String _} => 'heldBy',
+              _ => 'placedOnly',
+            }, placed),
+          ),
+        _line(switch (mapOrNull(hold['lifted'])) {
+          null => _w('keep.replaced'),
+          final lifted => _told(lifted['reason'] == null ? 'liftedOnly' : 'liftedBy', lifted),
+        }),
+      ],
+    ];
+  }
+
   /// How long the file is kept, and the hold that stops anything from removing it. Both cost an
   /// authority of their own; a reader without it is told where things stand.
   ({String title, String? said, List<Widget> children}) _keeping() {
@@ -548,6 +598,7 @@ class _Paper {
           const SizedBox(height: 6),
           _line(kept),
         ],
+        ..._pastHolds(),
         const SizedBox(height: 10),
         ActRow([
           if (desk.mayKeep) ...[

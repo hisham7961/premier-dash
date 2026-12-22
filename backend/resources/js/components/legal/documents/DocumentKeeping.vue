@@ -38,6 +38,17 @@ const lines = computed(() => {
     ].filter(Boolean);
 });
 
+/** What each hold that has ended was for, and what ended it. Why it is withheld is said once. */
+const past = computed(() => props.document.past_holds.map(({ placed, lifted, ended_at: ended }) => {
+    const said = (words, { by, reason }) => t(`legal.document.keep.${words}`, { who: named(by), reason: named(reason) });
+    const why = placed.reason_withheld ? 'heldByOnly' : placed.reason ? 'heldBy' : 'placedOnly';
+
+    return {
+        when: t('legal.document.keep.heldFrom', { from: day(placed.at), to: day(ended) }),
+        lines: [said(why, placed), lifted ? said(lifted.reason ? 'liftedBy' : 'liftedOnly', lifted) : t('legal.document.keep.replaced')],
+    };
+}));
+
 /** hold | lift | retire while its dialog is open; `date` for the day the file is kept until. */
 const asking = ref(null);
 const reason = ref('');
@@ -64,6 +75,15 @@ async function keepUntil(date) {
 <template>
   <PageSection :title="t('legal.document.keep.title')">
     <p v-for="line in lines" :key="line" class="line">{{ isolateFigures(line) }}</p>
+    <details v-if="past.length > 0" class="past">
+      <summary>{{ t('legal.document.keep.pastHolds') }}</summary>
+      <ol>
+        <li v-for="(hold, index) in past" :key="index">
+          <p class="past__when">{{ isolateFigures(hold.when) }}</p>
+          <p v-for="line in hold.lines" :key="line">{{ line }}</p>
+        </li>
+      </ol>
+    </details>
     <div class="acts">
       <template v-if="mayKeep">
         <UiButton size="sm" variant="secondary" @click="open(document.legal_hold ? 'lift' : 'hold')">
@@ -111,6 +131,13 @@ async function keepUntil(date) {
 
 <style scoped>
 .line { margin: 0 0 4px; font-size: 14px; line-height: 1.7; color: var(--text-muted); }
+.past { font-size: 14px; line-height: 1.7; }
+.past summary { padding-block: 4px; font-weight: 600; color: var(--text); cursor: pointer; }
+.past ol { margin: 0; padding: 0; list-style: none; }
+.past li { padding-block: 7px; color: var(--text-muted); border-block-end: 1px solid var(--border); overflow-wrap: anywhere; }
+.past li:last-child { border-block-end: 0; }
+.past p { margin: 0; }
+.past .past__when { color: var(--text); }
 .acts { display: flex; flex-wrap: wrap; gap: 6px; margin-block-start: 8px; }
 .acts:empty { display: none; }
 </style>

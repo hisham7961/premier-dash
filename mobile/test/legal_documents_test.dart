@@ -539,6 +539,60 @@ void main() {
     expect(page.says('Place a legal hold'), isTrue);
   });
 
+  testWidgets('a paper says what it was held for before, and who took it out of use', (
+    tester,
+  ) async {
+    Json decided(String by, String at, String? reason, {bool withheld = false}) => {
+      'by': by,
+      'at': '${at}T09:00:00+00:00',
+      'reason': withheld ? null : reason,
+      'reason_withheld': withheld,
+    };
+    Json retired({bool withheld = false}) => paper({
+      'state': 'retired',
+      'retirement': decided('Clerk', '2027-04-02', 'The branch was closed', withheld: withheld),
+      'past_holds': [
+        {
+          'placed': decided('Owner', '2027-02-10', 'A claim by a supplier', withheld: withheld),
+          'lifted': decided('Clerk', '2027-03-05', 'It was settled', withheld: withheld),
+          'ended_at': '2027-03-05T09:00:00+00:00',
+        },
+        {
+          'placed': decided('Owner', '2027-01-04', 'An objection', withheld: withheld),
+          'lifted': null,
+          'ended_at': '2027-02-10T09:00:00+00:00',
+        },
+      ],
+    });
+
+    final page = await _paper(tester, retired());
+    expect(page.says('Taken out of use by Clerk on 2 Apr 2027: The branch was closed'), isTrue);
+    await page.tap('How long the file is kept');
+    expect(
+      page.reads([
+        'Earlier holds',
+        'From 10 Feb 2027 to 5 Mar 2027',
+        'Placed by Owner: A claim by a supplier',
+        'Lifted by Clerk: It was settled',
+        'From 4 Jan 2027 to 10 Feb 2027',
+        'Placed by Owner: An objection',
+        'Another hold took its place.',
+      ]),
+      isTrue,
+    );
+
+    final reader = await _paper(tester, retired(withheld: true), permissions: const ['legal.view']);
+    expect(
+      reader.says('Taken out of use by Clerk on 2 Apr 2027. The reason is withheld from you.'),
+      isTrue,
+    );
+    await reader.tap('How long the file is kept');
+    expect(
+      reader.reads(['Placed by Owner. The reason is withheld from you.', 'Lifted by Clerk.']),
+      isTrue,
+    );
+  });
+
   testWidgets('a paper of another entity is not here, and one of a company since lost says which', (
     tester,
   ) async {

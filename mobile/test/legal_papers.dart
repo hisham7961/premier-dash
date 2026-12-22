@@ -251,6 +251,8 @@ Json paper([Json over = const {}]) => {
   'data': {
     ...paperRow(),
     'legal_hold_by': null,
+    'retirement': null,
+    'past_holds': <Json>[],
     'renewal': null,
     'version_chain': [
       {

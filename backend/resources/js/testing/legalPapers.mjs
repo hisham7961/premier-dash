@@ -106,7 +106,7 @@ export const paper = ({ file = {}, ...over } = {}) => ({
             state: 'extracted', readable: true, sentence: 'The text was read.', warnings: [],
             scan: { state: 'not_scanned', engine: null, at: null, sentence: 'This file was not scanned for malware.' }, ...file,
         },
-        legal_hold_by: null, renewal: null,
+        legal_hold_by: null, retirement: null, past_holds: [], renewal: null,
         version_chain: [{ id: 1, version: 1, state: 'active', recorded_at: '2026-12-22T09:00:00+00:00', superseded_at: null }],
         readings: [reading()], values: [], clauses: [], clauses_looked_for: [], links: [], same_file_as: [],
         access_history: [],
