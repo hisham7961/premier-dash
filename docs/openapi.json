@@ -19798,6 +19798,326 @@
                 "x-rate-limit": "api"
             }
         },
+        "/api/v1/legal/simulation-types": {
+            "get": {
+                "operationId": "legalSimulationTypes",
+                "summary": "The twelve decisions §20 asks be studied before they are taken — growing sales, forming a company, opening a branch, adding an activity, entering a market, moving activity or revenue between companies, importing, selling digital services abroad, hiring in a new country, distributing profits, changing the legal or tax structure, and crossing a registration threshold — each with whether this platform can model it and, where it cannot, which missing input stops it. Three are modelled, because their answers come from approved rules this platform actually holds. The other nine need a class of data nobody has curated: tariff taxonomies, formation-cost schedules, activity licence catalogues, nexus tests, intercompany records, payroll contribution tables, entity-form conversion treatment. Those are curation and legal sign-off rather than code, and a request naming one is refused by name with the reason rather than accepted and answered with empty blocks — because a scenario that came back with no obligations because nobody wrote the rules reads on a screen exactly like one that came back with no obligations because there are none. The modelled flag is read from one list, so the validator and the arithmetic cannot disagree. A catalogue rather than anybody's data, so it costs legal.view alone.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view"
+                ],
+                "description": "Requires: legal.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
+        "/api/v1/legal/simulations": {
+            "get": {
+                "operationId": "legalSimulationsIndex",
+                "summary": "The §20 scenarios this reader may run: their own, and any somebody chose to share. Each row holds the question — the scenario type, the date its rules are read on, the jurisdictions and the supposed figures — and no part of an answer, because a stored answer would go on saying what was true the day it was computed under a heading that says what the law requires. These are rows of the same table the finance simulator saves to, filtered to the ones carrying a legal half: there is no second scenario store.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view"
+                ],
+                "description": "Requires: legal.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            },
+            "post": {
+                "operationId": "legalSimulationsStore",
+                "summary": "Save a legal scenario: the type, the date its rules are read on, the jurisdictions, and the figures it supposes. The catalogue version is stamped by the server and never taken from the request, because a scenario claiming a version it was not written against would be replayed under rules it never saw. An unmodelled type is refused by name with what is missing. A request whose words describe concealment, misrepresentation, under-declaration or a structure stated to have no purpose beyond its tax effect is refused with the reason in both languages and the refusal recorded — and a request that is not refused is NOT thereby certified lawful: where planning ends and avoidance begins is a qualified adviser's determination on the facts. Re-saving under the same name replaces the question and clears both the pinned rule versions and any approval, because each was about the supposition that has just changed. Nothing here writes to an obligation, a registration, a filing or the Odoo mirror.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.manage_entities"
+                ],
+                "description": "Requires: legal.view, legal.manage_entities. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/legal/simulations/{scenario}": {
+            "get": {
+                "operationId": "legalSimulationsShow",
+                "summary": "One scenario, with everything that would stop it being answered: a scenario type this platform no longer models, a catalogue version it no longer replays, a jurisdiction that has gone, and — the one that matters most — a rule version the last answer rested on that is no longer in force. A scenario the reader may not open answers 404 rather than 403, because a 403 would confirm that somebody in this business is thinking about distributing profits or crossing a registration limit.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "scenario",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view"
+                ],
+                "description": "Requires: legal.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
+        "/api/v1/legal/simulations/{scenario}/approval": {
+            "post": {
+                "operationId": "legalSimulationsApproval",
+                "summary": "Ask for a planning scenario to be adopted as the plan. This creates the approval request and decides nothing: the decision is made on the shared approval surface, because §2 forbids a legal-only workflow engine beside the shared one. The payload a decider signs for is the supposition and never a figure computed from it, so editing the scenario invalidates the approval rather than carrying a decision onto a different question. An approved planning scenario is a record that somebody adopted a plan — not a finding that the law agrees with it, not a compliance status, and it enters no compliance count. A scenario that cannot be answered as it stands cannot be put up for a decision at all.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "scenario",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view",
+                    "legal.manage_entities"
+                ],
+                "description": "Requires: legal.view, legal.manage_entities. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/legal/simulations/{scenario}/outcome": {
+            "get": {
+                "operationId": "legalSimulationsOutcome",
+                "summary": "The scenario's answer: the legal consequences it implies, the tax it would attract, the risks it raises with their potential exposure, the costs it would incur, and the lawful planning options an approved rule actually grants. Every entry cites the jurisdiction, the rule, the version and the source text behind it, and every money figure carries the simulated basis in both languages so the clients badge it as estimated. What it refuses is the point: a jurisdiction with no approved threshold rule answers unknown rather than \"not crossed\", a distribution with no withholding rate in force answers unknown rather than nought per cent, two approved rates in force are refused rather than chosen between, and a limit in one currency is never compared against a figure in another on an unstated rate. A cost nobody has researched is unavailable rather than an empty total that reads as free. The rule versions the answer rested on are recorded on the scenario, and a later reader whose pinned rule has been withdrawn gets a refusal naming it and its successor rather than a figure computed under the new one. Nothing here is a filing, a posted liability or a decided outcome, whoever has approved the plan.",
+                "tags": [
+                    "Analytics"
+                ],
+                "parameters": [
+                    {
+                        "name": "scenario",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "companies",
+                        "in": "query",
+                        "required": false,
+                        "description": "Comma-separated company ids. Narrows the permitted set; it never widens it. Asking only for a company you were not granted returns an empty result, not an error.",
+                        "schema": {
+                            "type": "string",
+                            "example": "1,2"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Envelope"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/TooManyRequests"
+                    }
+                },
+                "x-required-permissions": [
+                    "legal.view"
+                ],
+                "description": "Requires: legal.view. The owner account holds every permission implicitly.",
+                "x-rate-limit": "api"
+            }
+        },
         "/api/v1/legal/sources": {
             "get": {
                 "operationId": "legalSourcesIndex",
