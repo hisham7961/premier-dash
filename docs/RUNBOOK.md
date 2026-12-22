@@ -172,12 +172,14 @@ compose stop php worker scheduler
 compose up -d --no-build postgres redis
 
 # First into the scratch copy, which is what restore.sh does with no target. Read the last
-# line: it verifies against the manifest, names the tables that differ, or says that nothing
-# was compared. The scratch copy is dropped again when it finishes.
+# line: it verifies against the manifest, names the tables that differ, says that stored files are
+# missing, or says that not everything was compared. The scratch copy is dropped again when it
+# finishes.
 BACKUP_IDENTITY=premier-backup.key \
   scripts/restore.sh infrastructure/backups/premier-<stamp>.sql.gz.age
 
-# Then, deliberately, over the live one. Both the target *and* the variable are required —
+# Then, deliberately, over the live one, which also puts back the stored files that are missing.
+# One that is on the disk is left as it is. Both the target *and* the variable are required —
 # restore.sh only recognises "restore over live" when the second argument is the live
 # database's own name, which is DB_DATABASE from .env.prod.
 PREMIER_RESTORE_OVER_LIVE=yes-i-mean-it BACKUP_IDENTITY=premier-backup.key \
@@ -209,13 +211,14 @@ at most 60 seconds — but `cache:clear` is cheap and covers every other cached 
 `restore.sh` checks the identity and the checksum before it drops anything, so a wrong key
 cannot destroy the database you were protecting and then fail to refill it. DEPLOYMENT.md §6
 lists its exit codes — 0 verified, 2 usage or a refused over-live restore, 4 checksum mismatch,
-5 row counts differ, 6 wrong key, 7 restored but nothing compared — and what each one means;
-read them there rather than guessing from the output.
+5 rows or files differ, 6 wrong key, 7 restored and not everything compared — and what each one
+means; read them there rather than guessing from the output.
 
-**The scratch restore has three outcomes, not two.** Exit 7 means the archive loaded and the row
-counts were never checked, because the manifest was not beside it. Do not promote a backup over
-the live database on a 7: fetch the `.manifest` and `.sha256` from the backup destination and run
-the scratch restore again first.
+**The scratch restore has three outcomes, not two.** Exit 7 means the archive loaded and that the
+rows or the stored files were never checked, because the manifest or the archive of files was not
+beside it. Do not promote a backup over the live database on a 7: fetch all five files from the
+backup destination and run the scratch restore again first. For a backup older than the files in it,
+the database is as far as it goes; the papers that are on the disk today stay there.
 
 ---
 
@@ -249,23 +252,33 @@ cd /var/www/premier
 compose() { docker compose -f infrastructure/docker-compose.prod.yml --env-file .env.prod "$@"; }
 live="$(grep '^DB_DATABASE=' .env.prod | cut -d= -f2-)"
 
-# The scratch copy, kept this time. Read the last line, as in §4: go on only when it was verified.
-PREMIER_KEEP_RESTORE_CHECK=1 BACKUP_IDENTITY=premier-backup.key \
+# The scratch copy, kept this time, and the stored files unpacked beside it. Read the last line, as
+# in §4: go on only when it was verified. They are every paper of every company, so the directory is
+# one only you can open, and it goes at the end.
+umask 077 && mkdir restored-files
+PREMIER_KEEP_RESTORE_CHECK=1 PREMIER_RESTORE_FILES_TO=restored-files BACKUP_IDENTITY=premier-backup.key \
   scripts/restore.sh infrastructure/backups/premier-<stamp>.sql.gz.age
 
 # If the backup is from an earlier version, bring the copy up to this one. The next command says so
 # when it is needed, and names the tables that differ.
 compose run --rm -e DB_DATABASE="${live}_restore_check" php php artisan migrate --force
 
+# The application runs as a user of its own, and has to be able to read what was unpacked.
+compose run --rm --no-deps --user root --entrypoint chown \
+  -v "$PWD/restored-files:/restored" php -R www-data /restored
+
 # What would happen. It does the work and undoes it, so this is the real answer and nothing changes.
-compose run --rm php php artisan premier:restore-legal-entity 7 --from="${live}_restore_check"
+compose run --rm -v "$PWD/restored-files:/restored:ro" php \
+  php artisan premier:restore-legal-entity 7 --from="${live}_restore_check" --files=/restored/private
 
 # Then for real, naming the owner who answers for it.
-compose run --rm php php artisan premier:restore-legal-entity 7 --from="${live}_restore_check" \
+compose run --rm -v "$PWD/restored-files:/restored:ro" php \
+  php artisan premier:restore-legal-entity 7 --from="${live}_restore_check" --files=/restored/private \
   --by=<owner-sign-in> --write
 
-# The copy is a complete readable database of every company. Drop it.
+# The copy is a complete readable database of every company, and the directory every paper. Remove both.
 compose exec postgres dropdb -U "$(grep '^DB_USERNAME=' .env.prod | cut -d= -f2-)" "${live}_restore_check"
+sudo rm -rf restored-files
 ```
 
 What to expect of it:
@@ -275,10 +288,10 @@ What to expect of it:
   companies are matched again and people are given access again.
 - **An approval nobody has used yet, and a release that still stands, are left out.** An old copy
   is no authority to do anything today.
-- **Files** come back only from a folder given with `--files=`, laid out as the private disk is
-  (`legal-documents/<entity>/…`). `scripts/backup.sh` takes the database and not the files: they are
-  in the `app-storage` volume, and need a backup of their own. A file that is not the one recorded
-  when it arrived is taken away again, and the document says that its file is missing.
+- **Files** come back only from the folder given with `--files=`, laid out as the private disk is
+  (`legal-documents/<entity>/…`), which is how `restore.sh` unpacks them. A file that is not the one
+  recorded when it arrived is taken away again, and the document says that its file is missing. A
+  backup from before the files were part of it has none, and then the records come back alone.
 - **It stops, and changes nothing,** when a number now belongs to another entity's row, when a
   record names something that has gone and may not go, and when something recorded since stands in
   its place. It says which table, and never what a row holds.
