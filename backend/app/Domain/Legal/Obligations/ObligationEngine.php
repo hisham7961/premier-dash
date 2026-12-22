@@ -8,6 +8,7 @@ use App\Domain\Access\LegalEntityContext;
 use App\Domain\Legal\CrossBorder\RecordedDealings;
 use App\Domain\Legal\EntityClock;
 use App\Domain\Legal\EntityJurisdictions;
+use App\Domain\Legal\Rules\DutyEvent;
 use App\Domain\Legal\Rules\RuleEvaluator;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Rules\RuleReach;
@@ -43,11 +44,12 @@ use Throwable;
  *
  * ## Which rules can owe anything
  *
- * Of the eight rule kinds, three describe an act somebody must perform: a filing requirement, a
- * record-keeping duty, a registration threshold. The other five — applicability, rate, exemption, due
- * date, penalty — describe the law's shape, not a duty, and a rate is not something an entity can be
- * compliant or non-compliant with. So only the three produce obligations, and the rest are read by
- * M4's calculations and M3b's deadlines.
+ * Three kinds describe an act somebody must perform in every period: a filing requirement, a
+ * record-keeping duty, a registration threshold. Two more do so each time something happens: a duty
+ * that begins with an event, and the renewal of something that ends. The others, such as a rate, an
+ * exemption, a due date or a penalty, describe the law's shape and not a duty, and a rate is not
+ * something an entity can be compliant or non-compliant with. Those are read by the calculations and
+ * by the deadlines.
  *
  * ## No deadline is invented here
  *
@@ -77,6 +79,14 @@ final class ObligationEngine
         RuleOutcome::REGISTRATION_THRESHOLD,
     ];
 
+    /**
+     * And the kinds that do so each time something happens, with no period of their own: a duty that
+     * begins with an event, and the renewal of something that ends.
+     *
+     * @var list<string>
+     */
+    public const EVENT_KINDS = [RuleOutcome::EVENT_DUTY, RuleOutcome::RENEWAL_CYCLE];
+
     /** The longest an obligation key may be, matching the column. */
     private const KEY_LIMIT = 128;
 
@@ -89,6 +99,7 @@ final class ObligationEngine
         private readonly DeadlineResolver $deadlines,
         private readonly RecordedDealings $records,
         private readonly EntityClock $clock,
+        private readonly Happenings $happenings,
     ) {}
 
     /**
@@ -102,7 +113,7 @@ final class ObligationEngine
      * @param  string  $cause  one of `LegalObligationEvaluation::CAUSES`, for the history
      * @return array{as_of: string, jurisdiction_ids: list<int>, market_jurisdiction_ids: list<int>,
      *               considered: int, recorded: int,
-     *               refreshed: int, unchanged: int, left_as_filed: int, judged_again: int,
+     *               refreshed: int, unchanged: int, left_as_filed: int, judged_again: int, too_long_ago: int,
      *               declined: list<array{rule: string, jurisdiction_id: int, reason: string}>,
      *               incomplete: list<array{rule: string, jurisdiction_id: int, reason: string, exception: string}>,
      *               complete: bool,
@@ -122,10 +133,19 @@ final class ObligationEngine
             static fn (): array => EntityJurisdictions::idsOn($entity, $date),
         );
 
+        /** @var list<Happening> $happened */
+        $happened = $this->context->runUnscoped(fn (): array => $this->happenings->of($entity, $asOf));
+
         /** @var array<int, list<string>> $markets */
-        $markets = $this->context->runUnscoped(
-            fn (): array => EntityJurisdictions::dealtWith($entity, $asOf, $jurisdictionIds, $this->records->reach($entity, $asOf)),
-        );
+        $markets = $this->context->runUnscoped(function () use ($entity, $asOf, $jurisdictionIds, $happened): array {
+            $reached = $this->records->reach($entity, $asOf);
+
+            foreach (Happenings::reach($happened) as $id => $kinds) {
+                $reached[$id] = [...($reached[$id] ?? []), ...$kinds];
+            }
+
+            return EntityJurisdictions::dealtWith($entity, $asOf, $jurisdictionIds, $reached);
+        });
 
         $summary = [
             'as_of' => $date,
@@ -140,6 +160,9 @@ final class ObligationEngine
             'left_as_filed' => 0,
             // Duties of other periods, or under rules that no longer speak, whose status moved.
             'judged_again' => 0,
+            // Things that happened so long ago that a duty from them belongs to a look back at the
+            // records and not to today's list. Counted, so that nothing is left out in silence.
+            'too_long_ago' => 0,
             'declined' => [],
             // Rules whose obligation was recorded as unknown because the rule itself could not be
             // evaluated. Kept apart from `declined`, which is about rules that could not produce an
@@ -165,7 +188,7 @@ final class ObligationEngine
         // bounded to this walk and restored even on a throw, the entity was handed in by the caller
         // rather than discovered here, and every obligation written carries its `legal_entity_id`,
         // so each later read of one goes through the scope as normal.
-        $this->context->runUnscoped(function () use ($entity, $jurisdictionIds, $markets, $date, $asOf, &$summary): void {
+        $this->context->runUnscoped(function () use ($entity, $jurisdictionIds, $markets, $happened, $date, $asOf, &$summary): void {
             foreach ([...$jurisdictionIds, ...array_keys($markets)] as $jurisdictionId) {
                 $jurisdiction = Jurisdiction::query()->find($jurisdictionId);
 
@@ -186,7 +209,7 @@ final class ObligationEngine
                 $settled = (new RulesInForce)->governingOn(
                     $jurisdictionId,
                     $date,
-                    [...self::OBLIGATION_KINDS, RuleOutcome::EXEMPTION],
+                    [...self::OBLIGATION_KINDS, ...self::EVENT_KINDS, RuleOutcome::EXEMPTION],
                     fn (LegalRule $rule, LegalRuleVersion $version): bool => $rule->kind === RuleOutcome::EXEMPTION
                         || $this->reaches($version, $through),
                 );
@@ -208,9 +231,13 @@ final class ObligationEngine
                     foreach ($duties as [$rule, $version]) {
                         $summary['considered']++;
 
-                        $this->consider(
-                            $entity, $jurisdiction, $pack, $rule, $version, $asOf, $through !== null, $summary,
-                        );
+                        if (in_array($rule->kind, self::EVENT_KINDS, true)) {
+                            $this->considerEvents($entity, $jurisdiction, $pack, $rule, $version, $asOf, $through !== null, $happened, $summary);
+                        } else {
+                            $this->consider(
+                                $entity, $jurisdiction, $pack, $rule, $version, $asOf, $through !== null, $summary,
+                            );
+                        }
                     }
 
                     /*
@@ -299,52 +326,9 @@ final class ObligationEngine
         array &$summary,
     ): void {
         $jurisdictionId = (int) $jurisdiction->id;
+        $key = $this->keyOf($entity, $jurisdictionId, $pack, $rule, $summary);
 
-        /*
-         * §15's merge, and the whole of it. A trading-and-cosmetics business files one monthly VAT
-         * return, not two — so a pack's general VAT rule and its cosmetics-sector rule reach the
-         * same obligation when a curator has said they are the same filing, by giving both the same
-         * `obligation_identity`. Two rules merge because a person said so; never because their
-         * titles are close or a model scored them alike (§15, §35).
-         *
-         * A rule that declares nothing is its own identity, which is what every rule meant before
-         * this existed, so no obligation already recorded changes key.
-         */
-        $identity = is_string($rule->obligation_identity) && $rule->obligation_identity !== ''
-            ? $rule->obligation_identity
-            : $rule->key;
-
-        $key = $pack->topic.':'.$identity;
-
-        /*
-         * §15's R15.12, lazily. A rule whose declared identity is not its own key used to produce an
-         * obligation under `topic:key`, and that row is now nobody's: the merged obligation under
-         * `topic:identity` is what the next scan refreshes, and the old one would sit open for ever
-         * as a draft the Control Tower counts.
-         *
-         * Closed with a reason, not deleted and not re-keyed: §9 provides for closure and requires
-         * the status to be reproducible, a deleted row reproduces nothing, and re-keying one would
-         * say it had always belonged to the other rule. A filed one is left exactly as it is — it
-         * was owed when it was filed.
-         *
-         * Here rather than where the merge is approved, and per entity rather than across all of
-         * them, because this walk is already authorised for this entity. Approving a merge is a
-         * decision about rules; it does not come with access to every legal person's obligations.
-         */
-        if ($identity !== $rule->key) {
-            $this->closeSuperseded($entity, $jurisdictionId, $pack->topic.':'.$rule->key, $key, $summary);
-        }
-
-        if (mb_strlen($key) > self::KEY_LIMIT) {
-            // Refused rather than truncated. Two obligations whose keys were cut to the same string
-            // would become one row, and an entity would stop owing something without anybody
-            // deciding that it should.
-            $summary['declined'][] = [
-                'rule' => $rule->key,
-                'jurisdiction_id' => $jurisdictionId,
-                'reason' => 'obligation_key_too_long',
-            ];
-
+        if ($key === null) {
             return;
         }
 
@@ -390,52 +374,7 @@ final class ObligationEngine
         $declared = is_array($version->inputs) ? $version->inputs : [];
         [$evidence, $gaps] = FactEvidence::gather($entity, $declared, $asOf);
 
-        /*
-         * One corrupted rule makes one obligation unknown. It does not abort the entity's walk.
-         *
-         * `RuleEvaluator::evaluate()` throws when the stored expression or declarations no longer
-         * validate — which means the row was changed outside the registry, and the engine's own
-         * docblock calls that corruption rather than an unanswered question. Until this was fixed
-         * there was no `catch` anywhere in this file, so that throw unwound `evaluateEntity()`
-         * entirely: **every obligation after the corrupted rule, in every jurisdiction, was simply
-         * never evaluated** — and because nothing was recorded for them, the entity's obligation
-         * list came back shorter and cleaner than the truth. `FactEvidence` already states the
-         * standard this did not meet: *"one corrupted input should make one obligation unknown, not
-         * abort an entity's whole evaluation."*
-         *
-         * The obligation is still **recorded**, with `unknown` applicability and a named reason, and
-         * not merely declined. A declined rule writes no row, and a row that is not there is an
-         * obligation the Control Tower does not count — which is §4's false clean bill reached by
-         * omission rather than by a wrong answer. By this point in `consider()` the period has been
-         * placed, so a row is constructible; the earlier declines happen before that and have no row
-         * to write.
-         *
-         * The reason recorded is a **fixed key and the exception's class**, never its message. That
-         * message names the validation problems, and a future one could quote a value; a stored,
-         * served trace is the last place to find out. Same for the log line.
-         */
-        try {
-            $verdict = $ofRecords['verdict'] ?? $version->evaluate($evidence);
-        } catch (Throwable $corrupted) {
-            $verdict = RuleVerdict::couldNotBeEvaluated();
-
-            $summary['incomplete'][] = [
-                'rule' => $rule->key,
-                'jurisdiction_id' => $jurisdictionId,
-                'reason' => RuleVerdict::COULD_NOT_BE_EVALUATED,
-                'exception' => $corrupted::class,
-            ];
-
-            Log::warning('A stored rule could not be evaluated and its obligation is unknown.', [
-                'legal_entity_id' => (int) $entity->id,
-                'legal_rule_id' => (int) $rule->id,
-                'legal_rule_version_id' => (int) $version->id,
-                'rule_key' => $rule->key,
-                'jurisdiction_id' => $jurisdictionId,
-                // The class, never the message: a message that quoted a value would put it in a log.
-                'exception' => $corrupted::class,
-            ]);
-        }
+        $verdict = $ofRecords['verdict'] ?? $this->answer($entity, $rule, $version, $evidence, $jurisdictionId, $summary);
 
         $gaps = $ofRecords['gaps'] ?? FactEvidence::outstanding($verdict, $gaps, $evidence);
         $recurrence = ObligationPeriod::recurrenceFor($frequency);
@@ -450,19 +389,155 @@ final class ObligationEngine
         // Which shipments or presences the answer rests on, by row.
         $behind = $ofRecords === null ? [] : ['records' => $ofRecords['records']];
 
+        $this->write(
+            $entity, $jurisdictionId, $pack, $rule, $version, $key, [$period->key, ''], [
+                'recurrence' => ObligationPeriod::recurrenceIsKnown($recurrence) ? $recurrence : 'conditional',
+                'period_start' => $period->start?->toDateString(),
+                'period_end' => $period->end?->toDateString(),
+            ], $verdict, $gaps, $deadline, $behind, [
+                // Which rows were read, by id, and what they said, sealed. The first is served; the
+                // second only ever answers the same question again.
+                'facts_read' => FactEvidence::rowsRead($entity, $declared, $ofRecords['on'] ?? $asOf),
+                'inputs' => $ofRecords['read'] ?? $evidence,
+            ], $evidence, $asOf, $summary,
+        );
+    }
+
+    /**
+     * A rule about something that happens, put to each time it did.
+     *
+     * The version that was the law on the day decides, and not today's: the time allowed runs from
+     * then, under what the law said then. One that is still to come is read under today's law, and
+     * only once its notice has begun. What was closed long ago is counted and left to a look back.
+     *
+     * When the record a duty began with is taken back, the duty is closed with that as the reason.
+     *
+     * @param  list<Happening>  $happened
+     * @param  array<string, mixed>  $summary
+     */
+    private function considerEvents(
+        LegalEntity $entity,
+        Jurisdiction $jurisdiction,
+        CountryPack $pack,
+        LegalRule $rule,
+        LegalRuleVersion $today,
+        CarbonImmutable $asOf,
+        bool $onlyDealsThere,
+        array $happened,
+        array &$summary,
+    ): void {
+        $jurisdictionId = (int) $jurisdiction->id;
+        $key = $this->keyOf($entity, $jurisdictionId, $pack, $rule, $summary);
+
+        if ($key === null) {
+            return;
+        }
+
+        $isCycle = $rule->kind === RuleOutcome::RENEWAL_CYCLE;
+        $happened = $isCycle ? $this->happenings->endings($entity, (array) $today->outcome, $asOf) : $happened;
+
+        foreach ($happened as $one) {
+            if (! $this->happenings->isWithin($one, $jurisdiction, $entity, $onlyDealsThere)) {
+                continue;
+            }
+
+            $isComing = $one->isAnnounced() && ! $one->on->lessThan($asOf);
+            $on = $isComing ? $asOf : $one->on;
+            $settled = $isComing ? ['governing' => [[$rule, $today]], 'ambiguous' => []] : (new RulesInForce)->ofRule($rule, $on->toDateString());
+            $version = $settled['governing'][0][1] ?? null;
+            $outcome = is_array($version?->outcome) ? $version->outcome : [];
+
+            if ($settled['ambiguous'] !== []) {
+                $summary['declined'][] = [
+                    'rule' => $rule->key, 'jurisdiction_id' => $jurisdictionId, 'reason' => 'two_versions_of_the_rule_claim_the_date',
+                ];
+            }
+
+            if (! $version instanceof LegalRuleVersion || ! ($isCycle || self::isAbout($outcome, $one))
+                || ($isComing && $one->on->subDays($outcome['notice_days'] ?? LicenceRenewals::AHEAD_DAYS)->greaterThan($asOf))) {
+                continue;
+            }
+
+            $deadline = $isCycle
+                ? $this->deadlines->ofRenewal($jurisdiction, $rule, $version, $one->on)
+                : $this->deadlines->ofEvent($entity, $jurisdiction, $rule, $outcome, $one, $on);
+
+            if (($deadline->on ?? $one->on)->toDateString() < $asOf->subMonths(Happenings::LOOKED_AT_FOR_MONTHS)->toDateString()) {
+                $summary['too_long_ago']++;
+
+                continue;
+            }
+
+            $declared = is_array($version->inputs) ? $version->inputs : [];
+            [$evidence, $gaps] = FactEvidence::gather($entity, $declared, $on);
+            $verdict = $this->answer($entity, $rule, $version, $evidence, $jurisdictionId, $summary);
+            $verdict = $one->doubt === null ? $verdict : $verdict->leftOpenBecause($one->doubt);
+
+            $this->write(
+                $entity, $jurisdictionId, $pack, $rule, $version, $key, $one->identity(), ['recurrence' => 'event_driven'],
+                $verdict, FactEvidence::outstanding($verdict, $gaps, $evidence), $deadline,
+                ['event' => $one->toArray(), ...($one->record === null ? [] : ['records' => [[...$one->record, 'answer' => $verdict->answer]]])],
+                ['facts_read' => FactEvidence::rowsRead($entity, $declared, $on), 'inputs' => $evidence],
+                $evidence, $asOf, $summary,
+            );
+        }
+
+        if ($asOf->toDateString() === $this->clock->today($entity)->toDateString()) {
+            $this->registry->closeWhatDidNotHappen($entity, $jurisdictionId, $key, array_map(static fn (Happening $one): string => $one->identity()[1], $happened));
+        }
+    }
+
+    /**
+     * Whether a version speaks of this. One that names a tax is about registrations for that tax.
+     *
+     * @param  array<string, mixed>  $outcome
+     */
+    private static function isAbout(array $outcome, Happening $one): bool
+    {
+        return ($outcome['on_event'] ?? null) === $one->event
+            && (! isset($outcome['tax']) || $one->tax === $outcome['tax'] || ! str_starts_with($one->event, DutyEvent::REGISTRATION));
+    }
+
+    /**
+     * Write down one answer, or refresh the one that is there.
+     *
+     * @param  array{0: string, 1: string}  $which  the period and what set it off
+     * @param  array<string, mixed>  $when  how it recurs and the days it covers
+     * @param  array<string, string>  $gaps
+     * @param  array<string, mixed>  $behind  the rows of the books or the record it turns on
+     * @param  array<string, mixed>  $read
+     * @param  array<string, mixed>  $evidence
+     * @param  array<string, mixed>  $summary
+     */
+    private function write(
+        LegalEntity $entity,
+        int $jurisdictionId,
+        CountryPack $pack,
+        LegalRule $rule,
+        LegalRuleVersion $version,
+        string $key,
+        array $which,
+        array $when,
+        RuleVerdict $verdict,
+        array $gaps,
+        Deadline $deadline,
+        array $behind,
+        array $read,
+        array $evidence,
+        CarbonImmutable $asOf,
+        array &$summary,
+    ): void {
         [$obligation, $problems, $what] = $this->registry->deriveOrRefresh(
             [
                 'legal_entity_id' => $entity->id,
                 'jurisdiction_id' => $jurisdictionId,
                 'obligation_key' => $key,
-                'period_key' => $period->key,
-                'trigger_key' => '',
+                'period_key' => $which[0],
+                'trigger_key' => $which[1],
             ],
             [
                 'legal_rule_id' => $rule->id,
-                'recurrence' => ObligationPeriod::recurrenceIsKnown($recurrence) ? $recurrence : 'conditional',
-                'period_start' => $period->start?->toDateString(),
-                'period_end' => $period->end?->toDateString(),
+                ...$when,
                 'applicability' => $verdict->answer,
                 'applicability_reason' => [
                     'trace' => $verdict->trace,
@@ -499,10 +574,7 @@ final class ObligationEngine
                     'gaps' => $gaps,
                     ...$behind,
                 ],
-                // Which rows were read, by id, and what they said, sealed. The first is served; the
-                // second only ever answers the same question again.
-                'facts_read' => FactEvidence::rowsRead($entity, $declared, $ofRecords['on'] ?? $asOf),
-                'inputs' => $ofRecords['read'] ?? $evidence,
+                ...$read,
             ],
             $asOf->toDateString(),
             $this->cause,
@@ -520,6 +592,120 @@ final class ObligationEngine
 
         if ($obligation instanceof LegalObligation) {
             $summary['obligations'][] = $obligation;
+        }
+    }
+
+    /**
+     * What a duty this rule asks for is recorded under, or null where it has no usable name.
+     *
+     * @param  array<string, mixed>  $summary
+     */
+    private function keyOf(LegalEntity $entity, int $jurisdictionId, CountryPack $pack, LegalRule $rule, array &$summary): ?string
+    {
+        /*
+         * §15's merge, and the whole of it. A trading-and-cosmetics business files one monthly VAT
+         * return, not two — so a pack's general VAT rule and its cosmetics-sector rule reach the
+         * same obligation when a curator has said they are the same filing, by giving both the same
+         * `obligation_identity`. Two rules merge because a person said so; never because their
+         * titles are close or a model scored them alike (§15, §35).
+         *
+         * A rule that declares nothing is its own identity, which is what every rule meant before
+         * this existed, so no obligation already recorded changes key.
+         */
+        $identity = is_string($rule->obligation_identity) && $rule->obligation_identity !== ''
+            ? $rule->obligation_identity
+            : $rule->key;
+
+        $key = $pack->topic.':'.$identity;
+
+        /*
+         * §15's R15.12, lazily. A rule whose declared identity is not its own key used to produce an
+         * obligation under `topic:key`, and that row is now nobody's: the merged obligation under
+         * `topic:identity` is what the next scan refreshes, and the old one would sit open for ever
+         * as a draft the Control Tower counts.
+         *
+         * Closed with a reason, not deleted and not re-keyed: §9 provides for closure and requires
+         * the status to be reproducible, a deleted row reproduces nothing, and re-keying one would
+         * say it had always belonged to the other rule. A filed one is left exactly as it is — it
+         * was owed when it was filed.
+         *
+         * Here rather than where the merge is approved, and per entity rather than across all of
+         * them, because this walk is already authorised for this entity. Approving a merge is a
+         * decision about rules; it does not come with access to every legal person's obligations.
+         */
+        if ($identity !== $rule->key) {
+            $this->closeSuperseded($entity, $jurisdictionId, $pack->topic.':'.$rule->key, $key, $summary);
+        }
+
+        if (mb_strlen($key) > self::KEY_LIMIT) {
+            // Refused rather than truncated. Two obligations whose keys were cut to the same string
+            // would become one row, and an entity would stop owing something without anybody
+            // deciding that it should.
+            $summary['declined'][] = [
+                'rule' => $rule->key,
+                'jurisdiction_id' => $jurisdictionId,
+                'reason' => 'obligation_key_too_long',
+            ];
+
+            return null;
+        }
+
+        return $key;
+    }
+
+    /**
+     * What the rule answers about this entity, or an unknown where the rule itself cannot be run.
+     *
+     * @param  array<string, mixed>  $evidence
+     * @param  array<string, mixed>  $summary
+     */
+    private function answer(LegalEntity $entity, LegalRule $rule, LegalRuleVersion $version, array $evidence, int $jurisdictionId, array &$summary): RuleVerdict
+    {
+        /*
+         * One corrupted rule makes one obligation unknown. It does not abort the entity's walk.
+         *
+         * `RuleEvaluator::evaluate()` throws when the stored expression or declarations no longer
+         * validate — which means the row was changed outside the registry, and the engine's own
+         * docblock calls that corruption rather than an unanswered question. Until this was fixed
+         * there was no `catch` anywhere in this file, so that throw unwound `evaluateEntity()`
+         * entirely: **every obligation after the corrupted rule, in every jurisdiction, was simply
+         * never evaluated** — and because nothing was recorded for them, the entity's obligation
+         * list came back shorter and cleaner than the truth. `FactEvidence` already states the
+         * standard this did not meet: *"one corrupted input should make one obligation unknown, not
+         * abort an entity's whole evaluation."*
+         *
+         * The obligation is still **recorded**, with `unknown` applicability and a named reason, and
+         * not merely declined. A declined rule writes no row, and a row that is not there is an
+         * obligation the Control Tower does not count — which is §4's false clean bill reached by
+         * omission rather than by a wrong answer. By this point in `consider()` the period has been
+         * placed, so a row is constructible; the earlier declines happen before that and have no row
+         * to write.
+         *
+         * The reason recorded is a **fixed key and the exception's class**, never its message. That
+         * message names the validation problems, and a future one could quote a value; a stored,
+         * served trace is the last place to find out. Same for the log line.
+         */
+        try {
+            return $version->evaluate($evidence);
+        } catch (Throwable $corrupted) {
+            $summary['incomplete'][] = [
+                'rule' => $rule->key,
+                'jurisdiction_id' => $jurisdictionId,
+                'reason' => RuleVerdict::COULD_NOT_BE_EVALUATED,
+                'exception' => $corrupted::class,
+            ];
+
+            Log::warning('A stored rule could not be evaluated and its obligation is unknown.', [
+                'legal_entity_id' => (int) $entity->id,
+                'legal_rule_id' => (int) $rule->id,
+                'legal_rule_version_id' => (int) $version->id,
+                'rule_key' => $rule->key,
+                'jurisdiction_id' => $jurisdictionId,
+                // The class, never the message: a message that quoted a value would put it in a log.
+                'exception' => $corrupted::class,
+            ]);
+
+            return RuleVerdict::couldNotBeEvaluated();
         }
     }
 
@@ -761,7 +947,7 @@ final class ObligationEngine
     private function reaches(LegalRuleVersion $version, ?array $dealings): bool
     {
         return $dealings === null
-            || array_intersect($dealings, [...RuleReach::facts($version), RuleReach::record($version)]) !== [];
+            || array_intersect($dealings, [...RuleReach::facts($version), RuleReach::record($version), $version->outcome['on_event'] ?? null]) !== [];
     }
 
     /** The word a row is inserted with, before the judge has looked at what it rests on. */

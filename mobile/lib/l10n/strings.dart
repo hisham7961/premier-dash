@@ -519,6 +519,8 @@ const Map<String, String> _en = {
   'legal.duty.missingIntro':
       'Each of these stops somebody from saying whether a duty applies, or when it is due.',
   'legal.duty.movedFrom': 'Moved from',
+  'legal.duty.next': 'After that',
+  'legal.duty.nextMoved': '{date} (moved from {from})',
   'legal.duty.needed': 'What is missing',
   'legal.duty.noDate': 'No date',
   'legal.duty.noRuleFor': '{n} subjects have no approved rule',
@@ -9907,6 +9909,8 @@ const Map<String, String> _ar = {
   'legal.duty.missing': 'ما لم يسجّله أحد',
   'legal.duty.missingIntro': 'كل واحد من هذه يمنع الجزم بأن التزامًا ما ينطبق، أو بموعد استحقاقه.',
   'legal.duty.movedFrom': 'نُقل من',
+  'legal.duty.next': 'المواعيد التالية',
+  'legal.duty.nextMoved': '{date} (نُقل من {from})',
   'legal.duty.needed': 'ما ينقص',
   'legal.duty.noDate': 'بلا موعد',
   'legal.duty.noRuleFor': '{n} موضوعًا بلا قاعدة معتمدة',

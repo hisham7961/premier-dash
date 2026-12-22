@@ -145,6 +145,13 @@ class _Duty extends DutyPart {
         .where((piece) => piece['stops'] == 'date')
         .map((piece) => saidOf(strings, piece['why']))
         .firstOrNull;
+    final next = [
+      for (final one in rowsOf(duty['next_dates']))
+        if (one['due_on'] != null)
+          one['moved_from'] == null
+              ? dayOf(one['due_on'])
+              : w('nextMoved', {'date': dayOf(one['due_on']), 'from': dayOf(one['moved_from'])}),
+    ];
 
     return Panel(
       title: w('due'),
@@ -184,6 +191,8 @@ class _Duty extends DutyPart {
               ),
             if (mapOrNull(dayOff['moved_from']) case final moved?)
               Fact(w('movedFrom'), together(strings, [?_dayOffOf(moved), dayOf(moved['on'])])),
+            // When it comes back, as far as an approved rule reaches.
+            if (next.isNotEmpty) Fact(w('next'), together(strings, next)),
             Fact(w('stage'), w('stages.${duty['lifecycle_state']}')),
           ],
         ),
@@ -209,7 +218,7 @@ class _Duty extends DutyPart {
   Widget _rules() {
     final lines = rowsOf(duty['contributions']);
     final trust = mapOf(meta['rule_trust']);
-    // The paper or the licence behind a duty no rule produced.
+    // The paper or the licence behind a duty no rule produced, or what set the rule off.
     final from = saidOf(strings, duty['came_from']);
 
     String rule(Object? one) {
@@ -232,7 +241,7 @@ class _Duty extends DutyPart {
             ),
             if (saidOf(strings, duty['applies_because']) case final why?)
               ProseText(why, style: textTheme.bodyMedium),
-            if (duty['origin'] == 'manual') ...[
+            if (duty['origin'] == 'manual' || from != null) ...[
               // Nobody recorded a duty that was read off the company's own record.
               if ([
                     if (duty['recorded_by'] != null)

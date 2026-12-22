@@ -5135,6 +5135,8 @@ export default {
             noShift: 'The date is counted in days, weekends and holidays included. It moves off a day off only where the rule that sets it says so.',
             datedByVersion: '{rule}, version {version}',
             movedFrom: 'Moved from',
+            next: 'After that',
+            nextMoved: '{date} (moved from {from})',
             workedOut: 'How the status and the date are worked out',
             byHand: 'Recorded by {name}, and not worked out from a rule.',
             needed: 'What is missing',
