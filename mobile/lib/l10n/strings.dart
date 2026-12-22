@@ -1328,6 +1328,9 @@ const Map<String, String> _en = {
   'legal.document.history.value_rejected': 'Value marked not right',
   'legal.document.history.expiry_verified': 'End date confirmed',
   'legal.document.history.clause_reviewed': 'Clause reviewed',
+  'legal.document.history.privilege_marked': 'Marked as privileged',
+  'legal.document.history.privilege_lifted': 'Privilege lifted',
+  'legal.document.history.privileged_read': 'Opened while privileged',
   'legal.document.history.linked': 'Linked to a record',
   'legal.document.history.unlinked': 'Link removed',
   'legal.document.history.other': 'Changed',
@@ -4760,8 +4763,6 @@ const Map<String, String> _en = {
   'legal.risk.estimate.noRules': 'No approved penalty rule covers this country on that day.',
   'legal.risk.estimate.noPlace':
       'Say which country this risk falls under first. A penalty is one country\'s law.',
-  'legal.risk.estimate.governedBy.the_day_it_happened':
-      'Rules as they stood on {date}, the day it happened.',
   'legal.risk.estimate.governedBy.the_date_it_was_due': 'Rules as they stood on {date}.',
   'legal.risk.estimate.governedBy.the_duty_it_breaches':
       'Rules as they stood on {date}, the day the duty was due.',
@@ -10584,6 +10585,9 @@ const Map<String, String> _ar = {
   'legal.document.history.value_rejected': 'رُفضت قيمة',
   'legal.document.history.expiry_verified': 'أُكِّد تاريخ الانتهاء',
   'legal.document.history.clause_reviewed': 'رُوجع بند',
+  'legal.document.history.privilege_marked': 'وُسم بالسرّية',
+  'legal.document.history.privilege_lifted': 'رُفعت عنه السرّية',
+  'legal.document.history.privileged_read': 'اطُّلع عليه وهو سرّي',
   'legal.document.history.linked': 'رُبط بسجل',
   'legal.document.history.unlinked': 'أُزيل ربط',
   'legal.document.history.other': 'عُدِّل',
@@ -14185,8 +14189,6 @@ const Map<String, String> _ar = {
   'legal.risk.estimate.noRules': 'لا توجد قاعدة غرامات معتمدة لهذه الدولة في ذلك اليوم.',
   'legal.risk.estimate.noPlace':
       'اذكر أولاً الدولة التي تتبعها هذه المخاطرة، فالغرامة من قانون دولة بعينها.',
-  'legal.risk.estimate.governedBy.the_day_it_happened':
-      'القواعد كما كانت في {date}، وهو اليوم الذي حدث فيه ذلك.',
   'legal.risk.estimate.governedBy.the_date_it_was_due': 'القواعد كما كانت في {date}.',
   'legal.risk.estimate.governedBy.the_duty_it_breaches':
       'القواعد كما كانت في {date}، وهو يوم استحقاق الالتزام.',

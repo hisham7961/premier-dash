@@ -46,6 +46,7 @@ use App\Domain\Legal\Profile\Gap;
 use App\Domain\Legal\Profile\Onboarding;
 use App\Domain\Legal\Profile\OwnershipRegister;
 use App\Domain\Legal\Profile\RecordKind;
+use App\Domain\Legal\Risk\RiskConditions;
 use App\Domain\Legal\Risk\RiskVocabulary;
 use App\Domain\Legal\Rules\RecordAttribute;
 use App\Domain\Legal\Rules\RuleEvaluator;
@@ -125,6 +126,7 @@ final class WordsOfCodesTest extends TestCase
         'legal.filing.*.notProven',
         'legal.filing.*.one',
         // One of several sentences, chosen by looking at more than one thing.
+        'legal.tower',
         'legal.compliance.requirement',
         'legal.crossBorder.supply',
         'legal.crossBorder.supply.titled',
@@ -208,6 +210,7 @@ final class WordsOfCodesTest extends TestCase
             'legal.topic' => CountryPack::TOPICS,
             'legal.change.passage' => self::written('Domain/Legal/Monitoring/TextComparison.php', '/\'(changed|added|removed)\' => \$count/'),
             'legal.change.*By' => array_diff(LegalSourceChange::STATES, [LegalSourceChange::OPEN]),
+            'legal.tower.paperKind' => self::written('Domain/Legal/Tower/LicencesInScope.php', '/\'(licence|certificate|registration)\'/'),
             'legal.twin.duty' => LegalObligation::STATUSES,
 
             // Approvals and guardrails
@@ -383,6 +386,9 @@ final class WordsOfCodesTest extends TestCase
             'legal.risk.likelihood' => RiskVocabulary::LIKELIHOODS,
             'legal.risk.penaltyBasis' => RiskVocabulary::PENALTY_BASES,
             'legal.risk.remediation' => RiskVocabulary::REMEDIATION_STATES,
+            'legal.risk.rule.outcome' => RiskConditions::STATES,
+            'legal.risk.rule.readOn' => array_diff(self::written('Domain/Legal/Risk/RiskConditions.php', '/, \'(the_d\w+|today)\'\]/'), ['the_date_it_was_due']),
+            'legal.risk.rule.state' => RiskConditions::STATES,
             'legal.risk.severity' => RiskVocabulary::SEVERITIES,
             'legal.risk.source' => LegalFactKey::PROVENANCES,
 
@@ -535,7 +541,7 @@ final class WordsOfCodesTest extends TestCase
                 'words' => ['ar' => $this->webWords('ar'), 'en' => $this->webWords('en')],
             ],
             'phone' => [
-                'asked' => $this->asked(base_path('../mobile/lib'), ['dart'], '/\'((?:legal|metric|notifications)\.[\w.]*)\$(?|\{([^{}\n]*)\}|(\w+))([\w.]*)\'/', ['/l10n/']),
+                'asked' => $this->asked(base_path('../mobile/lib'), ['dart'], '/\'((?:legal|metric|notifications)\.[\w.]*)\$(?|\{((?:[^{}\n]|\{[^{}\n]*\})*)\}|(\w+))([\w.]*)\'/', ['/l10n/']),
                 'words' => ['ar' => $this->phoneWords('_ar'), 'en' => $this->phoneWords('_en')],
             ],
         ];

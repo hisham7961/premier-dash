@@ -44,6 +44,33 @@ Map<String, String> sources() => {
     if (entity is File && entity.path.endsWith('.dart')) entity.path: entity.readAsStringSync(),
 };
 
+/// The same files, each followed by the class its own are built on where that one stands in another
+/// file: the helper a page asks for its words with may be written there.
+Map<String, String> sourcesWithTheirBases() {
+  final files = sources();
+  final bases = {
+    for (final source in files.values)
+      for (final base in RegExp(
+        r'^abstract class (\w+)[^{]*\{[\s\S]*?^\}',
+        multiLine: true,
+      ).allMatches(source))
+        base[1]!: base[0]!,
+  };
+
+  return files.map(
+    (path, source) => MapEntry(
+      path,
+      [
+        source,
+        for (final name in {
+          for (final found in RegExp(r'\bextends (\w+)').allMatches(source)) found[1]!,
+        })
+          if (!source.contains('abstract class $name')) ?bases[name],
+      ].join('\n'),
+    ),
+  );
+}
+
 /// The keys one screen asks for: by name, through a helper that adds the first half of the key, or
 /// with a choice written inside it.
 ///
@@ -58,8 +85,8 @@ Iterable<String> askedForIn(String source, Set<String> families) sync* {
   }
 
   final helper = RegExp(
-    r"String (\w+)\(\s*String (\w+)[^)]*\)\s*(?:=>|\{\s*return)\s*strings(?:\.plural)?\(\s*"
-    r"'([\w.]+)\$\{?(\w+)\}?([\w.]*)'",
+    r"String (\w+)\(\s*(?:BuildContext \w+,\s*)?String (\w+)[^)]*\)\s*(?:=>|\{\s*return)\s*"
+    r"(?:strings|Strings\.of\(\w+\))(?:\.plural)?\(\s*'([\w.]+)\$\{?(\w+)\}?([\w.]*)'",
   );
   for (final found in helper.allMatches(source)) {
     if (found[2] != found[4]) continue;
@@ -70,7 +97,9 @@ Iterable<String> askedForIn(String source, Set<String> families) sync* {
     final reach = places.length == 1
         ? source
         : source.substring(found.start, places.where((at) => at > found.start).firstOrNull);
-    for (final call in RegExp("(?<![\\w.])${found[1]}\\(\\s*'([\\w.]+)'").allMatches(reach)) {
+    for (final call in RegExp(
+      "(?<![\\w.])${found[1]}\\(\\s*(?:context,\\s*)?'([\\w.]+)'",
+    ).allMatches(reach)) {
       yield '${found[3]}${call[1]}${found[5]}';
     }
   }
@@ -182,7 +211,7 @@ void main() {
     final missing = <String>{};
     var asked = 0;
 
-    sources().forEach((path, source) {
+    sourcesWithTheirBases().forEach((path, source) {
       if (path.contains('/l10n/')) return;
       for (final key in askedForIn(source, families)) {
         asked++;
