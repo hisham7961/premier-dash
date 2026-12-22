@@ -95,6 +95,33 @@ final class EntityBooks
     }
 
     /**
+     * Why no figure of this entity's can be stated at all, or null where they can.
+     *
+     * Said on every figure it applies to. A nought in one of them would be read as a period with
+     * nothing in it, when the truth is that nobody has said whose books these are.
+     *
+     * @param  list<int>  $companies
+     */
+    public static function whyNothingCanBeAdded(array $companies, ?string $currency): ?Metric
+    {
+        return match (true) {
+            $companies === [] => Metric::unavailable(
+                Unavailable::NO_COMPANY_IN_SCOPE,
+                'No company is linked to this legal entity with a verified link.',
+                [],
+                'لا شركة مرتبطة بهذا الكيان القانوني برابط موثَّق.',
+            ),
+            $currency === null => Metric::unavailable(
+                Unavailable::MISSING_EXCHANGE_RATE,
+                'This entity states no functional currency and its companies do not agree on one, so these figures cannot be added together.',
+                [],
+                'لا يحدّد هذا الكيان عملة تشغيلية ولا تتفق شركاته على واحدة، فلا يمكن جمع هذه الأرقام.',
+            ),
+            default => null,
+        };
+    }
+
+    /**
      * Whose books these are, or why that is not settled.
      *
      * Two entities verified on one set of books is a question about whose law applies, and taking

@@ -122,7 +122,7 @@ final class ThresholdPositionTest extends TestCase
         self::assertTrue($row['crossed']);
         self::assertSame(
             ['amount', 'basis', 'crossed', 'currency', 'decimals', 'figure', 'headroom',
-                'measured_over', 'measures', 'reason', 'reason_ar', 'rule_key', 'rule_version_id',
+                'measured_over', 'measures', 'pack_version', 'reason', 'reason_ar', 'rule_key', 'rule_version_id',
                 'title', 'title_ar', 'unit', 'window_from', 'window_to'],
             $this->sortedKeys($row),
         );

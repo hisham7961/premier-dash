@@ -18,8 +18,8 @@ use App\Models\LegalRuleVersion;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Test;
-use Tests\Support\BuildsAnApprovedRule;
 use Tests\Support\BuildsASale;
+use Tests\Support\SupersedesAnApprovedRule;
 use Tests\TestCase;
 
 /**
@@ -45,7 +45,7 @@ use Tests\TestCase;
  */
 final class TaxPositionTest extends TestCase
 {
-    use BuildsAnApprovedRule, BuildsASale, RefreshDatabase;
+    use BuildsASale, RefreshDatabase, SupersedesAnApprovedRule;
 
     private const FROM = '2026-01-01';
 
@@ -170,9 +170,12 @@ final class TaxPositionTest extends TestCase
             [[
                 'rule_key' => 'vat.standard',
                 'rule_version_id' => (int) $version->id,
+                'pack_version' => '2026.01',
                 'rate' => '5',
                 'base' => '1000.000',
                 'lines' => 1,
+                'from' => self::FROM,
+                'to' => self::TO,
             ]],
             $figures['tax_estimated']->meta['rates'],
         );
@@ -373,6 +376,285 @@ final class TaxPositionTest extends TestCase
         );
     }
 
+    // ── The rate of its own date ──────────────────────────────────────────────────────
+
+    /**
+     * 5% to the end of February and 10% from the first of March.
+     *
+     * Neither rate is the quarter's. The one it opened with undercharges March, the one it closed
+     * with overcharges January, and the average of the two is a rate no law states.
+     */
+    #[Test]
+    public function each_sale_is_taken_at_the_rate_in_force_on_its_own_date(): void
+    {
+        $entity = $this->entity();
+        $this->link($entity, 'verified');
+
+        $old = $this->rateRule('5');
+        $new = $this->supersedeApprovedRule($old, ['rate' => '10', 'unit' => 'percent'], effectiveFrom: '2026-03-01');
+
+        // The two days either side of the change.
+        $this->taxLine('out_invoice', base: '1000.000', tax: '50.000', date: '2026-02-28');
+        $this->taxLine('out_invoice', base: '400.000', tax: '40.000', date: '2026-03-01');
+
+        $position = $this->position($entity);
+        $estimated = $position['figures']['tax_estimated'];
+
+        self::assertSame('90.000', $estimated->decimal());
+        self::assertSame('0.000', $position['figures']['estimate_difference']->decimal());
+        self::assertSame(
+            [
+                ['5', '1000.000', '2026-01-01', '2026-02-28', (int) $old->id],
+                ['10', '400.000', '2026-03-01', '2026-03-31', (int) $new->id],
+            ],
+            array_map(
+                static fn (array $part): array => [$part['rate'], $part['base'], $part['from'], $part['to'], $part['rule_version_id']],
+                $estimated->meta['rates'],
+            ),
+        );
+
+        self::assertSame(['2026-03-01'], $position['basis']['rate_changed_on']);
+        self::assertSame(
+            [['5', '2026.01', '2026-01-01', '2026-02-28'], ['10', '2026.12', '2026-03-01', '2026-03-31']],
+            array_map(
+                static fn (array $rate): array => [$rate['rate'], $rate['pack_version'], $rate['from'], $rate['to']],
+                $position['basis']['rates_in_force'],
+            ),
+        );
+    }
+
+    /**
+     * Next year's rate, approved and published this year.
+     *
+     * Approving it marks this year's version superseded on the spot. What is `active` is then a rate
+     * that has not started, and a figure built on it would either charge next year's rate now or
+     * find no rate at all.
+     */
+    #[Test]
+    public function a_rate_approved_early_for_next_year_leaves_this_years_estimate_where_it_was(): void
+    {
+        $entity = $this->entity();
+        $this->link($entity, 'verified');
+        $this->taxLine('out_invoice', base: '1000.000', tax: '50.000');
+
+        $now = $this->rateRule('5');
+        $this->supersedeApprovedRule($now, ['rate' => '10', 'unit' => 'percent'], effectiveFrom: '2027-01-01');
+
+        $position = $this->position($entity);
+
+        self::assertSame(LegalRuleVersion::SUPERSEDED, $now->fresh()?->status);
+        self::assertSame('50.000', $position['figures']['tax_estimated']->decimal());
+        self::assertSame([(int) $now->id], array_column($position['basis']['rates_in_force'], 'rule_version_id'));
+        self::assertSame([], $position['basis']['rate_changed_on']);
+    }
+
+    /** Neither version is used, and the answer names the rule somebody has to settle. */
+    #[Test]
+    public function a_rate_two_approved_versions_disagree_about_is_named_and_neither_is_used(): void
+    {
+        $entity = $this->entity();
+        $this->link($entity, 'verified');
+        $this->taxLine('out_invoice', base: '1000.000', tax: '50.000');
+        $this->contestedBy($this->rateRule('5'), ['rate' => '10', 'unit' => 'percent']);
+
+        $position = $this->position($entity);
+        $estimated = $position['figures']['tax_estimated'];
+
+        self::assertSame(Metric::UNAVAILABLE, $estimated->state);
+        self::assertSame(Unavailable::RATE_NOT_SETTLED, $estimated->reason);
+        self::assertStringContainsString('Two approved versions of vat.standard claim the same dates', (string) $estimated->detail);
+        self::assertStringContainsString('vat.standard', (string) $estimated->detailAr);
+
+        self::assertSame(['vat.standard'], array_column($position['basis']['rules_ambiguous'], 'rule_key'));
+        self::assertSame([], $position['basis']['rates_in_force']);
+
+        // The sale was still made, and still has no rate.
+        self::assertSame('1000.000', $position['figures']['base_without_a_decided_rate']->decimal());
+    }
+
+    // ── Unknown is not nought ─────────────────────────────────────────────────────────
+
+    #[Test]
+    public function sales_no_rate_was_approved_for_are_counted_as_uncovered(): void
+    {
+        $entity = $this->entity();
+        $this->link($entity, 'verified');
+        $this->taxLine('out_invoice', base: '1000.000', tax: '50.000');
+
+        $position = $this->position($entity);
+
+        self::assertSame('1000.000', $position['figures']['sales_base']->decimal());
+        self::assertSame('0.000', $position['figures']['base_at_a_decided_rate']->decimal());
+        self::assertSame('1000.000', $position['figures']['base_without_a_decided_rate']->decimal());
+        self::assertSame([RateDecision::NO_RULE_APPLIES => 1], $position['basis']['undecided_by_reason']);
+    }
+
+    /** No company, so no books: nought would say they were read and held nothing. */
+    #[Test]
+    public function with_no_verified_company_every_figure_says_so_and_none_is_nought(): void
+    {
+        $entity = $this->entity();
+        $this->link($entity, 'proposed');
+        $this->taxLine('out_invoice', base: '1000.000', tax: '50.000');
+        $this->rateRule('5');
+
+        $figures = $this->position($entity)['figures'];
+
+        foreach (['tax_collected', 'tax_paid', 'taxable_base', 'sales_base', 'base_at_a_decided_rate',
+            'base_without_a_decided_rate', 'tax_estimated'] as $key) {
+            self::assertSame(Unavailable::NO_COMPANY_IN_SCOPE, $figures[$key]->reason, $key);
+        }
+    }
+
+    /**
+     * More kinds of sale than one request will classify. What was sold is still known; how much of
+     * it a rate covers is not, and nought would claim it was.
+     */
+    #[Test]
+    public function a_period_with_too_many_kinds_of_sale_states_the_sales_and_not_the_coverage(): void
+    {
+        $entity = $this->entity();
+        $this->link($entity, 'verified');
+
+        foreach (['All / A', 'All / B', 'All / C'] as $category) {
+            $this->taxLine('out_invoice', base: '100.000', tax: '5.000', on: ['product' => $this->aProduct($this->connectionId, category: $category)]);
+        }
+
+        $this->approvedRule(
+            $this->jurisdiction,
+            RuleOutcome::RATE,
+            ['rate' => '5', 'unit' => 'percent'],
+            key: 'vat.reduced',
+            packCode: 'AE.vat',
+            expression: ['compare' => ['input' => 'where', 'op' => '=', 'value' => 'All / A']],
+            inputs: ['where' => [
+                'type' => RuleInputs::STRING,
+                'source' => RuleInputs::FROM_SALE,
+                'sale_key' => SaleAttribute::PRODUCT_CATEGORY,
+            ]],
+        );
+
+        $position = (new TaxPosition(decision: new RateDecision(null, 2)))
+            ->for($entity, self::FROM, self::TO, new TaxDisclosure(recorded: true, modelled: true));
+        $figures = $position['figures'];
+
+        self::assertSame('300.000', $figures['sales_base']->decimal());
+        self::assertSame(3, $position['basis']['sale_shapes']);
+
+        foreach (['base_at_a_decided_rate', 'base_without_a_decided_rate', 'tax_estimated'] as $key) {
+            self::assertSame(Unavailable::RATE_NOT_SETTLED, $figures[$key]->reason, $key);
+            self::assertStringContainsString('more than the 2 this platform will classify', (string) $figures[$key]->detail, $key);
+        }
+    }
+
+    // ── What is not known is not nought ───────────────────────────────────────────────
+
+    /**
+     * The invoice says it charged 50 and the step that copies tax lines never brought them. Adding
+     * up what is there gives nought: a business told it collected no tax, and an estimate of 50 to
+     * read as 50 it failed to collect.
+     */
+    #[Test]
+    public function tax_charged_on_a_document_whose_tax_lines_never_arrived_is_unknown_and_not_nought(): void
+    {
+        $entity = $this->entity();
+        $this->link($entity, 'verified');
+        $this->rateRule('5');
+        $this->taxLine('out_invoice', base: '1000.000', tax: '50.000');
+        DB::table('invoice_taxes')->delete();
+
+        $figures = $this->position($entity)['figures'];
+
+        foreach (['tax_collected', 'taxable_base'] as $key) {
+            self::assertSame(Unavailable::TAX_LINES_NOT_MIRRORED, $figures[$key]->reason, $key);
+            self::assertNull($figures[$key]->decimal(), $key);
+        }
+
+        self::assertStringContainsString('missing: 1.', (string) $figures['tax_collected']->detail);
+        self::assertStringContainsString('ناقصة: 1.', (string) $figures['tax_collected']->detailAr);
+        self::assertSame(Metric::UNAVAILABLE, $figures['tax_net']->state);
+        self::assertSame(Unavailable::NOTHING_TO_COMPARE, $figures['estimate_difference']->reason);
+
+        // Nothing is wrong on the side of purchases, and the sales themselves are here.
+        self::assertSame('0.000', $figures['tax_paid']->decimal());
+        self::assertSame('50.000', $figures['tax_estimated']->decimal());
+    }
+
+    /** One of three is short, so the total is; a document with no tax to its name is short of nothing. */
+    #[Test]
+    public function one_document_short_of_its_tax_lines_is_enough_and_an_untaxed_one_is_not(): void
+    {
+        $entity = $this->entity();
+        $this->link($entity, 'verified');
+        $this->taxLine('out_invoice', base: '1000.000', tax: '50.000');
+        $this->aSale(connectionId: $this->connectionId, companyId: $this->companyId, moveType: 'out_invoice', base: '300.000', date: '2026-02-11');
+
+        self::assertSame('50.000', $this->position($entity)['figures']['tax_collected']->decimal());
+
+        $this->taxLine('out_invoice', base: '200.000', tax: '10.000', date: '2026-02-12');
+        DB::table('invoice_taxes')->where('invoice_date', '2026-02-12')->update(['removed_at' => now()]);
+
+        $collected = $this->position($entity)['figures']['tax_collected'];
+
+        self::assertSame(Unavailable::TAX_LINES_NOT_MIRRORED, $collected->reason);
+        self::assertSame(['documents' => 1], $collected->meta);
+    }
+
+    /**
+     * The rate is settled and the sale is in a currency no rate of exchange is on file for. It is
+     * not a sale without a tax rate, and what the rate would be applied to is not nought.
+     */
+    #[Test]
+    public function a_sale_whose_value_is_not_known_leaves_the_covered_base_unknown_and_not_nought(): void
+    {
+        $entity = $this->entity();
+        $this->link($entity, 'verified');
+        $this->rateRule('5');
+        $this->aSale(connectionId: $this->connectionId, companyId: $this->companyId, moveType: 'out_invoice', base: '1000.000', currency: 'XPF');
+
+        $position = $this->position($entity);
+        $figures = $position['figures'];
+
+        self::assertSame(Unavailable::MISSING_EXCHANGE_RATE, $figures['base_at_a_decided_rate']->reason);
+        self::assertSame(Unavailable::MISSING_EXCHANGE_RATE, $figures['tax_estimated']->reason);
+        self::assertStringContainsString('A rate was settled for these sales', (string) $figures['tax_estimated']->detail);
+        self::assertSame('0.000', $figures['base_without_a_decided_rate']->decimal());
+
+        self::assertSame(1, $position['basis']['sale_shapes']);
+        self::assertSame(1, $position['basis']['sale_shapes_decided']);
+        self::assertSame(1, $position['basis']['sale_shapes_decided_without_a_value']);
+        self::assertSame(0, $position['basis']['sale_shapes_undecided']);
+        self::assertSame([], $position['basis']['undecided_by_reason']);
+    }
+
+    /** One kind of sale at 5% in dinars and another at 10% in a currency with no rate on file. */
+    #[Test]
+    public function an_estimate_that_leaves_out_a_sale_of_unknown_value_says_so_and_is_compared_with_nothing(): void
+    {
+        $entity = $this->entity();
+        $this->link($entity, 'verified');
+        $this->rateFor('All / Food', '5', publish: false);
+        $this->rateFor('All / Tools', '10');
+
+        $food = $this->aProduct($this->connectionId, category: 'All / Food');
+        $tools = $this->aProduct($this->connectionId, category: 'All / Tools');
+        $this->taxLine('out_invoice', base: '1000.000', tax: '50.000', on: ['product' => $food]);
+        $this->aSale(connectionId: $this->connectionId, companyId: $this->companyId, moveType: 'out_invoice', base: '400.000', currency: 'XPF', on: ['product' => $tools]);
+
+        $figures = $this->position($entity)['figures'];
+        $estimated = $figures['tax_estimated'];
+
+        self::assertSame('50.000', $estimated->decimal());
+        self::assertFalse($estimated->meta['covers_the_whole_period']);
+        self::assertSame([1, 2], [$estimated->meta['shapes_covered'], $estimated->meta['shapes_in_period']]);
+        self::assertStringContainsString('or a value that could not be stated in one currency', (string) $estimated->basis);
+        self::assertStringContainsString('تعذّر بيان قيمته', (string) $estimated->basisAr);
+
+        // 50 estimated and 50 recorded, and the estimate knows nothing of the second sale.
+        self::assertSame(Unavailable::MISSING_EXCHANGE_RATE, $figures['estimate_difference']->reason);
+        self::assertStringContainsString('covers less of the business', (string) $figures['estimate_difference']->detail);
+    }
+
     // ── A difference needs two sides ──────────────────────────────────────────────────
 
     #[Test]
@@ -472,6 +754,12 @@ final class TaxPositionTest extends TestCase
             self::assertSame('finance.view_tax', $figures[$key]->meta['permission'], $key);
         }
 
+        // Nor through the estimate's own working, which is the sales each rate was applied to.
+        self::assertSame('50.000', $figures['tax_estimated']->decimal());
+        self::assertSame('5', $figures['tax_estimated']->meta['rates'][0]['rate']);
+        self::assertArrayNotHasKey('base', $figures['tax_estimated']->meta['rates'][0]);
+        self::assertArrayNotHasKey('lines', $figures['tax_estimated']->meta['rates'][0]);
+
         // The decomposition of the ledger goes with them; the rule-level answer does not.
         self::assertSame('not_permitted', $position['classification']['state']);
         self::assertSame([], $position['classification']['shapes']);
@@ -566,6 +854,7 @@ final class TaxPositionTest extends TestCase
         bool $removed = false,
         ?int $companyId = null,
         array $on = [],
+        string $date = '2026-02-10',
     ): void {
         $companyId ??= $this->companyId;
 
@@ -578,7 +867,25 @@ final class TaxPositionTest extends TestCase
             state: $state,
             sign: $sign,
             removed: $removed,
+            date: $date,
             on: $on,
+        );
+    }
+
+    private function rateFor(string $category, string $rate, bool $publish = true): void
+    {
+        $this->approvedRule(
+            $this->jurisdiction,
+            RuleOutcome::RATE,
+            ['rate' => $rate, 'unit' => 'percent'],
+            key: 'vat.'.strtolower(basename(str_replace(' ', '', $category))),
+            expression: ['compare' => ['input' => 'where', 'op' => '=', 'value' => $category]],
+            inputs: ['where' => [
+                'type' => RuleInputs::STRING,
+                'source' => RuleInputs::FROM_SALE,
+                'sale_key' => SaleAttribute::PRODUCT_CATEGORY,
+            ]],
+            publish: $publish,
         );
     }
 

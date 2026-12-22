@@ -23,6 +23,7 @@ const route = useRoute();
 const { t } = useI18n();
 
 const open = ref(false);
+const siblings = ref(null);
 
 const groups = computed(() => legalNavigation((permission) => auth.can(permission), route.path));
 const current = computed(() => groups.value.find((group) => group.current) ?? null);
@@ -32,6 +33,18 @@ const groupName = (group) => t(`legal.groups.${group.key}`);
 const pageName = (page) => t(`legal.modules.${page.key}`);
 
 watch(() => route.path, () => { open.value = false; });
+
+/* The pages beside this one run under the edge, and the one being read may be the one that does. */
+watch([siblings, () => route.path], ([bar]) => {
+    const link = [...(bar?.children ?? [])].find((child) => child.getAttribute('aria-current') === 'page');
+    if (!link) return;
+
+    const room = bar.getBoundingClientRect();
+    const at = link.getBoundingClientRect();
+    if (at.left < room.left || at.right > room.right) {
+        bar.scrollLeft += at.left + at.width / 2 - room.left - room.width / 2;
+    }
+}, { flush: 'post' });
 </script>
 
 <template>
@@ -71,7 +84,7 @@ watch(() => route.path, () => { open.value = false; });
         <span aria-hidden="true" class="lnav__caret">&#9662;</span>
       </button>
 
-      <div v-if="current && current.pages.length > 1" class="lnav__siblings">
+      <div v-if="current && current.pages.length > 1" ref="siblings" class="lnav__siblings">
         <router-link
           v-for="page in current.pages"
           :key="page.to"

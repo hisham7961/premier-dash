@@ -10,6 +10,7 @@ use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Obligations\FactEvidence;
+use App\Domain\Legal\Tax\PostedTax;
 use App\Domain\Money\CurrencyConverter;
 use App\Domain\Money\Money;
 use App\Domain\Money\MoneySum;
@@ -160,7 +161,7 @@ final class DerivedFigures
             return null;
         }
 
-        // The steps behind both row selections: `lineRows()` reads invoice items and `taxRows()`
+        // The steps behind both row selections: `lineRows()` reads invoice items and `PostedTax`
         // reads invoice taxes, and each needs the invoice it hangs off to have arrived.
         $steps = ['invoices', 'invoice_items', 'invoice_taxes'];
 
@@ -261,8 +262,18 @@ final class DerivedFigures
         $declared = DerivedFigure::catalogue()[$figure];
         $moveTypes = $declared['customer'] ? Invoice::CUSTOMER_TYPES : Invoice::SUPPLIER_TYPES;
 
+        if ($declared['from_tax_rows']) {
+            $incomplete = PostedTax::whyIncomplete($companies, $from->toDateString(), $to->toDateString(), $moveTypes);
+
+            // The documents missing their tax lines fall in some month, and that month would enter
+            // the series as a dip the business never had.
+            if ($incomplete !== null) {
+                return $empty + ['unavailable_reason' => (string) $incomplete->reason];
+            }
+        }
+
         $rows = $declared['from_tax_rows']
-            ? $this->taxRows($companies, $from->toDateString(), $to->toDateString(), $moveTypes)
+            ? PostedTax::rows($companies, $from->toDateString(), $to->toDateString(), $moveTypes)
             : $this->lineRows($companies, $from->toDateString(), $to->toDateString(), $moveTypes);
 
         /** @var array<string, MoneySum> $sums */
@@ -272,7 +283,7 @@ final class DerivedFigures
             $bucket = CarbonImmutable::parse((string) $row->date)->format('Y-m');
 
             $sums[$bucket] ??= new MoneySum($currency, $this->converter ?? CurrencyConverter::make());
-            $sums[$bucket]->add((string) $row->amount, (string) $row->code, CarbonImmutable::parse((string) $row->date));
+            $sums[$bucket]->add((string) $row->base, (string) $row->code, CarbonImmutable::parse((string) $row->date));
         }
 
         $buckets = [];
@@ -492,7 +503,7 @@ final class DerivedFigures
      * trade comes from the documents' own lines, narrowed to commercial ones as §13's P1
      * established — a cost-of-sale posting carries the product and quantity of the sale it costs,
      * and counting it would add the cost of goods to the turnover of selling them. The taxable
-     * reading comes from `invoice_taxes`, which exists only where a tax applied.
+     * reading comes from {@see PostedTax}, which exists only where a tax applied.
      *
      * @param  list<int>  $companies
      */
@@ -501,22 +512,28 @@ final class DerivedFigures
         $declared = DerivedFigure::catalogue()[$figure];
         $moveTypes = $declared['customer'] ? Invoice::CUSTOMER_TYPES : Invoice::SUPPLIER_TYPES;
 
+        $incomplete = $declared['from_tax_rows'] ? PostedTax::whyIncomplete($companies, $from, $to, $moveTypes) : null;
+
+        if ($incomplete !== null) {
+            return $incomplete;
+        }
+
         $rows = $declared['from_tax_rows']
-            ? $this->taxRows($companies, $from, $to, $moveTypes)
+            ? PostedTax::rows($companies, $from, $to, $moveTypes)
             : $this->lineRows($companies, $from, $to, $moveTypes);
 
         $sum = new MoneySum($currency, $this->converter ?? CurrencyConverter::make());
 
         foreach ($rows as $row) {
             $sum->add(
-                (string) $row->amount,
+                (string) $row->base,
                 (string) $row->code,
                 CarbonImmutable::parse((string) $row->date),
             );
         }
 
         if (! $sum->isComplete()) {
-            return Metric::unavailable(Unavailable::MISSING_EXCHANGE_RATE, $sum->failureSummary());
+            return Metric::unavailable(Unavailable::MISSING_EXCHANGE_RATE, $sum->failureSummary(), [], $sum->failureSummaryAr());
         }
 
         return Metric::ok(
@@ -543,30 +560,8 @@ final class DerivedFigures
         InvoiceItem::commercialLineCondition($query, 'li.display_type');
 
         return $query
-            ->selectRaw('li.currency_code as code, li.invoice_date as date, sum(li.price_subtotal * li.sign) as amount')
+            ->selectRaw('li.currency_code as code, li.invoice_date as date, sum(li.price_subtotal * li.sign) as base')
             ->groupBy('li.currency_code', 'li.invoice_date')
-            ->get();
-    }
-
-    /**
-     * @param  list<int>  $companies
-     * @param  list<string>  $moveTypes
-     * @return Collection<int, \stdClass>
-     */
-    private function taxRows(array $companies, string $from, string $to, array $moveTypes)
-    {
-        return DB::table('invoice_taxes as t')
-            ->whereIn('t.company_id', $companies)
-            ->whereNull('t.removed_at')
-            ->whereIn('t.move_type', $moveTypes)
-            ->where('t.move_state', 'posted')
-            ->whereNotNull('t.invoice_date')
-            ->whereBetween('t.invoice_date', [$from, $to])
-            ->selectRaw(
-                'coalesce(t.company_currency_code, t.currency_code) as code, t.invoice_date as date, '
-                .'sum(t.base_amount_company * t.sign) as amount'
-            )
-            ->groupBy('code', 't.invoice_date')
             ->get();
     }
 

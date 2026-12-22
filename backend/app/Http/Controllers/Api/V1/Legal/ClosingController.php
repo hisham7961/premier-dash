@@ -358,18 +358,13 @@ class ClosingController extends Controller
             $readiness = $this->readiness->for($period);
         }
 
-        $to = CarbonImmutable::parse((string) $data['to'])->toDateString();
-
         $position = $this->tax->for(
             $entity,
             CarbonImmutable::parse((string) $data['from'])->toDateString(),
-            $to,
+            CarbonImmutable::parse((string) $data['to'])->toDateString(),
             // One answer to "which halves may this reader see", shared with the tax-position
             // endpoint. Two spellings of it would be two screens disagreeing about one reader.
             TaxDisclosure::visibleTo($user),
-            // A return for a past period is drawn under the rules of that period, including one
-            // that has since been replaced.
-            governingOn: $to,
         );
 
         $draft = $this->drafts->from($position, $period, null, $readiness);

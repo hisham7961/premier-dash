@@ -10,10 +10,12 @@ use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\Rules\RatesForEntity;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Rules\RulesInForce;
+use App\Domain\Money\CurrencyConverter;
 use App\Domain\Money\Money;
+use App\Domain\Money\MoneySum;
 use App\Models\Company;
+use App\Models\Invoice;
 use App\Models\LegalEntity;
-use App\Models\LegalRuleVersion;
 use Carbon\CarbonImmutable;
 
 /**
@@ -25,12 +27,6 @@ use Carbon\CarbonImmutable;
  *
  * It is not what Odoo recorded. The recorded tax is what somebody posted; this is what the rules
  * make of the same sales, and the two are kept in two places so that they can disagree.
- *
- * ## A rate that changed inside the period
- *
- * The period is cut where a rule about this tax started or stopped, and each part is worked out
- * under its own law. Applying the closing day's rate to the whole of it would charge the first
- * weeks at a rate that did not exist yet.
  *
  * ## What stops it
  *
@@ -63,9 +59,8 @@ final class VatReturn
     public function of(Company $book, LegalEntity $entity, string $from, string $to): TaxComputation
     {
         $currency = strtoupper((string) $book->currency_code);
-        $jurisdiction = $entity->jurisdiction_id;
 
-        if ($jurisdiction === null) {
+        if ($entity->jurisdiction_id === null) {
             return TaxComputation::refused(
                 self::KIND, $from, $to, $currency, 'no_jurisdiction',
                 'This legal entity names no country or place, so no rule applies to it.',
@@ -73,17 +68,9 @@ final class VatReturn
             );
         }
 
-        $spans = [];
+        $position = $this->position->for($entity, $from, $to, new TaxDisclosure(recorded: true, modelled: true), $book);
 
-        foreach ($this->spans((int) $jurisdiction, $from, $to) as [$first, $last]) {
-            $spans[] = [$first, $last, $this->position->for(
-                $entity, $first, $last, new TaxDisclosure(recorded: true, modelled: true), governingOn: $last, book: $book,
-            )];
-        }
-
-        $anyRate = array_filter($spans, static fn (array $span): bool => $span[2]['basis']['rates_in_force'] !== [] || $span[2]['basis']['rules_ambiguous'] !== []);
-
-        if ($anyRate === []) {
+        if ($position['basis']['rates_in_force'] === [] && $position['basis']['rules_ambiguous'] === []) {
             return TaxComputation::refused(
                 self::KIND, $from, $to, $currency, 'no_approved_rate',
                 'No approved rule states a value added tax rate for this place in this period.',
@@ -91,19 +78,14 @@ final class VatReturn
             );
         }
 
-        $sales = $purchases = [];
-
-        foreach ($spans as [$first, $last, $position]) {
-            $whole = count($spans) === 1;
-            $sales = [...$sales, ...$this->onSales($position, $first, $last, $whole)];
-            $purchases = [...$purchases, ...$this->onPurchases($entity, (int) $jurisdiction, $position, $first, $last, $whole)];
-        }
-
+        $sales = $this->onSales($position, $currency);
         $output = TaxComputation::total(
             $sales, $currency,
             'Each kind of sale at the rate the rule approved for it.',
             'كل نوع من المبيعات بالنسبة التي اعتمدتها القاعدة له.',
         );
+
+        $purchases = $this->onPurchases($book, $entity, $from, $to, $currency);
         $input = TaxComputation::total(
             $purchases, $currency,
             'The tax suppliers charged, in the part an approved rule lets the business recover.',
@@ -128,144 +110,129 @@ final class VatReturn
     }
 
     /**
-     * The period cut at every day a rule about this tax changed.
+     * One line for each kind of sale, and again for the days after a rate changed.
      *
-     * @return list<array{0: string, 1: string}>
-     */
-    private function spans(int $jurisdiction, string $from, string $to): array
-    {
-        $starts = [$from];
-
-        foreach ($this->rules->changesWithin($jurisdiction, $from, $to, [RuleOutcome::RATE]) as $change) {
-            $version = LegalRuleVersion::query()->find($change['rule_version_id']);
-
-            if (TaxType::of((array) ($version->outcome ?? []), $change['rule_key']) !== TaxType::VAT) {
-                continue;
-            }
-
-            // A rule that stops does so at the end of the day it is given.
-            $starts[] = $change['edge'] === 'ceases'
-                ? CarbonImmutable::parse($change['date'])->addDay()->toDateString()
-                : $change['date'];
-        }
-
-        $starts = array_values(array_unique(array_filter($starts, static fn (string $day): bool => $day <= $to)));
-        sort($starts);
-        $spans = [];
-
-        foreach ($starts as $place => $first) {
-            $next = $starts[$place + 1] ?? null;
-            $spans[] = [$first, $next === null ? $to : CarbonImmutable::parse($next)->subDay()->toDateString()];
-        }
-
-        return $spans;
-    }
-
-    /**
      * @param  array<string, mixed>  $position
      * @return list<TaxComputationLine>
      */
-    private function onSales(array $position, string $from, string $to, bool $whole): array
+    private function onSales(array $position, string $currency): array
     {
-        [$during, $duringAr] = self::during($from, $to, $whole);
+        $cut = $position['basis']['rate_changed_on'] !== [];
+        $shapes = $position['classification']['shapes'];
         $lines = [];
 
-        foreach ($position['basis']['rules_ambiguous'] as $clash) {
-            $lines[] = new TaxComputationLine(
-                'sales:'.$from.':clash:'.$clash['rule_key'], TaxComputationLine::LINE,
-                'Sales under '.$clash['rule_key'].$during, 'المبيعات الخاضعة للقاعدة '.$clash['rule_key'].$duringAr,
-                Metric::unavailable(
-                    Unavailable::RATE_NOT_SETTLED,
-                    'Two approved versions of '.$clash['rule_key'].' start on one day and neither replaces the other.',
-                    [],
-                    'نسختان معتمدتان من '.$clash['rule_key'].' تبدآن في يوم واحد ولا تحلّ إحداهما محلّ الأخرى.',
-                ),
-            );
-        }
+        foreach ($shapes as $place => $shape) {
+            [$during, $duringAr] = self::during($shape['from'], $shape['to'], $cut);
 
-        if ($position['basis']['rates_in_force'] === [] && $lines === []) {
-            return [new TaxComputationLine(
-                'sales:'.$from.':no_rate', TaxComputationLine::LINE,
-                'Sales'.$during, 'المبيعات'.$duringAr,
-                Metric::unavailable(
-                    Unavailable::NO_RATE_RULE_IN_FORCE,
-                    'No approved rate covers '.$from.' to '.$to.'.',
-                    [],
-                    'لا توجد نسبة معتمدة تغطي المدة من '.$from.' إلى '.$to.'.',
-                ),
-            )];
-        }
-
-        foreach ($position['classification']['shapes'] as $place => $shape) {
             /** @var Metric $base */
             $base = $shape['base'];
             $money = $base->money()?->rounded();
             $decided = $shape['rate'] !== null && $money !== null;
 
             $lines[] = new TaxComputationLine(
-                'sales:'.$from.':'.$place, TaxComputationLine::LINE,
+                'sales:'.$place, TaxComputationLine::LINE,
                 SaleAttribute::describe($shape['attributes'], false).$during,
                 SaleAttribute::describe($shape['attributes'], true).$duringAr,
-                $decided
-                    ? Metric::estimated(TaxComputation::shareOf($money, (string) $shape['rate']), 'The approved rate on these sales.', [], 'النسبة المعتمدة على هذه المبيعات.')
-                    : ($base->isAvailable() ? Metric::unavailable(Unavailable::RATE_NOT_SETTLED, $shape['reason'], [], $shape['reason_ar']) : $base),
-                $base,
-                $shape['rate'],
-                $shape['rule_key'],
-                $shape['rule_version_id'],
+                match (true) {
+                    $decided => Metric::estimated(TaxComputation::shareOf($money, (string) $shape['rate']), 'The approved rate on these sales.', [], 'النسبة المعتمدة على هذه المبيعات.'),
+                    $shape['rate'] === null => Metric::unavailable(Unavailable::RATE_NOT_SETTLED, $shape['reason'], [], $shape['reason_ar']),
+                    default => $base,
+                },
+                $base, $shape['rate'], $shape['rule_key'], $shape['rule_version_id'],
                 $decided ? self::worked($money, (string) $shape['rate'], (string) $shape['rule_key'], (int) $shape['rule_version_id'], false) : null,
                 $decided ? self::worked($money, (string) $shape['rate'], (string) $shape['rule_key'], (int) $shape['rule_version_id'], true) : null,
             );
         }
 
-        return $lines;
+        /** @var Metric $covered */
+        $covered = $position['figures']['base_at_a_decided_rate'];
+
+        // More kinds of sale than are worked out at once: sold, and on no line above.
+        if (count($shapes) < $position['basis']['sale_shapes']) {
+            $lines[] = new TaxComputationLine('sales:not_classified', TaxComputationLine::LINE, 'Sales not worked out here', 'مبيعات لم تُحتسب هنا', $covered);
+        }
+
+        return $lines !== [] ? $lines : [new TaxComputationLine(
+            'sales:none', TaxComputationLine::LINE, 'No sale was posted in this period', 'لم تُرحَّل مبيعات في هذه الفترة',
+            Metric::estimated(Money::zero($currency), 'There is nothing for a rate to apply to.', [], 'لا يوجد ما تُطبَّق عليه نسبة.'),
+        )];
     }
 
     /**
-     * @param  array<string, mixed>  $position
+     * What suppliers charged and how much of it comes back, cut where that rule changed.
+     *
      * @return list<TaxComputationLine>
      */
-    private function onPurchases(LegalEntity $entity, int $jurisdiction, array $position, string $from, string $to, bool $whole): array
+    private function onPurchases(Company $book, LegalEntity $entity, string $from, string $to, string $currency): array
     {
-        [$during, $duringAr] = self::during($from, $to, $whole);
+        $jurisdiction = (int) $entity->jurisdiction_id;
+        $stretches = $this->rules->stretchesOf($jurisdiction, $from, $to, [RuleOutcome::RATE], RatesForEntity::about(TaxType::VAT, RateBasis::INPUT_TAX));
+        $lines = [];
 
-        /** @var Metric $charged */
-        $charged = $position['figures']['tax_paid'];
-        $money = $charged->money()?->rounded();
+        foreach ($stretches as ['from' => $first, 'to' => $last]) {
+            [$during, $duringAr] = self::during($first, $last, count($stretches) > 1);
+            $charged = $this->charged((int) $book->id, $first, $last, $currency);
+            $money = $charged->money()?->rounded();
 
-        $memo = new TaxComputationLine(
-            'purchases:'.$from.':charged', TaxComputationLine::MEMO,
-            'Charged by suppliers, as recorded'.$during, 'ما حمّله الموردون كما هو مسجَّل'.$duringAr,
-            $charged,
-        );
+            $lines[] = new TaxComputationLine(
+                'purchases:'.$first.':charged', TaxComputationLine::MEMO,
+                'Charged by suppliers, as recorded'.$during, 'ما حمّله الموردون كما هو مسجَّل'.$duringAr, $charged,
+            );
 
-        // Nothing was charged, so there is nothing for a rule to give back.
-        $rate = $money?->isZero() === true ? null : $this->rates->one($entity, $jurisdiction, $to, TaxType::VAT, RateBasis::INPUT_TAX, [
-            'No approved rule states how much of the tax on purchases may be recovered.',
-            'لا توجد قاعدة معتمدة تبيّن كم يمكن استرداده من الضريبة على المشتريات.',
-        ]);
+            // Nothing was charged, so there is nothing for a rule to give back.
+            $rate = $money?->isZero() === true ? null : $this->rates->one($entity, $jurisdiction, $last, TaxType::VAT, RateBasis::INPUT_TAX, [
+                'No approved rule states how much of the tax on purchases may be recovered.',
+                'لا توجد قاعدة معتمدة تبيّن كم يمكن استرداده من الضريبة على المشتريات.',
+            ]);
 
-        $label = ['Recoverable'.$during, 'القابل للاسترداد'.$duringAr];
-
-        if ($money === null || $rate instanceof Metric) {
-            return [$memo, new TaxComputationLine('purchases:'.$from.':recoverable', TaxComputationLine::LINE, $label[0], $label[1], $money === null ? $charged : $rate, $charged)];
+            $lines[] = match (true) {
+                $money === null => self::recoverable($first, $during, $duringAr, $charged, $charged),
+                $rate instanceof Metric => self::recoverable($first, $during, $duringAr, $rate, $charged),
+                $rate === null => self::recoverable($first, $during, $duringAr, Metric::estimated(
+                    $money, 'No tax was charged on purchases in these days.', [], 'لم تُحمَّل ضريبة على المشتريات في هذه المدة.',
+                ), $charged),
+                default => self::recoverable($first, $during, $duringAr, Metric::estimated(
+                    TaxComputation::shareOf($money, $rate['rate']),
+                    'The approved share of the tax suppliers charged.', [],
+                    'النسبة المعتمدة من الضريبة التي حمّلها الموردون.',
+                ), $charged, $rate, $money),
+            };
         }
 
-        return [$memo, new TaxComputationLine(
-            'purchases:'.$from.':recoverable', TaxComputationLine::LINE, $label[0], $label[1],
-            Metric::estimated(
-                $rate === null ? $money : TaxComputation::shareOf($money, $rate['rate']),
-                $rate === null ? 'No tax was charged on purchases in these days.' : 'The approved share of the tax suppliers charged.',
-                [],
-                $rate === null ? 'لم تُحمَّل ضريبة على المشتريات في هذه المدة.' : 'النسبة المعتمدة من الضريبة التي حمّلها الموردون.',
-            ),
-            $charged,
-            $rate['rate'] ?? null,
-            $rate['rule_key'] ?? null,
-            $rate['rule_version_id'] ?? null,
-            $rate === null ? null : self::worked($money, $rate['rate'], $rate['rule_key'], $rate['rule_version_id'], false),
-            $rate === null ? null : self::worked($money, $rate['rate'], $rate['rule_key'], $rate['rule_version_id'], true),
-        )];
+        return $lines;
+    }
+
+    /** @param  array{rate: string, rule_key: string, rule_version_id: int, title: string, title_ar: string}|null  $rate */
+    private static function recoverable(string $from, string $during, string $duringAr, Metric $amount, Metric $charged, ?array $rate = null, ?Money $money = null): TaxComputationLine
+    {
+        return new TaxComputationLine(
+            'purchases:'.$from.':recoverable', TaxComputationLine::LINE,
+            'Recoverable'.$during, 'القابل للاسترداد'.$duringAr,
+            $amount, $charged,
+            $rate['rate'] ?? null, $rate['rule_key'] ?? null, $rate['rule_version_id'] ?? null,
+            $rate === null || $money === null ? null : self::worked($money, $rate['rate'], $rate['rule_key'], $rate['rule_version_id'], false),
+            $rate === null || $money === null ? null : self::worked($money, $rate['rate'], $rate['rule_key'], $rate['rule_version_id'], true),
+        );
+    }
+
+    /** The tax on supplier documents of these days, or why it cannot be added up. */
+    private function charged(int $companyId, string $from, string $to, string $currency): Metric
+    {
+        $short = PostedTax::whyIncomplete([$companyId], $from, $to, Invoice::SUPPLIER_TYPES);
+
+        if ($short !== null) {
+            return $short;
+        }
+
+        $sum = new MoneySum($currency, CurrencyConverter::make());
+
+        foreach (PostedTax::rows([$companyId], $from, $to, Invoice::SUPPLIER_TYPES) as $row) {
+            $sum->add((string) $row->tax, (string) $row->code, CarbonImmutable::parse((string) $row->date));
+        }
+
+        return $sum->isComplete()
+            ? Metric::ok($sum->total())
+            : Metric::unavailable(Unavailable::MISSING_EXCHANGE_RATE, $sum->failureSummary(), [], $sum->failureSummaryAr());
     }
 
     /**
@@ -313,9 +280,9 @@ final class VatReturn
     }
 
     /** @return array{0: string, 1: string} */
-    private static function during(string $from, string $to, bool $whole): array
+    private static function during(string $from, string $to, bool $cut): array
     {
-        return $whole ? ['', ''] : [', '.$from.' to '.$to, '، من '.$from.' إلى '.$to];
+        return $cut ? [', '.$from.' to '.$to, '، من '.$from.' إلى '.$to] : ['', ''];
     }
 
     private static function worked(Money $base, string $rate, string $rule, int $version, bool $arabic): string

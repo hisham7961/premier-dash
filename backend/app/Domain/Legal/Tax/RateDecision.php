@@ -51,7 +51,9 @@ use InvalidArgumentException;
  *   whichever applies, the figure is the same — so that case decides, and says which rules agreed.
  * - **A rule could not answer.** Odoo records no category for the product, or the rule reads a
  *   fact nobody recorded. §9: unknown is never converted to not-applicable, so the group is
- *   unclassified and the gap travels with it, named per rule and per input.
+ *   unclassified and the gap travels with it, named per rule and per input. That holds when another
+ *   rule did say yes: goods at a standard rate that may also be zero-rated are not settled at the
+ *   standard one. A rule that could not answer and states the *same* rate changes nothing.
  *
  * ## Why the base is the line's own subtotal
  *
@@ -103,55 +105,71 @@ final class RateDecision
     /**
      * Classify a period's sales against these approved rate rules.
      *
+     * Every sale comes back, whatever could be settled about it. With no rate in force they are one
+     * group that no rate covers, and where there are too many kinds to classify their total is still
+     * stated: an empty answer would be read as a period in which nothing was sold.
+     *
      * @param  list<int>  $companies  verified companies only; the caller decides which
      * @param  list<array{0: LegalRule, 1: LegalRuleVersion}>  $rules  rate rules in force, from `RulesInForce`
+     * @param  array<string, list<string>>  $contested  the rates that versions of one rule state
+     *                                                  where two of them claim these dates and
+     *                                                  neither replaced the other, by rule key
      * @param  (Closure(Builder): mixed)|null  $only  which of those sales, where the tax is charged by
      *                                                place: `pa` is the customer on the document
      * @return array{
      *     groups: list<array<string, mixed>>,
      *     attributes_read: list<string>,
      *     signatures: int,
+     *     sales: ?Metric,
      *     problem: ?string,
      *     problem_ar: ?string,
      * }
      */
-    public function over(array $companies, string $from, string $to, array $rules, ?string $currency, ?Closure $only = null): array
+    public function over(array $companies, string $from, string $to, array $rules, ?string $currency, array $contested = [], ?Closure $only = null): array
     {
         $rates = $this->ratesAmong($rules);
+        [$noRate, $noRateAr] = $rates === [] && $contested === []
+            ? ['No approved rule states a percentage rate for these dates.',
+                'لا توجد قاعدة معتمدة تنصّ على نسبة مئوية لهذه التواريخ.']
+            : [null, null];
 
-        if ($companies === [] || $currency === null || $rates === []) {
-            return $this->nothingToClassify($rates === []
-                ? ['No approved rule states a percentage rate for this jurisdiction over this period.',
-                    'لا توجد قاعدة معتمدة تنصّ على نسبة مئوية لهذه الولاية القضائية في هذه الفترة.']
-                : null);
-        }
-
-        $attributes = $this->attributesRead($rates);
-        $rows = $this->salesBy($attributes, $companies, $from, $to, $only);
-
-        if (count($rows['groups']) > $this->maxSignatures) {
+        if ($companies === [] || $currency === null) {
             return [
                 'groups' => [],
-                'attributes_read' => $attributes,
-                'signatures' => count($rows['groups']),
-                'problem' => 'These rules distinguish '.count($rows['groups']).' different kinds of sale in this period, more than the '.$this->maxSignatures.' this platform will classify in one request. A narrower period, or rules that read fewer attributes of the sale, will answer.',
-                'problem_ar' => 'تميّز هذه القواعد بين '.count($rows['groups']).' نوعاً مختلفاً من المبيعات في هذه الفترة، وهو أكثر من '.$this->maxSignatures.' التي يصنّفها هذا النظام في طلب واحد. فترة أضيق، أو قواعد تقرأ عدداً أقل من خصائص البيع، ستُجيب.',
+                'attributes_read' => [],
+                'signatures' => 0,
+                'sales' => null,
+                'problem' => $noRate,
+                'problem_ar' => $noRateAr,
             ];
         }
 
-        $groups = [];
+        $attributes = $this->attributesRead($rates);
+        $sales = $this->salesBy($attributes, $companies, $from, $to, $only);
+        $answer = [
+            'groups' => [],
+            'attributes_read' => $attributes,
+            'signatures' => count($sales),
+            'sales' => $this->baseOf(array_merge(...array_column($sales, 'rows')), $currency),
+            'problem' => $noRate,
+            'problem_ar' => $noRateAr,
+        ];
 
-        foreach ($rows['groups'] as $group) {
-            $groups[] = $this->decide($group, $rates, $currency);
+        if (count($sales) > $this->maxSignatures) {
+            return [
+                ...$answer,
+                'problem' => 'These rules distinguish '.count($sales).' different kinds of sale in this period, more than the '.$this->maxSignatures.' this platform will classify in one request. A narrower period, or rules that read fewer attributes of the sale, will answer.',
+                'problem_ar' => 'تميّز هذه القواعد بين '.count($sales).' نوعاً مختلفاً من المبيعات في هذه الفترة، وهو أكثر من '.$this->maxSignatures.' التي يصنّفها هذا النظام في طلب واحد. فترة أضيق، أو قواعد تقرأ عدداً أقل من خصائص البيع، ستُجيب.',
+            ];
         }
 
-        return [
-            'groups' => $groups,
-            'attributes_read' => $attributes,
-            'signatures' => count($groups),
-            'problem' => null,
-            'problem_ar' => null,
-        ];
+        foreach ($sales as $group) {
+            $answer['groups'][] = $noRate === null
+                ? $this->decide($group, $rates, $contested, $currency)
+                : $this->unsettled($group, [], self::NO_RULE_APPLIES, $noRate, (string) $noRateAr, $currency);
+        }
+
+        return $answer;
     }
 
     /**
@@ -162,7 +180,7 @@ final class RateDecision
      * guarded at the point of multiplication, so one list answers "which rules can decide this".
      *
      * @param  list<array{0: LegalRule, 1: LegalRuleVersion}>  $rules
-     * @return list<array{key: string, version_id: int, rate: string, expression: mixed, inputs: array<string, mixed>}>
+     * @return list<array{key: string, version_id: int, pack_version: string, rate: string, expression: mixed, inputs: array<string, mixed>}>
      */
     private function ratesAmong(array $rules): array
     {
@@ -180,6 +198,7 @@ final class RateDecision
             $rates[] = [
                 'key' => (string) $rule->key,
                 'version_id' => (int) $version->id,
+                'pack_version' => (string) $version->packVersion?->version_label,
                 'rate' => (string) $outcome['rate'],
                 'expression' => $version->expression,
                 'inputs' => is_array($inputs) ? $inputs : [],
@@ -197,7 +216,7 @@ final class RateDecision
      * `inputsRead` is the expression's own list, so an input a rule declares and never references
      * does not widen the grouping either.
      *
-     * @param  list<array{key: string, version_id: int, rate: string, expression: mixed, inputs: array<string, mixed>}>  $rates
+     * @param  list<array{key: string, version_id: int, pack_version: string, rate: string, expression: mixed, inputs: array<string, mixed>}>  $rates
      * @return list<string>
      */
     private function attributesRead(array $rates): array
@@ -230,7 +249,7 @@ final class RateDecision
      *
      * @param  list<string>  $attributes
      * @param  list<int>  $companies
-     * @return array{groups: list<array{attributes: array<string, mixed>, lines: int, rows: list<array{amount: string, code: string, date: string}>}>}
+     * @return list<array{attributes: array<string, mixed>, lines: int, rows: list<array{amount: string, code: string, date: string}>}>
      */
     private function salesBy(array $attributes, array $companies, string $from, string $to, ?Closure $only): array
     {
@@ -322,20 +341,28 @@ final class RateDecision
             ];
         }
 
-        return ['groups' => array_values($groups)];
+        return array_values($groups);
     }
 
     /**
      * Ask every rate rule about one group of sales, and say what came of it.
      *
      * @param  array{attributes: array<string, mixed>, lines: int, rows: list<array{amount: string, code: string, date: string}>}  $group
-     * @param  list<array{key: string, version_id: int, rate: string, expression: mixed, inputs: array<string, mixed>}>  $rates
+     * @param  list<array{key: string, version_id: int, pack_version: string, rate: string, expression: mixed, inputs: array<string, mixed>}>  $rates
+     * @param  array<string, list<string>>  $contested
      * @return array<string, mixed>
      */
-    private function decide(array $group, array $rates, string $currency): array
+    private function decide(array $group, array $rates, array $contested, string $currency): array
     {
         $said = [];
         $gaps = [];
+
+        // Rules that could not answer, with the rates each might have put on these goods.
+        $unanswered = $contested;
+
+        foreach (array_keys($contested) as $key) {
+            $gaps[$key] = self::gap(refused: ['two_versions_of_the_rule_claim_the_date']);
+        }
 
         foreach ($rates as $rate) {
             [$evidence, $missing] = SaleEvidence::gather($rate['inputs'], $group['attributes']);
@@ -346,11 +373,8 @@ final class RateDecision
                 // A stored rule is validated before it is written and frozen once active, so an
                 // expression that fails here was changed outside the registry. One broken rule
                 // leaves this group unsettled rather than aborting the period.
-                $gaps[$rate['key']] = [
-                    'attributes' => [],
-                    'inputs_unanswered' => [],
-                    'evidence_refused' => ['the_stored_rule_is_not_valid'],
-                ];
+                $gaps[$rate['key']] = self::gap(refused: ['the_stored_rule_is_not_valid']);
+                $unanswered[$rate['key']] = [$rate['rate']];
 
                 continue;
             }
@@ -367,52 +391,79 @@ final class RateDecision
                 // leaves a question, and the three lists stay apart because they have three
                 // different remedies — record the attribute in Odoo, supply the input, or fix the
                 // evidence that was refused.
-                $gaps[$rate['key']] = [
-                    'attributes' => $missing,
-                    'inputs_unanswered' => $verdict->missing,
-                    'evidence_refused' => $verdict->refused,
-                ];
+                $gaps[$rate['key']] = self::gap($missing, $verdict->missing, $verdict->refused);
+                $unanswered[$rate['key']] = [$rate['rate']];
             }
         }
 
-        $base = $this->baseOf($group['rows'], $currency);
+        $decided = self::oneRateAmong($said);
+        $againstIt = $decided === null ? [] : array_filter(
+            $unanswered,
+            static fn (array $might): bool => array_filter(
+                $might,
+                static fn (string $rate): bool => ! RatesInForce::isTheSameRate($rate, $decided['rate']),
+            ) !== [],
+        );
 
-        $decided = $this->oneRateAmong($said);
-
-        if ($decided !== null) {
-            return [
-                'attributes' => $group['attributes'],
-                'lines' => $group['lines'],
-                'base' => $base,
-                'state' => self::DECIDED,
-                'rule_key' => $decided['key'],
-                'rule_version_id' => $decided['version_id'],
-                'rate' => $decided['rate'],
-                'agreed_with' => array_values(array_filter(
-                    array_map(static fn (array $r): string => $r['key'], $said),
-                    static fn (string $key): bool => $key !== $decided['key'],
-                )),
-                'gaps' => $gaps,
-                'reason' => null,
-                'reason_ar' => null,
-            ];
+        if ($decided === null || $againstIt !== []) {
+            return $this->unsettled($group, $gaps, ...[...self::whyNot($said, $gaps, $againstIt), $currency]);
         }
-
-        [$state, $reason, $reasonAr] = $this->whyNot($said, $gaps);
 
         return [
             'attributes' => $group['attributes'],
             'lines' => $group['lines'],
-            'base' => $base,
+            'base' => $this->baseOf($group['rows'], $currency),
+            'state' => self::DECIDED,
+            'rule_key' => $decided['key'],
+            'rule_version_id' => $decided['version_id'],
+            'pack_version' => $decided['pack_version'],
+            'rate' => $decided['rate'],
+            'agreed_with' => array_values(array_filter(
+                array_map(static fn (array $r): string => $r['key'], $said),
+                static fn (string $key): bool => $key !== $decided['key'],
+            )),
+            'gaps' => $gaps,
+            'reason' => null,
+            'reason_ar' => null,
+        ];
+    }
+
+    /**
+     * Sales no rate was settled on, with what they came to and why.
+     *
+     * @param  array{attributes: array<string, mixed>, lines: int, rows: list<array{amount: string, code: string, date: string}>}  $group
+     * @param  array<string, array{attributes: array<string, string>, inputs_unanswered: list<string>, evidence_refused: list<string>}>  $gaps
+     * @return array<string, mixed>
+     */
+    private function unsettled(array $group, array $gaps, string $state, string $reason, string $reasonAr, string $currency): array
+    {
+        return [
+            'attributes' => $group['attributes'],
+            'lines' => $group['lines'],
+            'base' => $this->baseOf($group['rows'], $currency),
             'state' => $state,
             'rule_key' => null,
             'rule_version_id' => null,
+            'pack_version' => null,
             'rate' => null,
             'agreed_with' => [],
             'gaps' => $gaps,
             'reason' => $reason,
             'reason_ar' => $reasonAr,
         ];
+    }
+
+    /**
+     * What kept one rule from answering, in the three lists that have three different remedies.
+     *
+     * @param  array<string, string>  $attributes
+     * @param  list<string>  $inputs
+     * @param  list<string>  $refused
+     * @return array{attributes: array<string, string>, inputs_unanswered: list<string>, evidence_refused: list<string>}
+     */
+    private static function gap(array $attributes = [], array $inputs = [], array $refused = []): array
+    {
+        return ['attributes' => $attributes, 'inputs_unanswered' => $inputs, 'evidence_refused' => $refused];
     }
 
     /**
@@ -424,36 +475,51 @@ final class RateDecision
      * version recorded is the first in the pack's own order, and the others travel beside it, so
      * the trace names every rule that agreed rather than implying only one spoke.
      *
-     * @param  list<array{key: string, version_id: int, rate: string, expression: mixed, inputs: array<string, mixed>}>  $said
-     * @return array{key: string, version_id: int, rate: string, expression: mixed, inputs: array<string, mixed>}|null
+     * @param  list<array{key: string, version_id: int, pack_version: string, rate: string, expression: mixed, inputs: array<string, mixed>}>  $said
+     * @return array{key: string, version_id: int, pack_version: string, rate: string, expression: mixed, inputs: array<string, mixed>}|null
      */
-    private function oneRateAmong(array $said): ?array
+    private static function oneRateAmong(array $said): ?array
     {
-        if ($said === []) {
-            return null;
+        foreach ($said as $rate) {
+            if (! RatesInForce::isTheSameRate($rate['rate'], $said[0]['rate'])) {
+                return null;
+            }
         }
 
-        $rates = array_unique(array_map(static fn (array $r): string => $r['rate'], $said));
-
-        return count($rates) === 1 ? $said[0] : null;
+        return $said[0] ?? null;
     }
 
     /**
      * Which of the three ways not to decide this was, in both languages.
      *
-     * @param  list<array{key: string, version_id: int, rate: string, expression: mixed, inputs: array<string, mixed>}>  $said
-     * @param  array<string, array<string, string>>  $gaps
+     * @param  list<array{key: string, version_id: int, pack_version: string, rate: string, expression: mixed, inputs: array<string, mixed>}>  $said
+     * @param  array<string, array{attributes: array<string, string>, inputs_unanswered: list<string>, evidence_refused: list<string>}>  $gaps
+     * @param  array<string, list<string>>  $againstIt  rules that might state another rate than the one settled
      * @return array{0: string, 1: string, 2: string}
      */
-    private function whyNot(array $said, array $gaps): array
+    private static function whyNot(array $said, array $gaps, array $againstIt): array
     {
-        if ($said !== []) {
-            $keys = implode(', ', array_map(static fn (array $r): string => $r['key'].' ('.$r['rate'].'%)', $said));
+        $said = array_map(static fn (array $r): string => $r['key'].' ('.$r['rate'].'%)', $said);
+
+        if ($againstIt !== []) {
+            $open = [];
+
+            foreach ($againstIt as $key => $rates) {
+                $open[] = $key.' ('.implode('%, ', $rates).'%)';
+            }
 
             return [
+                self::NOT_SETTLED,
+                'These goods fall under '.implode(', ', $said).', and whether another approved rate covers them as well could not be answered from what is recorded: '.implode(', ', $open).'.',
+                'تخضع هذه السلع لـ'.implode('، ', $said).'، وتعذّرت من السجلات معرفة هل تنطبق عليها أيضاً نسبة معتمدة أخرى: '.implode('، ', $open).'.',
+            ];
+        }
+
+        if ($said !== []) {
+            return [
                 self::SEVERAL_RATES_APPLY,
-                'More than one approved rate applies to these goods and they do not agree ('.$keys.'). Which one governs is a question about the rules, not about the records: a pack whose rates overlap needs the broader rule narrowed to exclude what the other covers.',
-                'تنطبق أكثر من نسبة معتمدة على هذه السلع وهي غير متفقة. وأيُّها الحاكمة سؤال عن القواعد لا عن السجلات: الحزمة التي تتداخل نِسَبها تحتاج إلى تضييق القاعدة الأوسع لتستثني ما تغطّيه الأخرى.',
+                'More than one approved rate applies to these goods and they do not agree ('.implode(', ', $said).'). Which one governs is a question about the rules, not about the records: a pack whose rates overlap needs the broader rule narrowed to exclude what the other covers.',
+                'تنطبق أكثر من نسبة معتمدة على هذه السلع وهي غير متفقة ('.implode('، ', $said).'). وأيُّها الحاكمة سؤال عن القواعد لا عن السجلات: الحزمة التي تتداخل نِسَبها تحتاج إلى تضييق القاعدة الأوسع لتستثني ما تغطّيه الأخرى.',
             ];
         }
 
@@ -486,24 +552,9 @@ final class RateDecision
         }
 
         if (! $sum->isComplete()) {
-            return Metric::unavailable(Unavailable::MISSING_EXCHANGE_RATE, $sum->failureSummary());
+            return Metric::unavailable(Unavailable::MISSING_EXCHANGE_RATE, $sum->failureSummary(), [], $sum->failureSummaryAr());
         }
 
         return Metric::ok($sum->total(), ['contributions' => $sum->contributions()]);
-    }
-
-    /**
-     * @param  array{0: string, 1: string}|null  $problem
-     * @return array{groups: list<array<string, mixed>>, attributes_read: list<string>, signatures: int, problem: ?string, problem_ar: ?string}
-     */
-    private function nothingToClassify(?array $problem): array
-    {
-        return [
-            'groups' => [],
-            'attributes_read' => [],
-            'signatures' => 0,
-            'problem' => $problem[0] ?? null,
-            'problem_ar' => $problem[1] ?? null,
-        ];
     }
 }

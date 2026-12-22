@@ -7,13 +7,16 @@ namespace App\Domain\Legal\Tax;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\EntityBooks;
-use App\Domain\Legal\Rules\RuleOutcome;
+use App\Domain\Legal\Obligations\EntityVerdict;
 use App\Domain\Legal\Rules\RulesInForce;
+use App\Domain\Legal\Rules\RuleVerdict;
 use App\Domain\Money\CurrencyConverter;
 use App\Domain\Money\Money;
 use App\Domain\Money\MoneySum;
 use App\Models\Invoice;
 use App\Models\LegalEntity;
+use App\Models\LegalRule;
+use App\Models\LegalRuleVersion;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
 use Carbon\CarbonImmutable;
@@ -69,6 +72,14 @@ use Illuminate\Support\Facades\DB;
  * the platform knowingly uses a proxy, and it says which proxy rather than letting the figure
  * imply a determination.
  *
+ * ## Which rate, and on what
+ *
+ * Each document is taken at the rate that governed its own date ({@see RatesInForce}), in the
+ * currency of the books it is posted in, with a supplier's credit note taking away what it
+ * credited. A rule says for itself whom it covers, and that condition is asked of the entity: a
+ * rule that says no puts no rate on anything, and one that cannot be answered leaves the rate open
+ * unless it states the same one.
+ *
  * ## What is never done
  *
  * No rate is guessed. Where a jurisdiction's approved rules state no rate for a tax, or state
@@ -81,9 +92,6 @@ use Illuminate\Support\Facades\DB;
  */
 final class OtherTaxPosition
 {
-    /** @var list<string> */
-    private const RATE_KINDS = [RuleOutcome::RATE];
-
     public function __construct(
         private readonly RulesInForce $rules = new RulesInForce,
         private readonly CreditsApplied $credits = new CreditsApplied,
@@ -99,8 +107,6 @@ final class OtherTaxPosition
         $companies = EntityBooks::verifiedCompanies($entity);
         $currency = EntityBooks::currencyFor($entity, $companies);
 
-        $rates = $this->ratesByTax($entity, $to);
-
         $taxes = [];
 
         foreach (TaxType::ALL as $tax) {
@@ -111,7 +117,7 @@ final class OtherTaxPosition
                 continue;
             }
 
-            $taxes[$tax] = $this->one($tax, $entity, $companies, $from, $to, $currency, $rates[$tax] ?? [], $disclosure);
+            $taxes[$tax] = $this->one($tax, $entity, $companies, $from, $to, $currency, $disclosure);
         }
 
         return [
@@ -138,7 +144,6 @@ final class OtherTaxPosition
      * One tax.
      *
      * @param  list<int>  $companies
-     * @param  list<array{key: string, version_id: int, rate: string}>  $rates
      * @return array<string, mixed>
      */
     private function one(
@@ -148,19 +153,31 @@ final class OtherTaxPosition
         string $from,
         string $to,
         ?string $currency,
-        array $rates,
         TaxDisclosure $disclosure,
     ): array {
-        $notEstimable = TaxType::whyNotEstimable($tax);
+        $rates = RatesInForce::over($this->rules, $entity, $tax, $from, $to);
+        $said = self::whomEachCovers($entity, $rates);
 
         // The rules are reported whether or not the base can be measured. "No rule is in force"
         // and "a rule is in force and its base is not mirrored" are different answers, and the
         // reader deciding whether to call an accountant needs the right one.
-        $rulesSeen = array_map(static fn (array $rate): array => [
-            'key' => $rate['key'],
-            'rule_version_id' => $rate['version_id'],
-            'rate' => $rate['rate'],
-        ], $rates);
+        $rules = [
+            'rules_in_force' => array_map(static fn (array $rate): array => [
+                'key' => $rate['rule_key'],
+                'title' => $rate['title'],
+                'title_ar' => $rate['title_ar'],
+                'rule_version_id' => $rate['rule_version_id'],
+                'pack_version' => $rate['pack_version'],
+                'rate' => $rate['rate'],
+                'from' => $rate['from'],
+                'to' => $rate['to'],
+                'applies' => $said[$rate['rule_version_id']]->answer,
+            ], $rates->listed()),
+            'rules_ambiguous' => $rates->ambiguous(),
+            'rate_changed_on' => $rates->changedOn(),
+        ];
+
+        $notEstimable = TaxType::whyNotEstimable($tax);
 
         if ($notEstimable !== null) {
             $unmeasured = Metric::unavailable(
@@ -178,20 +195,28 @@ final class OtherTaxPosition
                 // Still asked. A credit recorded against a tax this platform cannot estimate has
                 // nothing to be taken from, and is listed rather than lost.
                 'credits' => $this->credits->against($entity, $tax, $from, $to, $unmeasured, $currency, $disclosure),
-                'rules_in_force' => $rulesSeen,
+                ...$rules,
                 'excluded_for_unknown_residence' => null,
             ];
         }
 
-        $base = $this->withholdingBase($entity, $companies, $from, $to, $currency);
-
-        $estimated = $this->estimate($base['base'], $rates, $currency);
+        [$base, $payable, $excluded] = $this->withholdingBase($entity, $companies, $from, $to, $currency);
+        $estimated = $this->estimate($tax, $rates, $said, $base, $payable, $currency);
 
         // Before anything is withheld: what a reader may see of the credits is settled there.
         $credits = $this->credits->against($entity, $tax, $from, $to, $estimated, $currency, $disclosure);
 
         if (! $disclosure->recorded) {
-            $base['base'] = TaxDisclosure::withheld('finance.view_tax');
+            // Whoever may not see what was bought may not see it through the estimate's own working
+            // either, nor through the part that was left out of it.
+            $base = TaxDisclosure::withheld('finance.view_tax');
+            $estimated = isset($estimated->meta['parts'])
+                ? $estimated->withMeta(['parts' => array_map(
+                    static fn (array $part): array => array_diff_key($part, ['base' => true]),
+                    $estimated->meta['parts'],
+                )])
+                : $estimated;
+            $excluded = $excluded === null ? null : [...$excluded, 'amount' => null];
         }
 
         if (! $disclosure->modelled) {
@@ -200,19 +225,47 @@ final class OtherTaxPosition
 
         return [
             'tax' => $tax,
-            'base' => $base['base'],
+            'base' => $base,
             'estimated' => $estimated,
             'credits' => $credits,
-            'rules_in_force' => $rulesSeen,
-            'excluded_for_unknown_residence' => $base['excluded'],
+            ...$rules,
+            'excluded_for_unknown_residence' => $excluded,
         ];
+    }
+
+    /**
+     * What each rate's own rule says about this entity, by what was on record on the last day of the
+     * period it governed.
+     *
+     * @return array<int, RuleVerdict>
+     */
+    private static function whomEachCovers(LegalEntity $entity, RatesInForce $rates): array
+    {
+        $until = array_column($rates->listed(), 'to', 'rule_version_id');
+        $said = [];
+
+        foreach ($rates->stretches as $stretch) {
+            foreach ($stretch['governing'] as [, $version]) {
+                $id = (int) $version->id;
+                $said[$id] ??= EntityVerdict::of($entity, $version, $until[$id]);
+            }
+        }
+
+        return $said;
     }
 
     /**
      * Amounts payable to suppliers whose recorded country is not this entity's.
      *
+     * Odoo signs a bill negative and a supplier's credit note positive, both in the currency of the
+     * company's own books, so what was payable is that column with its sign turned round. The
+     * unsigned amount beside it is in the document's currency and adds a credit note to the bill it
+     * reduces.
+     *
+     * Answers the base, the amounts by day behind it, and what was left out of it.
+     *
      * @param  list<int>  $companies
-     * @return array{base: Metric, excluded: array<string, mixed>|null}
+     * @return array{0: Metric, 1: list<array{date: string, code: string, amount: string}>, 2: ?array<string, mixed>}
      */
     private function withholdingBase(
         LegalEntity $entity,
@@ -221,41 +274,24 @@ final class OtherTaxPosition
         string $to,
         ?string $currency,
     ): array {
-        if ($companies === []) {
-            return [
-                'base' => Metric::unavailable(
-                    Unavailable::NO_COMPANY_IN_SCOPE,
-                    'No company is linked to this legal entity with a verified link.',
-                    [],
-                    'لا شركة مرتبطة بهذا الكيان القانوني برابط موثَّق.',
-                ),
-                'excluded' => null,
-            ];
-        }
+        $refused = EntityBooks::whyNothingCanBeAdded($companies, $currency);
 
-        if ($currency === null) {
-            return [
-                'base' => Metric::unavailable(
-                    Unavailable::MISSING_EXCHANGE_RATE,
-                    'This entity states no functional currency and its companies do not agree on one, so these figures cannot be added together.',
-                    [],
-                    'لا يحدّد هذا الكيان عملة تشغيلية ولا تتفق شركاته على واحدة، فلا يمكن جمع هذه الأرقام.',
-                ),
-                'excluded' => null,
-            ];
+        if ($refused !== null) {
+            return [$refused, [], null];
         }
 
         $home = strtoupper(trim((string) $entity->country_code));
 
         if ($home === '') {
             return [
-                'base' => Metric::unavailable(
+                Metric::unavailable(
                     Unavailable::DATA_NOT_AVAILABLE,
                     'This legal entity records no country, so there is nothing to measure a supplier against.',
                     [],
                     'لا يسجّل هذا الكيان القانوني دولة، فلا يوجد ما يُقاس المورّد عليه.',
                 ),
-                'excluded' => null,
+                [],
+                null,
             ];
         }
 
@@ -279,47 +315,53 @@ final class OtherTaxPosition
             ->whereNotNull('i.invoice_date')
             ->whereBetween('i.invoice_date', [$from, $to])
             ->selectRaw(
-                'upper(coalesce(p.country_code, \'\')) as country, '
-                .'coalesce(i.company_currency_code, i.currency_code) as code, '
-                .'i.invoice_date, sum(i.amount_untaxed) as amount'
+                'upper(coalesce(p.country_code, \'\')) as country, i.company_currency_code as code, '
+                .'i.invoice_date, sum(-i.amount_untaxed_signed) as amount, count(*) as documents'
             )
             ->groupBy('country', 'code', 'i.invoice_date')
+            ->orderBy('i.invoice_date')
             ->get();
 
-        $sum = new MoneySum($currency, CurrencyConverter::make());
-        $unknown = new MoneySum($currency, CurrencyConverter::make());
-        $unknownRows = 0;
+        $payable = [];
+        $unplaced = [];
+        $documentsUnplaced = 0;
 
         foreach ($rows as $row) {
-            $country = (string) $row->country;
-            $date = CarbonImmutable::parse((string) $row->invoice_date);
+            $amount = [
+                'date' => CarbonImmutable::parse((string) $row->invoice_date)->toDateString(),
+                'code' => (string) $row->code,
+                'amount' => (string) $row->amount,
+            ];
 
-            if ($country === '') {
+            if ((string) $row->country === '') {
                 // Excluded AND counted. Assuming resident understates the base; assuming
                 // non-resident overstates it; and a figure that silently drops them is a figure
                 // the owner will read as covering every supplier.
-                $unknownRows++;
-                $unknown->add((string) $row->amount, (string) $row->code, $date);
-
-                continue;
+                $documentsUnplaced += (int) $row->documents;
+                $unplaced[] = $amount;
+            } elseif ((string) $row->country !== $home) {
+                $payable[] = $amount;
             }
-
-            if ($country === $home) {
-                continue;
-            }
-
-            $sum->add((string) $row->amount, (string) $row->code, $date);
         }
+
+        $sum = self::added($payable, (string) $currency);
+        $unknown = self::added($unplaced, (string) $currency);
+
+        $excluded = $documentsUnplaced === 0 ? null : [
+            'documents' => $documentsUnplaced,
+            'amount' => $unknown->isComplete() ? $unknown->total()->toResponseString() : null,
+            'reason' => 'These supplier documents name a partner whose country is not recorded, so '
+                .'this platform cannot say whether they are resident. They are excluded from the '
+                .'base rather than assumed either way.',
+            'reason_ar' => 'هذه مستندات موردين لا تسجَّل دولة شركائها، فلا تستطيع المنصة القول إن '
+                .'كانوا مقيمين. وهي مستبعَدة من الوعاء لا مفترَضة في أحد الاتجاهين.',
+        ];
 
         if (! $sum->isComplete()) {
             return [
-                'base' => Metric::unavailable(
-                    Unavailable::MISSING_EXCHANGE_RATE,
-                    $sum->failureSummary(),
-                    [],
-                    null,
-                ),
-                'excluded' => null,
+                Metric::unavailable(Unavailable::MISSING_EXCHANGE_RATE, $sum->failureSummary(), [], $sum->failureSummaryAr()),
+                [],
+                $excluded,
             ];
         }
 
@@ -330,7 +372,7 @@ final class OtherTaxPosition
          * basis says which proxy was used, so the figure cannot be read as a determination.
          */
         return [
-            'base' => Metric::estimated(
+            Metric::estimated(
                 $sum->total(),
                 'Suppliers whose recorded country differs from this entity\'s. Country is a proxy for '
                     .'tax residence, not the legal test: a permanent establishment is not visible here.',
@@ -338,26 +380,36 @@ final class OtherTaxPosition
                 'المورّدون الذين تختلف دولتهم المسجَّلة عن دولة هذا الكيان. والدولة مؤشِّر على '
                     .'الإقامة الضريبية لا الاختبار القانوني: فالمنشأة الدائمة لا تظهر هنا.',
             ),
-            'excluded' => $unknownRows === 0 ? null : [
-                'supplier_document_groups' => $unknownRows,
-                'amount' => $unknown->isComplete() ? $unknown->total()->toResponseString() : null,
-                'reason' => 'These supplier documents name a partner whose country is not recorded, so '
-                    .'this platform cannot say whether they are resident. They are excluded from the '
-                    .'base rather than assumed either way.',
-                'reason_ar' => 'هذه مستندات موردين لا تسجَّل دولة شركائها، فلا تستطيع المنصة القول إن '
-                    .'كانوا مقيمين. وهي مستبعَدة من الوعاء لا مفترَضة في أحد الاتجاهين.',
-            ],
+            $payable,
+            $excluded,
         ];
     }
 
-    /**
-     * The rate applied to the base, where exactly one rate is in force.
-     *
-     * @param  list<array{key: string, version_id: int, rate: string}>  $rates
-     */
-    private function estimate(Metric $base, array $rates, ?string $currency): Metric
+    /** @param  list<array{date: string, code: string, amount: string}>  $rows */
+    private static function added(array $rows, string $currency): MoneySum
     {
-        if ($rates === []) {
+        $sum = new MoneySum($currency, CurrencyConverter::make());
+
+        foreach ($rows as $row) {
+            $sum->add($row['amount'], $row['code'], CarbonImmutable::parse($row['date']));
+        }
+
+        return $sum;
+    }
+
+    /**
+     * Each part of the period's base at the one rate approved for it, added up.
+     *
+     * All of the base or none of it. This tax publishes no split between what a rate covered and
+     * what it did not, so an estimate over part of the base would be read as an estimate over the
+     * figure printed above it.
+     *
+     * @param  array<int, RuleVerdict>  $said
+     * @param  list<array{date: string, code: string, amount: string}>  $payable
+     */
+    private function estimate(string $tax, RatesInForce $rates, array $said, Metric $base, array $payable, ?string $currency): Metric
+    {
+        if ($rates->listed() === [] && $rates->ambiguous() === []) {
             return Metric::unavailable(
                 Unavailable::NO_RATE_RULE_IN_FORCE,
                 'No approved rule states a rate for this tax in this jurisdiction over this period.',
@@ -366,95 +418,186 @@ final class OtherTaxPosition
             );
         }
 
-        if (count($rates) > 1) {
-            /*
-             * Several rates and nothing to tell them apart. The sales tax solves this with
-             * `RateDecision`, which evaluates each rule's own applicability against the shape of
-             * each sale — and there is no equivalent shape here: a supplier payment carries no
-             * product, no category and no fiscal position to decide on. Picking one would be
-             * guessing a tax liability, which is the single most dangerous number this product
-             * could print.
-             */
-            return Metric::unavailable(
-                Unavailable::RATE_NOT_SETTLED,
-                'Several approved rules state a rate for this tax and nothing in the records decides '
-                    .'between them. '.count($rates).' rates are in force.',
-                ['rates' => count($rates), 'rule_version_ids' => array_column($rates, 'version_id')],
-                'عدة قواعد معتمدة تنصّ على نسبة لهذه الضريبة، ولا شيء في السجلات يحسم بينها.',
-            );
-        }
-
-        if (! $base->isAvailable() || $currency === null) {
+        if (! $base->isAvailable()) {
             // The base's own reason, carried through. Replacing it with "cannot estimate" would
             // lose the one sentence that says what to fix.
             return $base;
         }
 
-        $money = $base->money();
+        $parts = [];
 
-        if ($money === null) {
-            return $base;
+        foreach ($rates->stretches as $stretch) {
+            $within = array_values(array_filter(
+                $payable,
+                static fn (array $row): bool => $row['date'] >= $stretch['from'] && $row['date'] <= $stretch['to'],
+            ));
+
+            $parts[] = ['stretch' => $stretch, 'payable' => $within, ...self::rateOver($tax, $stretch, $said)];
         }
 
-        // Multiply first, divide once, exactly as `TaxPosition::estimate()` does. Dividing the
-        // rate by 100 first and then multiplying rounds twice, and two engines rounding
-        // differently is how the same rate on the same base prints two figures.
-        $amount = BigDecimal::of($money->toResponseString())
-            ->multipliedBy(BigDecimal::of($rates[0]['rate']))
-            ->dividedBy(100, 6, RoundingMode::HalfUp);
+        // A stretch in which nothing was payable needs no rate. Where nothing was payable at all,
+        // any stretch whose rate is settled answers nought.
+        $asked = array_filter($parts, static fn (array $part): bool => $part['payable'] !== [])
+            ?: array_filter($parts, static fn (array $part): bool => $part['rate'] !== null)
+            ?: $parts;
+
+        foreach ($asked as $part) {
+            if ($part['rate'] === null) {
+                [$why, $whyAr] = $part['why'];
+                [$from, $to] = [$part['stretch']['from'], $part['stretch']['to']];
+
+                return Metric::unavailable(
+                    Unavailable::RATE_NOT_SETTLED,
+                    count($parts) > 1 ? 'From '.$from.' to '.$to.': '.$why : $why,
+                    $part['meta'],
+                    count($parts) > 1 ? 'من '.$from.' إلى '.$to.': '.$whyAr : $whyAr,
+                );
+            }
+        }
+
+        $amount = BigDecimal::zero();
+        $worked = [];
+
+        foreach ($asked as $part) {
+            $on = self::added($part['payable'], (string) $currency)->total()->toResponseString();
+
+            // Multiply first, divide once, exactly as `TaxPosition::estimate()` does. Dividing the
+            // rate by 100 first and then multiplying rounds twice, and two engines rounding
+            // differently is how the same rate on the same base prints two figures.
+            $amount = $amount->plus(
+                BigDecimal::of($on)
+                    ->multipliedBy(BigDecimal::of($part['rate']['rate']))
+                    ->dividedBy(100, 6, RoundingMode::HalfUp),
+            );
+
+            $worked[] = [...$part['rate'], 'from' => $part['stretch']['from'], 'to' => $part['stretch']['to'], 'base' => $on];
+        }
+
+        $one = count(array_unique(array_column($worked, 'rule_version_id'))) === 1 ? $worked[0] : null;
 
         return Metric::estimated(
-            Money::of($amount, $currency),
+            Money::of($amount, (string) $currency),
             'The approved rate applied to a base derived from recorded supplier documents. The base '
-                .'is itself an estimate, so this carries that uncertainty too.',
+                .'is itself an estimate, so this carries that uncertainty too.'
+                .($one === null ? ' The rate changed inside this period, and each document is taken at the rate of its own date.' : ''),
             [
-                'rule_version_id' => $rates[0]['version_id'],
-                'rule_key' => $rates[0]['key'],
-                'rate' => $rates[0]['rate'],
+                ...($one === null ? [] : [
+                    'rule_version_id' => $one['rule_version_id'],
+                    'rule_key' => $one['rule_key'],
+                    'rate' => $one['rate'],
+                ]),
+                'parts' => $worked,
             ],
             'النسبة المعتمدة مطبَّقة على وعاء مشتقّ من مستندات موردين مسجَّلة. والوعاء نفسه تقدير، '
-                .'فيحمل هذا الرقم عدم اليقين ذاته.',
+                .'فيحمل هذا الرقم عدم اليقين ذاته.'
+                .($one === null ? ' وقد تغيّرت النسبة خلال هذه الفترة، فأُخذ كل مستند بنسبة تاريخه.' : ''),
         );
     }
 
     /**
-     * The approved rates in force, grouped by which tax each is about.
+     * The one rate that governed a stretch for this entity, or why there is no one rate.
      *
-     * @return array<string, list<array{key: string, version_id: int, rate: string}>>
+     * The sales tax asks each rule about each shape of sale ({@see RateDecision}). A supplier's
+     * document has no product, category or fiscal position to ask about, so the only question a rule
+     * can answer here is whether it covers this entity at all, and two rates that both do are left
+     * unsettled. Picking one would be guessing a tax liability, which is the single most dangerous
+     * number this product could print.
+     *
+     * @param  array{from: string, to: string, governing: list<array{0: LegalRule, 1: LegalRuleVersion}>, ambiguous: list<array{rule_key: string, rule_id: int, version_ids: list<int>}>}  $stretch
+     * @param  array<int, RuleVerdict>  $said
+     * @return array{rate: ?array{rule_key: string, rule_version_id: int, pack_version: string, rate: string}, why: array{0: string, 1: string}, meta: array<string, mixed>}
      */
-    private function ratesByTax(LegalEntity $entity, string $on): array
+    private static function rateOver(string $tax, array $stretch, array $said): array
     {
-        $jurisdiction = $entity->jurisdiction_id;
+        $covering = [];
+        $notCovering = [];
 
-        if ($jurisdiction === null) {
-            return [];
+        /** @var array<string, array{rates: list<string>, missing: list<string>}> $open the rules that could not answer */
+        $open = array_map(
+            static fn (array $rates): array => ['rates' => $rates, 'missing' => []],
+            RatesInForce::contestedRates($tax, $stretch['ambiguous']),
+        );
+
+        foreach ($stretch['governing'] as [$rule, $version]) {
+            $rate = [
+                'rule_key' => (string) $rule->key,
+                'rule_version_id' => (int) $version->id,
+                'pack_version' => (string) $version->packVersion?->version_label,
+                'rate' => (string) ((array) $version->outcome)['rate'],
+            ];
+            $verdict = $said[$rate['rule_version_id']];
+
+            if ($verdict->isYes()) {
+                $covering[] = $rate;
+            } elseif ($verdict->isUnknown()) {
+                $open[$rate['rule_key']] = ['rates' => [$rate['rate']], 'missing' => $verdict->missing];
+            } else {
+                $notCovering[] = $rate;
+            }
         }
 
-        $byTax = [];
+        $first = $covering[0] ?? null;
+        $another = static fn (array $rates): bool => $first !== null && array_filter(
+            $rates,
+            static fn (string $rate): bool => ! RatesInForce::isTheSameRate($rate, $first['rate']),
+        ) !== [];
+        $disagree = $another(array_column($covering, 'rate'));
 
-        foreach ($this->rules->forJurisdiction((int) $jurisdiction, $on, self::RATE_KINDS) as [$rule, $version]) {
-            $outcome = (array) ($version->outcome ?? []);
+        // Beside a rate that covers this company, a rule that could not answer matters only where it
+        // states a different one.
+        $open = $first === null
+            ? $open
+            : array_filter($open, static fn (array $rule): bool => $another($rule['rates']));
 
-            if (($outcome['unit'] ?? null) !== 'percent' || ! isset($outcome['rate'])) {
-                continue;
-            }
+        if ($first !== null && ! $disagree && $open === []) {
+            return ['rate' => $first, 'why' => ['', ''], 'meta' => []];
+        }
 
-            $tax = TaxType::of($outcome, (string) $rule->key);
+        $named = static fn (array $rates): array => array_map(
+            static fn (array $rate): string => $rate['rule_key'].' ('.$rate['rate'].'%)',
+            $rates,
+        );
+        $openNamed = array_map(
+            static fn (string $key, array $rule): string => $key.' ('.implode('%, ', $rule['rates']).'%)',
+            array_keys($open),
+            $open,
+        );
+        $needs = array_values(array_unique(array_merge(...array_column($open, 'missing'))));
 
-            // An unattributable rate is reported under no tax at all. Filing it under a guess is
-            // how a withholding rate ends up in a payroll estimate. A share of something else than
-            // the tax's own base is not a rate of the tax either.
-            if ($tax === TaxType::UNKNOWN || RateBasis::of($outcome) !== null) {
-                continue;
-            }
+        $why = match (true) {
+            $disagree => [
+                'Several approved rules state a rate for this tax and nothing in the records decides between them: '.implode(', ', $named($covering)).'.',
+                'تنصّ عدة قواعد معتمدة على نسبة لهذه الضريبة، ولا شيء في السجلات يحسم بينها: '.implode('، ', $named($covering)).'.',
+            ],
+            $first !== null => [
+                implode(', ', $named($covering)).' covers this company, and whether another approved rate does as well could not be answered from what is recorded: '.implode(', ', $openNamed).'.',
+                'تشمل '.implode('، ', $named($covering)).' هذه الشركة، وتعذّرت من السجلات معرفة هل تشملها أيضاً نسبة معتمدة أخرى: '.implode('، ', $openNamed).'.',
+            ],
+            $open !== [] => [
+                'Whether an approved rate covers this company could not be answered from what is recorded: '.implode(', ', $openNamed).'.',
+                'تعذّرت من السجلات معرفة هل تشمل هذه الشركة نسبة معتمدة: '.implode('، ', $openNamed).'.',
+            ],
+            $notCovering !== [] => [
+                'The approved rules that state a rate for this tax say they do not cover this company: '.implode(', ', $named($notCovering)).'.',
+                'القواعد المعتمدة التي تنصّ على نسبة لهذه الضريبة تقول إنها لا تشمل هذه الشركة: '.implode('، ', $named($notCovering)).'.',
+            ],
+            default => [
+                'No approved rule states a rate for this tax on these dates.',
+                'لا توجد قاعدة معتمدة تنصّ على نسبة لهذه الضريبة في هذه التواريخ.',
+            ],
+        };
 
-            $byTax[$tax][] = [
-                'key' => (string) $rule->key,
-                'version_id' => (int) $version->id,
-                'rate' => (string) $outcome['rate'],
+        if ($needs !== [] && ! $disagree) {
+            $why = [
+                $why[0].' Not on record: '.implode(', ', $needs).'.',
+                $why[1].' غير مسجَّل: '.implode('، ', $needs).'.',
             ];
         }
 
-        return $byTax;
+        return ['rate' => null, 'why' => $why, 'meta' => [
+            'rates' => count($covering),
+            'rule_version_ids' => array_column($covering, 'rule_version_id'),
+            'not_on_record' => $needs,
+        ]];
     }
 }

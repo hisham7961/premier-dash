@@ -6,6 +6,7 @@ namespace App\Domain\Legal\Tax;
 
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
+use App\Domain\Legal\Rules\RatesForEntity;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Rules\RulesInForce;
 use App\Domain\Money\CurrencyConverter;
@@ -68,16 +69,16 @@ final class SalesTaxByPlace
         }
 
         $country = strtoupper((string) $home->country_code);
-        $places = $this->chargingPlaces($country, $to);
+        $places = $this->chargingPlaces($country, $from, $to);
 
         if ($places === []) {
-            return $this->noRegime($home, $from, $to, $currency);
+            return $this->noRegime($entity, $from, $to, $currency);
         }
 
         $lines = [];
 
         foreach ($places as $place) {
-            $lines = [...$lines, ...$this->chargedBy($place, $book, $country, $from, $to, $currency)];
+            $lines = [...$lines, ...$this->chargedBy($place, $book, $country, $currency)];
         }
 
         $lines = [...$lines, ...$this->elsewhere($places, $book, $country, $from, $to, $currency)];
@@ -93,11 +94,11 @@ final class SalesTaxByPlace
     }
 
     /**
-     * The places in a country with an approved sales tax rate, each with its rules.
+     * The places in a country with an approved sales tax rate, and what each one's law said when.
      *
-     * @return list<array{place: Jurisdiction, rules: list<array{0: LegalRule, 1: LegalRuleVersion}>, clashes: list<string>}>
+     * @return list<array{place: Jurisdiction, stretches: list<array{from: string, to: string, governing: list<array{0: LegalRule, 1: LegalRuleVersion}>, ambiguous: list<array{rule_key: string, rule_id: int, version_ids: list<int>}>}>}>
      */
-    private function chargingPlaces(string $country, string $on): array
+    private function chargingPlaces(string $country, string $from, string $to): array
     {
         $covered = Jurisdiction::query()
             ->where('country_code', $country)
@@ -106,105 +107,83 @@ final class SalesTaxByPlace
         $places = [];
 
         foreach ($covered as $place) {
-            $found = $this->rules->governingOn((int) $place->id, $on, [RuleOutcome::RATE]);
-            $rules = array_values(array_filter($found['governing'], static fn (array $pair): bool => self::isSalesTax($pair[1], (string) $pair[0]->key)));
-            $clashes = [];
+            $stretches = $this->rules->stretchesOf((int) $place->id, $from, $to, [RuleOutcome::RATE], RatesForEntity::about(TaxType::SALES, null));
 
-            foreach ($found['ambiguous'] as $clash) {
-                $version = LegalRuleVersion::query()->find($clash['version_ids'][0] ?? 0);
+            foreach ($stretches as $stretch) {
+                if ($stretch['governing'] !== [] || $stretch['ambiguous'] !== []) {
+                    $places[] = ['place' => $place, 'stretches' => $stretches];
 
-                if ($version instanceof LegalRuleVersion && self::isSalesTax($version, $clash['rule_key'])) {
-                    $clashes[] = $clash['rule_key'];
+                    break;
                 }
-            }
-
-            if ($rules !== [] || $clashes !== []) {
-                $places[] = ['place' => $place, 'rules' => $rules, 'clashes' => $clashes];
             }
         }
 
         return $places;
     }
 
-    private static function isSalesTax(LegalRuleVersion $version, string $key): bool
-    {
-        $outcome = (array) ($version->outcome ?? []);
-
-        return ($outcome['unit'] ?? null) === 'percent' && isset($outcome['rate'])
-            && TaxType::of($outcome, $key) === TaxType::SALES && RateBasis::of($outcome) === null;
-    }
-
     /** No approved sales tax here: because the country taxes sales another way, or because nobody has said. */
-    private function noRegime(Jurisdiction $home, string $from, string $to, string $currency): TaxComputation
+    private function noRegime(LegalEntity $entity, string $from, string $to, string $currency): TaxComputation
     {
-        foreach ($this->rules->governingOn((int) $home->id, $to, [RuleOutcome::RATE])['governing'] as [$rule, $version]) {
-            $outcome = (array) ($version->outcome ?? []);
+        $vat = RatesInForce::over($this->rules, $entity, TaxType::VAT, $from, $to)->listed()[0] ?? null;
 
-            if (TaxType::of($outcome, (string) $rule->key) === TaxType::VAT && RateBasis::of($outcome) === null) {
-                return new TaxComputation(self::KIND, $from, $to, $currency, notApplicable: [
-                    'en' => 'Not applicable. The approved rules here tax sales through value added tax (rule '.$rule->key.', version '.$version->id.'), and state no sales tax.',
-                    'ar' => 'لا ينطبق. تفرض القواعد المعتمدة هنا الضريبة على المبيعات عبر ضريبة القيمة المضافة (القاعدة '.$rule->key.'، الإصدار '.$version->id.')، ولا تنصّ على ضريبة مبيعات.',
-                ]);
-            }
-        }
-
-        return TaxComputation::refused(
-            self::KIND, $from, $to, $currency, 'no_approved_rate',
-            'No approved rule says whether a sales tax is charged here in this period.',
-            'لا توجد قاعدة معتمدة تبيّن هل تُفرض هنا ضريبة مبيعات في هذه الفترة.',
-        );
+        return $vat === null
+            ? TaxComputation::refused(
+                self::KIND, $from, $to, $currency, 'no_approved_rate',
+                'No approved rule says whether a sales tax is charged here in this period.',
+                'لا توجد قاعدة معتمدة تبيّن هل تُفرض هنا ضريبة مبيعات في هذه الفترة.',
+            )
+            : new TaxComputation(self::KIND, $from, $to, $currency, notApplicable: [
+                'en' => 'Not applicable. The approved rules here tax sales through value added tax (rule '.$vat['rule_key'].', version '.$vat['rule_version_id'].'), and state no sales tax.',
+                'ar' => 'لا ينطبق. تفرض القواعد المعتمدة هنا الضريبة على المبيعات عبر ضريبة القيمة المضافة (القاعدة '.$vat['rule_key'].'، الإصدار '.$vat['rule_version_id'].')، ولا تنصّ على ضريبة مبيعات.',
+            ]);
     }
 
     /**
-     * @param  array{place: Jurisdiction, rules: list<array{0: LegalRule, 1: LegalRuleVersion}>, clashes: list<string>}  $charging
+     * @param  array{place: Jurisdiction, stretches: list<array{from: string, to: string, governing: list<array{0: LegalRule, 1: LegalRuleVersion}>, ambiguous: list<array{rule_key: string, rule_id: int, version_ids: list<int>}>}>}  $charging
      * @return list<TaxComputationLine>
      */
-    private function chargedBy(array $charging, Company $book, string $country, string $from, string $to, string $currency): array
+    private function chargedBy(array $charging, Company $book, string $country, string $currency): array
     {
         $place = $charging['place'];
         $names = [(string) $place->name, (string) ($place->name_ar ?? $place->name)];
         $lines = [];
 
-        foreach ($charging['clashes'] as $rule) {
-            $lines[] = new TaxComputationLine(
-                $place->code.':clash:'.$rule, TaxComputationLine::LINE, 'Sales under '.$rule, 'المبيعات الخاضعة للقاعدة '.$rule,
-                Metric::unavailable(
-                    Unavailable::RATE_NOT_SETTLED,
-                    'Two approved versions of '.$rule.' start on one day and neither replaces the other.', [],
-                    'نسختان معتمدتان من '.$rule.' تبدآن في يوم واحد ولا تحلّ إحداهما محلّ الأخرى.',
-                ),
-                place: $names[0], placeAr: $names[1],
+        foreach ($charging['stretches'] as $stretch) {
+            [$during, $duringAr] = count($charging['stretches']) > 1
+                ? [', '.$stretch['from'].' to '.$stretch['to'], '، من '.$stretch['from'].' إلى '.$stretch['to']] : ['', ''];
+
+            $decision = $this->decision->over(
+                [(int) $book->id], $stretch['from'], $stretch['to'], $stretch['governing'], $currency,
+                RatesInForce::contestedRates(TaxType::SALES, $stretch['ambiguous']),
+                fn (Builder $sales): Builder => $this->madeTo($sales, $place, $country),
             );
-        }
 
-        $decision = $this->decision->over(
-            [(int) $book->id], $from, $to, $charging['rules'], $currency,
-            fn (Builder $sales): Builder => $this->madeTo($sales, $place, $country),
-        );
+            if ($decision['groups'] === [] && $decision['signatures'] > 0) {
+                $lines[] = new TaxComputationLine(
+                    $place->code.':'.$stretch['from'].':too_many', TaxComputationLine::LINE, 'Sales'.$during, 'المبيعات'.$duringAr,
+                    Metric::unavailable(Unavailable::RATE_NOT_SETTLED, $decision['problem'], [], $decision['problem_ar']),
+                    $decision['sales'], place: $names[0], placeAr: $names[1],
+                );
+            }
 
-        if ($decision['problem'] !== null) {
-            $lines[] = new TaxComputationLine(
-                $place->code.':too_many', TaxComputationLine::LINE, 'Sales', 'المبيعات',
-                Metric::unavailable(Unavailable::RATE_NOT_SETTLED, $decision['problem'], [], $decision['problem_ar']),
-                place: $names[0], placeAr: $names[1],
-            );
-        }
+            foreach ($decision['groups'] as $at => $group) {
+                $money = $group['base']->money()?->rounded();
+                $decided = $group['rate'] !== null && $money !== null;
 
-        foreach ($decision['groups'] as $at => $group) {
-            $money = $group['base']->money()?->rounded();
-            $decided = $group['rate'] !== null && $money !== null;
-
-            $lines[] = new TaxComputationLine(
-                $place->code.':'.$at, TaxComputationLine::LINE,
-                SaleAttribute::describe($group['attributes'], false), SaleAttribute::describe($group['attributes'], true),
-                $decided
-                    ? Metric::estimated(TaxComputation::shareOf($money, (string) $group['rate']), 'The approved rate on these sales.', [], 'النسبة المعتمدة على هذه المبيعات.')
-                    : ($group['base']->isAvailable() ? Metric::unavailable(Unavailable::RATE_NOT_SETTLED, $group['reason'], [], $group['reason_ar']) : $group['base']),
-                $group['base'], $group['rate'], $group['rule_key'], $group['rule_version_id'],
-                $decided ? $money->toDecimalString().' '.$currency.' at '.$group['rate'].'% by rule '.$group['rule_key'].', version '.$group['rule_version_id'].'.' : null,
-                $decided ? $money->toDecimalString().' '.$currency.' بنسبة '.$group['rate'].'% وفق القاعدة '.$group['rule_key'].'، الإصدار '.$group['rule_version_id'].'.' : null,
-                $names[0], $names[1],
-            );
+                $lines[] = new TaxComputationLine(
+                    $place->code.':'.$stretch['from'].':'.$at, TaxComputationLine::LINE,
+                    SaleAttribute::describe($group['attributes'], false).$during, SaleAttribute::describe($group['attributes'], true).$duringAr,
+                    match (true) {
+                        $decided => Metric::estimated(TaxComputation::shareOf($money, (string) $group['rate']), 'The approved rate on these sales.', [], 'النسبة المعتمدة على هذه المبيعات.'),
+                        $group['rate'] === null => Metric::unavailable(Unavailable::RATE_NOT_SETTLED, $group['reason'], [], $group['reason_ar']),
+                        default => $group['base'],
+                    },
+                    $group['base'], $group['rate'], $group['rule_key'], $group['rule_version_id'],
+                    $decided ? $money->toDecimalString().' '.$currency.' at '.$group['rate'].'% by rule '.$group['rule_key'].', version '.$group['rule_version_id'].'.' : null,
+                    $decided ? $money->toDecimalString().' '.$currency.' بنسبة '.$group['rate'].'% وفق القاعدة '.$group['rule_key'].'، الإصدار '.$group['rule_version_id'].'.' : null,
+                    $names[0], $names[1],
+                );
+            }
         }
 
         return $lines;
@@ -214,7 +193,7 @@ final class SalesTaxByPlace
      * Sales no place above charged: abroad, to an address that names no place, or to a place no
      * approved rule covers.
      *
-     * @param  list<array{place: Jurisdiction, rules: list<mixed>, clashes: list<string>}>  $places
+     * @param  list<array{place: Jurisdiction, stretches: list<array<string, mixed>>}>  $places
      * @return list<TaxComputationLine>
      */
     private function elsewhere(array $places, Company $book, string $country, string $from, string $to, string $currency): array
@@ -342,6 +321,6 @@ final class SalesTaxByPlace
 
         return $sum->isComplete()
             ? Metric::ok($sum->total())
-            : Metric::unavailable(Unavailable::MISSING_EXCHANGE_RATE, $sum->failureSummary());
+            : Metric::unavailable(Unavailable::MISSING_EXCHANGE_RATE, $sum->failureSummary(), [], $sum->failureSummaryAr());
     }
 }

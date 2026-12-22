@@ -395,7 +395,7 @@ final class BudgetProgress
         );
 
         if (! $sum->isComplete()) {
-            return Metric::unavailable(Unavailable::MISSING_EXCHANGE_RATE, $sum->failureSummary());
+            return Metric::unavailable(Unavailable::MISSING_EXCHANGE_RATE, $sum->failureSummary(), [], $sum->failureSummaryAr());
         }
 
         return Metric::ok($sum->total());
@@ -565,7 +565,7 @@ final class BudgetProgress
 
         $plan = $planned->isComplete()
             ? Metric::ok($planned->total(), ['periods' => count($budgets)])
-            : Metric::unavailable(Unavailable::MISSING_EXCHANGE_RATE, $planned->failureSummary());
+            : Metric::unavailable(Unavailable::MISSING_EXCHANGE_RATE, $planned->failureSummary(), [], $planned->failureSummaryAr());
 
         $asOf = $today->greaterThan($yearEnd) ? $yearEnd : $today;
         $elapsedDays = $today->lessThan($yearStart) ? 0 : (int) $yearStart->diffInDays($asOf) + 1;

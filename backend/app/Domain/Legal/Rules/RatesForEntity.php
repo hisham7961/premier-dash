@@ -6,14 +6,14 @@ namespace App\Domain\Legal\Rules;
 
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
-use App\Domain\Legal\Obligations\FactEvidence;
+use App\Domain\Legal\Obligations\EntityVerdict;
 use App\Domain\Legal\Tax\RateBasis;
+use App\Domain\Legal\Tax\RatesInForce;
 use App\Domain\Legal\Tax\TaxType;
 use App\Models\LegalEntity;
 use App\Models\LegalRule;
 use App\Models\LegalRuleVersion;
-use Carbon\CarbonImmutable;
-use Throwable;
+use Closure;
 
 /**
  * The approved percentages of one kind that cover a legal entity on a day.
@@ -39,24 +39,15 @@ final readonly class RatesForEntity
      */
     public function all(LegalEntity $entity, int $jurisdictionId, string $on, string $tax, ?string $basis): array
     {
-        $found = $this->rules->governingOn($jurisdictionId, $on, [RuleOutcome::RATE]);
+        $found = $this->rules->governingOn($jurisdictionId, $on, [RuleOutcome::RATE], self::about($tax, $basis));
         $rows = [];
 
         foreach ($found['ambiguous'] as $clash) {
-            $versions = LegalRuleVersion::query()->with('rule')->whereKey($clash['version_ids'])->get();
-            $about = $versions->first(static fn (LegalRuleVersion $version): bool => self::isAbout($version, $clash['rule_key'], $tax, $basis));
-
-            if ($about instanceof LegalRuleVersion) {
-                $rows[] = self::row($about->rule, $clash['rule_key'], null, null, RuleEvaluator::UNKNOWN, clash: true);
-            }
+            $rows[] = self::row(LegalRule::query()->find($clash['rule_id']), $clash['rule_key'], null, null, RuleEvaluator::UNKNOWN, clash: true);
         }
 
         foreach ($found['governing'] as [$rule, $version]) {
-            if (! self::isAbout($version, (string) $rule->key, $tax, $basis)) {
-                continue;
-            }
-
-            $verdict = self::verdict($entity, $version, $on);
+            $verdict = EntityVerdict::of($entity, $version, $on);
 
             $rows[] = self::row(
                 $rule, (string) $rule->key, (int) $version->id, (string) $version->outcome['rate'],
@@ -89,7 +80,7 @@ final readonly class RatesForEntity
                 return self::notSettled($row);
             }
 
-            if ($settled !== null && $settled['rate'] !== $row['rate']) {
+            if ($settled !== null && ! RatesInForce::isTheSameRate($settled['rate'], (string) $row['rate'])) {
                 return Metric::unavailable(
                     Unavailable::RATE_NOT_SETTLED,
                     'Two approved rules cover this entity and state different percentages: '.$settled['rule_key'].' and '.$row['key'].'.',
@@ -111,10 +102,7 @@ final readonly class RatesForEntity
     public static function notSettled(array $row): Metric
     {
         [$why, $whyAr] = match (true) {
-            $row['clash'] => [
-                'Two approved versions of '.$row['key'].' start on one day and neither replaces the other.',
-                'نسختان معتمدتان من '.$row['key'].' تبدآن في يوم واحد ولا تحلّ إحداهما محلّ الأخرى.',
-            ],
+            $row['clash'] => RulesInForce::whyAmbiguous([['rule_key' => $row['key'], 'rule_id' => 0, 'version_ids' => []]]),
             $row['missing'] !== [] => [
                 'Whether '.$row['key'].' covers this entity turns on what nobody has recorded: '.implode(', ', $row['missing']).'.',
                 'يتوقف انطباق '.$row['key'].' على هذا الكيان على ما لم يسجّله أحد: '.implode('، ', $row['missing']).'.',
@@ -128,34 +116,21 @@ final readonly class RatesForEntity
         return Metric::unavailable(Unavailable::RATE_NOT_SETTLED, $why, array_filter(['rule_version_id' => $row['version_id']]), $whyAr);
     }
 
-    private static function isAbout(LegalRuleVersion $version, string $key, string $tax, ?string $basis): bool
-    {
-        $outcome = (array) ($version->outcome ?? []);
-
-        return ($outcome['unit'] ?? null) === 'percent'
-            && isset($outcome['rate'])
-            && TaxType::of($outcome, $key) === $tax
-            && RateBasis::of($outcome) === $basis;
-    }
-
     /**
-     * Whether the rule covers the entity, by what was on record that day.
+     * Which rules a share of this kind, of this tax, is stated by.
      *
-     * One that cannot be run is unknown and never a no: a no would drop it without a word.
+     * @return Closure(LegalRule, LegalRuleVersion): bool
      */
-    private static function verdict(LegalEntity $entity, LegalRuleVersion $version, string $on): RuleVerdict
+    public static function about(string $tax, ?string $basis): Closure
     {
-        [$evidence] = FactEvidence::gather(
-            $entity,
-            is_array($version->inputs) ? $version->inputs : [],
-            CarbonImmutable::parse($on),
-        );
+        return static function (LegalRule $rule, LegalRuleVersion $version) use ($tax, $basis): bool {
+            $outcome = (array) $version->outcome;
 
-        try {
-            return $version->evaluate($evidence);
-        } catch (Throwable) {
-            return RuleVerdict::couldNotBeEvaluated();
-        }
+            return ($outcome['unit'] ?? null) === 'percent'
+                && isset($outcome['rate'])
+                && TaxType::of($outcome, (string) $rule->key) === $tax
+                && RateBasis::of($outcome) === $basis;
+        };
     }
 
     /**

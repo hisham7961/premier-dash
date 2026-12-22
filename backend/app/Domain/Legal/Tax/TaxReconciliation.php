@@ -35,15 +35,7 @@ final class TaxReconciliation
         $found = EntityBooks::entityOf($company);
         [$entity, $problem] = $found instanceof LegalEntity ? [$found, null] : [null, $found];
 
-        $position = $entity === null ? null : $this->position->for(
-            $entity,
-            $from,
-            $to,
-            $disclosure,
-            // A period is worked out under the rules of that period, including one replaced since.
-            governingOn: $to,
-            book: $company,
-        );
+        $position = $entity === null ? null : $this->position->for($entity, $from, $to, $disclosure, $company);
 
         $withheld = Metric::unavailable(
             Unavailable::NOT_PERMITTED,
@@ -72,10 +64,14 @@ final class TaxReconciliation
                 self::OUTPUT_TAX => $position['figures']['estimate_difference'] ?? $problem,
             ],
             'basis' => [
-                'rules_resolved_on' => $to,
                 'rates_in_force' => $position['basis']['rates_in_force'] ?? [],
+                'rate_changed_on' => $position['basis']['rate_changed_on'] ?? [],
+                // A rule two versions claim, a kind of sale with no rate and one with no value
+                // each leave the estimate short of the period, and then no difference is stated.
+                'rules_ambiguous' => $position['basis']['rules_ambiguous'] ?? [],
                 'sale_shapes' => $position['basis']['sale_shapes'] ?? null,
                 'sale_shapes_undecided' => $position['basis']['sale_shapes_undecided'] ?? null,
+                'sale_shapes_decided_without_a_value' => $position['basis']['sale_shapes_decided_without_a_value'] ?? null,
                 // How the estimate was reached: each kind of sale, the rate that applied to it or why
                 // none did. What a kind of sale came to is recorded money, so it goes with that grant.
                 'shapes' => $disclosure->recorded ? ($position['classification']['shapes'] ?? []) : [],
