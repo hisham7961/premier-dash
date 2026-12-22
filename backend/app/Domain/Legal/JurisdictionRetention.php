@@ -114,6 +114,11 @@ final class JurisdictionRetention
          */
         'product_compliance_profiles',
 
+        // Where somebody was harmed, and where a product is being taken back. Neither can be read
+        // once the country has gone from it.
+        'product_adverse_events',
+        'product_recall_markets',
+
         /*
          * §22's document cabinet and §23's correspondence. Records rather than knowledge, and the
          * reason is the same one that puts `expansion_facts` here: a commercial licence is not law
@@ -179,6 +184,7 @@ final class JurisdictionRetention
         // §16's registrations, licences and certificates. Each names the regulator that decided it,
         // and a decision whose decider nobody can identify is a decision a reader cannot check.
         'product_compliance_records' => ['product_documents', 'product documents'],
+        'product_site_certificates' => ['site_certificates', 'site certificates'],
 
         // §22 and §23. A licence names the ministry that issued it and a notice names the one
         // that sent it; an authority removed from under either leaves a document whose issuer

@@ -39,6 +39,10 @@ final readonly class ProductSafety
             $problems[] = 'the_kind_of_safety_document_is_not_one_of_ours';
         }
 
+        if (trim((string) ($values['title'] ?? '')) === '') {
+            $problems[] = 'a_safety_document_needs_a_title';
+        }
+
         if (trim((string) ($values['reviewed_by'] ?? '')) === '' || ($values['reviewed_on'] ?? null) === null) {
             $problems[] = 'a_safety_document_needs_its_reviewer_and_the_date';
         }

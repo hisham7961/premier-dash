@@ -54,8 +54,26 @@ use App\Models\LegalRule;
 use App\Models\LegalRuleVersion;
 use App\Models\LegalTaxProvision;
 use App\Models\Product;
+use App\Models\ProductAdverseEvent;
+use App\Models\ProductClaim;
+use App\Models\ProductClaimVerdict;
 use App\Models\ProductComplianceProfile;
 use App\Models\ProductComplianceRecord;
+use App\Models\ProductFormulation;
+use App\Models\ProductFormulationIngredient;
+use App\Models\ProductImportRestriction;
+use App\Models\ProductLabel;
+use App\Models\ProductMarketParty;
+use App\Models\ProductParty;
+use App\Models\ProductRecall;
+use App\Models\ProductRecallBatch;
+use App\Models\ProductRecallEvent;
+use App\Models\ProductRecallMarket;
+use App\Models\ProductRecallText;
+use App\Models\ProductSafetyDocument;
+use App\Models\ProductSite;
+use App\Models\ProductSiteCertificate;
+use App\Models\ProductSiteCertificateCoverage;
 use App\Models\SanctionsListVersion;
 use App\Models\SanctionsPotentialMatch;
 use App\Models\SanctionsScreeningRun;
@@ -115,6 +133,24 @@ final class LegalEntityIsolationTest extends TestCase
         yield 'audit remediation request' => [LegalAuditRemediationRequest::class, 'legal_entity_id'];
         yield 'product compliance file' => [ProductComplianceProfile::class, 'legal_entity_id'];
         yield 'product compliance record' => [ProductComplianceRecord::class, 'legal_entity_id'];
+        yield 'product party' => [ProductParty::class, 'legal_entity_id'];
+        yield 'product site' => [ProductSite::class, 'legal_entity_id'];
+        yield 'product market party' => [ProductMarketParty::class, 'legal_entity_id'];
+        yield 'product site certificate' => [ProductSiteCertificate::class, 'legal_entity_id'];
+        yield 'product site certificate coverage' => [ProductSiteCertificateCoverage::class, 'legal_entity_id'];
+        yield 'product formulation' => [ProductFormulation::class, 'legal_entity_id'];
+        yield 'product formulation ingredient' => [ProductFormulationIngredient::class, 'legal_entity_id'];
+        yield 'product label' => [ProductLabel::class, 'legal_entity_id'];
+        yield 'product claim' => [ProductClaim::class, 'legal_entity_id'];
+        yield 'product claim verdict' => [ProductClaimVerdict::class, 'legal_entity_id'];
+        yield 'product safety document' => [ProductSafetyDocument::class, 'legal_entity_id'];
+        yield 'product import restriction' => [ProductImportRestriction::class, 'legal_entity_id'];
+        yield 'product adverse event' => [ProductAdverseEvent::class, 'legal_entity_id'];
+        yield 'product recall' => [ProductRecall::class, 'legal_entity_id'];
+        yield 'product recall market' => [ProductRecallMarket::class, 'legal_entity_id'];
+        yield 'product recall batch' => [ProductRecallBatch::class, 'legal_entity_id'];
+        yield 'product recall event' => [ProductRecallEvent::class, 'legal_entity_id'];
+        yield 'product recall text' => [ProductRecallText::class, 'legal_entity_id'];
 
         // §22 and §23. `LegalCorrespondenceEvent` is deliberately absent: it carries a
         // `legal_entity_id` for the composite foreign key that pins each event to its own thread's
@@ -1148,7 +1184,64 @@ final class LegalEntityIsolationTest extends TestCase
             'recorded_at' => now(),
         ]);
 
+        $this->restOfTheProductFileFor($profile);
+
         return $profile;
+    }
+
+    /** One row of everything else a product's file can hold, so that each is proved to fail closed. */
+    private function restOfTheProductFileFor(ProductComplianceProfile $profile): void
+    {
+        $entity = ['legal_entity_id' => (int) $profile->legal_entity_id];
+        $owned = $entity + ['company_id' => (int) $profile->company_id];
+        $ofTheProduct = $owned + ['product_id' => (int) $profile->product_id];
+        $ofTheFile = $entity + ['product_compliance_profile_id' => (int) $profile->id];
+
+        $write = static fn (string $model, array $values) => $model::query()->withoutGlobalScopes()->create($values);
+
+        $party = $write(ProductParty::class, $owned + ['name' => 'Isolation fixture maker '.$profile->id, 'country_code' => 'KW']);
+        $site = $write(ProductSite::class, $owned + ['product_party_id' => $party->id, 'name' => 'Isolation fixture plant']);
+        $write(ProductMarketParty::class, $ofTheFile + ['product_party_id' => $party->id, 'product_site_id' => $site->id, 'role' => 'manufacturer']);
+
+        $certificate = $write(ProductSiteCertificate::class, $owned + [
+            'product_site_id' => $site->id, 'kind' => 'good_manufacturing_practice',
+            'standard_reference' => 'FIXTURE-STANDARD-1', 'number' => 'FX-1', 'issued_by' => 'A fixture body',
+        ]);
+        $write(ProductSiteCertificateCoverage::class, $ofTheFile + [
+            'product_site_certificate_id' => $certificate->id, 'recorded_at' => now(),
+        ]);
+
+        $formulation = $write(ProductFormulation::class, $ofTheProduct + ['version' => 1]);
+        $write(ProductFormulationIngredient::class, $entity + [
+            'product_formulation_id' => $formulation->id, 'position' => 1, 'name' => 'Fixture ingredient',
+        ]);
+        $write(ProductLabel::class, $ofTheFile + ['version' => 1, 'language' => 'en', 'elements' => []]);
+
+        $claim = $write(ProductClaim::class, $ofTheProduct + ['text' => 'A fixture claim']);
+        $write(ProductClaimVerdict::class, $ofTheFile + ['product_claim_id' => $claim->id]);
+        $write(ProductSafetyDocument::class, $ofTheFile + [
+            'kind' => 'safety_assessment', 'title' => 'A fixture assessment',
+            'reviewed_by' => 'A fixture assessor', 'reviewed_on' => '2026-01-01',
+        ]);
+        $write(ProductImportRestriction::class, $ofTheFile + [
+            'kind' => 'prohibited', 'summary' => 'A fixture restriction', 'effective_from' => '2026-01-01',
+            'legal_rule_version_id' => $this->ruleVersionForIsolation()->id,
+        ]);
+
+        $event = $write(ProductAdverseEvent::class, $ofTheProduct + [
+            'reference' => 'AE-FIXTURE-'.$profile->id, 'reported_on' => '2026-01-01', 'source' => 'consumer',
+            'severity' => 'not_known', 'state' => 'recorded',
+        ]);
+        $recall = $write(ProductRecall::class, $ofTheProduct + [
+            'reference' => 'RC-FIXTURE-'.$profile->id, 'kind' => 'recall', 'title' => 'A fixture recall',
+            'reason' => 'A fixture reason', 'state' => 'open', 'product_adverse_event_id' => $event->id, 'opened_at' => now(),
+        ]);
+        $ofTheRecall = $entity + ['product_recall_id' => (int) $recall->id];
+
+        $write(ProductRecallMarket::class, $ofTheRecall + ['jurisdiction_id' => $profile->jurisdiction_id]);
+        $write(ProductRecallBatch::class, $ofTheRecall + ['batch' => 'FIXTURE-1']);
+        $write(ProductRecallEvent::class, $ofTheRecall + ['action' => 'opened', 'note' => 'A fixture note', 'occurred_at' => now()]);
+        $write(ProductRecallText::class, $ofTheRecall + ['audience' => 'customers', 'language' => 'en', 'body' => 'A fixture draft']);
     }
 
     /** One case under that entity — §21's file, scoped like everything else here. */

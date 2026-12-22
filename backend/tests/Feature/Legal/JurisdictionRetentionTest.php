@@ -252,6 +252,10 @@ final class JurisdictionRetentionTest extends TestCase
             // A task's jurisdiction is a filter, copied from its subject, so detaching it loses a
             // column on a board rather than a fact about the law. The subject still knows, and the
             // guard still counts the task, so an owner is told before it comes to this.
+
+            // Where somebody was harmed. The market may be unknown, and once known it stays.
+            'product_adverse_events.jurisdiction_id -> jurisdictions' => 'RESTRICT',
+
             /*
              * §16's product compliance file RESTRICTS, with `country_packs` and the risk register.
              * A file whose market had been nulled would carry a registration number, an expiry and
@@ -264,6 +268,10 @@ final class JurisdictionRetentionTest extends TestCase
             // approval that happened is still an approval, and `MarketStatus::regulatorIsKnown()`
             // is what makes the missing regulator visible instead of blank.
             'product_compliance_records.authority_id -> legal_authorities' => 'SET NULL',
+
+            // The market a product is being taken back from, and the body that certified a factory.
+            'product_recall_markets.jurisdiction_id -> jurisdictions' => 'RESTRICT',
+            'product_site_certificates.authority_id -> legal_authorities' => 'RESTRICT',
 
             'tasks.jurisdiction_id -> jurisdictions' => 'SET NULL',
         ], $rules);
@@ -307,6 +315,7 @@ final class JurisdictionRetentionTest extends TestCase
                 'governance_proofs' => 0,
                 'cases' => 0,
                 'product_documents' => 0,
+                'site_certificates' => 0,
                 'documents' => 0,
                 'correspondence' => 0,
                 'sources' => 0,
