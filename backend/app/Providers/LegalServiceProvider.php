@@ -15,6 +15,7 @@ use App\Domain\Approvals\DecisionRules;
 use App\Domain\Business\GlobalSearch;
 use App\Domain\Business\Profiles\ActivityRegistry;
 use App\Domain\Business\Profiles\BusinessActivity;
+use App\Domain\Intelligence\CashFlow\LegalPaymentSource;
 use App\Domain\Intelligence\CashFlow\TaxLiabilitySource;
 use App\Domain\Legal\ActivityNames;
 use App\Domain\Legal\Advisers\AdviceSubject;
@@ -66,6 +67,7 @@ use App\Providers\Legal\BooksLedgerReview;
 use App\Providers\Legal\BooksSnapshot;
 use App\Providers\Legal\CentreNotices;
 use App\Providers\Legal\CentrePartsAtRest;
+use App\Providers\Legal\LegalCostsInCash;
 use App\Providers\Legal\LegalReportRows;
 use App\Providers\Legal\RuleReportRows;
 use App\Providers\Legal\TaxDueInCash;
@@ -137,6 +139,7 @@ class LegalServiceProvider extends ServiceProvider
 
         // The cash statement reads no law, so which taxes fall due is told to it.
         $this->app->bind(TaxLiabilitySource::class, TaxDueInCash::class);
+        $this->app->bind(LegalPaymentSource::class, LegalCostsInCash::class);
 
         // The data quality page asks what the legal records lack, and may not read them itself.
         $this->app->scoped(LegalReadiness::class, WhatRecordsLack::class);

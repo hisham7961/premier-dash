@@ -10021,6 +10021,17 @@ export default {
             },
             named: '{what} ({period})',
         },
+        legal: {
+            title: 'تكاليف قانونية لم تُسدَّد بعد',
+            subtitle: 'ما يقول السجل القانوني إنه متفق عليه، في يوم استحقاقه',
+            total: 'محتسب مع الافتراضات',
+            cost: 'التكلفة',
+            item: '{cost}، {entity}',
+            standing: {
+                payment_not_recorded: 'لم يسجّل أحد ما إذا كانت قد سُدِّدت.',
+                not_all_books_here: 'ليست كل دفاتر هذه الشركة في هذا البيان.',
+            },
+        },
     },
     whatIf: {
         title: 'ماذا لو',
