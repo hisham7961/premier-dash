@@ -63,6 +63,11 @@ return [
         'a_rule_indicates_it' => 'An approved rule indicates it. Whether it is so is for a qualified adviser to say.',
         'the_rules_asked_indicate_nothing' => 'The approved rules asked do not indicate it. That is not a conclusion: a qualified adviser gives one.',
         'nobody_has_approved_a_rule_on_this' => 'No approved rule speaks to this here, so a qualified adviser has to look at it.',
+        'there_is_no_contract_on_file' => 'There is no signed agreement on file.',
+        'nothing_shows_a_stranger_would_pay_that_rate' => 'Nothing on file shows that a stranger would have agreed to this rate.',
+        'nothing_shows_the_service_was_rendered' => 'Nothing on file shows that the service was rendered.',
+        'nothing_shows_how_the_shares_were_counted' => 'Nothing on file shows how the shares were counted.',
+        'its_price_has_no_approved_workpaper' => 'No approved workpaper covers its price.',
     ],
 
     'problems' => [
@@ -117,6 +122,50 @@ return [
         'they_are_not_two_ends_of_one_movement' => 'These are not two ends of one transaction. A sale is matched with a purchase, and money paid with money received.',
         'one_of_them_is_already_paired' => 'One of these is already matched. Undo that first.',
 
+        // Agreements between related parties
+        'choose_who_it_is_with' => 'Choose the related party it is with.',
+        'the_party_is_not_on_the_register' => 'That party is not on this legal entity\'s register of related parties.',
+        'fill_in_the_terms_of_this_kind' => 'Fill in the terms an agreement of this kind has.',
+        'a_percentage_goes_with_a_price_that_is_one' => 'Give the percentage the price is worked out with. A fixed price has none.',
+        'it_is_paid_before_it_is_declared' => 'It cannot be payable before the day it was declared.',
+        'the_shareholding_is_not_on_this_entity_s_record' => 'That shareholding is not on this legal entity\'s record.',
+        'something_was_recorded_outside_those_dates' => 'Something was already recorded under this agreement outside those dates.',
+        'this_is_not_recorded_under_that_kind' => 'That is not something this kind of agreement has.',
+        'it_is_outside_the_dates_of_the_agreement' => 'That day is outside the dates of the agreement.',
+        'more_is_repaid_than_was_owed' => 'More would be repaid than was owed on that day.',
+        'more_is_drawn_than_was_agreed' => 'More would be drawn than was agreed.',
+        'say_who_shares_it_and_how_much' => 'Name at least two who share the cost, and how much of the basis each one has.',
+        'somebody_is_listed_twice' => 'Somebody is listed twice.',
+        'the_paper_is_not_in_that_file' => 'That document is not one you can open there, or it is not between the two.',
+        'it_is_already_there_for_that' => 'That document is already attached for the same purpose.',
+        'nothing_is_paid_across_a_border_under_it' => 'Sharing a cost is not a payment that tax is withheld from.',
+        'there_is_no_amount_to_withhold_from' => 'There is no amount to work from. Give the payment, or a period in which something was recorded.',
+
+        // Transfer pricing workpapers
+        'that_agreement_is_not_on_this_entity_s_record' => 'That agreement is not on this legal entity\'s record.',
+        'say_what_was_priced' => 'Say what was priced.',
+        'there_is_already_a_draft_of_it' => 'There is already a draft for the same subject and period.',
+        'it_is_no_longer_a_draft' => 'This version is no longer a draft. Start a new one to change it.',
+        'a_range_has_two_ends_and_a_unit' => 'Give both ends of the range, the lower first, and what it is measured in.',
+        'say_which_method_and_why' => 'Say which method was used, why, and which side was tested.',
+        'it_rests_on_no_benchmark' => 'Name the comparison the price was tested against, or attach it.',
+        'it_has_no_conclusion' => 'Write the conclusion.',
+        'it_cites_no_approved_rule' => 'No approved rule of this entity\'s country asks for it yet, so there is nothing to approve it under.',
+        'there_is_nothing_in_it_to_price' => 'The books hold nothing between the two in this period.',
+        'the_books_have_changed_since' => 'The books have changed since it was drawn up. Save it again to read them afresh.',
+
+        // Tax treaties
+        'a_treaty_binds_at_least_two_countries' => 'Choose at least two countries from the register.',
+        'that_treaty_is_already_on_record' => 'A treaty with that code is already on record.',
+        'it_has_left_draft' => 'This version has left draft and cannot be changed. Record a new one.',
+        'that_version_is_already_on_record' => 'This treaty already has a version with that name.',
+        'relief_abroad_names_its_article' => 'Give the method of relief and the article it is in, or neither.',
+        'it_states_no_rate' => 'This version states no rate.',
+        'it_cites_no_accepted_text' => 'It has to cite an official text that somebody has accepted.',
+        'it_has_not_been_checked_against_the_text' => 'It has not been checked against the official text yet.',
+        'one_in_force_starts_on_or_after_it' => 'The version in force starts on the same day or later. Withdraw that one first.',
+        'it_was_already_withdrawn' => 'This version was already withdrawn.',
+
         // A conclusion on a permanent establishment
         'this_is_not_about_an_establishment' => 'This answer is not about an establishment abroad.',
         'a_newer_answer_has_replaced_it' => 'The records or the rules have changed since, and there is a newer answer.',
@@ -133,7 +182,59 @@ return [
         'as_declared_on_the_day' => 'A transaction is listed when its counterparty was declared a related party on the day of the transaction.',
         'two_ledgers' => 'Each side is read from its own books and nothing is written to either. The two are compared and never netted.',
         'one_ledger' => 'This is this entity\'s own side. The other side is shown only while the two entities have an approved link and you can open both of them.',
+        'worked_out_and_posted_nowhere' => 'Figures here are worked out from the agreement and what was recorded under it. Nothing is posted, invoiced or paid.',
+        'a_paper_changes_no_figure' => 'A workpaper explains a price the books already hold. Approving one changes no figure anywhere.',
+        'a_treaty_is_read_and_not_supplied' => 'Each treaty here was entered by somebody from its official text. The platform supplies none.',
+        'none_on_record_is_not_none' => 'A country with nothing on record is one nobody has looked at here. It does not mean that there is no treaty.',
         'what_a_link_allows' => 'A link lets somebody who can open both entities read them side by side. It does not join their accounts or give anybody access to either.',
+    ],
+
+    /** How a figure under an agreement was arrived at, or why there is none. */
+    'figures' => [
+        'nothing_was_drawn' => 'Nobody has recorded that any of it was drawn.',
+        'nothing_was_recorded' => 'Nothing was recorded under it in this period.',
+        'interest_actual_365' => 'Simple interest at :rate% a year on what was owed each day, over a year of 365 days.',
+        'interest_actual_360' => 'Simple interest at :rate% a year on what was owed each day, over a year of 360 days.',
+        'interest_thirty_360' => 'Simple interest at :rate% a year on what was owed, counting every month as 30 days and the year as 360.',
+        'price_cost_plus' => 'The recorded cost plus :rate%.',
+        'price_share_of_revenue' => ':rate% of the recorded revenue.',
+        'price_share_of_sales' => ':rate% of the recorded sales.',
+    ],
+
+    /** The words of a workpaper when it is a file. */
+    'workpaper' => [
+        'title' => 'Transfer pricing workpaper, :entity, :from to :to',
+        'columns' => ['part' => 'Part', 'item' => 'Item', 'on' => 'Date', 'text' => 'Detail', 'amount' => 'Amount', 'currency' => 'Currency'],
+        'parts' => ['argument' => 'The argument', 'rules' => 'Rules relied on', 'transactions' => 'What was priced'],
+        'items' => [
+            'counterparty' => 'Related party', 'category' => 'What was priced', 'arrangement' => 'Agreement', 'method' => 'Method',
+            'method_reason' => 'Why that method', 'tested_party' => 'Side tested', 'benchmark' => 'Compared with', 'range' => 'Range found',
+            'tested_result' => 'Result tested', 'conclusion' => 'Conclusion',
+        ],
+        'categories' => [
+            'goods' => 'Goods', 'services' => 'Services', 'loan' => 'Loan', 'shared_expense' => 'Shared cost',
+            'management_fee' => 'Management fee', 'royalty' => 'Royalty',
+        ],
+        'methods' => [
+            'comparable_uncontrolled_price' => 'Comparable uncontrolled price', 'resale_price' => 'Resale price', 'cost_plus' => 'Cost plus',
+            'transactional_net_margin' => 'Transactional net margin', 'profit_split' => 'Profit split', 'other' => 'Another method',
+        ],
+        'tested' => ['ours' => 'This entity', 'theirs' => 'The other side'],
+        'flows' => [
+            'sold' => 'Sold', 'bought' => 'Bought', 'credit_sold' => 'Credit note given', 'credit_bought' => 'Credit note received',
+            'draw' => 'Drawn', 'repayment' => 'Repaid', 'pooled_cost' => 'Cost shared', 'price_base' => 'Base of the price', 'fixed_fee' => 'Fee',
+            'interest' => 'Interest worked out', 'service_fee' => 'Fee worked out', 'royalty' => 'Royalty worked out', 'shared_expense' => 'Cost shared in the period',
+        ],
+        'states' => [
+            'draft' => 'Version :version, a draft by :by on :on. Nobody has approved it.',
+            'approved' => 'Version :version, approved by :by on :on.',
+            'superseded' => 'Version :version, approved by :by on :on and since replaced by a later one.',
+        ],
+        'nothing_was_posted' => 'It explains a price the books already hold. No figure in the books was changed.',
+        'the_books_moved' => 'The books have changed since it was drawn up.',
+        'rows_left_out' => ':count transactions of companies you cannot open are left out.',
+        'withheld' => 'Withheld',
+        'not_stated' => 'Not stated',
     ],
 
     /** What one side's silence means before anything is made of it. */

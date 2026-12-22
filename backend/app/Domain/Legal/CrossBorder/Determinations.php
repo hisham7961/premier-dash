@@ -39,12 +39,13 @@ final readonly class Determinations
         $fingerprint = self::fingerprint($case);
 
         $standing = $this->standing($entity, $case['question'], $subject);
+        $decision = self::decide($case);
 
-        if ($standing?->fingerprint === $fingerprint) {
+        // Both, because a protected value is named in the case and not held by it: the same case
+        // comes out differently once the row it names has been corrected.
+        if ($standing?->fingerprint === $fingerprint && self::isWhatWasKept($decision, $standing)) {
             return $standing;
         }
-
-        $decision = self::decide($case);
 
         return DB::transaction(function () use ($entity, $subject, $case, $asOf, $by, $fingerprint, $decision, $standing): CrossBorderDetermination {
             // The index allows one standing answer, so the old one steps aside before the new one is
@@ -97,11 +98,7 @@ final readonly class Determinations
         return [
             'status' => $again->status,
             'outcome' => $again->outcome,
-            'agrees' => $again->status === $row->status
-                && $again->outcome === $row->outcome
-                && $again->jurisdictionId === ($row->jurisdiction_id === null ? null : (int) $row->jurisdiction_id)
-                // `==`, because the database keeps the keys of an object in its own order.
-                && $again->stored() == $row->result,
+            'agrees' => self::isWhatWasKept($again, $row),
         ];
     }
 
@@ -154,6 +151,15 @@ final readonly class Determinations
         sort($ids);
 
         return array_values(array_unique($ids));
+    }
+
+    private static function isWhatWasKept(Decision $decision, CrossBorderDetermination $row): bool
+    {
+        return $decision->status === $row->status
+            && $decision->outcome === $row->outcome
+            && $decision->jurisdictionId === ($row->jurisdiction_id === null ? null : (int) $row->jurisdiction_id)
+            // `==`, because the database keeps the keys of an object in its own order.
+            && $decision->stored() == $row->result;
     }
 
     /** @param  array<string, mixed>  $case */

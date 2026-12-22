@@ -67,8 +67,10 @@ use App\Http\Controllers\Api\V1\Legal\FilingTaxonomyController;
 use App\Http\Controllers\Api\V1\Legal\GovernanceActController;
 use App\Http\Controllers\Api\V1\Legal\JurisdictionController;
 use App\Http\Controllers\Api\V1\Legal\LegalApprovalController;
+use App\Http\Controllers\Api\V1\Legal\LegalArrangementController;
 use App\Http\Controllers\Api\V1\Legal\LegalAuditController;
 use App\Http\Controllers\Api\V1\Legal\LegalCaseController;
+use App\Http\Controllers\Api\V1\Legal\LegalChoiceController;
 use App\Http\Controllers\Api\V1\Legal\LegalControlTowerController;
 use App\Http\Controllers\Api\V1\Legal\LegalCorrespondenceController;
 use App\Http\Controllers\Api\V1\Legal\LegalCostController;
@@ -105,6 +107,8 @@ use App\Http\Controllers\Api\V1\Legal\LegalTaxRegistrationController;
 use App\Http\Controllers\Api\V1\Legal\LegalTaxSettlementController;
 use App\Http\Controllers\Api\V1\Legal\LegalTaxWorkingController;
 use App\Http\Controllers\Api\V1\Legal\LegalThresholdController;
+use App\Http\Controllers\Api\V1\Legal\LegalTransferPricingController;
+use App\Http\Controllers\Api\V1\Legal\LegalTreatyController;
 use App\Http\Controllers\Api\V1\Legal\RuleMergeReviewController;
 use App\Http\Controllers\Api\V1\NotificationController;
 use App\Http\Controllers\Api\V1\NotificationRuleController;
@@ -2605,6 +2609,10 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                  *   `legal.approve_actions`       decide a verdict on a claim, and let a person use
                  *                                 a text drafted about a recall.
                  */
+                Route::get('choices/accepted-texts', [LegalChoiceController::class, 'acceptedTexts'])->name('choices.accepted-texts');
+                Route::get('choices/people', [LegalChoiceController::class, 'people'])
+                    ->middleware('permission:legal.manage_obligations')->name('choices.people');
+
                 Route::get('product-vocabulary', [LegalProductController::class, 'vocabulary'])->name('product-vocabulary');
                 Route::get('product-summary', [LegalProductController::class, 'summary'])->name('products.summary');
                 Route::get('products', [LegalProductController::class, 'index'])->name('products.index');
@@ -2748,6 +2756,59 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                             Route::delete('{party}/pairs/{link}', [LegalRelatedPartyController::class, 'unpair'])->name('pairs.destroy');
                         });
                     });
+
+                Route::prefix('entities/{entity}/arrangements')->name('entities.arrangements.')
+                    ->whereNumber(['entity', 'arrangement', 'entry', 'paper'])
+                    ->group(function (): void {
+                        Route::get('/', [LegalArrangementController::class, 'index'])->name('index');
+                        Route::get('{arrangement}', [LegalArrangementController::class, 'show'])->name('show');
+
+                        Route::middleware('permission:legal.manage_obligations')->group(function (): void {
+                            Route::post('/', [LegalArrangementController::class, 'store'])->name('store');
+                            Route::patch('{arrangement}', [LegalArrangementController::class, 'update'])->name('update');
+                            Route::post('{arrangement}/entries', [LegalArrangementController::class, 'enter'])->name('entries.store');
+                            Route::delete('{arrangement}/entries/{entry}', [LegalArrangementController::class, 'strike'])->name('entries.destroy');
+                            Route::post('{arrangement}/evidence', [LegalArrangementController::class, 'attach'])->name('evidence.store');
+                            Route::delete('{arrangement}/evidence/{paper}', [LegalArrangementController::class, 'detach'])->name('evidence.destroy');
+                            Route::post('{arrangement}/withholding', [LegalArrangementController::class, 'withholding'])->name('withholding');
+                        });
+                    });
+
+                Route::prefix('entities/{entity}/transfer-pricing')->name('entities.transfer-pricing.')
+                    ->whereNumber(['entity', 'workpaper'])
+                    ->group(function (): void {
+                        Route::get('/', [LegalTransferPricingController::class, 'index'])->name('index');
+                        Route::get('{workpaper}', [LegalTransferPricingController::class, 'show'])->name('show');
+                        Route::post('{workpaper}/export', [LegalTransferPricingController::class, 'export'])
+                            ->middleware(['permission:reports.export', 'permission:finance.view'])->name('export');
+
+                        Route::middleware('permission:legal.manage_obligations')->group(function (): void {
+                            Route::post('/', [LegalTransferPricingController::class, 'store'])->name('store');
+                            Route::patch('{workpaper}', [LegalTransferPricingController::class, 'update'])->name('update');
+                            Route::post('{workpaper}/approval-request', [LegalTransferPricingController::class, 'requestApproval'])->name('approval.request');
+                        });
+
+                        Route::post('{workpaper}/approval', [LegalTransferPricingController::class, 'approve'])
+                            ->middleware(['permission:legal.approve_actions', 'reauth'])->name('approve');
+                    });
+
+                Route::prefix('treaties')->name('treaties.')->whereNumber(['treaty', 'version'])->group(function (): void {
+                    Route::get('/', [LegalTreatyController::class, 'index'])->name('index');
+                    Route::get('coverage', [LegalTreatyController::class, 'coverage'])->name('coverage');
+
+                    Route::middleware('permission:legal.manage_jurisdictions')->group(function (): void {
+                        Route::post('/', [LegalTreatyController::class, 'store'])->name('store');
+                        Route::post('{treaty}/versions', [LegalTreatyController::class, 'draft'])->name('versions.store');
+                        Route::put('{treaty}/versions/{version}', [LegalTreatyController::class, 'redraft'])->name('versions.update');
+                        Route::post('{treaty}/versions/{version}/verification', [LegalTreatyController::class, 'verify'])->name('versions.verify');
+                        Route::post('{treaty}/versions/{version}/activation-request', [LegalTreatyController::class, 'requestActivation'])->name('versions.activation.request');
+                    });
+
+                    Route::middleware(['permission:legal.approve_rules', 'reauth'])->group(function (): void {
+                        Route::post('{treaty}/versions/{version}/activation', [LegalTreatyController::class, 'activate'])->name('versions.activate');
+                        Route::post('{treaty}/versions/{version}/withdrawal', [LegalTreatyController::class, 'withdraw'])->name('versions.withdraw');
+                    });
+                });
 
                 Route::prefix('intercompany-links')->name('intercompany-links.')->whereNumber('relationship')->group(function (): void {
                     Route::get('/', [LegalIntercompanyController::class, 'index'])->name('index');

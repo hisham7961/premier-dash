@@ -1,6 +1,7 @@
 <script setup>
 /* The fields of a form, drawn from the list `lib/formFields.js` describes. */
 import { computed, useId } from 'vue';
+import PickField from './PickField.vue';
 import PickSeveral from './PickSeveral.vue';
 import RowsField from './RowsField.vue';
 import TwoLanguages from './TwoLanguages.vue';
@@ -21,7 +22,7 @@ const id = useId();
 const shown = computed(() => shownFields(props.fields, values.value));
 const yesNo = computed(() => [{ value: 'yes', label: t('app.yes') }, { value: 'no', label: t('app.no') }]);
 
-const WIDE = ['long', 'both', 'bothLong', 'several', 'words'];
+const WIDE = ['long', 'both', 'bothLong', 'several', 'words', 'pick'];
 /** More than this is a list to choose from, not one to tick through. */
 const TICKED = 12;
 const idOf = (field) => `${id}-${field.key}`;
@@ -80,6 +81,7 @@ function tick(field, value, on) {
           :options="field.options"
           :free="field.type === 'words'"
         />
+        <PickField v-else-if="field.type === 'pick'" :id="idOf(field)" v-model="values[field.key]" :search="field.search" :known="field.options" />
         <UiSelect
           v-else-if="field.type === 'choice' || field.type === 'yes_no'"
           :id="idOf(field)"

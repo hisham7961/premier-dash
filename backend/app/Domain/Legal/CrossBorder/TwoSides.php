@@ -9,6 +9,7 @@ use App\Domain\Access\LegalEntityContext;
 use App\Domain\Legal\EntityBooks;
 use App\Models\IntercompanyLink;
 use App\Models\IntercompanyRelationship;
+use App\Models\LegalDocument;
 use App\Models\LegalEntity;
 use Illuminate\Support\Collection;
 
@@ -74,6 +75,13 @@ final readonly class TwoSides
             'links' => IntercompanyLink::query()->withoutLegalEntityScope()
                 ->where('intercompany_relationship_id', $relationship->id)->get(),
         ];
+    }
+
+    /** A paper in the other side's file. Asked for only once {@see self::open()} has said it is open. */
+    public function document(int $theirEntity, int $id): ?LegalDocument
+    {
+        return ! $this->entities->isGranted($theirEntity) ? null : LegalDocument::query()->withoutLegalEntityScope()
+            ->where('legal_entity_id', $theirEntity)->find($id);
     }
 
     /**

@@ -225,6 +225,10 @@ final class ProductFileApiTest extends TestCase
             'classification_scheme' => 'fixture_cosmetics', 'classification_code' => 'F-2', 'classification_source_version_id' => $id,
         ]);
 
+        // The form offers the accepted one, found by its name, and not the one nobody has read.
+        self::assertSame([(int) $accepted->id], $this->ask($this->clerk, 'GET', 'choices/accepted-texts?search=fixture')->assertOk()->json('data.*.id'));
+        self::assertSame([], $this->ask($this->clerk, 'GET', 'choices/accepted-texts?search=nothing%20like%20it')->json('data'));
+
         $needs = ['a_classification_needs_the_accepted_text_it_was_read_in'];
 
         self::assertSame($needs, $classify(null)->assertUnprocessable()->json('problems'));
@@ -263,8 +267,8 @@ final class ProductFileApiTest extends TestCase
             ->assertUnprocessable();
 
         self::assertSame(['a_finding_that_nothing_is_required_needs_a_note'], $refused->json('problems'));
-        self::assertNotSame('', $refused->json('reasons.0.text'));
-        self::assertNotSame($refused->json('reasons.0.text'), $refused->json('reasons.0.text_ar'));
+        self::assertNotSame('', $refused->json('details.0.en'));
+        self::assertNotSame($refused->json('details.0.en'), $refused->json('details.0.ar'));
 
         $this->ask($this->clerk, 'PATCH', "product-files/{$file}", [
             'research_state' => 'no_registration_required', 'notes' => 'Fixture schedule, item 4.',
@@ -346,6 +350,6 @@ final class ProductFileApiTest extends TestCase
         self::assertEqualsCanonicalizing([
             'an_approval_needs_its_number_its_authority_and_its_date', 'a_conformity_certificate_names_its_standard',
         ], $refused->json('problems'));
-        self::assertCount(2, $refused->json('reasons'));
+        self::assertCount(2, $refused->json('details'));
     }
 }

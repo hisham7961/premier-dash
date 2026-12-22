@@ -81,6 +81,28 @@ final class ActivitiesAndMarketsTest extends TestCase
     }
 
     #[Test]
+    public function an_activity_nobody_confirmed_takes_nothing_away_from_the_confirmed_ones(): void
+    {
+        $this->activeFilingRules([
+            $this->filing('cosmetics', ['any_in' => ['input' => 'activities', 'values' => ['cosmetics']]]),
+            $this->filing('hosting', ['any_in' => ['input' => 'activities', 'values' => ['hosting']]]),
+        ]);
+        $this->does('cosmetics');
+        $this->fact(LegalFactKey::ACTUAL_ACTIVITY, ['label' => 'Hosting', 'code' => 'hosting'], provenance: LegalFactKey::ASSERTED);
+        $this->scan();
+
+        $said = $this->obligations()->get()->mapWithKeys(static fn (LegalObligation $row): array => [
+            $row->obligation_key => [$row->applicability, $row->applicability_reason['gaps']],
+        ])->all();
+        ksort($said);
+
+        self::assertSame([
+            'value_added_tax:filing.cosmetics' => ['yes', []],
+            'value_added_tax:filing.hosting' => ['unknown', ['activities' => 'recorded_but_not_verified']],
+        ], $said);
+    }
+
+    #[Test]
     public function a_rule_says_which_activities_it_asks_for_and_which_it_leaves_out(): void
     {
         $asks = fn (array $expression): array => [

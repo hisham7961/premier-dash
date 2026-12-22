@@ -8,7 +8,9 @@ import { ref, watch } from 'vue';
 import ActDialog from './ActDialog.vue';
 import FormFields from './FormFields.vue';
 import { useAct } from '../../composables/useAct.js';
-import { openWith, sendable } from '../../lib/formFields.js';
+import { formatList } from '../../lib/format.js';
+import { openWith, sendable, stillNeeded } from '../../lib/formFields.js';
+import { useI18n } from '../../i18n/index.js';
 import { useUiStore } from '../../stores/ui.js';
 
 const props = defineProps({
@@ -29,6 +31,7 @@ const props = defineProps({
 });
 const emit = defineEmits(['close', 'done']);
 
+const { t, locale } = useI18n();
 const values = ref({});
 const { busy, refusals, run, forget } = useAct();
 
@@ -39,6 +42,13 @@ watch(() => props.open, (open) => {
 }, { immediate: true });
 
 async function submit() {
+    const needed = stillNeeded(props.fields, values.value);
+    if (needed.length > 0) {
+        refusals.value = [t('legal.form.needed', { fields: formatList(needed, locale.value) })];
+
+        return;
+    }
+
     let answer = null;
     const done = await run(async () => { answer = await props.send(sendable(props.fields, values.value, props.held)); });
     if (!done) return;

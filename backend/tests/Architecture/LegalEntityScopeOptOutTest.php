@@ -101,6 +101,11 @@ final class LegalEntityScopeOptOutTest extends TestCase
             'why' => 'Reads the pairs somebody made under a link, whose rows carry only the lower id. '
                 .'It asks for the grant and then for the link in force, on every read.',
         ],
+        'Domain/Legal/CrossBorder/TwoSides.php::document' => [
+            'kinds' => ['rechecks'],
+            'why' => 'One document in the file of the other entity of a link that `open()` has just '
+                .'found in force. The grant is asked for again here, and the row is held to that entity.',
+        ],
         'Domain/Legal/CrossBorder/TwoSides.php::relationships' => [
             'kinds' => ['rechecks'],
             'why' => 'Lists links between entities, each filtered to those whose two sides this reader '

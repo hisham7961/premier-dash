@@ -357,9 +357,11 @@ final class IntercompanyLedgersTest extends TestCase
         self::assertSame([$this->entity->id, $this->sister->id, 'requested'], [(int) $row->legal_entity_id, (int) $row->counterparty_legal_entity_id, $row->state]);
         self::assertFalse($this->ledgers($this->nameEachOther())->json('data.other_side.is_open'));
         $this->ask($this->both, 'POST', "intercompany-links/{$row->id}/approval", ['approval_id' => $asked['approval_id']])->assertStatus(422);
-        self::assertSame($asked['approval_id'], $this->ask($this->both, 'GET', 'intercompany-links')->json('data.0.approval_id'));
+        $waitsOn = fn (): array => $this->ask($this->both, 'GET', 'intercompany-links')->json('data.0');
+        self::assertSame([$asked['approval_id'], 'pending'], [$waitsOn()['approval_id'], $waitsOn()['approval']['status']]);
 
         $this->decided($asked['approval_id'], $this->both);
+        self::assertSame(['id' => $asked['approval_id'], 'status' => 'approved'], $waitsOn()['approval']);
 
         // Words changed after they were approved are other words.
         DB::table('intercompany_relationships')->where('id', $row->id)->update(['purpose' => 'Something else.']);

@@ -521,7 +521,7 @@ final class CrossBorderSupplyTest extends TestCase
         ])->assertStatus(422);
 
         self::assertSame(['a_transfer_of_data_has_no_kind_of_supply'], $refused->json('problems'));
-        self::assertNotSame('', $refused->json('reasons.0.text_ar'));
+        self::assertNotSame('', $refused->json('details.0.ar'));
 
         $this->ask($this->clerk, 'POST', $this->crossings('classifications'), [
             'product_id' => $this->product->id, 'kind' => 'goods', 'basis' => 'x', 'effective_from' => '2026-01-01',

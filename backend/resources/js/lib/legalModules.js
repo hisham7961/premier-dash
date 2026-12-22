@@ -40,6 +40,8 @@ export const LEGAL_MODULES = [
 
     { to: '/legal/risks', key: 'risks', group: 'risks', permission: ['legal.view'] },
     { to: '/legal/cases', key: 'cases', group: 'risks', permission: ['legal.view'] },
+    { to: '/legal/industries', key: 'industries', group: 'industry', permission: ['legal.view'] },
+    { to: '/legal/products', key: 'products', group: 'industry', permission: ['legal.view'] },
 
     { to: '/legal/approvals', key: 'approvals', group: 'work', permission: ['legal.view'] },
 ];

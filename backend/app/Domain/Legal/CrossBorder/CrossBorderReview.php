@@ -6,6 +6,7 @@ namespace App\Domain\Legal\CrossBorder;
 
 use App\Domain\Access\LegalEntityContext;
 use App\Models\CrossBorderDetermination;
+use App\Models\IntercompanyArrangement;
 use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
 use App\Models\User;
@@ -23,6 +24,7 @@ final readonly class CrossBorderReview
         private Crossings $crossings,
         private SupplyQuestion $supplies,
         private EstablishmentExposure $establishments,
+        private Withholding $withholding,
         private Determinations $determinations,
         private LegalEntityContext $context,
     ) {}
@@ -63,6 +65,19 @@ final readonly class CrossBorderReview
     }
 
     /**
+     * What is withheld from one payment under an agreement. One answer stands for each agreement,
+     * about the payment that was asked about last.
+     */
+    public function ofPayment(LegalEntity $entity, IntercompanyArrangement $arrangement, string $gross, CarbonImmutable $on, ?User $by): CrossBorderDetermination
+    {
+        $payment = Payment::under($arrangement, $entity, $gross, $on);
+
+        return $this->determinations->keep(
+            $entity, [CrossBorderVocabulary::ABOUT_A_PAYMENT, $payment->arrangementId], $this->withholding->put($payment, $entity), $on, $by,
+        );
+    }
+
+    /**
      * Everything already described, asked again as the rules and the records stand today.
      *
      * The nightly run asks as nobody, so the scope is lifted for the one entity it was handed. Every
@@ -81,6 +96,16 @@ final readonly class CrossBorderReview
             }
 
             $this->ofEstablishments($entity, $on, null);
+
+            // The payment that was asked about, on its own day: a paper that has since been checked
+            // or withdrawn changes the answer, and tomorrow's date does not.
+            foreach ($answers()->where('subject_type', CrossBorderVocabulary::ABOUT_A_PAYMENT)->standing()->get() as $row) {
+                $arrangement = IntercompanyArrangement::query()->find($row->subject_id);
+
+                if ($arrangement instanceof IntercompanyArrangement) {
+                    $this->ofPayment($entity, $arrangement, (string) $row->case_put['gross'], CarbonImmutable::parse($row->as_of), null);
+                }
+            }
 
             return $answers()->where('id', '>', $before)->count();
         });

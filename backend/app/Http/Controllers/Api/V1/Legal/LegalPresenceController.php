@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Legal;
 
+use App\Domain\Approvals\OpenApprovals;
 use App\Domain\Legal\CrossBorder\CrossBorderRecords;
 use App\Domain\Legal\CrossBorder\CrossBorderReview;
 use App\Domain\Legal\CrossBorder\CrossBorderVocabulary;
@@ -162,9 +163,10 @@ final class LegalPresenceController extends Controller
         $presences = CrossBorderPresence::query()->where('legal_entity_id', $entity->id)
             ->whereNull('superseded_by_id')->orderBy('id')->get()->keyBy('id');
         $shown = collect(DeterminationView::many($answers->values()))->keyBy('id');
+        $open = OpenApprovals::of(CrossBorderDetermination::class, $answers->pluck('id'));
 
         $rows = Jurisdiction::query()->whereKey($ids)->orderBy('name')->get()->map(
-            static function (Jurisdiction $country) use ($recorded, $answers, $shown, $presences, $entity): array {
+            static function (Jurisdiction $country) use ($recorded, $answers, $shown, $open, $presences, $entity): array {
                 $here = $recorded[(int) $country->id] ?? [];
                 $answer = $answers->get($country->id);
 
@@ -180,7 +182,7 @@ final class LegalPresenceController extends Controller
                         array_filter($here, static fn (array $row): bool => $row['table'] === 'legal_entity_establishments'),
                     )),
                     // Nobody has asked yet, which is neither a clean answer nor a warning.
-                    'answer' => $answer === null ? null : $shown->get((int) $answer->id),
+                    'answer' => $answer === null ? null : [...$shown->get((int) $answer->id), 'approval' => $open[(int) $answer->id] ?? null],
                     'obligations' => collect($here)
                         ->flatMap(static fn (array $row): array => RecordedDealings::raisedBy($entity, $row['table'], $row['id']))
                         ->unique('id')->map(CrossingView::obligation(...))->values()->all(),

@@ -223,12 +223,13 @@ final class ComplianceModuleRegistry
                 'الجمارك والضريبة الانتقائية',
                 Permissions::LEGAL_VIEW,
                 null,
-                'The entity\'s customs and excise registrations are held as registrations, but no '
-                    .'import or export declaration can be stored: there is no declaration record, no '
-                    .'goods-classification code and no mirrored tariff anywhere in this platform.',
-                'تُحفظ تسجيلات الجمارك والضريبة الانتقائية للكيان كتسجيلات، لكن لا يمكن حفظ أي بيان '
-                    .'استيراد أو تصدير: لا يوجد سجل بيانات جمركية ولا رمز تصنيف سلعي ولا تعريفة '
-                    .'منعكسة في هذه المنصة.',
+                'The entity\'s customs and excise registrations are held as registrations, and what a '
+                    .'shipment needs at a border is answered under cross-border from approved rules. '
+                    .'No import or export declaration can be stored and no tariff is mirrored, so no '
+                    .'duty is worked out.',
+                'تُحفظ تسجيلات الجمارك والضريبة الانتقائية للكيان كتسجيلات، ويُجاب عمّا تحتاجه الشحنة '
+                    .'عند الحدود في صفحة المعاملات عبر الحدود من القواعد المعتمدة. ولا يمكن حفظ أي '
+                    .'بيان استيراد أو تصدير، ولا توجد تعريفة منعكسة، فلا يُحتسب أي رسم.',
                 [LegalFactKey::SUPPLIER_COUNTRY, LegalFactKey::CUSTOMER_COUNTRY, LegalFactKey::LICENSED_ACTIVITY],
             ),
             new ComplianceModule(

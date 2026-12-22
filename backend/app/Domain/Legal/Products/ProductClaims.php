@@ -7,6 +7,7 @@ namespace App\Domain\Legal\Products;
 use App\Domain\Access\AuditLogger;
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation;
+use App\Domain\Approvals\OpenApprovals;
 use App\Models\Approval;
 use App\Models\LegalEntity;
 use App\Models\Product;
@@ -260,7 +261,9 @@ final readonly class ProductClaims
      */
     public function inMarket(ProductComplianceProfile $file): array
     {
-        $verdicts = $file->claimVerdicts()->with('ruleVersion.rule')->orderByDesc('id')->get()->groupBy('product_claim_id');
+        $verdicts = $file->claimVerdicts()->with('ruleVersion.rule')->orderByDesc('id')->get();
+        $open = OpenApprovals::of(ProductClaimVerdict::class, $verdicts->where('state', 'proposed')->pluck('id'));
+        $verdicts = $verdicts->groupBy('product_claim_id');
 
         return ProductClaim::query()
             ->where('product_id', $file->product_id)
@@ -268,7 +271,7 @@ final readonly class ProductClaims
             ->whereNull('retired_at')
             ->orderBy('id')
             ->get()
-            ->map(static function (ProductClaim $claim) use ($verdicts): array {
+            ->map(static function (ProductClaim $claim) use ($verdicts, $open): array {
                 $all = $verdicts->get($claim->id) ?? collect();
                 $inForce = $all->firstWhere('state', 'approved');
 
@@ -279,7 +282,9 @@ final readonly class ProductClaims
                     // Nothing approved is nothing known, whatever has been suggested.
                     'verdict' => $inForce?->verdict ?? ProductComplianceVocabulary::CLAIM_NOT_RESEARCHED,
                     'in_force' => $inForce === null ? null : self::present($inForce),
-                    'suggested' => $all->where('state', 'proposed')->map(self::present(...))->values()->all(),
+                    'suggested' => $all->where('state', 'proposed')
+                        ->map(static fn (ProductClaimVerdict $row): array => [...self::present($row), 'approval' => $open[(int) $row->id] ?? null])
+                        ->values()->all(),
                 ];
             })
             ->all();

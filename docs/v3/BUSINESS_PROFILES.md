@@ -166,15 +166,15 @@ is on Arabic and only an English word exists, in which case the **Arabic default
 than the English word. No path returns an empty label: a blank nav item is worse than a retail
 owner reading "الطلبات".
 
-**Which labels change.** Thirteen dictionary entries on the web. The list below is *derived*,
+**Which labels change.** Fourteen dictionary entries on the web. The list below is *derived*,
 not asserted: `backend/resources/js/pages/terminologyCoverage.test.mjs` takes every entry whose
 English **and** Arabic both read one of these words, scans every `.vue` file for its call sites,
-and fails unless the three tables in this section are exactly what it found — thirteen
+and fails unless the three tables in this section are exactly what it found — fourteen
 substituted, five left at the ordinary word, twelve reached only through a built key. One entry is
 held out of that scan by name, `suppliers.orders`, for the reason given below the second table;
 because the exclusion is applied before the scan, every other assertion in the file is blind to it,
 so a test of its own asserts it is still rendered at the default and fails the day it is wrapped.
-Thirty-one entries in all: thirteen, five, twelve, and that one. Pairing the two
+Thirty-two entries in all: fourteen, five, twelve, and that one. Pairing the two
 languages is what separates a label that names the thing from one that merely shares an English
 word with it — `orders.title` is "Orders" / "الطلبات", while `dashboard.order_count` is "Orders"
 / "عدد الطلبات" and `ranking.order` is "Order" / "الاتجاه".
@@ -194,6 +194,7 @@ word with it — `orders.title` is "Orders" / "الطلبات", while `dashboard
 | `products.title` | Products / المنتجات | `products` | Products page heading |
 | `products.name` | Product / المنتج | `product` | Products table, stock balances, lots |
 | `orders.product` | Product / المنتج | `product` | order lines, invoice lines, delivery lines |
+| `legal.products.product` | Product / المنتج | `product` | the market files, recalls and reports of harm of the legal center |
 
 Grammatical number is most of the work on the screens that write both: the Products heading
 takes `products` and the name column under it `product`; a customer's orders tab takes `orders`

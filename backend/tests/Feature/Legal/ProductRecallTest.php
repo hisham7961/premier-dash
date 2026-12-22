@@ -119,6 +119,29 @@ final class ProductRecallTest extends TestCase
     }
 
     #[Test]
+    public function work_is_given_only_to_somebody_who_can_open_the_case(): void
+    {
+        $id = $this->open()->assertCreated()->json('data.id');
+        $stranger = $this->userWith(['legal.view'], [(int) $this->otherCompany->id]);
+        $without = $this->userWith(['finance.view'], [(int) $this->company->id]);
+
+        foreach ([$stranger, $without] as $somebody) {
+            self::assertSame(['this_person_cannot_open_the_case'], $this->ask($this->clerk, 'POST', "product-recalls/{$id}/tasks", [
+                'title' => 'Quarantine what is left', 'responsible_user_id' => $somebody->id,
+            ])->assertUnprocessable()->json('problems'));
+        }
+
+        // The form offers the ones who can, and only for a company the asker holds.
+        $offered = $this->ask($this->clerk, 'GET', 'choices/people?company_id='.$this->company->id)->assertOk()->json('data.*.id');
+        self::assertContains((int) $this->reader->id, $offered);
+        self::assertNotContains((int) $stranger->id, $offered);
+        self::assertNotContains((int) $without->id, $offered);
+
+        $this->ask($this->clerk, 'GET', 'choices/people?company_id='.$this->otherCompany->id)->assertNotFound();
+        $this->ask($this->reader, 'GET', 'choices/people?company_id='.$this->company->id)->assertForbidden();
+    }
+
+    #[Test]
     public function a_draft_for_the_outside_moves_only_with_an_approval_of_those_very_words(): void
     {
         $id = $this->open()->assertCreated()->json('data.id');
@@ -132,9 +155,14 @@ final class ProductRecallTest extends TestCase
         $approver = $this->approverOf();
         $approval = (int) $this->ask($approver, 'POST', "product-recalls/{$id}/texts/{$text}/approval-request")->assertStatus(202)->json('data.approval_id');
 
-        // Asked for and not yet decided.
+        // Asked for and not yet decided, and the case says which of the two it is.
+        $waitsOn = fn (): array => array_column($this->ask($this->reader, 'GET', "product-recalls/{$id}")->json('data.texts'), 'approval', 'id');
+        self::assertSame(['id' => $approval, 'status' => 'pending'], $waitsOn()[$text]);
+        self::assertNull($waitsOn()[$other]);
+
         $this->ask($approver, 'POST', "product-recalls/{$id}/texts/{$text}/approve", ['approval_id' => $approval])->assertUnprocessable();
         $this->decided($approval, $approver);
+        self::assertSame(['id' => $approval, 'status' => 'approved'], $waitsOn()[$text]);
 
         // One text's approval does not carry another.
         $this->ask($approver, 'POST', "product-recalls/{$id}/texts/{$other}/approve", ['approval_id' => $approval])->assertUnprocessable();
@@ -144,6 +172,7 @@ final class ProductRecallTest extends TestCase
 
         self::assertSame('approved', $states[$text]);
         self::assertSame('draft', $states[$other]);
+        self::assertNull($waitsOn()[$text], 'an approval that was used is not one to use');
 
         // Approved, and still here: the answer says in words that nothing went out.
         self::assertSame('blocked', $approved->json('data.transmission'));

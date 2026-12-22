@@ -96,6 +96,24 @@ final class ProductRequirementsTest extends TestCase
     }
 
     #[Test]
+    public function a_paper_that_does_not_say_which_version_it_covers_is_a_question_and_not_a_failure(): void
+    {
+        $this->productRule($this->here, ['subject' => 'registration', 'requirement' => 'required']);
+        $this->ask($this->clerk, 'POST', "products/{$this->product->id}/formulations", [
+            'legal_entity_id' => $this->entity->id, 'company_id' => $this->company->id, 'ingredients' => [['name' => 'Water']],
+        ])->assertCreated();
+
+        $answer = $this->requirements($this->registeredFile());
+
+        self::assertSame(
+            ['unknown', 'the_file_does_not_show_that_the_paper_covers_what_is_sold'],
+            [$answer->json('data.requirements.rows.0.state'), $answer->json('data.requirements.rows.0.finding')],
+        );
+        self::assertSame(1, $answer->json('data.requirements.outstanding'));
+        self::assertSame('registration_incomplete', $answer->json('data.status.status'));
+    }
+
+    #[Test]
     public function a_rule_that_depends_on_the_class_is_unknown_until_the_class_is_recorded(): void
     {
         $this->productRule($this->here, ['subject' => 'licence', 'requirement' => 'required'], [
