@@ -117,7 +117,7 @@ const facts = computed(() => [
           <template #acts="{ row }"><router-link v-if="row.settings" class="go" :to="{ name: 'legal.tax' }">{{ t('legal.taxRegister.findings.settings') }}</router-link></template>
         </RowList>
         <NothingYet v-if="found.findings === null" :text="t('legal.taxRegister.findings.withheld')" />
-        <NothingYet v-else-if="differences.length === 0" :text="t('legal.taxRegister.findings.none')" />
+        <NothingYet v-else-if="differences.length === 0" :text="t(viewed ? 'legal.view.nothing' : 'legal.taxRegister.findings.none')" />
       </PageSection>
     </ResourceState>
   </LegalPage>

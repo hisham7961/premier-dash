@@ -52,22 +52,25 @@ final class LegalTaxRegistrationController extends Controller
         $data = $request->validate(['as_of' => ['sometimes', 'date_format:Y-m-d'], 'jurisdiction_id' => ['sometimes', 'nullable', 'integer']]);
         $on = CarbonImmutable::parse($data['as_of'] ?? 'today');
         $within = isset($data['jurisdiction_id']) ? Jurisdiction::idsWithin((int) $data['jurisdiction_id']) : null;
+        // Odoo names a country and no place inside it, so a state is answered with its whole country.
+        $countries = $within === null ? null : Jurisdiction::query()->whereKey($within)->pluck('country_code')->filter()->map(strtoupper(...))->unique()->all();
+        $only = static fn (array $rows, ?array $among, \Closure $placeOf): array => array_values(array_filter(
+            $rows, static fn (array $row): bool => $among === null || in_array($placeOf($row), $among, true),
+        ));
         $reader = $request->user();
         $mayReadTax = $reader->hasPermission(Permissions::FINANCE_VIEW) && $reader->hasPermission(Permissions::FINANCE_VIEW_TAX);
         $forms = $this->forms->of($entity, $on);
 
         return response()->json([
             'data' => [
-                'registrations' => array_values(array_filter(
-                    $this->registrations->of($entity, $on),
-                    static fn (array $row): bool => $within === null || in_array($row['jurisdiction']['id'] ?? null, $within, true),
-                )),
-                'companies' => $this->registrations->statedByTheOwner($entity, $on),
+                'registrations' => $only($this->registrations->of($entity, $on), $within, static fn (array $row): ?int => $row['jurisdiction']['id'] ?? null),
+                // One whose country nobody recorded may be in the chosen one, so it stays.
+                'companies' => $only($this->registrations->statedByTheOwner($entity, $on), $countries === null ? null : ['', ...$countries], static fn (array $row): string => strtoupper((string) $row['country_code'])),
                 'domains' => $this->coverage->of($entity, $on),
                 'us_classification' => UsClassification::of($entity, $on),
                 'forms' => $forms['forms'],
                 'determinations' => $this->answers($entity, $reader),
-                'findings' => $mayReadTax ? $this->findings($entity, $consistency, $on) : null,
+                'findings' => $mayReadTax ? $only($this->findings($entity, $consistency, $on), $countries, static fn (array $row): ?string => $row['evidence']['country'] ?? null) : null,
             ],
             'meta' => [
                 'as_of' => $on->toDateString(),
