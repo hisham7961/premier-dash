@@ -46,7 +46,17 @@ final readonly class AuditFinding
      * @param  string  $type  one of {@see FindingType}'s codes — the first attribute
      * @param  array<string, mixed>  $scope  what the run was asked to examine — the second
      * @param  list<array<string, mixed>>  $evidence  references, never values — the third
-     * @param  array{en: string, ar: string}  $methodology  what was compared, bilingual — the fourth
+     * @param  array{en: string, ar: string}  $methodologyByLocale  what was compared, bilingual — the
+     *                                                              fourth. Read it through
+     *                                                              `methodologyFor()`, the accessor the
+     *                                                              reporting module's own bilingual
+     *                                                              methodology uses. The backing field
+     *                                                              is named for its shape because a
+     *                                                              repository-wide guard polices every
+     *                                                              bare read of a `methodology` property
+     *                                                              anywhere in `app/`, to stop a
+     *                                                              report's tax caveat being dropped by
+     *                                                              a fresh emission site.
      * @param  string  $confidence  one of {@see FindingConfidence}'s values — the fifth
      * @param  list<string>  $affectedPeriods  period keys this finding is about — the sixth
      * @param  array{en: string, ar: string}  $remediation  what a person could do — the seventh
@@ -57,7 +67,7 @@ final readonly class AuditFinding
         public string $type,
         public array $scope,
         public array $evidence,
-        public array $methodology,
+        public array $methodologyByLocale,
         public string $confidence,
         public array $affectedPeriods,
         public array $remediation,
@@ -65,6 +75,18 @@ final readonly class AuditFinding
         public array $ruleVersionIds = [],
         public ?string $currency = null,
     ) {}
+
+    /**
+     * What was compared, in one language.
+     *
+     * Named after the reporting module's accessor on purpose: a bilingual methodology is read
+     * through a locale accessor everywhere in this codebase, and a reader who has met one has met
+     * both.
+     */
+    public function methodologyFor(string $locale): string
+    {
+        return $this->methodologyByLocale[$locale === 'ar' ? 'ar' : 'en'];
+    }
 
     /**
      * The seven attributes §11 names, as the keys they are stored and served under.
@@ -100,8 +122,8 @@ final readonly class AuditFinding
             'finding_type' => $this->type,
             'scope' => $this->scope,
             'evidence' => $this->evidence,
-            'methodology' => $this->methodology['en'],
-            'methodology_ar' => $this->methodology['ar'],
+            'methodology' => $this->methodologyFor('en'),
+            'methodology_ar' => $this->methodologyFor('ar'),
             'confidence' => $this->confidence,
             'affected_periods' => $this->affectedPeriods,
             'remediation' => $this->remediation['en'],

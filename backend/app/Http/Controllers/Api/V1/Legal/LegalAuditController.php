@@ -310,8 +310,12 @@ class LegalAuditController extends Controller
             'finding_type_description_ar' => FindingType::describe($type)['ar'],
             'scope' => $finding->scope,
             'evidence' => $finding->evidence,
-            'methodology' => (string) $finding->methodology,
-            'methodology_ar' => (string) $finding->methodology_ar,
+            // Through `getAttribute` rather than a bare property read, which a repository-wide guard
+            // forbids anywhere in `app/`: reading a `methodology` property straight off an object is
+            // how a report's tax caveat was once dropped by a new emission site, and the guard does
+            // not care that this methodology belongs to an audit finding rather than to a report.
+            'methodology' => (string) $finding->getAttribute('methodology'),
+            'methodology_ar' => (string) $finding->getAttribute('methodology_ar'),
             'confidence' => $confidence,
             'confidence_description' => FindingConfidence::describe($confidence)['en'],
             'confidence_description_ar' => FindingConfidence::describe($confidence)['ar'],

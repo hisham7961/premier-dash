@@ -376,7 +376,7 @@ final class HistoricalAudit
                     ],
                     $changes,
                 ),
-                methodology: FindingType::describe(FindingType::RULE_IN_FORCE_CHANGED_WITHIN_PERIOD),
+                methodologyByLocale: FindingType::describe(FindingType::RULE_IN_FORCE_CHANGED_WITHIN_PERIOD),
                 confidence: FindingConfidence::ARITHMETIC,
                 affectedPeriods: [$period->key],
                 remediation: [
@@ -443,7 +443,7 @@ final class HistoricalAudit
                     ],
                     $ambiguous,
                 ),
-                methodology: FindingType::describe(FindingType::SEVERAL_RULE_VERSIONS_COVER_THE_PERIOD),
+                methodologyByLocale: FindingType::describe(FindingType::SEVERAL_RULE_VERSIONS_COVER_THE_PERIOD),
                 confidence: FindingConfidence::ARITHMETIC,
                 affectedPeriods: [$period->key],
                 remediation: [
@@ -530,7 +530,7 @@ final class HistoricalAudit
                 'rules_resolved_on' => $period->governingDate(),
                 'rule_version_ids' => $versionIds,
             ]],
-            methodology: FindingType::describe(FindingType::RECORDED_TAX_DIFFERS_FROM_RULE_IN_FORCE),
+            methodologyByLocale: FindingType::describe(FindingType::RECORDED_TAX_DIFFERS_FROM_RULE_IN_FORCE),
             confidence: FindingConfidence::RULE_APPLIED,
             affectedPeriods: [$period->key],
             remediation: [
@@ -587,7 +587,7 @@ final class HistoricalAudit
                 'rules_resolved_on' => $period->governingDate(),
                 'rule_version_ids' => $versionIds,
             ]],
-            methodology: FindingType::describe(FindingType::SALES_WITHOUT_A_DECIDED_RATE),
+            methodologyByLocale: FindingType::describe(FindingType::SALES_WITHOUT_A_DECIDED_RATE),
             confidence: FindingConfidence::INCOMPLETE_EVIDENCE,
             affectedPeriods: [$period->key],
             remediation: [
@@ -653,7 +653,7 @@ final class HistoricalAudit
                     'earliest_mirrored_document' => $run->earliest_mirrored_document?->toDateString(),
                     'periods_not_examined' => count($uncovered),
                 ]],
-                methodology: FindingType::describe(FindingType::PERIOD_PRECEDES_MIRRORED_HISTORY),
+                methodologyByLocale: FindingType::describe(FindingType::PERIOD_PRECEDES_MIRRORED_HISTORY),
                 confidence: FindingConfidence::ARITHMETIC,
                 affectedPeriods: $uncovered,
                 remediation: [
@@ -672,7 +672,7 @@ final class HistoricalAudit
                     'formation_on_record' => $formation,
                     'periods_before_formation' => count($beforeFormation),
                 ]],
-                methodology: FindingType::describe(FindingType::PERIOD_PRECEDES_FORMATION),
+                methodologyByLocale: FindingType::describe(FindingType::PERIOD_PRECEDES_FORMATION),
                 confidence: FindingConfidence::ARITHMETIC,
                 affectedPeriods: $beforeFormation,
                 remediation: [
