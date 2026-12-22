@@ -110,18 +110,6 @@ final class ApprovalOperation
     public const GOVERNANCE_REGISTRATION_ATTEST = 'legal.governance_registration.attest';
 
     /**
-     * Taking either one back, which the database gates on the way in and not on the way out.
-     *
-     * `premier_governance_act_approval_is_real` and `premier_act_registration_approval_is_real`
-     * demand a second person to put a decision or a certificate on the record, and nothing at all
-     * to remove one. So without these two, one person could withdraw what two people recorded —
-     * and a withdrawal of the proof is the write that can leave `legal_entities.kind` reading
-     * `registered` with nothing behind it.
-     *
-     * Each costs what making the claim cost. Retracting *the registrar issued this certificate*
-     * is a statement about the outside world in the same way asserting it was.
-     */
-    /**
      * A §20 planning scenario is adopted as the plan — V4 R20.25.
      *
      * Not a legal determination, which is why it needs no qualified reviewer: what is being decided
@@ -134,6 +122,18 @@ final class ApprovalOperation
      */
     public const PLANNING_SCENARIO_APPROVE = 'legal.planning_scenario.approve';
 
+    /**
+     * Taking either one back, which the database gates on the way in and not on the way out.
+     *
+     * `premier_governance_act_approval_is_real` and `premier_act_registration_approval_is_real`
+     * demand a second person to put a decision or a certificate on the record, and nothing at all
+     * to remove one. So without these two, one person could withdraw what two people recorded —
+     * and a withdrawal of the proof is the write that can leave `legal_entities.kind` reading
+     * `registered` with nothing behind it.
+     *
+     * Each costs what making the claim cost. Retracting *the registrar issued this certificate*
+     * is a statement about the outside world in the same way asserting it was.
+     */
     public const GOVERNANCE_ACT_WITHDRAW = 'legal.governance_act.withdraw';
 
     public const GOVERNANCE_REGISTRATION_WITHDRAW = 'legal.governance_registration.withdraw';
