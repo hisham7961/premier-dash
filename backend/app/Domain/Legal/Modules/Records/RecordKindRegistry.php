@@ -46,6 +46,12 @@ final class RecordKindRegistry
         return array_filter(self::all(), static fn (RecordKind $kind): bool => $kind->module === $module);
     }
 
+    /** @return array<string, RecordKind> The kinds whose entries belong under an entry of this one. */
+    public static function under(string $parent): array
+    {
+        return array_filter(self::all(), static fn (RecordKind $kind): bool => $kind->parent === $parent);
+    }
+
     /** @return list<string> The keys of the kinds that name people, for a list that must mask them. */
     public static function namingPeople(): array
     {

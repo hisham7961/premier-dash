@@ -6,6 +6,7 @@ namespace App\Domain\Legal\Modules\Requirements;
 
 use App\Domain\Access\Permissions;
 use App\Domain\Legal\LegalFactKey;
+use App\Domain\Legal\Modules\ComplianceModuleRegistry;
 use App\Domain\Legal\Modules\Evidence\EvidenceDisclosure;
 use App\Domain\Legal\Modules\Records\RecordDisclosure;
 use App\Domain\Legal\Modules\Requirements\RequirementVocabulary as Words;
@@ -104,6 +105,8 @@ final readonly class RequirementDisclosure
 
         return [
             ...$this->line($row),
+            'module_label' => ComplianceModuleRegistry::get((string) $row->module_key)?->label,
+            'module_label_ar' => ComplianceModuleRegistry::get((string) $row->module_key)?->labelAr,
             'detail' => $row->detail,
             'detail_ar' => $row->detail_ar ?? $row->detail,
             'assessments' => $row->assessments
@@ -148,9 +151,9 @@ final readonly class RequirementDisclosure
             Words::INTERNAL_POLICY => [
                 'approved_by_name' => $row->approved_by_name,
                 'approved_on' => $row->approved_on?->toDateString(),
-                'policy_id' => $row->policy_record_id === null ? null : (int) $row->policy_record_id,
-                'policy' => $row->policy?->label,
-                'policy_version' => $row->policy === null ? null : (int) $row->policy->version,
+                'policy' => $row->policy === null ? null : [
+                    ...RecordDisclosure::brief($row->policy), 'version' => (int) $row->policy->version,
+                ],
             ],
             default => ['issuer' => $row->issuer],
         };

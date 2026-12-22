@@ -13,6 +13,7 @@ use App\Domain\Legal\Modules\Records\ComplianceRecords;
 use App\Domain\Legal\Modules\Records\RecordDecision;
 use App\Domain\Legal\Modules\Records\RecordDisclosure;
 use App\Domain\Legal\Modules\Records\RecordField;
+use App\Domain\Legal\Modules\Records\RecordKind;
 use App\Domain\Legal\Modules\Records\RecordKindRegistry;
 use App\Domain\Legal\Modules\Records\RecordVocabulary as Words;
 use App\Domain\Legal\Modules\Requirements\RequirementDisclosure;
@@ -283,6 +284,10 @@ class ComplianceRegisterController extends Controller
             'data' => [
                 ...$records->full($record),
                 'definition' => $record->definition()?->toArray(),
+                // What may be recorded under it, declared the way its own fields are.
+                'registers_under' => array_values(array_map(
+                    static fn (RecordKind $kind): array => $kind->toArray(), RecordKindRegistry::under((string) $record->kind),
+                )),
                 'under_it' => $children->map(static fn (ComplianceRecord $child): array => $records->line($child))->values()->all(),
                 'requirements' => $about->map(static fn (ComplianceRequirement $row): array => $requirements->line($row))->values()->all(),
                 'notices' => $drafts->map(static fn (ComplianceNotice $notice): array => $notices->payload($notice))->values()->all(),
@@ -293,6 +298,7 @@ class ComplianceRegisterController extends Controller
                 'may_read_people' => $records->people,
                 'may_read_money' => $records->money,
                 'notices' => $record->definition()?->notices === [] ? null : NoticeDisclosure::words(),
+                'words' => self::requirementWords(),
             ],
         ];
 

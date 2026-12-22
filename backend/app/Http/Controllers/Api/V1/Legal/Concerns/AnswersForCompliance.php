@@ -9,6 +9,7 @@ use App\Domain\Legal\Modules\ComplianceModuleRegistry;
 use App\Domain\Legal\Modules\EntityPeople;
 use App\Domain\Legal\Modules\ProblemWords;
 use App\Domain\Legal\Modules\Records\RecordKind;
+use App\Domain\Legal\Modules\Requirements\RequirementVocabulary;
 use App\Domain\Legal\Work\TaskBoard;
 use App\Models\LegalEntity;
 use App\Models\Task;
@@ -94,6 +95,21 @@ trait AnswersForCompliance
             array_keys($labels),
             array_values($labels),
         );
+    }
+
+    /**
+     * The words both clients print for what a requirement can say.
+     *
+     * @return array<string, list<array{value: string, label: string, label_ar: string}>>
+     */
+    private static function requirementWords(): array
+    {
+        return [
+            'source_classes' => self::choices(RequirementVocabulary::sourceLabels()),
+            'statuses' => self::choices(RequirementVocabulary::statusLabels()),
+            'applicability' => self::choices(RequirementVocabulary::applicabilityLabels()),
+            'platforms' => self::choices(RequirementVocabulary::platformLabels()),
+        ];
     }
 
     /** @param  list<string>  $problems */
