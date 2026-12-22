@@ -65,7 +65,7 @@ async function save() {
     </template>
     <FactList :facts="facts" />
     <UiButton
-      v-if="document.classification_is_suggested && mayFile"
+      v-if="document.classification_is_suggested && !document.bytes_discarded_at && mayFile"
       class="kind"
       size="sm"
       variant="secondary"

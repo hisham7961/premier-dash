@@ -17,7 +17,7 @@ final class ClauseReader
 {
     public const METHOD = 'patterns';
 
-    public const VERSION = '1';
+    public const VERSION = '2';
 
     /** A contract states dozens of duties. The first this many of a kind are put forward. */
     private const MOST_OF_ONE_KIND = 12;
