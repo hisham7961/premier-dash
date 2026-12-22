@@ -8,14 +8,17 @@ use App\Domain\Access\CompanyContext;
 use App\Domain\Access\GroupView;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions;
+use App\Domain\Legal\CrossBorder\CrossBorderVocabulary;
 use App\Domain\Legal\Risk\RiskRegister;
 use App\Domain\Legal\Risk\RiskVocabulary;
 use App\Models\AuditLog;
 use App\Models\Company;
+use App\Models\CrossBorderDetermination;
 use App\Models\LegalEntity;
 use App\Models\LegalObligation;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Arr;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\HoldsTwoEntities;
@@ -87,10 +90,34 @@ final class GroupComparisonTest extends TestCase
     }
 
     #[Test]
+    public function a_question_somebody_asked_is_open_until_a_rule_settles_it(): void
+    {
+        foreach ([[$this->here, 'FIX.here_vat'], [$this->there, 'FIX.there_vat']] as [$country, $pack]) {
+            $this->treatmentRule($country, CrossBorderVocabulary::PLACE_OF_SUPPLY, 'destination_country', ['packCode' => $pack]);
+        }
+
+        $invoice = $this->document($this->party('AE'));
+        $put = fn () => $this->ask($this->both, 'POST', "entities/{$this->entity->id}/crossings/documents/{$invoice}/determination?companies={$this->company->id}")->assertOk();
+
+        // Asked once before anybody said where the goods went. The answers since then replace those.
+        $put();
+        $this->describe($invoice, ['supply_kind' => 'goods', 'dispatch_country' => 'KW', 'destination_country' => 'AE']);
+        $put();
+
+        // The rules of both countries settle where it is taxed, and no rule says anything about its customs.
+        self::assertSame(
+            [CrossBorderVocabulary::CUSTOMS_AND_ORIGIN => 'undetermined', CrossBorderVocabulary::PLACE_OF_SUPPLY => 'determined'],
+            CrossBorderDetermination::query()->withoutLegalEntityScope()->standing()->orderBy('question')->pluck('status', 'question')->all(),
+        );
+        self::assertSame(1, $this->column($this->compare($this->group())->json('data'), $this->entity)['questions_open']['value']);
+    }
+
+    #[Test]
     public function an_entity_nobody_worked_anything_out_for_is_not_said_to_owe_nothing(): void
     {
         $this->duty($this->entity, LegalObligation::PENDING);
         LegalEntity::query()->withoutLegalEntityScope()->create(['name' => 'Synthetic Plan', 'country_code' => 'AE', 'kind' => LegalEntity::KIND_PLANNED]);
+        $withoutBooks = LegalEntity::query()->withoutLegalEntityScope()->create(['name' => 'Synthetic Holding', 'country_code' => 'KW']);
 
         $answer = $this->compare($this->userWith([], [], true))->assertOk();
 
@@ -101,8 +128,14 @@ final class GroupComparisonTest extends TestCase
             self::assertSame(['unavailable', null, 'no_obligations_on_record'], [$figure['state'], $figure['value'], $figure['reason']]);
         }
 
+        // Nobody asked anything about its business abroad either, which is not that all of it is settled.
+        self::assertSame(['unavailable', 'not_yet_measured'], array_values(Arr::only($this->column($answer->json('data'), $this->sister)['questions_open'], ['state', 'reason'])));
+
+        // The net tax of one whose books are not here is missing for that reason, and not because two sides differ.
+        self::assertSame('no_company_in_scope', $this->column($answer->json('data'), $withoutBooks)['sales_tax']['recorded']['reason']);
+
         // A plan owes nobody anything, so it is counted and not compared.
-        self::assertCount(2, $answer->json('data'));
+        self::assertCount(3, $answer->json('data'));
         self::assertSame(1, $answer->json('meta.planned_left_out'));
     }
 
@@ -119,6 +152,7 @@ final class GroupComparisonTest extends TestCase
 
         self::assertStringNotContainsString('300.250', (string) $answer->getContent());
         self::assertFalse($answer->json('meta.may_read_exposure'));
+        self::assertNull($answer->json('meta.estimate_note'));
         self::assertFalse($answer->json('meta.may_read_recorded'));
     }
 

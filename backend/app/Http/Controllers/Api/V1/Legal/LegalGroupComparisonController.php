@@ -43,6 +43,11 @@ final class LegalGroupComparisonController extends Controller
         $catalogue = LegalCrossingController::CATALOGUE;
         $severalAtOnce = $page->total() > 1;
         $note = $severalAtOnce ? '.notes.each_owes_its_own' : '.notes.one_entity_alone';
+        $taxes = TaxDisclosure::visibleTo($reader);
+        // Nothing here is called an estimate for somebody who may not see one.
+        $estimates = static fn (string $locale): ?string => $taxes->modelled
+            ? (string) __($catalogue.'.notes.an_estimate_is_not_owed_yet', locale: $locale)
+            : null;
 
         return response()->json([
             'data' => $entities->of($page->getCollection(), $data['from'], $data['to'], $reader, CarbonImmutable::now()),
@@ -52,10 +57,10 @@ final class LegalGroupComparisonController extends Controller
                 'intercompany_not_eliminated' => $severalAtOnce,
                 'note' => __($catalogue.$note, locale: 'en'),
                 'note_ar' => __($catalogue.$note, locale: 'ar'),
-                'estimate_note' => __($catalogue.'.notes.an_estimate_is_not_owed_yet', locale: 'en'),
-                'estimate_note_ar' => __($catalogue.'.notes.an_estimate_is_not_owed_yet', locale: 'ar'),
+                'estimate_note' => $estimates('en'),
+                'estimate_note_ar' => $estimates('ar'),
                 'planned_left_out' => LegalEntity::query()->planned()->count(),
-                'may_read_recorded' => TaxDisclosure::visibleTo($reader)->recorded,
+                'may_read_recorded' => $taxes->recorded,
                 'may_read_exposure' => RiskDisclosure::visibleTo($reader)->exposure,
                 'current_page' => $page->currentPage(),
                 'last_page' => $page->lastPage(),
