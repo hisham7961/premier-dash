@@ -66,9 +66,8 @@ use Illuminate\Support\Facades\DB;
  * make one permanently unreachable, which is §5's standalone case not working. And including it is
  * not a group view across companies, because it belongs to no company's books.
  *
- * The explicit selector that overrides this default, and the permission gating a genuine
- * multi-entity group view, are M3's work with the rest of §3's shell. This class carries
- * `isCombined()` so that work has the fact to gate on.
+ * Naming several entities, or all of them, overrides this default and is a group view: `isCombined()`
+ * says that it was asked for, {@see GroupView} says who may, and `ResolveLegalEntityContext` asks.
  *
  * ## It reads a CompanyContext that must already be resolved
  *
