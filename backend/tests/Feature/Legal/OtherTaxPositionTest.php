@@ -4,8 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Legal;
 
+use App\Domain\Access\LegalEntityContext;
+use App\Domain\Access\Permissions;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
+use App\Domain\Legal\LegalFactKey;
+use App\Domain\Legal\Rules\RuleInputs;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Tax\OtherTaxPosition;
 use App\Domain\Legal\Tax\TaxDisclosure;
@@ -13,11 +17,14 @@ use App\Domain\Legal\Tax\TaxPosition;
 use App\Domain\Legal\Tax\TaxType;
 use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
+use App\Models\LegalEntityFact;
+use App\Models\LegalRuleVersion;
+use App\Models\UserLegalEntityAccess;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\Test;
-use Tests\Support\BuildsAnApprovedRule;
 use Tests\Support\BuildsASale;
+use Tests\Support\SupersedesAnApprovedRule;
 use Tests\TestCase;
 
 /**
@@ -34,7 +41,7 @@ use Tests\TestCase;
  */
 final class OtherTaxPositionTest extends TestCase
 {
-    use BuildsAnApprovedRule, BuildsASale, RefreshDatabase;
+    use BuildsASale, RefreshDatabase, SupersedesAnApprovedRule;
 
     private const FROM = '2026-01-01';
 
@@ -191,7 +198,9 @@ final class OtherTaxPositionTest extends TestCase
         $unknown = $this->aCustomer($this->connectionId, $this->companyId, country: null);
 
         $this->aSale($this->connectionId, $this->companyId, 'in_invoice', '1000.000', on: ['customer' => $foreign]);
+        // Two on one day from one supplier, which is one row of a grouped query and two documents.
         $this->aSale($this->connectionId, $this->companyId, 'in_invoice', '750.000', on: ['customer' => $unknown]);
+        $this->aSale($this->connectionId, $this->companyId, 'in_invoice', '50.000', on: ['customer' => $unknown]);
 
         $withholding = $this->other($entity)['taxes'][TaxType::WITHHOLDING];
 
@@ -199,8 +208,71 @@ final class OtherTaxPositionTest extends TestCase
 
         $excluded = $withholding['excluded_for_unknown_residence'];
         self::assertNotNull($excluded);
-        self::assertSame(1, $excluded['supplier_document_groups']);
+        self::assertSame(2, $excluded['documents']);
+        self::assertSame('800.000', $excluded['amount']);
         self::assertStringContainsString('cannot say whether they are resident', $excluded['reason']);
+    }
+
+    /**
+     * 1,000 billed and 400 credited is 600 payable. Added as two amounts it would be 1,400, and the
+     * tax on it more than twice what the law asks for.
+     */
+    #[Test]
+    public function a_suppliers_credit_note_takes_away_what_it_credited(): void
+    {
+        $entity = $this->entity();
+        $this->link($entity, 'verified');
+        $this->withholdingRate('10');
+
+        $foreign = $this->aCustomer($this->connectionId, $this->companyId, country: 'IN');
+        $this->aSale($this->connectionId, $this->companyId, 'in_invoice', '1000.000', on: ['customer' => $foreign]);
+        $this->aSale($this->connectionId, $this->companyId, 'in_refund', '400.000', sign: -1, on: ['customer' => $foreign]);
+
+        $withholding = $this->other($entity)['taxes'][TaxType::WITHHOLDING];
+
+        self::assertSame('600.000', $withholding['base']->decimal());
+        self::assertSame('60.000', $withholding['estimated']->decimal());
+    }
+
+    /**
+     * A bill in dollars, in the books of a company that keeps dinars. What Odoo posted it at is the
+     * figure; its face value under the company's own currency code would be over three times that.
+     */
+    #[Test]
+    public function a_bill_in_another_currency_counts_at_what_the_books_hold_it_at(): void
+    {
+        $entity = $this->entity();
+        $this->link($entity, 'verified');
+
+        $foreign = $this->aCustomer($this->connectionId, $this->companyId, country: 'US');
+        $this->aSale(
+            $this->connectionId,
+            $this->companyId,
+            'in_invoice',
+            '1000.000',
+            currency: 'USD',
+            on: ['customer' => $foreign],
+            companyBase: '307.500',
+        );
+
+        $base = $this->other($entity)['taxes'][TaxType::WITHHOLDING]['base'];
+
+        self::assertSame('307.500', $base->money()?->toResponseString());
+        self::assertSame('KWD', $base->money()?->currency);
+    }
+
+    /** No company, so no books: nought would say they were read and held nothing. */
+    #[Test]
+    public function with_no_verified_company_there_is_no_base_rather_than_a_base_of_nought(): void
+    {
+        $entity = $this->entity();
+        $this->link($entity, 'proposed');
+        $this->withholdingRate('10');
+
+        $withholding = $this->other($entity)['taxes'][TaxType::WITHHOLDING];
+
+        self::assertSame(Unavailable::NO_COMPANY_IN_SCOPE, $withholding['base']->reason);
+        self::assertSame(Unavailable::NO_COMPANY_IN_SCOPE, $withholding['estimated']->reason);
     }
 
     #[Test]
@@ -290,6 +362,253 @@ final class OtherTaxPositionTest extends TestCase
 
         self::assertSame(Unavailable::RATE_NOT_SETTLED, $estimated->reason);
         self::assertSame(2, $estimated->meta['rates'] ?? null);
+    }
+
+    /** The rules are named, because which of them is right is a question about them. */
+    #[Test]
+    public function two_rates_that_disagree_are_both_named(): void
+    {
+        $entity = $this->entity();
+        $this->link($entity, 'verified');
+        $this->payableAbroad('1000.000', '2026-02-10');
+        $this->withholdingRate('5', 'withholding.royalties', publish: false);
+        $this->withholdingRate('10', 'withholding.interest');
+
+        $estimated = $this->withheld($entity)['estimated'];
+
+        self::assertSame(Unavailable::RATE_NOT_SETTLED, $estimated->reason);
+        self::assertStringContainsString('withholding.royalties (5%), withholding.interest (10%)', (string) $estimated->detail);
+        self::assertStringContainsString('withholding.royalties (5%)، withholding.interest (10%)', (string) $estimated->detailAr);
+    }
+
+    /** `5` and `5.0` are how two curators wrote one number. */
+    #[Test]
+    public function two_rules_that_state_one_rate_settle_it(): void
+    {
+        $entity = $this->entity();
+        $this->link($entity, 'verified');
+        $this->payableAbroad('1000.000', '2026-02-10');
+        $first = $this->withholdingRate('5', 'withholding.royalties', publish: false);
+        $this->withholdingRate('5.0', 'withholding.services');
+
+        $estimated = $this->withheld($entity)['estimated'];
+
+        self::assertSame('50.000', $estimated->decimal());
+        self::assertSame((int) $first->id, $estimated->meta['rule_version_id']);
+    }
+
+    // ── The rate of its own date, for the company it covers ───────────────────────────
+
+    /** 10% to the end of February and 15% from the first of March: 100 and 60, not 140 or 210. */
+    #[Test]
+    public function each_document_is_taken_at_the_rate_in_force_on_its_own_date(): void
+    {
+        $entity = $this->entity();
+        $this->link($entity, 'verified');
+
+        $old = $this->withholdingRate('10');
+        $new = $this->supersedeApprovedRule($old, self::percent('15'), effectiveFrom: '2026-03-01');
+
+        $this->payableAbroad('1000.000', '2026-02-28');
+        $this->payableAbroad('400.000', '2026-03-01');
+
+        $withholding = $this->withheld($entity);
+        $estimated = $withholding['estimated'];
+
+        self::assertSame('160.000', $estimated->decimal());
+        self::assertSame(
+            [
+                [(int) $old->id, '10', '2026-01-01', '2026-02-28', '1000.000'],
+                [(int) $new->id, '15', '2026-03-01', '2026-03-31', '400.000'],
+            ],
+            array_map(
+                static fn (array $part): array => [$part['rule_version_id'], $part['rate'], $part['from'], $part['to'], $part['base']],
+                $estimated->meta['parts'],
+            ),
+        );
+
+        // No one version decided it, so none is named as though it had.
+        self::assertArrayNotHasKey('rule_version_id', $estimated->meta);
+        self::assertStringContainsString('at the rate of its own date', (string) $estimated->basis);
+        self::assertStringContainsString('بنسبة تاريخه', (string) $estimated->basisAr);
+
+        self::assertSame(['2026-03-01'], $withholding['rate_changed_on']);
+        self::assertSame(
+            [['10', '2026.01', '2026-01-01', '2026-02-28'], ['15', '2026.12', '2026-03-01', '2026-03-31']],
+            array_map(
+                static fn (array $rule): array => [$rule['rate'], $rule['pack_version'], $rule['from'], $rule['to']],
+                $withholding['rules_in_force'],
+            ),
+        );
+    }
+
+    /** Approved in this quarter for the next, which marks this quarter's version superseded today. */
+    #[Test]
+    public function a_rate_approved_early_leaves_this_quarters_estimate_where_it_was(): void
+    {
+        $entity = $this->entity();
+        $this->link($entity, 'verified');
+        $now = $this->withholdingRate('10');
+        $this->supersedeApprovedRule($now, self::percent('15'), effectiveFrom: '2026-04-01');
+        $this->payableAbroad('1000.000', '2026-03-31');
+
+        $withholding = $this->withheld($entity);
+
+        self::assertSame('100.000', $withholding['estimated']->decimal());
+        self::assertSame([(int) $now->id], array_column($withholding['rules_in_force'], 'rule_version_id'));
+    }
+
+    /**
+     * Bills from before the first rate this platform holds. The figure above says 1,300 was payable,
+     * so an estimate over 1,000 of it would be read as the tax on 1,300.
+     */
+    #[Test]
+    public function documents_from_before_the_first_rate_leave_the_whole_estimate_unsettled(): void
+    {
+        $entity = $this->entity();
+        $this->link($entity, 'verified');
+        $this->withholdingRate('10', effectiveFrom: '2026-02-01');
+        $this->payableAbroad('1000.000', '2026-02-01');
+
+        // January held nothing, so its missing rate matters to nobody.
+        self::assertSame('100.000', $this->withheld($entity)['estimated']->decimal());
+
+        $this->payableAbroad('300.000', '2026-01-31');
+        $withholding = $this->withheld($entity);
+
+        self::assertSame('1300.000', $withholding['base']->decimal());
+        self::assertSame(Unavailable::RATE_NOT_SETTLED, $withholding['estimated']->reason);
+        self::assertStringContainsString('From 2026-01-01 to 2026-01-31', (string) $withholding['estimated']->detail);
+        self::assertStringContainsString('من 2026-01-01 إلى 2026-01-31', (string) $withholding['estimated']->detailAr);
+    }
+
+    #[Test]
+    public function a_rule_that_says_it_does_not_cover_this_company_puts_no_rate_on_it(): void
+    {
+        $entity = $this->entity();
+        $this->link($entity, 'verified');
+        $this->employs($entity, 12);
+        $this->withholdingRateFor('10', 'withholding.large', minimumStaff: 50);
+        $this->payableAbroad('1000.000', '2026-02-10');
+        $this->asAReaderWhoReaches($entity);
+
+        $withholding = $this->withheld($entity);
+
+        self::assertSame('no', $withholding['rules_in_force'][0]['applies']);
+        self::assertSame(Unavailable::RATE_NOT_SETTLED, $withholding['estimated']->reason);
+        self::assertStringContainsString('do not cover this company: withholding.large (10%)', (string) $withholding['estimated']->detail);
+        self::assertStringContainsString('لا تشمل هذه الشركة', (string) $withholding['estimated']->detailAr);
+    }
+
+    /** Asked by what was on record at the end of the period, and answered yes. */
+    #[Test]
+    public function a_rule_that_covers_this_company_is_applied_and_one_that_does_not_is_left_out(): void
+    {
+        $entity = $this->entity();
+        $this->link($entity, 'verified');
+        $this->employs($entity, 80);
+        $this->withholdingRateFor('10', 'withholding.large', minimumStaff: 50, publish: false);
+        $this->withholdingRateFor('20', 'withholding.very_large', minimumStaff: 500);
+        $this->payableAbroad('1000.000', '2026-02-10');
+        $this->asAReaderWhoReaches($entity);
+
+        $withholding = $this->withheld($entity);
+
+        self::assertSame(['yes', 'no'], array_column($withholding['rules_in_force'], 'applies'));
+        self::assertSame('100.000', $withholding['estimated']->decimal());
+    }
+
+    /**
+     * 80 people to the end of February under a rule for fifty and over, 12 from March under one for
+     * everybody. Asked at the end of the quarter, the first rule would say it never covered this
+     * company, and February's bill would have no rate at all.
+     */
+    #[Test]
+    public function a_rule_that_ended_is_asked_by_what_was_on_record_the_day_it_ended(): void
+    {
+        $entity = $this->entity();
+        $this->link($entity, 'verified');
+        $this->employs($entity, 80, to: '2026-02-28');
+        $this->employs($entity, 12, from: '2026-03-01');
+
+        $old = $this->withholdingRateFor('10', 'withholding.services', minimumStaff: 50);
+        $this->supersedeApprovedRule($old, self::percent('15'), effectiveFrom: '2026-03-01');
+
+        $this->payableAbroad('1000.000', '2026-02-10');
+        $this->payableAbroad('400.000', '2026-03-10');
+        $this->asAReaderWhoReaches($entity);
+
+        $withholding = $this->withheld($entity);
+
+        self::assertSame(['yes', 'yes'], array_column($withholding['rules_in_force'], 'applies'));
+        self::assertSame('160.000', $withholding['estimated']->decimal());
+    }
+
+    /**
+     * Nobody recorded the headcount the second rule asks about, so whether 20% applies as well is
+     * not known. Going ahead at 10% would report the lower of two possible liabilities as the one.
+     */
+    #[Test]
+    public function a_rule_that_could_not_be_answered_leaves_the_rate_open_and_says_what_is_missing(): void
+    {
+        $entity = $this->entity();
+        $this->link($entity, 'verified');
+        $this->withholdingRate('10', publish: false);
+        $this->withholdingRateFor('20', 'withholding.large', minimumStaff: 50);
+        $this->payableAbroad('1000.000', '2026-02-10');
+        $this->asAReaderWhoReaches($entity);
+
+        $withholding = $this->withheld($entity);
+
+        self::assertSame(['yes', 'unknown'], array_column($withholding['rules_in_force'], 'applies'));
+        self::assertSame(Unavailable::RATE_NOT_SETTLED, $withholding['estimated']->reason);
+        self::assertStringContainsString('withholding.large (20%)', (string) $withholding['estimated']->detail);
+        self::assertStringContainsString('Not on record: staff', (string) $withholding['estimated']->detail);
+        self::assertSame(['staff'], $withholding['estimated']->meta['not_on_record']);
+    }
+
+    /** Whether or not it applies, the tax is the same. */
+    #[Test]
+    public function a_rule_that_could_not_be_answered_and_states_the_same_rate_changes_nothing(): void
+    {
+        $entity = $this->entity();
+        $this->link($entity, 'verified');
+        $this->withholdingRate('10', publish: false);
+        $this->withholdingRateFor('10.0', 'withholding.large', minimumStaff: 50);
+        $this->payableAbroad('1000.000', '2026-02-10');
+        $this->asAReaderWhoReaches($entity);
+
+        self::assertSame('100.000', $this->withheld($entity)['estimated']->decimal());
+    }
+
+    #[Test]
+    public function a_rate_two_approved_versions_disagree_about_is_named_and_neither_is_used(): void
+    {
+        $entity = $this->entity();
+        $this->link($entity, 'verified');
+        $this->contestedBy($this->withholdingRate('10'), self::percent('15'));
+        $this->payableAbroad('1000.000', '2026-02-10');
+
+        $withholding = $this->withheld($entity);
+
+        self::assertSame(['withholding.services'], array_column($withholding['rules_ambiguous'], 'rule_key'));
+        self::assertSame([], $withholding['rules_in_force']);
+        self::assertSame(Unavailable::RATE_NOT_SETTLED, $withholding['estimated']->reason);
+        self::assertStringContainsString('withholding.services (10%, 15%)', (string) $withholding['estimated']->detail);
+    }
+
+    #[Test]
+    public function a_period_in_which_nothing_was_payable_abroad_owes_nought(): void
+    {
+        $entity = $this->entity();
+        $this->link($entity, 'verified');
+        $this->withholdingRate('10', effectiveFrom: '2026-02-01');
+
+        $withholding = $this->withheld($entity);
+
+        self::assertSame('0.000', $withholding['base']->decimal());
+        self::assertSame('0.000', $withholding['estimated']->decimal());
+        self::assertNull($withholding['excluded_for_unknown_residence']);
     }
 
     // ── The separation this module was added to protect ───────────────────────────────
@@ -414,7 +733,118 @@ final class OtherTaxPositionTest extends TestCase
         self::assertStringContainsString('finance.view_tax', (string) $withholding['base']->detail);
     }
 
+    /**
+     * Holding one grant and not the other. What was bought is withheld from the figure that states
+     * it, and the estimate was carrying it in its working and in the part it left out.
+     */
+    #[Test]
+    public function a_reader_who_may_not_see_purchases_cannot_read_them_through_the_estimate(): void
+    {
+        $entity = $this->entity();
+        $this->link($entity, 'verified');
+        $this->withholdingRate('10');
+        $this->payableAbroad('1000.000', '2026-02-10');
+
+        $unknown = $this->aCustomer($this->connectionId, $this->companyId, country: null);
+        $this->aSale($this->connectionId, $this->companyId, 'in_invoice', '750.000', on: ['customer' => $unknown]);
+
+        $withholding = $this->other($entity, [false, true])['taxes'][TaxType::WITHHOLDING];
+
+        self::assertSame(Unavailable::NOT_PERMITTED, $withholding['base']->reason);
+        self::assertSame('100.000', $withholding['estimated']->decimal());
+        self::assertSame('10', $withholding['estimated']->meta['parts'][0]['rate']);
+        self::assertArrayNotHasKey('base', $withholding['estimated']->meta['parts'][0]);
+        self::assertSame(1, $withholding['excluded_for_unknown_residence']['documents']);
+        self::assertNull($withholding['excluded_for_unknown_residence']['amount']);
+        self::assertStringNotContainsString('750', (string) json_encode($withholding));
+        self::assertStringNotContainsString('1000', (string) json_encode($withholding));
+    }
+
     // ── Fixtures ──────────────────────────────────────────────────────────────────────
+
+    /** @return array<string, mixed> */
+    private function withheld(LegalEntity $entity): array
+    {
+        return $this->other($entity)['taxes'][TaxType::WITHHOLDING];
+    }
+
+    /** A bill from a supplier abroad, posted on a day. */
+    private function payableAbroad(string $amount, string $date): void
+    {
+        $this->aSale(
+            $this->connectionId,
+            $this->companyId,
+            'in_invoice',
+            $amount,
+            date: $date,
+            on: ['customer' => $this->aCustomer($this->connectionId, $this->companyId, country: 'IN')],
+        );
+    }
+
+    /** @return array{rate: string, unit: string, tax: string} */
+    private static function percent(string $rate): array
+    {
+        return ['rate' => $rate, 'unit' => 'percent', 'tax' => TaxType::WITHHOLDING];
+    }
+
+    private function withholdingRate(
+        string $rate,
+        string $key = 'withholding.services',
+        string $effectiveFrom = '2026-01-01',
+        bool $publish = true,
+    ): LegalRuleVersion {
+        return $this->approvedRule(
+            $this->jurisdiction,
+            RuleOutcome::RATE,
+            self::percent($rate),
+            key: $key,
+            effectiveFrom: $effectiveFrom,
+            publish: $publish,
+        );
+    }
+
+    /** A rate that covers a company with at least so many staff. */
+    private function withholdingRateFor(string $rate, string $key, int $minimumStaff, bool $publish = true): LegalRuleVersion
+    {
+        return $this->approvedRule(
+            $this->jurisdiction,
+            RuleOutcome::RATE,
+            self::percent($rate),
+            key: $key,
+            expression: ['compare' => ['input' => 'staff', 'op' => '>=', 'value' => $minimumStaff]],
+            inputs: ['staff' => [
+                'type' => RuleInputs::INTEGER,
+                'source' => RuleInputs::FROM_FACT,
+                'fact_key' => LegalFactKey::EMPLOYEE_COUNT,
+            ]],
+            publish: $publish,
+        );
+    }
+
+    private function employs(LegalEntity $entity, int $count, string $from = '2026-01-01', ?string $to = null): void
+    {
+        LegalEntityFact::query()->withoutLegalEntityScope()->create([
+            'legal_entity_id' => $entity->id,
+            'fact_key' => LegalFactKey::EMPLOYEE_COUNT,
+            'value' => ['count' => $count],
+            'provenance' => LegalFactKey::OBSERVED,
+            'effective_from' => $from,
+            'effective_to' => $to,
+            'recorded_at' => now(),
+        ]);
+    }
+
+    /**
+     * What is on record about an entity is read through the reader's own reach, which is nothing
+     * until it is resolved. A request does that on its way in.
+     */
+    private function asAReaderWhoReaches(LegalEntity $entity): void
+    {
+        $reader = $this->userWith([Permissions::LEGAL_VIEW], [$this->companyId]);
+
+        UserLegalEntityAccess::query()->create(['user_id' => $reader->id, 'legal_entity_id' => $entity->id]);
+        app(LegalEntityContext::class)->resolveAll($reader->fresh());
+    }
 
     /** @param array{0: bool, 1: bool} $mayRead */
     private function other(LegalEntity $entity, array $mayRead = [true, true]): array

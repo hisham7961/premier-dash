@@ -45,11 +45,12 @@ final class DerivedFigureCoverageTest extends TestCase
             self::assertIsBool($declared['from_tax_rows'], "{$key} does not say which table it reads");
         }
 
-        foreach (['lineRows', 'taxRows'] as $reader) {
+        // The document lines, and the tax lines read the way the tax position reads them.
+        foreach (['function lineRows(', 'PostedTax::rows('] as $reader) {
             self::assertStringContainsString(
-                "function {$reader}(",
+                $reader,
                 $source,
-                "DerivedFigures has no {$reader}(): a catalogue entry declares which of the two it "
+                "DerivedFigures has no `{$reader}`: a catalogue entry declares which of the two it "
                 .'is read through, and both have to exist for either flag to mean anything.'
             );
         }

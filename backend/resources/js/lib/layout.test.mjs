@@ -347,6 +347,7 @@ test('a sentence with a figure in it is not forced left to right', () => {
 test('the two roles are two classes, and the sentence one does not set a direction', () => {
     assert.match(rule('.num'), /direction:\s*ltr/);
     assert.match(rule('.num'), /unicode-bidi:\s*isolate/);
+    assert.match(rule('.num'), /font-variant-numeric:\s*tabular-nums/);
 
     const figures = rule('.figures');
     assert.match(figures, /font-variant-numeric:\s*tabular-nums/);
@@ -413,4 +414,48 @@ test('no component declares an event nothing binds to', () => {
         .map(([where]) => where);
 
     assert.deepEqual(orphans, [], 'these events are declared and emitted with no consumer');
+});
+
+/** Every component of the app: its name, its markup and its own stylesheet without the comments. */
+function components(within = '../') {
+    const found = [];
+    const walk = (dir, under) => {
+        for (const entry of readdirSync(dir, { withFileTypes: true })) {
+            const name = `${under}${entry.name}`;
+            if (entry.isDirectory()) walk(new URL(`${entry.name}/`, dir), `${name}/`);
+            else if (name.endsWith('.vue')) {
+                const source = readFileSync(new URL(entry.name, dir), 'utf8');
+                const at = source.includes('<style') ? source.indexOf('<style') : source.length;
+                found.push({ name, markup: source.slice(0, at), styles: source.slice(at).replace(/\/\*[\s\S]*?\*\//g, '') });
+            }
+        }
+    };
+    walk(new URL(within, import.meta.url), '');
+
+    return found;
+}
+
+test('no stylesheet is written for one direction only', () => {
+    // Arabic is the default here. `margin-left` is a layout that was only ever looked at in English.
+    const physical = /(?<![-\w])(?:(?:margin|padding|border)-(?:left|right)(?:-\w+)?\s*:|text-align:\s*(?:left|right)|float:\s*(?:left|right))|^\s*(?:left|right)\s*:/gm;
+
+    // Both are about text that runs left to right in either language: a column of figures, which is
+    // turned back for Arabic on the next line, and a block of code.
+    const deliberate = { 'components/DataTable.vue': 2, 'pages/admin/AuditLogPage.vue': 1 };
+
+    const found = components().map(({ name, styles }) => [name, (styles.match(physical) ?? []).length]).filter(([, count]) => count > 0);
+
+    assert.deepEqual(Object.fromEntries(found), deliberate);
+});
+
+test('no page carries the marks of a generated dashboard', () => {
+    // premier-ui-excellence, section 2. Never an uppercase or tracked-out label, which Arabic does not
+    // have at all, nor a gradient for texture, a card that lifts, or an arrow after a link's words.
+    const marks = /text-transform:\s*uppercase|letter-spacing:\s*0?\.(?:0[5-9]|[1-9])|gradient\(|translateY\(-/;
+
+    const found = [...components('../pages/'), ...components('../components/legal/')]
+        .filter(({ markup, styles }) => marks.test(styles) || /[→←]\s*<\//.test(markup))
+        .map(({ name }) => name);
+
+    assert.deepEqual(found, []);
 });

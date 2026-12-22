@@ -248,7 +248,16 @@ final class FilingDraftTest extends TestCase
 
         // And the rule version, by id, so the figure can be recomputed years later.
         self::assertSame(
-            [['rule_key' => 'vat.standard', 'rule_version_id' => (int) $version->id, 'rate' => '5']],
+            [[
+                'rule_key' => 'vat.standard',
+                'title' => (string) $version->rule?->title,
+                'title_ar' => (string) $version->rule?->title_ar,
+                'rule_version_id' => (int) $version->id,
+                'pack_version' => '2026.01',
+                'rate' => '5',
+                'from' => self::FROM,
+                'to' => self::TO,
+            ]],
             $provenance['rules_in_force'],
         );
 
@@ -428,7 +437,16 @@ final class FilingDraftTest extends TestCase
                 'companies_counted' => 1,
                 'companies_excluded_unverified' => 0,
                 'rates_in_force' => [
-                    ['rule_key' => 'vat.standard', 'rule_version_id' => 41, 'rate' => '5'],
+                    [
+                        'rule_key' => 'vat.standard',
+                        'title' => 'Standard rate',
+                        'title_ar' => 'النسبة الأساسية',
+                        'rule_version_id' => 41,
+                        'pack_version' => '2026.01',
+                        'rate' => '5',
+                        'from' => self::FROM,
+                        'to' => self::TO,
+                    ],
                 ],
             ],
         ];
