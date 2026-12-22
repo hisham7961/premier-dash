@@ -6,11 +6,13 @@ namespace Tests\Feature\Access;
 
 use App\Domain\Access\Permissions;
 use App\Domain\Access\ScopeSelection;
+use App\Models\Company;
 use App\Models\Permission;
 use App\Models\SalesOrder;
 use App\Models\UserPreference;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
@@ -252,5 +254,71 @@ final class ScopeSelectionTest extends TestCase
             array_column($response->json('data'), 'number'),
             'The owner, who may see every company, was shown every company added together.',
         );
+    }
+
+    /*
+     * What the clients are told, so that they can say whose figures are on the screen.
+     *
+     * Both used to read "nothing chosen" as "every company" and printed that over the one
+     * company rule 3 had answered for. They cannot work it out for themselves: only the server
+     * knows which company was remembered and whether the reader may still see it.
+     */
+    #[Test]
+    public function the_session_says_which_company_a_silent_request_is_answered_for(): void
+    {
+        $user = $this->userWith([Permissions::SALES_VIEW], [$this->firstId, $this->secondId]);
+
+        self::assertSame(
+            [$this->firstId],
+            $this->actingAs($user)->getJson('/api/v1/auth/me')->assertOk()->json('user.selected_company_ids'),
+        );
+
+        $this->putJson('/api/v1/companies/selection', ['companies' => [$this->secondId]])->assertOk();
+
+        self::assertSame(
+            [$this->secondId],
+            $this->getJson('/api/v1/auth/me')->assertOk()->json('user.selected_company_ids'),
+            'the session still names the company the reader has moved away from',
+        );
+        self::assertSame(['S-SECOND-1'], array_column($this->getJson('/api/v1/orders')->json('data'), 'number'));
+    }
+
+    #[Test]
+    public function the_owner_is_offered_every_company_without_a_row_granting_each(): void
+    {
+        $owner = $this->userWith([], [], isOwner: true);
+
+        $session = $this->actingAs($owner)->getJson('/api/v1/auth/me')->assertOk();
+
+        self::assertSame([$this->firstId, $this->secondId], array_column($session->json('user.companies'), 'id'));
+        self::assertSame([$this->firstId], $session->json('user.selected_company_ids'));
+    }
+
+    #[Test]
+    public function a_company_that_answers_no_request_is_not_offered(): void
+    {
+        $user = $this->userWith([Permissions::SALES_VIEW], [$this->firstId, $this->secondId]);
+        Company::query()->whereKey($this->firstId)->update(['is_selected' => false]);
+
+        $session = $this->actingAs($user)->getJson('/api/v1/auth/me')->assertOk();
+
+        self::assertSame([$this->secondId], array_column($session->json('user.companies'), 'id'));
+        self::assertSame([$this->secondId], $session->json('user.selected_company_ids'));
+    }
+
+    #[Test]
+    public function signing_in_answers_the_same_question_as_the_session(): void
+    {
+        $user = $this->userWith([Permissions::SALES_VIEW], [$this->firstId, $this->secondId]);
+        $user->forceFill(['password' => Hash::make('a-long-enough-password')])->save();
+
+        $answer = $this->postJson('/api/v1/auth/login', [
+            'email' => $user->email,
+            'password' => 'a-long-enough-password',
+            'device_name' => 'test',
+        ])->assertOk();
+
+        self::assertSame([$this->firstId], $answer->json('user.selected_company_ids'));
+        self::assertSame([$this->firstId, $this->secondId], array_column($answer->json('user.companies'), 'id'));
     }
 }

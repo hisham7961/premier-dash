@@ -138,31 +138,31 @@ class _ShellScreenState extends State<ShellScreen> {
   /// Nothing in `lib/` set it before, so for a two-company account the select-all was dead
   /// code and the heading was always only a label.
   ///
-  /// Failure is not fatal: an empty list means "all companies", which is what an empty filter
-  /// already sends.
+  /// With the grant comes the company the server answers a silent request for, which is what the
+  /// scope control names until the reader chooses.
   Future<void> _loadScope() async {
     final user = widget.auth.user;
     widget.filters.setCanCombine(user?.can('reports.view_combined') ?? false);
 
     final granted = user?.companies ?? const <Company>[];
-    if (granted.isNotEmpty) {
-      widget.filters.setAvailable(granted);
+    final landing = user?.selectedCompanyIds ?? const <int>[];
+    if (granted.isNotEmpty && landing.isNotEmpty) {
+      widget.filters.setAvailable(granted, landing: landing);
       return;
     }
 
-    /*
-     * An owner's grant can be implicit: `CompanyContext` gives an owner every active, selected
-     * company whether or not a row in `user_company_access` says so, and the payload carries
-     * only the rows. Where there are none the resolved list is still better than nothing, and
-     * it is exactly what this screen read before — so the single company it answers with is no
-     * worse than today rather than a regression.
-     */
+    // A server too old to name them still answers `GET /companies` for the companies it resolved
+    // a silent request to. A failure leaves the control saying nothing about the scope.
+    if (granted.isNotEmpty) widget.filters.setAvailable(granted);
     try {
-      final companies = await widget.auth.analytics.companies();
+      final resolved = await widget.auth.analytics.companies();
       if (!mounted) return;
-      widget.filters.setAvailable(companies);
+      widget.filters.setAvailable(
+        granted.isEmpty ? resolved : granted,
+        landing: [for (final company in resolved) company.id],
+      );
     } catch (_) {
-      // Left empty on purpose.
+      // Left as it is on purpose.
     }
   }
 

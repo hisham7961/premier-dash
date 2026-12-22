@@ -57,6 +57,19 @@ export function formatDate(value, locale = 'en') {
 }
 
 /**
+ * Two calendar dates as one range: "Dec 23, 2025 – Dec 22, 2026".
+ *
+ * One string rather than two dates with a mark between them, because in Arabic the paragraph's
+ * direction would decide which of the two comes first.
+ */
+export function formatDateRange(from, to, locale = 'en') {
+    if (!from || !to) return formatDate(from || to, locale);
+
+    return dtf(locale, { day: '2-digit', month: 'short', year: 'numeric' }, 'UTC')
+        .formatRange(new Date(from), new Date(to));
+}
+
+/**
  * A time bucket, named at the grain it was aggregated to.
  *
  * A monthly bucket is a month, not the first day of one: "Dec 2026" is what the figure is

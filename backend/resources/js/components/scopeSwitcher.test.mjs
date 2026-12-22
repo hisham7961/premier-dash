@@ -59,26 +59,33 @@ const NAHDA = [company(3, 'Nahda Trading', 9, 'Nahda Holding')];
 const BOTH = [PREMIER[0], NAHDA[0], PREMIER[1]];
 
 /*
- * The sheet's own `mayTakeWhole`, `takeWhole` and `isWhole`, exactly as the component ships
- * them. `companies` is the sheet's draft selection — a ref, so `.value` — and `auth` is stubbed
- * down to the one permission the handlers ask about.
+ * The sheet's own handlers, exactly as the component ships them. `companies` is the sheet's
+ * draft selection — a ref, so `.value` — and `auth` is stubbed down to what they ask it.
  */
 function handlersOf({ selected = [], permissions = [] } = {}) {
-    const from = SHEET.indexOf('function mayTakeWhole(group) {');
+    const from = SHEET.indexOf('const mayCombine = computed(');
     const to = SHEET.indexOf('function apply() {');
-    assert.ok(from > 0, 'the sheet no longer declares mayTakeWhole; this test is reading the wrong thing');
+    assert.ok(from > 0, 'the sheet no longer declares mayCombine; this test is reading the wrong thing');
     assert.ok(to > from, 'the handlers are no longer where this test lifts them from');
 
     const build = new Function(
         'companies',
         'auth',
-        `${SHEET.slice(from, to)}\nreturn { mayTakeWhole, takeWhole, isWhole };`,
+        'companyGroups',
+        'computed',
+        `${SHEET.slice(from, to)}\nreturn { mayTakeWhole, takeWhole, isWhole, toggleCompany, takeEvery, everyCompany };`,
     );
+    const computed = (read) => ({ get value() { return read(); } });
 
     const companies = { value: [...selected] };
     return {
         companies,
-        ...build(companies, { can: (permission) => permissions.includes(permission) }),
+        ...build(
+            companies,
+            { companies: BOTH, can: (permission) => permissions.includes(permission) },
+            companyGroups,
+            computed,
+        ),
     };
 }
 
@@ -190,6 +197,50 @@ test('an account reads as chosen only when it is the whole of the selection', ()
 });
 
 /*
+ * "All companies" used to be spelled as an empty selection, and the server answers a request
+ * that names none for one company. So the switcher names what it means, whatever that is.
+ */
+const COMBINES = { permissions: ['reports.view_combined'] };
+
+test('all companies is a selection of every one of them', () => {
+    const { companies, takeEvery, everyCompany } = handlersOf({ selected: [1], ...COMBINES });
+
+    takeEvery();
+
+    assert.deepEqual([...companies.value].sort(), [1, 2, 3]);
+    assert.equal(everyCompany.value, true);
+});
+
+test('from all companies, a tap on one means that one', () => {
+    const { companies, toggleCompany } = handlersOf({ selected: [1, 2, 3], ...COMBINES });
+
+    toggleCompany(2);
+
+    assert.deepEqual(companies.value, [2]);
+});
+
+test('companies are added and taken away, and the last one stays', () => {
+    const { companies, toggleCompany } = handlersOf({ selected: [1], ...COMBINES });
+
+    toggleCompany(3);
+    assert.deepEqual(companies.value, [1, 3]);
+
+    toggleCompany(1);
+    assert.deepEqual(companies.value, [3]);
+
+    toggleCompany(3);
+    assert.deepEqual(companies.value, [3], 'figures always belong to some company');
+});
+
+test('a reader who may not combine chooses between companies', () => {
+    const { companies, toggleCompany } = handlersOf({ selected: [1] });
+
+    toggleCompany(2);
+
+    assert.deepEqual(companies.value, [2], 'the server refuses the pair on every read');
+});
+
+/*
  * The scope indicator. `DateRangePill` is the one control on every analytics page, so it is
  * where "whose figures am I reading" gets answered.
  */
@@ -206,8 +257,7 @@ test('the scope indicator names the account only when the reader holds more than
 
 test('a scope spanning two accounts names neither', () => {
     assert.equal(activeConnectionName(BOTH, [2, 3]), null);
-    // An empty selection is the store's "every company I may see", which spans both.
-    assert.equal(activeConnectionName(BOTH, []), null);
+    assert.equal(activeConnectionName(BOTH, []), null, 'nothing is known yet, so nothing is named');
 });
 
 test('an unnamed account is not named by the indicator either', () => {
@@ -236,8 +286,8 @@ test('with one account the chips keep the single row the sheet always drew', () 
     // copy of this was caught.
     const chip = /'filters\.allCompanies'/g;
     assert.equal((SHEET.match(chip) ?? []).length, 2, 'one for the flat row, one above the groups');
-    assert.match(SHEET, /<div v-if="showAccounts" class="presets">/, 'the standalone row waits for a second account');
-    assert.match(SHEET, /v-if="!showAccounts"/, 'the inline chip is dropped once there are groups');
+    assert.match(SHEET, /<div v-if="showAccounts && mayCombine" class="presets">/, 'the standalone row waits for a second account');
+    assert.match(SHEET, /v-if="!showAccounts && mayCombine"/, 'the inline chip is dropped once there are groups');
 });
 
 test('the scope pill asks for the active account by name', () => {
@@ -273,14 +323,14 @@ test('two accounts that share a name are not one account in the indicator either
 
 test('a selection spanning a named and a same-named account names neither', () => {
     // Three companies, two accounts, and the third company sharing the second account's name
-    // with the first's. The empty selection — "every company I may see" — spans both.
+    // with the first's.
     const colliding = [
         company(1, 'First', 7, 'Premier Group'),
         company(2, 'Second', 9, 'Premier Group'),
         company(3, 'Third', 9, 'Premier Group'),
     ];
 
-    assert.equal(activeConnectionName(colliding, []), null);
+    assert.equal(activeConnectionName(colliding, [1, 2, 3]), null);
     assert.equal(activeConnectionName(colliding, [1, 3]), null);
     assert.equal(activeConnectionName(colliding, [2, 3]), 'Premier Group', 'both in account 9');
 });

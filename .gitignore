@@ -65,3 +65,6 @@ dump.rdb
 *.sql.gz.age
 *.sha256
 premier-backup.key
+
+# Python tools
+__pycache__/
