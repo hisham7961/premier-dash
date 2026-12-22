@@ -1,15 +1,22 @@
-/// Alerts the backend raised: an overdue invoice, a stock level, a sync that failed.
+/// What this person was told: an overdue invoice, a day that comes closer, a sync that failed.
+///
+/// What waits for them to do in the legal center is a list of its own there. Here a notice opens
+/// what it is about, and a matter that needs somebody is taken on.
 library;
 
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/formats.dart';
 import '../../l10n/strings.dart';
+import '../../models/json.dart';
+import '../../models/papers.dart';
+import '../../models/records.dart' as api;
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
 import '../widgets/primitives.dart';
-import 'list_screens.dart';
+import 'legal/act_sheet.dart';
 import 'legal/legal_links.dart';
+import 'legal/paper_pieces.dart';
+import 'list_screens.dart';
 import 'record_detail_screens.dart';
 
 class NotificationsScreen extends StatefulWidget {
@@ -27,221 +34,231 @@ class NotificationsScreen extends StatefulWidget {
 }
 
 class _NotificationsScreenState extends State<NotificationsScreen> {
-  final _view = GlobalKey<PagedListState<Map<String, dynamic>>>();
+  final _view = GlobalKey<PagedListState<Json>>();
+
+  /// What became of a notice here since the list was read, by its number. The list keeps its place
+  /// and is not read again for it.
+  final _since = <int, Json>{};
+  int _unread = 0;
+
+  /// One page at a time, with the server's own total above them. A feed that stops at its first
+  /// page without a word is the one list here that must not.
+  Future<api.Page<Json>> _fetch(int page) async {
+    final answer = await widget.auth.notifications.page(page: page);
+    if (mounted) {
+      setState(() {
+        if (page == 1) _since.clear();
+        _unread = (answer.meta['unread'] as num?)?.toInt() ?? 0;
+      });
+    }
+
+    return answer;
+  }
 
   Future<void> _markAllRead() async {
     try {
       await widget.auth.notifications.markRead();
       _view.currentState?.refresh();
     } catch (_) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(Strings.of(context)('state.error'))));
+      if (mounted) sayDone(context, Strings.of(context)('state.error'));
     }
   }
+
+  /// Opening one is reading it. Whether that was kept must not hold the reader back.
+  void _open(Json row, VoidCallback follow) {
+    final strings = Strings.of(context);
+    final id = idOf(row['id']);
+
+    if (row['read_at'] == null) {
+      widget.auth.notifications.markRead(ids: [id]).ignore();
+      setState(() {
+        _since[id] = {...?_since[id], 'read_at': DateTime.now().toIso8601String()};
+        _unread -= 1;
+      });
+    }
+
+    final company = widget.filters?.bringIntoView([
+      for (final one in listOf(row['companies'])) idOf(one),
+    ]);
+    if (company != null) {
+      sayDone(
+        context,
+        strings('notifications.nowShowing', {'company': named(company.displayName)}),
+      );
+    }
+
+    follow();
+  }
+
+  /// It answers every notice this person had of the same matter, so all of them say so.
+  Future<void> _taken(Object answer) async => setState(() {
+    final said = answer as Json;
+    for (final id in listOf(said['notices'])) {
+      _since[idOf(id)] = {
+        ...?_since[idOf(id)],
+        'needs_answer': false,
+        'acknowledged_at': said['acknowledged_at'],
+        'acknowledged_by': said['acknowledged_by'],
+      };
+    }
+  });
 
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
-    final formats = Formats(Localizations.localeOf(context).languageCode);
 
     return Scaffold(
       appBar: AppBar(
         title: Text(strings('notifications.title')),
         actions: [
-          TextButton(onPressed: _markAllRead, child: Text(strings('notifications.markRead'))),
+          if (_unread > 0)
+            TextButton(onPressed: _markAllRead, child: Text(strings('notifications.markRead'))),
         ],
       ),
-      body: PagedList<Map<String, dynamic>>(
+      body: PagedList<Json>(
         key: _view,
-        // One page at a time, with the server's own total above them and the rest fetched as
-        // the reader reaches the bottom. The screen used to ask for page one and nothing
-        // else, and read neither `meta.total` nor `meta.last_page`, so an owner with more
-        // than thirty alerts was shown thirty of them with nothing saying the feed was
-        // incomplete — on the one list in the product whose whole job is to be complete.
-        fetch: (page) => widget.auth.notifications.page(page: page),
+        fetch: _fetch,
         emptyText: strings('notifications.empty'),
-        itemBuilder: (context, row) => _AlertCard(
-          row: row,
-          strings: strings,
-          formats: formats,
-          onOpen: _opener(context, row, strings),
-        ),
+        metaHeader: (context, _) => _unread > 0
+            ? Text(
+                strings.plural('notifications.unread', _unread, {
+                  'n': formatsOf(context).count(_unread),
+                }),
+                style: Theme.of(context).textTheme.titleMedium,
+              )
+            : null,
+        itemBuilder: (context, sent) {
+          final row = {...sent, ...?_since[sent['id']]};
+          final follow = _follow(context, row);
+
+          return _Notice(
+            row,
+            onOpen: follow == null ? null : () => _open(row, follow),
+            takeOn: () => widget.auth.notifications.takeOn(idOf(row['id'])),
+            onTaken: _taken,
+          );
+        },
       ),
     );
   }
 
-  /// What tapping this alert does, or null when there is nothing for it to do.
+  /// Where this notice leads, or null where this app has no page for it.
   ///
-  /// Read off the server's own `deep_link`, which the detectors have written since alerts
-  /// shipped and which neither client read: an alert about an overdue invoice was a dead end
-  /// on the device the owner is most likely to read it on. Beside the legal center's pages, only
-  /// the three links that name a record the handset has a screen for are honoured — a link to a section opens nothing,
-  /// because pushing a whole tab over the alert list is not what tapping an alert means, and
-  /// a row that cannot go anywhere draws no tap target at all rather than an affordance that
-  /// does nothing.
-  VoidCallback? _opener(BuildContext context, Map<String, dynamic> row, Strings strings) {
-    final chosen = widget.filters;
+  /// Beside the legal center's pages, only the links that name a record are honoured. A link to a
+  /// section opens nothing, because pushing a whole tab over the list is not what tapping a notice
+  /// means, and one that cannot go anywhere draws no tap target at all.
+  VoidCallback? _follow(BuildContext context, Json row) {
+    final address = '${row['deep_link'] ?? ''}';
+    final filters = widget.filters;
 
-    // An alert about a legal entity opens the page it is about, on that entity.
-    if (chosen != null) {
-      final legal = legalLink(
-        context,
-        row['deep_link'] as String?,
-        auth: widget.auth,
-        filters: chosen,
-      );
+    if (filters != null) {
+      final legal = legalLink(context, address, auth: widget.auth, filters: filters);
       if (legal != null) return legal;
     }
 
-    final match = RegExp(r'^/(orders|invoices|products)/(\d+)$')
-        .firstMatch('${row['deep_link'] ?? ''}');
-    if (match == null) return null;
+    final record = RegExp(r'^/(orders|invoices|products)/(\d+)$').firstMatch(address);
+    if (record == null) return null;
 
-    final id = int.tryParse(match.group(2)!);
-    if (id == null) return null;
-
-    final title = _say(row, 'title', strings) ?? '${row['type']}';
+    final id = int.parse(record[2]!);
+    final title = _say(Strings.of(context), row, 'title');
     final auth = widget.auth;
-    final filters = widget.filters;
 
-    final destination = switch (match.group(1)) {
+    return () => openPage<void>(context, switch (record[1]) {
       'orders' => RecordDetailScreen.order(auth: auth, id: id, title: title, filters: filters),
       'invoices' => RecordDetailScreen.invoice(auth: auth, id: id, title: title, filters: filters),
-      'products' => RecordDetailScreen.product(auth: auth, id: id, title: title, filters: filters),
-      _ => null,
-    };
-
-    if (destination == null) return null;
-
-    return () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => destination));
-  }
-
-  /// A notification's text in the language on screen.
-  ///
-  /// The server writes every alert in both languages and answers in the one the request
-  /// asks for; reading the pair directly means a payload fetched before the reader
-  /// switched language still shows the right words.
-  static String? _say(Map<String, dynamic> row, String field, Strings strings) {
-    final value = strings.isArabic
-        ? (row['${field}_ar'] ?? row[field])
-        : (row['${field}_en'] ?? row[field]);
-    final text = value?.toString();
-    return text == null || text.isEmpty ? null : text;
-  }
-
-  /// The note a notification carries when its amount filter could not be applied.
-  ///
-  /// Returns null unless the server explicitly said the filter did not run, so an ordinary
-  /// alert never grows a stripe it has no reason for.
-  static String? _thresholdNote(Map<String, dynamic> row) {
-    final data = row['data'];
-
-    if (data is! Map) return null;
-    if (data['threshold_applied'] != false) return null;
-
-    final note = data['threshold_note'];
-
-    return note is String && note.isNotEmpty ? note : null;
+      _ => RecordDetailScreen.product(auth: auth, id: id, title: title, filters: filters),
+    });
   }
 }
 
-/// One alert: what happened, how serious it is, and when.
-///
-/// Tappable where the server named a record this app can open, and a plain card where it did
-/// not. The whole card is the target rather than a chevron in the corner: on a phone the
-/// thing the thumb reaches for is the thing being read.
-class _AlertCard extends StatelessWidget {
-  const _AlertCard({required this.row, required this.strings, required this.formats, this.onOpen});
+/// The words of a notice in the language on screen, whichever one the server answered in.
+String _say(Strings strings, Json row, String field) =>
+    inLanguage(strings, row['${field}_en'], row['${field}_ar']) ?? '${row[field] ?? ''}';
 
-  final Map<String, dynamic> row;
-  final Strings strings;
-  final Formats formats;
+/// One notice: what it says, how serious it is, when it was written, and who has taken it on.
+///
+/// Tappable where it leads somewhere this app can open, and a plain card where it does not. The
+/// whole card is the target rather than a mark in its corner: on a phone the thing the thumb
+/// reaches for is the thing being read.
+class _Notice extends StatelessWidget {
+  const _Notice(this.row, {required this.onOpen, required this.takeOn, required this.onTaken});
+
+  final Json row;
   final VoidCallback? onOpen;
+
+  /// Reading a notice is not answering it. A matter that waits for somebody says so until one of
+  /// those who were told takes it on, and then says who.
+  final Future<Json> Function() takeOn;
+  final Future<void> Function(Object answer) onTaken;
 
   @override
   Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final text = Theme.of(context).textTheme;
+    final colors = PremierColors.of(context);
+    final formats = formatsOf(context);
     final unread = row['read_at'] == null;
     final severity = '${row['severity'] ?? 'info'}';
+    final data = mapOf(row['data']);
 
     final content = Padding(
       padding: const EdgeInsets.all(14),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 6,
         children: [
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 10,
             children: [
-              if (unread)
-                Container(
-                  width: 7,
-                  height: 7,
-                  margin: const EdgeInsetsDirectional.only(end: 8),
-                  decoration: BoxDecoration(
-                    color: PremierColors.of(context).brand,
-                    shape: BoxShape.circle,
-                  ),
-                ),
               Expanded(
                 child: Text(
-                  _NotificationsScreenState._say(row, 'title', strings) ?? '${row['type']}',
-                  style: Theme.of(context).textTheme.titleMedium,
+                  _say(strings, row, 'title'),
+                  style: text.titleMedium?.copyWith(
+                    fontWeight: unread ? FontWeight.w700 : FontWeight.w500,
+                  ),
                 ),
               ),
               StatusChip(
                 strings('notifications.severity.$severity'),
-                // The API's own vocabulary: info, success, warning, danger. 'critical' was
-                // never one of them, so a danger alert used to arrive wearing the colour of
-                // a notice.
                 tone: switch (severity) {
-                  'danger' => PremierColors.of(context).negative,
-                  'warning' => PremierColors.of(context).warning,
-                  'success' => PremierColors.of(context).positive,
-                  _ => PremierColors.of(context).info,
+                  'danger' => colors.negative,
+                  'warning' => colors.warning,
+                  'success' => colors.positive,
+                  _ => colors.info,
                 },
               ),
             ],
           ),
-          if (_NotificationsScreenState._say(row, 'body', strings) case final String body) ...[
-            const SizedBox(height: 6),
-            Text(body, style: Theme.of(context).textTheme.bodyMedium),
-          ],
-          // An alert whose amount filter could not be applied — no exchange rate for that day
-          // — says so on its own face. It was sent rather than dropped, because a figure
-          // withheld in silence reads as nothing having happened at all.
-          if (_NotificationsScreenState._thresholdNote(row) case final String note) ...[
-            const SizedBox(height: 8),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-              decoration: BoxDecoration(
-                color: PremierColors.of(context).warning.withValues(alpha: 0.10),
-                borderRadius: BorderRadius.circular(6),
-                border: BorderDirectional(
-                  start: BorderSide(color: PremierColors.of(context).warning, width: 2),
-                ),
-              ),
-              child: Text(
-                note,
-                style: Theme.of(context).textTheme.bodySmall
-                    ?.copyWith(color: PremierColors.of(context).subtle),
-              ),
+          ProseText(_say(strings, row, 'body'), style: text.bodyMedium),
+          // An alert whose limit could not be applied says so on its own face: held back in
+          // silence, it would read as nothing having happened.
+          if (data['threshold_applied'] == false && '${data['threshold_note'] ?? ''}'.isNotEmpty)
+            NoteBox(tone: Urgency.warning, lines: ['${data['threshold_note']}']),
+          if (((row['level'] as num?) ?? 1) > 1)
+            ProseText(strings('notifications.raised'), style: text.bodySmall),
+          if (row['acknowledged_by'] case final who?)
+            ProseText(
+              strings('notifications.takenOn', {
+                'name': named(who),
+                'date': isolated(formats.dateTime(row['acknowledged_at'] as String?)),
+              }),
+              style: text.bodySmall,
             ),
-          ],
-          const SizedBox(height: 8),
+          if (row['needs_answer'] == true)
+            ActRow([RecordAct(strings('notifications.takeOn'), takeOn)], done: onTaken),
           Row(
             children: [
               Expanded(
                 child: Text(
-                  formats.dateTime('${row['created_at']}'),
-                  style: Theme.of(context).textTheme.bodySmall
-                      ?.copyWith(color: PremierColors.of(context).subtle, fontSize: 11.5),
+                  together(strings, [
+                    if (unread) strings('notifications.isUnread'),
+                    isolated(formats.dateTime('${row['created_at']}')),
+                  ]),
+                  style: text.bodySmall?.copyWith(color: colors.subtle),
                 ),
               ),
-              if (onOpen != null)
-                Icon(
-                  Icons.chevron_right_rounded,
-                  size: 18,
-                  color: PremierColors.of(context).subtle,
-                ),
+              if (onOpen != null) Icon(Icons.chevron_right_rounded, size: 18, color: colors.subtle),
             ],
           ),
         ],

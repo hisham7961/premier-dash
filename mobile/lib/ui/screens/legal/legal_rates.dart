@@ -13,16 +13,19 @@ import '../../widgets/figure_text.dart';
 import '../../widgets/metrics.dart';
 import '../../widgets/primitives.dart';
 
-/// A rate as a rule states it, with as many decimals as it needs and no more.
-String percentOf(Object? rate) {
-  final value = Decimal.tryParse(rate);
+/// A figure with as many decimals as it needs and no more: the column it is kept in pads it.
+String unpadded(Object? figure) {
+  final value = Decimal.tryParse(figure);
   if (value == null) return '—';
 
   final written = const MoneyFormat().format(value);
-  final trimmed = written.contains('.') ? written.replaceFirst(RegExp(r'\.?0+$'), '') : written;
 
-  return isolateFigure('$trimmed%');
+  return written.contains('.') ? written.replaceFirst(RegExp(r'\.?0+$'), '') : written;
 }
+
+/// A rate as a rule states it.
+String percentOf(Object? rate) =>
+    Decimal.tryParse(rate) == null ? '—' : isolateFigure('${unpadded(rate)}%');
 
 /// The approved rates that governed a period: which rule states each one, between which dates, and
 /// the rule pack it was published in.

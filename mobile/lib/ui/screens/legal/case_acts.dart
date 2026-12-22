@@ -13,7 +13,6 @@ import 'act_sheet.dart';
 import 'form_asks.dart';
 import 'paper_pieces.dart';
 import 'risk_acts.dart';
-import 'risk_words.dart';
 
 const caseTypes = ['violation', 'dispute', 'claim', 'objection', 'appeal', 'proceeding'];
 
@@ -49,7 +48,7 @@ String contestOf(Json one) => one['type'] == 'violation' ? 'objection' : 'appeal
 /// A case or a risk by its title, or that its title is withheld.
 String caseName(Strings strings, Json row) => switch (titleOf(strings, row)) {
   null => strings('legal.risk.titleWithheld'),
-  final title => isolated(title),
+  final title => written(title),
 };
 
 String caseKind(Strings strings, Json one) => strings('legal.risk.caseType.${one['type']}');
@@ -80,17 +79,6 @@ class StageChip extends StatelessWidget {
         ? null
         : toneColor(context, Urgency.info),
   );
-}
-
-/// A sheet whose choices are asked for when somebody opens it.
-Future<Object?> sheetOf<T>(
-  BuildContext context,
-  Future<T> Function() ask,
-  Widget Function(T choices) sheet,
-) async {
-  final choices = await ask();
-
-  return context.mounted ? showSheet<Object>(context, sheet(choices)) : null;
 }
 
 /// What the form of a case offers: the places and the people, and what a case can contest.

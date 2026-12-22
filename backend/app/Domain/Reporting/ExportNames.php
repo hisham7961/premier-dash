@@ -18,6 +18,9 @@ final class ExportNames
         'what_if_scenarios' => ScenarioView::TITLE,
         'budget_variance' => BudgetView::TITLE,
         'reorder' => ReorderView::TITLE,
+        'audit_findings' => ['en' => 'Findings of the checks on the books', 'ar' => 'نتائج فحوص الدفاتر'],
+        'transfer_pricing_workpaper' => ['en' => 'Transfer pricing file', 'ar' => 'ملف تسعير المعاملات'],
+        'compliance_report' => ['en' => 'Compliance report', 'ar' => 'تقرير الامتثال'],
     ];
 
     /** @return array{en: string, ar: string} */

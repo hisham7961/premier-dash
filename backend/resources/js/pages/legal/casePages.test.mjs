@@ -8,7 +8,7 @@ import { legalEntities, money } from '../../testing/legal.mjs';
 
 const row = (over = {}) => ({
     id: 3, legal_entity_id: 1, type: 'appeal', forum: 'court', posture: 'brought_by_us', stage: 'lodged', is_closed: false, is_proposal: false,
-    title: 'Appeal against the refusal', title_ar: 'استئناف قرار الرفض', counterparty: 'Example Tax Authority', masked: false,
+    title: 'Appeal against the refusal', title_ar: 'استئناف غرامة 5%', counterparty: 'Example Tax Authority', masked: false,
     jurisdiction_id: 1, jurisdiction: 'Kuwait', jurisdiction_ar: 'الكويت', authority: null, authority_ar: null, forum_name: 'Example Court', reference: 'APP-8',
     filed_on: '2026-12-17', hearing_on: null, decision_on: null, action_deadline: '2027-01-03', is_overdue: false,
     contests_case_id: 2, responsible: 'Owner', responsible_user_id: 9, risk_count: 1, recorded_at: '2026-12-17T09:00:00Z', ...over,
@@ -36,7 +36,7 @@ const chain = (over = {}) => ({
 });
 
 const one = (over = {}) => ({
-    data: { ...row(), description: 'The penalty is too high.', description_ar: 'الغرامة أعلى مما ينبغي.', decision_summary: null, decision_summary_ar: null, decision_document: null, chain: chain(), may_move_to: ['under_review', 'decided', 'withdrawn'], ...over },
+    data: { ...row(), description: 'The penalty is too high.', description_ar: 'الغرامة أعلى من 5% بكثير.', decision_summary: null, decision_summary_ar: null, decision_document: null, chain: chain(), may_move_to: ['under_review', 'decided', 'withdrawn'], ...over },
     meta: { may_read_financial_exposure: true, may_read_parties: true },
 });
 
@@ -131,7 +131,7 @@ test('an objection cannot be sent without what it objects to, and a penalty and 
 /* ── One case ─────────────────────────────────────────────────────────────────────────── */
 
 test('a case found by the search opens on its own page and not on the list', async () => {
-    const text = await read('/legal/cases?entity=1&record=3', answers());
+    const text = await read('/legal/cases/3?entity=1', answers());
 
     assert.match(text, /The whole matter/);
     assert.ok(!text.includes('The case file'));

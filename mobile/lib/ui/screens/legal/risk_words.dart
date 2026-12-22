@@ -17,7 +17,6 @@ import '../../widgets/metrics.dart';
 import '../../widgets/primitives.dart';
 import 'act_sheet.dart';
 import 'legal_rates.dart';
-import 'form_asks.dart';
 
 /* What each menu of the register offers, the gravest or the surest first. */
 const severities = ['critical', 'high', 'medium', 'low', 'none'];
@@ -37,30 +36,6 @@ const evidenceSources = ['observed', 'asserted', 'verified'];
 
 /// The ways a risk can be over. Each needs a second person.
 const waysToClose = ['resolved', 'accepted', 'withdrawn'];
-
-/// Each of [keys] with its words, as a form or a sheet offers them.
-List<Choice> worded(Iterable<Object?> keys, String Function(String key) words) => [
-  for (final key in keys) ('$key', words('$key'), null),
-];
-
-/// People and places as a form offers them: by number, with their names.
-List<Choice> byNumber(Strings strings, Iterable<Json> rows) => [
-  for (final row in rows) ('${row['id']}', isolated(nameOf(strings, row) ?? '${row['id']}'), null),
-];
-
-/// "Dubai (United Arab Emirates)" where a place is part of another.
-String placeName(Strings strings, Json place) {
-  final name = nameOf(strings, place) ?? '';
-  final within = place['parent'] == null
-      ? inLanguage(strings, place['within'], place['within_ar'])
-      : nameOf(strings, place['parent']);
-
-  return within == null ? name : '$name ($within)';
-}
-
-List<Choice> placeChoices(Strings strings, Iterable<Json> places) =>
-    [for (final place in places) ('${place['id']}', isolated(placeName(strings, place)), null)]
-      ..sort((a, b) => a.$2.compareTo(b.$2));
 
 /// The first day of each stretch a reader may look back over, counted from [today] as the business
 /// writes it. `any` is older than any record here.

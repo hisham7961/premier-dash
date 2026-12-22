@@ -11,7 +11,7 @@ import UiButton from '../../UiButton.vue';
 import { risks as api } from '../../../api/endpoints.js';
 import { useResource } from '../../../composables/useResource.js';
 import { formatDate, formatNumber } from '../../../lib/format.js';
-import { choices } from '../../../lib/legalRisk.js';
+import { choices, nameIn } from '../../../lib/legalRisk.js';
 import { isolateFigures } from '../../figureText.js';
 import { useI18n } from '../../../i18n/index.js';
 
@@ -60,9 +60,9 @@ const by = (one) => (one.target_on ? t('legal.risk.work.byDate', { date: formatD
     <ul v-else class="work">
       <li v-for="one in work" :key="one.id" class="work__one" :class="{ 'work__one--over': !one.is_live }">
         <div class="work__what">
-          <p class="work__title"><bdi>{{ one.title ?? t('legal.risk.titleWithheld') }}</bdi></p>
-          <p v-if="one.detail" class="work__quiet"><bdi>{{ one.detail }}</bdi></p>
-          <p v-if="one.blocked_reason" class="work__held"><bdi>{{ one.blocked_reason }}</bdi></p>
+          <p class="work__title">{{ nameIn(one.title ?? t('legal.risk.titleWithheld')) }}</p>
+          <p v-if="one.detail" class="work__quiet">{{ nameIn(one.detail) }}</p>
+          <p v-if="one.blocked_reason" class="work__held">{{ nameIn(one.blocked_reason) }}</p>
         </div>
         <div class="work__who">
           <p><bdi>{{ one.responsible ?? t('legal.risk.unassigned') }}</bdi></p>

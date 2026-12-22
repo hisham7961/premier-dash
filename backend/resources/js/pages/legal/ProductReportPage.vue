@@ -25,6 +25,7 @@ import { useDialog } from '../../composables/useDialog.js';
 import { formatDate } from '../../lib/format.js';
 import { asWritten, inLocale } from '../../lib/bilingual.js';
 import { recallTone, reportTone, severityTone } from '../../lib/legalProducts.js';
+import { onRecord } from '../../lib/records.js';
 import { useI18n } from '../../i18n/index.js';
 import { useTerminologyStore } from '../../stores/terminology.js';
 
@@ -44,20 +45,20 @@ const acts = useCaseActs(dialog);
 const mayMove = computed(() => auth.can('legal.manage_obligations') && auth.can('legal.view_adverse_events') && report.value?.may_move_to.length > 0);
 const mayOpen = computed(() => auth.can('legal.manage_obligations'));
 
-const date = (value) => (value ? formatDate(value, locale.value) : t('legal.shared.notRecorded'));
-const facts = computed(() => [
+const date = (value) => (value ? formatDate(value, locale.value) : null);
+const facts = computed(() => onRecord([
     { key: 'product', label: terminology.term('product', t('legal.products.product')), value: report.value.product },
-    { key: 'market', label: t('legal.products.market'), value: inLocale(report.value, 'market', locale.value) ?? t('legal.shared.notRecorded') },
-    { key: 'batch', label: t('legal.products.one.batch'), value: report.value.batch ?? t('legal.shared.notRecorded') },
+    { key: 'market', label: t('legal.products.market'), value: inLocale(report.value, 'market', locale.value) },
+    { key: 'batch', label: t('legal.products.one.batch'), value: report.value.batch },
     { key: 'source', label: t('legal.products.reports.source'), value: t(`legal.products.reports.kindOfSource.${report.value.source}`) },
     { key: 'reported', label: t('legal.products.reports.reported'), value: date(report.value.reported_on) },
     { key: 'occurred', label: t('legal.products.reports.occurred'), value: date(report.value.occurred_on) },
-]);
+], { t, locale }));
 
 const PERSONAL = { narrative: 'narrative', patient_description: 'patient', reporter_name: 'reporterName', reporter_contact: 'reporterContact', assessment: 'assessment' };
-const person = computed(() => Object.entries(PERSONAL).map(([key, name]) => ({
-    key, label: t(`legal.products.reports.${name}`), value: report.value.personal[key] ?? t('legal.shared.notRecorded'),
-})));
+const person = computed(() => onRecord(Object.entries(PERSONAL).map(([key, name]) => ({
+    key, label: t(`legal.products.reports.${name}`), value: report.value.personal[key],
+})), { t, locale }));
 
 const move = () => dialog.ask({
     title: t('legal.products.reports.move'),

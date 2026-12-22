@@ -63,7 +63,7 @@ const findings = computed(() => props.answer.researched.map((one, at) => ({
   <PageSection v-if="reliefs.rows.length > 0" :title="t('legal.scenario.reliefs.title')" :subtitle="reliefs.note">
     <ul class="said">
       <li v-for="row in reliefs.rows" :key="row.key">
-        <strong><bdi>{{ row.title }}</bdi></strong> <bdi v-if="row.place" class="said__place">{{ row.place }}</bdi>
+        <strong>{{ nameIn(row.title) }}</strong> <bdi v-if="row.place" class="said__place">{{ row.place }}</bdi>
         <p v-for="line in row.lines" :key="line">{{ isolateFigures(line) }}</p>
       </li>
     </ul>
@@ -71,7 +71,7 @@ const findings = computed(() => props.answer.researched.map((one, at) => ({
   <PageSection v-if="findings.length > 0" :title="t('legal.scenario.findings.title')" :subtitle="t('legal.scenario.findings.note')">
     <ul class="said">
       <li v-for="row in findings" :key="row.key">
-        <strong>{{ row.title }}</strong> <bdi v-if="row.place" class="said__place">{{ row.place }}</bdi>
+        <strong>{{ nameIn(row.title) }}</strong> <bdi v-if="row.place" class="said__place">{{ row.place }}</bdi>
         <p v-for="line in row.lines" :key="line">{{ isolateFigures(line) }}</p>
       </li>
     </ul>

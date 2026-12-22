@@ -107,7 +107,7 @@ const opened = (one) => router.push({ name: 'legal.case', params: { case: one.id
       <div class="first">
         <LeadFigure :label="t(first?.is_overdue ? 'legal.case.passedDeadline' : 'legal.case.nextDeadline')" :statement="lead">
           <template v-if="first">
-            <router-link :to="{ name: 'legal.case', params: { case: first.id } }" class="first__title">{{ titled(first) }}</router-link>
+            <router-link :to="{ name: 'legal.case', params: { case: first.id } }" class="first__title">{{ nameIn(titled(first)) }}</router-link>
             <p>{{ t(`legal.risk.caseType.${first.type}`) }}: {{ t(`legal.risk.caseStage.${first.stage}`) }}</p>
             <p><bdi>{{ heardBy(first) }}</bdi></p>
           </template>
@@ -136,7 +136,7 @@ const opened = (one) => router.push({ name: 'legal.case', params: { case: one.id
         <div v-else class="framed">
           <DataTable :columns="columns" :rows="rows" :row-to="(row) => ({ name: 'legal.case', params: { case: row.id } })">
             <template #cell-title="{ row }">
-              <router-link :to="{ name: 'legal.case', params: { case: row.id } }" class="row__title" @click.stop>{{ titled(row) }}</router-link>
+              <router-link :to="{ name: 'legal.case', params: { case: row.id } }" class="row__title" @click.stop>{{ nameIn(titled(row)) }}</router-link>
               <span class="row__under">{{ sideOf(row) }}</span>
             </template>
             <template #cell-stage="{ row }">

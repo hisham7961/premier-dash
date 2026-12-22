@@ -12,6 +12,7 @@ import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
 import 'case_acts.dart';
+import 'form_asks.dart';
 import 'paper_pieces.dart';
 import 'record_trail.dart';
 import 'risk_acts.dart';
@@ -126,7 +127,7 @@ class CaseScreen extends StatelessWidget {
         RecordHead(
           title: titleOf(strings, one) ?? strings('legal.risk.titleWithheld'),
           quiet: masked,
-          lines: [caseKind(strings, one), sideOf(strings, one)],
+          lines: [caseKind(strings, one), sideOf(strings, one), named(desk.entityName(strings))],
         ),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 2),
@@ -358,7 +359,7 @@ class _Step extends StatelessWidget {
           }),
         if (link?['link'] case final how?)
           Text(strings('legal.risk.caseRiskLink.$how'), style: small),
-        if (link?['note'] case final note?) Text(isolated('$note'), style: small),
+        if (link?['note'] case final note?) Text(written('$note'), style: small),
       ],
     );
   }
@@ -409,7 +410,7 @@ class _PapersState extends State<_Papers> {
                   style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
                 ),
                 if (paper['privilege_reason'] case final why?)
-                  Text(isolated('$why'), style: theme.textTheme.bodyMedium),
+                  Text(written('$why'), style: theme.textTheme.bodyMedium),
                 Text(
                   together(strings, [
                     inLanguage(

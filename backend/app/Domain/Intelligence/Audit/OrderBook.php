@@ -8,6 +8,7 @@ use App\Domain\Analytics\Support\BusinessTime;
 use App\Models\PurchaseOrder;
 use App\Models\SalesOrder;
 use Illuminate\Database\Query\Builder;
+use Illuminate\Database\Query\JoinClause;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -18,6 +19,9 @@ use Illuminate\Support\Facades\DB;
  */
 final readonly class OrderBook
 {
+    /** Odoo's word for goods, and the one it used for those kept in stock before the two were joined. */
+    private const GOODS = ['consu', 'product'];
+
     /** @param  list<string>  $states */
     private function __construct(
         private CompanyBooks $books,
@@ -41,9 +45,14 @@ final readonly class OrderBook
     }
 
     /** The day an order was confirmed, where the business is. Odoo keeps the moment in another zone. */
+    public static function day(): string
+    {
+        return BusinessTime::localDate('o.date_order');
+    }
+
     public static function dated(): string
     {
-        return BusinessTime::localDate('o.date_order').' as on_date';
+        return self::day().' as on_date';
     }
 
     /** Confirmed orders dated in the period, as `o`. */
@@ -65,6 +74,30 @@ final readonly class OrderBook
             ->when($this->hasTextLines, static fn (Builder $query): Builder => $query->whereNull('l.display_type'))
             ->selectRaw("l.{$this->orderKey} as order_id, l.product_odoo_id, l.uom_odoo_id, l.price_subtotal, l.price_unit, l.discount")
             ->selectRaw("l.{$this->ordered}::numeric as ordered, l.{$this->moved}::numeric as moved, l.qty_invoiced::numeric as invoiced");
+    }
+
+    /**
+     * The lines for goods.
+     *
+     * What was delivered of a service is typed in by hand, where it is recorded at all, and a bundle
+     * is delivered by the lines beneath it. Nothing is concluded from the absence of either.
+     */
+    public function goods(): Builder
+    {
+        return $this->withProducts()->whereIn('p.product_type', self::GOODS);
+    }
+
+    /** The lines whose product is not among those copied, so that nobody can say whether they are goods. */
+    public function ofUnknownKind(): Builder
+    {
+        return $this->withProducts()->whereNull('p.product_type');
+    }
+
+    private function withProducts(): Builder
+    {
+        return $this->lines()->leftJoin('products as p', static fn (JoinClause $join): JoinClause => $join
+            ->on('p.odoo_id', '=', 'l.product_odoo_id')
+            ->on('p.odoo_connection_id', '=', 'l.odoo_connection_id'));
     }
 
     /**

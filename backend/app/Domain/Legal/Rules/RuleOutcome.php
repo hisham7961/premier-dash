@@ -189,6 +189,15 @@ final class RuleOutcome
     /** @var list<string> */
     public const PART_PERIODS = [self::PART_IN_FULL, self::PART_NOT_COUNTED, self::PART_BY_THE_DAY];
 
+    /** A return that was handed in after its day, or not at all. */
+    public const LATE_FILING = 'late_filing';
+
+    /** A tax that was paid after its day, or not at all. Interest is one of these. */
+    public const LATE_PAYMENT = 'late_payment';
+
+    /** @var list<string> What a penalty on a tax may be for. A law charges the two apart. */
+    public const BREACHES = [self::LATE_FILING, self::LATE_PAYMENT];
+
     /**
      * The periods a part of which can be measured from two dates.
      *
@@ -212,9 +221,9 @@ final class RuleOutcome
      * `product_subject` and `product_requirement` (one of `ProductRequirement`'s),
      * `cross_border_question` (one of `CrossBorderVocabulary`'s), `month` (1-12), `day` (1-28, so a
      * date exists in every month of every year), `part_period` (one of `PART_PERIODS`),
-     * `period_days` (1-366), `currency` (three capital letters), `price_treatment`, `taxable_base`
-     * and `conversion_basis` (one of `RateTerms`'), `relief_treatment` (one of `TaxRelief`'s),
-     * `body` (who met, as a recorded decision names them).
+     * `breach` (one of `BREACHES`), `period_days` (1-366), `currency` (three capital letters),
+     * `price_treatment`, `taxable_base` and `conversion_basis` (one of `RateTerms`'),
+     * `relief_treatment` (one of `TaxRelief`'s), `body` (who met, as a recorded decision names them).
      *
      * @var array<string, array<string, array{0: string, 1: bool}>>
      */
@@ -346,6 +355,10 @@ final class RuleOutcome
             // law's answer is not on record, and an estimate is the range between the first two.
             'part_period' => ['part_period', false],
             'period_days' => ['period_days', false],
+            // Which tax it is on, and whether it is for filing late or for paying late. A penalty
+            // that says neither is shown in its own words and is put against no return.
+            'tax' => ['tax_type', false],
+            'breach' => ['breach', false],
         ],
 
         self::FILING_REQUIREMENT => [
@@ -474,6 +487,7 @@ final class RuleOutcome
             'tax_type' => is_string($value) && in_array($value, TaxType::ALL, true) ? [] : $wrong,
             'carry_term' => is_string($value) && in_array($value, self::CARRY_TERMS, true) ? [] : $wrong,
             'part_period' => is_string($value) && in_array($value, self::PART_PERIODS, true) ? [] : $wrong,
+            'breach' => is_string($value) && in_array($value, self::BREACHES, true) ? [] : $wrong,
             'period_days' => is_int($value) && $value >= 1 && $value <= 366 ? [] : $wrong,
             'years' => is_int($value) && $value >= 0 && $value <= self::MOST_YEARS ? [] : $wrong,
             'body' => is_string($value) && in_array($value, GovernanceActKind::BODIES, true) ? [] : $wrong,

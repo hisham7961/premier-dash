@@ -177,7 +177,7 @@ function written(saved) {
 </script>
 
 <template>
-  <LegalPage :title="scenario?.name ?? t('legal.scenario.one')" :subtitle="scenario ? words(scenario, 'scenario_type_label') : null">
+  <LegalPage :title="isolateFigures(scenario?.name ?? t('legal.scenario.one'))" :subtitle="scenario ? words(scenario, 'scenario_type_label') : null">
     <template v-if="scenario && catalogue && mayWrite && !runId" #actions>
       <UiButton v-if="mayEdit" variant="secondary" @click="doing = 'change'">{{ t('legal.scenario.form.change') }}</UiButton>
       <UiButton :variant="mayEdit ? 'ghost' : 'secondary'" @click="doing = 'copy'">{{ t(isMine ? 'legal.scenario.form.copy' : 'legal.scenario.form.copyTheirs') }}</UiButton>

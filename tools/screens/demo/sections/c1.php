@@ -13,6 +13,7 @@ declare(strict_types=1);
 use App\Domain\Legal\Obligations\ObligationEngine;
 use App\Models\Company;
 use App\Models\CountryPackVersion;
+use App\Models\LegalEntityFact;
 use App\Models\LegalRule;
 use App\Models\Product;
 use Illuminate\Support\Facades\DB;
@@ -144,7 +145,10 @@ return static function (LegalDemoWorld $world): void {
         }
         $practice($trading, 'licensed_activity', ['code' => 'services', 'authority' => 'Example ministry']);
         $practice($trading, 'actual_activity', ['code' => 'food_supplements']);
-        $practice($trading, 'market', ['country' => 'AE']);
+        // Another section may have put this market on record already, and it is on record once.
+        if (! LegalEntityFact::query()->withoutGlobalScopes()->where('legal_entity_id', $trading)->where('fact_key', 'market')->where('value->country', 'AE')->exists()) {
+            $practice($trading, 'market', ['country' => 'AE']);
+        }
         $practice($trading, 'actual_activity', ['code' => 'ecommerce'], null);
         $practice($emirates, 'licensed_activity', ['code' => 'trading', 'authority' => 'Example free zone']);
         $practice($emirates, 'actual_activity', ['code' => 'trading']);

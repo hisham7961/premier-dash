@@ -19,6 +19,7 @@ import '../../widgets/metrics.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
+import 'form_asks.dart';
 import 'legal_modules.dart';
 import 'legal_page.dart';
 import 'paper_pieces.dart';
@@ -551,7 +552,7 @@ class _RiskName extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Text(switch (titleOf(Strings.of(context), risk)) {
     null => Strings.of(context)('legal.risk.titleWithheld'),
-    final title => isolated(title),
+    final title => written(title),
   }, style: Theme.of(context).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600));
 }
 

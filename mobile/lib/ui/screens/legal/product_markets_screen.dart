@@ -102,7 +102,10 @@ class MarketRow extends StatelessWidget {
       children: [
         if (next != null)
           SaidText((
-            text: '${paperName(strings, next)}: ${timeLeft(strings, next['days']).text}',
+            text: strings(
+              'legal.products.one.${(next['days'] as num) < 0 ? 'ranOut' : 'runsOutNext'}',
+              {'what': paperName(strings, next), 'when': timeLeft(strings, next['days']).text},
+            ),
             tone: timeLeft(strings, next['days']).tone,
           )),
       ],

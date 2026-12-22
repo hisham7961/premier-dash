@@ -1,0 +1,231 @@
+/// What is left of one closing: what the books themselves still need, the steps, and what other
+/// people were asked for.
+library;
+
+import 'package:material_ui/material_ui.dart';
+
+import '../../../l10n/strings.dart';
+import '../../../models/closing.dart';
+import '../../../models/compliance.dart' show Signal;
+import '../../../models/json.dart';
+import '../../../models/papers.dart';
+import '../../../theme/app_theme.dart';
+import '../../widgets/primitives.dart';
+import 'act_sheet.dart';
+import 'closing_acts.dart';
+import 'common_asks.dart' show today;
+import 'compliance_pieces.dart' show StateChip;
+import 'market_pieces.dart' show NothingYet, RecordRow;
+import 'paper_pieces.dart';
+import 'signing_pieces.dart' show askOver;
+
+class ClosingWork extends StatelessWidget {
+  const ClosingWork({super.key, required this.desk, required this.one, required this.onFigures});
+
+  final Desk desk;
+  final Json one;
+
+  /// Shows the checks behind what the books need.
+  final VoidCallback onFigures;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final readiness = mapOf(one['readiness']);
+    final books = heldByTheBooks(readiness);
+    final since = rowsOf(readiness['noticed_since_approval']);
+    String said(String key) => strings('legal.closing.work.$key');
+    Widget reason(Json hold) =>
+        NothingYet(inLanguage(strings, hold['detail'], hold['detail_ar']) ?? '');
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 14,
+      children: [
+        if (books.isNotEmpty)
+          Panel(
+            title: said('books'),
+            note: said('booksNote'),
+            rows: [for (final hold in books) reason(hold)],
+            foot: LinkText(said('seeChecks'), onTap: onFigures),
+          ),
+        if (since.isNotEmpty)
+          Panel(title: said('since'), rows: [for (final hold in since) reason(hold)]),
+        _Steps(desk: desk, one: one),
+        _Missing(desk: desk, one: one),
+      ],
+    );
+  }
+}
+
+class _Steps extends StatelessWidget {
+  const _Steps({required this.desk, required this.one});
+
+  final Desk desk;
+  final Json one;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final count = formatsOf(context).count;
+    final checklist = mapOf(mapOf(one['readiness'])['checklist']);
+    final steps = rowsOf(checklist['items']);
+    final retired = rowsOf(checklist['retired']);
+
+    return Panel(
+      title: strings('legal.closing.work.checklist'),
+      note: strings('legal.closing.work.progress', {
+        'done': isolated(count(steps.where((step) => step['complete'] == true).length)),
+        'all': isolated(count(steps.length)),
+      }),
+      rows: [
+        for (final step in steps) _Step(step, acts: ClosingActs(context, desk, one)),
+        if (retired.isNotEmpty)
+          FoldedPart(
+            title: strings('legal.closing.work.retired'),
+            children: [
+              for (final step in retired)
+                ProseText(
+                  inLanguage(strings, step['label'], step['label_ar']) ?? '${step['key']}',
+                  style: Theme.of(context).textTheme.bodyMedium,
+                ),
+            ],
+          ),
+      ],
+    );
+  }
+}
+
+/// One step: whether it is done, by whom, and what shows it. Pressing it marks it as done, or takes
+/// that back.
+class _Step extends StatelessWidget {
+  const _Step(this.step, {required this.acts});
+
+  final Json step;
+  final ClosingActs acts;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final theme = Theme.of(context);
+    final colors = PremierColors.of(context);
+    final small = theme.textTheme.bodySmall;
+    final done = step['complete'] == true;
+    final may = listOf(mapOf(acts.one['may'])['steps']).contains(step['key']);
+
+    return PanelRow(
+      onTap: may ? () => askOver(context, done ? acts.undo(step) : acts.complete(step)) : null,
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(top: 1),
+              child: Icon(
+                done ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
+                size: 20,
+                color: done ? colors.positive : colors.muted,
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 3,
+                children: [
+                  Text(
+                    inLanguage(strings, step['label'], step['label_ar']) ?? '',
+                    style: theme.textTheme.titleMedium?.copyWith(fontSize: 15),
+                  ),
+                  ProseText(
+                    done
+                        ? strings('legal.closing.work.doneBy', {
+                            'name': named(step['completed_by']),
+                            'date': isolated(
+                              formatsOf(context).date('${step['completed_at'] ?? ''}'),
+                            ),
+                          })
+                        : inLanguage(strings, step['evidence'], step['evidence_ar']) ?? '',
+                    style: small,
+                  ),
+                  if (step['evidence_reference'] case final reference?)
+                    ProseText(
+                      strings('legal.closing.work.evidence', {'what': named(reference)}),
+                      style: small,
+                    ),
+                  if (step['note'] case final note? when '$note'.trim().isNotEmpty)
+                    QuoteText('$note'),
+                  if (!done && step['blocking'] != true)
+                    ProseText(strings('legal.closing.work.optional'), style: small),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+/// What somebody else has to send before the period can be closed, and what they answered.
+class _Missing extends StatelessWidget {
+  const _Missing({required this.desk, required this.one});
+
+  final Desk desk;
+  final Json one;
+
+  /// What is still waited for comes first, the nearest day on top.
+  static String _order(Json row) =>
+      '${row['status'] == 'open' ? 0 : 1}${row['due_on'] ?? '9999-12-31'}';
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    final acts = ClosingActs(context, desk, one);
+    final may = mapOf(one['may'])['work'] == true;
+    final rows = [...rowsOf(mapOf(one['readiness'])['missing_data'])]
+      ..sort((a, b) => _order(a).compareTo(_order(b)));
+
+    return Panel(
+      title: strings('legal.closing.missing.title'),
+      rows: [
+        if (rows.isEmpty) NothingYet(strings('legal.closing.missing.none')),
+        for (final row in rows) _question(context, strings, acts, row, may),
+      ],
+      foot: may ? ActRow([acts.askFor]) : null,
+    );
+  }
+
+  Widget _question(BuildContext context, Strings strings, ClosingActs acts, Json row, bool may) {
+    String said(String key, [Json? args]) => strings('legal.closing.missing.$key', args);
+    String day(Object? on) => isolated(formatsOf(context).date('${on ?? ''}'));
+    final open = row['status'] == 'open';
+    final holds = open && row['blocking'] == true;
+    final due = open ? row['due_on'] as String? : null;
+    final late = due != null && due.compareTo(today) < 0;
+
+    return RecordRow(
+      title: inLanguage(strings, row['subject'], row['subject_ar']) ?? '',
+      end: StateChip(
+        holds ? said('holds') : said('state.${row['status']}'),
+        switch (row['status']) {
+          'open' => holds ? Signal.danger : Signal.warning,
+          'answered' => Signal.positive,
+          _ => Signal.none,
+        },
+      ),
+      lines: [
+        said('neededFor', {'what': named(inLanguage(strings, row['affects'], row['affects_ar']))}),
+        if (row['requested_from'] case final who?) said('askedOf', {'who': named(who)}),
+        if (due != null && !late) said('neededBy', {'date': day(due)}),
+        if (row['answered_by'] != null)
+          said('recordedBy', {'name': named(row['answered_by']), 'date': day(row['answered_at'])}),
+      ],
+      children: [
+        if (late) SaidText((text: said('late', {'date': day(due)}), tone: Urgency.danger)),
+        if (row['answer'] case final answer? when '$answer'.trim().isNotEmpty) QuoteText('$answer'),
+        if (may && open) ActRow(acts.settle(row)),
+      ],
+    );
+  }
+}

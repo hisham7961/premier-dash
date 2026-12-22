@@ -1263,6 +1263,10 @@ class NotificationsRepository {
 
   Future<void> markRead({List<int>? ids}) =>
       _api.post('/notifications/read', body: {if (ids != null) 'ids': ids else 'all': true});
+
+  /// Takes the matter of a notice on, for everybody who was told of it.
+  Future<Map<String, dynamic>> takeOn(int id) async =>
+      mapOf((await _api.post('/notifications/$id/acknowledge'))['data']);
 }
 
 /// Product brands: Premier's own grouping over the mirror.
@@ -1435,26 +1439,6 @@ class LegalRepository {
     required String from,
     required String to,
   }) => _api.get('/legal/entities/$entityId/other-taxes', query: {'from': from, 'to': to});
-
-  /// §18's register for one entity: what its bodies decided, each with the separate record of
-  /// what an authority did about it.
-  ///
-  /// The filters the server offers are the shape — kind, state, the decision dates, whether a
-  /// proof stands — and deliberately nothing over a masked field: a title filter is a binary
-  /// search over content the reader may not read.
-  Future<Map<String, dynamic>> governanceActs(int entityId, {String? kind, String? state}) =>
-      _api.get(
-        '/legal/entities/$entityId/governance-acts',
-        query: {'kind': ?kind, 'record_state': ?state},
-      );
-
-  /// What the database would refuse about this entity's standing, before a PATCH meets it.
-  ///
-  /// `existence` answers two questions, not one: `ready` for the transition and `supported` for
-  /// the state. They part company exactly once — a registered entity whose proof has since been
-  /// withdrawn — and that is the only place this platform ever says so.
-  Future<Map<String, dynamic>> governanceStanding(int entityId) =>
-      _api.get('/legal/entities/$entityId/governance-standing');
 
   /// The approval queue: what is waiting for a decision, and what was decided.
   ///

@@ -116,7 +116,7 @@ class _Files extends StatelessWidget {
                   pricingSignal(file['state']),
                 ),
                 lines: [
-                  together(strings, [
+                  inTurn([
                     partyName(strings, file['party']),
                     strings('legal.crossBorder.pricing.version', {'n': file['version']}),
                   ]),
