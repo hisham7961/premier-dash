@@ -2400,6 +2400,13 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                     ->name('entities.advisor-packs.store');
 
                 /*
+                | One entity's history in the order it happened, out of the stores that hold it. There is
+                | no table behind it, and each line is authorised again for whoever is asking.
+                */
+                Route::get('entities/{entity}/memory', [LegalWorkspaceController::class, 'memory'])
+                    ->whereNumber('entity')->name('entities.memory');
+
+                /*
                 | Compliance reports: the question, a name to ask it again under, and the file. The
                 | file goes through the one export path, with its row, its token and its audit entry.
                 | Several entities are asked about here, by name in `entities`; one at its own address.
