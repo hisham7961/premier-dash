@@ -73,15 +73,18 @@ final class JurisdictionRetention
         'legal_obligations',
 
         /*
-         * R10.18's provisions. Counted among the records, and this is the clearest case of the
-         * four: a provision is a figure *this business* asserted about what it expects to owe
-         * under a named country's law. It is not registry structure, it is not public legal
-         * knowledge, and it is not somebody's authorisation — it is a number in the accounts.
+         * §10's three tax registers. Counted among the records, and they are the clearest case of
+         * the set: each row is a figure *this business* asserted about its own tax under a named
+         * country's law. That is not registry structure, not public legal knowledge and not
+         * somebody's authorisation — it is a number in the accounts.
          *
-         * Which is why its jurisdiction is `RESTRICT` and not `CASCADE`: an owner removing a
-         * jurisdiction they have booked a provision against should be told so and stopped, not
-         * have the booking silently detached from the only law that explains it.
+         * Which is why their jurisdiction is `RESTRICT` and not `CASCADE`: an owner removing a
+         * jurisdiction they have booked a provision, claimed a credit or recorded a result against
+         * should be told so and stopped, not have the entry silently detached from the only law
+         * that explains it.
          */
+        'legal_tax_credits',
+        'legal_tax_period_results',
         'legal_tax_provisions',
 
         // §21's register. Counted among the records because a risk is a statement about somebody's

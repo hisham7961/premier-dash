@@ -220,11 +220,13 @@ final class JurisdictionRetentionTest extends TestCase
             'legal_sources.authority_id -> legal_authorities' => 'SET NULL',
             'legal_sources.jurisdiction_id -> jurisdictions' => 'SET NULL',
             /*
-             * R10.18's provisions. Restricted for the plainest reason of the set: the row is a
-             * figure in this business's own accounts, asserted under a named country's law, and a
-             * provision whose jurisdiction had been detached would be an amount the business says
-             * it owes somebody, with no way left to say who.
+             * §10's three tax registers. Restricted for the plainest reason of the set: each row is
+             * a figure in this business's own accounts, asserted under a named country's law, and
+             * one whose jurisdiction had been detached would be an amount the business says it
+             * owes, claims or lost, with no way left to say under what.
              */
+            'legal_tax_credits.jurisdiction_id -> jurisdictions' => 'RESTRICT',
+            'legal_tax_period_results.jurisdiction_id -> jurisdictions' => 'RESTRICT',
             'legal_tax_provisions.jurisdiction_id -> jurisdictions' => 'RESTRICT',
 
             // A task's jurisdiction is a filter, copied from its subject, so detaching it loses a

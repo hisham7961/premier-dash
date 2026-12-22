@@ -40,6 +40,8 @@ use App\Models\LegalRisk;
 use App\Models\LegalRiskEvidence;
 use App\Models\LegalRule;
 use App\Models\LegalRuleVersion;
+use App\Models\LegalTaxCredit;
+use App\Models\LegalTaxPeriodResult;
 use App\Models\LegalTaxProvision;
 use App\Models\User;
 use Illuminate\Database\QueryException;
@@ -91,6 +93,8 @@ final class LegalEntityIsolationTest extends TestCase
         yield 'governance act' => [LegalGovernanceAct::class, 'legal_entity_id'];
         yield 'governance proof' => [LegalGovernanceActRegistration::class, 'legal_entity_id'];
         yield 'tax provision' => [LegalTaxProvision::class, 'legal_entity_id'];
+        yield 'tax credit' => [LegalTaxCredit::class, 'legal_entity_id'];
+        yield 'tax period result' => [LegalTaxPeriodResult::class, 'legal_entity_id'];
         yield 'audit run' => [LegalAuditRun::class, 'legal_entity_id'];
         yield 'audit period' => [LegalAuditPeriod::class, 'legal_entity_id'];
         yield 'audit finding' => [LegalAuditFinding::class, 'legal_entity_id'];
@@ -152,6 +156,8 @@ final class LegalEntityIsolationTest extends TestCase
         $this->caseFor($entity);
         $this->governanceProofFor($entity);
         $this->provisionFor($entity);
+        $this->taxCreditFor($entity);
+        $this->taxPeriodResultFor($entity);
         $this->auditSweepFor($entity);
         $this->assertGreaterThan(0, $this->unscopedCount($model), 'the fixture wrote no rows');
 
@@ -185,6 +191,8 @@ final class LegalEntityIsolationTest extends TestCase
             $this->caseFor($entity);
             $this->governanceProofFor($entity);
             $this->provisionFor($entity);
+            $this->taxCreditFor($entity);
+            $this->taxPeriodResultFor($entity);
             $this->auditSweepFor($entity);
         }
 
@@ -888,12 +896,6 @@ final class LegalEntityIsolationTest extends TestCase
     }
 
     /**
-     * One legal risk on that entity — §21's register.
-     *
-     * `possible` and with no penalty, so the fixture satisfies every CHECK without claiming a
-     * finding nobody made. This suite is about scope, not about what a risk may say.
-     */
-    /**
      * One tax provision under that entity — R10.18's estimate, scoped like everything else here.
      *
      * Written as a proposal: the lifecycle is not what this test is about, and a proposal is as
@@ -903,20 +905,55 @@ final class LegalEntityIsolationTest extends TestCase
     private function provisionFor(LegalEntity $entity): LegalTaxProvision
     {
         return LegalTaxProvision::query()->withoutLegalEntityScope()->create([
-            'legal_entity_id' => $entity->id,
-            'jurisdiction_id' => $this->jurisdictionForIsolation()->id,
-            'tax_type' => 'vat',
-            'period_from' => '2026-01-01',
-            'period_to' => '2026-12-31',
+            ...$this->taxEntryFor($entity, 'vat'),
             'amount' => '1000.000000',
-            'currency_code' => 'KWD',
             'basis' => 'Written by the isolation fixture.',
             'basis_ar' => 'كتبه تثبيت العزل التجريبي.',
+        ]);
+    }
+
+    /** One credit claimed against that entity's tax — R10.16's register. */
+    private function taxCreditFor(LegalEntity $entity): LegalTaxCredit
+    {
+        return LegalTaxCredit::query()->withoutLegalEntityScope()->create([
+            ...$this->taxEntryFor($entity, 'vat'),
+            'amount' => '1000.000000',
+            'eligibility' => LegalTaxCredit::UNCERTAIN,
+            'eligibility_basis' => 'Written by the isolation fixture.',
+            'eligibility_basis_ar' => 'كتبه تثبيت العزل التجريبي.',
+        ]);
+    }
+
+    /** What that entity's taxable result came to for one period — R10.17's recorded half. */
+    private function taxPeriodResultFor(LegalEntity $entity): LegalTaxPeriodResult
+    {
+        return LegalTaxPeriodResult::query()->withoutLegalEntityScope()->create([
+            ...$this->taxEntryFor($entity, 'corporate_income'),
+            'result' => '-1000.000000',
+            'basis' => 'Written by the isolation fixture.',
+            'basis_ar' => 'كتبه تثبيت العزل التجريبي.',
+        ]);
+    }
+
+    /**
+     * What a row on any of §10's three tax registers has in common with the others.
+     *
+     * @return array<string, mixed>
+     */
+    private function taxEntryFor(LegalEntity $entity, string $tax): array
+    {
+        return [
+            'legal_entity_id' => $entity->id,
+            'jurisdiction_id' => $this->jurisdictionForIsolation()->id,
+            'tax_type' => $tax,
+            'period_from' => '2026-01-01',
+            'period_to' => '2026-12-31',
+            'currency_code' => 'KWD',
             'status' => LegalTaxProvision::PROPOSED,
-            'content_digest' => LegalTaxProvision::digestFor('vat', '2026-01-01', '2026-12-31', '1000.000000', 'KWD', 'Written by the isolation fixture.'),
+            'content_digest' => hash('sha256', 'the isolation fixture'),
             'proposed_by' => $this->userWith([], [], true)->id,
             'proposed_at' => now(),
-        ]);
+        ];
     }
 
     /**
@@ -990,6 +1027,12 @@ final class LegalEntityIsolationTest extends TestCase
         return $finding;
     }
 
+    /**
+     * One legal risk on that entity — §21's register.
+     *
+     * `possible` and with no penalty, so the fixture satisfies every CHECK without claiming a
+     * finding nobody made. This suite is about scope, not about what a risk may say.
+     */
     private function riskFor(LegalEntity $entity): LegalRisk
     {
         return LegalRisk::query()->withoutLegalEntityScope()->create([

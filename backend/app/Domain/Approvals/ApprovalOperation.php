@@ -147,8 +147,41 @@ final class ApprovalOperation
      * spent on means it cannot be carried silently to a different number. `RULE_MERGE` takes a
      * second person because getting it wrong removes a filing from every entity in a jurisdiction
      * at once; this is one estimate for one period, and reversible.
+     *
+     * So `legal.manage_obligations` and `legal.approve_actions` being two grants separates two
+     * people only where a business gives them to two people. Somebody holding both may approve what
+     * they proposed, and nothing in this platform may be written as though they could not.
      */
     public const TAX_PROVISION_APPROVE = 'legal.tax_provision.approve';
+
+    /**
+     * A credit goes on the register with the eligibility somebody stated for it — V4 R10.16.
+     *
+     * Priced as the provision is, and the direction is why it is not priced any lower: an eligible
+     * credit makes a computed liability smaller, so a wrong one is the mistake an authority comes
+     * back for. `qualified_reviewer` is true because whether a relief is allowed is an
+     * interpretation of a law, which is what that flag is for.
+     *
+     * The eligibility is signed along with the amount. Moving a credit from uncertain to eligible
+     * is therefore not an edit: it is a revision, and costs an approval of its own.
+     *
+     * No second person, for the provision's reason — one credit, superseded as easily as approved,
+     * and nothing has left the building.
+     */
+    public const TAX_CREDIT_APPROVE = 'legal.tax_credit.approve';
+
+    /**
+     * What a period's taxable result came to is accepted as a recorded fact — V4 R10.17.
+     *
+     * One figure with a long reach: every balance of losses after that period is worked out from
+     * it. `qualified_reviewer` is true for that reason and for the provision's, since a taxable
+     * result is accounting profit after adjustments somebody had to judge.
+     *
+     * It is still reversible, and more completely than most things here. No balance is stored, so
+     * superseding a result corrects every later period at once and leaves no stale total behind,
+     * which is what keeps this at one authorised person and not two.
+     */
+    public const TAX_PERIOD_RESULT_APPROVE = 'legal.tax_period_result.approve';
 
     /**
      * Every operation, with the four properties above.
@@ -159,6 +192,20 @@ final class ApprovalOperation
     {
         return [
             self::TAX_PROVISION_APPROVE => [
+                'permission' => Permissions::LEGAL_APPROVE_ACTIONS,
+                'second_person' => false,
+                'single_use' => false,
+                'ttl_minutes' => null,
+                'qualified_reviewer' => true,
+            ],
+            self::TAX_CREDIT_APPROVE => [
+                'permission' => Permissions::LEGAL_APPROVE_ACTIONS,
+                'second_person' => false,
+                'single_use' => false,
+                'ttl_minutes' => null,
+                'qualified_reviewer' => true,
+            ],
+            self::TAX_PERIOD_RESULT_APPROVE => [
                 'permission' => Permissions::LEGAL_APPROVE_ACTIONS,
                 'second_person' => false,
                 'single_use' => false,
