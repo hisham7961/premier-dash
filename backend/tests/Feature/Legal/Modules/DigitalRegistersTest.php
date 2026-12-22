@@ -180,6 +180,13 @@ final class DigitalRegistersTest extends TestCase
         self::assertSame(['email', '2026-12-01', '2026-06-02', 'developer-policies/data-use'], [$held['scope'], $held['review_on'], $held['retrieved_on'], $held['document']]);
         self::assertStringContainsString('privacy policy', $held['obligation']);
 
+        // Whoever reads an entry can add what belongs under it without asking for the whole module.
+        $shown = $this->getJson($this->url('compliance-records/'.$app))->json();
+        self::assertSame(['platform_permission'], array_column($shown['data']['registers_under'], 'key'));
+        self::assertContains('obligation', array_column($shown['data']['registers_under'][0]['fields'], 'key'));
+        self::assertNotSame('', $shown['data']['module_label_ar']);
+        self::assertNotSame([], $shown['meta']['words']['source_classes']);
+
         // One nobody has read the document for is short of it, and says so.
         $bare = $this->record('platform_permission', 'Catalogue', ['scope' => 'catalog_management'], ['parent_record_id' => $app]);
         self::assertEqualsCanonicalizing(['obligation', 'document', 'retrieved_on', 'review_on'], $this->getJson($this->url('compliance-records/'.$bare))->json('data.missing'));

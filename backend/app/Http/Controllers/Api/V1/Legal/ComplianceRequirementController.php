@@ -83,7 +83,7 @@ class ComplianceRequirementController extends Controller
                 'total' => $all->count(),
                 'by_source' => RequirementSummary::bySource($all),
                 'by_status' => RequirementSummary::counts($all),
-                'words' => self::words(),
+                'words' => self::requirementWords(),
             ],
         ]);
     }
@@ -215,6 +215,11 @@ class ComplianceRequirementController extends Controller
     /** Ask the approved rules again, now that a fact, a record or a rule has changed. */
     public function derive(Request $request, LegalEntity $entity): JsonResponse
     {
+        // No law asks anything of a company that does not exist yet.
+        if ($entity->isPlanned()) {
+            return $this->refused(['entity_not_formed_yet']);
+        }
+
         $summary = $this->derivation->refresh($entity, $this->reader($request));
 
         return response()->json(['data' => $summary, 'meta' => ['legal_entity_id' => (int) $entity->id]]);
@@ -232,17 +237,6 @@ class ComplianceRequirementController extends Controller
             : response()->json(['data' => ['task_id' => (int) $task->id, 'state' => $task->state]], 201);
     }
 
-    /** The words both clients print for what a requirement can say. */
-    public static function words(): array
-    {
-        return [
-            'source_classes' => self::choices(Words::sourceLabels()),
-            'statuses' => self::choices(Words::statusLabels()),
-            'applicability' => self::choices(Words::applicabilityLabels()),
-            'platforms' => self::choices(Words::platformLabels()),
-        ];
-    }
-
     private function reachable(Request $request, LegalEntity $entity, ComplianceRequirement $requirement): void
     {
         $this->sameEntity($entity, $requirement);
@@ -255,7 +249,7 @@ class ComplianceRequirementController extends Controller
 
         $body = [
             'data' => RequirementDisclosure::visibleTo($this->reader($request))->full($requirement),
-            'meta' => ['legal_entity_id' => (int) $requirement->legal_entity_id, 'words' => self::words()],
+            'meta' => ['legal_entity_id' => (int) $requirement->legal_entity_id, 'words' => self::requirementWords()],
         ];
 
         return $status === 201 ? response()->json($body, 201) : response()->json($body);

@@ -12,8 +12,8 @@ use Carbon\CarbonImmutable;
  * Where a record stands today, worked out from its dates and never stored.
  *
  * Storing "expired" would make a certificate current until something remembered to run. An entry
- * that is missing a part it needs says so before anything else is said about it, and one that runs
- * out with no date recorded is "no end date", which is not the same as current.
+ * that is missing a part it needs says so before anything else is said about it, one that runs
+ * out with no date recorded is "no end date", and one nobody has approved is not called current.
  */
 final readonly class RecordPosition
 {
@@ -50,6 +50,10 @@ final readonly class RecordPosition
             return new self(RecordVocabulary::STANDING_INCOMPLETE, $missing, $daysLeft);
         }
 
+        if (! self::isSettled($record, $kind)) {
+            return new self(RecordVocabulary::STANDING_NOT_COUNTED, [], $daysLeft);
+        }
+
         $starts = $record->starts_on;
 
         return new self(match (true) {
@@ -59,18 +63,17 @@ final readonly class RecordPosition
         }, [], $daysLeft);
     }
 
-    /**
-     * Whether the record can be relied on today: nothing missing, begun, and not run out.
-     *
-     * A record somebody has to approve is not relied on until they have.
-     */
+    /** Whether the record can be relied on today: nothing missing, settled, begun, and not run out. */
     public static function counts(ComplianceRecord $record, ?CarbonImmutable $today = null): bool
     {
-        $position = self::of($record, $today);
+        return in_array(self::of($record, $today)->standing, [RecordVocabulary::STANDING_CURRENT, RecordVocabulary::STANDING_EXPIRING], true);
+    }
 
-        return in_array($position->standing, [RecordVocabulary::STANDING_CURRENT, RecordVocabulary::STANDING_EXPIRING], true)
-            && ($record->definition()?->decided !== true || RecordDecision::of($record)->isApproved())
-            && ! $record->awaitsConfirmation();
+    /** What somebody has to approve is not relied on until they have, nor what a machine read until a person confirms it. */
+    private static function isSettled(ComplianceRecord $record, ?RecordKind $kind): bool
+    {
+        return ! $record->awaitsConfirmation()
+            && ($kind?->decided !== true || RecordDecision::of($record)->isApproved());
     }
 
     /** @return list<string> */

@@ -6,6 +6,7 @@ namespace App\Domain\Legal\Modules\Records;
 
 use App\Domain\Access\Permissions;
 use App\Domain\Legal\LegalFactKey;
+use App\Domain\Legal\Modules\ComplianceModuleRegistry;
 use App\Domain\Legal\Modules\Evidence\EvidenceDisclosure;
 use App\Domain\Legal\Modules\WrittenAmount;
 use App\Models\Approval;
@@ -125,6 +126,8 @@ final readonly class RecordDisclosure
 
         return [
             ...$this->line($record, $today),
+            'module_label' => ComplianceModuleRegistry::get((string) $record->module_key)?->label,
+            'module_label_ar' => ComplianceModuleRegistry::get((string) $record->module_key)?->labelAr,
             'authority' => $record->authority === null ? null : [
                 'id' => (int) $record->authority->id,
                 'name' => $record->authority->name,

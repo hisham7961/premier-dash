@@ -204,7 +204,7 @@ final class ModulePagesTest extends TestCase
         $listed = fn (User $who) => collect($this->actingAs($who)->getJson('/api/v1/legal/compliance-modules?workspace=controls&legal_entity_id='.$this->entity()->id)->assertOk()->json('data.modules'))->keyBy('key');
 
         $insurance = $listed($this->manager())['insurance']['standing'];
-        self::assertEquals(['live' => 3, 'expired' => 1, 'expiring' => 1, 'ended' => 1], $insurance['entries']);
+        self::assertEquals(['live' => 3, 'expired' => 1, 'expiring' => 1, 'not_counted' => 0, 'ended' => 1], $insurance['entries']);
         self::assertSame(1, $insurance['requirements']['unknown']);
         self::assertSame(0, $insurance['requirements']['met']);
         self::assertSame(1, $listed($this->manager())['banking_kyc']['standing']['entries']['live']);

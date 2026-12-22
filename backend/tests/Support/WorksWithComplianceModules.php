@@ -232,6 +232,19 @@ trait WorksWithComplianceModules
         ]);
     }
 
+    /**
+     * What one module of the controls workspace holds, as its front page is told.
+     *
+     * @return array{requirements: array<string, int>, entries: array<string, int>, waiting: array<string, int>}
+     */
+    private function waitingIn(string $module, ?LegalEntity $entity = null): array
+    {
+        $listed = $this->actingAs($this->manager())
+            ->getJson('/api/v1/legal/compliance-modules?workspace=controls&legal_entity_id='.($entity ?? $this->entity())->id)->assertOk();
+
+        return collect($listed->json('data.modules'))->firstWhere('key', $module)['standing'];
+    }
+
     /** The value a register field was answered with. */
     private static function fieldOf(TestResponse $response, string $key, string $from = 'data.fields'): mixed
     {

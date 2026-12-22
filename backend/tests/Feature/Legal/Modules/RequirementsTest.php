@@ -8,6 +8,7 @@ use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Rules\RuleInputs;
 use App\Models\AuditLog;
 use App\Models\ComplianceRequirement;
+use App\Models\LegalEntity;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -336,6 +337,28 @@ final class RequirementsTest extends TestCase
     }
 
     #[Test]
+    public function a_duty_resting_on_a_policy_on_file_is_judged_against_one_version_of_it(): void
+    {
+        $terms = ['policy_type' => 'returns', 'locale' => 'en', 'version_label' => '4', 'location' => 'https://example.test/returns', 'approved_by' => 'A director', 'starts_on' => '2026-01-01'];
+        $policy = $this->record('published_policy', 'Returns policy', $terms);
+        $this->grant($this->manager(), $another = $this->entityIn($this->country(), 'Another'));
+        $theirs = $this->record('published_policy', 'Somebody else\'s', $terms, entity: $another);
+
+        $this->enter('internal_policy', ['policy_record_id' => $theirs])->assertUnprocessable()->assertJsonPath('problems.0', 'unknown:policy_record_id');
+
+        $entered = $this->enter('internal_policy', ['policy_record_id' => $policy])->assertCreated()->json('data');
+        self::assertSame(
+            ['Returns policy', 1, 'e_commerce'],
+            [$entered['source']['policy']['label'], $entered['source']['policy']['version'], $entered['source']['policy']['module']],
+        );
+
+        $paper = $this->documentOnFile()->id;
+        $this->assess($entered['id'], 'met', [$paper])->assertUnprocessable()->assertJsonPath('problems.0', 'required:policy_record_id');
+        $this->assess($entered['id'], 'met', [$paper], ['policy_record_id' => $policy])
+            ->assertCreated()->assertJsonPath('data.assessments.0.policy_record_id', $policy);
+    }
+
+    #[Test]
     public function an_older_assessment_is_kept_and_does_not_replace_a_newer_one(): void
     {
         $id = (int) $this->enter('contract')->json('data.id');
@@ -440,6 +463,26 @@ final class RequirementsTest extends TestCase
         $this->actingAs($this->reader())->patchJson($this->url('compliance-requirements/'.$id), ['status' => 'blocked', 'status_reason' => 'x'])->assertForbidden();
         $this->postJson($this->url('compliance-requirements/derivation'))->assertForbidden();
         $this->postJson($this->url("compliance-requirements/{$id}/assessments"), [])->assertForbidden();
+    }
+
+    #[Test]
+    public function no_law_asks_anything_of_a_company_that_does_not_exist_yet(): void
+    {
+        $this->rule('privacy.duty.notice');
+        $planned = LegalEntity::query()->withoutLegalEntityScope()->create([
+            'name' => 'Planned fixture', 'kind' => 'planned', 'status' => 'draft',
+            'country_code' => 'AE', 'jurisdiction_id' => $this->country()->id,
+        ]);
+        $this->grant($this->manager(), $planned);
+
+        $this->actingAs($this->manager())->postJson($this->url('compliance-requirements/derivation', $planned))
+            ->assertUnprocessable()
+            ->assertJsonPath('problems', ['entity_not_formed_yet'])
+            ->assertJsonPath('explained.0.message', 'This company does not exist yet, so no law asks anything of it.');
+        self::assertSame([], $this->column('id'));
+
+        // The same rule and the same country, for a company that does exist.
+        self::assertSame(1, $this->derive()['added']);
     }
 
     // ── Helpers ─────────────────────────────────────────────────────────────────────────────

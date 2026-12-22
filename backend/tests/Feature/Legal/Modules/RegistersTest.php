@@ -105,6 +105,14 @@ final class RegistersTest extends TestCase
 
                 self::assertCount(count($module->kinds()), $page->json('data.registers'), $module->key);
                 self::assertSame($module->panels, $page->json('data.panels'), $module->key);
+
+                // A date is called what its register calls it, and only a date the register has is named.
+                foreach ($page->json('data.registers') as $register) {
+                    foreach ($register['dates'] as $column => $words) {
+                        self::assertContains($column, ['ends_on', 'due_on', 'review_on']);
+                        self::assertContains($words['label'], array_column($register['fields'], 'label'), $register['key']);
+                    }
+                }
             }
         }
     }
@@ -329,6 +337,8 @@ final class RegistersTest extends TestCase
         ], ['retain_until' => '2030-01-01']);
 
         self::assertSame(['awaiting_decision'], $this->findings($id));
+        $standing = fn (): array => [$this->reading($id)->json('data.standing'), $this->waitingIn('banking_kyc')['entries']['not_counted']];
+        self::assertSame(['not_counted', 1], $standing(), 'an entry nobody approved was called current');
         $asked = $this->actingAs($this->manager())->postJson($this->url("compliance-records/{$id}/decision-request"))->assertCreated();
         $asked->assertJsonPath('data.decided.state', 'pending');
         $approval = (int) $asked->json('data.decided.approval_id');
@@ -344,8 +354,10 @@ final class RegistersTest extends TestCase
         $decided->assertJsonPath('data.decided.decided_by', $this->signer()->name);
         self::assertNotNull($decided->json('data.decided.decided_at'));
         $decided->assertJsonPath('data.counts', true);
+        self::assertSame(['current', 0], $standing());
 
         $this->actingAs($this->manager())->patchJson($this->url('compliance-records/'.$id), ['fields' => ['party_name' => 'Somebody Else']])->assertOk();
+        self::assertSame(['not_counted', 1], $standing(), 'an approval of other words still counted');
         $after = $this->reading($id);
         self::assertNotSame('approved', $after->json('data.decided.state'), 'the approval followed a change nobody approved');
         $after->assertJsonPath('data.counts', false);

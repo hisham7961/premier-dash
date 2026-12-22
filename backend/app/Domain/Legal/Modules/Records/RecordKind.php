@@ -103,6 +103,25 @@ final readonly class RecordKind
         return array_intersect($this->notices, NoticeVocabulary::ABOUT_A_PERSON) !== [];
     }
 
+    /**
+     * What this kind calls each date somebody has to act on. An object, so that a kind with none
+     * answers `{}`.
+     */
+    private function dateWords(): object
+    {
+        $words = [];
+
+        foreach (['ends_on', 'due_on', 'review_on'] as $column) {
+            $field = $this->fieldIn($column);
+
+            if ($field !== null) {
+                $words[$column] = ['label' => $field->label, 'label_ar' => $field->labelAr];
+            }
+        }
+
+        return (object) $words;
+    }
+
     /** @return array<string, mixed> */
     public function toArray(): array
     {
@@ -131,6 +150,7 @@ final readonly class RecordKind
             'statuses' => array_map(static fn (string $status): array => [
                 'value' => $status, 'label' => $labels[$status]['en'], 'label_ar' => $labels[$status]['ar'],
             ], $this->statuses),
+            'dates' => $this->dateWords(),
             'fields' => array_map(static fn (RecordField $field): array => $field->toArray(), $this->fields),
         ];
     }
