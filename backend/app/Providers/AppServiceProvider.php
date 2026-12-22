@@ -10,9 +10,14 @@ use App\Domain\Ai\Answer\Answers;
 use App\Domain\Ai\Attachments\Attachments;
 use App\Domain\Ai\Attachments\Readers\DelimitedReader;
 use App\Domain\Ai\Attachments\Readers\DocumentReader;
+use App\Domain\Ai\Attachments\Readers\ImageReader;
 use App\Domain\Ai\Attachments\Readers\PdfReader;
 use App\Domain\Ai\Attachments\Readers\TextReader;
 use App\Domain\Ai\Attachments\Readers\WorkbookReader;
+use App\Domain\Ai\Attachments\Recognition\NoTextRecognition;
+use App\Domain\Ai\Attachments\Recognition\TextRecognition;
+use App\Domain\Ai\Attachments\Scanning\FileScanner;
+use App\Domain\Ai\Attachments\Scanning\NoFileScanner;
 use App\Domain\Ai\Tools\Definitions\AbcTool;
 use App\Domain\Ai\Tools\Definitions\AnalyticsQueryTool;
 use App\Domain\Ai\Tools\Definitions\AuditTool;
@@ -118,13 +123,20 @@ class AppServiceProvider extends ServiceProvider
         // The readers that know how to get text out of a file, and nothing that knows how to
         // run what it read. A format with no reader here is refused at the type gate rather
         // than passed to a generic one.
-        $this->app->singleton(Attachments::class, static fn (): Attachments => new Attachments([
+        $this->app->bind(Attachments::class, static fn ($app): Attachments => new Attachments([
             new TextReader,
             new DelimitedReader,
             new WorkbookReader,
             new DocumentReader,
-            new PdfReader,
-        ]));
+            new PdfReader($app->make(TextRecognition::class)),
+            new ImageReader($app->make(TextRecognition::class)),
+        ], $app->make(FileScanner::class)));
+
+        // Two services this product does not have, each behind the interface it would arrive
+        // through. What is bound here says "nobody looked" and "nothing was read", which is what
+        // every screen then shows.
+        $this->app->bind(FileScanner::class, NoFileScanner::class);
+        $this->app->bind(TextRecognition::class, NoTextRecognition::class);
 
         $this->app->bind(ToolRegistry::class, static fn (): ToolRegistry => new ToolRegistry([
             new MetricCatalogueTool,

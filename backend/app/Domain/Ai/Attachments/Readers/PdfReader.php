@@ -8,6 +8,8 @@ use App\Domain\Ai\Attachments\Extraction;
 use App\Domain\Ai\Attachments\Kinds;
 use App\Domain\Ai\Attachments\Limits;
 use App\Domain\Ai\Attachments\Reader;
+use App\Domain\Ai\Attachments\Recognition\NoTextRecognition;
+use App\Domain\Ai\Attachments\Recognition\TextRecognition;
 use App\Models\AiAttachment;
 use Throwable;
 
@@ -55,9 +57,18 @@ final class PdfReader implements Reader
         'rich_media' => '/\/RichMedia\b/',
     ];
 
+    public function __construct(private readonly TextRecognition $recognition = new NoTextRecognition) {}
+
     public function kind(): string
     {
         return Kinds::PDF;
+    }
+
+    public function version(): string
+    {
+        // 2: pages come out in reading order with a form feed between them, where the file says
+        // which stream belongs to which page.
+        return '2';
     }
 
     public function read(string $path, string $extension): Extraction
@@ -83,7 +94,7 @@ final class PdfReader implements Reader
 
         try {
             $maps = $this->characterMaps($raw);
-            [$text, $streams, $images] = $this->text($raw, $maps);
+            [$text, $streams, $images, $paged] = $this->text($raw, $maps);
         } catch (Throwable $e) {
             return Extraction::unread(AiAttachment::FAILED, 'parse_failed', [
                 ...$summary,
@@ -94,19 +105,23 @@ final class PdfReader implements Reader
         $summary['content_streams'] = $streams;
         $summary['image_objects'] = $images;
         $summary['character_maps'] = count($maps);
+        $summary['paged'] = $paged;
 
-        $trimmed = trim($text);
+        // Form feeds are the page breaks this reader wrote, not something the file said.
+        $trimmed = trim($text, " \n\r\t\v\0\f") === '' ? '' : trim($text);
 
         if ($trimmed === '') {
-            // Nothing came out. Either the pages are pictures, or the text is in a form this
-            // reader does not handle — and the reader is told which is more likely, rather
-            // than being handed an empty attachment that looks like an empty document.
-            return Extraction::unread(
-                AiAttachment::NO_TEXT_LAYER,
-                $images > 0 ? 'scanned_pages' : 'no_text_operators',
-                $summary,
-                pages: $pages,
-            );
+            // Nothing came out. Either the pages are pictures, which text recognition can read if
+            // an engine is connected, or the text is in a form this reader does not handle. Where
+            // neither yields a word the reader is told which is more likely, rather than being
+            // handed an empty attachment that looks like an empty document.
+            return ImageReader::recognise($this->recognition, $path, $extension, $summary, $pages)
+                ?? Extraction::unread(
+                    AiAttachment::NO_TEXT_LAYER,
+                    $images > 0 ? 'scanned_pages' : 'no_text_operators',
+                    [...$summary, 'recognition' => ImageReader::identity($this->recognition)],
+                    pages: $pages,
+                );
         }
 
         if (! Text::looksLikeText($trimmed) || ! $this->readsLikeProse($trimmed, $pages, $images)) {
@@ -376,22 +391,30 @@ final class PdfReader implements Reader
     }
 
     /**
-     * Every text-showing operator in every content stream, in order.
+     * Every text-showing operator in every content stream, page by page.
+     *
+     * Content streams lie in a file in whatever order the writer left them. Where the page tree
+     * says which stream belongs to which page the text comes out in reading order, with a form feed
+     * between pages, so that a passage can be cited by the page it is on. Where it does not (an
+     * object stream hides the tree, or a stream is shared) the order of the file is kept and no
+     * page is claimed for anything.
      *
      * @param  array<string, array<int, string>>  $maps
-     * @return array{0: string, 1: int, 2: int} the text, how many content streams, how many images
+     * @return array{0: string, 1: int, 2: int, 3: bool} the text, how many content streams, how
+     *                                                   many images, and whether pages are known
      */
     private function text(string $raw, array $maps): array
     {
         $images = preg_match_all('/\/Subtype\s*\/Image/', $raw) ?: 0;
-        $out = [];
+        $found = [];
         $streams = 0;
+        $length = 0;
 
         if (preg_match_all('/(\d+)\s+\d+\s+obj\b(.*?)stream\r?\n(.*?)endstream/s', $raw, $objects, PREG_SET_ORDER) === false) {
-            return ['', 0, (int) $images];
+            return ['', 0, (int) $images, false];
         }
 
-        foreach ($objects as [, , $dictionary, $stream]) {
+        foreach ($objects as [, $number, $dictionary, $stream]) {
             $content = $this->decode($dictionary, $stream);
 
             if ($content === null || ! str_contains($content, 'BT')) {
@@ -399,14 +422,118 @@ final class PdfReader implements Reader
             }
 
             $streams++;
-            $out[] = $this->fromContentStream($content, $maps);
+            $text = $this->fromContentStream($content, $maps);
 
-            if (mb_strlen(implode("\n", $out)) > Limits::storedCharacters()) {
+            if ($text === '') {
+                continue;
+            }
+
+            $found[] = [(int) $number, $text];
+            $length += mb_strlen($text);
+
+            if ($length > Limits::storedCharacters()) {
                 break;
             }
         }
 
-        return [implode("\n", array_filter($out)), $streams, (int) $images];
+        $pages = $this->streamPages($raw);
+        $known = $found !== [] && $pages !== [];
+
+        foreach ($found as [$number]) {
+            $known = $known && isset($pages[$number]);
+        }
+
+        if (! $known) {
+            return [implode("\n", array_column($found, 1)), $streams, (int) $images, false];
+        }
+
+        $byPage = array_fill(1, max($pages), []);
+
+        foreach ($found as [$number, $text]) {
+            $byPage[$pages[$number]][] = $text;
+        }
+
+        return [
+            implode("\f", array_map(static fn (array $parts): string => implode("\n", $parts), $byPage)),
+            $streams,
+            (int) $images,
+            true,
+        ];
+    }
+
+    /**
+     * The page each content stream is on, read off the page tree.
+     *
+     * Walked from the catalogue down through `/Kids`, because the order of the page objects in the
+     * file is not the order of the pages. A stream two pages share is on neither for this purpose:
+     * a citation that might be to either page is not a citation.
+     *
+     * @return array<int, int> content stream object number => page, from 1
+     */
+    private function streamPages(string $raw): array
+    {
+        if (preg_match_all('/(?:^|[^0-9])(\d+)\s+\d+\s+obj\b(.*?)(?:stream|endobj)/s', $raw, $objects, PREG_SET_ORDER) === false) {
+            return [];
+        }
+
+        $dictionaries = [];
+        $root = null;
+
+        foreach ($objects as [, $number, $body]) {
+            $dictionaries[(int) $number] = $body;
+
+            if (preg_match('/\/Type\s*\/Catalog\b/', $body) === 1
+                && preg_match('/\/Pages\s+(\d+)\s+\d+\s+R/', $body, $m) === 1) {
+                $root = (int) $m[1];
+            }
+        }
+
+        if ($root === null) {
+            return [];
+        }
+
+        $pages = [];
+        $shared = [];
+        $page = 0;
+        $queue = [$root];
+        $seen = [];
+
+        while ($queue !== [] && $page < Limits::pages()) {
+            $number = array_shift($queue);
+            $body = $dictionaries[$number] ?? null;
+
+            if ($body === null || isset($seen[$number])) {
+                // Out of reach, or a tree that points back at itself. Either way the count of pages
+                // after this one could not be trusted, so none is given.
+                return [];
+            }
+
+            $seen[$number] = true;
+
+            if (preg_match('/\/Kids\s*\[(.*?)\]/s', $body, $kids) === 1) {
+                preg_match_all('/(\d+)\s+\d+\s+R/', $kids[1], $references);
+                $queue = [...array_map(intval(...), $references[1]), ...$queue];
+
+                continue;
+            }
+
+            $page++;
+            $contents = preg_match('/\/Contents\s*\[(.*?)\]/s', $body, $list) === 1
+                ? $list[1]
+                : (preg_match('/\/Contents\s+(\d+\s+\d+\s+R)/', $body, $one) === 1 ? $one[1] : '');
+
+            preg_match_all('/(\d+)\s+\d+\s+R/', $contents, $references);
+
+            foreach (array_map(intval(...), $references[1]) as $stream) {
+                if (isset($pages[$stream]) && $pages[$stream] !== $page) {
+                    $shared[$stream] = true;
+                }
+
+                $pages[$stream] = $page;
+            }
+        }
+
+        return array_diff_key($pages, $shared);
     }
 
     /**

@@ -28,6 +28,11 @@ final class TextReader implements Reader
         return Kinds::TEXT;
     }
 
+    public function version(): string
+    {
+        return '1';
+    }
+
     public function read(string $path, string $extension): Extraction
     {
         $raw = file_get_contents($path, false, null, 0, Limits::storedCharacters() * 4);

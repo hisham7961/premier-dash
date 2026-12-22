@@ -78,6 +78,27 @@ final class LegalFactKey
      */
     public const SHARE_CAPITAL = 'share_capital';
 
+    /**
+     * What a document says about itself: a number printed on it, a date, a name, a length of time.
+     *
+     * Rows of the same table and not of this catalogue. They are statements about a piece of paper
+     * and not about the company, so they are never offered on the entity's own form, `problemsWith()`
+     * refuses one written there, and `isSensitive()` answers yes for each because it says yes to
+     * anything this catalogue does not hold. {@see self::documentShape()} is their shape.
+     */
+    public const DOCUMENT_IDENTIFIER = 'document_identifier';
+
+    public const DOCUMENT_DATE = 'document_date';
+
+    public const DOCUMENT_PARTY = 'document_party';
+
+    public const DOCUMENT_PERIOD = 'document_period';
+
+    /** @var list<string> */
+    public const READ_FROM_DOCUMENTS = [
+        self::DOCUMENT_IDENTIFIER, self::DOCUMENT_DATE, self::DOCUMENT_PARTY, self::DOCUMENT_PERIOD,
+    ];
+
     /** Provenances, in the order §5 lists them. See the migration for why they stay apart. */
     public const OBSERVED = 'observed';
 
@@ -217,6 +238,22 @@ final class LegalFactKey
     public static function all(): array
     {
         return array_keys(self::catalogue());
+    }
+
+    /**
+     * The fields a value read off a document carries, or null for a key that is not one of those.
+     *
+     * @return list<string>|null
+     */
+    public static function documentShape(string $key): ?array
+    {
+        return match ($key) {
+            self::DOCUMENT_IDENTIFIER => ['kind', 'number'],
+            self::DOCUMENT_DATE => ['kind', 'date'],
+            self::DOCUMENT_PARTY => ['role', 'name'],
+            self::DOCUMENT_PERIOD => ['kind', 'days', 'day_type', 'runs_from'],
+            default => null,
+        };
     }
 
     /** Whether this kind's rows are revisions of one state rather than one row per thing. */

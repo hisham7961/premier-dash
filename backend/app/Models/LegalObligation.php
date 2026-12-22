@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Domain\Legal\Documents\DocumentDuties;
+use App\Domain\Legal\Documents\Reading\Clause;
 use App\Domain\Legal\Obligations\ObligationMerge;
 use App\Models\Concerns\LegalEntityScoped;
 use Illuminate\Database\Eloquent\Builder;
@@ -210,6 +212,33 @@ class LegalObligation extends Model
     public function tasks(): MorphMany
     {
         return $this->morphMany(Task::class, 'subject');
+    }
+
+    /**
+     * What to call a duty no rule produced, in both languages, or null where a rule has the title.
+     *
+     * Made from the key and never from the paper it came from: a contract's own title names the
+     * other side, and a list of duties is read by people who may not see that.
+     *
+     * @return array{en: string, ar: string}|null
+     */
+    public function manualTitle(): ?array
+    {
+        if ($this->origin !== self::MANUAL) {
+            return null;
+        }
+
+        [$kind, $what] = [...explode(':', (string) $this->obligation_key, 2), ''];
+
+        if ($kind === 'contract' && isset(Clause::labels()[$what])) {
+            $label = Clause::labels()[$what];
+
+            return ['en' => 'Contract: '.mb_strtolower($label['en']), 'ar' => 'عقد: '.$label['ar']];
+        }
+
+        return $this->obligation_key === DocumentDuties::RENEWAL_KEY
+            ? ['en' => 'Renew a document before it ends', 'ar' => 'تجديد مستند قبل انتهائه']
+            : ['en' => 'Recorded by hand', 'ar' => 'التزام مسجَّل يدوياً'];
     }
 
     /** The law reaches this entity. */

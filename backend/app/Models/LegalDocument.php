@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use RuntimeException;
 
 /**
@@ -171,6 +172,39 @@ class LegalDocument extends Model
         return $this->belongsTo(User::class, 'expiry_verified_by');
     }
 
+    /** Every reading of it, the latest first. */
+    public function extractions(): HasMany
+    {
+        return $this->hasMany(LegalDocumentExtraction::class, 'legal_document_id')->orderByDesc('version');
+    }
+
+    /** The reading everything shown about it rests on. */
+    public function latestExtraction(): HasOne
+    {
+        return $this->hasOne(LegalDocumentExtraction::class, 'legal_document_id')->ofMany('version', 'max');
+    }
+
+    /** What was read off it, proposed or confirmed, leaving out what was replaced. */
+    public function values(): HasMany
+    {
+        return $this->hasMany(LegalEntityFact::class, 'legal_document_id')->whereNull('superseded_by_id');
+    }
+
+    public function findings(): HasMany
+    {
+        return $this->hasMany(LegalDocumentFinding::class, 'legal_document_id');
+    }
+
+    public function links(): HasMany
+    {
+        return $this->hasMany(LegalDocumentLink::class, 'legal_document_id');
+    }
+
+    public function holder(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'legal_hold_by');
+    }
+
     /** Correspondence threads that cite this document as their letter or as a receipt. */
     public function correspondence(): HasMany
     {
@@ -208,10 +242,24 @@ class LegalDocument extends Model
             && in_array((string) $this->expiry_provenance, self::AUTHORITATIVE, true);
     }
 
-    /** The kinds that name a counterparty, an owner or an account. See `DocumentDisclosure`. */
+    /**
+     * Whether its words may name a counterparty, an owner or an account. See `DocumentDisclosure`.
+     *
+     * The kinds that do, and every document whose kind nobody has settled. One filed as unclassified
+     * may be a shareholder register, and one a classifier filed as a licence may be a contract that
+     * mentions one. Until a person says what it is the safe reading is that it names somebody.
+     */
     public function namesAParty(): bool
     {
-        return DocumentCategory::namesAParty((string) $this->classification);
+        return DocumentCategory::namesAParty((string) $this->classification)
+            || (string) $this->classification === DocumentCategory::UNCLASSIFIED
+            || $this->classifiedByMachine();
+    }
+
+    /** A classifier chose the kind and no person has confirmed it. */
+    public function classifiedByMachine(): bool
+    {
+        return $this->classification_method !== null;
     }
 
     /** The bytes are gone — retention took them — but the account of them is still here. */

@@ -457,6 +457,10 @@ class LegalObligationController extends Controller
             'rule_title' => $obligation->rule?->title,
             'rule_kind' => $obligation->rule?->kind,
             'origin' => $obligation->origin,
+            // For a duty a person recorded: what it is, and where it came from. No rule names it.
+            'manual_title' => $obligation->manualTitle()['en'] ?? null,
+            'manual_title_ar' => $obligation->manualTitle()['ar'] ?? null,
+            'manual_provenance' => $obligation->manual_provenance,
 
             'recurrence' => $obligation->recurrence,
             'period_key' => $obligation->period_key,

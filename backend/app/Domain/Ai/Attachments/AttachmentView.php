@@ -84,10 +84,75 @@ final class AttachmentView
             AiAttachment::WITHHELD => $arabic
                 ? 'أُرفق هذا الملف ضمن شركة لم تعد تملك صلاحية الاطلاع عليها، فلا يمكن عرض محتواه.'
                 : 'This file was attached under a company you no longer have access to, so its contents cannot be shown.',
+            AiAttachment::QUARANTINED => $arabic
+                ? 'عثر فحص البرمجيات الخبيثة على شيء في هذا الملف. لم يُقرأ، ولا يمكن فتحه أو تنزيله.'
+                : 'A malware scan found something in this file. It was not read and it cannot be opened or downloaded.',
             default => $arabic
                 ? 'تعذّرت قراءة هذا الملف.'
                 : 'This file could not be read.',
         };
+    }
+
+    /**
+     * The same account for a file kept as a company's record rather than carried on a question.
+     *
+     * The difference is what follows from having been read. Here nothing is asked of an assistant:
+     * the words are searched and proposals are made from them, and a person decides. Where nothing
+     * was read the original is still held, and saying so stops a reader uploading it again.
+     *
+     * @return array{state: string, readable: bool, sentence: string, warnings: list<string>, scan: array<string, mixed>}
+     */
+    public static function asRecord(AiAttachment $attachment, bool $arabic): array
+    {
+        return [
+            'state' => (string) $attachment->state,
+            'readable' => $attachment->state === AiAttachment::EXTRACTED,
+            'sentence' => match ($attachment->state) {
+                AiAttachment::EXTRACTED => $arabic
+                    ? 'قُرئ نصّ هذا المستند. ما استُخرج منه مقترحات لا يُعتدّ بشيء منها حتى يؤكّده شخص.'
+                    : 'The text of this document was read. What was taken from it is proposed, and none of it counts until a person confirms it.',
+                AiAttachment::NO_TEXT_LAYER => ($attachment->summary['recognition']['available'] ?? false) === true
+                    ? ($arabic
+                        ? 'هذه صورة لصفحة، ولم يجد التعرّف على النصوص فيها كلمات. الأصل محفوظ كما وصل.'
+                        : 'This is a picture of a page, and text recognition found no words in it. The original is kept as it arrived.')
+                    : ($arabic
+                        ? 'هذه صورة لصفحة ولا توجد خدمة للتعرّف على النصوص متصلة، فلم يُقرأ منها شيء. الأصل محفوظ كما وصل.'
+                        : 'This is a picture of a page and no text recognition service is connected, so nothing in it was read. The original is kept as it arrived.'),
+                default => self::detail($attachment, $arabic),
+            },
+            'warnings' => self::warnings($attachment, $arabic),
+            'scan' => self::scan($attachment, $arabic),
+        ];
+    }
+
+    /**
+     * Whether anything looked at this file for malware, in words.
+     *
+     * "Not scanned" is written out in full. A file nobody looked at is not a safe one, and a screen
+     * that shows nothing here would let a reader assume that it is.
+     *
+     * @return array{state: string, engine: ?string, at: ?string, sentence: string}
+     */
+    public static function scan(AiAttachment $attachment, bool $arabic): array
+    {
+        $engine = $attachment->scan_engine === null ? null : (string) $attachment->scan_engine;
+
+        return [
+            'state' => (string) $attachment->scan_state,
+            'engine' => $engine,
+            'at' => $attachment->scanned_at?->toIso8601String(),
+            'sentence' => match ((string) $attachment->scan_state) {
+                'clean' => $arabic
+                    ? 'فُحص هذا الملف عند وصوله ولم يعثر الفاحص '.$engine.' على شيء.'
+                    : 'This file was scanned when it arrived and '.$engine.' found nothing.',
+                'quarantined' => $arabic
+                    ? 'عثر الفاحص '.$engine.' على شيء في هذا الملف، وهو محفوظ جانباً.'
+                    : $engine.' found something in this file, and it is being kept aside.',
+                default => $arabic
+                    ? 'لم يُفحص هذا الملف بحثاً عن برمجيات خبيثة، إذ لا توجد خدمة فحص متصلة. افتحه بالحذر الذي تفتح به أي ملف وارد.'
+                    : 'This file was not scanned for malware, because no scanning service is connected. Open it with the care you would give any file sent to you.',
+            },
+        ];
     }
 
     /**
