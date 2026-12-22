@@ -12,6 +12,7 @@ use App\Domain\Legal\Closing\ChecklistRegistry;
 use App\Domain\Legal\Closing\ClosingApproval;
 use App\Domain\Legal\Rules\PackVersions;
 use App\Domain\Legal\Tax\SaleAttribute;
+use App\Domain\Legal\Tax\TaxRelief;
 use App\Domain\Money\Money;
 use App\Domain\Reporting\Definition\ReportCatalogue;
 use App\Domain\Reporting\Definition\ReportColumn;
@@ -450,12 +451,29 @@ final readonly class ClosingPackageTables
             'currency' => $shape['base']['currency'] ?? null,
             'rate' => $shape['rate'],
             'rule_version' => $shape['rule_version_id'],
-            'why' => $this->text($shape, 'reason'),
+            'why' => $this->text($shape, 'reason') ?: $this->relief($shape['relief'] ?? null),
         ], $this->answer['tax']['basis']['shapes'] ?? []), $this->whenEmpty(
             $this->answer['tax']['basis']['shapes'] ?? [],
             'No tax was worked out from a rule for this period, so there is no working to show.',
             'لم تُحتسب ضريبة من قاعدة لهذه الفترة، فلا يوجد احتساب يُعرض.',
         ));
+    }
+
+    /**
+     * "Exempt: exported goods". A sale a relief takes the tax off has no rate, and that is its answer.
+     *
+     * @param  array<string, mixed>|null  $relief
+     */
+    private function relief(?array $relief): string
+    {
+        if ($relief === null) {
+            return '';
+        }
+
+        $called = TaxRelief::called($relief['treatment'] ?? null);
+        $title = $this->text($relief, 'title');
+
+        return $called === null ? $title : $this->say($called['en'], $called['ar']).': '.$title;
     }
 
     /** What each declared figure means and how it is measured, in the words the platform gives it. */

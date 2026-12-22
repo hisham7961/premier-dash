@@ -82,11 +82,6 @@ final class DeploymentDocumentTest extends TestCase
         return $services;
     }
 
-    /** Asked for by a document, and no use to a container by its name alone. */
-    private const NEEDS_MORE_THAN_A_NAME = [
-        'FCM_SERVICE_ACCOUNT_PATH' => 'The file has to be mounted as well, and nobody has set push up for the containers yet.',
-    ];
-
     /**
      * The containers are handed their settings by name, so one that a document tells the owner to
      * set and the compose file does not name is set, believed and never read. The key the audit log
@@ -104,7 +99,7 @@ final class DeploymentDocumentTest extends TestCase
 
         $asked = [];
 
-        foreach (['SECURITY.md', 'DEPLOYMENT.md', 'docs/RUNBOOK.md'] as $document) {
+        foreach (['SECURITY.md', 'DEPLOYMENT.md', 'docs/RUNBOOK.md', 'docs/NOTIFICATIONS.md'] as $document) {
             preg_match_all('/\b[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+\b/', $this->file($document), $found);
 
             foreach (array_intersect(array_unique($found[0]), $read) as $setting) {
@@ -122,7 +117,11 @@ final class DeploymentDocumentTest extends TestCase
             }
         }
 
-        self::assertEqualsCanonicalizing(array_keys(self::NEEDS_MORE_THAN_A_NAME), array_keys($missing), 'asked for by a document and handed to no container');
+        self::assertSame([], $missing, 'asked for by a document and handed to no container');
+
+        // A path is no use to a container that has no such file, so the directory it names is mounted.
+        self::assertMatchesRegularExpression('/^    - \.\/secrets:\/run\/premier:ro$/m', $this->file(self::COMPOSE));
+        self::assertMatchesRegularExpression('/^FCM_SERVICE_ACCOUNT_PATH=\/run\/premier\//m', $this->file('infrastructure/.env.prod.example'));
     }
 
     #[Test]

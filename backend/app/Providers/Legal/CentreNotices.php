@@ -30,6 +30,7 @@ final class CentreNotices implements LegalNotices
         private readonly DatedNotices $dated,
         private readonly FoundNotices $found,
         private readonly WaitingNotices $waiting,
+        private readonly CentrePartsAtRest $resting,
     ) {}
 
     public function candidates(string $type, DetectionWindow $window): iterable
@@ -58,6 +59,10 @@ final class CentreNotices implements LegalNotices
     {
         // Written before notices said what they were about, or by somebody else's detector.
         if ($legalEntityId === null || (! isset($data['kind']) && ! isset($data['run_id']))) {
+            return false;
+        }
+
+        if ($this->resting->silences($type, $legalEntityId, null)) {
             return false;
         }
 

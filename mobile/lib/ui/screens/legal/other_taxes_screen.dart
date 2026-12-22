@@ -1,8 +1,8 @@
-/// The taxes that are not the sales tax, over one filing period: withholding, payroll, customs and
-/// corporate income — V4 §10.
+/// The taxes that are not the sales tax, over one filing period: withholding, payroll, customs,
+/// corporate income and digital services — V4 §10.
 ///
-/// Only withholding can be worked out from this platform's records, so it leads. The others are
-/// named with what is missing, because a tax absent from a screen reads as a tax with nothing owed.
+/// The one that gets furthest leads. One with no figure is named with what it is missing, because a
+/// tax absent from a screen reads as a tax with nothing owed.
 library;
 
 import 'package:material_ui/material_ui.dart';
@@ -10,10 +10,12 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/formats.dart';
 import '../../../data/repositories.dart';
 import '../../../l10n/strings.dart';
+import '../../../models/compliance.dart' show Signal;
 import '../../../models/filing_period.dart';
 import '../../../models/json.dart';
 import '../../../models/metric.dart';
 import '../../../models/other_taxes.dart';
+import '../../../models/papers.dart' show inLanguage, nameOf;
 import '../../../state/app_state.dart';
 import '../../../theme/app_theme.dart';
 import '../../widgets/figures.dart';
@@ -23,6 +25,11 @@ import '../../widgets/states.dart';
 import 'legal_modules.dart';
 import 'legal_page.dart';
 import 'legal_rates.dart';
+import 'market_pieces.dart';
+import 'paper_pieces.dart';
+import 'supply_kinds_screen.dart';
+import 'tax_pieces.dart';
+import 'tax_withholding_screen.dart';
 
 class OtherTaxesScreen extends StatelessWidget {
   const OtherTaxesScreen({super.key, required this.auth, required this.filters, this.now});
@@ -53,18 +60,42 @@ class OtherTaxesScreen extends StatelessWidget {
           period: subject.period,
           data: mapOf(payload['data']),
           meta: mapOf(payload['meta']),
+          // What a sale is called abroad is where the answer to an unclassified service is kept.
+          classify: () => SupplyKindsScreen(auth: auth, filters: filters),
         ),
       ),
+      WaysOn([
+        (
+          title: Strings.of(context)('legal.taxWork.tabs.withholding'),
+          figure: null,
+          signal: Signal.none,
+          page: () => TaxWithholdingScreen(auth: auth, filters: filters),
+        ),
+        (
+          title: Strings.of(context)('legal.taxWork.openLedger'),
+          figure: null,
+          signal: Signal.none,
+          page: () => LegalModule.taxLedger.screen(auth, filters),
+        ),
+      ]),
     ],
   );
 }
 
 class _Taxes extends StatelessWidget {
-  const _Taxes({required this.period, required this.data, required this.meta});
+  const _Taxes({
+    required this.period,
+    required this.data,
+    required this.meta,
+    required this.classify,
+  });
 
   final FilingPeriod period;
   final Map<String, dynamic> data;
   final Map<String, dynamic> meta;
+
+  /// Where somebody says what a service is, which some of these taxes wait for.
+  final Widget Function() classify;
 
   @override
   Widget build(BuildContext context) {
@@ -77,10 +108,8 @@ class _Taxes extends StatelessWidget {
     final credits = lead.credits;
     final changed = [for (final date in lead.changedOn) isolated(formats.date(date))];
     final elsewhere = mapOf(data['sales_tax_is_elsewhere']);
-    final others = [
-      for (final tax in taxes)
-        if (tax != lead) tax,
-    ];
+    final worked = taxes.where((tax) => tax != lead && tax.isWorkedOut).toList();
+    final others = taxes.where((tax) => tax != lead && !tax.isWorkedOut).toList();
 
     // Another silence than having nothing to apply a rate to.
     final withoutRules = [
@@ -99,16 +128,7 @@ class _Taxes extends StatelessWidget {
           scope: _scope(context, lead),
         ),
         if (lead.contested.isNotEmpty) ContestedRules(lead.contested),
-        if (credits != null)
-          FigureStrip(
-            title: strings('legal.otherTax.credits'),
-            basis: true,
-            figures: [
-              Figure(strings('legal.otherTax.creditsApplied'), credits.applied),
-              Figure(strings('legal.otherTax.afterCredits'), credits.after),
-              Figure(strings('legal.otherTax.creditUnused'), credits.unused),
-            ],
-          ),
+        if (credits != null) CreditsHeld(credits),
         SectionCard(
           title: strings('legal.tax.ratesInForce'),
           subtitle: changed.isEmpty
@@ -118,27 +138,29 @@ class _Taxes extends StatelessWidget {
               ? Text(strings('legal.otherTax.noRules'), style: small)
               : RatesInForce(lead.rules),
         ),
-        SectionCard(
-          title: strings('legal.otherTax.others'),
-          subtitle: strings('legal.otherTax.othersNote'),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              for (final (index, tax) in others.indexed) ...[
-                if (index > 0) const Divider(),
-                _OtherTax(tax),
+        for (final tax in worked) _WorkedOut(tax, classify: classify),
+        if (others.isNotEmpty)
+          SectionCard(
+            title: strings('legal.otherTax.others'),
+            subtitle: strings('legal.otherTax.othersNote'),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final (index, tax) in others.indexed) ...[
+                  if (index > 0) const Divider(),
+                  _OtherTax(tax, classify: classify),
+                ],
+                if (withoutRules.isNotEmpty) ...[
+                  const Divider(),
+                  const SizedBox(height: 10),
+                  ProseText(
+                    strings('legal.otherTax.noRulesFor', {'taxes': formats.list(withoutRules)}),
+                    style: small,
+                  ),
+                ],
               ],
-              if (withoutRules.isNotEmpty) ...[
-                const Divider(),
-                const SizedBox(height: 10),
-                ProseText(
-                  strings('legal.otherTax.noRulesFor', {'taxes': formats.list(withoutRules)}),
-                  style: small,
-                ),
-              ],
-            ],
+            ),
           ),
-        ),
         if (elsewhere.isNotEmpty)
           ProseText(
             '${(strings.isArabic ? elsewhere['note_ar'] : null) ?? elsewhere['note']}',
@@ -189,11 +211,84 @@ class _Taxes extends StatelessWidget {
   }
 }
 
-/// A tax with no figure of its own here, and why.
-class _OtherTax extends StatelessWidget {
-  const _OtherTax(this.row);
+/// Another tax that comes to something: country by country where each works out its own, and never
+/// added together.
+class _WorkedOut extends StatelessWidget {
+  const _WorkedOut(this.row, {required this.classify});
 
   final OtherTax row;
+  final Widget Function() classify;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = Strings.of(context);
+    String said(String key) => strings('legal.otherTax.$key');
+
+    List<Widget> figures(Metric base, Metric estimated, [Metric? afterCredits]) => [
+      AmountLine(said('base'), base),
+      AmountLine(said('estimated'), estimated, strong: true),
+      if (afterCredits != null) AmountLine(said('afterCredits'), afterCredits),
+      ...remarksOf(
+        context,
+        figureNotes([('', base), ('', estimated)], strings, basis: true).map((note) => note.text),
+      ),
+    ];
+
+    return Panel(
+      title: said('tax.${row.tax}'),
+      note: row.places.length > 1 ? said('onlyByPlace') : null,
+      rows: [
+        if (row.places.isEmpty) PanelRow(children: figures(row.base, row.estimated)),
+        for (final one in row.places)
+          PanelRow(
+            children: [
+              Text(
+                nameOf(strings, one.place) ?? '',
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              ...figures(one.base, one.estimated, one.afterCredits),
+            ],
+          ),
+        if (row.contested.isNotEmpty || row.rules.isNotEmpty)
+          PanelRow(
+            children: [
+              if (row.contested.isNotEmpty) ContestedRules(row.contested),
+              if (row.rules.isNotEmpty) RatesInForce(row.rules),
+            ],
+          ),
+        for (final one in row.waiting)
+          PanelRow(
+            children: [
+              ProseText(
+                inLanguage(strings, one['text'], one['text_ar']) ?? '',
+                style: Theme.of(context).textTheme.bodyMedium,
+              ),
+              _Classify(classify),
+            ],
+          ),
+      ],
+    );
+  }
+}
+
+class _Classify extends StatelessWidget {
+  const _Classify(this.page);
+
+  final Widget Function() page;
+
+  @override
+  Widget build(BuildContext context) => LinkText(
+    Strings.of(context)('legal.otherTax.classify'),
+    onTap: () => openAndReturn(context, page()),
+  );
+}
+
+/// A tax with no figure of its own here, and why.
+class _OtherTax extends StatelessWidget {
+  const _OtherTax(this.row, {required this.classify});
+
+  final OtherTax row;
+  final Widget Function() classify;
 
   /// In one sentence about this tax.
   String? _whyNone(Strings strings) {
@@ -212,7 +307,7 @@ class _OtherTax extends StatelessWidget {
     final strings = Strings.of(context);
     final theme = Theme.of(context);
     final colors = PremierColors.of(context);
-    final why = row.estimated.isAvailable ? null : _whyNone(strings);
+    final why = _whyNone(strings);
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 11),
@@ -220,19 +315,15 @@ class _OtherTax extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 4,
         children: [
-          FigureRow(
-            start: Text(
-              strings('legal.otherTax.tax.${row.tax}'),
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: colors.text,
-                fontWeight: FontWeight.w600,
-              ),
+          Text(
+            strings('legal.otherTax.tax.${row.tax}'),
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: colors.text,
+              fontWeight: FontWeight.w600,
             ),
-            end: row.estimated.isAvailable
-                ? MetricText(row.estimated, strong: true)
-                : const SizedBox.shrink(),
           ),
           if (why != null) ProseText(why, style: theme.textTheme.bodySmall),
+          if (row.waiting.isNotEmpty) _Classify(classify),
           if (row.contested.isNotEmpty) ContestedRules(row.contested),
           if (row.rules.isNotEmpty) RatesInForce(row.rules),
         ],

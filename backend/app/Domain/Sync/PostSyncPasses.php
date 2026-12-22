@@ -425,7 +425,10 @@ final class PostSyncPasses
             SQL, [$connectionId]);
         }
 
-        // ...and their account classification if the chart of accounts synced later.
+        // ...and what the chart of accounts says of their account, where it was read later or has
+        // changed since. Odoo does not touch a line when somebody gives its account another type,
+        // so without this the lines already read keep the old one, those read afterwards carry the
+        // new one, and a statement shows one account in two places.
         $fixed += DB::update(<<<'SQL'
             UPDATE accounting_entry_lines AS l
                SET accounting_account_id = a.id,
@@ -436,7 +439,10 @@ final class PostSyncPasses
              WHERE a.odoo_connection_id = l.odoo_connection_id
                AND a.odoo_id = l.account_odoo_id
                AND l.odoo_connection_id = ?
-               AND (l.internal_group IS NULL OR l.accounting_account_id IS NULL)
+               AND (l.accounting_account_id IS DISTINCT FROM a.id
+                    OR l.account_code IS DISTINCT FROM a.code
+                    OR l.account_type IS DISTINCT FROM a.account_type
+                    OR l.internal_group IS DISTINCT FROM a.internal_group)
         SQL, [$connectionId]);
 
         return $fixed;

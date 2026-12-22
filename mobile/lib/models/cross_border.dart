@@ -161,6 +161,13 @@ String? outcomeText(Strings strings, Json answer) {
       : strings('legal.crossBorder.answer.outcome.$outcome');
 }
 
+/// What a person concluded, in the words of the question that was asked.
+String conclusionText(Strings strings, Object? question, Object? says) => strings(
+  question == 'permanent_establishment'
+      ? 'legal.crossBorder.presence.conclusion.$says'
+      : 'legal.crossBorder.answer.conclusion.$question.$says',
+);
+
 /// "From Kuwait to Oman", as much of it as is known.
 String? routeText(Strings strings, Object? countries) {
   final known = mapOf(countries);

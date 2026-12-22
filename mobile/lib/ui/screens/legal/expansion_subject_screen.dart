@@ -18,6 +18,8 @@ import 'expansion_forms.dart';
 import 'expansion_words.dart';
 import 'form_asks.dart';
 import 'paper_pieces.dart';
+import 'risk_words.dart';
+import 'scenario_tables.dart' show whyNot;
 
 class ExpansionSubjectScreen extends StatelessWidget {
   const ExpansionSubjectScreen({
@@ -27,14 +29,16 @@ class ExpansionSubjectScreen extends StatelessWidget {
     required this.subject,
     required this.first,
     required this.onRecorded,
+    this.on,
   });
 
   final AuthController auth;
   final Json study;
   final String subject;
 
-  /// The comparison it was opened from.
+  /// The comparison it was opened from, and the day its rules were read for where one was chosen.
   final Json first;
+  final String? on;
 
   /// Something was written down, so the page behind this one has to ask again.
   final Future<void> Function() onRecorded;
@@ -70,7 +74,7 @@ class ExpansionSubjectScreen extends StatelessWidget {
       body: SectionedPage(
         child: AsyncSection<Json>(
           initial: first,
-          load: () => ExpansionRepository(auth.api).comparison(idOf(study['id'])),
+          load: () => ExpansionRepository(auth.api).comparison(idOf(study['id']), on: on),
           builder: (context, comparison) {
             final row = rowsOf(comparison['dimensions'])
                 .firstWhere((row) => row['dimension'] == subject);
@@ -85,6 +89,7 @@ class ExpansionSubjectScreen extends StatelessWidget {
                   lines: [
                     wordsOf(strings, study, 'title'),
                     if (comparedIn(comparison).length > 1) apartFrom(strings, row),
+                    onlyPotential(strings, row),
                   ],
                 ),
                 for (final place in comparedIn(comparison))
@@ -150,6 +155,8 @@ class _Place extends StatelessWidget {
       rows: [
         PanelRow(children: _answer(context, strings)),
         for (final part in parts) _part(context, strings, part),
+        for (final (at, step) in stepsOf(cell).indexed) _step(context, strings, at + 1, step),
+        for (final risk in risksOf(cell)) _risk(context, strings, risk),
         if (facts.isNotEmpty)
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 5, 16, 7),
@@ -177,7 +184,12 @@ class _Place extends StatelessWidget {
     return [
       if (answer != null) Row(children: [OutcomeChip(cell)]),
       if (reasoned) ProseText(wordsOf(strings, answer, 'reason') ?? '', style: words),
-      if (figure != null) CostText(cell, style: theme.textTheme.titleLarge),
+      if (figure?.reason == 'not_yet_measured')
+        ProseText(whyNot(strings, mapOf(cell['breakdown'])['total']) ?? '', style: small)
+      else if (figure != null)
+        CostText(cell, style: theme.textTheme.titleLarge),
+      if (lengthIn(strings, cell) case final length?)
+        ProseText(length, style: Metric.from(cell['takes']).reason == null ? words : small),
       if (quoted.isAvailable || quoted.isRange)
         if (converted)
           FigureRow(
@@ -289,6 +301,76 @@ class _Place extends StatelessWidget {
         Text(
           strings('legal.expansion.source.read', {'date': dayOf(strings, part['as_of'])}),
           style: theme.textTheme.bodySmall,
+        ),
+      ],
+    );
+  }
+
+  /// One step of the way out. What nobody knows the cost of says so, where another step has one.
+  Widget _step(BuildContext context, Strings strings, int number, Json step) {
+    final theme = Theme.of(context);
+    final small = theme.textTheme.bodySmall;
+    final cost = Metric.from(step['cost']);
+    final priced = stepsOf(cell).any((one) => mapOf(one['cost'])['reason'] != 'not_yet_measured');
+    final days = (step['days'] as num?)?.toInt();
+
+    return PanelRow(
+      children: [
+        FigureRow(
+          start: Text(
+            '${isolated('$number.')} ${written(wordsOf(strings, step, 'label') ?? '')}',
+            style: theme.textTheme.bodyMedium,
+          ),
+          end: cost.isAvailable
+              ? MetricText(cost, style: theme.textTheme.bodyLarge)
+              : priced
+              ? Text(
+                  strings(
+                    cost.reason == 'not_permitted'
+                        ? 'legal.risk.withheld'
+                        : 'legal.expansion.noCost',
+                  ),
+                  style: small,
+                )
+              : const SizedBox.shrink(),
+        ),
+        Wrap(
+          spacing: 14,
+          children: [
+            if (days != null) Text(strings.plural('legal.expansion.stepDays', days), style: small),
+            Text(
+              strings('legal.expansion.source.read', {'date': dayOf(strings, step['as_of'])}),
+              style: small,
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  /// One thing that could go wrong: how bad, about what, what the rule it names charges, and where
+  /// it was read.
+  Widget _risk(BuildContext context, Strings strings, Json risk) {
+    final theme = Theme.of(context);
+    final small = theme.textTheme.bodySmall;
+    final penalty = mapOrNull(risk['penalty']);
+
+    return PanelRow(
+      children: [
+        Wrap(
+          spacing: 8,
+          runSpacing: 4,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            RiskMarks({'severity': risk['severity']}),
+            Text(wordsOf(strings, risk, 'category_label') ?? '', style: small),
+          ],
+        ),
+        Text(written(wordsOf(strings, risk, 'statement') ?? ''), style: theme.textTheme.bodyLarge),
+        if (penalty != null) ProseText(penaltyIn(strings, penalty), style: small),
+        Text(
+          '${strings('legal.expansion.source.where')}: ${named(risk['source_locator'])}',
+          style: small,
         ),
       ],
     );

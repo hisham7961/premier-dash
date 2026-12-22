@@ -3,6 +3,7 @@ library;
 
 import '../core/api_client.dart';
 import '../models/json.dart';
+import '../models/legal_view.dart';
 import '../models/papers.dart';
 
 class LegalChoices {
@@ -14,6 +15,9 @@ class LegalChoices {
       rowsOf((await _api.get(path, query: query))['data']);
 
   Future<List<Json>> entities() => _rows('/legal/entities');
+
+  /// What the registers can be narrowed to.
+  Future<ViewChoices> view() async => ViewChoices(await _api.get('/legal/choices/view'));
 
   /// Countries and the parts of them, as the center has them on record.
   Future<List<Json>> places() => _rows('/legal/jurisdictions');

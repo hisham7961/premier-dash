@@ -497,6 +497,7 @@ void main() {
     textScale: textScale,
     answers: {
       '/legal/product-summary': summary ?? _summary(),
+      '/legal/choices/view': legalChoices(),
       '/legal/products': products ?? _products,
     },
   );
@@ -546,11 +547,16 @@ void main() {
     await page.enter('Search', 'gel');
     expect((last()['search'], last()['page']), ('gel', '1'));
 
-    await page.tap('Filters');
-    await page.tap('Market');
+    await page.tap('Every country');
+    await page.tap('Every country');
     await page.tap('Oman');
     await page.tap('Apply');
-    expect((last()['jurisdiction_id'], last()['search'], last()['page']), ('2', 'gel', '1'));
+    expect((last()['jurisdiction_id'], last()['page']), ('2', '1'));
+    // What leads the page is about the same country as the list under it.
+    expect(
+      page.asked.lastWhere((one) => one.path == '/legal/product-summary').query['jurisdiction_id'],
+      '2',
+    );
   });
 
   // ─── One market file ───

@@ -180,7 +180,8 @@ final class LegalExpansionTool implements AiTool
             direction: 'Say only what `findings` holds, and name the rule version or the date beside each point. For a '
                 .'place in `nothing_approved_for`, say that nothing is approved here for it and stop: give no rate, cost, '
                 .'limit or requirement for it, not even as an estimate or as general knowledge. Name what is in '
-                .'`not_on_record` as not on record. Do not say one place is better or cheaper on tax. Do not say a '
+                .'`not_on_record` as not on record. What is in `potential_risks` could happen and has not: never say a '
+                .'penalty is owed or was imposed. Do not say one place is better or cheaper on tax. Do not say a '
                 .'company would qualify, be licensed or be able to open a bank account.',
         );
     }
@@ -225,6 +226,16 @@ final class LegalExpansionTool implements AiTool
                         'id' => (int) $fact['legal_source_version_id'],
                         'label' => $place['name'].': '.$fact['about'],
                     ];
+                }
+
+                foreach ($fact['potential_risks'] ?? [] as $risk) {
+                    if (($risk['penalty']['rule_version_id'] ?? null) !== null) {
+                        $out[$risk['penalty']['rule_version_id']] = [
+                            'kind' => 'legal_rule_version',
+                            'id' => (int) $risk['penalty']['rule_version_id'],
+                            'label' => $place['name'].': '.$risk['penalty']['title'].' ('.$risk['penalty']['rule_version_label'].')',
+                        ];
+                    }
                 }
             }
         }

@@ -344,8 +344,8 @@ final class ExpansionDimension
                 'group' => 'risk',
                 'en' => 'Risks',
                 'ar' => 'المخاطر',
-                'note' => 'Potential, always. Not an imposed penalty and not the result of any live check.',
-                'note_ar' => 'محتملة دائماً. وليست غرامةً مفروضة ولا نتيجة أي فحص مباشر.',
+                'note' => 'Potential, always. Not an imposed penalty and not the result of any live check. An amount is given only where an approved rule states one.',
+                'note_ar' => 'محتملة دائماً. وليست غرامةً مفروضة ولا نتيجة أي فحص مباشر. ولا يُذكر مبلغ إلا حيث تنصّ عليه قاعدة معتمدة.',
             ],
         ];
     }

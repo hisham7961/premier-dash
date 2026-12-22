@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace Tests\Feature\Legal;
 
 use App\Domain\Access\LegalEntityContext;
+use App\Domain\Legal\Closing\FilingDraft;
 use App\Domain\Legal\LegalFactKey;
 use App\Domain\Legal\Rules\RuleInputs;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Tax\RateDecision;
 use App\Domain\Legal\Tax\TaxRelief;
+use App\Domain\Money\Money;
 use App\Models\LegalEntityFact;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -80,6 +82,24 @@ final class TaxReliefTest extends TestCase
         self::assertSame('0.000', $position['figures']['base_relieved']->decimal());
         self::assertSame('50.000', $position['figures']['tax_estimated']->decimal());
         self::assertSame(TaxRelief::ZERO_RATED, $shape['relief']['treatment']);
+    }
+
+    #[Test]
+    public function the_statement_drafted_for_a_period_accounts_for_every_sale_in_it(): void
+    {
+        $this->sold('1000.000', category: 'Plain');
+        $this->sold('400.000', category: 'Basic');
+        $this->vatRate('5', more: ['publish' => false]);
+        $this->relief(['full' => true, 'treatment' => TaxRelief::EXEMPT], category: 'Basic');
+
+        $lines = array_column((new FilingDraft)->from($this->position())['lines'], 'amount', 'key');
+        $parts = Money::of($lines['base_at_a_decided_rate'], 'KWD')
+            ->plus(Money::of($lines['base_relieved'], 'KWD'))
+            ->plus(Money::of($lines['base_without_a_decided_rate'], 'KWD'));
+
+        // An exempt sale has no rate and no missing one, so without a line of its own it was in neither.
+        self::assertSame('400.000', $lines['base_relieved']);
+        self::assertSame($lines['sales_base'], $parts->toDecimalString());
     }
 
     #[Test]

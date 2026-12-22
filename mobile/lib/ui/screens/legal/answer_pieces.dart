@@ -80,7 +80,7 @@ class AnswerRow extends StatelessWidget {
         if (conclusion != null) ...[
           Fact(
             strings('legal.crossBorder.answer.concluded'),
-            strings('legal.crossBorder.presence.conclusion.${conclusion['says']}'),
+            conclusionText(strings, question, conclusion['says']),
           ),
           QuoteText('${conclusion['why']}'),
         ] else if (mapOrNull(answer['reviewer']) case final reviewer?)

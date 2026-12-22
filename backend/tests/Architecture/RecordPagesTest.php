@@ -10,7 +10,6 @@ use App\Domain\Legal\RecordPage;
 use App\Domain\Legal\Work\TaskBoard;
 use App\Models\LegalAuditFinding;
 use App\Models\LegalAuditRemediationRequest;
-use App\Models\LegalRuleVersion;
 use App\Models\LegalStandingTask;
 use Illuminate\Database\Eloquent\Model;
 use PHPUnit\Framework\Attributes\Test;
@@ -26,7 +25,6 @@ final class RecordPagesTest extends TestCase
 {
     /** What a task can be about and no page is. */
     private const HAS_NO_PAGE = [
-        LegalRuleVersion::class => 'the rules of a country are read with their pack',
         LegalStandingTask::class => 'the task says all there is, and who set it up changes it in the settings',
     ];
 

@@ -457,6 +457,23 @@ final class CompanyContext
     }
 
     /**
+     * Run a callback with some of the companies in scope left out, for the same reader.
+     *
+     * It only takes away, and gives back what it took whatever the callback did.
+     *
+     * @param  list<int>  $companyIds
+     */
+    public function runWithout(array $companyIds, callable $callback): mixed
+    {
+        return $this->preserving(function () use ($companyIds, $callback): mixed {
+            $this->companyIds = array_values(array_diff($this->ids(), $companyIds));
+            $this->connectionIds = null;
+
+            return $callback();
+        });
+    }
+
+    /**
      * Run something over exactly these companies on nobody's behalf.
      *
      * For an answer that must not depend on who asked: the digest a closing approval is bound to

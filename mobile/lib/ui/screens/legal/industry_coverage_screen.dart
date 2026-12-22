@@ -11,64 +11,81 @@ import '../../../l10n/strings.dart';
 import '../../../models/compliance.dart' show Signal;
 import '../../../models/json.dart';
 import '../../../models/legal_industries.dart';
+import '../../../models/legal_view.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
-import '../../widgets/choice_menu.dart';
 import '../../widgets/figures.dart';
 import '../../widgets/metrics.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
 import 'compliance_pieces.dart' show Folded, StateChip;
+import 'legal_view.dart';
 import 'market_pieces.dart';
 import 'searched_list.dart';
 
 class IndustryCoverageScreen extends StatelessWidget {
-  const IndustryCoverageScreen({super.key, required this.auth});
+  const IndustryCoverageScreen({super.key, required this.auth, required this.filters});
 
   final AuthController auth;
+  final FiltersController filters;
 
   @override
   Widget build(BuildContext context) => PlainPage(
     title: Strings.of(context)('legal.industries.tabs.coverage'),
     regions: (context) => [
-      AsyncSection<Json>(
-        load: () => IndustriesRepository(auth.api).coverage(1),
-        rows: 6,
-        builder: (context, answer) => _Coverage(answer, auth: auth),
+      Card(
+        clipBehavior: Clip.antiAlias,
+        child: ListenableBuilder(
+          listenable: filters.legal,
+          builder: (context, _) =>
+              ViewPicker(auth: auth, filters: filters, follows: ViewPart.values.toSet()),
+        ),
+      ),
+      ListenableBuilder(
+        listenable: filters.legal,
+        builder: (context, _) {
+          // Every activity comes with every country, so which one is read is decided here and not
+          // asked for.
+          final view = filters.legal.viewFor(const {ViewPart.place, ViewPart.day});
+
+          return AsyncSection<Json>(
+            key: ValueKey('$view'),
+            load: () => IndustriesRepository(auth.api).coverage(1, view),
+            rows: 6,
+            builder: (context, answer) =>
+                _Coverage(answer, activity: filters.legal.activity, view: view, auth: auth),
+          );
+        },
       ),
     ],
   );
 }
 
-class _Coverage extends StatefulWidget {
-  const _Coverage(this.first, {required this.auth});
+class _Coverage extends StatelessWidget {
+  const _Coverage(this.first, {required this.activity, required this.view, required this.auth});
 
   final Json first;
-  final AuthController auth;
 
-  @override
-  State<_Coverage> createState() => _CoverageState();
-}
-
-class _CoverageState extends State<_Coverage> {
   /// The one activity the countries are read for. Null for every activity, a country at a time.
-  String? _activity;
+  final String? activity;
+  final Map<String, String> view;
+  final AuthController auth;
 
   @override
   Widget build(BuildContext context) {
     final strings = Strings.of(context);
     final small = Theme.of(context).textTheme.bodySmall;
-    final meta = mapOf(widget.first['meta']);
-    final places = rowsOf(widget.first['data']);
+    final meta = mapOf(first['meta']);
+    final places = rowsOf(first['data']);
     final listed = rowsOf(meta['activities']);
     String said(String key, [Map<String, Object?> args = const {}]) =>
         strings('legal.industries.coverage.$key', args);
 
     final covered = places.where(
-      (place) => _activity == null
+      (place) => activity == null
           ? listed.any((one) => _approved(_about(place, one['code'])))
-          : _approved(_about(place, _activity)),
+          : _approved(_about(place, activity)),
     );
 
     return Column(
@@ -76,10 +93,10 @@ class _CoverageState extends State<_Coverage> {
       spacing: 14,
       children: [
         LeadFigure(
-          label: _activity == null
+          label: activity == null
               ? said('lead')
               : said('leadFor', {
-                  'activity': activityNames(strings, [_activity], listed),
+                  'activity': activityNames(strings, [activity], listed),
                 }),
           // Only a list that is here whole can be counted.
           metric: (meta['last_page'] as num?) == 1 ? counted(covered.length) : counted(null),
@@ -112,34 +129,21 @@ class _CoverageState extends State<_Coverage> {
                       child: Text(said('title'), style: Theme.of(context).textTheme.titleMedium),
                     ),
                     if (places.isNotEmpty) ProseText(said('note'), style: small),
-                    if (places.isNotEmpty) ...[
-                      const SizedBox(height: 6),
-                      ChoiceMenu<String>(
-                        label: said('activity'),
-                        value: _activity ?? '',
-                        choices: [
-                          ('', said('anyActivity')),
-                          for (final one in listed) ('${one['code']}', labelled(strings, one)),
-                        ],
-                        onChanged: (code) =>
-                            setState(() => _activity = code == null || code.isEmpty ? null : code),
-                      ),
-                    ],
                   ],
                 ),
               ),
               PagedRows(
-                key: ValueKey(_activity),
-                first: widget.first,
-                page: IndustriesRepository(widget.auth.api).coverage,
+                key: ValueKey(activity),
+                first: first,
+                page: (page) => IndustriesRepository(auth.api).coverage(page, view),
                 notes: (_) => const [],
                 empty: ProseText(said('none'), style: Theme.of(context).textTheme.bodyMedium),
-                row: (place) => _activity == null
+                row: (place) => activity == null
                     ? _Country(place, listed: listed)
                     : RecordRow(
                         title: isolated(nameOf(strings, place) ?? ''),
-                        chips: [_chip(strings, _about(place, _activity))],
-                        lines: [_counts(context, _about(place, _activity))],
+                        chips: [_chip(strings, _about(place, activity))],
+                        lines: [_counts(context, _about(place, activity))],
                       ),
               ),
             ],
