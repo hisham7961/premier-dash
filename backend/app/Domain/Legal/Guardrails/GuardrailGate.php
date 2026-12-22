@@ -144,7 +144,7 @@ final class GuardrailGate
                 effect: LegalGuardrailDecision::PROCEEDED,
                 posture: GuardrailMode::OBSERVE,
                 mode: EffectiveMode::unwritten(),
-                detail: 'policies_could_not_be_read',
+                detail: Assessment::POLICIES_UNREAD,
             );
         }
 

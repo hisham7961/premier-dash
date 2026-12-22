@@ -14,6 +14,13 @@ use Closure;
  */
 final readonly class IntegrationSignal
 {
+    /** @var list<string> What may be wrong with the accounts, in the words a trace keeps. */
+    public const TROUBLES = [
+        'accounts_are_failing_to_arrive',
+        'accounts_have_never_arrived',
+        'accounts_have_stopped_arriving',
+    ];
+
     /** @param  (Closure(list<int>): ?string)|null  $ask  why the accounts cannot be relied on, or null */
     public function __construct(private ?Closure $ask = null) {}
 

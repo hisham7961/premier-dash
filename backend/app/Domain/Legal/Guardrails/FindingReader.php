@@ -39,6 +39,9 @@ use InvalidArgumentException;
  */
 final class FindingReader implements ReadsFindings
 {
+    /** @var list<string> What a finding may say is missing, besides the name of a fact. */
+    public const GAPS = ['proof_the_duty_was_met', 'the_rule_says_it_does_not_apply_here', 'whether_the_rule_applies'];
+
     /** @var array<int, list<int>> */
     private array $lineages = [];
 

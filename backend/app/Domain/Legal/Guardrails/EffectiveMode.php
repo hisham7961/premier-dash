@@ -12,6 +12,18 @@ namespace App\Domain\Legal\Guardrails;
  */
 final readonly class EffectiveMode
 {
+    public const NO_POLICY = 'no_policy_covers_this';
+
+    public const ONLY_POLICY = 'the_only_policy_that_covers_this';
+
+    public const CLOSEST = 'the_closest_of_several';
+
+    /** The situation decided, and not which policy was closest. */
+    public const DECLARED = 'what_the_policy_says_it_does_then';
+
+    /** @var list<string> */
+    public const REASONS = [self::NO_POLICY, self::ONLY_POLICY, self::CLOSEST, self::DECLARED];
+
     /**
      * @param  array<string, array{state: string, wanted: mixed, had: mixed}>  $dimensions
      * @param  list<array{policy_id: int, version_number: int, title: string, title_ar: string, scope_kind: string, posture: string, firmer: bool, because: string}>  $overruled
@@ -32,7 +44,7 @@ final readonly class EffectiveMode
             GuardrailMode::ADVISORY,
             GuardrailMode::DEFAULT_POSTURE,
             null,
-            'no_policy_covers_this',
+            self::NO_POLICY,
         );
     }
 

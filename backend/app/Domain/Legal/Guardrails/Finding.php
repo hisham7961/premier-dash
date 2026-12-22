@@ -17,6 +17,9 @@ final readonly class Finding
 
     public const OBLIGATION = 'obligation';
 
+    /** @var list<string> */
+    public const SOURCES = [self::RISK, self::OBLIGATION];
+
     /**
      * @param  list<int>  $jurisdictionLineage  nearest first
      * @param  list<string>  $activityCodes

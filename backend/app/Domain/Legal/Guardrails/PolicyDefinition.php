@@ -32,7 +32,7 @@ final class PolicyDefinition
     public const UNKNOWN_WORD = 'policy_uses_a_word_this_version_does_not_know';
 
     /** The severities a policy may name. "Not graded" is not a threshold. */
-    private const SEVERITIES = [
+    public const SEVERITIES = [
         RiskVocabulary::CRITICAL, RiskVocabulary::HIGH, RiskVocabulary::MEDIUM, RiskVocabulary::LOW,
     ];
 

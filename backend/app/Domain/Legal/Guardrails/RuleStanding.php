@@ -25,6 +25,9 @@ final class RuleStanding
 
     public const SOURCE_GONE = 'rule_source_unreachable_or_withdrawn';
 
+    /** @var list<string> */
+    public const STALENESS = [self::NOT_ACTIVE, self::NOT_IN_FORCE, self::SOURCE_QUIET, self::SOURCE_GONE];
+
     /** The states of a source under which its text can no longer be vouched for. */
     private const LOST = ['unreachable', 'withdrawn'];
 

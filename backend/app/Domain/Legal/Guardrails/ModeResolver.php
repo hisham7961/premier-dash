@@ -50,6 +50,12 @@ final class ModeResolver
     /** The policy asks and nobody has recorded the answer. */
     public const NOT_KNOWN = 'not_known';
 
+    /** @var list<string> */
+    public const STATES = [self::MATCHED, self::NOT_ASKED, self::NOT_MATCHED, self::NOT_KNOWN];
+
+    /** Two policies that differ on no question. The firmer spoke, or the older of two as firm. */
+    public const EQUALLY_CLOSE = 'equally_close';
+
     /** @param  list<LivePolicy>  $policies */
     public static function resolve(array $policies, ResolutionContext $context): EffectiveMode
     {
@@ -99,7 +105,7 @@ final class ModeResolver
             mode: $policy->mode,
             posture: $policy->posture(),
             policy: $policy,
-            because: $overruled === [] ? 'the_only_policy_that_covers_this' : 'the_closest_of_several',
+            because: $overruled === [] ? EffectiveMode::ONLY_POLICY : EffectiveMode::CLOSEST,
             dimensions: $governing['dimensions'],
             overruled: $overruled,
         );
@@ -243,7 +249,7 @@ final class ModeResolver
             }
         }
 
-        return 'equally_close';
+        return self::EQUALLY_CLOSE;
     }
 
     /** @return array{state: string, wanted: mixed, had: mixed} */

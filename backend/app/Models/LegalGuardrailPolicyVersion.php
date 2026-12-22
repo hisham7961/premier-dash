@@ -38,6 +38,9 @@ class LegalGuardrailPolicyVersion extends Model
 
     public const SUPERSEDED = 'superseded';
 
+    /** @var list<string> */
+    public const STATES = [self::PROPOSED, self::LIVE, self::SUPERSEDED];
+
     /** Speaks about every attempt at the operation, whatever the registers say. */
     public const EVERY_TIME = 'every_time';
 

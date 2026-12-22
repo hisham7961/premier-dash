@@ -609,7 +609,7 @@ final class GuardrailGateTest extends TestCase
         self::assertSame($task?->id, $again?->id);
         self::assertSame(1, AuditLog::query()->where('action', 'legal.guardrail.escalated')->count());
 
-        $this->approveAs($this->officer(), (int) Approval::query()->where('subject_id', $held?->id)->value('id'));
+        $this->approveAs($this->officer(), (int) Approval::query()->forSubject(LegalGuardrailDecision::SUBJECT_TYPE, (int) $held?->id)->value('id'));
         self::assertSame(['decision_was_answered'], $this->desk()->escalate($held)[1]);
     }
 

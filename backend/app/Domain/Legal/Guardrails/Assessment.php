@@ -13,6 +13,14 @@ use App\Models\LegalGuardrailDecision;
  */
 final readonly class Assessment
 {
+    public const EVERY_TIME = 'every_time';
+
+    public const ONLY_SUGGESTED = 'only_suggested';
+
+    public const REGISTERS_UNREAD = 'registers_could_not_be_read';
+
+    public const POLICIES_UNREAD = 'policies_could_not_be_read';
+
     /** How many records a trace spells out. The rest are counted, so none is dropped in silence. */
     private const SPELLED_OUT = 50;
 

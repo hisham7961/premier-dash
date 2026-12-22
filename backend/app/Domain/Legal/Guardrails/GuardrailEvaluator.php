@@ -102,7 +102,7 @@ final class GuardrailEvaluator
     private function weigh(Finding $finding, ResolutionContext $context, array $live, array $staleRules): array
     {
         if ($finding->kind === FindingKind::PROPOSED) {
-            return self::answer(FindingKind::NONE, GuardrailMode::OBSERVE, EffectiveMode::unwritten(), $finding, 'only_suggested');
+            return self::answer(FindingKind::NONE, GuardrailMode::OBSERVE, EffectiveMode::unwritten(), $finding, Assessment::ONLY_SUGGESTED);
         }
 
         $mode = ModeResolver::resolve($live, $context->about($finding));
@@ -153,7 +153,7 @@ final class GuardrailEvaluator
             GuardrailMode::gentler($mode->posture, GuardrailMode::HOLD),
             $mode,
             null,
-            $mode->policy === null ? null : 'every_time',
+            $mode->policy === null ? null : Assessment::EVERY_TIME,
         );
     }
 
@@ -182,7 +182,7 @@ final class GuardrailEvaluator
         return self::answer(
             $finding,
             $firmest->postureWhen($situation),
-            new EffectiveMode($firmest->mode, $firmest->posture(), $firmest, 'what_the_policy_says_it_does_then', ModeResolver::compare($firmest, $context)),
+            new EffectiveMode($firmest->mode, $firmest->posture(), $firmest, EffectiveMode::DECLARED, ModeResolver::compare($firmest, $context)),
             null,
             $detail,
         );
@@ -196,7 +196,7 @@ final class GuardrailEvaluator
     {
         return $this->conclude(
             $unit,
-            [$this->fromBehaviour($context, $live, Degradation::OUTAGE, FindingKind::ENGINE_UNAVAILABLE, 'registers_could_not_be_read')],
+            [$this->fromBehaviour($context, $live, Degradation::OUTAGE, FindingKind::ENGINE_UNAVAILABLE, Assessment::REGISTERS_UNREAD)],
             $unrunnable,
         );
     }

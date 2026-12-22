@@ -49,6 +49,9 @@ use App\Http\Controllers\Api\V1\Legal\ComplianceRecordController;
 use App\Http\Controllers\Api\V1\Legal\CountryPackController;
 use App\Http\Controllers\Api\V1\Legal\ExpansionStudyController;
 use App\Http\Controllers\Api\V1\Legal\GovernanceActController;
+use App\Http\Controllers\Api\V1\Legal\GuardrailController;
+use App\Http\Controllers\Api\V1\Legal\GuardrailPolicyController;
+use App\Http\Controllers\Api\V1\Legal\GuardrailReleaseController;
 use App\Http\Controllers\Api\V1\Legal\JurisdictionController;
 use App\Http\Controllers\Api\V1\Legal\LegalApprovalController;
 use App\Http\Controllers\Api\V1\Legal\LegalAuditController;
@@ -1828,8 +1831,10 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                     Route::get('{approval}', [LegalApprovalController::class, 'show'])
                         ->whereNumber('approval')->name('show');
 
+                    // Agreeing is what lets something happen, so it asks for the password again. Saying
+                    // no and taking a request back let nothing through and never do.
                     Route::post('{approval}/approval', [LegalApprovalController::class, 'approve'])
-                        ->whereNumber('approval')->middleware('guardrail:approval.grant')->name('approve');
+                        ->whereNumber('approval')->middleware(['reauth', 'guardrail:approval.grant'])->name('approve');
                     Route::post('{approval}/refusal', [LegalApprovalController::class, 'reject'])
                         ->whereNumber('approval')->name('reject');
                     Route::post('{approval}/withdrawal', [LegalApprovalController::class, 'withdraw'])
@@ -2104,6 +2109,70 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                             ->whereNumber('task')->name('update');
                         Route::post('{task}/assignment', [LegalTaskController::class, 'assign'])
                             ->whereNumber('task')->name('assign');
+                    });
+                });
+
+                /*
+                 * Guardrails: what this platform does about its own operations while something is
+                 * on record against a company.
+                 *
+                 *   `legal.view`             what each operation would meet and why, what is held,
+                 *                            what was decided, and what a saved policy would do.
+                 *   `legal.manage_settings`  write a policy, try one, put an agreed one in force.
+                 *                            None of these lets a single operation through.
+                 *   `legal.approve_actions`  let a stopped operation through. It changes no policy.
+                 *
+                 * The two are apart so that nobody who can loosen a control can also use the gap.
+                 * Both ask for the password again. Agreeing to a change, and releasing one held
+                 * operation once, are ordinary approvals and are given on `approvals` above.
+                 */
+                Route::get('guardrail-vocabulary', [GuardrailController::class, 'vocabulary'])->name('guardrail-vocabulary');
+                Route::get('entities/{entity}/guardrails', [GuardrailController::class, 'standing'])
+                    ->whereNumber('entity')->name('entities.guardrails');
+
+                Route::prefix('guardrails')->name('guardrails.')->group(function (): void {
+                    Route::get('holds', [GuardrailController::class, 'holds'])->name('holds.index');
+                    Route::get('decisions', [GuardrailController::class, 'decisions'])->name('decisions.index');
+                    Route::get('decisions/{decision}', [GuardrailController::class, 'decision'])
+                        ->whereNumber('decision')->name('decisions.show');
+
+                    Route::get('policies', [GuardrailPolicyController::class, 'index'])->name('policies.index');
+                    Route::get('policies/{policy}', [GuardrailPolicyController::class, 'show'])
+                        ->whereNumber('policy')->name('policies.show');
+                    Route::get('versions/{version}/dry-run', [GuardrailPolicyController::class, 'replay'])
+                        ->whereNumber('version')->name('versions.dry-run');
+
+                    // Asking for more people to look is anybody's who works on these records.
+                    Route::post('decisions/{decision}/escalation', [GuardrailReleaseController::class, 'escalate'])
+                        ->middleware('permission:legal.manage_obligations|legal.approve_actions')
+                        ->whereNumber('decision')->name('decisions.escalate');
+
+                    Route::middleware('permission:legal.manage_settings')->group(function (): void {
+                        Route::get('policy-form', [GuardrailPolicyController::class, 'form'])->name('policies.form');
+                        Route::post('dry-run', [GuardrailPolicyController::class, 'dryRun'])->name('dry-run');
+
+                        Route::middleware('reauth')->group(function (): void {
+                            Route::post('policies', [GuardrailPolicyController::class, 'store'])->name('policies.store');
+                            Route::post('policies/{policy}/versions', [GuardrailPolicyController::class, 'revise'])
+                                ->whereNumber('policy')->name('policies.revise');
+                            Route::post('policies/{policy}/rollback', [GuardrailPolicyController::class, 'rollBack'])
+                                ->whereNumber('policy')->name('policies.rollback');
+                            Route::post('policies/{policy}/ending', [GuardrailPolicyController::class, 'end'])
+                                ->whereNumber('policy')->name('policies.end');
+                            Route::post('versions/{version}/activation', [GuardrailPolicyController::class, 'activate'])
+                                ->whereNumber('version')->name('versions.activate');
+                        });
+                    });
+
+                    Route::middleware(['permission:legal.approve_actions', 'reauth'])->group(function (): void {
+                        Route::post('decisions/{decision}/override', [GuardrailReleaseController::class, 'override'])
+                            ->whereNumber('decision')->name('decisions.override');
+                        Route::post('decisions/{decision}/correction', [GuardrailReleaseController::class, 'correct'])
+                            ->whereNumber('decision')->name('decisions.correct');
+                        Route::post('decisions/{decision}/emergency-release', [GuardrailReleaseController::class, 'releaseInAnEmergency'])
+                            ->whereNumber('decision')->name('decisions.emergency');
+                        Route::post('releases/{release}/revocation', [GuardrailReleaseController::class, 'revoke'])
+                            ->whereNumber('release')->name('releases.revoke');
                     });
                 });
 
