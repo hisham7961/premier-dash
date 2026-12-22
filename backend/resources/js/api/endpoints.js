@@ -483,6 +483,11 @@ export const legal = {
     // and the screen offers calendar quarters and years rather than the shared analytics range,
     // because "last 30 days" is not a period anybody files.
     taxPosition: (entity, params, signal) => api.get(`/legal/entities/${entity}/tax-position`, { params, signal }),
+    // Withholding, payroll and customs over the same filing period. A separate call from the
+    // sales tax because it answers a different kind of question: the sales tax has a recorded
+    // figure to compare its estimate against and these three have none, so most of what comes
+    // back is an honest unavailable with the reason named.
+    otherTaxes: (entity, params, signal) => api.get(`/legal/entities/${entity}/other-taxes`, { params, signal }),
     // No period. A threshold has none of its own: each rule states its window and the only
     // question is as at when, which is now — the same reason the Control Tower takes none.
     thresholds: (entity, signal) => api.get(`/legal/entities/${entity}/thresholds`, { signal }),
