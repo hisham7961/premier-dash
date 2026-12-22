@@ -72,6 +72,28 @@ Json findingOf(String name, String why, [Json over = const {}]) => {
   ...over,
 };
 
+/// What `/legal/entities/1/footprint` answers for a company no Odoo company was confirmed for.
+Json footprintOf() => const {
+  'from': '2025-12-23',
+  'to': '2026-12-22',
+  'books': {'linked': 0, 'to_confirm': 0, 'out_of_reach': 0},
+  'sides': [
+    {
+      'about': 'customer_country',
+      'name': 'Countries of its customers',
+      'name_ar': 'دول عملائها',
+      'observed': {
+        'state': 'unknown',
+        'metrics': ['invoice_count', 'customer_count'],
+        'rows': <Json>[],
+        'companies': <Json>[],
+      },
+      'seen_and_not_stated': null,
+      'stated_and_not_seen': null,
+    },
+  ],
+};
+
 Json twinOf([Json over = const {}]) => {
   'as_of': '2026-12-22',
   'position': {
@@ -376,6 +398,7 @@ Map<String, Object> recordOf({
       'data': twinOf({'sections': sections, ...twin}),
     },
     '/legal/fact-keys': catalogueOf(kinds),
+    '$at/footprint': {'data': footprintOf()},
     '$at/facts': {'data': facts},
     '$at/establishments': {
       'data': places,
