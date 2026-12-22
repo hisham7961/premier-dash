@@ -8,6 +8,7 @@ use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\Risk\RiskVocabulary;
 use App\Domain\Legal\Rules\RuleCitation;
+use App\Domain\Support\PeriodName;
 use App\Models\ExpansionFact;
 
 /**
@@ -119,8 +120,8 @@ final class PlaceRisks
                 'rule_id' => $ruleId, 'rule_version_id' => null, 'title' => null, 'title_ar' => null, 'depends_on' => [], 'terms' => null,
                 'unavailable' => Metric::missing(
                     Unavailable::RULES_DO_NOT_SETTLE_IT,
-                    'No one approved version of the rule named here governs '.$on.', so no amount is quoted.',
-                    'لا نسخة معتمدة واحدة من القاعدة المذكورة هنا تسري في '.$on.'، فلا يُذكر مبلغ.',
+                    'No one approved version of the rule named here governs '.PeriodName::day($on, 'en').', so no amount is quoted.',
+                    'لا نسخة معتمدة واحدة من القاعدة المذكورة هنا تسري في '.PeriodName::day($on, 'ar').'، فلا يُذكر مبلغ.',
                 ),
             ];
         }

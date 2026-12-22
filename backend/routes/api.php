@@ -71,6 +71,7 @@ use App\Http\Controllers\Api\V1\Legal\EntityBooksController;
 use App\Http\Controllers\Api\V1\Legal\EntityChangeController;
 use App\Http\Controllers\Api\V1\Legal\EntityFactController;
 use App\Http\Controllers\Api\V1\Legal\EntityGovernanceController;
+use App\Http\Controllers\Api\V1\Legal\EntityIntakeController;
 use App\Http\Controllers\Api\V1\Legal\EntityLifecycleController;
 use App\Http\Controllers\Api\V1\Legal\EntityOnboardingController;
 use App\Http\Controllers\Api\V1\Legal\EntityPlaceController;
@@ -108,6 +109,7 @@ use App\Http\Controllers\Api\V1\Legal\LegalDocumentPrivilegeController;
 use App\Http\Controllers\Api\V1\Legal\LegalDocumentReadingController;
 use App\Http\Controllers\Api\V1\Legal\LegalEntityAccessController;
 use App\Http\Controllers\Api\V1\Legal\LegalEntityController;
+use App\Http\Controllers\Api\V1\Legal\LegalExecutiveReviewController;
 use App\Http\Controllers\Api\V1\Legal\LegalGroupComparisonController;
 use App\Http\Controllers\Api\V1\Legal\LegalHolidayController;
 use App\Http\Controllers\Api\V1\Legal\LegalInboxController;
@@ -1892,6 +1894,21 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                             Route::post('tasks', [LegalCorrespondenceWorkController::class, 'openTask'])->name('tasks.store');
                         });
 
+                    // Facts and evidence from a file somebody saved. The file joins the company's papers,
+                    // so bringing one in costs what filing a paper costs besides what its rows cost.
+                    Route::whereNumber('entity')->middleware('permission:legal.manage_documents')->group(function (): void {
+                        Route::middleware('permission:legal.manage_entities')->prefix('{entity}/facts/from-file')->name('facts.from-file.')->group(function (): void {
+                            Route::get('/', [EntityIntakeController::class, 'facts'])->name('show');
+                            Route::post('look', [EntityIntakeController::class, 'lookAtFacts'])->name('look');
+                            Route::post('/', [EntityIntakeController::class, 'takeFacts'])->name('store');
+                        });
+                        Route::middleware('permission:legal.manage_obligations')->prefix('{entity}/evidence/from-file')->name('evidence.from-file.')->group(function (): void {
+                            Route::get('/', [EntityIntakeController::class, 'evidence'])->name('show');
+                            Route::post('look', [EntityIntakeController::class, 'lookAtEvidence'])->name('look');
+                            Route::post('/', [EntityIntakeController::class, 'takeEvidence'])->name('store');
+                        });
+                    });
+
                     Route::middleware('permission:legal.manage_entities')->group(function (): void {
                         Route::post('/', [LegalEntityController::class, 'store'])->name('store');
                         Route::patch('{entity}', [LegalEntityController::class, 'update'])
@@ -2540,8 +2557,6 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                  */
                 Route::prefix('approvals')->name('approvals.')->group(function (): void {
                     Route::get('/', [LegalApprovalController::class, 'index'])->name('index');
-                    // Two numbers for the frame around every page.
-                    Route::get('waiting', [LegalApprovalController::class, 'waiting'])->name('waiting');
                     Route::get('{approval}', [LegalApprovalController::class, 'show'])
                         ->whereNumber('approval')->name('show');
 
@@ -2587,6 +2602,7 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                 Route::prefix('entities/{entity}/outward')->name('entities.outward.')->whereNumber('entity')->group(function (): void {
                     Route::get('/', [OutwardController::class, 'index'])->name('index');
                     Route::middleware('permission:legal.manage_obligations')->group(function (): void {
+                        Route::get('records', [OutwardController::class, 'records'])->name('records');
                         Route::post('approvals', [OutwardController::class, 'requestApproval'])->name('approvals.request');
                         Route::post('outcomes', [OutwardController::class, 'recordOutcome'])->name('outcomes.record');
                     });
@@ -2598,6 +2614,8 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                 // company selector decides which, exactly as it does for every other read.
                 Route::get('control-tower', [LegalControlTowerController::class, 'show'])
                     ->name('control-tower.show');
+                Route::get('control-tower/brief', [LegalControlTowerController::class, 'brief'])
+                    ->name('control-tower.brief');
 
                 /*
                 | §24's additional compliance modules.
@@ -2647,6 +2665,18 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                 */
                 Route::get('entities/{entity}/memory', [LegalWorkspaceController::class, 'memory'])
                     ->whereNumber('entity')->name('entities.memory');
+
+                /*
+                | One question the executives go through together: the records first, then duties, tax,
+                | cash, profit and risk, each from its own engine. Asking starts work that reads and
+                | proposes. Every step is authorised again for whoever opens it.
+                */
+                Route::get('entities/{entity}/executive-reviews', [LegalExecutiveReviewController::class, 'index'])
+                    ->whereNumber('entity')->name('entities.executive-reviews.index');
+                Route::post('entities/{entity}/executive-reviews', [LegalExecutiveReviewController::class, 'store'])
+                    ->whereNumber('entity')->name('entities.executive-reviews.store');
+                Route::get('entities/{entity}/executive-reviews/{review}', [LegalExecutiveReviewController::class, 'show'])
+                    ->whereNumber(['entity', 'review'])->name('entities.executive-reviews.show');
 
                 /*
                 | Compliance reports: the question, a name to ask it again under, and the file. The

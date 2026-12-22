@@ -268,8 +268,8 @@ final class StockoutScanTest extends TestCase
         $scan = $this->ask()->assertOk()->json('data.stockouts');
 
         self::assertFalse($scan['scanned']);
-        self::assertStringContainsString('imported back to 2026-03-01', $scan['reason']);
-        self::assertStringContainsString('begins on 2026-01-01', $scan['reason']);
+        self::assertStringContainsString('imported back to 1 March 2026', $scan['reason']);
+        self::assertStringContainsString('begins on 1 January 2026', $scan['reason']);
         self::assertNotSame('', $scan['reason_ar']);
     }
 

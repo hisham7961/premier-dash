@@ -76,7 +76,7 @@ final class FilingTaxonomyTest extends TestCase
 
         self::assertContains('vat_return.net_tax', array_column($listed['figures'], 'key'));
         self::assertContains('entity.tax_identification_number', array_column($listed['facts'], 'key'));
-        self::assertContains('vat', $listed['registrations']);
+        self::assertSame('Value added tax', array_column($listed['registrations'], 'name', 'key')['vat']);
         foreach ([...$listed['figures'], ...$listed['facts']] as $one) {
             self::assertNotSame('', $one['label']);
             self::assertMatchesRegularExpression('/\p{Arabic}/u', $one['label_ar']);

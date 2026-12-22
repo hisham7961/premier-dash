@@ -670,9 +670,9 @@ void main() {
       await page.tap('Record the answer');
       expect(_sent(page), isEmpty, reason: 'neither the reason nor the paper is there');
       await page.enter('The reason the authority gave', 'The name is wrong.');
-      await page.tap('From the authority’s own paper');
+      await page.tap('From the authority’s own document');
       await page.tap('Somebody was told');
-      expect(page.says('The authority’s paper'), isFalse, reason: '${page.lines}');
+      expect(page.says('The authority’s document'), isFalse, reason: '${page.lines}');
       await page.tap('Record the answer');
 
       final [where, body] = _sent(page).single;
@@ -752,7 +752,7 @@ void main() {
       );
       _inOrder(answered, [
         'Rejected, with an answer dated 20 Dec 2026',
-        'Read from the authority’s own paper: Answer to EX-77',
+        'Read from the authority’s own document: Answer to EX-77',
         'Version 2',
         'An amendment, opened on 12 Dec 2026',
         'The office asked for another name.',
@@ -796,7 +796,7 @@ void main() {
           '$filingsPath/2': wholeFiling(2, 'draft', over: {'version': 2}),
         },
       );
-      expect(page.says('Written down as told, without the authority’s paper'), isTrue);
+      expect(page.says('Written down as told, without the authority’s document'), isTrue);
       await page.tap('Amend it');
       await page.enter('Why it is amended', 'An invoice was posted late.');
       await page.tap('Amend it');

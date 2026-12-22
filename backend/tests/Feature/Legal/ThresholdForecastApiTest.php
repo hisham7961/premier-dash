@@ -267,6 +267,25 @@ final class ThresholdForecastApiTest extends TestCase
         self::assertSame(0, $coverage['months_not_imported']);
     }
 
+    /** None of these sales carries a tax, so how much of them is taxable is not known for any month. */
+    #[Test]
+    public function a_figure_with_no_history_to_read_says_so_and_still_states_what_it_rested_on(): void
+    {
+        $entity = $this->linkedEntity();
+        $entity->forceFill(['formation_date' => '2020-02-01'])->save();
+        $this->risingHistory();
+        $this->threshold('500000', measures: DerivedFigure::TAXABLE_TURNOVER);
+
+        $forecast = $this->getJson($this->url($entity))->assertOk()->json('data.forecasts.0');
+
+        self::assertSame([null, null, null], [$forecast['projection'], $forecast['series'], $forecast['crossing']]);
+        self::assertSame(__('legal.threshold_forecast_has_no_series', [], 'en'), $forecast['reason']);
+        self::assertSame(__('legal.threshold_forecast_has_no_series', [], 'ar'), $forecast['reason_ar']);
+        self::assertSame(['2020-02-01', 0, 1], [
+            $forecast['coverage']['formation_date'], $forecast['coverage']['months_measured'], $forecast['coverage']['companies_counted'],
+        ]);
+    }
+
     #[Test]
     public function the_horizon_is_bounded_and_a_longer_one_is_refused_rather_than_honoured(): void
     {
@@ -331,7 +350,7 @@ final class ThresholdForecastApiTest extends TestCase
         );
     }
 
-    private function threshold(string $amount, string $window = 'rolling_12_months'): LegalRuleVersion
+    private function threshold(string $amount, string $window = 'rolling_12_months', string $measures = DerivedFigure::TURNOVER): LegalRuleVersion
     {
         return $this->approvedRule(
             $this->jurisdiction,
@@ -340,7 +359,7 @@ final class ThresholdForecastApiTest extends TestCase
                 'amount' => $amount,
                 'unit' => 'currency:KWD',
                 'measured_over' => $window,
-                'measures' => DerivedFigure::TURNOVER,
+                'measures' => $measures,
             ],
             key: 'vat.registration',
             packCode: 'AE.vat',

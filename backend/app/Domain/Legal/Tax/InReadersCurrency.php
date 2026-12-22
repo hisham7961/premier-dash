@@ -8,6 +8,7 @@ use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Money\CurrencyConverter;
 use App\Domain\Money\MissingExchangeRateException;
+use App\Domain\Support\PeriodName;
 use App\Models\Company;
 use Carbon\CarbonImmutable;
 
@@ -52,17 +53,17 @@ final readonly class InReadersCurrency
         } catch (MissingExchangeRateException $missing) {
             return Metric::unavailable(
                 Unavailable::MISSING_EXCHANGE_RATE,
-                'These books hold no exchange rate between '.$figure->money()->currency.' and '.$currency.' for '.$on.'.',
+                'These books hold no exchange rate between '.$figure->money()->currency.' and '.$currency.' for '.PeriodName::day($on, 'en').'.',
                 [],
-                'لا تحمل هذه الدفاتر سعر صرف بين '.$figure->money()->currency.' و'.$currency.' ليوم '.$on.'.',
+                'لا تحمل هذه الدفاتر سعر صرف بين '.$figure->money()->currency.' و'.$currency.' ليوم '.PeriodName::day($on, 'ar').'.',
             );
         }
 
         return Metric::estimated(
             $converted,
-            'For reading only, at the exchange rate of '.$on.'.',
+            'For reading only, at the exchange rate of '.PeriodName::day($on, 'en').'.',
             [],
-            'للاطلاع فقط، بسعر صرف يوم '.$on.'.',
+            'للاطلاع فقط، بسعر صرف يوم '.PeriodName::day($on, 'ar').'.',
         );
     }
 }

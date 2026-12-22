@@ -66,7 +66,7 @@ condition without a check fails a test, and a check the specification does not n
 | # | §30's name | Check | What it looks at |
 |---|---|---|---|
 | 1 | synchronization completeness | `SyncCompleteness` | The verifier's nine states per step; a connection with no verification at all is `unknown` |
-| 2 | missing models | `MissingModels` | Models the registry reads, with the metric ids each absence costs |
+| 2 | missing models | `MissingModels` | Models the registry reads, with the metric ids each absence costs. Not the three an account may do without (`may_be_left_out`): their absence costs no figure, and the check that needed one says so itself |
 | 3 | missing required fields | `MissingRequiredFields` | `ModelRegistry` required fields against the probe |
 | 4 | missing optional fields | `MissingOptionalFields` | The same for optional ones — a warning, because the figures that need them are unavailable, which is correct |
 | 5 | missing historical periods | `MissingHistoricalPeriods` | Backfill checkpoints, and subscription observation coverage |

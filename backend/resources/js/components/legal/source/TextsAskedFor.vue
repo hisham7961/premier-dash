@@ -12,11 +12,15 @@ import { said } from '../../../lib/legalDuty.js';
 import { useCompanyResource } from '../../../composables/useLegalScope.js';
 import { useI18n } from '../../../i18n/index.js';
 
-defineProps({ mayBring: { type: Boolean, default: false } });
+const props = defineProps({
+    mayBring: { type: Boolean, default: false },
+    /** The place the center is narrowed to, as the parameters of a request. */
+    within: { type: Object, default: () => ({}) },
+});
 const emit = defineEmits(['changed']);
 
 const { t, locale } = useI18n();
-const asked = useCompanyResource((signal) => api.askedFor(signal));
+const asked = useCompanyResource((signal) => api.askedFor(props.within, signal), () => JSON.stringify(props.within));
 const rows = computed(() => (asked.data.value?.data ?? []).filter(({ source }) => source));
 const bringing = ref(null);
 

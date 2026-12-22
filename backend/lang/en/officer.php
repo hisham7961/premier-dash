@@ -62,6 +62,7 @@ return [
         'remedies' => 'What would close each gap',
         'work' => 'Work to put on the list',
         'stages' => 'How far each duty has got',
+        'review' => 'The month\'s review by the executives',
     ],
     'cause' => ['schedule' => 'At its hour', 'asked' => 'Somebody asked for it'],
     'run_state' => [
@@ -135,7 +136,7 @@ return [
         'never_done_from_here' => 'This platform never does this, with or without an approval.',
         'not_permitted' => 'You may not do this.',
         'out_of_reach' => 'The entity or the company it is about is not one you reach.',
-        'no_connector' => 'Nothing on this platform can reach the other side, so it cannot be done from here. A person does it outside and records it with the paper that shows it.',
+        'no_connector' => 'Nothing on this platform can reach the other side, so it cannot be done from here. A person does it outside and records it with the document that shows it.',
         'approval_missing' => 'Nobody has approved exactly this.',
         'approval_waiting' => 'The approval has been asked for and is still waiting for a decision.',
         'approval_ended' => 'The approval was refused or taken back.',
@@ -163,7 +164,7 @@ return [
         'say_with_whom' => 'Say with whom.',
 
         'asked_for_on_its_own_page' => 'This one is approved on its own page.',
-        'evidence_is_the_paper_itself' => 'The document offered as proof is the paper that was approved. Attach the one that shows it was done.',
+        'evidence_is_the_paper_itself' => 'The document offered as proof is the one that was approved. Attach the one that shows it was done.',
         'done_in_the_future' => 'The day it was done cannot be ahead.',
         'done_before_it_was_approved' => 'The day it was done is before the approval.',
 
@@ -227,7 +228,7 @@ return [
         ],
         'registration' => [
             'title' => 'Renew :subject before :period (:place)',
-            'detail' => 'The legal officer put this on the list because the registration is about to end. Renew it with the authority and record the new dates with the paper.',
+            'detail' => 'The legal officer put this on the list because the registration is about to end. Renew it with the authority and record the new dates with the document.',
         ],
         'find_out_what_became_of_it' => 'Find out whether it arrived before anybody tries again',
     ],
@@ -241,7 +242,7 @@ return [
             ],
             'registration_lapsed' => [
                 'title' => 'A registration has ended: :what (:place)',
-                'act' => 'Confirm with the authority how it stands, renew it if it is still needed, and record the new dates with the paper.',
+                'act' => 'Confirm with the authority how it stands, renew it if it is still needed, and record the new dates with the document.',
             ],
             'duty_applies_with_no_registration_on_record' => [
                 'title' => 'A duty applies in :place and no registration is on file: :subject',
@@ -298,7 +299,7 @@ return [
         'EvaluateLegalObligations' => 'Working out what an entity owes',
         'KeepComplianceRegisters' => 'The daily upkeep of the compliance registers',
         'OpenStandingTask' => 'Opening a recurring task',
-        'ReadLegalDocument' => 'Reading a legal paper',
+        'ReadLegalDocument' => 'Reading a legal document',
         'RecheckApprovedClose' => 'Looking again at a signed close',
         'RecheckFiling' => 'Looking again at an approved filing',
         'ReevaluateAfterChange' => 'Working out duties again after a change',
@@ -308,6 +309,7 @@ return [
         'WatchLegalEntity' => 'A scheduled look at an entity',
         'CarryOutwardAct' => 'Doing something outside that was approved',
         'RunLegalOfficer' => 'The legal officer\'s run',
+        'RunExecutiveReview' => 'A review by the executives together',
         'something' => 'A piece of legal work',
     ],
 
@@ -326,10 +328,10 @@ return [
         'deadlines' => ['name' => 'Deadlines', 'counts' => 'Duties due within a week'],
         'sync' => ['name' => 'Reads from Odoo', 'counts' => 'Reads that failed three times in a row'],
         'extraction' => [
-            'name' => 'Reading of papers',
+            'name' => 'Reading of documents',
             'counts' => 'Papers whose reading gave up since yesterday',
             'trouble' => 'Papers could not be read',
-            'trouble_body' => 'Reading a legal paper gave up. How many times today: :count. The papers say themselves that they were not read.',
+            'trouble_body' => 'Reading a legal document gave up. How many times today: :count. The documents say themselves that they were not read.',
         ],
         'model_usage' => [
             'name' => 'Budget of the assistants',

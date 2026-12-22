@@ -6,6 +6,7 @@ namespace App\Domain\Business\Subscriptions;
 
 use App\Domain\Analytics\Support\BusinessTime;
 use App\Domain\Analytics\Support\DateRange;
+use App\Domain\Support\PeriodName;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 
@@ -160,8 +161,8 @@ final class SubscriptionCoverage
         if ($inWindow === 0) {
             return self::answer('not_covered', $start, $end, $observedFrom, 0, 0,
                 'no_subscription_history',
-                "No subscription observation falls inside this period. The record begins on {$observedFrom}.",
-                "لا تقع أي ملاحظة اشتراك داخل هذه الفترة. يبدأ السجل في {$observedFrom}.");
+                'No subscription observation falls inside this period. The record begins on '.PeriodName::day($observedFrom, 'en').'.',
+                'لا تقع أي ملاحظة اشتراك داخل هذه الفترة. يبدأ السجل في '.PeriodName::day($observedFrom, 'ar').'.');
         }
 
         $windowDays = (int) CarbonImmutable::parse($start)->diffInDays(CarbonImmutable::parse($end)) + 1;
@@ -170,11 +171,11 @@ final class SubscriptionCoverage
 
         if ($startsEarly || $gaps > (int) ceil($windowDays * self::GAP_TOLERANCE)) {
             $detail = $startsEarly
-                ? "Observation of these subscriptions began on {$observedFrom}, inside the period asked about, so the change is measured from there rather than from {$start}."
+                ? 'Observation of these subscriptions began on '.PeriodName::day($observedFrom, 'en').', inside the period asked about, so the change is measured from there rather than from '.PeriodName::day($start, 'en').'.'
                 : "This platform observed {$inWindow} of the {$windowDays} days in this period; a change inside the {$gaps} unobserved days is not in this figure.";
 
             $detailAr = $startsEarly
-                ? "بدأت ملاحظة هذه الاشتراكات في {$observedFrom}، أي داخل الفترة المسؤول عنها، لذلك يُقاس التغيّر من ذلك التاريخ لا من {$start}."
+                ? 'بدأت ملاحظة هذه الاشتراكات في '.PeriodName::day($observedFrom, 'ar').'، أي داخل الفترة المسؤول عنها، لذلك يُقاس التغيّر من ذلك التاريخ لا من '.PeriodName::day($start, 'ar').'.'
                 : "لاحظت المنصة {$inWindow} من أصل {$windowDays} يوماً في هذه الفترة؛ وأي تغيّر داخل الأيام الـ{$gaps} غير الملاحَظة ليس ضمن هذا الرقم.";
 
             return self::answer('partial', $start, $end, $observedFrom, $inWindow, $gaps, null, $detail, $detailAr);

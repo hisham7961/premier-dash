@@ -223,7 +223,7 @@ return [
         'delegate' => 'Who receives the authority',
         'delegator' => 'Who gives the authority',
         'direction' => 'What changes',
-        'document_ids' => 'Papers behind it',
+        'document_ids' => 'Documents behind it',
         'effective_note' => 'About when it takes effect',
         'entity_form' => 'Legal form',
         'establishment_kind' => 'Kind of place',

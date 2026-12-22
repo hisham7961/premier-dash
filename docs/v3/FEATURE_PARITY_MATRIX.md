@@ -309,12 +309,12 @@ destination the reader's permissions do not cover is absent rather than present 
 
 ## 6. Dashboard panels, and where each one opens
 
-§38's builder offers ten **panel** widgets: a panel does not hold an answer, it holds a pointer
+§38's builder offers eleven **panel** widgets: a panel does not hold an answer, it holds a pointer
 to the screen that owns the figure, and the pointer is the `source` the SERVER sends from
 `WidgetKind::catalogue()` — never anything a stored layout asked for, because a shared dashboard
 must not be able to send a reader somewhere its author chose.
 
-All ten now resolve to a handset screen:
+All eleven resolve to a handset screen:
 
 | Panel | Source | Handset screen |
 |---|---|---|
@@ -328,8 +328,9 @@ All ten now resolve to a handset screen:
 | What needs you | `insights` | Insights |
 | Expenses | `finance.expenses` | Finance (tab) |
 | Targets | `targets` | Targets |
+| Legal and compliance | `legal.control-tower` | Legal and compliance |
 
-**Five of the ten used to say "This panel opens on the web."** The mapping in
+**Five of the first ten used to say "This panel opens on the web."** The mapping in
 `dashboards_screen.dart` covered the other five — in four arms, because `finance` and
 `finance.expenses` share one — and Subscriptions, Cash flow, Concentration, Reorder and Data
 quality each arrived on the handset afterwards without anybody re-reading it. A panel telling a
@@ -338,14 +339,13 @@ failure than one honestly saying it has none — the reader stops looking.
 
 Two tests hold the two halves of that mapping together, and it took both:
 
-* `mobile/test/data_quality_test.dart` renders a dashboard made of all ten panels and asserts
-  each one offers its screen rather than the web-only sentence. Its list of ten is copied by
-  hand, and the recorded `dashboard-catalogue` fixture it fetches carries no `source` key at
+* `mobile/test/data_quality_test.dart` renders a dashboard made of all eleven panels and asserts
+  each one offers its screen rather than the web-only sentence. Its list is copied by hand, and the recorded `dashboard-catalogue` fixture it fetches carries no `source` key at
   all, so it cannot notice a source the registry gains.
 * `backend/tests/Feature/Dashboards/PanelParityTest.php` reads `_panelScreen()` out of
   `mobile/lib/ui/screens/dashboards_screen.dart` as text and compares it with
   `WidgetKind::catalogue()` in both directions — a panel source with no arm, and an arm for a
   source the registry no longer sends. It also checks the table above against the registry, so
-  the page cannot drift from the code either. An eleventh panel source added to the registry
+  the page cannot drift from the code either. Another panel source added to the registry
   fails there, which is where the registry is, rather than being discovered by a reader who
   followed a panel to a web page already on their phone.

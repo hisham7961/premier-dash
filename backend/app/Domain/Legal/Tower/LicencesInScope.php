@@ -42,18 +42,7 @@ final class LicencesInScope
     /** @return array{figure: Metric, companies: array<int, array{expired: int, due: int, not_recorded: int, on_record: int}>} */
     public function of(TowerScope $scope): array
     {
-        $rows = [];
-
-        foreach ($scope->everyone as $entity) {
-            array_push($rows, ...array_filter(
-                $this->rowsOf($entity, $scope),
-                static fn (array $row): bool => $scope->covers($row['place']['id'] ?? null),
-            ));
-        }
-
-        usort($rows, static fn (array $one, array $other): int => [array_search($one['state'], self::ORDER, true), $one['expires_on'] ?? '', $one['id']]
-            <=> [array_search($other['state'], self::ORDER, true), $other['expires_on'] ?? '', $other['id']]);
-
+        $rows = $this->everyOne($scope);
         $companies = [];
 
         foreach ($scope->everybodysIds() as $id) {
@@ -82,6 +71,28 @@ final class LicencesInScope
         }
 
         return ['figure' => Metric::ok($counts['expired'] + $counts['due'], $meta), 'companies' => $companies];
+    }
+
+    /**
+     * Every one on record, in the order somebody has to deal with them.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function everyOne(TowerScope $scope): array
+    {
+        $rows = [];
+
+        foreach ($scope->everyone as $entity) {
+            array_push($rows, ...array_filter(
+                $this->rowsOf($entity, $scope),
+                static fn (array $row): bool => $scope->covers($row['place']['id'] ?? null),
+            ));
+        }
+
+        usort($rows, static fn (array $one, array $other): int => [array_search($one['state'], self::ORDER, true), $one['expires_on'] ?? '', $one['id']]
+            <=> [array_search($other['state'], self::ORDER, true), $other['expires_on'] ?? '', $other['id']]);
+
+        return $rows;
     }
 
     /**

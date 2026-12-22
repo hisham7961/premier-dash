@@ -254,7 +254,8 @@ final class MissingFacts
                 'path' => match (true) {
                     in_array($remedy, self::ON_THE_ENTITY, true) => RecordPage::PAGES[LegalEntity::class].$entity.'/who',
                     in_array($remedy, self::ELSEWHERE, true) => null,
-                    default => '/legal/sources',
+                    $remedy === self::STATE_TIMEZONE => '/legal/jurisdictions',
+                    default => '/legal/rules',
                 },
             ],
         ];

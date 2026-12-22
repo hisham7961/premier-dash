@@ -6,6 +6,7 @@
  * can be read. A piece of work is started, stopped and finished from here.
  */
 import { computed } from 'vue';
+import OfficerMark from '../officer/OfficerMark.vue';
 import RefusalNote from '../RefusalNote.vue';
 import StatusChip from '../../StatusChip.vue';
 import UiButton from '../../UiButton.vue';
@@ -80,7 +81,8 @@ const TONES = { open: 'neutral', in_progress: 'info', blocked: 'warning' };
       <p class="work__line">{{ isolateFigures(about) }}</p>
       <p v-if="item.detail" class="work__detail"><bdi>{{ item.detail }}</bdi></p>
       <p v-if="item.blocked_reason" class="work__detail">{{ t('legal.inbox.stopped', { reason: asWritten(item.blocked_reason) }) }}</p>
-      <p v-if="cameFrom" class="work__line">{{ isolateFigures(cameFrom) }}</p>
+      <OfficerMark v-if="item.from_the_officer" :trace="item.from_the_officer" />
+      <p v-else-if="cameFrom" class="work__line">{{ isolateFigures(cameFrom) }}</p>
       <p v-if="record" class="work__line">
         <router-link :to="record" :aria-label="t('legal.inbox.stepOn', { step: t('legal.approval.openRecord'), what: title })">{{ t('legal.approval.openRecord') }}</router-link>
       </p>

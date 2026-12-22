@@ -34,6 +34,7 @@ use App\Models\LegalDocument;
 use App\Models\LegalEntity;
 use App\Models\LegalEntityEstablishment;
 use App\Models\LegalEntityRegistration;
+use App\Models\LegalExecutiveRun;
 use App\Models\LegalFiling;
 use App\Models\LegalFilingEndpoint;
 use App\Models\LegalFormDefinition;
@@ -131,7 +132,7 @@ final class LegalRecords
             new LegalRecordKind('presence', CrossBorderPresence::class, 'Legal/CrossBorder', 'Work in another country', 'نشاط في دولة أخرى', ['legal.presence.', 'legal.cross_border.', 'legal.crossing.', 'legal.permanent_establishment.', 'legal.tax_standing.']),
             new LegalRecordKind('arrangement', IntercompanyArrangement::class, 'Legal/CrossBorder', 'Agreement between companies of the group', 'اتفاق بين شركات المجموعة', ['legal.intercompany_arrangement.']),
             new LegalRecordKind('relationship', IntercompanyRelationship::class, 'Legal/CrossBorder', 'Dealing between companies of the group', 'تعامل بين شركات المجموعة', ['legal.intercompany_relationship', 'legal.intercompany_pair.']),
-            new LegalRecordKind('transfer_pricing', TransferPricingWorkpaper::class, 'Legal/CrossBorder', 'Transfer pricing working paper', 'ورقة عمل تسعير التحويل', ['legal.transfer_pricing_workpaper.']),
+            new LegalRecordKind('transfer_pricing', TransferPricingWorkpaper::class, 'Legal/CrossBorder', 'Transfer pricing file', 'ملف تسعير المعاملات', ['legal.transfer_pricing_workpaper.']),
             new LegalRecordKind('supply', SupplyClassification::class, 'Legal/Tax', 'How a supply is taxed', 'المعاملة الضريبية لتوريد', ['legal.supply_classification.']),
 
             // Products, plans and places to go.
@@ -154,7 +155,8 @@ final class LegalRecords
             new LegalRecordKind('part_of_the_centre', LegalModuleSwitch::class, 'Legal/Capabilities', 'Part of the center', 'جزء من المركز', ['legal.module.']),
             new LegalRecordKind('monitoring_run', LegalMonitoringRun::class, 'Legal/Monitoring', 'Look at an entity', 'متابعة كيان'),
             new LegalRecordKind('officer_run', LegalOfficerRun::class, 'Legal/Officer', 'Run of the legal officer', 'جولة للمسؤول القانوني', ['legal.officer.']),
-            new LegalRecordKind('proposal', LegalOfficerProposal::class, 'Legal/Officer', 'Proposal', 'مقترح', ['legal.officer_proposal.']),
+            new LegalRecordKind('executive_review', LegalExecutiveRun::class, 'Ai/Executives', 'Review by the executives together', 'مراجعة مشتركة من المديرين', ['legal.executive_review.']),
+            new LegalRecordKind('proposal', LegalOfficerProposal::class, 'Legal/Officer', 'Suggestion', 'اقتراح', ['legal.officer_proposal.']),
             new LegalRecordKind('outward_attempt', LegalOutwardAttempt::class, 'Legal/Outward', 'Attempt to act outside', 'محاولة إجراء خارجي', ['legal.outward.']),
             new LegalRecordKind('outward_outcome', LegalOutwardOutcome::class, 'Legal/Outward', 'Act somebody carried out', 'إجراء نفّذه شخص', ['legal.outward_outcome.']),
         ];

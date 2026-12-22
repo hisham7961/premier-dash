@@ -471,6 +471,113 @@ class _ChoiceSheetState extends State<_ChoiceSheet> with Acts {
 
 typedef _Offered = ({List<Json> places, List<Json> people, List<Json> decisions});
 
+List<Choice> _byName(Iterable<Choice> choices) =>
+    [...choices]..sort((a, b) => a.name.compareTo(b.name));
+
+List<Choice> _named(Strings strings, Object? rows) => [
+  for (final row in rowsOf(rows)) Choice('${row['key']}', nameOf(strings, row) ?? '${row['key']}'),
+];
+
+Choice _record(Strings strings, Json row) =>
+    Choice('${row['id']}', nameOf(strings, row) ?? '', sent: idOf(row['id']));
+
+/// A record that a value on file refers to, by the name it had then: it may be out of this
+/// reader's reach by now, or no longer offered.
+Object? _called(Strings strings, Object? value, Object? row) => row is! Map
+    ? value
+    : Choice(
+        '$value',
+        row['withheld'] == true
+            ? strings('legal.shared.withheld')
+            : nameOf(strings, row) ?? '$value',
+        sent: value,
+      );
+
+List<Choice> _yesOrNo(Strings strings) => [
+  Choice('true', strings('app.yes'), sent: true),
+  Choice('false', strings('app.no'), sent: false),
+];
+
+List<Choice> _countries(Strings strings) =>
+    _byName([for (final code in countryNames.keys) Choice(code, countryIn(strings, code))]);
+
+/// Places by their id, or by the code a fact names them with. One inside another says which, for
+/// two countries can each have a free zone of the same name.
+List<Choice> _places(Strings strings, List<Json> places, {bool byCode = false}) => _byName([
+  for (final place in places)
+    Choice(
+      '${place[byCode ? 'code' : 'id']}',
+      nameOf(strings, place) ?? '${place['code']}',
+      detail: nameOf(strings, place['parent']),
+      sent: byCode ? null : idOf(place['id']),
+    ),
+]);
+
+/// Whether what is entered is a change or the mending of a mistake, and what each then asks.
+///
+/// "It changed" keeps the earlier record for the days it held. "It was written down wrong" says it
+/// never held, and has to say why.
+///
+/// These boxes stand among the record's own, so [_how] and [_since] are names no record uses: a
+/// market has a day of its own called `since`.
+List<Box> _howItDiffers(Strings strings, String date) {
+  bool Function(Json) how(String said) =>
+      (answers) => (answers[_how] as Choice?)?.key == said;
+
+  return [
+    Box.choice(
+      _how,
+      strings('legal.record.how.label'),
+      required: true,
+      choices: [
+        for (final how in const ['changed', 'wrong']) Choice(how, strings('legal.record.how.$how')),
+      ],
+    ),
+    Box.day(date, strings('legal.record.changedOn'), required: true, when: how('changed')),
+    Box.day(
+      _since,
+      strings('legal.record.trueFrom'),
+      required: true,
+      when: how('wrong'),
+      sentAs: date,
+    ),
+    Box.words('reason', strings('legal.record.whyWrong'), required: true, when: how('wrong')),
+  ];
+}
+
+const _how = 'how_differs';
+
+const _since = 'held_since';
+
+/// The answers of [_howItDiffers] as the server reads them.
+Json _asChange(Json said) => {...said, if (said[_how] == 'wrong') 'correction': true}..remove(_how);
+
+bool Function(Json) _cameOf(Json kind) =>
+    (act) => listOf(act['may_cause']).contains(kind['key']);
+
+/// What was answered, as the body of a fact: its own fields in `value`, and what stands behind it.
+Json _fact(Json kind, Json said, [Json kept = const {}]) {
+  final own = {for (final field in rowsOf(kind['fields'])) '${field['key']}'};
+
+  return {
+    'fact_key': kind['key'],
+    'value': {
+      for (final MapEntry(:key, :value) in {...kept, ...said}.entries)
+        if (own.contains(key) && value != null) key: value,
+    },
+    for (final MapEntry(:key, :value) in said.entries)
+      if (!own.contains(key)) key: value,
+  };
+}
+
+/// Of a row, what its boxes open with. What stands behind it is said anew with every change.
+Json _heldOf(Json row) =>
+    {...row}..removeWhere((key, _) => const {'source_note', 'caused_by_act_id'}.contains(key));
+
+Json _said(Json company) =>
+    {...company, 'jurisdiction_id': mapOf(company['jurisdiction'])['id']}
+      ..removeWhere((_, value) => value == null || value == '');
+
 /// Everything a reader may write in one company's record, each as the sheet it opens.
 ///
 /// Every record says since when it is true and what bears it out: a document from the company's own
@@ -484,6 +591,7 @@ class RecordForms {
   final Json catalogue;
 
   Json get _offers => mapOf(catalogue['meta']);
+
   _Offered? _known;
 
   /// What the forms offer. It is asked for when the first of them opens, and not with the page.
@@ -509,39 +617,6 @@ class RecordForms {
     return showSheet<Object>(context, sheet(Strings.of(context), offered));
   }
 
-  // ─── What a box offers ───
-
-  static List<Choice> _byName(Iterable<Choice> choices) =>
-      [...choices]..sort((a, b) => a.name.compareTo(b.name));
-
-  static List<Choice> _named(Strings strings, Object? rows) => [
-    for (final row in rowsOf(rows))
-      Choice('${row['key']}', nameOf(strings, row) ?? '${row['key']}'),
-  ];
-
-  static Choice _record(Strings strings, Json row) =>
-      Choice('${row['id']}', nameOf(strings, row) ?? '', sent: idOf(row['id']));
-
-  /// A record that a value on file refers to, by the name it had then: it may be out of this
-  /// reader's reach by now, or no longer offered.
-  static Object? _called(Strings strings, Object? value, Object? row) => row is! Map
-      ? value
-      : Choice(
-          '$value',
-          row['withheld'] == true
-              ? strings('legal.shared.withheld')
-              : nameOf(strings, row) ?? '$value',
-          sent: value,
-        );
-
-  static List<Choice> _yesOrNo(Strings strings) => [
-    Choice('true', strings('app.yes'), sent: true),
-    Choice('false', strings('app.no'), sent: false),
-  ];
-
-  static List<Choice> _countries(Strings strings) =>
-      _byName([for (final code in countryNames.keys) Choice(code, countryIn(strings, code))]);
-
   /// Those the reader's companies keep their books in come first.
   List<Choice> _currencies(Strings strings) {
     final near = {
@@ -557,19 +632,6 @@ class RecordForms {
       ]),
     ];
   }
-
-  /// Places by their id, or by the code a fact names them with. One inside another says which, for
-  /// two countries can each have a free zone of the same name.
-  static List<Choice> _places(Strings strings, List<Json> places, {bool byCode = false}) =>
-      _byName([
-        for (final place in places)
-          Choice(
-            '${place[byCode ? 'code' : 'id']}',
-            nameOf(strings, place) ?? '${place['code']}',
-            detail: nameOf(strings, place['parent']),
-            sent: byCode ? null : idOf(place['id']),
-          ),
-      ]);
 
   /// The boxes for one kind of fact.
   ///
@@ -678,72 +740,30 @@ class RecordForms {
     ..._decision(strings, offered, fits),
   ];
 
-  /// Whether what is entered is a change or the mending of a mistake, and what each then asks.
-  ///
-  /// "It changed" keeps the earlier record for the days it held. "It was written down wrong" says it
-  /// never held, and has to say why.
-  ///
-  /// These boxes stand among the record's own, so [_how] and [_since] are names no record uses: a
-  /// market has a day of its own called `since`.
-  static List<Box> _howItDiffers(Strings strings, String date) {
-    bool Function(Json) how(String said) =>
-        (answers) => (answers[_how] as Choice?)?.key == said;
-
-    return [
-      Box.choice(
-        _how,
-        strings('legal.record.how.label'),
-        required: true,
-        choices: [
-          for (final how in const ['changed', 'wrong'])
-            Choice(how, strings('legal.record.how.$how')),
-        ],
-      ),
-      Box.day(date, strings('legal.record.changedOn'), required: true, when: how('changed')),
-      Box.day(
-        _since,
-        strings('legal.record.trueFrom'),
-        required: true,
-        when: how('wrong'),
-        sentAs: date,
-      ),
-      Box.words('reason', strings('legal.record.whyWrong'), required: true, when: how('wrong')),
-    ];
-  }
-
-  static const _how = 'how_differs';
-  static const _since = 'held_since';
-
-  /// The answers of [_howItDiffers] as the server reads them.
-  static Json _asChange(Json said) =>
-      {...said, if (said[_how] == 'wrong') 'correction': true}..remove(_how);
-
-  // ─── Facts ───
-
   /// The kinds of fact a part of the record is made of, in the server's order.
   List<Json> kindsIn(String section) => [
     for (final kind in rowsOf(catalogue['data']))
       if (kind['section'] == section) kind,
   ];
 
-  static bool Function(Json) _cameOf(Json kind) =>
-      (act) => listOf(act['may_cause']).contains(kind['key']);
+  /// Somebody has held the record against its document. [send] is the request it is told with.
+  Future<Object?> check(BuildContext context, Future<Object?> Function() send) {
+    final strings = Strings.of(context);
 
-  /// What was answered, as the body of a fact: its own fields in `value`, and what stands behind it.
-  static Json _fact(Json kind, Json said, [Json kept = const {}]) {
-    final own = {for (final field in rowsOf(kind['fields'])) '${field['key']}'};
-
-    return {
-      'fact_key': kind['key'],
-      'value': {
-        for (final MapEntry(:key, :value) in {...kept, ...said}.entries)
-          if (own.contains(key) && value != null) key: value,
-      },
-      for (final MapEntry(:key, :value) in said.entries)
-        if (!own.contains(key)) key: value,
-    };
+    return showSheet<Object>(
+      context,
+      BoxSheet(
+        title: strings('legal.record.check.title'),
+        body: strings('legal.record.check.body'),
+        action: strings('legal.record.check.action'),
+        send: (_) => send(),
+      ),
+    );
   }
+}
 
+/// What is known of a company, a kind at a time.
+extension FactForms on RecordForms {
   Future<Object?> addFact(BuildContext context, Json kind) => _open(
     context,
     (strings, offered) => BoxSheet(
@@ -823,24 +843,10 @@ class RecordForms {
       ),
     );
   }
+}
 
-  /// Somebody has held the record against its document. [send] is the request it is told with.
-  Future<Object?> check(BuildContext context, Future<Object?> Function() send) {
-    final strings = Strings.of(context);
-
-    return showSheet<Object>(
-      context,
-      BoxSheet(
-        title: strings('legal.record.check.title'),
-        body: strings('legal.record.check.body'),
-        action: strings('legal.record.check.action'),
-        send: (_) => send(),
-      ),
-    );
-  }
-
-  // ─── Places ───
-
+/// Where it is.
+extension PlaceForms on RecordForms {
   List<Box> _placeBoxes(Strings strings, _Offered offered, List<Json> warehouses) => [
     Box.choice(
       'kind',
@@ -901,10 +907,6 @@ class RecordForms {
     ),
   );
 
-  /// Of a row, what its boxes open with. What stands behind it is said anew with every change.
-  static Json _heldOf(Json row) =>
-      {...row}..removeWhere((key, _) => const {'source_note', 'caused_by_act_id'}.contains(key));
-
   Future<Object?> closePlace(BuildContext context, Json place) => _open(
     context,
     (strings, offered) => BoxSheet(
@@ -918,9 +920,10 @@ class RecordForms {
       send: (said) => desk.record.closePlace(idOf(place['id']), said),
     ),
   );
+}
 
-  // ─── Registrations ───
-
+/// Whom it is registered with.
+extension RegistrationForms on RecordForms {
   List<Box> _registrationBoxes(Strings strings, _Offered offered) => [
     Box.words('number', strings('legal.record.registration.number')),
     Box.choice(
@@ -1008,9 +1011,10 @@ class RecordForms {
       send: (said) => desk.record.changeRegistration(idOf(registration['id']), _asChange(said)),
     ),
   );
+}
 
-  // ─── Who the company is ───
-
+/// Who the company is.
+extension ParticularsForms on RecordForms {
   /// Its figures are read from this Odoo company from then on, so a second person says that the two
   /// are one.
   Future<Object?> confirmCompany(BuildContext context, Json link) {
@@ -1070,10 +1074,6 @@ class RecordForms {
       ),
     ];
   }
-
-  static Json _said(Json company) =>
-      {...company, 'jurisdiction_id': mapOf(company['jurisdiction'])['id']}
-        ..removeWhere((_, value) => value == null || value == '');
 
   /// Whether there is anything nobody has said yet. Filling it in departs from nothing, so it needs
   /// no decision.

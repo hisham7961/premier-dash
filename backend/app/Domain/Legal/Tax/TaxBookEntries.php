@@ -30,13 +30,13 @@ final readonly class TaxBookEntries
     /** @return Collection<int, LegalTaxBookEntry> */
     public function of(LegalEntity $entity, int $companyId, string $from, string $to): Collection
     {
-        return LegalTaxBookEntry::query()
+        return $this->books->opened([$companyId], static fn (): Collection => LegalTaxBookEntry::query()
             ->with('recorder')
             ->where('legal_entity_id', $entity->id)->where('company_id', $companyId)
             ->whereDate('period_from', '<=', $to)->whereDate('period_to', '>=', $from)
             ->standing()
             ->orderBy('id')
-            ->get();
+            ->get());
     }
 
     /**
@@ -58,7 +58,7 @@ final readonly class TaxBookEntries
             return [null, [$entries === [] ? 'no_such_entry' : 'several_entries_of_that_number']];
         }
 
-        return DB::transaction(function () use ($entity, $company, $input, $number, $entries, $by): array {
+        return $this->books->opened([$company], fn (): array => DB::transaction(function () use ($entity, $company, $input, $number, $entries, $by): array {
             LegalEntity::query()->whereKey($entity->id)->lockForUpdate()->first(['id']);
 
             $about = [
@@ -89,13 +89,13 @@ final readonly class TaxBookEntries
             ], actor: $by, companyId: $company);
 
             return [$row, []];
-        });
+        }));
     }
 
     /** Taken off because it was the wrong entry. The row stays, with who took it off and why; the trail does not repeat the reason. */
     public function withdraw(LegalTaxBookEntry $entry, string $reason, User $by): bool
     {
-        return DB::transaction(function () use ($entry, $reason, $by): bool {
+        return $this->books->opened([(int) $entry->company_id], fn (): bool => DB::transaction(function () use ($entry, $reason, $by): bool {
             $held = LegalTaxBookEntry::query()->whereKey($entry->id)->lockForUpdate()->first();
 
             if ($held === null || $held->withdrawn_at !== null) {
@@ -109,7 +109,7 @@ final readonly class TaxBookEntries
             ], actor: $by, companyId: (int) $held->company_id);
 
             return true;
-        });
+        }));
     }
 
     /**

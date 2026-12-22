@@ -32,6 +32,8 @@ import 'concentration_screen.dart';
 import 'data_quality_screen.dart';
 import 'filter_sheet.dart';
 import 'insights_screen.dart';
+import 'legal/control_tower_screen.dart';
+import 'legal/legal_brief.dart';
 import 'outlook_screen.dart';
 import 'reorder_screen.dart';
 import 'subscriptions_screen.dart';
@@ -705,14 +707,14 @@ class WidgetCard extends StatelessWidget {
   /// from the stored configuration, so a shared dashboard cannot send anybody anywhere its
   /// author chose. A panel with no screen here says so rather than offering a dead button.
   ///
-  /// `WidgetKind::catalogue()` declares ten panel sources, and this switch mapped five of them
+  /// `WidgetKind::catalogue()` declared ten panel sources, and this switch mapped five of them
   /// — in four arms, because `finance` and `finance.expenses` share one — for as long as it
   /// took the other destinations to be built: Subscriptions, Cash flow, Concentration and
   /// Reorder each landed on the handset later in this branch, and Data quality with the change
   /// that added this sentence, without anybody coming back to re-read the mapping. So five of
   /// the ten told a reader their screen was on the web while it was on the phone they were
-  /// holding, which is a worse lie than a panel honestly saying it has none. All ten resolve
-  /// now, and an eleventh source added to the registry would land in `_ => null` and print
+  /// holding, which is a worse lie than a panel honestly saying it has none. Every one resolves
+  /// now, and another source added to the registry would land in `_ => null` and print
   /// that sentence: `backend/tests/Feature/Dashboards/PanelParityTest.php` reads this switch
   /// against the registry and fails when a panel source is not mapped here, which is where
   /// that would be caught.
@@ -726,6 +728,7 @@ class WidgetCard extends StatelessWidget {
     'analytics.abc' => ConcentrationScreen(auth: auth, filters: filters),
     'analytics.reorder' => ReorderScreen(auth: auth, filters: filters),
     'admin.data-quality' => DataQualityScreen(auth: auth, filters: filters),
+    'legal.control-tower' => ControlTowerScreen(auth: auth, filters: filters),
     _ => null,
   };
 
@@ -772,10 +775,14 @@ class WidgetCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              spec?.about(arabic) ?? '',
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted),
-            ),
+            // What wants somebody there comes first, because the name alone would not say it.
+            if (built.source == 'legal.control-tower')
+              LegalBrief(companies: built.companies, auth: auth, filters: filters)
+            else
+              Text(
+                spec?.about(arabic) ?? '',
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted),
+              ),
             const SizedBox(height: 8),
             if (screen != null)
               TextButton(

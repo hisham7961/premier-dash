@@ -227,7 +227,7 @@ test('the tax settings screen is reachable: a route, a nav entry, and a label in
         assert.ok(endpoints.includes(call), `endpoints.js does not call ${call}`);
     }
 
-    const page = readFileSync(new URL('../pages/admin/TaxPage.vue', import.meta.url), 'utf8');
+    const page = readFileSync(new URL('../pages/legal/TaxPage.vue', import.meta.url), 'utf8');
     for (const call of ['taxApi.settings()', 'taxApi.consistency(', 'taxApi.updateSettings(', 'taxApi.assignCategory(']) {
         assert.ok(page.includes(call), `TaxPage.vue does not call ${call}`);
     }

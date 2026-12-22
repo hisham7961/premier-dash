@@ -14,6 +14,7 @@ return [
         'decision' => 'قرار',
         'filing' => 'إقرار',
         'paper' => 'مستند',
+        'review' => 'مراجعة من المديرين',
     ],
 
     'kinds' => [
@@ -22,6 +23,7 @@ return [
         'decision' => 'القرارات',
         'filing' => 'الإقرارات',
         'paper' => 'المستندات',
+        'review' => 'المراجعات',
     ],
 
     'event' => [
@@ -36,6 +38,7 @@ return [
         'decision_asked' => 'طُلب قرار',
         'decision_made' => 'صدر قرار',
         'company_decided' => 'قرّرت الشركة',
+        'executives_reviewed' => 'راجعه المديرون معاً',
     ],
 
     'paper' => [

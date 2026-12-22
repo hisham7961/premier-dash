@@ -67,14 +67,17 @@ final class OutwardOutcomes
 
         $approvalOperation = (string) AutonomyCatalogue::approvalFor($operation);
 
-        // One that was asked for in other words, or for an earlier version, is asked again.
-        Approval::query()
-            ->forOperation($approvalOperation)
-            ->forSubject((string) $act->subjectType, (int) $act->subjectId)
-            ->pending()
-            ->where('payload_digest', '<>', (string) $act->digest())
-            ->get()
-            ->each(fn (Approval $stale) => $this->approvals->supersede((int) $stale->id, $by, 'asked_again'));
+        // A contract is signed in one version, so a request for an earlier one is out of date. Two payments
+        // about the same duty, or one paper for two readers, are two acts and both may wait.
+        if ($operation === AutonomyCatalogue::SIGN_A_CONTRACT) {
+            Approval::query()
+                ->forOperation($approvalOperation)
+                ->forSubject((string) $act->subjectType, (int) $act->subjectId)
+                ->pending()
+                ->where('payload_digest', '<>', (string) $act->digest())
+                ->get()
+                ->each(fn (Approval $stale) => $this->approvals->supersede((int) $stale->id, $by, 'asked_again'));
+        }
 
         return $this->approvals->request(
             operation: $approvalOperation,
@@ -86,6 +89,8 @@ final class OutwardOutcomes
             subjectVersion: $act->subjectVersion,
             recipient: $act->recipient,
             note: $note,
+            // Pressed twice, it is still one request.
+            idempotencyKey: 'outward:'.$entity->id.':'.$act->digest(),
         );
     }
 

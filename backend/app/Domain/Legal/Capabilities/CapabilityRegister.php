@@ -11,7 +11,7 @@ namespace App\Domain\Legal\Capabilities;
  * what it says, and the commands on the schedule ask it whose turn it is. An address nobody declared
  * fails `CapabilityRegisterTest`, so a new page cannot arrive outside it.
  *
- * Every part is shipped on. Ten cannot be turned off, because the others stand on them: without the
+ * Every part is shipped on. Twelve cannot be turned off, because the others stand on them: without the
  * companies, the places and their rules, the papers, the approvals and the policies that refuse an
  * operation, a part that is on would answer wrongly instead of not at all.
  */
@@ -125,6 +125,7 @@ final class CapabilityRegister
             new Capability('overview', false, addresses: ['choices', 'control-tower', 'search']),
             new Capability('status', false,
                 addresses: ['obligations', 'status'],
+                ofAnEntity: ['evidence'],
                 work: ['legal-obligation-evaluation', 'notifications-legal-deadlines', 'notifications-escalate'],
                 notices: ['legal_deadline_approaching', 'legal_obligation_overdue', 'legal_renewal_due'],
                 waitsFor: [Prerequisite::APPROVED_RULES],
@@ -148,8 +149,18 @@ final class CapabilityRegister
             ),
             new Capability('onboarding', true, addresses: ['onboarding'], ofAnEntity: ['books', 'onboarding'], betterWith: [Prerequisite::ODOO_ACCOUNT]),
 
+            new Capability('jurisdictions', false,
+                addresses: ['authorities', 'jurisdictions'],
+                waitsFor: [Prerequisite::OFFICIAL_TEXTS, Prerequisite::APPROVED_RULES],
+                betterWith: [Prerequisite::QUALIFIED_REVIEW, Prerequisite::LANGUAGE_MODEL],
+            ),
+            new Capability('rules', false,
+                addresses: ['packs', 'rule-grammar', 'rule-versions', 'rules'],
+                waitsFor: [Prerequisite::OFFICIAL_TEXTS, Prerequisite::QUALIFIED_REVIEW],
+                betterWith: [Prerequisite::LANGUAGE_MODEL],
+            ),
             new Capability('sources', false,
-                addresses: ['authorities', 'changes', 'jurisdictions', 'packs', 'restatements', 'rule-grammar', 'rule-versions', 'rules', 'sources'],
+                addresses: ['changes', 'restatements', 'sources'],
                 work: ['legal-source-monitoring'],
                 notices: ['legal_regulation_changed', 'legal_source_unreachable'],
                 waitsFor: [Prerequisite::OFFICIAL_TEXTS, Prerequisite::QUALIFIED_REVIEW],
@@ -296,6 +307,12 @@ final class CapabilityRegister
             ),
             // Its guests come in by an address outside this register. Turned off, no link opens a room.
             new Capability(self::DATA_ROOM, true, ofAnEntity: ['data-rooms'], betterWith: [Prerequisite::OUTGOING_MAIL]),
+
+            new Capability('workspace', true,
+                ofAnEntity: ['executive-reviews', 'memory'],
+                // The history and the figures of a review are there without a model. An answer is not.
+                betterWith: [Prerequisite::LANGUAGE_MODEL, Prerequisite::APPROVED_RULES, Prerequisite::ODOO_ACCOUNT],
+            ),
 
             new Capability('settings', false,
                 addresses: ['modules', 'settings'],

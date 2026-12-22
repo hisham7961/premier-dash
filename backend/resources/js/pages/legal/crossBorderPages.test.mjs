@@ -325,7 +325,7 @@ test('a party is related because somebody declared it, with what is known of it 
     const text = await read('/related-parties', { [PARTY]: register([unchecked]), [`${PARTY}/transactions`]: { data: [], meta: { total: 0, per_page: 25, current_page: 1, last_page: 1, ...note } }, '/legal/intercompany-links': { data: [], meta: note } });
 
     assert.match(text, /Related parties on the register\n1/);
-    assert.match(text, /1 of them has not been checked against a paper\./);
+    assert.match(text, /1 of them has not been checked against a document\./);
     inOrder(text, 'Second Trading FZ', 'Common ownership', 'Sold', '3,150.000', 'Stated, not confirmed');
     assert.match(text, /No two entities are linked, so each ledger is shown from one side only\./);
 });

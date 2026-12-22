@@ -37,6 +37,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Support\RuleCase;
 use Tests\TestCase;
 
 /**
@@ -716,6 +717,7 @@ final class DeadlineResolverTest extends TestCase
             'expression' => $expression,
             'inputs' => $inputs,
             'outcome' => $outcome,
+            'cases' => RuleCase::withNothingOnRecord($expression, $inputs),
             'effective_from' => '2026-01-01',
         ], $this->curator());
 

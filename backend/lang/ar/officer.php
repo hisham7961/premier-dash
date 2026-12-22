@@ -61,6 +61,7 @@ return [
         'remedies' => 'ما يعالج كل نقص',
         'work' => 'أعمال تُضاف إلى القائمة',
         'stages' => 'إلى أين وصل كل واجب',
+        'review' => 'مراجعة المديرين لهذا الشهر',
     ],
     'cause' => ['schedule' => 'في موعده', 'asked' => 'بطلب من شخص'],
     'run_state' => [
@@ -303,6 +304,7 @@ return [
         'WatchLegalEntity' => 'متابعة مجدولة لأحد الكيانات',
         'CarryOutwardAct' => 'تنفيذ إجراء خارجي معتمد',
         'RunLegalOfficer' => 'جولة عمل المسؤول القانوني',
+        'RunExecutiveReview' => 'مراجعة مشتركة من المديرين',
         'something' => 'عمل قانوني',
     ],
 

@@ -23,7 +23,7 @@ final class TableOdooProvider implements OdooProvider
     /** @var array<string, array<string, mixed>>|null */
     private static ?array $fixture = null;
 
-    /** @var list<array{model:string, domain:list<mixed>, options:array<string,mixed>}> */
+    /** @var list<array{model:string, domain:list<mixed>, fields:list<string>, options:array<string,mixed>}> */
     public array $reads = [];
 
     /**
@@ -67,7 +67,7 @@ final class TableOdooProvider implements OdooProvider
     public function searchRead(string $model, array $domain, array $fields, int $offset = 0, int $limit = 200, array $options = []): OdooPage
     {
         $this->guard($model);
-        $this->reads[] = ['model' => $model, 'domain' => $domain, 'options' => $options];
+        $this->reads[] = ['model' => $model, 'domain' => $domain, 'fields' => $fields, 'options' => $options];
 
         $rows = $this->matching($model, $domain);
 

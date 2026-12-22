@@ -7,6 +7,7 @@
  * that rests on a single text.
  */
 import { computed } from 'vue';
+import ConditionTree from '../law/ConditionTree.vue';
 import StatusChip from '../../StatusChip.vue';
 import { isolateFigures } from '../../figureText.js';
 import { asWritten, inLocale } from '../../../lib/bilingual.js';
@@ -61,11 +62,18 @@ const exemptions = computed(() => props.duty.exceptions.map((one) => ({
     </div>
     <ul class="rules">
       <li v-for="line in duty.contributions" :key="line.id" class="rule">
-        <p class="rule__name"><bdi>{{ ruleName(line.rule) }}</bdi></p>
+        <p class="rule__name">
+          <router-link v-if="line.rule_version" :to="{ name: 'legal.rule', params: { version: line.rule_version.id } }"><bdi>{{ ruleName(line.rule) }}</bdi></router-link>
+          <bdi v-else>{{ ruleName(line.rule) }}</bdi>
+        </p>
         <p v-if="duty.contributions.length > 1" class="rule__quiet">{{ said(line.applies_because, locale) }}</p>
         <p class="rule__quiet">
           {{ t('legal.duty.version', { version: line.rule_version?.version_label ?? '' }) }}<template v-if="line.sources.length > 0">. {{ isolateFigures(t('legal.duty.readFrom', { texts: texts(line) })) }}</template>
         </p>
+        <details v-if="line.trace_in_words" class="rule__way">
+          <summary>{{ t('legal.duty.howAnswered') }}</summary>
+          <ConditionTree :node="line.trace_in_words" />
+        </details>
       </li>
       <li v-for="one in exemptions" :key="`free-${one.id}`" class="rule">
         <p class="rule__name"><bdi>{{ one.name }}</bdi></p>
@@ -90,5 +98,10 @@ const exemptions = computed(() => props.duty.exceptions.map((one) => ({
 .rules { margin: 10px 0 0; padding: 0; list-style: none; }
 .rule { padding-block: 10px; border-block-start: 1px solid var(--border); }
 .rule__name { font-size: 14px; line-height: 1.7; font-weight: 600; color: var(--text); }
+.rule__name a { color: var(--brand-ink); text-decoration: none; }
+.rule__name a:hover { text-decoration: underline; }
+.rule__way { margin-block-start: 6px; }
+.rule__way summary { width: fit-content; min-height: 28px; font-size: 13px; font-weight: 600; color: var(--brand-ink); cursor: pointer; }
+.rule__way[open] summary { margin-block-end: 6px; }
 .rule__quiet { max-width: 46rem; font-size: 13px; line-height: 1.7; color: var(--text-muted); overflow-wrap: anywhere; }
 </style>

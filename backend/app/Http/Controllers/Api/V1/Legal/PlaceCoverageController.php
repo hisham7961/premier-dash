@@ -6,11 +6,14 @@ namespace App\Http\Controllers\Api\V1\Legal;
 
 use App\Domain\Access\AuditLogger;
 use App\Domain\Analytics\Support\BusinessTime;
+use App\Domain\Legal\Capabilities\PlaceSupport;
 use App\Domain\Legal\Monitoring\SourceCoverage;
 use App\Domain\Legal\Packs\FirstPlaces;
 use App\Domain\Legal\Packs\PlaceCoverage;
+use App\Domain\Legal\Rules\RuleWords;
 use App\Http\Controllers\Controller;
 use App\Models\Jurisdiction;
+use App\Models\LegalAuthority;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -18,11 +21,12 @@ use Illuminate\Http\Request;
 final class PlaceCoverageController extends Controller
 {
     /** The tree. A place is listed under the one it lies in, with what is in force and in preparation. */
-    public function index(FirstPlaces $first, SourceCoverage $sources): JsonResponse
+    public function index(FirstPlaces $first, SourceCoverage $sources, PlaceSupport $support): JsonResponse
     {
         $on = BusinessTime::today()->toDateString();
         $held = PlaceCoverage::ofEveryPlace($on);
         $signed = $sources->certifications();
+        $levels = $support->ofAll();
         $rows = Jurisdiction::query()
             ->withCount('authorities')
             ->orderBy('name')
@@ -31,8 +35,10 @@ final class PlaceCoverageController extends Controller
         return response()->json([
             'data' => $rows->map(static fn (Jurisdiction $place): array => [
                 ...$place->only(['id', 'parent_id', 'code', 'level', 'name', 'name_ar', 'country_code']),
+                'level_name' => RuleWords::say('level.'.$place->level),
                 'authorities' => (int) $place->authorities_count,
                 'held' => $held[(int) $place->id],
+                'support' => PlaceSupport::worded($levels[(int) $place->id]['level']),
                 'certified' => $signed[(int) $place->id] ?? null,
             ])->all(),
             'meta' => [
@@ -40,6 +46,8 @@ final class PlaceCoverageController extends Controller
                 'with_law_in_force' => count(array_filter($held, static fn (array $place): bool => $place['in_force'] > 0)),
                 // The owner's first places that are not on the list yet, so that they can be added.
                 'first_places_missing' => $first->missing(),
+                'levels' => RuleWords::offered('level', Jurisdiction::LEVELS),
+                'authority_kinds' => RuleWords::offered('authority', LegalAuthority::KINDS),
             ],
         ]);
     }
