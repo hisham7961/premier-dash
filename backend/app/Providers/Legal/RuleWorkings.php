@@ -37,7 +37,8 @@ final readonly class RuleWorkings
         private CompanyContext $companies,
     ) {}
 
-    public function of(string $kind, Company $book, string $from, string $to): TaxComputation
+    /** @param  bool  $naming  whether the working lists the records it read, for one that is kept */
+    public function of(string $kind, Company $book, string $from, string $to, bool $naming = false): TaxComputation
     {
         $books = StatementBooks::of($book, $from, $to, balances: false);
 
@@ -52,8 +53,8 @@ final readonly class RuleWorkings
         }
 
         return match ($kind) {
-            VatReturn::KIND => $this->vat->of($book, $entity, $from, $to),
-            SalesTaxByPlace::KIND => $this->salesTax->of($book, $entity, $from, $to),
+            VatReturn::KIND => $this->vat->of($book, $entity, $from, $to, $naming),
+            SalesTaxByPlace::KIND => $this->salesTax->of($book, $entity, $from, $to, $naming),
             CorporateTaxComputation::KIND => $this->corporate->of($book, $entity, $from, $to, $this->finance->netProfit(
                 MetricContext::from($this->companies, DateRange::of($from, $to), (string) $books->currency)->withCompanies([(int) $book->id]),
             )),

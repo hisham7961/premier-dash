@@ -512,4 +512,5 @@ return [
     'recommendations_are_about_the_record' => 'Every recommendation here is an observation about this platform\'s own records — a fact claimed and not verified, a market the study asks about and nothing on file, a figure in the question that differs from the figure recorded. None of them states what any law requires; the comparison answers that from published rules, or says it cannot.',
     'recommendations_exclude_proposals' => 'Facts a model proposed are excluded from the derivation and listed separately. A proposal is not a finding, and reviewing one may change what this study can answer.',
 
+    'tax_working_not_permitted' => 'This tax working is shown to people who may open the report of the same name.',
 ];

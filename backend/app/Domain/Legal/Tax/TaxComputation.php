@@ -6,9 +6,7 @@ namespace App\Domain\Legal\Tax;
 
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
-use App\Domain\Money\CurrencyPrecision;
 use App\Domain\Money\Money;
-use Brick\Math\RoundingMode;
 use InvalidArgumentException;
 
 /**
@@ -101,6 +99,22 @@ final readonly class TaxComputation
     }
 
     /**
+     * A kept computation as it is shown. How many records each line was read from stays; which ones
+     * they were is for whoever opens the books.
+     *
+     * @param  array<string, mixed>  $kept
+     * @return array<string, mixed>
+     */
+    public static function shown(array $kept): array
+    {
+        return [...$kept, 'lines' => array_map(static function (array $line): array {
+            unset($line['working']['records']['ids']);
+
+            return $line;
+        }, $kept['lines'])];
+    }
+
+    /**
      * What each line of a kept computation comes to when its sums are done again.
      *
      * A line with steps is worked out from them and a total from the lines it names, as they came out
@@ -170,19 +184,6 @@ final readonly class TaxComputation
         }
 
         return $sum?->rounded();
-    }
-
-    /**
-     * A share of an amount, at the scale the currency is written in.
-     *
-     * Rounded line by line, so that a total is what somebody gets by adding up the lines as printed.
-     */
-    public static function shareOf(Money $base, string $percent): Money
-    {
-        return Money::of(
-            $base->amount->multipliedBy($percent)->dividedBy(100, CurrencyPrecision::for($base->currency), RoundingMode::HalfUp),
-            $base->currency,
-        );
     }
 
     /**
