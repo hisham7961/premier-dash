@@ -234,7 +234,7 @@ class LegalAuditController extends Controller
     /**
      * Record a request for somebody to do something about a finding.
      *
-     * R11.25's other half. It writes the request and a task on the board, both of them Premier's
+     * It writes the request and a task on the board, both of them Premier's
      * own, and nothing else happens: no correction is queued, nothing is sent to the accounting
      * source, and the next sweep is what decides whether the condition is still there.
      */
