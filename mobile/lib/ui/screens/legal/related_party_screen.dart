@@ -135,7 +135,12 @@ class RelatedPartyScreen extends StatelessWidget {
           title: said(open ? 'sideBySide' : 'oneSide'),
           rows: [
             for (final flow in flows)
-              _Totals(flow, open: open, several: (side) => _booksOf(flows, side) > 1),
+              _Totals(
+                flow,
+                open: open,
+                amounts: meta['amounts_withheld'] != true,
+                several: (side) => _booksOf(flows, side) > 1,
+              ),
           ],
           foot: switch ([
             for (final flow in flows)
@@ -258,10 +263,14 @@ int _booksOf(List<Json> flows, String side) => {
 
 /// One kind of movement: what each side holds of it, and the difference between them.
 class _Totals extends StatelessWidget {
-  const _Totals(this.flow, {required this.open, required this.several});
+  const _Totals(this.flow, {required this.open, required this.amounts, required this.several});
 
   final Json flow;
   final bool open;
+
+  /// Whether this reader may see what the entries came to. Without that there is no difference to
+  /// state either, and the page has said so once.
+  final bool amounts;
   final bool Function(String side) several;
 
   @override
@@ -315,7 +324,7 @@ class _Totals extends StatelessWidget {
         ),
         ...side('ours'),
         if (open) ...side('theirs'),
-        for (final one in rowsOf(flow['differences']))
+        for (final one in amounts ? rowsOf(flow['differences']) : const <Json>[])
           FigureRow(
             start: Text(
               strings('legal.crossBorder.ledger.difference'),

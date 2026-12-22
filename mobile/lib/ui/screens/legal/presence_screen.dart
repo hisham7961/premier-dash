@@ -338,7 +338,7 @@ class _Acts {
           .refuse(presence, (body) => _read(api.endPresence(idOf(presence['id']), body)));
 
   RecordAct askConclusion(Json answer) => RecordAct.asking(
-    _said('askConclusion'),
+    strings('legal.shared.askApproval'),
     () => AskSheet(
       title: _said('askConclusion'),
       body: _said('askConclusionIntro'),

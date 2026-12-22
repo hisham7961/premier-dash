@@ -8,7 +8,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../data/cross_border_repository.dart';
 import '../../../data/legal_choices.dart';
-import '../../../data/repositories.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/cross_border.dart';
 import '../../../models/json.dart';
@@ -20,6 +19,7 @@ import '../../widgets/figures.dart';
 import '../../widgets/metrics.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
+import 'common_asks.dart' show entitiesInView;
 import 'compliance_pieces.dart' show StateChip;
 import 'legal_modules.dart';
 import 'legal_page.dart';
@@ -39,17 +39,16 @@ class TreatiesScreen extends StatelessWidget {
   /// Seen from the country of the entity the center is looking at. An entity can sit in a part of a
   /// country, and a treaty binds the whole of it.
   Future<_Known> _load() async {
-    final [places as List<Json>, directory as Json, register as Json] = await Future.wait<Object?>([
+    final [
+      places as List<Json>,
+      entities as List<Json>,
+      register as Json,
+    ] = await Future.wait<Object>([
       LegalChoices(auth.api).places(),
-      switch (filters.legal.directoryFor(filters.companyIds.toSet())) {
-        final known? => Future.value(known),
-        null => LegalRepository(auth.api).entities(),
-      },
+      entitiesInView(auth, filters),
       TreatiesRepository(auth.api).treaties(),
     ]);
-    final country = mapOf(
-      filters.legal.entityIn(rowsOf(directory['data']))?['jurisdiction'],
-    )['country_code'];
+    final country = mapOf(filters.legal.entityIn(entities)?['jurisdiction'])['country_code'];
     final home = places
         .where((place) => place['level'] == 'country' && place['country_code'] == country)
         .firstOrNull;

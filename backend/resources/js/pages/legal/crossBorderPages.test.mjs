@@ -298,6 +298,21 @@ test('a side that is not open is said once, and nothing of it is shown', async (
     assert.doesNotMatch(text, /Difference|Not found|do not agree/);
 });
 
+test('a side that is open and names nobody is not known, and is not a side with nothing', async () => {
+    const sold = flow('sold', { ours: books('4980.000', 2), theirs: null, differences: null, total: 1, rows: [{ ours: entry(51, 'INV/SYN/51', '4980.000'), theirs: null, basis: null, link_id: null, why: [] }] });
+    const text = await read('/related-parties/6', {
+        [PARTY]: register(),
+        [`${PARTY}/6/ledgers`]: ledgers({
+            not_known: [{ side: 'theirs', key: 'nobody_is_named', text: 'Nothing in their books names this entity.', text_ar: 'لا يُسمّي أي قيد في دفاترهم هذا الكيان.' }],
+            flows: [sold, flow('bought'), flow('received'), flow('paid')],
+        }),
+    });
+
+    inOrder(text, 'The two ledgers', 'Sold to them', '4,980.000', 'Not known');
+    assert.match(text, /Nothing in their books names this entity\./);
+    assert.doesNotMatch(text, /Nothing recorded/);
+});
+
 test('a party is related because somebody declared it, with what is known of it and what was checked', async () => {
     const unchecked = party({ provenance: 'asserted', is_confirmed: false });
     const text = await read('/related-parties', { [PARTY]: register([unchecked]), [`${PARTY}/transactions`]: { data: [], meta: { total: 0, per_page: 25, current_page: 1, last_page: 1, ...note } }, '/legal/intercompany-links': { data: [], meta: note } });

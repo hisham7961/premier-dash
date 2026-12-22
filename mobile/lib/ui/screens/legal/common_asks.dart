@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/formats.dart';
 import '../../../data/legal_choices.dart';
+import '../../../data/repositories.dart' show LegalRepository;
 import '../../../l10n/countries.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/json.dart';
@@ -17,6 +18,19 @@ import 'choosing.dart';
 
 /// Today where the business is, as a form begins with it.
 String get today => isoDay(Formats.toBusiness(DateTime.now()));
+
+/// The entities of the companies being looked at, as the center last listed them for these or as the
+/// server does now.
+Future<List<Json>> entitiesInView(AuthController auth, FiltersController filters) async {
+  final companies = {...filters.companyIds};
+  final known = filters.legal.directoryFor(companies);
+  if (known != null) return rowsOf(known['data']);
+
+  final directory = await LegalRepository(auth.api).entities();
+  filters.legal.remember(companies, directory);
+
+  return rowsOf(directory['data']);
+}
 
 /// Whose record it is, taken apart into what a request says: the entity, and its company.
 Json heldBy(Json body) {
