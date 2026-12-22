@@ -107,7 +107,7 @@ test('a day that has passed is said, and a return that states the tax is named a
 
     const filed = await ledger({ balances: [balance({ basis: 'filed', filing: handedIn, due: money('250.000'), outstanding: money('0.000') })] }, {}, async (page) => {
         await page.click('Open the return');
-        assert.equal(page.where().fullPath, '/legal/filings/31');
+        assert.equal(page.where().fullPath, '/legal/filings/31?back=/legal/tax-ledger');
     }).catch((fault) => {
         // The return's own page asks for more than this test answers. Where it went is what counts.
         assert.match(String(fault.message), /asked for something the test does not answer/);

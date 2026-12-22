@@ -37,7 +37,7 @@ class TwoFactorChallengeController extends Controller
 
         if ($state === null) {
             throw ValidationException::withMessages([
-                'challenge_token' => ['This sign-in attempt has expired. Please sign in again.'],
+                'challenge_token' => [__('auth.attempt_expired')],
             ]);
         }
 
@@ -48,7 +48,7 @@ class TwoFactorChallengeController extends Controller
             $this->challenge->consume($data['challenge_token']);
 
             throw ValidationException::withMessages([
-                'challenge_token' => ['This sign-in attempt is no longer valid. Please sign in again.'],
+                'challenge_token' => [__('auth.attempt_over')],
             ]);
         }
 
@@ -74,8 +74,8 @@ class TwoFactorChallengeController extends Controller
 
             throw ValidationException::withMessages([
                 $method === 'recovery_code' ? 'recovery_code' : 'code' => [$attempts >= 5
-                    ? 'Too many incorrect codes. Please sign in again.'
-                    : 'That code is not correct.'],
+                    ? __('auth.too_many_codes')
+                    : __('auth.code_wrong')],
             ]);
         }
 

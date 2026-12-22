@@ -109,6 +109,7 @@ final class NotificationRuleController extends Controller
             return response()->json([
                 'error' => 'not_permitted',
                 'message' => 'This alert reports a figure your role does not include.',
+                'message_ar' => 'يعرض هذا التنبيه رقماً لا يشمله دورك.',
             ], 403);
         }
 
@@ -116,6 +117,7 @@ final class NotificationRuleController extends Controller
             return response()->json([
                 'error' => 'alert_required',
                 'message' => 'This alert warns you that the platform itself has a problem and cannot be switched off.',
+                'message_ar' => 'ينبّهك هذا إلى مشكلة في المنصة نفسها، ولا يمكن إيقافه.',
             ], 422);
         }
 

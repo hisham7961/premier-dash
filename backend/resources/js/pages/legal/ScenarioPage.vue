@@ -182,7 +182,6 @@ function written(saved) {
       <UiButton v-if="mayEdit" variant="secondary" @click="doing = 'change'">{{ t('legal.scenario.form.change') }}</UiButton>
       <UiButton :variant="mayEdit ? 'ghost' : 'secondary'" @click="doing = 'copy'">{{ t(isMine ? 'legal.scenario.form.copy' : 'legal.scenario.form.copyTheirs') }}</UiButton>
     </template>
-    <nav class="back" :aria-label="t('legal.scenario.title')"><router-link :to="{ name: 'legal.simulator' }">{{ t('legal.scenario.back') }}</router-link></nav>
 
     <RecordState :resource="record" :title="t('legal.scenario.notHere')" :body="t('legal.scenario.notHereBody')">
       <p v-if="scenario.description" class="words" dir="auto">{{ scenario.description }}</p>
@@ -269,8 +268,7 @@ function written(saved) {
 </template>
 
 <style scoped>
-.back { font-size: 13.5px; }
-.back a, .link { font-weight: 600; color: var(--brand-ink); }
+.link { font-weight: 600; color: var(--brand-ink); }
 .link { font-size: 13.5px; }
 .words { margin: 0; max-width: 46rem; font-size: 14px; line-height: 1.8; color: var(--text); overflow-wrap: anywhere; }
 .problems { display: grid; gap: 4px; margin: 6px 0 0; padding: 0; list-style: none; font-size: 13.5px; line-height: 1.7; color: var(--text); }

@@ -11,6 +11,29 @@ declare(strict_types=1);
  */
 return [
 
+    // What removing an account would take with it, said before anybody types a password.
+    'removal' => [
+        'keep' => 'Disable this connection. Nothing is read from Odoo for it again and every mirrored row stays where it is. The connection row cannot be removed while its rows remain: it is what records which Odoo account they came from.',
+        'purge_first' => 'Purge the data first, then delete the connection. Both steps need your password and the connection name typed back.',
+        'empty' => 'This connection holds nothing. It can be deleted directly.',
+        'still_holds' => 'This connection still holds :count mirrored row(s). Disable it to keep them, or purge its data first.',
+        'work_too' => 'Purging also deletes work that is yours, not Odoo\'s: :what. None of it can be re-read from Odoo.',
+        'work' => [
+            'sales_targets' => 'sales targets',
+            'inventory_thresholds' => 'stock limits',
+            'notification_rules' => 'alert settings',
+            'company_tax_settings' => 'tax settings',
+            'tax_category_assignments' => 'tax categories',
+            'user_company_access' => 'who may open each company',
+            'company_business_activities' => 'business activities',
+        ],
+        'links' => ':count legal company link(s) name this connection. Purging removes them with the companies they point at, and Odoo cannot restore what it never held:without. The legal entities themselves are kept; only their route to this account\'s books is lost.',
+        'links_without' => '; :names would be left with no company at all',
+        'links_first' => 'This connection is still named by :count live legal company link(s):without. End them in the Legal & Compliance Center, or purge this connection\'s data, which removes them along with the companies they point at.',
+        'links_first_without' => ', and :names would be left with no company at all',
+        'legal_records' => 'Legal records rest on the rows of \':name\' and would lose what they are about: :what. They are kept, so its data cannot be purged. Disable the connection instead: nothing is read from Odoo for it again, and every row stays where it is.',
+    ],
+
     'protocol_pairing_impossible' => 'That Odoo version does not have that endpoint, so every call would answer 404. Choose a protocol the version has, or correct the version.',
     'protocol_needs_more' => 'That protocol needs more than a key. JSON-RPC and XML-RPC authenticate with the database name, a login and the key together, so all three have to be set before the account can speak either.',
 

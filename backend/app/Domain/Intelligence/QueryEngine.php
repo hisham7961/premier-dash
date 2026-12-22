@@ -50,6 +50,7 @@ final class QueryEngine
             throw new InvalidAnalyticsQuery(
                 'sort',
                 "Ranking by '{$query->sortMetric}' needs a period to compare against.",
+                arabic: 'اختر فترة للمقارنة أولاً، لأن الترتيب هنا بمقدار التغيّر.',
             );
         }
 

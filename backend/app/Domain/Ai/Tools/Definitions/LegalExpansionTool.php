@@ -8,9 +8,11 @@ use App\Domain\Access\Permissions;
 use App\Domain\Ai\Privacy\Classification;
 use App\Domain\Ai\Tools\AiTool;
 use App\Domain\Ai\Tools\Argument;
+use App\Domain\Ai\Tools\LegalGround;
 use App\Domain\Ai\Tools\ToolContext;
 use App\Domain\Ai\Tools\ToolRefused;
 use App\Domain\Ai\Tools\ToolResult;
+use App\Domain\Legal\Capabilities\CapabilityStates;
 use App\Domain\Legal\Expansion\ExpansionReading;
 use App\Domain\Legal\Expansion\StudyLibrary;
 use App\Domain\Legal\Workspace\GroundingGate;
@@ -37,6 +39,7 @@ final class LegalExpansionTool implements AiTool
     public function __construct(
         private readonly ExpansionReading $reading,
         private readonly StudyLibrary $studies,
+        private readonly CapabilityStates $parts,
     ) {}
 
     public function key(): string
@@ -85,6 +88,10 @@ final class LegalExpansionTool implements AiTool
 
     public function run(array $arguments, ToolContext $context): ToolResult
     {
+        if (in_array('expansion', $this->parts->offForReader($context->user), true)) {
+            throw ToolRefused::notTurnedOn();
+        }
+
         $study = Argument::whole($arguments, 'study', 0, 0, PHP_INT_MAX);
         $codes = $this->codes($arguments);
 
@@ -158,6 +165,30 @@ final class LegalExpansionTool implements AiTool
         $refused = count(array_keys($states, GroundingGate::REFUSED, true));
         $declined = $this->declined($empty, $unknown);
         $statement = LegalDisclosure::statement();
+        $versions = LegalGround::versions(array_merge(...array_values(array_map(static fn (array $place): array => array_column($place['rules'], 'rule_version_id'), $told['places'])), ...[[]]));
+        $citations = $this->sources($told['places']);
+        $disclosure = LegalGround::disclosure(
+            evidence: $citations,
+            versions: $versions,
+            grounding: [
+                'state' => $refused === count($states) ? GroundingGate::REFUSED : GroundingGate::UNCERTAIN,
+                'reason' => $refused === count($states) ? GroundingGate::NO_RULE_VERSION : 'what_applies_depends_on_the_company_formed',
+                'said' => $refused === count($states) ? [
+                    'en' => 'Nothing is approved here for what was asked, so nothing is stated about it.',
+                    'ar' => 'لا يوجد هنا محتوى معتمد لما سُئل عنه، فلا يُقال عنه شيء.',
+                ] : [
+                    'en' => 'What is stated is on record. What applies depends on the company that would be formed, and an advisor there confirms it.',
+                    'ar' => 'المذكور هنا مسجَّل. أما ما ينطبق فيتوقف على الشركة التي ستُؤسَّس، ويؤكده مستشار هناك.',
+                ],
+            ],
+            basis: [
+                'en' => 'The rules approved for each place and the research a person verified, for a company of the kind asked about.',
+                'ar' => 'القواعد المعتمدة لكل مكان والبحث الذي تحقق منه شخص، لشركة من النوع المسؤول عنه.',
+            ],
+            lawAsOf: $told['rules_as_of'],
+            dataAsOf: null,
+            missing: $declined,
+        );
 
         return new ToolResult(
             data: [
@@ -170,9 +201,10 @@ final class LegalExpansionTool implements AiTool
                     default => GroundingGate::UNCERTAIN,
                 }],
                 'nothing_is_ranked' => true,
+                'disclosure' => $disclosure->toArray(),
             ],
             classification: Classification::INTERNAL,
-            sources: $this->sources($told['places']),
+            sources: $citations,
             note: $declined === null ? $statement : [
                 'en' => $declined['en'].' '.$statement['en'],
                 'ar' => $declined['ar'].' '.$statement['ar'],

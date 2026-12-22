@@ -79,9 +79,12 @@ class AiAdminController extends Controller
         $destination = AiGateway::mayCallFrom($url, $url.'/health/liveliness');
 
         if (! $destination['ok']) {
+            $arabic = (string) __($destination['why'], locale: 'ar');
+
             return response()->json([
                 'message' => 'That address cannot be used: '.$destination['why'].'.',
-                'errors' => ['url' => [$destination['why']]],
+                'message_ar' => 'لا يمكن استخدام هذا العنوان: '.$arabic.'.',
+                'errors' => ['url' => [app()->getLocale() === 'ar' ? $arabic : $destination['why']]],
             ], 422);
         }
 
@@ -179,6 +182,7 @@ class AiAdminController extends Controller
         } catch (AiGatewayException $e) {
             return response()->json([
                 'message' => $e->describe()['en'],
+                'message_ar' => $e->describe()['ar'],
                 'data' => ['failure' => $e->failure, 'detail' => Redactor::string($e->getMessage())],
             ], 502);
         }
@@ -322,7 +326,8 @@ class AiAdminController extends Controller
         if (! $mock && ($validated['confirm_model'] ?? null) !== $model->gateway_name) {
             return response()->json([
                 'message' => 'Type the model\'s gateway name to authorise a paid generation test.',
-                'errors' => ['confirm_model' => ['That is not this model\'s gateway name.']],
+                'message_ar' => 'اكتب اسم النموذج في البوابة للإذن باختبار توليد مدفوع.',
+                'errors' => ['confirm_model' => [app()->getLocale() === 'ar' ? 'هذا ليس اسم هذا النموذج في البوابة.' : 'That is not this model\'s gateway name.']],
             ], 422);
         }
 

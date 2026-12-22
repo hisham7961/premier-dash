@@ -6,6 +6,8 @@ namespace App\Providers;
 
 use App\Domain\Ai\Attachments\LegalTextReader;
 use App\Domain\Ai\Research\ChangeExplainer;
+use App\Domain\Ai\Tools\AdvisorPackOffer;
+use App\Domain\Ai\Tools\TaxesOwed;
 use App\Domain\Analytics\Support\ProvenanceLine;
 use App\Domain\Approvals\DecisionRules;
 use App\Domain\Business\GlobalSearch;
@@ -42,6 +44,7 @@ use App\Domain\Reporting\Definition\LegalReports;
 use App\Domain\Reporting\Definition\RuleReports;
 use App\Models\Jurisdiction;
 use App\Models\LegalAuthority;
+use App\Providers\Legal\AdvisorPacks;
 use App\Providers\Legal\BooksFilingFigures;
 use App\Providers\Legal\BooksForMonitoring;
 use App\Providers\Legal\BooksLedgerReview;
@@ -51,6 +54,7 @@ use App\Providers\Legal\CentrePartsAtRest;
 use App\Providers\Legal\LegalReportRows;
 use App\Providers\Legal\RuleReportRows;
 use App\Providers\Legal\TaxDueInCash;
+use App\Providers\Legal\TaxesOwedOnRecord;
 use App\Providers\Legal\WhatIsThere;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\ServiceProvider;
@@ -115,6 +119,10 @@ class LegalServiceProvider extends ServiceProvider
 
         // The cash statement reads no law, so which taxes fall due is told to it.
         $this->app->bind(TaxLiabilitySource::class, TaxDueInCash::class);
+
+        // What the assistant is told by things it may not reach for itself.
+        $this->app->bind(TaxesOwed::class, TaxesOwedOnRecord::class);
+        $this->app->bind(AdvisorPackOffer::class, AdvisorPacks::class);
 
         $this->app->bind(FilingFigures::class, BooksFilingFigures::class);
         // Where a maintained validator is installed, it is named here.

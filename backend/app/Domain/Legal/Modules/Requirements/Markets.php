@@ -34,8 +34,7 @@ final class Markets
             ->where('legal_entity_id', $entity->id)
             ->ofKind(LegalFactKey::MARKET)
             ->authoritative()
-            ->current()
-            ->effectiveOn($asOf)
+            ->standingOn($asOf)
             ->get();
 
         foreach ($facts as $fact) {

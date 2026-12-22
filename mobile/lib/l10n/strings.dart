@@ -1022,6 +1022,9 @@ const Map<String, String> _en = {
   'legal.frame.companiesExcludedOne': '1 left out: linked and not yet verified',
   'legal.frame.noEntity': 'No legal entity for these companies',
   'legal.frame.noEntityBody': 'An entity is recorded on the web dashboard. You can also choose other companies at the top of the page.',
+  'legal.needs.title': 'What this page needs from outside',
+  'legal.needs.who': 'From: {who}',
+  'legal.needs.untilThen': 'Until then: {what}',
   'legal.frame.outOfReach': 'This link is about a company you cannot open',
   'legal.frame.outOfReachBody':
       'It may not be among the companies you were given, or it is no longer on record.',
@@ -3987,6 +3990,7 @@ const Map<String, String> _en = {
   'nav.outlook': 'Outlook',
   'nav.search': 'Search',
   'search.title': 'Search',
+  'legal.search.label': 'Find in the center',
   'search.hint': 'Order, invoice, customer, product',
   'search.prompt': 'Type at least two characters.',
   'search.searching': 'Searching',
@@ -4003,7 +4007,9 @@ const Map<String, String> _en = {
   'search.groups.product': 'Products',
   'search.groups.legal': 'Legal records',
   'search.groups.legal_entity': 'Legal entities',
+  'search.groups.legal_place': 'Places',
   'search.groups.legal_obligation': 'Obligations',
+  'search.groups.legal_filing': 'Government filings',
   'search.groups.legal_document': 'Legal documents',
   'search.groups.legal_governance_act': 'Governance decisions',
   'search.groups.legal_correspondence': 'Letters',
@@ -5411,6 +5417,9 @@ const Map<String, String> _en = {
   'state.offline': 'No connection',
   'state.offlineBody':
       'The phone cannot reach the server. The figures below, if any, are the last ones loaded.',
+  'state.off': 'Not turned on',
+  'state.offBody':
+      'This part of the compliance center is not turned on here. What was recorded in it is kept, and somebody who manages the center’s settings can turn it on.',
   'state.forbidden': 'Not permitted',
   'state.forbiddenBody': 'Your account does not have access to this.',
   // Drawn over figures that are real and are the previous answer: the refresh did not
@@ -10107,6 +10116,9 @@ const Map<String, String> _ar = {
   'legal.frame.noEntity': 'لا كيان قانوني لهذه الشركات',
   'legal.frame.noEntityBody':
       'يُسجَّل الكيان من لوحة التحكم على الويب، ويمكنك اختيار شركات أخرى من أعلى الصفحة.',
+  'legal.needs.title': 'ما تحتاجه هذه الصفحة من خارج المنصة',
+  'legal.needs.who': 'ممن: {who}',
+  'legal.needs.untilThen': 'إلى ذلك الحين: {what}',
   'legal.frame.outOfReach': 'هذا الرابط عن شركة لا يمكنك فتحها',
   'legal.frame.outOfReachBody': 'قد لا تكون من الشركات المتاحة لك، أو لم تعد مسجَّلة هنا.',
   'legal.modules.documents': 'المستندات',
@@ -13226,6 +13238,7 @@ const Map<String, String> _ar = {
   'nav.outlook': 'نظرة مستقبلية',
   'nav.search': 'بحث',
   'search.title': 'بحث',
+  'legal.search.label': 'ابحث في المركز',
   'search.hint': 'طلب أو فاتورة أو عميل أو منتج',
   'search.prompt': 'اكتب حرفين على الأقل.',
   'search.searching': 'جارٍ البحث',
@@ -13244,7 +13257,9 @@ const Map<String, String> _ar = {
   'search.groups.product': 'المنتجات',
   'search.groups.legal': 'السجلات القانونية',
   'search.groups.legal_entity': 'الكيانات القانونية',
+  'search.groups.legal_place': 'الأماكن',
   'search.groups.legal_obligation': 'الالتزامات',
+  'search.groups.legal_filing': 'الإقرارات الحكومية',
   'search.groups.legal_document': 'المستندات القانونية',
   'search.groups.legal_governance_act': 'قرارات الحوكمة',
   'search.groups.legal_correspondence': 'المراسلات',
@@ -14670,6 +14685,9 @@ const Map<String, String> _ar = {
   'state.offline': 'لا اتصال',
   'state.offlineBody':
       'لا يستطيع الجهاز الوصول إلى الخادم. ما يظهر أدناه، إن وُجد، هو آخر ما حُمّل.',
+  'state.off': 'غير مفعَّل',
+  'state.offBody':
+      'هذا القسم من مركز الالتزام غير مفعَّل هنا. ما سُجِّل فيه محفوظ، ويمكن لمن يدير إعدادات المركز تفعيله.',
   'state.forbidden': 'غير مسموح',
   'state.forbiddenBody': 'حسابك لا يملك صلاحية الوصول إلى هذا.',
   'state.notRefreshed': 'لم يجرِ تحديث هذه الأرقام',

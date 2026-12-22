@@ -198,7 +198,7 @@ test('two ticked scenarios are opened side by side, and one alone is not', async
         await page.fill('Compare In Kuwait instead', true);
         assert.match(page.text(), /2 chosen/);
         await page.click('Compare');
-        assert.equal(page.where().fullPath, '/legal/simulator/compare/7,8');
+        assert.equal(page.where().fullPath, '/legal/simulator/compare/7,8?back=/legal/simulator');
         assert.deepEqual(page.asked.find(({ path }) => path === '/legal/simulations/comparison').query.getAll('ids[]'), ['7', '8']);
     });
 });
@@ -247,7 +247,7 @@ test('hiring sends the people and their pay as they were typed, under a name nob
             name: 'Six people in Dubai', description: null, shared: false, is_new: true, scenario_type: 'hiring', legal_entity_id: null,
             legal_definition: { as_of: today(), jurisdiction_ids: [EMIRATES], salary_bands: [{ headcount: 4, annual_salary: '96000' }], currency: 'AED', answers: {} },
         });
-        assert.equal(page.where().fullPath, PAGE);
+        assert.equal(page.where().fullPath, `${PAGE}?back=/legal/simulator`);
     });
 });
 
@@ -623,7 +623,7 @@ test('somebody else’s scenario is copied, never changed', async () => {
 
         assert.equal(sent(page).body.is_new, true);
         assert.equal(sent(page).body.shared, false);
-        assert.equal(page.where().fullPath, '/legal/simulator/12');
+        assert.equal(page.where().fullPath, `/legal/simulator/12?back=${PAGE}`);
     });
 });
 

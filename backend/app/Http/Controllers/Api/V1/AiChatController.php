@@ -162,7 +162,7 @@ class AiChatController extends Controller
                     return;
                 }
 
-                $fail('The selected profile is not one this installation routes.');
+                $fail('validation.profile_not_here')->translate();
             }],
             // The screen the question came from. Shape-checked here; resolved, re-authorised
             // and read off the record in `Subjects`, which is where the real work is.
@@ -208,6 +208,11 @@ class AiChatController extends Controller
             } catch (SubjectRefused $refused) {
                 throw $refused->asValidation($locale);
             }
+        }
+
+        if ($about?->legalEntityId !== null) {
+            // Asked from one entity's page, so it is about that entity, however many this reader has.
+            $this->entities->resolve($user, [$about->legalEntityId]);
         }
 
         $question = $this->questionFrom($validated, $about, $locale);

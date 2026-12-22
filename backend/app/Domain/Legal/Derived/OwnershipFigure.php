@@ -103,6 +103,9 @@ final class OwnershipFigure
             $largest = $share->isGreaterThan($largest) ? $share : $largest;
         }
 
-        return [(string) ($figure === self::HELD_ABROAD ? $abroad : $largest)->strippedOfTrailingZeros()->toScale(4), null];
+        // A holding may be written to six places. It is held against a limit, so none of them is rounded off.
+        $share = ($figure === self::HELD_ABROAD ? $abroad : $largest)->strippedOfTrailingZeros();
+
+        return [(string) $share->toScale(max(4, $share->getScale())), null];
     }
 }

@@ -21,7 +21,6 @@ import RiskMarks from '../../components/legal/risk/RiskMarks.vue';
 import UiButton from '../../components/UiButton.vue';
 import UiSelect from '../../components/UiSelect.vue';
 import RefusalNote from '../../components/legal/RefusalNote.vue';
-import WhoseRecord from '../../components/legal/WhoseRecord.vue';
 import { risks as api } from '../../api/endpoints.js';
 import { isolateFigures } from '../../components/figureText.js';
 import { useAct } from '../../composables/useAct.js';
@@ -161,8 +160,7 @@ const said = (field, value) => ({
 </script>
 
 <template>
-  <LegalPage :title="isolateFigures(title)">
-    <WhoseRecord list="legal.risks" :label="t('legal.risk.back')" />
+  <LegalPage :title="isolateFigures(title)" whose>
     <RecordState :resource="record" :title="t('legal.risk.notHere')" :body="t('legal.risk.notHereBody')">
       <div class="about">
         <p class="about__where"><RiskMarks :risk="risk" /> <span>{{ isolateFigures(found) }}</span></p>

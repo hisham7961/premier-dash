@@ -48,12 +48,25 @@ final class AskedAbout
 
     public const REPORT = 'report';
 
+    /** One of the owner's own legal entities, asked about from its page or from the workspace. */
+    public const LEGAL_ENTITY = 'legal_entity';
+
+    /** A paper filed as a contract. */
+    public const AGREEMENT = 'agreement';
+
+    /**
+     * The kinds a legal record is behind. What the law says of them has no tax basis and no
+     * currency to be shown in, so the sentence above the question claims neither.
+     */
+    public const LEGAL = [self::LEGAL_ENTITY, self::AGREEMENT];
+
     /** @return list<string> */
     public static function kinds(): array
     {
         return [
             self::PRODUCT, self::CUSTOMER, self::SUPPLIER, self::ORDER,
             self::INVOICE, self::DASHBOARD, self::METRIC, self::REPORT,
+            self::LEGAL_ENTITY, self::AGREEMENT,
         ];
     }
 
@@ -62,6 +75,9 @@ final class AskedAbout
      *                      `gross_profit` and a customer is numbered
      * @param  list<int>  $companyIds  the scope this was read under, already intersected with
      *                                 the reader's grants
+     * @param  list<array{kind: string, id: int|string, name: ?string}>  $names  whoever else the
+     *                                                                           record names, for the minimiser to learn; never stored
+     * @param  ?int  $legalEntityId  the legal entity it belongs to, where it is a legal record
      */
     public function __construct(
         public readonly string $kind,
@@ -72,6 +88,8 @@ final class AskedAbout
         public readonly DateRange $range,
         public readonly ?string $currency,
         public readonly string $taxPresentation = TaxPresentation::EXCLUDING,
+        public readonly array $names = [],
+        public readonly ?int $legalEntityId = null,
     ) {}
 
     /**
@@ -90,6 +108,12 @@ final class AskedAbout
         $noun = self::nouns()[$this->kind][$arabic ? 'ar' : 'en'];
         $tax = TaxPresentation::labels()[$this->taxPresentation][$arabic ? 'ar' : 'en'];
         $named = $this->reference === null ? $this->label : $this->label.' ('.$this->reference.')';
+
+        if (in_array($this->kind, self::LEGAL, true)) {
+            return $arabic
+                ? 'القارئ يسأل من داخل صفحة '.$noun.': «'.$named.'».'."\n".'أجب عن هذا الشيء تحديدًا ما لم يطلب غير ذلك.'
+                : 'The reader is asking from the page of the '.$noun.': "'.$named.'".'."\n".'Answer about that one unless they ask for something else.';
+        }
 
         $period = $this->range->start->toDateString().' to '.$this->range->end->toDateString();
         $periodAr = 'من '.$this->range->start->toDateString().' إلى '.$this->range->end->toDateString();
@@ -147,6 +171,8 @@ final class AskedAbout
             self::DASHBOARD => ['en' => 'dashboard', 'ar' => 'لوحة المعلومات'],
             self::METRIC => ['en' => 'metric', 'ar' => 'المؤشر'],
             self::REPORT => ['en' => 'report', 'ar' => 'التقرير'],
+            self::LEGAL_ENTITY => ['en' => 'legal entity', 'ar' => 'الكيان القانوني'],
+            self::AGREEMENT => ['en' => 'contract', 'ar' => 'العقد'],
         ];
     }
 }

@@ -5,7 +5,6 @@
  */
 import { computed, ref, watch } from 'vue';
 import ActForm from '../../components/legal/ActForm.vue';
-import BackTo from '../../components/legal/BackTo.vue';
 import ChangeRows from '../../components/legal/source/ChangeRows.vue';
 import Copies from '../../components/legal/source/Copies.vue';
 import FactList from '../../components/legal/FactList.vue';
@@ -92,7 +91,6 @@ function corrected(answer) {
 
 <template>
   <LegalPage :title="title">
-    <BackTo :to="{ name: 'legal.sources' }" :label="t('legal.source.back')" />
     <StateBlock v-if="record.error.value?.status === 404" state="empty" :title="t('legal.source.notHere')" :body="t('legal.source.notHereBody')" :retryable="false" />
     <ResourceState v-else :resource="record" :rows="6">
       <LeadFigure :label="t('legal.source.reading')" :statement="said(source.worded.health, locale)">

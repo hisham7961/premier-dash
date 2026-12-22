@@ -20,7 +20,7 @@ import '../../widgets/metrics.dart';
 import '../../widgets/primitives.dart';
 import '../../widgets/states.dart';
 import 'act_sheet.dart';
-import 'filing_pieces.dart' show BookChoice, bookInUse;
+import 'filing_pieces.dart' show BookChoice, bookInUse, withoutBooks;
 import 'legal_page.dart';
 import 'market_pieces.dart';
 import 'paper_pieces.dart';
@@ -58,13 +58,19 @@ List<Widget> ofTheBooks(
   BuildContext context,
   TaxDesk desk,
   List<Widget> Function(Company book) regions,
-) => [
-  BookChoice(desk.desk),
-  if (desk.book case final book?)
-    ...regions(book)
-  else
-    Card(child: NothingYet(Strings.of(context)('legal.taxWork.noBooks'))),
-];
+) => [BookChoice(desk.desk), if (desk.book case final book?) ...regions(book) else NoBooks(desk)];
+
+/// Nobody keeps books for this entity, or somebody does and they are not open to this reader.
+class NoBooks extends StatelessWidget {
+  const NoBooks(this.desk, {super.key});
+
+  final TaxDesk desk;
+
+  @override
+  Widget build(BuildContext context) => Card(
+    child: NothingYet(withoutBooks(Strings.of(context), desk.desk, 'legal.taxWork.noBooks')),
+  );
+}
 
 /// "Value added tax, Kuwait": one tax in one place, which is what a row of these pages is about.
 String taxAndPlace(Strings strings, Json row) => together(strings, [

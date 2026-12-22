@@ -27,7 +27,6 @@ import MoveDialog from '../../components/legal/letters/MoveDialog.vue';
 import RecordState from '../../components/legal/RecordState.vue';
 import RefusalNote from '../../components/legal/RefusalNote.vue';
 import UiButton from '../../components/UiButton.vue';
-import WhoseRecord from '../../components/legal/WhoseRecord.vue';
 import { eventsOf, nextStep, replyTo } from '../../lib/letterSteps.js';
 import { FILE_NOTE, fileKey, nameOf, subjectOf } from '../../lib/legalWords.js';
 import { legal as api } from '../../api/endpoints.js';
@@ -107,8 +106,7 @@ const mayRevise = computed(() => mayFile.value && !letter.value.masked && letter
 </script>
 
 <template>
-  <LegalPage :title="title" :subtitle="subtitle">
-    <template #choices><WhoseRecord list="legal.correspondence" :label="t('legal.letter.all')" /></template>
+  <LegalPage :title="title" :subtitle="subtitle" whose>
     <template #actions>
       <template v-if="letter && !writing">
         <UiButton v-if="step" variant="primary" :loading="busy" @click="steps[step]()">{{ t(LABELS[step]) }}</UiButton>

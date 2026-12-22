@@ -31,7 +31,7 @@ final class WantsAttention
     {
         $licences = $figures['licences_to_renew'];
         $changes = $figures['regulatory_changes'];
-        $suspected = array_column($figures['critical_legal_risks']->meta['suspected_by_company'], 'count', 'id');
+        $suspected = array_column($figures['critical_legal_risks']->meta['suspected_by_company'] ?? [], 'count', 'id');
         $at = static fn (string $page): Closure => static fn (array $company): string => (string) RecordPage::of($page, $company['id']);
         $licencesAt = static fn (array $company): string => (string) RecordPage::of('/legal/entities/'.$company['id'].'/activities', $company['id']);
         $waiting = $changes->isAvailable() ? (int) $changes->value : 0;

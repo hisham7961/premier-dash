@@ -103,7 +103,7 @@ final class CapabilityRegister
     private static function declared(): array
     {
         return [
-            new Capability('overview', false, addresses: ['choices', 'control-tower']),
+            new Capability('overview', false, addresses: ['choices', 'control-tower', 'search']),
             new Capability('status', false,
                 addresses: ['obligations', 'status'],
                 work: ['legal-obligation-evaluation', 'notifications-legal-deadlines', 'notifications-escalate'],
@@ -231,7 +231,7 @@ final class CapabilityRegister
 
             new Capability('documents', false,
                 addresses: ['document-vocabulary', 'documents'],
-                ofAnEntity: ['documents'],
+                ofAnEntity: ['advisor-packs', 'documents'],
                 work: ['prune-legal-documents'],
                 betterWith: [Prerequisite::LANGUAGE_MODEL],
             ),

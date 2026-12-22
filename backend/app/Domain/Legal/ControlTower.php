@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal;
 
+use App\Domain\Access\LegalEntityContext;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
+use App\Domain\Legal\Capabilities\CapabilityStates;
 use App\Domain\Legal\Modules\Cost\LegalCostLedger;
 use App\Domain\Legal\Modules\Cost\LegalCostVocabulary;
 use App\Domain\Legal\Risk\RiskVocabulary;
@@ -46,6 +48,7 @@ use App\Models\User;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
 use Carbon\CarbonImmutable;
+use Closure;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
@@ -62,6 +65,9 @@ use Illuminate\Database\Eloquent\Builder;
  * some of the places covered it is an estimate that names what it left out.
  *
  * Two kinds of amount are never one figure, and amounts out of two Odoo accounts are never added.
+ *
+ * A part of the centre can be turned off for everybody, a place or one company. Its figure is then
+ * missing with that reason, for whoever it is off for.
  */
 final readonly class ControlTower
 {
@@ -88,6 +94,8 @@ final readonly class ControlTower
         private WaitingToday $today,
         private WorkInScope $work,
         private WantsAttention $attention,
+        private CapabilityStates $states,
+        private LegalEntityContext $entities,
     ) {}
 
     /**
@@ -117,21 +125,29 @@ final readonly class ControlTower
         $covered = array_values(array_filter($places, static fn (Jurisdiction $place): bool => $place->hasCoverage()));
         $uncovered = array_values(array_filter($places, static fn (Jurisdiction $place): bool => ! $place->hasCoverage()));
 
-        $tax = $this->tax->of($scope);
-        $penalties = $this->penalties->of($scope);
+        $tax = $this->keptBy('taxPosition', $scope, $this->tax->of(...));
+        $penalties = $this->keptBy('risks', $scope, $this->penalties->of(...));
+        $risks = $this->keptBy('risks', $scope, fn (TowerScope $on): array => ['critical' => $this->criticalRisks($on)]);
         $licences = $this->licences->of($scope);
-        $cases = $this->cases->of($scope);
+        $cases = $this->keptBy('cases', $scope, $this->cases->of(...));
+        $crossings = $this->keptBy('crossBorder', $scope, fn (TowerScope $on): array => ['open' => $this->crossBorderToReview($on)]);
+        $watched = $this->keptBy('monitoring', $scope, fn (TowerScope $on): array => [
+            'changes' => $this->changes->of($on), 'checks' => $this->sourceChanges($on),
+        ]);
         $completeness = $this->completeness->of($scope);
-        $readiness = $this->readiness->of($scope);
-        $affairs = $this->affairs->of($scope, $duties, $licences['companies'], $cases['companies']);
-        $costs = $this->costsOf($scope, $legalCostForecast);
+        $readiness = $this->keptBy('closing', $scope, $this->readiness->of(...));
+        $affairs = $this->affairs->of($scope, $duties, $licences['companies'], $cases['companies'], [
+            StateOfAffairs::RISKS => $this->offFor('risks', $scope),
+            StateOfAffairs::DECISIONS => $this->offFor('governance', $scope),
+        ]);
+        $costs = $this->keptBy('cases', $scope, fn (TowerScope $on): array => $this->costsOf($on, $legalCostForecast));
         $today = $this->today->of($scope);
         $work = $this->work->of($scope);
 
         $critical = new ConfirmedCritical;
         $each = new StandingOfEach($scope, $duties);
-        $status = static fn (string $status): \Closure => static fn (object $duty): bool => $duty->compliance_status === $status;
-        $applies = static fn (string ...$answers): \Closure => static fn (object $duty): bool => in_array($duty->applicability, $answers, true);
+        $status = static fn (string $status): Closure => static fn (object $duty): bool => $duty->compliance_status === $status;
+        $applies = static fn (string ...$answers): Closure => static fn (object $duty): bool => in_array($duty->applicability, $answers, true);
         $everyPlace = ['references' => References::of([References::JURISDICTIONS => array_keys($scope->places())])];
 
         $figures = [
@@ -171,11 +187,11 @@ final readonly class ControlTower
                 && in_array($duty->status_because, StatusJudgement::UNCOVERED, true)),
 
             'licences_to_renew' => $licences['figure'],
-            'regulatory_changes' => $this->changes->of($scope),
+            'regulatory_changes' => $watched['changes'],
             'cases_open' => $cases['figure'],
-            'critical_legal_risks' => $this->criticalRisks($scope),
-            'cross_border_to_review' => $this->crossBorderToReview($scope),
-            'source_changes_to_review' => $this->sourceChanges($scope),
+            'critical_legal_risks' => $risks['critical'],
+            'cross_border_to_review' => $crossings['open'],
+            'source_changes_to_review' => $watched['checks'],
             'tasks_open' => $work['open'],
             'tasks_blocked' => $work['stopped'],
             'approvals_pending' => $this->pendingApprovals($scope, $today['counts']),
@@ -188,7 +204,7 @@ final readonly class ControlTower
                 ? $penalties['possible'] : GroupMoney::withheld(AmountState::POSSIBLE_PENALTY, $asOf->toDateString()),
             'penalties_imposed' => $maySeeFinancialExposure
                 ? $penalties['imposed'] : GroupMoney::withheld(AmountState::IMPOSED, $asOf->toDateString()),
-            ...$costs['figures'],
+            ...array_filter($costs, static fn (mixed $said): bool => $said instanceof Metric),
         ];
         $confirmed = $critical->perEntity();
         $companies = $each->companies($confirmed, [
@@ -204,8 +220,8 @@ final readonly class ControlTower
             ...$costs['companies'],
         ], array_keys(array_filter(
             $scope->everyone->all(),
-            static fn (int $id): bool => $cases['companies'][$id]['open'] > 0 || $licences['companies'][$id]['on_record'] > 0
-                || GroupMoney::hasAmount($penalties['companies'][$id]['possible']) || GroupMoney::hasAmount($penalties['companies'][$id]['imposed']),
+            static fn (int $id): bool => ($cases['companies'][$id]['open'] ?? 0) > 0 || $licences['companies'][$id]['on_record'] > 0
+                || array_filter($penalties['companies'][$id] ?? [], GroupMoney::hasAmount(...)) !== [],
             ARRAY_FILTER_USE_KEY,
         )));
 
@@ -235,6 +251,43 @@ final readonly class ControlTower
             'places' => $each->places(),
             'coverage_by_kind' => $this->coverageByKind->of($scope),
         ];
+    }
+
+    /**
+     * What one part of the centre keeps, read for the companies it is turned on for.
+     *
+     * A company it is off for has nothing in the answer, and where it is off for all of them each
+     * figure says that it is not turned on. A nought there would say that somebody had looked.
+     *
+     * @param  Closure(TowerScope): array<string, mixed>  $read  figures by name, with what each company has under `companies`
+     * @return array<string, mixed>
+     */
+    private function keptBy(string $part, TowerScope $scope, Closure $read): array
+    {
+        $off = $this->offFor($part, $scope);
+
+        if ($off === []) {
+            return $read($scope);
+        }
+
+        $kept = $this->entities->runWithout($off, static fn (): array => $read($scope->without($off)));
+
+        if (array_diff($scope->ids(), $off) !== []) {
+            return $kept;
+        }
+
+        $said = static fn (string $locale): string => (string) __(
+            'legal_modules.not_turned_on', ['part' => __('legal_modules.name.'.$part, locale: $locale)], $locale,
+        );
+        $notOn = Metric::unavailable(Unavailable::NOT_YET_MEASURED, $said('en'), ['part_off' => $part], $said('ar'));
+
+        return array_map(static fn (mixed $figure): mixed => $figure instanceof Metric ? $notOn : $figure, $kept);
+    }
+
+    /** @return list<int> the companies a part of the centre is turned off for */
+    private function offFor(string $part, TowerScope $scope): array
+    {
+        return array_values(array_diff($scope->everybodysIds(), $this->states->awake($part, $scope->everybodysIds())));
     }
 
     // ------------------------------------------------------------------ figures
@@ -398,6 +451,7 @@ final readonly class ControlTower
     {
         $asOf ??= CarbonImmutable::now();
         $scope = TowerScope::read($asOf, null, true, $placeId);
+        $scope = $scope->without($this->offFor('cases', $scope));
         $currency = self::sharedCurrency($scope->entities->values()->all());
 
         if ($currency === null) {
@@ -417,7 +471,7 @@ final readonly class ControlTower
      * What was spent, what is owed and what may come, as three figures and never one. The first two
      * are read for each company as well, in the currency of its own books.
      *
-     * @return array{figures: array<string, Metric>, companies: array<string, array<int, Metric>>}
+     * @return array{legal_cost_incurred: Metric, legal_cost_committed: Metric, legal_cost_forecast: Metric, companies: array<string, array<int, Metric>>}
      */
     private function costsOf(TowerScope $scope, ?Metric $forecast): array
     {
@@ -429,11 +483,9 @@ final readonly class ControlTower
             $each = array_map(static fn (): Metric => $kept, $entities);
 
             return [
-                'figures' => [
-                    'legal_cost_incurred' => $kept,
-                    'legal_cost_committed' => $kept,
-                    'legal_cost_forecast' => GroupMoney::withheld(AmountState::ESTIMATED, $on),
-                ],
+                'legal_cost_incurred' => $kept,
+                'legal_cost_committed' => $kept,
+                'legal_cost_forecast' => GroupMoney::withheld(AmountState::ESTIMATED, $on),
                 'companies' => ['cost_incurred' => $each, 'cost_committed' => $each],
             ];
         }
@@ -447,11 +499,9 @@ final readonly class ControlTower
         [$incurred, $committed] = $this->recordedCosts(array_values($entities), $scope->now);
 
         return [
-            'figures' => [
-                'legal_cost_incurred' => $incurred,
-                'legal_cost_committed' => $committed,
-                'legal_cost_forecast' => $this->forecast($scope, $forecast),
-            ],
+            'legal_cost_incurred' => $incurred,
+            'legal_cost_committed' => $committed,
+            'legal_cost_forecast' => $this->forecast($scope, $forecast),
             'companies' => $companies,
         ];
     }

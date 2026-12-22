@@ -50,8 +50,8 @@ class WhatIfCompareRequest extends AnalyticsRequest
     public function messages(): array
     {
         return array_merge(parent::messages(), [
-            'ids.max' => 'A comparison holds at most '.ScenarioLibrary::COMPARISON_LIMIT.' scenarios.',
-            'ids.required' => 'Name the scenarios to compare.',
+            'ids.max' => (string) __('requests.comparison_limit', ['count' => ScenarioLibrary::COMPARISON_LIMIT]),
+            'ids.required' => (string) __('requests.comparison_needs_scenarios'),
         ]);
     }
 }

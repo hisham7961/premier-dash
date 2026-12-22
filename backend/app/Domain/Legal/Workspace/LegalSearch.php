@@ -5,15 +5,22 @@ declare(strict_types=1);
 namespace App\Domain\Legal\Workspace;
 
 use App\Domain\Access\CompanyContext;
+use App\Domain\Access\LegalEntityContext;
 use App\Domain\Access\Permissions;
+use App\Domain\Legal\Capabilities\CapabilityRegister;
+use App\Domain\Legal\Capabilities\CapabilityStates;
 use App\Domain\Legal\Documents\Correspondence\CorrespondenceSearch;
 use App\Domain\Legal\Documents\DocumentDisclosure;
 use App\Domain\Legal\Governance\GovernanceActKind;
 use App\Domain\Legal\RecordPage;
+use App\Models\Jurisdiction;
 use App\Models\LegalCase;
 use App\Models\LegalCorrespondence;
 use App\Models\LegalDocument;
 use App\Models\LegalEntity;
+use App\Models\LegalFiling;
+use App\Models\LegalFilingSubmission;
+use App\Models\LegalFormDefinition;
 use App\Models\LegalGovernanceAct;
 use App\Models\LegalObligation;
 use App\Models\LegalRisk;
@@ -31,6 +38,7 @@ use Illuminate\Database\Eloquent\Model;
  * of the hits and of the total.
  *
  * Which legal persons are searched is not said here. Every model carries the scope that decides it.
+ * A part of the centre that is turned off is not searched, as it is not in the menu.
  *
  * The shape is the one `App\Domain\Business\GlobalSearch` reads; this module may not name it.
  */
@@ -38,6 +46,8 @@ final class LegalSearch
 {
     public function __construct(
         private readonly CompanyContext $companies,
+        private readonly LegalEntityContext $entities,
+        private readonly CapabilityStates $parts,
         private readonly CorrespondenceSearch $letters = new CorrespondenceSearch,
     ) {}
 
@@ -45,6 +55,12 @@ final class LegalSearch
      * @return array<string, array{permission: string, route: string, recency: string, order: string, query: callable(string): Builder, present: callable(mixed): list<array<string, mixed>>}>
      */
     public function definitions(User $reader): array
+    {
+        return array_filter(array_map($this->whereItIsOn(...), $this->kinds($reader)));
+    }
+
+    /** @return array<string, array<string, mixed>> each kind of record, with the part of the centre it belongs to where that part can be turned off */
+    private function kinds(User $reader): array
     {
         return [
             'legal_entity' => [
@@ -69,6 +85,29 @@ final class LegalSearch
                     'to' => RecordPage::about($entity),
                 ])->all(),
             ],
+            // Which places there are is public knowledge, and says nothing of who is registered in one.
+            'legal_place' => [
+                'permission' => Permissions::LEGAL_VIEW,
+                'route' => '/legal/jurisdictions',
+                'recency' => 'name',
+                'order' => 'asc',
+                'query' => fn (string $like): Builder => Jurisdiction::query()
+                    ->with('parent:id,name,name_ar')
+                    ->where('is_active', true)
+                    ->where(fn (Builder $q) => $q
+                        ->where('name', 'ilike', $like)
+                        ->orWhere('name_ar', 'ilike', $like)),
+                'present' => fn ($rows): array => $rows->map(fn (Jurisdiction $place): array => [
+                    'id' => (int) $place->id,
+                    'title' => self::inLanguage($place->name, $place->name_ar),
+                    'subtitle' => $place->parent === null ? null : self::inLanguage($place->parent->name, $place->parent->name_ar),
+                    'date' => null,
+                    'status' => $place->level,
+                    'company_id' => null,
+                    'legal_entity_id' => null,
+                    'to' => RecordPage::about($place),
+                ])->all(),
+            ],
             'legal_obligation' => [
                 'permission' => Permissions::LEGAL_VIEW,
                 'route' => '/legal/calendar',
@@ -77,13 +116,38 @@ final class LegalSearch
                 // Named by the rule behind it, which is public knowledge.
                 'query' => fn (string $like): Builder => LegalObligation::query()
                     ->with(['legalEntity:id,name,name_ar,short_name', 'rule:id,title,title_ar'])
-                    ->whereIn('legal_rule_id', LegalRule::query()
-                        ->where('title', 'ilike', $like)
-                        ->orWhere('title_ar', 'ilike', $like)
-                        ->select('id')),
+                    ->whereIn('legal_rule_id', $this->rulesCalled($like)),
                 'present' => fn ($rows): array => $rows->map(fn (LegalObligation $row): array => $this->hit(
                     $row, $row->legalEntity, $row->rule?->title, $row->rule?->title_ar, $row->due_on?->toDateString(), $row->compliance_status,
                 ))->all(),
+            ],
+            'legal_filing' => [
+                'part' => CapabilityRegister::FILINGS,
+                'permission' => Permissions::LEGAL_VIEW,
+                'route' => '/legal/filings',
+                'recency' => 'period_to',
+                'order' => 'desc',
+                // By the duty it answers, the form it is on and the number its authority gave it.
+                'query' => fn (string $like): Builder => LegalFiling::query()
+                    ->with(['legalEntity:id,name,name_ar,short_name', 'obligation.rule:id,title,title_ar'])
+                    ->where(fn (Builder $q) => $q
+                        ->where('form_code', 'ilike', $like)
+                        ->orWhereIn('legal_obligation_id', LegalObligation::query()->whereIn('legal_rule_id', $this->rulesCalled($like))->select('id'))
+                        ->orWhereIn('form_definition_id', LegalFormDefinition::query()
+                            ->where('title', 'ilike', $like)
+                            ->orWhere('title_ar', 'ilike', $like)
+                            ->select('id'))
+                        ->orWhereIn('id', LegalFilingSubmission::query()
+                            ->where('submission_reference', 'ilike', $like)
+                            ->select('legal_filing_id'))),
+                'present' => fn ($rows): array => $rows->map(function (LegalFiling $row): array {
+                    $duty = $row->obligation?->called();
+
+                    return [
+                        ...$this->hit($row, $row->legalEntity, $duty['en'] ?? $row->form_code, $duty['ar'] ?? null, $row->period_to->toDateString(), $row->status),
+                        'company_id' => (int) $row->company_id,
+                    ];
+                })->all(),
             ],
             'legal_document' => [
                 'permission' => Permissions::LEGAL_VIEW,
@@ -98,6 +162,7 @@ final class LegalSearch
                 ))->all(),
             ],
             'legal_governance_act' => [
+                'part' => 'governance',
                 'permission' => Permissions::LEGAL_VIEW,
                 'route' => '/legal/governance',
                 'recency' => 'id',
@@ -114,6 +179,7 @@ final class LegalSearch
                 ))->all(),
             ],
             'legal_correspondence' => [
+                'part' => CapabilityRegister::CORRESPONDENCE,
                 'permission' => Permissions::LEGAL_VIEW_SENSITIVE_PARTIES,
                 'route' => '/legal/correspondence',
                 'recency' => 'id',
@@ -130,6 +196,7 @@ final class LegalSearch
                 ))->all(),
             ],
             'legal_case' => [
+                'part' => 'cases',
                 'permission' => Permissions::LEGAL_VIEW_SENSITIVE_PARTIES,
                 'route' => '/legal/cases',
                 'recency' => 'id',
@@ -146,6 +213,7 @@ final class LegalSearch
                 ))->all(),
             ],
             'legal_risk' => [
+                'part' => 'risks',
                 'permission' => Permissions::LEGAL_VIEW_SENSITIVE_PARTIES,
                 'route' => '/legal/risks',
                 'recency' => 'id',
@@ -163,25 +231,66 @@ final class LegalSearch
     }
 
     /**
+     * A kind of record as it may be searched now, or null where its part of the centre is on for none
+     * of the companies being looked at. Where it is off for some of them, theirs are not found.
+     *
+     * @param  array<string, mixed>  $kind
+     * @return array<string, mixed>|null
+     */
+    private function whereItIsOn(array $kind): ?array
+    {
+        $part = $kind['part'] ?? null;
+        unset($kind['part']);
+
+        if ($part === null || ! $this->parts->isDecidedAnywhere($part)) {
+            return $kind;
+        }
+
+        $awake = $this->parts->awake($part, $this->entities->ids());
+
+        if ($awake === []) {
+            return null;
+        }
+
+        $asked = $kind['query'];
+        $kind['query'] = static fn (string $like): Builder => $asked($like)->whereIn('legal_entity_id', $awake);
+
+        return $kind;
+    }
+
+    /** @return Builder<LegalRule> the rules this could be the name of */
+    private function rulesCalled(string $like): Builder
+    {
+        return LegalRule::query()
+            ->where('title', 'ilike', $like)
+            ->orWhere('title_ar', 'ilike', $like)
+            ->select('id');
+    }
+
+    /**
      * Enough to recognise the record and go to it: its name, whose it is and when.
      *
      * @return array<string, mixed>
      */
     private function hit(Model $row, ?LegalEntity $whose, ?string $title, ?string $titleAr, ?string $date, ?string $status): array
     {
-        $arabic = app()->getLocale() === 'ar';
         $entity = (int) $row->getAttribute('legal_entity_id');
 
         return [
             'id' => (int) $row->getKey(),
-            'title' => (string) ($arabic ? ($titleAr ?: $title) : ($title ?: $titleAr)),
-            'subtitle' => $whose?->displayName($arabic ? 'ar' : 'en'),
+            'title' => self::inLanguage($title, $titleAr),
+            'subtitle' => $whose?->displayName(app()->getLocale() === 'ar' ? 'ar' : 'en'),
             'date' => $date,
             'status' => $status,
             'company_id' => null,
             'legal_entity_id' => $entity,
             'to' => RecordPage::of(RecordPage::about($row), $entity),
         ];
+    }
+
+    private static function inLanguage(?string $english, ?string $arabic): string
+    {
+        return (string) (app()->getLocale() === 'ar' ? ($arabic ?: $english) : ($english ?: $arabic));
     }
 
     /**

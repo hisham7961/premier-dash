@@ -22,7 +22,6 @@ import StatusChip from '../../components/StatusChip.vue';
 import UiButton from '../../components/UiButton.vue';
 import UiField from '../../components/UiField.vue';
 import UiTextArea from '../../components/UiTextArea.vue';
-import WhoseRecord from '../../components/legal/WhoseRecord.vue';
 import { audit as api } from '../../api/endpoints.js';
 import { isolateFigures } from '../../components/figureText.js';
 import { useAct } from '../../composables/useAct.js';
@@ -80,13 +79,10 @@ function asked() {
 </script>
 
 <template>
-  <LegalPage :title="finding ? words(finding, 'title') : t('legal.audit.title')">
-    <WhoseRecord
-      :list="finding ? 'legal.audit.check' : 'legal.audit'"
-      :params="finding ? { check: finding.check } : {}"
-      :label="finding ? t('legal.audit.finding.others') : t('legal.audit.title')"
-      :query="{ company: finding?.company.id }"
-    />
+  <LegalPage :title="finding ? words(finding, 'title') : t('legal.audit.title')" whose :within="{ query: { company: finding?.company.id } }">
+    <template v-if="finding" #actions>
+      <router-link :to="{ name: 'legal.audit.check', params: { check: finding.check }, query: { entity: entityId, company: finding.company.id } }" class="others">{{ t('legal.audit.finding.others') }}</router-link>
+    </template>
 
     <RecordState :resource="resource" :title="t('legal.audit.finding.notHere')" :body="t('legal.audit.finding.notHereBody')">
       <section class="lead">
@@ -223,6 +219,7 @@ function asked() {
     border: 1px solid var(--border);
     border-radius: var(--radius-lg);
 }
+.others { font-size: 13.5px; font-weight: 600; color: var(--brand-ink); }
 .lead__chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
 .lead__said { margin: 0 0 12px; max-width: 60ch; font-size: 18px; font-weight: 600; line-height: 1.55; color: var(--text); }
 /* Two columns at most, ruled straight across: the gap between them is inside each cell. */

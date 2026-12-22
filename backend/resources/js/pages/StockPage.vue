@@ -315,7 +315,7 @@ onMounted(() => {
                 :retryable="false"
             />
 
-            <UiCard v-else padded="false">
+            <UiCard v-else :padded="false">
                 <StockItemRow
                     v-for="row in rows"
                     :key="`${row.company_id}-${row.product?.id}`"
@@ -338,7 +338,7 @@ onMounted(() => {
             />
         </template>
 
-        <UiCard v-else padded="false">
+        <UiCard v-else :padded="false">
             <DataTable
                 :columns="tab === 'balances' ? balanceColumns : lotColumns"
                 :rows="rows"

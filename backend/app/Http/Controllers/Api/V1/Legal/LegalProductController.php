@@ -204,7 +204,7 @@ final class LegalProductController extends Controller
 
         $formulations = ProductFormulation::query()
             ->where('product_id', $product->id)
-            ->with(['ingredients', 'recorder:id,name'])
+            ->with(['ingredients', 'recorder:id,name', 'document:id'])
             ->orderByDesc('version')
             ->get();
 
@@ -308,7 +308,7 @@ final class LegalProductController extends Controller
             return Refusal::because($problems, self::CATALOGUE);
         }
 
-        return response()->json(['data' => ProductFileView::formulation($formulation->load('ingredients'))], 201);
+        return response()->json(['data' => ProductFileView::formulation($formulation->load(['ingredients', 'document:id']))], 201);
     }
 
     public function storeClaim(Request $request, Product $product, ProductFiles $files, ProductClaims $claims): JsonResponse

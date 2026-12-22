@@ -89,6 +89,7 @@ final class InvoiceController extends Controller
             return response()->json([
                 'error' => 'not_permitted',
                 'message' => 'Vendor bills require permission to view payables.',
+                'message_ar' => 'تحتاج فواتير الموردين إلى صلاحية عرض الذمم الدائنة.',
             ], 403);
         }
 

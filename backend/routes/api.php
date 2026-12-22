@@ -123,6 +123,7 @@ use App\Http\Controllers\Api\V1\Legal\LegalRelatedPartyController;
 use App\Http\Controllers\Api\V1\Legal\LegalReplyController;
 use App\Http\Controllers\Api\V1\Legal\LegalRiskClosureController;
 use App\Http\Controllers\Api\V1\Legal\LegalRiskController;
+use App\Http\Controllers\Api\V1\Legal\LegalRiskRuleController;
 use App\Http\Controllers\Api\V1\Legal\LegalRuleController;
 use App\Http\Controllers\Api\V1\Legal\LegalSettingsController;
 use App\Http\Controllers\Api\V1\Legal\LegalSimulationController;
@@ -144,6 +145,7 @@ use App\Http\Controllers\Api\V1\Legal\LegalThresholdController;
 use App\Http\Controllers\Api\V1\Legal\LegalTransferPricingController;
 use App\Http\Controllers\Api\V1\Legal\LegalTreatyController;
 use App\Http\Controllers\Api\V1\Legal\LegalWithholdingController;
+use App\Http\Controllers\Api\V1\Legal\LegalWorkspaceController;
 use App\Http\Controllers\Api\V1\Legal\MonitoringRunController;
 use App\Http\Controllers\Api\V1\Legal\ObligationEvidenceController;
 use App\Http\Controllers\Api\V1\Legal\ObligationOverrideController;
@@ -1187,6 +1189,13 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                 // catalogue, not of anybody's data, so it costs nothing beyond `legal.view`.
                 Route::get('fact-keys', [LegalEntityController::class, 'factKeys'])->name('fact-keys');
 
+                // The parts of the centre and what each needs from outside before what it says can be
+                // relied on. Every page draws its own line of this, so it costs what the centre costs.
+                Route::get('modules', [LegalModuleController::class, 'index'])->name('modules.index');
+
+                // The centre's own search box: the kinds of legal record the one search reads, and no others.
+                Route::get('search', [SearchController::class, 'legal'])->middleware('throttle:search')->name('search');
+
                 // The same precedent for §18's twenty-five kinds: what each one requires, which of
                 // them are masked, and the five vocabularies a form needs. A client cannot render
                 // the form without it, and a screen needs it to name a masked act by its kind.
@@ -1477,6 +1486,10 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                     Route::get('{entity}/risks/{risk}/penalty-estimates', [LegalPenaltyEstimateController::class, 'index'])
                         ->whereNumber('entity')->whereNumber('risk')->name('risks.penalty-estimates');
 
+                    // Every approved rule of the place: what a risk may name as the one it breaks.
+                    Route::get('{entity}/risks/{risk}/rules', [LegalRiskRuleController::class, 'index'])
+                        ->whereNumber('entity')->whereNumber('risk')->name('risks.rules');
+
                     /*
                     | §22's documents and §23's correspondence, read side.
                     |
@@ -1551,6 +1564,8 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                             Route::post('/', [LegalRiskController::class, 'store'])->name('store');
                             Route::post('{risk}/evidence', [LegalRiskController::class, 'attachEvidence'])
                                 ->whereNumber('risk')->name('evidence.store');
+                            Route::put('{risk}/rule', [LegalRiskRuleController::class, 'update'])
+                                ->whereNumber('risk')->name('rule');
                             Route::post('{risk}/promotion', [LegalRiskController::class, 'promote'])
                                 ->whereNumber('risk')->name('promotion');
                             Route::post('{risk}/remediation', [LegalRiskController::class, 'moveRemediation'])
@@ -2080,9 +2095,7 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                     Route::get('settings', [LegalSettingsController::class, 'show'])->name('settings.show');
                     Route::middleware('reauth')->patch('settings', [LegalSettingsController::class, 'update'])->name('settings.update');
 
-                    // Which parts of the centre are on, for everybody, a place or one company, and what
-                    // each needs from outside before what it says can be relied on.
-                    Route::get('modules', [LegalModuleController::class, 'index'])->name('modules.index');
+                    // Turning a part of the centre off or on, for everybody, a place or one company.
                     Route::middleware('reauth')->put('modules/{module}', [LegalModuleController::class, 'update'])->name('modules.update');
                 });
 
@@ -2397,6 +2410,16 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
                         ->middleware('throttle:search')->name('legal-knowledge.search');
                     Route::get('responsible-people', [ComplianceEntityController::class, 'people'])->name('responsible-people.index');
                 });
+
+                /*
+                | The workspace: what an answer offered, asked for by the reader. An assistant can
+                | offer a file and never makes one, so the permission, the limit and the line in the
+                | trail are those of the person who presses the button.
+                */
+                Route::post('entities/{entity}/advisor-packs', [LegalWorkspaceController::class, 'advisorPack'])
+                    ->whereNumber('entity')
+                    ->middleware(['permission:reports.export', 'throttle:exports', 'guardrail:export.produce,advisor_pack'])
+                    ->name('entities.advisor-packs.store');
 
                 /*
                 | Compliance reports: the question, a name to ask it again under, and the file. The

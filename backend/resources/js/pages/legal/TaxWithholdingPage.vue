@@ -43,7 +43,7 @@ import { useI18n } from '../../i18n/index.js';
 const TONES = { nothing_is_withheld: 'neutral', not_covered: 'warning', not_settled: 'warning', country_not_recorded: 'warning' };
 
 const { t, locale } = useI18n();
-const { entityId, books, book, choose } = useEntityBooks();
+const { entityId, books, book, closed, choose } = useEntityBooks();
 const { period } = useFilingPeriod();
 const word = (key, params) => t(`legal.taxWork.withholding.${key}`, params);
 
@@ -126,7 +126,7 @@ const acts = useStandingActs(dialog, entityId);
     <OtherTaxTabs />
 
     <ResourceState :resource="schedule" :rows="8">
-      <NothingYet v-if="found === null" :text="t('legal.taxWork.noBooks')" />
+      <NothingYet v-if="found === null" :text="t(closed ? 'legal.frame.closedBooks' : 'legal.taxWork.noBooks')" />
       <template v-else>
         <LeadFigure :label="word('lead')" :metric="found.figures.to_withhold">
           <FactList :facts="facts" />

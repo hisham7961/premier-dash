@@ -12,7 +12,7 @@ const MANAGER = ['legal.view', 'legal.manage_settings'];
 async function read(answer, { answers = {}, look = () => {}, ...options } = {}) {
     const page = await openPage('/legal/settings', {
         permissions: MANAGER, ...options,
-        answers: { '/legal/entities': legalEntities(), '/legal/settings': answer, ...answers },
+        answers: { '/legal/entities': legalEntities(), '/legal/settings': answer, '/legal/modules': { data: [] }, ...answers },
     });
     try {
         await look(page);

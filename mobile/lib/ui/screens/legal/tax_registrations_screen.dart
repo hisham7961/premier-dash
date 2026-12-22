@@ -185,7 +185,9 @@ class _Registrations extends StatelessWidget {
             if (!compared)
               NothingYet(said('findings.withheld'))
             else if (findings.isEmpty && unsaid.isEmpty)
-              NothingYet(said('findings.none')),
+              NothingYet(
+                desk.subject.viewed ? strings('legal.view.nothing') : said('findings.none'),
+              ),
           ],
         ),
       ],

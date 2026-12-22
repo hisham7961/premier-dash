@@ -416,8 +416,7 @@ test('a document is attached to a step, and one this reader may not open keeps i
 test('a period of a company not being looked at is said not to be here', async () => {
     const text = await visit('/legal/closing/11', { [at]: () => new Response('{}', { status: 404 }) });
 
-    assert.match(text, /This closing period is not here/);
-    assert.match(text, /All closing periods/);
+    assert.match(text, /\nFinancial closing\n[^\n]+\nThis closing period is not here/);
 });
 
 test('the closing is reached through the one legal entry of the main menu', () => {

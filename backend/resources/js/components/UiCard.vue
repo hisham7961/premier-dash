@@ -18,7 +18,7 @@ defineProps({
             </div>
             <div class="card__actions"><slot name="actions" /></div>
         </header>
-        <div :class="padded ? 'card__body' : ''"><slot /></div>
+        <div :class="padded ? 'card__body' : 'card__flush'"><slot /></div>
         <footer v-if="$slots.footer" class="card__footer"><slot name="footer" /></footer>
     </section>
 </template>
@@ -73,6 +73,31 @@ defineProps({
 }
 .card__body {
     padding: 16px 20px 20px;
+}
+/* A table that runs to the card's edges, with its text on the line the heading and the footer keep. */
+.card__head + .card__flush {
+    margin-top: 14px;
+}
+.card__flush :deep(.state--loading) {
+    padding-inline: 20px;
+}
+@media (min-width: 641px) {
+    /* By the page's direction: a cell of figures runs left to right in Arabic too, so its own start
+       is the wrong edge there. */
+    html:not([dir='rtl']) .card__flush :deep(.table tr > :first-child),
+    html[dir='rtl'] .card__flush :deep(.table tr > :last-child) {
+        padding-left: 20px;
+    }
+    html:not([dir='rtl']) .card__flush :deep(.table tr > :last-child),
+    html[dir='rtl'] .card__flush :deep(.table tr > :first-child) {
+        padding-right: 20px;
+    }
+}
+@media (max-width: 640px) {
+    /* Each row is a card of its own there, and needs room between its edge and this one. */
+    .card__flush :deep(.table-wrap) {
+        padding: 12px;
+    }
 }
 .card__footer {
     padding: 12px 20px;

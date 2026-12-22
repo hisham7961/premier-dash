@@ -38,9 +38,8 @@ const resource = useCompanyResource((signal) => api.entityAccess(id.value, signa
 
 const access = computed(() => resource.data.value?.data ?? null);
 const meta = computed(() => resource.data.value?.meta ?? null);
-const title = computed(() => (access.value === null
-    ? t('legal.access.link')
-    : t('legal.access.title', { entity: asWritten(inLocale(access.value.entity, 'name', locale.value)) })));
+const called = computed(() => access.value && asWritten(inLocale(access.value.entity, 'name', locale.value)));
+const title = computed(() => (called.value === null ? t('legal.access.link') : t('legal.access.title', { entity: called.value })));
 
 const kindName = (key) => meta.value.words[key][locale.value];
 const nameOf = (person) => (person.you ? t('legal.access.you', { name: asWritten(person.name) }) : person.name);
@@ -134,9 +133,8 @@ async function end() {
 </script>
 
 <template>
-  <LegalPage :title="title" :subtitle="t('legal.access.subtitle')">
+  <LegalPage :title="title" :subtitle="t('legal.access.subtitle')" :within="{ label: called ?? t('legal.frame.entity') }">
     <template #actions>
-      <router-link :to="{ name: 'legal.entities', query: { entity: id } }" class="link">{{ t('legal.entities.title') }}</router-link>
       <UiButton v-if="kinds.length > 0" variant="primary" @click="askToGive">{{ t('legal.access.give') }}</UiButton>
     </template>
 
@@ -227,7 +225,6 @@ async function end() {
 </template>
 
 <style scoped>
-.link { font-size: 13.5px; font-weight: 600; color: var(--brand-ink); }
 .name { font-weight: 600; color: var(--text); }
 .under { display: block; margin-block-start: 2px; font-size: 12.5px; font-weight: 400; line-height: 1.6; color: var(--text-muted); }
 .cell { display: inline-block; }
