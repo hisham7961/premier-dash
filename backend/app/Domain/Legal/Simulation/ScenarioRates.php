@@ -6,6 +6,7 @@ namespace App\Domain\Legal\Simulation;
 
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Tax\RateDecision;
+use App\Domain\Legal\Tax\TaxRelief;
 use App\Domain\Legal\Tax\TaxType;
 use App\Models\LegalEntity;
 use App\Models\LegalRuleVersion;
@@ -51,17 +52,17 @@ final class ScenarioRates
     }
 
     /**
-     * The percentage rates of one tax among these readings.
+     * The percentage rates of these taxes among these readings.
      *
      * @param  list<RuleReading>  $readings
      * @return list<RuleReading>
      */
-    public static function ofTax(array $readings, string $tax): array
+    public static function ofTax(array $readings, string ...$taxes): array
     {
         return array_values(array_filter(
             $readings,
             static fn (RuleReading $r): bool => $r->kind() === RuleOutcome::RATE
-                && TaxType::of($r->outcome(), $r->key()) === $tax,
+                && in_array(TaxType::of($r->outcome(), $r->key()), $taxes, true),
         ));
     }
 
@@ -119,6 +120,7 @@ final class ScenarioRates
     public static function entry(RuleReading $reading, string $kind, ?string $side = null): array
     {
         $outcome = $reading->outcome();
+        $becomes = $reading->kind() === RuleOutcome::EXEMPTION ? TaxRelief::called($outcome['treatment'] ?? null) : null;
 
         return [
             ...ScenarioEntries::cite($reading),
@@ -130,7 +132,9 @@ final class ScenarioRates
             'rate_percent' => ($outcome['unit'] ?? null) === 'percent' && isset($outcome['rate']) ? (string) $outcome['rate'] : null,
             'charged_on' => $outcome['basis'] ?? null,
             ...self::fixed($outcome),
-            'relief' => $reading->kind() === RuleOutcome::EXEMPTION ? (($outcome['full'] ?? null) === true ? 'full' : 'part') : null,
+            'relief' => $reading->kind() === RuleOutcome::EXEMPTION ? (TaxRelief::takesAllOfIt($outcome) ? 'full' : 'part') : null,
+            'relief_label' => $becomes['en'] ?? null,
+            'relief_label_ar' => $becomes['ar'] ?? null,
             'tax_type' => TaxType::of($outcome, $reading->key()),
             ...ScenarioEntries::why($reading),
         ];

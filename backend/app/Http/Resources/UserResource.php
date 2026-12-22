@@ -7,6 +7,7 @@ namespace App\Http\Resources;
 use App\Domain\Access\PasswordPolicy;
 use App\Domain\Access\ScopeSelection;
 use App\Domain\Access\TwoFactorPolicy;
+use App\Domain\Legal\Capabilities\CapabilityStates;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -84,6 +85,12 @@ class UserResource extends JsonResource
              * figures.
              */
             'selected_company_ids' => $scope->resolve($this->resource, null) ?? [],
+            /*
+             * The parts of the compliance centre that are on for none of the companies this reader
+             * can open. Both clients leave them out of the menu. One that is off for a single
+             * company is said beside that company, in `GET /legal/entities`.
+             */
+            'legal_parts_off' => app(CapabilityStates::class)->offForReader($this->resource),
         ];
     }
 }

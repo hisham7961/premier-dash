@@ -74,8 +74,16 @@ final readonly class RuleConflicts
         return $found;
     }
 
-    /** What an outcome is about, apart from what it says about it. */
-    private const ABOUT = ['tax', 'unit', 'applies_per', 'measured_over', 'measures', 'scope'];
+    /**
+     * What an outcome is about, apart from what it says about it.
+     *
+     * Two filings of one topic are two duties when they name two forms, and two rules about a product
+     * are two questions when they ask for two things.
+     */
+    private const ABOUT = [
+        'tax', 'unit', 'applies_per', 'measured_over', 'measures', 'scope',
+        'subject', 'form', 'names', 'question', 'body', 'on_event', 'renews',
+    ];
 
     /** The question a rule asks: its topic, the condition it tests word for word, and what it answers about. */
     private static function subjectOf(LegalRuleVersion $version): string

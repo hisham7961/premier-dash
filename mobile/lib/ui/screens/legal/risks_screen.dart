@@ -10,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../data/risks_repository.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/json.dart';
+import '../../../models/legal_view.dart';
 import '../../../models/metric.dart';
 import '../../../models/papers.dart';
 import '../../../state/app_state.dart';
@@ -54,6 +55,7 @@ class _RisksScreenState extends State<RisksScreen> {
       auth: widget.auth,
       filters: widget.filters,
       entity: true,
+      follows: const {ViewPart.place},
       floatingAction: can('legal.manage_obligations')
           ? FloatingActionButton.extended(
               onPressed: () => _register.currentState?.record(),
@@ -66,11 +68,19 @@ class _RisksScreenState extends State<RisksScreen> {
 
         return [
           AsyncSection<(Json, _Cost)>(
-            load: () => bothOf(risksOf(desk).list(_asked(const {}, _any)), _costOf(desk, _any)),
+            load: () => bothOf(
+              risksOf(desk).list({...subject.view, ..._asked(const {}, _any)}),
+              _costOf(desk, _any, subject.view),
+            ),
             panel: true,
             rows: 4,
-            builder: (context, read) =>
-                _Register(key: _register, desk: desk, first: read.$1, cost: read.$2),
+            builder: (context, read) => _Register(
+              key: _register,
+              desk: desk,
+              view: subject.view,
+              first: read.$1,
+              cost: read.$2,
+            ),
           ),
           if (can('legal.view_financial_exposure')) RiskForecast(risksOf(desk)),
         ];
@@ -84,10 +94,10 @@ const _any = 'any';
 /// What the open risks come to, and how many there are of each severity and likelihood.
 typedef _Cost = (Json exposure, Json grid);
 
-Future<_Cost> _costOf(Desk desk, String found) {
+Future<_Cost> _costOf(Desk desk, String found, Map<String, String> view) {
   final (from, to) = (foundFrom(found, today()), today());
 
-  return bothOf(risksOf(desk).exposure(from, to), risksOf(desk).grid(from, to));
+  return bothOf(risksOf(desk).exposure(from, to, view), risksOf(desk).grid(from, to, view));
 }
 
 /// The register as the server is asked for it. Open ones only, until somebody asks for others.
@@ -100,9 +110,16 @@ Map<String, String> _asked(Map<String, String> filters, String found) => {
 };
 
 class _Register extends StatefulWidget {
-  const _Register({super.key, required this.desk, required this.first, required this.cost});
+  const _Register({
+    super.key,
+    required this.desk,
+    required this.view,
+    required this.first,
+    required this.cost,
+  });
 
   final Desk desk;
+  final Map<String, String> view;
 
   /// The open risks found at any time, and what they come to.
   final Json first;
@@ -254,7 +271,7 @@ class _RegisterState extends State<_Register> with Acts {
         else
           AsyncSection<_Cost>(
             key: ValueKey(_found),
-            load: () => _costOf(widget.desk, _found),
+            load: () => _costOf(widget.desk, _found, widget.view),
             panel: true,
             builder: (context, read) => _cost(read),
           ),
@@ -275,11 +292,11 @@ class _RegisterState extends State<_Register> with Acts {
                 ),
               ),
               if (_found == _any && _filters.isEmpty)
-                _Rows(widget.first, narrowed: false, onOpen: _open)
+                _Rows(widget.first, narrowed: widget.view.isNotEmpty, onOpen: _open)
               else
                 AsyncSection<Json>(
                   key: ValueKey('$_found $_filters'),
-                  load: () => _risks.list(_asked(_filters, _found)),
+                  load: () => _risks.list({...widget.view, ..._asked(_filters, _found)}),
                   builder: (context, read) => _Rows(read, narrowed: true, onOpen: _open),
                 ),
             ],

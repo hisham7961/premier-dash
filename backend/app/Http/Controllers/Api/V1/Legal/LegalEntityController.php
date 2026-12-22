@@ -8,6 +8,7 @@ use App\Domain\Access\AuditLogger;
 use App\Domain\Access\CompanyContext;
 use App\Domain\Access\LegalEntityContext;
 use App\Domain\Analytics\Support\BusinessTime;
+use App\Domain\Legal\Capabilities\CapabilityStates;
 use App\Domain\Legal\FactField;
 use App\Domain\Legal\Governance\LifecycleCases;
 use App\Domain\Legal\LegalEntityDirectory;
@@ -69,6 +70,7 @@ class LegalEntityController extends Controller
         private readonly LegalEntityDirectory $directory,
         private readonly IdentityRegister $identity,
         private readonly AuditLogger $audit,
+        private readonly CapabilityStates $parts,
     ) {}
 
     /**
@@ -112,10 +114,13 @@ class LegalEntityController extends Controller
             ->get()
             ->groupBy('legal_entity_id');
 
+        $off = $this->parts->offForEach($entities->pluck('id')->map(intval(...))->all());
+
         return response()->json([
             'data' => $entities->map(fn (LegalEntity $entity): array => $this->present(
                 $entity,
                 $links->get($entity->id)?->all() ?? [],
+                $off[(int) $entity->id],
             ))->all(),
             'meta' => [
                 // §4: a count the reader can trust is a count that says what it excludes. Planned
@@ -396,9 +401,10 @@ class LegalEntityController extends Controller
 
     /**
      * @param  list<LegalEntityCompany>  $links
+     * @param  list<string>|null  $off  the parts of the centre that are off for it, where they are known already
      * @return array<string, mixed>
      */
-    private function present(LegalEntity $entity, array $links): array
+    private function present(LegalEntity $entity, array $links, ?array $off = null): array
     {
         $nameable = $this->companies->nameableCompanyIds();
         $named = static fn (LegalEntityCompany $link): bool => in_array((int) $link->company_id, $nameable, true);
@@ -422,6 +428,7 @@ class LegalEntityController extends Controller
             'tax_residency_country' => $entity->tax_residency_country,
             'accent_color' => $entity->accent_color,
             'notes' => $entity->notes,
+            'parts_off' => $off ?? $this->parts->offForEach([(int) $entity->id])[(int) $entity->id],
             'fact_count' => $entity->facts_count ?? null,
             'establishment_count' => $entity->establishments_count ?? null,
             'registration_count' => $entity->registrations_count ?? null,

@@ -8,6 +8,7 @@ use App\Domain\Analytics\Kpi\MetricContext;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Budgeting\BudgetMeasure;
 use App\Domain\Intelligence\ValueType;
+use App\Domain\Support\PeriodName;
 use Generator;
 
 /**
@@ -113,7 +114,7 @@ final class BudgetView
                     'measure' => (string) ($arabic ? $subject['measure_label_ar'] : $subject['measure_label']),
                     'scope' => (string) $subject['scope'],
                     'member' => $subject['member_label'] ?? (string) $subject['member_key'],
-                    'period' => $period['period']['start'].' – '.$period['period']['end'],
+                    'period' => PeriodName::between((string) $period['period']['start'], (string) $period['period']['end'], $arabic ? 'ar' : 'en'),
                     'currency' => (string) $subject['currency'],
 
                     'budget' => self::decimal($period['budget'] ?? null),

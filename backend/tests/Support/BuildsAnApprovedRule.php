@@ -10,6 +10,7 @@ use App\Domain\Access\ScopeSelection;
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Legal\CountryPackRegistry;
 use App\Domain\Legal\LegalRuleRegistry;
+use App\Domain\Legal\Packs\PackDryRuns;
 use App\Models\Approval;
 use App\Models\CountryPack;
 use App\Models\CountryPackVersion;
@@ -179,6 +180,8 @@ trait BuildsAnApprovedRule
 
         $packs->markVersion($version, CountryPackVersion::REVIEWED, $this->ruleCurator());
         $version = $version->fresh() ?? $version;
+
+        $this->assertNoProblems(app(PackDryRuns::class)->run($version, $this->ruleCurator())[1], 'dry run');
 
         [$approval, $problems] = $packs->requestPublication($version, $this->ruleCurator());
         $this->assertNoProblems($problems, 'requestPublication');

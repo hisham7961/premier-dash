@@ -87,8 +87,12 @@ final class Refusal
         $sentences = [];
 
         foreach (array_unique($problems) as $problem) {
-            // What follows a colon is a value for a developer, and the sentence is about the key.
-            $key = $catalogue.'.problems.'.explode(':', $problem)[0];
+            // What follows a colon is a value for a developer, and the sentence is about the key,
+            // unless the catalogue has a sentence for the two of them together.
+            $key = $catalogue.'.problems.'.$problem;
+            $key = is_string(__($key, locale: 'en')) && trans()->has($key, 'en', false)
+                ? $key
+                : $catalogue.'.problems.'.explode(':', $problem)[0];
             $english = __($key, locale: 'en');
 
             if (is_string($english) && $english !== $key) {

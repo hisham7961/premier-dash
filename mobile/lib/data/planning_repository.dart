@@ -25,8 +25,10 @@ class ExpansionRepository {
 
   Future<Json> study(int id) => _data(_api.get('$_studies/$id'));
 
-  /// The places side by side, from what is on file today.
-  Future<Json> comparison(int id) => _data(_api.get('$_studies/$id/comparison'));
+  /// The places side by side, by the rules in force on [on], or today where no day is given. What
+  /// people looked up keeps the day it was looked up on.
+  Future<Json> comparison(int id, {String? on}) =>
+      _data(_api.get('$_studies/$id/comparison', query: {'as_of': ?on}));
 
   /// What is on file about the company itself that the study turns on.
   Future<Json> advice(int id) => _data(_api.get('$_studies/$id/recommendations'));

@@ -461,6 +461,11 @@ final class CountryPackApiTest extends TestCase
             ])
             ->assertOk();
 
+        $this->actingAs($this->curator())
+            ->postJson("/api/v1/legal/packs/{$pack->id}/versions/{$version->id}/dry-run")
+            ->assertCreated()
+            ->assertJsonPath('data.verdict', 'passed');
+
         return $version->fresh() ?? $version;
     }
 

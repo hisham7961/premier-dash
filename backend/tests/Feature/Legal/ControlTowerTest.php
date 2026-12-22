@@ -382,22 +382,24 @@ final class ControlTowerTest extends TestCase
     // -----------------------------------------------------------------------------------
 
     #[Test]
-    public function the_figures_this_platform_cannot_yet_measure_say_so_rather_than_returning_zero(): void
+    public function a_figure_with_nothing_behind_it_says_so_rather_than_returning_zero(): void
     {
         $this->scopeWith($this->entityIn($this->jurisdiction('AE', covered: true)));
 
         $figures = $this->figures();
 
+        // Each for the reason of the engine that owns it: no approved rate, no priced risk, no cost,
+        // and no case, close or dated duty on any register.
         foreach ([
-            'estimated_tax_liability',
-            'potential_penalty_exposure',
-            'legal_cost_forecast',
-            'cases_open',
-            'audit_readiness',
-            'legal_health',
-        ] as $name) {
+            'estimated_tax_liability' => Unavailable::NO_RATE_RULE_IN_FORCE,
+            'potential_penalty_exposure' => Unavailable::NOT_YET_MEASURED,
+            'legal_cost_forecast' => Unavailable::NOT_YET_MEASURED,
+            'cases_open' => Unavailable::NOBODY_RECORDED_IT,
+            'audit_readiness' => Unavailable::NOBODY_RECORDED_IT,
+            'legal_health' => Unavailable::NOBODY_RECORDED_IT,
+        ] as $name => $reason) {
             self::assertSame(Metric::UNAVAILABLE, $figures[$name]->state, "{$name} must not read as a number");
-            self::assertSame(Unavailable::NOT_YET_MEASURED, $figures[$name]->reason);
+            self::assertSame($reason, $figures[$name]->reason, $name);
             self::assertNull($figures[$name]->value, "{$name} must carry no value at all, not a zero");
             self::assertNotNull($figures[$name]->detail, "{$name} must say why");
             self::assertNotNull($figures[$name]->detailAr);
@@ -420,7 +422,7 @@ final class ControlTowerTest extends TestCase
         }
 
         self::assertSame(
-            Unavailable::NOT_YET_MEASURED,
+            Unavailable::NOBODY_RECORDED_IT,
             $figures['cases_open']->reason,
             'Cases are not one of §4\'s money figures, so the permission does not reach them.',
         );
@@ -429,15 +431,15 @@ final class ControlTowerTest extends TestCase
     #[Test]
     public function the_permission_answer_wins_over_the_measurement_state(): void
     {
-        // So that the reason a reader sees does not change under them on the day the tax engine
-        // lands. Whether the platform has started computing a liability is itself not their business.
+        // So that the reason a reader sees says nothing about what is there. Whether an amount could
+        // be worked out is itself not theirs to know.
         $this->scopeWith($this->entityIn($this->jurisdiction('AE', covered: true)));
 
         $withheld = app(ControlTower::class)->figures(null, maySeeFinancialExposure: false)['figures'];
         $granted = app(ControlTower::class)->figures(null, maySeeFinancialExposure: true)['figures'];
 
         self::assertSame(Unavailable::NOT_PERMITTED, $withheld['estimated_tax_liability']->reason);
-        self::assertSame(Unavailable::NOT_YET_MEASURED, $granted['estimated_tax_liability']->reason);
+        self::assertSame(Unavailable::NO_RATE_RULE_IN_FORCE, $granted['estimated_tax_liability']->reason);
     }
 
     // -----------------------------------------------------------------------------------
@@ -551,7 +553,7 @@ final class ControlTowerTest extends TestCase
             ->assertOk()->json('data.figures');
 
         self::assertSame(Unavailable::NOT_PERMITTED, $withheld['estimated_tax_liability']['reason']);
-        self::assertSame(Unavailable::NOT_YET_MEASURED, $granted['estimated_tax_liability']['reason']);
+        self::assertSame(Unavailable::NO_RATE_RULE_IN_FORCE, $granted['estimated_tax_liability']['reason']);
         self::assertArrayHasKey(
             'potential_penalty_exposure',
             $withheld,

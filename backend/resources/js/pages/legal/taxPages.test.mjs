@@ -94,6 +94,17 @@ test('one missing exchange rate is one sentence, and nothing it touches is a nou
     assert.equal(times(text, 'Not available'), 3);
 });
 
+test('a credit against the tax is taken off beside the estimate, which stays as it was', async () => {
+    assert.ok(!(await taxPosition(position())).includes('Tax credits'), 'none on the register is not a credit of nought');
+
+    const text = await taxPosition(position({ credits: {
+        counted: [{ id: 1 }], review_required: [], excluded: [],
+        credits_applied: estimate('30.000'), liability_after_credits: estimate('70.000'), credit_unused: estimate('0.000'),
+    } }));
+
+    assert.match(text, /Tax credits\nCredits applied\n30\.000 ?KWD ?Estimate\nAfter credits\n70\.000/);
+});
+
 test('a rate that changed is dated, and two versions of one rule are named as unsettled', async () => {
     const text = await taxPosition(position({ basis: {
         rates_in_force: [rateRow({ to: '2026-10-31' }), rateRow({ rule_version_id: 4712, rate: '7.5', from: '2026-11-01' })],

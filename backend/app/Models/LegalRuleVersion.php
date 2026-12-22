@@ -99,6 +99,8 @@ class LegalRuleVersion extends Model
             'expression' => 'array',
             'inputs' => 'array',
             'outcome' => 'array',
+            // What it has to answer before it may be put in force. Frozen with the rest of it.
+            'cases' => 'array',
             'effective_from' => 'date',
             'effective_to' => 'date',
             'reviewed_at' => 'datetime',

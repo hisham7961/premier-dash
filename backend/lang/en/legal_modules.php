@@ -1,0 +1,169 @@
+<?php
+
+declare(strict_types=1);
+
+/*
+ * The parts of the compliance center: what each is called, which are on, and what each stands on.
+ * The names are those of the two clients' menus, and `CapabilityRegisterTest` holds them together.
+ */
+return [
+    'not_turned_on' => ':part is not turned on here. What was recorded in it is kept, and somebody who manages the center’s settings can turn it on.',
+    'not_turned_on_for' => ':part is not turned on for :name. What was recorded in it is kept, and somebody who manages the center’s settings can turn it on.',
+
+    'not_saved' => 'Nothing was changed.',
+    'not_found' => 'That company was not found.',
+
+    'problems' => [
+        'unknown_part' => 'There is no such part of the center.',
+        'always_on' => 'Other parts stand on this one, so it is always on.',
+        'unknown_place' => 'That place is not on record.',
+        'an_entity_or_a_place' => 'Choose one company or one place, not both.',
+    ],
+
+    'name' => [
+        'overview' => 'Control tower',
+        'status' => 'Compliance status',
+        'entities' => 'Entities',
+        'governance' => 'Governance',
+        'onboarding' => 'Add a company',
+        'sources' => 'Official sources',
+        'taxPosition' => 'Tax position',
+        'otherTaxes' => 'Other taxes',
+        'taxLedger' => 'Tax ledger',
+        'taxRegistrations' => 'Tax registrations',
+        'thresholds' => 'Registration limits',
+        'filings' => 'Government filings',
+        'tax' => 'Tax settings',
+        'audit' => 'Financial audit',
+        'closing' => 'Financial closing',
+        'industries' => 'Industries',
+        'products' => 'Products & markets',
+        'technology' => 'Digital & technology',
+        'crossBorder' => 'Cross-border',
+        'expansion' => 'Expansion',
+        'simulator' => 'Simulator',
+        'risks' => 'Risks',
+        'cases' => 'Cases',
+        'controls' => 'Controls & registers',
+        'documents' => 'Documents',
+        'correspondence' => 'Correspondence',
+        'calendar' => 'Calendar',
+        'inbox' => 'My work',
+        'approvals' => 'Approvals',
+        'monitoring' => 'Monitoring',
+        'settings' => 'Center settings',
+        'guardrails' => 'Guardrails',
+    ],
+
+    // Who can do something about it.
+    'kind' => [
+        'law' => 'The law of the place',
+        'person' => 'A qualified person',
+        'subscription' => 'A paid service',
+        'authority' => 'An authority',
+        'connection' => 'A connection',
+    ],
+
+    'needs' => [
+        'official_texts' => [
+            'name' => 'The official text',
+            'who' => 'Somebody who records it from where the authority published it, and a second person who accepts it.',
+            'until_then' => 'Nothing is said to be the law of that place.',
+        ],
+        'approved_rules' => [
+            'name' => 'An approved rule',
+            'who' => 'A person qualified in the law of the place, who reads the official text and approves the rule made from it.',
+            'until_then' => 'No duty, rate, limit or deadline is stated for that place. The page says that it is not known.',
+        ],
+        'official_forms' => [
+            'name' => 'The authority’s own form',
+            'who' => 'Somebody who records the form or the taxonomy as the authority published it, and a second person who approves it.',
+            'until_then' => 'A filing can be planned and its papers gathered. No form is filled in.',
+        ],
+        'qualified_review' => [
+            'name' => 'A qualified person’s judgement',
+            'who' => 'A lawyer, an accountant or a tax adviser allowed to sign where the company is.',
+            'until_then' => 'The answer stays a draft for that person. Nothing here is legal or tax advice.',
+        ],
+        'permission_to_read' => [
+            'name' => 'Permission to read a source over the network',
+            'who' => 'Somebody who manages the center’s settings, for one source at a time.',
+            'until_then' => 'A change in the text is noticed only when somebody records it.',
+        ],
+        'authority_papers' => [
+            'name' => 'The paper the authority issued',
+            'who' => 'Whoever applied to the authority, by adding its certificate, licence or receipt.',
+            'until_then' => 'It is shown as asked for, and never as granted.',
+        ],
+        'authority_connection' => [
+            'name' => 'A connection to the authority’s system',
+            'who' => 'The authority, which grants the access, and somebody who builds and proves the connection. None is supplied.',
+            'until_then' => 'Nothing is sent from here. A person hands it in and records the receipt.',
+        ],
+        'corporate_register' => [
+            'name' => 'A commercial or ownership register',
+            'who' => 'The authority that keeps the register, which grants access to it.',
+            'until_then' => 'What is recorded was checked by a person and not by the register.',
+        ],
+        'einvoicing_network' => [
+            'name' => 'An electronic invoicing network',
+            'who' => 'The tax authority or its accredited provider.',
+            'until_then' => 'Invoices are checked for missing details. None is cleared or reported.',
+        ],
+        'ip_office' => [
+            'name' => 'An intellectual property office',
+            'who' => 'The office, which grants access to its register.',
+            'until_then' => 'Rights and their renewals are the ones somebody recorded.',
+        ],
+        'sanctions_lists' => [
+            'name' => 'An official sanctions list',
+            'who' => 'Somebody who uploads the list, or a service that supplies it.',
+            'until_then' => 'Nobody is compared with anything, and nobody is said to be clear.',
+        ],
+        'insurer_records' => [
+            'name' => 'The insurer’s records',
+            'who' => 'The insurer.',
+            'until_then' => 'Policies are the ones somebody recorded, and nobody confirmed them.',
+        ],
+        'payroll_system' => [
+            'name' => 'A payroll system',
+            'who' => 'Whoever runs payroll. Employees and pay are not read from Odoo.',
+            'until_then' => 'Work and pay are what somebody recorded by hand.',
+        ],
+        'taxonomy_validator' => [
+            'name' => 'A maintained checker for tagged reports',
+            'who' => 'Somebody who installs one that is licensed and kept up to date.',
+            'until_then' => 'A tagged report is prepared and is not said to be valid.',
+        ],
+        'language_model' => [
+            'name' => 'A language model',
+            'who' => 'Whoever administers the assistant, with a provider’s key and a spending limit.',
+            'until_then' => 'Papers and changed texts are read by a person. Nothing is put into plain words.',
+        ],
+        'odoo_account' => [
+            'name' => 'An Odoo account that has been read once in full',
+            'who' => 'Whoever administers Odoo, with a key that only reads.',
+            'until_then' => 'There is no figure from the books, which is not the same as nought.',
+        ],
+        'mail_service' => [
+            'name' => 'A mail service',
+            'who' => 'Whoever runs the company’s mail. None is supplied.',
+            'until_then' => 'Letters are the ones somebody adds. No mailbox is read.',
+        ],
+    ],
+
+    'standing' => [
+        'there' => 'In place',
+        'missing' => 'Not here yet',
+        'each_time' => 'Given each time',
+    ],
+
+    // How far a place is supported. A closed list, and a word is earned by what is on record.
+    'support' => [
+        'nothing_held' => ['name' => 'Nothing held', 'means' => 'Nothing is on record about the law of this place.'],
+        'software_tested' => ['name' => 'Software tried', 'means' => 'The pages were tried with invented rules. No law of this place is on record.'],
+        'texts_held' => ['name' => 'Texts held', 'means' => 'Official texts are on record. No rule made from them is approved, so nothing is worked out from them.'],
+        'rules_approved' => ['name' => 'Rules approved', 'means' => 'Rules a qualified person approved are in force here. No filing made under them is on record as accepted by the authority.'],
+        'certified' => ['name' => 'Certified', 'means' => 'A qualified person signed for the texts and rules as they stand, and a filing made here was accepted by the authority, with the authority’s own paper on record.'],
+    ],
+];
