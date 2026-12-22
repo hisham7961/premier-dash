@@ -169,7 +169,7 @@ Map<String, dynamic> everyEntity(List<(int, String, String, int, int, int)> rows
           'name_ar': arabic,
           'planned': false,
           'confirmed': wrong,
-          'counts': {'at_risk': risky, 'unknown': unknown},
+          'counts': {'total': wrong + risky + unknown, 'at_risk': risky, 'unknown': unknown},
           'score': {'state': 'ok', 'value': '40.00'},
         },
     ],

@@ -141,6 +141,18 @@ test('every entity has a line, the one with a confirmed breach first, and choosi
     });
 });
 
+test('an entity nothing was worked out for has no counts, because zeros would say that it owes nothing', async () => {
+    const entities = everyEntity(
+        { id: 1, name: 'First Trading' },
+        { id: 2, name: 'Second Trading', planned: true, counts: counts(), score: unavailable('no_obligations_on_record') },
+    );
+    const text = await status(statusReport(), {}, undefined, {
+        '/legal/entities': legalEntities({ name: 'First Trading' }, { name: 'Second Trading' }), '/legal/status': entities,
+    });
+
+    assert.match(text.split('Every entity')[1], /First Trading\s*0\s*0\s*0\s*0\.00%\s*Second Trading\s*Planned\s*—\s*—\s*—\s*Nobody can say yet/);
+});
+
 test('in Arabic the report reads in Arabic and no figure drifts', async () => {
     const report = statusReport({ rows: mixed(), confirmed_critical: findings(finding()) });
     const text = await status(report, { locale: 'ar' }, (page) => assert.deepEqual(page.driftingFigures(), []));
