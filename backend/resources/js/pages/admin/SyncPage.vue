@@ -71,6 +71,7 @@ const accountOptions = computed(() => accountList.value.map((account) => ({
 const payload = computed(() => status.data.value?.data ?? null);
 const meta = computed(() => status.data.value?.meta ?? null);
 const steps = computed(() => payload.value?.steps ?? []);
+const notOffered = computed(() => payload.value?.not_offered ?? []);
 const jobs = computed(() => payload.value?.recent_jobs ?? []);
 const errorRows = computed(() => errors.data.value?.data ?? []);
 
@@ -555,6 +556,12 @@ onMounted(async () => {
                         <span :title="t('admin.sync.mirroredHint')">{{ row.unique_records === null ? '—' : formatNumber(row.unique_records, { locale }) }}</span>
                     </template>
                 </DataTable>
+            </UiCard>
+
+            <UiCard v-if="notOffered.length" :title="t('admin.sync.notOffered.title')" :subtitle="t('admin.sync.notOffered.hint')">
+                <p v-for="row in notOffered" :key="row.step_key" class="t-body-sm">
+                    {{ t(`admin.sync.notOffered.${row.reason}`, { name: stepName(row.step_key) }) }}
+                </p>
             </UiCard>
 
             <UiCard :title="t('admin.sync.lastRun')" padded="false">

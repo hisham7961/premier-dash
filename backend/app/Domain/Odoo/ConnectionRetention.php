@@ -48,6 +48,7 @@ final class ConnectionRetention
      * @var list<string>
      */
     public const SCOPED_TABLES = [
+        'document_papers', 'bank_statement_lines', 'bank_statements',
         'accounting_reconciliations', 'accounting_entry_lines', 'accounting_entries',
         'invoice_taxes', 'invoice_items', 'invoices', 'payments',
         // Before `sales_orders`, whose cascade would otherwise take the observations with it

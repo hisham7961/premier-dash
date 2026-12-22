@@ -114,6 +114,10 @@ return [
         'product.template' => (int) env('SYNC_INTERVAL_MASTER', 600),
         'purchase.order' => (int) env('SYNC_INTERVAL_MASTER', 600),
         'purchase.order.line' => (int) env('SYNC_INTERVAL_MASTER', 600),
+        // Behind two checks of a closed month, and behind no figure on a dashboard.
+        'account.bank.statement' => (int) env('SYNC_INTERVAL_BANK', 900),
+        'account.bank.statement.line' => (int) env('SYNC_INTERVAL_BANK', 900),
+        'ir.attachment' => (int) env('SYNC_INTERVAL_PAPERS', 1800),
         'default' => (int) env('SYNC_INTERVAL_MASTER', 600),
     ],
 
@@ -173,7 +177,7 @@ return [
         ],
         'optional' => [
             'res.currency.rate', 'account.payment', 'account.partial.reconcile',
-            'account.bank.statement.line',
+            'account.bank.statement', 'account.bank.statement.line', 'ir.attachment',
             'stock.quant', 'stock.warehouse', 'stock.location', 'stock.move',
             'stock.move.line', 'stock.picking', 'stock.lot', 'stock.valuation.layer',
             'purchase.order', 'purchase.order.line',

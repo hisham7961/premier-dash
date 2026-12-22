@@ -63,6 +63,163 @@
    "type": "datetime"
   }
  },
+ "account.bank.statement": {
+  "balance_end": {
+   "required": false,
+   "store": true,
+   "string": "Balance End",
+   "type": "monetary"
+  },
+  "balance_end_real": {
+   "required": false,
+   "store": true,
+   "string": "Balance End Real",
+   "type": "monetary"
+  },
+  "balance_start": {
+   "required": false,
+   "store": true,
+   "string": "Balance Start",
+   "type": "monetary"
+  },
+  "company_id": {
+   "relation": "res.company",
+   "required": false,
+   "store": true,
+   "string": "Company Id",
+   "type": "many2one"
+  },
+  "currency_id": {
+   "relation": "res.currency",
+   "required": false,
+   "store": true,
+   "string": "Currency Id",
+   "type": "many2one"
+  },
+  "date": {
+   "required": false,
+   "store": true,
+   "string": "Date",
+   "type": "date"
+  },
+  "first_line_index": {
+   "required": false,
+   "store": true,
+   "string": "First Line Index",
+   "type": "char"
+  },
+  "id": {
+   "required": false,
+   "store": true,
+   "string": "Id",
+   "type": "integer"
+  },
+  "journal_id": {
+   "relation": "account.journal",
+   "required": false,
+   "store": true,
+   "string": "Journal Id",
+   "type": "many2one"
+  },
+  "write_date": {
+   "required": false,
+   "store": true,
+   "string": "Write Date",
+   "type": "datetime"
+  }
+ },
+ "account.bank.statement.line": {
+  "amount": {
+   "required": false,
+   "store": true,
+   "string": "Amount",
+   "type": "monetary"
+  },
+  "amount_currency": {
+   "required": false,
+   "store": true,
+   "string": "Amount Currency",
+   "type": "monetary"
+  },
+  "amount_residual": {
+   "required": false,
+   "store": true,
+   "string": "Amount Residual",
+   "type": "float"
+  },
+  "company_id": {
+   "relation": "res.company",
+   "required": true,
+   "store": true,
+   "string": "Company Id",
+   "type": "many2one"
+  },
+  "currency_id": {
+   "relation": "res.currency",
+   "required": false,
+   "store": true,
+   "string": "Currency Id",
+   "type": "many2one"
+  },
+  "date": {
+   "required": true,
+   "store": false,
+   "string": "Date",
+   "type": "date"
+  },
+  "foreign_currency_id": {
+   "relation": "res.currency",
+   "required": false,
+   "store": true,
+   "string": "Foreign Currency Id",
+   "type": "many2one"
+  },
+  "id": {
+   "required": false,
+   "store": true,
+   "string": "Id",
+   "type": "integer"
+  },
+  "internal_index": {
+   "required": false,
+   "store": true,
+   "string": "Internal Index",
+   "type": "char"
+  },
+  "is_reconciled": {
+   "required": false,
+   "store": true,
+   "string": "Is Reconciled",
+   "type": "boolean"
+  },
+  "journal_id": {
+   "relation": "account.journal",
+   "required": true,
+   "store": true,
+   "string": "Journal Id",
+   "type": "many2one"
+  },
+  "move_id": {
+   "relation": "account.move",
+   "required": true,
+   "store": true,
+   "string": "Move Id",
+   "type": "many2one"
+  },
+  "statement_id": {
+   "relation": "account.bank.statement",
+   "required": false,
+   "store": true,
+   "string": "Statement Id",
+   "type": "many2one"
+  },
+  "write_date": {
+   "required": false,
+   "store": true,
+   "string": "Write Date",
+   "type": "datetime"
+  }
+ },
  "account.fiscal.position": {
   "active": {
    "required": false,
@@ -913,6 +1070,44 @@
    "store": true,
    "string": "Sequence",
    "type": "integer"
+  },
+  "write_date": {
+   "required": false,
+   "store": true,
+   "string": "Write Date",
+   "type": "datetime"
+  }
+ },
+ "ir.attachment": {
+  "create_date": {
+   "required": false,
+   "store": true,
+   "string": "Create Date",
+   "type": "datetime"
+  },
+  "id": {
+   "required": false,
+   "store": true,
+   "string": "Id",
+   "type": "integer"
+  },
+  "res_field": {
+   "required": false,
+   "store": true,
+   "string": "Res Field",
+   "type": "char"
+  },
+  "res_id": {
+   "required": false,
+   "store": true,
+   "string": "Res Id",
+   "type": "many2one_reference"
+  },
+  "res_model": {
+   "required": false,
+   "store": true,
+   "string": "Res Model",
+   "type": "char"
   },
   "write_date": {
    "required": false,

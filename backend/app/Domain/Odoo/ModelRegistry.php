@@ -29,6 +29,7 @@ final class ModelRegistry
      *     company_dependent?: list<string>,
      *     per_company_context?: bool,
      *     module?: string,
+     *     may_be_left_out?: bool,
      * }>
      */
     public static function all(): array
@@ -360,6 +361,48 @@ final class ModelRegistry
                 'tier' => 'transaction',
                 'company_field' => 'company_id',
             ],
+
+            /*
+             * What the bank recorded, for the one comparison the ledger cannot make with itself.
+             *
+             * The names are the same in Odoo 17, 18 and 19. The payer, the number of their account and
+             * the words on the line are not asked for: the comparison does not need them, and nobody
+             * has decided who may read them. That goes for the number and the reference of a statement
+             * too, which an import often fills with an account number.
+             */
+            'account.bank.statement' => [
+                'required' => ['id', 'journal_id', 'company_id', 'balance_start', 'balance_end_real'],
+                'optional' => ['date', 'first_line_index', 'currency_id', 'balance_end', 'write_date'],
+                'order' => 'write_date asc, id asc',
+                'tier' => 'transaction',
+                'company_field' => 'company_id',
+                'may_be_left_out' => true,
+            ],
+            'account.bank.statement.line' => [
+                'required' => ['id', 'journal_id', 'company_id', 'date', 'amount', 'is_reconciled'],
+                'optional' => [
+                    'move_id', 'statement_id', 'internal_index', 'currency_id',
+                    'foreign_currency_id', 'amount_currency', 'amount_residual', 'write_date',
+                ],
+                'order' => 'write_date asc, id asc',
+                'tier' => 'transaction',
+                'company_field' => 'company_id',
+                'may_be_left_out' => true,
+            ],
+            /*
+             * That a file hangs on a record, and on which. Never its name, its type or its contents.
+             *
+             * There is no company field to narrow by: the one Odoo keeps here is the company of whoever
+             * uploaded the file. The mapper takes the company from the document instead.
+             */
+            'ir.attachment' => [
+                'required' => ['id', 'res_model', 'res_id', 'res_field'],
+                'optional' => ['create_date', 'write_date'],
+                'order' => 'write_date asc, id asc',
+                'tier' => 'transaction',
+                'company_field' => null,
+                'may_be_left_out' => true,
+            ],
             'stock.warehouse' => [
                 'required' => ['id', 'name', 'company_id'],
                 'optional' => ['code', 'view_location_id', 'lot_stock_id', 'active', 'write_date'],
@@ -499,7 +542,7 @@ final class ModelRegistry
     }
 
     /**
-     * @return array{required:list<string>, optional:list<string>, order:string, tier:string, company_field:?string, company_dependent?:list<string>, per_company_context?:bool, module?:string}|null
+     * @return array{required:list<string>, optional:list<string>, order:string, tier:string, company_field:?string, company_dependent?:list<string>, per_company_context?:bool, module?:string, may_be_left_out?:bool}|null
      */
     public static function get(string $model): ?array
     {
@@ -509,6 +552,26 @@ final class ModelRegistry
     public static function isKnown(string $model): bool
     {
         return isset(self::all()[$model]);
+    }
+
+    /**
+     * Whether an account is as healthy without this model as with it.
+     *
+     * Such a dataset serves one question. Where Odoo has no such model, or does not let the
+     * integration user read it, that question says so, and nothing else changes: no failure, no
+     * warning, and no second request until the capabilities are read again.
+     */
+    public static function mayBeLeftOut(string $model): bool
+    {
+        return self::get($model)['may_be_left_out'] ?? false;
+    }
+
+    /**
+     * @return list<string>
+     */
+    public static function modelsThatMayBeLeftOut(): array
+    {
+        return array_values(array_filter(array_keys(self::all()), self::mayBeLeftOut(...)));
     }
 
     /**
@@ -584,6 +647,8 @@ final class ModelRegistry
             'purchase.order', 'purchase.order.line',
             'account.move', 'account.move.line', 'account.payment', 'account.partial.reconcile',
             'stock.picking', 'stock.move', 'stock.quant',
+            // Nothing refers to these and nothing waits for them, so they are read after everything else.
+            'account.bank.statement', 'account.bank.statement.line', 'ir.attachment',
         ];
     }
 }

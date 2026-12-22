@@ -107,10 +107,12 @@ final class MissingModels extends MirrorCheck
         }
 
         // Probe-tier models are read once by the version check and mirror nothing, so their
-        // absence costs no figure and belongs on no quality page.
+        // absence costs no figure and belongs on no quality page. Nor does the absence of one the
+        // account may do without: the audit check that reads it says there why it could not.
         $mirrored = array_values(array_filter(
             array_keys(ModelRegistry::all()),
-            static fn (string $model): bool => (ModelRegistry::get($model)['tier'] ?? 'probe') !== 'probe',
+            static fn (string $model): bool => (ModelRegistry::get($model)['tier'] ?? 'probe') !== 'probe'
+                && ! ModelRegistry::mayBeLeftOut($model),
         ));
 
         $findings = [];
