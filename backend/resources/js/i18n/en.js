@@ -2882,8 +2882,8 @@ export default {
                 title: 'Title',
                 mode: 'How it was decided',
                 minutes: 'Number in the minutes',
-                from: 'In force from',
-                to: 'In force until',
+                from: 'Its term begins',
+                to: 'Its term ends',
             },
             mode: {
                 meeting: 'At a meeting',
