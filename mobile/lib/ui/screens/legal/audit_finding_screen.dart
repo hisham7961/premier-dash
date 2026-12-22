@@ -277,7 +277,7 @@ class _FindingState extends State<_Finding> with Acts {
       if (months.isNotEmpty)
         AuditFact(
           strings('legal.audit.finding.months'),
-          value: formats.list([for (final month in months) monthLabel(formats, '$month')]),
+          value: monthsLabel(strings, formats, [for (final month in months) '$month']),
         ),
       AuditFact(strings('legal.audit.finding.firstFound'), value: date(_finding['first_seen_at'])),
       if (_finding['reopened_at'] != null)

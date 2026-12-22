@@ -8,7 +8,6 @@ use App\Domain\Legal\CrossBorder\ReadableBooks;
 use App\Domain\Legal\ProblemSentences;
 use App\Domain\Legal\Tax\TaxDomain;
 use App\Domain\Legal\Tax\TaxSettlements;
-use App\Domain\Money\Money;
 use App\Http\Controllers\Controller;
 use App\Models\Company;
 use App\Models\Currency;
@@ -213,7 +212,7 @@ final class LegalTaxSettlementController extends Controller
                 'label' => LegalTaxRefundStep::describe($step->state)['en'],
                 'label_ar' => LegalTaxRefundStep::describe($step->state)['ar'],
                 'happened_on' => $step->happened_on->toDateString(),
-                'amount' => $step->amount === null ? null : Money::of((string) $step->amount, (string) $row->currency_code)->toResponseString(),
+                'amount' => $row->moneyIn($step)?->toResponseString(),
                 'reference' => $step->reference,
                 'paper' => self::paper($step->document_id, $step->document),
                 'note' => $step->note,

@@ -236,6 +236,14 @@ final class NotificationDispatcher
             }
         }
 
+        // What several companies' books say together is told to whoever holds all of them. The owner
+        // holds them all, the ones they have archived or taken out of view as well.
+        foreach ($user->is_owner ? [] : $candidate->needsCompanies as $company) {
+            if (! $user->canAccessCompany($company)) {
+                return false;
+            }
+        }
+
         // A legal entity's own grant decides, and not the company beside it: a reader who holds
         // the second of an entity's two companies is as entitled to its deadline as the first.
         // Unless what it says came out of one company's books, which costs that company as well.
@@ -333,6 +341,7 @@ final class NotificationDispatcher
                     'push_result' => $quiet ? 'quiet_hours' : null,
                     'also_requires' => $candidate->alsoRequires,
                     'company_decides' => $candidate->companyDecides,
+                    'needs_companies' => $candidate->needsCompanies,
                     'matter' => $candidate->matter,
                     ...$takenOn,
                 ],

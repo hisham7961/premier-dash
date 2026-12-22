@@ -114,7 +114,9 @@ final readonly class ProductSafety
             $problems[] = 'the_restriction_is_not_what_the_rule_says';
         }
 
-        if (trim((string) ($values['summary'] ?? '')) === '') {
+        $summary = trim((string) ($values['summary'] ?? '')) ?: trim((string) ($values['summary_ar'] ?? ''));
+
+        if ($summary === '') {
             $problems[] = 'say_what_the_restriction_is';
         }
 
@@ -148,7 +150,7 @@ final readonly class ProductSafety
             'product_compliance_profile_id' => (int) $file->id,
             'kind' => $values['kind'],
             'legal_rule_version_id' => (int) $version->id,
-            'summary' => trim((string) $values['summary']),
+            'summary' => $summary,
             'summary_ar' => $values['summary_ar'] ?? null,
             'quota_quantity' => $quantity === null ? null : (string) $quantity,
             'quota_unit' => $values['quota_unit'] ?? null,

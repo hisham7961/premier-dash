@@ -51,8 +51,9 @@ final class FoundNotices
 
         foreach ($runs as $run) {
             foreach ($run->findings->groupBy(static fn (LegalMonitoringFinding $f): int => (int) $f->company_id) as $company => $findings) {
-                foreach (self::audiences($findings) as $needs => $theirs) {
-                    $told[] = $this->about($entity, $run, $type, $company === 0 ? null : (int) $company, json_decode($needs, true), $theirs);
+                foreach (self::audiences($findings) as $costs => $theirs) {
+                    ['needs' => $needs, 'companies' => $companies] = json_decode($costs, true);
+                    $told[] = $this->about($entity, $run, $type, $company === 0 ? null : (int) $company, $needs, $companies, $theirs);
                 }
             }
         }
@@ -82,20 +83,22 @@ final class FoundNotices
      * do not reach them again. Somebody who may read a part gets that part.
      *
      * @param  Collection<int, LegalMonitoringFinding>  $findings
-     * @return array<string, Collection<int, LegalMonitoringFinding>> by the permissions, as a list in words
+     * @return array<string, Collection<int, LegalMonitoringFinding>> by the permissions and the companies it costs, as words
      */
     private static function audiences(Collection $findings): array
     {
-        $needs = static fn (LegalMonitoringFinding $f): array => collect($f->needs)->sort()->values()->all();
-        $sets = $findings->map($needs)->push($findings->flatMap($needs)->unique()->sort()->values()->all())
+        $sorted = static fn (iterable $list): array => collect($list)->unique()->sort()->values()->all();
+        $costs = static fn (LegalMonitoringFinding $f): array => ['needs' => $sorted($f->needs), 'companies' => $sorted($f->needs_companies)];
+        $sets = $findings->map($costs)
+            ->push(['needs' => $sorted($findings->flatMap->needs), 'companies' => $sorted($findings->flatMap->needs_companies)])
             ->unique(static fn (array $set): string => json_encode($set, JSON_THROW_ON_ERROR))
-            ->sortByDesc(static fn (array $set): int => count($set));
+            ->sortByDesc(static fn (array $set): int => count($set['needs']) + count($set['companies']));
 
         $audiences = [];
 
         foreach ($sets as $set) {
-            $audiences[json_encode($set, JSON_THROW_ON_ERROR)] = $findings
-                ->filter(static fn (LegalMonitoringFinding $f): bool => array_diff($f->needs, $set) === [])->values();
+            $audiences[json_encode($set, JSON_THROW_ON_ERROR)] = $findings->filter(static fn (LegalMonitoringFinding $f): bool => array_diff($f->needs, $set['needs']) === []
+                && array_diff($f->needs_companies, $set['companies']) === [])->values();
         }
 
         return $audiences;
@@ -103,9 +106,10 @@ final class FoundNotices
 
     /**
      * @param  list<string>  $needs
+     * @param  list<int>  $companies
      * @param  Collection<int, LegalMonitoringFinding>  $findings
      */
-    private function about(LegalEntity $entity, LegalMonitoringRun $run, string $type, ?int $company, array $needs, Collection $findings): Candidate
+    private function about(LegalEntity $entity, LegalMonitoringRun $run, string $type, ?int $company, array $needs, array $companies, Collection $findings): Candidate
     {
         $subject = Worded::of('subject', (string) $run->subject);
         $said = fn (string $locale): string => (string) __('monitoring.notice_found', [
@@ -143,6 +147,7 @@ final class FoundNotices
             legalEntityId: (int) $entity->id,
             alsoRequires: $needs,
             companyDecides: $company !== null,
+            needsCompanies: $companies,
         );
     }
 

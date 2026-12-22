@@ -43,10 +43,13 @@ final class MissingFacts
 
     public const STATE_TIMEZONE = 'state_the_time_zone';
 
+    public const ASK_FOR_ACCESS = 'ask_for_access';
+
     /** @var list<string> */
     public const REMEDIES = [
         self::RECORD, self::VERIFY, self::COMPLETE, self::LINK_COMPANY, self::STATE_CURRENCY,
         self::ADD_RATE, self::CORRECT_RULE, self::APPROVE_RULE, self::STATE_TIMEZONE,
+        self::ASK_FOR_ACCESS,
     ];
 
     /** What was missing, and whose move it is. A code not listed here is a fault in the rule. */
@@ -72,6 +75,7 @@ final class MissingFacts
         'what_was_read_does_not_fit_the_rule' => self::CORRECT_RULE,
         RuleVerdict::COULD_NOT_BE_EVALUATED => self::CORRECT_RULE,
         'no_company_is_linked_to_this_entity_with_a_verified_link' => self::LINK_COMPANY,
+        'not_every_company_of_this_entity_is_open_to_the_reader' => self::ASK_FOR_ACCESS,
         'this_entity_states_no_currency_and_its_companies_do_not_agree' => self::STATE_CURRENCY,
         'the_figures_could_not_be_stated_in_one_currency' => self::ADD_RATE,
         'no_fiscal_period_is_recorded_for_this_entity' => self::RECORD,
@@ -212,7 +216,7 @@ final class MissingFacts
             'remediation' => ['code' => $remedy] + self::said('remedy.'.$remedy) + [
                 'path' => match (true) {
                     in_array($remedy, self::ON_THE_ENTITY, true) => '/legal/entities?entity='.$entity,
-                    $remedy === self::ADD_RATE => null,
+                    in_array($remedy, [self::ADD_RATE, self::ASK_FOR_ACCESS], true) => null,
                     default => '/legal/sources',
                 },
             ],

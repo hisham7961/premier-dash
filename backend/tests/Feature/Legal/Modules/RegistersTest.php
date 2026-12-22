@@ -11,6 +11,7 @@ use App\Domain\Legal\Modules\ComplianceModuleRegistry;
 use App\Domain\Legal\Modules\Records\RecordField;
 use App\Domain\Legal\Modules\Records\RecordKind;
 use App\Domain\Legal\Modules\Records\RecordKindRegistry;
+use App\Models\Approval;
 use App\Models\AuditLog;
 use App\Models\ComplianceRecord;
 use App\Models\Permission;
@@ -276,8 +277,9 @@ final class RegistersTest extends TestCase
         $line = $this->reading($id)->json('data.findings.0');
         self::assertSame('place_mismatch', $line['key']);
 
-        self::assertSame('Stored in Germany, but it has to be in United Arab Emirates. Asked for by: Fixture rule 7.', $line['en']);
-        self::assertSame('محفوظة في ألمانيا، ويجب أن تكون في الإمارات العربية المتحدة. الجهة الطالبة: Fixture rule 7.', $line['ar']);
+        // The rule's name is held together, or its number would leave it in an Arabic sentence.
+        self::assertSame("Stored in Germany, but it has to be in United Arab Emirates. Asked for by: \u{2068}Fixture rule 7\u{2069}.", $line['en']);
+        self::assertSame("محفوظة في ألمانيا، ويجب أن تكون في الإمارات العربية المتحدة. الجهة الطالبة: \u{2068}Fixture rule 7\u{2069}.", $line['ar']);
 
         // The entry itself names the places too, beside the codes a form sends back.
         $fields = collect($this->reading($id)->json('data.fields'))->pluck('value', 'key');
@@ -366,6 +368,41 @@ final class RegistersTest extends TestCase
         self::assertStringNotContainsString('A Person', (string) DB::table('approvals')->where('id', $approval)->value('payload'));
     }
 
+    /** @return iterable<string, array{string}> */
+    public static function decidedKinds(): iterable
+    {
+        foreach (RecordKindRegistry::all() as $key => $kind) {
+            if ($kind->decided) {
+                yield $key => [$key];
+            }
+        }
+    }
+
+    #[Test]
+    #[DataProvider('decidedKinds')]
+    public function whoever_asks_for_a_decision_cannot_give_it(string $key): void
+    {
+        $kind = RecordKindRegistry::get($key);
+        $this->rule('aml.covered');
+        $id = $this->record($key, $kind->namesPeople ? '' : 'Fixture entry', $this->valuesFor($kind), [
+            'jurisdiction_id' => $this->country()->id,
+            ...($kind->parent === null ? [] : ['parent_record_id' => $this->ancestor($kind->parent)]),
+            ...($kind->holdsPersonalData() ? ['retain_until' => '2030-01-01'] : []),
+        ]);
+        $approval = (int) $this->actingAs($this->manager())->postJson($this->url("compliance-records/{$id}/decision-request"))->assertCreated()->json('data.decided.approval_id');
+
+        $everything = Permission::query()->pluck('id');
+        $this->manager()->role->permissions()->syncWithoutDetaching($everything);
+        $seen = ['seen_digest' => Approval::query()->findOrFail($approval)->payload_digest];
+
+        $this->actingAs($this->manager()->fresh())->postJson("/api/v1/legal/approvals/{$approval}/approval", $seen)
+            ->assertUnprocessable()->assertJsonPath('problems', ['needs_a_second_person']);
+        $this->reading($id)->assertJsonPath('data.decided.state', 'pending');
+
+        $this->approve($approval);
+        $this->reading($id)->assertJsonPath('data.decided.state', 'approved');
+    }
+
     #[Test]
     public function money_laundering_duties_exist_only_where_an_approved_rule_says_so(): void
     {
@@ -414,14 +451,21 @@ final class RegistersTest extends TestCase
     #[Test]
     public function a_register_without_a_classification_number_is_incomplete_and_not_wrong(): void
     {
-        $id = $this->record('customs_declaration', 'June import', [
+        $declared = [
             'direction' => 'import', 'declaration_number' => 'D-1', 'goods' => 'Fixture goods', 'origin' => 'FR', 'starts_on' => '2026-06-01',
-            'customs_value' => ['amount' => '100', 'currency' => 'AED'],
-        ]);
+            'ends_on' => '2026-06-30', 'customs_value' => ['amount' => '100', 'currency' => 'AED'], 'duty_status' => 'owed', 'due_on' => '2026-07-15',
+        ];
 
-        $line = $this->reading($id);
+        $line = $this->reading($this->record('customs_declaration', 'June import', $declared));
         $line->assertJsonPath('data.standing', 'incomplete');
         $line->assertJsonPath('data.missing', ['classification_code']);
+
+        // Whether the duty of the period was paid is not known until somebody says so.
+        $line = $this->reading($this->record('customs_declaration', 'July import', ['classification_code' => '9018', 'duty_status' => null, ...array_diff_key($declared, ['duty_status' => 1])]));
+        $line->assertJsonPath('data.missing', ['duty_status']);
+
+        $due = collect($this->getJson($this->url('compliance-due-items').'?module=customs')->assertOk()->json('data'))->where('event', 'Duty to be paid by');
+        self::assertSame(['2026-07-15', '2026-07-15'], $due->pluck('due_on')->all());
     }
 
     // ── Helpers ─────────────────────────────────────────────────────────────────────────────

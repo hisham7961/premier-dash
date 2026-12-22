@@ -9,6 +9,7 @@ use App\Domain\Access\Permissions;
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Legal\Work\TaskBoard;
+use App\Domain\Legal\Work\TaskTrail;
 use App\Models\Approval;
 use App\Models\InventoryLot;
 use App\Models\Jurisdiction;
@@ -38,6 +39,7 @@ final readonly class ProductRecalls
         private AuditLogger $audit,
         private ApprovalGate $approvals,
         private TaskBoard $tasks,
+        private TaskTrail $trail,
     ) {}
 
     /**
@@ -198,7 +200,15 @@ final readonly class ProductRecalls
             return [null, ['this_person_cannot_open_the_case']];
         }
 
-        return $this->tasks->openFor($recall, Task::RECALL_ACTION, $values, $by, $to);
+        return DB::transaction(function () use ($recall, $values, $to, $by): array {
+            [$task, $problems] = $this->tasks->openFor($recall, Task::RECALL_ACTION, $values, $by, $to);
+
+            if ($task instanceof Task) {
+                $this->trail->opened($task, $by, ['product_recall_id' => (int) $recall->id]);
+            }
+
+            return [$task, $problems];
+        });
     }
 
     /**

@@ -67,7 +67,7 @@ return [
         'nothing_shows_a_stranger_would_pay_that_rate' => 'Nothing on file shows that a stranger would have agreed to this rate.',
         'nothing_shows_the_service_was_rendered' => 'Nothing on file shows that the service was rendered.',
         'nothing_shows_how_the_shares_were_counted' => 'Nothing on file shows how the shares were counted.',
-        'its_price_has_no_approved_workpaper' => 'No approved workpaper covers its price.',
+        'its_price_has_no_approved_workpaper' => 'No approved transfer pricing file covers its price.',
     ],
 
     'problems' => [
@@ -141,7 +141,7 @@ return [
         'nothing_is_paid_across_a_border_under_it' => 'Sharing a cost is not a payment that tax is withheld from.',
         'there_is_no_amount_to_withhold_from' => 'There is no amount to work from. Give the payment, or a period in which something was recorded.',
 
-        // Transfer pricing workpapers
+        // Transfer pricing files
         'that_agreement_is_not_on_this_entity_s_record' => 'That agreement is not on this legal entity\'s record.',
         'say_what_was_priced' => 'Say what was priced.',
         'there_is_already_a_draft_of_it' => 'There is already a draft for the same subject and period.',
@@ -152,7 +152,7 @@ return [
         'it_has_no_conclusion' => 'Write the conclusion.',
         'it_cites_no_approved_rule' => 'No approved rule of this entity\'s country asks for it yet, so there is nothing to approve it under.',
         'there_is_nothing_in_it_to_price' => 'The books hold nothing between the two in this period.',
-        'a_file_of_several_companies_needs_combined_reporting' => 'This paper covers several companies, and a file of them needs the permission for combined reporting.',
+        'a_file_of_several_companies_needs_combined_reporting' => 'It covers several companies, and saving it needs the permission for combined reporting.',
         'the_books_have_changed_since' => 'The books have changed since it was drawn up. Save it again to read them afresh.',
 
         // Tax treaties
@@ -184,7 +184,7 @@ return [
         'two_ledgers' => 'Each side is read from its own books and nothing is written to either. The two are compared and never netted.',
         'one_ledger' => 'This is this entity\'s own side. The other side is shown only while the two entities have an approved link and you can open both of them.',
         'worked_out_and_posted_nowhere' => 'Figures here are worked out from the agreement and what was recorded under it. Nothing is posted, invoiced or paid.',
-        'a_paper_changes_no_figure' => 'A workpaper explains a price the books already hold. Approving one changes no figure anywhere.',
+        'a_paper_changes_no_figure' => 'A transfer pricing file explains a price the books already hold. Approving one changes no figure anywhere.',
         'a_treaty_is_read_and_not_supplied' => 'Each treaty here was entered by somebody from its official text. The platform supplies none.',
         'none_on_record_is_not_none' => 'A country with nothing on record is one nobody has looked at here. It does not mean that there is no treaty.',
         'what_a_link_allows' => 'A link lets somebody who can open both entities read them side by side. It does not join their accounts or give anybody access to either.',
@@ -202,9 +202,9 @@ return [
         'price_share_of_sales' => ':rate% of the recorded sales.',
     ],
 
-    /** The words of a workpaper when it is a file. */
+    /** The words of a transfer pricing file when it is saved. */
     'workpaper' => [
-        'title' => 'Transfer pricing workpaper, :entity, :from to :to',
+        'title' => 'Transfer pricing file, :entity, :from to :to',
         'columns' => ['part' => 'Part', 'item' => 'Item', 'on' => 'Date', 'text' => 'Detail', 'amount' => 'Amount', 'currency' => 'Currency'],
         'parts' => ['argument' => 'The argument', 'rules' => 'Rules relied on', 'transactions' => 'What was priced'],
         'items' => [

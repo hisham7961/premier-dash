@@ -1314,6 +1314,26 @@ final class ReportCatalogue
                 artifactClass: ArtifactClass::WORKPAPER,
             ),
 
+            new ReportDefinition(
+                id: RuleReports::WITHHOLDING_TAX,
+                category: 'returns',
+                label: 'Withholding from suppliers',
+                labelAr: 'الاستقطاع من الموردين',
+                description: 'Each supplier\'s document of the period, the approved rate that covers it and the tax to hold back for the authority. A document no rule covers is listed with why.',
+                descriptionAr: 'كل مستند مورّد في الفترة، والنسبة المعتمدة التي تشمله، والضريبة الواجب استقطاعها لصالح الجهة الضريبية. والمستند الذي لا تشمله قاعدة يُدرج مع السبب.',
+                kind: ReportDefinition::KIND_RECORDS,
+                source: 'approved_rules',
+                permission: Permissions::FINANCE_VIEW_TAX,
+                filters: ['period', 'companies'],
+                columns: self::workingColumns(ReportColumn::localisedText('place', 'Supplier\'s country', 'دولة المورّد')),
+                respondsToCurrency: false,
+                methodology: 'Worked out here from the suppliers\' documents in the books and from approved rules, on the date of each document. A supplier is taken to be resident in the country recorded for it, which is not the legal test. One with no country recorded is listed and left out of the total. A treaty\'s lower rate is used only where somebody qualified has concluded that the supplier may claim it, or checked records prove it. Until then the whole rate is shown. A supplier\'s credit note takes away what it credited. It is a draft and has been sent to nobody, and nothing here is paid.',
+                methodologyAr: 'محتسب هنا من مستندات الموردين في الدفاتر ومن قواعد معتمدة، بتاريخ كل مستند. ويُعدّ المورّد مقيماً في الدولة المسجَّلة له، وهذا ليس الاختبار القانوني. ومن لم تُسجَّل له دولة يُدرج ويُترك خارج المجموع. ولا يؤخذ بنسبة المعاهدة الأقل إلا إذا خلص شخص مؤهَّل إلى أحقية المورّد بها، أو أثبتتها سجلات متحقَّق منها. وإلى ذلك الحين تظهر النسبة كاملة. ويطرح إشعار دائن المورّد ما خصمه. وهي مسوّدة لم تُرسَل إلى أحد، ولا يُسدَّد من هنا شيء.',
+                formats: ReportDefinition::DATA_FORMATS,
+                alsoRequires: Permissions::LEGAL_VIEW_FINANCIAL_EXPOSURE,
+                artifactClass: ArtifactClass::DRAFT,
+            ),
+
             // ------------------------------------------- companies and connections
             new ReportDefinition(
                 id: 'company_comparison',

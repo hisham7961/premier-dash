@@ -1,0 +1,104 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Legal\Tax;
+
+use App\Domain\Analytics\Support\Metric;
+use App\Domain\Analytics\Support\Unavailable;
+use App\Domain\Legal\Rules\RulesInForce;
+use App\Models\Company;
+use App\Models\Jurisdiction;
+use App\Models\LegalEntity;
+
+/**
+ * What one set of books has to hold back from its suppliers and hand to the authority, one line for
+ * each document.
+ *
+ * The lines are those of {@see WithholdingSchedule}. A document is named by its number and its
+ * supplier by the country, and by no name: who was paid is on the schedule, for whoever may read it.
+ */
+final readonly class WithholdingReturn
+{
+    public const KIND = 'withholding_tax';
+
+    public const TOTAL = 'withholding_due';
+
+    public const FIGURES = [self::TOTAL];
+
+    public function __construct(private RulesInForce $rules = new RulesInForce) {}
+
+    public function of(Company $book, LegalEntity $entity, string $from, string $to): TaxComputation
+    {
+        $currency = strtoupper((string) $book->currency_code);
+        $schedule = WithholdingSchedule::of($this->rules, $entity, [(int) $book->id], $from, $to, $currency);
+        $refuse = static fn (string $key, Metric $why): TaxComputation => TaxComputation::refused(
+            self::KIND, $from, $to, $currency, $key, (string) $why->detail, (string) $why->detailAr, (string) $why->reason,
+        );
+
+        if ($schedule->currency instanceof Metric) {
+            return $refuse('currency_not_settled', $schedule->currency);
+        }
+
+        $total = $schedule->estimated();
+
+        if (! $total->isAvailable() && $total->reason === Unavailable::NO_RATE_RULE_IN_FORCE) {
+            return $refuse('no_approved_rate', $total);
+        }
+
+        if ($schedule->currency === null) {
+            return $refuse('books_not_complete', $schedule->base());
+        }
+
+        $countries = Jurisdiction::query()->where('level', 'country')
+            ->whereIn('country_code', array_filter(array_column(array_column($schedule->lines, 'supplier'), 'country')))
+            ->get()->keyBy('country_code');
+        $lines = array_map(static fn (array $line): TaxComputationLine => self::line($line, $countries->get((string) $line['supplier']['country'])), $schedule->lines);
+
+        return new TaxComputation(self::KIND, $from, $to, $schedule->currency->code, [
+            ...$lines,
+            new TaxComputationLine(self::TOTAL, TaxComputationLine::TOTAL, 'Withholding due', 'ضريبة الاستقطاع المستحقة', TaxComputation::total(
+                $lines, $schedule->currency->code,
+                'The approved rate on each supplier\'s document. Suppliers are taken to be resident in the country recorded for them.',
+                'النسبة المعتمدة على كل مستند مورّد. ويُعدّ المورّد مقيماً في الدولة المسجَّلة له.',
+            ), madeOf: TaxComputation::adding($lines)),
+        ]);
+    }
+
+    /** @param  array<string, mixed>  $line  of the schedule */
+    private static function line(array $line, ?Jurisdiction $country): TaxComputationLine
+    {
+        $code = $line['supplier']['country'];
+        $working = $line['working'] instanceof TaxWorking ? $line['working'] : null;
+        [$how, $howAr] = match (true) {
+            $working !== null => $working->inWords(),
+            $line['working'] instanceof Metric => [(string) $line['working']->detail, (string) $line['working']->detailAr],
+            $line['why'] !== null => $line['why'],
+            default => [
+                'The country of this supplier is not recorded, so whether a rate reaches it is not known. It is left out of the total.',
+                'لم تُسجَّل دولة هذا المورّد، فلا يُعرف هل تشمله نسبة. وقد تُرك خارج المجموع.',
+            ],
+        };
+
+        return new TaxComputationLine(
+            'document:'.$line['document']['id'],
+            in_array($line['state'], [WithholdingSchedule::NOT_COVERED, WithholdingSchedule::NO_COUNTRY], true) ? TaxComputationLine::MEMO : TaxComputationLine::LINE,
+            implode(', ', array_filter([$line['document']['number'], $line['document']['date']])),
+            implode('، ', array_filter([$line['document']['number'], $line['document']['date']])),
+            match (true) {
+                $line['working'] instanceof TaxWorking => Metric::estimated($line['working']->tax, $how, [], $howAr),
+                $line['working'] instanceof Metric => $line['working'],
+                $line['state'] === WithholdingSchedule::OPEN => Metric::unavailable(Unavailable::RATE_NOT_SETTLED, $how, $line['meta'], $howAr),
+                default => null,
+            },
+            $line['base'],
+            $working?->steps['rate'],
+            $line['settled']['rule_key'] ?? null,
+            $line['settled']['rule_version_id'] ?? null,
+            $how, $howAr,
+            $country?->name ?? $code,
+            $country?->name_ar ?? $country?->name ?? $code,
+            $working,
+        );
+    }
+}

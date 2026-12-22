@@ -248,7 +248,8 @@ final class PaidResearchTest extends TestCase
             ->patchJson($address, ['cadences' => ['sales' => 'weekly']])->assertStatus(403)->assertJsonPath('error', 'reauth_required');
         self::assertSame(Recurrence::DAILY, MonitoringSubjects::cadenceOf(MonitoringSubjects::SALES));
 
-        $this->asJustSignedIn($manager)->patchJson($address, ['cadences' => ['sales' => 'weekly']])->assertOk();
+        $this->asJustSignedIn($manager)->patchJson($address, ['cadences' => ['sales' => 'weekly']])->assertOk()
+            ->assertJsonPath('data.cadences.*.code', Recurrence::ALL);
         self::assertSame(Recurrence::WEEKLY, MonitoringSubjects::cadenceOf(MonitoringSubjects::SALES));
         $entry = AuditLog::query()->where('action', 'legal.settings_changed')->sole();
         self::assertSame((int) $manager->id, (int) $entry->user_id);

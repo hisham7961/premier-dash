@@ -112,6 +112,7 @@ final class ComplianceModuleReuseTest extends TestCase
             ComplianceModuleRegistry::PANEL_PARTIES => 'compliance-modules.show',
             ComplianceModuleRegistry::PANEL_REGIME => 'compliance-modules.show',
             ComplianceModuleRegistry::PANEL_REQUIRED_AND_HELD => 'compliance-modules.show',
+            ComplianceModuleRegistry::PANEL_MARKETS => 'compliance-modules.show',
             ComplianceModuleRegistry::PANEL_INVOICE_READINESS => 'invoice-readiness.show',
             ComplianceModuleRegistry::PANEL_CASES => 'compliance-modules.show',
             ComplianceModuleRegistry::PANEL_CHANGES => 'compliance-modules.show',

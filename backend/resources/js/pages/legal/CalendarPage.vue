@@ -136,7 +136,7 @@ const chooseSpan = (span) => list.set(span === OWN
       </div>
     </ResourceState>
 
-    <ExplainNotes v-if="answer" :notes="[t('legal.calendar.howRead'), t('legal.calendar.howCertain'), t('legal.calendar.howPassed')]" />
+    <ExplainNotes v-if="answer" :title="t('legal.calendar.howItWorks')" :notes="[t('legal.calendar.howRead'), t('legal.calendar.howCertain'), t('legal.calendar.howPassed')]" />
   </LegalPage>
 </template>
 

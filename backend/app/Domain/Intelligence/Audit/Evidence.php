@@ -20,7 +20,7 @@ final class Evidence
      *
      * @var list<string>
      */
-    public const INTERNAL = ['record_id', 'odoo_id', 'identity', 'months', 'party_odoo_id', 'other_company_id'];
+    public const INTERNAL = ['record_id', 'odoo_id', 'identity', 'months', 'month_by_month', 'party_odoo_id', 'other_company_id'];
 
     /**
      * @param  array<string, mixed>  $row

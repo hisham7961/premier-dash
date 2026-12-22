@@ -564,6 +564,7 @@ class LegalRuleController extends Controller
                 ),
                 'periods' => RuleOutcome::PERIODS,
                 'anchors' => RuleOutcome::ANCHORS,
+                'cost_kinds' => RuleOutcome::COSTS,
                 // What a `loss_relief` outcome may say: how a loss carries forward, and which taxes
                 // have losses to carry at all.
                 'carry_terms' => RuleOutcome::CARRY_TERMS,

@@ -11,6 +11,7 @@ use App\Domain\Analytics\Support\Recurrence;
 use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Approvals\ApprovalOperation;
 use App\Domain\Legal\Calendar\LeadTime;
+use App\Domain\Legal\Derived\DerivedFigure;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Notifications\NotificationTypes;
 use App\Jobs\WatchLegalEntity;
@@ -38,6 +39,7 @@ use Illuminate\Support\Facades\Storage;
 use Laravel\Sanctum\PersonalAccessToken;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\BuildsAnApprovedRule;
+use Tests\Support\BuildsASale;
 use Tests\Support\LinksALegalEntity;
 use Tests\Support\WatchesALegalSource;
 use Tests\Support\WritesDatedLegalRecords;
@@ -49,6 +51,7 @@ use Tests\TestCase;
 final class LegalNoticesTest extends TestCase
 {
     use BuildsAnApprovedRule;
+    use BuildsASale;
     use LinksALegalEntity;
     use RefreshDatabase;
     use WatchesALegalSource;
@@ -430,6 +433,47 @@ final class LegalNoticesTest extends TestCase
         $reader->companyAccess()->delete();
 
         $this->actingAs(User::query()->findOrFail($reader->id))->getJson('/api/v1/notifications')->assertOk()->assertJsonPath('meta.total', 1);
+    }
+
+    #[Test]
+    public function what_all_the_companies_come_to_together_is_told_to_whoever_holds_them_all_and_for_as_long(): void
+    {
+        $this->linkCompany($this->entity, $this->second);
+        $this->approvedRule(
+            $this->place, RuleOutcome::REGISTRATION_THRESHOLD,
+            ['amount' => '100000', 'unit' => 'currency:KWD', 'measured_over' => 'rolling_12_months', 'measures' => DerivedFigure::TURNOVER],
+            key: 'vat.registration', packCode: 'KW.vat',
+        );
+
+        foreach (['invoices', 'invoice_items', 'invoice_taxes'] as $step) {
+            SyncCheckpoint::query()->create([
+                'odoo_connection_id' => $this->first->odoo_connection_id, 'model' => 'fixture', 'step_key' => $step,
+                'backfill_complete' => true, 'interval_seconds' => 900, 'last_success_at' => now(),
+            ]);
+        }
+
+        $this->second->forceFill(['currency_code' => 'KWD'])->save();
+        $this->aSale((int) $this->first->odoo_connection_id, (int) $this->first->id, 'out_invoice', '85000.000', '0', date: '2026-12-10');
+        $this->aSale((int) $this->second->odoo_connection_id, (int) $this->second->id, 'out_invoice', '15000.000', '0', date: '2026-12-10');
+
+        $one = $this->reader([Permissions::FINANCE_VIEW]);
+        $both = $this->reader([Permissions::FINANCE_VIEW]);
+        $both->companies()->attach($this->second->id);
+
+        $this->look(Recurrence::DAILY);
+        $this->tell('2026-12-20', NotificationTypes::LEGAL_MONITORING);
+
+        $of = static fn (User $person): int => Notification::query()->where('user_id', $person->id)->where('data->subject', 'tax_thresholds')->count();
+        self::assertSame([0, 1, 1], [$of($one), $of($both), $of($this->owner)]);
+        $this->actingAs($both)->getJson('/api/v1/notifications?type=legal_monitoring')->assertOk()->assertJsonPath('meta.total', 1);
+
+        // What was told yesterday is not read by somebody who has lost one of the companies since.
+        $both->companyAccess()->where('company_id', $this->second->id)->delete();
+        $this->actingAs(User::query()->findOrFail($both->id))->getJson('/api/v1/notifications?type=legal_monitoring')->assertOk()->assertJsonPath('meta.total', 0);
+
+        // A company the owner took out of view is still the owner's.
+        $this->second->forceFill(['is_selected' => false, 'is_active' => false])->save();
+        $this->actingAs($this->owner)->getJson('/api/v1/notifications?type=legal_monitoring')->assertOk()->assertJsonPath('meta.total', 1);
     }
 
     /** The text a watched source gave changed, and the daily look told people of it. */

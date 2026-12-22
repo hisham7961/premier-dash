@@ -1648,8 +1648,8 @@ class ComplianceRepository {
   Future<Map<String, dynamic>> workflowRun(int id) =>
       _api.get('$_entity/compliance-workflows/runs/$id');
 
-  Future<Map<String, dynamic>> startRun(int workflow) =>
-      _api.post('$_entity/compliance-workflows/$workflow/runs');
+  Future<Map<String, dynamic>> startRun(int workflow, Map<String, dynamic> about) =>
+      _api.post('$_entity/compliance-workflows/$workflow/runs', body: about);
 
   Future<Map<String, dynamic>> stopRun(int id, Map<String, dynamic> why) =>
       _api.post('$_entity/compliance-workflows/runs/$id/stop', body: why);

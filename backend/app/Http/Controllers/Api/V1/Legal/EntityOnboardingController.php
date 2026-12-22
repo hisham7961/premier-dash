@@ -95,7 +95,18 @@ final class EntityOnboardingController extends EntityRecordController
             $entity, $request->string('step')->value(), $request->string('state')->value(), $request->input('note'), $this->actor($request),
         );
 
-        return $begun === null ? $this->refused($problems) : $this->answer($request, $begun);
+        if ($begun === null) {
+            return $this->refused($problems);
+        }
+
+        // Which part and how it stands. What was written beside it can name a partner, and stays there.
+        $this->audit->log('legal.entity.entry_marked', $begun, [], [
+            'legal_entity_id' => $entity,
+            'step' => $request->string('step')->value(),
+            'state' => $request->string('state')->value(),
+        ], $this->actor($request));
+
+        return $this->answer($request, $begun);
     }
 
     public function finish(Request $request, int $entity): JsonResponse

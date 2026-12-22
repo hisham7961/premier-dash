@@ -75,16 +75,9 @@ Future<Map<String, List<Option>>> _choices(
         for (final row in rowsOf((await repository.risks())['data']))
           if (row['masked'] != true) row,
       ], 'title'),
-      // The same duty falls due every quarter, so its period is part of its name.
       _ => [
         for (final row in rowsOf((await repository.duties())['data']))
-          (
-            '${row['id']}',
-            together(strings, [
-              said(strings, row, 'rule_title'),
-              formats.range(row['period_start'] as String?, row['period_end'] as String?),
-            ]),
-          ),
+          ('${row['id']}', forPeriod(strings, formats, said(strings, row, 'rule_title'), row)),
       ],
     };
   }

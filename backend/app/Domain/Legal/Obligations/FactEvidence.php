@@ -184,8 +184,10 @@ final class FactEvidence
      *
      * @param  array<string, mixed>  $declared  the rule version's `inputs`, as stored
      * @param  array<string, mixed>  $supplied  values for `supplied` inputs, from a simulator
-     * @param  ?DerivedFigures  $derived  the computer for `derived` inputs; injectable so a test
-     *                                    can drive one without a mirror behind it
+     * @param  ?DerivedFigures  $derived  the computer for `derived` inputs. One that asks who is
+     *                                    reading, where a person is told what came of it by degrees,
+     *                                    as in a simulator: moving a supposition until the answer
+     *                                    turns would spell the figure out
      * @return array{0: array<string, mixed>, 1: array<string, string>}
      */
     public static function gather(
@@ -234,7 +236,7 @@ final class FactEvidence
             }
 
             if ($source === RuleInputs::FROM_DERIVED) {
-                [$value, $gap] = self::compute($entity, $input, $asOf, $derived ?? new DerivedFigures);
+                [$value, $gap] = self::compute($entity, $input, $asOf, $derived ?? DerivedFigures::forARule());
 
                 if ($gap !== null) {
                     $gaps[$name] = $gap;

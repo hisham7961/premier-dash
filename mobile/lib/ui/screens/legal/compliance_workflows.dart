@@ -3,6 +3,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/formats.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/compliance.dart';
 import '../../../models/compliance_forms.dart';
@@ -50,6 +51,13 @@ class WorkflowsPanel extends StatelessWidget {
     },
   );
 }
+
+/// What one time through is for, or that the reader may not open the area it is in.
+String _isFor(Strings strings, Formats formats, Json about) => about['withheld'] == true
+    ? strings('legal.compliance.workflow.isForHidden')
+    : strings('legal.compliance.workflow.isFor', {
+        'what': forPeriod(strings, formats, said(strings, about, 'title'), about),
+      });
 
 /// One way of working, and the times it is under way.
 class _Workflow extends StatelessWidget {
@@ -119,11 +127,17 @@ class _Workflow extends StatelessWidget {
           ActBar(
             desk,
             others: [
-              PageAct(word('start'), (_) async {
-                await desk.repository.startRun(idOf(workflow['id']));
-
-                return word('started');
-              }),
+              PageAct.asking(
+                word('start'),
+                (context) => desk.ask(
+                  context,
+                  title: said(strings, workflow, 'title'),
+                  action: word('start'),
+                  questions: startQuestions(strings),
+                  save: (sent) => desk.repository.startRun(idOf(workflow['id']), sent),
+                  done: (_) => word('started'),
+                ),
+              ),
               PageAct.asking(
                 strings('legal.compliance.revise'),
                 (context) => desk.ask(
@@ -155,6 +169,12 @@ class _Workflow extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 4,
         children: [
+          if (mapOrNull(run['about']) case final about?)
+            ProseText(
+              _isFor(strings, formats, about),
+              style: Theme.of(context).textTheme.bodyMedium
+                  ?.copyWith(color: PremierColors.of(context).text),
+            ),
           LinkLine(
             strings('legal.compliance.workflow.startedOn', {
               'date': formats.date('${run['started_on']}'),
@@ -232,6 +252,7 @@ class ComplianceRunScreen extends StatelessWidget {
           PageHead(
             title: title,
             lines: [
+              if (mapOrNull(run['about']) case final about?) _isFor(strings, formats, about),
               strings('legal.compliance.workflow.startedOn', {
                 'date': formats.date('${run['started_on']}'),
               }),

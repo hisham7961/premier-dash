@@ -14,6 +14,8 @@ final readonly class Sighting
      * @param  list<array{kind: string, id: int|string}>  $about
      * @param  int|null  $companyId  whose books it is in, or null for a matter of the whole entity
      * @param  list<string>  $needs  what a reader has to hold, besides the compliance centre, to be told
+     * @param  list<int>  $needsCompanies  the companies whose books were added together to see it, every
+     *                                     one of which a reader has to hold to be told
      * @param  bool  $lasts  whether it goes on being true until somebody acts. Such a thing is new only
      *                       when the look before did not see it; an event is new by being one.
      */
@@ -25,6 +27,7 @@ final readonly class Sighting
         public ?string $link = null,
         public bool $lasts = true,
         public ?int $howMany = null,
+        public array $needsCompanies = [],
     ) {}
 
     public function count(): int

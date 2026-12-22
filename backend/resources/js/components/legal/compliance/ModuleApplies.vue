@@ -21,7 +21,8 @@ const { t, locale } = useI18n();
 
 const state = computed(() => props.module.applicability.state);
 const lines = computed(() => props.module.applicability_lines);
-const uncovered = computed(() => props.module.coverage.filter((one) => one.state !== 'covered'));
+/** Where each market has a line of its own on the page, what is not covered is said there. */
+const uncovered = computed(() => (props.module.follows_the_market ? [] : props.module.coverage.filter((one) => one.state !== 'covered')));
 
 const why = (line) => said(line, locale.value, 'basis');
 const shared = computed(() => sharedReasons(lines.value, why));

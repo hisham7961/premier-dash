@@ -7,6 +7,7 @@
  */
 import { computed, reactive, ref, useId, watch } from 'vue';
 import FigureRows from './FigureRows.vue';
+import LeftOut from './LeftOut.vue';
 import PageSection from '../../PageSection.vue';
 import RecordLink from './RecordLink.vue';
 import RefusalNote from '../RefusalNote.vue';
@@ -98,6 +99,7 @@ const verdict = computed(() => {
           <span>{{ isolateFigures(beside(row)) }}</span>
         </li>
       </ul>
+      <LeftOut v-if="result?.unjudged?.length > 0" class="answer__left" :title="t('legal.audit.check.leftOut')" :notes="result.unjudged" />
     </div>
   </PageSection>
 </template>
@@ -109,7 +111,7 @@ const verdict = computed(() => {
 .answer { display: grid; gap: 6px; margin-block-start: 14px; font-size: 14px; line-height: 1.7; }
 .answer p { margin: 0; max-width: 76ch; }
 .answer__days { font-weight: 600; }
-.answer > .figures { margin-block-start: 10px; }
+.answer > .figures, .answer > .answer__left { margin-block-start: 10px; }
 .records { display: grid; gap: 2px; margin: 6px 0 0; padding: 0; list-style: none; }
 .records li { display: flex; flex-wrap: wrap; gap: 2px 12px; padding-block: 6px; border-block-start: 1px solid var(--border); color: var(--text-muted); }
 </style>

@@ -36,6 +36,8 @@ final readonly class Candidate
      *                                      Asked again whenever it is opened.
      * @param  bool  $companyDecides  It says something out of one company's books, so a reader must
      *                                reach that company as well as the entity.
+     * @param  list<int>  $needsCompanies  The companies whose books were added together to know it. A
+     *                                     reader must hold every one of them. Asked again too.
      * @param  int|null  $notForUserId  Somebody it would be untrue for: whoever asked for a decision
      *                                  that a second person has to give.
      * @param  string|null  $matter  What several reminders are about. Whoever takes the matter on has
@@ -69,6 +71,7 @@ final readonly class Candidate
         public bool $companyDecides = false,
         public ?int $notForUserId = null,
         public ?string $matter = null,
+        public array $needsCompanies = [],
     ) {}
 
     /**

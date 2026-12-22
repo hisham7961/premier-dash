@@ -12,6 +12,8 @@ use App\Domain\Legal\Documents\Reading\DocumentText;
 use App\Domain\Legal\Documents\Reading\ProposedValue;
 use App\Domain\Legal\Documents\Reading\ValueReader;
 use App\Domain\Legal\LegalFactKey;
+use App\Models\LegalCorrespondence;
+use App\Models\LegalCorrespondenceRequirement;
 use App\Models\LegalDocument;
 use App\Models\LegalDocumentExtraction;
 use App\Models\LegalDocumentFinding;
@@ -236,11 +238,15 @@ final class DocumentReadings
             return [null, $problems];
         }
 
-        $proposal->forceFill([
-            'rejected_at' => CarbonImmutable::now(),
-            'rejected_by' => $by->id,
-            'rejection_reason' => $reason === null || trim($reason) === '' ? null : trim($reason),
-        ])->save();
+        DB::transaction(function () use ($proposal, $reason, $by): void {
+            $proposal->forceFill([
+                'rejected_at' => CarbonImmutable::now(),
+                'rejected_by' => $by->id,
+                'rejection_reason' => $reason === null || trim($reason) === '' ? null : trim($reason),
+            ])->save();
+
+            $this->proposeExpiry(LegalDocument::query()->whereKey($proposal->legal_document_id)->lockForUpdate()->firstOrFail());
+        });
 
         $this->audit->log('legal.document.value_rejected', $proposal->document()->first(), [], [
             'legal_entity_id' => (int) $proposal->legal_entity_id,
@@ -301,9 +307,9 @@ final class DocumentReadings
     /**
      * Take the words away with the bytes, when a document's retention ends.
      *
-     * A proposal nobody confirmed goes entirely: it was a copy of part of the file, and there is no
-     * longer anything to check it against. A confirmed value stays, because a person stands behind
-     * it, and loses the passage quoted beside it.
+     * A proposal nobody confirmed goes entirely, value or clause: it was a copy of part of the file,
+     * and there is no longer anything to check it against. What a person confirmed stays, because
+     * they stand behind it, and loses the passage quoted beside it.
      */
     public function discardWords(LegalDocument $document): void
     {
@@ -323,10 +329,22 @@ final class DocumentReadings
             ->where('legal_document_id', $document->id)
             ->update(['quote' => null]);
 
-        LegalDocumentFinding::query()
-            ->where('legal_document_id', $document->id)
-            ->where('found', true)
-            ->update(['quote' => null, 'discarded_at' => $now]);
+        $found = LegalDocumentFinding::query()->where('legal_document_id', $document->id)->where('found', true);
+        (clone $found)->awaitingReview()->delete();
+        $found->update(['quote' => null, 'discarded_at' => $now]);
+
+        // The same lines, copied into the letter this is the text of: what it asks for, unless
+        // somebody confirmed it there, and the words an item on its list was taken from.
+        $letters = LegalCorrespondence::query()->where('legal_document_id', $document->id);
+        LegalCorrespondenceRequirement::query()
+            ->whereIn('legal_correspondence_id', (clone $letters)->select('id'))
+            ->whereNotNull('quote')
+            ->update(['quote' => null]);
+        $letters->whereNotNull('requested_action_confidence')
+            ->whereNull('requested_action_reviewed_at')
+            ->update(['requested_action' => null, 'requested_action_citation' => null, 'requested_action_confidence' => null]);
+
+        $this->proposeExpiry($document);
     }
 
     /**
@@ -464,10 +482,11 @@ final class DocumentReadings
     }
 
     /**
-     * Put an expiry date that was read on the document, still a proposal.
+     * Keep the unconfirmed expiry date on the document in step with what was read and still stands.
      *
      * Only where nobody recorded one and the paper states exactly one. A licence printing two
-     * different end dates is a question for a person and not a choice for this class.
+     * different end dates is a question for a person and not a choice for this class. A date that was
+     * turned down, or that went with the file, is not left behind for somebody to confirm.
      */
     private function proposeExpiry(LegalDocument $document): void
     {
@@ -493,6 +512,13 @@ final class DocumentReadings
                 'expiry_provenance' => LegalDocument::AI_PROPOSED,
                 'expiry_confidence' => $only->confidence,
                 'expiry_citation' => self::cited($only),
+            ])->save();
+        } elseif ($proposed) {
+            $document->forceFill([
+                'expires_on' => null,
+                'expiry_provenance' => null,
+                'expiry_confidence' => null,
+                'expiry_citation' => null,
             ])->save();
         }
     }

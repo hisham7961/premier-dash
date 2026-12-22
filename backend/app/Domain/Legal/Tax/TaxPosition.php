@@ -139,7 +139,10 @@ final class TaxPosition
         [$collected, $base] = $this->posted($companies, $from, $to, Invoice::CUSTOMER_TYPES, $in, $refused);
         [$paid] = $this->posted($companies, $from, $to, Invoice::SUPPLIER_TYPES, $in, $refused);
 
-        $sales = $this->judged($tax, $rates, $companies, $in, $entity, $naming);
+        // Somebody who may not be told what these books add up to is not told what was sold in them
+        // either, so no sale is read. Any other refusal still lists the kinds of sale it is about.
+        $withheld = $refused?->reason === Unavailable::NOT_PERMITTED ? $refused : null;
+        $sales = $this->judged($tax, $rates, $withheld === null ? $companies : [], $in, $entity, $naming);
         $classified = $this->classified($sales, $refused, $currency);
         $estimated = $stated instanceof Metric
             ? $stated
@@ -225,31 +228,36 @@ final class TaxPosition
                 // one stands; until then neither is used.
                 'rules_ambiguous' => $rates->ambiguous(),
                 'sale_attributes_read' => $sales['attributes_read'],
-                'sale_shapes' => $sales['shapes'],
-                'sale_shapes_decided' => $classified['decided'],
+                // Counts of what was read, and null where nothing was: none of them is nought.
+                'sale_shapes' => $withheld === null ? $sales['shapes'] : null,
+                'sale_shapes_decided' => $withheld === null ? $classified['decided'] : null,
                 // Of those, the ones whose value could not be stated in one currency. Their rate is
                 // known and the estimate still leaves them out.
-                'sale_shapes_decided_without_a_value' => $classified['unvalued'],
+                'sale_shapes_decided_without_a_value' => $withheld === null ? $classified['unvalued'] : null,
                 // Of those too, the ones an approved relief leaves no tax on.
-                'sale_shapes_relieved' => $classified['without_tax'],
-                'sale_shapes_undecided' => $classified['undecided'],
-                'undecided_by_reason' => $classified['by_reason'],
+                'sale_shapes_relieved' => $withheld === null ? $classified['without_tax'] : null,
+                'sale_shapes_undecided' => $withheld === null ? $classified['undecided'] : null,
+                'undecided_by_reason' => $withheld === null ? $classified['by_reason'] : null,
             ],
             // The group-by-group answer, which is what makes the estimate checkable: each distinct
             // shape of sale, what the rules said about it, and the gaps behind any that were not
             // settled. It is a decomposition of the ledger — the goods, the customers, the amounts
             // — so it costs the same grant the recorded figures do, and the refusal is a state
             // rather than an absence.
-            'classification' => $disclosure->recorded
-                ? ['state' => 'ok', 'reason' => null, 'reason_ar' => null, 'shapes' => $disclosure->modelled
+            'classification' => match (true) {
+                $withheld !== null => [
+                    'state' => 'not_permitted', 'reason' => $withheld->detail, 'reason_ar' => $withheld->detailAr, 'shapes' => [],
+                ],
+                $disclosure->recorded => ['state' => 'ok', 'reason' => null, 'reason_ar' => null, 'shapes' => $disclosure->modelled
                     ? $classified['groups']
-                    : array_map(self::withoutTheModelledTax(...), $classified['groups'])]
-                : [
+                    : array_map(self::withoutTheModelledTax(...), $classified['groups'])],
+                default => [
                     'state' => 'not_permitted',
                     'reason' => 'Seeing which goods fell under which rate needs permission to view tax.',
                     'reason_ar' => 'يتطلب عرض السلع التي خضعت لكل نسبة صلاحية عرض الضريبة.',
                     'shapes' => [],
                 ],
+            },
         ];
     }
 
@@ -327,6 +335,11 @@ final class TaxPosition
      */
     private function net(Metric $collected, Metric $paid, ?string $currency): Metric
     {
+        // Kept from this reader is not the same as missing, and what is worked out of it is kept too.
+        if ($collected->reason === Unavailable::NOT_PERMITTED) {
+            return $collected;
+        }
+
         if (! self::isRecorded($collected) || ! self::isRecorded($paid) || $currency === null) {
             return Metric::unavailable(
                 Unavailable::NOTHING_TO_COMPARE,
@@ -720,6 +733,10 @@ final class TaxPosition
      */
     private function difference(Metric $estimated, Metric $collected, array $classified, ?string $currency): Metric
     {
+        if ($collected->reason === Unavailable::NOT_PERMITTED) {
+            return $collected;
+        }
+
         if (! $estimated->isAvailable() || ! self::isRecorded($collected) || $currency === null) {
             return Metric::unavailable(
                 Unavailable::NOTHING_TO_COMPARE,

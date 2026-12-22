@@ -708,6 +708,59 @@ class ReasonRow extends StatelessWidget {
   }
 }
 
+/// What a check met and did not judge. Each line begins with what it counts, documents or days or
+/// accounts, so its number stands before it. A line about the check itself has none.
+class LeftOut extends StatelessWidget {
+  const LeftOut(this.title, this.notes, {super.key});
+
+  final String title;
+
+  /// `{count, en, ar}`
+  final List<AuditRow> notes;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final formats = formatsOf(context);
+    final words = Strings.of(context).isArabic ? 'ar' : 'en';
+    final counted = notes.any((note) => note['count'] != null);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ProseText(title, style: theme.textTheme.labelLarge),
+        Table(
+          columnWidths: const {0: IntrinsicColumnWidth(), 1: FlexColumnWidth()},
+          defaultVerticalAlignment: TableCellVerticalAlignment.baseline,
+          textBaseline: TextBaseline.alphabetic,
+          children: [
+            for (final note in notes)
+              TableRow(
+                children: [
+                  if (counted)
+                    Padding(
+                      padding: const EdgeInsetsDirectional.only(end: 10),
+                      child: Text(
+                        note['count'] == null ? '' : formats.count(countOf(note['count'])),
+                        textAlign: TextAlign.end,
+                        style: theme.textTheme.labelLarge,
+                      ),
+                    )
+                  else
+                    const SizedBox.shrink(),
+                  Padding(
+                    padding: const EdgeInsets.only(top: 2),
+                    child: ProseText('${note[words] ?? ''}', style: theme.textTheme.bodyMedium),
+                  ),
+                ],
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
 /// What each check said about one stretch of a company's books.
 ///
 /// What was found leads, what could not be looked at follows with its reasons, and the checks that
@@ -754,6 +807,12 @@ class AuditOutcomes extends StatelessWidget {
           ], (check) => countOf(check['open']))
         : worstFirst(outcomes.found, (check) => countOf(check['affected']));
 
+    // A check that was made, and did not judge all of what it met.
+    final partial = [
+      for (final check in checks)
+        if (rowsOf(check['unjudged']).isNotEmpty) check,
+    ];
+
     final quiet = [
       ('nothingFound', outcomes.clean),
       ('nothingOfTheKind', outcomes.nothingOfTheKind),
@@ -762,6 +821,17 @@ class AuditOutcomes extends StatelessWidget {
     ];
 
     final notes = [
+      if (partial.isNotEmpty)
+        AuditNote(
+          title: strings.plural('legal.audit.unjudged', partial.length),
+          children: [
+            for (final (index, check) in partial.indexed)
+              Padding(
+                padding: EdgeInsets.only(top: index == 0 ? 0 : 12),
+                child: LeftOut(titled(check), rowsOf(check['unjudged'])),
+              ),
+          ],
+        ),
       for (final (key, these) in quiet)
         if (these.isNotEmpty)
           AuditNote(

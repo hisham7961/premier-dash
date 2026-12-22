@@ -249,11 +249,6 @@ final class LegalSimulationController extends Controller
         }
 
         $worked = $this->work($request, $row, $replay['definition']);
-
-        if ($worked === null) {
-            return $this->outOfReach($row, $reader);
-        }
-
         $this->library->recordRun($row, $worked['versions']);
         $run = $this->runs->keep($row, $reader, $worked['rules']->kept(), $worked['versions'], $worked['record']->all(), $worked['answer']);
 
@@ -401,15 +396,12 @@ final class LegalSimulationController extends Controller
     }
 
     /**
-     * @return array{answer: array<string, mixed>, versions: list<LegalRuleVersion>, rules: GoverningRules, record: ScenarioRecord}|null null where the scenario is about an entity this reader may not see
+     * @return array{answer: array<string, mixed>, versions: list<LegalRuleVersion>, rules: GoverningRules, record: ScenarioRecord}
      */
-    private function work(AnalyticsRequest $request, WhatIfScenario $row, LegalScenarioDefinition $definition): ?array
+    private function work(AnalyticsRequest $request, WhatIfScenario $row, LegalScenarioDefinition $definition): array
     {
-        $entity = $row->legal_entity_id === null ? null : LegalEntity::query()->find((int) $row->legal_entity_id);
-
-        if ($row->legal_entity_id !== null && $entity === null) {
-            return null;
-        }
+        // A scenario about an entity out of this reader's reach is not found, so one that is here is in it.
+        $entity = $row->legal_entity_id === null ? null : LegalEntity::query()->findOrFail((int) $row->legal_entity_id);
 
         return $this->simulation->answer(
             $definition,
@@ -418,27 +410,6 @@ final class LegalSimulationController extends Controller
             $this->user($request),
             $request->metricContext(),
         );
-    }
-
-    /**
-     * A shared scenario about an entity that is not in the reader's scope.
-     *
-     * The question was shared, so its title is theirs to read. The entity was not, and answering
-     * from another one's record would answer a different question.
-     */
-    private function outOfReach(WhatIfScenario $row, User $reader): JsonResponse
-    {
-        return response()->json([
-            'error' => 'unprocessable',
-            'message' => 'This scenario is about a legal entity that is not among the companies you are viewing.',
-            'message_ar' => 'هذا السيناريو عن كيان قانوني ليس ضمن الشركات التي تعرضها الآن.',
-            'problems' => [[
-                'code' => 'the_entity_of_this_scenario_is_out_of_reach',
-                'en' => 'The question can be read by anybody it was shared with. Answering it needs the entity it is about: choose its company, if you may see it.',
-                'ar' => 'يستطيع قراءة السؤال كلُّ من شُورك معه. أما الإجابة عنه فتحتاج إلى الكيان الذي يخصّه: اختر شركته إن كان يحقّ لك الاطلاع عليها.',
-            ]],
-            'data' => ['scenario' => $this->library->present($row, $reader)],
-        ], 422);
     }
 
     /**

@@ -64,6 +64,14 @@ final class RuleOutcome
 
     public const PENALTY = 'penalty';
 
+    /**
+     * A kind of cost a tax on profit may be reduced by, and what has to be shown for it.
+     *
+     * It makes a cost one that somebody should look at. Whether a cost is deducted is never decided
+     * here, so the outcome has no figure that could decide it.
+     */
+    public const DEDUCTIBLE_COST = 'deductible_cost';
+
     public const FILING_REQUIREMENT = 'filing_requirement';
 
     public const RECORD_KEEPING = 'record_keeping';
@@ -96,6 +104,7 @@ final class RuleOutcome
     /** @var list<string> */
     public const KINDS = [
         self::APPLICABILITY, self::REGISTRATION_THRESHOLD, self::RATE, self::EXEMPTION,
+        self::DEDUCTIBLE_COST,
         self::DUE_DATE, self::PENALTY, self::FILING_REQUIREMENT, self::RECORD_KEEPING,
         self::PRODUCT_REQUIREMENT, self::CROSS_BORDER_TREATMENT, self::LOSS_RELIEF, self::MEETING_QUORUM,
     ];
@@ -132,6 +141,20 @@ final class RuleOutcome
     public const ANCHORS = [
         'period_end', 'period_start', 'financial_year_end', 'event_date',
         'registration_date', 'notice_date', 'invoice_date', 'incorporation_date', 'fixed_date',
+    ];
+
+    /**
+     * The kinds of cost a rule may speak about.
+     *
+     * They are the kinds a company sorts its expense accounts into, because a rule about any other
+     * would match nothing it has posted. The business module holds that list and may not be asked
+     * from here, so a test holds the two to each other.
+     *
+     * @var list<string>
+     */
+    public const COSTS = [
+        'operating', 'administrative', 'selling_and_marketing', 'payroll', 'hosting_and_software',
+        'rent', 'logistics', 'utilities', 'financial', 'direct_costs', 'depreciation', 'other',
     ];
 
     /** A loss is good for the period it arose in and no other. */
@@ -183,6 +206,7 @@ final class RuleOutcome
      * kind => field => [type, required]
      *
      * Types: `decimal` (exact string or int, never a float), `integer`, `text` (a short label),
+     * `cost_kind` (one of `COSTS`),
      * `unit` (as `RuleInputs::problemsWithUnit()` defines it), `tax_type` (one of `TaxType`'s),
      * `period`, `anchor`, `boolean`, `carry_term` (one of `CARRY_TERMS`), `years` (0 to a century),
      * `product_subject` and `product_requirement` (one of `ProductRequirement`'s),
@@ -199,6 +223,20 @@ final class RuleOutcome
         // riding along on a yes/no — which is how a rate comes to be displayed without ever having
         // been approved as a rate.
         self::APPLICABILITY => [],
+
+        self::DEDUCTIBLE_COST => [
+            'tax' => ['tax_type', true],
+            // One kind to a rule, so that each is cited and approved on its own.
+            'scope' => ['cost_kind', true],
+            // What the law wants to see. Required, because a rule that left it out would read as
+            // one that asks for nothing. In both languages, because a reader is shown these words.
+            'evidence' => ['text', true],
+            'evidence_ar' => ['text', true],
+            // What it is held to, where the law sets a limit: a share of the cost, or of the profit.
+            // Words and not a figure, because nothing here works out what may be deducted.
+            'restriction' => ['text', false],
+            'restriction_ar' => ['text', false],
+        ],
 
         self::REGISTRATION_THRESHOLD => [
             'amount' => ['decimal', true],
@@ -425,6 +463,7 @@ final class RuleOutcome
         return match ($type) {
             'decimal' => RuleInputs::problemsWithValue(RuleInputs::DECIMAL, $value, $field),
             'integer' => is_int($value) && $value >= 0 ? [] : $wrong,
+            'cost_kind' => is_string($value) && in_array($value, self::COSTS, true) ? [] : $wrong,
             'text' => is_string($value) && $value !== '' && mb_strlen($value) <= 120 ? [] : $wrong,
             'unit' => is_string($value) && RuleInputs::problemsWithUnit($value) === [] ? [] : $wrong,
             'period' => self::isPeriod($value) ? [] : $wrong,
@@ -582,6 +621,19 @@ final class RuleOutcome
 
             if (($outcome['anchor'] ?? null) === 'fixed_date' && ! $has('day_of_month')) {
                 $problems[] = 'a_fixed_date_needs_a_day:due_date';
+            }
+        }
+
+        if ($kind === self::DEDUCTIBLE_COST) {
+            $tax = $outcome['tax'] ?? null;
+
+            // Only a tax charged on a result is lowered by a cost.
+            if (is_string($tax) && in_array($tax, TaxType::ALL, true) && ! TaxType::bearsLosses($tax)) {
+                $problems[] = 'this_tax_is_not_on_a_profit:deductible_cost';
+            }
+
+            if ($has('restriction') !== $has('restriction_ar')) {
+                $problems[] = 'needs_both_languages:restriction';
             }
         }
 

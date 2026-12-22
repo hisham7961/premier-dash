@@ -22,6 +22,8 @@ use App\Models\TransferPricingWorkpaper;
 use App\Models\User;
 use App\Providers\Legal\ClosingPackages;
 use App\Providers\Legal\FilingDocuments;
+use App\Providers\Legal\TaxWorkingRecords;
+use App\Providers\Legal\TaxWorkpapers;
 use Carbon\CarbonInterface;
 use Illuminate\Http\Request;
 
@@ -46,6 +48,8 @@ final class GuardedExport
 
     public const FILING_DOCUMENT = ReportPackages::FILING;
 
+    public const TAX_WORKPAPER = ReportPackages::TAX_WORKPAPER;
+
     public function __construct(private readonly CompanyContext $companies) {}
 
     /** @param  string  $subject  what the route itself is about; `report` where the request names it */
@@ -56,6 +60,7 @@ final class GuardedExport
             self::CUSTOM_REPORT => $this->custom($request, $user),
             self::CLOSING_PACKAGE => $this->package($request, $user),
             self::FILING_DOCUMENT => $this->ofAFiling($request, $user),
+            self::TAX_WORKPAPER => $this->ofATaxWorking($request, $user),
             default => $this->ofTheSelection($request, $user, $subject),
         };
     }
@@ -164,6 +169,22 @@ final class GuardedExport
 
         return self::file($user, self::FILING_DOCUMENT, $format, self::between($filing->period_from, $filing->period_to), [(int) $filing->company_id], [(int) $filing->legal_entity_id], [
             'filing' => (int) $filing->id, 'taxonomy' => $taxonomy === null ? null : (int) $taxonomy->id, 'language' => app()->getLocale(),
+        ]);
+    }
+
+    /** A tax working somebody kept. What was kept does not change, so its number says what is in the file. */
+    private function ofATaxWorking(Request $request, User $user): ?GuardrailAttempt
+    {
+        $found = app(TaxWorkingRecords::class)->open((int) $request->route('working'));
+
+        if ($found === null || ! TaxWorkpapers::mayMake((string) $found['artifact']->inputs['kind'], $user)) {
+            return null;
+        }
+
+        $asked = $found['artifact']->inputs;
+
+        return self::file($user, self::TAX_WORKPAPER, ReportDefinition::PACKAGE_FORMAT, [$asked['from'], $asked['to']], [(int) $found['artifact']->company_id], [(int) $found['entity']->id], [
+            'working' => (int) $found['artifact']->id, 'language' => app()->getLocale(),
         ]);
     }
 

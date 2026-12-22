@@ -145,6 +145,25 @@ final class DocumentExpiryTest extends TestCase
         self::assertSame(Unavailable::NOT_YET_MEASURED, $answer['days_remaining']->reason);
         self::assertSame('2027-03-01', $answer['days_remaining']->meta['extracted_date'] ?? null);
         self::assertFalse($document->expiryIsAuthoritative());
+        // Nor in words: a count in the sentence is the same count.
+        self::assertDoesNotMatchRegularExpression('/\d/', $answer['note'].$answer['note_ar']);
+    }
+
+    #[Test]
+    public function the_sentence_counts_days_as_each_language_counts_them(): void
+    {
+        $document = $this->licence('2027-03-01');
+
+        foreach ([
+            '2027-02-28' => ['This document expires in 1 day.', 'بقي على انتهاء هذا المستند يوم واحد.'],
+            '2027-02-27' => ['This document expires in 2 days.', 'بقي على انتهاء هذا المستند يومان.'],
+            '2027-02-24' => ['This document expires in 5 days.', 'بقي على انتهاء هذا المستند 5 أيام.'],
+            '2027-03-01' => ['This document expires today.', 'ينتهي هذا المستند اليوم.'],
+            '2027-03-15' => ['This document expired 14 days ago.', 'مضى على انتهاء هذا المستند 14 يوماً.'],
+        ] as $on => $said) {
+            $answer = (new DocumentExpiry)->of($document, CarbonImmutable::parse($on));
+            self::assertSame($said, [$answer['note'], $answer['note_ar']]);
+        }
     }
 
     #[Test]

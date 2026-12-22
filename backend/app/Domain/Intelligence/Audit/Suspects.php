@@ -19,7 +19,8 @@ use Illuminate\Support\Facades\DB;
  * them, and an identity that lets a later run recognise the same record.
  *
  * A query that groups several months into one row selects `months` as well, a comma-separated list
- * of `2026-03`.
+ * of `2026-03`. What it finds is about each of those months, and is marked `month_by_month`: it may
+ * be put right in one of them and stand in another. Everything else is about one day.
  */
 final class Suspects
 {
@@ -85,9 +86,10 @@ final class Suspects
             'condition' => $condition,
             'kind' => $kind,
             'said' => $said,
-            'rows' => $examples->map(fn (object $row): array => $this->evidence(
-                $condition, $kind, $said, $row, $describe === null ? [] : $describe($row),
-            ))->all(),
+            'rows' => $examples->map(fn (object $row): array => $this->evidence($condition, $kind, $said, $row, [
+                ...($describe === null ? [] : $describe($row)),
+                ...($monthsAreListed ? ['month_by_month' => true] : []),
+            ]))->all(),
             'affected' => $affected,
             'amounts' => $amounts,
             'periods' => array_keys($periods),

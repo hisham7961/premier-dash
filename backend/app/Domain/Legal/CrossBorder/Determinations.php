@@ -87,6 +87,16 @@ final readonly class Determinations
     }
 
     /**
+     * Whether a case would come to something else than the answer that stands.
+     *
+     * @param  array<string, mixed>  $case
+     */
+    public function moves(CrossBorderDetermination $row, array $case): bool
+    {
+        return $row->fingerprint !== self::fingerprint($case) || ! self::isWhatWasKept(self::decide($case), $row);
+    }
+
+    /**
      * Give a stored answer again from what was stored with it.
      *
      * @return array{status: string, outcome: string|null, agrees: bool}

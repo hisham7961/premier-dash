@@ -15,6 +15,7 @@ use App\Domain\Reporting\ReportWriter;
 use App\Http\Controllers\Api\V1\Legal\Concerns\AnswersForCompliance;
 use App\Http\Controllers\Controller;
 use App\Models\ComplianceReportDefinition;
+use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
 use App\Models\ReportExport;
 use Carbon\CarbonImmutable;
@@ -36,6 +37,9 @@ class ComplianceReportController extends Controller
 
     private const PER_PAGE = 50;
 
+    /** What a question can be narrowed by, on the screen, under a name and in a file alike. */
+    private const NARROWED_BY = ['module', 'status', 'jurisdiction_id', 'documents', 'from', 'to'];
+
     public function __construct(private readonly ComplianceReports $reports, private readonly AuditLogger $audit) {}
 
     /** The questions that can be asked, and the reports somebody saved. */
@@ -51,7 +55,10 @@ class ComplianceReportController extends Controller
                     ->with('creator:id,name')->orderBy('name')->get()
                     ->map(static fn (ComplianceReportDefinition $saved): array => self::saved($saved))->all(),
             ],
-            'meta' => ['formats' => ReportWriter::browser() === null ? ['csv', 'xlsx'] : ['csv', 'xlsx', 'pdf']],
+            'meta' => [
+                'formats' => ReportWriter::browser() === null ? ['csv', 'xlsx'] : ['csv', 'xlsx', 'pdf'],
+                'documents' => self::choices(ComplianceReports::documentLabels()),
+            ],
         ]);
     }
 
@@ -64,6 +71,10 @@ class ComplianceReportController extends Controller
             'per_page' => ['sometimes', 'integer', 'min:1', 'max:200'],
         ]);
         $reader = $this->reader($request);
+
+        if (($problems = ComplianceReports::problemsWith($dataset, $data)) !== []) {
+            return $this->refused($problems);
+        }
 
         $columns = $this->reports->chosen($dataset, $data['columns'] ?? [], $reader);
         $answer = $this->reports->rows($entity, $dataset, $data, $reader);
@@ -86,6 +97,8 @@ class ComplianceReportController extends Controller
                 'pages' => max(1, (int) ceil(count($answer['rows']) / $size)),
                 // Lines of a module this reader may not open: how many, and nothing about them.
                 'withheld' => $answer['withheld'],
+                // Lines a period cannot place, because nobody recorded the day it goes by.
+                'undated' => $answer['undated'],
             ],
         ]);
     }
@@ -104,8 +117,10 @@ class ComplianceReportController extends Controller
             $this->reports->chosen($data['dataset'], $data['columns'] ?? [], $this->reader($request)),
         );
 
-        if ($columns === []) {
-            return $this->refused(['required:columns']);
+        $problems = [...($columns === [] ? ['required:columns'] : []), ...ComplianceReports::problemsWith($data['dataset'], $data)];
+
+        if ($problems !== []) {
+            return $this->refused($problems);
         }
 
         $saved = ComplianceReportDefinition::query()->updateOrCreate(
@@ -113,7 +128,7 @@ class ComplianceReportController extends Controller
             [
                 'dataset' => $data['dataset'],
                 'columns' => $columns,
-                'filters' => array_filter(array_intersect_key($data, ['module' => 1, 'status' => 1, 'jurisdiction_id' => 1]), static fn ($value): bool => filled($value)),
+                'filters' => self::narrowed($data),
                 'created_by' => $this->reader($request)->id,
             ],
         );
@@ -153,12 +168,14 @@ class ComplianceReportController extends Controller
         $reader = $this->reader($request);
         $columns = $this->reports->chosen($data['dataset'], $data['columns'] ?? [], $reader);
 
-        if ($columns === []) {
-            return $this->refused(['required:columns']);
+        $problems = [...($columns === [] ? ['required:columns'] : []), ...ComplianceReports::problemsWith($data['dataset'], $data)];
+
+        if ($problems !== []) {
+            return $this->refused($problems);
         }
 
         $answer = $this->reports->rows($entity, $data['dataset'], $data, $reader);
-        $asked = array_filter(array_intersect_key($data, ['module' => 1, 'status' => 1, 'jurisdiction_id' => 1]), static fn ($value): bool => filled($value));
+        $asked = self::narrowed($data);
 
         $export = $runner->runView(
             $reader,
@@ -173,11 +190,11 @@ class ComplianceReportController extends Controller
             ],
             [
                 'locale' => app()->getLocale(),
-                'period' => BusinessTime::today()->toDateString(),
+                'period' => self::period($asked, app()->getLocale() === 'ar'),
                 'companies' => $entity->displayName(app()->getLocale()),
                 'generated' => CarbonImmutable::now(BusinessTime::zone())->format('Y-m-d H:i'),
             ],
-            static fn (string $locale): array => self::file($entity, $data['dataset'], $columns, $answer, $locale),
+            static fn (string $locale): array => self::file($entity, $data['dataset'], $columns, $answer, $asked, $locale),
         );
 
         return response()->json(['data' => self::exported($export), 'meta' => [
@@ -189,20 +206,34 @@ class ComplianceReportController extends Controller
 
     /**
      * @param  list<ReportColumn>  $columns
-     * @param  array{rows: list<object>, withheld: int}  $answer
+     * @param  array{rows: list<object>, withheld: int, undated: int}  $answer
+     * @param  array<string, mixed>  $asked
      * @return array{title: string, columns: list<string>, types: list<string>, headers: list<string>, rows: Generator, notes: list<string>}
      */
-    private static function file(LegalEntity $entity, string $dataset, array $columns, array $answer, string $locale): array
+    private static function file(LegalEntity $entity, string $dataset, array $columns, array $answer, array $asked, string $locale): array
     {
         $arabic = $locale === 'ar';
         $notes = [$arabic
             ? 'ما لم يُقيَّم ليس مستوفى، وما لم يُسجَّل ليس دليلاً على أنه غير موجود.'
             : 'Not assessed is not the same as met, and nothing recorded is not proof that nothing exists.'];
 
+        // Whoever opens the file did not see the choices it was made with.
+        $to = array_column(ComplianceReports::narrowedTo($dataset, $asked, isset($asked['jurisdiction_id']) ? Jurisdiction::query()->find($asked['jurisdiction_id']) : null), $arabic ? 'ar' : 'en');
+
+        if ($to !== []) {
+            $notes[] = ($arabic ? 'هذه ليست القائمة كاملة. ' : 'This is not the whole list. ').implode(' ', $to);
+        }
+
+        if ($answer['undated'] > 0) {
+            $notes[] = $arabic
+                ? 'سطور لا تحمل تاريخاً يضعها في الفترة ولم تُدرج، وعددها '.$answer['undated'].'.'
+                : 'Lines left out because they carry no day that would place them in the period: '.$answer['undated'].'.';
+        }
+
         if ($answer['withheld'] > 0) {
             $notes[] = $arabic
-                ? 'حُجبت سطور من مجالات لا تملك صلاحية فتحها، وعددها '.$answer['withheld'].'.'
-                : $answer['withheld'].' lines from areas you may not open are left out.';
+                ? 'سطور من مجالات لا تملك صلاحية فتحها ولم تُدرج، وعددها '.$answer['withheld'].'.'
+                : 'Lines left out because they are from areas you may not open: '.$answer['withheld'].'.';
         }
 
         return [
@@ -228,7 +259,37 @@ class ComplianceReportController extends Controller
             'module' => ['sometimes', 'nullable', 'string', Rule::in(array_keys(ComplianceModuleRegistry::every()))],
             'status' => ['sometimes', 'nullable', 'string', 'max:24'],
             'jurisdiction_id' => ['sometimes', 'nullable', 'integer'],
+            'documents' => ['sometimes', 'nullable', 'string', Rule::in(array_keys(ComplianceReports::documentLabels()))],
+            'from' => ['sometimes', 'nullable', 'date_format:Y-m-d'],
+            'to' => ['sometimes', 'nullable', 'date_format:Y-m-d', 'after_or_equal:from'],
         ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
+    private static function narrowed(array $data): array
+    {
+        return array_filter(array_intersect_key($data, array_flip(self::NARROWED_BY)), static fn ($value): bool => filled($value));
+    }
+
+    /**
+     * The days a file answers for: the period asked about, or the day it was made.
+     *
+     * @param  array<string, mixed>  $asked
+     */
+    private static function period(array $asked, bool $arabic): string
+    {
+        $from = $asked['from'] ?? null;
+        $to = $asked['to'] ?? null;
+
+        return match (true) {
+            $from !== null && $to !== null => $arabic ? "من {$from} إلى {$to}" : "{$from} to {$to}",
+            $from !== null => $arabic ? "منذ {$from}" : "since {$from}",
+            $to !== null => $arabic ? "حتى {$to}" : "until {$to}",
+            default => BusinessTime::today()->toDateString(),
+        };
     }
 
     /** @return array<string, mixed> */

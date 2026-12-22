@@ -346,6 +346,15 @@ final class LegalStatusVocabularyTest extends TestCase
         return array_values(array_unique($found));
     }
 
+    /** A company is called "… W.L.L." often enough that a full stop straight after its name makes two. */
+    #[Test]
+    public function no_sentence_ends_straight_after_a_name(): void
+    {
+        foreach (['en', 'ar'] as $locale) {
+            self::assertSame([], preg_grep('/:(entity|whose|source|company|name)\./', Arr::dot(self::said($locale))), $locale);
+        }
+    }
+
     #[Test]
     public function the_legal_module_keeps_no_audit_trail_of_its_own(): void
     {

@@ -204,7 +204,10 @@ export const exportsApi = {
 
 export const notifications = {
     index: (params) => api.get('/notifications', { params }),
+    /** Some of them by id, or every one with `{ all: true }`. */
     markRead: (payload) => api.post('/notifications/read', payload),
+    /** Take a matter on, for everybody who was told of it. */
+    acknowledge: (id) => api.post(`/notifications/${id}/acknowledge`),
     remove: (id) => api.delete(`/notifications/${id}`),
     rules: () => api.get('/notifications/rules'),
     upsertRule: (payload) => api.put('/notifications/rules', payload),
@@ -899,6 +902,34 @@ export const legalCalendar = {
     holidays: (place, year, signal) => api.get(`/legal/jurisdictions/${place}/holidays`, { params: { year }, signal }),
     recordHolidays: (place, year, body) => api.put(`/legal/jurisdictions/${place}/holidays/${year}`, body),
     recordWeekend: (place, body) => api.put(`/legal/jurisdictions/${place}/weekend`, body),
+};
+
+/** What waits for the person signed in, and the work that comes round by itself. */
+export const legalWork = {
+    inbox: (params, signal) => api.get('/legal/inbox', { params, signal }),
+    /** How far along its holder is: in_progress, blocked with a reason, or done. */
+    progress: (task, body) => api.post(`/legal/inbox/tasks/${task}/progress`, body),
+    recurring: (params, signal) => api.get('/legal/standing-tasks', { params, signal }),
+    /** Who it could be given to. */
+    people: (entity, signal) => api.get('/legal/standing-tasks/people', { params: { entity }, signal }),
+    addRecurring: (body) => api.post('/legal/standing-tasks', body),
+    /** The whole of it again: how often and on which day change together. */
+    changeRecurring: (id, body) => api.put(`/legal/standing-tasks/${id}`, body),
+    removeRecurring: (id) => api.delete(`/legal/standing-tasks/${id}`),
+};
+
+/** What is looked at without anybody asking, and what became of each look. */
+export const legalMonitoring = {
+    subjects: (entity, signal) => api.get('/legal/monitoring/subjects', { params: { entity }, signal }),
+    /** The latest first, fifty at a time. */
+    looks: (params, signal) => api.get('/legal/monitoring/runs', { params, signal }),
+};
+
+/** How the center is run: which decisions take two people, how often it looks, what it may spend. */
+export const legalSettings = {
+    read: (signal) => api.get('/legal/settings', { signal }),
+    /** Only what changes. The decisions that take two people are sent as the whole list. */
+    change: (body) => api.patch('/legal/settings', body),
 };
 
 /** Where the law is published, what was read there, and the texts recorded from it. */

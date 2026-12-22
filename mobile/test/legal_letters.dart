@@ -109,6 +109,7 @@ Json letters(List<Json> rows, {Json summary = const {}, Json? next, Json meta = 
     'last_page': 1,
     'withheld_count': 0,
     'not_searched_count': 0,
+    'without_words_count': 0,
     'parties_visible': true,
     'transmission': 'blocked',
     'summary': {

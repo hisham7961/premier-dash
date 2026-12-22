@@ -414,9 +414,10 @@ final class IndustryApiTest extends TestCase
         // What is on record is not known to be the whole of it, so nobody is told that hosting is no.
         self::assertSame(['cosmetics' => 'yes', 'hosting' => 'unknown'], $applies());
 
-        // One that nobody has checked puts every answer in doubt, until the entity's own page checks it.
+        // One that nobody has checked leaves in doubt what hangs on it, until the entity's own page
+        // checks it, and nothing that a checked one had settled.
         $hosting = $record('hosting');
-        self::assertSame(['cosmetics' => 'unknown', 'hosting' => 'unknown'], $applies());
+        self::assertSame(['cosmetics' => 'yes', 'hosting' => 'unknown'], $applies());
 
         $this->ask('POST', "facts/{$hosting}/verify")->assertOk();
         self::assertSame(['cosmetics' => 'yes', 'hosting' => 'yes'], $applies());
@@ -448,6 +449,11 @@ final class IndustryApiTest extends TestCase
         $save(['kind' => LegalFactKey::MARKET, 'country' => 'SA'])->assertCreated();
         $save(['kind' => LegalFactKey::MARKET, 'country' => 'QA'])->assertCreated();
         self::assertSame(['something_required_is_missing:country'], $save(['kind' => LegalFactKey::MARKET])->assertUnprocessable()->json('problems'));
+
+        // A region nobody has put on the register is refused in words, and by the box it was typed in.
+        $nowhere = $save(['kind' => LegalFactKey::MARKET, 'country' => 'KW', 'jurisdiction_code' => 'KW-ZZ'])->assertUnprocessable();
+        self::assertSame(['the_region_is_not_on_the_register'], $nowhere->json('problems'));
+        self::assertStringContainsString('not on the register of places', $nowhere->json('details.0.en'));
     }
 
     #[Test]

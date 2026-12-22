@@ -51,12 +51,14 @@ final readonly class InvoiceReadiness
     public const MOST_LISTED = 100;
 
     /**
-     * @param  list<int>  $mayList  Companies whose invoices this reader may see one by one.
+     * @param  list<int>  $mayRead  Companies whose invoices this reader may open. The rest are left out
+     *                              of every count here, and how many they are is said.
      * @return array<string, mixed>
      */
-    public function of(LegalEntity $entity, CarbonImmutable $from, CarbonImmutable $to, array $mayList): array
+    public function of(LegalEntity $entity, CarbonImmutable $from, CarbonImmutable $to, array $mayRead): array
     {
-        $companies = EntityBooks::verifiedCompanies($entity);
+        $verified = EntityBooks::verifiedCompanies($entity);
+        $companies = array_values(array_intersect($verified, $mayRead));
         $rules = $this->rulesOf($entity);
         $required = array_keys(array_filter($rules['fields'], static fn (array $rule): bool => $rule['required'] === true));
 
@@ -69,7 +71,7 @@ final readonly class InvoiceReadiness
             'companies' => count($companies),
             'companies_not_verified' => EntityBooks::proposedCompanyCount($entity),
             'checked' => $companies === [] ? null : $checked,
-            'ready' => $this->ready($companies, $checked, $required, $counts),
+            'ready' => $this->ready($verified, $companies, $checked, $required, $counts),
             'mandates' => $rules['mandates'],
             'fields' => array_map(static fn (string $key): array => [
                 'field' => $key,
@@ -82,8 +84,8 @@ final readonly class InvoiceReadiness
                 'not_known' => $counts === null ? null : (int) $counts['unknown_'.$key],
             ], array_keys(self::FIELDS)),
             'cannot_check' => $rules['cannot_check'],
-            'invoices' => $this->list(array_values(array_intersect($companies, $mayList)), $from, $to, $required),
-            'withheld_companies' => count(array_diff($companies, $mayList)),
+            'invoices' => $this->list($companies, $from, $to, $required),
+            'withheld_companies' => count($verified) - count($companies),
             'clearance' => ExternalSourceRegistry::for(Modules::SOURCE_EINVOICING_NETWORK)->query([])->toArray(),
         ];
     }
@@ -142,15 +144,21 @@ final readonly class InvoiceReadiness
     }
 
     /**
+     * @param  list<int>  $verified
      * @param  list<int>  $companies
      * @param  list<string>  $required
      * @param  array<string, int|string>|null  $counts
      */
-    private function ready(array $companies, int $checked, array $required, ?array $counts): Metric
+    private function ready(array $verified, array $companies, int $checked, array $required, ?array $counts): Metric
     {
-        if ($companies === []) {
+        if ($verified === []) {
             return Metric::unavailable(Unavailable::NO_ACTIVITY, 'No company in Odoo is verified as belonging to this legal entity, so it has no invoices to check.', [],
                 'لا توجد شركة في أودو تأكد ارتباطها بهذا الكيان، فلا توجد فواتير لفحصها.');
+        }
+
+        if ($companies === []) {
+            return Metric::unavailable(Unavailable::NOT_PERMITTED, 'The invoices of this legal entity are in companies outside your access.', [],
+                'فواتير هذا الكيان القانوني في شركات خارج صلاحيتك.');
         }
 
         if ($required === []) {
@@ -229,13 +237,18 @@ final readonly class InvoiceReadiness
         ];
     }
 
-    /** @param  list<string>  $fields */
+    /**
+     * In brackets of its own: beside other conditions an open "or" would let go of them, and list the
+     * invoices of every company there is.
+     *
+     * @param  list<string>  $fields
+     */
     private static function lacking(array $fields): ?string
     {
-        return $fields === [] ? null : implode(' or ', array_map(
+        return $fields === [] ? null : '('.implode(' or ', array_map(
             static fn (string $key): string => '('.self::FIELDS[$key]['blank'].') or ('.self::FIELDS[$key]['unknown'].')',
             $fields,
-        ));
+        )).')';
     }
 
     /**

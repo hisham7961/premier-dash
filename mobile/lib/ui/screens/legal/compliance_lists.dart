@@ -4,6 +4,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/formats.dart';
 import '../../../l10n/strings.dart';
 import '../../../models/compliance.dart';
 import '../../../models/json.dart';
@@ -197,27 +198,13 @@ class _RequirementsCardState extends State<RequirementsCard> {
   }
 
   Widget _group(BuildContext context, Strings strings, SourceGroup group) {
-    final formats = formatsOf(context);
-
     return Folded(
       key: ValueKey(group.source['value']),
       title: said(strings, group.source),
       open: widget.open,
       flush: true,
       subtitle: ProseText(
-        together(strings, [
-          if (group.owed > 0)
-            strings('legal.compliance.requirement.metOf', {
-              'met': formats.count(group.met),
-              'of': formats.count(group.owed),
-            }),
-          for (final MapEntry(key: status, value: n) in group.byStatus.entries)
-            if (status != 'met' && n > 0)
-              strings('legal.compliance.countOf', {
-                'what': wordFor(strings, widget.words['statuses'], status),
-                'n': formats.count(n),
-              }),
-        ]),
+        standingWords(strings, formatsOf(context), group, rowsOf(widget.words['statuses'])),
         style: Theme.of(context).textTheme.bodySmall,
       ),
       children: [
@@ -270,6 +257,22 @@ class _RequirementsCardState extends State<RequirementsCard> {
     );
   }
 }
+
+/// How much of one kind of source has been met, and where the rest of it stands.
+String standingWords(Strings strings, Formats formats, SourceGroup group, List<Json> statuses) =>
+    together(strings, [
+      if (group.owed > 0)
+        strings('legal.compliance.requirement.metOf', {
+          'met': formats.count(group.met),
+          'of': formats.count(group.owed),
+        }),
+      for (final MapEntry(key: status, value: n) in group.byStatus.entries)
+        if (status != 'met' && n > 0)
+          strings('legal.compliance.countOf', {
+            'what': wordFor(strings, statuses, status),
+            'n': formats.count(n),
+          }),
+    ]);
 
 /// Where one requirement stands: no longer asked, not known to apply, or how it was judged.
 StateChip requirementChip(Strings strings, Json row) {

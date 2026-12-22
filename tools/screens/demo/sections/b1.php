@@ -13,11 +13,17 @@ declare(strict_types=1);
  */
 
 use App\Domain\Business\AccountRoles;
+use App\Domain\Business\ExpenseCategory;
+use App\Domain\Business\ExpenseClassification;
 use App\Domain\Intelligence\Audit\BooksSweep;
+use App\Domain\Legal\LegalFactKey;
+use App\Domain\Legal\Rules\RuleInputs;
+use App\Domain\Legal\Rules\RuleOutcome;
 use App\Models\AccountingAccount;
 use App\Models\BooksAuditFinding;
 use App\Models\BooksAuditSweep;
 use App\Models\Company;
+use App\Models\LegalRule;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Carbon;
@@ -112,6 +118,33 @@ return static function (LegalDemoWorld $world): void {
     $role($second, $partners, AccountRoles::OWNER_CURRENT_ACCOUNT);
     $gulf->entry('MISC/B/0001', $on(6, 8), [[$its['1010'], '735000.00', '0'], [$partners, '0', '735000.00']]);
     $gulf->entry('MISC/B/0002', $on(3, 17), [[$partners, '210500.25', '0'], [$its['1010'], '0', '210500.25']]);
+
+    /*
+     * ── Two invented rules about costs, and nobody has recorded what the second one asks about ──
+     */
+    foreach (['6200' => ExpenseCategory::RENT, '6300' => ExpenseCategory::SELLING_AND_MARKETING] as $code => $category) {
+        ExpenseClassification::assign($second, AccountingAccount::query()->withoutGlobalScopes()->findOrFail($its[$code]->id), $category);
+    }
+
+    $costs = [
+        'cost.rent' => ['rent', 'Rent of business premises (example)', 'إيجار مقار العمل (مثال)', [
+            'evidence' => 'The lease, and proof that the rent was paid', 'evidence_ar' => 'عقد الإيجار وما يثبت سداد الإيجار',
+            'restriction' => 'Premises the business uses itself', 'restriction_ar' => 'المقار التي تستعملها المنشأة نفسها',
+        ], []],
+        'cost.marketing' => ['selling_and_marketing', 'Advertising by larger employers (example)', 'إعلانات المنشآت الأكثر موظفين (مثال)', [
+            'evidence' => 'The agency\'s invoice and a copy of the advertisement', 'evidence_ar' => 'فاتورة الوكالة ونسخة من الإعلان',
+        ], [
+            'expression' => ['compare' => ['input' => 'staff', 'op' => '>=', 'value' => 10]],
+            'inputs' => ['staff' => ['type' => RuleInputs::INTEGER, 'source' => RuleInputs::FROM_FACT, 'fact_key' => LegalFactKey::EMPLOYEE_COUNT]],
+        ]],
+    ];
+
+    foreach ($costs as $key => [$cost, $title, $titleAr, $says, $when]) {
+        Closure::bind(fn () => $this->approvedRule($this->dubai, RuleOutcome::DEDUCTIBLE_COST, ['tax' => 'corporate_income', 'scope' => $cost, ...$says], ...[
+            'key' => $key, 'packCode' => 'AE-DU.costs', 'topic' => 'corporate_tax', 'publish' => $key === array_key_last($costs), ...$when,
+        ]), $world, LegalDemoWorld::class)();
+        LegalRule::query()->where('key', $key)->update(['title' => $title, 'title_ar' => $titleAr]);
+    }
 
     // What the record writer calls things when a test does not say.
     DB::table('invoice_items')->where('name', 'Fixture product')->update(['name' => 'Service agreement']);

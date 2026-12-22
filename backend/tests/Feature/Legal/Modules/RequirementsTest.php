@@ -9,6 +9,7 @@ use App\Domain\Legal\Rules\RuleInputs;
 use App\Models\AuditLog;
 use App\Models\ComplianceRequirement;
 use App\Models\LegalEntity;
+use App\Models\LegalEntityRegistration;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -190,6 +191,44 @@ final class RequirementsTest extends TestCase
         $answer->assertJsonPath('data.coverage.0.state', 'covered');
         $answer->assertJsonPath('data.coverage.0.rule_version_ids', [(int) $version->id]);
         $answer->assertJsonPath('data.applicability.state', 'applicable');
+    }
+
+    #[Test]
+    public function what_has_to_be_held_is_set_against_what_is_held_and_an_unresearched_country_is_not_known(): void
+    {
+        foreach (['public_liability', 'stock', 'vehicle', 'cyber'] as $cover) {
+            $this->rule('insurance.'.$cover);
+        }
+
+        $this->rule('insurance.health', ['compare' => ['input' => 'staff', 'op' => '>', 'value' => 0]], [
+            'staff' => ['type' => RuleInputs::INTEGER, 'source' => RuleInputs::FROM_FACT, 'fact_key' => LegalFactKey::EMPLOYEE_COUNT],
+        ]);
+
+        // A second country, where nobody has approved a rule about cover.
+        $france = $this->country('FR', 'France', 'Europe/Paris');
+        LegalEntityRegistration::query()->withoutLegalEntityScope()->create([
+            'legal_entity_id' => $this->entity()->id, 'kind' => 'vat', 'number' => 'FR-1', 'status' => 'active', 'jurisdiction_id' => $france->id,
+        ]);
+        $this->derive();
+
+        $cover = fn (string $type, array $more = []): int => $this->record('insurance_policy', 'Fixture '.$type, [
+            'cover_type' => $type, 'insurer' => 'Fixture Insurance', 'policy_number' => 'P-1',
+            'insured_sum' => ['amount' => '1000', 'currency' => 'AED'], 'starts_on' => '2025-06-01', 'ends_on' => '2027-06-01', ...$more,
+        ], ['jurisdiction_id' => $this->country()->id]);
+
+        $cover('public_liability');
+        $cover('stock', ['ends_on' => '2026-06-14']);
+        $cover('vehicle', ['policy_number' => null]);
+
+        $lines = $this->actingAs($this->reader())->getJson($this->url('compliance-modules/insurance'))->assertOk()->json('data.required_and_held');
+
+        self::assertSame(
+            ['cyber' => 'missing', 'stock' => 'lapsed', 'vehicle' => 'incomplete', 'health' => 'unknown', 'public_liability' => 'held'],
+            collect($lines)->whereNotNull('type')->pluck('state', 'type')->all(),
+        );
+
+        $abroad = collect($lines)->whereNull('type')->sole();
+        self::assertSame(['France', 'unknown', 'no_approved_rule_version'], [$abroad['jurisdiction']['name'], $abroad['state'], $abroad['because']]);
     }
 
     #[Test]

@@ -59,6 +59,11 @@ final readonly class DueNotices
             return null;
         }
 
+        if ($item->subject === DueItem::LEGAL_CASE) {
+            // The calendar announces the dates of a case. It is on this list for whoever reads it.
+            return null;
+        }
+
         if ($item->daysLeft < 0) {
             $week = intdiv(-$item->daysLeft - 1, 7);
 
@@ -102,7 +107,6 @@ final readonly class DueNotices
             $item->subject === DueItem::REQUIREMENT => ['Compliance requirement', 'متطلب امتثال'],
             $item->subject === DueItem::CONTROL_TEST => ['Internal control', 'ضابط داخلي'],
             $item->subject === DueItem::CONTROL_EXCEPTION => ['Failed control test', 'إخفاق في اختبار ضابط'],
-            $item->subject === DueItem::LEGAL_CASE => ['Legal case', 'قضية قانونية'],
             default => ['Compliance workflow', 'مسار عمل للامتثال'],
         };
     }

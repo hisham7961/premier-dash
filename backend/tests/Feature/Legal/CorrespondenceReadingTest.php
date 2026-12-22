@@ -8,6 +8,7 @@ use App\Domain\Access\Permissions;
 use App\Domain\Legal\Documents\DocumentCategory;
 use App\Domain\Legal\Documents\Reading\ClauseReader;
 use App\Domain\Legal\Documents\Reading\DocumentText;
+use App\Domain\Legal\LegalFactKey;
 use App\Models\LegalCorrespondence;
 use App\Models\LegalDocument;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -272,7 +273,7 @@ final class CorrespondenceReadingTest extends TestCase
     {
         $letter = $this->letterArrives();
         $seen = $this->letter($letter['id'], $this->onlooker());
-        self::assertSame(['•••', false], [$seen['paper']['document']['title'], $seen['paper']['document']['may_download']], 'the paper is filed under the subject that is withheld');
+        self::assertSame([LegalFactKey::MASK, false], [$seen['paper']['document']['title'], $seen['paper']['document']['may_download']], 'the paper is filed under the subject that is withheld');
         $said = json_encode($seen, JSON_UNESCAPED_UNICODE);
 
         self::assertTrue($seen['masked']);

@@ -6,6 +6,7 @@ namespace App\Domain\Legal\Monitoring;
 
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
+use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\Rules\RuleOutcome;
 use App\Domain\Legal\Tax\TaxDisclosure;
 use App\Domain\Legal\Tax\TaxPosition;
@@ -54,16 +55,22 @@ final readonly class ImpactFigure
             ));
         }
 
-        $position = $this->position->for($entity, $from, $to, new TaxDisclosure(true, true));
-        $currency = $position['currency'];
+        // Asked before anything is added up: sales nobody may read, or nobody has imported, come to
+        // no kinds of sale at all, and a sum over none of them would be nought.
+        $companies = EntityBooks::verifiedCompanies($entity);
+        $refused = EntityBooks::whyNothingCanBeAdded($companies, EntityBooks::currencyFor($entity, $companies), $from);
 
-        if ($currency === null) {
-            return $answer(Metric::unavailable(
-                Unavailable::MISSING_EXCHANGE_RATE,
-                'This entity\'s companies keep their books in different currencies and none was stated for the entity itself.',
-                [],
-                'تُمسك شركات هذا الكيان دفاترها بعملات مختلفة، ولم تُحدَّد عملة للكيان نفسه.',
-            ));
+        if ($refused !== null) {
+            return $answer($refused);
+        }
+
+        $position = $this->position->for($entity, $from, $to, new TaxDisclosure(true, true));
+        $currency = (string) $position['currency'];
+        $settled = $position['figures']['base_at_a_decided_rate'];
+
+        if ($settled->reason === Unavailable::RATE_NOT_SETTLED) {
+            // Too many kinds of sale to look at each, so which of them the old rate covers is not known.
+            return $answer($settled, $currency);
         }
 
         $total = Money::zero($currency);

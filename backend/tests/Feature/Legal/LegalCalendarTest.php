@@ -152,6 +152,8 @@ final class LegalCalendarTest extends TestCase
         }
 
         self::assertSame(['duty', 'risk', 'case', 'letter', 'registration', 'document', 'evidence', 'act', 'rule', 'change', 'closing', 'task', 'approval'], array_column($answer['meta']['kinds'], 'code'));
+        // Only its holder has a piece of work on their list, so whoever reads it here is led to the duty.
+        self::assertSame('/legal/status/'.$duty->id.'?entity='.$this->entity->id, $found['task aimed_for']['link']);
         self::assertSame(array_column($answer['data']['entries'], 'on'), collect($answer['data']['entries'])->pluck('on')->sort()->values()->all());
 
         // Corrected on the record, and nowhere else.

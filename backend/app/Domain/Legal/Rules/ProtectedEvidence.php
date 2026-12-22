@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Domain\Legal\Rules;
 
-use App\Domain\Legal\Derived\OwnershipFigure;
 use App\Domain\Legal\LegalFactKey;
 
 /**
@@ -40,6 +39,12 @@ use App\Domain\Legal\LegalFactKey;
  * read. That is the only arrangement where a stored trace is safe to serve, to log, to export and to
  * hand an assistant — which is the list the decision names.
  *
+ * ## A figure worked out of the books
+ *
+ * What an entity sold costs `finance.view` and every company behind it wherever it is shown, and a
+ * stored trace is served to whoever may open the entity's duties. So a computed figure is masked
+ * too, whichever it is, and is read where its cost is asked: the thresholds and the tax position.
+ *
  * ## What is not masked, and why
  *
  * The rule's own literals (`value`, `values`) stay. They are the rule, they are inside
@@ -56,12 +61,11 @@ final class ProtectedEvidence
     /**
      * Whether an input declared this way reads evidence that is masked.
      *
-     * A `fact`-sourced input naming a sensitive kind, and nothing else. `RuleInputs` refuses
-     * `fact_key` on any other source, so the question is exactly *does this name a protected fact
-     * kind* — and asking it of the declaration rather than of the value is what keeps the integer
-     * row count covered by the same line: `FactEvidence` answers an `integer` input over a multi-row
-     * kind with how many rows are in force, and a count of an entity's shareholders discloses as
-     * surely as one of their names.
+     * A `fact`-sourced input naming a sensitive kind, a recorded field that carries one, or any
+     * figure this platform works out. Asking it of the declaration rather than of the value is what
+     * keeps the integer row count covered by the same line: `FactEvidence` answers an `integer`
+     * input over a multi-row kind with how many rows are in force, and a count of an entity's
+     * shareholders discloses as surely as one of their names.
      *
      * @param  array<string, mixed>  $declaration
      */
@@ -72,11 +76,10 @@ final class ProtectedEvidence
         $derived = $declaration['derived_key'] ?? null;
 
         // A shareholding read through a payment is the same shareholding, so the catalogue of
-        // recorded fields says which of them carry a protected fact. A sum of holdings is the
-        // holdings again, and where one person holds everything it is that person's.
+        // recorded fields says which of them carry a protected fact.
         return (is_string($key) && LegalFactKey::isSensitive($key))
             || (is_string($record) && RecordAttribute::isProtected($record))
-            || (is_string($derived) && OwnershipFigure::exists($derived));
+            || (is_string($derived) && $derived !== '');
     }
 
     /**

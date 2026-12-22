@@ -17,6 +17,7 @@ use App\Providers\Legal\BooksFilingFigures;
 use App\Providers\Legal\TaxBalances;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Support\PreparesFilings;
 use Tests\TestCase;
@@ -161,14 +162,50 @@ final class TaxBalancesTest extends TestCase
     }
 
     #[Test]
-    public function another_countrys_return_is_not_given_this_countrys_tax(): void
+    public function what_is_held_back_from_suppliers_is_owed_at_home_once_a_rule_states_a_rate(): void
+    {
+        $owed = fn (): array => collect($this->balances())->where('tax', TaxType::WITHHOLDING)->values()->all();
+        $this->boughtFrom('YY', '300.000');
+        self::assertSame([], $owed());
+
+        $this->approvedRule($this->jurisdiction, RuleOutcome::RATE, ['unit' => 'percent', 'rate' => '10', 'tax' => TaxType::WITHHOLDING],
+            key: 'withholding.standard', packCode: 'FIX.withholding', topic: 'withholding_tax');
+        [$row] = $owed();
+
+        self::assertSame([(int) $this->jurisdiction->id, 'worked_out', '30.000', '30.000'], [
+            $row['place']['id'], $row['basis'], $row['due']['value'], $row['outstanding']['value'],
+        ]);
+
+        // Handed over to the authority, in part.
+        $this->callAs($this->owner, 'POST', '/api/v1/legal/entities/'.$this->entity->id.'/tax-payments', [
+            'company_id' => $this->company->id, 'jurisdiction_id' => $this->jurisdiction->id, 'tax' => TaxType::WITHHOLDING,
+            'period_from' => '2026-11-01', 'period_to' => '2026-11-30', 'amount' => '12.000', 'currency' => 'KWD', 'paid_on' => '2026-12-09', 'reference' => 'FIX-2',
+        ])->assertCreated();
+
+        self::assertSame(['12.000', '18.000'], [$owed()[0]['paid']['value'], $owed()[0]['outstanding']['value']]);
+    }
+
+    /** @return iterable<string, array{string}> */
+    public static function figuresOfThisCountryAlone(): iterable
+    {
+        yield 'value added tax' => ['vat_return.net_tax'];
+        yield 'withholding' => ['withholding_tax.withholding_due'];
+    }
+
+    #[Test]
+    #[DataProvider('figuresOfThisCountryAlone')]
+    public function another_countrys_return_is_not_given_this_countrys_tax(string $name): void
     {
         $abroad = Jurisdiction::query()->create([
             'code' => 'YY', 'level' => 'country', 'country_code' => 'YY', 'name' => 'Otherland', 'name_ar' => 'بلاد أخرى', 'coverage_status' => Jurisdiction::COVERAGE_UNKNOWN,
         ]);
+        $this->approvedRule($this->jurisdiction, RuleOutcome::RATE, ['unit' => 'percent', 'rate' => '10', 'tax' => TaxType::WITHHOLDING],
+            key: 'withholding.standard', packCode: 'FIX.withholding', topic: 'withholding_tax');
+        $this->boughtFrom('YY', '300.000');
+        self::assertNotNull($this->workedOut($this->jurisdiction, $name));
 
         app(LegalEntityContext::class)->resolve($this->owner);
-        $figure = app(BooksFilingFigures::class)->of(['vat_return.net_tax'], $this->company, '2026-11-01', '2026-11-30', $abroad)['figures']['vat_return.net_tax'];
+        $figure = app(BooksFilingFigures::class)->of([$name], $this->company, '2026-11-01', '2026-11-30', $abroad)['figures'][$name];
 
         self::assertSame(Unavailable::NO_RATE_RULE_IN_FORCE, $figure->reason);
         self::assertStringContainsString('Otherland', (string) $figure->detail);
@@ -237,6 +274,20 @@ final class TaxBalancesTest extends TestCase
         app(LegalEntityContext::class)->resolve($this->owner);
 
         return app(BooksFilingFigures::class)->of([$name], $this->company, '2026-11-01', '2026-11-30', $place)['figures'][$name]->money()?->toResponseString();
+    }
+
+    /** A supplier's document, signed as Odoo signs one: what is payable is negative. */
+    private function boughtFrom(string $country, string $amount): void
+    {
+        $invoice = $this->document($this->company, '2026-11-15', $amount, '0.000', 'in_invoice');
+        $partner = (int) DB::table('partners')->max('odoo_id') + 1;
+        DB::table('partners')->insert([
+            'odoo_connection_id' => $this->company->odoo_connection_id, 'odoo_id' => $partner, 'name' => 'Fixture supplier '.$partner,
+            'country_code' => $country, 'created_at' => now(), 'updated_at' => now(),
+        ]);
+        DB::table('invoices')->where('id', $invoice->id)->update([
+            'partner_odoo_id' => $partner, 'commercial_partner_odoo_id' => $partner, 'amount_untaxed_signed' => '-'.$amount,
+        ]);
     }
 
     private function soldTo(string $state, string $amount): void

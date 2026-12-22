@@ -94,13 +94,13 @@ return [
 
     'notice_about' => [
         'named' => ':entity: :title. Date: :on.',
-        'unnamed' => ':entity. Date: :on.',
+        'unnamed' => ':entity, date: :on.',
     ],
-    'notice_found' => ':whose. :what.',
+    'notice_found' => ':whose: :what.',
     'new_among' => ':all, of which new: :new',
     'notice_decision' => [
         'title' => 'A decision is waiting',
-        'whose' => ':what, for :whose. Asked for on :on.',
+        'whose' => ':what, for :whose, asked for on :on.',
         'law' => ':what. Asked for on :on.',
     ],
     'notice_source' => [
@@ -185,6 +185,7 @@ return [
         'what_was_read_does_not_fit_the_rule' => 'What was read is not in the form the rule expects.',
         'the_stored_rule_could_not_be_evaluated' => 'The approved rule could not be run as it is written.',
         'no_company_is_linked_to_this_entity_with_a_verified_link' => 'No company is linked to this entity with a verified link, so its books cannot be read.',
+        'not_every_company_of_this_entity_is_open_to_the_reader' => 'The figure adds up every company of the entity, and you do not hold all of them.',
         'this_entity_states_no_currency_and_its_companies_do_not_agree' => 'The entity states no currency and its companies use different ones, so their figures cannot be added.',
         'the_figures_could_not_be_stated_in_one_currency' => 'An exchange rate is missing, so the figures cannot be stated in one currency.',
         'no_fiscal_period_is_recorded_for_this_entity' => 'No financial year is recorded for this entity.',
@@ -218,6 +219,7 @@ return [
         'correct_the_rule' => 'The rule has to be corrected and approved again. Nothing recorded on the entity will answer it.',
         'approve_a_rule' => 'A rule for these dates has to be reviewed and approved.',
         'state_the_time_zone' => 'Record the time zone of the jurisdiction.',
+        'ask_for_access' => 'Ask whoever manages access for the entity\'s other companies.',
     ],
 
     // How far a source can still be relied on.
@@ -831,6 +833,7 @@ return [
         'already_done' => 'This work is already finished.',
         'already_cancelled' => 'This work was called off.',
         'blocked_states_no_reason' => 'Say what is stopping it.',
+        'the_text_is_not_decided_yet' => 'This work ends when the changed text is decided on. Open the text and decide there.',
         'title_is_blank' => 'Give it a title.',
         'it_did_not_finish' => 'It was cut off before it finished.',
     ],

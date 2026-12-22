@@ -120,8 +120,8 @@ final class PossibleDuplicates extends CompanyCheck
                 'payments_examined' => $payments,
                 'window_days' => self::WINDOW_DAYS,
             ], [
-                self::unjudged($readDocuments ? 0 : 1, 'Documents were not compared, because they have never been synchronised.', 'لم تُقارَن المستندات لأنها لم تُزامَن قط.'),
-                self::unjudged($readPayments ? 0 : 1, 'Payments were not compared, because they have never been synchronised.', 'لم تُقارَن الدفعات لأنها لم تُزامَن قط.'),
+                self::leftOut(! $readDocuments, 'Documents were not compared, because they have never been synchronised.', 'لم تُقارَن المستندات لأنها لم تُزامَن قط.'),
+                self::leftOut(! $readPayments, 'Payments were not compared, because they have never been synchronised.', 'لم تُقارَن الدفعات لأنها لم تُزامَن قط.'),
             ]);
     }
 

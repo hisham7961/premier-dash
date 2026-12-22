@@ -216,9 +216,11 @@ class _AppliesHere extends StatelessWidget {
 
     final lines = rowsOf(area['applicability_lines']);
     final shared = sharedReasons(lines, why);
+    // Where each market has a line of its own on the page, what is not covered is said there.
     final uncovered = [
-      for (final one in rowsOf(area['coverage']))
-        if (one['state'] != 'covered') one,
+      if (area['follows_the_market'] != true)
+        for (final one in rowsOf(area['coverage']))
+          if (one['state'] != 'covered') one,
     ];
 
     return Card(

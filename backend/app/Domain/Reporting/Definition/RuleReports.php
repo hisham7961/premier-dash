@@ -18,8 +18,10 @@ interface RuleReports
 
     public const CORPORATE_TAX = 'corporate_tax';
 
+    public const WITHHOLDING_TAX = 'withholding_tax';
+
     /** @var list<string> */
-    public const ALL = [self::VAT_RETURN, self::SALES_TAX, self::CORPORATE_TAX];
+    public const ALL = [self::VAT_RETURN, self::SALES_TAX, self::CORPORATE_TAX, self::WITHHOLDING_TAX];
 
     /**
      * Why no company in scope can be answered for these days, or null where one can.
