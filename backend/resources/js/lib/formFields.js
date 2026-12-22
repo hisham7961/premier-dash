@@ -1,0 +1,100 @@
+/*
+ * A form written as a list of fields: what it opens with, and what it sends.
+ *
+ * A field is `{ key, type, label, hint?, required?, wide?, options?, placeholder?, when? }`. Its
+ * value is held as the text in its box until it is sent, and a box left empty is not sent at all:
+ * the server tells "not said" from "none". One that opened with something and was emptied is sent
+ * as none, or what it held would stay.
+ *
+ * | type | what it asks for |
+ * |---|---|
+ * | `text`, `long`, `date` | words, several lines of them, a day; a text may suggest `options` |
+ * | `both`, `bothLong` | the same in English and in Arabic: `key` and `key_ar` |
+ * | `number` | a figure, sent as the plain decimal the server reads |
+ * | `share` | a percentage, sent as a part of one |
+ * | `percent` | a percentage, sent as it is written |
+ * | `money` | an amount in `key` and its currency in `currency` |
+ * | `choice` | one of `options` |
+ * | `yes_no` | yes, no, or not said |
+ * | `several` | any number of `options` |
+ * | `words` | any number of words, those in `options` suggested |
+ * | `pick` | one record found by typing: `search(words)` asks the server; `options` names the one held |
+ * | `rows` | the same few fields (`of`) over again, `add` being what the button says |
+ */
+const ARABIC_DIGITS = /[\u0660-\u0669\u06f0-\u06f9]/g;
+
+/** A figure as somebody typed or pasted it, in the one form the server reads. */
+export function plainNumber(typed) {
+    return String(typed ?? '')
+        .replace(ARABIC_DIGITS, (digit) => String(digit.charCodeAt(0) & 0xf))
+        .replace(/\u066b/g, '.')
+        .replace(/[,\u066c\s]/g, '');
+}
+
+const LISTS = ['several', 'words'];
+const empty = (field) => (LISTS.includes(field.type) ? [] : '');
+const twoOf = (field) => [field.key, `${field.key}_ar`];
+const unsaid = (value) => value === '' || value === null || value === undefined;
+
+/** A stored value as its box shows it. */
+const boxed = {
+    yes_no: (value) => (value ? 'yes' : 'no'),
+    share: (value) => String(Math.round(Number(value) * 1e6) / 1e4),
+};
+
+/** What the boxes hold when the form opens. `held` is what is already known, by key. */
+export function openWith(fields, held = {}) {
+    const values = {};
+    const put = (key, fallback) => { values[key] = held[key] ?? fallback; };
+
+    for (const field of fields) {
+        if (field.type === 'both' || field.type === 'bothLong') twoOf(field).forEach((key) => put(key, ''));
+        else if (field.type === 'rows') values[field.key] = (held[field.key]?.length ? held[field.key] : [{}]).map((row) => openWith(field.of, row));
+        else if (boxed[field.type] && !unsaid(held[field.key])) values[field.key] = boxed[field.type](held[field.key]);
+        else put(field.key, field.start ?? empty(field));
+
+        if (field.type === 'money') put(field.currency, field.startCurrency ?? '');
+    }
+
+    return values;
+}
+
+/** The fields on show for these values. */
+export const shownFields = (fields, values) => fields.filter((field) => !field.when || field.when(values));
+
+/** What must be filled in and is not, by its label. The server's own word for it is a column's name. */
+export const stillNeeded = (fields, values) => shownFields(fields, values)
+    .filter((field) => field.required && Object.keys(sendable([field], values)).length === 0)
+    .map(({ label }) => label);
+
+/** The body of the request: only the fields on show, and only what somebody filled in or took away. */
+export function sendable(fields, values, held = {}) {
+    const body = {};
+    const put = (key, value) => {
+        if (!unsaid(value)) body[key] = value;
+        else if (!unsaid(held[key])) body[key] = null;
+    };
+    const words = (key) => put(key, String(values[key] ?? '').trim());
+
+    for (const field of shownFields(fields, values)) {
+        const value = values[field.key];
+
+        if (field.type === 'both' || field.type === 'bothLong') twoOf(field).forEach(words);
+        else if (field.type === 'number' || field.type === 'percent') put(field.key, plainNumber(value));
+        else if (field.type === 'share') put(field.key, plainNumber(value) === '' ? '' : Number(plainNumber(value)) / 100);
+        else if (field.type === 'yes_no') put(field.key, { yes: true, no: false }[value]);
+        else if (LISTS.includes(field.type)) { if (value.length > 0 || held[field.key]?.length > 0) body[field.key] = [...value]; }
+        else if (field.type === 'rows') {
+            const rows = value.map((row) => sendable(field.of, row)).filter((row) => Object.keys(row).length > 0);
+            if (rows.length > 0 || held[field.key]?.length > 0) body[field.key] = rows;
+        }
+        else if (field.type === 'money') {
+            const amount = plainNumber(value);
+            put(field.key, amount);
+            put(field.currency, amount === '' ? '' : String(values[field.currency] ?? '').trim().toUpperCase());
+        } else if (field.type === 'pick') put(field.key, value);
+        else words(field.key);
+    }
+
+    return body;
+}
