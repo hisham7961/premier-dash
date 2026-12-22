@@ -474,6 +474,9 @@ export const legal = {
     entities: (params, signal) => api.get('/legal/entities', { params, signal }),
     // §5's one entity, with its facts, registrations, establishments and ownership total.
     entity: (entity, signal) => api.get(`/legal/entities/${entity}`, { signal }),
+    entityAccess: (entity, signal) => api.get(`/legal/entities/${entity}/access`, { signal }),
+    giveEntityAccess: (entity, payload) => api.post(`/legal/entities/${entity}/access`, payload),
+    endEntityAccess: (entity, grant, payload) => api.post(`/legal/entities/${entity}/access/${grant}/revocation`, payload),
     // The decision surface. `seenDigest` is echoed back from what the screen rendered, never
     // read from the row: reading it from the row would compare the payload with itself.
     approvals: (params, signal) => api.get('/legal/approvals', { params, signal }),

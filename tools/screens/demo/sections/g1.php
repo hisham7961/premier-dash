@@ -163,6 +163,21 @@ return static function (LegalDemoWorld $world): void {
         $try($clerk, 'POST', '/exports', $file('receivables_ageing', 'pdf'));
         $at(3);
         $try($this->owner, 'POST', '/exports', $file('financial_summary'));
+
+        // ── Who opens the trading company, beside the people who hold it ─────────────────────
+        // They hold no company: a person who does is let in by that, and is not given a second way.
+        $this->person('Example adviser from an outside tax office with a long name', 'adviser@example.test', [Permissions::LEGAL_VIEW])->companies()->sync([]);
+        $this->person('Example planner', 'planner@example.test', [])->companies()->sync([]);
+        $access = fn (string $who, string $kind, string $purpose, ?string $until): array => $this->call($this->owner, 'POST', "/legal/entities/{$trading->id}/access", [
+            'sign_in_name' => $who, 'kind' => $kind, 'purpose' => $purpose, 'until' => $until,
+        ])['data'];
+
+        $at(24 * 30);
+        $planner = $access('planner@example.test', 'colleague', 'Preparing the budget for next year', null);
+        $access('adviser@example.test', 'advisor', 'Reading the 2024 purchase ledger before the review', now()->addDays(40)->toDateString());
+        $at(24 * 5);
+        $this->call($this->owner, 'POST', "/legal/entities/{$trading->id}/access/{$planner['id']}/revocation", ['reason' => 'The budget has been agreed.']);
+        $access('planner@example.test', 'colleague', 'Following the purchase ledger until it is complete', null);
         $at(0);
     })->call($world);
 };

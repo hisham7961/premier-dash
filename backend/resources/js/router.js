@@ -338,6 +338,8 @@ export const routes = [
                 component: () => import('./pages/legal/EntitiesPage.vue'),
                 meta: { permission: 'legal.view' },
             },
+            // Either of two permissions opens it, which the server decides and a list of keys cannot say.
+            { path: '/legal/entities/:entity(\\d+)/access', name: 'legal.entity-access', component: () => import('./pages/legal/EntityAccessPage.vue'), meta: { permission: 'legal.view' } },
             /*
              * §4's approval queue. `legal.view` alone opens it: reading what is waiting is not deciding
              * it, and a reader who may open the centre may see that something needs a decision. The

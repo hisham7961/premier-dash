@@ -59,6 +59,7 @@ import UiField from '../../components/UiField.vue';
 import UiInput from '../../components/UiInput.vue';
 import UiSelect from '../../components/UiSelect.vue';
 import { legal as api } from '../../api/endpoints.js';
+import { useAuthStore } from '../../stores/auth.js';
 import { useCompanyResource } from '../../composables/useLegalScope.js';
 import { useResource } from '../../composables/useResource.js';
 import { useFilterStore } from '../../stores/filters.js';
@@ -79,6 +80,8 @@ import {
 
 const { t, locale } = useI18n();
 const filters = useFilterStore();
+/** Who opens an entity is for the people who may change it. The server asks for either as well. */
+const mayGiveAccess = computed(() => useAuthStore().canAny(['legal.manage_entities', 'legal.manage_advisors']));
 
 const search = ref('');
 const kindFilter = ref('');
@@ -252,6 +255,7 @@ function cycle(days) {
               </header>
 
               <p class="ent-head__source">{{ t(`legal.entities.sourceSays.${chosen.source}`, {}, '') }}</p>
+              <router-link v-if="mayGiveAccess" :to="{ name: 'legal.entity-access', params: { entity: chosen.id } }" class="ent-head__access">{{ t('legal.access.link') }}</router-link>
 
               <!--
                 The owner's rule, said where it bites. An entity whose verified links span two
@@ -581,6 +585,14 @@ function cycle(days) {
     margin: 8px 0 0;
     font-size: 13px;
     color: var(--text-muted);
+}
+
+.ent-head__access {
+    display: inline-block;
+    margin-block-start: 8px;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--brand-ink);
 }
 
 .ent-head__warn {

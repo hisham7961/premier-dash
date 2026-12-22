@@ -865,7 +865,7 @@ const Map<String, String> _en = {
   // Re-authentication: the password prompt in front of an administrative act. The server
   // answers 403 `reauth_required` and `ReauthSheet` raises these.
   'reauth.title': 'Confirm it is you',
-  'reauth.why': 'This change hands out access, so it asks for your password again — a token on its own is not enough.',
+  'reauth.why': 'Your password is asked for again before the acts that matter most, so that it is certainly you.',
   'reauth.window': 'Confirming now covers the next {n} minutes on this device.',
   'reauth.password': 'Your password',
   'reauth.code': 'Authenticator code',
@@ -3935,7 +3935,7 @@ const Map<String, String> _ar = {
 
   // إعادة التحقق: طلب كلمة المرور قبل إجراء إداري.
   'reauth.title': 'أكِّد أنك أنت',
-  'reauth.why': 'هذا التغيير يمنح صلاحيات، فيُطلب منك كلمة المرور مرة أخرى — الجلسة وحدها لا تكفي.',
+  'reauth.why': 'تُطلب كلمة المرور من جديد قبل أهم الإجراءات، للتأكد من أنك أنت من يقوم بها.',
   'reauth.window': 'التأكيد الآن يغطي {n} دقيقة القادمة على هذا الجهاز.',
   'reauth.password': 'كلمة المرور',
   'reauth.code': 'رمز المصادقة',
