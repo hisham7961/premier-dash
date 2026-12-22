@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Legal;
 
-use App\Domain\Legal\Closing\PeriodName;
+use App\Domain\Support\PeriodName;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 

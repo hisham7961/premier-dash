@@ -173,7 +173,6 @@ const DYNAMIC_ONLY = {
     'search.groups.customer': ['components/SearchBox.vue'],
     'search.groups.order': ['components/SearchBox.vue'],
     'search.groups.product': ['components/SearchBox.vue'],
-    'exports.reports.products': ['pages/ExportsPage.vue'],
     'admin.sync.steps.products': ['pages/admin/SyncPage.vue'],
     'permissions.group.products': ['pages/admin/PermissionCenterPage.vue', 'pages/admin/RolesPage.vue'],
 };

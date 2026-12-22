@@ -24,8 +24,10 @@ import DateFilterSheet from '../components/DateFilterSheet.vue';
 import AnalysisView from '../components/AnalysisView.vue';
 import AlertBanner from '../components/AlertBanner.vue';
 import DataTable from '../components/DataTable.vue';
+import LedgerTable from '../components/LedgerTable.vue';
 import MoneyText from '../components/MoneyText.vue';
 import StateBlock from '../components/StateBlock.vue';
+import StatementTable from '../components/StatementTable.vue';
 import StatusChip from '../components/StatusChip.vue';
 import TablePager from '../components/TablePager.vue';
 import UiCard from '../components/UiCard.vue';
@@ -46,6 +48,7 @@ import { useAuthStore } from '../stores/auth.js';
 import { useUiStore } from '../stores/ui.js';
 import { useI18n } from '../i18n/index.js';
 import { formatDate } from '../lib/format.js';
+import { LEDGER, RECORDS, STATEMENT, shapeOf } from '../lib/reportShape.js';
 import { definitionFrom, stateFrom } from '../lib/savedReport.js';
 
 const { t, locale } = useI18n();
@@ -57,6 +60,8 @@ const router = useRouter();
 
 const filterOpen = ref(false);
 const chosen = ref(null);
+/** A link named what to open, and it has not been opened yet. */
+const following = ref(Boolean(route.query.saved || route.query.report));
 const page = ref(1);
 const perPage = ref(25);
 const sort = ref(null);
@@ -127,7 +132,16 @@ const withheldDimensions = computed(() =>
 );
 
 const isRecords = computed(() => meta.value?.kind === 'records');
-const columns = computed(() => result.value?.columns ?? []);
+/*
+ * With one company chosen, a column naming it would say the same thing on every row, and on a
+ * phone would head every card with it. The company is named above the report already.
+ */
+const columns = computed(() => (result.value?.columns ?? []).filter((column) => shape.value !== RECORDS || column.id !== 'company' || filters.companies.length !== 1));
+
+const shape = computed(() => shapeOf(result.value?.columns ?? []));
+
+/** Where a row came from, when that is a document this reader can open. */
+const documentOf = (row) => (row.source?.type === 'invoice' && auth.can('finance.view') ? { name: 'invoice', params: { id: row.source.id } } : null);
 
 /*
  * A record table's columns, adapted for DataTable. The money and status cells are rendered by
@@ -146,7 +160,8 @@ const tableColumns = computed(() =>
         nowrap: column.type === 'date' || column.type === 'status',
         // A sentence this platform wrote — a quality finding, a remediation — needs a reading
         // measure, not an equal share of a nine-column table.
-        prose: Boolean(column.localised),
+        prose: Boolean(column.localised) && !column.leads,
+        primary: Boolean(column.leads),
         mono: column.type === 'text' && /number|sku|document|reference/.test(column.id),
     })),
 );
@@ -323,6 +338,8 @@ function open(entry) {
     openedSaved.value = null;
     chosen.value = entry.id;
     page.value = 1;
+    // A statement is read whole. Its headings and the totals under them belong on one page.
+    if (shapeOf(entry.columns ?? []) === STATEMENT) perPage.value = Math.max(perPage.value, 100);
     sort.value = null;
     direction.value = null;
     grouping.value = null;
@@ -580,26 +597,33 @@ async function exportAs(format) {
 }
 
 onMounted(async () => {
-    await Promise.all([
-        catalogue.load(),
-        savedSetups.load(),
-        auth.can('reports.export') ? schedules.load() : Promise.resolve(),
-    ]);
+    const listed = catalogue.load();
+    const setups = savedSetups.load();
+
+    if (auth.can('reports.export')) schedules.load();
+
+    await listed;
 
     // A link can name a saved setup, which carries its own period and groupings; otherwise
     // it names a plain report, run over whatever period the reader is already on.
-    const setup = route.query.saved
-        ? savedList.value.find((candidate) => String(candidate.id) === String(route.query.saved))
-        : null;
+    if (route.query.saved) {
+        await setups;
 
-    if (setup) {
-        await openSaved(setup);
+        const setup = savedList.value.find((candidate) => String(candidate.id) === String(route.query.saved));
 
-        return;
+        following.value = false;
+
+        if (setup) {
+            await openSaved(setup);
+
+            return;
+        }
     }
 
     const wanted = route.query.report ? String(route.query.report) : null;
     const entry = everyReport.value.find((candidate) => candidate.id === wanted);
+
+    following.value = false;
 
     if (entry) open(entry);
 });
@@ -677,8 +701,9 @@ watch(() => filters.analyticsQuery, () => {
 
             <!-- The report. -->
             <div class="main">
+                <StateBlock v-if="following" state="loading" :rows="8" />
                 <StateBlock
-                    v-if="!chosen"
+                    v-else-if="!chosen"
                     state="empty"
                     :title="t('reports.pickTitle')"
                     :body="t('reports.pickBody')"
@@ -785,9 +810,13 @@ watch(() => filters.analyticsQuery, () => {
                     -->
                     <!-- A record report: declared columns, server-side sorting over the whole set. -->
                     <UiCard v-if="isRecords && answerable" :padded="false">
+                        <StatementTable v-if="shape === STATEMENT && rows.length" :columns="columns" :rows="rows" :caption="label(report)" />
+                        <LedgerTable v-else-if="shape === LEDGER && rows.length" :columns="columns" :rows="rows" :caption="label(report)" :document-of="documentOf" />
                         <DataTable
+                            v-else
                             :columns="tableColumns"
                             :rows="rows"
+                            :adds-up="(row) => row.level === 'total'"
                             :sort="meta?.sort"
                             :direction="meta?.direction"
                             :loading="answer.isLoading.value"
@@ -797,8 +826,11 @@ watch(() => filters.analyticsQuery, () => {
                             @retry="run"
                         >
                             <template v-for="column in columns" :key="column.id" #[`cell-${column.id}`]="{ row }">
+                                <!-- What a total does not add up is not missing from it. -->
+                                <template v-if="row.level === 'total' && row[column.id] == null" />
+                                <router-link v-else-if="column.id === 'document' && documentOf(row)" :to="documentOf(row)"><bdi>{{ row.document }}</bdi></router-link>
                                 <MoneyText
-                                    v-if="column.type === 'money'"
+                                    v-else-if="column.type === 'money'"
                                     :value="row[column.id]"
                                     :currency="currencyOf(row, column)"
                                     :decimals="decimalsOf(row[column.id])"
@@ -815,7 +847,7 @@ watch(() => filters.analyticsQuery, () => {
                             </template>
                         </DataTable>
 
-                        <template v-if="rows.length" #footer>
+                        <template v-if="rows.length && (shape !== STATEMENT || meta.total > rows.length)" #footer>
                             <TablePager :meta="meta" @page="setPage" @per-page="setPerPage" />
                         </template>
                     </UiCard>
@@ -1044,7 +1076,7 @@ watch(() => filters.analyticsQuery, () => {
     max-width: 92ch;
 }
 .stamp { color: var(--text-muted); margin: 0; }
-.export-group { display: inline-flex; align-items: center; gap: 8px; }
+.export-group { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
 .export-label { color: var(--text-muted); align-self: center; margin-inline-end: 2px; }
 
 /* A saved setup carries its report's name under its own, so two setups of the same report

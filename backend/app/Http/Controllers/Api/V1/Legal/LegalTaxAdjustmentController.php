@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1\Legal;
 
-use App\Domain\Legal\Closing\PeriodName;
 use App\Domain\Legal\EntityBooks;
 use App\Domain\Legal\ProblemSentences;
 use App\Domain\Legal\Rules\RatesForEntity;
 use App\Domain\Legal\Rules\RuleEvaluator;
 use App\Domain\Legal\Tax\TaxAdjustments;
+use App\Domain\Support\PeriodName;
 use App\Http\Controllers\Controller;
 use App\Models\LegalEntity;
 use App\Models\LegalTaxAdjustment;

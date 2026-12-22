@@ -95,7 +95,7 @@ final readonly class Statement
                 'line' => $line->label,
                 'line_ar' => $line->labelAr,
                 ...$amounts,
-                'currency' => $line->level === StatementLine::HEADING ? null : $this->currency,
+                'currency' => $line->amounts === [] ? null : $this->currency,
                 'note' => $line->note,
                 'note_ar' => $line->noteAr,
             ];

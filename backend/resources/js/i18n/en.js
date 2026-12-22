@@ -1918,6 +1918,8 @@ export default {
         unavailableHere: 'This report cannot be answered yet',
         notRun: 'Nothing to show for this report yet.',
         noRows: 'No rows match this report in this period.',
+        byRule: 'By {rule}, version {version}',
+        noBalance: 'These books were not read back to their beginning, so no balance is known after each entry.',
         rows: 'Rows per page',
         grouping: 'Group by',
         bucket: 'Bucket by',
@@ -2891,8 +2893,12 @@ export default {
         requested: 'Requested',
         rows: 'Rows',
         download: 'Download',
+        held: 'Kept without a time limit, because a closed period or a filing rests on it',
         revoked_company_revoked: 'Covers a company you no longer have access to',
+        revoked_combined_not_permitted: 'Covers several companies or legal entities, and your role no longer includes combined reporting',
         revoked_not_permitted: 'Your role no longer includes these figures',
+        revoked_entity_revoked: 'About a legal entity you no longer have access to',
+        revoked_legal_entity_revoked: 'About a legal entity you no longer have access to',
         generate: 'Generate',
         generating: 'Generating…',
         // The four statuses the API sends, spelled as it spells them. These read 'pending'
@@ -2918,14 +2924,6 @@ export default {
         retention: {
             one: 'A finished file can be downloaded for one hour.',
             other: 'A finished file can be downloaded for {n} hours.',
-        },
-        reports: {
-            sales_orders: 'Sales orders',
-            invoices: 'Invoices',
-            receivables_ageing: 'Receivables ageing',
-            inventory_balances: 'Stock balances',
-            products: 'Products',
-            financial_summary: 'Financial summary',
         },
     },
     targets: {

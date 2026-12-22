@@ -58,6 +58,8 @@ const props = defineProps({
      */
     totals: { type: Object, default: null },
     totalsLabel: { type: String, default: null },
+    /** Which rows add others up, where a report puts its totals among its rows: `(row) => boolean`. */
+    addsUp: { type: Function, default: null },
 });
 const emit = defineEmits(['sort', 'retry']);
 
@@ -140,7 +142,7 @@ function ariaSort(column) {
                 <tr
                     v-for="row in rows"
                     :key="row[rowKey]"
-                    :class="{ 'tr--link': rowTo }"
+                    :class="{ 'tr--link': rowTo, 'tr--total': addsUp?.(row) }"
                     @click="rowTo ? $router.push(rowTo(row)) : null"
                 >
                     <td
@@ -267,6 +269,10 @@ function ariaSort(column) {
     background: var(--surface-sunken);
     font-weight: 600;
     color: var(--text);
+}
+.table .tr--total td {
+    background: var(--surface-sunken);
+    font-weight: 600;
 }
 .tr--link {
     cursor: pointer;

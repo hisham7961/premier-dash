@@ -170,11 +170,11 @@ owner reading "الطلبات".
 not asserted: `backend/resources/js/pages/terminologyCoverage.test.mjs` takes every entry whose
 English **and** Arabic both read one of these words, scans every `.vue` file for its call sites,
 and fails unless the three tables in this section are exactly what it found — thirteen
-substituted, five left at the ordinary word, twelve reached only through a built key. One entry is
+substituted, five left at the ordinary word, eleven reached only through a built key. One entry is
 held out of that scan by name, `suppliers.orders`, for the reason given below the second table;
 because the exclusion is applied before the scan, every other assertion in the file is blind to it,
 so a test of its own asserts it is still rendered at the default and fails the day it is wrapped.
-Thirty-one entries in all: thirteen, five, twelve, and that one. Pairing the two
+Thirty entries in all: thirteen, five, eleven, and that one. Pairing the two
 languages is what separates a label that names the thing from one that merely shares an English
 word with it — `orders.title` is "Orders" / "الطلبات", while `dashboard.order_count` is "Orders"
 / "عدد الطلبات" and `ranking.order` is "Order" / "الاتجاه".
@@ -238,7 +238,7 @@ one entry the coverage test excludes by name (`NOT_THE_SAME_THING`), and its cas
 exclusion honest: it names `pages/SuppliersPage.vue` as the one call site and fails if the label
 is ever substituted there, or disappears.
 
-Twelve further entries are reached only through a key the code builds at run time, so there is
+Eleven further entries are reached only through a key the code builds at run time, so there is
 no written label at the call site to wrap. Two of them — the order and the product search result
 groups — are nonetheless substituted, by mapping the id before it becomes a key; the rest are not,
 for the reason under the table:
@@ -249,7 +249,6 @@ for the reason under the table:
 | `metricGroup.customers`, `metricGroup.products` | `ExplorerPage.vue`, `DashboardBuilderPage.vue`, `CustomReportForm.vue` | a metric group id |
 | `insights.figure.customer`, `insights.figure.product` | `InsightsPage.vue` | a figure name chosen by the detector that measured it |
 | `search.groups.order`, `search.groups.customer`, `search.groups.product` | `SearchBox.vue` | a search result group's type — *the order and the product are mapped and substituted, the customer is not, see below* |
-| `exports.reports.products` | `ExportsPage.vue` | a report's key |
 | `admin.sync.steps.products` | `SyncPage.vue` | a sync step's key |
 | `permissions.group.products` | `PermissionCenterPage.vue`, `RolesPage.vue` | a permission group's name |
 

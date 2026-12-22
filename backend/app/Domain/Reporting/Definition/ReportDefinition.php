@@ -163,6 +163,13 @@ final class ReportDefinition implements JsonSerializable
         public readonly array $ledgerSegments = [],
         /** What kind of thing the finished file is, printed on it: one of `ArtifactClass`. */
         public readonly string $artifactClass = ArtifactClass::MANAGEMENT_REPORT,
+        /**
+         * Whether there is nothing to draw up until somebody says which days it covers.
+         *
+         * A list of orders with no dates is all the orders. A statement with none is a statement of
+         * nothing, and one of a period nobody chose would be printed as though it had been asked for.
+         */
+        public readonly bool $needsPeriod = false,
     ) {}
 
     /**
@@ -499,6 +506,7 @@ final class ReportDefinition implements JsonSerializable
             'sensitive_permission' => $this->sensitiveHint,
             'also_requires' => $this->alsoRequires,
             'artifact_class' => $this->artifactClass,
+            'needs_period' => $this->needsPeriod,
             'sort' => $this->sort,
             'direction' => $this->direction,
             'visualisation' => $this->visualisation,
