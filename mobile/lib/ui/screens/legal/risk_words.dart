@@ -104,6 +104,15 @@ String? termsInWords(Strings strings, Json? terms) {
         });
 }
 
+/// How loudly a severity is said. The word stands with the colour everywhere.
+Color? severityTone(BuildContext context, Object? severity) =>
+    toneColor(context, switch (severity) {
+      'critical' => Urgency.danger,
+      'high' => Urgency.warning,
+      'medium' => Urgency.info,
+      _ => null,
+    });
+
 /// How bad a risk is, how sure anybody is of it, and that the assistant only proposed it.
 class RiskMarks extends StatelessWidget {
   const RiskMarks(this.risk, {super.key});
@@ -122,12 +131,7 @@ class RiskMarks extends StatelessWidget {
         if (severity != null)
           StatusChip(
             strings('legal.risk.severity.$severity'),
-            tone: toneColor(context, switch (severity) {
-              'critical' => Urgency.danger,
-              'high' => Urgency.warning,
-              'medium' => Urgency.info,
-              _ => null,
-            }),
+            tone: severityTone(context, severity),
           ),
         if (risk['is_proposal'] == true)
           StatusChip(strings('legal.risk.proposed'), tone: PremierColors.of(context).brand)

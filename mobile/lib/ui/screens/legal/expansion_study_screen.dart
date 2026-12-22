@@ -27,6 +27,7 @@ import 'form_asks.dart';
 import 'legal_links.dart';
 import 'legal_rates.dart';
 import 'paper_pieces.dart';
+import 'risk_words.dart';
 
 class ExpansionStudyScreen extends StatelessWidget {
   const ExpansionStudyScreen({
@@ -417,7 +418,8 @@ class _Subject extends StatelessWidget {
           subjectName(strings, subject),
           style: theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
         ),
-        if (apart != null) ProseText(apart, style: theme.textTheme.bodySmall),
+        if (apart ?? onlyPotential(strings, subject) case final note?)
+          ProseText(note, style: theme.textTheme.bodySmall),
         if (subject['group'] == 'tax')
           ..._byTax(context, strings)
         else
@@ -529,10 +531,12 @@ class _InBrief extends StatelessWidget {
       );
     }
 
-    // What fits beside the name of a place stands beside it, and a sentence under it.
+    // What fits beside the name of a place stands beside it, and a sentence under it. Steps nobody
+    // has priced have no figure to stand there, so what was found is read instead.
+    final cost = figureOf(cell);
     final beside = switch (cell) {
       _ when answerFor(cell) != null => OutcomeChip(cell),
-      _ when figureOf(cell) != null => CostText(
+      _ when cost != null && cost.reason != 'not_yet_measured' => CostText(
         cell,
         style: words?.copyWith(fontWeight: FontWeight.w600),
       ),
@@ -544,7 +548,21 @@ class _InBrief extends StatelessWidget {
       spacing: 3,
       children: [
         if (beside != null) FigureRow(start: named, end: beside) else if (place != null) named,
+        if (lengthIn(strings, cell) case final length?) ProseText(length, style: small),
         if (beside == null) Text(written(wordsOf(strings, cell, 'statement') ?? ''), style: words),
+        if (risksOf(cell) case final risks when risks.isNotEmpty)
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: [
+              for (final one in risks)
+                StatusChip(
+                  '${strings('legal.risk.severity.${one['severity']}')}: '
+                  '${wordsOf(strings, one, 'category_label') ?? ''}',
+                  tone: severityTone(context, one['severity']),
+                ),
+            ],
+          ),
         for (final one in requirementsOf(cell))
           Text(written(wordsOf(strings, one, 'statement') ?? ''), style: small),
         for (final condition in nearOf(strings, cell)) Text(condition, style: small),

@@ -18,6 +18,8 @@ import '../../widgets/metrics.dart';
 import '../../widgets/primitives.dart';
 import 'act_sheet.dart';
 import 'legal_rates.dart';
+import 'risk_words.dart';
+import 'scenario_tables.dart' show whyNot;
 
 /// What decides first whether a company can be there at all, then what it costs, then the rest.
 const _groups = ['eligibility', 'cost', 'tax', 'trade', 'operations', 'risk'];
@@ -146,18 +148,57 @@ List<Json> taxesUnsaid(Json cell) => [
     if (tax['state'] == 'silent') tax,
 ];
 
-/// The parts a cost was quoted in, those no rate converts included.
+/// The way out of a place, step by step and in order.
+List<Json> stepsOf(Json cell) => rowsOf(cell['steps']);
+
+/// What could go wrong at a place, worst first. None of it has happened.
+List<Json> risksOf(Json cell) => rowsOf(cell['risks']);
+
+/// The parts a cost was quoted in, those no rate converts included. The steps of the way out are
+/// read in their order and not also as parts.
 List<Json> partsOf(Json cell) {
+  if (stepsOf(cell).isNotEmpty) return const [];
   final parts = mapOf(cell['breakdown']);
 
   return [...rowsOf(parts['items']), ...rowsOf(parts['unpriceable'])];
+}
+
+/// "Takes 60 to 90 days", or that nobody has looked it up. Null for a subject that has no length.
+String? lengthIn(Strings strings, Json cell) {
+  if (cell['takes'] == null) return null;
+  final takes = Metric.from(cell['takes']);
+  int days(Object? figure) => int.tryParse('${figure ?? ''}') ?? 0;
+
+  if (takes.isRange) {
+    return strings.plural('legal.expansion.takesBetween', days(takes.high), {
+      'low': isolated(Formats(strings.locale.languageCode).count(days(takes.low))),
+    });
+  }
+
+  return takes.isAvailable
+      ? strings.plural('legal.expansion.takes', days(takes.raw))
+      : whyNot(strings, cell['takes']);
+}
+
+/// What the rule named beside a risk charges, or why no amount is given.
+String penaltyIn(Strings strings, Json penalty) {
+  final why = penalty['unavailable'];
+  final says = mapOf(why)['reason'] == 'not_permitted'
+      ? strings('legal.risk.withheld')
+      : termsInWords(strings, mapOrNull(penalty['terms'])) ??
+            whyNot(strings, why) ??
+            strings('metric.unavailable');
+  final title = wordsOf(strings, penalty, 'title');
+
+  return title == null ? says : '${named(title)}: $says';
 }
 
 /// The figure a cell is compared by. Parts quoted in several currencies have no one amount on file,
 /// only what they come to.
 Metric? figureOf(Json cell) => switch (cell['figure']) {
   final Map<dynamic, dynamic> figure => Metric.from(figure),
-  _ when partsOf(cell).isNotEmpty => Metric.from(mapOf(cell['breakdown'])['total']),
+  _ when (partsOf(cell).isNotEmpty || stepsOf(cell).isNotEmpty) && cell['breakdown'] != null =>
+    Metric.from(mapOf(cell['breakdown'])['total']),
   _ => null,
 };
 
@@ -185,10 +226,17 @@ List<Json> requirementsOf(Json cell) => rowsOf(mapOf(cell['for_these_markets'])[
 String? apartFrom(Strings strings, Json subject) {
   final set = mapOf(subject['comparability']);
 
+  if (subject['dimension'] == 'risks') return null;
+
   return set['state'] == 'conditions_differ' || subject['dimension'] == 'taxes'
       ? wordsOf(strings, set, 'note')
       : null;
 }
+
+/// That none of the risks has come about, said once above all of them.
+String? onlyPotential(Strings strings, Json subject) => subject['dimension'] == 'risks'
+    ? wordsOf(strings, mapOf(mapOf(subject['cells']).values.firstOrNull), 'note')
+    : null;
 
 /// What a place answers, in a word and a colour. An audit is owed or not: nothing is refused by one.
 class OutcomeChip extends StatelessWidget {
