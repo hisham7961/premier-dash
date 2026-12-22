@@ -30,9 +30,6 @@ use Tests\Support\MirroredBooks;
  */
 final class EveryCheckIsolationTest extends AuditTestCase
 {
-    /** These cannot find anything: what they would read is not mirrored, and they say so. */
-    private const NEVER_FIND = ['bank_statement_agreement', 'evidence_coverage'];
-
     /** Asks about two companies at once, so it has tests of its own. */
     private const ABOUT_TWO = ['intercompany_mirrors'];
 
@@ -170,7 +167,7 @@ final class EveryCheckIsolationTest extends AuditTestCase
     {
         $keys = array_map(static fn ($check): string => $check->key(), app(BooksAudit::class)->checks());
 
-        self::assertEqualsCanonicalizing($keys, [...array_keys(DefectiveBooks::defects()), ...self::NEVER_FIND, ...self::ABOUT_TWO]);
+        self::assertEqualsCanonicalizing($keys, [...array_keys(DefectiveBooks::defects()), ...self::ABOUT_TWO]);
         self::assertSame(self::ABOUT_TWO, app(BooksAudit::class)->betweenCompanies());
     }
 
@@ -203,6 +200,14 @@ final class EveryCheckIsolationTest extends AuditTestCase
             $this->books->watched('2026-01-01', '2026-07-31');
             (new MirroredBooks($this->other))->watched('2026-01-01', '2026-07-31');
             SubscriptionSources::forget();
+        }
+
+        if ($key === 'bank_statement_agreement') {
+            $this->books->read('bank_statements', 'bank_statement_lines');
+        }
+
+        if ($key === 'evidence_coverage') {
+            $this->books->readPapers();
         }
 
         if ($key === 'related_party_transactions') {
