@@ -93,6 +93,9 @@ class _Adjustments extends StatelessWidget {
   static bool _under(Json rule, Json row) =>
       rule['key'] == row['rule_key'] && rule['jurisdiction_id'] == row['jurisdiction_id'];
 
+  static bool _same(Json rule, Json other) =>
+      rule['key'] == other['key'] && rule['jurisdiction_id'] == other['jurisdiction_id'];
+
   List<_Entry> _entries(String direction) {
     final rules = _rules(direction);
     final rows = [
@@ -304,7 +307,10 @@ class _Adjustments extends StatelessWidget {
         title: said('$direction.record'),
         action: said('record'),
         body: rules.isEmpty ? said('noRulesYet') : null,
-        held: {'name': title(rule), if (rule != null) 'rule': '${rules.indexOf(rule)}'},
+        held: {
+          'name': title(rule),
+          if (rule != null) 'rule': '${rules.indexWhere((one) => _same(one, rule))}',
+        },
         asks: (_) => [
           FormAsk.words('name', said('what'), required: true),
           if (rules.isNotEmpty)

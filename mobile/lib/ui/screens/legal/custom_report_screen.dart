@@ -166,7 +166,7 @@ class _Rows extends StatelessWidget {
     if (!_figure.hasMatch(words)) return isolated(words);
 
     return switch (column['type']) {
-      'money' => isolated('${quantityOf(formats, words)} ${meta['currency']}'),
+      'money' => isolated('${exactly(formats, words)} ${meta['currency']}'),
       'percent' => isolated('${quantityOf(formats, words)}%'),
       'count' || 'quantity' || 'decimal' => isolated(quantityOf(formats, words)),
       _ => isolated(words),

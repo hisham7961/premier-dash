@@ -4,6 +4,7 @@ library;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/formats.dart';
+import '../../../core/money.dart' show Decimal;
 import '../../../l10n/strings.dart';
 import '../../../models/filings.dart';
 import '../../../models/papers.dart';
@@ -12,7 +13,6 @@ import '../../widgets/choice_menu.dart';
 import '../../widgets/primitives.dart';
 import '../reports_screen.dart';
 import 'act_sheet.dart' show openPage;
-import 'market_pieces.dart' show quantityOf;
 import 'paper_pieces.dart';
 
 /// "VAT return, version 3": one version of an authority's form or taxonomy.
@@ -27,15 +27,24 @@ String documentName(Strings strings, Json document) => strings('legal.filing.doc
   'language': strings('legal.filing.documents.in.${document['language']}'),
 });
 
-/// What a field says, or null where it says nothing. A figure keeps every decimal the server sent:
-/// a filing is copied from here digit by digit.
+/// A figure with every decimal the server sent: a filing is copied from here digit by digit.
+String exactly(Formats formats, Object? raw) {
+  final point = '$raw'.indexOf('.');
+
+  return formats.decimal(
+    Decimal.tryParse('$raw'),
+    places: point < 0 ? 0 : '$raw'.length - point - 1,
+  );
+}
+
+/// What a field says, or null where it says nothing.
 String? fieldSaid(Formats formats, Object? type, Json held) {
   final value = held['value'];
   if (value == null) return null;
 
   return switch (type) {
-    'money' => isolated('${quantityOf(formats, value)} ${held['currency'] ?? ''}'.trim()),
-    'number' => isolated(quantityOf(formats, value)),
+    'money' => isolated('${exactly(formats, value)} ${held['currency'] ?? ''}'.trim()),
+    'number' => isolated(exactly(formats, value)),
     'date' => isolated(formats.date('$value')),
     _ => isolated('$value'),
   };

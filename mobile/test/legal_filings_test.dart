@@ -1,0 +1,1207 @@
+/// Government filings on a handset.
+///
+/// What has to hold: the next one to hand in comes first and only an open original can be late, an
+/// approval covers the document it was given for, nothing says that approving sends anything, what
+/// a role does not open is said to be withheld, and nobody is offered an act the server would
+/// refuse.
+library;
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:premier_dashboard/data/file_source.dart' show ChosenFile;
+import 'package:premier_dashboard/state/app_state.dart';
+import 'package:premier_dashboard/ui/screens/legal/filing_adjustments_screen.dart';
+import 'package:premier_dashboard/ui/screens/legal/filing_reports_screen.dart';
+import 'package:premier_dashboard/ui/screens/legal/legal_modules.dart';
+import 'package:premier_dashboard/ui/screens/legal/legal_records.dart';
+
+import 'layout_fit.dart';
+import 'legal_filings.dart';
+import 'legal_papers.dart' show Reading, fileHere, handsOver;
+import 'legal_screen.dart';
+
+const _worksOnThem = ['legal.view', 'legal.manage_obligations', 'legal.manage_documents'];
+
+Future<LegalScreen> _register(
+  WidgetTester tester,
+  Object answer, {
+  Map<String, Object> more = const {},
+  List<String> permissions = _worksOnThem,
+  String locale = 'en',
+  double textScale = 1,
+}) => openLegalScreen(
+  tester,
+  LegalModule.filings,
+  answers: {filingsPath: answer, ...more},
+  permissions: permissions,
+  locale: locale,
+  textScale: textScale,
+);
+
+/// Opens a filing as an address names it, and the part of it named [view].
+Future<LegalScreen> _filing(
+  WidgetTester tester,
+  Object answer, {
+  int id = 1,
+  String? view,
+  Map<String, Object> more = const {},
+  List<String> permissions = _worksOnThem,
+  String locale = 'en',
+  double textScale = 1,
+}) => openLegalScreen(
+  tester,
+  LegalModule.filings,
+  answers: {'$filingsPath/$id': answer, '$filingsPath/$id/submission': gate(), ...more},
+  page: (auth, filters) => legalRecord(
+    Uri.parse('/legal/filings/$id${view == null ? '' : '?view=$view'}'),
+    auth,
+    filters,
+  )!,
+  permissions: permissions,
+  locale: locale,
+  textScale: textScale,
+);
+
+/// What the page sent, and where to.
+List<List<Object?>> _sent(LegalScreen page) => [
+  for (final one in page.asked)
+    if (one.method != 'GET') ['${one.method} ${one.path}', one.body],
+];
+
+void _inOrder(LegalScreen page, List<String> words) {
+  var from = 0;
+  for (final word in words) {
+    final at = page.lines.indexWhere((line) => line.contains(word), from);
+    expect(at, isNot(-1), reason: '"$word" does not come after line $from of ${page.lines}');
+    from = at;
+  }
+}
+
+void main() {
+  group('the register', () {
+    final rows = [
+      filingRow(1, 'draft'),
+      filingRow(2, 'approved', {'version': 2, 'due_on': '2026-01-30'}),
+      filingRow(3, 'accepted', {'due_on': '2026-04-30'}),
+    ];
+
+    testWidgets('leads with the next one to hand in, and only an open original can be late', (
+      tester,
+    ) async {
+      final page = await _register(tester, filingRegister(rows));
+
+      _inOrder(page, [
+        'Next to hand in',
+        '30 Jan 2099',
+        'Example return',
+        'October to December 2098',
+        'Every filing',
+        'Version 2',
+        'An amendment has no date of its own',
+        'Accepted by the authority',
+        '30 Apr 2026',
+        'Approving a filing here sends it to nobody.',
+      ]);
+      expect(page.says('ago'), isFalse, reason: '${page.lines}');
+      expect(page.says('late'), isFalse);
+    });
+
+    testWidgets('narrows to one stage, and what is next stays where it is', (tester) async {
+      final page = await _register(
+        tester,
+        (Asked asked) => asked.query['status'] == 'accepted'
+            ? filingRegister([rows.last], {'next': rows.first})
+            : filingRegister(rows),
+      );
+      await page.tap('Every stage');
+      await page.tap('Accepted by the authority');
+
+      expect(page.last(filingsPath).query['status'], 'accepted');
+      expect(page.says('30 Jan 2099'), isTrue);
+      expect(page.says('Version 2'), isFalse, reason: '${page.lines}');
+    });
+
+    testWidgets('names the books that are not chosen, and a reader opens none', (tester) async {
+      final page = await _register(
+        tester,
+        filingRegister(
+          [filingRow(3, 'accepted')],
+          {
+            'books_not_shown': ['Second Trading'],
+          },
+        ),
+        permissions: const ['legal.view'],
+      );
+
+      expect(page.says('Everything opened here has been handed in'), isTrue);
+      expect(page.says('Filings from the books of Second Trading are not listed'), isTrue);
+      expect(page.says('Open a filing'), isFalse);
+      expect(page.says('Tax adjustments'), isFalse, reason: 'their role does not open them');
+      expect(page.says('Reports'), isFalse);
+      expect(page.says('are kept on the web dashboard'), isTrue);
+    });
+
+    testWidgets('one is opened from what is owed, and each choice narrows the next', (
+      tester,
+    ) async {
+      final page = await _register(
+        tester,
+        filingRegister([]),
+        more: {
+          '/legal/entities/1/filing-options': {
+            'data': {
+              'planned': false,
+              'books': [
+                {'id': 1, 'name': 'First Trading'},
+              ],
+              'books_not_shown': <String>[],
+              'obligations': [
+                owedDuty(7, 'Example return'),
+                owedDuty(8, 'Already open', {
+                  'filings': [
+                    {'id': 2, 'company_id': 1},
+                  ],
+                }),
+              ],
+            },
+          },
+          'POST $filingsPath': (Asked _) => (
+            201,
+            {
+              'data': {'id': 11},
+            },
+          ),
+          '$filingsPath/11': wholeFiling(11, 'draft'),
+        },
+      );
+      expect(page.says('No filing has been opened for this entity yet'), isTrue);
+      await page.tap('Open a filing');
+
+      expect(page.says('Already open'), isFalse);
+      expect(page.says('From whose books'), isFalse, reason: 'one set of books is not a choice');
+      await page.tap('Authority');
+      await page.tap('Example Registry');
+      expect(page.says('Nobody has described this authority’s form here'), isTrue);
+      await page.tap('Example Registry');
+      await page.tap('Example Returns Office');
+      await page.tap('Open the filing');
+
+      expect(_sent(page), [
+        [
+          'POST $filingsPath',
+          {'legal_obligation_id': 7, 'authority_id': 4, 'company_id': 1, 'form_definition_id': 3},
+        ],
+      ]);
+      expect(page.asked.last.path, '$filingsPath/11', reason: 'the one it made is what opens');
+    });
+  });
+
+  group('one that is being prepared', () {
+    testWidgets('says what it needs with a way to each thing, and then what it says', (
+      tester,
+    ) async {
+      final page = await _filing(tester, draftFiling());
+
+      _inOrder(page, [
+        'Example return',
+        'October to December 2098',
+        'First Trading W.L.L.',
+        'Not ready for review',
+        '4 things are still missing.',
+        '30 Jan 2099',
+        'What it needs',
+        'Every field is settled',
+        '1 field is still open.',
+        'No document has been made from it yet.',
+        'No close has been opened for December 2098.',
+        'October 2098',
+        'In review',
+        'Tax for the period',
+        'Tax on sales',
+        '73,115.884 KWD',
+        'Each kind of sale at its approved rate.',
+        'Tax to recover',
+        'Not available',
+        'No approved rule says how much.',
+        'Name of the person declaring',
+        'Not filled in',
+        'Example position',
+        'Approving a filing here sends it to nobody.',
+      ]);
+      expect(page.says('There is no document to check yet'), isFalse, reason: 'it is said once');
+      expect(page.says('And much more'), isFalse, reason: 'a close speaks for itself');
+      expect(page.says('November 2098'), isFalse, reason: 'a close that stands holds nothing');
+    });
+
+    testWidgets('the answers only a person can give are filled in together', (tester) async {
+      final page = await _filing(
+        tester,
+        draftFiling(),
+        more: {
+          'PUT $filingsPath/1/answers': {'data': <String, Object>{}},
+        },
+      );
+      await page.tap('Fill in the answers');
+      expect(page.times('Tax on sales'), 1, reason: 'a figure is not typed in');
+      await page.enter('Name of the person declaring', 'Example Signatory');
+      await page.tap('Save');
+
+      expect(_sent(page), [
+        [
+          'PUT $filingsPath/1/answers',
+          {
+            'answers': {'C1': 'Example Signatory', 'C2': 'Example position'},
+          },
+        ],
+      ]);
+    });
+
+    testWidgets('a document in a taxonomy names an approved version of the right year', (
+      tester,
+    ) async {
+      Map<String, Object?> version(int id, String year, String status, [String? until]) => {
+        'id': id,
+        'title': 'Example taxonomy',
+        'title_ar': 'تصنيف مثال',
+        'version': year,
+        'status': status,
+        'effective_from': '2097-01-01',
+        'effective_to': until,
+      };
+      final page = await _filing(
+        tester,
+        draftFiling(),
+        view: 'documents',
+        more: {
+          '/legal/taxonomies': {
+            'data': [
+              version(2, '2098', 'approved'),
+              version(3, '2099', 'draft'),
+              version(4, '2097', 'approved', '2097-12-31'),
+            ],
+          },
+          'POST $filingsPath/1/documents': (Asked _) => (201, {'data': <String, Object>{}}),
+        },
+      );
+      expect(page.says('No document has been made from this filing yet'), isTrue);
+      await page.tap('Make a document');
+      await page.tap('PDF');
+      await page.tap('XBRL');
+      expect(page.says('Example taxonomy, version 2098'), isTrue, reason: '${page.lines}');
+      await page.tap('Make a document');
+
+      expect(_sent(page), [
+        [
+          'POST $filingsPath/1/documents',
+          {'format': 'xbrl', 'taxonomy_id': 2},
+        ],
+      ]);
+    });
+
+    testWidgets('every document says what it is and what its checks found', (tester) async {
+      final page = await _filing(
+        tester,
+        wholeFiling(
+          1,
+          'draft',
+          over: {
+            'documents': [
+              filingDocument(9, {'is_approved': true}),
+              filingDocument(8, {
+                'format': 'ixbrl',
+                'language': 'ar',
+                'is_current': false,
+                'taxonomy': 'Example taxonomy, version 2098',
+                'taxonomy_ar': 'تصنيف مثال',
+                'validation': {
+                  'outcome': 'invalid',
+                  'outcome_label': 'Failed a check',
+                  'outcome_label_ar': 'لم يجتز فحصاً',
+                  'checked_by': 'Premier 1',
+                  'findings': [
+                    {
+                      'rule': 'sum',
+                      'message': 'The parts do not add up to the total.',
+                      'message_ar': 'لا يساوي مجموع الأجزاء الإجمالي.',
+                    },
+                  ],
+                },
+              }),
+              filingDocument(7, {
+                'format': 'csv',
+                'is_current': false,
+                'withheld': true,
+                'download_url': null,
+              }),
+              filingDocument(6, {'format': 'xlsx', 'is_current': false, 'download_url': null}),
+            ],
+          },
+        ),
+        view: 'documents',
+      );
+
+      _inOrder(page, [
+        'PDF, in English',
+        'Approved',
+        'Draft, not filed with anybody',
+        '55 KB',
+        'Every field is filled',
+        'iXBRL, in Arabic',
+        'An earlier one',
+        'Written in Example taxonomy, version 2098',
+        'Failed a check',
+        'The parts do not add up to the total.',
+        'CSV',
+        'It holds figures your role does not open',
+        'XLSX',
+        'The file is no longer kept',
+      ]);
+      expect(page.times('Download'), 2, reason: 'only what can be downloaded offers to be');
+    });
+  });
+
+  group('signing', () {
+    final waiting = {
+      'id': 40,
+      'operation': 'legal.filing.review',
+      'digest': 'd' * 64,
+      'requested_by': 'Example accountant',
+      'requested_at': '2026-12-13T06:00:00Z',
+      'may_decide': true,
+    };
+    Map<String, dynamic> asked({bool mayDecide = true}) => wholeFiling(
+      1,
+      'in_review',
+      over: {
+        'waiting': {...waiting, 'may_decide': mayDecide},
+        'documents': [filingDocument(9)],
+      },
+    );
+
+    testWidgets('covers the document that was shown, or sends it back with a reason', (
+      tester,
+    ) async {
+      final page = await _filing(
+        tester,
+        asked(),
+        more: {
+          'POST $filingsPath/1/review/decision': {'data': <String, Object>{}},
+        },
+      );
+      expect(page.says('Waiting for the review'), isTrue);
+      expect(page.says('asked for the review on 13 Dec 2026'), isTrue, reason: '${page.lines}');
+
+      await page.tap('Record the review');
+      await page.enter('You sign as', 'Finance manager');
+      await page.tap('Record the review');
+      await page.tap('Send it back');
+      await page.enter('What has to change', 'The name is wrong.');
+      await page.tap('Send it back');
+
+      expect(_sent(page), [
+        [
+          'POST $filingsPath/1/review/decision',
+          {'decision': 'approve', 'seen_digest': 'd' * 64, 'qualification': 'Finance manager'},
+        ],
+        [
+          'POST $filingsPath/1/review/decision',
+          {'decision': 'refuse', 'seen_digest': 'd' * 64, 'note': 'The name is wrong.'},
+        ],
+      ]);
+    });
+
+    testWidgets('is waited for by whoever may not give it', (tester) async {
+      final page = await _filing(tester, asked(mayDecide: false), permissions: ['legal.view']);
+
+      expect(page.says('Waiting for the review'), isTrue);
+      expect(page.says('Record the review'), isFalse);
+      expect(page.says('Send it back'), isFalse);
+    });
+
+    testWidgets('a review can be asked for while the books are open, an approval says it waits', (
+      tester,
+    ) async {
+      final closes = {
+        'checks': [
+          for (final key in ['fields', 'document', 'validation']) need(key),
+          need('closes', [
+            ('never_closed', 'No close has been opened for December 2098.', 'لم يُفتح إقفال.'),
+          ]),
+        ],
+        'holding': ['closes'],
+      };
+      final page = await _filing(
+        tester,
+        wholeFiling(
+          1,
+          'draft',
+          readiness: {
+            ...closes,
+            'may_ask': ['legal.filing.review'],
+          },
+          may: {'change': true, 'request_review': true},
+          over: {
+            'documents': [filingDocument(9)],
+          },
+        ),
+        more: {
+          'POST $filingsPath/1/review': (Asked _) => (201, {'data': <String, Object>{}}),
+        },
+      );
+      expect(page.says('Ready for review'), isTrue);
+      expect(page.says('The final approval also waits for the books behind it'), isTrue);
+      await page.tap('Ask for a review');
+      await page.tap('Ask for a review');
+      expect(_sent(page).map((one) => one.first), ['POST $filingsPath/1/review']);
+
+      final reviewed = await _filing(
+        tester,
+        wholeFiling(
+          1,
+          'in_review',
+          readiness: closes,
+          over: {
+            'documents': [filingDocument(9)],
+            'requests': [filingRequest(41, 'legal.filing.review', 'approved')],
+          },
+        ),
+        view: 'signing',
+      );
+      _inOrder(reviewed, [
+        'Reviewed, not ready to approve',
+        'What has been signed',
+        'Review',
+        'Signed',
+        'Covers the document the filing has now',
+      ]);
+      expect(reviewed.says('Finance manager'), isTrue);
+    });
+
+    testWidgets('an approval that something changed under is said to be gone', (tester) async {
+      final page = await _filing(
+        tester,
+        wholeFiling(
+          1,
+          'approved',
+          readiness: {
+            'checks': [
+              need('fields'),
+              need('document', [
+                ('figures_moved', 'The figures changed. Make it again.', 'تغيّرت الأرقام.'),
+              ]),
+              need('validation'),
+              need('closes'),
+            ],
+            'holding': ['document'],
+            'figures_moved': true,
+          },
+          may: {'change': true, 'make_document': true},
+          over: {
+            'requests': [
+              filingRequest(41, 'legal.filing.approve', 'approved', {'stands': false}),
+            ],
+          },
+        ),
+      );
+
+      expect(page.says('The approval no longer stands'), isTrue);
+      expect(page.says('Something changed after'), isTrue);
+      expect(page.says('The figures changed. Make it again.'), isTrue);
+      expect(page.says('Make a document'), isTrue);
+    });
+  });
+
+  group('with the authority', () {
+    Map<String, Object> papers([List<Object> kept = const []]) => {
+      '/legal/entities/1/documents': {'data': kept, 'meta': <String, Object>{}},
+      '/legal/document-vocabulary': {
+        'data': {
+          'accepted_extensions': ['pdf', 'jpg'],
+        },
+      },
+      'POST /legal/entities/1/documents': (Asked _) => (
+        201,
+        {
+          'data': {'id': 90},
+        },
+      ),
+    };
+
+    testWidgets('a paper that was added is not added twice when what it was for is refused', (
+      tester,
+    ) async {
+      final file = fileHere('receipt 77.pdf');
+      handsOver(ChosenFile(path: file.path, name: 'receipt 77.pdf', bytes: file.lengthSync()));
+      var tries = 0;
+      final page = await _filing(
+        tester,
+        approvedFiling(),
+        view: 'authority',
+        more: {
+          ...papers(),
+          'POST $filingsPath/1/submissions': (Asked _) => tries++ == 0
+              ? (
+                  422,
+                  {
+                    'message': 'No.',
+                    'details': [
+                      {
+                        'code': 'submitted_in_the_future',
+                        'en': 'That day has not come yet.',
+                        'ar': 'لم يأتِ ذلك اليوم بعد.',
+                      },
+                    ],
+                  },
+                )
+              : (201, {'data': <String, Object>{}}),
+        },
+      );
+      expect(page.says('Approved, not submitted'), isTrue);
+      expect(page.says('Nobody has recorded handing it in'), isTrue);
+      expect(page.says('Sending filings is switched off.'), isTrue);
+      expect(page.says('Versions'), isFalse, reason: 'one version is nothing to list');
+      expect(page.times('Record that it was handed in'), 1, reason: 'the act is offered once');
+
+      await page.tap('Record that it was handed in');
+      await page.enter('Reference', 'EX-77');
+      await page.tap('Choose from files');
+      await page.enter('What to call it, in Arabic', 'إيصال 77');
+      await page.send('Record that it was handed in');
+      expect(page.says('That day has not come yet.'), isTrue, reason: '${page.lines}');
+      await page.send('Record that it was handed in');
+
+      final sent = _sent(page);
+      expect(sent.map((one) => one.first), [
+        'POST /legal/entities/1/documents',
+        'POST $filingsPath/1/submissions',
+        'POST $filingsPath/1/submissions',
+      ]);
+      expect(sent.first.last, {
+        'classification': 'government_correspondence',
+        'title': 'receipt 77',
+        'title_ar': 'إيصال 77',
+        'file': 'receipt 77.pdf',
+      });
+      final recorded = sent.last.last! as Map;
+      expect(recorded['submission_reference'], 'EX-77');
+      expect(recorded['receipt_document_id'], 90);
+      expect(recorded.containsKey('document_id'), isFalse, reason: 'there is one it can be');
+    });
+
+    testWidgets('a rejection needs the reason, and the paper unless somebody was only told', (
+      tester,
+    ) async {
+      final page = await _filing(
+        tester,
+        wholeFiling(
+          1,
+          'submitted',
+          readiness: {'state': 'handed_in'},
+          may: {'record_outcome': true, 'amend': true},
+          over: {
+            'lines_are': 'as_filed',
+            'documents': [
+              filingDocument(9, {'is_approved': true}),
+            ],
+            'submissions': [handedIn()],
+          },
+        ),
+        view: 'authority',
+        more: {
+          ...papers([
+            {'id': 80, 'title': 'Answer to EX-77', 'title_ar': 'الرد على EX-77'},
+          ]),
+          'PUT $filingsPath/submissions/5/outcome': {'data': <String, Object>{}},
+        },
+      );
+      _inOrder(page, [
+        'Submitted, no answer yet',
+        'handed it in on 15 Dec 2026',
+        'Handed in on 15 Dec 2026',
+        'outside this platform',
+        'EX-77',
+        'No receipt is recorded',
+        'The authority has not answered yet',
+      ]);
+      expect(page.says('Sending it from here'), isFalse, reason: 'it has gone already');
+
+      await page.tap('Record the answer');
+      await page.tap('The answer');
+      await page.tap('Rejected');
+      await page.tap('Record the answer');
+      expect(_sent(page), isEmpty, reason: 'neither the reason nor the paper is there');
+      await page.enter('The reason the authority gave', 'The name is wrong.');
+      await page.tap('From the authority’s own paper');
+      await page.tap('Somebody was told');
+      expect(page.says('The authority’s paper'), isFalse, reason: '${page.lines}');
+      await page.tap('Record the answer');
+
+      final [where, body] = _sent(page).single;
+      expect(where, 'PUT $filingsPath/submissions/5/outcome');
+      expect((body! as Map)..remove('outcome_on'), {
+        'outcome': 'rejected',
+        'outcome_reason': 'The name is wrong.',
+        'source': 'manual_entry',
+      });
+    });
+
+    final versions = [
+      filingVersion(1, 1, 'rejected'),
+      filingVersion(2, 2, 'draft', 'The office asked for another name.'),
+    ];
+
+    testWidgets('what was answered says how it is known, and what the books say since', (
+      tester,
+    ) async {
+      final first = wholeFiling(
+        1,
+        'rejected',
+        readiness: {'state': 'handed_in', 'figures_moved': true},
+        over: {
+          'lines_are': 'as_filed',
+          'versions': versions,
+          'amended_by_id': 2,
+          'lines': [
+            filingLine('B1', 'Tax on sales', 'الضريبة على المبيعات', '120.000', {
+              'differs_from': {'state': 'filled', 'value': '130.000', 'currency': 'KWD'},
+            }),
+          ],
+          'documents': [
+            filingDocument(9, {'is_approved': true}),
+          ],
+          'submissions': [
+            handedIn({
+              'receipt': {'id': 81, 'title': 'Receipt', 'title_ar': 'إيصال'},
+              'outcome': 'rejected',
+              'outcome_on': '2026-12-20',
+              'outcome_reason': 'The name is wrong.',
+              'outcome_source': 'authority_evidence',
+              'outcome_paper': {'id': 80, 'title': 'Answer to EX-77', 'title_ar': 'الرد'},
+              'outcome_recorded_by': 'Example accountant',
+              'outcome_recorded_at': '2026-12-21T06:00:00Z',
+            }),
+          ],
+        },
+      );
+      final page = await _filing(tester, first);
+      _inOrder(page, [
+        'Rejected by the authority',
+        'The name is wrong.',
+        'The books have changed since it was handed in.',
+        'A later version replaces this one.',
+        'As it was handed in.',
+        '120.000 KWD',
+        'The books now say 130.000 KWD',
+      ]);
+
+      final amendment = wholeFiling(
+        2,
+        'draft',
+        may: {'change': true},
+        over: {
+          'version': 2,
+          'versions': versions,
+          'supersedes_id': 1,
+          'amendment_reason': 'The office asked for another name.',
+        },
+      );
+      final answered = await _filing(
+        tester,
+        first,
+        view: 'authority',
+        more: {'$filingsPath/2': amendment},
+      );
+      _inOrder(answered, [
+        'Rejected, with an answer dated 20 Dec 2026',
+        'Read from the authority’s own paper: Answer to EX-77',
+        'Version 2',
+        'An amendment, opened on 12 Dec 2026',
+        'The office asked for another name.',
+        'Version 1',
+        'The original, opened on 11 Dec 2026',
+        'The one you are reading',
+      ]);
+      await answered.tap('Version 2');
+      expect(answered.says('It replaces an earlier version, because:'), isTrue);
+      expect(answered.says('30 Jan 2099'), isFalse, reason: 'the date was for the original');
+    });
+
+    testWidgets('it is amended with a reason, and the new version is opened', (tester) async {
+      final page = await _filing(
+        tester,
+        wholeFiling(
+          1,
+          'accepted',
+          readiness: {'state': 'handed_in'},
+          may: {'amend': true},
+          over: {
+            'submissions': [
+              handedIn({
+                'outcome': 'accepted',
+                'outcome_on': '2026-12-20',
+                'outcome_source': 'manual_entry',
+                'outcome_recorded_by': 'Example accountant',
+                'outcome_recorded_at': '2026-12-21T06:00:00Z',
+              }),
+            ],
+          },
+        ),
+        view: 'authority',
+        more: {
+          'POST $filingsPath/1/amendments': (Asked _) => (
+            201,
+            {
+              'data': {'id': 2},
+            },
+          ),
+          '$filingsPath/2': wholeFiling(2, 'draft', over: {'version': 2}),
+        },
+      );
+      expect(page.says('Written down as told, without the authority’s paper'), isTrue);
+      await page.tap('Amend it');
+      await page.enter('Why it is amended', 'An invoice was posted late.');
+      await page.tap('Amend it');
+
+      expect(_sent(page), [
+        [
+          'POST $filingsPath/1/amendments',
+          {'reason': 'An invoice was posted late.'},
+        ],
+      ]);
+      expect(page.asked.last.path, startsWith('$filingsPath/2'), reason: 'the new one is open');
+    });
+
+    testWidgets('sending asks once more before it goes, and needs an approval of its own', (
+      tester,
+    ) async {
+      const sends = [..._worksOnThem, 'legal.approve_actions'];
+      final asks = await _filing(
+        tester,
+        approvedFiling(),
+        view: 'authority',
+        more: {
+          '$filingsPath/1/submission': gate([
+            ('sending_not_approved', 'Nobody has approved sending it.', 'لم يوافق أحد على إرساله.'),
+          ]),
+          'POST $filingsPath/1/external-approval': (Asked _) => (201, {'data': <String, Object>{}}),
+        },
+        permissions: sends,
+      );
+      await asks.tap('Ask for approval to send it');
+      expect(_sent(asks).map((one) => one.first), ['POST $filingsPath/1/external-approval']);
+
+      final open = {'$filingsPath/1/submission': gate(const [])};
+      final reader = await _filing(tester, approvedFiling(), view: 'authority', more: open);
+      expect(reader.says('Everything sending needs is in place.'), isTrue);
+      expect(reader.says('Send it to the authority'), isFalse);
+
+      final page = await _filing(
+        tester,
+        approvedFiling(),
+        view: 'authority',
+        more: {
+          ...open,
+          'POST $filingsPath/1/submit': (Asked _) => (201, {'data': <String, Object>{}}),
+        },
+        permissions: sends,
+      );
+      await page.tap('Send it to the authority');
+      expect(_sent(page), isEmpty, reason: 'it has asked, and nothing has left');
+      await page.tap('Send it to the authority');
+      expect(_sent(page).map((one) => one.first), ['POST $filingsPath/1/submit']);
+    });
+  });
+
+  group('who may see what', () {
+    testWidgets(
+      'figures a role does not open are said to be withheld, and where it stands is not',
+      (tester) async {
+        final page = await _filing(
+          tester,
+          draftFiling(
+            may: {},
+            readiness: {
+              'checks': [
+                need('fields', [
+                  ('unavailable:B2', 'Tax to recover', 'ضريبة تُسترد'),
+                  ('unanswered:C1', 'Name of the person declaring', 'اسم المُقِر'),
+                ]),
+                need('document'),
+                need('validation'),
+                need('closes'),
+              ],
+              'holding': ['fields'],
+              'closes': <Object>[],
+            },
+            over: {
+              'lines': null,
+              'withheld': {
+                'en': 'Your role does not include the figures in this filing.',
+                'ar': 'لا يتضمن دورك الأرقام الواردة في هذا الإقرار.',
+              },
+            },
+          ),
+          permissions: const ['legal.view'],
+        );
+
+        _inOrder(page, [
+          'Not ready for review',
+          'Tax to recover',
+          'Name of the person declaring',
+          'What it says',
+          'Your role does not include the figures in this filing.',
+        ]);
+        for (final kept in ['73,115.884', 'Fill in the answers', 'Make a document']) {
+          expect(page.says(kept), isFalse, reason: kept);
+        }
+      },
+    );
+
+    testWidgets('a filing of a company the reader is not looking at is not here', (tester) async {
+      final page = await _filing(tester, 404);
+
+      expect(page.says('This filing is not here'), isTrue, reason: '${page.lines}');
+      expect(page.says('It belongs to a company you are not looking at'), isTrue);
+    });
+  });
+
+  group('tax adjustments', () {
+    Future<LegalScreen> open(
+      WidgetTester tester,
+      Object answer, {
+      Map<String, Object> more = const {},
+      List<String> permissions = const [
+        'legal.view',
+        'legal.view_financial_exposure',
+        'legal.manage_obligations',
+      ],
+      String locale = 'en',
+      double textScale = 1,
+    }) => openLegalScreen(
+      tester,
+      LegalModule.filings,
+      answers: {adjustmentsPath: answer, ...more},
+      page: (auth, filters) =>
+          FilingAdjustmentsScreen(auth: auth, filters: filters..setAvailable(theCompanies)),
+      permissions: permissions,
+      locale: locale,
+      textScale: textScale,
+    );
+
+    testWidgets(
+      'one with no rule or no amount, and a rule nobody answered, leave the profit open',
+      (tester) async {
+        final page = await open(tester, taxAdjustments());
+
+        _inOrder(page, [
+          '2 still unsettled',
+          'the taxable profit is unknown',
+          'Recorded for other periods:',
+          'The year 2001',
+          'Put back into the profit',
+          'Donations',
+          '1,250.000',
+          'Under: Donations. 50% of it counts.',
+          'Entertainment',
+          'No approved rule is named for it',
+          'Nobody has put an amount to it',
+          'Left out of the profit',
+          'Dividends received',
+          'If it comes to nothing, record nought.',
+        ]);
+
+        final none = await open(
+          tester,
+          taxAdjustments({
+            'adjustments': <Object>[],
+            'elsewhere': <Object>[],
+            'rules': {'added_back': <Object>[], 'left_out': <Object>[]},
+          }),
+        );
+        expect(none.says('Nothing recorded for this period'), isTrue);
+        expect(none.says('Nothing is put back'), isTrue);
+      },
+    );
+
+    testWidgets('one is recorded under the rule it answers, and taken out with a reason', (
+      tester,
+    ) async {
+      final page = await open(
+        tester,
+        taxAdjustments(),
+        more: {
+          'POST $adjustmentsPath': (Asked _) => (
+            201,
+            {
+              'data': {'id': 3},
+            },
+          ),
+          'DELETE /legal/tax-adjustments/1': (204, <String, Object>{}),
+          'DELETE /legal/tax-adjustments/2': (204, <String, Object>{}),
+        },
+      );
+      final asked = page.last(adjustmentsPath).query;
+      // The last button that says so is the rule nobody has answered, below what is put back.
+      await page.tap('Record it');
+      await page.enter('Amount (\u2068KWD\u2069)', '٠');
+      await page.enter('What it rests on', 'No dividends were received.');
+      await page.tap('Record it');
+      await page.tap('Take it out');
+      await page.enter('Why', 'Entered twice by mistake.');
+      await page.tap('Take it out');
+
+      expect(_sent(page), [
+        [
+          'POST $adjustmentsPath',
+          {
+            'company_id': 1,
+            'period_from': asked['from'],
+            'period_to': asked['to'],
+            'direction': 'left_out',
+            'name': 'Dividends received',
+            'basis': 'No dividends were received.',
+            'amount': '0',
+            'rule_key': 'profit.dividends',
+            'jurisdiction_id': 2,
+          },
+        ],
+        [
+          'DELETE /legal/tax-adjustments/2',
+          {'reason': 'Entered twice by mistake.'},
+        ],
+      ]);
+    });
+
+    testWidgets('are whole in Arabic and in large type', (tester) async {
+      final page = await open(tester, taxAdjustments(), locale: 'ar', textScale: 1.5);
+
+      _inOrder(page, ['غير محسومين', 'ما يُضاف إلى الربح', 'ويُحتسب منه', 'ما يُستبعد من الربح']);
+      expect(page.driftingFigures(), isEmpty);
+      expect(clippedIn(tester, find.byType(Scaffold)), isEmpty);
+    });
+  });
+
+  group('reports', () {
+    Future<LegalScreen> open(
+      WidgetTester tester, {
+      Map<String, Object> more = const {},
+      List<Object> own = const [],
+      List<String> permissions = const ['legal.view', 'reports.view', 'reports.export'],
+      String locale = 'en',
+      double textScale = 1,
+    }) => openLegalScreen(
+      tester,
+      LegalModule.filings,
+      answers: {
+        '/reports': reportsOfTheCentre,
+        customPath: {'data': own},
+        ...more,
+      },
+      page: (auth, filters) =>
+          FilingReportsScreen(auth: auth, filters: filters..setAvailable(theCompanies)),
+      permissions: permissions,
+      locale: locale,
+      textScale: textScale,
+    );
+
+    testWidgets('say what kind of document each is, and open in the report centre', (tester) async {
+      late FiltersController scope;
+      final page = await openLegalScreen(
+        tester,
+        LegalModule.filings,
+        answers: {
+          '/reports': reportsOfTheCentre,
+          customPath: {
+            'data': [
+              customReport(),
+              customReport({
+                'id': 5,
+                'name': 'Stopped',
+                'mine': false,
+                'may_be_run': false,
+                'problems': [
+                  {
+                    'code': 'x',
+                    'message': 'A figure it was made of is gone.',
+                    'message_ar': 'زال رقم.',
+                  },
+                ],
+              }),
+            ],
+          },
+          '/reports/saved': {'data': <Object>[]},
+          '/reports/schedules': {'data': <Object>[]},
+          '/reports/vat_return': {'data': <String, Object>{}, 'meta': <String, Object>{}},
+        },
+        page: (auth, filters) {
+          scope = filters..setAvailable(theCompanies);
+
+          return FilingReportsScreen(auth: auth, filters: filters);
+        },
+        permissions: const ['legal.view', 'reports.view'],
+      );
+      _inOrder(page, [
+        'Drafts of returns',
+        'Making the file files nothing.',
+        'VAT return',
+        'Sales tax',
+        'Not available',
+        'Statements from the books',
+        'Trial balance',
+        'CSV, XLSX, PDF, XML and JSON',
+        'Put together here',
+        'Tax by company',
+        'Everybody who may read reports can open it.',
+        'Stopped',
+        'A figure it was made of is gone.',
+      ]);
+      expect(page.says('Sales orders'), isFalse, reason: 'no authority’s program reads it');
+      final asked = page.last('/reports').query;
+      expect((asked['companies'], asked['range']), ('1', 'custom'));
+
+      await page.tap('VAT return');
+      expect(scope.companyIds, {1});
+      expect(page.asked.any((one) => one.path == '/reports/vat_return'), isTrue);
+      final ran = page.last('/reports/vat_return').query;
+      expect((ran['start'], ran['end']), (asked['start'], asked['end']));
+    });
+
+    testWidgets('one put together here shows its days and rows, and says where it stops', (
+      tester,
+    ) async {
+      final page = await open(
+        tester,
+        own: [customReport()],
+        more: {'$customPath/4/run': customRun()},
+      );
+      await page.tap('Tax by company');
+
+      _inOrder(page, [
+        'Tax by company',
+        'For the chamber',
+        '1 Jul 2026 – 30 Sep 2026',
+        'Tax, by Company',
+        'Example accountant',
+        'the first 2 rows of 340',
+        'First Trading',
+        '1,250.500 KWD',
+        '12',
+        'Second Trading',
+        'No rate is on record for this day.',
+        '—',
+      ]);
+      expect(page.says('Nothing has been filed from here.'), isTrue);
+      expect(page.says('Save it as XLSX'), isTrue);
+
+      final theirs = await open(
+        tester,
+        own: [customReport()],
+        more: {
+          '$customPath/4/run': customRun({'mine': false}),
+        },
+        permissions: const ['legal.view', 'reports.view'],
+      );
+      await theirs.tap('Tax by company');
+      for (final act in ['Save it as XLSX', 'Change the report', 'Delete the report']) {
+        expect(theirs.says(act), isFalse, reason: act);
+      }
+    });
+
+    testWidgets('what one can be split by follows from the figures chosen for it', (tester) async {
+      final page = await open(
+        tester,
+        more: {
+          '/analytics/metrics': figuresOnOffer,
+          '/analytics/dimensions': splitsOnOffer,
+          'POST $customPath': (Asked _) => (201, {'data': customReport()}),
+          '$customPath/4/run': customRun(),
+        },
+      );
+      await page.tap('Put a report together');
+      expect(page.says('Split by'), isFalse, reason: 'nothing is chosen that could be split');
+      await page.enter('What to call it', 'Tax by company');
+      await page.tap('Figures');
+      await page.tap('Orders');
+      await page.tap('Apply');
+      await page.tap('Split by');
+      await page.tap('Product');
+      await page.tap('Apply');
+      await page.tap('Orders');
+      await page.tap('Tax');
+      await page.tap('Apply');
+      expect(page.says('Product'), isFalse, reason: 'tax is not recorded by product');
+      await page.tap('Save the report');
+
+      expect(_sent(page), [
+        [
+          'POST $customPath',
+          {
+            'name': 'Tax by company',
+            'description': '',
+            'figures': ['tax', 'orders'],
+            'grouping': <String>[],
+            'grain': null,
+            'range': 'last_quarter',
+            'start': null,
+            'end': null,
+            'format': 'pdf',
+            'shared': false,
+          },
+        ],
+      ]);
+      expect(page.asked.any((one) => one.path == '$customPath/4/run'), isTrue);
+    });
+  });
+
+  for (final (view, words) in [
+    (null, 'لا قاعدة معتمدة تبيّن المقدار.'),
+    ('documents', 'أعدّه'),
+    ('signing', 'المراجعة'),
+    ('authority', 'لا يمكن إرسال هذا الإقرار'),
+  ]) {
+    testWidgets('one is whole in Arabic and in large type: ${view ?? 'says'}', (tester) async {
+      final page = await _filing(
+        tester,
+        draftFiling(
+          over: {
+            'documents': [filingDocument(9)],
+            'requests': [filingRequest(41, 'legal.filing.review', 'approved')],
+          },
+        ),
+        view: view,
+        locale: 'ar',
+        textScale: 1.5,
+      );
+
+      expect(page.says(words), isTrue, reason: '${page.lines}');
+      expect(page.driftingFigures(), isEmpty);
+      expect(
+        page.lines.where((line) => RegExp('[a-z]{3,}').hasMatch(line)),
+        everyElement(
+          anyOf([
+            for (final name in ['First Trading', 'Example ', 'Premier 1', 'Finance manager'])
+              contains(name),
+          ]),
+        ),
+      );
+      expect(clippedIn(tester, find.byType(Scaffold)), isEmpty);
+    });
+  }
+
+  testWidgets('the register is whole in Arabic and in large type', (tester) async {
+    final page = await _register(
+      tester,
+      filingRegister([
+        filingRow(1, 'draft'),
+        filingRow(2, 'approved', {'version': 2}),
+      ]),
+      permissions: const [..._worksOnThem, 'reports.view', 'legal.view_financial_exposure'],
+      locale: 'ar',
+      textScale: 1.5,
+    );
+
+    _inOrder(page, ['أقرب إقرار للتقديم', 'إقرار مثال', 'كل الإقرارات', 'أكتوبر إلى ديسمبر 2098']);
+    expect(page.driftingFigures(), isEmpty);
+    expect(clippedIn(tester, find.byType(Scaffold)), isEmpty);
+  });
+}

@@ -18,8 +18,7 @@ import '../../widgets/primitives.dart';
 import 'act_sheet.dart';
 import 'common_asks.dart' show today;
 import 'filing_pieces.dart';
-import 'form_asks.dart' show sheetOf;
-import 'form_asks.dart' show bothAsks;
+import 'form_asks.dart' show bothAsks, sheetOf;
 import 'paper_pieces.dart';
 import 'signing_pieces.dart';
 
