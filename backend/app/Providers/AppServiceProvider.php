@@ -30,6 +30,7 @@ use App\Domain\Ai\Tools\Definitions\ReportTool;
 use App\Domain\Ai\Tools\Definitions\ScenarioTool;
 use App\Domain\Ai\Tools\Definitions\SubscriptionTool;
 use App\Domain\Ai\Tools\Definitions\SyncStatusTool;
+use App\Domain\Ai\Tools\GuardrailToolGuard;
 use App\Domain\Ai\Tools\ToolRegistry;
 use App\Domain\Analytics\Kpi\MoneyAggregator;
 use App\Domain\Intelligence\Insights\Detectors\AnomalousPeriod;
@@ -151,7 +152,7 @@ class AppServiceProvider extends ServiceProvider
             app(LegalStandingTool::class),
             app(LegalObligationsTool::class),
             app(LegalRemediationTool::class),
-        ]));
+        ], app(GuardrailToolGuard::class)));
     }
 
     public function boot(): void

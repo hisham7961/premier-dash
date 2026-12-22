@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Log;
 /**
  * Every tool a model may reach, and the only way to reach one.
  *
- * Nothing calls a tool directly. An invocation goes through `invoke()`, which does five things
+ * Nothing calls a tool directly. An invocation goes through `invoke()`, which does six things
  * in a fixed order, and each of them is a line the brief draws:
  *
  * 1. **Is there such a tool?** An unrecognised name is refused by name, not guessed at. A
@@ -26,7 +26,9 @@ use Illuminate\Support\Facades\Log;
  *    schema does not declare is **dropped** rather than passed through. A model-supplied
  *    `company_id` never reaches a tool, because no tool declares one: company scope comes from
  *    the context the server built.
- * 5. **Run it, then minimise what came back.** Identities are tokenised by id, from the
+ * 5. **Does a policy hold or refuse it?** Asked of the guard, last, and only about something
+ *    this reader could otherwise have read.
+ * 6. **Run it, then minimise what came back.** Identities are tokenised by id, from the
  *    entities the tool reported, before anything goes near a model.
  */
 final class ToolRegistry
@@ -40,7 +42,7 @@ final class ToolRegistry
     private int $calls = 0;
 
     /** @param iterable<AiTool> $tools */
-    public function __construct(iterable $tools = [])
+    public function __construct(iterable $tools = [], private readonly ?ToolGuard $guard = null)
     {
         foreach ($tools as $tool) {
             $this->add($tool);
@@ -253,8 +255,10 @@ final class ToolRegistry
             throw ToolRefused::noCompanies();
         }
 
+        $lookup = fn (): ToolResult => $tool->run($this->onlyDeclared($arguments, $tool->schema()), $context);
+
         try {
-            $result = $tool->run($this->onlyDeclared($arguments, $tool->schema()), $context);
+            $result = $this->guard === null ? $lookup() : $this->guard->around($name, $context, $lookup);
         } catch (ToolRefused $refusal) {
             throw $refusal;
         } catch (\Throwable $e) {
