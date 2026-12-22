@@ -159,6 +159,7 @@ final class ScenarioRecord
             'reason' => $figure->reason,
             'detail' => $figure->detail,
             'detail_ar' => $figure->detailAr,
+            'said_in_full' => $figure->saidInFull ?: null,
             'meta' => $figure->meta,
             'basis' => $figure->basis,
             'basis_ar' => $figure->basisAr,
@@ -181,7 +182,9 @@ final class ScenarioRecord
             Metric::OK => Metric::ok($value($kept['value']), $meta),
             Metric::ESTIMATED => Metric::estimated($value($kept['value']), (string) ($kept['basis'] ?? ''), $meta, $kept['basis_ar'] ?? null),
             Metric::RANGE => Metric::range($value($kept['low']), $value($kept['high']), (string) ($kept['basis'] ?? ''), $meta, $kept['basis_ar'] ?? null),
-            default => Metric::unavailable((string) ($kept['reason'] ?? 'data_not_available'), $kept['detail'] ?? null, $meta, $kept['detail_ar'] ?? null),
+            default => ($kept['said_in_full'] ?? false)
+                ? Metric::missing((string) $kept['reason'], (string) $kept['detail'], (string) $kept['detail_ar'], $meta)
+                : Metric::unavailable((string) ($kept['reason'] ?? 'data_not_available'), $kept['detail'] ?? null, $meta, $kept['detail_ar'] ?? null),
         };
     }
 }

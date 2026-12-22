@@ -93,6 +93,7 @@ final class ScenarioRunsTest extends TestCase
         // The line it opens with is read off the answer, and is not part of what a run is held to.
         self::assertNotNull($reproduced->json('data.headline.figure'));
         self::assertSame($first->json('data'), $reproduced->json('data'));
+        self::assertSame([$this->home->id], $reproduced->json('meta.places.*.id'), 'a run names the places it was asked about');
 
         self::assertNotNull($limit);
     }

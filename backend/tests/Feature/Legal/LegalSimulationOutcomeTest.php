@@ -583,7 +583,7 @@ final class LegalSimulationOutcomeTest extends TestCase
         // statement about the law rather than about this platform's coverage.
         self::assertSame(Metric::UNAVAILABLE, $planning['coverage']?->state);
         self::assertSame(Unavailable::NO_LEGAL_COVERAGE, $planning['coverage']?->reason);
-        self::assertStringContainsString('not a finding that the law grants none', (string) $planning['coverage']?->detail);
+        self::assertStringContainsString('Whether the law grants one is not known.', (string) $planning['coverage']?->detail);
     }
 
     #[Test]

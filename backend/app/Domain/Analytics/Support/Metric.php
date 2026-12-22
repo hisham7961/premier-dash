@@ -78,6 +78,8 @@ final class Metric implements JsonSerializable
         public readonly Money|BigDecimal|int|null $low = null,
         /** The upper bound of a `range`. Null in every other state. */
         public readonly Money|BigDecimal|int|null $high = null,
+        /** Whether `detail` is the whole reason, with no general sentence before it. */
+        public readonly bool $saidInFull = false,
     ) {}
 
     /** @param array<string, mixed> $meta */
@@ -110,6 +112,20 @@ final class Metric implements JsonSerializable
     public static function unavailable(string $reason, ?string $detail = null, array $meta = [], ?string $detailAr = null): self
     {
         return new self(self::UNAVAILABLE, null, $reason, $detail, $meta, detailAr: $detailAr);
+    }
+
+    /**
+     * A figure that is missing for a reason the caller says in full.
+     *
+     * The reason's own sentence is left out, because beside a more exact one it can be untrue: a
+     * penalty no approved rule states is not "data that is not available in your Odoo database".
+     * The code still travels, for whoever groups by it.
+     *
+     * @param  array<string, mixed>  $meta
+     */
+    public static function missing(string $reason, string $en, string $ar, array $meta = []): self
+    {
+        return new self(self::UNAVAILABLE, null, $reason, $en, $meta, detailAr: $ar, saidInFull: true);
     }
 
     /**
@@ -264,6 +280,7 @@ final class Metric implements JsonSerializable
             // of bug the named arguments above were added to stop.
             low: $this->low,
             high: $this->high,
+            saidInFull: $this->saidInFull,
         );
     }
 
@@ -286,7 +303,9 @@ final class Metric implements JsonSerializable
 
         if ($this->state === self::UNAVAILABLE) {
             $payload['reason'] = $this->reason;
-            $described = Unavailable::describe((string) $this->reason, $this->detail, $this->detailAr);
+            $described = $this->saidInFull
+                ? ['en' => $this->detail, 'ar' => $this->detailAr]
+                : Unavailable::describe((string) $this->reason, $this->detail, $this->detailAr);
             $payload['detail'] = $described['en'];
             $payload['detail_ar'] = $described['ar'];
         }

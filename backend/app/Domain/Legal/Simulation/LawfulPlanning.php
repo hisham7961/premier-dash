@@ -98,14 +98,13 @@ final class LawfulPlanning
 
         return [
             'options' => $options,
-            'coverage' => $options === [] ? Metric::unavailable(
+            'coverage' => $options === [] ? SimulatedBasis::unavailable(
                 Unavailable::NO_LEGAL_COVERAGE,
-                'No approved rule grants a relief or exemption for these jurisdictions on '.$asOf.'. '
-                    .'That is the absence of curated rules here, not a finding that the law grants '
-                    .'none.',
+                'No approved rule on file grants a relief or exemption in these places on '.$asOf.'. '
+                    .'Whether the law grants one is not known.',
+                'لا قاعدة معتمدة مسجَّلة تمنح إعفاءً أو استثناءً في هذه الأماكن في '.$asOf.'. '
+                    .'ولا يُعرف هل يمنحه القانون.',
                 ['jurisdictions' => $definition->jurisdictionIds, 'as_of' => $asOf],
-                'لا توجد قاعدة معتمدة تمنح إعفاءً أو استثناءً لهذه الولايات القضائية في '.$asOf.'. '
-                    .'وهذا غياب قواعد منسَّقة هنا، لا إثباتٌ بأن القانون لا يمنح شيئاً.',
             ) : null,
             'verification' => self::VERIFICATION,
             'verification_ar' => self::VERIFICATION_AR,

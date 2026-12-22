@@ -104,6 +104,6 @@ final readonly class SimulationDisclosure
 
     private static function withheld(string $permission, string $en, string $ar): Metric
     {
-        return Metric::unavailable(Unavailable::NOT_PERMITTED, $en, ['permission' => $permission], $ar);
+        return Metric::missing(Unavailable::NOT_PERMITTED, $en, $ar, ['permission' => $permission]);
     }
 }
