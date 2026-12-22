@@ -388,7 +388,7 @@ export const routes = [
             {
                 path: '/legal/tax',
                 name: 'legal.tax',
-                component: () => import('./pages/admin/TaxPage.vue'),
+                component: () => import('./pages/legal/TaxPage.vue'),
                 meta: { permission: admin('admin.manage_settings') },
             },
             /*

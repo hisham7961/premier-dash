@@ -10969,6 +10969,7 @@ export default {
             odooSays: 'Odoo recorded',
             category: 'Reported on',
             unassigned: 'Not decided',
+            archived: 'No longer used in Odoo',
             assign: 'Decide',
             assignTitle: 'Which line of a return is this tax reported on?',
             assignHint: 'Only a line that Odoo’s own record leaves open is offered. A tax recorded at 5% cannot be filed as zero-rated here, because that would contradict the books rather than describe them.',
