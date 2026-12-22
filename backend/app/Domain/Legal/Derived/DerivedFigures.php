@@ -232,7 +232,10 @@ final class DerivedFigures
      *     months_in_span: int,
      *     months_measured: int,
      *     months_not_imported: int,
+     *     months_before_formation: int,
+     *     months_with_no_rows: int,
      *     imported_from: ?string,
+     *     formation_date: ?string,
      *     companies_counted: int,
      *     companies_excluded_unverified: int,
      *     unavailable_reason: ?string,
@@ -247,14 +250,19 @@ final class DerivedFigures
     ): array {
         $companies = EntityBooks::verifiedCompanies($entity);
         $currency = EntityBooks::currencyFor($entity, $companies);
+        $formation = $this->formationDate($entity);
 
+        // The same keys as an answer with a series, because the coverage is stated either way.
         $empty = [
             'buckets' => [],
             'currency' => $currency,
             'months_in_span' => 0,
             'months_measured' => 0,
             'months_not_imported' => 0,
+            'months_before_formation' => 0,
+            'months_with_no_rows' => 0,
             'imported_from' => $importedFrom?->toDateString(),
+            'formation_date' => $formation?->toDateString(),
             'companies_counted' => count($companies),
             'companies_excluded_unverified' => EntityBooks::proposedCompanyCount($entity),
         ];
@@ -328,8 +336,6 @@ final class DerivedFigures
          * here. An entity with no recorded formation date is left exactly as it was — this floors
          * the span, it does not require the date.
          */
-        $formation = $this->formationDate($entity);
-
         while ($cursor->lessThanOrEqualTo($last)) {
             $bucket = $cursor->format('Y-m');
             $inSpan++;
@@ -386,10 +392,7 @@ final class DerivedFigures
             }
 
             if (! $sum->isComplete()) {
-                return $empty + [
-                    'months_in_span' => $inSpan,
-                    'unavailable_reason' => Unavailable::MISSING_EXCHANGE_RATE,
-                ];
+                return ['months_in_span' => $inSpan, 'unavailable_reason' => Unavailable::MISSING_EXCHANGE_RATE] + $empty;
             }
 
             $buckets[$bucket] = (string) $sum->total()->amount;
