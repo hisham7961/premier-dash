@@ -7,6 +7,7 @@ namespace App\Domain\Legal\Tower;
 use App\Domain\Analytics\Support\Metric;
 use App\Domain\Analytics\Support\Unavailable;
 use App\Domain\Legal\RecordPage;
+use App\Domain\Legal\Worded;
 use App\Models\LegalChangeImpact;
 use App\Models\LegalSource;
 use App\Models\LegalSourceChange;
@@ -72,15 +73,15 @@ final class ChangesInLaw
                     'source' => ['id' => (int) $change->legal_source_id, 'name' => (string) $change->source?->name, 'name_ar' => (string) $change->source?->name_ar],
                     'place' => TowerScope::placed($change->source?->jurisdiction),
                     'found_on' => $change->detected_at?->toDateString(),
-                    'kind' => (string) $change->change_kind,
+                    'kind' => Worded::of('change_kind', (string) $change->change_kind),
                     'takes_effect_on' => $change->takes_effect_on?->toDateString(),
                     'reviewed' => ! $change->isOpen(),
-                    'impact' => match (true) {
+                    'impact' => TowerWords::worded('impact', match (true) {
                         $change->state === LegalSourceChange::ACCEPTED => self::APPROVED,
                         $change->state === LegalSourceChange::REFUSED => self::SET_ASIDE,
                         $mine->contains(static fn (LegalChangeImpact $impact): bool => $impact->assessed_at !== null) => self::ASSESSED,
                         default => self::NOT_ASSESSED,
-                    },
+                    }),
                     'companies' => $mine->pluck('legal_entity_id')->unique()
                         ->map(static fn ($id): array => TowerScope::named($scope->everyone[(int) $id]))->values()->all(),
                     'difference' => [
