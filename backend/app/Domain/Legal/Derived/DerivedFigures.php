@@ -282,7 +282,7 @@ final class DerivedFigures
             $bucket = CarbonImmutable::parse((string) $row->date)->format('Y-m');
 
             $sums[$bucket] ??= new MoneySum($currency, $this->converter ?? CurrencyConverter::make());
-            $sums[$bucket]->add((string) $row->base, (string) $row->code, CarbonImmutable::parse((string) $row->date));
+            $sums[$bucket]->add((string) $row->base, (string) $row->code, CarbonImmutable::parse((string) $row->date), (int) $row->company);
         }
 
         $buckets = [];
@@ -528,6 +528,7 @@ final class DerivedFigures
                 (string) $row->base,
                 (string) $row->code,
                 CarbonImmutable::parse((string) $row->date),
+                (int) $row->company,
             );
         }
 
@@ -552,8 +553,8 @@ final class DerivedFigures
         InvoiceItem::commercialLineCondition($query, 'li.display_type');
 
         return $query
-            ->selectRaw('li.currency_code as code, li.invoice_date as date, sum(li.price_subtotal * li.sign) as base')
-            ->groupBy('li.currency_code', 'li.invoice_date')
+            ->selectRaw('li.company_id as company, li.currency_code as code, li.invoice_date as date, sum(li.price_subtotal * li.sign) as base')
+            ->groupBy('li.company_id', 'li.currency_code', 'li.invoice_date')
             ->get();
     }
 

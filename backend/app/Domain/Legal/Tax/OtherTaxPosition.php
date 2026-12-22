@@ -265,7 +265,7 @@ final class OtherTaxPosition
      * Answers the base, the amounts by day behind it, and what was left out of it.
      *
      * @param  list<int>  $companies
-     * @return array{0: Metric, 1: list<array{date: string, code: string, amount: string}>, 2: ?array<string, mixed>}
+     * @return array{0: Metric, 1: list<array{date: string, code: string, amount: string, company: int}>, 2: ?array<string, mixed>}
      */
     private function withholdingBase(
         LegalEntity $entity,
@@ -315,10 +315,10 @@ final class OtherTaxPosition
             ->whereNotNull('i.invoice_date')
             ->whereBetween('i.invoice_date', [$from, $to])
             ->selectRaw(
-                'upper(coalesce(p.country_code, \'\')) as country, i.company_currency_code as code, '
+                'upper(coalesce(p.country_code, \'\')) as country, i.company_id as company, i.company_currency_code as code, '
                 .'i.invoice_date, sum(-i.amount_untaxed_signed) as amount, count(*) as documents'
             )
-            ->groupBy('country', 'code', 'i.invoice_date')
+            ->groupBy('country', 'i.company_id', 'code', 'i.invoice_date')
             ->orderBy('i.invoice_date')
             ->get();
 
@@ -331,6 +331,7 @@ final class OtherTaxPosition
                 'date' => CarbonImmutable::parse((string) $row->invoice_date)->toDateString(),
                 'code' => (string) $row->code,
                 'amount' => (string) $row->amount,
+                'company' => (int) $row->company,
             ];
 
             if ((string) $row->country === '') {
@@ -379,13 +380,13 @@ final class OtherTaxPosition
         ];
     }
 
-    /** @param  list<array{date: string, code: string, amount: string}>  $rows */
+    /** @param  list<array{date: string, code: string, amount: string, company: int}>  $rows */
     private static function added(array $rows, string $currency): MoneySum
     {
         $sum = new MoneySum($currency, CurrencyConverter::make());
 
         foreach ($rows as $row) {
-            $sum->add($row['amount'], $row['code'], CarbonImmutable::parse($row['date']));
+            $sum->add($row['amount'], $row['code'], CarbonImmutable::parse($row['date']), $row['company']);
         }
 
         return $sum;
@@ -399,7 +400,7 @@ final class OtherTaxPosition
      * figure printed above it.
      *
      * @param  array<int, RuleVerdict>  $said
-     * @param  list<array{date: string, code: string, amount: string}>  $payable
+     * @param  list<array{date: string, code: string, amount: string, company: int}>  $payable
      */
     private function estimate(string $tax, RatesInForce $rates, array $said, Metric $base, array $payable, ?string $currency): Metric
     {
