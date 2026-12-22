@@ -209,7 +209,7 @@ test('one who runs the duties may put an unanswered operation in front of more p
         await page.click('Ask more people');
         assert.equal(sent(page).length, 1);
         assert.match(page.text(), /Put in front of more people\./);
-        assert.equal(button(page, 'Ask more people'), undefined);
+        assert.ok(button(page, 'Ask more people') === undefined);
     });
 });
 
@@ -224,7 +224,7 @@ test('a decision that waits says on its own page when more people are asked, and
         await page.click('Ask more people');
         assert.deepEqual(sent(page).map(({ path }) => path), ['/legal/guardrails/decisions/3/escalation']);
         assert.match(page.text(), /Put in front of more people\./);
-        assert.equal(button(page, 'Ask more people'), undefined);
+        assert.ok(button(page, 'Ask more people') === undefined);
     });
 });
 
