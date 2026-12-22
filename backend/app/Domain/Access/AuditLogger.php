@@ -70,6 +70,7 @@ class AuditLogger
          */
         'legal.document.downloaded',
         'legal.document.integrity_failed',
+        'legal.document.privileged_read',
 
         // A set of books signed, refused or opened again, and a file taken out of a close.
         'legal.closing_approved',

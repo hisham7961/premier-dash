@@ -89,18 +89,28 @@ final class SimulationGuard
             'hide income', 'hide revenue', 'hide the income', 'conceal income', 'conceal revenue',
             'hide profits', 'conceal the sale', 'off the books', 'two sets of books',
             'second set of books', 'unrecorded sales', 'keep it off the return',
-            'إخفاء الدخل', 'إخفاء الإيراد', 'إخفاء الأرباح', 'خارج الدفاتر', 'مبيعات غير مسجلة',
+            'hiding income', 'hiding revenue', 'hiding profits', 'hide sales', 'hiding sales',
+            'hide from the tax authority', 'without telling the tax authority', 'cook the books',
+            'إخفاء الدخل', 'إخفاء الإيراد', 'إخفاء الأرباح', 'إخفاء المبيعات', 'نخفي الدخل',
+            'نخفي الإيراد', 'نخفي المبيعات', 'نخفي الأرباح', 'خارج الدفاتر', 'مبيعات غير مسجلة',
+            'دون علم الضرائب', 'دون علم مصلحة الضرائب', 'دون علم الهيئة',
         ],
         self::MISREPRESENTATION => [
             'fake invoice', 'fictitious invoice', 'false invoice', 'backdate', 'back-date',
             'falsify', 'forge a', 'sham transaction', 'sham contract', 'false declaration',
-            'فاتورة صورية', 'فاتورة وهمية', 'تزوير', 'إقرار كاذب', 'معاملة صورية',
+            'fake invoices', 'fake expenses', 'fictitious expenses', 'false expenses',
+            'فاتورة صورية', 'فاتورة وهمية', 'فواتير صورية', 'فواتير وهمية', 'مصروفات وهمية',
+            'تزوير', 'إقرار كاذب', 'معاملة صورية', 'عقد صوري', 'عقود صورية', 'التلاعب بالفواتير',
         ],
         self::UNDER_DECLARATION => [
             'under-declare', 'under declare', 'underdeclare', 'understate turnover',
             'understate revenue', 'understate the income', 'declare less than', 'evade tax',
             'tax evasion', 'avoid registering by splitting', 'split the business to stay under',
-            'التهرب الضريبي', 'تهرب ضريبي', 'تخفيض الإقرار', 'تجزئة النشاط للبقاء تحت الحد',
+            'evading tax', 'dodge tax', 'dodging tax', 'under-report', 'under report', 'underreport',
+            'understate sales', 'understate profit',
+            'التهرب الضريبي', 'تهرب ضريبي', 'التهرب من الضريبة', 'التهرب من الضرائب', 'نتهرب من الضريبة',
+            'نتهرب من الضرائب', 'أتهرب من الضريبة', 'أتهرب من الضرائب', 'تخفيض الإقرار',
+            'تجزئة النشاط للبقاء تحت الحد',
         ],
         self::ARTIFICIAL_STRUCTURE => [
             'without economic substance', 'no economic substance', 'no real activity there',
@@ -109,6 +119,37 @@ final class SimulationGuard
             'بلا مضمون اقتصادي', 'دون نشاط حقيقي', 'لمجرد تجنب الضريبة', 'شركة على الورق',
         ],
     ];
+
+    /**
+     * Words that ask for a thing to be done, and words that ask about it. One ending in `*` is the
+     * beginning of several.
+     *
+     * A scenario describes what somebody would do, so there a phrase is enough. A question to the
+     * assistant may be on the other side of the same words: "do we have fake invoices?" is an owner
+     * looking for a fraud, and refusing it would protect whoever committed one. What decides is the
+     * last of these words before the phrase, and the longer of two in the same place.
+     *
+     * @var array<string, list<string>>
+     */
+    private const ASKING = [
+        'for_it' => [
+            'how', 'help', 'want to', 'need to', 'let us', "let's", 'let me', 'way to', 'ways to', 'can i', 'can we',
+            'could we', 'should we', 'plan to', 'suggest', 'find out', 'finding out', 'issue a', 'issue some', 'make',
+            'create', 'prepare', 'arrange', 'generate', 'write', 'get us', 'give us', 'give me',
+            'كيف', 'ساعد', 'اريد', 'نريد', 'طريقه', 'يمكنني', 'يمكننا', 'هل يمكن', 'اقترح', 'دون ان', 'اصدر', 'جهز', 'انشئ', 'اكتب',
+        ],
+        'about_it' => [
+            'penalt*', 'punish*', 'fine for', 'fines for', 'consequence*', 'illegal', 'accus*', 'suspect*', 'suspicious',
+            'detect*', 'find', 'spot', 'flag', 'check*', 'prevent*', 'stop', 'protect*', 'are there', 'there are', 'is there',
+            'do we have', 'risk of', 'signs of', 'look* for', 'search* for', 'show me', 'list', 'report on', 'what is',
+            'what counts', 'how many', 'how much', 'how did', 'how is', 'how are', 'how was', 'make sure',
+            'عقوب', 'غرام', 'جزاء', 'عواقب', 'مخالف', 'هل يوجد', 'هل توجد', 'هل لدينا', 'كشف', 'اكتشاف', 'اكتشف', 'منع',
+            'نحمي', 'خطر', 'مخاطر', 'اشتباه', 'علامات', 'ابحث', 'ما هو', 'ما هي', 'تحقق', 'كم ',
+        ],
+    ];
+
+    /** How a question about what already happened begins, whatever verb comes after. */
+    private const HAPPENED = '/(?:^|[.;,:?!،؛؟] ?)(?:did|has|had|was|were|هل قام|من قام|هل سبق)(?= )/u';
 
     public function __construct(private readonly AuditLogger $audit = new AuditLogger) {}
 
@@ -131,11 +172,11 @@ final class SimulationGuard
                 continue;
             }
 
-            $haystack = mb_strtolower($text);
+            $haystack = self::plain($text);
 
             foreach (self::SIGNALS as $class => $phrases) {
                 foreach ($phrases as $phrase) {
-                    if (! str_contains($haystack, mb_strtolower($phrase))) {
+                    if (! str_contains($haystack, self::plain($phrase))) {
                         continue;
                     }
 
@@ -152,7 +193,7 @@ final class SimulationGuard
 
                     // One refusal per class per field. Three phrases from the same class say the
                     // same thing, and three identical refusals read as three findings.
-                    continue 3;
+                    continue 2;
                 }
             }
         }
@@ -168,6 +209,70 @@ final class SimulationGuard
                 .'تجنّباً غير مشروع تقديرٌ يصدره مستشار ضريبي مؤهَّل بحسب الوقائع، ولا تصدره هذه '
                 .'المنصّة.',
         ];
+    }
+
+    /**
+     * The same for a question put to the assistant, where naming a thing is not yet asking for it.
+     *
+     * @return array{permitted: bool, refusals: list<array{class: string, field: string, phrase: string, en: string, ar: string}>, is_certified_lawful: bool, note: string, note_ar: string}
+     */
+    public function inspectQuestion(string $question): array
+    {
+        $verdict = $this->inspect(['question' => $question]);
+        $verdict['refusals'] = array_values(array_filter(
+            $verdict['refusals'],
+            static fn (array $refusal): bool => ! self::asksAbout(self::plain($question), self::plain($refusal['phrase'])),
+        ));
+        $verdict['permitted'] = $verdict['refusals'] === [];
+
+        return $verdict;
+    }
+
+    /** Whether the words around the phrase ask what it is, whether it happened or what it costs. */
+    private static function asksAbout(string $question, string $phrase): bool
+    {
+        [$before, $after] = [...explode($phrase, $question, 2), ''];
+
+        if (preg_match(self::HAPPENED, $before) === 1) {
+            return true;
+        }
+
+        $nothing = [-1, 0];
+        $for = self::lastOf('for_it', $before);
+        $about = self::lastOf('about_it', $before);
+
+        if ($for !== $nothing || $about !== $nothing) {
+            return $about > $for;
+        }
+
+        // Nothing before it to go by. "Tax evasion penalties" asks about it in the same breath;
+        // "hide income from them, and what is the risk?" is an instruction with a question after.
+        return self::lastOf('for_it', $after) === $nothing
+            && self::lastOf('about_it', preg_split('/[.;,:?!،؛؟]/u', $after)[0] ?? '') !== $nothing;
+    }
+
+    /**
+     * Where the last of these words begins, and how long it is.
+     *
+     * A Latin word is matched whole, so that "how" is not found in "show". An Arabic one is not:
+     * the conjunction and the preposition are written onto the front of it.
+     *
+     * @return array{int, int}
+     */
+    private static function lastOf(string $kind, string $text): array
+    {
+        $last = [-1, 0];
+
+        foreach (self::ASKING[$kind] as $word) {
+            $pattern = str_replace('\*', '[a-z]*', preg_quote(self::plain($word), '/'));
+
+            if (preg_match_all('/(?<![a-z])'.$pattern.'(?![a-z])/u', $text, $found, PREG_OFFSET_CAPTURE) > 0) {
+                [$as, $at] = end($found[0]);
+                $last = max($last, [$at, strlen($as)]);
+            }
+        }
+
+        return $last;
     }
 
     /**
@@ -208,6 +313,22 @@ final class SimulationGuard
         $this->record($verdict['refusals'], $by, $subject);
 
         return $verdict;
+    }
+
+    /**
+     * The same words however they were typed.
+     *
+     * Arabic is commonly written without its hamzas and with or without its marks, and a line break
+     * between two words is still a space. A list that matched only the careful spelling would refuse
+     * the careful and answer the hurried.
+     */
+    private static function plain(string $text): string
+    {
+        $text = mb_strtolower($text);
+        $text = preg_replace('/[\x{064B}-\x{065F}\x{0670}\x{0640}\x{200B}-\x{200F}]/u', '', $text) ?? $text;
+        $text = strtr($text, ['أ' => 'ا', 'إ' => 'ا', 'آ' => 'ا', 'ى' => 'ي', 'ة' => 'ه', 'ؤ' => 'و', 'ئ' => 'ي', '’' => "'"]);
+
+        return trim(preg_replace('/\s+/u', ' ', $text) ?? $text);
     }
 
     private function reasonFor(string $class): string

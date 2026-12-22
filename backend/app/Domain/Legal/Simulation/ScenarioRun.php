@@ -1,0 +1,298 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Legal\Simulation;
+
+use App\Domain\Analytics\Support\Metric;
+use App\Domain\Legal\LegalFactKey;
+use App\Domain\Legal\Rules\RuleEvaluator;
+use App\Domain\Legal\Rules\RuleExpression;
+use App\Domain\Legal\Rules\RuleInputs;
+use App\Domain\Legal\Rules\RuleVerdict;
+use App\Models\Jurisdiction;
+use App\Models\LegalEntity;
+use App\Models\LegalRuleVersion;
+use Carbon\CarbonImmutable;
+use Closure;
+use InvalidArgumentException;
+
+/**
+ * One scenario being answered for one reader: the rules it asks, and what they asked back.
+ *
+ * Every type of scenario puts situations to approved rules through {@see ScenarioRun::read()} and
+ * through nothing else, so four things are true of all of them without each having to remember: the
+ * rules are the ones governing the scenario's date, every version consulted is recorded for pinning
+ * (including the ones that answered *no*, because a different answer from one of those would change
+ * the result just as much), a rule two approved versions disagree about is reported and not chosen
+ * between, and a rule that could not be settled leaves a question somebody can answer.
+ */
+final class ScenarioRun
+{
+    /** @var array<int, LegalRuleVersion> */
+    private array $versions = [];
+
+    /** @var array<string, array<string, mixed>> */
+    private array $questions = [];
+
+    /** @var array<string, array<string, mixed>> */
+    private array $contested = [];
+
+    /** @var array<string, array{en: string, ar: string}> */
+    private array $takenAs = [];
+
+    /** @var array<int, Jurisdiction|null> */
+    private array $places = [];
+
+    public readonly ScenarioRecord $record;
+
+    public function __construct(
+        public readonly LegalScenarioDefinition $definition,
+        public readonly SimulationDisclosure $disclosure,
+        private readonly RuleSource $rules,
+        public readonly ?LegalEntity $entity = null,
+
+        ?ScenarioRecord $record = null,
+
+        /**
+         * One of an entity's own figures over a window, as it is and as the scenario would leave it.
+         *
+         * Handed in, because the arithmetic of a supposition is the what-if engine's and this module
+         * may not reach it.
+         *
+         * @var (Closure(LegalEntity, string, string): array{before: Metric, after: Metric})|null
+         */
+        public readonly ?Closure $restated = null,
+    ) {
+        $this->record = $record ?? ScenarioRecord::live();
+    }
+
+    public function asOf(): string
+    {
+        return (string) $this->definition->asOf;
+    }
+
+    public function date(): CarbonImmutable
+    {
+        return $this->definition->day();
+    }
+
+    /** @return list<int> */
+    public function places(): array
+    {
+        return $this->definition->jurisdictionIds;
+    }
+
+    public function place(int $jurisdictionId): ?Jurisdiction
+    {
+        if (! array_key_exists($jurisdictionId, $this->places)) {
+            $this->places[$jurisdictionId] = Jurisdiction::query()->find($jurisdictionId);
+        }
+
+        return $this->places[$jurisdictionId];
+    }
+
+    public function countryOf(int $jurisdictionId): ?string
+    {
+        $code = $this->place($jurisdictionId)?->country_code;
+
+        return is_string($code) && $code !== '' ? mb_strtoupper($code) : null;
+    }
+
+    /**
+     * Put one situation to every governing rule of these kinds.
+     *
+     * @param  list<string>  $kinds
+     * @param  LegalEntity|null  $entity  whose record answers what nobody supposed, if it is about one
+     * @param  bool  $asks  whether an unsettled rule should become a question to the author
+     * @return list<RuleReading>
+     */
+    public function read(
+        int $jurisdictionId,
+        array $kinds,
+        Supposition $supposition,
+        ?LegalEntity $entity = null,
+        bool $asks = true,
+    ): array {
+        $evidence = new SupposedEvidence(
+            $supposition,
+            $this->date(),
+            $this->definition->answers,
+            $entity,
+            $this->disclosure->figures,
+            $this->record,
+        );
+
+        $settled = $this->rules->governingOn($jurisdictionId, $this->asOf(), $kinds);
+
+        foreach ($settled['ambiguous'] as $clash) {
+            $this->contested[$jurisdictionId.':'.$clash['rule_id']] = ['jurisdiction_id' => $jurisdictionId, ...$clash];
+        }
+
+        $readings = [];
+
+        foreach ($settled['governing'] as [$rule, $version]) {
+            $this->versions[(int) $version->id] = $version;
+            $answers = $evidence->for($version);
+
+            try {
+                $verdict = RuleEvaluator::evaluate($version->expression, $answers['declared'], $answers['evidence']);
+            } catch (InvalidArgumentException) {
+                // Changed outside the registry, so it no longer validates. One unreadable rule is an
+                // unknown in the answer, not a reason to refuse every other.
+                $verdict = RuleVerdict::couldNotBeEvaluated();
+            }
+
+            $reading = new RuleReading(
+                $jurisdictionId,
+                $rule,
+                $version,
+                $verdict,
+                array_intersect_key($answers['basis'], array_flip($this->readBy($version))),
+                $answers['gaps'],
+                $answers['declared'],
+            );
+
+            if ($asks && $verdict->isUnknown()) {
+                $this->ask($reading);
+            }
+
+            $readings[] = $reading;
+        }
+
+        return $readings;
+    }
+
+    /** Something the answer had to take a position on, said in the open. */
+    public function takeAs(string $key, string $en, string $ar): void
+    {
+        $this->takenAs[$key] = ['en' => $en, 'ar' => $ar];
+    }
+
+    /** @return list<LegalRuleVersion> */
+    public function versions(): array
+    {
+        return array_values($this->versions);
+    }
+
+    /** @return list<array<string, mixed>> */
+    public function questions(): array
+    {
+        return array_map(
+            static fn (array $question): array => [...$question, 'asked_by' => array_values($question['asked_by'])],
+            array_values($this->questions),
+        );
+    }
+
+    /** @return list<array<string, mixed>> */
+    public function contested(): array
+    {
+        return array_map(static fn (array $clash): array => [
+            ...$clash,
+            'note' => 'Two approved versions of this rule both claim this date, so neither is used.',
+            'note_ar' => 'تدّعي نسختان معتمدتان من هذه القاعدة هذا التاريخ، فلا تُستعمل أيٌّ منهما.',
+        ], array_values($this->contested));
+    }
+
+    /**
+     * What the author supposed, by the name each thing has on the form.
+     *
+     * @return list<array{input: string, label: string, label_ar: string, kind: string, value: mixed}>
+     */
+    public function stated(): array
+    {
+        $labels = ScenarioInput::labels();
+        $fields = [...(LegalScenarioDefinition::FIELDS[$this->definition->type] ?? []), ...LegalScenarioDefinition::COMMON];
+        $stated = [];
+
+        foreach ($this->definition->inputs as $name => $value) {
+            $stated[] = [
+                'input' => $name,
+                'label' => $labels[$name]['en'] ?? $name,
+                'label_ar' => $labels[$name]['ar'] ?? $name,
+                'kind' => $fields[$name][0] ?? ScenarioInput::CODE,
+                'value' => $value,
+            ];
+        }
+
+        return $stated;
+    }
+
+    /** @return list<array{en: string, ar: string}> */
+    public function takenAs(): array
+    {
+        return array_values($this->takenAs);
+    }
+
+    /** @return list<string> */
+    private function readBy(LegalRuleVersion $version): array
+    {
+        return RuleExpression::inputsRead($version->expression);
+    }
+
+    private function ask(RuleReading $reading): void
+    {
+        $names = $reading->verdict->missing;
+
+        foreach ($reading->verdict->refused as $problem) {
+            $name = explode(':', $problem, 2)[1] ?? '';
+
+            if (isset($reading->declared[$name])) {
+                $names[] = $name;
+            }
+        }
+
+        foreach (array_unique($names) as $name) {
+            $spec = $reading->declared[$name] ?? null;
+
+            if (! is_array($spec)) {
+                continue;
+            }
+
+            $type = (string) ($spec['type'] ?? '');
+            $reads = (string) ($spec['reads'] ?? RuleInputs::READS_ONE);
+            $key = implode(':', [$reading->jurisdictionId, $name, $type, $spec['unit'] ?? '', $reads]);
+
+            $this->questions[$key] ??= $this->question($reading->jurisdictionId, $name, $spec, $type, $reads, $reading->gaps[$name] ?? null);
+
+            $this->questions[$key]['asked_by'][(int) $reading->version->id] = [
+                'rule_key' => $reading->key(),
+                'rule_version_id' => (int) $reading->version->id,
+                'title' => (string) $reading->rule->title,
+                'title_ar' => (string) $reading->rule->title_ar,
+            ];
+        }
+    }
+
+    /**
+     * @param  array<string, mixed>  $spec
+     * @return array<string, mixed>
+     */
+    private function question(int $jurisdictionId, string $name, array $spec, string $type, string $reads, ?string $gap): array
+    {
+        [$label, $labelAr] = SuppositionName::called($name, $spec);
+        $protected = is_string($spec['fact_key'] ?? null) && LegalFactKey::isSensitive($spec['fact_key']);
+        $ordered = $reads === RuleInputs::READS_ORDERED_SET;
+
+        return [
+            'jurisdiction_id' => $jurisdictionId,
+            'input' => $name,
+            'label' => $label,
+            'label_ar' => $labelAr,
+            'type' => $type,
+            'unit' => $spec['unit'] ?? null,
+            'values' => is_array($spec['values'] ?? null) ? array_values($spec['values']) : [],
+            'reads' => $reads,
+            'period' => $spec['period'] ?? null,
+            'gap' => $gap,
+            'answerable' => ! $protected && ! $ordered,
+            'why_not' => $protected
+                ? 'This is protected information about people. It is read from the entity\'s own record and never typed into a scenario.'
+                : ($ordered ? 'This rule reads a list in order of size, which a scenario cannot state yet.' : null),
+            'why_not_ar' => $protected
+                ? 'هذه معلومات محمية عن أشخاص. تُقرأ من سجل الكيان نفسه ولا تُكتب في سيناريو.'
+                : ($ordered ? 'تقرأ هذه القاعدة قائمةً مرتّبة بحسب الحجم، ولا يستطيع السيناريو ذكرها بعد.' : null),
+            'asked_by' => [],
+        ];
+    }
+}

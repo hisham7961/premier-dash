@@ -9,33 +9,26 @@ use App\Models\Jurisdiction;
 use App\Models\LegalEntity;
 use App\Models\User;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Support\Facades\DB;
 
 /**
- * The only writer of `expansion_studies` — V4 §19 R19.1, R19.20.
+ * The only writer of `expansion_studies`.
  *
- * Every method answers `[$thing, $problems]`, like the rest of this module. What this adds to the
- * pattern is a second reading: a study is replayed, so {@see self::replay()} re-reads a stored row
- * against the catalogue AS IT NOW STANDS and reports everything that would stop a comparison being
- * computed from it — a withdrawn dimension, a jurisdiction whose pack has gone, a profile field that
- * no longer parses. A study that cannot be replayed is reported unrunnable WITH the reason, never
- * run with a quiet hole.
+ * A study is replayed, so {@see self::replay()} reads a stored row against the catalogue as it now
+ * stands and reports everything that would stop a comparison being worked out from it. A study that
+ * cannot be replayed says so with the reason; it is never run with a quiet hole.
  *
  * ## It writes nothing that exists
  *
- * R19.20: *"creating or running a study writes nothing to a registered legal entity, to `companies`,
- * or to any Odoo-mirrored table."* Nothing here writes outside `expansion_studies`, and nothing it
- * reads is writable from here: a jurisdiction is read to check it is coverable, a legal entity is
- * read to check the author may use it, and both are read through their own scoped models.
- *
- * That is the whole of what a study may do to the rest of the platform, and it is worth stating as a
- * rule rather than as an observation about the current code: an expansion study is a question about
- * a company that may never be formed, and the moment it can change a company that HAS been formed,
- * the owner's register of what they actually own stops being a record and starts being a draft.
+ * Nothing here writes outside `expansion_studies`. A study is a question about a company that may
+ * never be formed, and the moment it could change one that has been, the owner's register of what
+ * they own would stop being a record and start being a draft.
  */
 final class StudyLibrary
 {
     /**
-     * Save a study. It holds the question and no answer.
+     * Save a study, or a new version of one. It holds the question and no answer.
      *
      * @param  array<string, mixed>  $attributes
      * @return array{0: ExpansionStudy|null, 1: list<string>}
@@ -76,13 +69,19 @@ final class StudyLibrary
             $problems[] = 'legal_entity_not_found';
         }
 
+        $revises = $attributes['revises_id'] ?? null;
+
+        if ($revises !== null) {
+            $problems = [...$problems, ...$this->cannotRevise((int) $revises, $entityId === null ? null : (int) $entityId, $by)];
+        }
+
         if ($problems !== []) {
             return [null, array_values(array_unique($problems))];
         }
 
-        /** @var ExpansionStudy $study */
-        $study = ExpansionStudy::query()->create([
+        $row = [
             'legal_entity_id' => $entityId === null ? null : (int) $entityId,
+            'revises_id' => $revises === null ? null : (int) $revises,
             'title' => trim((string) $attributes['title']),
             'title_ar' => trim((string) $attributes['title_ar']),
             'profile' => $profile->toArray(),
@@ -95,9 +94,107 @@ final class StudyLibrary
             'reporting_currency' => $currency,
             'created_by' => $by->id,
             'recorded_at' => CarbonImmutable::now(),
-        ]);
+        ];
 
-        return [$study, []];
+        try {
+            // In its own transaction, so that losing the race leaves the caller's intact.
+            return [DB::transaction(static fn (): ExpansionStudy => ExpansionStudy::query()->create($row)), []];
+        } catch (UniqueConstraintViolationException) {
+            // Somebody else changed the same study between the check above and here.
+            return [null, ['a_later_version_exists']];
+        }
+    }
+
+    /**
+     * Every version of a study this reader may open, oldest first, with what each one changed.
+     *
+     * @return list<array{study: ExpansionStudy, version: int, changed: list<string>}>
+     */
+    public function versionsOf(ExpansionStudy $study): array
+    {
+        $chain = [$study->id => $study];
+
+        // Read link by link: a study is changed a handful of times. Each step goes through the
+        // model's scope, so a version this reader may not open ends the walk.
+        for ($at = $study; $at->revises_id !== null && ! isset($chain[$at->revises_id]);) {
+            $at = ExpansionStudy::query()->with('author:id,name')->find($at->revises_id);
+
+            if (! $at instanceof ExpansionStudy) {
+                break;
+            }
+
+            $chain = [$at->id => $at] + $chain;
+        }
+
+        for ($at = $study; ($next = ExpansionStudy::query()->with('author:id,name')->where('revises_id', $at->id)->first()) !== null;) {
+            if (isset($chain[$next->id])) {
+                break;
+            }
+
+            $chain[$next->id] = $at = $next;
+        }
+
+        $versions = [];
+        $before = null;
+
+        foreach (array_values($chain) as $position => $row) {
+            $versions[] = [
+                'study' => $row,
+                'version' => $position + 1,
+                'changed' => $before === null ? [] : self::changedBetween($before, $row),
+            ];
+            $before = $row;
+        }
+
+        return $versions;
+    }
+
+    /** @return list<string> */
+    private static function changedBetween(ExpansionStudy $before, ExpansionStudy $after): array
+    {
+        $asked = static fn (ExpansionStudy $study): array => [
+            'title' => [$study->title, $study->title_ar],
+            'jurisdiction_ids' => $study->jurisdictionIds(),
+            'reporting_currency' => (string) $study->reporting_currency,
+            ...ExpansionProfile::fromArray(is_array($study->profile) ? $study->profile : [])->toArray(),
+        ];
+
+        [$old, $new] = [$asked($before), $asked($after)];
+
+        return array_values(array_filter(
+            array_unique([...array_keys($old), ...array_keys($new)]),
+            static fn (string $field): bool => ($old[$field] ?? null) !== ($new[$field] ?? null),
+        ));
+    }
+
+    /**
+     * Why this person may not replace that study with this one, or nothing.
+     *
+     * @return list<string>
+     */
+    private function cannotRevise(int $id, ?int $entityId, User $by): array
+    {
+        $original = ExpansionStudy::query()->find($id);
+
+        if (! $original instanceof ExpansionStudy) {
+            return ['study_to_revise_not_found'];
+        }
+
+        $originalEntity = $original->legal_entity_id === null ? null : (int) $original->legal_entity_id;
+
+        if ($originalEntity !== $entityId) {
+            // Another subject has other readers. Moving a study between companies would show one
+            // company's question to people who only reach the other.
+            return ['a_revision_keeps_its_subject'];
+        }
+
+        if ($originalEntity === null && (int) $original->created_by !== (int) $by->id) {
+            // It is readable by its author alone, and a version written by somebody else would be
+            // one its author could not open.
+            return ['only_its_author_may_revise_it'];
+        }
+
+        return $original->revisedBy()->exists() ? ['a_later_version_exists'] : [];
     }
 
     /**
@@ -165,11 +262,6 @@ final class StudyLibrary
         }
 
         $ids = array_values(array_unique(array_map(intval(...), array_filter($raw, 'is_numeric'))));
-
-        if (count($ids) !== count(array_filter($raw, 'is_numeric'))) {
-            // Duplicates are not an error: a reader pasting a list twice means one comparison, and
-            // the de-duplication above has already said so.
-        }
 
         if (count($ids) < 2) {
             // R19.3 asks for a matrix over two or more. One jurisdiction is a profile, not a study.

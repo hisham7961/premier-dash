@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Domain\Legal\Documents\DocumentCategory;
+use App\Domain\Legal\Documents\DocumentPrivilege;
 use App\Models\Concerns\LegalEntityScoped;
+use App\Models\Scopes\PrivilegeScope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -98,6 +100,7 @@ class LegalDocument extends Model
             'legal_hold_at' => 'datetime',
             'bytes_discarded_at' => 'datetime',
             'legal_hold' => 'boolean',
+            'privileged_at' => 'datetime',
             'version' => 'integer',
             'classification_confidence' => 'decimal:4',
             'expiry_confidence' => 'decimal:4',
@@ -106,6 +109,16 @@ class LegalDocument extends Model
 
     protected static function booted(): void
     {
+        // Absent, on every path, for a reader without the key; and a record of each one who has it.
+        static::addGlobalScope(new PrivilegeScope);
+        static::retrieved(static fn (self $document) => app(DocumentPrivilege::class)->read($document));
+
+        static::creating(static function (self $document): void {
+            if ($document->supersedes_id !== null) {
+                $document->forceFill(DocumentPrivilege::inherited((int) $document->supersedes_id));
+            }
+        });
+
         /*
          * R22.9: the original is immutable, and so is which original this is. A document whose
          * bytes were swapped under it is a forgery with an audit trail that says otherwise, and
@@ -133,6 +146,11 @@ class LegalDocument extends Model
     public function legalEntity(): BelongsTo
     {
         return $this->belongsTo(LegalEntity::class, 'legal_entity_id');
+    }
+
+    public function privilegedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'privileged_by');
     }
 
     public function jurisdiction(): BelongsTo

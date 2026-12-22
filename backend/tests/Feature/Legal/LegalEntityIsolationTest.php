@@ -13,6 +13,7 @@ use App\Domain\Legal\Audit\FindingType;
 use App\Domain\Legal\Cases\CaseVocabulary;
 use App\Domain\Legal\Documents\CorrespondenceVocabulary;
 use App\Domain\Legal\Documents\DocumentCategory;
+use App\Domain\Legal\Expansion\ExpansionStudyVersion;
 use App\Domain\Legal\Governance\GovernanceActKind;
 use App\Domain\Legal\LegalEntityDirectory;
 use App\Domain\Legal\LegalFactKey;
@@ -31,6 +32,7 @@ use App\Models\CountryPackVersion;
 use App\Models\CrossBorderDetermination;
 use App\Models\CrossBorderFact;
 use App\Models\CrossBorderPresence;
+use App\Models\ExpansionStudy;
 use App\Models\IntercompanyAllocationShare;
 use App\Models\IntercompanyArrangement;
 use App\Models\IntercompanyArrangementEntry;
@@ -58,6 +60,7 @@ use App\Models\LegalObligation;
 use App\Models\LegalObligationContribution;
 use App\Models\LegalObligationEvidence;
 use App\Models\LegalObligationException;
+use App\Models\LegalPenaltyEstimate;
 use App\Models\LegalRisk;
 use App\Models\LegalRiskEvidence;
 use App\Models\LegalRule;
@@ -141,6 +144,7 @@ final class LegalEntityIsolationTest extends TestCase
         yield 'obligation exception' => [LegalObligationException::class, 'legal_entity_id'];
         yield 'legal risk' => [LegalRisk::class, 'legal_entity_id'];
         yield 'risk evidence' => [LegalRiskEvidence::class, 'legal_entity_id'];
+        yield 'penalty estimate' => [LegalPenaltyEstimate::class, 'legal_entity_id'];
         yield 'legal case' => [LegalCase::class, 'legal_entity_id'];
         yield 'governance act' => [LegalGovernanceAct::class, 'legal_entity_id'];
         yield 'governance proof' => [LegalGovernanceActRegistration::class, 'legal_entity_id'];
@@ -254,7 +258,7 @@ final class LegalEntityIsolationTest extends TestCase
         $this->obligationEvidenceFor($obligation);
         $this->obligationContributionFor($obligation);
         $this->obligationExceptionFor($obligation);
-        $this->riskEvidenceFor($this->riskFor($entity));
+        $this->penaltyEstimateFor($this->riskEvidenceFor($this->riskFor($entity)));
         $this->caseFor($entity);
         $this->governanceProofFor($entity);
         $this->provisionFor($entity);
@@ -297,7 +301,7 @@ final class LegalEntityIsolationTest extends TestCase
             $this->obligationEvidenceFor($obligation);
             $this->obligationContributionFor($obligation);
             $this->obligationExceptionFor($obligation);
-            $this->riskEvidenceFor($this->riskFor($entity));
+            $this->penaltyEstimateFor($this->riskEvidenceFor($this->riskFor($entity)));
             $this->caseFor($entity);
             $this->governanceProofFor($entity);
             $this->provisionFor($entity);
@@ -327,6 +331,36 @@ final class LegalEntityIsolationTest extends TestCase
                 $model.' returned a row belonging to an entity the reader does not hold',
             );
         }
+    }
+
+    /**
+     * A study may be about a company nobody has formed, so it cannot carry the trait. Its own scope
+     * has to close the same way: through the entity, or by authorship where there is none.
+     */
+    #[Test]
+    public function an_expansion_study_is_reached_through_its_entity_or_by_its_author(): void
+    {
+        $this->seedPermissions();
+        [, $first, $second] = $this->seedCompanies();
+
+        $reader = $this->userWith([], [$first->id]);
+        $elsewhere = $this->userWith([], [$second->id]);
+
+        $mine = $this->studyFor($this->entityLinkedTo($first), $elsewhere);
+        $this->studyFor($this->entityLinkedTo($second), $elsewhere);
+        $drafted = $this->studyFor(null, $reader);
+        $this->studyFor(null, $elsewhere);
+
+        // Nobody resolved, then a signed-in member of staff whose grants reach nothing.
+        $this->assertSame([], ExpansionStudy::query()->pluck('id')->all());
+        $this->resolveFor($this->userWith([]));
+        $this->assertSame([], ExpansionStudy::query()->pluck('id')->all());
+
+        $this->resolveFor($reader);
+        $this->assertSame(
+            $this->sorted([(int) $mine->id, (int) $drafted->id]),
+            $this->sorted(ExpansionStudy::query()->pluck('id')->map(intval(...))->all()),
+        );
     }
 
     #[Test]
@@ -1448,6 +1482,23 @@ final class LegalEntityIsolationTest extends TestCase
         ]);
     }
 
+    /** One penalty worked out for the risk that evidence belongs to. */
+    private function penaltyEstimateFor(LegalRiskEvidence $evidence): LegalPenaltyEstimate
+    {
+        return LegalPenaltyEstimate::query()->withoutLegalEntityScope()->create([
+            'legal_risk_id' => $evidence->legal_risk_id,
+            'legal_entity_id' => $evidence->legal_entity_id,
+            'legal_rule_version_id' => $this->ruleVersionForIsolation()->id,
+            'governed_on' => '2026-01-01',
+            'low' => '1.000000',
+            'high' => '1.000000',
+            'currency' => 'AED',
+            'working' => [],
+            'method_version' => 'iso',
+            'recorded_at' => now(),
+        ]);
+    }
+
     /**
      * One sanctions-screening run under that entity — §24's R24.10.
      *
@@ -1660,6 +1711,20 @@ final class LegalEntityIsolationTest extends TestCase
     {
         app(CompanyContext::class)->resolve($user, $companyIds);
         app(LegalEntityContext::class)->resolve($user);
+    }
+
+    private function studyFor(?LegalEntity $entity, User $author): ExpansionStudy
+    {
+        /** @var ExpansionStudy $study */
+        $study = ExpansionStudy::query()->create([
+            'legal_entity_id' => $entity?->id,
+            'title' => 'Where next', 'title_ar' => 'إلى أين',
+            'jurisdiction_ids' => [1, 2], 'profile' => [],
+            'definition_version' => ExpansionStudyVersion::CURRENT, 'reporting_currency' => 'KWD',
+            'created_by' => $author->id, 'recorded_at' => now(),
+        ]);
+
+        return $study;
     }
 
     /**

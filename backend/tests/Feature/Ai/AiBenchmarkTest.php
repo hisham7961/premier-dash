@@ -112,9 +112,10 @@ final class AiBenchmarkTest extends TestCase
         self::assertSame(BenchmarkCorpus::version(), $response->json('corpus.version'));
         self::assertSame(count(BenchmarkCorpus::cases()), $response->json('corpus.cases'));
 
-        // §40's sixteen measures and thirteen categories, as the owner's screen will read them.
+        // §40's sixteen measures and thirteen categories, and the one the legal officer added, as
+        // the owner's screen will read them.
         self::assertCount(16, $response->json('measures'));
-        self::assertCount(13, $response->json('categories'));
+        self::assertCount(14, $response->json('categories'));
 
         // Every category carries a sample size, because a score without one is not a measurement.
         foreach (BenchmarkCategory::ALL as $category) {

@@ -52,6 +52,12 @@ class WhatIfScenario extends Model
         return $this->belongsTo(User::class);
     }
 
+    /** The decision that made this the plan, where one has. */
+    public function planningApproval(): BelongsTo
+    {
+        return $this->belongsTo(Approval::class, 'planning_approval_id');
+    }
+
     /** Whether this reader may run it: their own, or one somebody chose to share. */
     public function isVisibleTo(User $user): bool
     {

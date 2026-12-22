@@ -75,6 +75,7 @@ final class CashFlowStatement implements JsonSerializable
      * @param  array<string, Metric>  $plannedIn  bucket key → money in, entered and approved by a
      *                                            person rather than recorded anywhere
      * @param  array<string, Metric>  $plannedOut  bucket key → money out, likewise
+     * @param  array<string, Metric>  $supposed  bucket key → money out that only a scenario supposes
      * @param  list<string>  $strata  which strata the flows were drawn from
      * @param  list<array<string, mixed>>  $warnings
      * @param  array<string, mixed>  $inputs  what each component contributed, for the payload
@@ -89,6 +90,7 @@ final class CashFlowStatement implements JsonSerializable
         array $assumed,
         array $plannedIn,
         array $plannedOut,
+        array $supposed,
         array $strata,
         array $warnings,
         array $inputs,
@@ -106,6 +108,7 @@ final class CashFlowStatement implements JsonSerializable
             $assume = $assumed[$key] ?? Metric::ok(Money::zero($currency));
             $planIn = $plannedIn[$key] ?? Metric::ok(Money::zero($currency));
             $planOut = $plannedOut[$key] ?? Metric::ok(Money::zero($currency));
+            $suppose = $supposed[$key] ?? Metric::ok(Money::zero($currency));
 
             $recorded = $record->step($key, $in, $out);
             // The assumed chain carries every hole the record chain has, plus its own: a balance
@@ -114,7 +117,7 @@ final class CashFlowStatement implements JsonSerializable
                 $key,
                 $in,
                 $out,
-                extraOut: [$assume, $planOut],
+                extraOut: [$assume, $planOut, $suppose],
                 extraIn: [$planIn],
                 inherited: $recorded['broken'],
             );
@@ -125,12 +128,14 @@ final class CashFlowStatement implements JsonSerializable
                 'inflow' => $in,
                 'outflow' => $out,
                 'closing' => $recorded['closing'],
-                // Three figures rather than one total, because they are worth different amounts: an
-                // inferred cost rests on a history, a planned one on somebody's word, and a reader
-                // weighing the closing balance against them needs to see which is which.
+                // Four figures rather than one total, because they are worth different amounts: an
+                // inferred cost rests on a history, a planned one on somebody's word, a supposed one
+                // on a question somebody asked, and a reader weighing the closing balance against
+                // them needs to see which is which.
                 'assumed_outflow' => $assume,
                 'planned_inflow' => $planIn,
                 'planned_outflow' => $planOut,
+                'supposed_outflow' => $suppose,
                 'opening_with_assumptions' => $assuming['opening'],
                 'closing_with_assumptions' => $assuming['closing'],
                 'stratum' => $stratum,
@@ -182,6 +187,7 @@ final class CashFlowStatement implements JsonSerializable
                 'assumed_outflow' => $withheld,
                 'planned_inflow' => $withheld,
                 'planned_outflow' => $withheld,
+                'supposed_outflow' => $withheld,
                 'opening_with_assumptions' => $withheld,
                 'closing_with_assumptions' => $withheld,
                 'stratum' => Stratum::ACTUAL,

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 use App\Domain\Intelligence\WhatIf\ScenarioDefinition;
 use App\Domain\Legal\Expansion\ExpansionStudyVersion;
-use App\Models\ExpansionStudy;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
@@ -45,8 +44,7 @@ use Illuminate\Support\Facades\Schema;
  * about whether to create one.
  *
  * What makes that safe is `created_by`: a study with no entity is visible to its author and to
- * nobody else, which {@see ExpansionStudy::scopeReadableBy()} enforces, and the route
- * applies on every read. A study that NAMES an entity is scoped to it like everything else here.
+ * nobody else, which the model's own scope applies to every query. A study that NAMES an entity is scoped to it like everything else here.
  *
  * ## And it writes nothing that exists
  *

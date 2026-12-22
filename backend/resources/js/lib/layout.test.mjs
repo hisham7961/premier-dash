@@ -3,9 +3,9 @@
  * wrong. None of them is visible in a screenshot taken at the wrong size, which is why they
  * are read out of the real stylesheet here rather than trusted to a later look.
  *
- *  - A chart's hidden text equivalent is a `<table>`, and a table takes its width from its
- *    content whatever `width` says. At 390px every charted page was 392px wide: a horizontal
- *    scrollbar on a phone with nothing to scroll to.
+ *  - A chart's hidden text equivalent is a `<table>`, and a table takes its size from its
+ *    content whatever `width` and `height` say. A long caption made a phone's page 95px wider
+ *    than the phone, and the rows of a chart at the foot of a page added blank space below it.
  *  - `transform-origin` takes no logical keyword. `inline-start` is not invalid-looking, it
  *    is silently discarded, and the recording meter grew outward from its middle for a day
  *    before anyone measured the computed value.
@@ -25,11 +25,16 @@ function rule(selector) {
     return css.slice(css.indexOf('{', at), css.indexOf('\n}', at));
 }
 
-test('a chart\'s hidden table cannot widen the page it is on', () => {
-    // `width: 1px` is a minimum for a table and nothing more. Fixed layout is what binds it.
-    assert.match(rule('table.sr-only'), /table-layout:\s*fixed/);
+test('a chart\'s hidden table cannot change the size of the page it is on', () => {
     assert.match(rule('.sr-only'), /position:\s*absolute/);
     assert.match(rule('.sr-only'), /overflow:\s*hidden/);
+
+    // A box obeys those and a table does not, so it is a box around the table that is hidden.
+    const components = new URL('../components/', import.meta.url);
+    const bare = readdirSync(components, { recursive: true })
+        .filter((name) => name.endsWith('.vue'))
+        .filter((name) => /<table[^>]*sr-only/.test(readFileSync(new URL(name, components), 'utf8')));
+    assert.deepEqual(bare, []);
 });
 
 test('hidden content is hidden by the property that still works', () => {

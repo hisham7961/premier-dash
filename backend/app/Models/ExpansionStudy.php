@@ -5,34 +5,34 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Domain\Legal\Expansion\ExpansionStudyVersion;
-use Illuminate\Database\Eloquent\Builder;
+use App\Models\Scopes\ExpansionStudyScope;
+use Illuminate\Database\Eloquent\Attributes\ScopedBy;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
- * One expansion study: the question, and never the answer — V4 §19 R19.1, R19.20.
+ * One expansion study: the question, and never the answer.
  *
- * ## Why this does not use `LegalEntityScoped`
+ * ## Its own scope
  *
- * Every other record in this module does, and a study is the one that cannot. R19.20 asks that a
- * study may target a PLANNED legal entity, and the point of a study is a company nobody has formed:
- * `legal_entity_id` is nullable, and `LegalEntityScope` fails closed on a null, so the trait would
- * make every study about a prospective company invisible to the person who wrote it.
- *
- * {@see self::scopeReadableBy()} is what bounds it instead, and it is narrower rather than wider: a
- * study that names an entity is readable by somebody whose grants reach that entity, and a study
- * that names none is readable by its author alone. Nothing in between — there is no "visible to
- * everyone with legal.view", because a question about where to put a company next is a question an
- * owner may not have asked their staff yet.
+ * Every other legal record belongs to a legal entity and uses `LegalEntityScoped`. A study may be
+ * about a company nobody has formed, so its entity may be absent, and that trait admits no such
+ * column. {@see ExpansionStudyScope} is applied to every query instead: through the entity where
+ * there is one, and to the author alone where there is none.
  *
  * ## What replay means
  *
  * The comparison is computed from the country packs, the rule versions in force and the sources
  * behind them, every one of which moves. A stored answer would go on saying what was true the day
- * it was computed, under a heading that says what the law requires. So the row holds the profile
- * and the jurisdictions, and the answer is recomputed on every read —
- * {@see self::isReplayable()} is what says whether it still can be.
+ * it was computed. So the row holds the profile and the places, and the answer is recomputed on
+ * every read; {@see self::isReplayable()} says whether it still can be.
+ *
+ * ## A change is a new row
+ *
+ * `revises_id` names the study this one replaces, which stays as it was asked.
  */
+#[ScopedBy([ExpansionStudyScope::class])]
 class ExpansionStudy extends Model
 {
     protected $table = 'expansion_studies';
@@ -59,39 +59,16 @@ class ExpansionStudy extends Model
         return $this->belongsTo(User::class, 'created_by');
     }
 
-    /**
-     * The studies this reader may open.
-     *
-     * Applied by the route rather than as a global scope, deliberately: a global scope on a model
-     * whose scope column is nullable is a scope with a hole in it, and the hole would be exactly
-     * the rows this one exists to protect. Stated here so the rule lives in one place, and asserted
-     * by a test that reads the route.
-     *
-     * An owner sees everything, as everywhere: `User::hasPermission()` answers true for them
-     * whatever the key, and a study is no exception to that.
-     *
-     * @param  Builder<ExpansionStudy>  $query
-     * @return Builder<ExpansionStudy>
-     */
-    public function scopeReadableBy(Builder $query, User $reader): Builder
+    /** The study this one replaces. */
+    public function revises(): BelongsTo
     {
-        if ((bool) $reader->is_owner) {
-            return $query;
-        }
+        return $this->belongsTo(self::class, 'revises_id');
+    }
 
-        $entities = $reader->legalEntities()->pluck('legal_entities.id')->all();
-
-        return $query->where(function (Builder $q) use ($reader, $entities): void {
-            // A study about a company nobody has formed: its author, and nobody else.
-            $q->where(function (Builder $mine) use ($reader): void {
-                $mine->whereNull('legal_entity_id')->where('created_by', $reader->id);
-            });
-
-            if ($entities !== []) {
-                // A study about an entity: whoever may read that entity.
-                $q->orWhereIn('legal_entity_id', $entities);
-            }
-        });
+    /** The study that replaced this one. */
+    public function revisedBy(): HasOne
+    {
+        return $this->hasOne(self::class, 'revises_id');
     }
 
     /** The jurisdictions this study compares, as integers in the order they were written. */

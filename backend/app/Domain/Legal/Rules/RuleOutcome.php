@@ -135,6 +135,25 @@ final class RuleOutcome
      */
     public const CARRY_TERMS = [self::CARRY_NONE, self::CARRY_YEARS, self::CARRY_INDEFINITE];
 
+    /** A period that has begun is charged in full. */
+    public const PART_IN_FULL = 'counts_in_full';
+
+    /** A period is charged once it has ended. */
+    public const PART_NOT_COUNTED = 'does_not_count';
+
+    /** A part is charged for its days, over the number of days the rule gives a period. */
+    public const PART_BY_THE_DAY = 'by_the_day';
+
+    /** @var list<string> */
+    public const PART_PERIODS = [self::PART_IN_FULL, self::PART_NOT_COUNTED, self::PART_BY_THE_DAY];
+
+    /**
+     * The periods a part of which can be measured from two dates.
+     *
+     * @var list<string>
+     */
+    public const DATED_PERIODS = ['month', 'quarter', 'half_year', 'year'];
+
     /**
      * The most years a rule may state. Past a century the word is `indefinite`, and a mistyped
      * year is refused here instead of becoming a date nothing can compute.
@@ -148,8 +167,9 @@ final class RuleOutcome
      * `unit` (as `RuleInputs::problemsWithUnit()` defines it), `tax_type` (one of `TaxType`'s),
      * `period`, `anchor`, `boolean`, `carry_term` (one of `CARRY_TERMS`), `years` (0 to a century),
      * `product_subject` and `product_requirement` (one of `ProductRequirement`'s),
-     * `cross_border_question` (one of `CrossBorderVocabulary`'s),
-     * `month` (1-12), `day` (1-28, so a date exists in every month of every year).
+     * `cross_border_question` (one of `CrossBorderVocabulary`'s), `month` (1-12), `day` (1-28, so a
+     * date exists in every month of every year), `part_period` (one of `PART_PERIODS`),
+     * `period_days` (1-366).
      *
      * @var array<string, array<string, array{0: string, 1: bool}>>
      */
@@ -176,6 +196,10 @@ final class RuleOutcome
             // whose threshold means taxable supplies while the platform measured total turnover
             // would register a business that does not have to be registered.
             'measures' => ['derived_key', false],
+            // The `due_date` rule in this pack that says how long there is to register once the
+            // limit is passed, named for the reason a filing names its own below. Without one the
+            // limit is known and the time allowed is not, which is what a reader is told.
+            'dated_by' => ['rule_key', false],
         ],
 
         self::LOSS_RELIEF => [
@@ -243,6 +267,11 @@ final class RuleOutcome
             'per' => ['period', false],
             'cap' => ['decimal', false],
             'basis' => ['text', false],
+            // What a part of a period costs, for a charge counted in months or longer: all of one,
+            // nothing, or by the day over the number of days stated beside it. Without this the
+            // law's answer is not on record, and an estimate is the range between the first two.
+            'part_period' => ['part_period', false],
+            'period_days' => ['period_days', false],
         ],
 
         self::FILING_REQUIREMENT => [
@@ -356,6 +385,8 @@ final class RuleOutcome
             // filed under a tax nobody reads is a rate that silently applies to nothing.
             'tax_type' => is_string($value) && in_array($value, TaxType::ALL, true) ? [] : $wrong,
             'carry_term' => is_string($value) && in_array($value, self::CARRY_TERMS, true) ? [] : $wrong,
+            'part_period' => is_string($value) && in_array($value, self::PART_PERIODS, true) ? [] : $wrong,
+            'period_days' => is_int($value) && $value >= 1 && $value <= 366 ? [] : $wrong,
             'years' => is_int($value) && $value >= 0 && $value <= self::MOST_YEARS ? [] : $wrong,
             'month' => is_int($value) && $value >= 1 && $value <= 12 ? [] : $wrong,
             // Capped at 28 so the date exists in every month of every year. A statutory "last day of
@@ -411,6 +442,17 @@ final class RuleOutcome
 
         if ($kind === self::CROSS_BORDER_TREATMENT) {
             $problems = array_merge($problems, CrossBorderVocabulary::problemsWithTreatment($outcome));
+        }
+
+        if ($kind === self::PENALTY) {
+            if ($has('part_period') && ! in_array($outcome['per'] ?? null, self::DATED_PERIODS, true)) {
+                $problems[] = 'a_part_needs_a_period_of_months:penalty';
+            }
+
+            // Either without the other is half a day count.
+            if ($has('period_days') !== (($outcome['part_period'] ?? null) === self::PART_BY_THE_DAY)) {
+                $problems[] = 'by_the_day_needs_the_days_in_a_period:penalty';
+            }
         }
 
         if ($kind === self::LOSS_RELIEF) {

@@ -20,6 +20,7 @@ use App\Domain\Ai\Tools\Definitions\CashFlowTool;
 use App\Domain\Ai\Tools\Definitions\DataQualityTool;
 use App\Domain\Ai\Tools\Definitions\ForecastTool;
 use App\Domain\Ai\Tools\Definitions\InsightTool;
+use App\Domain\Ai\Tools\Definitions\LegalExpansionTool;
 use App\Domain\Ai\Tools\Definitions\LegalObligationsTool;
 use App\Domain\Ai\Tools\Definitions\LegalRemediationTool;
 use App\Domain\Ai\Tools\Definitions\LegalStandingTool;
@@ -52,6 +53,7 @@ use App\Domain\Intelligence\Insights\Detectors\UpcomingRenewals;
 use App\Domain\Intelligence\Insights\InsightCache;
 use App\Domain\Intelligence\Insights\InsightEngine;
 use App\Domain\Intelligence\Insights\Reading;
+use App\Domain\Legal\Documents\DocumentPrivilege;
 use App\Domain\Support\DataVersion;
 use Carbon\CarbonImmutable;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -82,6 +84,10 @@ class AppServiceProvider extends ServiceProvider
         // and the nine KPI classes that fold money through it ask overlapping questions of the
         // same ledger within one screen. Scoped so a figure cannot outlive its request.
         $this->app->scoped(MoneyAggregator::class);
+
+        // One for the request, because it remembers which privileged papers this request has
+        // already been recorded as opening.
+        $this->app->scoped(DocumentPrivilege::class);
 
         // One counter for the whole process, because a write anywhere invalidates a figure
         // remembered anywhere. `boot` hangs the listener that moves it off this instance.
@@ -144,13 +150,14 @@ class AppServiceProvider extends ServiceProvider
             app(ReorderTool::class),
             new CashFlowTool,
             app(ScenarioTool::class),
-            // V4 §27's legal officer reads the legal module's own engines through these three and
+            // V4 §27's legal officer reads the legal module's own engines through these four and
             // writes nothing: `AiTool` has one execution method and it returns a `ToolResult`, so
             // the owner's autonomy level 3 — the officer proposes, a person decides — is enforced
             // by the interface rather than by each tool's good behaviour.
             app(LegalStandingTool::class),
             app(LegalObligationsTool::class),
             app(LegalRemediationTool::class),
+            app(LegalExpansionTool::class),
         ]));
     }
 

@@ -223,15 +223,17 @@ watch(() => [props.steps, locale.value, ui.resolvedTheme], render, { deep: true 
     <div class="waterfall" :class="{ 'waterfall--still': reducedMotion() }">
         <div ref="host" class="waterfall__canvas" :style="{ height: `${height}px` }" role="img" :aria-label="label" />
 
-        <table class="sr-only">
-            <caption>{{ label }}</caption>
-            <tbody>
-                <tr v-for="step in walked" :key="step.id">
-                    <th scope="row">{{ signedLabel(step) }}</th>
-                    <td>{{ step.span === null ? '—' : figure(amountOf(step), currency) }}</td>
-                </tr>
-            </tbody>
-        </table>
+        <div class="sr-only">
+            <table>
+                <caption>{{ label }}</caption>
+                <tbody>
+                    <tr v-for="step in walked" :key="step.id">
+                        <th scope="row">{{ signedLabel(step) }}</th>
+                        <td>{{ step.span === null ? '—' : figure(amountOf(step), currency) }}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
     </div>
 </template>
 

@@ -748,7 +748,7 @@ final class LegalRuleRegistry
     }
 
     /**
-     * Whether a filing requirement's `dated_by` names a rule that can actually date it.
+     * Whether a `dated_by` names a rule that can actually date the filing or registration it is on.
      *
      * Same pack, because a deadline belongs to the regime that imposes the filing: a pack for one
      * country dating another country's return is not a link a reviewer would approve. Kind
@@ -758,9 +758,10 @@ final class LegalRuleRegistry
      */
     private function problemsWithDatingRule(LegalRule $rule, string $key): array
     {
-        if ($rule->kind !== RuleOutcome::FILING_REQUIREMENT) {
-            // Unreachable through `RuleOutcome`, which only allows the field on a filing requirement.
-            // Kept so a later kind gaining the field does not inherit the check by accident.
+        if (! in_array($rule->kind, [RuleOutcome::FILING_REQUIREMENT, RuleOutcome::REGISTRATION_THRESHOLD], true)) {
+            // Unreachable through `RuleOutcome`, which allows the field on a filing and on a
+            // registration limit. Kept so a later kind gaining the field does not inherit the check
+            // by accident.
             return ['dated_by_is_not_for_this_kind:'.$rule->kind];
         }
 

@@ -338,6 +338,10 @@ export const routes = [
                 component: () => import('./pages/legal/EntitiesPage.vue'),
                 meta: { permission: 'legal.view' },
             },
+            { path: '/legal/risks', name: 'legal.risks', component: () => import('./pages/legal/RisksPage.vue'), meta: { permission: 'legal.view' } },
+            { path: '/legal/risks/:risk(\\d+)', name: 'legal.risk', component: () => import('./pages/legal/RiskPage.vue'), meta: { permission: 'legal.view' } },
+            { path: '/legal/cases', name: 'legal.cases', component: () => import('./pages/legal/CasesPage.vue'), meta: { permission: 'legal.view' } },
+            { path: '/legal/cases/:case(\\d+)', name: 'legal.case', component: () => import('./pages/legal/CasePage.vue'), meta: { permission: 'legal.view' } },
             /*
              * §4's approval queue. `legal.view` alone opens it: reading what is waiting is not deciding
              * it, and a reader who may open the centre may see that something needs a decision. The

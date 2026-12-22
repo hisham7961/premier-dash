@@ -1,0 +1,375 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Legal\Simulation;
+
+use App\Domain\Analytics\Support\Unavailable;
+use App\Domain\Legal\LegalFactKey;
+use App\Domain\Legal\Rules\RuleExpression;
+use App\Domain\Legal\Rules\RuleOutcome;
+use App\Models\LegalEntity;
+
+/**
+ * Being somewhere, or being something else: a new company, a branch, an added activity, a change of
+ * legal form.
+ *
+ * All four ask what the rules of a place want from a business of a stated shape. Three of them ask
+ * it twice and set the answers beside each other, because the question is never "what must a branch
+ * do" on its own; it is "what does a branch save me, and what does it not".
+ */
+final class EstablishmentScenario implements ScenarioBlocks
+{
+    public function __construct(private readonly ScenarioDuties $duties = new ScenarioDuties) {}
+
+    public function blocks(ScenarioRun $run): array
+    {
+        return match ($run->definition->type) {
+            LegalScenarioType::NEW_BRANCH => $this->branch($run),
+            LegalScenarioType::NEW_ACTIVITY => $this->activity($run),
+            LegalScenarioType::STRUCTURE_CHANGE => $this->structure($run),
+            default => $this->company($run),
+        };
+    }
+
+    /** @return array<string, mixed> */
+    private function company(ScenarioRun $run): array
+    {
+        $form = $run->definition->text('entity_form');
+        $supposed = $this->business($run)->with(new Supposition(named: [
+            SuppositionName::ESTABLISHMENT_KIND => SuppositionName::SUBSIDIARY,
+            ...($form === null ? [] : [SuppositionName::ENTITY_FORM => $form]),
+        ]));
+
+        $answer = ['legal_impact' => [], 'ruled_out' => [], 'risks' => []];
+        $rates = [];
+
+        foreach ($run->places() as $place) {
+            $found = $this->at($run, $place, $supposed);
+            $answer['legal_impact'] = [
+                ...$answer['legal_impact'],
+                ...$found['entries'],
+                ...$this->duties->silences($run, $place, $found['readings'], [
+                    'company_formation' => ScenarioEntries::REGISTRATION,
+                    'licensing' => ScenarioEntries::LICENCE,
+                ]),
+            ];
+            $answer['ruled_out'] = [...$answer['ruled_out'], ...$found['ruled_out']];
+            $answer['risks'] = [...$answer['risks'], ...$this->duties->risks($run, $place, $supposed, $found['entries'])];
+            $rates = [...$rates, ...$this->treatment($run, $place, $supposed)];
+        }
+
+        return [...$answer, 'tax' => $this->treatedAs($rates)];
+    }
+
+    /** @return array<string, mixed> */
+    private function branch(ScenarioRun $run): array
+    {
+        $business = $this->business($run);
+        $branch = $business->with(new Supposition(named: [SuppositionName::ESTABLISHMENT_KIND => SuppositionName::BRANCH]));
+        $company = $business->with(new Supposition(named: [SuppositionName::ESTABLISHMENT_KIND => SuppositionName::SUBSIDIARY]));
+
+        $answer = ['legal_impact' => [], 'ruled_out' => [], 'risks' => []];
+        $asBranch = [];
+        $asCompany = [];
+        $rates = [];
+
+        foreach ($run->places() as $place) {
+            $found = $this->at($run, $place, $branch, 'branch');
+            $other = $this->at($run, $place, $company, 'company', asks: false);
+
+            $asBranch = [...$asBranch, ...$found['asked'], ...$this->treatment($run, $place, $branch)];
+            $asCompany = [...$asCompany, ...$other['asked'], ...$this->treatment($run, $place, $company)];
+            $rates = [...$rates, ...$this->treatment($run, $place, $branch)];
+
+            $answer['legal_impact'] = [
+                ...$answer['legal_impact'],
+                ...$found['entries'],
+                ...$this->duties->silences($run, $place, $found['readings'], ['company_formation' => ScenarioEntries::REGISTRATION]),
+                ...$this->duties->presence($run, $place, $found['asked']),
+            ];
+            $answer['ruled_out'] = [...$answer['ruled_out'], ...$found['ruled_out']];
+            $answer['risks'] = [...$answer['risks'], ...$this->duties->risks($run, $place, $branch, $found['entries'])];
+        }
+
+        return [
+            ...$answer,
+            'tax' => $this->treatedAs($rates),
+            'comparisons' => [ScenarioComparison::between(
+                ScenarioComparison::CHOICE,
+                ['key' => 'branch', 'en' => 'Branch', 'ar' => 'فرع'],
+                ['key' => 'company', 'en' => 'Separate company', 'ar' => 'شركة مستقلة'],
+                $asBranch,
+                $asCompany,
+            )],
+        ];
+    }
+
+    /** @return array<string, mixed> */
+    private function activity(ScenarioRun $run): array
+    {
+        $codes = $run->definition->codes('activity_codes');
+        $answer = ['legal_impact' => [], 'ruled_out' => [], 'risks' => []];
+        $before = [];
+        $after = [];
+
+        foreach ($run->places() as $place) {
+            $named = [];
+
+            // One activity at a time as well as together: a rule reading a single activity is asked
+            // about each of them, and a rule reading the list sees all of them.
+            foreach ($codes as $code) {
+                $supposed = $this->doing($codes, $code);
+                $found = $this->duties->at($run, $place, $supposed, $run->entity, currency: $run->definition->currency());
+
+                foreach ($found['asked'] as $index => $entry) {
+                    $id = (int) $entry['rule_version_id'];
+
+                    // Whichever activity a rule says yes to is the one that brings the duty.
+                    if (! isset($after[$place.':'.$id]) || $entry['applies'] === 'yes') {
+                        $after[$place.':'.$id] = [...$entry, 'because_of' => $entry['applies'] === 'yes' ? $code : null];
+                    }
+
+                    if ($this->names($found['readings'][$index], $code)) {
+                        $named[$code] = true;
+                    }
+                }
+            }
+
+            foreach ($codes as $code) {
+                if (! isset($named[$code])) {
+                    $answer['legal_impact'][] = [
+                        ...ScenarioEntries::unknown(
+                            $place,
+                            'activity_not_named',
+                            'No approved rule here names the activity "'.$code.'". Whether it needs a '
+                                .'licence is unknown, which is not the same as needing none.',
+                            'لا توجد هنا قاعدة معتمدة تسمّي النشاط «'.$code.'». وحاجته إلى رخصة غير '
+                                .'معروفة، وهذا ليس كعدم حاجته.',
+                            ScenarioEntries::LICENCE,
+                        ),
+                        'activity' => $code,
+                    ];
+                }
+            }
+
+            if ($run->entity !== null) {
+                $today = $this->duties->at($run, $place, new Supposition, $run->entity, asks: false);
+                $before = [...$before, ...$today['asked']];
+            }
+
+            $here = array_values(array_filter($after, static fn (array $e): bool => $e['jurisdiction_id'] === $place));
+            $applying = array_values(array_filter($here, static fn (array $e): bool => $e['applies'] !== 'no'));
+
+            $answer['legal_impact'] = [...$answer['legal_impact'], ...$applying];
+            $answer['ruled_out'] = [...$answer['ruled_out'], ...array_values(array_filter($here, static fn (array $e): bool => $e['applies'] === 'no'))];
+            $answer['risks'] = [...$answer['risks'], ...$this->duties->risks($run, $place, $this->doing($codes, $codes[0] ?? ''), $applying)];
+        }
+
+        return [
+            ...$answer,
+            'tax' => self::noBase(
+                'Adding an activity is not itself taxed. What it would sell, and at what rate, is not stated here.',
+                'إضافة نشاط ليست خاضعة للضريبة بذاتها. وما يبيعه وبأي نسبة غير مذكور هنا.',
+            ),
+            'comparisons' => $run->entity === null ? [] : [ScenarioComparison::between(
+                ScenarioComparison::CHANGE,
+                ['key' => 'today', 'en' => 'Today', 'ar' => 'اليوم'],
+                ['key' => 'after', 'en' => 'With the activity', 'ar' => 'مع النشاط'],
+                $before,
+                array_values($after),
+            )],
+        ];
+    }
+
+    /** @return array<string, mixed> */
+    private function structure(ScenarioRun $run): array
+    {
+        $definition = $run->definition;
+        $business = $this->business($run);
+        $shape = static fn (string $form, ?bool $group, ?bool $holding): Supposition => new Supposition(named: [
+            SuppositionName::ENTITY_FORM => $form,
+            ...($group === null ? [] : [SuppositionName::IS_IN_A_TAX_GROUP => $group]),
+            ...($holding === null ? [] : [SuppositionName::HAS_A_HOLDING_COMPANY => $holding]),
+        ]);
+
+        // Joining a group is what the scenario supposes, so the business as it is today is outside
+        // one. Where the author said nothing about a group, neither side claims anything.
+        $group = $definition->boolean('joins_a_tax_group');
+        $holding = $definition->boolean('adds_a_holding_company');
+
+        $today = $business->with($shape((string) $definition->text('from_form'), $group === true ? false : null, $holding === true ? false : null));
+        $then = $business->with($shape((string) $definition->text('to_form'), $group, $holding));
+
+        $answer = ['legal_impact' => [], 'ruled_out' => [], 'risks' => []];
+        $before = [];
+        $after = [];
+        $rates = [];
+
+        foreach ($run->places() as $place) {
+            $was = $this->at($run, $place, $today, 'before', asks: false);
+            $found = $this->at($run, $place, $then, 'after');
+
+            $before = [...$before, ...$was['asked'], ...$this->treatment($run, $place, $today, $run->entity)];
+            $treated = $this->treatment($run, $place, $then, $run->entity);
+            $after = [...$after, ...$found['asked'], ...$treated];
+            $rates = [...$rates, ...$treated];
+
+            $answer['legal_impact'] = [
+                ...$answer['legal_impact'],
+                ...$found['entries'],
+                ...$this->duties->silences($run, $place, $found['readings'], ['company_formation' => ScenarioEntries::REGISTRATION]),
+            ];
+            $answer['ruled_out'] = [...$answer['ruled_out'], ...$found['ruled_out']];
+            $answer['risks'] = [...$answer['risks'], ...$this->duties->risks($run, $place, $then, $found['entries'])];
+        }
+
+        return [
+            ...$answer,
+            'tax' => $this->treatedAs($rates),
+            'comparisons' => [ScenarioComparison::between(
+                ScenarioComparison::CHANGE,
+                ['key' => 'before', 'en' => (string) $definition->text('from_form'), 'ar' => (string) $definition->text('from_form')],
+                ['key' => 'after', 'en' => (string) $definition->text('to_form'), 'ar' => (string) $definition->text('to_form')],
+                $before,
+                $after,
+            )],
+        ];
+    }
+
+    /**
+     * The duties of one place, read against the record only where the scenario is about an entity.
+     *
+     * A new company and a new branch do not exist, so nothing on record answers for them; a change of
+     * form is about a business that does.
+     *
+     * @return array{asked: list<array<string, mixed>>, entries: list<array<string, mixed>>, ruled_out: list<array<string, mixed>>, readings: list<RuleReading>}
+     */
+    private function at(ScenarioRun $run, int $place, Supposition $supposition, ?string $side = null, bool $asks = true): array
+    {
+        return $this->duties->at(
+            $run,
+            $place,
+            $supposition,
+            $run->definition->type === LegalScenarioType::STRUCTURE_CHANGE ? $run->entity : null,
+            $side,
+            $run->definition->decimal('supposed_turnover'),
+            $run->definition->currency(),
+            asks: $asks,
+        );
+    }
+
+    /** What the author said about the business, whatever its shape. */
+    private function business(ScenarioRun $run): Supposition
+    {
+        $definition = $run->definition;
+        $codes = $definition->codes('activity_codes');
+        $turnover = $definition->decimal('supposed_turnover');
+        $currency = $definition->currency();
+        $people = $definition->integer('headcount');
+
+        $supposed = new Supposition(named: [SuppositionName::IS_ESTABLISHED_HERE => true]);
+
+        if ($codes !== []) {
+            $supposed = $supposed->with($this->doing($codes, count($codes) === 1 ? $codes[0] : null));
+        }
+
+        if ($turnover !== null && $currency !== null) {
+            $supposed = $supposed->with(self::selling($run, $turnover, $currency));
+        }
+
+        if ($people !== null) {
+            $supposed = $supposed->with(new Supposition(
+                named: [SuppositionName::HEADCOUNT => $people],
+                counts: [LegalFactKey::EMPLOYEE_COUNT => $people],
+            ));
+        }
+
+        return $supposed;
+    }
+
+    /**
+     * A business that does these things, considered as doing this one of them.
+     *
+     * @param  list<string>  $codes
+     */
+    private function doing(array $codes, ?string $code): Supposition
+    {
+        return new Supposition(
+            named: [
+                SuppositionName::ACTIVITY_CODES => $codes,
+                ...($code === null ? [] : [SuppositionName::ACTIVITY_CODE => $code]),
+            ],
+            sets: [LegalFactKey::LICENSED_ACTIVITY => $codes, LegalFactKey::ACTUAL_ACTIVITY => $codes],
+            singles: $code === null ? [] : [LegalFactKey::LICENSED_ACTIVITY => $code, LegalFactKey::ACTUAL_ACTIVITY => $code],
+        );
+    }
+
+    /** A turnover, for every way a rule may ask about one. */
+    public static function selling(ScenarioRun $run, string $turnover, string $currency): Supposition
+    {
+        $amount = Supposition::money($turnover, $currency);
+
+        $run->takeAs(
+            'turnover_is_taxable',
+            'The turnover supposed is taken as taxable turnover too, unless you answer that question yourself.',
+            'يُؤخذ الإيراد المفترَض على أنه خاضع للضريبة أيضاً، ما لم تُجب عن ذلك السؤال بنفسك.',
+        );
+
+        return new Supposition(
+            named: [SuppositionName::TURNOVER => $amount],
+            figures: ['turnover' => $amount, 'taxable_turnover' => $amount],
+        );
+    }
+
+    /**
+     * The tax rates of a place, and which of them this shape of business would fall under.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function treatment(ScenarioRun $run, int $place, Supposition $supposition, ?LegalEntity $entity = null): array
+    {
+        return array_map(
+            static fn (RuleReading $r): array => ScenarioRates::entry($r, RuleOutcome::RATE),
+            $run->read($place, [RuleOutcome::RATE, RuleOutcome::EXEMPTION], $supposition, $entity, asks: false),
+        );
+    }
+
+    /**
+     * @param  list<array<string, mixed>>  $rates
+     * @return array<string, mixed>
+     */
+    private function treatedAs(array $rates): array
+    {
+        return [
+            ...self::noBase(
+                'The rates that would apply are listed. How much they come to depends on profits and sales this scenario does not state.',
+                'النسب التي تنطبق مذكورة. أما مقدارها فيتوقّف على أرباح ومبيعات لا يذكرها هذا السيناريو.',
+            ),
+            'rates' => array_values(array_filter($rates, static fn (array $rate): bool => $rate['applies'] !== 'no')),
+        ];
+    }
+
+    /** @return array<string, mixed> */
+    public static function noBase(string $en, string $ar): array
+    {
+        return ['liability' => SimulatedBasis::unavailable(Unavailable::DATA_NOT_AVAILABLE, $en, $ar), 'trace' => []];
+    }
+
+    /** Whether a rule's own condition mentions this activity by its code. */
+    private function names(RuleReading $reading, string $code): bool
+    {
+        $asked = [];
+
+        foreach ($reading->declared as $name => $spec) {
+            $key = is_array($spec) ? ($spec['fact_key'] ?? null) : null;
+
+            if (in_array($name, [SuppositionName::ACTIVITY_CODE, SuppositionName::ACTIVITY_CODES], true)
+                || in_array($key, [LegalFactKey::LICENSED_ACTIVITY, LegalFactKey::ACTUAL_ACTIVITY], true)) {
+                $asked[$name] = true;
+            }
+        }
+
+        return in_array($code, RuleExpression::literalsFor($reading->version->expression, array_keys($asked)), true);
+    }
+}

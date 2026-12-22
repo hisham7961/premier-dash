@@ -366,6 +366,12 @@ final class Permissions
     public const LEGAL_VIEW_SENSITIVE_PARTIES = 'legal.view_sensitive_parties';
 
     /**
+     * Papers a lawyer's privilege protects. A reader without this is not told that one exists: a
+     * row saying "withheld" would already say that advice was taken, when and about whom.
+     */
+    public const LEGAL_VIEW_PRIVILEGED = 'legal.view_privileged';
+
+    /**
      * §4's estimated tax liability, potential penalty exposure and legal cost forecast.
      *
      * Three figures that are money and are not posted anywhere: a modelled statutory liability,
@@ -547,6 +553,7 @@ final class Permissions
             self::LEGAL_VIEW_SENSITIVE_PARTIES => self::LEGAL_VIEW,
             self::LEGAL_VIEW_FINANCIAL_EXPOSURE => self::LEGAL_VIEW,
             self::LEGAL_VIEW_ADVERSE_EVENTS => self::LEGAL_VIEW,
+            self::LEGAL_VIEW_PRIVILEGED => self::LEGAL_VIEW,
         ];
     }
 
@@ -620,6 +627,7 @@ final class Permissions
             self::LEGAL_VIEW => ['legal', 'Open the Legal & Compliance Center', 'فتح مركز الشؤون القانونية والامتثال', false, 'The Control Tower, obligations, deadlines and jurisdictions, for the companies this reader already reaches.', 'برج المراقبة والالتزامات والمواعيد والولايات القضائية، للشركات التي يصل إليها هذا القارئ أصلاً.'],
             self::LEGAL_VIEW_SENSITIVE_PARTIES => ['legal', 'View owners, banks and advisors', 'عرض المُلّاك والبنوك والمستشارين', true, 'Shareholders and their dated percentages, ultimate beneficial owners, bank and accounting sources, and assigned advisors. Masked without this.', 'المساهمون ونسبهم المؤرَّخة، والمستفيدون النهائيون، ومصادر البنوك والمحاسبة، والمستشارون المعيَّنون. تُحجب هذه الحقول بدونها.'],
             self::LEGAL_VIEW_FINANCIAL_EXPOSURE => ['legal', 'View estimated liability and exposure', 'عرض الالتزام المقدَّر والتعرُّض', true, 'Modelled statutory tax liability, potential penalty exposure and the legal cost forecast. None of these is a posted amount.', 'الالتزام الضريبي النظامي المُنمذَج، والتعرُّض المحتمل للغرامات، وتوقُّع التكلفة القانونية. ولا شيء منها مبلغ مُرحَّل.'],
+            self::LEGAL_VIEW_PRIVILEGED => ['legal', 'Open privileged documents', 'فتح المستندات ذات السرية القانونية', true, 'Papers protected by a lawyer\'s privilege. Without this they do not appear at all, and every time one is opened is recorded.', 'أوراق تحميها سرية العلاقة بين المحامي وموكله. لا تظهر إطلاقاً بدون هذه الصلاحية، ويُسجَّل كل فتح لها.'],
             self::LEGAL_MANAGE_ENTITIES => ['legal', 'Manage legal entities', 'إدارة الكيانات القانونية', false, 'Onboard and edit legal entities, their dated facts, establishments and registrations, and link or unlink an ERP company.', 'تسجيل الكيانات القانونية وتعديلها، ووقائعها المؤرَّخة ومنشآتها وتسجيلاتها، وربط شركة في نظام الموارد أو فكّ ربطها.'],
             self::LEGAL_MANAGE_JURISDICTIONS => ['legal', 'Manage jurisdictions and rules', 'إدارة الولايات القضائية والقواعد', false, 'The Country Builder: jurisdictions, authorities, entity forms, tax types and draft rule packs. Public legal knowledge, no company facts.', 'بنّاء الدول: الولايات القضائية والجهات وأشكال الكيانات وأنواع الضرائب وحزم القواعد المسوّدة. معرفة قانونية عامة، بلا وقائع شركات.'],
             self::LEGAL_APPROVE_RULES => ['legal', 'Activate reviewed rules', 'تفعيل القواعد المراجَعة', true, 'Put a reviewed rule version into force, supersede it or roll it back. Every statutory calculation downstream is computed from what this decides.', 'وضع نسخة قاعدة مراجَعة موضع التنفيذ أو إحلالها أو التراجع عنها. وكل حساب نظامي لاحق يُحتسب مما يقرره هذا.'],
