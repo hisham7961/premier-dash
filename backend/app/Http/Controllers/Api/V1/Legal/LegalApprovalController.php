@@ -16,6 +16,7 @@ use App\Domain\Legal\Work\Inbox;
 use App\Domain\Legal\Work\RequestedRecords;
 use App\Http\Controllers\Controller;
 use App\Http\Support\Refusal;
+use App\Http\Support\RequestsInAList;
 use App\Models\Approval;
 use App\Models\ApprovalEvent;
 use App\Models\LegalDocument;
@@ -105,7 +106,7 @@ class LegalApprovalController extends Controller
      * who wants every company's queue changes the company selector — which is what §3's "cancel
      * or segregate stale requests after scope switches" means when applied to a list.
      */
-    public function index(Request $request, Inbox $inbox): JsonResponse
+    public function index(Request $request, Inbox $inbox, RequestsInAList $list): JsonResponse
     {
         $filters = $request->validate([
             'status' => ['sometimes', Rule::in(Approval::STATUSES)],
@@ -120,15 +121,19 @@ class LegalApprovalController extends Controller
             // waiting and nobody could see them. Then newest request first.
             ->orderByRaw("case when status = 'pending' then 0 else 1 end")
             ->orderByDesc('requested_at')
-            ->limit(self::MOST)
+            ->limit(self::MOST + 1)
             ->get();
+        $more = $rows->count() > self::MOST;
+        $rows = $rows->take(self::MOST);
 
         $user = $request->user();
         $this->withheld = $this->letters->withheldAmong($rows);
-        $this->records = RequestedRecords::pagesOf($rows);
+        $about = RequestedRecords::recordsOf($rows);
+        $this->records = RequestedRecords::pagesOf($rows, $about);
+        $said = $list->of($rows, $about, $user, fn (Approval $row): bool => $this->mayReadWhatIsAsked($row, $user));
 
         return response()->json([
-            'data' => $rows->map(fn (Approval $row): array => $this->present($row, $user))->all(),
+            'data' => $rows->map(fn (Approval $row): array => $this->present($row, $user) + ($said[(int) $row->id] ?? []))->values()->all(),
             'meta' => [
                 'statuses' => Approval::STATUSES,
                 'operations' => array_map(
@@ -136,6 +141,8 @@ class LegalApprovalController extends Controller
                     ApprovalOperation::keys(),
                 ),
                 'pending' => $rows->where('status', Approval::PENDING)->count(),
+                // There are more than one answer holds, so a client can say that this is not all of them.
+                'more' => $more,
                 // What the menu shows from now on, so that it need not ask.
                 'waiting' => $user === null ? 0 : $inbox->waiting($user),
                 // What this reader may decide at all, so a client can tell "nothing is waiting"
@@ -177,16 +184,10 @@ class LegalApprovalController extends Controller
     {
         $user = $request->user();
 
-        // The operation's own authority, not the route's — the same source `may_decide` reads, and
-        // deliberately *without* the second-person rule, which governs deciding and not reading.
-        $mayRead = $user !== null
-            && ($this->gate->mayDecide($user, (string) $approval->operation)
-                || $this->gate->mayDecideThis($user, $approval)
-                || (int) $approval->requested_by === (int) $user->id);
         $this->withheld = $this->letters->withheldAmong([$approval]);
         $this->records = RequestedRecords::pagesOf([$approval]);
         $lost = $this->withheld !== [];
-        $mayRead = $mayRead && ! $lost;
+        $mayRead = $this->mayReadWhatIsAsked($approval, $user);
         $words = $this->mayReadWordsOf($approval, $user);
 
         return response()->json([
@@ -403,6 +404,21 @@ class LegalApprovalController extends Controller
             && $this->pages->isOpen($page, $row->legal_entity_id === null ? null : (int) $row->legal_entity_id, $row->company_id === null ? null : (int) $row->company_id)
                 ? $page
                 : null;
+    }
+
+    /**
+     * Whether this reader may read what is asked, and not only that it waits.
+     *
+     * The operation's own authority, not the route's: the same source `may_decide` reads, and deliberately
+     * without the second-person rule, which governs deciding and not reading.
+     */
+    private function mayReadWhatIsAsked(Approval $row, ?User $user): bool
+    {
+        return $user !== null
+            && ! in_array((int) $row->id, $this->withheld, true)
+            && ($this->gate->mayDecide($user, (string) $row->operation)
+                || $this->gate->mayDecideThis($user, $row)
+                || (int) $row->requested_by === (int) $user->id);
     }
 
     /**

@@ -362,6 +362,7 @@ return [
     'approval_is_necessary_but_not_sufficient' => 'Approving a request grants the authority to '
         .'carry it out. It does not carry it out: the act is performed separately and spends the '
         .'approval, and the payload is checked again at that moment.',
+    'approval_about_number' => ':what, number :number',
     'approval_rejected' => 'This decision could not be recorded. The reasons are listed.',
     'approval_operation' => [
         'legal.rule_version.activate' => 'Put a reviewed rule version in force',
